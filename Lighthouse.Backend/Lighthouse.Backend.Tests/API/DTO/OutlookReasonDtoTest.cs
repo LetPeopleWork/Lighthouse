@@ -55,5 +55,36 @@ namespace Lighthouse.Backend.Tests.API.DTO
                     Is.EqualTo(new[] { ("TeamHasNoForecast", 1, "Atlas") }));
             }
         }
+
+        [Test]
+        public void An_item_reason_carries_the_level_of_its_items_and_items_of_two_levels_are_two_entries()
+        {
+            NoForecastReason[] reasons =
+            [
+                new NoForecastReason.ItemHasNoChildren(1),
+                new NoForecastReason.ItemHasNoChildren(2),
+                new NoForecastReason.ItemHasNoChildren(3),
+                new NoForecastReason.ItemHasNoWorkItems(4),
+                new NoForecastReason.TeamHasNoForecast(2),
+            ];
+            var levels = new Dictionary<int, int> { [1] = 3, [2] = 3, [3] = 4, [4] = 2 };
+
+            var dtos = OutlookReasonDto.Of(reasons, AtlasAndBorealis, levels);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(
+                    dtos.Select(dto => (dto.Kind, dto.Count, dto.Level)),
+                    Is.EquivalentTo(new (string, int, int?)[] { ("TeamHasNoForecast", 1, null), ("ItemHasNoWorkItems", 1, 2), ("ItemHasNoChildren", 2, 3), ("ItemHasNoChildren", 1, 4) }));
+            }
+        }
+
+        [Test]
+        public void An_item_whose_level_is_not_known_has_no_level()
+        {
+            var dtos = OutlookReasonDto.Of([new NoForecastReason.ItemHasNoChildren(9)], AtlasAndBorealis, new Dictionary<int, int>());
+
+            Assert.That(dtos.Single().Level, Is.Null);
+        }
     }
 }

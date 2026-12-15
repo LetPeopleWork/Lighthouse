@@ -39,7 +39,7 @@ namespace Lighthouse.Backend.API.DTO
             var outlook = upperItem?.Outlook ?? ItemOutlook.Of(feature, forecast);
             var leafUnitsWithoutForecast = ItemOutlook.LeafUnitsWithoutForecastIn(outlook);
             TeamsWithoutForecast.AddRange(unitNames.NamesOf(leafUnitsWithoutForecast));
-            OutlookReasons.AddRange(OutlookReasonDto.Of(outlook, unitNames));
+            OutlookReasons.AddRange(OutlookReasonDto.Of(outlook, unitNames, upperItem?.LevelOfItems ?? Feature.LevelNumbersOf([feature])));
 
             var dates = upperItem is null ? forecast.Completion() : upperItem.Dates;
             if (leafUnitsWithoutForecast.Count == 0 && dates is not null)

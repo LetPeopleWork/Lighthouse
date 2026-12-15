@@ -123,6 +123,13 @@ namespace Lighthouse.Backend.Models
         public bool IsAboveTheItemsOfLeafUnits(Func<LevelId, bool> isRightAboveTheLeafUnits)
             => Portfolios.Count > 0 && Portfolios.TrueForAll(owner => !isRightAboveTheLeafUnits(LevelId.Of(owner)));
 
+        /// <summary>The number of the level this Feature sits on, by the first unit that holds it, or nothing when no unit does.</summary>
+        public int? LevelNumber => Portfolios.Count > 0 ? LevelId.Of(Portfolios[0]).ToNumber() : null;
+
+        /// <summary>The level number of each of these Features by id, leaving out one no unit holds.</summary>
+        public static IReadOnlyDictionary<int, int> LevelNumbersOf(IEnumerable<Feature> features)
+            => features.Where(feature => feature.LevelNumber.HasValue).DistinctBy(feature => feature.Id).ToDictionary(feature => feature.Id, feature => feature.LevelNumber!.Value);
+
         /// <summary>How many Work Items of the Teams are in this Feature, in any state.</summary>
         public int WorkItemsTotal => FeatureWork.Sum(work => work.TotalWorkItems);
 

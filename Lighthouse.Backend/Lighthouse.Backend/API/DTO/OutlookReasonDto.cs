@@ -3,16 +3,18 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 
 namespace Lighthouse.Backend.API.DTO
 {
-    /// <summary>One kind of reason an item or Delivery has no date, with how many subjects it names and the unit names the reader may read.</summary>
-    public record OutlookReasonDto(string Kind, int Count, IReadOnlyList<string> Names)
+    /// <summary>
+    /// One kind of reason an item or Delivery has no date, with how many subjects it names and the unit names the reader may read.
+    /// An item reason also carries the number of the level its items sit on, so the page can name them in that level's words;
+    /// items of two levels are two entries.
+    /// </summary>
+    public record OutlookReasonDto(string Kind, int Count, IReadOnlyList<string> Names, int? Level = null)
     {
-        /// <summary>One entry per kind: each item or Team counted once, and only the Teams the reader may read named.</summary>
-        public static List<OutlookReasonDto> Of(IEnumerable<NoForecastReason> reasons, UnitNames unitNames)
+        /// <summary>One entry per kind and level: each item or Team counted once, and only the Teams the reader may read named.</summary>
+        public static List<OutlookReasonDto> Of(IEnumerable<NoForecastReason> reasons, UnitNames unitNames, IReadOnlyDictionary<int, int>? levelOfItem = null)
         {
             var distinct = reasons.Distinct().ToList();
             var teams = distinct.OfType<NoForecastReason.TeamHasNoForecast>().Select(reason => reason.TeamId).ToList();
-            var withoutWorkItems = distinct.OfType<NoForecastReason.ItemHasNoWorkItems>().Count();
-            var withoutChildren = distinct.OfType<NoForecastReason.ItemHasNoChildren>().Count();
 
             var answer = new List<OutlookReasonDto>();
             if (teams.Count > 0)
@@ -20,20 +22,19 @@ namespace Lighthouse.Backend.API.DTO
                 answer.Add(new OutlookReasonDto(nameof(NoForecastReason.TeamHasNoForecast), teams.Count, unitNames.NamesOf(teams)));
             }
 
-            if (withoutWorkItems > 0)
-            {
-                answer.Add(new OutlookReasonDto(nameof(NoForecastReason.ItemHasNoWorkItems), withoutWorkItems, []));
-            }
-
-            if (withoutChildren > 0)
-            {
-                answer.Add(new OutlookReasonDto(nameof(NoForecastReason.ItemHasNoChildren), withoutChildren, []));
-            }
+            answer.AddRange(ItemEntries(nameof(NoForecastReason.ItemHasNoWorkItems), distinct.OfType<NoForecastReason.ItemHasNoWorkItems>().Select(reason => reason.ItemId), levelOfItem));
+            answer.AddRange(ItemEntries(nameof(NoForecastReason.ItemHasNoChildren), distinct.OfType<NoForecastReason.ItemHasNoChildren>().Select(reason => reason.ItemId), levelOfItem));
 
             return answer;
         }
 
-        public static List<OutlookReasonDto> Of(CompletionOutlook outlook, UnitNames unitNames)
-            => Of(outlook is CompletionOutlook.NoForecastOutlook noForecast ? noForecast.Reasons : [], unitNames);
+        public static List<OutlookReasonDto> Of(CompletionOutlook outlook, UnitNames unitNames, IReadOnlyDictionary<int, int>? levelOfItem = null)
+            => Of(outlook is CompletionOutlook.NoForecastOutlook noForecast ? noForecast.Reasons : [], unitNames, levelOfItem);
+
+        private static IEnumerable<OutlookReasonDto> ItemEntries(string kind, IEnumerable<int> itemIds, IReadOnlyDictionary<int, int>? levelOfItem)
+            => itemIds
+                .GroupBy(itemId => levelOfItem is not null && levelOfItem.TryGetValue(itemId, out var level) ? (int?)level : null)
+                .OrderBy(sameLevel => sameLevel.Key)
+                .Select(sameLevel => new OutlookReasonDto(kind, sameLevel.Count(), [], sameLevel.Key));
     }
 }

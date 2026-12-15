@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+	type LevelItemWords,
 	type OutlookReasonWords,
 	outlookReasonLines,
 } from "./outlookReasonLines";
@@ -74,5 +75,31 @@ describe("outlookReasonLines", () => {
 				words,
 			),
 		).toHaveLength(2);
+	});
+
+	it("names the items of the level the reason is about and the items of the level below them", () => {
+		const epics = { itemSingular: "Epic", itemPlural: "Epics" };
+		const workItems = { itemSingular: "Work Item", itemPlural: "Work Items" };
+		const levelWords = (level: number): LevelItemWords | undefined =>
+			({
+				2: { ...epics, below: workItems },
+				3: { itemSingular: "Change", itemPlural: "Changes", below: epics },
+			})[level];
+
+		expect(
+			outlookReasonLines(
+				[
+					{ kind: "ItemHasNoWorkItems", count: 1, names: [], level: 2 },
+					{ kind: "ItemHasNoChildren", count: 2, names: [], level: 3 },
+					{ kind: "ItemHasNoChildren", count: 1, names: [], level: 2 },
+				],
+				words,
+				levelWords,
+			),
+		).toEqual([
+			"1 Epic has no Work Items.",
+			"2 Changes have no Epics.",
+			"1 Epic has no Work Items.",
+		]);
 	});
 });

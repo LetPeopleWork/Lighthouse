@@ -12,9 +12,27 @@ export interface OutlookReasonWords {
 const plural = (count: number, one: string, many: string): string =>
 	count === 1 ? one : many;
 
-const lineOf = (reason: IOutlookReason, words: OutlookReasonWords): string => {
-	const items = plural(reason.count, words.feature, words.features);
+/** The item words of a level and of the level right below it, as the organisation named them. */
+export interface LevelItemWords {
+	itemSingular: string;
+	itemPlural: string;
+	below?: { itemSingular: string; itemPlural: string };
+}
+
+const lineOf = (
+	reason: IOutlookReason,
+	words: OutlookReasonWords,
+	levelWords: (level: number) => LevelItemWords | undefined,
+): string => {
+	const named =
+		reason.level === null || reason.level === undefined
+			? undefined
+			: levelWords(reason.level);
+	const items = named
+		? plural(reason.count, named.itemSingular, named.itemPlural)
+		: plural(reason.count, words.feature, words.features);
 	const verb = plural(reason.count, "has", "have");
+	const itemsBelow = named?.below?.itemPlural;
 
 	switch (reason.kind) {
 		case "TeamHasNoForecast":
@@ -22,9 +40,11 @@ const lineOf = (reason: IOutlookReason, words: OutlookReasonWords): string => {
 				? cannotForecastReason(reason.names)
 				: `No throughput history for ${reason.count} ${plural(reason.count, words.team, words.teams)}.`;
 		case "ItemHasNoWorkItems":
-			return `${reason.count} ${items} ${verb} no ${words.workItems}.`;
+			return `${reason.count} ${items} ${verb} no ${itemsBelow ?? words.workItems}.`;
 		case "ItemHasNoChildren":
-			return `${reason.count} ${items} ${verb} no items below ${plural(reason.count, "it", "them")}.`;
+			return itemsBelow
+				? `${reason.count} ${items} ${verb} no ${itemsBelow}.`
+				: `${reason.count} ${items} ${verb} no items below ${plural(reason.count, "it", "them")}.`;
 	}
 };
 
@@ -32,4 +52,5 @@ const lineOf = (reason: IOutlookReason, words: OutlookReasonWords): string => {
 export const outlookReasonLines = (
 	reasons: IOutlookReason[],
 	words: OutlookReasonWords,
-): string[] => reasons.map((reason) => lineOf(reason, words));
+	levelWords: (level: number) => LevelItemWords | undefined = () => undefined,
+): string[] => reasons.map((reason) => lineOf(reason, words, levelWords));

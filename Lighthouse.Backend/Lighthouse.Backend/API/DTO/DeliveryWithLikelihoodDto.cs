@@ -87,7 +87,7 @@ namespace Lighthouse.Backend.API.DTO
                 Features = contents.Features.Select(f => f.Id).ToList(),
                 FeatureLikelihoods = featureLikelihoods,
                 TeamsWithoutForecast = unitNames.NamesOf(contents.LeafUnitsWithoutForecast()),
-                OutlookReasons = OutlookReasonDto.Of(contents.ReasonsWithoutForecast(), unitNames),
+                OutlookReasons = OutlookReasonDto.Of(contents.ReasonsWithoutForecast(), unitNames, Feature.LevelNumbersOf(contents.Features)),
                 HasSufficientData = metrics.HasSufficientData,
                 SelectionMode = delivery.SelectionMode,
                 SourceKey = delivery.SourceKey,

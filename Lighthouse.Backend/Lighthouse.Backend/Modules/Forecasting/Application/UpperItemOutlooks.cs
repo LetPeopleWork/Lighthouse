@@ -18,6 +18,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
             var forecasts = await itemForecasts.ForecastsOf([.. below.RightAboveTheTeams.Keys], ForecastParts.Completion);
             var leafOutlooks = below.RightAboveTheTeams.ToDictionary(item => item.Key, item => ItemOutlook.Of(item.Value, ItemForecast.Of(forecasts, item.Key)));
 
+            var levelOfItems = Feature.LevelNumbersOf([.. roots, .. below.Upper.Values, .. below.RightAboveTheTeams.Values]);
             var blended = new Dictionary<int, CompletionOutlook>();
             var answer = new Dictionary<int, UpperItemOutlook>();
             foreach (var rootId in roots.Select(root => root.Id))
@@ -25,7 +26,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
                 var outlook = BlendOf(rootId, below, leafOutlooks, blended, []);
                 var childIds = below.ChildrenOf.GetValueOrDefault(rootId) ?? [];
                 var doneBelow = childIds.Count(id => (below.Upper.GetValueOrDefault(id) ?? below.RightAboveTheTeams[id]).StateCategory == StateCategories.Done);
-                answer[rootId] = new UpperItemOutlook(outlook, OutlookDates.DatesOf(outlook, forecasts), childIds.Count, doneBelow);
+                answer[rootId] = new UpperItemOutlook(outlook, OutlookDates.DatesOf(outlook, forecasts), childIds.Count, doneBelow, levelOfItems);
             }
 
             return answer;
