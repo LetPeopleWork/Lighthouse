@@ -52,8 +52,8 @@ import { reportFailedNavigation } from "../../../utils/navigation";
 import ReportsTab from "../../Common/Reports/ReportsTab";
 import ReportView from "../../Common/Reports/ReportView";
 import PortfolioDeliveryView from "./PortfolioDeliveryView";
-import PortfolioForecastView from "./PortfolioForecastView";
 import PortfolioMetricsView from "./PortfolioMetricsView";
+import UpperUnitForecastView from "./UpperUnitForecastView";
 import UpperUnitUnavailable from "./UpperUnitUnavailable";
 
 const PORTFOLIO_VIEWS = [
@@ -470,7 +470,7 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 
 							<Grid size={{ xs: 12 }}>
 								{activeView === "features" && portfolio && (
-									<PortfolioForecastView portfolio={portfolio} />
+									<UpperUnitForecastView upperUnit={portfolio} />
 								)}
 
 								{activeView === "deliveries" && portfolio && (

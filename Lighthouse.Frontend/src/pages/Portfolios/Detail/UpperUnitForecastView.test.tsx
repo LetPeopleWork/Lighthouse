@@ -5,7 +5,7 @@ import { Portfolio } from "../../../models/Portfolio/Portfolio";
 import { Team } from "../../../models/Team/Team";
 import type { ITeamSettings } from "../../../models/Team/TeamSettings";
 import { createMockTeamSettings } from "../../../tests/TestDataProvider";
-import PortfolioForecastView from "./PortfolioForecastView";
+import UpperUnitForecastView from "./UpperUnitForecastView";
 
 vi.mock("./InvolvedTeamsList", () => ({
 	default: ({
@@ -44,7 +44,7 @@ vi.mock("../../Units/Detail/UpperUnitFeatureList", () => ({
 	),
 }));
 
-describe("PortfolioForecastView component", () => {
+describe("UpperUnitForecastView component", () => {
 	const mockTeam1: Team = (() => {
 		const team = new Team();
 		team.name = "Team A";
@@ -97,7 +97,7 @@ describe("PortfolioForecastView component", () => {
 	it("renders all components correctly", () => {
 		render(
 			<MemoryRouter>
-				<PortfolioForecastView portfolio={mockPortfolio} />
+				<UpperUnitForecastView upperUnit={mockPortfolio} />
 			</MemoryRouter>,
 		);
 
