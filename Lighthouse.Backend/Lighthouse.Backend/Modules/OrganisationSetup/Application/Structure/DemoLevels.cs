@@ -1,8 +1,7 @@
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 
-namespace Lighthouse.Backend.Platform.DemoData
+namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
 {
     /// <summary>Changes the levels through the same administration a System Admin uses, so the demo keeps every rule a level change keeps.</summary>
     public sealed class DemoLevels(IOrganisationStructureQuery structureQuery, ILevelAdministration levelAdministration, ILogger<DemoLevels> logger) : IDemoLevels
@@ -20,14 +19,14 @@ namespace Lighthouse.Backend.Platform.DemoData
             }
         }
 
-        public async Task<LevelId?> ALevelAboveTheOneRightAboveTheTeams(LevelNames names)
+        public async Task<LevelId?> ALevelAboveTheOneRightAboveTheTeams(NewLevelWords words)
         {
             if (await TopLevelAboveTheOneRightAboveTheTeams() is { } held)
             {
                 return held;
             }
 
-            var outcome = await levelAdministration.AddLevelOnTop(names);
+            var outcome = await levelAdministration.AddLevelOnTop(new LevelNames(words.UnitSingular, words.UnitPlural, words.ItemSingular, words.ItemPlural));
             if (outcome is not LevelWriteOutcome.Done)
             {
                 logger.LogInformation("The demo data loads without a level above the level right above the Teams: adding it answered {Outcome}.", outcome);

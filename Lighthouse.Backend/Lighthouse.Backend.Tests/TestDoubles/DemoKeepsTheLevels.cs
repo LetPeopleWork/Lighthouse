@@ -1,6 +1,5 @@
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
-using Lighthouse.Backend.Platform.DemoData;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 
 namespace Lighthouse.Backend.Tests.TestDoubles
 {
@@ -9,6 +8,6 @@ namespace Lighthouse.Backend.Tests.TestDoubles
     {
         public Task KeepOnlyTheTeamsAndTheLevelRightAboveThem() => Task.CompletedTask;
 
-        public Task<LevelId?> ALevelAboveTheOneRightAboveTheTeams(LevelNames names) => Task.FromResult<LevelId?>(null);
+        public Task<LevelId?> ALevelAboveTheOneRightAboveTheTeams(NewLevelWords words) => Task.FromResult<LevelId?>(null);
     }
 }

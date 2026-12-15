@@ -4,7 +4,6 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.Refinement.Application;
-using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Models.DemoData;
@@ -37,7 +36,7 @@ namespace Lighthouse.Backend.Platform.DemoData
 
         private const int DemoBurnupDays = 14;
 
-        private static readonly LevelNames TopLevelWords = new("Program", "Programs", "Objective", "Objectives");
+        private static readonly NewLevelWords TopLevelWords = new("Program", "Programs", "Objective", "Objectives");
 
         private static readonly int[] SnapshotPercentiles = [50, 70, 85, 95];
 

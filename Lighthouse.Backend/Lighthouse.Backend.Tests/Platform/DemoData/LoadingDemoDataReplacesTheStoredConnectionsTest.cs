@@ -2,6 +2,7 @@ using Lighthouse.Backend.Modules.Forecasting;
 using Lighthouse.Backend.Modules.WorkItems;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Factories;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Platform.DemoData;
