@@ -21,8 +21,7 @@ interface FeatureProgressIndicatorProps {
 
 // An item above the Teams holds no Work Items of its own: it shows how many of the items one level below it are done.
 const holdsItemsBelowOnly = (feature: IFeature): boolean =>
-	Object.keys(feature.totalWork ?? {}).length === 0 &&
-	((feature.progressTotal ?? 0) > 0 || feature.hasNoChildWorkItemsYet !== true);
+	Object.keys(feature.totalWork ?? {}).length === 0;
 
 const ItemsBelowProgress: React.FC<{
 	feature: IFeature;
