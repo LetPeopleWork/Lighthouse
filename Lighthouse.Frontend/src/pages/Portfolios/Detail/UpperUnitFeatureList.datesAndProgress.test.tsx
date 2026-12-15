@@ -56,6 +56,7 @@ const anItemAboveTheTeams = (
 		totalWork: {},
 		progressDone: done,
 		progressTotal: total,
+		hasNoChildWorkItemsYet: total === 0,
 		outlookReasons: reasons,
 		teamsWithoutForecast: [],
 		forecasts: [],
