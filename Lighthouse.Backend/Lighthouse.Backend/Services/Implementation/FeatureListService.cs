@@ -18,17 +18,17 @@ namespace Lighthouse.Backend.Services.Implementation
         FeatureListActiveWork activeWork,
         FeatureListOwners owners) : IFeatureListService
     {
-        public bool TeamExists(int teamId) => owners.TeamExists(teamId);
+        public bool TeamExists(int leafUnitId) => owners.TeamExists(leafUnitId);
 
-        public async Task<FeatureListRead> ForPortfolioAsync(ClaimsPrincipal user, int portfolioId, CancellationToken cancellationToken)
+        public async Task<FeatureListRead> ForPortfolioAsync(ClaimsPrincipal user, int upperUnitId, CancellationToken cancellationToken)
         {
-            var heldElsewhere = await HeldElsewhere(user, portfolioId, cancellationToken);
-            return await ListOf(user, reader.FeaturesOfPortfolio(portfolioId), heldElsewhere, portfolioId, cancellationToken);
+            var heldElsewhere = await HeldElsewhere(user, upperUnitId, cancellationToken);
+            return await ListOf(user, reader.FeaturesOfPortfolio(upperUnitId), heldElsewhere, upperUnitId, cancellationToken);
         }
 
-        public async Task<FeatureListRead> ForTeamAsync(ClaimsPrincipal user, int teamId, CancellationToken cancellationToken)
+        public async Task<FeatureListRead> ForTeamAsync(ClaimsPrincipal user, int leafUnitId, CancellationToken cancellationToken)
         {
-            return await ListOf(user, reader.FeaturesOfTeam(teamId), [], null, cancellationToken);
+            return await ListOf(user, reader.FeaturesOfTeam(leafUnitId), [], null, cancellationToken);
         }
 
         private async Task<FeatureListRead> ListOf(ClaimsPrincipal user, IReadOnlyList<Feature> held, IReadOnlyList<ItemHeldElsewhere> heldElsewhere, int? upperUnitId, CancellationToken cancellationToken)
@@ -84,9 +84,9 @@ namespace Lighthouse.Backend.Services.Implementation
                 .DistinctBy(parent => parent.ReferenceId, StringComparer.Ordinal)];
         }
 
-        private async Task<HashSet<int>> ReadableUpperUnitIds(ClaimsPrincipal user, IEnumerable<int> portfolioIds, CancellationToken cancellationToken)
+        private async Task<HashSet<int>> ReadableUpperUnitIds(ClaimsPrincipal user, IEnumerable<int> upperUnitIds, CancellationToken cancellationToken)
         {
-            var requested = portfolioIds.Distinct().ToArray();
+            var requested = upperUnitIds.Distinct().ToArray();
             var readable = await rbacAdministrationService.GetReadablePortfolioIdsAsync(user, requested, cancellationToken).ConfigureAwait(false);
 
             return readable is { } ? readable.ToHashSet() : requested.ToHashSet();
