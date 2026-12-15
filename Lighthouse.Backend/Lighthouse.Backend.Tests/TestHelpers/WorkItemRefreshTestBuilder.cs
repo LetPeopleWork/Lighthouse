@@ -184,7 +184,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                     ForecastsArrangedForTheFeatures.AnsweringFrom(() => featureRepository.GetAll()),
                     UnitsOfTheTeams.Of([]),
                     Mock.Of<ILogger<DependencyRefreshReporter>>(),
-                    new FeaturesHeldByThePortfolios(id => featureRepository.GetAll().Where(feature => feature.Portfolios.Exists(owner => owner.Id == id)))),
+                    new FeaturesHeldByTheUpperUnits(id => featureRepository.GetAll().Where(feature => feature.Portfolios.Exists(owner => owner.Id == id)))),
                 parts.FetchShapes);
         }
 

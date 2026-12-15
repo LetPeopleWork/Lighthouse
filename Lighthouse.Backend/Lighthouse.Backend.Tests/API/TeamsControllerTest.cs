@@ -854,7 +854,7 @@ namespace Lighthouse.Backend.Tests.API
                 new OwnerSettingRefusals(connectionReaderMock.Object, terminologyServiceMock.Object),
                 new Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam(id => Task.FromResult<Team?>(unitReaderMock.Object.AllTeams().FirstOrDefault(candidate => candidate.Id == id))),
                 fingerprintStoreMock.Object,
-                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => FeaturesHeldBy(id)),
+                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByTheUpperUnits(id => FeaturesHeldBy(id)),
                 featureWorkMock.Object,
                 new Lighthouse.Backend.Tests.TestDoubles.RefinementSettingsHeldInMemory()), null!, null!));
         }

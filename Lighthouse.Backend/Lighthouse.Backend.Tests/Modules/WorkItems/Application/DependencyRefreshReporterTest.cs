@@ -104,7 +104,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 new ForecastsArrangedForTheFeatures(arranged.Features),
                 UnitsOfTheTeams.Of([TheTeam]),
                 logger.Object,
-                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(_ => arranged.Features));
+                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByTheUpperUnits(_ => arranged.Features));
 
             await reporter.ReportOn(arranged.Portfolio);
         }

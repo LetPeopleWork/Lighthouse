@@ -415,7 +415,7 @@ namespace Lighthouse.Backend.Tests.API
                 TestToday.Clock,
                 Mock.Of<IDeliverySourceResolver>(),
                 ContentsOfADelivery.ReadFrom(() => []),
-                new FeaturesHeldByThePortfolios(_ => []).AsTrackedRepository(),
+                new FeaturesHeldByTheUpperUnits(_ => []).AsTrackedRepository(),
                 Mock.Of<IConnectionReader>());
         }
 

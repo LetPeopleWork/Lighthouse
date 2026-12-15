@@ -50,7 +50,7 @@ namespace Lighthouse.Backend.Tests.API
                 Mock.Of<Lighthouse.Backend.Modules.WorkItems.Contracts.IBlockedItemService>(),
                 TestToday.Clock,
                 new ForecastsArrangedForTheFeatures(),
-                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => FeaturesHeldBy(id)),
+                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByTheUpperUnits(id => FeaturesHeldBy(id)),
                 TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock));
         }
 

@@ -1310,7 +1310,7 @@ namespace Lighthouse.Backend.Tests.API
             return new TeamController(new UnitController(new LeafUnitEndpoints(
                 unitReaderMock.Object, connectionReaderMock.Object, unitStoreMock.Object, portfolioRepositoryMock.Object, workItemRepoMock.Object, unitSettingsMock.Object, blackoutPeriodServiceMock.Object, unitLifecycleMock.Object, rbacAdministrationServiceMock.Object, forecastFilterRuleServiceMock.Object, blockedItemServiceMock.Object, licenseServiceMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), new OwnerSettingRefusals(connectionReaderMock.Object, terminologyServiceMock.Object),
                 new Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam(async id => unitReaderMock.Object.FindTeam(id) ?? (await unitSettingsMock.Object.ReadTeamSettings(id, CancellationToken.None) is TeamSettingsView.Found found ? found.Team : null)),
-                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => FeaturesHeldBy(id)),
+                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByTheUpperUnits(id => FeaturesHeldBy(id)),
                 refinementSettings), null!, unitReaderMock.Object, null!, null!, null!));
         }
     }

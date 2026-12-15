@@ -118,7 +118,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             SetupServiceProviderMock(new Mock<IDeliveryRepository>().Object);
             SetupServiceProviderMock(new Mock<IDeliveryRuleService>().Object);
             SetupServiceProviderMock(new Mock<IDeliverySourceSyncService>().Object);
-            SetupServiceProviderMock<IFeatureListReader>(new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(_ => []));
+            SetupServiceProviderMock<IFeatureListReader>(new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByTheUpperUnits(_ => []));
             var portfolioRepositoryMock = new Mock<IPortfolioRepository>();
             portfolioRepositoryMock.Setup(x => x.FeatureCountOf(It.IsAny<int>())).Returns(0);
             SetupServiceProviderMock(portfolioRepositoryMock.Object);

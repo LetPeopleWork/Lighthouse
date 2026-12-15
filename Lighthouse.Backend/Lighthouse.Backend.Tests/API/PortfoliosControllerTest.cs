@@ -572,7 +572,7 @@ namespace Lighthouse.Backend.Tests.API
                 blockedItemServiceMock.Object,
                 fingerprintStoreMock.Object,
                 defaultSizeGuessStoreMock.Object,
-                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => FeaturesHeldBy(id))
+                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByTheUpperUnits(id => FeaturesHeldBy(id))
             ), null!));
         }
 

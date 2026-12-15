@@ -84,7 +84,7 @@ namespace Lighthouse.Backend.Tests.API
                 TestToday.Clock,
                 Mock.Of<IDeliverySourceResolver>(),
                 ContentsOfADelivery.ReadFrom(() => deliveriesShown),
-                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(_ => []).AsTrackedRepository(),
+                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByTheUpperUnits(_ => []).AsTrackedRepository(),
                 TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReader));
         }
 

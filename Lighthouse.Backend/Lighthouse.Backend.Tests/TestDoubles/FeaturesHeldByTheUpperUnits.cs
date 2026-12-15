@@ -5,10 +5,10 @@ using Moq;
 namespace Lighthouse.Backend.Tests.TestDoubles
 {
     /// <summary>
-    /// Answers the list reads from the Features a test arranged on its Portfolios, so a controller test names
-    /// its Features where it builds the Portfolio and the reader finds them there.
+    /// Answers the list reads from the Features a test arranged on its upper units, so a controller test names
+    /// its Features where it builds the upper unit and the reader finds them there.
     /// </summary>
-    public sealed class FeaturesHeldByThePortfolios(Func<int, IEnumerable<Feature>> featuresOf) : IFeatureListReader
+    public sealed class FeaturesHeldByTheUpperUnits(Func<int, IEnumerable<Feature>> featuresOf) : IFeatureListReader
     {
         public IReadOnlyList<Feature> FeaturesOfPortfolio(int portfolioId) => [.. featuresOf(portfolioId)];
 
@@ -21,8 +21,8 @@ namespace Lighthouse.Backend.Tests.TestDoubles
         public IFeatureRepository AsTrackedRepository()
         {
             var repository = new Mock<IFeatureRepository>();
-            repository.Setup(r => r.EveryFeatureOfPortfolio(It.IsAny<int>())).Returns((int portfolioId) => FeaturesOfPortfolio(portfolioId));
-            repository.Setup(r => r.EveryFeatureClaimedBy(It.IsAny<int>())).Returns((int portfolioId) => FeaturesOfPortfolio(portfolioId));
+            repository.Setup(r => r.EveryFeatureOfPortfolio(It.IsAny<int>())).Returns((int upperUnitId) => FeaturesOfPortfolio(upperUnitId));
+            repository.Setup(r => r.EveryFeatureClaimedBy(It.IsAny<int>())).Returns((int upperUnitId) => FeaturesOfPortfolio(upperUnitId));
             repository.Setup(r => r.FeaturesWithIds(It.IsAny<IReadOnlyCollection<int>>())).Returns([]);
             return repository.Object;
         }

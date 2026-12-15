@@ -388,7 +388,7 @@ namespace Lighthouse.Backend.Tests.API
                 TestToday.Clock,
                 deliverySourceResolver.Object,
                 ContentsOfADelivery.ReadFrom(() => []),
-                new FeaturesHeldByThePortfolios(_ => []).AsTrackedRepository(),
+                new FeaturesHeldByTheUpperUnits(_ => []).AsTrackedRepository(),
                 connections.Object);
         }
 

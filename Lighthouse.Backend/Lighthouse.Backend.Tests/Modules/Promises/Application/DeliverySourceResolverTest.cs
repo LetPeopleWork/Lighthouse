@@ -52,7 +52,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             providerMock = new Mock<IDeliverySourceProvider>();
             arranged.Clear();
 
-            subject = new DeliverySourceResolver(connectorFactoryMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => FeaturesHeldBy(id)).AsTrackedRepository());
+            subject = new DeliverySourceResolver(connectorFactoryMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByTheUpperUnits(id => FeaturesHeldBy(id)).AsTrackedRepository());
         }
 
         [Test]

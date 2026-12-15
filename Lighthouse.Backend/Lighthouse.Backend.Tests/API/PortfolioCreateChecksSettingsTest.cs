@@ -96,7 +96,7 @@ namespace Lighthouse.Backend.Tests.API
             services.AddSingleton(Mock.Of<IForecastInputFingerprintStore>());
             services.AddSingleton(Mock.Of<ITerminologyService>());
             services.AddSingleton<ILighthouseClock>(new FakeLighthouseClock(TestToday.FrozenNow));
-            services.AddSingleton<IFeatureListReader>(new FeaturesHeldByThePortfolios(_ => []));
+            services.AddSingleton<IFeatureListReader>(new FeaturesHeldByTheUpperUnits(_ => []));
             services.AddSingleton<OwnerSettingRefusals>();
 
             using var provider = services.BuildServiceProvider();
