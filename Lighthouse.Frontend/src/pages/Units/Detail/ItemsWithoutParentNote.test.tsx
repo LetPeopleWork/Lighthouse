@@ -2,29 +2,14 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import type React from "react";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("../../../services/TerminologyContext", async () => {
-	const actual = await vi.importActual<
-		typeof import("../../../services/TerminologyContext")
-	>("../../../services/TerminologyContext");
-	const tenantsWords: Record<string, string> = {
-		feature: "Change",
-		features: "Changes",
-		portfolio: "Program",
-		portfolios: "Programs",
-	};
-	return {
-		...actual,
-		useTerminology: () => ({
-			getTerm: (key: string) => tenantsWords[key] ?? key,
-		}),
-	};
-});
-
 type NoteProps = {
+	words?: { items: string; unit: string };
 	count: number | null | undefined;
 	look: "loading" | "ready" | "error";
 	onRetry: () => void;
 };
+
+const TENANTS_WORDS = { items: "Changes", unit: "Program" };
 
 // The note is looked up when a test runs, so a missing component fails that test with a reason instead of failing
 // the whole file before any test has run.
@@ -41,7 +26,7 @@ async function renderTheNote(props: NoteProps) {
 		Note,
 		"ItemsWithoutParentNote exports no component: an upper unit's page cannot say how many items have no parent.",
 	).toBeDefined();
-	return render(Note ? <Note {...props} /> : <div />);
+	return render(Note ? <Note words={TENANTS_WORDS} {...props} /> : <div />);
 }
 
 describe("The note on an upper unit's page about items without a parent on the next level up", () => {
@@ -51,6 +36,20 @@ describe("The note on an upper unit's page about items without a parent on the n
 		expect(
 			screen.queryByText(/3 Changes have no parent on the next level/),
 			"The note must say that 3 Changes have no parent on the next level up, in the tenant's own word for the items.",
+		).toBeInTheDocument();
+	});
+
+	it("says it in the words of the unit's own level, whichever level that is", async () => {
+		await renderTheNote({
+			words: { items: "Objectives", unit: "Strategy" },
+			count: 2,
+			look: "ready",
+			onRetry: vi.fn(),
+		});
+
+		expect(
+			screen.queryByText(/2 Objectives have no parent on the next level up/),
+			"On a level whose items are Objectives the note must count Objectives, not the items of the level right above the Teams.",
 		).toBeInTheDocument();
 	});
 

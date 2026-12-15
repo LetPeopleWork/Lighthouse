@@ -14,6 +14,7 @@ import FeatureProgressIndicator from "../../../components/Common/FeatureListData
 import { useFeatureChildItems } from "../../../components/Common/FeatureListDataGrid/useFeatureChildItems";
 import WorkItemsDialog from "../../../components/Common/WorkItemsDialog/WorkItemsDialog";
 import { useFeatureList } from "../../../hooks/useFeatureList";
+import { useLevels } from "../../../hooks/useLevels";
 import type { IFeature } from "../../../models/Feature";
 import type { IUpperUnit } from "../../../models/Portfolio/Portfolio";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
@@ -22,15 +23,19 @@ import { getWorkItemName } from "../../../utils/featureName";
 import { fireAndForget } from "../../../utils/fireAndForget";
 import ItemsHeldElsewhereNote from "./ItemsHeldElsewhereNote";
 import ItemsWithoutParentNote from "./ItemsWithoutParentNote";
+import { noteWordsOf } from "./levelNoteWords";
 
 const NO_FEATURES: IFeature[] = [];
 
 interface UpperUnitFeatureListProps {
 	upperUnit: IUpperUnit;
+	/** The level the unit sits on, whose words the notes use; without it they use the Feature and Portfolio terms. */
+	unitLevel?: number;
 }
 
 const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 	upperUnit,
+	unitLevel,
 }) => {
 	const featureList = useFeatureList({ kind: "portfolio", id: upperUnit.id });
 	const features = featureList.data?.features ?? NO_FEATURES;
@@ -41,6 +46,11 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 	const featureTerm = getTerm(TERMINOLOGY_KEYS.FEATURE);
 	const featuresTerm = getTerm(TERMINOLOGY_KEYS.FEATURES);
 	const upperUnitTerm = getTerm(TERMINOLOGY_KEYS.PORTFOLIO);
+	const levels = useLevels();
+	const noteWords = noteWordsOf(levels.answer, unitLevel, {
+		items: featuresTerm,
+		unit: upperUnitTerm,
+	});
 
 	const {
 		selectedFeature,
@@ -97,11 +107,13 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 	return (
 		<>
 			<ItemsHeldElsewhereNote
+				words={noteWords}
 				items={featureList.data?.heldElsewhere}
 				look={featureList.look}
 				onRetry={() => fireAndForget(featureList.refetch())}
 			/>
 			<ItemsWithoutParentNote
+				words={noteWords}
 				count={featureList.data?.withoutParent}
 				look={featureList.look}
 				onRetry={() => fireAndForget(featureList.refetch())}

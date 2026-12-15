@@ -470,7 +470,10 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 
 							<Grid size={{ xs: 12 }}>
 								{activeView === "features" && portfolio && (
-									<UpperUnitForecastView upperUnit={portfolio} />
+									<UpperUnitForecastView
+										upperUnit={portfolio}
+										unitLevel={unitLevel}
+									/>
 								)}
 
 								{activeView === "deliveries" && portfolio && (

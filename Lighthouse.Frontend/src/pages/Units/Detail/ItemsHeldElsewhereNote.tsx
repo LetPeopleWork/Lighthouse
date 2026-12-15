@@ -5,12 +5,12 @@ import Typography from "@mui/material/Typography";
 import type React from "react";
 import type { FeatureListLook } from "../../../hooks/useFeatureList";
 import type { IItemHeldElsewhere } from "../../../models/FeatureList";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import { useTerminology } from "../../../services/TerminologyContext";
+import type { NoteWords } from "./levelNoteWords";
 
 const NO_ACCESS = "(no access)";
 
 interface ItemsHeldElsewhereNoteProps {
+	words: NoteWords;
 	items: IItemHeldElsewhere[] | undefined;
 	look: FeatureListLook;
 	onRetry: () => void;
@@ -36,12 +36,11 @@ export const byHolder = (
  * list. While the list loads it shows nothing, so it never says zero.
  */
 const ItemsHeldElsewhereNote: React.FC<ItemsHeldElsewhereNoteProps> = ({
+	words,
 	items,
 	look,
 	onRetry,
 }) => {
-	const { getTerm } = useTerminology();
-
 	if (look === "error") {
 		return (
 			<Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
@@ -65,7 +64,7 @@ const ItemsHeldElsewhereNote: React.FC<ItemsHeldElsewhereNoteProps> = ({
 
 	return (
 		<Alert severity="info" sx={{ mb: 1 }}>
-			{`${items.length} ${getTerm(TERMINOLOGY_KEYS.FEATURES)} your query returns belong to another ${getTerm(TERMINOLOGY_KEYS.PORTFOLIO)}.`}
+			{`${items.length} ${words.items} your query returns belong to another ${words.unit}.`}
 			{byHolder(items).map(({ holder, referenceIds }) => (
 				<Box component="span" key={holder} sx={{ ml: 3 }}>
 					{`${referenceIds.join(", ")} -> ${holder}`}

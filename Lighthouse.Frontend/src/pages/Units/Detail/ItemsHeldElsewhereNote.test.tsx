@@ -2,29 +2,16 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import type React from "react";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("../../../services/TerminologyContext", async () => {
-	const actual = await vi.importActual<
-		typeof import("../../../services/TerminologyContext")
-	>("../../../services/TerminologyContext");
-	const seeded: Record<string, string> = {
-		feature: "Feature",
-		features: "Features",
-		portfolio: "Portfolio",
-		portfolios: "Portfolios",
-	};
-	return {
-		...actual,
-		useTerminology: () => ({ getTerm: (key: string) => seeded[key] ?? key }),
-	};
-});
-
 type HeldElsewhere = { referenceId: string; holderName: string | null };
 
 type NoteProps = {
+	words?: { items: string; unit: string };
 	items: HeldElsewhere[] | undefined;
 	look: "loading" | "ready" | "error";
 	onRetry: () => void;
 };
+
+const SEEDED_WORDS = { items: "Features", unit: "Portfolio" };
 
 // The note is looked up when a test runs, so a missing component fails that test with a reason instead of failing
 // the whole file before any test has run.
@@ -41,7 +28,7 @@ async function renderTheNote(props: NoteProps) {
 		Note,
 		"ItemsHeldElsewhereNote exports no component: the upper unit's Features tab has nothing to say which items another unit holds.",
 	).toBeDefined();
-	return render(Note ? <Note {...props} /> : <div />);
+	return render(Note ? <Note words={SEEDED_WORDS} {...props} /> : <div />);
 }
 
 const threeHeldElsewhere: HeldElsewhere[] = [
@@ -64,6 +51,22 @@ describe("The note on an upper unit's Features tab about items another unit hold
 		);
 		expect(text).toMatch(/EP-12, EP-19\s*->\s*Payments/);
 		expect(text).toMatch(/EP-40\s*->\s*\(no access\)/);
+	});
+
+	it("says it in the words of the unit's own level, whichever level that is", async () => {
+		await renderTheNote({
+			words: { items: "Objectives", unit: "Program" },
+			items: [{ referenceId: "OD-1", holderName: "Program Odyssey" }],
+			look: "ready",
+			onRetry: vi.fn(),
+		});
+
+		expect(
+			screen.queryByText(
+				/1 Objectives your query returns belong to another Program/,
+			),
+			"On a level of Programs holding Objectives the note must use those words, not the Feature and Portfolio terms.",
+		).toBeInTheDocument();
 	});
 
 	it("shows nothing while the list is on its way, never a count of zero", async () => {

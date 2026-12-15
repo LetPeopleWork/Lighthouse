@@ -4,10 +4,10 @@ import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import type React from "react";
 import type { FeatureListLook } from "../../../hooks/useFeatureList";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import { useTerminology } from "../../../services/TerminologyContext";
+import type { NoteWords } from "./levelNoteWords";
 
 interface ItemsWithoutParentNoteProps {
+	words: NoteWords;
 	/** How many of the unit's items have no parent on the next level up; absent for a unit with no level above. */
 	count: number | null | undefined;
 	look: FeatureListLook;
@@ -19,12 +19,11 @@ interface ItemsWithoutParentNoteProps {
  * list loads, so it never says zero, and one line with a Retry when the list cannot be loaded.
  */
 const ItemsWithoutParentNote: React.FC<ItemsWithoutParentNoteProps> = ({
+	words,
 	count,
 	look,
 	onRetry,
 }) => {
-	const { getTerm } = useTerminology();
-
 	if (look === "error") {
 		return (
 			<Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
@@ -48,7 +47,7 @@ const ItemsWithoutParentNote: React.FC<ItemsWithoutParentNoteProps> = ({
 
 	return (
 		<Alert severity="info" sx={{ mb: 1 }}>
-			{`${count} ${getTerm(TERMINOLOGY_KEYS.FEATURES)} have no parent on the next level up.`}
+			{`${count} ${words.items} have no parent on the next level up.`}
 		</Alert>
 	);
 };
