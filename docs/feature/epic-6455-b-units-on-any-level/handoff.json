@@ -1041,8 +1041,8 @@
 "B": 4,
 "C": 1,
 "D": 7,
-"E": 9,
-"F": 907,
+"E": 10,
+"F": 909,
 "K": 7,
 "L": 9,
 "N": 54,
@@ -4530,6 +4530,14 @@
 "P9"
 ],
 "text": "F484"
+},
+{
+"id": "E10",
+"lacuna": "F909",
+"promises": [
+"P9"
+],
+"text": "F908"
 }
 ]
 },
@@ -5315,6 +5323,8 @@
 "F905": "drop items one at a time",
 "F906": "Plain filter over the same items against the held set",
 "F907": "an item whose parent sits on the wrong level, or has none, is missing from the count",
+"F908": "While the count of a unit's items with no parent on the next level up is loading, the page shows nothing in its place; when the count cannot be loaded, the page shows one line with a Retry.",
+"F909": "A check of one slow or failing load may not see a stale earlier count still showing, a count that appears before its load ends, or the Retry line bringing the count back.",
 "F91": "order and grouping of a list of outlooks",
 "F92": "A blend that keeps the first forecast or merges reasons by size",
 "F93": "Blend never loses a reason and any reason wins",

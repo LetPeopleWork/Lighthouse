@@ -2312,6 +2312,26 @@ None.
 
 None.
 
+#### E10
+
+##### Promises
+
+P9
+
+```text
+While the count of a unit's items with no parent on the next level up is loading, the page shows nothing in its place; when the count cannot be loaded, the page shows one line with a Retry.
+```
+
+```text
+A check of one slow or failing load may not see a stale earlier count still showing, a count that appears before its load ends, or the Retry line bringing the count back.
+```
+
+None.
+
+None.
+
+None.
+
 ### Waivers
 
 None.
