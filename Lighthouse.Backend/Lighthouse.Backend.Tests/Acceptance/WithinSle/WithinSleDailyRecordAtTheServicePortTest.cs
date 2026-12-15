@@ -619,6 +619,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WithinSle
                 services.AddScoped<PortfolioRepository>();
                 services.AddScoped<IPortfolioRepository>(provider => provider.GetRequiredService<PortfolioRepository>());
                 services.AddScoped<IRepository<Portfolio>>(provider => provider.GetRequiredService<PortfolioRepository>());
+                Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddScoped(services, _ => (Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery)new Lighthouse.Backend.Tests.TestDoubles.StructureNotBuilt());
                 services.AddScoped<IUnitReader, UnitReader>();
                 services.AddScoped<IFeatureRepository, FeatureRepository>();
                 services.AddScoped<IFeatureOrdering, FeatureOrdering>();

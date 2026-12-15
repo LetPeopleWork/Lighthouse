@@ -291,7 +291,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
                 new NothingWaitsForAnything(),
                 new ForecastSimulation(new DrawsAfreshEveryTime(), ForecastSimulationLimits.Default),
                 TimeProvider.System,
-                new UnitReader(new TeamRepository(context, Mock.Of<ILogger<TeamRepository>>()), UnitRepositoryDoubles.Portfolios().Object));
+                new UnitReader(new TeamRepository(context, Mock.Of<ILogger<TeamRepository>>()), UnitRepositoryDoubles.Portfolios().Object, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()));
         }
 
         private static IBlackoutPeriodService NoBlackoutPeriods()

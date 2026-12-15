@@ -115,6 +115,8 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             services.AddSingleton(new Moq.Mock<IWorkTrackingConnectorFactory>().Object);
             services.AddSingleton(new Moq.Mock<IConnectionSaveService>().Object);
 
+            Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddScoped(services, _ => (Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery)new Lighthouse.Backend.Tests.TestDoubles.StructureNotBuilt());
+
             services.AddScoped<IUnitReader, UnitReader>();
             services.AddScoped<IUnitStore, UnitStore>();
         }

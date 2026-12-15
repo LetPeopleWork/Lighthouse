@@ -158,7 +158,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 new NothingWaitsForAnything(),
                 new ForecastSimulation(new DrawsTheSameNumberEveryTime(), ForecastSimulationLimits.Default),
                 TimeProvider.System,
-                new UnitReader(new TeamRepository(context, NullLogger<TeamRepository>.Instance), UnitRepositoryDoubles.Portfolios().Object));
+                new UnitReader(new TeamRepository(context, NullLogger<TeamRepository>.Instance), UnitRepositoryDoubles.Portfolios().Object, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()));
         }
 
         private static Feature AFeature(string referenceId, string order, params (Team Team, int Remaining)[] work)

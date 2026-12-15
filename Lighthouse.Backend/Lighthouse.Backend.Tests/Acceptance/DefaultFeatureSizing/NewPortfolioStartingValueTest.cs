@@ -226,13 +226,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing
                 var teams = new TeamRepository(context, NullLogger<TeamRepository>.Instance);
                 var controller = new PortfoliosController(new UnitsController(null!, new UpperUnitCollectionEndpoints(
                     portfolios,
-                    new UnitReader(teams, portfolios),
+                    new UnitReader(teams, portfolios, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()),
                     Mock.Of<IUnitRefresh>(),
                     Mock.Of<IWorkTrackingConnectorFactory>(),
                     connections,
                     Mock.Of<IRbacAdministrationService>(),
                     FeatureOrderingTestHelper.FollowingTheTracker(),
-                    new UnitLifecycleService(new UnitReader(teams, portfolios), new UnitStore(teams, portfolios), new FeatureWorkReader(context), Mock.Of<IUpdateQueueService>(), Mock.Of<IDomainEventDispatcher>(), Mock.Of<IUnitItemTypes>()),
+                    new UnitLifecycleService(new UnitReader(teams, portfolios, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()), new UnitStore(teams, portfolios), new FeatureWorkReader(context), Mock.Of<IUpdateQueueService>(), Mock.Of<IDomainEventDispatcher>(), Mock.Of<IUnitItemTypes>()),
                     Mock.Of<IUnitItemTypes>(),
                     new FakeLighthouseClock(TestToday.FrozenNow),
                     new OwnerSettingRefusals(connections, Mock.Of<ITerminologyService>()),

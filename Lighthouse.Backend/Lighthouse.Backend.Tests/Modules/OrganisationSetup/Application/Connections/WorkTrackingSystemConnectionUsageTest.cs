@@ -159,7 +159,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
 
         private WorkTrackingSystemConnectionUsage CreateSubject()
         {
-            return new WorkTrackingSystemConnectionUsage(new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object));
+            return new WorkTrackingSystemConnectionUsage(new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()));
         }
     }
 }

@@ -235,7 +235,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 new NothingWaitsForAnything(),
                 new ForecastSimulation(new CountedDrawStream(RunsInTenThatFinish), FourHundredRunsOnFourCores),
                 TimeProvider.System,
-                new UnitReader(new TeamRepository(context, NullLogger<TeamRepository>.Instance), UnitRepositoryDoubles.Portfolios().Object));
+                new UnitReader(new TeamRepository(context, NullLogger<TeamRepository>.Instance), UnitRepositoryDoubles.Portfolios().Object, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()));
         }
 
         private static ServiceProvider BuildProvider(Action<DbContextOptionsBuilder> useDatabase)

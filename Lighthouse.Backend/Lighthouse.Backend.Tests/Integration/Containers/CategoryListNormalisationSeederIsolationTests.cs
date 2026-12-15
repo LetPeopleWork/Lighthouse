@@ -76,7 +76,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                     var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
                     var teamRepository = new TeamRepository(context, NullLogger<TeamRepository>.Instance);
                     var portfolioRepository = new PortfolioRepository(context, NullLogger<PortfolioRepository>.Instance);
-                    await new CategoryListNormalisationSeeder(new UnitReader(teamRepository, portfolioRepository), new UnitStore(teamRepository, portfolioRepository), log).Seed();
+                    await new CategoryListNormalisationSeeder(new UnitReader(teamRepository, portfolioRepository, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()), new UnitStore(teamRepository, portfolioRepository), log).Seed();
                 }
 
                 using var readScope = provider.CreateScope();

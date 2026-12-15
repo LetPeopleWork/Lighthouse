@@ -219,7 +219,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 return shared;
             }
 
-            var unitReader = new UnitReader(UnitRepositoryDoubles.TeamsReadFrom(teamRepository), UnitRepositoryDoubles.PortfoliosReadFrom(storedPortfolios));
+            var unitReader = new UnitReader(UnitRepositoryDoubles.TeamsReadFrom(teamRepository), UnitRepositoryDoubles.PortfoliosReadFrom(storedPortfolios), Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>());
             var cancellationContext = new UpdateCancellationContext();
 
             shared = new SharedParts(

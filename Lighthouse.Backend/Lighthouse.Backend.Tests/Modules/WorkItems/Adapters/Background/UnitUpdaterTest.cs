@@ -51,7 +51,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Background
             freshness.Setup(x => x.UntilTheNextCheck(It.IsAny<CancellationToken>())).ReturnsAsync(TimeSpan.FromMinutes(60));
 
             var services = new Mock<IServiceProvider>();
-            services.Setup(x => x.GetService(typeof(IUnitReader))).Returns(new UnitReader(teams.Object, portfolios.Object));
+            services.Setup(x => x.GetService(typeof(IUnitReader))).Returns(new UnitReader(teams.Object, portfolios.Object, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()));
             services.Setup(x => x.GetService(typeof(IDataFreshnessPolicy))).Returns(freshness.Object);
 
             var scope = new Mock<IServiceScope>();

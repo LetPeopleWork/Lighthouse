@@ -4,8 +4,24 @@ using Lighthouse.Backend.Services.Implementation.Repositories;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
 {
-    public sealed class UnitReader(TeamRepository teams, PortfolioRepository portfolios) : IUnitReader
+    public sealed class UnitReader(TeamRepository teams, PortfolioRepository portfolios, IOrganisationStructureQuery structureQuery) : IUnitReader
     {
+        private readonly IOrganisationStructureQuery structureQuery = structureQuery ?? throw new ArgumentNullException(nameof(structureQuery), "A unit reader asks the structure for the level above a unit, so it is built with the structure query. Register IOrganisationStructureQuery next to it.");
+
+        public async Task<LevelAboveUnit> LevelAboveUnit(int upperUnitId, CancellationToken cancellationToken)
+        {
+            if (portfolios.GetById(upperUnitId) is not { } unit)
+            {
+                return new Contracts.LevelAboveUnit.UnitNotFound();
+            }
+
+            var structure = await structureQuery.Structure(cancellationToken);
+
+            return structure.LevelAbove(LevelId.Of(unit)) is { } above
+                ? new Contracts.LevelAboveUnit.Level(above)
+                : new Contracts.LevelAboveUnit.NoLevelAbove();
+        }
+
         public Team? FindTeam(int teamId) => teams.GetById(teamId);
 
         public Portfolio? FindPortfolio(int portfolioId) => portfolios.GetById(portfolioId);

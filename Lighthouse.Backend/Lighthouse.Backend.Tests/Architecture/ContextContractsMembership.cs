@@ -122,6 +122,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             InPlace("IUnitRefresh", "WorkItems", ContractAdmission.Seed),
             InPlace("UnitNameAndCutoff", "OrganisationSetup", ContractAdmission.Seed),
             InPlace("UnitNames", "OrganisationSetup", ContractAdmission.Closure),
+            InPlace("LevelAboveUnit", "OrganisationSetup", ContractAdmission.Closure),
             InPlace("UnitOwnedFields", "OrganisationSetup", ContractAdmission.Closure),
             InPlace("Throughput", "FlowMetrics", ContractAdmission.Closure),
             InPlace("FilteredThroughput", "FlowMetrics", ContractAdmission.Seed),

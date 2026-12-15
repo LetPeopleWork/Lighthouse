@@ -501,6 +501,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             services.AddScoped<TeamRepository>();
 
             services.AddScoped<IRepository<Team>>(provider => provider.GetRequiredService<TeamRepository>());
+            Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddScoped(services, _ => (Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery)new Lighthouse.Backend.Tests.TestDoubles.StructureNotBuilt());
             services.AddScoped<IUnitReader, UnitReader>();
             services.AddScoped<IUnitStore, UnitStore>();
             services.AddScoped<PortfolioRepository>();

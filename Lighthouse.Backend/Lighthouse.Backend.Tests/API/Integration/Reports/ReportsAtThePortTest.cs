@@ -386,6 +386,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             services.AddScoped<IReportReader>(provider => provider.GetRequiredService<ReportRepository>());
             services.AddScoped<IReportWriter>(provider => provider.GetRequiredService<ReportRepository>());
             services.AddScoped<IReportOwnerLookup, ReportOwnerLookup>();
+            Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddScoped(services, _ => (Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery)new Lighthouse.Backend.Tests.TestDoubles.StructureNotBuilt());
             services.AddScoped<IUnitReader, UnitReader>();
             services.AddScoped<TeamReportMetricSeries>();
             services.AddScoped<PortfolioReportMetricSeries>();

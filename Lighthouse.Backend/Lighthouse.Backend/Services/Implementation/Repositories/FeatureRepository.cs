@@ -12,12 +12,9 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
     {
         private readonly IFeatureOrdering featureOrdering;
 
-        private readonly IOrganisationStructureQuery? structureQuery;
-
-        public FeatureRepository(LighthouseAppContext context, IFeatureOrdering featureOrdering, ILogger<FeatureRepository> logger, IOrganisationStructureQuery? structureQuery = null) : base(context, (context) => context.Features, logger)
+        public FeatureRepository(LighthouseAppContext context, IFeatureOrdering featureOrdering, ILogger<FeatureRepository> logger) : base(context, (context) => context.Features, logger)
         {
             this.featureOrdering = featureOrdering;
-            this.structureQuery = structureQuery;
         }
 
         public override IEnumerable<Feature> GetAll()
@@ -166,30 +163,15 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
                 .Select(parent => new FeatureParent(parent.ReferenceId, parent.Name, parent.Url ?? string.Empty, parent.PortfolioIds))];
         }
 
-        public async Task<IReadOnlyCollection<string>?> ReferencesHeldOnTheLevelAbove(int upperUnitId, IReadOnlyCollection<string> references, CancellationToken cancellationToken)
+        public async Task<IReadOnlyCollection<string>> ReferencesHeldOn(LevelId level, IReadOnlyCollection<string> references, CancellationToken cancellationToken)
         {
-            var unitLevel = await Context.Portfolios.AsNoTracking()
-                .Where(unit => unit.Id == upperUnitId)
-                .Select(unit => (int?)unit.LevelId)
-                .FirstOrDefaultAsync(cancellationToken);
-            if (unitLevel is not { } level)
-            {
-                return null;
-            }
-
-            var structure = await StructureRead.Of(structureQuery, cancellationToken);
-            if (structure.LevelAbove(new LevelId(level)) is not { } above)
-            {
-                return null;
-            }
-
             if (references.Count == 0)
             {
                 return [];
             }
 
             return await Context.Features.AsNoTracking()
-                .Where(feature => references.Contains(feature.ReferenceId) && feature.Portfolios.Any(unit => unit.LevelId == above.Id))
+                .Where(feature => references.Contains(feature.ReferenceId) && feature.Portfolios.Any(unit => unit.LevelId == level.Id))
                 .Select(feature => feature.ReferenceId)
                 .Distinct()
                 .ToListAsync(cancellationToken);

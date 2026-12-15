@@ -22,7 +22,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
             portfolios.Setup(repository => repository.GetAll()).Returns([new Portfolio { Id = 9, Name = "Programme", WorkTrackingSystemConnectionId = 4 }]);
         }
 
-        private UnitDirectory Subject() => new(new UnitReader(teams.Object, portfolios.Object));
+        private UnitDirectory Subject() => new(new UnitReader(teams.Object, portfolios.Object, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()));
 
         [Test]
         public async Task The_Team_level_lists_the_Teams_by_number()

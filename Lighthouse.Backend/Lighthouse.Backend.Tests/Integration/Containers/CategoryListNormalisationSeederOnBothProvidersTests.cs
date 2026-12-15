@@ -268,7 +268,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             var teamRepository = new TeamRepository(context, NullLogger<TeamRepository>.Instance);
             var portfolioRepository = new PortfolioRepository(context, NullLogger<PortfolioRepository>.Instance);
-            var seeder = new CategoryListNormalisationSeeder(new UnitReader(teamRepository, portfolioRepository), new UnitStore(teamRepository, portfolioRepository), log);
+            var seeder = new CategoryListNormalisationSeeder(new UnitReader(teamRepository, portfolioRepository, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()), new UnitStore(teamRepository, portfolioRepository), log);
 
             await seeder.Seed();
         }

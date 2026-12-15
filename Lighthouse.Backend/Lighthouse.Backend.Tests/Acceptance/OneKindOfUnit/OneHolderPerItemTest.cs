@@ -321,6 +321,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneKindOfUnit
                 useTheDatabase(options);
                 options.AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance, UnitsReadKnowTheirConnection.Instance);
             });
+            Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddScoped(collection, _ => (Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery)new Lighthouse.Backend.Tests.TestDoubles.StructureNotBuilt());
             collection.AddScoped<IUnitReader, UnitReader>();
             collection.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();
             collection.AddScoped<IConnectionReader, ConnectionReader>();

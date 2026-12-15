@@ -55,6 +55,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
         /// <summary>The names of the Teams with these ids, read in one query and untracked. An id no Team holds is left out.</summary>
         UnitNames NamesOf(IReadOnlyCollection<int> teamIds);
 
+        /// <summary>The level on the next place up from this upper unit's level, asked of the structure by position.</summary>
+        Task<LevelAboveUnit> LevelAboveUnit(int upperUnitId, CancellationToken cancellationToken);
+
         /// <summary>Every Team and every Portfolio as a bare row, tracked and without its graph.</summary>
         IReadOnlyList<Unit> AllUnits();
     }

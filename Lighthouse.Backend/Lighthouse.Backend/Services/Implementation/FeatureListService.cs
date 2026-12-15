@@ -3,6 +3,7 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.Access.Contracts;
 using Lighthouse.Backend.Modules.Access.Domain;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Modules.WorkItems.Application.Dependencies;
@@ -47,13 +48,18 @@ namespace Lighthouse.Backend.Services.Implementation
             return new FeatureListRead(readable, readableUpperUnitIds, positions, verdicts, dependencies, parents, leafUnitsAtWork, heldElsewhere, withoutParent);
         }
 
-        /// <summary>How many of the items have no parent held on the next level up, or nothing when the unit has no level above.</summary>
+        /// <summary>How many of the items have no parent held on the next level up, or nothing when the unit has no level above or is not held.</summary>
         private async Task<int?> ItemsWithoutParent(int upperUnitId, IReadOnlyCollection<Feature> items, CancellationToken cancellationToken)
         {
-            var references = items.Select(item => item.ParentReferenceId).Where(reference => reference.Length > 0).Distinct(StringComparer.Ordinal).ToList();
-            var held = await reader.ReferencesHeldOnTheLevelAbove(upperUnitId, references, cancellationToken);
+            if (await owners.LevelAboveUnit(upperUnitId, cancellationToken) is not LevelAboveUnit.Level above)
+            {
+                return null;
+            }
 
-            return held is null ? null : items.Count(item => !item.HasParentIn(held));
+            var references = items.Select(item => item.ParentReferenceId).Where(reference => reference.Length > 0).Distinct(StringComparer.Ordinal).ToList();
+            var held = await reader.ReferencesHeldOn(above.Id, references, cancellationToken);
+
+            return items.Count(item => !item.HasParentIn(held));
         }
 
         /// <summary>The items this upper unit's query returns that another unit holds. A holder the reader may not read is never named.</summary>
