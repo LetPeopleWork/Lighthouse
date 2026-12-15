@@ -28,7 +28,7 @@ delivered, the commits, and anything knowingly left open.
 | Item | The question |
 |---|---|
 | Docs prose | Which pages under `docs/` describe what changed? Updated in the configurable terms (`Feature`, `Work Item`, …), never "Epic" or "Story". |
-| Screenshots | Which `@screenshot` tests must be added or re-run? One per theme; run them with `--grep` on the one test, never the whole suite. |
+| Screenshots | Which `@screenshot` tests must be added or re-run? One per theme; run them with `--grep` on the one test, never the whole suite. **When an Epic is split into several features, do not regenerate screenshots per feature:** list the affected tests and answer "deferred to the Epic end"; they run once when the Epic's last feature is finalized. |
 | Demo data | Does the demo data show the feature? Guarded by `DemoDataFactoryTest`. |
 | Website assets | Does any asset the website hot-links from `docs/assets/` change? |
 | Clients (CLI, MCP) | Did DISCUSS's client answer ship, and is the client release noted? |
