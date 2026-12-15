@@ -95,7 +95,7 @@
 "C": 1,
 "D": 6,
 "E": 19,
-"F": 403,
+"F": 409,
 "K": 4,
 "L": 6,
 "P": 7,
@@ -104,13 +104,6 @@
 "Y": 3
 },
 "design": {
-"adrs": [
-{
-"key": "QUERY-PORT-001",
-"status": "Accepted",
-"title": "A read-side query port composes the answer a route serves and a controller holds only HTTP concerns"
-}
-],
 "paradigm": "object_oriented",
 "shared": {
 "boundaries": {
@@ -140,7 +133,7 @@
 "closure": [
 {
 "axis": "Safety",
-"basis": "F123",
+"basis": "F405",
 "design": "Pass",
 "runtime": "DesignedNotBuilt",
 "subject": "F122"
@@ -182,7 +175,7 @@
 },
 {
 "id": "K4",
-"text": "F338"
+"text": "F404"
 }
 ],
 "decisions": [
@@ -246,7 +239,7 @@
 "states": [
 {
 "kind": "Excluded",
-"owner": "type: the parameter is Team",
+"owner": "type: the parameter is the leaf unit",
 "state": "F120"
 },
 {
@@ -453,6 +446,10 @@
 }
 ]
 },
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs"
+],
 "targets": [
 {
 "change": "Create",
@@ -643,12 +640,6 @@
 "symbol": "GetBlackoutDayIndices"
 },
 {
-"decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:717",
-"reason": "F315",
-"symbol": "GetBlackoutDayIndicesArray"
-},
-{
 "decision": "Extend",
 "locator": "ARCHITECTURE.md:1",
 "reason": "F316",
@@ -677,6 +668,12 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs:1",
 "reason": "F158",
 "symbol": "FlowMetricsModule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:1",
+"reason": "F409",
+"symbol": "TeamMetricsController"
 }
 ]
 },
@@ -731,7 +728,7 @@
 ]
 },
 "public_oracle": {
-"expected": "F340",
+"expected": "F406",
 "falsifier": "F341",
 "promises": [
 "P1",
@@ -745,7 +742,7 @@
 {
 "command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~MetricsControllersHoldOnlyHttpConcernsArchUnitTest",
 "id": "T1",
-"obligation": "F177",
+"obligation": "F408",
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs"
 }
 ],
@@ -864,7 +861,7 @@
 {
 "decision": "Replace",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:86",
-"reason": "F154",
+"reason": "F407",
 "symbol": "GetThroughputForView"
 },
 {
@@ -893,6 +890,10 @@
 }
 ]
 },
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs"
+],
 "targets": [
 {
 "change": "Create",
@@ -1184,6 +1185,11 @@
 }
 ]
 },
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/OverTimeRefusalResponseTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs"
+],
 "targets": [
 {
 "change": "Create",
@@ -1469,6 +1475,11 @@
 }
 ]
 },
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs"
+],
 "targets": [
 {
 "change": "Create",
@@ -1710,7 +1721,6 @@
 "F120": "An upper unit passed to the leaf-only throughput view port",
 "F121": "Exact list of host test files calling a metrics route (42 or 44 of 50 by two counts); fixed per slice from the HostUsersStillToMove list when the slice touches them",
 "F122": "query ports S6 to S10",
-"F123": "Closed result types and a leaf-only port that takes Team make the wrong call not compile; checked by examples, not by a formal model",
 "F124": "Each result variant is built from admitted input by the named class",
 "F125": "input -> controller parameter binding -> IChartBlackoutDays/IThroughputViewQuery/IOverTimeHistory/IBlockedHistoryQuery/IFeatureForecastContext -> existing route response; each controller action calls its port",
 "F126": "No liveness claim: every port is a synchronous read that returns or throws; no fairness or progress property exists",
@@ -1740,7 +1750,6 @@
 "F151": "Throughput, process behaviour and predictability answers for every view value",
 "F152": "Computes and caches the answers; the port only chooses the overload",
 "F153": "The service's own mode; ThroughputView does not replace it, it picks it",
-"F154": "Team-only private view methods move to the port; Portfolio has none",
 "F155": "Target of the slice: Create of IThroughputViewQuery, the owner of this part of the move",
 "F156": "Target of the slice: Create of ThroughputViewQuery, the owner of this part of the move",
 "F157": "Target of the slice: Create of ThroughputView, the owner of this part of the move",
@@ -1764,7 +1773,6 @@
 "F174": "framework string shrinking",
 "F175": "an ordinal ignore-case comparison written in the test",
 "F176": "A culture-sensitive or trimmed comparison",
-"F177": "The Team controller no longer decides the throughput filter mode: it depends on IThroughputViewQuery and names no ThroughputFilterMode",
 "F178": "Port for the three over-time series with their checks",
 "F179": "Composes the three existing series ports and IUnitReader",
 "F18": "A reader asks which items were blocked on 2026-12-10, today or later, the in-progress list as of a past day, and the daily blocked count history",
@@ -1911,7 +1919,6 @@
 "F312": "Every route answer, DTO shape and RbacGuard",
 "F313": "Owns the effective blackout days; the new port calls it and decides nothing about the calendar",
 "F314": "The index rule already lives here; the port only composes it",
-"F315": "Two identical private copies with AnnotateBlackoutDays (Team and Portfolio) become one port; copies deleted",
 "F316": "Section 6 of the architecture document is amended with the convention text; no new document",
 "F317": "Target of the slice: Create of ChartBlackoutDays, the owner of this part of the move",
 "F318": "Target of the slice: Create of IChartBlackoutDays, the owner of this part of the move",
@@ -1931,10 +1938,8 @@
 "F334": "framework shrinking of range length and period count",
 "F335": "a day-by-day loop over the range against the periods, not the production index arithmetic",
 "F336": "Off-by-one on the start index",
-"F338": "Taking the concrete Team in the leaf-only throughput port overrides the DISCUSS wording never Team or Portfolio; proposal for the maintainer to confirm. ADR-059 Because text names the controllers and is amended in S6.",
 "F339": "Ask throughput, its process behaviour chart and the predictability score of a leaf unit with a filter rule for 2026-12-01 to 2026-12-14 with view=filtered, view=Filtered and no view (at the port: ThroughputView.Named then IThroughputViewQuery over a mocked ITeamMetricsService)",
 "F34": "Which of the forecast-related Team routes (throughput view, multiitemforecastpredictabilityscore, forecastInputCandidates) belong to a Forecasting controller under DD28 is decided route by route at DESIGN. This item moves the logic into a port without deciding the route's final controller.",
-"F340": "Any letter case of filtered calls the mode overload with ApplyFilter for all three; no view or another view calls the no-mode overload (team setting) for throughput and process behaviour and the mode overload with SkipFilter for the predictability score",
 "F341": "Make the comparison case-sensitive, route unfiltered predictability to the no-mode overload, or route unfiltered throughput to SkipFilter: a row fails",
 "F342": "A maintainer reading the two metrics controllers finds only HTTP handling there, and the blackout annotation, blocked count reconciliation, blocked and in-progress history reads, over-time series reads and feature list assembly are answered by read-side query ports that the unit metrics controller can call.",
 "F343": "Public probes see responses, not code layout. Controller contents and port existence are architectural and go to candidate review. The term C1 in the promise is not defined in the supplied text.",
@@ -1999,6 +2004,12 @@
 "F401": "Unchanged in S6: the controllers keep IBlackoutPeriodService for Feature forecast windows until S10, so the rule stays compatible; S10 retargets and tightens it to the port",
 "F402": "Indices marked for a range: IChartBlackoutDays.DayIndices(DateTime start, DateTime end) and IChartBlackoutDays.Annotate(chart, DateTime start, DateTime end) both take the range as (start, end)",
 "F403": "Neither TeamMetricsController nor PortfolioMetricsController declares a method that marks chart blackout days (GetBlackoutDayIndicesArray, AnnotateBlackoutDays); chart marking goes only through IChartBlackoutDays. Population of the rule: every class in the API namespace whose name ends MetricsController, with TeamFeatureSizeMetricsController explicitly excluded because it moves in the later item S12b; the checked list is compared both ways to that population. The controllers may still use IBlackoutPeriodService for Feature forecast windows until S10 moves them; S10 tightens this rule to forbid the dependency. Rule is RED today: both controllers declare both helpers.",
+"F404": "The leaf-only throughput port takes the leaf unit, as ILeafUnitRefresh and LeafUnitRefresh do: its parameter is named leafUnit and no member name contains Team. The codebase has no leaf unit type other than the concrete Team that ITeamMetricsService computes over, so that is the carrier; no new abstraction is created. This settles the earlier proposal and follows DL13 and DL14 (host ruling 1). ADR-059 Because text names the controllers and is amended in S6.",
+"F405": "Closed result types and a leaf-only port that takes the leaf unit make the wrong call not compile; checked by examples, not by a formal model",
+"F406": "Any letter case of filtered calls the mode overload with ApplyFilter for all three; no view or another view calls the no-mode overload (the leaf unit's own setting) for throughput and process behaviour and the mode overload with SkipFilter for the predictability score",
+"F407": "Leaf-unit-only private view methods move to the port; Portfolio has none",
+"F408": "TeamMetricsController no longer decides the throughput filter mode: it depends on IThroughputViewQuery and names no ThroughputFilterMode",
+"F409": "Target of the slice: Extend of TeamMetricsController, the private blackout helpers are deleted and the port is called",
 "F41": "The maintainer opens the Team metrics controller and the Portfolio metrics controller to add the unit metrics controller of C1",
 "F42": "not supplied",
 "F43": "The maintainer finds each capability behind one query port that takes a unit, calls it from the new controller, and reads the HTTP-only controllers as thin",

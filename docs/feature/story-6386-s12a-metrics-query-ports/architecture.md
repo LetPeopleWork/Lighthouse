@@ -67,7 +67,7 @@ The item is behaviour-free: routes, DTO shapes, serialized responses, RbacGuards
 #### K4
 
 ```text
-Taking the concrete Team in the leaf-only throughput port overrides the DISCUSS wording never Team or Portfolio; proposal for the maintainer to confirm. ADR-059 Because text names the controllers and is amended in S6.
+The leaf-only throughput port takes the leaf unit, as ILeafUnitRefresh and LeafUnitRefresh do: its parameter is named leafUnit and no member name contains Team. The codebase has no leaf unit type other than the concrete Team that ITeamMetricsService computes over, so that is the carrier; no new abstraction is created. This settles the earlier proposal and follows DL13 and DL14 (host ruling 1). ADR-059 Because text names the controllers and is amended in S6.
 ```
 
 ### Reuse
@@ -180,7 +180,7 @@ Excluded
 An upper unit passed to the leaf-only throughput view port
 ```
 
-type\: the parameter is Team
+type\: the parameter is the leaf unit
 
 Unknown
 
@@ -207,7 +207,7 @@ Pass
 DesignedNotBuilt
 
 ```text
-Closed result types and a leaf-only port that takes Team make the wrong call not compile; checked by examples, not by a formal model
+Closed result types and a leaf-only port that takes the leaf unit make the wrong call not compile; checked by examples, not by a formal model
 ```
 
 ##### Evidence
@@ -500,16 +500,6 @@ Reuse
 The index rule already lives here; the port only composes it
 ```
 
-GetBlackoutDayIndicesArray
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamMetricsController\.cs\:717
-
-Replace
-
-```text
-Two identical private copies with AnnotateBlackoutDays (Team and Portfolio) become one port; copies deleted
-```
-
 Lighthouse
 
 ARCHITECTURE\.md\:1
@@ -558,6 +548,16 @@ Extend
 
 ```text
 Target of the slice: Extend of FlowMetricsModule, the owner of this part of the move
+```
+
+TeamMetricsController
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamMetricsController\.cs\:1
+
+Extend
+
+```text
+Target of the slice: Extend of TeamMetricsController, the private blackout helpers are deleted and the port is called
 ```
 
 ##### Impact
@@ -856,7 +856,9 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 #### Supports
 
-None.
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/MetricsControllersHoldOnlyHttpConcernsArchUnitTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamMetricsControllerTest\.cs
 
 None.
 
@@ -869,7 +871,7 @@ Ask throughput, its process behaviour chart and the predictability score of a le
 ```
 
 ```text
-Any letter case of filtered calls the mode overload with ApplyFilter for all three; no view or another view calls the no-mode overload (team setting) for throughput and process behaviour and the mode overload with SkipFilter for the predictability score
+Any letter case of filtered calls the mode overload with ApplyFilter for all three; no view or another view calls the no-mode overload (the leaf unit's own setting) for throughput and process behaviour and the mode overload with SkipFilter for the predictability score
 ```
 
 ```text
@@ -941,7 +943,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamMetricsController\.cs\:86
 Replace
 
 ```text
-Team-only private view methods move to the port; Portfolio has none
+Leaf-unit-only private view methods move to the port; Portfolio has none
 ```
 
 IThroughputViewQuery
@@ -1193,7 +1195,7 @@ None.
 ###### T1
 
 ```text
-The Team controller no longer decides the throughput filter mode: it depends on IThroughputViewQuery and names no ThroughputFilterMode
+TeamMetricsController no longer decides the throughput filter mode: it depends on IThroughputViewQuery and names no ThroughputFilterMode
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/MetricsControllersHoldOnlyHttpConcernsArchUnitTest\.cs
@@ -1284,7 +1286,11 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 #### Supports
 
-None.
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/MetricsControllersHoldOnlyHttpConcernsArchUnitTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/OverTimeRefusalResponseTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamMetricsControllerTest\.cs
 
 None.
 
@@ -1878,7 +1884,11 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 #### Supports
 
-None.
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RepositoryLeakRatchetArchUnitTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/TestHostUseGuardTest\.HostUsersStillToMove\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamMetricsControllerTest\.cs
 
 None.
 
@@ -2400,7 +2410,9 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 #### Supports
 
-None.
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/MetricsControllersHoldOnlyHttpConcernsArchUnitTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfolioMetricsControllerTests\.cs
 
 None.
 
@@ -2788,4 +2800,4 @@ None.
 
 ## ADRs
 
-- QUERY\-PORT\-001 A read\-side query port composes the answer a route serves and a controller holds only HTTP concerns — Accepted
+None.

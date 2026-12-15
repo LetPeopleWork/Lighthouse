@@ -211,7 +211,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>K4</h4>
 
-<pre><code>Taking the concrete Team in the leaf-only throughput port overrides the DISCUSS wording never Team or Portfolio; proposal for the maintainer to confirm. ADR-059 Because text names the controllers and is amended in S6.
+<pre><code>The leaf-only throughput port takes the leaf unit, as ILeafUnitRefresh and LeafUnitRefresh do: its parameter is named leafUnit and no member name contains Team. The codebase has no leaf unit type other than the concrete Team that ITeamMetricsService computes over, so that is the carrier; no new abstraction is created. This settles the earlier proposal and follows DL13 and DL14 (host ruling 1). ADR-059 Because text names the controllers and is amended in S6.
 </code></pre>
 
 <h3>Reuse</h3>
@@ -311,7 +311,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>An upper unit passed to the leaf-only throughput view port
 </code></pre>
 
-<p>type: the parameter is Team</p>
+<p>type: the parameter is the leaf unit</p>
 
 <p>Unknown</p>
 
@@ -335,7 +335,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>DesignedNotBuilt</p>
 
-<pre><code>Closed result types and a leaf-only port that takes Team make the wrong call not compile; checked by examples, not by a formal model
+<pre><code>Closed result types and a leaf-only port that takes the leaf unit make the wrong call not compile; checked by examples, not by a formal model
 </code></pre>
 
 <h5>Evidence</h5>
@@ -592,15 +592,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>The index rule already lives here; the port only composes it
 </code></pre>
 
-<p>GetBlackoutDayIndicesArray</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:717</p>
-
-<p>Replace</p>
-
-<pre><code>Two identical private copies with AnnotateBlackoutDays (Team and Portfolio) become one port; copies deleted
-</code></pre>
-
 <p>Lighthouse</p>
 
 <p>ARCHITECTURE.md:1</p>
@@ -644,6 +635,15 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>Extend</p>
 
 <pre><code>Target of the slice: Extend of FlowMetricsModule, the owner of this part of the move
+</code></pre>
+
+<p>TeamMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Target of the slice: Extend of TeamMetricsController, the private blackout helpers are deleted and the port is called
 </code></pre>
 
 <h5>Impact</h5>
@@ -912,7 +912,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Supports</h4>
 
-<p>None.</p>
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs</p>
 
 <p>None.</p>
 
@@ -923,7 +925,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Ask throughput, its process behaviour chart and the predictability score of a leaf unit with a filter rule for 2026-12-01 to 2026-12-14 with view=filtered, view=Filtered and no view (at the port: ThroughputView.Named then IThroughputViewQuery over a mocked ITeamMetricsService)
 </code></pre>
 
-<pre><code>Any letter case of filtered calls the mode overload with ApplyFilter for all three; no view or another view calls the no-mode overload (team setting) for throughput and process behaviour and the mode overload with SkipFilter for the predictability score
+<pre><code>Any letter case of filtered calls the mode overload with ApplyFilter for all three; no view or another view calls the no-mode overload (the leaf unit&#x27;s own setting) for throughput and process behaviour and the mode overload with SkipFilter for the predictability score
 </code></pre>
 
 <pre><code>Make the comparison case-sensitive, route unfiltered predictability to the no-mode overload, or route unfiltered throughput to SkipFilter: a row fails
@@ -988,7 +990,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Replace</p>
 
-<pre><code>Team-only private view methods move to the port; Portfolio has none
+<pre><code>Leaf-unit-only private view methods move to the port; Portfolio has none
 </code></pre>
 
 <p>IThroughputViewQuery</p>
@@ -1215,7 +1217,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h6>T1</h6>
 
-<pre><code>The Team controller no longer decides the throughput filter mode: it depends on IThroughputViewQuery and names no ThroughputFilterMode
+<pre><code>TeamMetricsController no longer decides the throughput filter mode: it depends on IThroughputViewQuery and names no ThroughputFilterMode
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs</p>
@@ -1296,7 +1298,11 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Supports</h4>
 
-<p>None.</p>
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/OverTimeRefusalResponseTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs</p>
 
 <p>None.</p>
 
@@ -1825,7 +1831,11 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Supports</h4>
 
-<p>None.</p>
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs</p>
 
 <p>None.</p>
 
@@ -2294,7 +2304,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Supports</h4>
 
-<p>None.</p>
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs</p>
 
 <p>None.</p>
 
@@ -2644,6 +2656,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>ADRs</h2>
 
-<p>- QUERY-PORT-001 A read-side query port composes the answer a route serves and a controller holds only HTTP concerns — Accepted</p>
+<p>None.</p>
 
 </body></html>
