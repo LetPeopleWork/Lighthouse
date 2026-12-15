@@ -161,6 +161,294 @@ An off-by-one on the start index, a clipped end, or a period outside the range l
 
 
 
+### S7
+
+##### Covers
+
+P3
+
+```text
+A reader asks a leaf unit's throughput chart for 2026-12-01 to 2026-12-14 with view filtered, Filtered and FILTERED
+```
+
+```text
+The filtered throughput is shown for every letter case
+```
+
+```text
+Reader sees the filtered throughput
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/ThroughputViewQueryTest\.cs
+
+ShowTheFilteredThroughput\_WhenTheViewIsFilteredInAnyLetterCase
+
+```text
+A case-sensitive comparison fails on Filtered and FILTERED
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+A reader asks the throughput chart with no view, an empty view, unfiltered, 'filtered ' with a trailing space and xfilteredx
+```
+
+```text
+The unfiltered throughput is shown (the leaf unit's own setting)
+```
+
+```text
+Reader sees the unfiltered throughput
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/ThroughputViewQueryTest\.cs
+
+ShowTheUnfilteredThroughput\_WhenTheViewIsMissingOrAnythingElse
+
+```text
+A trimmed or contains comparison fails on the trailing-space and embedded rows; routing unfiltered to SkipFilter returns no answer and fails
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+A reader asks the process behaviour chart with view filtered or Filtered
+```
+
+```text
+The filtered chart is shown
+```
+
+```text
+Reader sees the filtered process behaviour chart
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/ThroughputViewQueryTest\.cs
+
+ShowTheFilteredProcessBehaviourChart\_WhenTheViewIsFilteredInAnyLetterCase
+
+```text
+Ignoring the view and always using the leaf unit's setting fails
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+A reader asks the process behaviour chart with no view or another view
+```
+
+```text
+The unfiltered chart is shown
+```
+
+```text
+Reader sees the unfiltered process behaviour chart
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/ThroughputViewQueryTest\.cs
+
+ShowTheUnfilteredProcessBehaviourChart\_WhenTheViewIsMissingOrAnythingElse
+
+```text
+Always applying the filter fails
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+A reader asks the predictability score with view filtered or Filtered
+```
+
+```text
+The score over the filtered throughput is shown
+```
+
+```text
+Reader sees the filtered predictability score
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/ThroughputViewQueryTest\.cs
+
+ShowTheFilteredPredictabilityScore\_WhenTheViewIsFilteredInAnyLetterCase
+
+```text
+Skipping the filter for every view fails
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+A reader asks the predictability score with no view or another view
+```
+
+```text
+The score skips the filter
+```
+
+```text
+Reader sees the unfiltered predictability score, not the leaf unit's own setting
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/ThroughputViewQueryTest\.cs
+
+SkipTheFilterForThePredictabilityScore\_WhenTheViewIsMissingOrAnythingElse
+
+```text
+Routing the unfiltered score to the no-mode overload fails
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Generated view names of 0 to 12 characters, case variants of filtered, and names that only contain filtered, asked of the throughput chart
+```
+
+```text
+The filtered throughput is shown exactly when the name equals filtered ignoring letter case
+```
+
+```text
+Only filtered in any case selects the filtered view
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/ThroughputViewQueryTest\.cs
+
+ChooseTheFilteredView\_ExactlyWhenTheNameIsFilteredIgnoringLetterCase
+
+```text
+A culture-sensitive, trimmed or prefix comparison fails with a replayable seed
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+A maintainer opens the Team metrics controller
+```
+
+```text
+It asks the metrics service with no filter mode of its own
+```
+
+```text
+The controller reads as HTTP-only
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/MetricsControllersHoldOnlyHttpConcernsArchUnitTest\.cs
+
+TheTeamControllerChoosesNoThroughputFilterModeItself
+
+```text
+A controller that keeps one mode-passing call among many fails
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+A maintainer checks how the Team controller reads throughput views
+```
+
+```text
+It depends on the throughput view capability
+```
+
+```text
+One capability owns the view choice, which the later unit controller can call
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/MetricsControllersHoldOnlyHttpConcernsArchUnitTest\.cs
+
+TheTeamControllerReadsThroughputViewsThroughTheViewCapability
+
+```text
+A controller that stops calling the capability fails
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

@@ -295,6 +295,258 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 
 
+<h3>S7</h3>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A reader asks a leaf unit&#x27;s throughput chart for 2026-12-01 to 2026-12-14 with view filtered, Filtered and FILTERED
+</code></pre>
+
+<pre><code>The filtered throughput is shown for every letter case
+</code></pre>
+
+<pre><code>Reader sees the filtered throughput
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ThroughputViewQueryTest.cs</p>
+
+<p>ShowTheFilteredThroughput_WhenTheViewIsFilteredInAnyLetterCase</p>
+
+<pre><code>A case-sensitive comparison fails on Filtered and FILTERED
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A reader asks the throughput chart with no view, an empty view, unfiltered, &#x27;filtered &#x27; with a trailing space and xfilteredx
+</code></pre>
+
+<pre><code>The unfiltered throughput is shown (the leaf unit&#x27;s own setting)
+</code></pre>
+
+<pre><code>Reader sees the unfiltered throughput
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ThroughputViewQueryTest.cs</p>
+
+<p>ShowTheUnfilteredThroughput_WhenTheViewIsMissingOrAnythingElse</p>
+
+<pre><code>A trimmed or contains comparison fails on the trailing-space and embedded rows; routing unfiltered to SkipFilter returns no answer and fails
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A reader asks the process behaviour chart with view filtered or Filtered
+</code></pre>
+
+<pre><code>The filtered chart is shown
+</code></pre>
+
+<pre><code>Reader sees the filtered process behaviour chart
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ThroughputViewQueryTest.cs</p>
+
+<p>ShowTheFilteredProcessBehaviourChart_WhenTheViewIsFilteredInAnyLetterCase</p>
+
+<pre><code>Ignoring the view and always using the leaf unit&#x27;s setting fails
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A reader asks the process behaviour chart with no view or another view
+</code></pre>
+
+<pre><code>The unfiltered chart is shown
+</code></pre>
+
+<pre><code>Reader sees the unfiltered process behaviour chart
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ThroughputViewQueryTest.cs</p>
+
+<p>ShowTheUnfilteredProcessBehaviourChart_WhenTheViewIsMissingOrAnythingElse</p>
+
+<pre><code>Always applying the filter fails
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A reader asks the predictability score with view filtered or Filtered
+</code></pre>
+
+<pre><code>The score over the filtered throughput is shown
+</code></pre>
+
+<pre><code>Reader sees the filtered predictability score
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ThroughputViewQueryTest.cs</p>
+
+<p>ShowTheFilteredPredictabilityScore_WhenTheViewIsFilteredInAnyLetterCase</p>
+
+<pre><code>Skipping the filter for every view fails
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A reader asks the predictability score with no view or another view
+</code></pre>
+
+<pre><code>The score skips the filter
+</code></pre>
+
+<pre><code>Reader sees the unfiltered predictability score, not the leaf unit&#x27;s own setting
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ThroughputViewQueryTest.cs</p>
+
+<p>SkipTheFilterForThePredictabilityScore_WhenTheViewIsMissingOrAnythingElse</p>
+
+<pre><code>Routing the unfiltered score to the no-mode overload fails
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Generated view names of 0 to 12 characters, case variants of filtered, and names that only contain filtered, asked of the throughput chart
+</code></pre>
+
+<pre><code>The filtered throughput is shown exactly when the name equals filtered ignoring letter case
+</code></pre>
+
+<pre><code>Only filtered in any case selects the filtered view
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ThroughputViewQueryTest.cs</p>
+
+<p>ChooseTheFilteredView_ExactlyWhenTheNameIsFilteredIgnoringLetterCase</p>
+
+<pre><code>A culture-sensitive, trimmed or prefix comparison fails with a replayable seed
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A maintainer opens the Team metrics controller
+</code></pre>
+
+<pre><code>It asks the metrics service with no filter mode of its own
+</code></pre>
+
+<pre><code>The controller reads as HTTP-only
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs</p>
+
+<p>TheTeamControllerChoosesNoThroughputFilterModeItself</p>
+
+<pre><code>A controller that keeps one mode-passing call among many fails
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A maintainer checks how the Team controller reads throughput views
+</code></pre>
+
+<pre><code>It depends on the throughput view capability
+</code></pre>
+
+<pre><code>One capability owns the view choice, which the later unit controller can call
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs</p>
+
+<p>TheTeamControllerReadsThroughputViewsThroughTheViewCapability</p>
+
+<pre><code>A controller that stops calling the capability fails
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

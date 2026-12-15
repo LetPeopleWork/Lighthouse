@@ -88,6 +88,148 @@
 "stimulus": "F397",
 "user_result": "F399"
 }
+],
+"S7": [
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F171"
+],
+"still_passes_if": "F413",
+"test": "ShowTheFilteredThroughput_WhenTheViewIsFilteredInAnyLetterCase",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ThroughputViewQueryTest.cs"
+},
+"expected": "F411",
+"stimulus": "F410",
+"user_result": "F412"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F172",
+"L1/F173"
+],
+"still_passes_if": "F417",
+"test": "ShowTheUnfilteredThroughput_WhenTheViewIsMissingOrAnythingElse",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ThroughputViewQueryTest.cs"
+},
+"expected": "F415",
+"stimulus": "F414",
+"user_result": "F416"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F421",
+"test": "ShowTheFilteredProcessBehaviourChart_WhenTheViewIsFilteredInAnyLetterCase",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ThroughputViewQueryTest.cs"
+},
+"expected": "F419",
+"stimulus": "F418",
+"user_result": "F420"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F425",
+"test": "ShowTheUnfilteredProcessBehaviourChart_WhenTheViewIsMissingOrAnythingElse",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ThroughputViewQueryTest.cs"
+},
+"expected": "F423",
+"stimulus": "F422",
+"user_result": "F424"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F429",
+"test": "ShowTheFilteredPredictabilityScore_WhenTheViewIsFilteredInAnyLetterCase",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ThroughputViewQueryTest.cs"
+},
+"expected": "F427",
+"stimulus": "F426",
+"user_result": "F428"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F433",
+"test": "SkipTheFilterForThePredictabilityScore_WhenTheViewIsMissingOrAnythingElse",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ThroughputViewQueryTest.cs"
+},
+"expected": "F431",
+"stimulus": "F430",
+"user_result": "F432"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F437",
+"test": "ChooseTheFilteredView_ExactlyWhenTheNameIsFilteredIgnoringLetterCase",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ThroughputViewQueryTest.cs"
+},
+"expected": "F435",
+"stimulus": "F434",
+"user_result": "F436"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F441",
+"test": "TheTeamControllerChoosesNoThroughputFilterModeItself",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs"
+},
+"expected": "F439",
+"stimulus": "F438",
+"user_result": "F440"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F445",
+"test": "TheTeamControllerReadsThroughputViewsThroughTheViewCapability",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs"
+},
+"expected": "F443",
+"stimulus": "F442",
+"user_result": "F444"
+}
 ]
 },
 "counters": {
@@ -95,7 +237,7 @@
 "C": 1,
 "D": 6,
 "E": 19,
-"F": 409,
+"F": 445,
 "K": 4,
 "L": 6,
 "P": 7,
@@ -2011,9 +2153,45 @@
 "F408": "TeamMetricsController no longer decides the throughput filter mode: it depends on IThroughputViewQuery and names no ThroughputFilterMode",
 "F409": "Target of the slice: Extend of TeamMetricsController, the private blackout helpers are deleted and the port is called",
 "F41": "The maintainer opens the Team metrics controller and the Portfolio metrics controller to add the unit metrics controller of C1",
+"F410": "A reader asks a leaf unit's throughput chart for 2026-12-01 to 2026-12-14 with view filtered, Filtered and FILTERED",
+"F411": "The filtered throughput is shown for every letter case",
+"F412": "Reader sees the filtered throughput",
+"F413": "A case-sensitive comparison fails on Filtered and FILTERED",
+"F414": "A reader asks the throughput chart with no view, an empty view, unfiltered, 'filtered ' with a trailing space and xfilteredx",
+"F415": "The unfiltered throughput is shown (the leaf unit's own setting)",
+"F416": "Reader sees the unfiltered throughput",
+"F417": "A trimmed or contains comparison fails on the trailing-space and embedded rows; routing unfiltered to SkipFilter returns no answer and fails",
+"F418": "A reader asks the process behaviour chart with view filtered or Filtered",
+"F419": "The filtered chart is shown",
 "F42": "not supplied",
+"F420": "Reader sees the filtered process behaviour chart",
+"F421": "Ignoring the view and always using the leaf unit's setting fails",
+"F422": "A reader asks the process behaviour chart with no view or another view",
+"F423": "The unfiltered chart is shown",
+"F424": "Reader sees the unfiltered process behaviour chart",
+"F425": "Always applying the filter fails",
+"F426": "A reader asks the predictability score with view filtered or Filtered",
+"F427": "The score over the filtered throughput is shown",
+"F428": "Reader sees the filtered predictability score",
+"F429": "Skipping the filter for every view fails",
 "F43": "The maintainer finds each capability behind one query port that takes a unit, calls it from the new controller, and reads the HTTP-only controllers as thin",
+"F430": "A reader asks the predictability score with no view or another view",
+"F431": "The score skips the filter",
+"F432": "Reader sees the unfiltered predictability score, not the leaf unit's own setting",
+"F433": "Routing the unfiltered score to the no-mode overload fails",
+"F434": "Generated view names of 0 to 12 characters, case variants of filtered, and names that only contain filtered, asked of the throughput chart",
+"F435": "The filtered throughput is shown exactly when the name equals filtered ignoring letter case",
+"F436": "Only filtered in any case selects the filtered view",
+"F437": "A culture-sensitive, trimmed or prefix comparison fails with a replayable seed",
+"F438": "A maintainer opens the Team metrics controller",
+"F439": "It asks the metrics service with no filter mode of its own",
 "F44": "A reader of the product opens any metrics screen and sees the same charts, lists and warnings as before",
+"F440": "The controller reads as HTTP-only",
+"F441": "A controller that keeps one mode-passing call among many fails",
+"F442": "A maintainer checks how the Team controller reads throughput views",
+"F443": "It depends on the throughput view capability",
+"F444": "One capability owns the view choice, which the later unit controller can call",
+"F445": "A controller that stops calling the capability fails",
 "F47": "A reader asks the Team throughput chart, its process behaviour chart and the predictability score with view=filtered, other letter case and no view, and gets the same data as before",
 "F49": "A reader asks percentiles, process behaviour and within-SLE over time for a leaf unit and an upper unit, valid and invalid windows, and gets the same recorded days and the same 400 messages as before",
 "F5": "A blackout period covers 2026-12-24 to 2026-12-26 (Proposal value) and a unit has finished items in the range 2026-12-01 to 2026-12-31",
