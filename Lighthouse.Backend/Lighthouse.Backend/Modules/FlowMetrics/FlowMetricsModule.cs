@@ -21,6 +21,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics
             serviceCollection.AddScoped<IRepository<ProcessBehaviorSnapshot>>(services => services.GetRequiredService<ProcessBehaviorSnapshotRepository>());
             serviceCollection.AddScoped<IProcessBehaviorSnapshotWriter, ProcessBehaviorSnapshotWriter>();
             serviceCollection.AddSingleton(ICycleTimeOutlierDefinition.Default);
+            serviceCollection.AddScoped<IChartBlackoutDays, ChartBlackoutDays>();
             serviceCollection.AddScoped<ITeamMetricsService, TeamMetricsService>();
             serviceCollection.AddScoped<IPortfolioMetricsService, PortfolioMetricsService>();
             serviceCollection.AddScoped<IWithinSleInfoQuery, WithinSleInfoQuery>();

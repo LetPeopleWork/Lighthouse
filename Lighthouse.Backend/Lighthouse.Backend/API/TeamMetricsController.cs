@@ -33,6 +33,7 @@ namespace Lighthouse.Backend.API
         private readonly IConnectionReader connectionReader;
         private readonly ITeamMetricsService teamMetricsService;
         private readonly IBlackoutPeriodService blackoutPeriodService;
+        private readonly IChartBlackoutDays chartBlackoutDays;
         private readonly IBlockedItemService blockedItemService;
         private readonly IBlockedCountSnapshotRepository blockedCountSnapshotRepository;
         private readonly IWorkItemRepository workItemRepository;
@@ -46,13 +47,14 @@ namespace Lighthouse.Backend.API
         private readonly ILogger<TeamMetricsController> logger;
 
 #pragma warning disable S107 // The blocked-drill-through endpoint (slice-08) genuinely needs the snapshot repo, work-item repo and blocked-transition repo alongside the existing metrics collaborators; grouping them into an aggregate purely to dodge the 7-param threshold would add indirection without a domain rationale (same rationale as OAuthService).
-        public TeamMetricsController(IUnitReader unitReader, ITeamMetricsService teamMetricsService, IBlackoutPeriodService blackoutPeriodService, IBlockedItemService blockedItemService, IBlockedCountSnapshotRepository blockedCountSnapshotRepository, IWorkItemRepository workItemRepository, IWorkItemBlockedTransitionRepository workItemBlockedTransitionRepository, IPercentilesOverTimeSeriesQuery percentilesOverTimeSeriesQuery, IProcessBehaviorSeriesQuery processBehaviorSeriesQuery, IWithinSleInfoQuery withinSleInfoQuery, IWithinSleOverTimeSeriesQuery withinSleOverTimeSeriesQuery, ILighthouseClock clock, ILogger<TeamMetricsController> logger, IItemForecastReader itemForecasts, IConnectionReader connectionReader)
+        public TeamMetricsController(IUnitReader unitReader, ITeamMetricsService teamMetricsService, IBlackoutPeriodService blackoutPeriodService, IChartBlackoutDays chartBlackoutDays, IBlockedItemService blockedItemService, IBlockedCountSnapshotRepository blockedCountSnapshotRepository, IWorkItemRepository workItemRepository, IWorkItemBlockedTransitionRepository workItemBlockedTransitionRepository, IPercentilesOverTimeSeriesQuery percentilesOverTimeSeriesQuery, IProcessBehaviorSeriesQuery processBehaviorSeriesQuery, IWithinSleInfoQuery withinSleInfoQuery, IWithinSleOverTimeSeriesQuery withinSleOverTimeSeriesQuery, ILighthouseClock clock, ILogger<TeamMetricsController> logger, IItemForecastReader itemForecasts, IConnectionReader connectionReader)
 #pragma warning restore S107
         {
             this.unitReader = unitReader;
             this.connectionReader = connectionReader;
             this.teamMetricsService = teamMetricsService;
             this.blackoutPeriodService = blackoutPeriodService;
+            this.chartBlackoutDays = chartBlackoutDays;
             this.blockedItemService = blockedItemService;
             this.blockedCountSnapshotRepository = blockedCountSnapshotRepository;
             this.workItemRepository = workItemRepository;
@@ -79,7 +81,7 @@ namespace Lighthouse.Backend.API
                 var team = teamOnItsConnection.Team;
                 var throughput = GetThroughputForView(team, startDate, endDate, view);
                 return RunChartDataDto<RunChartWorkItemDto>.From(
-                    throughput, GetBlackoutDayIndicesArray(startDate, endDate), IsBlockedIn(team), RowsOf(teamOnItsConnection));
+                    throughput, chartBlackoutDays.DayIndices(startDate, endDate), IsBlockedIn(team), RowsOf(teamOnItsConnection));
             });
         }
 
@@ -105,7 +107,7 @@ namespace Lighthouse.Backend.API
             {
                 var team = teamOnItsConnection.Team;
                 var data = teamMetricsService.GetStartedItemsForTeam(team, startDate, endDate);
-                data.BlackoutDayIndices = GetBlackoutDayIndicesArray(startDate, endDate);
+                data.BlackoutDayIndices = chartBlackoutDays.DayIndices(startDate, endDate);
                 return ToRunChartDataDto(data, teamOnItsConnection);
             });
         }
@@ -122,7 +124,7 @@ namespace Lighthouse.Backend.API
             {
                 var team = teamOnItsConnection.Team;
                 var data = teamMetricsService.GetWorkInProgressOverTimeForTeam(team, startDate, endDate);
-                data.BlackoutDayIndices = GetBlackoutDayIndicesArray(startDate, endDate);
+                data.BlackoutDayIndices = chartBlackoutDays.DayIndices(startDate, endDate);
 
                 // An item still open at the end of the range is aged to that day rather than to today,
                 // the same anchor /wip and the aging chart use. Items that closed inside the range are
@@ -475,7 +477,7 @@ namespace Lighthouse.Backend.API
             }
 
             return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
-                AnnotateBlackoutDays(GetPbcForView(team, startDate, endDate, view), startDate, endDate));
+                chartBlackoutDays.Annotate(GetPbcForView(team, startDate, endDate, view), startDate, endDate));
         }
 
         private ProcessBehaviourChart GetPbcForView(Team team, DateTime startDate, DateTime endDate, string? view)
@@ -497,7 +499,7 @@ namespace Lighthouse.Backend.API
             }
 
             return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
-                AnnotateBlackoutDays(teamMetricsService.GetArrivalsProcessBehaviourChart(team, startDate, endDate), startDate, endDate));
+                chartBlackoutDays.Annotate(teamMetricsService.GetArrivalsProcessBehaviourChart(team, startDate, endDate), startDate, endDate));
         }
 
         [HttpGet("wipOverTime/pbc")]
@@ -509,7 +511,7 @@ namespace Lighthouse.Backend.API
             }
 
             return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
-                AnnotateBlackoutDays(teamMetricsService.GetWipProcessBehaviourChart(team, startDate, endDate), startDate, endDate));
+                chartBlackoutDays.Annotate(teamMetricsService.GetWipProcessBehaviourChart(team, startDate, endDate), startDate, endDate));
         }
 
         [HttpGet("totalWorkItemAge/pbc")]
@@ -521,7 +523,7 @@ namespace Lighthouse.Backend.API
             }
 
             return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
-                AnnotateBlackoutDays(teamMetricsService.GetTotalWorkItemAgeProcessBehaviourChart(team, startDate, endDate), startDate, endDate));
+                chartBlackoutDays.Annotate(teamMetricsService.GetTotalWorkItemAgeProcessBehaviourChart(team, startDate, endDate), startDate, endDate));
         }
 
         [HttpGet("cycleTime/pbc")]
@@ -534,7 +536,7 @@ namespace Lighthouse.Backend.API
 
             LogDateBoundaries("cycleTime/pbc", teamId, startDate, endDate);
             return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
-                AnnotateBlackoutDays(teamMetricsService.GetCycleTimeProcessBehaviourChart(team, startDate, endDate), startDate, endDate));
+                chartBlackoutDays.Annotate(teamMetricsService.GetCycleTimeProcessBehaviourChart(team, startDate, endDate), startDate, endDate));
         }
 
         [HttpGet("cycleTime/outliers")]
@@ -712,18 +714,6 @@ namespace Lighthouse.Backend.API
             logger.LogWarning(
                 "Blocked-membership reconstruction for {OwnerType} {OwnerId} at {Date:yyyy-MM-dd} diverged from the captured snapshot (reconstructed {ReconstructedCount}, snapshot {SnapshotCount}); a transition-capture gap is likely.",
                 ownerType, ownerId, targetDate, reconstructedCount, snapshot.BlockedCount);
-        }
-
-        private int[] GetBlackoutDayIndicesArray(DateTime startDate, DateTime endDate)
-        {
-            var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(startDate, endDate);
-            return blackoutPeriods.GetBlackoutDayIndices(startDate, endDate).OrderBy(i => i).ToArray();
-        }
-
-        private ProcessBehaviourChart AnnotateBlackoutDays(ProcessBehaviourChart chart, DateTime startDate, DateTime endDate)
-        {
-            var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(startDate, endDate);
-            return blackoutPeriods.AnnotateBlackoutDays(chart);
         }
 
         private void LogDateBoundaries(string endpoint, int teamId, DateTime startDate, DateTime endDate)

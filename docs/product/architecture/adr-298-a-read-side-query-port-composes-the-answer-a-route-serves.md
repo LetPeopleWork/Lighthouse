@@ -1,4 +1,4 @@
-# QUERY\-PORT\-001 A read\-side query port composes the answer a route serves and a controller holds only HTTP concerns
+# ADR-298: A read\-side query port composes the answer a route serves and a controller holds only HTTP concerns
 Status: Accepted
 
 ## Context
@@ -10,7 +10,7 @@ TeamMetricsController and PortfolioMetricsController hold blackout annotation, v
 ## Decision
 
 ```text
-A read-side query port per capability composes computed metrics, snapshot series, history reads and calendar facts into what one route serves, takes a unit, and lives in the module that owns the answer. I*MetricsService keeps computing and caching metrics. A controller keeps routing, guard, parameter checks, 404 and response mapping. An architecture rule lists what the two metrics controllers may no longer depend on, grown per slice. ADR-059's Because text names the controllers and is amended in S6.
+A read-side query port per capability composes computed metrics, snapshot series, history reads and calendar facts into what one route serves, takes a unit, and lives in the module that owns the answer. I*MetricsService keeps computing and caching metrics. A controller keeps routing, guard, parameter checks, 404 and response mapping. An architecture rule lists what the two metrics controllers may no longer depend on, grown per slice. ADR-059 names the two controllers as the places that fetch blackout days; since this decision the chart marking is done by `IChartBlackoutDays`, and the controllers keep the blackout calendar only for Feature forecast windows.
 ```
 
 ## Alternatives

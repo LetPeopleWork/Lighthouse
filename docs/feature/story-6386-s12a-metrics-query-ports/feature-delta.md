@@ -176,7 +176,7 @@ ADR (via nwdes): a read-side query port composes computed metrics, snapshot seri
 
 Exact amendment for S6 to apply to ARCHITECTURE.md section 6 (no third parallel bullet):
 
-1. Replace the "Read path" bullet with: "**Read path** — metrics services (`BaseMetricsService` and subclasses) compute and serve **cached DTOs**; cache invalidation is a *subscriber* to the relevant refresh event (structurally fixing the historical "scattered remembered invalidation" bug class), not a remembered imperative call. What a route serves is composed by a **read-side query port** per capability (`IChartBlackoutDays`, `IThroughputViewQuery`, `IOverTimeHistory`, `IBlockedHistoryQuery`, `IFeatureForecastContext`), which takes a unit and calls the metrics services, the snapshot series and the history reads. The metrics controllers hold HTTP concerns only (ADR-QUERY-PORT-001)."
+1. Replace the "Read path" bullet with: "**Read path** — metrics services (`BaseMetricsService` and subclasses) compute and serve **cached DTOs**; cache invalidation is a *subscriber* to the relevant refresh event (structurally fixing the historical "scattered remembered invalidation" bug class), not a remembered imperative call. What a route serves is composed by a **read-side query port** per capability (`IChartBlackoutDays`, `IThroughputViewQuery`, `IOverTimeHistory`, `IBlockedHistoryQuery`, `IFeatureForecastContext`), which takes a unit and calls the metrics services, the snapshot series and the history reads. The metrics controllers hold HTTP concerns only (ADR-298)."
 2. Append to the "two ports" bullet: "The query ports take a unit (`UnitId` for identity-only reads, the loaded `Unit` when the answer depends on the unit's own settings), so one controller serves every level; the per-kind answer (leaf unit versus upper unit) sits behind the one interface."
 
 ## Wave: DESIGN / [REF] Architecture rules (five tests that name the controllers; tighten in the same slice that changes the edge, never loosen)
@@ -260,7 +260,7 @@ Whole-fast-loop: `Lighthouse.Backend/Test-Fast.ps1`. Existing controller tests (
 
 ## Wave: DESIGN / [REF] Review corrections
 
-- ADR: the convention ADR is ADR-QUERY-PORT-001 (nwdes numbers feature ADRs by prefix and cannot take a number in the lowercase adr-NNN series). It supersedes the first draft ADR-017, whose file ADR-017.md stays as the superseded record and collides by number with adr-017-transition-capture-dispatch.md; the maintainer may rename at merge to adr-298-read-side-query-port.md (series last used 297, 293 to 296 reserved by Epic 6455).
+- ADR: the convention ADR is ADR-298 (nwdes numbers feature ADRs by prefix and cannot take a number in the lowercase adr-NNN series). It supersedes the first draft ADR-017, whose file ADR-017.md stays as the superseded record and collides by number with adr-017-transition-capture-dispatch.md; the maintainer may rename at merge to adr-298-read-side-query-port.md (series last used 297, 293 to 296 reserved by Epic 6455).
 - Call sites of the blackout helpers: Team 8, Portfolio 10 in the controllers (the extension body line adds one each).
 - Taking the concrete `Team` in the leaf-only throughput port overrides the DISCUSS wording "never Team or Portfolio". It is a proposal for the maintainer to confirm: an upper unit has no answer to give, and C1 refuses it before the call.
 - ADR-059's "Because" text names the controllers; S6 amends it together with the retargeted rule.
@@ -271,6 +271,6 @@ Whole-fast-loop: `Lighthouse.Backend/Test-Fast.ps1`. Existing controller tests (
 
 1. The throughput port takes the leaf unit (the leaf-unit abstraction used by `ILeafUnitRefresh` and `LeafUnitRefresh`), not the concrete `Team`. This settles the open proposal in DESIGN and follows DL13 and DL14.
 2. `TeamMetricsController` and `PortfolioMetricsController` keep their class names. They only forward, are deprecated, and #6749 removes them.
-3. The convention ADR is `docs/product/architecture/adr-298-<slug>.md`, renamed from `ADR-QUERY-PORT-001.md` in S6 (numbers 293 to 296 are reserved for Epic 6455). S6 fixes every reference.
+3. The convention ADR is `docs/product/architecture/adr-298-<slug>.md`, renamed from `adr-298-a-read-side-query-port-composes-the-answer-a-route-serves.md` in S6 (numbers 293 to 296 are reserved for Epic 6455). S6 fixes every reference.
 4. S6's acceptance designer first re-measures the stale counts in `architecture.md` (blackout call sites, test files) and diffs Portfolio's blackout and reconciliation copies against Team's. If they are not identical, it records the difference and the slice keeps each behaviour as it is: no behaviour change.
 5. Rigor profile: standard. Acceptance designer, crafter and architect run on sonnet; every reviewer and the examiner on haiku.

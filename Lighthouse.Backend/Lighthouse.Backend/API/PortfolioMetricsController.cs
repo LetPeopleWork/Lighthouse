@@ -27,6 +27,7 @@ namespace Lighthouse.Backend.API
         IUnitReader unitReader,
         IPortfolioMetricsService portfolioMetricsService,
         IBlackoutPeriodService blackoutPeriodService,
+        IChartBlackoutDays chartBlackoutDays,
         IBlockedCountSnapshotRepository blockedCountSnapshotRepository,
         IBlockedItemService blockedItemService,
         IFeatureBlockedTransitionRepository featureBlockedTransitionRepository,
@@ -59,7 +60,7 @@ namespace Lighthouse.Backend.API
                 var portfolio = portfolioOnItsConnection.Portfolio;
                 var throughput = portfolioMetricsService.GetThroughputForPortfolio(portfolio, startDate, endDate);
                 return RunChartDataDto<PortfolioRunChartWorkItemDto>.From(
-                    throughput, GetBlackoutDayIndicesArray(startDate, endDate), IsBlockedIn(portfolio), RowsOf(portfolioOnItsConnection));
+                    throughput, chartBlackoutDays.DayIndices(startDate, endDate), IsBlockedIn(portfolio), RowsOf(portfolioOnItsConnection));
             });
         }
 
@@ -75,7 +76,7 @@ namespace Lighthouse.Backend.API
             {
                 var portfolio = portfolioOnItsConnection.Portfolio;
                 var data = portfolioMetricsService.GetStartedItemsForPortfolio(portfolio, startDate, endDate);
-                data.BlackoutDayIndices = GetBlackoutDayIndicesArray(startDate, endDate);
+                data.BlackoutDayIndices = chartBlackoutDays.DayIndices(startDate, endDate);
                 return ToRunChartDataDto(data, portfolioOnItsConnection);
             });
         }
@@ -92,7 +93,7 @@ namespace Lighthouse.Backend.API
             {
                 var portfolio = portfolioOnItsConnection.Portfolio;
                 var data = portfolioMetricsService.GetArrivalsForPortfolio(portfolio, startDate, endDate);
-                data.BlackoutDayIndices = GetBlackoutDayIndicesArray(startDate, endDate);
+                data.BlackoutDayIndices = chartBlackoutDays.DayIndices(startDate, endDate);
                 return ToRunChartDataDto(data, portfolioOnItsConnection);
             });
         }
@@ -109,7 +110,7 @@ namespace Lighthouse.Backend.API
             {
                 var portfolio = portfolioOnItsConnection.Portfolio;
                 var data = portfolioMetricsService.GetFeaturesInProgressOverTimeForPortfolio(portfolio, startDate, endDate);
-                data.BlackoutDayIndices = GetBlackoutDayIndicesArray(startDate, endDate);
+                data.BlackoutDayIndices = chartBlackoutDays.DayIndices(startDate, endDate);
 
                 // A Feature still open at the end of the range is aged to that day rather than to today,
                 // the same anchor /wip and the aging chart use. Features that closed inside the range are
@@ -468,7 +469,7 @@ namespace Lighthouse.Backend.API
             }
 
             return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
-                AnnotateBlackoutDays(portfolioMetricsService.GetThroughputProcessBehaviourChart(portfolio, startDate, endDate), startDate, endDate));
+                chartBlackoutDays.Annotate(portfolioMetricsService.GetThroughputProcessBehaviourChart(portfolio, startDate, endDate), startDate, endDate));
         }
 
         [HttpGet("arrivals/pbc")]
@@ -480,7 +481,7 @@ namespace Lighthouse.Backend.API
             }
 
             return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
-                AnnotateBlackoutDays(portfolioMetricsService.GetArrivalsProcessBehaviourChart(portfolio, startDate, endDate), startDate, endDate));
+                chartBlackoutDays.Annotate(portfolioMetricsService.GetArrivalsProcessBehaviourChart(portfolio, startDate, endDate), startDate, endDate));
         }
 
         [HttpGet("wipOverTime/pbc")]
@@ -492,7 +493,7 @@ namespace Lighthouse.Backend.API
             }
 
             return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
-                AnnotateBlackoutDays(portfolioMetricsService.GetWipProcessBehaviourChart(portfolio, startDate, endDate), startDate, endDate));
+                chartBlackoutDays.Annotate(portfolioMetricsService.GetWipProcessBehaviourChart(portfolio, startDate, endDate), startDate, endDate));
         }
 
         [HttpGet("totalWorkItemAge/pbc")]
@@ -504,7 +505,7 @@ namespace Lighthouse.Backend.API
             }
 
             return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
-                AnnotateBlackoutDays(portfolioMetricsService.GetTotalWorkItemAgeProcessBehaviourChart(portfolio, startDate, endDate), startDate, endDate));
+                chartBlackoutDays.Annotate(portfolioMetricsService.GetTotalWorkItemAgeProcessBehaviourChart(portfolio, startDate, endDate), startDate, endDate));
         }
 
         [HttpGet("cycleTime/pbc")]
@@ -517,7 +518,7 @@ namespace Lighthouse.Backend.API
 
             LogDateBoundaries("cycleTime/pbc", portfolioId, startDate, endDate);
             return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
-                AnnotateBlackoutDays(portfolioMetricsService.GetCycleTimeProcessBehaviourChart(portfolio, startDate, endDate), startDate, endDate));
+                chartBlackoutDays.Annotate(portfolioMetricsService.GetCycleTimeProcessBehaviourChart(portfolio, startDate, endDate), startDate, endDate));
         }
 
         [HttpGet("cycleTime/outliers")]
@@ -541,7 +542,7 @@ namespace Lighthouse.Backend.API
             }
 
             return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
-                AnnotateBlackoutDays(portfolioMetricsService.GetFeatureSizeProcessBehaviourChart(portfolio, startDate, endDate), startDate, endDate));
+                chartBlackoutDays.Annotate(portfolioMetricsService.GetFeatureSizeProcessBehaviourChart(portfolio, startDate, endDate), startDate, endDate));
         }
 
         [HttpGet("estimationVsCycleTime")]
@@ -726,18 +727,6 @@ namespace Lighthouse.Backend.API
             logger.LogWarning(
                 "Blocked-membership reconstruction for {OwnerType} {OwnerId} at {Date:yyyy-MM-dd} diverged from the captured snapshot (reconstructed {ReconstructedCount}, snapshot {SnapshotCount}); a transition-capture gap is likely.",
                 ownerType, ownerId, targetDate, reconstructedCount, snapshot.BlockedCount);
-        }
-
-        private int[] GetBlackoutDayIndicesArray(DateTime startDate, DateTime endDate)
-        {
-            var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(startDate, endDate);
-            return blackoutPeriods.GetBlackoutDayIndices(startDate, endDate).OrderBy(i => i).ToArray();
-        }
-
-        private ProcessBehaviourChart AnnotateBlackoutDays(ProcessBehaviourChart chart, DateTime startDate, DateTime endDate)
-        {
-            var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(startDate, endDate);
-            return blackoutPeriods.AnnotateBlackoutDays(chart);
         }
 
         private void LogDateBoundaries(string endpoint, int portfolioId, DateTime startDate, DateTime endDate)

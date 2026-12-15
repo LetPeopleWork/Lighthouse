@@ -24,6 +24,8 @@ var blackoutPeriods = blackoutPeriodRepository.GetAll().ToList();   // → IRead
 
 (`ForecastController` ×2, `DeliveriesController`, `DeliveryRulesController`, `FeaturesController`, `TeamMetricsController` ×3, `PortfolioMetricsController` ×5, `TeamController`, `TeamsController`, `WriteBackTriggerService`, `TeamMetricsService` ×2, `DeliveryMetricSnapshotRecordingHandler`.)
 
+*Amended (ADR-298): the chart blackout marking in `TeamMetricsController` and `PortfolioMetricsController` now sits behind `IChartBlackoutDays`; both controllers keep `IBlackoutPeriodService` only for Feature forecast windows.*
+
 Every one of these then passes the list into the **pure** `BlackoutDaysExtensions` helpers, whose entire contract is expressed over `BlackoutPeriod`'s `Start`/`End` `DateOnly` range:
 
 - `GetBlackoutDayIndices(periods, start, end)` / `IsBlackoutDay(periods, date)` / `HasOverlapWithDateRange` / `AnnotateBlackoutDays` take `IEnumerable<BlackoutPeriod>`;
