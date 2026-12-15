@@ -5,7 +5,7 @@ import { LicenseTooltip } from "../../../components/App/License/LicenseToolTip";
 import type { ILevel } from "../../../models/Levels/Level";
 
 /** The one way to add a level: above the top level, held back by the Premium tooltip once a third level would follow. */
-const AddLevelAboveButton: React.FC<
+const AddLevelOnTopButton: React.FC<
 	Readonly<{
 		topLevel: ILevel;
 		canAdd: boolean;
@@ -28,4 +28,4 @@ const AddLevelAboveButton: React.FC<
 	</Box>
 );
 
-export default AddLevelAboveButton;
+export default AddLevelOnTopButton;

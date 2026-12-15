@@ -2,7 +2,7 @@ import Button from "@mui/material/Button";
 import Tooltip from "@mui/material/Tooltip";
 import type React from "react";
 import type { ILevel } from "../../../models/Levels/Level";
-import type { LevelRemoval } from "./useLevelAboveChanges";
+import type { LevelRemoval } from "./useTopLevelChanges";
 
 // A count the levels read did not give is not taken for an empty level: the server stays the judge.
 const whyItCannotBeRemoved = (level: ILevel): string | undefined => {

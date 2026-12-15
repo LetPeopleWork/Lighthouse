@@ -27,16 +27,13 @@ import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { useUsageDataReporter } from "../../../services/UsageData/usageDataReporter";
 import { WidgetBody } from "../../Common/MetricsView/WidgetShell";
-import AddLevelAboveButton from "./AddLevelAboveButton";
+import AddLevelOnTopButton from "./AddLevelOnTopButton";
 import { COULD_NOT_SAVE } from "./couldNotSave";
 import LevelNamesDialog from "./LevelNamesDialog";
 import RemoveLevelButton from "./RemoveLevelButton";
 import RemoveLevelDialog from "./RemoveLevelDialog";
 import RenameLevelDialog from "./RenameLevelDialog";
-import {
-	type LevelRemoval,
-	useLevelAboveChanges,
-} from "./useLevelAboveChanges";
+import { type LevelRemoval, useTopLevelChanges } from "./useTopLevelChanges";
 
 const HOW_MANY_LEVELS: Readonly<Record<number, string>> = {
 	1: "Your organization has one level.",
@@ -221,11 +218,11 @@ const LevelsBox: React.FC = () => {
 		levelBeingRemoved,
 		removeTheLevel,
 		stopRemoving,
-		levelBeingAddedAbove,
+		addingOnTopOf,
 		addANamedLevel,
-		startAddingAbove,
+		startAddingOnTop,
 		stopAdding,
-	} = useLevelAboveChanges(isSystemAdmin, levels.askAgain);
+	} = useTopLevelChanges(isSystemAdmin, levels.askAgain);
 	const leaf = levels.answer?.find(isWhereTheWorkIsDone);
 	const topLevel = levels.answer
 		? inOrdinalOrder(levels.answer).at(-1)
@@ -248,11 +245,11 @@ const LevelsBox: React.FC = () => {
 						{howManyLevels(levels.answer.length)}
 					</Typography>
 				)}
-				{startAddingAbove && renaming && topLevel && (
-					<AddLevelAboveButton
+				{startAddingOnTop && renaming && topLevel && (
+					<AddLevelOnTopButton
 						topLevel={topLevel}
 						canAdd={renaming.isPremium || levels.answer?.length === 1}
-						onAdd={startAddingAbove}
+						onAdd={startAddingOnTop}
 					/>
 				)}
 				<LevelTable
@@ -268,9 +265,9 @@ const LevelsBox: React.FC = () => {
 					onClose={stopRenaming}
 				/>
 			)}
-			{levelBeingAddedAbove && (
+			{addingOnTopOf && (
 				<LevelNamesDialog
-					title={`New level above ${levelBeingAddedAbove.unitPlural}`}
+					title={`New level above ${addingOnTopOf.unitPlural}`}
 					initialNames={EMPTY_NAMES}
 					actionLabel="Add"
 					onSave={addANamedLevel}

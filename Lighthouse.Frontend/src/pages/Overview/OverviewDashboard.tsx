@@ -48,7 +48,7 @@ import {
 	ownerReportQueryKeysOf,
 	reportsQueryKeyOf,
 } from "../Common/Reports/reportOwner";
-import { useLevelAboveChanges } from "../Settings/Organization/useLevelAboveChanges";
+import { useTopLevelChanges } from "../Settings/Organization/useTopLevelChanges";
 import ConnectFirstHint from "./ConnectFirstHint";
 import OwnerDeleteDialog from "./OwnerDeleteDialog";
 import UnitsOfLevelTable from "./UnitsOfLevelTable";
@@ -109,7 +109,7 @@ const OverviewDashboard: React.FC = () => {
 		maxTeamsWithoutPremium,
 		licenseStatus,
 	} = useLicenseRestrictions();
-	const { removeTheLevel } = useLevelAboveChanges(
+	const { removeTheLevel } = useTopLevelChanges(
 		rbac.isSystemAdmin,
 		levels.askAgain,
 	);

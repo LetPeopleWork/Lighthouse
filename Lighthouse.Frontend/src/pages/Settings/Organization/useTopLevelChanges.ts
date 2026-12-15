@@ -27,7 +27,7 @@ export interface LevelRemoval {
  * words and the unit lists again after either, and a removal refused because the level holds units reads the levels again
  * so the count shown is current.
  */
-export const useLevelAboveChanges = (
+export const useTopLevelChanges = (
 	isSystemAdmin: boolean,
 	askForTheLevelsAgain: () => void,
 ) => {
@@ -38,9 +38,9 @@ export const useLevelAboveChanges = (
 	const [levelBeingRemoved, setLevelBeingRemoved] = useState<
 		ILevel | undefined
 	>(undefined);
-	const [levelBeingAddedAbove, setLevelBeingAddedAbove] = useState<
-		ILevel | undefined
-	>(undefined);
+	const [addingOnTopOf, setAddingOnTopOf] = useState<ILevel | undefined>(
+		undefined,
+	);
 
 	const removal: LevelRemoval | undefined = isSystemAdmin
 		? {
@@ -90,17 +90,17 @@ export const useLevelAboveChanges = (
 		reportUsage({
 			name: UsageDataEventName.LevelAdded,
 			levelPlace: usageDataLevelPlaceOf(
-				(levelBeingAddedAbove?.ordinal ?? LEAF_UNITS_PLACE) + 1,
+				(addingOnTopOf?.ordinal ?? LEAF_UNITS_PLACE) + 1,
 			),
 		});
 	};
 
 	return {
 		removal,
-		levelBeingAddedAbove,
+		addingOnTopOf,
 		addANamedLevel,
-		startAddingAbove: isSystemAdmin ? setLevelBeingAddedAbove : undefined,
-		stopAdding: () => setLevelBeingAddedAbove(undefined),
+		startAddingOnTop: isSystemAdmin ? setAddingOnTopOf : undefined,
+		stopAdding: () => setAddingOnTopOf(undefined),
 		levelBeingRemoved,
 		removeTheLevel,
 		stopRemoving: () => setLevelBeingRemoved(undefined),

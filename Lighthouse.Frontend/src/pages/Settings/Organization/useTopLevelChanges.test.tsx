@@ -12,7 +12,7 @@ import {
 	createMockTerminologyService,
 	createMockUpdateSubscriptionService,
 } from "../../../tests/MockApiServiceProvider";
-import { useLevelAboveChanges } from "./useLevelAboveChanges";
+import { useTopLevelChanges } from "./useTopLevelChanges";
 
 vi.mock("../../../services/UsageData/usageDataReporter", async (original) => ({
 	...(await original()),
@@ -57,7 +57,7 @@ const theChanges = () => {
 		</QueryClientProvider>
 	);
 	const { result } = renderHook(
-		() => useLevelAboveChanges(true, askForTheLevelsAgain),
+		() => useTopLevelChanges(true, askForTheLevelsAgain),
 		{ wrapper },
 	);
 	return {
@@ -70,7 +70,7 @@ const theChanges = () => {
 };
 
 /** Removing the top level or adding one on top changes which Portfolios exist to show, so every Portfolio list asks again. */
-describe("useLevelAboveChanges", () => {
+describe("useTopLevelChanges", () => {
 	it("asks the Portfolios again after the level above is removed", async () => {
 		const { result, invalidate } = theChanges();
 
