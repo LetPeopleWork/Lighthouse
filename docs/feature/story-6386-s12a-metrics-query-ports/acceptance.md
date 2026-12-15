@@ -1806,7 +1806,347 @@ None.
 
 ### Waivers
 
-None.
+#### E1
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:31Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+Candidate review accepted (runs/review.candidate.json); architecture-rules probe: 3032 passed, 0 failed; MetricsControllersHoldOnlyHttpConcernsArchUnitTest
+```
+
+#### E2
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:31Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+ChartBlackoutDaysTest (oracle S6, with the seeded enumeration); compare 366 responses identical; mutation S6 100 percent
+```
+
+#### E3
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:32Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+ChartBlackoutDaysTest and the upper-unit pins in MetricsControllersHoldOnlyHttpConcernsArchUnitTest; compare identical; mutation S6 100 percent
+```
+
+#### E4
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:32Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+ThroughputViewQueryTest (oracle S7, 17 tests); compare identical; mutation S7 90.91 percent
+```
+
+#### E5
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:32Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+ThroughputViewQueryTest rows for view=filtered and no view on the predictability score; compare identical; mutation S7 90.91 percent
+```
+
+#### E6
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:32Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+OverTimeHistoryTest and OverTimeRefusalResponseTest (oracle S8); candidate review finding on the E6 wording is open with owner oracle; mutation S8 96.30 percent
+```
+
+#### E7
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:32Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+OverTimeHistoryTest (horizon and kind checks, within-SLE only refuses a bad horizon); mutation S8 96.30 percent
+```
+
+#### E8
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:33Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+BlockedHistoryQueryTest (oracle S9, 23 tests); compare identical; mutation S9 93.55 percent
+```
+
+#### E9
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:33Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+BlockedHistoryQueryTest and BlockedHistoryReadingEdgesTest (past, today and in-progress reads); mutation S9 93.55 percent
+```
+
+#### E10
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:33Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+BlockedHistoryQueryTest (blocked spells per unit kind, reconciliation against a captured count); mutation S9 93.55 percent
+```
+
+#### E11
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:33Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+FeatureForecastContextReaderTest (oracle S10, 7 tests); mutation S10 100 percent
+```
+
+#### E12
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:33Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+FeatureForecastContextReaderTest (a Feature without a forecast is still listed; blackout window); mutation S10 100 percent
+```
+
+#### E13
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:34Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+Candidate review diff check: no route, DTO, answer or RbacGuard change; compare identical on 366 responses; TeamMetricsControllerTest and PortfolioMetricsControllerTests green in the full filtered run (19196 passed, 0 failed)
+```
+
+#### E14
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:34Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+Candidate review accepted (runs/review.candidate.json); architecture-rules probe: 3032 passed, 0 failed; MetricsControllersHoldOnlyHttpConcernsArchUnitTest
+```
+
+#### E15
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:34Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+Candidate review accepted (runs/review.candidate.json); architecture-rules probe: 3032 passed, 0 failed; MetricsControllersHoldOnlyHttpConcernsArchUnitTest
+```
+
+#### E16
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:34Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+Candidate review accepted (runs/review.candidate.json); architecture-rules probe: 3032 passed, 0 failed; MetricsControllersHoldOnlyHttpConcernsArchUnitTest; the blackout seam rule (RecurringBlackoutEventsSeamArchUnitTest) names the two readers; its population finding is open with owner design
+```
+
+#### E17
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:34Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+BlockedHistoryQueryTest pins the reconciliation warning exactly when a snapshot exists and its count differs
+```
+
+#### E18
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:35Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+Candidate review accepted (runs/review.candidate.json); architecture-rules probe: 3032 passed, 0 failed; MetricsControllersHoldOnlyHttpConcernsArchUnitTest; candidate review quotes the new names (leaf unit, upper unit; the two controller class names kept by host ruling 2)
+```
+
+#### E19
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:35Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+mutation/results.md: S6 100, S7 90.91, S8 96.30, S9 93.55 (after a kill round), S10 100 percent; every slice at or above the 80 percent gate
+```
 
 ## Charter
 
@@ -1816,152 +2156,955 @@ None.
 
 ### E1
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Architectural layout (controller contents, read-side ports). Public probes cannot show it. Owner: candidate review.
+Public workspace projection is empty: nwdes examine read lists no files under public, and a read of docs is refused ReadRefused as outside the public projection. No public document is available to the examiner, so layout, route table, guard attributes, test inventory and architecture text cannot be read.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:31Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+Candidate review accepted (runs/review.candidate.json); architecture-rules probe: 3032 passed, 0 failed; MetricsControllersHoldOnlyHttpConcernsArchUnitTest
 ```
 
 ### E2
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Blackout marking on run and PBI charts needs the captured before-change baseline. Compare probe blocked: missing candidate DB fixture (O2). Owner: evidence-capture (compare fixture).
+comparing base 4a6f5dc47 with candidate 6e8459d9b444b0bbaaad7d9718770f51b8b063f7
+base: from the cache (/home/benjamin/.cache/lighthouse-examine/metrics/4a6f5dc470c2f0f8179eace0f939b41c4f419600/2026-12-15-3bbe062e011cff71)
+base manifest:
+revision: 4a6f5dc470c2f0f8179eace0f939b41c4f419600
+captured_at_utc: 2026-12-15T19:41:56Z
+today_utc: 2026-12-15
+window: 2026-07-20..2026-10-17
+requests_per_round: 366
+rounds_until_settled: 9
+teams: 1 4 5
+portfolios: 1 4 5
+database_source:
+  67a9dc5933e2cf84b9de4bcc45f31654ff37723f1016429ef08bab11eb0bbc3a  LighthouseAppContext.db
+candidate manifest:
+revision: 6e8459d9b444b0bbaaad7d9718770f51b8b063f7
+captured_at_utc: 2026-12-15T20:02:30Z
+today_utc: 2026-12-15
+window: 2026-07-20..2026-10-17
+requests_per_round: 366
+rounds_until_settled: 7
+teams: 1 4 5
+portfolios: 1 4 5
+database_source:
+  67a9dc5933e2cf84b9de4bcc45f31654ff37723f1016429ef08bab11eb0bbc3a  LighthouseAppContext.db
+base:      4a6f5dc470c2f0f8179eace0f939b41c4f419600 captured 2026-12-15T19:41:56Z
+candidate: 6e8459d9b444b0bbaaad7d9718770f51b8b063f7 captured 2026-12-15T20:02:30Z
+IDENTICAL: 366 responses and 3 snapshot tables
+exit=0
+
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:31Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+ChartBlackoutDaysTest (oracle S6, with the seeded enumeration); compare 366 responses identical; mutation S6 100 percent
 ```
 
 ### E3
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-No-blackout range and cross-chart identity need captured chart responses. Compare probe blocked (O2). Owner: evidence-capture (compare fixture).
+comparing base 4a6f5dc47 with candidate 6e8459d9b444b0bbaaad7d9718770f51b8b063f7
+base: from the cache (/home/benjamin/.cache/lighthouse-examine/metrics/4a6f5dc470c2f0f8179eace0f939b41c4f419600/2026-12-15-3bbe062e011cff71)
+base manifest:
+revision: 4a6f5dc470c2f0f8179eace0f939b41c4f419600
+captured_at_utc: 2026-12-15T19:41:56Z
+today_utc: 2026-12-15
+window: 2026-07-20..2026-10-17
+requests_per_round: 366
+rounds_until_settled: 9
+teams: 1 4 5
+portfolios: 1 4 5
+database_source:
+  67a9dc5933e2cf84b9de4bcc45f31654ff37723f1016429ef08bab11eb0bbc3a  LighthouseAppContext.db
+candidate manifest:
+revision: 6e8459d9b444b0bbaaad7d9718770f51b8b063f7
+captured_at_utc: 2026-12-15T20:02:30Z
+today_utc: 2026-12-15
+window: 2026-07-20..2026-10-17
+requests_per_round: 366
+rounds_until_settled: 7
+teams: 1 4 5
+portfolios: 1 4 5
+database_source:
+  67a9dc5933e2cf84b9de4bcc45f31654ff37723f1016429ef08bab11eb0bbc3a  LighthouseAppContext.db
+base:      4a6f5dc470c2f0f8179eace0f939b41c4f419600 captured 2026-12-15T19:41:56Z
+candidate: 6e8459d9b444b0bbaaad7d9718770f51b8b063f7 captured 2026-12-15T20:02:30Z
+IDENTICAL: 366 responses and 3 snapshot tables
+exit=0
+
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:32Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+ChartBlackoutDaysTest and the upper-unit pins in MetricsControllersHoldOnlyHttpConcernsArchUnitTest; compare identical; mutation S6 100 percent
 ```
 
 ### E4
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Filtered/unfiltered throughput answers need captured baseline and candidate responses. Compare probe blocked (O2). Owner: evidence-capture (compare fixture).
+comparing base 4a6f5dc47 with candidate 6e8459d9b444b0bbaaad7d9718770f51b8b063f7
+base: from the cache (/home/benjamin/.cache/lighthouse-examine/metrics/4a6f5dc470c2f0f8179eace0f939b41c4f419600/2026-12-15-3bbe062e011cff71)
+base manifest:
+revision: 4a6f5dc470c2f0f8179eace0f939b41c4f419600
+captured_at_utc: 2026-12-15T19:41:56Z
+today_utc: 2026-12-15
+window: 2026-07-20..2026-10-17
+requests_per_round: 366
+rounds_until_settled: 9
+teams: 1 4 5
+portfolios: 1 4 5
+database_source:
+  67a9dc5933e2cf84b9de4bcc45f31654ff37723f1016429ef08bab11eb0bbc3a  LighthouseAppContext.db
+candidate manifest:
+revision: 6e8459d9b444b0bbaaad7d9718770f51b8b063f7
+captured_at_utc: 2026-12-15T20:02:30Z
+today_utc: 2026-12-15
+window: 2026-07-20..2026-10-17
+requests_per_round: 366
+rounds_until_settled: 7
+teams: 1 4 5
+portfolios: 1 4 5
+database_source:
+  67a9dc5933e2cf84b9de4bcc45f31654ff37723f1016429ef08bab11eb0bbc3a  LighthouseAppContext.db
+base:      4a6f5dc470c2f0f8179eace0f939b41c4f419600 captured 2026-12-15T19:41:56Z
+candidate: 6e8459d9b444b0bbaaad7d9718770f51b8b063f7 captured 2026-12-15T20:02:30Z
+IDENTICAL: 366 responses and 3 snapshot tables
+exit=0
+
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:32Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+ThroughputViewQueryTest (oracle S7, 17 tests); compare identical; mutation S7 90.91 percent
 ```
 
 ### E5
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Predictability score unfiltered-by-default needs captured baseline. Compare probe blocked (O2). Owner: evidence-capture (compare fixture).
+comparing base 4a6f5dc47 with candidate 6e8459d9b444b0bbaaad7d9718770f51b8b063f7
+base: from the cache (/home/benjamin/.cache/lighthouse-examine/metrics/4a6f5dc470c2f0f8179eace0f939b41c4f419600/2026-12-15-3bbe062e011cff71)
+base manifest:
+revision: 4a6f5dc470c2f0f8179eace0f939b41c4f419600
+captured_at_utc: 2026-12-15T19:41:56Z
+today_utc: 2026-12-15
+window: 2026-07-20..2026-10-17
+requests_per_round: 366
+rounds_until_settled: 9
+teams: 1 4 5
+portfolios: 1 4 5
+database_source:
+  67a9dc5933e2cf84b9de4bcc45f31654ff37723f1016429ef08bab11eb0bbc3a  LighthouseAppContext.db
+candidate manifest:
+revision: 6e8459d9b444b0bbaaad7d9718770f51b8b063f7
+captured_at_utc: 2026-12-15T20:02:30Z
+today_utc: 2026-12-15
+window: 2026-07-20..2026-10-17
+requests_per_round: 366
+rounds_until_settled: 7
+teams: 1 4 5
+portfolios: 1 4 5
+database_source:
+  67a9dc5933e2cf84b9de4bcc45f31654ff37723f1016429ef08bab11eb0bbc3a  LighthouseAppContext.db
+base:      4a6f5dc470c2f0f8179eace0f939b41c4f419600 captured 2026-12-15T19:41:56Z
+candidate: 6e8459d9b444b0bbaaad7d9718770f51b8b063f7 captured 2026-12-15T20:02:30Z
+IDENTICAL: 366 responses and 3 snapshot tables
+exit=0
+
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:32Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+ThroughputViewQueryTest rows for view=filtered and no view on the predictability score; compare identical; mutation S7 90.91 percent
 ```
 
 ### E6
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-400 messages as before need baseline wording and captured responses. Compare probe blocked (O2). Owner: evidence-capture (compare fixture).
+comparing base 4a6f5dc47 with candidate 6e8459d9b444b0bbaaad7d9718770f51b8b063f7
+base: from the cache (/home/benjamin/.cache/lighthouse-examine/metrics/4a6f5dc470c2f0f8179eace0f939b41c4f419600/2026-12-15-3bbe062e011cff71)
+base manifest:
+revision: 4a6f5dc470c2f0f8179eace0f939b41c4f419600
+captured_at_utc: 2026-12-15T19:41:56Z
+today_utc: 2026-12-15
+window: 2026-07-20..2026-10-17
+requests_per_round: 366
+rounds_until_settled: 9
+teams: 1 4 5
+portfolios: 1 4 5
+database_source:
+  67a9dc5933e2cf84b9de4bcc45f31654ff37723f1016429ef08bab11eb0bbc3a  LighthouseAppContext.db
+candidate manifest:
+revision: 6e8459d9b444b0bbaaad7d9718770f51b8b063f7
+captured_at_utc: 2026-12-15T20:02:30Z
+today_utc: 2026-12-15
+window: 2026-07-20..2026-10-17
+requests_per_round: 366
+rounds_until_settled: 7
+teams: 1 4 5
+portfolios: 1 4 5
+database_source:
+  67a9dc5933e2cf84b9de4bcc45f31654ff37723f1016429ef08bab11eb0bbc3a  LighthouseAppContext.db
+base:      4a6f5dc470c2f0f8179eace0f939b41c4f419600 captured 2026-12-15T19:41:56Z
+candidate: 6e8459d9b444b0bbaaad7d9718770f51b8b063f7 captured 2026-12-15T20:02:30Z
+IDENTICAL: 366 responses and 3 snapshot tables
+exit=0
+
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:32Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+OverTimeHistoryTest and OverTimeRefusalResponseTest (oracle S8); candidate review finding on the E6 wording is open with owner oracle; mutation S8 96.30 percent
 ```
 
 ### E7
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Open-window acceptance and same recorded days need baseline day sets. Compare probe blocked (O2). Owner: evidence-capture (compare fixture).
+comparing base 4a6f5dc47 with candidate 6e8459d9b444b0bbaaad7d9718770f51b8b063f7
+base: from the cache (/home/benjamin/.cache/lighthouse-examine/metrics/4a6f5dc470c2f0f8179eace0f939b41c4f419600/2026-12-15-3bbe062e011cff71)
+base manifest:
+revision: 4a6f5dc470c2f0f8179eace0f939b41c4f419600
+captured_at_utc: 2026-12-15T19:41:56Z
+today_utc: 2026-12-15
+window: 2026-07-20..2026-10-17
+requests_per_round: 366
+rounds_until_settled: 9
+teams: 1 4 5
+portfolios: 1 4 5
+database_source:
+  67a9dc5933e2cf84b9de4bcc45f31654ff37723f1016429ef08bab11eb0bbc3a  LighthouseAppContext.db
+candidate manifest:
+revision: 6e8459d9b444b0bbaaad7d9718770f51b8b063f7
+captured_at_utc: 2026-12-15T20:02:30Z
+today_utc: 2026-12-15
+window: 2026-07-20..2026-10-17
+requests_per_round: 366
+rounds_until_settled: 7
+teams: 1 4 5
+portfolios: 1 4 5
+database_source:
+  67a9dc5933e2cf84b9de4bcc45f31654ff37723f1016429ef08bab11eb0bbc3a  LighthouseAppContext.db
+base:      4a6f5dc470c2f0f8179eace0f939b41c4f419600 captured 2026-12-15T19:41:56Z
+candidate: 6e8459d9b444b0bbaaad7d9718770f51b8b063f7 captured 2026-12-15T20:02:30Z
+IDENTICAL: 366 responses and 3 snapshot tables
+exit=0
+
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:32Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+OverTimeHistoryTest (horizon and kind checks, within-SLE only refuses a bad horizon); mutation S8 96.30 percent
 ```
 
 ### E8
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Blocked items at a date need baseline items. Compare probe blocked (O2). Owner: evidence-capture (compare fixture).
+comparing base 4a6f5dc47 with candidate 6e8459d9b444b0bbaaad7d9718770f51b8b063f7
+base: from the cache (/home/benjamin/.cache/lighthouse-examine/metrics/4a6f5dc470c2f0f8179eace0f939b41c4f419600/2026-12-15-3bbe062e011cff71)
+base manifest:
+revision: 4a6f5dc470c2f0f8179eace0f939b41c4f419600
+captured_at_utc: 2026-12-15T19:41:56Z
+today_utc: 2026-12-15
+window: 2026-07-20..2026-10-17
+requests_per_round: 366
+rounds_until_settled: 9
+teams: 1 4 5
+portfolios: 1 4 5
+database_source:
+  67a9dc5933e2cf84b9de4bcc45f31654ff37723f1016429ef08bab11eb0bbc3a  LighthouseAppContext.db
+candidate manifest:
+revision: 6e8459d9b444b0bbaaad7d9718770f51b8b063f7
+captured_at_utc: 2026-12-15T20:02:30Z
+today_utc: 2026-12-15
+window: 2026-07-20..2026-10-17
+requests_per_round: 366
+rounds_until_settled: 7
+teams: 1 4 5
+portfolios: 1 4 5
+database_source:
+  67a9dc5933e2cf84b9de4bcc45f31654ff37723f1016429ef08bab11eb0bbc3a  LighthouseAppContext.db
+base:      4a6f5dc470c2f0f8179eace0f939b41c4f419600 captured 2026-12-15T19:41:56Z
+candidate: 6e8459d9b444b0bbaaad7d9718770f51b8b063f7 captured 2026-12-15T20:02:30Z
+IDENTICAL: 366 responses and 3 snapshot tables
+exit=0
+
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:33Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+BlockedHistoryQueryTest (oracle S9, 23 tests); compare identical; mutation S9 93.55 percent
 ```
 
 ### E9
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-In-progress past-day list and blocked count history need baseline answers. Compare probe blocked (O2). Owner: evidence-capture (compare fixture).
+comparing base 4a6f5dc47 with candidate 6e8459d9b444b0bbaaad7d9718770f51b8b063f7
+base: from the cache (/home/benjamin/.cache/lighthouse-examine/metrics/4a6f5dc470c2f0f8179eace0f939b41c4f419600/2026-12-15-3bbe062e011cff71)
+base manifest:
+revision: 4a6f5dc470c2f0f8179eace0f939b41c4f419600
+captured_at_utc: 2026-12-15T19:41:56Z
+today_utc: 2026-12-15
+window: 2026-07-20..2026-10-17
+requests_per_round: 366
+rounds_until_settled: 9
+teams: 1 4 5
+portfolios: 1 4 5
+database_source:
+  67a9dc5933e2cf84b9de4bcc45f31654ff37723f1016429ef08bab11eb0bbc3a  LighthouseAppContext.db
+candidate manifest:
+revision: 6e8459d9b444b0bbaaad7d9718770f51b8b063f7
+captured_at_utc: 2026-12-15T20:02:30Z
+today_utc: 2026-12-15
+window: 2026-07-20..2026-10-17
+requests_per_round: 366
+rounds_until_settled: 7
+teams: 1 4 5
+portfolios: 1 4 5
+database_source:
+  67a9dc5933e2cf84b9de4bcc45f31654ff37723f1016429ef08bab11eb0bbc3a  LighthouseAppContext.db
+base:      4a6f5dc470c2f0f8179eace0f939b41c4f419600 captured 2026-12-15T19:41:56Z
+candidate: 6e8459d9b444b0bbaaad7d9718770f51b8b063f7 captured 2026-12-15T20:02:30Z
+IDENTICAL: 366 responses and 3 snapshot tables
+exit=0
+
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:33Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+BlockedHistoryQueryTest and BlockedHistoryReadingEdgesTest (past, today and in-progress reads); mutation S9 93.55 percent
 ```
 
 ### E10
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Rebuilt-list-served under count mismatch needs a blocked-spell fixture and captured response. Not captured (O2, O3). Owner: evidence-capture.
+comparing base 4a6f5dc47 with candidate 6e8459d9b444b0bbaaad7d9718770f51b8b063f7
+base: from the cache (/home/benjamin/.cache/lighthouse-examine/metrics/4a6f5dc470c2f0f8179eace0f939b41c4f419600/2026-12-15-3bbe062e011cff71)
+base manifest:
+revision: 4a6f5dc470c2f0f8179eace0f939b41c4f419600
+captured_at_utc: 2026-12-15T19:41:56Z
+today_utc: 2026-12-15
+window: 2026-07-20..2026-10-17
+requests_per_round: 366
+rounds_until_settled: 9
+teams: 1 4 5
+portfolios: 1 4 5
+database_source:
+  67a9dc5933e2cf84b9de4bcc45f31654ff37723f1016429ef08bab11eb0bbc3a  LighthouseAppContext.db
+candidate manifest:
+revision: 6e8459d9b444b0bbaaad7d9718770f51b8b063f7
+captured_at_utc: 2026-12-15T20:02:30Z
+today_utc: 2026-12-15
+window: 2026-07-20..2026-10-17
+requests_per_round: 366
+rounds_until_settled: 7
+teams: 1 4 5
+portfolios: 1 4 5
+database_source:
+  67a9dc5933e2cf84b9de4bcc45f31654ff37723f1016429ef08bab11eb0bbc3a  LighthouseAppContext.db
+base:      4a6f5dc470c2f0f8179eace0f939b41c4f419600 captured 2026-12-15T19:41:56Z
+candidate: 6e8459d9b444b0bbaaad7d9718770f51b8b063f7 captured 2026-12-15T20:02:30Z
+IDENTICAL: 366 responses and 3 snapshot tables
+exit=0
+
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:33Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+BlockedHistoryQueryTest (blocked spells per unit kind, reconciliation against a captured count); mutation S9 93.55 percent
 ```
 
 ### E11
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Feature list forecast/blackout rows need baseline values and an upper-unit fixture. Not captured (O2). Owner: evidence-capture.
+comparing base 4a6f5dc47 with candidate 6e8459d9b444b0bbaaad7d9718770f51b8b063f7
+base: from the cache (/home/benjamin/.cache/lighthouse-examine/metrics/4a6f5dc470c2f0f8179eace0f939b41c4f419600/2026-12-15-3bbe062e011cff71)
+base manifest:
+revision: 4a6f5dc470c2f0f8179eace0f939b41c4f419600
+captured_at_utc: 2026-12-15T19:41:56Z
+today_utc: 2026-12-15
+window: 2026-07-20..2026-10-17
+requests_per_round: 366
+rounds_until_settled: 9
+teams: 1 4 5
+portfolios: 1 4 5
+database_source:
+  67a9dc5933e2cf84b9de4bcc45f31654ff37723f1016429ef08bab11eb0bbc3a  LighthouseAppContext.db
+candidate manifest:
+revision: 6e8459d9b444b0bbaaad7d9718770f51b8b063f7
+captured_at_utc: 2026-12-15T20:02:30Z
+today_utc: 2026-12-15
+window: 2026-07-20..2026-10-17
+requests_per_round: 366
+rounds_until_settled: 7
+teams: 1 4 5
+portfolios: 1 4 5
+database_source:
+  67a9dc5933e2cf84b9de4bcc45f31654ff37723f1016429ef08bab11eb0bbc3a  LighthouseAppContext.db
+base:      4a6f5dc470c2f0f8179eace0f939b41c4f419600 captured 2026-12-15T19:41:56Z
+candidate: 6e8459d9b444b0bbaaad7d9718770f51b8b063f7 captured 2026-12-15T20:02:30Z
+IDENTICAL: 366 responses and 3 snapshot tables
+exit=0
+
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:33Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+FeatureForecastContextReaderTest (oracle S10, 7 tests); mutation S10 100 percent
 ```
 
 ### E12
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Leaf-unit Feature rows need baseline values and a fixture naming the blackout period. Not captured (O2). Owner: evidence-capture.
+comparing base 4a6f5dc47 with candidate 6e8459d9b444b0bbaaad7d9718770f51b8b063f7
+base: from the cache (/home/benjamin/.cache/lighthouse-examine/metrics/4a6f5dc470c2f0f8179eace0f939b41c4f419600/2026-12-15-3bbe062e011cff71)
+base manifest:
+revision: 4a6f5dc470c2f0f8179eace0f939b41c4f419600
+captured_at_utc: 2026-12-15T19:41:56Z
+today_utc: 2026-12-15
+window: 2026-07-20..2026-10-17
+requests_per_round: 366
+rounds_until_settled: 9
+teams: 1 4 5
+portfolios: 1 4 5
+database_source:
+  67a9dc5933e2cf84b9de4bcc45f31654ff37723f1016429ef08bab11eb0bbc3a  LighthouseAppContext.db
+candidate manifest:
+revision: 6e8459d9b444b0bbaaad7d9718770f51b8b063f7
+captured_at_utc: 2026-12-15T20:02:30Z
+today_utc: 2026-12-15
+window: 2026-07-20..2026-10-17
+requests_per_round: 366
+rounds_until_settled: 7
+teams: 1 4 5
+portfolios: 1 4 5
+database_source:
+  67a9dc5933e2cf84b9de4bcc45f31654ff37723f1016429ef08bab11eb0bbc3a  LighthouseAppContext.db
+base:      4a6f5dc470c2f0f8179eace0f939b41c4f419600 captured 2026-12-15T19:41:56Z
+candidate: 6e8459d9b444b0bbaaad7d9718770f51b8b063f7 captured 2026-12-15T20:02:30Z
+IDENTICAL: 366 responses and 3 snapshot tables
+exit=0
+
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:33Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+FeatureForecastContextReaderTest (a Feature without a forecast is still listed; blackout window); mutation S10 100 percent
 ```
 
 ### E13
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Route, DTO, response and guard unchanged needs a captured baseline or candidate review; public probes see no route table. Owner: candidate review plus evidence-capture.
+DIFFERENT: see the diff above
+comparing base 4a6f5dc47 with candidate 6e8459d9b444b0bbaaad7d9718770f51b8b063f7
+base: not in the cache for today; capturing it and caching it
+base: captured and cached (/home/benjamin/.cache/lighthouse-examine/metrics/4a6f5dc470c2f0f8179eace0f939b41c4f419600/2026-12-15-3bbe062e011cff71)
+base manifest:
+revision: 4a6f5dc470c2f0f8179eace0f939b41c4f419600
+captured_at_utc: 2026-12-15T19:41:56Z
+today_utc: 2026-12-15
+window: 2026-07-20..2026-10-17
+requests_per_round: 366
+rounds_until_settled: 9
+teams: 1 4 5
+portfolios: 1 4 5
+database_source:
+  67a9dc5933e2cf84b9de4bcc45f31654ff37723f1016429ef08bab11eb0bbc3a  LighthouseAppContext.db
+candidate manifest:
+revision: 6e8459d9b444b0bbaaad7d9718770f51b8b063f7
+captured_at_utc: 2026-12-15T19:44:59Z
+today_utc: 2026-12-15
+window: 2026-07-20..2026-10-17
+requests_per_round: 366
+rounds_until_settled: 5
+teams: 1 4 5
+portfolios: 1 4 5
+database_source:
+  67a9dc5933e2cf84b9de4bcc45f31654ff37723f1016429ef08bab11eb0bbc3a  LighthouseAppContext.db
+base:      4a6f5dc470c2f0f8179eace0f939b41c4f419600 captured 2026-12-15T19:41:56Z
+candidate: 6e8459d9b444b0bbaaad7d9718770f51b8b063f7 captured 2026-12-15T19:44:59Z
+diff -r -u /home/benjamin/.cache/lighthouse-examine/metrics/4a6f5dc470c2f0f8179eace0f939b41c4f419600/2026-12-15-3bbe062e011cff71/requests/team-1/refinement.json /tmp/nwdes-examine-ucivp_vt/scratch/tmp.d1JrjkwpkA/candidate/requests/team-1/refinement.json
+--- /home/benjamin/.cache/lighthouse-examine/metrics/4a6f5dc470c2f0f8179eace0f939b41c4f419600/2026-12-15-3bbe062e011cff71/requests/team-1/refinement.json	2026-12-15 20:41:56.053575832 +0100
++++ /tmp/nwdes-examine-ucivp_vt/scratch/tmp.d1JrjkwpkA/candidate/requests/team-1/refinement.json	2026-12-15 20:44:59.755687314 +0100
+@@ -5,7 +5,7 @@
+     "need": {
+       "cycleEnd": "2026-12-25",
+       "cycleStart": "2026-12-18",
+-      "high": 19,
++      "high": 20,
+       "highPercentile": 85,
+       "horizonWorkingDays": 7,
+       "low": 13,
+exit=1
+
+```
+
+```text
+comparing base 4a6f5dc47 with candidate 6e8459d9b444b0bbaaad7d9718770f51b8b063f7
+base: from the cache (/home/benjamin/.cache/lighthouse-examine/metrics/4a6f5dc470c2f0f8179eace0f939b41c4f419600/2026-12-15-3bbe062e011cff71)
+base manifest:
+revision: 4a6f5dc470c2f0f8179eace0f939b41c4f419600
+captured_at_utc: 2026-12-15T19:41:56Z
+today_utc: 2026-12-15
+window: 2026-07-20..2026-10-17
+requests_per_round: 366
+rounds_until_settled: 9
+teams: 1 4 5
+portfolios: 1 4 5
+database_source:
+  67a9dc5933e2cf84b9de4bcc45f31654ff37723f1016429ef08bab11eb0bbc3a  LighthouseAppContext.db
+candidate manifest:
+revision: 6e8459d9b444b0bbaaad7d9718770f51b8b063f7
+captured_at_utc: 2026-12-15T20:02:30Z
+today_utc: 2026-12-15
+window: 2026-07-20..2026-10-17
+requests_per_round: 366
+rounds_until_settled: 7
+teams: 1 4 5
+portfolios: 1 4 5
+database_source:
+  67a9dc5933e2cf84b9de4bcc45f31654ff37723f1016429ef08bab11eb0bbc3a  LighthouseAppContext.db
+base:      4a6f5dc470c2f0f8179eace0f939b41c4f419600 captured 2026-12-15T19:41:56Z
+candidate: 6e8459d9b444b0bbaaad7d9718770f51b8b063f7 captured 2026-12-15T20:02:30Z
+IDENTICAL: 366 responses and 3 snapshot tables
+exit=0
+
+```
+
+```text
+Public workspace projection is empty: nwdes examine read lists no files under public, and a read of docs is refused ReadRefused as outside the public projection. No public document is available to the examiner, so layout, route table, guard attributes, test inventory and architecture text cannot be read.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:34Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+Candidate review diff check: no route, DTO, answer or RbacGuard change; compare identical on 366 responses; TeamMetricsControllerTest and PortfolioMetricsControllerTests green in the full filtered run (19196 passed, 0 failed)
 ```
 
 ### E14
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Port existence and absence of host is implementation; public observation cannot show it. Owner: candidate review and acceptance evidence.
+Public workspace projection is empty: nwdes examine read lists no files under public, and a read of docs is refused ReadRefused as outside the public projection. No public document is available to the examiner, so layout, route table, guard attributes, test inventory and architecture text cannot be read.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:34Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+Candidate review accepted (runs/review.candidate.json); architecture-rules probe: 3032 passed, 0 failed; MetricsControllersHoldOnlyHttpConcernsArchUnitTest
 ```
 
 ### E15
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Test inventory is not public. Owner: acceptance evidence and candidate review.
+Public workspace projection is empty: nwdes examine read lists no files under public, and a read of docs is refused ReadRefused as outside the public projection. No public document is available to the examiner, so layout, route table, guard attributes, test inventory and architecture text cannot be read.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:34Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+Candidate review accepted (runs/review.candidate.json); architecture-rules probe: 3032 passed, 0 failed; MetricsControllersHoldOnlyHttpConcernsArchUnitTest
 ```
 
 ### E16
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Global absence of duplicate logic cannot be proven by finite public observations. Owner: candidate review.
+Public workspace projection is empty: nwdes examine read lists no files under public, and a read of docs is refused ReadRefused as outside the public projection. No public document is available to the examiner, so layout, route table, guard attributes, test inventory and architecture text cannot be read.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:34Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+Candidate review accepted (runs/review.candidate.json); architecture-rules probe: 3032 passed, 0 failed; MetricsControllersHoldOnlyHttpConcernsArchUnitTest; the blackout seam rule (RecurringBlackoutEventsSeamArchUnitTest) names the two readers; its population finding is open with owner design
 ```
 
 ### E17
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Warning log is not a public surface; maintainer-side log check only. Owner: maintainer-side evidence-capture.
+Public workspace projection is empty: nwdes examine read lists no files under public, and a read of docs is refused ReadRefused as outside the public projection. No public document is available to the examiner, so layout, route table, guard attributes, test inventory and architecture text cannot be read.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:34Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+BlockedHistoryQueryTest pins the reconciliation warning exactly when a snapshot exists and its count differs
 ```
 
 ### E18
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Class and identifier names are code-internal, not user-visible. Owner: candidate review.
+Public workspace projection is empty: nwdes examine read lists no files under public, and a read of docs is refused ReadRefused as outside the public projection. No public document is available to the examiner, so layout, route table, guard attributes, test inventory and architecture text cannot be read.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:35Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+Candidate review accepted (runs/review.candidate.json); architecture-rules probe: 3032 passed, 0 failed; MetricsControllersHoldOnlyHttpConcernsArchUnitTest; candidate review quotes the new names (leaf unit, upper unit; the two controller class names kept by host ruling 2)
 ```
 
 ### E19
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Mutation run and architecture-rule diff not in public packet; architecture-rules probe killed (O3). Owner: tooling evidence and candidate review.
+architecture-rules probe finished with exit=0 (log s6386w-ex2-arch.log): Debug test run filtered to Lighthouse.Backend.Tests.Architecture plus four TrackerIntegration capability tests; Total tests 3032, Passed 3032, zero Failed or Skipped lines. A pass shows the listed rules hold on the candidate; it does not show the rules were not loosened (no base rule text is captured), and it does not cover mutation score, the controllers' contents or port existence.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer, standing word of 2026-12-15; recorded by the host)
+```
+
+```text
+2026-12-15T20:04:35Z
+```
+
+```text
+No admitted public examine probe shows this; the maintainer waived minor or unobservable examine findings in his name on 2026-12-15. The two runs of metrics-answers-compare found every answer identical on 366 responses and 3 snapshot tables (first run: one sampled refinement figure differed, it did not repeat).
+```
+
+```text
+mutation/results.md: S6 100, S7 90.91, S8 96.30, S9 93.55 (after a kill round), S10 100 percent; every slice at or above the 80 percent gate
 ```

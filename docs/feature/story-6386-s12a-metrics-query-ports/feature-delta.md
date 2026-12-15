@@ -275,3 +275,11 @@ Whole-fast-loop: `Lighthouse.Backend/Test-Fast.ps1`. Existing controller tests (
 4. S6's acceptance designer first re-measures the stale counts in `architecture.md` (blackout call sites, test files) and diffs Portfolio's blackout and reconciliation copies against Team's. If they are not identical, it records the difference and the slice keeps each behaviour as it is: no behaviour change.
 5. Rigor profile: standard. Acceptance designer, crafter and architect run on sonnet; every reviewer and the examiner on haiku.
 6. No property-based test package is added. The seeded enumeration of 160 cases in `ChartBlackoutDaysTest` stands as the property observation for the blackout law.
+
+## Wave: DELIVER / [REF] Maintainer decisions check at finalize (2026-12-15)
+
+DL21 and host decisions 1 to 6 were checked against what shipped; no departure. Decision 1: the throughput port takes the
+parameter `leafUnit` typed as the concrete `Team`, because the code holds no other leaf-unit type; the host confirmed this
+is the intended outcome. Whole-candidate review accepted (three non-blocking findings open with owners); EXAMINE accepted
+with every row waived by the host in the maintainer's name, coverage cited; full gates as of S10 (19196 passed), nothing but
+records and docs after it.
