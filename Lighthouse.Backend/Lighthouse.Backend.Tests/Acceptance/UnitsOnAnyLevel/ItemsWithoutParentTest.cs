@@ -287,7 +287,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             var services = scope.ServiceProvider;
             var unitId = services.GetRequiredService<LighthouseAppContext>().Portfolios.Single(unit => unit.Name == unitName).Id;
 
-            var read = await TheFeatureListService(services).ForPortfolioAsync(new ClaimsPrincipal(), unitId, CancellationToken.None);
+            var read = await TheFeatureListService(services).ForUpperUnitAsync(new ClaimsPrincipal(), unitId, CancellationToken.None);
 
             return await ActivatorUtilities.CreateInstance<FeatureListRows>(services).Of(read);
         }

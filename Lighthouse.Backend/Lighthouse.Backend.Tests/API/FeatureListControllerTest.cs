@@ -37,21 +37,21 @@ namespace Lighthouse.Backend.Tests.API
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(result.Result, Is.InstanceOf<NotFoundResult>());
-                serviceMock.Verify(service => service.ForPortfolioAsync(It.IsAny<System.Security.Claims.ClaimsPrincipal>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
+                serviceMock.Verify(service => service.ForUpperUnitAsync(It.IsAny<System.Security.Claims.ClaimsPrincipal>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
             }
         }
 
         [Test]
         public async Task A_Team_that_does_not_exist_has_no_list_and_none_is_read()
         {
-            serviceMock.Setup(service => service.TeamExists(7)).Returns(false);
+            serviceMock.Setup(service => service.LeafUnitExists(7)).Returns(false);
 
             var result = await subject.ForTeam(7);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(result.Result, Is.InstanceOf<NotFoundResult>());
-                serviceMock.Verify(service => service.ForTeamAsync(It.IsAny<System.Security.Claims.ClaimsPrincipal>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
+                serviceMock.Verify(service => service.ForLeafUnitAsync(It.IsAny<System.Security.Claims.ClaimsPrincipal>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
             }
         }
     }

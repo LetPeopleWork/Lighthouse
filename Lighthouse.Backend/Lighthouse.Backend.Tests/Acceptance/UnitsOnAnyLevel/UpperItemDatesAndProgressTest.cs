@@ -493,7 +493,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             using var scope = harness.NewScope();
             var services = scope.ServiceProvider;
 
-            var read = await TheFeatureListService(services).ForPortfolioAsync(new ClaimsPrincipal(), unitId, CancellationToken.None);
+            var read = await TheFeatureListService(services).ForUpperUnitAsync(new ClaimsPrincipal(), unitId, CancellationToken.None);
             var list = await ActivatorUtilities.CreateInstance<FeatureListRows>(services).Of(read);
 
             return list.Features.Where(row => itemIds.Contains(row.Id)).ToDictionary(row => row.ReferenceId);

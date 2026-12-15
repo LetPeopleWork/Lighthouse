@@ -60,14 +60,14 @@ namespace Lighthouse.Backend.API
         public async Task<ActionResult<FeatureListDto>> Items(int levelId, int unitId)
         {
             var level = LevelId.FromNumber(levelId);
-            if (level == LevelId.Team && featureListService.TeamExists(unitId))
+            if (level == LevelId.Team && featureListService.LeafUnitExists(unitId))
             {
-                return Ok(await rows.Of(await featureListService.ForTeamAsync(User, unitId, HttpContext.RequestAborted)));
+                return Ok(await rows.Of(await featureListService.ForLeafUnitAsync(User, unitId, HttpContext.RequestAborted)));
             }
 
             if (level.IsUpper && unitReader.Exists(new UnitId(level, unitId)))
             {
-                return Ok(await rows.Of(await featureListService.ForPortfolioAsync(User, unitId, HttpContext.RequestAborted)));
+                return Ok(await rows.Of(await featureListService.ForUpperUnitAsync(User, unitId, HttpContext.RequestAborted)));
             }
 
             return NotFound();

@@ -19,15 +19,15 @@ namespace Lighthouse.Backend.Services.Implementation
         FeatureListActiveWork activeWork,
         FeatureListOwners owners) : IFeatureListService
     {
-        public bool TeamExists(int leafUnitId) => owners.TeamExists(leafUnitId);
+        public bool LeafUnitExists(int leafUnitId) => owners.LeafUnitExists(leafUnitId);
 
-        public async Task<FeatureListRead> ForPortfolioAsync(ClaimsPrincipal user, int upperUnitId, CancellationToken cancellationToken)
+        public async Task<FeatureListRead> ForUpperUnitAsync(ClaimsPrincipal user, int upperUnitId, CancellationToken cancellationToken)
         {
             var heldElsewhere = await HeldElsewhere(user, upperUnitId, cancellationToken);
             return await ListOf(user, reader.FeaturesOfPortfolio(upperUnitId), heldElsewhere, upperUnitId, cancellationToken);
         }
 
-        public async Task<FeatureListRead> ForTeamAsync(ClaimsPrincipal user, int leafUnitId, CancellationToken cancellationToken)
+        public async Task<FeatureListRead> ForLeafUnitAsync(ClaimsPrincipal user, int leafUnitId, CancellationToken cancellationToken)
         {
             return await ListOf(user, reader.FeaturesOfTeam(leafUnitId), [], null, cancellationToken);
         }

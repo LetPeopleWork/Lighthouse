@@ -723,7 +723,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneKindOfUnit
         private async Task<ListRead> ListOf(int upperUnit)
         {
             using var scope = newScope();
-            var read = await scope.ServiceProvider.GetRequiredService<IFeatureListService>().ForPortfolioAsync(Reader, upperUnit, CancellationToken.None);
+            var read = await scope.ServiceProvider.GetRequiredService<IFeatureListService>().ForUpperUnitAsync(Reader, upperUnit, CancellationToken.None);
             var rows = read.Features.Select(item => $"{item.ReferenceId} {item.Name}").Order(StringComparer.Ordinal).ToList();
             var heldElsewhere = read.GetType().GetProperty("HeldElsewhere")?.GetValue(read) is IEnumerable lines
                 ? lines.Cast<object>().Select(line => $"{Member(line, "ReferenceId")} held by {Member(line, "HolderName") ?? "(no access)"}").ToList()

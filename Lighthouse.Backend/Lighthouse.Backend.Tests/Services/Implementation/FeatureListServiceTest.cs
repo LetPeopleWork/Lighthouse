@@ -209,7 +209,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
             var hidden = AFeature(2, "NW-2", "Hidden", portfolioId: Strategy);
             featureListReaderMock.Setup(r => r.FeaturesOfTeam(Atlas)).Returns([checkout, hidden]);
 
-            var list = await AService().ForTeamAsync(reader, Atlas, CancellationToken.None);
+            var list = await AService().ForLeafUnitAsync(reader, Atlas, CancellationToken.None);
 
             Assert.That(list.Features.Select(row => row.Name), Is.EqualTo(OnlyCheckoutName));
         }
@@ -224,8 +224,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(service.TeamExists(Atlas), Is.True);
-                Assert.That(service.TeamExists(9999), Is.False);
+                Assert.That(service.LeafUnitExists(Atlas), Is.True);
+                Assert.That(service.LeafUnitExists(9999), Is.False);
             }
         }
 
@@ -284,13 +284,13 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
             units.Setup(reader => reader.FindPortfolio(Orbit)).Returns(new Portfolio { Id = Orbit, Name = "Orbit" });
             units.Setup(reader => reader.FindPortfolio(Strategy)).Returns(new Portfolio { Id = Strategy, Name = "Hidden strategy" });
 
-            var list = await AService(units.Object).ForPortfolioAsync(reader, Platform, CancellationToken.None);
+            var list = await AService(units.Object).ForUpperUnitAsync(reader, Platform, CancellationToken.None);
 
             Assert.That(list.HeldElsewhere, Is.EqualTo(OrbitNamedAndTheHiddenHolderNot));
         }
 
         private async Task<FeatureListRead> TheListOfThePlatform()
-            => await AService().ForPortfolioAsync(reader, Platform, CancellationToken.None);
+            => await AService().ForUpperUnitAsync(reader, Platform, CancellationToken.None);
 
         private FeatureListService AService(IUnitReader? units = null)
         {

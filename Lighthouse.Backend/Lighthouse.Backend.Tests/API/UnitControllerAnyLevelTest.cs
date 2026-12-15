@@ -30,8 +30,8 @@ namespace Lighthouse.Backend.Tests.API
             units = new Mock<IUnitReader>();
             var noList = new FeatureListRead([], [], new Dictionary<int, int>(), new Dictionary<int, FeatureMoveVerdict>(), new DependenciesAsRead([], [], []),
                 new List<FeatureParent>(), new List<LeafUnitAtWork>(), new List<ItemHeldElsewhere>());
-            lists.Setup(service => service.ForTeamAsync(It.IsAny<System.Security.Claims.ClaimsPrincipal>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(noList);
-            lists.Setup(service => service.ForPortfolioAsync(It.IsAny<System.Security.Claims.ClaimsPrincipal>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(noList);
+            lists.Setup(service => service.ForLeafUnitAsync(It.IsAny<System.Security.Claims.ClaimsPrincipal>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(noList);
+            lists.Setup(service => service.ForUpperUnitAsync(It.IsAny<System.Security.Claims.ClaimsPrincipal>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(noList);
             var rows = new FeatureListRows(Mock.Of<IBlackoutPeriodService>(), Mock.Of<IBlockedItemService>(), new FakeLighthouseClock(DateTimeOffset.UtcNow), new ForecastsArrangedForTheFeatures(), UnitsOfTheTeams.Of([]));
             subject = new UnitController(null!, null!, units.Object, null!, lists.Object, rows)
             {
@@ -49,28 +49,28 @@ namespace Lighthouse.Backend.Tests.API
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(answer.Result, Is.InstanceOf<OkObjectResult>(), "An upper unit on the third level has a list of items.");
-                lists.Verify(service => service.ForPortfolioAsync(It.IsAny<System.Security.Claims.ClaimsPrincipal>(), Number, It.IsAny<CancellationToken>()), Times.Once);
+                lists.Verify(service => service.ForUpperUnitAsync(It.IsAny<System.Security.Claims.ClaimsPrincipal>(), Number, It.IsAny<CancellationToken>()), Times.Once);
             }
         }
 
         [Test]
         public async Task The_items_of_a_leaf_unit_are_read_from_that_team()
         {
-            lists.Setup(service => service.TeamExists(Number)).Returns(true);
+            lists.Setup(service => service.LeafUnitExists(Number)).Returns(true);
 
             var answer = await subject.Items(1, Number);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(answer.Result, Is.InstanceOf<OkObjectResult>());
-                lists.Verify(service => service.ForTeamAsync(It.IsAny<System.Security.Claims.ClaimsPrincipal>(), Number, It.IsAny<CancellationToken>()), Times.Once);
+                lists.Verify(service => service.ForLeafUnitAsync(It.IsAny<System.Security.Claims.ClaimsPrincipal>(), Number, It.IsAny<CancellationToken>()), Times.Once);
             }
         }
 
         [Test]
         public async Task On_a_level_nobody_holds_there_are_no_items_even_where_a_team_and_a_unit_hold_the_number()
         {
-            lists.Setup(service => service.TeamExists(Number)).Returns(true);
+            lists.Setup(service => service.LeafUnitExists(Number)).Returns(true);
             units.Setup(reader => reader.Exists(It.IsAny<UnitId>())).Returns(true);
 
             var answer = await subject.Items(0, Number);
