@@ -620,11 +620,11 @@ A reader asks within-SLE over time with a horizon of 30, 60 or 90
 ```
 
 ```text
-The request is answered with the series
+The request is answered with the series, read for exactly the asked horizon
 ```
 
 ```text
-The kept horizons keep working
+The kept horizons keep working and each reads its own record
 ```
 
 ##### Disposition
@@ -636,7 +636,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Applicati
 AnswerTheKeptHorizons\_WhenTheHorizonIs30\_60\_Or90
 
 ```text
-Refusing a kept horizon fails
+Refusing a kept horizon, or reading a fixed horizon for all three, fails
 ```
 
 ###### Obligations
@@ -777,15 +777,15 @@ Checking unit existence before the window fails
 P4
 
 ```text
-Generated pairs of nullable dates from 2020 to 2030, including equal days at different times
+Generated pairs of nullable dates from 2020 to 2030, including equal days at different times, asked of each of the three series
 ```
 
 ```text
-A window is refused exactly when both bounds are given and the start day is later than the end day
+A window is refused exactly when both bounds are given and the start day is later than the end day, the same for every series
 ```
 
 ```text
-Only a truly inverted window is refused
+Only a truly inverted window is refused, on every over-time chart
 ```
 
 ##### Disposition
@@ -797,7 +797,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Applicati
 RefuseAWindowExactlyWhenBothBoundsAreGivenAndTheStartDayIsLater
 
 ```text
-Comparing with the time of day refuses a same-day window and fails with a replayable seed
+Comparing with the time of day on any one series refuses a same-day window and fails with a replayable seed
 ```
 
 ###### Obligations
@@ -840,11 +840,11 @@ A controller keeping one series port fails
 P1
 
 ```text
-A maintainer checks which class reads the over-time series ports
+A maintainer lists the classes that read the three over-time series ports
 ```
 
 ```text
-OverTimeHistory depends on all three ports
+Exactly OverTimeHistory reads them
 ```
 
 ```text
@@ -860,7 +860,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/MetricsController
 OnlyTheOverTimeHistoryReadsTheOverTimeSeriesPorts
 
 ```text
-A history that skips a port fails
+A second reader class, or a history that skips a port, fails
 ```
 
 ###### Obligations
@@ -908,7 +908,7 @@ A reader's request is refused for each of the three causes
 ```
 
 ```text
-HTTP 400 with Start date must be before end date., Horizon must be one of 30, 60 or 90 days., or Unsupported process behavior metric type.
+HTTP 400 with Start date must be before end date., Horizon must be one of 30, 60 or 90 days., or Unsupported process behavior metric type., through the one shared mapping
 ```
 
 ```text
@@ -929,6 +929,134 @@ A reworded sentence or a status other than 400 fails
 
 ###### Obligations
 
+
+##### Covers
+
+P4
+
+```text
+A reader asks the percentiles over time with a horizon of 45 or 0
+```
+
+```text
+The request is answered and the horizon is passed on unchecked
+```
+
+```text
+Percentiles keep ignoring a horizon where the family has none
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/OverTimeHistoryTest\.cs
+
+PassAnyHorizonOnToThePercentilesUnchecked\_WhenAHorizonIsSent
+
+```text
+Refusing a horizon on the percentiles route fails
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+A maintainer lists the variants of an over-time answer
+```
+
+```text
+Exactly Refused, NoSuchUnit and Series
+```
+
+```text
+Every request ends in one of three known outcomes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/OverTimeHistoryTest\.cs
+
+KnowExactlyThreeAnswerVariants\_RefusedNoSuchUnitAndSeries
+
+```text
+A fourth variant that no controller maps fails
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+A maintainer lists the causes of refusal
+```
+
+```text
+Exactly WindowIsInverted, HorizonIsNotKept and MetricTypeIsUnsupported
+```
+
+```text
+Every cause of refusal has its unchanged sentence
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/OverTimeRefusalResponseTest\.cs
+
+KnowExactlyThreeCausesOfRefusal
+
+```text
+A cause without a mapped sentence fails
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+A reader asks the Team within-SLE route with a horizon of 45, and with 30
+```
+
+```text
+HTTP 400 with the horizon sentence for 45, and 200 for 30
+```
+
+```text
+The route answers as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamMetricsControllerTest\.cs
+
+A\_horizon\_other\_than\_30\_60\_or\_90\_days\_is\_refused
+
+```text
+Dropping the horizon refusal from the route fails
+```
+
+###### Obligations
+
+None.
 
 ## Expectations
 

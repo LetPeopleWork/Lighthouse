@@ -936,16 +936,6 @@ Reuse
 The service's own mode; ThroughputView does not replace it, it picks it
 ```
 
-GetThroughputForView
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamMetricsController\.cs\:86
-
-Replace
-
-```text
-Leaf-unit-only private view methods move to the port; Portfolio has none
-```
-
 IThroughputViewQuery
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/IThroughputViewQuery\.cs\:1
@@ -984,6 +974,16 @@ Extend
 
 ```text
 Target of the slice: Extend of FlowMetricsModule, the owner of this part of the move
+```
+
+TeamMetricsController
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamMetricsController\.cs\:1
+
+Extend
+
+```text
+Target of the slice: Extend of TeamMetricsController; the private throughput view methods are deleted and the port is called
 ```
 
 ##### Impact
@@ -1615,13 +1615,23 @@ Refused(reason) mapped to the unchanged 400 message
 ##### Observations
 
 ```text
-Answer of an over-time request
+Answer of an over-time request: OverTimeAnswer<T> is Refused (carries an OverTimeRefusal), NoSuchUnit or Series; the Series variant exposes the recorded days as one public property RecordedDays of type T. Refusals: the window is refused only when both bounds are given and start is later than end; the unsupported process behaviour type is refused on the process behaviour route only; the horizon is refused on the within-SLE route only (30, 60 or 90 kept). The percentiles route has NO horizon check (a horizon sent with Work Item Age is ignored, as today) and the process behaviour route has none either
 ```
 
 OverTimeAnswer\<T\>
 
 ```text
 Whether the gap filler was asked inside the series port
+```
+
+```text
+Controller-side mapping of a refusal: public static class OverTimeRefusalResponse in the API namespace with public static ObjectResult RefusedWith(this ControllerBase controller, OverTimeRefusal refusal) (precedent API/Helpers/MappingRefusals.cs); OverTimeRefusal is a public enum with exactly WindowIsInverted, HorizonIsNotKept, MetricTypeIsUnsupported; the HTTP 400 body is the sentence unchanged from TeamMetricsController constants (lines 28 to 31): WindowIsInverted = Start date must be before end date.; HorizonIsNotKept = Horizon must be one of 30, 60 or 90 days.; MetricTypeIsUnsupported = Unsupported process behavior metric type.
+```
+
+ObjectResult with status 400 and the sentence as body
+
+```text
+Which route the refusal came from
 ```
 
 ##### Equality
@@ -1637,6 +1647,14 @@ Equal when variant and (reason or series contents in order) are equal
 OverTimeHistory
 
 OverTimeHistory\(IPercentilesOverTimeSeriesQuery\, IProcessBehaviorSeriesQuery\, IWithinSleOverTimeSeriesQuery\, IUnitReader\)
+
+OverTimeRefusalResponse\.RefusedWith
+
+ObjectResult RefusedWith\(this ControllerBase controller\, OverTimeRefusal refusal\)
+
+OverTimeRefusal
+
+enum OverTimeRefusal \{ WindowIsInverted\, HorizonIsNotKept\, MetricTypeIsUnsupported \}
 
 ##### Laws
 
@@ -1988,7 +2006,7 @@ Named reads for the work item keyspace
 
 ReconcileReconstructedCountWithSnapshot
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamMetricsController\.cs\:702
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamMetricsController\.cs\:676
 
 Replace
 

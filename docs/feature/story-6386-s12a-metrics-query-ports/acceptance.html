@@ -696,10 +696,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>A reader asks within-SLE over time with a horizon of 30, 60 or 90
 </code></pre>
 
-<pre><code>The request is answered with the series
+<pre><code>The request is answered with the series, read for exactly the asked horizon
 </code></pre>
 
-<pre><code>The kept horizons keep working
+<pre><code>The kept horizons keep working and each reads its own record
 </code></pre>
 
 <h5>Disposition</h5>
@@ -710,7 +710,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>AnswerTheKeptHorizons_WhenTheHorizonIs30_60_Or90</p>
 
-<pre><code>Refusing a kept horizon fails
+<pre><code>Refusing a kept horizon, or reading a fixed horizon for all three, fails
 </code></pre>
 
 <h6>Obligations</h6>
@@ -834,13 +834,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P4</p>
 
-<pre><code>Generated pairs of nullable dates from 2020 to 2030, including equal days at different times
+<pre><code>Generated pairs of nullable dates from 2020 to 2030, including equal days at different times, asked of each of the three series
 </code></pre>
 
-<pre><code>A window is refused exactly when both bounds are given and the start day is later than the end day
+<pre><code>A window is refused exactly when both bounds are given and the start day is later than the end day, the same for every series
 </code></pre>
 
-<pre><code>Only a truly inverted window is refused
+<pre><code>Only a truly inverted window is refused, on every over-time chart
 </code></pre>
 
 <h5>Disposition</h5>
@@ -851,7 +851,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>RefuseAWindowExactlyWhenBothBoundsAreGivenAndTheStartDayIsLater</p>
 
-<pre><code>Comparing with the time of day refuses a same-day window and fails with a replayable seed
+<pre><code>Comparing with the time of day on any one series refuses a same-day window and fails with a replayable seed
 </code></pre>
 
 <h6>Obligations</h6>
@@ -889,10 +889,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>A maintainer checks which class reads the over-time series ports
+<pre><code>A maintainer lists the classes that read the three over-time series ports
 </code></pre>
 
-<pre><code>OverTimeHistory depends on all three ports
+<pre><code>Exactly OverTimeHistory reads them
 </code></pre>
 
 <pre><code>One class owns the over-time reads
@@ -906,7 +906,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>OnlyTheOverTimeHistoryReadsTheOverTimeSeriesPorts</p>
 
-<pre><code>A history that skips a port fails
+<pre><code>A second reader class, or a history that skips a port, fails
 </code></pre>
 
 <h6>Obligations</h6>
@@ -948,7 +948,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>A reader&#x27;s request is refused for each of the three causes
 </code></pre>
 
-<pre><code>HTTP 400 with Start date must be before end date., Horizon must be one of 30, 60 or 90 days., or Unsupported process behavior metric type.
+<pre><code>HTTP 400 with Start date must be before end date., Horizon must be one of 30, 60 or 90 days., or Unsupported process behavior metric type., through the one shared mapping
 </code></pre>
 
 <pre><code>Clients and the frontend read the same sentences as before
@@ -967,6 +967,118 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h6>Obligations</h6>
 
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A reader asks the percentiles over time with a horizon of 45 or 0
+</code></pre>
+
+<pre><code>The request is answered and the horizon is passed on unchecked
+</code></pre>
+
+<pre><code>Percentiles keep ignoring a horizon where the family has none
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeHistoryTest.cs</p>
+
+<p>PassAnyHorizonOnToThePercentilesUnchecked_WhenAHorizonIsSent</p>
+
+<pre><code>Refusing a horizon on the percentiles route fails
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A maintainer lists the variants of an over-time answer
+</code></pre>
+
+<pre><code>Exactly Refused, NoSuchUnit and Series
+</code></pre>
+
+<pre><code>Every request ends in one of three known outcomes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeHistoryTest.cs</p>
+
+<p>KnowExactlyThreeAnswerVariants_RefusedNoSuchUnitAndSeries</p>
+
+<pre><code>A fourth variant that no controller maps fails
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A maintainer lists the causes of refusal
+</code></pre>
+
+<pre><code>Exactly WindowIsInverted, HorizonIsNotKept and MetricTypeIsUnsupported
+</code></pre>
+
+<pre><code>Every cause of refusal has its unchanged sentence
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/OverTimeRefusalResponseTest.cs</p>
+
+<p>KnowExactlyThreeCausesOfRefusal</p>
+
+<pre><code>A cause without a mapped sentence fails
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A reader asks the Team within-SLE route with a horizon of 45, and with 30
+</code></pre>
+
+<pre><code>HTTP 400 with the horizon sentence for 45, and 200 for 30
+</code></pre>
+
+<pre><code>The route answers as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs</p>
+
+<p>A_horizon_other_than_30_60_or_90_days_is_refused</p>
+
+<pre><code>Dropping the horizon refusal from the route fails
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
 
 <h2>Expectations</h2>
 

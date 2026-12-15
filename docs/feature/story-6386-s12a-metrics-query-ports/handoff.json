@@ -312,13 +312,13 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F467",
+"still_passes_if": "F509",
 "test": "AnswerTheKeptHorizons_WhenTheHorizonIs30_60_Or90",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeHistoryTest.cs"
 },
-"expected": "F465",
+"expected": "F507",
 "stimulus": "F464",
-"user_result": "F466"
+"user_result": "F508"
 },
 {
 "covers": [
@@ -391,13 +391,13 @@
 "L2",
 "L2/F214"
 ],
-"still_passes_if": "F487",
+"still_passes_if": "F513",
 "test": "RefuseAWindowExactlyWhenBothBoundsAreGivenAndTheStartDayIsLater",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeHistoryTest.cs"
 },
-"expected": "F485",
-"stimulus": "F484",
-"user_result": "F486"
+"expected": "F511",
+"stimulus": "F510",
+"user_result": "F512"
 },
 {
 "covers": [
@@ -422,12 +422,12 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F494",
+"still_passes_if": "F516",
 "test": "OnlyTheOverTimeHistoryReadsTheOverTimeSeriesPorts",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs"
 },
-"expected": "F492",
-"stimulus": "F491",
+"expected": "F515",
+"stimulus": "F514",
 "user_result": "F493"
 },
 {
@@ -457,9 +457,65 @@
 "test": "AnswerHttp400WithTheSameSentenceAsBefore_WhenARequestIsRefused",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/OverTimeRefusalResponseTest.cs"
 },
-"expected": "F500",
+"expected": "F517",
 "stimulus": "F499",
 "user_result": "F501"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F521",
+"test": "PassAnyHorizonOnToThePercentilesUnchecked_WhenAHorizonIsSent",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeHistoryTest.cs"
+},
+"expected": "F519",
+"stimulus": "F518",
+"user_result": "F520"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F525",
+"test": "KnowExactlyThreeAnswerVariants_RefusedNoSuchUnitAndSeries",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeHistoryTest.cs"
+},
+"expected": "F523",
+"stimulus": "F522",
+"user_result": "F524"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F529",
+"test": "KnowExactlyThreeCausesOfRefusal",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/OverTimeRefusalResponseTest.cs"
+},
+"expected": "F527",
+"stimulus": "F526",
+"user_result": "F528"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F533",
+"test": "A_horizon_other_than_30_60_or_90_days_is_refused",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs"
+},
+"expected": "F531",
+"stimulus": "F530",
+"user_result": "F532"
 }
 ]
 },
@@ -468,7 +524,7 @@
 "C": 1,
 "D": 6,
 "E": 19,
-"F": 502,
+"F": 533,
 "K": 4,
 "L": 6,
 "P": 7,
@@ -1232,12 +1288,6 @@
 "symbol": "ThroughputFilterMode"
 },
 {
-"decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:86",
-"reason": "F407",
-"symbol": "GetThroughputForView"
-},
-{
 "decision": "CreateNew",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IThroughputViewQuery.cs:1",
 "reason": "F155",
@@ -1260,6 +1310,12 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs:1",
 "reason": "F158",
 "symbol": "FlowMetricsModule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:1",
+"reason": "F506",
+"symbol": "TeamMetricsController"
 }
 ]
 },
@@ -1346,6 +1402,14 @@
 {
 "name": "OverTimeHistory",
 "signature": "OverTimeHistory(IPercentilesOverTimeSeriesQuery, IProcessBehaviorSeriesQuery, IWithinSleOverTimeSeriesQuery, IUnitReader)"
+},
+{
+"name": "OverTimeRefusalResponse.RefusedWith",
+"signature": "ObjectResult RefusedWith(this ControllerBase controller, OverTimeRefusal refusal)"
+},
+{
+"name": "OverTimeRefusal",
+"signature": "enum OverTimeRefusal { WindowIsInverted, HorizonIsNotKept, MetricTypeIsUnsupported }"
 }
 ],
 "contract_tests": [
@@ -1479,8 +1543,13 @@
 "observations": [
 {
 "cannot_distinguish": "F208",
-"description": "F207",
+"description": "F503",
 "result_type": "OverTimeAnswer<T>"
+},
+{
+"cannot_distinguish": "F505",
+"description": "F504",
+"result_type": "ObjectResult with status 400 and the sentence as body"
 }
 ],
 "reuse": [
@@ -1794,7 +1863,7 @@
 },
 {
 "decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:702",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:676",
 "reason": "F279",
 "symbol": "ReconcileReconstructedCountWithSnapshot"
 },
@@ -2178,7 +2247,6 @@
 "F204": "API to FlowMetrics Application; Application to existing series ports and OrganisationSetup contracts",
 "F205": "Window inverted, horizon not kept or metric type undefined",
 "F206": "Refused(reason) mapped to the unchanged 400 message",
-"F207": "Answer of an over-time request",
 "F208": "Whether the gap filler was asked inside the series port",
 "F209": "Equal when variant and (reason or series contents in order) are equal",
 "F21": "An upper unit has three Features in progress with forecasts and a blackout period inside the forecast window (Proposal values)",
@@ -2380,7 +2448,6 @@
 "F404": "The leaf-only throughput port takes the leaf unit, as ILeafUnitRefresh and LeafUnitRefresh do: its parameter is named leafUnit and no member name contains Team. The codebase has no leaf unit type other than the concrete Team that ITeamMetricsService computes over, so that is the carrier; no new abstraction is created. This settles the earlier proposal and follows DL13 and DL14 (host ruling 1). ADR-059 Because text names the controllers and is amended in S6.",
 "F405": "Closed result types and a leaf-only port that takes the leaf unit make the wrong call not compile; checked by examples, not by a formal model",
 "F406": "Any letter case of filtered calls the mode overload with ApplyFilter for all three; no view or another view calls the no-mode overload (the leaf unit's own setting) for throughput and process behaviour and the mode overload with SkipFilter for the predictability score",
-"F407": "Leaf-unit-only private view methods move to the port; Portfolio has none",
 "F408": "TeamMetricsController no longer decides the throughput filter mode: it depends on IThroughputViewQuery and names no ThroughputFilterMode",
 "F409": "Target of the slice: Extend of TeamMetricsController, the private blackout helpers are deleted and the port is called",
 "F41": "The maintainer opens the Team metrics controller and the Portfolio metrics controller to add the unit metrics controller of C1",
@@ -2442,9 +2509,6 @@
 "F462": "A horizon the record does not keep gets the unchanged 400",
 "F463": "Accepting any positive horizon fails",
 "F464": "A reader asks within-SLE over time with a horizon of 30, 60 or 90",
-"F465": "The request is answered with the series",
-"F466": "The kept horizons keep working",
-"F467": "Refusing a kept horizon fails",
 "F468": "A reader makes an inverted-window, an unsupported-type and a not-kept-horizon request on a leaf unit and an upper unit",
 "F469": "Each cause has its own reason, the same on both kinds of unit",
 "F47": "A reader asks the Team throughput chart, its process behaviour chart and the predictability score with view=filtered, other letter case and no view, and gets the same data as before",
@@ -2462,28 +2526,51 @@
 "F481": "The answer is the refusal, as for an existing unit, with no unit lookup and no read",
 "F482": "A bad request for a missing unit answers 400, not 404",
 "F483": "Checking unit existence before the window fails",
-"F484": "Generated pairs of nullable dates from 2020 to 2030, including equal days at different times",
-"F485": "A window is refused exactly when both bounds are given and the start day is later than the end day",
-"F486": "Only a truly inverted window is refused",
-"F487": "Comparing with the time of day refuses a same-day window and fails with a replayable seed",
 "F488": "Neither depends on the three over-time series ports; each depends on the over-time history; only the history reads the ports",
 "F489": "The controllers read as HTTP-only for over-time series",
 "F49": "A reader asks percentiles, process behaviour and within-SLE over time for a leaf unit and an upper unit, valid and invalid windows, and gets the same recorded days and the same 400 messages as before",
 "F490": "A controller keeping one series port fails",
-"F491": "A maintainer checks which class reads the over-time series ports",
-"F492": "OverTimeHistory depends on all three ports",
 "F493": "One class owns the over-time reads",
-"F494": "A history that skips a port fails",
 "F495": "A maintainer checks how the controllers read the over-time series",
 "F496": "Both depend on the over-time history",
 "F497": "The later unit controller can call the same capability",
 "F498": "A controller that stops calling the history fails",
 "F499": "A reader's request is refused for each of the three causes",
 "F5": "A blackout period covers 2026-12-24 to 2026-12-26 (Proposal value) and a unit has finished items in the range 2026-12-01 to 2026-12-31",
-"F500": "HTTP 400 with Start date must be before end date., Horizon must be one of 30, 60 or 90 days., or Unsupported process behavior metric type.",
 "F501": "Clients and the frontend read the same sentences as before",
 "F502": "A reworded sentence or a status other than 400 fails",
+"F503": "Answer of an over-time request: OverTimeAnswer<T> is Refused (carries an OverTimeRefusal), NoSuchUnit or Series; the Series variant exposes the recorded days as one public property RecordedDays of type T. Refusals: the window is refused only when both bounds are given and start is later than end; the unsupported process behaviour type is refused on the process behaviour route only; the horizon is refused on the within-SLE route only (30, 60 or 90 kept). The percentiles route has NO horizon check (a horizon sent with Work Item Age is ignored, as today) and the process behaviour route has none either",
+"F504": "Controller-side mapping of a refusal: public static class OverTimeRefusalResponse in the API namespace with public static ObjectResult RefusedWith(this ControllerBase controller, OverTimeRefusal refusal) (precedent API/Helpers/MappingRefusals.cs); OverTimeRefusal is a public enum with exactly WindowIsInverted, HorizonIsNotKept, MetricTypeIsUnsupported; the HTTP 400 body is the sentence unchanged from TeamMetricsController constants (lines 28 to 31): WindowIsInverted = Start date must be before end date.; HorizonIsNotKept = Horizon must be one of 30, 60 or 90 days.; MetricTypeIsUnsupported = Unsupported process behavior metric type.",
+"F505": "Which route the refusal came from",
+"F506": "Target of the slice: Extend of TeamMetricsController; the private throughput view methods are deleted and the port is called",
+"F507": "The request is answered with the series, read for exactly the asked horizon",
+"F508": "The kept horizons keep working and each reads its own record",
+"F509": "Refusing a kept horizon, or reading a fixed horizon for all three, fails",
 "F51": "A reader opens blocked items at a date, the in-progress list as of a past day and the blocked count history for a leaf unit and an upper unit and gets the same items, flags, dates and warning as before",
+"F510": "Generated pairs of nullable dates from 2020 to 2030, including equal days at different times, asked of each of the three series",
+"F511": "A window is refused exactly when both bounds are given and the start day is later than the end day, the same for every series",
+"F512": "Only a truly inverted window is refused, on every over-time chart",
+"F513": "Comparing with the time of day on any one series refuses a same-day window and fails with a replayable seed",
+"F514": "A maintainer lists the classes that read the three over-time series ports",
+"F515": "Exactly OverTimeHistory reads them",
+"F516": "A second reader class, or a history that skips a port, fails",
+"F517": "HTTP 400 with Start date must be before end date., Horizon must be one of 30, 60 or 90 days., or Unsupported process behavior metric type., through the one shared mapping",
+"F518": "A reader asks the percentiles over time with a horizon of 45 or 0",
+"F519": "The request is answered and the horizon is passed on unchecked",
+"F520": "Percentiles keep ignoring a horizon where the family has none",
+"F521": "Refusing a horizon on the percentiles route fails",
+"F522": "A maintainer lists the variants of an over-time answer",
+"F523": "Exactly Refused, NoSuchUnit and Series",
+"F524": "Every request ends in one of three known outcomes",
+"F525": "A fourth variant that no controller maps fails",
+"F526": "A maintainer lists the causes of refusal",
+"F527": "Exactly WindowIsInverted, HorizonIsNotKept and MetricTypeIsUnsupported",
+"F528": "Every cause of refusal has its unchanged sentence",
+"F529": "A cause without a mapped sentence fails",
+"F530": "A reader asks the Team within-SLE route with a horizon of 45, and with 30",
+"F531": "HTTP 400 with the horizon sentence for 45, and 200 for 30",
+"F532": "The route answers as before",
+"F533": "Dropping the horizon refusal from the route fails",
 "F55": "Both charts mark day indices 23, 24 and 25 as blackout days, exactly as before this change; a range with no blackout period marks none",
 "F56": "DD28 (maintainer, 2026-12-12) via DISCUSS review rejection of this feature",
 "F57": "Then clause restated in the reader's words; port and host-free statements moved to P7",
