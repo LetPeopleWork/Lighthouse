@@ -1,0 +1,1401 @@
+{
+"counters": {
+"B": 3,
+"C": 3,
+"D": 4,
+"F": 221,
+"K": 2,
+"L": 4,
+"N": 1,
+"P": 3,
+"S": 3,
+"T": 2,
+"Y": 3
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"agreement": [
+{
+"contract": "POST api/latest/levels body (add a level)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/LevelsController.cs:117",
+"party": "Producer",
+"reason": "F21"
+},
+{
+"contract": "POST api/latest/levels body (add a level)",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/services/Api/LevelService.ts:51",
+"party": "Consumer",
+"reason": "F22"
+},
+{
+"contract": "POST api/latest/levels body (add a level)",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.EndToEndTests/tests/specs/units/UnitOnAnyLevel.spec.ts:13",
+"party": "Consumer",
+"reason": "F23"
+},
+{
+"contract": "POST api/latest/levels without a body (add back)",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelRemovedWireContractTest.cs:1",
+"party": "Consumer",
+"reason": "F24"
+},
+{
+"contract": "UpgradeNotes wire shape",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UpgradeNotesDto.cs:1",
+"party": "Producer",
+"reason": "F25"
+},
+{
+"contract": "UpgradeNotes wire shape",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Frontend/src/models/Levels/UpgradeNotes.ts:1",
+"party": "Consumer",
+"reason": "F26"
+}
+],
+"architectural_tests": [
+{
+"command": "pnpm --dir Lighthouse.Frontend exec vitest run src/levelNumberPlaces.enforcement.test.ts",
+"id": "T1",
+"obligation": "F61",
+"oracle": "Lighthouse.Frontend/src/levelNumberPlaces.enforcement.test.ts"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~OrganisationSetupPublishesItsContractsArchUnitTest",
+"id": "T2",
+"obligation": "F62",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupPublishesItsContractsArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F32",
+"driven_ports": [
+"F29",
+"F30",
+"F31"
+],
+"driving_port": "F28"
+},
+"closure": [
+{
+"axis": "Safety",
+"basis": "F39",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F38"
+},
+{
+"axis": "PublicReachability",
+"basis": "F41",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F40"
+},
+{
+"axis": "Inhabitation",
+"basis": "F43",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F42"
+},
+{
+"axis": "Liveness",
+"basis": "F45",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F44"
+}
+],
+"constraints": [
+{
+"id": "K1",
+"text": "F15"
+},
+{
+"id": "K2",
+"text": "F16"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"text": "F11"
+},
+{
+"id": "D2",
+"text": "F12"
+},
+{
+"id": "D3",
+"text": "F13"
+},
+{
+"id": "D4",
+"text": "F14"
+}
+],
+"models": [
+{
+"assumptions": [
+"F36"
+],
+"atoms": [
+{
+"kind": "Action",
+"name": "addOnTop",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs:116",
+"symbol": "OrganisationStructure.AddLevelOnTop"
+},
+{
+"kind": "Action",
+"name": "removeTop",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs:82",
+"symbol": "OrganisationStructure.RemoveLevelAbove"
+},
+{
+"kind": "State",
+"name": "levels",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs:29",
+"symbol": "OrganisationStructure.Levels"
+}
+],
+"language": "Quint",
+"mutants": [
+{
+"description": "F37",
+"id": "N1"
+}
+],
+"path": "docs/feature/epic-6455-r-review-fixes/models/levels_on_top.qnt",
+"properties": [
+{
+"kind": "Invariant",
+"name": "leafFirstIdsUnique",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs:10",
+"statement": "F35",
+"symbol": "OrganisationStructure"
+}
+]
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F27"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs:10",
+"reason": "F17",
+"symbol": "OrganisationStructure"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.tsx:225",
+"reason": "F18",
+"symbol": "useLevels"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.tsx:41",
+"reason": "F19",
+"symbol": "UpgradeNotesBox"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/layerBoundaries.enforcement.test.ts:140",
+"reason": "F20",
+"symbol": "compareWithAllowList"
+}
+],
+"risks": [
+{
+"allowed": "F48",
+"forbidden": "F49",
+"id": "Y1",
+"kind": "Bypass",
+"owner": "LevelsController",
+"preserved": "F47",
+"residue": "F50",
+"source": "F46"
+},
+{
+"allowed": "F53",
+"forbidden": "F54",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "S1",
+"preserved": "F52",
+"residue": "F55",
+"source": "F51"
+},
+{
+"allowed": "F58",
+"forbidden": "F59",
+"id": "Y3",
+"kind": "SinglePointOfFailure",
+"owner": "OrganisationStructureStore",
+"preserved": "F57",
+"residue": "F60",
+"source": "F56"
+}
+],
+"states": [
+{
+"kind": "Excluded",
+"owner": "OrganisationStructure",
+"state": "F33"
+},
+{
+"kind": "Unknown",
+"owner": "S2",
+"state": "F34"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Frontend/src/pages/Units/Edit/UnitCreate.upperLevel.test.tsx",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditPortfolio.test.tsx",
+"move": "F77",
+"preserved": "F78",
+"verification": [
+"pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios src/components/Common/ProjectSettings src/components/Common/CreateWizards"
+]
+},
+"public_oracle": {
+"expected": "F75",
+"falsifier": "F76",
+"promises": [
+"P1"
+],
+"stimulus": "F74"
+},
+"records": {
+"agreement": [
+{
+"contract": "Form level prop (WorkItemTypesComponent, CreateWizardShell, StatesList, GeneralSettingsComponent)",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditPortfolio.tsx:29",
+"party": "Producer",
+"reason": "F116"
+},
+{
+"contract": "Form level prop (WorkItemTypesComponent, CreateWizardShell, StatesList, GeneralSettingsComponent)",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/components/Common/Team/ModifyTeamSettings.tsx:168",
+"party": "Producer",
+"reason": "F117"
+},
+{
+"contract": "Form level prop (WorkItemTypesComponent, CreateWizardShell, StatesList, GeneralSettingsComponent)",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.tsx:157",
+"party": "Consumer",
+"reason": "F118"
+}
+],
+"boundaries": {
+"dependency_direction": "F121",
+"driven_ports": [
+"F120"
+],
+"driving_port": "F119",
+"failures": [
+{
+"condition": "F122",
+"id": "B1",
+"observation": "F123",
+"outcome": "Indeterminate"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F134",
+"bypass": "F136",
+"constructor": "UnitCreate",
+"consumer": "WorkItemTypesComponent",
+"harm": "F133",
+"id": "C1",
+"owner": "EditUpperUnit",
+"proposition": "F132",
+"public_observation": "F135"
+}
+],
+"decisions": [
+"F79",
+"F80",
+"F81"
+],
+"equality": [
+{
+"definition": "F126",
+"under": "form offer on level L"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.tsx:157",
+"reason": "F98"
+},
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreatePortfolioWizard.tsx:27",
+"reason": "F99"
+},
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.tsx:51",
+"reason": "F100"
+},
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateTeamWizard.tsx:81",
+"reason": "F101"
+},
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyProjectSettings.tsx:100",
+"reason": "F102"
+},
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/components/Common/Team/ModifyTeamSettings.tsx:168",
+"reason": "F103"
+},
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/components/Common/BaseSettings/GeneralSettingsComponent.tsx:61",
+"reason": "F104"
+},
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/components/Common/StatesList/StatesList.tsx:90",
+"reason": "F105"
+},
+{
+"decision": "Changed",
+"kind": "page",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditPortfolio.tsx:29",
+"reason": "F106"
+},
+{
+"decision": "Changed",
+"kind": "page",
+"locator": "Lighthouse.Frontend/src/pages/Units/Edit/UnitCreate.tsx:9",
+"reason": "F95"
+},
+{
+"decision": "Changed",
+"kind": "page",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.tsx:501",
+"reason": "F107"
+},
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioMetricsView.tsx:22",
+"reason": "F108"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "consumer",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamFeatureList.tsx:89",
+"reason": "F109"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "consumer",
+"locator": "Lighthouse.Frontend/src/components/Common/DataOverviewTable/DeliveriesChips.tsx:29",
+"reason": "F110"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "consumer",
+"locator": "Lighthouse.Frontend/src/services/Api/LevelService.ts:47",
+"reason": "F111"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx:1",
+"reason": "F112"
+},
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx:1",
+"reason": "F114"
+},
+{
+"decision": "Changed",
+"kind": "page",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.tsx:1",
+"reason": "F115"
+}
+],
+"laws": [
+{
+"id": "L1",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "WorkItemTypesComponent",
+"statement": "F127",
+"treatment": {
+"cases": [
+"F128",
+"F129",
+"F130"
+],
+"kind": "Finite",
+"reason": "F131"
+}
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F125",
+"description": "F124",
+"result_type": "list of type names plus text"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.tsx:157",
+"reason": "F82",
+"symbol": "WorkItemTypesComponent"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditPortfolio.tsx:29",
+"reason": "F83",
+"symbol": "EditPortfolio"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyProjectSettings.tsx:104",
+"reason": "F84",
+"symbol": "useMappedTypesLoader"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/useLevelWords.ts:1",
+"reason": "F85",
+"symbol": "useLevelWords"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.tsx:114",
+"reason": "F86",
+"symbol": "CreateWizardShell"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateTeamWizard.tsx:81",
+"reason": "F87",
+"symbol": "CreateTeamWizard"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx:1",
+"reason": "F88",
+"symbol": "CreateUpperUnitWizard"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreatePortfolioWizard.tsx:27",
+"reason": "F89",
+"symbol": "CreatePortfolioWizard"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx:1",
+"reason": "F90",
+"symbol": "ModifyUpperUnitSettings"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyProjectSettings.tsx:100",
+"reason": "F91",
+"symbol": "ModifyProjectSettings"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/Team/ModifyTeamSettings.tsx:168",
+"reason": "F87",
+"symbol": "ModifyTeamSettings"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/BaseSettings/GeneralSettingsComponent.tsx:61",
+"reason": "F92",
+"symbol": "GeneralSettingsComponent"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/StatesList/StatesList.tsx:90",
+"reason": "F93",
+"symbol": "StatesList"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.tsx:1",
+"reason": "F94",
+"symbol": "EditUpperUnit"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Units/Edit/UnitCreate.tsx:12",
+"reason": "F95",
+"symbol": "UnitCreate"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.tsx:501",
+"reason": "F96",
+"symbol": "UpperUnitDetail"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioMetricsView.tsx:22",
+"reason": "F97",
+"symbol": "PortfolioMetricsView"
+}
+]
+},
+"supports": [
+"Lighthouse.Frontend/src/levelNumberPlaces.enforcement.test.ts",
+"Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx",
+"Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.tsx",
+"reason": "F63"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.tsx",
+"reason": "F63"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateTeamWizard.tsx",
+"reason": "F64"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx",
+"reason": "F65"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreatePortfolioWizard.tsx",
+"reason": "F66"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx",
+"reason": "F67"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyProjectSettings.tsx",
+"reason": "F66"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/Team/ModifyTeamSettings.tsx",
+"reason": "F64"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/BaseSettings/GeneralSettingsComponent.tsx",
+"reason": "F68"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/StatesList/StatesList.tsx",
+"reason": "F69"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.tsx",
+"reason": "F70"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditPortfolio.tsx",
+"reason": "F66"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Units/Edit/UnitCreate.tsx",
+"reason": "F71"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.tsx",
+"reason": "F72"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioMetricsView.tsx",
+"reason": "F73"
+}
+],
+"verification": [
+"pnpm --dir Lighthouse.Frontend exec vitest run --reporter=json src/pages/Units/Edit/UnitCreate.upperLevel.test.tsx",
+"pnpm --dir Lighthouse.Frontend exec vitest run src/levelNumberPlaces.enforcement.test.ts",
+"pnpm --dir Lighthouse.Frontend exec vitest run src/components src/pages/Portfolios src/pages/Units"
+]
+},
+"S2": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeKeepsPortfolioTypesTest.cs",
+"public_oracle": {
+"expected": "F141",
+"falsifier": "F142",
+"promises": [
+"P2"
+],
+"stimulus": "F140"
+},
+"records": {
+"claims": [
+{
+"admitted_input": "F160",
+"bypass": "F162",
+"constructor": "OrganisationStructureMigrator",
+"consumer": "UpgradeNotesTest",
+"harm": "F159",
+"id": "C2",
+"owner": "PlannedSubset",
+"proposition": "F158",
+"public_observation": "F161"
+}
+],
+"decisions": [
+"F143",
+"F144"
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/PlannedSubset.cs:1",
+"reason": "F147"
+},
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.tsx:27",
+"reason": "F148"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.test.tsx:279",
+"reason": "F149"
+},
+{
+"decision": "Changed",
+"kind": "adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigrator.cs:124",
+"reason": "F150"
+}
+],
+"laws": [
+{
+"id": "L2",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "PlannedSubset",
+"statement": "F153",
+"treatment": {
+"cases": [
+"F154",
+"F155",
+"F156"
+],
+"kind": "Finite",
+"reason": "F157"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "agreement",
+"reason": "F151"
+},
+{
+"analysis": "prefactoring",
+"reason": "F152"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/PlannedSubset.cs:1",
+"reason": "F145",
+"symbol": "PlannedSubset"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigrator.cs:124",
+"reason": "F146",
+"symbol": "OrganisationStructureMigrator"
+}
+],
+"states": [
+{
+"kind": "Unknown",
+"owner": "S2-troubleshooter",
+"state": "F163"
+}
+]
+},
+"supports": [
+"Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.test.tsx",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeFixture.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/PlannedSubset.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigrator.cs",
+"reason": "F138"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.tsx",
+"reason": "F139"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~UpgradeKeepsPortfolioTypesTest",
+"pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Organization/UpgradeNotesBox.test.tsx"
+]
+},
+"S3": {
+"oracle": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.addOnTop.test.tsx",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.test.tsx",
+"move": "F175",
+"preserved": "F176",
+"verification": [
+"pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Organization/LevelsBox.test.tsx src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx"
+]
+},
+"public_oracle": {
+"expected": "F173",
+"falsifier": "F174",
+"promises": [
+"P3"
+],
+"stimulus": "F172"
+},
+"records": {
+"boundaries": {
+"dependency_direction": "F199",
+"driven_ports": [
+"F29"
+],
+"driving_port": "F198",
+"failures": [
+{
+"condition": "F200",
+"id": "B2",
+"observation": "F201",
+"outcome": "Refusal"
+},
+{
+"condition": "F202",
+"id": "B3",
+"observation": "F203",
+"outcome": "Retry"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F219",
+"bypass": "F221",
+"constructor": "LevelAdministrationService.AddLevelOnTop",
+"consumer": "LevelsBox",
+"harm": "F218",
+"id": "C3",
+"owner": "OrganisationStructure",
+"proposition": "F217",
+"public_observation": "F220"
+}
+],
+"decisions": [
+"F177"
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/ILevelAdministration.cs:1",
+"reason": "F186"
+},
+{
+"decision": "Changed",
+"kind": "domain",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs:116",
+"reason": "F187"
+},
+{
+"decision": "Changed",
+"kind": "controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/LevelsController.cs:117",
+"reason": "F188"
+},
+{
+"decision": "Changed",
+"kind": "service",
+"locator": "Lighthouse.Frontend/src/services/Api/LevelService.ts:51",
+"reason": "F189"
+},
+{
+"decision": "Changed",
+"kind": "service",
+"locator": "Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts:1",
+"reason": "F185"
+},
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.tsx:268",
+"reason": "F190"
+},
+{
+"decision": "Changed",
+"kind": "hook",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/useLevelAboveChanges.ts:97",
+"reason": "F191"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigrator.cs:112",
+"reason": "F192"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/LevelsControllerAddAnywhereTest.cs:1",
+"reason": "F193"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/AddLevelAnywhereTest.cs:1",
+"reason": "F194"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/LevelAddAnywhereServiceTest.cs:1",
+"reason": "F194"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/Structure/OrganisationStructureAddAnywhereTest.cs:1",
+"reason": "F194"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "spec",
+"locator": "Lighthouse.EndToEndTests/tests/specs/units/UnitOnAnyLevel.spec.ts:13",
+"reason": "F195"
+},
+{
+"decision": "Changed",
+"kind": "service",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs:81",
+"reason": "F196"
+},
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/AddLevelAboveButton.tsx:1",
+"reason": "F197"
+}
+],
+"laws": [
+{
+"evidence": [
+"docs/feature/epic-6455-r-review-fixes/models/levels_on_top.qnt"
+],
+"id": "L3",
+"kind": "Algebraic",
+"layer": "Domain",
+"owner": "OrganisationStructure",
+"statement": "F206",
+"treatment": {
+"falsifier": "F212",
+"generator": {
+"depth_bound": "one add per case",
+"domain": "F207",
+"must_include": [
+"F208",
+"F209"
+],
+"seed_policy": "Fixed seed per run printed on failure",
+"shrinking": "F210",
+"size_bound": "levels 1 to 8, id values 1 to 50"
+},
+"independent_observation": "F211",
+"kind": "Broad"
+}
+},
+{
+"id": "L4",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "LevelsBox",
+"statement": "F213",
+"treatment": {
+"cases": [
+"F214",
+"F215"
+],
+"kind": "Finite",
+"reason": "F216"
+}
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F205",
+"description": "F204",
+"result_type": "ordered rows plus buttons"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelNamesDialog.tsx:1",
+"reason": "F178",
+"symbol": "LevelNamesDialog"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/AddLevelAboveButton.tsx:1",
+"reason": "F179",
+"symbol": "AddLevelAboveButton"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/useLevelAboveChanges.ts:83",
+"reason": "F180",
+"symbol": "useLevelAboveChanges"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs:81",
+"reason": "F181",
+"symbol": "LevelAdministrationService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/ILevelAdministration.cs:1",
+"reason": "F182",
+"symbol": "ILevelAdministration"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/LevelsController.cs:117",
+"reason": "F183",
+"symbol": "LevelsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/services/Api/LevelService.ts:51",
+"reason": "F184",
+"symbol": "LevelService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts:278",
+"reason": "F185",
+"symbol": "addLevelAbove"
+}
+]
+},
+"supports": [
+"Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.addLevel.test.tsx",
+"Lighthouse.Frontend/src/pages/Settings/Organization/useLevelAboveChanges.test.tsx",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/AddLevelAnywhereTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/LevelsControllerAddAnywhereTest.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs",
+"reason": "F164"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/ILevelAdministration.cs",
+"reason": "F165"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs",
+"reason": "F165"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/LevelsController.cs",
+"reason": "F166"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/LevelService.ts",
+"reason": "F167"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts",
+"reason": "F168"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.tsx",
+"reason": "F169"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/Organization/AddLevelAboveButton.tsx",
+"reason": "F170"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/Organization/useLevelAboveChanges.ts",
+"reason": "F171"
+}
+],
+"verification": [
+"pnpm --dir Lighthouse.Frontend exec vitest run --reporter=json src/pages/Settings/Organization/LevelsBox.addOnTop.test.tsx",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~AddLevel"
+]
+}
+}
+},
+"facts": {
+"F1": "Three fixes from maintainer review of Epic 6455 feature B: R3 level-aware unit forms, R1 empty portfolio work item types after upgrade, R2 levels table add-on-top only",
+"F10": "Add level only on top via one button, top first",
+"F100": "isForTeam replaced by level; CreateTeamWizard passes the leaf level.",
+"F101": "Passes the leaf level instead of isForTeam true.",
+"F102": "Renamed ModifyUpperUnitSettings; refresh and mapped-types loader use the unit's level.",
+"F103": "Passes the leaf level instead of settingsContext team and isForTeam true.",
+"F104": "settingsContext replaced by level; the settings kind for the data-retrieval wizard is derived once from it.",
+"F105": "isForTeam replaced by level; leaf versus upper is asked of the level.",
+"F106": "Renamed EditUpperUnit and imported by UnitCreate.",
+"F107": "Renders ModifyUpperUnitSettings and PortfolioMetricsView with the unit's level.",
+"F108": "getUnitSettings reads the unit's level, not the level above the Teams.",
+"F109": "A Team's work is held by items of the level right above the Teams, a rule the design ties to that place, so the link to that level stays.",
+"F11": "Paradigm object_oriented, preserved. Frontend: a unit page owns its level (UpperUnitLevel from the address) and hands it to each form component as a prop named level; isForTeam and settingsContext are removed in favor of it. Level 1 is the leaf unit and any other level is an upper unit (no branch on 2, 3 or 99); the one allowed number is the level right above the Teams, kept to the few places tied to it.",
+"F110": "Deliveries chips link units of the level right above the Teams; the crafter re-reads its callers and raises to the architect if one passes another level.",
+"F111": "The default only applies when a caller omits the level; no R3 caller omits it. Left to the wrap-up list.",
+"F112": "Passes level instead of isForTeam; renamed tests of the renamed components move with them.",
+"F113": "Created by the rename of CreatePortfolioWizard; reads the unit's level",
+"F114": "Created by the rename of ModifyProjectSettings.",
+"F115": "Created by the rename of EditPortfolio.",
+"F116": "Hands the unit's level down.",
+"F117": "Hands the leaf level down.",
+"F118": "Requires level.",
+"F119": "UnitCreate route /levels/:level/units/new and the unit settings page",
+"F12": "Formal claims map to checker: levels only change at the top (add and remove touch the top place, ids never repeat, the leaf stays first) is a pure transition law, checked by Quint (docs/feature/epic-6455-r-review-fixes/models/levels_on_top.qnt: quint run, quint verify, one mutant). No model for the form-level and heading claims: they name no shared state, protocol, concurrency or crash window; example and property tests on the pure carriers cover them. TLA+ and Agda are not needed: no liveness and no proof over types. Liveness: not applicable, every operation is one synchronous call that ends in a result or a refusal.",
+"F120": "IUnitService and ConnectionMappingService read through the ApiServiceContext",
+"F121": "Pages hand the level to components; components read models and services; nothing reads a level on its own",
+"F122": "The mapped types of the level cannot be read",
+"F123": "The box shows its could-not-load look, never the previous level's types or an empty list",
+"F124": "Types listed in the Work Item Types box, its source sentence and the wizard's unmapped message on a level",
+"F125": "The order of types inside the box and the styling",
+"F126": "Two offers are equal when they list the same types of the same level, in the connection mapping's spelling.",
+"F127": "A unit form on level L offers exactly the types the connection maps on level L",
+"F128": "level 1 with types A",
+"F129": "level 2 with types B",
+"F13": "Backend R2: the API also adds only on top, as Remove removes only the top. ILevelAdministration.AddLevelAbove(LevelId below, LevelNames) is replaced by AddLevelOnTop(LevelNames). OrganisationStructure.AddLevelOnTop appends the level with the highest id plus one on the next place, so the insert and MoveUpEveryLevelAbove go. POST api/latest/levels with a body adds on top and ignores a below field, so a client that still sends it adds on top; without a body it stays today's add-back. LevelIntroduced and its handlers stay as they are.",
+"F130": "level 3 with types C only",
+"F131": "Closed domain of three disjoint cases; each falsifies a form pinned to another level.",
+"F132": "No form on an upper level reads another level's types",
+"F133": "A level 3 unit cannot be created: types shown are the level above the Teams and the mapped type is reported unmapped",
+"F134": "Level from the address, integer 2 or more",
+"F135": "Create form on /levels/3/units/new",
+"F136": "Components still defaulting level when it is omitted; the level prop is required and the architectural check refuses a pinned level number",
+"F137": "best-known fix site, to be confirmed by the root cause",
+"F138": "best-known alternative fix site, to be confirmed by the root cause",
+"F139": "heading renamed Configuration issues",
+"F14": "Carriers: decisions on a level are owned by OrganisationStructure (domain, OrganisationSetup); refusals are LevelWriteOutcome and LevelAddOutcome; per-process frontend state is the levels list read by useLevels. The Levels table orders levels by ordinal descending (top first, Teams last) in a pure ordering inside LevelsBox; one Add button above the table replaces the per-row plus and AddLevelAboveButton.",
+"F140": "Start this release over the upgrade fixture extended with an upper unit shaped like the maintainer's three portfolios (reading Epic before, nothing changed on that level), then read UpgradeNotes at the query port",
+"F141": "needsItemTypes lists no such unit and the unit reads Epic; the Structure and terms box heading is Configuration issues",
+"F142": "The unit appears in needsItemTypes or reads no types, or the heading still says After the upgrade",
+"F143": "Root cause of the empty portfolio types after the upgrade is not yet known: the troubleshooter slice finds how the upgrade (OrganisationStructureMigrator: GiveEveryUnitItsSubset, ReadAgainTheUnitsAnOlderReleaseChanged, PlannedSubset) left Link Demo Portfolio, Lighthouse Epics and Jira Portfolio reading no types though nothing changed on that level. This slice records the fix plus the heading rename; targets are the best known and the architect is re-asked if the cause lies elsewhere.",
+"F144": "Heading: the box is titled Configuration issues (AFTER_THE_UPGRADE constant in UpgradeNotesBox renamed to say what it lists). The existing UpgradeNotesBox tests migrate to the new heading; no wording test is added.",
+"F145": "Owns which types a unit keeps; best-known place of the fix",
+"F146": "Runs the subset steps at start; best-known place if the cause is in the order of steps",
+"F147": "Best-known fix site; may move once the cause is found",
+"F148": "Heading text and its constant",
+"F149": "Asserts the new heading",
+"F15": "No test or code branches on a level number or id except through LevelPosition (backend) or the one place tied to the level above the Teams (frontend). New tests start no web host and no container. Literal tracker values and the legacy /portfolios and /teams routes keep their names. American spelling; configurable terms, never one tracker's words. Input bounds: level numbers are integers of 1 or more with no upper bound; level names are trimmed non-empty words.",
+"F150": "Best-known alternative fix site; unchanged if the cause lies in PlannedSubset.",
+"F151": "No shared contract changes: the UpgradeNotes wire shape is untouched, only the heading text in the screen changes.",
+"F152": "No move is needed before the fix: PlannedSubset.cs, OrganisationStructureMigrator.cs and UpgradeNotesBox.tsx each hold one type and need no preserving move.",
+"F153": "After the upgrade, an upper unit whose previous release read types T on a connection that lists T on its level reads exactly T, and is not listed as reading no types",
+"F154": "Portfolio reading Epic on a connection listing Epic on level 2",
+"F155": "Portfolio reading Epic where the connection lists Epic on level 2 and also Feature",
+"F156": "The three maintainer portfolios' data shape as the troubleshooter finds it",
+"F157": "Closed set of upgrade fixtures built from the real shapes; the cause is not yet known, so a broad generator would be guessing.",
+"F158": "An upgrade never leaves a unit with fewer types than it read when its level lists them",
+"F159": "The unit is not refreshed until an admin ticks the types again",
+"F16": "Premium rule unchanged: a third level needs a Premium license, and the Add button is disabled with the Premium tooltip when two or more levels exist without Premium. Remove stays top-only and empty-only. Tests stay within the default time budgets.",
+"F160": "Upgrade fixture of a previous release's units and connections",
+"F161": "UpgradeNotes needsItemTypes is empty and the unit reads its types",
+"F162": "A unit with data the fixtures do not model; the troubleshooter reproduces the maintainer's shape first",
+"F163": "The stored shape of the three portfolios before the upgrade",
+"F164": "add on top replaces the insert",
+"F165": "AddLevelOnTop",
+"F166": "adds on top, ignores below",
+"F167": "addLevelOnTop(names)",
+"F168": "follows addLevelOnTop",
+"F169": "top-first order, one button, no per-row plus",
+"F17": "Owns the level count, ids and places; the insert overload becomes an add on top beside RemoveLevelAbove. No other owner decides where a level goes.",
+"F170": "the one Add button with the Premium tooltip",
+"F171": "adds on top",
+"F172": "Render the Levels table with three levels (Teams, Portfolios, Programs), read its rows and buttons, press Add a level above Programs, fill the names and press Add",
+"F173": "Rows read Programs, Portfolios, Teams top to bottom; there is no per-row plus and exactly one Add button above the table; Add calls addLevelOnTop with the names and the table reads the levels again",
+"F174": "Rows still bottom-first, a per-row plus exists, or the add sends a below level",
+"F175": "None needed before the change except one: LevelsBox.tsx holds the table, row, edit and box components; the per-row AddLevelAboveRow is deleted in the change itself, no move. Per file: LevelsBox.tsx not-applicable (several small components of one box, deleting one is the change); AddLevelAboveButton.tsx, OrganisationStructure.cs, LevelAdministrationService.cs hold one type each and stay. Follow-up change: add on top.",
+"F176": "LevelsBox rename, remove and ready tests pass unchanged",
+"F177": "The Levels table lists levels by ordinal descending (top first, Teams last) with one button above it, + Add a level above <top level's units>, which opens the existing level-names dialog empty and saves through LevelService.addLevelOnTop(names). Per-row plus, AddLevelAboveRow and the old separate add-back button are removed; Edit and Remove stay. The button is disabled with the Premium tooltip when two or more levels exist without Premium; the add-back with no body stays in the API for the separately released client.",
+"F178": "Existing empty-names dialog from the per-row plus.",
+"F179": "Becomes the one Add button for any level count and carries the Premium tooltip.",
+"F18": "Existing read of the levels with ordinal and words; the Levels table and every form read levels from it.",
+"F180": "Owns the add and remove state; the below argument goes.",
+"F181": "Owns the save of the add; overload becomes AddLevelOnTop.",
+"F182": "Overload replaced by AddLevelOnTop.",
+"F183": "Sole owner of the levels endpoint.",
+"F184": "Sole owner of the levels client.",
+"F185": "Mock follows the renamed method.",
+"F186": "AddLevelAbove(below, names) replaced by AddLevelOnTop(names); the parameterless add-back stays.",
+"F187": "Insert overload becomes add on top; MoveUpEveryLevelAbove removed.",
+"F188": "Calls AddLevelOnTop; 404 level-not-found for an unknown below goes.",
+"F189": "addLevelAbove(below, names) becomes addLevelOnTop(names).",
+"F19": "Owner of the box heading; no second box exists.",
+"F190": "Order, one button, no per-row plus.",
+"F191": "No below level; adds on top.",
+"F192": "Uses the parameterless add-back only.",
+"F193": "Anywhere-oracle revised to add on top; owned by the acceptance designer.",
+"F194": "Revised to add on top.",
+"F195": "Sends below 2 while two levels exist, which ends on top.",
+"F196": "AddLevelAbove(below, names) becomes AddLevelOnTop(names).",
+"F197": "Becomes the one Add button for any level count.",
+"F198": "LevelsBox Add button, POST api/latest/levels",
+"F199": "LevelsBox to LevelService to LevelsController to ILevelAdministration to OrganisationStructure",
+"F2": "Deeper hierarchies behave correctly on every level",
+"F20": "Pattern for a listed-places structural rule over the frontend sources; the level-number rule follows it as its own check.",
+"F200": "A third level without Premium",
+"F201": "403 level-needs-premium, button disabled with the Premium tooltip, nothing saved",
+"F202": "Another admin changed the levels meanwhile",
+"F203": "409 level-changed-meanwhile and the levels read again",
+"F204": "Rows of the Levels table, buttons above and on rows",
+"F205": "Styling and column widths",
+"F206": "An add on top gives the new level the highest id plus one on the next place and leaves every held level's id and place unchanged",
+"F207": "Structures of 1 to 8 levels with ids that may have gaps from removed levels, names non-empty",
+"F208": "a gap in ids",
+"F209": "a structure of the leaf alone",
+"F21": "Adds on top and ignores a below field; a body without below, or none, behaves as before.",
+"F210": "Library shrinking to the fewest levels",
+"F211": "The held levels read before and after, compared by id and ordinal against a plain list append",
+"F212": "An insert below the top, or a reused id, fails it",
+"F213": "The Levels table rows are ordered by ordinal descending",
+"F214": "two levels",
+"F215": "three levels",
+"F216": "Closed small domain; both orders differ on three rows.",
+"F217": "A level is added only on top, by the API and by the screen",
+"F218": "An insert in between renumbers items and units under levels people already use",
+"F219": "LevelNames with non-empty words",
+"F22": "addLevelAbove(below, names) becomes addLevelOnTop(names) and sends no below.",
+"F220": "Levels table after the add",
+"F221": "A client sending below is ignored, not refused",
+"F23": "Sends below 2 while only two levels exist, so the level lands on top either way.",
+"F24": "The separately released client's add-back is untouched.",
+"F25": "Only the box heading text changes; no field of the wire shape changes.",
+"F26": "Schema unchanged.",
+"F27": "Producer and consumer of the changed contracts ship in one deployable and change in the same commit, so the primary oracles cover them; the add-back contract the separately released client uses is unchanged and keeps its existing LevelRemovedWireContractTest.",
+"F28": "Frontend unit pages (create, edit, settings) and the Levels table; backend ILevelAdministration and POST/DELETE api/latest/levels",
+"F29": "ILevelStructureStore",
+"F3": "A unit created or edited on any upper level reads that level's mapped Work Item types, words and board mapping, never the level right above the Teams",
+"F30": "IUpgradeNoteSources",
+"F31": "IConnectionMappingStore",
+"F32": "Pages and components depend on models and services; controllers on application services; application on domain; domain on nothing",
+"F33": "A level inserted below the top, or a form that reads a level other than its unit's",
+"F34": "Why the upgrade left three portfolios with no types; found by the troubleshooter in S2",
+"F35": "After any add on top or remove of the top, the leaf is first and every id is held once",
+"F36": "Ids are integers; at most five levels are explored; the model has no names, licence or save race",
+"F37": "addOnTop does not advance nextId, so an id is given twice",
+"F38": "Levels change only at the top",
+"F39": "Quint run and verify found no violation of leafFirst and idsUnique; the mutant that reuses an id violates idsUnique",
+"F4": "After the upgrade an upper unit keeps the Work Item types it read before, and the box listing configuration issues is named Configuration issues",
+"F40": "A new level can be added on top from the Levels table",
+"F41": "Add button in LevelsBox, to LevelService.addLevelOnTop, POST api/latest/levels, LevelsController, ILevelAdministration.AddLevelOnTop, OrganisationStructure.AddLevelOnTop, then the levels read again",
+"F42": "A unit form on any upper level offers that level's types",
+"F43": "Level 3 unit with a type mapped only on level 3 is built from the create form through UnitCreate, EditUpperUnit and WorkItemTypesComponent(level)",
+"F44": "Liveness of add, remove and form reads",
+"F45": "Not applicable: each operation is one synchronous call ending in a result or a refusal, with no progress under fairness to claim",
+"F46": "A client that still sends below in the body of POST api/latest/levels",
+"F47": "The new level lands on top",
+"F48": "The below field is ignored",
+"F49": "A level inserted in between",
+"F5": "A new level is added only on top, from one button above the Levels table, which lists the top level first and the Teams level last",
+"F50": "A caller expecting an insert is not told",
+"F51": "Assumption: a unit page is only ever opened on level 2 is negated: open create on level 3",
+"F52": "The form lists the unit's own level types and words",
+"F53": "A mapped-types read that is slow shows the loading look",
+"F54": "Types of the level above the Teams offered on level 3",
+"F55": "Places left that still pin the level above the Teams (metrics view, team feature list, deliveries chips, LevelService delete default)",
+"F56": "Second stressor set: two System Admins add a level at once",
+"F57": "One level is added per save",
+"F58": "The second save is refused",
+"F59": "Two levels with one id",
+"F6": "R3, R1, R2 of the maintainer review of Epic 6455 feature B",
+"F60": "Version check on the structure save, unchanged",
+"F61": "No frontend source names the level right above the Teams (PORTFOLIO_LEVEL) outside the listed places tied to it, and a listed place that no longer uses it is refused as stale",
+"F62": "Only OrganisationStructure decides where a level is placed: no application or API type builds a Level or orders levels itself",
+"F63": "level prop replaces isForTeam",
+"F64": "passes the leaf level",
+"F65": "renamed from CreatePortfolioWizard.tsx, which is removed; reads the unit's level",
+"F66": "removed by the rename",
+"F67": "renamed from ModifyProjectSettings.tsx, which is removed; reads the unit's level",
+"F68": "level replaces settingsContext",
+"F69": "level replaces isForTeam",
+"F7": "Feature B slices S4 and S5; push, ADO states",
+"F70": "renamed from EditPortfolio.tsx, which is removed; hands its level down",
+"F71": "imports EditUpperUnit",
+"F72": "renders the renamed settings and metrics with the unit's level",
+"F73": "reads settings of the unit's level",
+"F74": "Render UnitCreate at /levels/3/units/new through the frontend's API provider seam with a connection that maps type Initiatives only on level 3 and Epic on level 2; pick the board that holds Initiatives",
+"F75": "The Work Item Types box offers Initiatives, says the types come from the level 3 unit term, shows no 'Pick at least one type' and no 'Initiatives is not mapped'; Save creates the unit with Initiatives on level 3",
+"F76": "A form pinned to the level above the Teams offers only Epic and reports Initiatives unmapped",
+"F77": "Rename in their own refactor commit, behavior unchanged, before the level change: EditPortfolio to EditUpperUnit, CreatePortfolioWizard to CreateUpperUnitWizard, ModifyProjectSettings to ModifyUpperUnitSettings, with their tests. Per file, one decision each: EditPortfolio.tsx, CreatePortfolioWizard.tsx and ModifyProjectSettings.tsx hold one component each, so no split (not-applicable: nothing to split); WorkItemTypesComponent.tsx, CreateWizardShell.tsx, GeneralSettingsComponent.tsx, StatesList.tsx, ModifyTeamSettings.tsx, CreateTeamWizard.tsx, PortfolioMetricsView.tsx, UnitCreate.tsx and UpperUnitDetail.tsx each hold one component and are not moved. Follow-up change: the level prop replaces isForTeam and settingsContext.",
+"F78": "Every existing test of the three renamed components passes unchanged apart from the import path and component name",
+"F79": "The create, edit and settings pages for an upper unit pass their UpperUnitLevel down as level; WorkItemTypesComponent offers typesOnLevel(mapping, level) and names the level's words with useLevelWords; the board wizard and settings page call useMappedTypesLoader(level) and refreshUnit(level, id); GeneralSettingsComponent and StatesList derive leaf versus upper from the level. Owner of the level is the page (EditUpperUnit); components hold no level of their own.",
+"F8": "Create form on level 3 offers level 3 types",
+"F80": "Observation of the form: the Work Item Types box on /levels/3/units/new lists the types mapped on level 3 and says 'From the <level 3 unit term> level on this connection'; it never lists the types of the level above the Teams, and a type mapped only on level 3 is not reported as unmapped by the board wizard.",
+"F81": "Law (Finite, example per level): for a connection mapping with distinct types on level 1, 2 and 3, a form on level L offers exactly the types of level L, for L in 1, 2, 3. A broad property is not warranted: level is a small closed domain and a table of three levels with disjoint types falsifies a pinned level.",
+"F82": "Sole owner of the type picker; isForTeam is replaced by level.",
+"F83": "Already holds the page's UpperUnitLevel; renamed EditUpperUnit and hands the level down.",
+"F84": "Existing loader already takes a level; callers pass the unit's level.",
+"F85": "Existing words per level.",
+"F86": "Sole wizard shell; isForTeam becomes level.",
+"F87": "Passes the leaf level.",
+"F88": "Renamed from CreatePortfolioWizard; no other owner of the upper board wizard.",
+"F89": "Replaced by CreateUpperUnitWizard through the rename.",
+"F9": "Upgrade keeps portfolio types; box renamed",
+"F90": "Renamed from ModifyProjectSettings; no other owner of the upper settings form.",
+"F91": "Replaced by ModifyUpperUnitSettings through the rename.",
+"F92": "Takes level instead of settingsContext.",
+"F93": "Takes level instead of isForTeam.",
+"F94": "Renamed from EditPortfolio; the page that owns the upper unit's level.",
+"F95": "Imports EditUpperUnit.",
+"F96": "Hands the unit's level to settings and metrics.",
+"F97": "Reads the unit's level settings.",
+"F98": "isForTeam prop replaced by level.",
+"F99": "Renamed CreateUpperUnitWizard, takes the level."
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+}
+],
+"scope_in": [
+"F6"
+],
+"scope_out": [
+"F7"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F8",
+"promises": [
+"P1"
+]
+},
+{
+"id": "S2",
+"observation": "F9",
+"promises": [
+"P2"
+]
+},
+{
+"id": "S3",
+"observation": "F10",
+"promises": [
+"P3"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "epic-6455-r-review-fixes",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "M",
+"value": "F2"
+}
+}
