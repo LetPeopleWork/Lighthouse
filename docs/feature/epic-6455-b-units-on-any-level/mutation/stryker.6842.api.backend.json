@@ -1,0 +1,34 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/DTO/OutlookReasonDto.cs",
+      "**/API/DTO/UpperItemFacts.cs",
+      "**/API/DTO/FeatureDto.cs",
+      "**/API/DTO/FeatureListRowDto.cs",
+      "**/API/DTO/DeliveryWithLikelihoodDto.cs",
+      "**/API/FeatureListRows.cs",
+      "**/Models/Feature.cs",
+      "**/Modules/WorkItems/Adapters/Persistence/FeatureWorkReader.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.FeatureListRowsAboveTheTeamsTest|FullyQualifiedName~.OutlookReasonDtoTest|FullyQualifiedName~.UpperItemRowTest|FullyQualifiedName~.FeatureDtoTest|FullyQualifiedName~.FeatureHasNoChildWorkItemsYetTest|FullyQualifiedName~.FeatureDtoStartForecastTest|FullyQualifiedName~.DeliveryWithLikelihoodDtoTest|FullyQualifiedName~.DeliveryJointRollupDtoTest|FullyQualifiedName~.DeliverySufficiencyDtoTest|FullyQualifiedName~.DeliveryUnknownForecastDtoTest|FullyQualifiedName~.MultiTeamJointForecastDeliveryDtoTest|FullyQualifiedName~.FeatureListRowsTest|FullyQualifiedName~.FeatureAboveTheTeamsTest|FullyQualifiedName~.FeatureWorkReaderChildrenTest|FullyQualifiedName~.FeatureWorkReaderTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

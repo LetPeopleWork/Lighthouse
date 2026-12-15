@@ -1,0 +1,48 @@
+{
+	"$schema": "../../../../Lighthouse.Frontend/node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+	"packageManager": "pnpm",
+	"testRunner": "vitest",
+	"plugins": [
+		"@stryker-mutator/vitest-runner"
+	],
+	"vitest": {
+		"configFile": "vitest.stryker.6842.ts",
+		"related": false
+	},
+	"reporters": [
+		"clear-text",
+		"progress",
+		"json"
+	],
+	"coverageAnalysis": "perTest",
+	"incremental": true,
+	"incrementalFile": "reports/mutation/stryker-incremental-6842.json",
+	"concurrency": 4,
+	"timeoutMS": 120000,
+	"inPlace": true,
+	"ignorePatterns": [
+		"/dist",
+		"/coverage",
+		"/playwright-report",
+		"/reports",
+		"/src-tauri/target"
+	],
+	"mutate": [
+		"src/utils/forecast/outlookReasonLines.ts",
+		"src/components/Common/Forecasts/CannotForecastTooltip.tsx",
+		"src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.tsx:22-58",
+		"src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.tsx:75-77",
+		"src/utils/forecast/cannotForecast.ts:15-21",
+		"src/components/Common/ProgressIndicator/ProgressIndicator.tsx:140-143"
+	],
+	"thresholds": {
+		"high": 90,
+		"low": 80,
+		"break": 0
+	},
+	"jsonReporter": {
+		"fileName": "reports/mutation/stryker-6842-frontend.json"
+	},
+	"tempDirName": ".stryker-tmp-6842",
+	"disableTypeChecks": false
+}
