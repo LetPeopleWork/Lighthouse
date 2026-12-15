@@ -1371,6 +1371,557 @@ a reader of the outlook outside Forecasting reaches Application code itself
 ###### Obligations
 
 
+### S4
+
+##### Covers
+
+P6
+
+P7
+
+```text
+Read the Digital Program's items: Portal holds four Epics, three Done and the fourth open with all Work Items finished
+```
+
+```text
+Portal shows 3 of 4 Epics and the date today, with no reason
+```
+
+```text
+Portal reads 3 of 4 and is likely done today
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UpperItemDatesAndProgressTest\.cs
+
+A\_Change\_whose\_Epics\_have\_nothing\_left\_shows\_three\_of\_four\_done\_and\_the\_date\_today
+
+```text
+Progress still counts Work Items (0 of 0) or the Change is shown with no date
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+P7
+
+```text
+Read Archive, an open Change without Epics whose unit has a default size on
+```
+
+```text
+Progress 0 of 0 shown as a dash, no date, one reason that it has no children, no guessed size
+```
+
+```text
+Archive shows a dash and says it has no Epics
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UpperItemDatesAndProgressTest\.cs
+
+A\_Change\_without\_Epics\_shows\_no\_progress\_and\_says\_it\_has\_no\_Epics\_whatever\_default\_size\_is\_on
+
+```text
+A Change without children is shown finished today or sized by the default
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+P7
+
+```text
+Read Search whose three Epics wait on Comet, a Team with no forecast
+```
+
+```text
+0 of 3, no date, one TeamHasNoForecast reason counting 1 and naming Comet, teamsWithoutForecast still lists Comet
+```
+
+```text
+Search shows 0 of 3 and names Comet once
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UpperItemDatesAndProgressTest\.cs
+
+A\_Change\_whose\_Epics\_wait\_on\_a\_Team\_without\_forecast\_shows\_no\_date\_and\_names\_that\_Team\_once
+
+```text
+The Team is counted once per Epic or the old list is dropped
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+Read Billing: two Epics without Work Items and one Epic waiting on Comet
+```
+
+```text
+Two entries, one per kind: ItemHasNoWorkItems count 2 with no names, TeamHasNoForecast count 1 naming Comet
+```
+
+```text
+The Cannot forecast reasons are grouped by kind with counts
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UpperItemDatesAndProgressTest\.cs
+
+A\_Change\_groups\_its\_reasons\_by\_kind\_and\_counts\_each\_item\_and\_Team\_once
+
+```text
+Reasons are listed one per subject instead of grouped
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+Read Roadmap (three Epics forecast by Atlas and Borealis) and a Delivery holding the same three Epics
+```
+
+```text
+Roadmap's dates at 70, 85 and 95 percent equal the Delivery's
+```
+
+```text
+A Change is dated as all Epics beneath it blended directly
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UpperItemDatesAndProgressTest\.cs
+
+A\_Change\_is\_dated\_as\_all\_the\_Epics\_beneath\_it\_blended\_directly
+
+```text
+Per-level blending of distributions that differs only when Teams ran different numbers of runs
+```
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+Read the Checkout Initiative's Epic rows
+```
+
+```text
+Epics show Work Items done and total: 3 of 8, 3 of 6, 3 of 3
+```
+
+```text
+Epic progress still counts Work Items
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UpperItemDatesAndProgressTest\.cs
+
+An\_Epic\_shows\_the\_Work\_Items\_done\_and\_in\_total\_as\_its\_progress
+
+```text
+none known; already satisfied and kept green
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+Read the rows of an Epic without Work Items and an Epic waiting on Comet, and a Delivery holding both
+```
+
+```text
+Each row has its own reason; the Delivery has both, and teamsWithoutForecast still lists Comet
+```
+
+```text
+Row and Delivery chip give the same reasons
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UpperItemDatesAndProgressTest\.cs
+
+The\_Delivery\_gives\_the\_same\_reasons\_as\_the\_rows\_of\_the\_Epics\_it\_holds
+
+```text
+Delivery builds its reasons from a second copy of the rule
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+Read an Epic row when the reader may not read Comet
+```
+
+```text
+TeamHasNoForecast counts 1 and names nobody; teamsWithoutForecast empty
+```
+
+```text
+An unreadable Team is counted, never named
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UpperItemDatesAndProgressTest\.cs
+
+A\_Team\_the\_reader\_may\_not\_read\_counts\_on\_an\_Epic\_row\_but\_is\_not\_named
+
+```text
+The Team is dropped from the count too
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+Read a Delivery holding an Epic that waits on Comet when the reader may not read Comet
+```
+
+```text
+TeamHasNoForecast counts 1 and names nobody
+```
+
+```text
+The Delivery chip never names an unreadable Team
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UpperItemDatesAndProgressTest\.cs
+
+A\_Team\_the\_reader\_may\_not\_read\_counts\_on\_the\_Delivery\_but\_is\_not\_named
+
+```text
+Names are filtered on the row but not on the Delivery
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+Generated trees of 1 to 5 levels over Features with Team work, forecasts, zero-run rows or none, open or done, childless items included (seed 6842)
+```
+
+```text
+An item's outlook equals the blend of every Feature beneath it, childless items counted as nothing left or no children
+```
+
+```text
+A date never depends on how many levels sit between
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UpperItemDatesAndProgressTest\.cs
+
+The\_date\_of\_an\_item\_equals\_blending\_every\_Feature\_beneath\_it\_whatever\_the\_depth\_order\_and\_grouping
+
+```text
+Already satisfied by the prefactoring stub; a break of the blend in the builder fails it
+```
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P6
+
+```text
+Generated Features with 0 to 4 Teams, 0 to 5 left, forecast, a row without runs or no row, for any Team
+```
+
+```text
+Teams named without forecast by the outlook equal those the item forecast names
+```
+
+```text
+The chip and teamsWithoutForecast never name different Teams
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UpperItemDatesAndProgressTest\.cs
+
+The\_Teams\_an\_item\_names\_without\_forecast\_are\_exactly\_those\_the\_forecast\_names
+
+```text
+A row without runs on a Team with nothing left beside a sibling with work is still named by the forecast
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P7
+
+```text
+List rows above the Teams with 3 of 4 and 0 of 0 items done
+```
+
+```text
+3 of 4 shown; a dash for none, never Could not determine work
+```
+
+```text
+Progress reads in items one level below, dash when none
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.datesAndProgress\.test\.tsx
+
+shows the done and the total of the items one level below\, and a dash when it has none
+
+```text
+The count is shown but a dash is shown as 0 of 0
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+A row with grouped reasons (3 without Work Items, Atlas without forecast) under the tenant's words Bet and Task
+```
+
+```text
+Cannot forecast; the tooltip says 3 Bets have no Tasks and No throughput history for Atlas
+```
+
+```text
+Every reason is listed in the tenant's words
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.datesAndProgress\.test\.tsx
+
+shows Cannot forecast with every reason grouped in the tooltip
+
+```text
+A fixed English word instead of the tenant's
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+A row whose only reason is that it has no items below it
+```
+
+```text
+The Cannot forecast chip with a tooltip
+```
+
+```text
+A Change without Epics says there is no forecast
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.datesAndProgress\.test\.tsx
+
+shows Cannot forecast for an item whose only reason is that it has no items below it
+
+```text
+Chip shown only for Team reasons; the wording for this kind is not pinned because the level words are not declared
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+A Delivery chip without likelihood and with grouped reasons
+```
+
+```text
+Cannot forecast with the grouped reasons in the tooltip in the tenant's words
+```
+
+```text
+The Delivery chip says why it has no date
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.datesAndProgress\.test\.tsx
+
+shows Cannot forecast with the grouped reasons in the tooltip
+
+```text
+Reasons shown for Team names only
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+Scan the compiled backend for readers of the Teams work of an item outside Work Items, Forecasting and the Teams metrics
+```
+
+```text
+Every such reader is on the shrinking list; one that is not, or one that stopped reading, fails the rule and is named
+```
+
+```text
+Progress and dates for items above the Teams come from one owner
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OnlyOwnersReadFeatureWorkArchUnitTest\.cs
+
+OnlyWorkItemsForecastingAndTheTeamsMetricsReadTheWorkOfAnItem\_SoEveryoneElseAsksItsProgressOrOutlook
+
+```text
+A reader inside a listed type, since entries name a type and its method
+```
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+Scan the item DTOs, the list rows and the Promises domain for outlook cases, reasons and asking the item forecast which Teams lack a forecast; check the Promises domain reaches no item reader or forecast service
+```
+
+```text
+None of them decides an outlook; the Promises domain depends on neither the item reader nor the forecast service
+```
+
+```text
+Row, chip and Delivery give one answer because one rule decides it
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OnlyItemOutlookDecidesAnItemsDateArchUnitTest\.cs
+
+TheItemDtosTheListRowsAndThePromisesDomain\_AskTheItemOutlookInsteadOfDecidingAnOutlookThemselves
+
+```text
+A new decider type outside the named DTOs, list rows and Promises domain
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

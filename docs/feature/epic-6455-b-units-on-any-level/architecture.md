@@ -4613,12 +4613,6 @@ Create
 
 None.
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OnlyOwnersReadFeatureWorkArchUnitTest\.cs
-
-Create
-
-None.
-
 Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Feature\.cs
 
 Extend
@@ -4715,12 +4709,6 @@ Extend
 
 None.
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OnlyItemOutlookDecidesAnItemsDateArchUnitTest\.cs
-
-Create
-
-None.
-
 Lighthouse\.Frontend\/src\/components\/Common\/Forecasts\/FeatureLikelihoodChip\.tsx
 
 Extend
@@ -4745,6 +4733,12 @@ Extend
 
 None.
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Forecast\/ItemForecast\.cs
+
+Extend
+
+None.
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UpperItemDatesAndProgressTest\.cs
 
 #### Verification
@@ -4752,6 +4746,8 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/Up
 ```text
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~UpperItemDatesAndProgressTest"
 pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/UpperUnitFeatureList.datesAndProgress.test.tsx
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~OnlyOwnersReadFeatureWorkArchUnitTest|FullyQualifiedName~OnlyItemOutlookDecidesAnItemsDateArchUnitTest"
+pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/UpperUnitFeatureList.test.tsx src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.test.tsx
 ```
 
 #### Supports
@@ -4761,6 +4757,10 @@ Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.date
 Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.test\.tsx
 
 Lighthouse\.Frontend\/src\/components\/Common\/FeatureListDataGrid\/FeatureProgressIndicator\.test\.tsx
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OnlyOwnersReadFeatureWorkArchUnitTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OnlyItemOutlookDecidesAnItemsDateArchUnitTest\.cs
 
 None.
 
@@ -4821,6 +4821,10 @@ Callers, all through ItemOutlook and nothing else: FeatureDto, FeatureListRowDto
 Wire shape: FeatureDto, FeatureListRowDto and DeliveryWithLikelihoodDto gain outlookReasons: List<OutlookReasonDto> beside teamsWithoutForecast, which stays and is the TeamHasNoForecast subset by name. OutlookReasonDto is {kind: closed string TeamHasNoForecast | ItemHasNoWorkItems | ItemHasNoChildren, count: int, names: string[]}; one entry per kind; count is the number of distinct subjects; names holds the unit names the reader may read (UnitNames) for TeamHasNoForecast and is empty for the two item kinds; a unit the reader may not see counts but is not named. One mapper OutlookReasonDto.Of(reasons, unitNames) serves all three DTOs. The Cannot forecast chip (FeatureLikelihoodChip, DeliveriesChips) renders every group in its tooltip in the organization's terminology, on every level. Progress is ItemProgress (done, total) of the items one level below, shown as - when none; Features with Team work keep their Work Item sums.
 ```
 
+```text
+A Team with nothing left adds no reason. Craft changes ItemForecast.LeafUnitsWithoutForecast so a zero-run row of a Team with no remaining Work Items, beside a sibling Team with work, is not named: a Team is named only when it has remaining Work Items and no honest row. The invariant law stays unnarrowed and ItemOutlook keeps delegating to this one primitive. Rejected: narrowing the law to rows where work remains, because it would leave two answers to one question.
+```
+
 ##### Constraints
 
 None.
@@ -4837,24 +4841,14 @@ CreateNew
 No owner: progress is read off FeatureWork in about ten places (design 15); ItemProgress (done, total) of the next level down
 ```
 
-OnlyOwnersReadFeatureWorkArchUnitTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OnlyOwnersReadFeatureWorkArchUnitTest\.cs\:1
-
-CreateNew
-
-```text
-Follows FeatureWorkHoldsTheLeafUnitIdArchUnitTest; no rule limits FeatureWork readers
-```
-
 ItemForecast
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Forecast\/ItemForecast\.cs\:7
 
-Reuse
+Extend
 
 ```text
-Stays the one Team-level primitive (LeafUnitsWithoutForecast, CanBeForecast, CompletionForecastFor); ItemOutlook calls it instead of repeating the Team rule
+Stays the one Team-level primitive; LeafUnitsWithoutForecast is corrected so a Team with nothing left is never named, then ItemOutlook calls it instead of repeating the Team rule
 ```
 
 Feature
@@ -4864,7 +4858,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Feature\.cs\:6
 Extend
 
 ```text
-Owns item state; upper items expose ItemProgress and outlook, never FeatureWork
+Feature carries the item facts the outlook and progress read; extended as before
 ```
 
 FeatureDto
@@ -5037,16 +5031,6 @@ Extend
 The one implementation of IFeatureWorkReader; gains the children read
 ```
 
-OnlyItemOutlookDecidesAnItemsDateArchUnitTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OnlyItemOutlookDecidesAnItemsDateArchUnitTest\.cs\:1
-
-CreateNew
-
-```text
-No existing test pins that callers use ItemOutlook; CompletionOutlookUsesOnlyForecastingDomainArchUnitTest guards the outlook's own reach and stays with S3
-```
-
 DeliveriesChips
 
 Lighthouse\.Frontend\/src\/components\/Common\/DataOverviewTable\/DeliveriesChips\.tsx\:1
@@ -5087,16 +5071,6 @@ Changed
 
 ```text
 New; level 2 reads it from FeatureWork
-```
-
-architecture test
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OnlyOwnersReadFeatureWorkArchUnitTest\.cs\:1
-
-Changed
-
-```text
-New rule with a shrinking exception list
 ```
 
 domain value object
@@ -5223,10 +5197,10 @@ forecast kernel
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Forecast\/ItemForecast\.cs\:7
 
-UnchangedCompatible
+Changed
 
 ```text
-Team primitive untouched; LikelihoodOn, StartOf and DependencyFacts read it as before
+LeafUnitsWithoutForecast names only Teams with remaining work; LikelihoodOn, StartOf and DependencyFacts keep their results
 ```
 
 list builder
@@ -5317,16 +5291,6 @@ Changed
 
 ```text
 Implements the new children read
-```
-
-architecture test
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OnlyItemOutlookDecidesAnItemsDateArchUnitTest\.cs\:1
-
-Changed
-
-```text
-New law over the callers of ItemOutlook
 ```
 
 ##### Agreement
