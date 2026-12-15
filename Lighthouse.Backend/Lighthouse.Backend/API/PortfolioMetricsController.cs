@@ -24,15 +24,14 @@ namespace Lighthouse.Backend.API
     [ApiController]
     [RbacGuard(RbacGuardRequirement.PortfolioRead, ScopeIdRouteKey = "portfolioId")]
 #pragma warning disable S6960 // The over-time series now go through one port that no other route here uses, so the rule sees them as a second responsibility; the controller keeps one route family per unit and a later item replaces it with the unit controller.
-#pragma warning disable S107 // The percentiles-over-time read port (epic-5427) joins the existing metrics collaborators; grouping them into an aggregate purely to dodge the 7-param threshold would add indirection without a domain rationale (mirrors TeamMetricsController).
+#pragma warning disable S107 // Each constructor parameter is one read capability this route family forwards to; grouping them into an aggregate purely to dodge the 7-param threshold would add indirection without a domain rationale, and a later item replaces this controller with the unit controller.
     public class PortfolioMetricsController(
         IUnitReader unitReader,
         IPortfolioMetricsService portfolioMetricsService,
         IBlackoutPeriodService blackoutPeriodService,
         IChartBlackoutDays chartBlackoutDays,
-        IBlockedCountSnapshotRepository blockedCountSnapshotRepository,
         IBlockedItemService blockedItemService,
-        IFeatureBlockedTransitionRepository featureBlockedTransitionRepository,
+        IBlockedHistoryQuery blockedHistory,
         IOverTimeHistory overTimeHistory,
         IWithinSleInfoQuery withinSleInfoQuery,
         ILighthouseClock clock,
@@ -135,7 +134,8 @@ namespace Lighthouse.Backend.API
             return await this.GetPortfolioOnItsConnectionAndExecuteAction(unitReader, connectionReader, portfolioId, async (portfolioOnItsConnection) =>
             {
                 var portfolio = portfolioOnItsConnection.Portfolio;
-                var features = portfolioMetricsService.GetInProgressFeaturesForPortfolio(portfolio, asOfDate).ToList();
+                var readings = blockedHistory.InProgressAsOf(portfolio, asOfDate);
+                var features = readings.Select(reading => (Feature)reading.Item).ToList();
                 var forecasts = await itemForecasts.ForecastsOf([.. features.Select(f => f.Id)], ForecastParts.CompletionAndStarts);
                 var forecastWindowStart = clock.TodayAsUtcMidnight;
                 var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
@@ -146,47 +146,17 @@ namespace Lighthouse.Backend.API
                 // state since would fall out of the chart entirely.
                 var statesAsOf = portfolioMetricsService.GetFeatureStatesAsOf(portfolio, features, asOfDate);
 
-                // For a past range, "is it blocked" cannot be answered by evaluating the
-                // blocked rule against today's feature — the state it matches on has moved on since. The
-                // captured per-portfolio spells are the record of what was true back then, so a historic read
-                // prefers them. A feature with no capture history at all predates capture, and there the live
-                // rule is the only answer available; a feature WITH history but no covering spell reads not
-                // blocked — absence of a spell is evidence, not a gap. This mirrors the team read.
                 var asOfDay = DateOnly.FromDateTime(asOfDate);
-                var isHistoricRange = asOfDay < clock.Today;
-                var featureIds = features.Select(f => f.Id).ToList();
-
-                // Indexed once rather than scanned per feature: both lookups sit inside the projection below,
-                // so a linear Contains/FirstOrDefault makes a portfolio of n features cost O(n²).
-                var openSpellByFeature = (isHistoricRange
-                        ? featureBlockedTransitionRepository.GetBlockedTransitionsAt(portfolio.Id, asOfDay)
-                        : [])
-                    .GroupBy(transition => transition.FeatureId)
-                    .ToDictionary(group => group.Key, group => group.First());
-                var idsWithBlockedHistory = (isHistoricRange
-                        ? featureBlockedTransitionRepository.GetFeatureIdsWithBlockedHistory(portfolio.Id, featureIds)
-                        : [])
-                    .ToHashSet();
-
-                // The open per-portfolio blocked spell supplies the live blockedSince (its enter timestamp)
-                // for each currently-blocked feature — null when the feature has no open spell.
-                var openSpells = featureBlockedTransitionRepository.GetOpenSpellsForPortfolio(portfolio.Id);
 
                 var stalenessPolicy = StalenessPolicy.For(portfolio);
 
                 // Age is anchored on asOfDate, not today, so the portfolio aging chart and its percentile
                 // card agree for the same range.
                 var unitNames = unitReader.NamesOf(Feature.LeafUnitIdsOf(features));
-                return features.Select(f =>
+                return readings.Select(reading =>
                 {
-                    var answerFromHistory = isHistoricRange && idsWithBlockedHistory.Contains(f.Id);
-                    var blockedSpell = openSpellByFeature.GetValueOrDefault(f.Id);
-
-                    var isBlocked = answerFromHistory ? blockedSpell != null : blockedItemService.IsBlocked(f, portfolio);
-                    var liveBlockedSince = openSpells.TryGetValue(f.Id, out var openSpell) ? openSpell.EnteredAt : (DateTime?)null;
-                    var blockedSince = answerFromHistory ? blockedSpell?.EnteredAt : liveBlockedSince;
-
-                    var dto = new FeatureDto(f, forecasts[f.Id], clock, blackoutPeriods, isBlocked, blockedSince, unitNames, null, null, asOfDate, statesAsOf.GetValueOrDefault(f.Id)) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, f) };
+                    var f = (Feature)reading.Item;
+                    var dto = new FeatureDto(f, forecasts[f.Id], clock, blackoutPeriods, reading.IsBlocked, reading.BlockedSince, unitNames, null, null, asOfDate, statesAsOf.GetValueOrDefault(f.Id)) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, f) };
                     dto.CarryStaleness(stalenessPolicy, clock.Zone, asOfDay);
                     return dto;
                 });
@@ -578,12 +548,12 @@ namespace Lighthouse.Backend.API
             {
                 var start = DateOnly.FromDateTime(startDate.Date);
                 var end = DateOnly.FromDateTime(endDate.Date);
-                return BlockedCountSeriesBuilder
-                    .BuildDailySeries(blockedCountSnapshotRepository, portfolioId, OwnerType.Portfolio, start, end)
-                    .Select(s => new BlockedCountSnapshotDto
+                return blockedHistory
+                    .CountHistory(UnitId.ForPortfolio(portfolioId), start, end)
+                    .Select(point => new BlockedCountSnapshotDto
                     {
-                        RecordedAt = s.RecordedAt.ToString("yyyy-MM-dd"),
-                        BlockedCount = s.BlockedCount,
+                        RecordedAt = point.Day.ToString("yyyy-MM-dd"),
+                        BlockedCount = point.BlockedCount,
                     });
             });
         }
@@ -648,54 +618,11 @@ namespace Lighthouse.Backend.API
             {
                 var portfolio = portfolioOnItsConnection.Portfolio;
                 var targetDate = DateOnly.FromDateTime(date.Date);
-                var today = clock.Today;
 
-                if (targetDate >= today)
-                {
-                    return portfolioMetricsService
-                        .GetBlockedEligibleFeaturesForPortfolio(portfolio)
-                        .Where(f => blockedItemService.IsBlocked(f, portfolio))
-                        .Select(f => new WorkItemDto(f, clock, isBlocked: true, [], f.CurrentStateEnteredAt) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, f) });
-                }
-
-                // Reconstruct past membership READ-ONLY from feature-keyspace spell intervals (never
-                // persisted; upholds the blockedMembershipAtDate source_of_truth). GetBlockedTransitionsAt
-                // encodes the half-open overlap EnteredAt < startOfNextDate && (LeftAt == null || LeftAt >= startOfDate).
-                var blockedFeatureIds = featureBlockedTransitionRepository
-                    .GetBlockedTransitionsAt(portfolio.Id, targetDate)
-                    .Select(transition => transition.FeatureId)
-                    .ToHashSet();
-
-                // Read-side defensive intersection: a feature that has left the portfolio is
-                // excluded even on dates inside its spell, mirroring the team drill-through shape.
-                var reconstructed = portfolioMetricsService
-                    .GetBlockedEligibleFeaturesForPortfolio(portfolio)
-                    .Where(feature => blockedFeatureIds.Contains(feature.Id))
-                    .Select(feature => new WorkItemDto(feature, clock, isBlocked: true, [], feature.CurrentStateEnteredAt) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, feature) })
-                    .ToList();
-
-                ReconcileReconstructedCountWithSnapshot(portfolioId, OwnerType.Portfolio, targetDate, reconstructed.Count);
-
-                return reconstructed;
+                return blockedHistory
+                    .BlockedItemsAt(portfolio, targetDate)
+                    .Select(reading => new WorkItemDto(reading.Item, clock, isBlocked: true, [], reading.BlockedSince) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, reading.Item) });
             });
-        }
-
-        // Reconciliation guard: where a captured BlockedCountSnapshot exists for the requested date,
-        // compare it against the reconstructed membership count. A divergence signals a capture gap and must
-        // never be silent — surface it as a structured warning.
-        private void ReconcileReconstructedCountWithSnapshot(int ownerId, OwnerType ownerType, DateOnly targetDate, int reconstructedCount)
-        {
-            var snapshot = blockedCountSnapshotRepository.GetOnDate(ownerId, ownerType, targetDate);
-
-            if (snapshot is null || snapshot.BlockedCount == reconstructedCount)
-            {
-                return;
-            }
-
-            // Stryker disable once all: diagnostic log text is not behaviour (the guard condition above is what matters)
-            logger.LogWarning(
-                "Blocked-membership reconstruction for {OwnerType} {OwnerId} at {Date:yyyy-MM-dd} diverged from the captured snapshot (reconstructed {ReconstructedCount}, snapshot {SnapshotCount}); a transition-capture gap is likely.",
-                ownerType, ownerId, targetDate, reconstructedCount, snapshot.BlockedCount);
         }
 
         private void LogDateBoundaries(string endpoint, int portfolioId, DateTime startDate, DateTime endDate)

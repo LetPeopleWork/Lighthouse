@@ -650,6 +650,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
             services.AddSingleton(NoBlackoutDays());
             services.AddSingleton<IChartBlackoutDays, ChartBlackoutDays>();
             services.AddSingleton<IThroughputViewQuery, ThroughputViewQuery>();
+            services.AddScoped<LeafUnitBlockedHistory>();
+            services.AddScoped<UpperUnitBlockedHistory>();
+            services.AddScoped<IBlockedHistoryQuery, BlockedHistoryQuery>();
+            services.AddSingleton(Mock.Of<IFeatureBlockedTransitionRepository>());
+            services.AddSingleton(Mock.Of<IPortfolioMetricsService>());
             services.AddScoped<IOverTimeHistory, OverTimeHistory>();
             services.AddSingleton(Mock.Of<IBlockedCountSnapshotRepository>());
             services.AddSingleton(Mock.Of<IPercentilesOverTimeSeriesQuery>());

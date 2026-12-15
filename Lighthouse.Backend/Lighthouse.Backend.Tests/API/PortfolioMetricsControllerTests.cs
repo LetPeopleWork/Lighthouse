@@ -24,9 +24,8 @@ namespace Lighthouse.Backend.Tests.API
         private Mock<IUnitReader> unitReader;
         private Mock<IPortfolioMetricsService> projectMetricsService;
         private Mock<IBlackoutPeriodService> blackoutPeriodServiceMock;
-        private Mock<IBlockedCountSnapshotRepository> blockedCountSnapshotRepositoryMock;
         private Mock<IBlockedItemService> blockedItemServiceMock;
-        private Mock<IFeatureBlockedTransitionRepository> featureBlockedTransitionRepositoryMock;
+        private Mock<IBlockedHistoryQuery> blockedHistoryMock;
         private Mock<IPercentilesOverTimeSeriesQuery> percentilesOverTimeSeriesQueryMock;
         private Mock<IProcessBehaviorSeriesQuery> processBehaviorSeriesQueryMock;
         private Mock<IWithinSleOverTimeSeriesQuery> withinSleOverTimeSeriesQueryMock;
@@ -45,18 +44,8 @@ namespace Lighthouse.Backend.Tests.API
                 .Returns(new Dictionary<int, StateAsOf>());
             blackoutPeriodServiceMock = new Mock<IBlackoutPeriodService>();
             blackoutPeriodServiceMock.Setup(s => s.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns([]);
-            blockedCountSnapshotRepositoryMock = new Mock<IBlockedCountSnapshotRepository>();
             blockedItemServiceMock = new Mock<IBlockedItemService>();
-            featureBlockedTransitionRepositoryMock = new Mock<IFeatureBlockedTransitionRepository>();
-            featureBlockedTransitionRepositoryMock
-                .Setup(repo => repo.GetOpenSpellsForPortfolio(It.IsAny<int>()))
-                .Returns(new Dictionary<int, FeatureBlockedTransition>());
-            featureBlockedTransitionRepositoryMock
-                .Setup(repo => repo.GetBlockedTransitionsAt(It.IsAny<int>(), It.IsAny<DateOnly>()))
-                .Returns([]);
-            featureBlockedTransitionRepositoryMock
-                .Setup(repo => repo.GetFeatureIdsWithBlockedHistory(It.IsAny<int>(), It.IsAny<IReadOnlyCollection<int>>()))
-                .Returns([]);
+            blockedHistoryMock = new Mock<IBlockedHistoryQuery>();
             percentilesOverTimeSeriesQueryMock = new Mock<IPercentilesOverTimeSeriesQuery>();
             percentilesOverTimeSeriesQueryMock
                 .Setup(q => q.GetSeries(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<MetricType>(), It.IsAny<int?>(), It.IsAny<DateOnly?>(), It.IsAny<DateOnly?>()))
@@ -70,7 +59,7 @@ namespace Lighthouse.Backend.Tests.API
                 .Setup(q => q.GetSeries(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<int>(), It.IsAny<DateOnly?>(), It.IsAny<DateOnly?>()))
                 .Returns(new WithinSleOverTimeDto(70, 10, [], 5));
             loggerMock = new Mock<ILogger<PortfolioMetricsController>>();
-            subject = new PortfolioMetricsController(unitReader.Object, projectMetricsService.Object, blackoutPeriodServiceMock.Object, new ChartBlackoutDays(blackoutPeriodServiceMock.Object), blockedCountSnapshotRepositoryMock.Object, blockedItemServiceMock.Object, featureBlockedTransitionRepositoryMock.Object, new OverTimeHistory(percentilesOverTimeSeriesQueryMock.Object, processBehaviorSeriesQueryMock.Object, withinSleOverTimeSeriesQueryMock.Object, unitReader.Object), new Mock<IWithinSleInfoQuery>().Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), loggerMock.Object, new ForecastsArrangedForTheFeatures(), TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReader));
+            subject = new PortfolioMetricsController(unitReader.Object, projectMetricsService.Object, blackoutPeriodServiceMock.Object, new ChartBlackoutDays(blackoutPeriodServiceMock.Object), blockedItemServiceMock.Object, blockedHistoryMock.Object, new OverTimeHistory(percentilesOverTimeSeriesQueryMock.Object, processBehaviorSeriesQueryMock.Object, withinSleOverTimeSeriesQueryMock.Object, unitReader.Object), new Mock<IWithinSleInfoQuery>().Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), loggerMock.Object, new ForecastsArrangedForTheFeatures(), TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReader));
 
             project = new Portfolio
             {
@@ -379,8 +368,8 @@ namespace Lighthouse.Backend.Tests.API
             };
 
             var asOfDate = new DateTime(2025, 6, 15, 0, 0, 0, DateTimeKind.Utc);
-            projectMetricsService.Setup(x => x.GetInProgressFeaturesForPortfolio(project, asOfDate))
-                .Returns(features);
+            blockedHistoryMock.Setup(x => x.InProgressAsOf(project, asOfDate))
+                .Returns([.. features.Select(feature => new BlockedItemReading(feature, false, null))]);
 
             var result = await subject.GetInProgressFeatures(1, asOfDate);
 
@@ -408,8 +397,8 @@ namespace Lighthouse.Backend.Tests.API
             };
 
             var asOfDate = new DateTime(2025, 6, 15, 0, 0, 0, DateTimeKind.Utc);
-            projectMetricsService.Setup(x => x.GetInProgressFeaturesForPortfolio(project, asOfDate))
-                .Returns(features);
+            blockedHistoryMock.Setup(x => x.InProgressAsOf(project, asOfDate))
+                .Returns([.. features.Select(feature => new BlockedItemReading(feature, false, null))]);
             projectMetricsService
                 .Setup(x => x.GetFeatureStatesAsOf(It.IsAny<Portfolio>(), It.IsAny<IReadOnlyCollection<Feature>>(), asOfDate))
                 .Returns(new Dictionary<int, StateAsOf>
@@ -438,8 +427,8 @@ namespace Lighthouse.Backend.Tests.API
             };
 
             var asOfDate = new DateTime(2025, 6, 15, 0, 0, 0, DateTimeKind.Utc);
-            projectMetricsService.Setup(x => x.GetInProgressFeaturesForPortfolio(project, asOfDate))
-                .Returns(features);
+            blockedHistoryMock.Setup(x => x.InProgressAsOf(project, asOfDate))
+                .Returns([.. features.Select(feature => new BlockedItemReading(feature, false, null))]);
 
             var result = await subject.GetInProgressFeatures(1, asOfDate);
 
@@ -654,76 +643,6 @@ namespace Lighthouse.Backend.Tests.API
                 var featureDtos = okResult?.Value as IEnumerable<FeatureDto>;
                 Assert.That(featureDtos?.Count(), Is.EqualTo(3));
             }
-        }
-
-        [Test]
-        public void GetBlockedItemsAtDate_LatestDate_ReturnsBlockedEligibleFeaturesFilteredByIsBlocked()
-        {
-            var blockedFeature = new Feature { Id = 1, Name = "Blocked", ReferenceId = "F1", StateCategory = StateCategories.ToDo };
-            var notBlockedFeature = new Feature { Id = 2, Name = "Open", ReferenceId = "F2", StateCategory = StateCategories.Doing };
-
-            projectMetricsService
-                .Setup(x => x.GetBlockedEligibleFeaturesForPortfolio(project))
-                .Returns([blockedFeature, notBlockedFeature]);
-            blockedItemServiceMock
-                .Setup(x => x.IsBlocked(It.IsAny<Feature>(), project))
-                .Returns((Feature f, Portfolio _) => f.Id == 1);
-
-            var result = subject.GetBlockedItemsAtDate(1, TestToday.AmbientAsUtcMidnight);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.Result, Is.InstanceOf<OkObjectResult>());
-                var items = ((result.Result as OkObjectResult)?.Value as IEnumerable<WorkItemDto>)?.ToList();
-                string[] expectedRefs = ["F1"];
-                Assert.That(items?.Select(i => i.ReferenceId), Is.EqualTo(expectedRefs));
-                Assert.That(items?.All(i => i.IsBlocked), Is.True, "drilled features must carry the blocked flag");
-            }
-        }
-
-        [Test]
-        public void GetBlockedItemsAtDate_PastDate_ReturnsEmpty_FeaturesHaveNoTransitionHistory()
-        {
-            // Features never emit WorkItemBlocked, so there is no per-feature transition history to
-            // reconstruct — a past date must return empty rather than a bogus WorkItem-id join.
-            var pastDate = TestToday.AmbientAsUtcMidnight.AddDays(-30);
-
-            var result = subject.GetBlockedItemsAtDate(1, pastDate);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.Result, Is.InstanceOf<OkObjectResult>());
-                var items = (result.Result as OkObjectResult)?.Value as IEnumerable<WorkItemDto>;
-                Assert.That(items, Is.Empty);
-            }
-        }
-
-        [Test]
-        public void GetBlockedItemsAtDate_PastDateWithCapturedSnapshot_LogsCaptureGapWarning()
-        {
-            // The past-date reconstruction is empty for a Portfolio, but a captured snapshot for THIS
-            // owner/type/date records blocked features — that divergence is a capture gap and must never be
-            // silent. The guard's snapshot lookup must be scoped to the requested owner/type/date.
-            var pastDate = TestToday.AmbientAsUtcMidnight.AddDays(-30);
-            var targetDate = DateOnly.FromDateTime(pastDate);
-            var snapshots = new List<BlockedCountSnapshot>
-            {
-                new() { OwnerId = 1, OwnerType = OwnerType.Portfolio, RecordedAt = targetDate, BlockedCount = 2 },
-            };
-            blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetOnDate(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>()))
-                .Returns((int ownerId, OwnerType ownerType, DateOnly date) => snapshots.FirstOrDefault(s => s.OwnerId == ownerId && s.OwnerType == ownerType && s.RecordedAt == date));
-
-            subject.GetBlockedItemsAtDate(1, pastDate);
-
-            loggerMock.Verify(
-                l => l.Log(
-                    LogLevel.Warning,
-                    It.IsAny<EventId>(),
-                    It.IsAny<It.IsAnyType>(),
-                    It.IsAny<Exception?>(),
-                    It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
-                Times.Once);
         }
 
         [Test]
@@ -1363,34 +1282,66 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void GetBlockedCountHistory_PortfolioExists_ReturnsSnapshots()
+        public async Task GetInProgressFeatures_ShowsEachFeatureWithTheBlockedFlagAndDateTheHistoryGave()
         {
-            unitReader.Setup(x => x.FindPortfolio(1)).Returns(project);
-            var snapshots = new List<BlockedCountSnapshot>
-            {
-                new() { Id = 1, OwnerId = 1, OwnerType = OwnerType.Portfolio, RecordedAt = new DateOnly(2026, 7, 1), BlockedCount = 5 },
-                new() { Id = 2, OwnerId = 1, OwnerType = OwnerType.Portfolio, RecordedAt = new DateOnly(2026, 7, 2), BlockedCount = 8 },
-            };
-            blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetBetween(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()))
-                .Returns(snapshots);
+            var blockedSince = new DateTime(2025, 6, 10, 9, 0, 0, DateTimeKind.Utc);
+            var asOfDate = new DateTime(2025, 6, 15, 0, 0, 0, DateTimeKind.Utc);
+            var blocked = new Feature { Id = 1, Name = "Blocked", ReferenceId = "F1" };
+            var free = new Feature { Id = 2, Name = "Free", ReferenceId = "F2" };
+            blockedHistoryMock.Setup(x => x.InProgressAsOf(project, asOfDate)).Returns([new BlockedItemReading(blocked, true, blockedSince), new BlockedItemReading(free, false, null)]);
 
-            var response = subject.GetBlockedCountHistory(1, new DateTime(2026, 7, 1), new DateTime(2026, 7, 5));
+            var result = await subject.GetInProgressFeatures(1, asOfDate);
 
-            Assert.That(response.Result, Is.InstanceOf<OkObjectResult>());
-            var result = (response.Result as OkObjectResult)!;
-            // Bug 5522: the endpoint now serves the continuous daily series — the two recorded rows
-            // plus the unrecorded days carrying the last known count forward (7/3–7/5 = 8).
-            var dtos = (result.Value as IEnumerable<BlockedCountSnapshotDto>)!.ToList();
+            var features = ((IEnumerable<FeatureDto>)((OkObjectResult)result.Result!).Value!).ToList();
+            var expected1 = new DateTime?[] { blockedSince, null };
+
+            var expected11 = new[] { true, false };
+
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(dtos, Has.Count.EqualTo(5));
-                Assert.That(dtos[0].RecordedAt, Is.EqualTo("2026-07-01"));
-                Assert.That(dtos[0].BlockedCount, Is.EqualTo(5));
-                Assert.That(dtos[1].RecordedAt, Is.EqualTo("2026-07-02"));
-                Assert.That(dtos[1].BlockedCount, Is.EqualTo(8));
-                Assert.That(dtos[4].RecordedAt, Is.EqualTo("2026-07-05"));
-                Assert.That(dtos[4].BlockedCount, Is.EqualTo(8));
+                Assert.That(features.Select(feature => feature.IsBlocked), Is.EqualTo(expected11));
+                Assert.That(features.Select(feature => feature.BlockedSince), Is.EqualTo(expected1));
+            }
+        }
+
+        [Test]
+        public void GetBlockedItemsAtDate_AsksTheHistoryAboutThePortfolioAndTheRequestedDay()
+        {
+            var blockedSince = new DateTime(2026, 7, 2, 9, 0, 0, DateTimeKind.Utc);
+            var feature = new Feature { Id = 1, Name = "Blocked", ReferenceId = "F1" };
+            blockedHistoryMock.Setup(x => x.BlockedItemsAt(project, new DateOnly(2026, 7, 3))).Returns([new BlockedItemReading(feature, true, blockedSince)]);
+
+            var result = subject.GetBlockedItemsAtDate(1, new DateTime(2026, 7, 3, 15, 30, 0));
+
+            var items = ((IEnumerable<WorkItemDto>)((OkObjectResult)result.Result!).Value!).ToList();
+            var expected12 = new[] { "F1" };
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(items.Select(item => item.ReferenceId), Is.EqualTo(expected12));
+                Assert.That(items.Single().IsBlocked, Is.True);
+                Assert.That(items.Single().BlockedSince, Is.EqualTo(blockedSince));
+            }
+        }
+
+        [Test]
+        public void GetBlockedCountHistory_AsksTheHistoryAboutThePortfolioAndTheRequestedDays()
+        {
+            blockedHistoryMock
+                .Setup(x => x.CountHistory(UnitId.ForPortfolio(1), new DateOnly(2026, 7, 1), new DateOnly(2026, 7, 2)))
+                .Returns([new BlockedCountPoint(new DateOnly(2026, 7, 1), 5), new BlockedCountPoint(new DateOnly(2026, 7, 2), 8)]);
+
+            var response = subject.GetBlockedCountHistory(1, new DateTime(2026, 7, 1, 13, 0, 0), new DateTime(2026, 7, 2, 7, 0, 0));
+
+            var dtos = ((IEnumerable<BlockedCountSnapshotDto>)((OkObjectResult)response.Result!).Value!).ToList();
+            var expected13 = new[] { "2026-07-01", "2026-07-02" };
+
+            var expected14 = new[] { 5, 8 };
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(dtos.Select(dto => dto.RecordedAt), Is.EqualTo(expected13));
+                Assert.That(dtos.Select(dto => dto.BlockedCount), Is.EqualTo(expected14));
             }
         }
 
@@ -1408,190 +1359,6 @@ namespace Lighthouse.Backend.Tests.API
             var response = subject.GetBlockedCountHistory(1, new DateTime(2026, 7, 5), new DateTime(2026, 7, 1));
 
             Assert.That(response.Result, Is.InstanceOf<BadRequestObjectResult>());
-        }
-
-        [Test]
-        public void GetBlockedCountHistory_SameStartAndEndDate_ReturnsOk()
-        {
-            unitReader.Setup(x => x.FindPortfolio(1)).Returns(project);
-            var sameDate = new DateTime(2026, 7, 1);
-            blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetBetween(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()))
-                .Returns(new List<BlockedCountSnapshot>());
-
-            var response = subject.GetBlockedCountHistory(1, sameDate, sameDate);
-
-            Assert.That(response.Result, Is.InstanceOf<OkObjectResult>());
-        }
-
-        [Test]
-        public void GetBlockedCountHistory_NoSnapshots_ReturnsEmptyArray()
-        {
-            blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetBetween(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()))
-                .Returns(new List<BlockedCountSnapshot>());
-
-            var response = subject.GetBlockedCountHistory(1, new DateTime(2026, 7, 1), new DateTime(2026, 7, 5));
-
-            Assert.That(response.Result, Is.InstanceOf<OkObjectResult>());
-            var result = (response.Result as OkObjectResult)!;
-            var dtos = result.Value as IEnumerable<BlockedCountSnapshotDto>;
-            Assert.That(dtos, Is.Not.Null);
-            Assert.That(dtos!, Is.Empty);
-        }
-
-        [Test]
-        public void GetBlockedCountHistory_MissingDaysBetweenSnapshots_CarriesForwardLastKnownCount()
-        {
-            // Bug 5522: Fri=3, Mon=5 recorded; Sat/Sun (Lighthouse offline) must carry Friday's count.
-            unitReader.Setup(x => x.FindPortfolio(1)).Returns(project);
-            var snapshots = new List<BlockedCountSnapshot>
-            {
-                new() { Id = 1, OwnerId = 1, OwnerType = OwnerType.Portfolio, RecordedAt = new DateOnly(2026, 7, 3), BlockedCount = 3 },
-                new() { Id = 2, OwnerId = 1, OwnerType = OwnerType.Portfolio, RecordedAt = new DateOnly(2026, 7, 6), BlockedCount = 5 },
-            };
-            blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetBetween(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()))
-                .Returns(snapshots);
-
-            var response = subject.GetBlockedCountHistory(1, new DateTime(2026, 7, 3), new DateTime(2026, 7, 6));
-
-            Assert.That(response.Result, Is.InstanceOf<OkObjectResult>());
-            var result = (response.Result as OkObjectResult)!;
-            var dtos = (result.Value as IEnumerable<BlockedCountSnapshotDto>)!.ToList();
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(dtos, Has.Count.EqualTo(4));
-                Assert.That(dtos[0].RecordedAt, Is.EqualTo("2026-07-03"));
-                Assert.That(dtos[0].BlockedCount, Is.EqualTo(3));
-                Assert.That(dtos[1].RecordedAt, Is.EqualTo("2026-07-04"));
-                Assert.That(dtos[1].BlockedCount, Is.EqualTo(3));
-                Assert.That(dtos[2].RecordedAt, Is.EqualTo("2026-07-05"));
-                Assert.That(dtos[2].BlockedCount, Is.EqualTo(3));
-                Assert.That(dtos[3].RecordedAt, Is.EqualTo("2026-07-06"));
-                Assert.That(dtos[3].BlockedCount, Is.EqualTo(5));
-            }
-        }
-
-        [Test]
-        public void GetBlockedCountHistory_NoSnapshotOnRangeStart_SeedsFromLatestSnapshotBeforeStart()
-        {
-            // Bug 5522: the day before the window is the seed boundary — the last snapshot at or before
-            // start-1 (here 2026-07-01) carries forward into the gap at the start of the range.
-            unitReader.Setup(x => x.FindPortfolio(1)).Returns(project);
-            var inRangeSnapshots = new List<BlockedCountSnapshot>
-            {
-                new() { Id = 2, OwnerId = 1, OwnerType = OwnerType.Portfolio, RecordedAt = new DateOnly(2026, 7, 6), BlockedCount = 5 },
-            };
-            blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetBetween(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()))
-                .Returns(inRangeSnapshots);
-            blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetLatestAtOrBefore(1, OwnerType.Portfolio, new DateOnly(2026, 7, 2)))
-                .Returns(new BlockedCountSnapshot { Id = 1, OwnerId = 1, OwnerType = OwnerType.Portfolio, RecordedAt = new DateOnly(2026, 7, 1), BlockedCount = 2 });
-
-            var response = subject.GetBlockedCountHistory(1, new DateTime(2026, 7, 3), new DateTime(2026, 7, 6));
-
-            Assert.That(response.Result, Is.InstanceOf<OkObjectResult>());
-            var result = (response.Result as OkObjectResult)!;
-            var dtos = (result.Value as IEnumerable<BlockedCountSnapshotDto>)!.ToList();
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(dtos, Has.Count.EqualTo(4));
-                Assert.That(dtos[0].RecordedAt, Is.EqualTo("2026-07-03"));
-                Assert.That(dtos[0].BlockedCount, Is.EqualTo(2));
-                Assert.That(dtos[1].RecordedAt, Is.EqualTo("2026-07-04"));
-                Assert.That(dtos[1].BlockedCount, Is.EqualTo(2));
-                Assert.That(dtos[2].RecordedAt, Is.EqualTo("2026-07-05"));
-                Assert.That(dtos[2].BlockedCount, Is.EqualTo(2));
-                Assert.That(dtos[3].RecordedAt, Is.EqualTo("2026-07-06"));
-                Assert.That(dtos[3].BlockedCount, Is.EqualTo(5));
-            }
-        }
-
-        [Test]
-        public void GetBlockedCountHistory_NoSnapshotBeforeStart_BeginsAtFirstInRangeSnapshot()
-        {
-            // Bug 5522: never fabricate values ahead of the first-ever snapshot — days preceding all
-            // records emit nothing (honest forward-only empty-state semantics preserved).
-            unitReader.Setup(x => x.FindPortfolio(1)).Returns(project);
-            var snapshots = new List<BlockedCountSnapshot>
-            {
-                new() { Id = 1, OwnerId = 1, OwnerType = OwnerType.Portfolio, RecordedAt = new DateOnly(2026, 7, 5), BlockedCount = 4 },
-                new() { Id = 2, OwnerId = 1, OwnerType = OwnerType.Portfolio, RecordedAt = new DateOnly(2026, 7, 6), BlockedCount = 5 },
-            };
-            blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetBetween(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()))
-                .Returns(snapshots);
-
-            var response = subject.GetBlockedCountHistory(1, new DateTime(2026, 7, 3), new DateTime(2026, 7, 6));
-
-            Assert.That(response.Result, Is.InstanceOf<OkObjectResult>());
-            var result = (response.Result as OkObjectResult)!;
-            var dtos = (result.Value as IEnumerable<BlockedCountSnapshotDto>)!.ToList();
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(dtos, Has.Count.EqualTo(2));
-                Assert.That(dtos[0].RecordedAt, Is.EqualTo("2026-07-05"));
-                Assert.That(dtos[0].BlockedCount, Is.EqualTo(4));
-                Assert.That(dtos[1].RecordedAt, Is.EqualTo("2026-07-06"));
-                Assert.That(dtos[1].BlockedCount, Is.EqualTo(5));
-            }
-        }
-
-        [Test]
-        public void GetBlockedCountHistory_SnapshotOnStartDay_CarriesForwardThroughEndDayInclusive()
-        {
-            // Bug 5522 off-by-one pin: a snapshot exactly on start carries forward THROUGH end inclusive.
-            unitReader.Setup(x => x.FindPortfolio(1)).Returns(project);
-            var snapshots = new List<BlockedCountSnapshot>
-            {
-                new() { Id = 1, OwnerId = 1, OwnerType = OwnerType.Portfolio, RecordedAt = new DateOnly(2026, 7, 3), BlockedCount = 3 },
-            };
-            blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetBetween(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()))
-                .Returns(snapshots);
-
-            var response = subject.GetBlockedCountHistory(1, new DateTime(2026, 7, 3), new DateTime(2026, 7, 6));
-
-            Assert.That(response.Result, Is.InstanceOf<OkObjectResult>());
-            var result = (response.Result as OkObjectResult)!;
-            var dtos = (result.Value as IEnumerable<BlockedCountSnapshotDto>)!.ToList();
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(dtos, Has.Count.EqualTo(4));
-                Assert.That(dtos[0].RecordedAt, Is.EqualTo("2026-07-03"));
-                Assert.That(dtos[0].BlockedCount, Is.EqualTo(3));
-                Assert.That(dtos[3].RecordedAt, Is.EqualTo("2026-07-06"));
-                Assert.That(dtos[3].BlockedCount, Is.EqualTo(3));
-            }
-        }
-
-        [Test]
-        public void GetBlockedCountHistory_SnapshotOnlyOnEndDay_ReturnsSingleRow()
-        {
-            // Bug 5522 off-by-one pin: a snapshot exactly on end is included; without a pre-start seed
-            // nothing is fabricated backwards, so the series holds that single day.
-            unitReader.Setup(x => x.FindPortfolio(1)).Returns(project);
-            var snapshots = new List<BlockedCountSnapshot>
-            {
-                new() { Id = 1, OwnerId = 1, OwnerType = OwnerType.Portfolio, RecordedAt = new DateOnly(2026, 7, 6), BlockedCount = 5 },
-            };
-            blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetBetween(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()))
-                .Returns(snapshots);
-
-            var response = subject.GetBlockedCountHistory(1, new DateTime(2026, 7, 3), new DateTime(2026, 7, 6));
-
-            Assert.That(response.Result, Is.InstanceOf<OkObjectResult>());
-            var result = (response.Result as OkObjectResult)!;
-            var dtos = (result.Value as IEnumerable<BlockedCountSnapshotDto>)!.ToList();
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(dtos, Has.Count.EqualTo(1));
-                Assert.That(dtos[0].RecordedAt, Is.EqualTo("2026-07-06"));
-                Assert.That(dtos[0].BlockedCount, Is.EqualTo(5));
-            }
         }
 
         [Test]

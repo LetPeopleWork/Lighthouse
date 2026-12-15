@@ -37,17 +37,15 @@ namespace Lighthouse.Backend.API
         private readonly IChartBlackoutDays chartBlackoutDays;
         private readonly IThroughputViewQuery throughputViewQuery;
         private readonly IBlockedItemService blockedItemService;
-        private readonly IBlockedCountSnapshotRepository blockedCountSnapshotRepository;
-        private readonly IWorkItemRepository workItemRepository;
-        private readonly IWorkItemBlockedTransitionRepository workItemBlockedTransitionRepository;
+        private readonly IBlockedHistoryQuery blockedHistory;
         private readonly IOverTimeHistory overTimeHistory;
         private readonly IWithinSleInfoQuery withinSleInfoQuery;
         private readonly ILighthouseClock clock;
         private readonly IItemForecastReader itemForecasts;
         private readonly ILogger<TeamMetricsController> logger;
 
-#pragma warning disable S107 // The blocked-drill-through endpoint (slice-08) genuinely needs the snapshot repo, work-item repo and blocked-transition repo alongside the existing metrics collaborators; grouping them into an aggregate purely to dodge the 7-param threshold would add indirection without a domain rationale (same rationale as OAuthService).
-        public TeamMetricsController(IUnitReader unitReader, ITeamMetricsService teamMetricsService, IBlackoutPeriodService blackoutPeriodService, IChartBlackoutDays chartBlackoutDays, IThroughputViewQuery throughputViewQuery, IBlockedItemService blockedItemService, IBlockedCountSnapshotRepository blockedCountSnapshotRepository, IWorkItemRepository workItemRepository, IWorkItemBlockedTransitionRepository workItemBlockedTransitionRepository, IOverTimeHistory overTimeHistory, IWithinSleInfoQuery withinSleInfoQuery, ILighthouseClock clock, ILogger<TeamMetricsController> logger, IItemForecastReader itemForecasts, IConnectionReader connectionReader)
+#pragma warning disable S107 // Each constructor parameter is one read capability this route family forwards to; grouping them into an aggregate purely to dodge the 7-param threshold would add indirection without a domain rationale, and a later item replaces this controller with the unit controller.
+        public TeamMetricsController(IUnitReader unitReader, ITeamMetricsService teamMetricsService, IBlackoutPeriodService blackoutPeriodService, IChartBlackoutDays chartBlackoutDays, IThroughputViewQuery throughputViewQuery, IBlockedItemService blockedItemService, IBlockedHistoryQuery blockedHistory, IOverTimeHistory overTimeHistory, IWithinSleInfoQuery withinSleInfoQuery, ILighthouseClock clock, ILogger<TeamMetricsController> logger, IItemForecastReader itemForecasts, IConnectionReader connectionReader)
 #pragma warning restore S107
         {
             this.unitReader = unitReader;
@@ -57,9 +55,7 @@ namespace Lighthouse.Backend.API
             this.chartBlackoutDays = chartBlackoutDays;
             this.throughputViewQuery = throughputViewQuery;
             this.blockedItemService = blockedItemService;
-            this.blockedCountSnapshotRepository = blockedCountSnapshotRepository;
-            this.workItemRepository = workItemRepository;
-            this.workItemBlockedTransitionRepository = workItemBlockedTransitionRepository;
+            this.blockedHistory = blockedHistory;
             this.overTimeHistory = overTimeHistory;
             this.withinSleInfoQuery = withinSleInfoQuery;
             this.clock = clock;
@@ -155,43 +151,16 @@ namespace Lighthouse.Backend.API
             return this.GetTeamOnItsConnectionAndExecuteAction(unitReader, connectionReader, teamId, (teamOnItsConnection) =>
             {
                 var team = teamOnItsConnection.Team;
-                var workItems = teamMetricsService.GetWipSnapshotForTeam(team, asOfDate).ToList();
+                var readings = blockedHistory.InProgressAsOf(team, asOfDate);
                 var asOfDay = DateOnly.FromDateTime(asOfDate);
-
-                // For a past range, "is it blocked" cannot be answered by evaluating the
-                // blocked rule against today's item — the tags/state it matches on have moved on since.
-                // The blocked-transition history is the record of what was true back then, so a historic
-                // read prefers it. An item with no history at all predates blocked capture, and there the
-                // live rule is still the only answer available — the same one today's read gives, so the
-                // fallback cannot regress an item that was already reading correctly.
-                var isHistoricRange = asOfDay < clock.Today;
-                var workItemIds = workItems.Select(w => w.Id).ToList();
-
-                // Indexed once rather than scanned per item: both lookups sit inside the projection
-                // below, so a linear Contains/FirstOrDefault makes a board of n items cost O(n²).
-                var openSpellByItem = (isHistoricRange
-                        ? workItemBlockedTransitionRepository.GetBlockedTransitionsAt(asOfDay)
-                        : [])
-                    .GroupBy(transition => transition.WorkItemId)
-                    .ToDictionary(group => group.Key, group => group.First());
-                var idsWithBlockedHistory = (isHistoricRange
-                        ? workItemBlockedTransitionRepository.GetWorkItemIdsWithBlockedHistory(workItemIds)
-                        : [])
-                    .ToHashSet();
-
                 var stalenessPolicy = StalenessPolicy.For(team);
 
-                return workItems.Select(w =>
+                return readings.Select(reading =>
                 {
-                    var answerFromHistory = isHistoricRange && idsWithBlockedHistory.Contains(w.Id);
-                    var blockedSpell = openSpellByItem.GetValueOrDefault(w.Id);
-
-                    var isBlocked = answerFromHistory ? blockedSpell != null : blockedItemService.IsBlocked(w, team);
-                    var liveBlockedSince = isBlocked ? w.CurrentStateEnteredAt : null;
-                    var blockedSince = answerFromHistory ? blockedSpell?.EnteredAt : liveBlockedSince;
+                    var w = (WorkItem)reading.Item;
 
                     // Anchor age on asOfDate, not today, so the aging chart's dot heights match the chosen range.
-                    var dto = new WorkItemDto(w, clock, isBlocked, [], blockedSince, asOfDate) { Estimate = WorkItemEstimateDto.For(teamOnItsConnection, w) };
+                    var dto = new WorkItemDto(w, clock, reading.IsBlocked, [], reading.BlockedSince, asOfDate) { Estimate = WorkItemEstimateDto.For(teamOnItsConnection, w) };
                     dto.CarryStaleness(stalenessPolicy, clock.Zone, asOfDay);
                     return dto;
                 });
@@ -543,12 +512,12 @@ namespace Lighthouse.Backend.API
             {
                 var start = DateOnly.FromDateTime(startDate.Date);
                 var end = DateOnly.FromDateTime(endDate.Date);
-                return BlockedCountSeriesBuilder
-                    .BuildDailySeries(blockedCountSnapshotRepository, teamId, OwnerType.Team, start, end)
-                    .Select(s => new BlockedCountSnapshotDto
+                return blockedHistory
+                    .CountHistory(UnitId.ForTeam(teamId), start, end)
+                    .Select(point => new BlockedCountSnapshotDto
                     {
-                        RecordedAt = s.RecordedAt.ToString("yyyy-MM-dd"),
-                        BlockedCount = s.BlockedCount,
+                        RecordedAt = point.Day.ToString("yyyy-MM-dd"),
+                        BlockedCount = point.BlockedCount,
                     });
             });
         }
@@ -613,46 +582,11 @@ namespace Lighthouse.Backend.API
             {
                 var team = teamOnItsConnection.Team;
                 var targetDate = DateOnly.FromDateTime(date.Date);
-                var today = clock.Today;
 
-                if (targetDate >= today)
-                {
-                    return teamMetricsService
-                        .GetBlockedEligibleItemsForTeam(team)
-                        .Where(w => blockedItemService.IsBlocked(w, team))
-                        .Select(w => new WorkItemDto(w, clock, isBlocked: true, [], w.CurrentStateEnteredAt) { Estimate = WorkItemEstimateDto.For(teamOnItsConnection, w) });
-                }
-
-                var teamWorkItems = workItemRepository.ItemsOfTeam(teamId);
-                var blockedIds = workItemBlockedTransitionRepository.GetBlockedWorkItemIdsAt(targetDate);
-                var reconstructed = teamWorkItems
-                    .Where(w => blockedIds.Contains(w.Id))
-                    .Select(w => new WorkItemDto(w, clock, isBlocked: true, [], null) { Estimate = WorkItemEstimateDto.For(teamOnItsConnection, w) })
-                    .ToList();
-
-                ReconcileReconstructedCountWithSnapshot(teamId, OwnerType.Team, targetDate, reconstructed.Count);
-
-                return reconstructed;
+                return blockedHistory
+                    .BlockedItemsAt(team, targetDate)
+                    .Select(reading => new WorkItemDto((WorkItem)reading.Item, clock, isBlocked: true, [], reading.BlockedSince) { Estimate = WorkItemEstimateDto.For(teamOnItsConnection, reading.Item) });
             });
-        }
-
-        // The blocked list for a past day is rebuilt from the blocked-transition history. Where a count
-        // was also captured on that day, the two should agree; when they do not, some transitions were
-        // never recorded and the rebuilt list is wrong, so say so in a warning rather than serve it
-        // silently.
-        private void ReconcileReconstructedCountWithSnapshot(int ownerId, OwnerType ownerType, DateOnly targetDate, int reconstructedCount)
-        {
-            var snapshot = blockedCountSnapshotRepository.GetOnDate(ownerId, ownerType, targetDate);
-
-            if (snapshot is null || snapshot.BlockedCount == reconstructedCount)
-            {
-                return;
-            }
-
-            // Stryker disable once all: diagnostic log text is not behaviour (the guard condition above is what matters)
-            logger.LogWarning(
-                "Blocked-membership reconstruction for {OwnerType} {OwnerId} at {Date:yyyy-MM-dd} diverged from the captured snapshot (reconstructed {ReconstructedCount}, snapshot {SnapshotCount}); a transition-capture gap is likely.",
-                ownerType, ownerId, targetDate, reconstructedCount, snapshot.BlockedCount);
         }
 
         private void LogDateBoundaries(string endpoint, int teamId, DateTime startDate, DateTime endDate)

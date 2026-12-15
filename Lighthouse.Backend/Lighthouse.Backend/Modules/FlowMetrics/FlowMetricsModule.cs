@@ -24,6 +24,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics
             serviceCollection.AddScoped<IChartBlackoutDays, ChartBlackoutDays>();
             serviceCollection.AddScoped<IThroughputViewQuery, ThroughputViewQuery>();
             serviceCollection.AddScoped<IOverTimeHistory, OverTimeHistory>();
+            serviceCollection.AddScoped<LeafUnitBlockedHistory>();
+            serviceCollection.AddScoped<UpperUnitBlockedHistory>();
+            serviceCollection.AddScoped<IBlockedHistoryQuery, BlockedHistoryQuery>();
             serviceCollection.AddScoped<ITeamMetricsService, TeamMetricsService>();
             serviceCollection.AddScoped<IPortfolioMetricsService, PortfolioMetricsService>();
             serviceCollection.AddScoped<IWithinSleInfoQuery, WithinSleInfoQuery>();

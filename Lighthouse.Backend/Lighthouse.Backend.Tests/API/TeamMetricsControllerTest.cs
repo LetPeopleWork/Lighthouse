@@ -25,9 +25,7 @@ namespace Lighthouse.Backend.Tests.API
         private Mock<ITeamMetricsService> teamMetricsServiceMock;
         private Mock<IBlackoutPeriodService> blackoutPeriodServiceMock;
         private Mock<IBlockedItemService> blockedItemServiceMock;
-        private Mock<IBlockedCountSnapshotRepository> blockedCountSnapshotRepositoryMock;
-        private Mock<IWorkItemRepository> workItemRepositoryMock;
-        private Mock<IWorkItemBlockedTransitionRepository> workItemBlockedTransitionRepositoryMock;
+        private Mock<IBlockedHistoryQuery> blockedHistoryMock;
         private Mock<IPercentilesOverTimeSeriesQuery> percentilesOverTimeSeriesQueryMock;
         private Mock<IProcessBehaviorSeriesQuery> processBehaviorSeriesQueryMock;
         private Mock<IWithinSleOverTimeSeriesQuery> withinSleOverTimeSeriesQueryMock;
@@ -41,9 +39,7 @@ namespace Lighthouse.Backend.Tests.API
             teamMetricsServiceMock = new Mock<ITeamMetricsService>();
             blackoutPeriodServiceMock = new Mock<IBlackoutPeriodService>();
             blockedItemServiceMock = new Mock<IBlockedItemService>();
-            blockedCountSnapshotRepositoryMock = new Mock<IBlockedCountSnapshotRepository>();
-            workItemRepositoryMock = new Mock<IWorkItemRepository>();
-            workItemBlockedTransitionRepositoryMock = new Mock<IWorkItemBlockedTransitionRepository>();
+            blockedHistoryMock = new Mock<IBlockedHistoryQuery>();
             percentilesOverTimeSeriesQueryMock = new Mock<IPercentilesOverTimeSeriesQuery>();
             processBehaviorSeriesQueryMock = new Mock<IProcessBehaviorSeriesQuery>();
             withinSleOverTimeSeriesQueryMock = new Mock<IWithinSleOverTimeSeriesQuery>();
@@ -55,12 +51,6 @@ namespace Lighthouse.Backend.Tests.API
                 .Returns([]);
             percentilesOverTimeSeriesQueryMock
                 .Setup(q => q.GetSeries(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<MetricType>(), It.IsAny<int?>(), It.IsAny<DateOnly?>(), It.IsAny<DateOnly?>()))
-                .Returns([]);
-            workItemBlockedTransitionRepositoryMock
-                .Setup(repo => repo.GetBlockedTransitionsAt(It.IsAny<DateOnly>()))
-                .Returns([]);
-            workItemBlockedTransitionRepositoryMock
-                .Setup(repo => repo.GetWorkItemIdsWithBlockedHistory(It.IsAny<IReadOnlyCollection<int>>()))
                 .Returns([]);
             loggerMock = new Mock<ILogger<TeamMetricsController>>();
             blackoutPeriodServiceMock
@@ -370,7 +360,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void GetWipForTeam_TeamExists_GetsItemsFromTeamMetricsService()
+        public void GetWipForTeam_TeamExists_GetsItemsFromTheBlockedHistory()
         {
             var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
@@ -389,7 +379,7 @@ namespace Lighthouse.Backend.Tests.API
             };
 
             var expectedItems = new List<WorkItem> { item1, item2 };
-            teamMetricsServiceMock.Setup(service => service.GetWipSnapshotForTeam(team, asOfDate)).Returns(expectedItems);
+            blockedHistoryMock.Setup(query => query.InProgressAsOf(team, asOfDate)).Returns([.. expectedItems.Select(item => new BlockedItemReading(item, false, null))]);
 
             var subject = CreateSubject();
 
@@ -407,178 +397,6 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(actualItems?.First().Name, Is.EqualTo("Vfl"));
                 Assert.That(actualItems?.Last().Name, Is.EqualTo("GCZ"));
             }
-        }
-
-        [Test]
-        public void GetWipForTeam_BlockedItem_CurrentRange_IncludesBlockedSince()
-        {
-            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
-            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
-
-            // UPSTREAM-7: asOfDate is today, so the live blocked evaluation still applies. The
-            // date was previously in the past, which now routes through the blocked-transition
-            // history instead — covered by the two historic-range tests below.
-            var blockedAt = TestToday.AmbientAsUtcMidnight.AddDays(-5).AddHours(8);
-            var asOfDate = TestToday.AmbientAsUtcMidnight;
-
-            var item1 = new WorkItem
-            {
-                Name = "Blocked Item",
-                Team = team,
-                State = "Blocked",
-                CurrentStateEnteredAt = blockedAt,
-            };
-
-            var item2 = new WorkItem
-            {
-                Name = "Active Item",
-                Team = team,
-                State = "In Progress",
-            };
-
-            var expectedItems = new List<WorkItem> { item1, item2 };
-            teamMetricsServiceMock.Setup(service => service.GetWipSnapshotForTeam(team, asOfDate)).Returns(expectedItems);
-
-            blockedItemServiceMock
-                .Setup(s => s.IsBlocked(item1, team))
-                .Returns(true);
-            blockedItemServiceMock
-                .Setup(s => s.IsBlocked(item2, team))
-                .Returns(false);
-
-            var subject = CreateSubject();
-
-            var response = subject.GetCurrentWipForTeam(team.Id, asOfDate);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(response.Result, Is.InstanceOf<OkObjectResult>());
-
-                var result = response.Result as OkObjectResult;
-                Assert.That(result.StatusCode, Is.EqualTo(200));
-
-                var actualItems = ((IEnumerable<WorkItemDto>)result.Value!).ToList();
-                Assert.That(actualItems, Has.Count.EqualTo(2));
-
-                var blockedDto = actualItems.First(dto => dto.IsBlocked);
-                Assert.That(blockedDto.IsBlocked, Is.True);
-                Assert.That(blockedDto.BlockedSince, Is.EqualTo(blockedAt),
-                    "blockedSince must be the CurrentStateEnteredAt for blocked items");
-
-                var activeDto = actualItems.First(dto => !dto.IsBlocked);
-                Assert.That(activeDto.IsBlocked, Is.False);
-                Assert.That(activeDto.BlockedSince, Is.Null,
-                    "blockedSince must be null for non-blocked items");
-            }
-        }
-
-        [Test]
-        public void GetWipForTeam_HistoricRange_ResolvesBlockedFromTransitionHistory()
-        {
-            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
-            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
-
-            var asOfDate = TestToday.AmbientAsUtcMidnight.AddDays(-30);
-            var blockedAt = asOfDate.AddDays(-3);
-
-            var blockedThen = new WorkItem { Id = 7, Name = "Blocked Back Then", Team = team };
-            var notBlockedThen = new WorkItem { Id = 8, Name = "Flowing Back Then", Team = team };
-
-            teamMetricsServiceMock
-                .Setup(service => service.GetWipSnapshotForTeam(team, asOfDate))
-                .Returns([blockedThen, notBlockedThen]);
-
-            workItemBlockedTransitionRepositoryMock
-                .Setup(repo => repo.GetBlockedTransitionsAt(DateOnly.FromDateTime(asOfDate)))
-                .Returns([new WorkItemBlockedTransition { WorkItemId = 7, EnteredAt = blockedAt }]);
-            workItemBlockedTransitionRepositoryMock
-                .Setup(repo => repo.GetWorkItemIdsWithBlockedHistory(It.IsAny<IReadOnlyCollection<int>>()))
-                .Returns([7, 8]);
-
-            // Today's blocked rule says the opposite for both items — the point of the test is that a
-            // historic range must not consult it, because it matches on tags/state that have moved on.
-            blockedItemServiceMock.Setup(s => s.IsBlocked(blockedThen, team)).Returns(false);
-            blockedItemServiceMock.Setup(s => s.IsBlocked(notBlockedThen, team)).Returns(true);
-
-            var subject = CreateSubject();
-
-            var response = subject.GetCurrentWipForTeam(team.Id, asOfDate);
-
-            var actualItems = ((IEnumerable<WorkItemDto>)((OkObjectResult)response.Result!).Value!).ToList();
-
-            using (Assert.EnterMultipleScope())
-            {
-                var blockedDto = actualItems.Single(dto => dto.Id == 7);
-                Assert.That(blockedDto.IsBlocked, Is.True);
-                Assert.That(blockedDto.BlockedSince, Is.EqualTo(blockedAt),
-                    "blockedSince must come from the blocked spell that was open on that day");
-
-                var flowingDto = actualItems.Single(dto => dto.Id == 8);
-                Assert.That(flowingDto.IsBlocked, Is.False);
-                Assert.That(flowingDto.BlockedSince, Is.Null);
-            }
-        }
-
-        [Test]
-        public void GetWipForTeam_HistoricRange_ItemWithoutBlockedHistory_FallsBackToLiveRule()
-        {
-            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
-            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
-
-            var asOfDate = TestToday.AmbientAsUtcMidnight.AddDays(-30);
-            var item = new WorkItem { Id = 9, Name = "No History", Team = team };
-
-            teamMetricsServiceMock
-                .Setup(service => service.GetWipSnapshotForTeam(team, asOfDate))
-                .Returns([item]);
-            workItemBlockedTransitionRepositoryMock
-                .Setup(repo => repo.GetBlockedTransitionsAt(It.IsAny<DateOnly>()))
-                .Returns([]);
-            workItemBlockedTransitionRepositoryMock
-                .Setup(repo => repo.GetWorkItemIdsWithBlockedHistory(It.IsAny<IReadOnlyCollection<int>>()))
-                .Returns([]);
-            blockedItemServiceMock.Setup(s => s.IsBlocked(item, team)).Returns(true);
-
-            var subject = CreateSubject();
-
-            var response = subject.GetCurrentWipForTeam(team.Id, asOfDate);
-
-            var actualItems = ((IEnumerable<WorkItemDto>)((OkObjectResult)response.Result!).Value!).ToList();
-
-            // No history at all means blocked capture predates the item; the live rule is the only
-            // answer there is, and it is the same one the current-range read gives.
-            Assert.That(actualItems.Single().IsBlocked, Is.True);
-        }
-
-        [Test]
-        public void GetWipForTeam_HistoricRange_ItemWithHistoryButUnblockedThen_ReadsUnblocked()
-        {
-            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
-            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
-
-            var asOfDate = TestToday.AmbientAsUtcMidnight.AddDays(-30);
-            var item = new WorkItem { Id = 10, Name = "Blocked Only Later", Team = team };
-
-            teamMetricsServiceMock
-                .Setup(service => service.GetWipSnapshotForTeam(team, asOfDate))
-                .Returns([item]);
-            // History exists for the item, but no spell was open on the requested day.
-            workItemBlockedTransitionRepositoryMock
-                .Setup(repo => repo.GetBlockedTransitionsAt(It.IsAny<DateOnly>()))
-                .Returns([]);
-            workItemBlockedTransitionRepositoryMock
-                .Setup(repo => repo.GetWorkItemIdsWithBlockedHistory(It.IsAny<IReadOnlyCollection<int>>()))
-                .Returns([10]);
-            blockedItemServiceMock.Setup(s => s.IsBlocked(item, team)).Returns(true);
-
-            var subject = CreateSubject();
-
-            var response = subject.GetCurrentWipForTeam(team.Id, asOfDate);
-
-            var actualItems = ((IEnumerable<WorkItemDto>)((OkObjectResult)response.Result!).Value!).ToList();
-
-            // Blocked today, not blocked then — history wins over the live rule where it exists.
-            Assert.That(actualItems.Single().IsBlocked, Is.False);
         }
 
         [Test]
@@ -1598,40 +1416,6 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void GetBlockedCountHistory_TeamExists_ReturnsSnapshots()
-        {
-            var team = new Team { Id = 1, Name = "Test", StoredOn = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
-            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
-            var snapshots = new List<BlockedCountSnapshot>
-            {
-                new() { Id = 1, OwnerId = 1, OwnerType = OwnerType.Team, RecordedAt = new DateOnly(2026, 7, 1), BlockedCount = 3 },
-                new() { Id = 2, OwnerId = 1, OwnerType = OwnerType.Team, RecordedAt = new DateOnly(2026, 7, 2), BlockedCount = 7 },
-            };
-            blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetBetween(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()))
-                .Returns(snapshots);
-
-            var subject = CreateSubject();
-            var response = subject.GetBlockedCountHistory(1, new DateTime(2026, 7, 1), new DateTime(2026, 7, 5));
-
-            Assert.That(response.Result, Is.InstanceOf<OkObjectResult>());
-            var result = (response.Result as OkObjectResult)!;
-            // Bug 5522: the endpoint now serves the continuous daily series — the two recorded rows
-            // plus the unrecorded days carrying the last known count forward (7/3–7/5 = 7).
-            var dtos = (result.Value as IEnumerable<BlockedCountSnapshotDto>)!.ToList();
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(dtos, Has.Count.EqualTo(5));
-                Assert.That(dtos[0].RecordedAt, Is.EqualTo("2026-07-01"));
-                Assert.That(dtos[0].BlockedCount, Is.EqualTo(3));
-                Assert.That(dtos[1].RecordedAt, Is.EqualTo("2026-07-02"));
-                Assert.That(dtos[1].BlockedCount, Is.EqualTo(7));
-                Assert.That(dtos[4].RecordedAt, Is.EqualTo("2026-07-05"));
-                Assert.That(dtos[4].BlockedCount, Is.EqualTo(7));
-            }
-        }
-
-        [Test]
         public void GetBlockedCountHistory_TeamNotFound_ReturnsNotFound()
         {
             unitReaderMock.Setup(x => x.FindTeam(1337)).Returns((Team?)null);
@@ -1652,330 +1436,72 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void GetBlockedCountHistory_SameStartAndEndDate_ReturnsOk()
+        public void GetWipForTeam_ShowsEachItemWithTheBlockedFlagAndDateTheHistoryGave()
         {
-            var team = new Team { Id = 1, Name = "Test", StoredOn = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
-            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
-            var sameDate = new DateTime(2026, 7, 1);
-            blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetBetween(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()))
-                .Returns(new List<BlockedCountSnapshot>());
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
+            var asOfDate = new DateTime(2025, 6, 15, 0, 0, 0, DateTimeKind.Utc);
+            var blockedSince = new DateTime(2025, 6, 10, 9, 0, 0, DateTimeKind.Utc);
+            var blocked = new WorkItem { Id = 11, Name = "Blocked", Team = team };
+            var free = new WorkItem { Id = 12, Name = "Free", Team = team };
+            blockedHistoryMock.Setup(query => query.InProgressAsOf(team, asOfDate)).Returns([new BlockedItemReading(blocked, true, blockedSince), new BlockedItemReading(free, false, null)]);
 
-            var subject = CreateSubject();
-            var response = subject.GetBlockedCountHistory(1, sameDate, sameDate);
+            var response = CreateSubject().GetCurrentWipForTeam(team.Id, asOfDate);
 
-            Assert.That(response.Result, Is.InstanceOf<OkObjectResult>());
-        }
+            var items = ((IEnumerable<WorkItemDto>)((OkObjectResult)response.Result!).Value!).ToList();
+            var expected1 = new DateTime?[] { blockedSince, null };
 
-        [Test]
-        public void GetBlockedCountHistory_NoSnapshots_ReturnsEmptyArray()
-        {
-            var team = new Team { Id = 1, Name = "Test", StoredOn = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
-            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
-            blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetBetween(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()))
-                .Returns(new List<BlockedCountSnapshot>());
+            var expected11 = new[] { true, false };
 
-            var subject = CreateSubject();
-            var response = subject.GetBlockedCountHistory(1, new DateTime(2026, 7, 1), new DateTime(2026, 7, 5));
-
-            Assert.That(response.Result, Is.InstanceOf<OkObjectResult>());
-            var result = (response.Result as OkObjectResult)!;
-            var dtos = result.Value as IEnumerable<BlockedCountSnapshotDto>;
-            Assert.That(dtos, Is.Not.Null);
-            Assert.That(dtos!, Is.Empty);
-        }
-
-        [Test]
-        public void GetBlockedCountHistory_MissingDaysBetweenSnapshots_CarriesForwardLastKnownCount()
-        {
-            // Bug 5522: Fri=3, Mon=5 recorded; Sat/Sun (Lighthouse offline) must carry Friday's count.
-            var team = new Team { Id = 1, Name = "Test", StoredOn = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
-            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
-            var snapshots = new List<BlockedCountSnapshot>
-            {
-                new() { Id = 1, OwnerId = 1, OwnerType = OwnerType.Team, RecordedAt = new DateOnly(2026, 7, 3), BlockedCount = 3 },
-                new() { Id = 2, OwnerId = 1, OwnerType = OwnerType.Team, RecordedAt = new DateOnly(2026, 7, 6), BlockedCount = 5 },
-            };
-            blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetBetween(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()))
-                .Returns(snapshots);
-
-            var subject = CreateSubject();
-            var response = subject.GetBlockedCountHistory(1, new DateTime(2026, 7, 3), new DateTime(2026, 7, 6));
-
-            Assert.That(response.Result, Is.InstanceOf<OkObjectResult>());
-            var result = (response.Result as OkObjectResult)!;
-            var dtos = (result.Value as IEnumerable<BlockedCountSnapshotDto>)!.ToList();
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(dtos, Has.Count.EqualTo(4));
-                Assert.That(dtos[0].RecordedAt, Is.EqualTo("2026-07-03"));
-                Assert.That(dtos[0].BlockedCount, Is.EqualTo(3));
-                Assert.That(dtos[1].RecordedAt, Is.EqualTo("2026-07-04"));
-                Assert.That(dtos[1].BlockedCount, Is.EqualTo(3));
-                Assert.That(dtos[2].RecordedAt, Is.EqualTo("2026-07-05"));
-                Assert.That(dtos[2].BlockedCount, Is.EqualTo(3));
-                Assert.That(dtos[3].RecordedAt, Is.EqualTo("2026-07-06"));
-                Assert.That(dtos[3].BlockedCount, Is.EqualTo(5));
+                Assert.That(items.Select(item => item.IsBlocked), Is.EqualTo(expected11));
+                Assert.That(items.Select(item => item.BlockedSince), Is.EqualTo(expected1));
             }
         }
 
         [Test]
-        public void GetBlockedCountHistory_NoSnapshotOnRangeStart_SeedsFromLatestSnapshotBeforeStart()
+        public void GetBlockedItemsAtDate_AsksTheHistoryAboutTheTeamAndTheRequestedDay()
         {
-            // Bug 5522: the day before the window is the seed boundary — the last snapshot at or before
-            // start-1 (here 2026-07-01) carries forward into the gap at the start of the range.
-            var team = new Team { Id = 1, Name = "Test", StoredOn = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
-            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
-            var inRangeSnapshots = new List<BlockedCountSnapshot>
-            {
-                new() { Id = 2, OwnerId = 1, OwnerType = OwnerType.Team, RecordedAt = new DateOnly(2026, 7, 6), BlockedCount = 5 },
-            };
-            blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetBetween(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()))
-                .Returns(inRangeSnapshots);
-            blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetLatestAtOrBefore(1, OwnerType.Team, new DateOnly(2026, 7, 2)))
-                .Returns(new BlockedCountSnapshot { Id = 1, OwnerId = 1, OwnerType = OwnerType.Team, RecordedAt = new DateOnly(2026, 7, 1), BlockedCount = 2 });
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
+            var blockedSince = new DateTime(2026, 7, 2, 9, 0, 0, DateTimeKind.Utc);
+            var item = new WorkItem { Id = 21, Name = "Blocked", ReferenceId = "W-21", Team = team };
+            blockedHistoryMock.Setup(query => query.BlockedItemsAt(team, new DateOnly(2026, 7, 3))).Returns([new BlockedItemReading(item, true, blockedSince)]);
 
-            var subject = CreateSubject();
-            var response = subject.GetBlockedCountHistory(1, new DateTime(2026, 7, 3), new DateTime(2026, 7, 6));
+            var response = CreateSubject().GetBlockedItemsAtDate(1, new DateTime(2026, 7, 3, 15, 30, 0));
 
-            Assert.That(response.Result, Is.InstanceOf<OkObjectResult>());
-            var result = (response.Result as OkObjectResult)!;
-            var dtos = (result.Value as IEnumerable<BlockedCountSnapshotDto>)!.ToList();
+            var items = ((IEnumerable<WorkItemDto>)((OkObjectResult)response.Result!).Value!).ToList();
+            var expected12 = new[] { "W-21" };
+
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(dtos, Has.Count.EqualTo(4));
-                Assert.That(dtos[0].RecordedAt, Is.EqualTo("2026-07-03"));
-                Assert.That(dtos[0].BlockedCount, Is.EqualTo(2));
-                Assert.That(dtos[1].RecordedAt, Is.EqualTo("2026-07-04"));
-                Assert.That(dtos[1].BlockedCount, Is.EqualTo(2));
-                Assert.That(dtos[2].RecordedAt, Is.EqualTo("2026-07-05"));
-                Assert.That(dtos[2].BlockedCount, Is.EqualTo(2));
-                Assert.That(dtos[3].RecordedAt, Is.EqualTo("2026-07-06"));
-                Assert.That(dtos[3].BlockedCount, Is.EqualTo(5));
+                Assert.That(items.Select(dto => dto.ReferenceId), Is.EqualTo(expected12));
+                Assert.That(items.Single().IsBlocked, Is.True);
+                Assert.That(items.Single().BlockedSince, Is.EqualTo(blockedSince));
             }
         }
 
         [Test]
-        public void GetBlockedCountHistory_NoSnapshotBeforeStart_BeginsAtFirstInRangeSnapshot()
+        public void GetBlockedCountHistory_AsksTheHistoryAboutTheTeamAndTheRequestedDays()
         {
-            // Bug 5522: never fabricate values ahead of the first-ever snapshot — days preceding all
-            // records emit nothing (honest forward-only empty-state semantics preserved).
-            var team = new Team { Id = 1, Name = "Test", StoredOn = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
-            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
-            var snapshots = new List<BlockedCountSnapshot>
-            {
-                new() { Id = 1, OwnerId = 1, OwnerType = OwnerType.Team, RecordedAt = new DateOnly(2026, 7, 5), BlockedCount = 4 },
-                new() { Id = 2, OwnerId = 1, OwnerType = OwnerType.Team, RecordedAt = new DateOnly(2026, 7, 6), BlockedCount = 5 },
-            };
-            blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetBetween(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()))
-                .Returns(snapshots);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(new Team { Id = 1 });
+            blockedHistoryMock
+                .Setup(query => query.CountHistory(UnitId.ForTeam(1), new DateOnly(2026, 7, 1), new DateOnly(2026, 7, 2)))
+                .Returns([new BlockedCountPoint(new DateOnly(2026, 7, 1), 5), new BlockedCountPoint(new DateOnly(2026, 7, 2), 8)]);
 
-            var subject = CreateSubject();
-            var response = subject.GetBlockedCountHistory(1, new DateTime(2026, 7, 3), new DateTime(2026, 7, 6));
+            var response = CreateSubject().GetBlockedCountHistory(1, new DateTime(2026, 7, 1, 13, 0, 0), new DateTime(2026, 7, 2, 7, 0, 0));
 
-            Assert.That(response.Result, Is.InstanceOf<OkObjectResult>());
-            var result = (response.Result as OkObjectResult)!;
-            var dtos = (result.Value as IEnumerable<BlockedCountSnapshotDto>)!.ToList();
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(dtos, Has.Count.EqualTo(2));
-                Assert.That(dtos[0].RecordedAt, Is.EqualTo("2026-07-05"));
-                Assert.That(dtos[0].BlockedCount, Is.EqualTo(4));
-                Assert.That(dtos[1].RecordedAt, Is.EqualTo("2026-07-06"));
-                Assert.That(dtos[1].BlockedCount, Is.EqualTo(5));
-            }
-        }
+            var dtos = ((IEnumerable<BlockedCountSnapshotDto>)((OkObjectResult)response.Result!).Value!).ToList();
+            var expected13 = new[] { "2026-07-01", "2026-07-02" };
 
-        [Test]
-        public void GetBlockedCountHistory_SnapshotOnStartDay_CarriesForwardThroughEndDayInclusive()
-        {
-            // Bug 5522 off-by-one pin: a snapshot exactly on start carries forward THROUGH end inclusive.
-            var team = new Team { Id = 1, Name = "Test", StoredOn = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
-            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
-            var snapshots = new List<BlockedCountSnapshot>
-            {
-                new() { Id = 1, OwnerId = 1, OwnerType = OwnerType.Team, RecordedAt = new DateOnly(2026, 7, 3), BlockedCount = 3 },
-            };
-            blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetBetween(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()))
-                .Returns(snapshots);
-
-            var subject = CreateSubject();
-            var response = subject.GetBlockedCountHistory(1, new DateTime(2026, 7, 3), new DateTime(2026, 7, 6));
-
-            Assert.That(response.Result, Is.InstanceOf<OkObjectResult>());
-            var result = (response.Result as OkObjectResult)!;
-            var dtos = (result.Value as IEnumerable<BlockedCountSnapshotDto>)!.ToList();
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(dtos, Has.Count.EqualTo(4));
-                Assert.That(dtos[0].RecordedAt, Is.EqualTo("2026-07-03"));
-                Assert.That(dtos[0].BlockedCount, Is.EqualTo(3));
-                Assert.That(dtos[3].RecordedAt, Is.EqualTo("2026-07-06"));
-                Assert.That(dtos[3].BlockedCount, Is.EqualTo(3));
-            }
-        }
-
-        [Test]
-        public void GetBlockedCountHistory_SnapshotOnlyOnEndDay_ReturnsSingleRow()
-        {
-            // Bug 5522 off-by-one pin: a snapshot exactly on end is included; without a pre-start seed
-            // nothing is fabricated backwards, so the series holds that single day.
-            var team = new Team { Id = 1, Name = "Test", StoredOn = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
-            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
-            var snapshots = new List<BlockedCountSnapshot>
-            {
-                new() { Id = 1, OwnerId = 1, OwnerType = OwnerType.Team, RecordedAt = new DateOnly(2026, 7, 6), BlockedCount = 5 },
-            };
-            blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetBetween(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()))
-                .Returns(snapshots);
-
-            var subject = CreateSubject();
-            var response = subject.GetBlockedCountHistory(1, new DateTime(2026, 7, 3), new DateTime(2026, 7, 6));
-
-            Assert.That(response.Result, Is.InstanceOf<OkObjectResult>());
-            var result = (response.Result as OkObjectResult)!;
-            var dtos = (result.Value as IEnumerable<BlockedCountSnapshotDto>)!.ToList();
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(dtos, Has.Count.EqualTo(1));
-                Assert.That(dtos[0].RecordedAt, Is.EqualTo("2026-07-06"));
-                Assert.That(dtos[0].BlockedCount, Is.EqualTo(5));
-            }
-        }
-
-        [Test]
-        public void GetBlockedItemsAtDate_ReconstructedCountDivergesFromSnapshot_LogsCaptureGapWarning()
-        {
-            var team = new Team { Id = 1, Name = "Test", StoredOn = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
-            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
-
-            var pastDate = TestToday.AmbientAsUtcMidnight.AddDays(-30);
-            var targetDate = DateOnly.FromDateTime(pastDate);
-
-            // Interval reconstruction recovers exactly ONE blocked item at the target date...
-            var blockedItem = new WorkItem { Id = 42, ReferenceId = "BLK-42", TeamId = 1 };
-            workItemRepositoryMock
-                .Setup(x => x.ItemsOfTeam(It.IsAny<int>()))
-                .Returns(new List<WorkItem> { blockedItem });
-            workItemBlockedTransitionRepositoryMock
-                .Setup(x => x.GetBlockedWorkItemIdsAt(targetDate))
-                .Returns(new List<int> { 42 });
-
-            // ...but the captured snapshot for THIS owner/type/date says 3 — a divergence that must never be
-            // silent. Apply the guard's predicate against a candidate set so a mis-scoped lookup (wrong owner,
-            // type, or date) selects nothing and the warning would not fire.
-            var snapshots = new List<BlockedCountSnapshot>
-            {
-                new() { OwnerId = 1, OwnerType = OwnerType.Team, RecordedAt = targetDate, BlockedCount = 3 },
-            };
-            blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetOnDate(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>()))
-                .Returns((int ownerId, OwnerType ownerType, DateOnly date) => snapshots.FirstOrDefault(s => s.OwnerId == ownerId && s.OwnerType == ownerType && s.RecordedAt == date));
-
-            var subject = CreateSubject();
-            subject.GetBlockedItemsAtDate(1, pastDate);
-
-            loggerMock.Verify(
-                l => l.Log(
-                    LogLevel.Warning,
-                    It.IsAny<EventId>(),
-                    It.IsAny<It.IsAnyType>(),
-                    It.IsAny<Exception?>(),
-                    It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
-                Times.Once);
-        }
-
-        [Test]
-        public void GetBlockedItemsAtDate_LatestDate_ReturnsLiveBlockedEligibleItemsFilteredByIsBlocked()
-        {
-            var team = new Team { Id = 1, Name = "Test", StoredOn = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
-            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
-
-            var liveBlocked = new WorkItem { Id = 10, ReferenceId = "LIVE-10", TeamId = 1 };
-            var liveNotBlocked = new WorkItem { Id = 11, ReferenceId = "OPEN-11", TeamId = 1 };
-            teamMetricsServiceMock.Setup(x => x.GetBlockedEligibleItemsForTeam(team)).Returns(new List<WorkItem> { liveBlocked, liveNotBlocked });
-            blockedItemServiceMock.Setup(x => x.IsBlocked(It.IsAny<WorkItem>(), team)).Returns((WorkItem w, Team _) => w.Id == 10);
-            // The past branch would return something different (nothing) — pins targetDate >= today onto the live branch.
-            workItemRepositoryMock.Setup(x => x.ItemsOfTeam(It.IsAny<int>())).Returns(new List<WorkItem>());
-            workItemBlockedTransitionRepositoryMock.Setup(x => x.GetBlockedWorkItemIdsAt(It.IsAny<DateOnly>())).Returns(new List<int>());
-
-            var subject = CreateSubject();
-            var result = subject.GetBlockedItemsAtDate(1, TestToday.AmbientAsUtcMidnight);
+            var expected14 = new[] { 5, 8 };
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(result.Result, Is.InstanceOf<OkObjectResult>());
-                var items = ((result.Result as OkObjectResult)?.Value as IEnumerable<WorkItemDto>)?.ToList();
-                string[] expectedRefs = ["LIVE-10"];
-                Assert.That(items?.Select(i => i.ReferenceId), Is.EqualTo(expectedRefs));
-                Assert.That(items?.All(i => i.IsBlocked), Is.True, "drilled items must carry the blocked flag");
+                Assert.That(dtos.Select(dto => dto.RecordedAt), Is.EqualTo(expected13));
+                Assert.That(dtos.Select(dto => dto.BlockedCount), Is.EqualTo(expected14));
             }
-        }
-
-        [Test]
-        public void GetBlockedItemsAtDate_PastDate_ReturnsIntervalReconstructedItems()
-        {
-            var team = new Team { Id = 1, Name = "Test", StoredOn = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
-            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
-
-            var pastDate = TestToday.AmbientAsUtcMidnight.AddDays(-30);
-            var targetDate = DateOnly.FromDateTime(pastDate);
-            var covering = new WorkItem { Id = 42, ReferenceId = "BLK-42", TeamId = 1 };
-            var notCovering = new WorkItem { Id = 43, ReferenceId = "OPEN-43", TeamId = 1 };
-            workItemRepositoryMock.Setup(x => x.ItemsOfTeam(It.IsAny<int>())).Returns(new List<WorkItem> { covering, notCovering });
-            workItemBlockedTransitionRepositoryMock.Setup(x => x.GetBlockedWorkItemIdsAt(targetDate)).Returns(new List<int> { 42 });
-
-            var subject = CreateSubject();
-            var result = subject.GetBlockedItemsAtDate(1, pastDate);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.Result, Is.InstanceOf<OkObjectResult>());
-                var items = ((result.Result as OkObjectResult)?.Value as IEnumerable<WorkItemDto>)?.ToList();
-                string[] expectedRefs = ["BLK-42"];
-                Assert.That(items?.Select(i => i.ReferenceId), Is.EqualTo(expectedRefs));
-                Assert.That(items?.All(i => i.IsBlocked), Is.True, "reconstructed items must carry the blocked flag");
-            }
-        }
-
-        [Test]
-        public void GetBlockedItemsAtDate_ReconstructedCountMatchesSnapshot_DoesNotWarn()
-        {
-            var team = new Team { Id = 1, Name = "Test", StoredOn = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
-            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
-
-            var pastDate = TestToday.AmbientAsUtcMidnight.AddDays(-30);
-            var targetDate = DateOnly.FromDateTime(pastDate);
-
-            var blockedItem = new WorkItem { Id = 42, ReferenceId = "BLK-42", TeamId = 1 };
-            workItemRepositoryMock
-                .Setup(x => x.ItemsOfTeam(It.IsAny<int>()))
-                .Returns(new List<WorkItem> { blockedItem });
-            workItemBlockedTransitionRepositoryMock
-                .Setup(x => x.GetBlockedWorkItemIdsAt(targetDate))
-                .Returns(new List<int> { 42 });
-            blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetOnDate(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>()))
-                .Returns(new BlockedCountSnapshot { OwnerId = 1, OwnerType = OwnerType.Team, RecordedAt = targetDate, BlockedCount = 1 });
-
-            var subject = CreateSubject();
-            subject.GetBlockedItemsAtDate(1, pastDate);
-
-            loggerMock.Verify(
-                l => l.Log(
-                    LogLevel.Warning,
-                    It.IsAny<EventId>(),
-                    It.IsAny<It.IsAnyType>(),
-                    It.IsAny<Exception?>(),
-                    It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
-                Times.Never);
         }
 
         [Test]
@@ -2004,7 +1530,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private TeamMetricsController CreateSubject()
         {
-            return new TeamMetricsController(unitReaderMock.Object, teamMetricsServiceMock.Object, blackoutPeriodServiceMock.Object, new ChartBlackoutDays(blackoutPeriodServiceMock.Object), new ThroughputViewQuery(teamMetricsServiceMock.Object), blockedItemServiceMock.Object, blockedCountSnapshotRepositoryMock.Object, workItemRepositoryMock.Object, workItemBlockedTransitionRepositoryMock.Object, new OverTimeHistory(percentilesOverTimeSeriesQueryMock.Object, processBehaviorSeriesQueryMock.Object, withinSleOverTimeSeriesQueryMock.Object, unitReaderMock.Object), new Mock<IWithinSleInfoQuery>().Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), loggerMock.Object, new ForecastsArrangedForTheFeatures(), TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock))
+            return new TeamMetricsController(unitReaderMock.Object, teamMetricsServiceMock.Object, blackoutPeriodServiceMock.Object, new ChartBlackoutDays(blackoutPeriodServiceMock.Object), new ThroughputViewQuery(teamMetricsServiceMock.Object), blockedItemServiceMock.Object, blockedHistoryMock.Object, new OverTimeHistory(percentilesOverTimeSeriesQueryMock.Object, processBehaviorSeriesQueryMock.Object, withinSleOverTimeSeriesQueryMock.Object, unitReaderMock.Object), new Mock<IWithinSleInfoQuery>().Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), loggerMock.Object, new ForecastsArrangedForTheFeatures(), TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock))
             {
                 ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
             };
