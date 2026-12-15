@@ -5,7 +5,7 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { Delivery } from "../../../models/Delivery";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
-import type { IPortfolio } from "../../../models/Portfolio/Portfolio";
+import type { IUpperUnit } from "../../../models/Portfolio/Portfolio";
 import type {
 	IReportList,
 	IReportListItem,
@@ -73,7 +73,7 @@ const aTeam = (id: number, name: string): IFeatureOwner => ({
 	systemWIPLimit: 0,
 });
 
-const aPortfolio = (id: number, name: string): IPortfolio => ({
+const aPortfolio = (id: number, name: string): IUpperUnit => ({
 	...aTeam(id, name),
 	involvedTeams: [],
 	featureSizeTargetProbability: 0,

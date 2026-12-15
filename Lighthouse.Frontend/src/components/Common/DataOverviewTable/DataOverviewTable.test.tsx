@@ -11,7 +11,7 @@ import userEvent from "@testing-library/user-event";
 import { BrowserRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
-import type { IPortfolio } from "../../../models/Portfolio/Portfolio";
+import type { IUpperUnit } from "../../../models/Portfolio/Portfolio";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
 import { aReportList, aReportService } from "../../../tests/ReportsTestKit";
@@ -171,7 +171,7 @@ const sampleTeamData: IFeatureOwner[] = [
 ];
 
 // Sample portfolio data (with portfolio-specific fields)
-const samplePortfolioData: IPortfolio[] = [
+const samplePortfolioData: IUpperUnit[] = [
 	{
 		id: 1,
 		name: "Project 1",

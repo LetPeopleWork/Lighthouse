@@ -12,7 +12,7 @@ import type { ICumulativeStateTimeResponse } from "../models/Metrics/CumulativeS
 import { RunChartData } from "../models/Metrics/RunChartData";
 import type { IPercentileValue } from "../models/PercentileValue";
 import type { IPerStatePercentileValues } from "../models/PerStatePercentileValues";
-import type { IPortfolio } from "../models/Portfolio/Portfolio";
+import type { IUpperUnit } from "../models/Portfolio/Portfolio";
 import { getFetchKeysForCategories } from "../pages/Common/MetricsView/categoryMetadata";
 import type {
 	IProjectMetricsService,
@@ -182,15 +182,15 @@ function createMockEntity(overrides?: Partial<IFeatureOwner>): IFeatureOwner {
 }
 
 function createMockPortfolioEntity(
-	overrides?: Partial<IPortfolio>,
-): IPortfolio {
+	overrides?: Partial<IUpperUnit>,
+): IUpperUnit {
 	return {
 		...createMockEntity(),
 		involvedTeams: [],
 		featureSizeTargetProbability: 0,
 		featureSizeTargetRange: 0,
 		...overrides,
-	} as IPortfolio;
+	} as IUpperUnit;
 }
 
 // Calendar days at local midnight: the hook asks for days, so a request reads back the same Date.

@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { vi } from "vitest";
 import type { IDelivery } from "../../../../../models/Delivery";
 import type { IFeature } from "../../../../../models/Feature";
-import type { IPortfolio } from "../../../../../models/Portfolio/Portfolio";
+import type { IUpperUnit } from "../../../../../models/Portfolio/Portfolio";
 import { DeliverySelectionMode } from "../../../../../models/WorkItemRules";
 import { ApiServiceContext } from "../../../../../services/Api/ApiServiceContext";
 import {
@@ -91,7 +91,7 @@ const mockApiContext = createMockApiServiceContext({
 });
 
 describe("DeliveryCreateModal - Edit Mode", () => {
-	const mockPortfolio: IPortfolio = {
+	const mockPortfolio: IUpperUnit = {
 		id: 1,
 		name: "Test Portfolio",
 		features: [{ id: 1 }, { id: 2 }] as IFeature[],

@@ -5,7 +5,7 @@ import {
 } from "../EntityReference";
 import type { IFeatureOwner } from "../IFeatureOwner";
 
-export interface IPortfolio extends IFeatureOwner {
+export interface IUpperUnit extends IFeatureOwner {
 	involvedTeams: IEntityReference[];
 	featureSizeTargetProbability: number;
 	featureSizeTargetRange: number;
@@ -27,7 +27,7 @@ export const PortfolioSchema = z.object({
 
 export type PortfolioData = z.infer<typeof PortfolioSchema>;
 
-export class Portfolio implements IPortfolio {
+export class Portfolio implements IUpperUnit {
 	name = "";
 	id = 0;
 

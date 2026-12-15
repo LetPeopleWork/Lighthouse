@@ -15,7 +15,7 @@ import { useFeatureChildItems } from "../../../components/Common/FeatureListData
 import WorkItemsDialog from "../../../components/Common/WorkItemsDialog/WorkItemsDialog";
 import { useFeatureList } from "../../../hooks/useFeatureList";
 import type { IFeature } from "../../../models/Feature";
-import type { IPortfolio } from "../../../models/Portfolio/Portfolio";
+import type { IUpperUnit } from "../../../models/Portfolio/Portfolio";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { getWorkItemName } from "../../../utils/featureName";
@@ -26,7 +26,7 @@ import ItemsHeldElsewhereNote from "./ItemsHeldElsewhereNote";
 const NO_FEATURES: IFeature[] = [];
 
 interface UpperUnitFeatureListProps {
-	upperUnit: IPortfolio;
+	upperUnit: IUpperUnit;
 }
 
 const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({

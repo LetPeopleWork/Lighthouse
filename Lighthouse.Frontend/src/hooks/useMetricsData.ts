@@ -24,7 +24,7 @@ import type { ISleRisk } from "../models/Metrics/SleRisk";
 import type { IWithinSleInfo } from "../models/Metrics/WithinSleInfo";
 import type { IPercentileValue } from "../models/PercentileValue";
 import type { IPerStatePercentileValues } from "../models/PerStatePercentileValues";
-import type { IPortfolio } from "../models/Portfolio/Portfolio";
+import type { IUpperUnit } from "../models/Portfolio/Portfolio";
 import { TERMINOLOGY_KEYS } from "../models/TerminologyKeys";
 import type { IWorkItem } from "../models/WorkItem";
 import { getMetricsFetchKeys } from "../pages/Common/MetricsView/categoryMetadata";
@@ -527,8 +527,8 @@ export function useMetricsData<
 			});
 		}
 
-		if (entity as unknown as IPortfolio) {
-			const portfolio = entity as unknown as IPortfolio;
+		if (entity as unknown as IUpperUnit) {
+			const portfolio = entity as unknown as IUpperUnit;
 			if (
 				portfolio.featureSizeTargetProbability &&
 				portfolio.featureSizeTargetRange

@@ -30,7 +30,7 @@ import {
 	type UpperUnitLevel,
 } from "../../../models/Mapping/UnitLevel";
 import type {
-	IPortfolio,
+	IUpperUnit,
 	Portfolio,
 } from "../../../models/Portfolio/Portfolio";
 import type { IPortfolioSettings } from "../../../models/Portfolio/PortfolioSettings";
@@ -147,7 +147,7 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 
 	const fetchPortfolio = useCallback(async () => {
 		const fetchInvolvedTeams = (
-			upperUnitData: IPortfolio | null,
+			upperUnitData: IUpperUnit | null,
 		): Promise<ITeamSettings[]> =>
 			Promise.all(
 				(upperUnitData?.involvedTeams ?? []).map((involvedTeam) =>

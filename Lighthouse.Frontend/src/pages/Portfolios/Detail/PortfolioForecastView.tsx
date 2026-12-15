@@ -1,10 +1,10 @@
 import { Grid } from "@mui/material";
 import type React from "react";
-import type { IPortfolio } from "../../../models/Portfolio/Portfolio";
+import type { IUpperUnit } from "../../../models/Portfolio/Portfolio";
 import UpperUnitFeatureList from "./UpperUnitFeatureList";
 
 interface PortfolioForecastViewProps {
-	portfolio: IPortfolio;
+	portfolio: IUpperUnit;
 }
 
 const PortfolioForecastView: React.FC<PortfolioForecastViewProps> = ({

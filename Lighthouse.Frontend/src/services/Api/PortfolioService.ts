@@ -1,5 +1,5 @@
 import { parseBlockedStalenessThreshold } from "../../models/Common/BaseSettings";
-import type { IPortfolio, Portfolio } from "../../models/Portfolio/Portfolio";
+import type { IUpperUnit, Portfolio } from "../../models/Portfolio/Portfolio";
 import type { IPortfolioSettings } from "../../models/Portfolio/PortfolioSettings";
 import type { IPortfolioSize } from "../../models/Portfolio/PortfolioSize";
 import { ApiError } from "./ApiError";
@@ -27,7 +27,7 @@ export class PortfolioService
 {
 	getPortfolios(): Promise<Portfolio[]> {
 		return this.withErrorHandling(async () => {
-			const response = await this.apiService.get<IPortfolio[]>("/portfolios");
+			const response = await this.apiService.get<IUpperUnit[]>("/portfolios");
 			return BaseApiService.asArray(response.data, "/portfolios").map(
 				BaseApiService.deserializePortfolio,
 			);
@@ -37,7 +37,7 @@ export class PortfolioService
 	async getPortfolio(id: number): Promise<Portfolio | null> {
 		try {
 			return await this.withErrorHandling(async () => {
-				const response = await this.apiService.get<IPortfolio>(
+				const response = await this.apiService.get<IUpperUnit>(
 					`/portfolios/${id}`,
 				);
 				return BaseApiService.deserializePortfolio(response.data);
@@ -105,7 +105,7 @@ export class PortfolioService
 
 	async refreshForecastsForPortfolio(id: number): Promise<void> {
 		await this.withErrorHandling(async () => {
-			await this.apiService.post<IPortfolio>(`/forecast/update/${id}`);
+			await this.apiService.post<IUpperUnit>(`/forecast/update/${id}`);
 		});
 	}
 

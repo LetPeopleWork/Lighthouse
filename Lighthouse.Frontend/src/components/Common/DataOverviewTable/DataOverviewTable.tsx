@@ -14,7 +14,7 @@ import type React from "react";
 import { useCallback, useMemo } from "react";
 import { Link, useNavigate } from "react-router";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
-import type { IPortfolio } from "../../../models/Portfolio/Portfolio";
+import type { IUpperUnit } from "../../../models/Portfolio/Portfolio";
 import { settingsTabPath } from "../../../models/Settings/settingsAreas";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import {
@@ -95,13 +95,11 @@ const DataOverviewTable: React.FC<DataOverviewTableProps<IFeatureOwner>> = ({
 		return false;
 	}
 
-	// Type guard to check if item is a Portfolio
-	const isPortfolio = useCallback((item: IFeatureOwner): item is IPortfolio => {
+	const isUpperUnit = useCallback((item: IFeatureOwner): item is IUpperUnit => {
 		return "involvedTeams" in item;
 	}, []);
 
-	// Check if any of the data items are portfolios
-	const hasAnyPortfolios = data.some(isPortfolio);
+	const hasAnyUpperUnits = data.some(isUpperUnit);
 
 	const handleClone = useCallback(
 		(item: IFeatureOwner) => {
@@ -183,7 +181,7 @@ const DataOverviewTable: React.FC<DataOverviewTableProps<IFeatureOwner>> = ({
 				},
 			];
 
-			if (hasAnyPortfolios) {
+			if (hasAnyUpperUnits) {
 				baseColumns.push({
 					field: "deliveries",
 					headerName: getTerm(TERMINOLOGY_KEYS.DELIVERIES),
@@ -193,7 +191,7 @@ const DataOverviewTable: React.FC<DataOverviewTableProps<IFeatureOwner>> = ({
 					sortable: false,
 					filterable: false,
 					renderCell: ({ row }) => {
-						if (!isPortfolio(row)) return null;
+						if (!isUpperUnit(row)) return null;
 						return <DeliveriesChips portfolioId={row.id} />;
 					},
 				});
@@ -257,11 +255,11 @@ const DataOverviewTable: React.FC<DataOverviewTableProps<IFeatureOwner>> = ({
 			theme,
 			isMobile,
 			isTablet,
-			hasAnyPortfolios,
+			hasAnyUpperUnits,
 			getTerm,
 			featureTerm,
 			featuresTerm,
-			isPortfolio,
+			isUpperUnit,
 			onDelete,
 			handleClone,
 			canEditRow,

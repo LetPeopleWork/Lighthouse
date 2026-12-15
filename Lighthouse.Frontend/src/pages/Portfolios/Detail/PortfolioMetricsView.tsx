@@ -1,6 +1,6 @@
 import type React from "react";
 import { useCallback, useContext } from "react";
-import type { IPortfolio } from "../../../models/Portfolio/Portfolio";
+import type { IUpperUnit } from "../../../models/Portfolio/Portfolio";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { useTerminology } from "../../../services/TerminologyContext";
@@ -8,7 +8,7 @@ import { BaseMetricsView } from "../../Common/MetricsView/BaseMetricsView";
 import { useOwnerMetricsSettings } from "../../Common/MetricsView/useOwnerMetricsSettings";
 
 interface PortfolioMetricsViewProps {
-	portfolio: IPortfolio;
+	portfolio: IUpperUnit;
 	/** The level of the unit whose settings the metrics read. */
 	level: number;
 }

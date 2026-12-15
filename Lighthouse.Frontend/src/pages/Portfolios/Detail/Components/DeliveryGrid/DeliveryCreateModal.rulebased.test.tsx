@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { IDelivery } from "../../../../../models/Delivery";
 import type { IFeature } from "../../../../../models/Feature";
-import type { IPortfolio } from "../../../../../models/Portfolio/Portfolio";
+import type { IUpperUnit } from "../../../../../models/Portfolio/Portfolio";
 import { TERMINOLOGY_KEYS } from "../../../../../models/TerminologyKeys";
 import {
 	DeliverySelectionMode,
@@ -122,7 +122,7 @@ describe("DeliveryCreateModal - Rule-Based Mode", () => {
 	const mockFeatureService = createMockFeatureService();
 	const mockDeliveryService = createMockDeliveryService();
 
-	const mockPortfolio: IPortfolio = {
+	const mockPortfolio: IUpperUnit = {
 		id: 1,
 		name: "Test Portfolio",
 		features: [{ id: 1 }, { id: 2 }, { id: 3 }] as IFeature[],

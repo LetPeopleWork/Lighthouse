@@ -1,6 +1,6 @@
 import axios from "axios";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { type IPortfolio, Portfolio } from "../../models/Portfolio/Portfolio";
+import { type IUpperUnit, Portfolio } from "../../models/Portfolio/Portfolio";
 import { createMockProjectSettings } from "../../tests/TestDataProvider";
 import { ApiError } from "./ApiError";
 import { PortfolioService } from "./PortfolioService";
@@ -26,7 +26,7 @@ describe("PortfolioService", () => {
 		portfolio.id = 1;
 		portfolio.lastUpdated = new Date("2023-09-01T12:00:00Z");
 
-		const mockResponse: IPortfolio[] = [portfolio];
+		const mockResponse: IUpperUnit[] = [portfolio];
 
 		mockedAxios.get.mockResolvedValueOnce({ data: mockResponse });
 
@@ -52,7 +52,7 @@ describe("PortfolioService", () => {
 		project.id = 1;
 		project.lastUpdated = new Date("2023-09-01T12:00:00Z");
 
-		const mockProject: IPortfolio = project;
+		const mockProject: IUpperUnit = project;
 		mockedAxios.get.mockResolvedValueOnce({ data: mockProject });
 
 		const mockResponse = await portfolioService.getPortfolio(1);
@@ -112,7 +112,7 @@ describe("PortfolioService", () => {
 		project.id = 1;
 		project.lastUpdated = new Date("2023-09-01T12:00:00Z");
 
-		const mockProject: IPortfolio = project;
+		const mockProject: IUpperUnit = project;
 
 		mockedAxios.post.mockResolvedValueOnce({ data: mockProject });
 
