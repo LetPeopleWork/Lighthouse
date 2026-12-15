@@ -105,7 +105,7 @@ For each Feature you will see the forecasted completion date. You'll get four di
 
 A probability that too few simulated runs reach within five years reads **More than 5 years** instead of a date.
 
-When an item cannot be forecast, it shows **Cannot forecast** instead of dates. Hover the chip to read every reason, one line per kind of reason, in your organization's words, for example *1 Feature has no Work Items.* and *No throughput history for Team Atlas. Forecast unavailable until that team has data.* A [Delivery](#deliveries) that holds such an item shows the same chip with the same reasons. See [When a Forecast Reaches Beyond Five Years](../concepts/howlighthouseforecasts.html#when-a-forecast-reaches-beyond-five-years).
+When an item cannot be forecast, it shows **Cannot forecast** instead of dates. Hover the chip to read every reason, one line per kind of reason, in your organization's words, for example *1 Feature has no Work Items.* and *No throughput history for Team Atlas.* A [Delivery](#deliveries) that holds such an item shows the same chip with the same reasons. See [When a Forecast Reaches Beyond Five Years](../concepts/howlighthouseforecasts.html#when-a-forecast-reaches-beyond-five-years).
 
 {: .note}
 The completion dates of each feature will take into account **all teams** that are involved. If a single item is planned to be done by one team, but this is far down their priority, this will mean that the feature completion will be moving backwards. Lighthouse cares about delivering complete features. You may be able to use such scenarios to kick off a discussion about how work or teams are sliced (as less dependencies mean more effective delivery).

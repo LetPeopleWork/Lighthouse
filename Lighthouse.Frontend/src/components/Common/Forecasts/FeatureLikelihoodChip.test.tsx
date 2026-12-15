@@ -51,9 +51,7 @@ describe("FeatureLikelihoodChip", () => {
 		);
 
 		expect(
-			screen.getByLabelText(
-				"No throughput history for Team Pulsar. Forecast unavailable until that team has data.",
-			),
+			screen.getByLabelText("No throughput history for Team Pulsar."),
 		).toBeInTheDocument();
 	});
 

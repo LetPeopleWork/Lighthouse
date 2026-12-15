@@ -31,7 +31,5 @@ export function cannotForecastReason(teamsWithoutForecast: string[]): string {
 		type: "conjunction",
 	}).format(teamsWithoutForecast);
 
-	const verb = teamsWithoutForecast.length === 1 ? "has" : "have";
-
-	return `No throughput history for ${teams}. Forecast unavailable until ${teamsWithoutForecast.length === 1 ? "that team" : "those teams"} ${verb} data.`;
+	return `No throughput history for ${teams}.`;
 }

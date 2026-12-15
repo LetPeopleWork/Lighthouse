@@ -30,9 +30,7 @@ describe("createForecastsColumn", () => {
 		renderCell(feature({ teamsWithoutForecast: ["Team Meridian"] }));
 
 		expect(
-			screen.getByLabelText(
-				"No throughput history for Team Meridian. Forecast unavailable until that team has data.",
-			),
+			screen.getByLabelText("No throughput history for Team Meridian."),
 		).toBeInTheDocument();
 	});
 

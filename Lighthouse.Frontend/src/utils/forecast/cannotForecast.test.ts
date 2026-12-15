@@ -18,15 +18,15 @@ describe("cannotBeForecast", () => {
 });
 
 describe("cannotForecastReason", () => {
-	it("names a single team in the singular", () => {
+	it("names a single team", () => {
 		expect(cannotForecastReason(["Team Pulsar"])).toBe(
-			"No throughput history for Team Pulsar. Forecast unavailable until that team has data.",
+			"No throughput history for Team Pulsar.",
 		);
 	});
 
-	it("joins several teams and switches to the plural", () => {
+	it("joins several teams", () => {
 		expect(cannotForecastReason(["Team Pulsar", "Team Voyager"])).toBe(
-			"No throughput history for Team Pulsar and Team Voyager. Forecast unavailable until those teams have data.",
+			"No throughput history for Team Pulsar and Team Voyager.",
 		);
 	});
 
