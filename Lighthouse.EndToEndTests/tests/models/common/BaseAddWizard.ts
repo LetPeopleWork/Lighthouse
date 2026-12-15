@@ -38,6 +38,19 @@ export abstract class BaseAddWizard<T> extends BaseSettingsPage<T> {
 		}
 	}
 
+	/** Goes on to the step that lists the types, unless the connection already opened it. */
+	async goToConfigureStep(): Promise<void> {
+		const typesHeading = this.page.getByRole("heading", {
+			name: "Work Item Types",
+			exact: true,
+			level: 6,
+		});
+		if (!(await typesHeading.isVisible())) {
+			await this.goToNextStep();
+		}
+		await expect(typesHeading).toBeVisible();
+	}
+
 	get nextButton(): Locator {
 		return this.page.getByRole("button", { name: "Next" });
 	}

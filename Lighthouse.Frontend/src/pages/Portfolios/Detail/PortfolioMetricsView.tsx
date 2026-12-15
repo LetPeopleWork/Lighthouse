@@ -19,8 +19,8 @@ const PortfolioMetricsView: React.FC<PortfolioMetricsViewProps> = ({
 }) => {
 	const { portfolioMetricsService, unitService } =
 		useContext(ApiServiceContext);
-	const getPortfolioSettings = useCallback(
-		(portfolioId: number) => unitService.getUnitSettings(level, portfolioId),
+	const getSettingsOfUnit = useCallback(
+		(unitId: number) => unitService.getUnitSettings(level, unitId),
 		[unitService, level],
 	);
 	const {
@@ -32,7 +32,7 @@ const PortfolioMetricsView: React.FC<PortfolioMetricsViewProps> = ({
 		hasBlockedConfig,
 		stalenessThresholdDays,
 		blockedStalenessThresholdDays,
-	} = useOwnerMetricsSettings(portfolio.id, getPortfolioSettings, "portfolio");
+	} = useOwnerMetricsSettings(portfolio.id, getSettingsOfUnit, "portfolio");
 
 	const { getTerm } = useTerminology();
 	const featuresTerm = getTerm(TERMINOLOGY_KEYS.FEATURES);

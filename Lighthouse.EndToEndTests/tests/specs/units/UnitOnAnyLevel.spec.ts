@@ -73,6 +73,22 @@ const createAProgramLike = async (
 	return (await response.json()).id;
 };
 
+const nameOfConnectionOf = async (
+	request: APIRequestContext,
+	upperUnitId: number,
+): Promise<string> => {
+	const settings = await (
+		await request.get(`/api/latest/levels/2/units/${upperUnitId}/settings`)
+	).json();
+	const connections = await (
+		await request.get("/api/latest/worktrackingsystemconnections")
+	).json();
+	return connections.find(
+		(connection: { id: number }) =>
+			connection.id === settings.workTrackingSystemConnectionId,
+	).name;
+};
+
 const removeThePrograms = async (
 	request: APIRequestContext,
 	level: number,
@@ -103,6 +119,17 @@ testWithDependencies(
 			const titles = await overviewPage.levelTableTitles();
 			expect(titles.slice(0, 3)).toEqual(["Programs", "Portfolios", "Teams"]);
 			await expect(overviewPage.addButtonOfLevel("Programs")).toBeVisible();
+
+			const wizard = await overviewPage.addNewUnitOfLevel("Programs");
+			await wizard.selectWorkTrackingSystem(
+				await nameOfConnectionOf(request, upperUnit.id),
+			);
+			await wizard.goToConfigureStep();
+			expect(
+				await wizard.offeredWorkItemTypes(),
+				"the create form on the third level offers the type mapped only on that level",
+			).toEqual([PROGRAM_ITEM_TYPE]);
+			await overviewPage.lighthousePage.open();
 
 			const unitPage = await overviewPage.openUnitOfLevel(PROGRAM_NAME);
 			await expect(unitPage).toHaveURL(

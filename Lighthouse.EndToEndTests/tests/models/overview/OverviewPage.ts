@@ -354,6 +354,12 @@ export class OverviewPage {
 		return new PortfolioEditPage(this.page);
 	}
 
+	/** Starts creating a unit in the table of one level; the wizard is the one every upper level shares. */
+	async addNewUnitOfLevel(levelTitle: string): Promise<AddPortfolioWizard> {
+		await this.addButtonOfLevel(levelTitle).click();
+		return new AddPortfolioWizard(this.page);
+	}
+
 	async addNewPortfolio(): Promise<AddPortfolioWizard> {
 		await this.page
 			.getByRole("button", { name: "Add Portfolio" })

@@ -85,7 +85,7 @@ const ModifyUpperUnitSettings: React.FC<ModifyUpperUnitSettingsProps> = ({
 		disableSave === undefined ? canUpdatePortfolioData : !disableSave;
 	const { unitService } = useContext(ApiServiceContext);
 	const { getTerm } = useTerminology();
-	const portfolioIdRef = useRef(0);
+	const unitIdRef = useRef(0);
 	const {
 		settingsLoaded: parentSourcesLoaded,
 		settingsSaved: parentSourcesSaved,
@@ -99,8 +99,8 @@ const ModifyUpperUnitSettings: React.FC<ModifyUpperUnitSettingsProps> = ({
 
 	const refreshDependentData = useCallback(async () => {
 		await loadTeams();
-		if (portfolioIdRef.current > 0) {
-			await unitService.refreshUnit(level, portfolioIdRef.current);
+		if (unitIdRef.current > 0) {
+			await unitService.refreshUnit(level, unitIdRef.current);
 		}
 	}, [loadTeams, unitService, level]);
 
@@ -161,7 +161,7 @@ const ModifyUpperUnitSettings: React.FC<ModifyUpperUnitSettingsProps> = ({
 		readsParentSources: parentSourcesAreOffered,
 	});
 
-	portfolioIdRef.current = projectSettings?.id ?? 0;
+	unitIdRef.current = projectSettings?.id ?? 0;
 
 	const stateMappingErrors = useMemo(() => {
 		if (!projectSettings) return [];

@@ -87,6 +87,14 @@ export abstract class BaseSettingsPage<T> {
 		}
 	}
 
+	/** The names of the types the types section offers, ticked or not. */
+	async offeredWorkItemTypes(): Promise<string[]> {
+		await expect(
+			this.workItemTypesSection.getByRole("checkbox").first(),
+		).toBeVisible();
+		return this.workItemTypesSection.locator("label").allTextContents();
+	}
+
 	workItemTypeCheckbox(workItemType: string): Locator {
 		return this.workItemTypesSection.getByRole("checkbox", {
 			name: workItemType,
