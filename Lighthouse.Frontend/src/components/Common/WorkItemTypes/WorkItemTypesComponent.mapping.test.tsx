@@ -5,6 +5,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { IBoardInformation } from "../../../models/Boards/BoardInformation";
 import type { IConnectionMapping } from "../../../models/Mapping/ConnectionMapping";
+import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { ITerminology } from "../../../models/Terminology";
 import {
 	type IWorkTrackingSystemConnection,
@@ -294,7 +295,7 @@ const ASquadsTypes = ({
 				onRemove(type);
 				setTypes((current) => current.filter((t) => t !== type));
 			}}
-			isForTeam={true}
+			level={TEAM_LEVEL}
 			connectionId={connectionId}
 		/>
 	);
@@ -412,6 +413,7 @@ const theInitiativeSettingsOn = (
 	renderInTheApp(
 		{},
 		<ModifyUpperUnitSettings
+			level={PORTFOLIO_LEVEL}
 			title="Initiative settings"
 			getWorkTrackingSystems={() => Promise.resolve(connections)}
 			getProjectSettings={() => Promise.resolve(aSavedInitiative())}
@@ -673,19 +675,19 @@ describe("Load from board ticks only the types the connection maps", () => {
 	it.each([
 		{
 			whose: "a Squad's",
-			settingsContext: "team" as const,
+			level: TEAM_LEVEL,
 			settings: aSavedSquad(),
 			mapped: "Story",
 		},
 		{
 			whose: "an Initiative's",
-			settingsContext: "portfolio" as const,
+			level: PORTFOLIO_LEVEL,
 			settings: aSavedInitiative(),
 			mapped: "Epic",
 		},
 	])(
 		"in $whose settings, leaves only the mapped board type ticked and names the one that is not mapped",
-		async ({ settingsContext, settings, mapped }) => {
+		async ({ level, settings, mapped }) => {
 			const onSettingsChange = vi.fn();
 			renderInTheApp(
 				{ board: aBoardAnswering([mapped, "Sub-task"]) },
@@ -698,7 +700,7 @@ describe("Load from board ticks only the types the connection maps", () => {
 					]}
 					selectedWorkTrackingSystem={northwindJira()}
 					showWorkTrackingSystemSelection={true}
-					settingsContext={settingsContext}
+					level={level}
 				/>,
 			);
 			const user = userEvent.setup();

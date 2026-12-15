@@ -624,6 +624,30 @@ Extend
 reads settings of the unit's level
 ```
 
+Lighthouse\.Frontend\/src\/pages\/Common\/Reports\/print\/reportPrintRoutes\.tsx
+
+Extend
+
+```text
+removes a two-level assumption
+```
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Refresh\/RefreshSettingUpdater\.tsx
+
+Extend
+
+```text
+removes a two-level assumption
+```
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/UpgradeNotesBox\.tsx
+
+Extend
+
+```text
+removes a two-level assumption
+```
+
 Lighthouse\.Frontend\/src\/pages\/Units\/Edit\/UnitCreate\.upperLevel\.test\.tsx
 
 #### Verification
@@ -649,15 +673,15 @@ None.
 #### Public oracle
 
 ```text
-Render UnitCreate at /levels/3/units/new through the frontend's API provider seam with a connection that maps type Initiatives only on level 3 and Epic on level 2; pick the board that holds Initiatives
+Render UnitCreate at /levels/3/units/new, EditUpperUnit at /levels/3/units/:id/edit, and the unit settings of a level 3 unit, through the frontend's API provider seam with a connection that maps Initiatives only on level 3 and Epic on level 2; on create pick the board that holds Initiatives
 ```
 
 ```text
-The Work Item Types box offers Initiatives, says the types come from the level 3 unit term, shows no 'Pick at least one type' and no 'Initiatives is not mapped'; Save creates the unit with Initiatives on level 3
+In all three the Work Item Types box offers Initiatives and says the types come from the level 3 unit term, with no 'Pick at least one type' and no 'Initiatives is not mapped'; Save on create makes the unit with Initiatives on level 3
 ```
 
 ```text
-A form pinned to the level above the Teams offers only Epic and reports Initiatives unmapped
+A form pinned to the level above the Teams offers only Epic or reports Initiatives unmapped, on any of the three
 ```
 
 ##### Promises
@@ -696,6 +720,18 @@ Observation of the form: the Work Item Types box on /levels/3/units/new lists th
 
 ```text
 Law (Finite, example per level): for a connection mapping with distinct types on level 1, 2 and 3, a form on level L offers exactly the types of level L, for L in 1, 2, 3. A broad property is not warranted: level is a small closed domain and a table of three levels with disjoint types falsifies a pinned level.
+```
+
+```text
+Allowlist of PORTFOLIO_LEVEL places tied to the level right above the Teams or to legacy routes and usage-data keys (the enforcement test lists exactly these, each with its reason): src/App.tsx (legacy /portfolios route); src/models/Units/unitAddress.ts (levelOfCollection for the legacy portfolios collection); src/hooks/useUnitLists.ts (usePortfoliosQuery: the level whose items hold each Team's work, read by license counts and API-key scopes); src/components/Common/OnboardingStepper/OnboardingStepper.tsx (the first onboarding step that adds the level above the Teams); src/pages/Overview/OverviewDashboard.tsx (the fallback used only while the levels are not read yet); src/services/UsageData/usageDataFeaturesHeld.ts and src/services/UsageData/usageDataRouteKeys.ts (usage-data keys named Portfolio for the level 2 route and the legacy route). Excluded and fixed in S1 instead: reportPrintRoutes.tsx, RefreshSettingUpdater.tsx, UpgradeNotesBox.tsx, plus the files the slice already targets.
+```
+
+```text
+Two-level assumptions found by reading the other uses: reportPrintRoutes.tsx sends every level but 2 to the home page, so its print route takes any upper level (isUpperLevel) and keeps kind portfolio; RefreshSettingUpdater.tsx names a level's term from a two-entry table, so it reads the level's own words (useLevelWords); UpgradeNotesBox.tsx builds the settings path from a two-entry table, so a unit on level 3 got /undefined/..., and it builds it with unitAddress(level, id, 'settings') instead. S2 later changes only that file's heading.
+```
+
+```text
+Edit form and settings (all one law): the oracle file also observes the EDIT page (EditUpperUnit at /levels/3/units/:id/edit) and the unit settings (ModifyUpperUnitSettings on level 3) offering level 3's types, one row each beside the create row.
 ```
 
 ##### Constraints
@@ -872,6 +908,36 @@ Extend
 
 ```text
 Reads the unit's level settings.
+```
+
+reportPrintRoutes
+
+Lighthouse\.Frontend\/src\/pages\/Common\/Reports\/print\/reportPrintRoutes\.tsx\:107
+
+Extend
+
+```text
+Sole owner of the print route by level.
+```
+
+RefreshSettingUpdater
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Refresh\/RefreshSettingUpdater\.tsx\:18
+
+Extend
+
+```text
+Sole owner of the per-level freshness rows; reuses useLevelWords.
+```
+
+UpgradeNotesBox
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/UpgradeNotesBox\.tsx\:39
+
+Extend
+
+```text
+Owns the settings path of a note; reuses unitAddress.
 ```
 
 ##### Impact
@@ -1064,6 +1130,36 @@ Changed
 
 ```text
 Created by the rename of EditPortfolio.
+```
+
+page
+
+Lighthouse\.Frontend\/src\/pages\/Common\/Reports\/print\/reportPrintRoutes\.tsx\:107
+
+Changed
+
+```text
+Any upper level opens its print route.
+```
+
+page
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Refresh\/RefreshSettingUpdater\.tsx\:13
+
+Changed
+
+```text
+Term of every level from its words.
+```
+
+component
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/UpgradeNotesBox\.tsx\:34
+
+Changed
+
+```text
+Settings path of a unit on any level.
 ```
 
 ##### Agreement

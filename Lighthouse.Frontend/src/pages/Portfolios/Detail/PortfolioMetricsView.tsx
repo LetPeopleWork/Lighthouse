@@ -1,6 +1,5 @@
 import type React from "react";
 import { useCallback, useContext } from "react";
-import { PORTFOLIO_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { IPortfolio } from "../../../models/Portfolio/Portfolio";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
@@ -10,17 +9,19 @@ import { useOwnerMetricsSettings } from "../../Common/MetricsView/useOwnerMetric
 
 interface PortfolioMetricsViewProps {
 	portfolio: IPortfolio;
+	/** The level of the unit whose settings the metrics read. */
+	level: number;
 }
 
 const PortfolioMetricsView: React.FC<PortfolioMetricsViewProps> = ({
 	portfolio,
+	level,
 }) => {
 	const { portfolioMetricsService, unitService } =
 		useContext(ApiServiceContext);
 	const getPortfolioSettings = useCallback(
-		(portfolioId: number) =>
-			unitService.getUnitSettings(PORTFOLIO_LEVEL, portfolioId),
-		[unitService],
+		(portfolioId: number) => unitService.getUnitSettings(level, portfolioId),
+		[unitService, level],
 	);
 	const {
 		doingStates,

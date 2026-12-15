@@ -3,7 +3,7 @@ import { useMappedTypesLoader } from "../../../hooks/useConnectionMapping";
 import { useCreateWizard } from "../../../hooks/useCreateWizard";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { getDefaultPortfolioSchema } from "../../../models/Common/DataRetrievalSchemaDefaults";
-import { PORTFOLIO_LEVEL } from "../../../models/Mapping/UnitLevel";
+import type { UpperLevelOfList } from "../../../models/Mapping/UnitLevel";
 import {
 	DEFAULT_PERCENTILE_HISTORY_DAYS,
 	type IPortfolioSettings,
@@ -12,6 +12,8 @@ import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking
 import CreateWizardShell from "./CreateWizardShell";
 
 interface CreateUpperUnitWizardProps {
+	/** The level of the unit the wizard creates. */
+	level: UpperLevelOfList;
 	getConnections: () => Promise<IWorkTrackingSystemConnection[]>;
 	validatePortfolioSettings: (settings: IPortfolioSettings) => Promise<boolean>;
 	savePortfolioSettings: (settings: IPortfolioSettings) => Promise<void>;
@@ -19,12 +21,13 @@ interface CreateUpperUnitWizardProps {
 }
 
 const CreateUpperUnitWizard: React.FC<CreateUpperUnitWizardProps> = ({
+	level,
 	getConnections,
 	validatePortfolioSettings,
 	savePortfolioSettings,
 	onCancel,
 }) => {
-	const mappedTypesOn = useMappedTypesLoader(PORTFOLIO_LEVEL);
+	const mappedTypesOn = useMappedTypesLoader(level);
 	const wizard = useCreateWizard<IPortfolioSettings>({
 		entityType: "portfolio",
 		defaultName: "New Portfolio",
@@ -81,7 +84,7 @@ const CreateUpperUnitWizard: React.FC<CreateUpperUnitWizardProps> = ({
 			}}
 			entityLabel="portfolio"
 			nameLabel="Portfolio Name"
-			isForTeam={false}
+			level={level}
 			onSelectConnection={wizard.selectConnection}
 			trackerKind={wizard.selectedConnection?.workTrackingSystem}
 			onSetActiveWizard={wizard.setActiveWizard}

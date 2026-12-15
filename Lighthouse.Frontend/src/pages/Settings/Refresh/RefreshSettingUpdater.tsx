@@ -3,17 +3,10 @@ import Typography from "@mui/material/Typography";
 import type React from "react";
 import { useContext, useEffect, useState } from "react";
 import LoadingAnimation from "../../../components/Common/LoadingAnimation/LoadingAnimation";
+import { useLevelWords } from "../../../hooks/useLevelWords";
 import type { ILevelDataFreshness } from "../../../models/AppSettings/DataFreshness";
-import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import { useTerminology } from "../../../services/TerminologyContext";
 import LevelFreshnessRow from "./LevelFreshnessRow";
-
-const PLURAL_TERM_OF_LEVEL: Record<number, string> = {
-	[TEAM_LEVEL]: TERMINOLOGY_KEYS.TEAMS,
-	[PORTFOLIO_LEVEL]: TERMINOLOGY_KEYS.PORTFOLIOS,
-};
 
 const RefreshSettingUpdater: React.FC = () => {
 	const [levels, setLevels] = useState<ILevelDataFreshness[]>([]);
@@ -21,7 +14,7 @@ const RefreshSettingUpdater: React.FC = () => {
 	const [hasError, setHasError] = useState<boolean>(false);
 
 	const { settingsService } = useContext(ApiServiceContext);
-	const { getTerm } = useTerminology();
+	const wordsOf = useLevelWords();
 
 	useEffect(() => {
 		const fetchData = async () => {
@@ -56,7 +49,7 @@ const RefreshSettingUpdater: React.FC = () => {
 		}
 	};
 
-	const nameOf = (levelId: number) => getTerm(PLURAL_TERM_OF_LEVEL[levelId]);
+	const nameOf = (levelId: number) => wordsOf(levelId).unitPlural;
 
 	return (
 		<LoadingAnimation isLoading={isLoading} hasError={hasError}>

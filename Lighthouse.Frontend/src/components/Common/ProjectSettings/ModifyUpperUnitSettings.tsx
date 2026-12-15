@@ -14,7 +14,7 @@ import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { useModifySettings } from "../../../hooks/useModifySettings";
 import type { IBaseSettings } from "../../../models/Common/BaseSettings";
 import { getDefaultPortfolioSchema } from "../../../models/Common/DataRetrievalSchemaDefaults";
-import { PORTFOLIO_LEVEL } from "../../../models/Mapping/UnitLevel";
+import type { UpperLevelOfList } from "../../../models/Mapping/UnitLevel";
 import type { IPortfolioSettings } from "../../../models/Portfolio/PortfolioSettings";
 import type { ITeam } from "../../../models/Team/Team";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
@@ -47,6 +47,8 @@ import { portfolioAutoSaveBlockers } from "./portfolioAutoSaveBlockers";
 import { useDefaultFeatureSizingSavedReporter } from "./useDefaultFeatureSizingSavedReporter";
 
 interface ModifyUpperUnitSettingsProps {
+	/** The level of the unit whose settings these are. */
+	level: UpperLevelOfList;
 	title: string;
 	getWorkTrackingSystems: () => Promise<IWorkTrackingSystemConnection[]>;
 	getProjectSettings: () => Promise<IPortfolioSettings>;
@@ -65,6 +67,7 @@ interface ModifyUpperUnitSettingsProps {
 }
 
 const ModifyUpperUnitSettings: React.FC<ModifyUpperUnitSettingsProps> = ({
+	level,
 	title,
 	getWorkTrackingSystems,
 	getProjectSettings,
@@ -97,11 +100,11 @@ const ModifyUpperUnitSettings: React.FC<ModifyUpperUnitSettingsProps> = ({
 	const refreshDependentData = useCallback(async () => {
 		await loadTeams();
 		if (portfolioIdRef.current > 0) {
-			await unitService.refreshUnit(PORTFOLIO_LEVEL, portfolioIdRef.current);
+			await unitService.refreshUnit(level, portfolioIdRef.current);
 		}
-	}, [loadTeams, unitService]);
+	}, [loadTeams, unitService, level]);
 
-	const mappedTypesOn = useMappedTypesLoader(PORTFOLIO_LEVEL);
+	const mappedTypesOn = useMappedTypesLoader(level);
 
 	const {
 		loading,
@@ -190,14 +193,14 @@ const ModifyUpperUnitSettings: React.FC<ModifyUpperUnitSettingsProps> = ({
 							selectedWorkTrackingSystem={selectedWorkTrackingSystem}
 							onWorkTrackingSystemChange={onWtsChange}
 							showWorkTrackingSystemSelection={!modifyDefaultSettings}
-							settingsContext="portfolio"
+							level={level}
 						/>
 
 						<WorkItemTypesComponent
 							workItemTypes={projectSettings.workItemTypes || []}
 							onAddWorkItemType={workItemTypeHandlers.onAdd}
 							onRemoveWorkItemType={workItemTypeHandlers.onRemove}
-							isForTeam={false}
+							level={level}
 							connectionId={selectedWorkTrackingSystem?.id ?? undefined}
 							usesItemTypes={
 								projectSettings.dataRetrievalSchema?.isWorkItemTypesRequired !==
@@ -220,7 +223,7 @@ const ModifyUpperUnitSettings: React.FC<ModifyUpperUnitSettingsProps> = ({
 							onAddDoneState={doneHandlers.onAdd}
 							onRemoveDoneState={doneHandlers.onRemove}
 							onReorderDoneStates={doneHandlers.onReorder}
-							isForTeam={false}
+							level={level}
 							stateMappings={projectSettings.stateMappings || []}
 						/>
 

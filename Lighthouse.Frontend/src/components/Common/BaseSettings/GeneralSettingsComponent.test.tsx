@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { IDataRetrievalSchema } from "../../../models/Common/DataRetrievalSchema";
+import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
@@ -92,6 +93,7 @@ describe("GeneralSettingsComponent", () => {
 	it("renders correctly with provided settings", () => {
 		render(
 			<GeneralSettingsComponent
+				level={TEAM_LEVEL}
 				settings={testSettings}
 				onSettingsChange={mockOnSettingsChange}
 				workTrackingSystems={mockWorkTrackingSystems}
@@ -109,6 +111,7 @@ describe("GeneralSettingsComponent", () => {
 	it("calls onSettingsChange with correct arguments when name changes", () => {
 		render(
 			<GeneralSettingsComponent
+				level={TEAM_LEVEL}
 				settings={testSettings}
 				onSettingsChange={mockOnSettingsChange}
 			/>,
@@ -127,6 +130,7 @@ describe("GeneralSettingsComponent", () => {
 	it("calls onSettingsChange with correct arguments when work item query changes", () => {
 		render(
 			<GeneralSettingsComponent
+				level={TEAM_LEVEL}
 				settings={{
 					...testSettings,
 					dataRetrievalSchema: {
@@ -158,6 +162,7 @@ describe("GeneralSettingsComponent", () => {
 	it("renders with custom title when provided", () => {
 		render(
 			<GeneralSettingsComponent
+				level={TEAM_LEVEL}
 				settings={testSettings}
 				onSettingsChange={mockOnSettingsChange}
 				title="Custom Title"
@@ -170,6 +175,7 @@ describe("GeneralSettingsComponent", () => {
 	it("handles null settings gracefully", () => {
 		render(
 			<GeneralSettingsComponent
+				level={TEAM_LEVEL}
 				settings={null}
 				onSettingsChange={mockOnSettingsChange}
 			/>,
@@ -203,6 +209,7 @@ describe("GeneralSettingsComponent", () => {
 				<ApiServiceContext.Provider value={mockApiContext}>
 					<TerminologyProvider>
 						<GeneralSettingsComponent
+							level={TEAM_LEVEL}
 							settings={testSettings}
 							onSettingsChange={mockOnSettingsChange}
 							workTrackingSystems={mockWorkTrackingSystems}
@@ -248,6 +255,7 @@ describe("GeneralSettingsComponent", () => {
 				<ApiServiceContext.Provider value={mockApiContext}>
 					<TerminologyProvider>
 						<GeneralSettingsComponent
+							level={TEAM_LEVEL}
 							settings={testSettings}
 							onSettingsChange={mockOnSettingsChange}
 							workTrackingSystems={mockWorkTrackingSystems}
@@ -301,6 +309,7 @@ describe("GeneralSettingsComponent", () => {
 				<ApiServiceContext.Provider value={mockApiContext}>
 					<TerminologyProvider>
 						<GeneralSettingsComponent
+							level={TEAM_LEVEL}
 							settings={testSettings}
 							onSettingsChange={mockOnSettingsChange}
 							workTrackingSystems={mockWorkTrackingSystems}
@@ -365,6 +374,7 @@ describe("GeneralSettingsComponent", () => {
 				<ApiServiceContext.Provider value={mockApiContext}>
 					<TerminologyProvider>
 						<GeneralSettingsComponent
+							level={TEAM_LEVEL}
 							settings={testSettings}
 							onSettingsChange={mockOnSettingsChange}
 							workTrackingSystems={[...mockWorkTrackingSystems, csvSystem]}
@@ -410,6 +420,7 @@ describe("GeneralSettingsComponent", () => {
 					<ApiServiceContext.Provider value={mockApiContext}>
 						<TerminologyProvider>
 							<GeneralSettingsComponent
+								level={TEAM_LEVEL}
 								settings={testSettings}
 								onSettingsChange={mockOnSettingsChange}
 								workTrackingSystems={mockWorkTrackingSystems}
@@ -469,6 +480,7 @@ describe("GeneralSettingsComponent", () => {
 					<ApiServiceContext.Provider value={mockApiContext}>
 						<TerminologyProvider>
 							<GeneralSettingsComponent
+								level={TEAM_LEVEL}
 								settings={testSettings}
 								onSettingsChange={mockOnSettingsChange}
 								workTrackingSystems={[csvSystem]}
@@ -530,6 +542,7 @@ describe("GeneralSettingsComponent", () => {
 					<ApiServiceContext.Provider value={mockApiContext}>
 						<TerminologyProvider>
 							<GeneralSettingsComponent
+								level={TEAM_LEVEL}
 								settings={testSettings}
 								onSettingsChange={mockOnSettingsChange}
 								workTrackingSystems={[csvSystem]}
@@ -585,6 +598,7 @@ describe("GeneralSettingsComponent", () => {
 					<ApiServiceContext.Provider value={mockApiContext}>
 						<TerminologyProvider>
 							<GeneralSettingsComponent
+								level={TEAM_LEVEL}
 								settings={testSettings}
 								onSettingsChange={mockOnSettingsChange}
 								workTrackingSystems={mockWorkTrackingSystems}
@@ -634,6 +648,7 @@ describe("GeneralSettingsComponent", () => {
 					<ApiServiceContext.Provider value={mockApiContext}>
 						<TerminologyProvider>
 							<GeneralSettingsComponent
+								level={TEAM_LEVEL}
 								settings={testSettings}
 								onSettingsChange={mockOnSettingsChange}
 								workTrackingSystems={mockWorkTrackingSystems}
@@ -697,6 +712,7 @@ describe("GeneralSettingsComponent", () => {
 					<ApiServiceContext.Provider value={mockApiContext}>
 						<TerminologyProvider>
 							<GeneralSettingsComponent
+								level={TEAM_LEVEL}
 								settings={testSettings}
 								onSettingsChange={mockOnSettingsChange}
 								workTrackingSystems={[csvSystem]}
@@ -760,6 +776,7 @@ describe("GeneralSettingsComponent", () => {
 					<ApiServiceContext.Provider value={mockApiContext}>
 						<TerminologyProvider>
 							<GeneralSettingsComponent
+								level={TEAM_LEVEL}
 								settings={testSettings}
 								onSettingsChange={mockOnSettingsChange}
 								workTrackingSystems={[csvSystem]}
@@ -834,6 +851,7 @@ describe("GeneralSettingsComponent", () => {
 					<ApiServiceContext.Provider value={mockApiContext}>
 						<TerminologyProvider>
 							<GeneralSettingsComponent
+								level={TEAM_LEVEL}
 								settings={settingsWithData}
 								onSettingsChange={mockOnSettingsChange}
 								workTrackingSystems={[csvSystem]}
@@ -933,6 +951,7 @@ describe("GeneralSettingsComponent", () => {
 
 			render(
 				<GeneralSettingsComponent
+					level={TEAM_LEVEL}
 					settings={settingsWithNoneSchema}
 					onSettingsChange={mockOnSettingsChange}
 					workTrackingSystems={[linearTeamSystem]}
@@ -962,6 +981,7 @@ describe("GeneralSettingsComponent", () => {
 
 			render(
 				<GeneralSettingsComponent
+					level={TEAM_LEVEL}
 					settings={settingsWithWizardSchema}
 					onSettingsChange={mockOnSettingsChange}
 					workTrackingSystems={[linearTeamSystem]}
@@ -990,6 +1010,7 @@ describe("GeneralSettingsComponent", () => {
 
 			render(
 				<GeneralSettingsComponent
+					level={TEAM_LEVEL}
 					settings={settingsWithSchema}
 					onSettingsChange={mockOnSettingsChange}
 					workTrackingSystems={[linearTeamSystem]}
@@ -1005,6 +1026,7 @@ describe("GeneralSettingsComponent", () => {
 
 			render(
 				<GeneralSettingsComponent
+					level={TEAM_LEVEL}
 					settings={settingsWithoutSchema}
 					onSettingsChange={mockOnSettingsChange}
 					workTrackingSystems={[linearTeamSystem]}
@@ -1053,6 +1075,7 @@ describe("GeneralSettingsComponent", () => {
 		it("shows a worked example in the empty field and the guidance beneath it", () => {
 			render(
 				<GeneralSettingsComponent
+					level={TEAM_LEVEL}
 					settings={aServiceNowTeam()}
 					onSettingsChange={mockOnSettingsChange}
 					workTrackingSystems={[serviceNowSystem]}
@@ -1070,6 +1093,7 @@ describe("GeneralSettingsComponent", () => {
 		it("leaves a connector with nothing to explain exactly as it was", () => {
 			const { container } = render(
 				<GeneralSettingsComponent
+					level={TEAM_LEVEL}
 					settings={testSettings}
 					onSettingsChange={mockOnSettingsChange}
 					workTrackingSystems={mockWorkTrackingSystems}
@@ -1098,7 +1122,7 @@ describe("GeneralSettingsComponent", () => {
 					onSettingsChange={mockOnSettingsChange}
 					workTrackingSystems={mockWorkTrackingSystems}
 					selectedWorkTrackingSystem={mockWorkTrackingSystems[0]}
-					settingsContext="team"
+					level={TEAM_LEVEL}
 				/>,
 			);
 
@@ -1116,7 +1140,7 @@ describe("GeneralSettingsComponent", () => {
 					onSettingsChange={mockOnSettingsChange}
 					workTrackingSystems={mockWorkTrackingSystems}
 					selectedWorkTrackingSystem={mockWorkTrackingSystems[0]}
-					settingsContext="team"
+					level={TEAM_LEVEL}
 				/>,
 			);
 
@@ -1139,7 +1163,7 @@ describe("GeneralSettingsComponent", () => {
 
 		const renderTheSettingsOf = (
 			authenticationMethodKey: string,
-			settingsContext: "team" | "portfolio",
+			level: number,
 		) => {
 			const getBoards = vi.fn().mockResolvedValue([]);
 
@@ -1156,7 +1180,7 @@ describe("GeneralSettingsComponent", () => {
 						selectedWorkTrackingSystem={aJiraConnectionSigningInWith(
 							authenticationMethodKey,
 						)}
-						settingsContext={settingsContext}
+						level={level}
 					/>
 				</ApiServiceContext.Provider>,
 			);
@@ -1169,18 +1193,15 @@ describe("GeneralSettingsComponent", () => {
 		});
 
 		it.each([
-			["jira.scopedtoken", "team"],
-			["jira.scopedtoken", "portfolio"],
-			["jira.oauth", "team"],
-			["jira.oauth", "portfolio"],
+			["jira.scopedtoken", TEAM_LEVEL],
+			["jira.scopedtoken", PORTFOLIO_LEVEL],
+			["jira.oauth", TEAM_LEVEL],
+			["jira.oauth", PORTFOLIO_LEVEL],
 		] as const)(
-			"shows the picker disabled and says why for %s on %s settings",
-			async (authenticationMethodKey, settingsContext) => {
+			"shows the picker disabled and says why for %s on level %s settings",
+			async (authenticationMethodKey, level) => {
 				const user = userEvent.setup();
-				const getBoards = renderTheSettingsOf(
-					authenticationMethodKey,
-					settingsContext,
-				);
+				const getBoards = renderTheSettingsOf(authenticationMethodKey, level);
 
 				const picker = screen.getByRole("button", {
 					name: "Select Jira Board",
@@ -1201,7 +1222,10 @@ describe("GeneralSettingsComponent", () => {
 		it.each(["jira.cloud", "jira.datacenter"])(
 			"leaves the picker usable for %s",
 			async (authenticationMethodKey) => {
-				const getBoards = renderTheSettingsOf(authenticationMethodKey, "team");
+				const getBoards = renderTheSettingsOf(
+					authenticationMethodKey,
+					TEAM_LEVEL,
+				);
 
 				await userEvent.click(
 					screen.getByRole("button", { name: "Select Jira Board" }),
@@ -1234,6 +1258,7 @@ describe("GeneralSettingsComponent", () => {
 		const renderQueryField = (settings = aTeamWithAFreetextQuery()) =>
 			render(
 				<GeneralSettingsComponent
+					level={TEAM_LEVEL}
 					settings={settings}
 					onSettingsChange={mockOnSettingsChange}
 					workTrackingSystems={mockWorkTrackingSystems}
@@ -1333,6 +1358,7 @@ describe("GeneralSettingsComponent", () => {
 
 			view.rerender(
 				<GeneralSettingsComponent
+					level={TEAM_LEVEL}
 					settings={{
 						...aTeamWithAFreetextQuery(),
 						dataRetrievalValue: "project = OTHER",
@@ -1376,6 +1402,7 @@ describe("GeneralSettingsComponent", () => {
 					>
 						<TerminologyProvider>
 							<GeneralSettingsComponent
+								level={TEAM_LEVEL}
 								settings={aTeamWithAFreetextQuery()}
 								onSettingsChange={mockOnSettingsChange}
 								workTrackingSystems={[csvSystem]}

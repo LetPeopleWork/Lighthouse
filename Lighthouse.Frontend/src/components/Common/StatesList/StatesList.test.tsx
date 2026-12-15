@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { actAndSettle } from "../../../tests/actAndSettle";
 import {
@@ -43,7 +44,7 @@ describe("StatesList", () => {
 		suggestionService: mockSuggestionService,
 	});
 
-	const renderWithContext = (isForTeam = true) => {
+	const renderWithContext = (level: number = TEAM_LEVEL) => {
 		return render(
 			<ApiServiceContext.Provider value={mockApiContext}>
 				<StatesList
@@ -56,7 +57,7 @@ describe("StatesList", () => {
 					doneStates={doneStates}
 					onAddDoneState={mockOnAddDoneState}
 					onRemoveDoneState={mockOnRemoveDoneState}
-					isForTeam={isForTeam}
+					level={level}
 				/>
 			</ApiServiceContext.Provider>,
 		);
@@ -91,18 +92,18 @@ describe("StatesList", () => {
 		}
 	});
 
-	it("fetches team states when isForTeam is true", async () => {
+	it("fetches team states on the Team level", async () => {
 		await actAndSettle(() => {
-			renderWithContext(true);
+			renderWithContext(TEAM_LEVEL);
 		});
 
 		expect(mockSuggestionService.getStatesForTeams).toHaveBeenCalledTimes(1);
 		expect(mockSuggestionService.getStatesForProjects).not.toHaveBeenCalled();
 	});
 
-	it("fetches project states when isForTeam is false", async () => {
+	it("fetches project states on a level above the Teams", async () => {
 		await actAndSettle(() => {
-			renderWithContext(false);
+			renderWithContext(PORTFOLIO_LEVEL);
 		});
 
 		expect(mockSuggestionService.getStatesForProjects).toHaveBeenCalledTimes(1);
@@ -111,7 +112,7 @@ describe("StatesList", () => {
 
 	it("provides appropriate suggestions from the API data", async () => {
 		await actAndSettle(() => {
-			renderWithContext(true);
+			renderWithContext(TEAM_LEVEL);
 		});
 
 		// Check if we can find a way to test the suggestions properly in future tests
@@ -258,7 +259,7 @@ describe("StatesList", () => {
 
 	it("correctly filters out already selected states from suggestions", async () => {
 		await actAndSettle(() => {
-			renderWithContext(true);
+			renderWithContext(TEAM_LEVEL);
 		});
 
 		expect(mockSuggestionService.getStatesForTeams).toHaveBeenCalledTimes(1);
@@ -285,7 +286,7 @@ describe("StatesList", () => {
 						onAddDoneState={mockOnAddDoneState}
 						onRemoveDoneState={mockOnRemoveDoneState}
 						onReorderDoneStates={mockOnReorderDoneStates}
-						isForTeam={true}
+						level={TEAM_LEVEL}
 					/>
 				</ApiServiceContext.Provider>,
 			);

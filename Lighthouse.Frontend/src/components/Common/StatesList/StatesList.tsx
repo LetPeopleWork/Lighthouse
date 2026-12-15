@@ -4,6 +4,7 @@ import type React from "react";
 import { useContext, useEffect, useMemo, useState } from "react";
 import type { IStateMapping } from "../../../models/Common/StateMapping";
 import type { StatesCollection } from "../../../models/StatesCollection";
+import { isUpperLevel } from "../../../models/Units/unitAddress";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import {
 	displayNameOf,
@@ -30,7 +31,8 @@ interface StatesListComponentProps {
 	onRemoveDoneState: (type: string) => void;
 	onReorderDoneStates?: (newOrder: string[]) => void;
 
-	isForTeam?: boolean;
+	/** The level of the unit the form edits; the Teams and the upper units suggest different states. */
+	level: number;
 	/** The lists above hold raw states; the mappings only group them on display. */
 	stateMappings?: IStateMapping[];
 }
@@ -87,7 +89,7 @@ const StatesList: React.FC<StatesListComponentProps> = ({
 	onAddDoneState,
 	onRemoveDoneState,
 	onReorderDoneStates,
-	isForTeam = true,
+	level,
 	stateMappings = NO_MAPPINGS,
 }) => {
 	const [statesSuggestions, setStatesSuggestions] =
@@ -100,10 +102,10 @@ const StatesList: React.FC<StatesListComponentProps> = ({
 			setIsLoading(true);
 			try {
 				let availableStates: StatesCollection;
-				if (isForTeam) {
-					availableStates = await suggestionService.getStatesForTeams();
-				} else {
+				if (isUpperLevel(level)) {
 					availableStates = await suggestionService.getStatesForProjects();
+				} else {
+					availableStates = await suggestionService.getStatesForTeams();
 				}
 				setStatesSuggestions(availableStates);
 			} catch (error) {
@@ -116,7 +118,7 @@ const StatesList: React.FC<StatesListComponentProps> = ({
 		fetchStates().catch((error) => {
 			console.error("Failed to fetch states:", error);
 		});
-	}, [suggestionService, isForTeam]);
+	}, [suggestionService, level]);
 
 	const mappingTooltips = useMemo(
 		() => mappingTooltipsFor(stateMappings),

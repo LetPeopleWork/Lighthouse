@@ -481,7 +481,10 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 								)}
 
 								{activeView === "metrics" && portfolio && (
-									<PortfolioMetricsView portfolio={portfolio} />
+									<PortfolioMetricsView
+										portfolio={portfolio}
+										level={unitLevel}
+									/>
 								)}
 
 								{activeView === "reports" &&
@@ -499,6 +502,7 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 
 								{activeView === "settings" && portfolio && (
 									<ModifyUpperUnitSettings
+										level={unitLevel}
 										title="Edit Portfolio"
 										getWorkTrackingSystems={() =>
 											workTrackingSystemService.getConnectionSummaries()

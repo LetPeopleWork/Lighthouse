@@ -129,6 +129,6 @@ describe("UpgradeNotesBox", () => {
 
 		expect(
 			await screen.findByRole("link", { name: "Open settings" }),
-		).toHaveAttribute("href", "/portfolios/12/settings");
+		).toHaveAttribute("href", "/levels/2/units/12/settings");
 	});
 });

@@ -165,7 +165,7 @@ const ModifyTeamSettings: React.FC<ModifyTeamSettingsProps> = ({
 							selectedWorkTrackingSystem={selectedWorkTrackingSystem}
 							onWorkTrackingSystemChange={onWtsChange}
 							showWorkTrackingSystemSelection={!modifyDefaultSettings}
-							settingsContext="team"
+							level={TEAM_LEVEL}
 						/>
 
 						<ForecastSettingsComponent
@@ -179,7 +179,7 @@ const ModifyTeamSettings: React.FC<ModifyTeamSettingsProps> = ({
 							workItemTypes={teamSettings.workItemTypes || []}
 							onAddWorkItemType={workItemTypeHandlers.onAdd}
 							onRemoveWorkItemType={workItemTypeHandlers.onRemove}
-							isForTeam={true}
+							level={TEAM_LEVEL}
 							connectionId={selectedWorkTrackingSystem?.id ?? undefined}
 							usesItemTypes={
 								teamSettings.dataRetrievalSchema?.isWorkItemTypesRequired !==
@@ -202,7 +202,7 @@ const ModifyTeamSettings: React.FC<ModifyTeamSettingsProps> = ({
 							onAddDoneState={doneHandlers.onAdd}
 							onRemoveDoneState={doneHandlers.onRemove}
 							onReorderDoneStates={doneHandlers.onReorder}
-							isForTeam={true}
+							level={TEAM_LEVEL}
 							stateMappings={teamSettings.stateMappings || []}
 						/>
 

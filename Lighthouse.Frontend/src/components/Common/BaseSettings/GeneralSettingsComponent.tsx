@@ -21,8 +21,8 @@ import {
 	notMappedSentence,
 	partitionBoardTypes,
 } from "../../../models/Mapping/mappedTypes";
-import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
+import { isUpperLevel } from "../../../models/Units/unitAddress";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { fireAndForget } from "../../../utils/fireAndForget";
@@ -39,7 +39,8 @@ interface GeneralSettingsComponentProps<T extends IBaseSettings> {
 	selectedWorkTrackingSystem?: IWorkTrackingSystemConnection | null;
 	onWorkTrackingSystemChange?: (event: SelectChangeEvent<string>) => void;
 	showWorkTrackingSystemSelection?: boolean;
-	settingsContext?: SettingsContext;
+	/** The level of the unit the form edits. */
+	level: number;
 }
 
 const GeneralSettingsComponent = <T extends IBaseSettings>({
@@ -50,16 +51,17 @@ const GeneralSettingsComponent = <T extends IBaseSettings>({
 	selectedWorkTrackingSystem = null,
 	onWorkTrackingSystemChange = () => {},
 	showWorkTrackingSystemSelection = false,
-	settingsContext,
+	level,
 }: GeneralSettingsComponentProps<T>) => {
 	const [activeWizard, setActiveWizard] = useState<IDataRetrievalWizard | null>(
 		null,
 	);
 	const { getTerm } = useTerminology();
 	const { isSystemAdmin } = useRbac();
-	const mappedTypesOn = useMappedTypesLoader(
-		settingsContext === "portfolio" ? PORTFOLIO_LEVEL : TEAM_LEVEL,
-	);
+	const mappedTypesOn = useMappedTypesLoader(level);
+	const settingsContext: SettingsContext = isUpperLevel(level)
+		? "portfolio"
+		: "team";
 	const [notMappedTypes, setNotMappedTypes] = useState<string[]>([]);
 	const workTrackingSystemTerm = getTerm(TERMINOLOGY_KEYS.WORK_TRACKING_SYSTEM);
 

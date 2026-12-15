@@ -1,12 +1,14 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { vi } from "vitest";
 import type { ILevelDataFreshness } from "../../../models/AppSettings/DataFreshness";
+import type { ILevel } from "../../../models/Levels/Level";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { ISettingsService } from "../../../services/Api/SettingsService";
 import {
 	createMockApiServiceContext,
 	createMockSettingsService,
 } from "../../../tests/MockApiServiceProvider";
+import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import RefreshSettingUpdater from "./RefreshSettingUpdater";
 
 const { getTerm } = vi.hoisted(() => {
@@ -21,6 +23,19 @@ const { getTerm } = vi.hoisted(() => {
 
 vi.mock("../../../services/TerminologyContext", () => ({
 	useTerminology: () => ({ getTerm }),
+}));
+
+const namedLevels: ILevel[] = [
+	["Squad", "Squads"],
+	["Initiative", "Initiatives"],
+].map(([unitSingular, unitPlural], index) => ({
+	level: index + 1,
+	ordinal: index + 1,
+	unitSingular,
+	unitPlural,
+	itemSingular: "Work Item",
+	itemPlural: "Work Items",
+	unitCount: 1,
 }));
 
 const freshnessOfEachLevel: ILevelDataFreshness[] = [
@@ -47,9 +62,12 @@ const givenSavingFails = (settingsService: ISettingsService) => {
 };
 
 const whenTheRefreshSettingsAreShown = (settingsService: ISettingsService) => {
-	render(
+	renderWithQueryClient(
 		<ApiServiceContext.Provider
-			value={createMockApiServiceContext({ settingsService })}
+			value={createMockApiServiceContext({
+				settingsService,
+				levelService: { getLevels: vi.fn().mockResolvedValue(namedLevels) },
+			})}
 		>
 			<RefreshSettingUpdater />
 		</ApiServiceContext.Provider>,

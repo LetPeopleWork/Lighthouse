@@ -8,6 +8,7 @@ import type {
 	DataRetrievalWizardProps,
 	IDataRetrievalWizard,
 } from "../../../models/DataRetrievalWizard/DataRetrievalWizard";
+import { PORTFOLIO_LEVEL } from "../../../models/Mapping/UnitLevel";
 import {
 	DEFAULT_PERCENTILE_HISTORY_DAYS,
 	type IPortfolioSettings,
@@ -249,6 +250,7 @@ const renderWizard = (options: RenderOptions = {}) => {
 				<ApiServiceContext.Provider value={mockApiServiceContext}>
 					<TerminologyProvider>
 						<CreateUpperUnitWizard
+							level={PORTFOLIO_LEVEL}
 							getConnections={getConnections}
 							validatePortfolioSettings={validatePortfolioSettings}
 							savePortfolioSettings={savePortfolioSettings}

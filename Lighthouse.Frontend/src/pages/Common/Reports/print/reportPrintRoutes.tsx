@@ -2,12 +2,12 @@ import { Box, CircularProgress } from "@mui/material";
 import type React from "react";
 import { lazy, Suspense, useContext, useMemo } from "react";
 import { Navigate, Route, useParams } from "react-router";
-import {
-	PORTFOLIO_LEVEL,
-	TEAM_LEVEL,
-} from "../../../../models/Mapping/UnitLevel";
+import { TEAM_LEVEL } from "../../../../models/Mapping/UnitLevel";
 import type { IReportOwner } from "../../../../models/Reports/Report";
-import { levelOfAddress } from "../../../../models/Units/unitAddress";
+import {
+	isUpperLevel,
+	levelOfAddress,
+} from "../../../../models/Units/unitAddress";
 import { ApiServiceContext } from "../../../../services/Api/ApiServiceContext";
 import { useTerminology } from "../../../../services/TerminologyContext";
 import { browserPrintEffects } from "./browserPrintEffects";
@@ -104,14 +104,14 @@ const PrintRouteOfLevel: React.FC<{ readonly standIns: PrintPageStandIns }> = ({
 }) => {
 	const { level } = useParams<{ level: string }>();
 
-	switch (levelOfAddress(level)) {
-		case TEAM_LEVEL:
-			return <PrintRoute kind="team" standIns={standIns} />;
-		case PORTFOLIO_LEVEL:
-			return <PrintRoute kind="portfolio" standIns={standIns} />;
-		default:
-			return <Navigate to="/" replace />;
+	const levelInAddress = levelOfAddress(level);
+	if (levelInAddress === TEAM_LEVEL) {
+		return <PrintRoute kind="team" standIns={standIns} />;
 	}
+	if (levelInAddress !== undefined && isUpperLevel(levelInAddress)) {
+		return <PrintRoute kind="portfolio" standIns={standIns} />;
+	}
+	return <Navigate to="/" replace />;
 };
 
 const PrintBundleRoute: React.FC<{ readonly standIns: PrintPageStandIns }> = ({

@@ -1,10 +1,115 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F128",
+"L1/F129",
+"L1/F130"
+],
+"still_passes_if": "F231",
+"test": "on level $level, loading the board that holds $type offers $type from the $unit level",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Edit/UnitCreate.upperLevel.test.tsx"
+},
+"expected": "F229",
+"stimulus": "F228",
+"user_result": "F230"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F130"
+],
+"still_passes_if": "F235",
+"test": "saves a level 3 unit with its level 3 type ticked from the board",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Edit/UnitCreate.upperLevel.test.tsx"
+},
+"expected": "F258",
+"stimulus": "F257",
+"user_result": "F234"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F130"
+],
+"still_passes_if": "F262",
+"test": "offers the level 3 types when a level 3 unit is made as a copy of another",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Edit/UnitCreate.upperLevel.test.tsx"
+},
+"expected": "F260",
+"stimulus": "F259",
+"user_result": "F261"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F130"
+],
+"still_passes_if": "F265",
+"test": "offers the level 3 types in the settings of a level 3 unit",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Edit/UnitCreate.upperLevel.test.tsx"
+},
+"expected": "F260",
+"stimulus": "F263",
+"user_result": "F264"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F267",
+"test": "says the types could not be loaded on level 3, and offers no other level's types",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Edit/UnitCreate.upperLevel.test.tsx"
+},
+"expected": "F237",
+"stimulus": "F236",
+"user_result": "F266"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F269",
+"test": "names it only in the places tied to it, and lists no place that no longer names it",
+"test_path": "Lighthouse.Frontend/src/levelNumberPlaces.enforcement.test.ts"
+},
+"expected": "F268",
+"stimulus": "F240",
+"user_result": "F242"
+}
+]
+},
 "counters": {
 "B": 3,
 "C": 3,
 "D": 4,
 "E": 3,
-"F": 227,
+"F": 269,
 "K": 2,
 "L": 4,
 "N": 1,
@@ -274,12 +379,12 @@
 ]
 },
 "public_oracle": {
-"expected": "F75",
-"falsifier": "F76",
+"expected": "F246",
+"falsifier": "F247",
 "promises": [
 "P1"
 ],
-"stimulus": "F74"
+"stimulus": "F245"
 },
 "records": {
 "agreement": [
@@ -336,7 +441,10 @@
 "decisions": [
 "F79",
 "F80",
-"F81"
+"F81",
+"F248",
+"F249",
+"F250"
 ],
 "equality": [
 {
@@ -458,6 +566,24 @@
 "kind": "page",
 "locator": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.tsx:1",
 "reason": "F115"
+},
+{
+"decision": "Changed",
+"kind": "page",
+"locator": "Lighthouse.Frontend/src/pages/Common/Reports/print/reportPrintRoutes.tsx:107",
+"reason": "F254"
+},
+{
+"decision": "Changed",
+"kind": "page",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.tsx:13",
+"reason": "F255"
+},
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.tsx:34",
+"reason": "F256"
 }
 ],
 "laws": [
@@ -587,6 +713,24 @@
 "locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioMetricsView.tsx:22",
 "reason": "F97",
 "symbol": "PortfolioMetricsView"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Common/Reports/print/reportPrintRoutes.tsx:107",
+"reason": "F251",
+"symbol": "reportPrintRoutes"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.tsx:18",
+"reason": "F252",
+"symbol": "RefreshSettingUpdater"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.tsx:39",
+"reason": "F253",
+"symbol": "UpgradeNotesBox"
 }
 ]
 },
@@ -670,6 +814,21 @@
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioMetricsView.tsx",
 "reason": "F73"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Common/Reports/print/reportPrintRoutes.tsx",
+"reason": "F244"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.tsx",
+"reason": "F244"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.tsx",
+"reason": "F244"
 }
 ],
 "verification": [
@@ -1289,10 +1448,46 @@
 "F225": "Observes one pre-upgrade fixture and one upgrade path; does not see other data shapes, other upper units, or whether the box name appears on every screen where issues are listed.",
 "F226": "A new level can be added only through one button placed above the Levels table, and the Levels table lists the top level first and the Teams level last.",
 "F227": "Observes the visible add control and table order in captured screens; does not prove no other add path exists (API, other screens, or direct data edits) and does not see orderings under deeper or unusual hierarchies.",
+"F228": "A System Admin opens the create form of a unit on level 1, 2 or 3 and loads the board that holds the type mapped on that level",
+"F229": "The Work Item Types box offers exactly that level's mapped type, says the types come from that level's unit term, shows no 'Pick at least one type' and reports no type as not mapped",
 "F23": "Sends below 2 while only two levels exist, so the level lands on top either way.",
+"F230": "On a level 3 unit the box offers Initiatives from the level 3 unit term, never the types of the level above the Teams",
+"F231": "A form pinned to the level above the Teams still offers the right type on level 2, so only the level 3 row catches it",
+"F234": "The level 3 unit is saved with its Initiatives",
+"F235": "A form that offers the type but ticks nothing from the board",
+"F236": "The mapping of the connection cannot be read on the level 3 create form",
+"F237": "The box shows its could-not-load look and offers no types",
 "F24": "The separately released client's add-back is untouched.",
+"F240": "The frontend sources are read for any place that names the level right above the Teams",
+"F242": "No upper-unit form or page reads the level above the Teams in place of its own level",
+"F244": "removes a two-level assumption",
+"F245": "Render UnitCreate at /levels/3/units/new, EditUpperUnit at /levels/3/units/:id/edit, and the unit settings of a level 3 unit, through the frontend's API provider seam with a connection that maps Initiatives only on level 3 and Epic on level 2; on create pick the board that holds Initiatives",
+"F246": "In all three the Work Item Types box offers Initiatives and says the types come from the level 3 unit term, with no 'Pick at least one type' and no 'Initiatives is not mapped'; Save on create makes the unit with Initiatives on level 3",
+"F247": "A form pinned to the level above the Teams offers only Epic or reports Initiatives unmapped, on any of the three",
+"F248": "Allowlist of PORTFOLIO_LEVEL places tied to the level right above the Teams or to legacy routes and usage-data keys (the enforcement test lists exactly these, each with its reason): src/App.tsx (legacy /portfolios route); src/models/Units/unitAddress.ts (levelOfCollection for the legacy portfolios collection); src/hooks/useUnitLists.ts (usePortfoliosQuery: the level whose items hold each Team's work, read by license counts and API-key scopes); src/components/Common/OnboardingStepper/OnboardingStepper.tsx (the first onboarding step that adds the level above the Teams); src/pages/Overview/OverviewDashboard.tsx (the fallback used only while the levels are not read yet); src/services/UsageData/usageDataFeaturesHeld.ts and src/services/UsageData/usageDataRouteKeys.ts (usage-data keys named Portfolio for the level 2 route and the legacy route). Excluded and fixed in S1 instead: reportPrintRoutes.tsx, RefreshSettingUpdater.tsx, UpgradeNotesBox.tsx, plus the files the slice already targets.",
+"F249": "Two-level assumptions found by reading the other uses: reportPrintRoutes.tsx sends every level but 2 to the home page, so its print route takes any upper level (isUpperLevel) and keeps kind portfolio; RefreshSettingUpdater.tsx names a level's term from a two-entry table, so it reads the level's own words (useLevelWords); UpgradeNotesBox.tsx builds the settings path from a two-entry table, so a unit on level 3 got /undefined/..., and it builds it with unitAddress(level, id, 'settings') instead. S2 later changes only that file's heading.",
 "F25": "Only the box heading text changes; no field of the wire shape changes.",
+"F250": "Edit form and settings (all one law): the oracle file also observes the EDIT page (EditUpperUnit at /levels/3/units/:id/edit) and the unit settings (ModifyUpperUnitSettings on level 3) offering level 3's types, one row each beside the create row.",
+"F251": "Sole owner of the print route by level.",
+"F252": "Sole owner of the per-level freshness rows; reuses useLevelWords.",
+"F253": "Owns the settings path of a note; reuses unitAddress.",
+"F254": "Any upper level opens its print route.",
+"F255": "Term of every level from its words.",
+"F256": "Settings path of a unit on any level.",
+"F257": "A System Admin loads the board that holds Initiatives on the level 3 create form, sees the box, fills in the states, goes on and presses Create",
+"F258": "The box offers Initiatives from the level 3 unit term before Create, and the unit is created on level 3 with Initiatives ticked",
+"F259": "A System Admin makes a level 3 unit as a copy of another, which opens the edit form of an upper unit",
 "F26": "Schema unchanged.",
+"F260": "The box offers Initiatives from the level 3 unit term, no 'Pick at least one type', no not-mapped line",
+"F261": "The copy form of a level 3 unit offers level 3's types",
+"F262": "A create wizard fixed to level 3 while the edit form stays pinned to the level above the Teams",
+"F263": "A System Admin opens the settings of a level 3 unit",
+"F264": "The settings of a level 3 unit offer level 3's types",
+"F265": "Create and copy forms fixed while the settings form stays pinned to the level above the Teams",
+"F266": "The admin sees the types could not be loaded, not a list or an empty box",
+"F267": "A pinned level: the mapping is read per connection, so this row pins the failure look only and cannot tell a pinned level",
+"F268": "Only the listed places tied to that level, a legacy route or a usage-data key name it, no listed place is stale, and a failure lists the offending files",
+"F269": "A pinned level written under another name than the constant is not seen",
 "F27": "Producer and consumer of the changed contracts ship in one deployable and change in the same commit, so the primary oracles cover them; the add-back contract the separately released client uses is unchanged and keeps its existing LevelRemovedWireContractTest.",
 "F28": "Frontend unit pages (create, edit, settings) and the Levels table; backend ILevelAdministration and POST/DELETE api/latest/levels",
 "F29": "ILevelStructureStore",
@@ -1345,9 +1540,6 @@
 "F71": "imports EditUpperUnit",
 "F72": "renders the renamed settings and metrics with the unit's level",
 "F73": "reads settings of the unit's level",
-"F74": "Render UnitCreate at /levels/3/units/new through the frontend's API provider seam with a connection that maps type Initiatives only on level 3 and Epic on level 2; pick the board that holds Initiatives",
-"F75": "The Work Item Types box offers Initiatives, says the types come from the level 3 unit term, shows no 'Pick at least one type' and no 'Initiatives is not mapped'; Save creates the unit with Initiatives on level 3",
-"F76": "A form pinned to the level above the Teams offers only Epic and reports Initiatives unmapped",
 "F77": "Rename in their own refactor commit, behavior unchanged, before the level change: EditPortfolio to EditUpperUnit, CreatePortfolioWizard to CreateUpperUnitWizard, ModifyProjectSettings to ModifyUpperUnitSettings, with their tests. Per file, one decision each: EditPortfolio.tsx, CreatePortfolioWizard.tsx and ModifyProjectSettings.tsx hold one component each, so no split (not-applicable: nothing to split); WorkItemTypesComponent.tsx, CreateWizardShell.tsx, GeneralSettingsComponent.tsx, StatesList.tsx, ModifyTeamSettings.tsx, CreateTeamWizard.tsx, PortfolioMetricsView.tsx, UnitCreate.tsx and UpperUnitDetail.tsx each hold one component and are not moved. Follow-up change: the level prop replaces isForTeam and settingsContext.",
 "F78": "Every existing test of the three renamed components passes unchanged apart from the import path and component name",
 "F79": "The create, edit and settings pages for an upper unit pass their UpperUnitLevel down as level; WorkItemTypesComponent offers typesOnLevel(mapping, level) and names the level's words with useLevelWords; the board wizard and settings page call useMappedTypesLoader(level) and refreshUnit(level, id); GeneralSettingsComponent and StatesList derive leaf versus upper from the level. Owner of the level is the page (EditUpperUnit); components hold no level of their own.",

@@ -78,7 +78,7 @@ const CreateTeamWizard: React.FC<CreateTeamWizardProps> = ({
 			}}
 			entityLabel="team"
 			nameLabel="Team Name"
-			isForTeam={true}
+			level={TEAM_LEVEL}
 			onSelectConnection={wizard.selectConnection}
 			trackerKind={wizard.selectedConnection?.workTrackingSystem}
 			onSetActiveWizard={wizard.setActiveWizard}

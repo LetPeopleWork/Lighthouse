@@ -202,7 +202,7 @@ const openStructureAndTerms = ({
 				<MemoryRouter initialEntries={["/settings/organization/terminology"]}>
 					<Routes>
 						<Route
-							path="/teams/:id/settings"
+							path="/levels/:level/units/:id/settings"
 							element={<TheSettingsOfATeam />}
 						/>
 						<Route path="*" element={<TerminologyTab />} />

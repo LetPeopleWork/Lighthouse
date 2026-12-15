@@ -10,6 +10,7 @@ import {
 } from "@mui/material";
 import type React from "react";
 import { useConnectionMapping } from "../../../hooks/useConnectionMapping";
+import { useLevelWords } from "../../../hooks/useLevelWords";
 import {
 	type IMappedType,
 	itemTypeSpellingKey,
@@ -19,7 +20,6 @@ import {
 	typesOnLevel,
 	untickedSentence,
 } from "../../../models/Mapping/mappedTypes";
-import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { WorkTrackingSystemType } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { useTerminology } from "../../../services/TerminologyContext";
@@ -30,7 +30,8 @@ interface WorkItemTypesComponentProps {
 	workItemTypes: string[];
 	onAddWorkItemType: (type: string) => void;
 	onRemoveWorkItemType: (type: string) => void;
-	isForTeam?: boolean;
+	/** The level of the unit the form edits: the types offered and the words used are that level's. */
+	level: number;
 	/** The connection whose mapping offers the types; the field waits while there is none. */
 	connectionId?: number;
 	/** False for a connector that reads no item types: the field then only says so. */
@@ -154,7 +155,7 @@ const WorkItemTypesComponent: React.FC<WorkItemTypesComponentProps> = ({
 	workItemTypes,
 	onAddWorkItemType,
 	onRemoveWorkItemType,
-	isForTeam = true,
+	level,
 	connectionId,
 	usesItemTypes = true,
 	trackerKind,
@@ -163,9 +164,7 @@ const WorkItemTypesComponent: React.FC<WorkItemTypesComponentProps> = ({
 }) => {
 	const { getTerm } = useTerminology();
 	const workItemTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEM);
-	const unitTerm = getTerm(
-		isForTeam ? TERMINOLOGY_KEYS.TEAM : TERMINOLOGY_KEYS.PORTFOLIO,
-	);
+	const { unitSingular: unitTerm } = useLevelWords()(level);
 	const mapping = useConnectionMapping(
 		usesItemTypes ? connectionId : undefined,
 	);
@@ -191,10 +190,7 @@ const WorkItemTypesComponent: React.FC<WorkItemTypesComponentProps> = ({
 					/>
 				) : (
 					<MappedTypesPick
-						offered={typesOnLevel(
-							mapping.answer,
-							isForTeam ? TEAM_LEVEL : PORTFOLIO_LEVEL,
-						)}
+						offered={typesOnLevel(mapping.answer, level)}
 						workItemTypes={workItemTypes}
 						unitTerm={unitTerm}
 						onTick={onAddWorkItemType}

@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PORTFOLIO_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { IPortfolioSettings } from "../../../models/Portfolio/PortfolioSettings";
 import type { ITeam } from "../../../models/Team/Team";
 import {
@@ -449,6 +450,7 @@ describe("ModifyUpperUnitSettings", () => {
 		});
 		renderWithProvider(
 			<ModifyUpperUnitSettings
+				level={PORTFOLIO_LEVEL}
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -479,6 +481,7 @@ describe("ModifyUpperUnitSettings", () => {
 	it("renders loading state initially", () => {
 		renderWithProvider(
 			<ModifyUpperUnitSettings
+				level={PORTFOLIO_LEVEL}
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -494,6 +497,7 @@ describe("ModifyUpperUnitSettings", () => {
 	it("renders components correctly after loading", async () => {
 		renderWithProvider(
 			<ModifyUpperUnitSettings
+				level={PORTFOLIO_LEVEL}
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -518,6 +522,7 @@ describe("ModifyUpperUnitSettings", () => {
 	it("handles project settings change", async () => {
 		render(
 			<ModifyUpperUnitSettings
+				level={PORTFOLIO_LEVEL}
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -538,6 +543,7 @@ describe("ModifyUpperUnitSettings", () => {
 	it("handles adding and removing work item types", async () => {
 		render(
 			<ModifyUpperUnitSettings
+				level={PORTFOLIO_LEVEL}
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -560,6 +566,7 @@ describe("ModifyUpperUnitSettings", () => {
 	it("handles adding and removing states", async () => {
 		render(
 			<ModifyUpperUnitSettings
+				level={PORTFOLIO_LEVEL}
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -586,6 +593,7 @@ describe("ModifyUpperUnitSettings", () => {
 	it("handles work tracking system change", async () => {
 		render(
 			<ModifyUpperUnitSettings
+				level={PORTFOLIO_LEVEL}
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -613,6 +621,7 @@ describe("ModifyUpperUnitSettings", () => {
 	it("auto-saves a valid portfolio field change after the debounce window", async () => {
 		render(
 			<ModifyUpperUnitSettings
+				level={PORTFOLIO_LEVEL}
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -634,6 +643,7 @@ describe("ModifyUpperUnitSettings", () => {
 	it("does not render a Save button", async () => {
 		render(
 			<ModifyUpperUnitSettings
+				level={PORTFOLIO_LEVEL}
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -658,6 +668,7 @@ describe("ModifyUpperUnitSettings", () => {
 
 		render(
 			<ModifyUpperUnitSettings
+				level={PORTFOLIO_LEVEL}
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -680,6 +691,7 @@ describe("ModifyUpperUnitSettings", () => {
 	it("a caller that switches saving off says why, whatever the license allows", async () => {
 		render(
 			<ModifyUpperUnitSettings
+				level={PORTFOLIO_LEVEL}
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -709,6 +721,7 @@ describe("ModifyUpperUnitSettings", () => {
 
 		render(
 			<ModifyUpperUnitSettings
+				level={PORTFOLIO_LEVEL}
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -730,6 +743,7 @@ describe("ModifyUpperUnitSettings", () => {
 	it("refreshes dependent portfolio data after a valid state-mapping change", async () => {
 		renderWithProvider(
 			<ModifyUpperUnitSettings
+				level={PORTFOLIO_LEVEL}
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -771,6 +785,7 @@ describe("ModifyUpperUnitSettings", () => {
 
 			render(
 				<ModifyUpperUnitSettings
+					level={PORTFOLIO_LEVEL}
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -809,6 +824,7 @@ describe("ModifyUpperUnitSettings", () => {
 
 			renderWithProvider(
 				<ModifyUpperUnitSettings
+					level={PORTFOLIO_LEVEL}
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -845,6 +861,7 @@ describe("ModifyUpperUnitSettings", () => {
 
 			renderWithProvider(
 				<ModifyUpperUnitSettings
+					level={PORTFOLIO_LEVEL}
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -873,6 +890,7 @@ describe("ModifyUpperUnitSettings", () => {
 
 			renderWithProvider(
 				<ModifyUpperUnitSettings
+					level={PORTFOLIO_LEVEL}
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -903,6 +921,7 @@ describe("ModifyUpperUnitSettings", () => {
 
 			renderWithProvider(
 				<ModifyUpperUnitSettings
+					level={PORTFOLIO_LEVEL}
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -933,6 +952,7 @@ describe("ModifyUpperUnitSettings", () => {
 
 			renderWithProvider(
 				<ModifyUpperUnitSettings
+					level={PORTFOLIO_LEVEL}
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -965,6 +985,7 @@ describe("ModifyUpperUnitSettings", () => {
 
 			renderWithProvider(
 				<ModifyUpperUnitSettings
+					level={PORTFOLIO_LEVEL}
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -991,6 +1012,7 @@ describe("ModifyUpperUnitSettings", () => {
 
 			render(
 				<ModifyUpperUnitSettings
+					level={PORTFOLIO_LEVEL}
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -1027,6 +1049,7 @@ describe("ModifyUpperUnitSettings", () => {
 
 			render(
 				<ModifyUpperUnitSettings
+					level={PORTFOLIO_LEVEL}
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -1067,6 +1090,7 @@ describe("ModifyUpperUnitSettings", () => {
 
 			render(
 				<ModifyUpperUnitSettings
+					level={PORTFOLIO_LEVEL}
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -1101,6 +1125,7 @@ describe("ModifyUpperUnitSettings", () => {
 
 			render(
 				<ModifyUpperUnitSettings
+					level={PORTFOLIO_LEVEL}
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -1136,6 +1161,7 @@ describe("ModifyUpperUnitSettings", () => {
 
 			render(
 				<ModifyUpperUnitSettings
+					level={PORTFOLIO_LEVEL}
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -1172,6 +1198,7 @@ describe("ModifyUpperUnitSettings", () => {
 
 			render(
 				<ModifyUpperUnitSettings
+					level={PORTFOLIO_LEVEL}
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -1202,6 +1229,7 @@ describe("ModifyUpperUnitSettings", () => {
 		it("renders no warning while the form can be saved", async () => {
 			renderWithProvider(
 				<ModifyUpperUnitSettings
+					level={PORTFOLIO_LEVEL}
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -1245,6 +1273,7 @@ describe("ModifyUpperUnitSettings", () => {
 		});
 		renderWithProvider(
 			<ModifyUpperUnitSettings
+				level={PORTFOLIO_LEVEL}
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -1313,6 +1342,7 @@ describe("ModifyUpperUnitSettings", () => {
 
 			renderWithProvider(
 				<ModifyUpperUnitSettings
+					level={PORTFOLIO_LEVEL}
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -1381,6 +1411,7 @@ describe("ModifyUpperUnitSettings", () => {
 
 		renderWithProvider(
 			<ModifyUpperUnitSettings
+				level={PORTFOLIO_LEVEL}
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -1471,6 +1502,7 @@ describe("ModifyUpperUnitSettings", () => {
 				});
 				renderWithProvider(
 					<ModifyUpperUnitSettings
+						level={PORTFOLIO_LEVEL}
 						title="Modify Project Settings"
 						getWorkTrackingSystems={mockGetWorkTrackingSystems}
 						getProjectSettings={mockGetProjectSettings}

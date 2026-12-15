@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { vi } from "vitest";
 import type { ILevelDataFreshness } from "../../../models/AppSettings/DataFreshness";
@@ -8,6 +8,7 @@ import {
 	createMockApiServiceContext,
 	createMockSettingsService,
 } from "../../../tests/MockApiServiceProvider";
+import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import RefreshSettingUpdater from "./RefreshSettingUpdater";
 
 const settingsServiceAnswering = (
@@ -39,7 +40,7 @@ describe("The saved freshness values of the refresh settings", () => {
 		const settingsService = settingsServiceAnswering([
 			{ levelId: 1, maxAgeMinutes: 240 },
 		]);
-		render(shownWith(settingsService));
+		renderWithQueryClient(shownWith(settingsService));
 
 		await typeAndLeave(await screen.findByDisplayValue("240"), "90");
 		await typeAndLeave(screen.getByDisplayValue("90"), "240");
@@ -52,7 +53,7 @@ describe("The saved freshness values of the refresh settings", () => {
 	});
 
 	it("shows the values of a new settings service in place of the old ones", async () => {
-		const { rerender } = render(
+		const { rerender } = renderWithQueryClient(
 			shownWith(settingsServiceAnswering([{ levelId: 1, maxAgeMinutes: 240 }])),
 		);
 		await screen.findByDisplayValue("240");

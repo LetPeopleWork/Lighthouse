@@ -5,18 +5,13 @@ import Chip from "@mui/material/Chip";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type React from "react";
+import type { LevelWords } from "../../../models/Levels/LevelWords";
 import {
 	type IConnectionMapping,
 	type IMappedLevel,
 	itemTypeSpellingKey,
 } from "../../../models/Mapping/ConnectionMapping";
 import { typeOnBothLevelsLine } from "./connectionMappingWords";
-
-/** The words a level's units go by, as the organisation named them. */
-export interface LevelWords {
-	readonly unitSingular: string;
-	readonly unitPlural: string;
-}
 
 interface ConnectionMappingLevelsProps {
 	readonly mapping: IConnectionMapping;

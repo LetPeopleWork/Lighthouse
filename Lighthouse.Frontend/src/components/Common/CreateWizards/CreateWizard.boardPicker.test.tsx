@@ -4,13 +4,14 @@ import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
+import { PORTFOLIO_LEVEL } from "../../../models/Mapping/UnitLevel";
 import { WorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IWizardService } from "../../../services/Api/WizardService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
-import CreateUpperUnitWizard from "./CreateUpperUnitWizard";
 import CreateTeamWizard from "./CreateTeamWizard";
+import CreateUpperUnitWizard from "./CreateUpperUnitWizard";
 
 const NO_BOARDS_FOR_THIS_SIGN_IN =
 	"Jira does not offer boards to scoped API tokens or Jira Cloud (OAuth). Enter the query by hand.";
@@ -55,6 +56,7 @@ const theCreateFlow = (flow: CreateFlow, authenticationMethodKey: string) => {
 		/>
 	) : (
 		<CreateUpperUnitWizard
+			level={PORTFOLIO_LEVEL}
 			getConnections={getConnections}
 			validatePortfolioSettings={vi.fn().mockResolvedValue(true)}
 			savePortfolioSettings={vi.fn().mockResolvedValue(undefined)}

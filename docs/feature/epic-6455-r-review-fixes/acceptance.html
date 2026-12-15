@@ -156,7 +156,172 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A System Admin opens the create form of a unit on level 1, 2 or 3 and loads the board that holds the type mapped on that level
+</code></pre>
+
+<pre><code>The Work Item Types box offers exactly that level&#x27;s mapped type, says the types come from that level&#x27;s unit term, shows no &#x27;Pick at least one type&#x27; and reports no type as not mapped
+</code></pre>
+
+<pre><code>On a level 3 unit the box offers Initiatives from the level 3 unit term, never the types of the level above the Teams
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Edit/UnitCreate.upperLevel.test.tsx</p>
+
+<p>on level $level, loading the board that holds $type offers $type from the $unit level</p>
+
+<pre><code>A form pinned to the level above the Teams still offers the right type on level 2, so only the level 3 row catches it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A System Admin loads the board that holds Initiatives on the level 3 create form, sees the box, fills in the states, goes on and presses Create
+</code></pre>
+
+<pre><code>The box offers Initiatives from the level 3 unit term before Create, and the unit is created on level 3 with Initiatives ticked
+</code></pre>
+
+<pre><code>The level 3 unit is saved with its Initiatives
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Edit/UnitCreate.upperLevel.test.tsx</p>
+
+<p>saves a level 3 unit with its level 3 type ticked from the board</p>
+
+<pre><code>A form that offers the type but ticks nothing from the board
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A System Admin makes a level 3 unit as a copy of another, which opens the edit form of an upper unit
+</code></pre>
+
+<pre><code>The box offers Initiatives from the level 3 unit term, no &#x27;Pick at least one type&#x27;, no not-mapped line
+</code></pre>
+
+<pre><code>The copy form of a level 3 unit offers level 3&#x27;s types
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Edit/UnitCreate.upperLevel.test.tsx</p>
+
+<p>offers the level 3 types when a level 3 unit is made as a copy of another</p>
+
+<pre><code>A create wizard fixed to level 3 while the edit form stays pinned to the level above the Teams
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A System Admin opens the settings of a level 3 unit
+</code></pre>
+
+<pre><code>The box offers Initiatives from the level 3 unit term, no &#x27;Pick at least one type&#x27;, no not-mapped line
+</code></pre>
+
+<pre><code>The settings of a level 3 unit offer level 3&#x27;s types
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Edit/UnitCreate.upperLevel.test.tsx</p>
+
+<p>offers the level 3 types in the settings of a level 3 unit</p>
+
+<pre><code>Create and copy forms fixed while the settings form stays pinned to the level above the Teams
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The mapping of the connection cannot be read on the level 3 create form
+</code></pre>
+
+<pre><code>The box shows its could-not-load look and offers no types
+</code></pre>
+
+<pre><code>The admin sees the types could not be loaded, not a list or an empty box
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Edit/UnitCreate.upperLevel.test.tsx</p>
+
+<p>says the types could not be loaded on level 3, and offers no other level&#x27;s types</p>
+
+<pre><code>A pinned level: the mapping is read per connection, so this row pins the failure look only and cannot tell a pinned level
+</code></pre>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The frontend sources are read for any place that names the level right above the Teams
+</code></pre>
+
+<pre><code>Only the listed places tied to that level, a legacy route or a usage-data key name it, no listed place is stale, and a failure lists the offending files
+</code></pre>
+
+<pre><code>No upper-unit form or page reads the level above the Teams in place of its own level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/levelNumberPlaces.enforcement.test.ts</p>
+
+<p>names it only in the places tied to it, and lists no place that no longer names it</p>
+
+<pre><code>A pinned level written under another name than the constant is not seen
+</code></pre>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 

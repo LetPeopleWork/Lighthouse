@@ -1,8 +1,8 @@
-import { useLevels } from "../../../hooks/useLevels";
-import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import { useTerminology } from "../../../services/TerminologyContext";
-import type { LevelWords } from "./ConnectionMappingLevels";
+import type { LevelWords } from "../models/Levels/LevelWords";
+import { TEAM_LEVEL } from "../models/Mapping/UnitLevel";
+import { TERMINOLOGY_KEYS } from "../models/TerminologyKeys";
+import { useTerminology } from "../services/TerminologyContext";
+import { useLevels } from "./useLevels";
 
 /** The words of each level as the organisation named them; the Team and Portfolio terms stand in until the levels are read. */
 export const useLevelWords = (): ((level: number) => LevelWords) => {

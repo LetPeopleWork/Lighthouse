@@ -6,6 +6,7 @@ import { LICENSE_CHECK_FAILED_MESSAGE } from "../../../components/App/License/li
 import CreateUpperUnitWizard from "../../../components/Common/CreateWizards/CreateUpperUnitWizard";
 import ModifyUpperUnitSettings from "../../../components/Common/ProjectSettings/ModifyUpperUnitSettings";
 import SnackbarErrorHandler from "../../../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
+import { useLevelWords } from "../../../hooks/useLevelWords";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { useRefreshPermissions } from "../../../hooks/useRbac";
 import { useRbacGate } from "../../../hooks/useRbacGate";
@@ -23,7 +24,6 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useUsageDataReporter } from "../../../services/UsageData/usageDataReporter";
 import { reportFailedNavigation } from "../../../utils/navigation";
-import { useLevelWords } from "../../Settings/Organization/useLevelWords";
 import UpperUnitUnavailable from "../Detail/UpperUnitUnavailable";
 
 const EditUpperUnitOnItsLevel: React.FC<{
@@ -155,6 +155,7 @@ const EditUpperUnitOnItsLevel: React.FC<{
 						{pageTitle}
 					</Typography>
 					<CreateUpperUnitWizard
+						level={unitLevel}
 						getConnections={getConnections}
 						validatePortfolioSettings={validateProjectSettings}
 						savePortfolioSettings={wizardSavePortfolioSettings}
@@ -168,6 +169,7 @@ const EditUpperUnitOnItsLevel: React.FC<{
 	return (
 		<SnackbarErrorHandler>
 			<ModifyUpperUnitSettings
+				level={unitLevel}
 				title={pageTitle}
 				getProjectSettings={getPortfolioSettings}
 				getWorkTrackingSystems={getWorkTrackingSystems}

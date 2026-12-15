@@ -709,6 +709,27 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>reads settings of the unit&#x27;s level
 </code></pre>
 
+<p>Lighthouse.Frontend/src/pages/Common/Reports/print/reportPrintRoutes.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>removes a two-level assumption
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>removes a two-level assumption
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>removes a two-level assumption
+</code></pre>
+
 <p>Lighthouse.Frontend/src/pages/Units/Edit/UnitCreate.upperLevel.test.tsx</p>
 
 <h4>Verification</h4>
@@ -732,13 +753,13 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/components src/pages/Portfoli
 
 <h4>Public oracle</h4>
 
-<pre><code>Render UnitCreate at /levels/3/units/new through the frontend&#x27;s API provider seam with a connection that maps type Initiatives only on level 3 and Epic on level 2; pick the board that holds Initiatives
+<pre><code>Render UnitCreate at /levels/3/units/new, EditUpperUnit at /levels/3/units/:id/edit, and the unit settings of a level 3 unit, through the frontend&#x27;s API provider seam with a connection that maps Initiatives only on level 3 and Epic on level 2; on create pick the board that holds Initiatives
 </code></pre>
 
-<pre><code>The Work Item Types box offers Initiatives, says the types come from the level 3 unit term, shows no &#x27;Pick at least one type&#x27; and no &#x27;Initiatives is not mapped&#x27;; Save creates the unit with Initiatives on level 3
+<pre><code>In all three the Work Item Types box offers Initiatives and says the types come from the level 3 unit term, with no &#x27;Pick at least one type&#x27; and no &#x27;Initiatives is not mapped&#x27;; Save on create makes the unit with Initiatives on level 3
 </code></pre>
 
-<pre><code>A form pinned to the level above the Teams offers only Epic and reports Initiatives unmapped
+<pre><code>A form pinned to the level above the Teams offers only Epic or reports Initiatives unmapped, on any of the three
 </code></pre>
 
 <h5>Promises</h5>
@@ -771,6 +792,15 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/components src/pages/Portfoli
 </code></pre>
 
 <pre><code>Law (Finite, example per level): for a connection mapping with distinct types on level 1, 2 and 3, a form on level L offers exactly the types of level L, for L in 1, 2, 3. A broad property is not warranted: level is a small closed domain and a table of three levels with disjoint types falsifies a pinned level.
+</code></pre>
+
+<pre><code>Allowlist of PORTFOLIO_LEVEL places tied to the level right above the Teams or to legacy routes and usage-data keys (the enforcement test lists exactly these, each with its reason): src/App.tsx (legacy /portfolios route); src/models/Units/unitAddress.ts (levelOfCollection for the legacy portfolios collection); src/hooks/useUnitLists.ts (usePortfoliosQuery: the level whose items hold each Team&#x27;s work, read by license counts and API-key scopes); src/components/Common/OnboardingStepper/OnboardingStepper.tsx (the first onboarding step that adds the level above the Teams); src/pages/Overview/OverviewDashboard.tsx (the fallback used only while the levels are not read yet); src/services/UsageData/usageDataFeaturesHeld.ts and src/services/UsageData/usageDataRouteKeys.ts (usage-data keys named Portfolio for the level 2 route and the legacy route). Excluded and fixed in S1 instead: reportPrintRoutes.tsx, RefreshSettingUpdater.tsx, UpgradeNotesBox.tsx, plus the files the slice already targets.
+</code></pre>
+
+<pre><code>Two-level assumptions found by reading the other uses: reportPrintRoutes.tsx sends every level but 2 to the home page, so its print route takes any upper level (isUpperLevel) and keeps kind portfolio; RefreshSettingUpdater.tsx names a level&#x27;s term from a two-entry table, so it reads the level&#x27;s own words (useLevelWords); UpgradeNotesBox.tsx builds the settings path from a two-entry table, so a unit on level 3 got /undefined/..., and it builds it with unitAddress(level, id, &#x27;settings&#x27;) instead. S2 later changes only that file&#x27;s heading.
+</code></pre>
+
+<pre><code>Edit form and settings (all one law): the oracle file also observes the EDIT page (EditUpperUnit at /levels/3/units/:id/edit) and the unit settings (ModifyUpperUnitSettings on level 3) offering level 3&#x27;s types, one row each beside the create row.
 </code></pre>
 
 <h5>Constraints</h5>
@@ -930,6 +960,33 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/components src/pages/Portfoli
 <p>Extend</p>
 
 <pre><code>Reads the unit&#x27;s level settings.
+</code></pre>
+
+<p>reportPrintRoutes</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/print/reportPrintRoutes.tsx:107</p>
+
+<p>Extend</p>
+
+<pre><code>Sole owner of the print route by level.
+</code></pre>
+
+<p>RefreshSettingUpdater</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.tsx:18</p>
+
+<p>Extend</p>
+
+<pre><code>Sole owner of the per-level freshness rows; reuses useLevelWords.
+</code></pre>
+
+<p>UpgradeNotesBox</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.tsx:39</p>
+
+<p>Extend</p>
+
+<pre><code>Owns the settings path of a note; reuses unitAddress.
 </code></pre>
 
 <h5>Impact</h5>
@@ -1103,6 +1160,33 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/components src/pages/Portfoli
 <p>Changed</p>
 
 <pre><code>Created by the rename of EditPortfolio.
+</code></pre>
+
+<p>page</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/print/reportPrintRoutes.tsx:107</p>
+
+<p>Changed</p>
+
+<pre><code>Any upper level opens its print route.
+</code></pre>
+
+<p>page</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.tsx:13</p>
+
+<p>Changed</p>
+
+<pre><code>Term of every level from its words.
+</code></pre>
+
+<p>component</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.tsx:34</p>
+
+<p>Changed</p>
+
+<pre><code>Settings path of a unit on any level.
 </code></pre>
 
 <h5>Agreement</h5>

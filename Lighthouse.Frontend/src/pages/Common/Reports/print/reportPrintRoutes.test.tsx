@@ -89,9 +89,9 @@ describe("the print address of a report at its level and number", () => {
 		expect(handed.at(-1)).toMatchObject({ kind });
 	});
 
-	it("opens no print page for a level that holds no units", () => {
+	it("opens no print page for a level that does not exist", () => {
 		handed.length = 0;
-		renderAt("/print/levels/3/units/7/reports/3");
+		renderAt("/print/levels/0/units/7/reports/3");
 
 		expect(screen.queryByText("the print page")).not.toBeInTheDocument();
 	});

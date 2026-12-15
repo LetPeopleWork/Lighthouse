@@ -6,6 +6,7 @@ import type {
 	DataRetrievalWizardProps,
 	IDataRetrievalWizard,
 } from "../../../models/DataRetrievalWizard/DataRetrievalWizard";
+import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
 
@@ -146,7 +147,7 @@ const baseProps = (): CreateWizardShellProps => ({
 	workItemTypes: [],
 	onAddWorkItemType: vi.fn(),
 	onRemoveWorkItemType: vi.fn(),
-	isForTeam: true,
+	level: TEAM_LEVEL,
 	toDoStates: [],
 	doingStates: [],
 	doneStates: [],

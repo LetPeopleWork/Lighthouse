@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { IStateMapping } from "../../../models/Common/StateMapping";
+import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { actAndSettle } from "../../../tests/actAndSettle";
 import {
@@ -39,6 +40,7 @@ describe("StatesList with state mappings over raw states", () => {
 			render(
 				<ApiServiceContext.Provider value={context}>
 					<StatesList
+						level={TEAM_LEVEL}
 						toDoStates={["Backlog"]}
 						onAddToDoState={vi.fn()}
 						onRemoveToDoState={vi.fn()}

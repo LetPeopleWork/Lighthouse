@@ -1,6 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PORTFOLIO_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import {
@@ -94,6 +95,7 @@ describe("ModifyUpperUnitSettings query field", () => {
 				})}
 			>
 				<ModifyUpperUnitSettings
+					level={PORTFOLIO_LEVEL}
 					title="Modify Project Settings"
 					getWorkTrackingSystems={() => Promise.resolve([jira])}
 					getProjectSettings={() => Promise.resolve(aSavedPortfolio())}

@@ -48,7 +48,8 @@ export interface CreateWizardShellProps {
 	workItemTypes: string[];
 	onAddWorkItemType: (t: string) => void;
 	onRemoveWorkItemType: (t: string) => void;
-	isForTeam: boolean;
+	/** The level of the unit the wizard creates. */
+	level: number;
 	trackerKind?: WorkTrackingSystemType;
 	/** Ticked types a connection change unticked because the new connection does not map them. */
 	droppedWorkItemTypes?: readonly string[];
@@ -111,7 +112,7 @@ const CreateWizardShell: React.FC<CreateWizardShellProps> = ({
 	workItemTypes,
 	onAddWorkItemType,
 	onRemoveWorkItemType,
-	isForTeam,
+	level,
 	trackerKind,
 	droppedWorkItemTypes,
 	notMappedWorkItemTypes,
@@ -263,7 +264,7 @@ const CreateWizardShell: React.FC<CreateWizardShellProps> = ({
 						workItemTypes={workItemTypes}
 						onAddWorkItemType={onAddWorkItemType}
 						onRemoveWorkItemType={onRemoveWorkItemType}
-						isForTeam={isForTeam}
+						level={level}
 						connectionId={selectedConnectionId ?? undefined}
 						usesItemTypes={showWorkItemTypes}
 						trackerKind={trackerKind}
@@ -283,7 +284,7 @@ const CreateWizardShell: React.FC<CreateWizardShellProps> = ({
 						onAddDoneState={onAddDoneState}
 						onRemoveDoneState={onRemoveDoneState}
 						onReorderDoneStates={onReorderDoneStates}
-						isForTeam={isForTeam}
+						level={level}
 					/>
 					{renderActiveWizardDialog()}
 				</Box>
