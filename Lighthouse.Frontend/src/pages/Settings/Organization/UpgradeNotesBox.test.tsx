@@ -15,7 +15,7 @@ import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import TerminologyTab from "./TerminologyTab";
 
 /**
- * What a System Admin sees on Organization -> Structure & terms after the upgrade: a box "After the upgrade" above
+ * What a System Admin sees on Organization -> Structure & terms after the upgrade: a box "Configuration issues" above
  * the Levels box that names each unit reading no Work Item types, with a way to its settings, and each type a
  * connection reads on both levels, with Dismiss. Nobody else sees the box, and it never shows empty: not while the
  * notes or the permissions are on their way, and not when there is nothing to say.
@@ -27,7 +27,7 @@ const ROADMAP_CREW = 7;
 
 const JIRA_CONNECTION = 3;
 
-const AFTER_THE_UPGRADE = "After the upgrade";
+const CONFIGURATION_ISSUES = "Configuration issues";
 
 const COULD_NOT_LOAD_THE_NOTES = "Could not load the upgrade notes.";
 
@@ -263,7 +263,7 @@ const everyAnswerHasArrived = async () => {
 };
 
 const thenThereIsNoBox = (why: string) => {
-	expect(screen.queryByText(AFTER_THE_UPGRADE), why).toBeNull();
+	expect(screen.queryByText(CONFIGURATION_ISSUES), why).toBeNull();
 	expect(queryTheSentence(needsATypeSentence())).toBeNull();
 	expect(queryTheSentence(epicOnBothLevelsSentence())).toBeNull();
 };
@@ -282,7 +282,7 @@ describe("Structure & terms tab after the upgrade", () => {
 			getUpgradeNotes: vi.fn().mockResolvedValue(bothLines),
 		});
 
-		const heading = await screen.findByText(AFTER_THE_UPGRADE);
+		const heading = await screen.findByText(CONFIGURATION_ISSUES);
 		const needsAType = theLineOf(needsATypeSentence());
 		const typeOnBothLevels = theLineOf(epicOnBothLevelsSentence());
 
@@ -296,7 +296,7 @@ describe("Structure & terms tab after the upgrade", () => {
 		expect(
 			heading.compareDocumentPosition(screen.getByText(TWO_LEVELS)) &
 				Node.DOCUMENT_POSITION_FOLLOWING,
-			"After the upgrade sits above the Levels box",
+			"Configuration issues sits above the Levels box",
 		).toBeTruthy();
 
 		await act(async () => userEvent.click(theWayToTheSettingsOn(needsAType)));
@@ -313,7 +313,7 @@ describe("Structure & terms tab after the upgrade", () => {
 			words: anOrganisationsOwnWords,
 		});
 
-		await screen.findByText(AFTER_THE_UPGRADE);
+		await screen.findByText(CONFIGURATION_ISSUES);
 
 		expect(
 			theSentence(needsATypeSentence({ workItem: "Ticket" })),
@@ -338,7 +338,7 @@ describe("Structure & terms tab after the upgrade", () => {
 			words: { portfolio: "Tribe", deliveries: "Releases" },
 		});
 
-		await screen.findByText(AFTER_THE_UPGRADE);
+		await screen.findByText(CONFIGURATION_ISSUES);
 
 		expect(
 			theSentence(

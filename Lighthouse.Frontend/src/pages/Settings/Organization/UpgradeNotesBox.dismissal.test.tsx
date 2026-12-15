@@ -19,7 +19,7 @@ import UpgradeNotesBox from "./UpgradeNotesBox";
  * a Portfolio leads. The page-level scenarios live in UpgradeNotesBox.test.tsx.
  */
 
-const AFTER_THE_UPGRADE = "After the upgrade";
+const CONFIGURATION_ISSUES = "Configuration issues";
 
 const COULD_NOT_SAVE = "Could not save. Try again.";
 
@@ -99,7 +99,7 @@ describe("UpgradeNotesBox", () => {
 			vi.fn(() => new Promise<void>(() => {})),
 		);
 
-		expect(await screen.findByText(AFTER_THE_UPGRADE)).toBeVisible();
+		expect(await screen.findByText(CONFIGURATION_ISSUES)).toBeVisible();
 		expect(screen.getByText(EPIC_ON_BOTH_LEVELS)).toBeVisible();
 		expect(screen.queryByText(COULD_NOT_SAVE)).toBeNull();
 		expect(dismissButton()).toBeEnabled();

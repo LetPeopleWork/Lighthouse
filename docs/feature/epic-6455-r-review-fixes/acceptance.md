@@ -193,6 +193,166 @@ A pinned level written under another name than the constant is not seen
 ###### Obligations
 
 
+### S2
+
+##### Covers
+
+P2
+
+```text
+An admin removes the only type of the third level after being shown its readers, on an upgraded installation where a second-level unit reads Epic
+```
+
+```text
+The second-level unit still reads Epic, is not marked as reading no types, and the upgrade notes list no unit needing types
+```
+
+```text
+After editing the third level the admin finds the second-level unit unchanged and no configuration issue listed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UpgradeKeepsPortfolioTypesTest\.cs
+
+A\_unit\_on\_the\_second\_level\_keeps\_its\_types\_when\_a\_type\_is\_removed\_from\_the\_third\_level
+
+```text
+A fix that only hides the unit from the notes but still empties its types fails the types and flag assertions
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P2
+
+```text
+An admin asks who reads a type on the third level while a second-level unit reads Epic
+```
+
+```text
+No unit is named as a reader
+```
+
+```text
+The removal dialog does not ask the admin to confirm units of another level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UpgradeKeepsPortfolioTypesTest\.cs
+
+The\_readers\_of\_a\_type\_on\_the\_third\_level\_name\_no\_unit\_of\_the\_second\_level
+
+```text
+Returning an empty list for every level would pass here and is caught by the narrowing test that expects the third-level unit named
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+An admin copies a mapping that drops a type from the third level onto a connection holding second-level and third-level units, after seeing the preview
+```
+
+```text
+The preview shows no unit stopping to read a type, the copy is done and the second-level unit still reads Epic
+```
+
+```text
+Copying a mapping leaves units of other levels reading their types
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UpgradeKeepsPortfolioTypesTest\.cs
+
+A\_copy\_onto\_a\_connection\_with\_second\_and\_third\_level\_units\_leaves\_the\_second\_level\_unit\_reading\_its\_types
+
+```text
+A fix that skips narrowing on copy entirely would pass here
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P2
+
+```text
+An admin removes a type from the third level that a third-level unit reads, after seeing the readers
+```
+
+```text
+Only the third-level unit is shown as a reader and ends reading no types; the second-level unit still reads Epic
+```
+
+```text
+Only the unit that read the type is affected
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UpgradeKeepsPortfolioTypesTest\.cs
+
+A\_type\_removed\_from\_the\_third\_level\_narrows\_the\_unit\_that\_reads\_it\_on\_that\_level\_alone
+
+```text
+Narrowing no unit at all would leave the shown readers empty and fail the reader assertion
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P2
+
+```text
+A System Admin opens Structure and terms with upgrade notes to show
+```
+
+```text
+The box listing configuration issues is headed Configuration issues
+```
+
+```text
+The admin sees the box named Configuration issues
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/UpgradeNotesBox\.test\.tsx
+
+shows a System Admin a unit that reads no types with the way to its settings\, and a type on both levels with Dismiss\, above the Levels box
+
+```text
+Any other heading text would fail; a heading that keeps the old words fails the lookup
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

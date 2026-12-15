@@ -1,6 +1,6 @@
 import type { INeedsItemTypesNote } from "../../../models/Levels/UpgradeNotes";
 
-/** What the After the upgrade box says about a unit that reads no types, in the organisation's word for a Work Item. */
+/** What the Configuration issues box says about a unit that reads no types, in the organisation's word for a Work Item. */
 export const needsItemTypesSentence = (
 	note: Pick<INeedsItemTypesNote, "unitName" | "connectionName">,
 	workItem: string,

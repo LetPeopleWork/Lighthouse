@@ -274,7 +274,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
 
             return level == LevelId.Team
                 ? [.. unitReader.TeamsStoredOnConnection(changed.ConnectionId).OrderBy(team => team.Id).Select(team => NarrowingOf(team, UnitId.ForTeam(team.Id)))]
-                : [.. unitReader.PortfoliosStoredOnConnection(changed.ConnectionId).OrderBy(portfolio => portfolio.Id).Select(portfolio => NarrowingOf(portfolio, UnitId.ForPortfolio(portfolio.Id)))];
+                : [.. unitReader.PortfoliosStoredOnConnection(changed.ConnectionId).Where(portfolio => LevelId.Of(portfolio) == level).OrderBy(portfolio => portfolio.Id).Select(portfolio => NarrowingOf(portfolio, UnitId.Of(portfolio)))];
         }
 
         private async Task<MappingWriteOutcome?> RefusalOf(int connectionId, LevelId level)

@@ -26,7 +26,7 @@ import { needsItemTypesSentence } from "./needsItemTypesSentence";
 
 const UPGRADE_NOTES = ["levels", "upgrade-notes"] as const;
 
-const AFTER_THE_UPGRADE = "After the upgrade";
+const CONFIGURATION_ISSUES = "Configuration issues";
 
 const COULD_NOT_LOAD_THE_NOTES = "Could not load the upgrade notes.";
 
@@ -37,7 +37,7 @@ const settingsPathOf = (note: INeedsItemTypesNote): string =>
 const NotesFrame: React.FC<
 	Readonly<{ status: "ready" | "error"; children: React.ReactNode }>
 > = ({ status, children }) => (
-	<InputGroup title={AFTER_THE_UPGRADE} initiallyExpanded={true}>
+	<InputGroup title={CONFIGURATION_ISSUES} initiallyExpanded={true}>
 		<Stack data-widget-status={status} spacing={1.5} sx={{ width: "100%" }}>
 			{children}
 		</Stack>

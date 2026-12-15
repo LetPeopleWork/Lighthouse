@@ -7,7 +7,7 @@ export interface MovedItemWords {
 	deliveries: string;
 }
 
-/** What the After the upgrade box says about an item the upgrade gave to the upper unit with the lower number. */
+/** What the Configuration issues box says about an item the upgrade gave to the upper unit with the lower number. */
 export const movedItemSentence = (
 	note: IMovedItemNote,
 	words: MovedItemWords,
