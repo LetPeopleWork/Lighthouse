@@ -36,3 +36,19 @@ Nothing to close beyond the one survivor below.
 
 ### Not mutated
 `TeamMetricsController.cs`: the change only deletes three private methods and calls the port; see the S6 note.
+
+## S8 (over-time history port)
+
+Run 2026-12-15, `perTest` coverage, config `stryker.6386-s8.backend.json`, files `OverTimeHistory.cs`, `OverTimeAnswer.cs` and `OverTimeRefusalResponse.cs`.
+
+| stack | score | tested | killed | survived | timeout | wall clock |
+| --- | --- | --- | --- | --- | --- | --- |
+| Backend (Stryker.NET) | **96.30 %** | 26 | 26 | 0 | 0 | about 1 m 30 s |
+
+One mutant has no coverage (counted in the score).
+
+### Accepted survivors
+`OverTimeRefusalResponse.cs` line 16: the message of the `ArgumentOutOfRangeException` in the unreachable default arm of the refusal switch. The three refusals are the whole enum, and a test pins the enum to exactly those three, so the arm is reachable only when someone adds a fourth refusal without a sentence; the message text itself is not behaviour.
+
+### Not mutated
+`TeamMetricsController.cs` and `PortfolioMetricsController.cs`: the three over-time actions now only map the answer; see the S6 note.
