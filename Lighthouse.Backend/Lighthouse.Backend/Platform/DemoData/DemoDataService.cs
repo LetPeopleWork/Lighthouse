@@ -4,6 +4,7 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.Refinement.Application;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Models.DemoData;
@@ -35,6 +36,8 @@ namespace Lighthouse.Backend.Platform.DemoData
         private const string CommunicationNetworkReferenceId = "OE-013";
 
         private const int DemoBurnupDays = 14;
+
+        private static readonly LevelNames TopLevelWords = new("Program", "Programs", "Objective", "Objectives");
 
         private static readonly int[] SnapshotPercentiles = [50, 70, 85, 95];
 
@@ -84,10 +87,11 @@ namespace Lighthouse.Backend.Platform.DemoData
         private readonly ILeafCapacityStore leafCapacityStore;
         private readonly IDefaultSizeGuessStore defaultSizeGuessStore;
         private readonly IRefinementSettingsStore refinementSettings;
+        private readonly IDemoLevels demoLevels;
 
 #pragma warning disable S107 // Loading demo data writes every store a demo shows - configuration, deliveries with their history, and the sizing log - and those stores share no concept that grouping them would name.
         public DemoDataService(
-            IUnitReader units, IUnitStore unitStore, IConnectionReader connectionReader, IConnectionStore connectionStore, IDeliveryRepository deliveryRepository, IDeliveryMetricSnapshotRepository deliveryMetricSnapshotRepository, IDemoDataFactory demoDataFactory, ILighthouseClock clock, ISizingLogRepository sizingLog, ILeafCapacityStore leafCapacityStore, IDefaultSizeGuessStore defaultSizeGuessStore, IRefinementSettingsStore refinementSettings)
+            IUnitReader units, IUnitStore unitStore, IConnectionReader connectionReader, IConnectionStore connectionStore, IDeliveryRepository deliveryRepository, IDeliveryMetricSnapshotRepository deliveryMetricSnapshotRepository, IDemoDataFactory demoDataFactory, ILighthouseClock clock, ISizingLogRepository sizingLog, ILeafCapacityStore leafCapacityStore, IDefaultSizeGuessStore defaultSizeGuessStore, IRefinementSettingsStore refinementSettings, IDemoLevels demoLevels)
 #pragma warning restore S107
         {
             this.units = units;
@@ -102,6 +106,7 @@ namespace Lighthouse.Backend.Platform.DemoData
             this.leafCapacityStore = leafCapacityStore;
             this.defaultSizeGuessStore = defaultSizeGuessStore;
             this.refinementSettings = refinementSettings;
+            this.demoLevels = demoLevels;
 
             scenarios.AddRange(GetFreeScenarios());
             scenarios.AddRange(GetPremiumScenarios());
@@ -120,6 +125,7 @@ namespace Lighthouse.Backend.Platform.DemoData
             var addedTeams = await AddTeamsForScenarios(scenariosToLoad, workTrackingSystemConnection);
 
             var addedPortfolios = await AddProjectsForSceanrios(scenariosToLoad, workTrackingSystemConnection);
+            await AddTopLevelUnitsForScenarios(scenariosToLoad, workTrackingSystemConnection);
 
             await SeedDemoDeliveryWithBurnup(addedPortfolios);
             await SeedMultiTeamDelivery(addedPortfolios);
@@ -184,6 +190,24 @@ namespace Lighthouse.Backend.Platform.DemoData
 
                 addedProjects.Add(projectName, project);
             }
+        }
+
+        private async Task AddTopLevelUnitsForScenarios(IEnumerable<DemoDataScenario> scenariosToLoad, WorkTrackingSystemConnection workTrackingSystemConnection)
+        {
+            var names = scenariosToLoad.SelectMany(scenario => scenario.TopLevelUnits).Distinct().ToList();
+            if (names.Count == 0 || await demoLevels.ALevelAboveTheOneRightAboveTheTeams(TopLevelWords) is not { } topLevel)
+            {
+                return;
+            }
+
+            foreach (var name in names)
+            {
+                var unit = demoDataFactory.CreateDemoTopLevelUnit(name, topLevel);
+                unit.WorkTrackingSystemConnectionId = workTrackingSystemConnection.Id;
+                unitStore.Add(unit);
+            }
+
+            await unitStore.SaveChanges();
         }
 
         private async Task SeedDemoDeliveryWithBurnup(IReadOnlyDictionary<string, Portfolio> addedPortfolios)
@@ -378,6 +402,7 @@ namespace Lighthouse.Backend.Platform.DemoData
         {
             await ClearProjects();
             await ClearTeams();
+            await demoLevels.KeepOnlyTheTeamsAndTheLevelRightAboveThem();
             await ClearWorkTrackingSystemConnections();
         }
 
@@ -500,6 +525,21 @@ namespace Lighthouse.Backend.Platform.DemoData
             sharedFeature.Projects.Add(DemoProjectNames.NewProductInitiative);
 
             premiumScenarios.Add(sharedFeature);
+
+            // A third level needs Premium, so this scenario is Premium whatever it shows. Its Programs hold Objectives that
+            // Epics of both Portfolios name as their parent, and one Objective that nothing names, so the level shows a
+            // blended date, a date it cannot forecast, and Epics without a parent.
+            var threeLevels = CreatesScenario(16, "Three Levels", "Two Teams, two Portfolios, and Programs above them. How do dates and progress add up across the levels?");
+            threeLevels.IsPremium = true;
+
+            threeLevels.Teams.Add(DemoTeamNames.GoodThroughput);
+            threeLevels.Teams.Add(DemoTeamNames.ConstantlyIncreasingWip);
+            threeLevels.Projects.Add(DemoProjectNames.EpicForecast);
+            threeLevels.Projects.Add(DemoProjectNames.LaunchAlignment);
+            threeLevels.TopLevelUnits.Add(DemoTopLevelUnitNames.Artemis);
+            threeLevels.TopLevelUnits.Add(DemoTopLevelUnitNames.Odyssey);
+
+            premiumScenarios.Add(threeLevels);
 
             return premiumScenarios;
         }

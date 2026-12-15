@@ -1313,6 +1313,7 @@ namespace Lighthouse.Backend
             builder.Services.AddScoped<Lighthouse.Backend.API.UnitController>();
             builder.Services.AddScoped<Lighthouse.Backend.API.UnitsController>();
             builder.Services.AddScoped<IDemoDataService, DemoDataService>();
+            builder.Services.AddScoped<IDemoLevels, DemoLevels>();
             builder.Services.AddPromises();
             builder.Services.AddScoped<IDescriptionBlockMerger, DeliveryForecastBlockRenderer>();
             builder.Services.AddScoped<IThroughputFilter>(sp => sp.GetRequiredService<ForecastFilterRuleService>());

@@ -27,9 +27,18 @@ namespace Lighthouse.Backend.Factories
             this.clock = clock;
         }
 
-        public Portfolio CreateDemoProject(string name)
+        public Portfolio CreateDemoProject(string name) => CreateDemoUpperUnit(name, "Epic");
+
+        public Portfolio CreateDemoTopLevelUnit(string name, LevelId level)
         {
-            var demoProject = new Portfolio
+            var unit = CreateDemoUpperUnit(name, "Objective");
+            unit.PlaceOnUpperLevel(level);
+            return unit;
+        }
+
+        private Portfolio CreateDemoUpperUnit(string name, string itemType)
+        {
+            var unit = new Portfolio
             {
                 Name = name,
                 BlockedRuleSetJson = BlockedTagRuleSetJson("feature.tags"),
@@ -37,13 +46,13 @@ namespace Lighthouse.Backend.Factories
                 ToDoStates = new List<string> { Backlog },
                 DoingStates = new List<string> { Next, Analysing, "Implementation", "Waiting for Verification", "Verification" },
                 DoneStates = new List<string> { "Done" },
-                WorkItemTypes = new List<string> { "Epic" },
+                WorkItemTypes = new List<string> { itemType },
                 CycleTimeDefinitions = CreateDemoCycleTimeDefinitions(),
                 DataRetrievalValue = ParseCsv(name)
             };
 
-            demoProject.ReadOnly(demoProject.WorkItemTypes, needsItemTypes: false);
-            return demoProject;
+            unit.ReadOnly(unit.WorkItemTypes, needsItemTypes: false);
+            return unit;
         }
 
         public Team CreateDemoTeam(string name)
@@ -236,5 +245,13 @@ namespace Lighthouse.Backend.Factories
         public static string QuarterlyPlanning => "Project NeuroLink City";
 
         public static string NewProductInitiative => "Project Altobelli";
+    }
+
+    /// <summary>The upper units a scenario puts on a level above the one right above the Teams.</summary>
+    public static class DemoTopLevelUnitNames
+    {
+        public static string Artemis => "Program Artemis";
+
+        public static string Odyssey => "Program Odyssey";
     }
 }

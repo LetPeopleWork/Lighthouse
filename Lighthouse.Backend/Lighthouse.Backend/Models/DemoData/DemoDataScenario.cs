@@ -12,6 +12,9 @@
 
         public List<string> Projects { get; } = new List<string>();
 
+        /// <summary>The upper units this scenario puts on a level above the one right above the Teams.</summary>
+        public List<string> TopLevelUnits { get; } = new List<string>();
+
         public bool IsPremium {  get; set; }
     }
 }

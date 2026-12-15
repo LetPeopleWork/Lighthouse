@@ -1,4 +1,4 @@
-using System.Reflection;
+﻿using System.Reflection;
 using Lighthouse.Backend.Factories;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv;
 using Lighthouse.Backend.Tests.TestDoubles;
@@ -38,6 +38,20 @@ namespace Lighthouse.Backend.Tests.Factories
 
             AssertUnique(portfolioName, features.Select(feature => feature.ReferenceId));
         }
+
+        [TestCaseSource(nameof(TopLevelUnitScenarios))]
+        public async Task EveryItemOfADemoTopLevelUnitHasItsOwnReferenceId(string unitName)
+        {
+            var subject = CreateSubject();
+            var unit = subject.CreateDemoTopLevelUnit(unitName, Lighthouse.Backend.Models.LevelId.FromNumber(3));
+            unit.StoredOn = subject.CreateDemoWorkTrackingSystemConnection();
+
+            var items = await CreateConnector().GetFeaturesForPortfolio(unit.OnItsConnection(), CancellationToken.None);
+
+            AssertUnique(unitName, items.Select(item => item.ReferenceId));
+        }
+
+        private static IEnumerable<string> TopLevelUnitScenarios() => NamesOf(typeof(DemoTopLevelUnitNames));
 
         private static IEnumerable<string> TeamScenarios() => NamesOf(typeof(DemoTeamNames));
 

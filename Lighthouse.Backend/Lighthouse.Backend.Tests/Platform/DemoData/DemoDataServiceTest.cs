@@ -361,7 +361,7 @@ namespace Lighthouse.Backend.Tests.Platform.DemoData
 
             var subject = CreateSubject(clock);
 
-            var apolloScenario = subject.GetAllScenarios().Single(scenario => scenario.Projects.Contains("Project Apollo"));
+            var apolloScenario = subject.GetAllScenarios().Single(scenario => scenario.Title == "When Will This Be Done?");
             await subject.LoadScenarios([apolloScenario]);
 
             using (Assert.EnterMultipleScope())
@@ -492,7 +492,7 @@ namespace Lighthouse.Backend.Tests.Platform.DemoData
 
         private DemoDataService CreateSubject(ILighthouseClock? clock = null)
         {
-            return new DemoDataService(unitReaderMock.Object, unitStoreMock.Object, connectionReaderMock.Object, connectionStoreMock.Object, deliveryRepoMock.Object, deliveryMetricSnapshotRepoMock.Object, demoDataFactoryMock.Object, clock ?? new FakeLighthouseClock(DateTimeOffset.UtcNow), sizingLogMock.Object, Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.ILeafCapacityStore>(), Mock.Of<Lighthouse.Backend.Modules.WorkItems.Contracts.IDefaultSizeGuessStore>(), new RefinementSettingsHeldInMemory());
+            return new DemoDataService(unitReaderMock.Object, unitStoreMock.Object, connectionReaderMock.Object, connectionStoreMock.Object, deliveryRepoMock.Object, deliveryMetricSnapshotRepoMock.Object, demoDataFactoryMock.Object, clock ?? new FakeLighthouseClock(DateTimeOffset.UtcNow), sizingLogMock.Object, Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.ILeafCapacityStore>(), Mock.Of<Lighthouse.Backend.Modules.WorkItems.Contracts.IDefaultSizeGuessStore>(), new RefinementSettingsHeldInMemory(), new DemoKeepsTheLevels());
         }
     }
 }
