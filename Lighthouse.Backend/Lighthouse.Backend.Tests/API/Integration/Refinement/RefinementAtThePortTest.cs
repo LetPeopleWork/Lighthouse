@@ -330,7 +330,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
             services.AddScoped<IRefinementCalendar, RefinementCalendar>();
             services.AddScoped<RefinementNeedCalculator>();
             services.AddScoped<IRefinementViewQuery, RefinementViewQuery>();
-            Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddScoped(services, _ => (Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery)new Lighthouse.Backend.Tests.TestDoubles.StructureNotBuilt());
+            Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery, Lighthouse.Backend.Tests.TestDoubles.StructureNotBuilt>(services);
             services.AddScoped<IUnitReader, UnitReader>();
             services.AddScoped<ISizingLogCommands, SizingLogCommands>();
 

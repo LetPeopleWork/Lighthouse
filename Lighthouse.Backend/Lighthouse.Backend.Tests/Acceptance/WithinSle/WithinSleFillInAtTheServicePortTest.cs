@@ -443,7 +443,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WithinSle
                 services.AddScoped<PortfolioRepository>();
                 services.AddScoped<IPortfolioRepository>(provider => provider.GetRequiredService<PortfolioRepository>());
                 services.AddScoped<IRepository<Portfolio>>(provider => provider.GetRequiredService<PortfolioRepository>());
-                Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddScoped(services, _ => (Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery)new Lighthouse.Backend.Tests.TestDoubles.StructureNotBuilt());
+                Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery, Lighthouse.Backend.Tests.TestDoubles.StructureNotBuilt>(services);
                 services.AddScoped<IUnitReader, UnitReader>();
                 services.AddScoped<FeatureRepository>();
                 services.AddScoped<IFeatureRepository>(provider => provider.GetRequiredService<FeatureRepository>());
