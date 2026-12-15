@@ -723,7 +723,7 @@
 "C": 1,
 "D": 6,
 "E": 19,
-"F": 576,
+"F": 580,
 "K": 4,
 "L": 6,
 "P": 7,
@@ -973,6 +973,12 @@
 "kind": "code",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/ForecastingModule.cs:1",
 "reason": "F163"
+},
+{
+"decision": "Changed",
+"kind": "arch-test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RecurringBlackoutEventsSeamArchUnitTest.cs:44",
+"reason": "F580"
 }
 ],
 "laws": [
@@ -1037,12 +1043,6 @@
 "symbol": "FeatureListRows"
 },
 {
-"decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:139",
-"reason": "F239",
-"symbol": "ForecastsOf"
-},
-{
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:1",
 "reason": "F240",
@@ -1071,12 +1071,22 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/ForecastingModule.cs:1",
 "reason": "F244",
 "symbol": "ForecastingModule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:1",
+"reason": "F579",
+"symbol": "PortfolioMetricsController"
 }
 ]
 },
 "supports": [
 "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs",
-"Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs"
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RecurringBlackoutEventsSeamArchUnitTest.cs"
 ],
 "targets": [
 {
@@ -1771,12 +1781,6 @@
 "symbol": "IWithinSleOverTimeSeriesQuery"
 },
 {
-"decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:662",
-"reason": "F191",
-"symbol": "IsInvertedWindow"
-},
-{
 "decision": "Reuse",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleSnapshotWriter.cs:14",
 "reason": "F192",
@@ -1823,6 +1827,12 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs:1",
 "reason": "F158",
 "symbol": "FlowMetricsModule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:1",
+"reason": "F577",
+"symbol": "TeamMetricsController"
 }
 ]
 },
@@ -2061,12 +2071,6 @@
 "symbol": "IWorkItemBlockedTransitionRepository"
 },
 {
-"decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:676",
-"reason": "F279",
-"symbol": "ReconcileReconstructedCountWithSnapshot"
-},
-{
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:1",
 "reason": "F194",
@@ -2113,6 +2117,12 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs:1",
 "reason": "F158",
 "symbol": "FlowMetricsModule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:1",
+"reason": "F578",
+"symbol": "TeamMetricsController"
 }
 ]
 },
@@ -2428,7 +2438,6 @@
 "F188": "L2 extract: move the identical window and kind checks and the series calls into IOverTimeHistory, Team then Portfolio as separate commits; follow-up change: C1 serves every level from the same port",
 "F189": "Same 400 messages, same order of refusals, same series",
 "F190": "Owns the stored series; unchanged, called by the new port",
-"F191": "Identical with AsRecordedDay in Team and Portfolio; one rule in the port",
 "F192": "The kept horizons stay owned by the writer",
 "F193": "Target of the slice: Create of OverTimeRefusalResponse, the owner of this part of the move",
 "F194": "Target of the slice: Extend of PortfolioMetricsController, the owner of this part of the move",
@@ -2479,7 +2488,6 @@
 "F236": "Owns stored forecasts; the new class calls it",
 "F237": "Owns the window end",
 "F238": "Same gathering with different ForecastParts; not touched here (another controller, S12b); the port takes the parts so it can adopt it",
-"F239": "Three Portfolio copies and one Team copy of the gathering become one port",
 "F240": "Target of the slice: Extend of TeamMetricsController, the owner of this part of the move",
 "F241": "Target of the slice: Create of FeatureForecastContextReader, the owner of this part of the move",
 "F242": "Target of the slice: Create of FeatureForecastContext, the owner of this part of the move",
@@ -2520,7 +2528,6 @@
 "F276": "Owns the live blocked rule; the strategies call it",
 "F277": "Named reads for the Feature keyspace",
 "F278": "Named reads for the work item keyspace",
-"F279": "Identical copy in both controllers; one in the port; the log text stays",
 "F280": "Target of the slice: Create of BlockedCountPoint, the owner of this part of the move",
 "F281": "Target of the slice: Create of BlockedHistoryQuery, the owner of this part of the move",
 "F282": "Target of the slice: Create of BlockedItemReading, the owner of this part of the move",
@@ -2816,7 +2823,11 @@
 "F574": "Forecasts keyed by exactly the asked Feature ids, the effective blackout days for today at UTC midnight through the latest forecast end read once, and the names of the leaf units holding the asked work read once",
 "F575": "Whichever Features a Feature list shows, every row carries its forecast, blackout days and unit names as before",
 "F576": "A Feature without stored rows or the empty list is handled differently, or the window start is the instant instead of UTC midnight",
+"F577": "Target of the slice: Extend of TeamMetricsController; the private window check is deleted and the port is called",
+"F578": "Target of the slice: Extend of TeamMetricsController; the private reconciliation copy is deleted and the port is called",
+"F579": "Target of the slice: Extend of PortfolioMetricsController; the private forecast gathering is deleted and the port is called",
 "F58": "view=filtered in any letter case shows the filtered throughput, any other or missing view shows the unfiltered one, and the predictability score still skips the filter when no view is given",
+"F580": "Retargeted in S10 so that only ChartBlackoutDays and FeatureForecastContextReader are the readers that must depend on the union blackout service; its test is now named ForecastAndChartBlackoutReaders_DependOnTheUnionService. The constructor and DI migrations in the other supports keep every expectation",
 "F59": "Then clause restated in the reader's words; port statement moved to P7",
 "F6": "A reader opens the throughput run chart and the throughput process behaviour chart of a leaf unit and of an upper unit for that range",
 "F60": "Each request is answered with the same 400 message as before, a lone start or end bound stays a legal open window, and a valid window returns the same recorded days",

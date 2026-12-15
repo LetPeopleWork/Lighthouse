@@ -1378,16 +1378,6 @@ Reuse
 Same
 ```
 
-IsInvertedWindow
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamMetricsController\.cs\:662
-
-Replace
-
-```text
-Identical with AsRecordedDay in Team and Portfolio; one rule in the port
-```
-
 Horizons
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/WithinSleSnapshotWriter\.cs\:14
@@ -1466,6 +1456,16 @@ Extend
 
 ```text
 Target of the slice: Extend of FlowMetricsModule, the owner of this part of the move
+```
+
+TeamMetricsController
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamMetricsController\.cs\:1
+
+Extend
+
+```text
+Target of the slice: Extend of TeamMetricsController; the private window check is deleted and the port is called
 ```
 
 ##### Impact
@@ -2004,16 +2004,6 @@ Reuse
 Named reads for the work item keyspace
 ```
 
-ReconcileReconstructedCountWithSnapshot
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamMetricsController\.cs\:676
-
-Replace
-
-```text
-Identical copy in both controllers; one in the port; the log text stays
-```
-
 PortfolioMetricsController
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioMetricsController\.cs\:1
@@ -2092,6 +2082,16 @@ Extend
 
 ```text
 Target of the slice: Extend of FlowMetricsModule, the owner of this part of the move
+```
+
+TeamMetricsController
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamMetricsController\.cs\:1
+
+Extend
+
+```text
+Target of the slice: Extend of TeamMetricsController; the private reconciliation copy is deleted and the port is called
 ```
 
 ##### Impact
@@ -2432,6 +2432,14 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/MetricsController
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfolioMetricsControllerTests\.cs
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamMetricsControllerTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DataOwnership\/AUnitKnowsItsConnectionByIdTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DataOwnership\/InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RecurringBlackoutEventsSeamArchUnitTest\.cs
+
 None.
 
 None.
@@ -2518,16 +2526,6 @@ Reuse
 Same gathering with different ForecastParts; not touched here (another controller, S12b); the port takes the parts so it can adopt it
 ```
 
-ForecastsOf
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioMetricsController\.cs\:139
-
-Replace
-
-```text
-Three Portfolio copies and one Team copy of the gathering become one port
-```
-
 TeamMetricsController
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamMetricsController\.cs\:1
@@ -2576,6 +2574,16 @@ Extend
 
 ```text
 Target of the slice: Extend of ForecastingModule, the owner of this part of the move
+```
+
+PortfolioMetricsController
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioMetricsController\.cs\:1
+
+Extend
+
+```text
+Target of the slice: Extend of PortfolioMetricsController; the private forecast gathering is deleted and the port is called
 ```
 
 ##### Impact
@@ -2668,6 +2676,16 @@ Changed
 
 ```text
 Target file Extend for the slice; no other caller of the new code exists yet
+```
+
+arch\-test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RecurringBlackoutEventsSeamArchUnitTest\.cs\:44
+
+Changed
+
+```text
+Retargeted in S10 so that only ChartBlackoutDays and FeatureForecastContextReader are the readers that must depend on the union blackout service; its test is now named ForecastAndChartBlackoutReaders_DependOnTheUnionService. The constructor and DI migrations in the other supports keep every expectation
 ```
 
 ##### Agreement

@@ -1381,15 +1381,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Same
 </code></pre>
 
-<p>IsInvertedWindow</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:662</p>
-
-<p>Replace</p>
-
-<pre><code>Identical with AsRecordedDay in Team and Portfolio; one rule in the port
-</code></pre>
-
 <p>Horizons</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleSnapshotWriter.cs:14</p>
@@ -1460,6 +1451,15 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>Extend</p>
 
 <pre><code>Target of the slice: Extend of FlowMetricsModule, the owner of this part of the move
+</code></pre>
+
+<p>TeamMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Target of the slice: Extend of TeamMetricsController; the private window check is deleted and the port is called
 </code></pre>
 
 <h5>Impact</h5>
@@ -1939,15 +1939,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Named reads for the work item keyspace
 </code></pre>
 
-<p>ReconcileReconstructedCountWithSnapshot</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:676</p>
-
-<p>Replace</p>
-
-<pre><code>Identical copy in both controllers; one in the port; the log text stays
-</code></pre>
-
 <p>PortfolioMetricsController</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:1</p>
@@ -2018,6 +2009,15 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>Extend</p>
 
 <pre><code>Target of the slice: Extend of FlowMetricsModule, the owner of this part of the move
+</code></pre>
+
+<p>TeamMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Target of the slice: Extend of TeamMetricsController; the private reconciliation copy is deleted and the port is called
 </code></pre>
 
 <h5>Impact</h5>
@@ -2324,6 +2324,14 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs</p>
 
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RecurringBlackoutEventsSeamArchUnitTest.cs</p>
+
 <p>None.</p>
 
 <p>None.</p>
@@ -2401,15 +2409,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Same gathering with different ForecastParts; not touched here (another controller, S12b); the port takes the parts so it can adopt it
 </code></pre>
 
-<p>ForecastsOf</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:139</p>
-
-<p>Replace</p>
-
-<pre><code>Three Portfolio copies and one Team copy of the gathering become one port
-</code></pre>
-
 <p>TeamMetricsController</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:1</p>
@@ -2453,6 +2452,15 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>Extend</p>
 
 <pre><code>Target of the slice: Extend of ForecastingModule, the owner of this part of the move
+</code></pre>
+
+<p>PortfolioMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Target of the slice: Extend of PortfolioMetricsController; the private forecast gathering is deleted and the port is called
 </code></pre>
 
 <h5>Impact</h5>
@@ -2536,6 +2544,15 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>Changed</p>
 
 <pre><code>Target file Extend for the slice; no other caller of the new code exists yet
+</code></pre>
+
+<p>arch-test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RecurringBlackoutEventsSeamArchUnitTest.cs:44</p>
+
+<p>Changed</p>
+
+<pre><code>Retargeted in S10 so that only ChartBlackoutDays and FeatureForecastContextReader are the readers that must depend on the union blackout service; its test is now named ForecastAndChartBlackoutReaders_DependOnTheUnionService. The constructor and DI migrations in the other supports keep every expectation
 </code></pre>
 
 <h5>Agreement</h5>
