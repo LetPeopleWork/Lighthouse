@@ -140,8 +140,9 @@ jobs:
         echo "filter=$filter" >> $GITHUB_OUTPUT
 
     - name: Test Backend
+      timeout-minutes: 45
       run: |
-        dotnet test -c Release --no-build --no-restore ./Lighthouse.Backend --filter "${{ steps.filter.outputs.filter }}" --logger trx -- RunConfiguration.MaxCpuCount=0
+        dotnet test -c Release --no-build --no-restore ./Lighthouse.Backend --filter "${{ steps.filter.outputs.filter }}" --logger trx --blame-hang --blame-hang-timeout 10m --blame-hang-dump-type none -- RunConfiguration.MaxCpuCount=0
 
     - name: Extract backend per-test timings
       if: always()
