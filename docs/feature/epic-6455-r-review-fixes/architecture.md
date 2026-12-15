@@ -536,28 +536,12 @@ Create
 renamed from CreatePortfolioWizard.tsx, which is removed; reads the unit's level
 ```
 
-Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/CreatePortfolioWizard\.tsx
-
-Extend
-
-```text
-removed by the rename
-```
-
 Lighthouse\.Frontend\/src\/components\/Common\/ProjectSettings\/ModifyUpperUnitSettings\.tsx
 
 Create
 
 ```text
 renamed from ModifyProjectSettings.tsx, which is removed; reads the unit's level
-```
-
-Lighthouse\.Frontend\/src\/components\/Common\/ProjectSettings\/ModifyProjectSettings\.tsx
-
-Extend
-
-```text
-removed by the rename
 ```
 
 Lighthouse\.Frontend\/src\/components\/Common\/Team\/ModifyTeamSettings\.tsx
@@ -590,14 +574,6 @@ Create
 
 ```text
 renamed from EditPortfolio.tsx, which is removed; hands its level down
-```
-
-Lighthouse\.Frontend\/src\/pages\/Portfolios\/Edit\/EditPortfolio\.tsx
-
-Extend
-
-```text
-removed by the rename
 ```
 
 Lighthouse\.Frontend\/src\/pages\/Units\/Edit\/UnitCreate\.tsx
@@ -750,19 +726,19 @@ Extend
 Sole owner of the type picker; isForTeam is replaced by level.
 ```
 
-EditPortfolio
+EditUpperUnit
 
-Lighthouse\.Frontend\/src\/pages\/Portfolios\/Edit\/EditPortfolio\.tsx\:29
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Edit\/EditUpperUnit\.tsx\:192
 
 Extend
 
 ```text
-Already holds the page's UpperUnitLevel; renamed EditUpperUnit and hands the level down.
+Already holds the page's UpperUnitLevel; renamed from EditPortfolio and hands the level down.
 ```
 
 useMappedTypesLoader
 
-Lighthouse\.Frontend\/src\/components\/Common\/ProjectSettings\/ModifyProjectSettings\.tsx\:104
+Lighthouse\.Frontend\/src\/hooks\/useConnectionMapping\.ts\:35
 
 Reuse
 
@@ -772,7 +748,7 @@ Existing loader already takes a level; callers pass the unit's level.
 
 useLevelWords
 
-Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/useLevelWords\.ts\:1
+Lighthouse\.Frontend\/src\/hooks\/useLevelWords\.ts\:8
 
 Reuse
 
@@ -810,14 +786,14 @@ CreateNew
 Renamed from CreatePortfolioWizard; no other owner of the upper board wizard.
 ```
 
-CreatePortfolioWizard
+CreateUpperUnitWizardProps
 
-Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/CreatePortfolioWizard\.tsx\:27
+Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/CreateUpperUnitWizard\.tsx\:14
 
 Replace
 
 ```text
-Replaced by CreateUpperUnitWizard through the rename.
+Renamed from CreatePortfolioWizard, which the rename removed.
 ```
 
 ModifyUpperUnitSettings
@@ -830,14 +806,14 @@ CreateNew
 Renamed from ModifyProjectSettings; no other owner of the upper settings form.
 ```
 
-ModifyProjectSettings
+ModifyUpperUnitSettingsProps
 
-Lighthouse\.Frontend\/src\/components\/Common\/ProjectSettings\/ModifyProjectSettings\.tsx\:100
+Lighthouse\.Frontend\/src\/components\/Common\/ProjectSettings\/ModifyUpperUnitSettings\.tsx\:49
 
 Replace
 
 ```text
-Replaced by ModifyUpperUnitSettings through the rename.
+Renamed from ModifyProjectSettings, which the rename removed.
 ```
 
 ModifyTeamSettings
@@ -1360,20 +1336,12 @@ None.
 
 #### Targets
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/PlannedSubset\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/ConnectionMappingAdministrationService\.cs
 
 Extend
 
 ```text
-best-known fix site, to be confirmed by the root cause
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Startup\/OrganisationStructureMigrator\.cs
-
-Extend
-
-```text
-best-known alternative fix site, to be confirmed by the root cause
+NarrowingsOn narrows units of the edited level only
 ```
 
 Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/UpgradeNotesBox\.tsx
@@ -1406,15 +1374,15 @@ None.
 #### Public oracle
 
 ```text
-Start this release over the upgrade fixture extended with an upper unit shaped like the maintainer's three portfolios (reading Epic before, nothing changed on that level), then read UpgradeNotes at the query port
+On ServicePortHarness over the upgrade fixture (a Jira connection, a Team reading Story, a Portfolio reading Epic), add a level above (Strategy, level 3), then add, remove and copy Initiatives on level 3 through IConnectionMappingAdministration; read the Portfolio, UpgradeNotes and ReadersOf for level 3
 ```
 
 ```text
-needsItemTypes lists no such unit and the unit reads Epic; the Structure and terms box heading is Configuration issues
+The Portfolio still reads Epic and needs no types, UpgradeNotes lists no unit needing types, ReadersOf(level 3) lists no level 2 portfolio; the Structure and terms box heading is Configuration issues
 ```
 
 ```text
-The unit appears in needsItemTypes or reads no types, or the heading still says After the upgrade
+A level 2 portfolio reads no types after the level 3 edit, appears in UpgradeNotes or in ReadersOf(level 3), or the heading still says After the upgrade
 ```
 
 ##### Promises
@@ -1430,7 +1398,7 @@ None.
 ##### Decisions
 
 ```text
-Root cause of the empty portfolio types after the upgrade is not yet known: the troubleshooter slice finds how the upgrade (OrganisationStructureMigrator: GiveEveryUnitItsSubset, ReadAgainTheUnitsAnOlderReleaseChanged, PlannedSubset) left Link Demo Portfolio, Lighthouse Epics and Jira Portfolio reading no types though nothing changed on that level. This slice records the fix plus the heading rename; targets are the best known and the architect is re-asked if the cause lies elsewhere.
+Root cause (probable, found by the troubleshooter): ConnectionMappingAdministrationService.NarrowingsOn(changed, level) narrows every Portfolio stored on the connection against the edited level's list whenever the level is not the Teams level. Removing or copying a type on level 3 therefore empties level 2 portfolios, which then read no types and appear in the box; the confirmation list (AreTheUnitsConfirmed), ReadersOf and CopyPreview use the same wrong list, and level 3 and higher units are never narrowed against their own level. Fix: NarrowingsOn takes the units whose own level equals the edited level, for every upper level, through the unit reader port; ReadersOf, CopyPreview and the confirmation read that one list. The upgrade migrator and PlannedSubset are not the cause and stay unchanged.
 ```
 
 ```text
@@ -1443,36 +1411,36 @@ None.
 
 ##### Reuse
 
-PlannedSubset
+NarrowingsOn
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/PlannedSubset\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/ConnectionMappingAdministrationService\.cs\:271
 
 Extend
 
 ```text
-Owns which types a unit keeps; best-known place of the fix
+Sole owner of which units a mapping edit narrows; ReadersOf, CopyPreview and the confirmation share it.
 ```
 
-OrganisationStructureMigrator
+PortfoliosStoredOnConnection
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Startup\/OrganisationStructureMigrator\.cs\:124
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/UnitReader\.cs\:22
 
-Extend
+Reuse
 
 ```text
-Runs the subset steps at start; best-known place if the cause is in the order of steps
+Existing port; NarrowingsOn filters its result by the unit's own level, or the port gains a level argument if the service cannot.
 ```
 
 ##### Impact
 
-component
+service
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/PlannedSubset\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/ConnectionMappingAdministrationService\.cs\:271
 
 Changed
 
 ```text
-Best-known fix site; may move once the cause is found
+Narrows only units on the edited level; ReadersOf, CopyPreview and AreTheUnitsConfirmed follow.
 ```
 
 component
@@ -1495,14 +1463,14 @@ Migrated
 Asserts the new heading
 ```
 
-adapter
+consumer
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Startup\/OrganisationStructureMigrator\.cs\:124
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/ConnectionMappingAdministrationService\.cs\:63
 
-Changed
+UnchangedCompatible
 
 ```text
-Best-known alternative fix site; unchanged if the cause lies in PlannedSubset.
+ReadersOf and CopyPreview callers keep their contract; the list they read gets shorter.
 ```
 
 ##### Agreement
@@ -1544,14 +1512,14 @@ None.
 ###### L2
 
 ```text
-After the upgrade, an upper unit whose previous release read types T on a connection that lists T on its level reads exactly T, and is not listed as reading no types
+Editing the types of a connection on level L changes what only the units of level L read: a unit on another level keeps its types and is never listed as reading none, and ReadersOf(L, type) names only units of level L
 ```
 
 Invariant
 
 Application
 
-PlannedSubset
+ConnectionMappingAdministrationService
 
 ###### Treatment
 
@@ -1560,19 +1528,19 @@ Finite
 ###### Cases
 
 ```text
-Portfolio reading Epic on a connection listing Epic on level 2
+Remove Initiatives on level 3 while a level 2 portfolio reads Epic
 ```
 
 ```text
-Portfolio reading Epic where the connection lists Epic on level 2 and also Feature
+Copy a mapping onto a connection holding level 2 and level 3 units
 ```
 
 ```text
-The three maintainer portfolios' data shape as the troubleshooter finds it
+Remove a type on level 3 that a level 3 unit reads: that unit alone is narrowed
 ```
 
 ```text
-Closed set of upgrade fixtures built from the real shapes; the cause is not yet known, so a broad generator would be guessing.
+Closed set of fixtures on the upgrade harness; each falsifies a list built from every portfolio.
 ```
 
 ###### Evidence
@@ -1588,29 +1556,29 @@ None.
 ###### C2
 
 ```text
-An upgrade never leaves a unit with fewer types than it read when its level lists them
+A mapping edit on one level never narrows units of another level
 ```
 
 ```text
-The unit is not refreshed until an admin ticks the types again
+Level 2 portfolios lose their types and are not refreshed until an admin ticks them again
 ```
 
-PlannedSubset
+ConnectionMappingAdministrationService
 
 ```text
-Upgrade fixture of a previous release's units and connections
+Add, remove or copy of a type on a level of a connection
 ```
 
-OrganisationStructureMigrator
+ConnectionMappingAdministrationService\.NarrowingsOn
 
-UpgradeNotesTest
+IConnectionMappingAdministration
 
 ```text
-UpgradeNotes needsItemTypes is empty and the unit reads its types
+Unit reads its types, NeedsItemTypes false, UpgradeNotes empty, ReadersOf of level 3 lists no level 2 portfolio
 ```
 
 ```text
-A unit with data the fixtures do not model; the troubleshooter reproduces the maintainer's shape first
+Another reader of the unit store that filters by connection only; none found besides the three methods named
 ```
 
 ##### States

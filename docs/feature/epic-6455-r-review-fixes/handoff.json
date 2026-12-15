@@ -109,7 +109,7 @@
 "C": 3,
 "D": 4,
 "E": 3,
-"F": 269,
+"F": 291,
 "K": 2,
 "L": 4,
 "N": 1,
@@ -620,19 +620,19 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditPortfolio.tsx:29",
-"reason": "F83",
-"symbol": "EditPortfolio"
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.tsx:192",
+"reason": "F289",
+"symbol": "EditUpperUnit"
 },
 {
 "decision": "Reuse",
-"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyProjectSettings.tsx:104",
+"locator": "Lighthouse.Frontend/src/hooks/useConnectionMapping.ts:35",
 "reason": "F84",
 "symbol": "useMappedTypesLoader"
 },
 {
 "decision": "Reuse",
-"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/useLevelWords.ts:1",
+"locator": "Lighthouse.Frontend/src/hooks/useLevelWords.ts:8",
 "reason": "F85",
 "symbol": "useLevelWords"
 },
@@ -656,9 +656,9 @@
 },
 {
 "decision": "Replace",
-"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreatePortfolioWizard.tsx:27",
-"reason": "F89",
-"symbol": "CreatePortfolioWizard"
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx:14",
+"reason": "F290",
+"symbol": "CreateUpperUnitWizardProps"
 },
 {
 "decision": "CreateNew",
@@ -668,9 +668,9 @@
 },
 {
 "decision": "Replace",
-"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyProjectSettings.tsx:100",
-"reason": "F91",
-"symbol": "ModifyProjectSettings"
+"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx:49",
+"reason": "F291",
+"symbol": "ModifyUpperUnitSettingsProps"
 },
 {
 "decision": "Extend",
@@ -761,19 +761,9 @@
 "reason": "F65"
 },
 {
-"change": "Extend",
-"path": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreatePortfolioWizard.tsx",
-"reason": "F66"
-},
-{
 "change": "Create",
 "path": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx",
 "reason": "F67"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyProjectSettings.tsx",
-"reason": "F66"
 },
 {
 "change": "Extend",
@@ -794,11 +784,6 @@
 "change": "Create",
 "path": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.tsx",
 "reason": "F70"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditPortfolio.tsx",
-"reason": "F66"
 },
 {
 "change": "Extend",
@@ -840,37 +825,37 @@
 "S2": {
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeKeepsPortfolioTypesTest.cs",
 "public_oracle": {
-"expected": "F141",
-"falsifier": "F142",
+"expected": "F272",
+"falsifier": "F273",
 "promises": [
 "P2"
 ],
-"stimulus": "F140"
+"stimulus": "F271"
 },
 "records": {
 "claims": [
 {
-"admitted_input": "F160",
-"bypass": "F162",
-"constructor": "OrganisationStructureMigrator",
-"consumer": "UpgradeNotesTest",
-"harm": "F159",
+"admitted_input": "F286",
+"bypass": "F288",
+"constructor": "ConnectionMappingAdministrationService.NarrowingsOn",
+"consumer": "IConnectionMappingAdministration",
+"harm": "F285",
 "id": "C2",
-"owner": "PlannedSubset",
-"proposition": "F158",
-"public_observation": "F161"
+"owner": "ConnectionMappingAdministrationService",
+"proposition": "F284",
+"public_observation": "F287"
 }
 ],
 "decisions": [
-"F143",
+"F274",
 "F144"
 ],
 "impact": [
 {
 "decision": "Changed",
-"kind": "component",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/PlannedSubset.cs:1",
-"reason": "F147"
+"kind": "service",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs:271",
+"reason": "F277"
 },
 {
 "decision": "Changed",
@@ -885,10 +870,10 @@
 "reason": "F149"
 },
 {
-"decision": "Changed",
-"kind": "adapter",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigrator.cs:124",
-"reason": "F150"
+"decision": "UnchangedCompatible",
+"kind": "consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs:63",
+"reason": "F278"
 }
 ],
 "laws": [
@@ -896,16 +881,16 @@
 "id": "L2",
 "kind": "Invariant",
 "layer": "Application",
-"owner": "PlannedSubset",
-"statement": "F153",
+"owner": "ConnectionMappingAdministrationService",
+"statement": "F279",
 "treatment": {
 "cases": [
-"F154",
-"F155",
-"F156"
+"F280",
+"F281",
+"F282"
 ],
 "kind": "Finite",
-"reason": "F157"
+"reason": "F283"
 }
 }
 ],
@@ -922,15 +907,15 @@
 "reuse": [
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/PlannedSubset.cs:1",
-"reason": "F145",
-"symbol": "PlannedSubset"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs:271",
+"reason": "F275",
+"symbol": "NarrowingsOn"
 },
 {
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigrator.cs:124",
-"reason": "F146",
-"symbol": "OrganisationStructureMigrator"
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs:22",
+"reason": "F276",
+"symbol": "PortfoliosStoredOnConnection"
 }
 ],
 "states": [
@@ -948,13 +933,8 @@
 "targets": [
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/PlannedSubset.cs",
-"reason": "F137"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigrator.cs",
-"reason": "F138"
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs",
+"reason": "F270"
 },
 {
 "change": "Extend",
@@ -1347,35 +1327,15 @@
 "F134": "Level from the address, integer 2 or more",
 "F135": "Create form on /levels/3/units/new",
 "F136": "Components still defaulting level when it is omitted; the level prop is required and the architectural check refuses a pinned level number",
-"F137": "best-known fix site, to be confirmed by the root cause",
-"F138": "best-known alternative fix site, to be confirmed by the root cause",
 "F139": "heading renamed Configuration issues",
 "F14": "Carriers: decisions on a level are owned by OrganisationStructure (domain, OrganisationSetup); refusals are LevelWriteOutcome and LevelAddOutcome; per-process frontend state is the levels list read by useLevels. The Levels table orders levels by ordinal descending (top first, Teams last) in a pure ordering inside LevelsBox; one Add button above the table replaces the per-row plus and AddLevelAboveButton.",
-"F140": "Start this release over the upgrade fixture extended with an upper unit shaped like the maintainer's three portfolios (reading Epic before, nothing changed on that level), then read UpgradeNotes at the query port",
-"F141": "needsItemTypes lists no such unit and the unit reads Epic; the Structure and terms box heading is Configuration issues",
-"F142": "The unit appears in needsItemTypes or reads no types, or the heading still says After the upgrade",
-"F143": "Root cause of the empty portfolio types after the upgrade is not yet known: the troubleshooter slice finds how the upgrade (OrganisationStructureMigrator: GiveEveryUnitItsSubset, ReadAgainTheUnitsAnOlderReleaseChanged, PlannedSubset) left Link Demo Portfolio, Lighthouse Epics and Jira Portfolio reading no types though nothing changed on that level. This slice records the fix plus the heading rename; targets are the best known and the architect is re-asked if the cause lies elsewhere.",
 "F144": "Heading: the box is titled Configuration issues (AFTER_THE_UPGRADE constant in UpgradeNotesBox renamed to say what it lists). The existing UpgradeNotesBox tests migrate to the new heading; no wording test is added.",
-"F145": "Owns which types a unit keeps; best-known place of the fix",
-"F146": "Runs the subset steps at start; best-known place if the cause is in the order of steps",
-"F147": "Best-known fix site; may move once the cause is found",
 "F148": "Heading text and its constant",
 "F149": "Asserts the new heading",
 "F15": "No test or code branches on a level number or id except through LevelPosition (backend) or the one place tied to the level above the Teams (frontend). New tests start no web host and no container. Literal tracker values and the legacy /portfolios and /teams routes keep their names. American spelling; configurable terms, never one tracker's words. Input bounds: level numbers are integers of 1 or more with no upper bound; level names are trimmed non-empty words.",
-"F150": "Best-known alternative fix site; unchanged if the cause lies in PlannedSubset.",
 "F151": "No shared contract changes: the UpgradeNotes wire shape is untouched, only the heading text in the screen changes.",
 "F152": "No move is needed before the fix: PlannedSubset.cs, OrganisationStructureMigrator.cs and UpgradeNotesBox.tsx each hold one type and need no preserving move.",
-"F153": "After the upgrade, an upper unit whose previous release read types T on a connection that lists T on its level reads exactly T, and is not listed as reading no types",
-"F154": "Portfolio reading Epic on a connection listing Epic on level 2",
-"F155": "Portfolio reading Epic where the connection lists Epic on level 2 and also Feature",
-"F156": "The three maintainer portfolios' data shape as the troubleshooter finds it",
-"F157": "Closed set of upgrade fixtures built from the real shapes; the cause is not yet known, so a broad generator would be guessing.",
-"F158": "An upgrade never leaves a unit with fewer types than it read when its level lists them",
-"F159": "The unit is not refreshed until an admin ticks the types again",
 "F16": "Premium rule unchanged: a third level needs a Premium license, and the Add button is disabled with the Premium tooltip when two or more levels exist without Premium. Remove stays top-only and empty-only. Tests stay within the default time budgets.",
-"F160": "Upgrade fixture of a previous release's units and connections",
-"F161": "UpgradeNotes needsItemTypes is empty and the unit reads its types",
-"F162": "A unit with data the fixtures do not model; the troubleshooter reproduces the maintainer's shape first",
 "F163": "The stored shape of the three portfolios before the upgrade",
 "F164": "add on top replaces the insert",
 "F165": "AddLevelOnTop",
@@ -1489,8 +1449,30 @@
 "F268": "Only the listed places tied to that level, a legacy route or a usage-data key name it, no listed place is stale, and a failure lists the offending files",
 "F269": "A pinned level written under another name than the constant is not seen",
 "F27": "Producer and consumer of the changed contracts ship in one deployable and change in the same commit, so the primary oracles cover them; the add-back contract the separately released client uses is unchanged and keeps its existing LevelRemovedWireContractTest.",
+"F270": "NarrowingsOn narrows units of the edited level only",
+"F271": "On ServicePortHarness over the upgrade fixture (a Jira connection, a Team reading Story, a Portfolio reading Epic), add a level above (Strategy, level 3), then add, remove and copy Initiatives on level 3 through IConnectionMappingAdministration; read the Portfolio, UpgradeNotes and ReadersOf for level 3",
+"F272": "The Portfolio still reads Epic and needs no types, UpgradeNotes lists no unit needing types, ReadersOf(level 3) lists no level 2 portfolio; the Structure and terms box heading is Configuration issues",
+"F273": "A level 2 portfolio reads no types after the level 3 edit, appears in UpgradeNotes or in ReadersOf(level 3), or the heading still says After the upgrade",
+"F274": "Root cause (probable, found by the troubleshooter): ConnectionMappingAdministrationService.NarrowingsOn(changed, level) narrows every Portfolio stored on the connection against the edited level's list whenever the level is not the Teams level. Removing or copying a type on level 3 therefore empties level 2 portfolios, which then read no types and appear in the box; the confirmation list (AreTheUnitsConfirmed), ReadersOf and CopyPreview use the same wrong list, and level 3 and higher units are never narrowed against their own level. Fix: NarrowingsOn takes the units whose own level equals the edited level, for every upper level, through the unit reader port; ReadersOf, CopyPreview and the confirmation read that one list. The upgrade migrator and PlannedSubset are not the cause and stay unchanged.",
+"F275": "Sole owner of which units a mapping edit narrows; ReadersOf, CopyPreview and the confirmation share it.",
+"F276": "Existing port; NarrowingsOn filters its result by the unit's own level, or the port gains a level argument if the service cannot.",
+"F277": "Narrows only units on the edited level; ReadersOf, CopyPreview and AreTheUnitsConfirmed follow.",
+"F278": "ReadersOf and CopyPreview callers keep their contract; the list they read gets shorter.",
+"F279": "Editing the types of a connection on level L changes what only the units of level L read: a unit on another level keeps its types and is never listed as reading none, and ReadersOf(L, type) names only units of level L",
 "F28": "Frontend unit pages (create, edit, settings) and the Levels table; backend ILevelAdministration and POST/DELETE api/latest/levels",
+"F280": "Remove Initiatives on level 3 while a level 2 portfolio reads Epic",
+"F281": "Copy a mapping onto a connection holding level 2 and level 3 units",
+"F282": "Remove a type on level 3 that a level 3 unit reads: that unit alone is narrowed",
+"F283": "Closed set of fixtures on the upgrade harness; each falsifies a list built from every portfolio.",
+"F284": "A mapping edit on one level never narrows units of another level",
+"F285": "Level 2 portfolios lose their types and are not refreshed until an admin ticks them again",
+"F286": "Add, remove or copy of a type on a level of a connection",
+"F287": "Unit reads its types, NeedsItemTypes false, UpgradeNotes empty, ReadersOf of level 3 lists no level 2 portfolio",
+"F288": "Another reader of the unit store that filters by connection only; none found besides the three methods named",
+"F289": "Already holds the page's UpperUnitLevel; renamed from EditPortfolio and hands the level down.",
 "F29": "ILevelStructureStore",
+"F290": "Renamed from CreatePortfolioWizard, which the rename removed.",
+"F291": "Renamed from ModifyProjectSettings, which the rename removed.",
 "F3": "A unit created or edited on any upper level reads that level's mapped Work Item types, words and board mapping, never the level right above the Teams",
 "F30": "IUpgradeNoteSources",
 "F31": "IConnectionMappingStore",
@@ -1531,7 +1513,6 @@
 "F63": "level prop replaces isForTeam",
 "F64": "passes the leaf level",
 "F65": "renamed from CreatePortfolioWizard.tsx, which is removed; reads the unit's level",
-"F66": "removed by the rename",
 "F67": "renamed from ModifyProjectSettings.tsx, which is removed; reads the unit's level",
 "F68": "level replaces settingsContext",
 "F69": "level replaces isForTeam",
@@ -1547,16 +1528,13 @@
 "F80": "Observation of the form: the Work Item Types box on /levels/3/units/new lists the types mapped on level 3 and says 'From the <level 3 unit term> level on this connection'; it never lists the types of the level above the Teams, and a type mapped only on level 3 is not reported as unmapped by the board wizard.",
 "F81": "Law (Finite, example per level): for a connection mapping with distinct types on level 1, 2 and 3, a form on level L offers exactly the types of level L, for L in 1, 2, 3. A broad property is not warranted: level is a small closed domain and a table of three levels with disjoint types falsifies a pinned level.",
 "F82": "Sole owner of the type picker; isForTeam is replaced by level.",
-"F83": "Already holds the page's UpperUnitLevel; renamed EditUpperUnit and hands the level down.",
 "F84": "Existing loader already takes a level; callers pass the unit's level.",
 "F85": "Existing words per level.",
 "F86": "Sole wizard shell; isForTeam becomes level.",
 "F87": "Passes the leaf level.",
 "F88": "Renamed from CreatePortfolioWizard; no other owner of the upper board wizard.",
-"F89": "Replaced by CreateUpperUnitWizard through the rename.",
 "F9": "Upgrade keeps portfolio types; box renamed",
 "F90": "Renamed from ModifyProjectSettings; no other owner of the upper settings form.",
-"F91": "Replaced by ModifyUpperUnitSettings through the rename.",
 "F92": "Takes level instead of settingsContext.",
 "F93": "Takes level instead of isForTeam.",
 "F94": "Renamed from EditPortfolio; the page that owns the upper unit's level.",
