@@ -1,0 +1,21 @@
+# Mutation testing — 6386 (metrics query ports)
+
+Gate is 80 % kill rate. Backend only; no frontend file changed (N/A, because the item is backend-only).
+
+## S6 (chart blackout-day marking port)
+
+Run 2026-12-15, `perTest` coverage, config `stryker.6386-s6.backend.json`.
+
+| stack | score | tested | killed | survived | timeout | wall clock |
+| --- | --- | --- | --- | --- | --- | --- |
+| Backend (Stryker.NET) | **100.00 %** | 2 | 2 | 0 | 0 | about 1 m |
+
+### Closed by this pass
+Nothing to close: no survivors.
+
+### Accepted survivors
+None.
+
+### Not mutated
+`TeamMetricsController.cs` and `PortfolioMetricsController.cs` changed only by deleting the private helpers and calling the port; mutating those two large files would bury the change under untouched code. The calls are pinned by the two wiring rows per controller that stub the exact window.
+`ChartBlackoutDays.cs` is two thin methods that forward to the existing extension methods, which are unchanged and covered by their own tests; hence only 2 mutants.
