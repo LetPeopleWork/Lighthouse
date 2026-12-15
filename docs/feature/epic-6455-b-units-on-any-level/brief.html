@@ -240,25 +240,17 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
-<h3>P8</h3>
-
-<p>Outcome</p>
-
-<p>Each connection sets how items find their parent per level, today&#x27;s Team and Portfolio values filling levels 1 and 2, and units can still override it</p>
-
-<h4>Amendment</h4>
-
-<p>None.</p>
-
 <h3>P9</h3>
 
 <p>Outcome</p>
 
-<p>Each unit page counts its items that have no parent on the next level up, and never hides them</p>
+<p>Each unit page counts its items that have no parent on the next level up, and never hides them; while the count loads it shows nothing, and when it cannot be loaded it shows one line with a Retry</p>
 
 <h4>Amendment</h4>
 
-<p>None.</p>
+<p>maintainer decision DL18, 2026-12-15 (feature-delta.md)</p>
+
+<p>the per-level parent-source default on the connection moved to Epic 6349</p>
 
 <h2>Scope</h2>
 
@@ -271,6 +263,8 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>Write-back above level 2: Epic 6349</p>
 
 <p>Help for restructuring, and safeguards while a structure is being reconfigured</p>
+
+<p>the per-level parent-source default on the connection: Epic 6349</p>
 
 <h2>Decisions</h2>
 
@@ -356,11 +350,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h3>S5</h3>
 
-<p>Each connection sets the parent source per level, and each unit counts its items without a parent</p>
+<p>See which items have no parent: each unit page counts its items that have no parent on the next level up</p>
 
 <h4>Promises</h4>
-
-<p>P8</p>
 
 <p>P9</p>
 

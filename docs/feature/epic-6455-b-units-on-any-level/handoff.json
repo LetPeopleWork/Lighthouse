@@ -1042,7 +1042,7 @@
 "C": 1,
 "D": 7,
 "E": 9,
-"F": 874,
+"F": 879,
 "K": 7,
 "L": 8,
 "N": 54,
@@ -4283,15 +4283,6 @@
 "pnpm --dir Lighthouse.Frontend test src/components/Common/ConnectionDefault/ParentSourcesList.test.tsx src/pages/Settings/Organization/ConnectionMappingTab.test.tsx"
 ]
 },
-"public_oracle": {
-"expected": "F34",
-"falsifier": "F35",
-"promises": [
-"P8",
-"P9"
-],
-"stimulus": "F33"
-},
 "records": {
 "impact": [
 {
@@ -4518,14 +4509,6 @@
 "text": "F480"
 },
 {
-"id": "E8",
-"lacuna": "F483",
-"promises": [
-"P8"
-],
-"text": "F482"
-},
-{
 "id": "E9",
 "lacuna": "F485",
 "promises": [
@@ -4548,7 +4531,6 @@
 "F107": "add above the Portfolios then above the Teams",
 "F108": "no Premium",
 "F109": "A finite set of interleavings: two admins, one refresh; the formal model explores them and the S1 oracle replays each case",
-"F11": "Each unit page counts its items that have no parent on the next level up, and never hides them",
 "F110": "After its unit's refresh, an item not on place 2 has no FeatureWork and no forecast row; with no stale refresh, the LevelIntroduced handlers leave none either",
 "F111": "insert above the Teams with no refresh running",
 "F112": "insert while a refresh of the moved unit is running, then refresh again",
@@ -4623,7 +4605,6 @@
 "F196": "A date from the old Work Items",
 "F197": "Visible gap, accepted (DD6, DD22)",
 "F2": "An organization has as many levels above the Teams as it needs, and each level's units list their items with dates, progress and parents",
-"F20": "Each connection sets the parent source per level, and each unit counts its items without a parent",
 "F201": "Follows the Tests/Architecture rules; no rule guards the outlook today",
 "F202": "Owns Delivery state; HasRemainingWork, CalculateMetrics, LeafUnitsWithoutForecast read the outlook",
 "F203": "Existing date computation; becomes a reader of the outlook",
@@ -4752,13 +4733,11 @@
 "F327": "L1 stubs, one refactor(work-items) commit before the oracle RED: WorkItems/Domain/ItemProgress.cs (done, total) and one progress pair on FeatureDto and FeatureListRowDto filled from today's FeatureWork sums, and the outlook reason field empty. Follow-up it eases: S4 fills them for upper items from the level below and the blended outlook. Per file: Feature.cs, FeatureDto.cs, FeatureListRowDto.cs not-applicable (one type each); UpperUnitFeatureList.tsx and FeatureProgressIndicator.tsx not-applicable (one component with its own props and constants); CompletionOutlook.cs created by S3; ItemProgress.cs and the architecture test new",
 "F328": "Level-2 progress per Team, the feature list columns and the progress bar as today",
 "F329": "No owner: progress is read off FeatureWork in about ten places (design 15); ItemProgress (done, total) of the next level down",
-"F33": "On the in-process SQLite harness with three levels: through the connection mapping service, read the parent sources of a Jira and an Azure DevOps connection, set one for level 3, override it on one unit; refresh the units and read each unit's count of items without a parent on the next level up",
 "F333": "Existing DTO; one progress pair and the outlook reason for upper items",
 "F334": "Existing row DTO; one progress pair without Teams for upper items",
 "F335": "Existing list of an upper unit; Progress and Likely by columns (sketch B2/B4/B5)",
 "F336": "Existing bar; same bar without Team rows, - when 0 of 0",
 "F338": "New; level 2 reads it from FeatureWork",
-"F34": "Levels 1 and 2 read today's Team and Portfolio values; level 3 uses its own; the unit override wins; Epics whose parent field names no Change are counted on the level-2 unit and nothing is hidden; the settings are disabled while read and say so when not editable; the note shows nothing while loading, never 0, and one line with Retry on failure",
 "F340": "Level-2 members unchanged",
 "F341": "Additive fields; level-2 fields unchanged",
 "F342": "Additive; per-Team dictionaries kept for level 2",
@@ -4766,7 +4745,6 @@
 "F344": "Upper rows show one bar",
 "F345": "FeatureWork is read only by Work Items, Forecasting and Team metrics; every other reader asks ItemProgress or the outlook (shrinking exception list)",
 "F347": "S3 needs no new level (design section 8: B3 can be built at any time after feature A). Its product dependency on S1 is the product owner's to change; the design adds nothing to S3 that S1 provides.",
-"F35": "A level reads another level's parent source, the override is ignored, an item without a parent is dropped or not counted, or the count shows 0 while it loads",
 "F36": "Through ILevelAdministration.AddLevelAbove(LevelId below, LevelNames names) on the in-process SQLite harness, with ILicenseService standing in as Premium (PortDoubles.PremiumLicence) as a System Admin: add a named level above the Portfolios (below 2), then insert a named one above the Teams (below 1); then, with a licence double answering no Premium, add a level above the highest; two admins add a level at once against one version. In the browser (LevelsBox.addLevel.test.tsx): press + on a row",
 "F365": "The S2 E2E runs against a backend at LIGHTHOUSEURL (default http://localhost:5169/, started with Lighthouse.Backend/Start-DevServer.ps1) with a Premium licence, because a third level needs Premium. The spec seeds its own demo scenario through the testWithDemoData fixture (tests/fixutres/LighthouseFixture.ts, tests/helpers/api/demo.ts), as MultiTeamForecast.spec.ts does.",
 "F366": "Checkers: levels_b1.qnt (Quint) covers the two-admin version check, the Premium allowance, id assignment and the clean-up race; completion_outlook.qnt (Quint) covers the Blend algebra and what an item counts as. models/check_models.sh runs both by seeded simulation (quint run) and by bounded model checking on Apalache (quint verify, levels_b1 to 6 steps, completion_outlook to 1 step, which covers its whole bounded domain; --server-endpoint 127.0.0.1:8822 because Node resolves localhost to IPv6 while Apalache listens on IPv4). No violation was found, and each invariant's mutant is violated under both checks. The claims hold within those bounds, not beyond. Each law also gets a fast projection in the default suite: CompletionOutlookLawsTest (generated inputs with a fixed printed seed) and the S1 domain and service tests. Liveness does not apply: every operation is one bounded request, and healing is stated as a safety property after the unit's own refresh.",
@@ -4892,8 +4870,6 @@
 "F48": "Usage data: levelPlace is a closed enum of four values (Second, Third, Fourth, FifthOrHigher); never a name, id or count.",
 "F480": "An item above the Teams shows progress as done and total items of the level directly below (Work Items on level 2), and shows - when it has none.",
 "F481": "Counting only the directly lower level versus all descendants may be confused in an oracle with shallow data.",
-"F482": "Each connection lets the user set how items find their parent per level, with today's Team and Portfolio values filling levels 1 and 2, and units can still override it.",
-"F483": "Existing connections' migrated values and override precedence may go unobserved.",
 "F484": "Each unit page shows a count of its items with no parent on the next level up, and never hides them.",
 "F485": "Items hidden by other filters or lists could still go uncounted unnoticed.",
 "F486": "Optional field; a batch holding LevelAdded or LevelRemoved without it does not fit UsageDataEventShapes, so the whole batch answers 400 and is not counted",
@@ -5316,6 +5292,11 @@
 "F872": "Replaced by the moved copy in Forecasting.Contracts; Promises keeps none",
 "F873": "Moves with unchanged behavior from Promises.Domain; OutlookDates is its only caller, so it stays internal",
 "F874": "Deleted; its caller DeliveryCompletionForecast is deleted too",
+"F875": "Each unit page counts its items that have no parent on the next level up, and never hides them; while the count loads it shows nothing, and when it cannot be loaded it shows one line with a Retry",
+"F876": "maintainer decision DL18, 2026-12-15 (feature-delta.md)",
+"F877": "the per-level parent-source default on the connection moved to Epic 6349",
+"F878": "the per-level parent-source default on the connection: Epic 6349",
+"F879": "See which items have no parent: each unit page counts its items that have no parent on the next level up",
 "F88": "Blend is commutative, associative and idempotent, and NothingLeft is its identity",
 "F89": "outlooks of all three states over 1 to 3 items and Teams",
 "F9": "An item on a level above the Teams shows its progress as the done and total items of the level directly below (Work Items on level 2), shown as - when it has none",
@@ -5368,21 +5349,32 @@
 "text": "F9"
 },
 {
+"amendment": {
+"authority": "F876",
+"reason": "F877"
+},
+"id": "P9",
+"kind": "Outcome",
+"text": "F875"
+}
+],
+"retired": [
+{
+"amendment": {
+"authority": "F876",
+"reason": "F877"
+},
 "id": "P8",
 "kind": "Outcome",
 "text": "F10"
-},
-{
-"id": "P9",
-"kind": "Outcome",
-"text": "F11"
 }
 ],
 "scope_out": [
 "F12",
 "F13",
 "F14",
-"F15"
+"F15",
+"F878"
 ],
 "slices": [
 {
@@ -5431,9 +5423,8 @@
 "S2"
 ],
 "id": "S5",
-"observation": "F20",
+"observation": "F879",
 "promises": [
-"P8",
 "P9"
 ]
 }

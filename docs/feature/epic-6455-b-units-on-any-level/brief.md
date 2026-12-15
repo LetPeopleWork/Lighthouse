@@ -104,29 +104,23 @@ An item on a level above the Teams shows its progress as the done and total item
 
 None.
 
-### P8
-
-Outcome
-
-```text
-Each connection sets how items find their parent per level, today's Team and Portfolio values filling levels 1 and 2, and units can still override it
-```
-
-#### Amendment
-
-None.
-
 ### P9
 
 Outcome
 
 ```text
-Each unit page counts its items that have no parent on the next level up, and never hides them
+Each unit page counts its items that have no parent on the next level up, and never hides them; while the count loads it shows nothing, and when it cannot be loaded it shows one line with a Retry
 ```
 
 #### Amendment
 
-None.
+```text
+maintainer decision DL18, 2026-12-15 (feature-delta.md)
+```
+
+```text
+the per-level parent-source default on the connection moved to Epic 6349
+```
 
 ## Scope
 
@@ -146,6 +140,10 @@ Write-back above level 2: Epic 6349
 
 ```text
 Help for restructuring, and safeguards while a structure is being reconfigured
+```
+
+```text
+the per-level parent-source default on the connection: Epic 6349
 ```
 
 ## Decisions
@@ -241,12 +239,10 @@ None.
 ### S5
 
 ```text
-Each connection sets the parent source per level, and each unit counts its items without a parent
+See which items have no parent: each unit page counts its items that have no parent on the next level up
 ```
 
 #### Promises
-
-P8
 
 P9
 

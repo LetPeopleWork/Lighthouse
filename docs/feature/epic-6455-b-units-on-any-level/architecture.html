@@ -5497,20 +5497,7 @@ pnpm --dir Lighthouse.Frontend test src/pages/Units/Detail/ItemsWithoutParentNot
 
 <h4>Public oracle</h4>
 
-<pre><code>On the in-process SQLite harness with three levels: through the connection mapping service, read the parent sources of a Jira and an Azure DevOps connection, set one for level 3, override it on one unit; refresh the units and read each unit&#x27;s count of items without a parent on the next level up
-</code></pre>
-
-<pre><code>Levels 1 and 2 read today&#x27;s Team and Portfolio values; level 3 uses its own; the unit override wins; Epics whose parent field names no Change are counted on the level-2 unit and nothing is hidden; the settings are disabled while read and say so when not editable; the note shows nothing while loading, never 0, and one line with Retry on failure
-</code></pre>
-
-<pre><code>A level reads another level&#x27;s parent source, the override is ignored, an item without a parent is dropped or not counted, or the count shows 0 while it loads
-</code></pre>
-
-<h5>Promises</h5>
-
-<p>P8</p>
-
-<p>P9</p>
+<p>None.</p>
 
 <h4>Prefactoring</h4>
 

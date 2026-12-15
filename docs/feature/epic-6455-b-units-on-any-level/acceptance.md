@@ -2292,26 +2292,6 @@ None.
 
 None.
 
-#### E8
-
-##### Promises
-
-P8
-
-```text
-Each connection lets the user set how items find their parent per level, with today's Team and Portfolio values filling levels 1 and 2, and units can still override it.
-```
-
-```text
-Existing connections' migrated values and override precedence may go unobserved.
-```
-
-None.
-
-None.
-
-None.
-
 #### E9
 
 ##### Promises

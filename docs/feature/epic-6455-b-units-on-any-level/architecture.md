@@ -5890,23 +5890,7 @@ None.
 
 #### Public oracle
 
-```text
-On the in-process SQLite harness with three levels: through the connection mapping service, read the parent sources of a Jira and an Azure DevOps connection, set one for level 3, override it on one unit; refresh the units and read each unit's count of items without a parent on the next level up
-```
-
-```text
-Levels 1 and 2 read today's Team and Portfolio values; level 3 uses its own; the unit override wins; Epics whose parent field names no Change are counted on the level-2 unit and nothing is hidden; the settings are disabled while read and say so when not editable; the note shows nothing while loading, never 0, and one line with Retry on failure
-```
-
-```text
-A level reads another level's parent source, the override is ignored, an item without a parent is dropped or not counted, or the count shows 0 while it loads
-```
-
-##### Promises
-
-P8
-
-P9
+None.
 
 #### Prefactoring
 
