@@ -14,7 +14,8 @@
 		"./biome-plugins/no-day-count-from-milliseconds.grit",
 		"./biome-plugins/no-then-shorthand-property.grit",
 		"./biome-plugins/no-floating-refetch.grit",
-		"./biome-plugins/no-redundant-type-alias.grit"
+		"./biome-plugins/no-redundant-type-alias.grit",
+		"./biome-plugins/use-find-last.grit"
 	],
 	"linter": {
 		"rules": {

@@ -1,0 +1,7 @@
+or {
+    `$list.filter($test).at(-1)`,
+    `$list.filter($test)[0]`,
+    `$list.filter($test).at(0)`
+} where {
+    register_diagnostic(span=$list, message="Sonar S7750: filtering a whole list to take one end of it reads as if every match were wanted. Use .findLast(test) for the last match and .find(test) for the first.", severity="error")
+}

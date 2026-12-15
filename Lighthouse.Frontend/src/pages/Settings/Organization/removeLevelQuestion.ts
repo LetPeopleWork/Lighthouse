@@ -8,9 +8,9 @@ export const removeLevelQuestion = (
 	level: ILevel,
 	levels: readonly ILevel[],
 ): string => {
-	const below = inOrdinalOrder(levels)
-		.filter((each) => each.ordinal < level.ordinal)
-		.at(-1);
+	const below = inOrdinalOrder(levels).findLast(
+		(each) => each.ordinal < level.ordinal,
+	);
 	const leaf = inOrdinalOrder(levels)[0];
 	if (below === undefined || below.ordinal === leaf.ordinal) {
 		return `Remove the ${level.unitSingular} level? Lighthouse then shows ${leaf.unitPlural} only.`;
