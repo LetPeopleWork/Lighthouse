@@ -14,6 +14,9 @@ Whether you just installed Lighthouse and want to see how it works, or you look 
 {: .important}
 Please be aware that loading demo data will remove any existing Portfolios and Teams.
 
+{: .note}
+The *Three Levels* scenario adds a third level on top, named *Program* with the item *Objective*, and needs a [Premium license](../licensing/licensing.html#licensed-features). Loading a demo scenario first removes the existing Teams and Portfolios and every level above the Portfolios, so the next scenario starts from Teams and Portfolios again.
+
 There are various scenarios, some of them are available in the community edition, while others require you to have a license.
 
 
@@ -28,6 +31,7 @@ There are various scenarios, some of them are available in the community edition
 | Quarterly Planning | See how a Quarterly Planning could look like for a Team that uses Monte Carlo Forecasts | Strategic planning sessions, OKR setting, long-term forecasting | Premium |
 | New Product Initiative | A portfolio with 20 unstarted features representing a new product in early planning stages | Initial forecasting for new initiatives, capacity planning, backlog prioritization, demonstrating "when will we finish?" forecasts | Premium |
 | Shared Features | Two portfolios that both work on the same Feature. Where does shared work sit in the order? | Showing that a Feature belongs to more than one Portfolio yet holds a single place in the forecast order, explaining the [Features page](../features/features.html) and its position column | Premium |
+| Three Levels | Two Teams, two Portfolios, and Programs above them on a third level, whose items are called Objectives. How do dates and progress add up across the levels? | Showing a level above the Portfolios: one Objective with a date blended from the Features below it, one Objective that [cannot be forecast](../concepts/howlighthouseforecasts.html#forecasts-above-the-portfolios) because no Feature names it as parent, and Features without a parent on the next level up | Premium |
 
 ## Feedback
 We'd love to hear from you! Reach out to us at [contact@letpeople.work](mailto:contact@letpeople.work) or through our [Slack Channel](https://join.slack.com/t/let-people-work/shared_invite/zt-38df4z4sy-iqJEo6S8kmIgIfsgsV0J1A) if you have feedback on the scenarios or wish something else to be covered or adjusted.
