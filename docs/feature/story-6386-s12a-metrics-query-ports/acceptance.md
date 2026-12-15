@@ -2,7 +2,166 @@
 
 ## Slices
 
-None.
+### S6
+
+##### Covers
+
+P1
+
+```text
+A maintainer opens the Team and Portfolio metrics controllers
+```
+
+```text
+Neither declares its own chart blackout helper, and each marks chart blackout days through the blackout capability
+```
+
+```text
+The controllers read as HTTP-only and one capability owns blackout marking
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/MetricsControllersHoldOnlyHttpConcernsArchUnitTest\.cs
+
+NeitherMetricsControllerMarksChartBlackoutDaysItself
+
+```text
+A controller keeping a renamed private copy of the helper while also calling the capability passes the dependency check but fails the declaration check; the controller list check fails if a controller is dropped from the rule
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A reader asks for the blackout days of 2026-12-01 to 2026-12-31 with a break 2026-12-24 to 2026-12-26 (run chart)
+```
+
+```text
+Days 23, 24 and 25 are marked, in ascending order
+```
+
+```text
+The run chart shows the same blackout days as before the change, for a leaf unit and an upper unit alike
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/ChartBlackoutDaysTest\.cs
+
+MarkDecember24To26AsBlackoutDays\_WhenAReaderAsksForAllOfDecemberWithAChristmasBreak
+
+```text
+Indices counted from day 1 instead of day 0 would show 24, 25, 26 and fail; a capability that ignores the asked range gets no days from the calendar and fails
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A reader opens the process behaviour chart for 2026-12-01 to 2026-12-31 with a break 2026-12-24 to 2026-12-26
+```
+
+```text
+Exactly the data points of 24, 25 and 26 December are marked as blackout; average and number of points are unchanged
+```
+
+```text
+The process behaviour chart marks the same blackout days as the run chart
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/ChartBlackoutDaysTest\.cs
+
+MarkTheSameDaysOnAProcessBehaviourChart\_WhenAReaderAsksForAllOfDecemberWithAChristmasBreak
+
+```text
+A mark shifted by one day fails; leaving the chart unannotated fails
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A reader asks for both charts of a range that no blackout period touches
+```
+
+```text
+No day is marked on either chart
+```
+
+```text
+A range without blackout periods shows no blackout days
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/ChartBlackoutDaysTest\.cs
+
+MarkNoDayOnAnyChart\_WhenNoBlackoutPeriodTouchesTheRange
+
+```text
+Marking a day when the calendar is empty fails
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P7
+
+```text
+Generated ranges of 1 to 400 days with 0 to 5 periods, including periods straddling the start, straddling the end, none, and outside the range
+```
+
+```text
+Marked days equal the days a period covers (checked day by day), ascending, and the process behaviour chart marks the same days
+```
+
+```text
+Every chart of every unit shows the same blackout days whatever the range and the periods
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/ChartBlackoutDaysTest\.cs
+
+MarkExactlyTheDaysACoveringPeriodReaches\_WhenAnyRangeMeetsAnySetOfPeriods
+
+```text
+An off-by-one on the start index, a clipped end, or a period outside the range leaking in fails with a replayable seed
+```
+
+###### Obligations
+
+
+
 
 ## Expectations
 

@@ -156,7 +156,146 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
-<p>None.</p>
+<h3>S6</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A maintainer opens the Team and Portfolio metrics controllers
+</code></pre>
+
+<pre><code>Neither declares its own chart blackout helper, and each marks chart blackout days through the blackout capability
+</code></pre>
+
+<pre><code>The controllers read as HTTP-only and one capability owns blackout marking
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs</p>
+
+<p>NeitherMetricsControllerMarksChartBlackoutDaysItself</p>
+
+<pre><code>A controller keeping a renamed private copy of the helper while also calling the capability passes the dependency check but fails the declaration check; the controller list check fails if a controller is dropped from the rule
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A reader asks for the blackout days of 2026-12-01 to 2026-12-31 with a break 2026-12-24 to 2026-12-26 (run chart)
+</code></pre>
+
+<pre><code>Days 23, 24 and 25 are marked, in ascending order
+</code></pre>
+
+<pre><code>The run chart shows the same blackout days as before the change, for a leaf unit and an upper unit alike
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ChartBlackoutDaysTest.cs</p>
+
+<p>MarkDecember24To26AsBlackoutDays_WhenAReaderAsksForAllOfDecemberWithAChristmasBreak</p>
+
+<pre><code>Indices counted from day 1 instead of day 0 would show 24, 25, 26 and fail; a capability that ignores the asked range gets no days from the calendar and fails
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A reader opens the process behaviour chart for 2026-12-01 to 2026-12-31 with a break 2026-12-24 to 2026-12-26
+</code></pre>
+
+<pre><code>Exactly the data points of 24, 25 and 26 December are marked as blackout; average and number of points are unchanged
+</code></pre>
+
+<pre><code>The process behaviour chart marks the same blackout days as the run chart
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ChartBlackoutDaysTest.cs</p>
+
+<p>MarkTheSameDaysOnAProcessBehaviourChart_WhenAReaderAsksForAllOfDecemberWithAChristmasBreak</p>
+
+<pre><code>A mark shifted by one day fails; leaving the chart unannotated fails
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A reader asks for both charts of a range that no blackout period touches
+</code></pre>
+
+<pre><code>No day is marked on either chart
+</code></pre>
+
+<pre><code>A range without blackout periods shows no blackout days
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ChartBlackoutDaysTest.cs</p>
+
+<p>MarkNoDayOnAnyChart_WhenNoBlackoutPeriodTouchesTheRange</p>
+
+<pre><code>Marking a day when the calendar is empty fails
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P7</p>
+
+<pre><code>Generated ranges of 1 to 400 days with 0 to 5 periods, including periods straddling the start, straddling the end, none, and outside the range
+</code></pre>
+
+<pre><code>Marked days equal the days a period covers (checked day by day), ascending, and the process behaviour chart marks the same days
+</code></pre>
+
+<pre><code>Every chart of every unit shows the same blackout days whatever the range and the periods
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ChartBlackoutDaysTest.cs</p>
+
+<p>MarkExactlyTheDaysACoveringPeriodReaches_WhenAnyRangeMeetsAnySetOfPeriods</p>
+
+<pre><code>An off-by-one on the start index, a clipped end, or a period outside the range leaking in fails with a replayable seed
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
 
 <h2>Expectations</h2>
 

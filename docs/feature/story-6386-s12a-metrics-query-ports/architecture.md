@@ -420,7 +420,9 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 #### Supports
 
-None.
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/MetricsControllersHoldOnlyHttpConcernsArchUnitTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RecurringBlackoutEventsSeamArchUnitTest\.cs
 
 None.
 
@@ -787,7 +789,7 @@ None.
 ###### T6
 
 ```text
-Neither metrics controller depends on IBlackoutPeriodService; only the blackout port (and later the Feature gathering class) does; list compared both ways
+Neither TeamMetricsController nor PortfolioMetricsController declares a method that marks chart blackout days (GetBlackoutDayIndicesArray, AnnotateBlackoutDays); chart marking goes only through IChartBlackoutDays. The controllers may still use IBlackoutPeriodService for Feature forecast windows until S10 moves them; S10 tightens this rule to forbid the dependency. Rule is RED today: both controllers declare both helpers. List compared both ways (controllers checked equal the two metrics controllers).
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/MetricsControllersHoldOnlyHttpConcernsArchUnitTest\.cs

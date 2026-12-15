@@ -520,7 +520,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Supports</h4>
 
-<p>None.</p>
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RecurringBlackoutEventsSeamArchUnitTest.cs</p>
 
 <p>None.</p>
 
@@ -850,7 +852,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h6>T6</h6>
 
-<pre><code>Neither metrics controller depends on IBlackoutPeriodService; only the blackout port (and later the Feature gathering class) does; list compared both ways
+<pre><code>Neither TeamMetricsController nor PortfolioMetricsController declares a method that marks chart blackout days (GetBlackoutDayIndicesArray, AnnotateBlackoutDays); chart marking goes only through IChartBlackoutDays. The controllers may still use IBlackoutPeriodService for Feature forecast windows until S10 moves them; S10 tightens this rule to forbid the dependency. Rule is RED today: both controllers declare both helpers. List compared both ways (controllers checked equal the two metrics controllers).
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs</p>

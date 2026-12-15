@@ -1,10 +1,102 @@
 {
+"acceptance": {
+"S6": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F384",
+"test": "NeitherMetricsControllerMarksChartBlackoutDaysItself",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs"
+},
+"expected": "F382",
+"stimulus": "F381",
+"user_result": "F383"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6"
+],
+"still_passes_if": "F388",
+"test": "MarkDecember24To26AsBlackoutDays_WhenAReaderAsksForAllOfDecemberWithAChristmasBreak",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ChartBlackoutDaysTest.cs"
+},
+"expected": "F386",
+"stimulus": "F385",
+"user_result": "F387"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6"
+],
+"still_passes_if": "F392",
+"test": "MarkTheSameDaysOnAProcessBehaviourChart_WhenAReaderAsksForAllOfDecemberWithAChristmasBreak",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ChartBlackoutDaysTest.cs"
+},
+"expected": "F390",
+"stimulus": "F389",
+"user_result": "F391"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F333"
+],
+"still_passes_if": "F396",
+"test": "MarkNoDayOnAnyChart_WhenNoBlackoutPeriodTouchesTheRange",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ChartBlackoutDaysTest.cs"
+},
+"expected": "F394",
+"stimulus": "F393",
+"user_result": "F395"
+},
+{
+"covers": [
+"P1",
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6",
+"L6/F331",
+"L6/F332"
+],
+"still_passes_if": "F400",
+"test": "MarkExactlyTheDaysACoveringPeriodReaches_WhenAnyRangeMeetsAnySetOfPeriods",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ChartBlackoutDaysTest.cs"
+},
+"expected": "F398",
+"stimulus": "F397",
+"user_result": "F399"
+}
+]
+},
 "counters": {
 "B": 1,
 "C": 1,
 "D": 6,
 "E": 19,
-"F": 379,
+"F": 400,
 "K": 4,
 "L": 6,
 "P": 7,
@@ -423,7 +515,7 @@
 {
 "command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~MetricsControllersHoldOnlyHttpConcernsArchUnitTest|FullyQualifiedName~RecurringBlackoutEventsSeamArchUnitTest",
 "id": "T6",
-"obligation": "F337",
+"obligation": "F380",
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs"
 }
 ],
@@ -589,6 +681,10 @@
 }
 ]
 },
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RecurringBlackoutEventsSeamArchUnitTest.cs"
+],
 "targets": [
 {
 "change": "Create",
@@ -1838,7 +1934,6 @@
 "F334": "framework shrinking of range length and period count",
 "F335": "a day-by-day loop over the range against the periods, not the production index arithmetic",
 "F336": "Off-by-one on the start index",
-"F337": "Neither metrics controller depends on IBlackoutPeriodService; only the blackout port (and later the Feature gathering class) does; list compared both ways",
 "F338": "Taking the concrete Team in the leaf-only throughput port overrides the DISCUSS wording never Team or Portfolio; proposal for the maintainer to confirm. ADR-059 Because text names the controllers and is amended in S6.",
 "F339": "Ask throughput, its process behaviour chart and the predictability score of a leaf unit with a filter rule for 2026-12-01 to 2026-12-14 with view=filtered, view=Filtered and no view (at the port: ThroughputView.Named then IThroughputViewQuery over a mocked ITeamMetricsService)",
 "F34": "Which of the forecast-related Team routes (throughput view, multiitemforecastpredictabilityscore, forecastInputCandidates) belong to a Forecasting controller under DD28 is decided route by route at DESIGN. This item moves the logic into a port without deciding the route's final controller.",
@@ -1883,7 +1978,28 @@
 "F377": "Names are code-internal and not user-visible. The dated exception is a repository convention; refer to candidate review.",
 "F378": "The mutation score of the touched code is 80 percent or more, and architecture rules are not loosened.",
 "F379": "The mutation run and the architecture-rule diff are not in the public packet; owned by tooling evidence and candidate review.",
+"F380": "Neither TeamMetricsController nor PortfolioMetricsController declares a method that marks chart blackout days (GetBlackoutDayIndicesArray, AnnotateBlackoutDays); chart marking goes only through IChartBlackoutDays. The controllers may still use IBlackoutPeriodService for Feature forecast windows until S10 moves them; S10 tightens this rule to forbid the dependency. Rule is RED today: both controllers declare both helpers. List compared both ways (controllers checked equal the two metrics controllers).",
+"F381": "A maintainer opens the Team and Portfolio metrics controllers",
+"F382": "Neither declares its own chart blackout helper, and each marks chart blackout days through the blackout capability",
+"F383": "The controllers read as HTTP-only and one capability owns blackout marking",
+"F384": "A controller keeping a renamed private copy of the helper while also calling the capability passes the dependency check but fails the declaration check; the controller list check fails if a controller is dropped from the rule",
+"F385": "A reader asks for the blackout days of 2026-12-01 to 2026-12-31 with a break 2026-12-24 to 2026-12-26 (run chart)",
+"F386": "Days 23, 24 and 25 are marked, in ascending order",
+"F387": "The run chart shows the same blackout days as before the change, for a leaf unit and an upper unit alike",
+"F388": "Indices counted from day 1 instead of day 0 would show 24, 25, 26 and fail; a capability that ignores the asked range gets no days from the calendar and fails",
+"F389": "A reader opens the process behaviour chart for 2026-12-01 to 2026-12-31 with a break 2026-12-24 to 2026-12-26",
+"F390": "Exactly the data points of 24, 25 and 26 December are marked as blackout; average and number of points are unchanged",
+"F391": "The process behaviour chart marks the same blackout days as the run chart",
+"F392": "A mark shifted by one day fails; leaving the chart unannotated fails",
+"F393": "A reader asks for both charts of a range that no blackout period touches",
+"F394": "No day is marked on either chart",
+"F395": "A range without blackout periods shows no blackout days",
+"F396": "Marking a day when the calendar is empty fails",
+"F397": "Generated ranges of 1 to 400 days with 0 to 5 periods, including periods straddling the start, straddling the end, none, and outside the range",
+"F398": "Marked days equal the days a period covers (checked day by day), ascending, and the process behaviour chart marks the same days",
+"F399": "Every chart of every unit shows the same blackout days whatever the range and the periods",
 "F4": "Blackout days are marked the same on every chart",
+"F400": "An off-by-one on the start index, a clipped end, or a period outside the range leaking in fails with a replayable seed",
 "F41": "The maintainer opens the Team metrics controller and the Portfolio metrics controller to add the unit metrics controller of C1",
 "F42": "not supplied",
 "F43": "The maintainer finds each capability behind one query port that takes a unit, calls it from the new controller, and reads the HTTP-only controllers as thin",
