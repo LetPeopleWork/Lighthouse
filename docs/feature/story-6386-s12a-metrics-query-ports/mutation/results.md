@@ -70,3 +70,23 @@ Run 2026-12-15, `perTest` coverage, config `stryker.6386-s9.backend.json`, files
 
 ### Not mutated
 `TeamMetricsController.cs` and `PortfolioMetricsController.cs`: the reads became calls to the port; the six wiring rows pin the day, window and unit they pass.
+
+## S10 (Feature forecast context)
+
+Run 2026-12-15, `perTest` coverage, config `stryker.6386-s10.backend.json`, files `FeatureForecastContextReader.cs` and `FeatureForecastContext.cs`.
+
+| stack | score | tested | killed | survived | timeout | wall clock |
+| --- | --- | --- | --- | --- | --- | --- |
+| Backend (Stryker.NET) | **100.00 %** | 1 | 1 | 0 | 0 | about 1 m |
+
+Only one mutant is created: the reader is a straight composition of three reads and a window, and the project's mutation ignore rules skip the rest of it. The reader test also fails when the reader drops a Feature (shown by a deliberate break at craft).
+
+### Accepted survivors
+None.
+
+### Not mutated
+`TeamMetricsController.cs` and `PortfolioMetricsController.cs`: the four gatherings became one call each; see the S6 note.
+
+## Whole feature (S6 to S10)
+
+Frontend: N/A, no frontend file changed. Backend: S6 100 %, S7 90.91 %, S8 96.30 %, S9 93.55 % (after a kill round from 77.42 %), S10 100 %; every slice at or above the 80 % gate.

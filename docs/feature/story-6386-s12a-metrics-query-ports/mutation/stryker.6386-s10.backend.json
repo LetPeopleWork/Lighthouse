@@ -1,0 +1,18 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": ["Lighthouse.Backend.Tests.csproj"],
+    "mutate": [
+      "**/Modules/Forecasting/Application/FeatureForecastContextReader.cs",
+      "**/Modules/Forecasting/Contracts/FeatureForecastContext.cs"
+    ],
+    "thresholds": { "high": 80, "low": 70, "break": 0 },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "FullyQualifiedName~.FeatureForecastContextReaderTest|FullyQualifiedName~.TeamMetricsControllerTest|FullyQualifiedName~.PortfolioMetricsControllerTests",
+    "reporters": ["progress", "json", "cleartext"],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
