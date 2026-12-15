@@ -32,6 +32,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
 
         private static readonly string[] BillingThenSearchCrew = ["Billing Crew", "Search Crew"];
 
+        private static readonly string[] PlatformMoveThenCheckoutRevamp = ["Platform Move", "Checkout Revamp"];
+
         private static readonly int[] BillingAndSearchCrewNumbers = [3, 9];
 
         private static readonly int[] PlatformMoveNumber = [5];
@@ -261,6 +263,51 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
             {
                 Assert.That(reader.TeamCount(), Is.EqualTo(2), "WHAT: the two stored Teams, each on its own connection, were not counted as 2. WHY: the free-tier limit counts every stored Team, whatever its connection, and never a Portfolio. HOW: count the rows of the Team table, not the Teams per connection.");
                 Assert.That(reader.PortfolioCount(), Is.EqualTo(1), "WHAT: the one stored Portfolio was not counted as 1. WHY: the free-tier limit counts stored Portfolios only, never a Team. HOW: count the rows of the Portfolio table.");
+            }
+        }
+
+        [Test]
+        public async Task Each_connection_counts_its_own_teams_and_its_own_portfolios()
+        {
+            var connection = await UnitPorts.AConnection(harness);
+            var otherConnection = await UnitPorts.AConnection(harness);
+            await UnitPorts.Stored(harness, context =>
+            {
+                context.Teams.AddRange(UnitPorts.ATeam(3, "Billing Crew", connection), UnitPorts.ATeam(9, "Search Crew", connection), UnitPorts.ATeam(SharedNumber, "Payments Crew", otherConnection));
+                context.Portfolios.Add(UnitPorts.APortfolio(5, "Platform Move", otherConnection));
+            });
+
+            using var scope = harness.NewScope();
+            var reader = UnitPorts.Reader(scope);
+            var teams = reader.TeamCountsByConnection();
+            var portfolios = reader.PortfolioCountsByConnection();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(teams, Is.EquivalentTo(new Dictionary<int, int> { [connection] = 2, [otherConnection] = 1 }), "WHAT: the Teams per connection are not 2 on the first and 1 on the other. WHY: the connection list shows how many Teams read from each connection. HOW: group every stored Team by its connection.");
+                Assert.That(portfolios, Is.EquivalentTo(new Dictionary<int, int> { [otherConnection] = 1 }), "WHAT: the Portfolios per connection are not 1 on the other connection alone. WHY: a connection no Portfolio reads from has no count, and a Team is never counted as a Portfolio. HOW: group every stored Portfolio by its connection.");
+            }
+        }
+
+        [Test]
+        public async Task The_units_owning_fields_on_a_connection_are_listed_by_number()
+        {
+            var connection = await UnitPorts.AConnection(harness);
+            await UnitPorts.Stored(harness, context =>
+            {
+                context.Teams.AddRange(UnitPorts.ATeam(9, "Search Crew", connection), UnitPorts.ATeam(3, "Billing Crew", connection));
+                context.Portfolios.AddRange(UnitPorts.APortfolio(SharedNumber, "Checkout Revamp", connection), UnitPorts.APortfolio(2, "Platform Move", connection));
+            });
+
+            using var scope = harness.NewScope();
+            var reader = UnitPorts.Reader(scope);
+            var teams = reader.TeamOwnershipOnConnection(connection).Select(owner => owner.Name);
+            var portfolios = reader.PortfolioOwnershipOnConnection(connection).Select(owner => owner.Name);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(teams, Is.EqualTo(BillingThenSearchCrew), "WHAT: the Teams owning fields on the connection are not Billing Crew then Search Crew. WHY: the connection check names the owners in a stable order, by number. HOW: order the Teams of the connection by number.");
+                Assert.That(portfolios, Is.EqualTo(PlatformMoveThenCheckoutRevamp), "WHAT: the Portfolios owning fields on the connection are not Platform Move then Checkout Revamp. WHY: the connection check names the owners in a stable order, by number. HOW: order the Portfolios of the connection by number.");
             }
         }
 
