@@ -28,7 +28,7 @@ const PLACES_TIED_TO_THE_LEVEL_ABOVE_THE_TEAMS: Record<string, string> = {
 		"deliveries link units of the level right above the Teams",
 };
 
-const NAMES_THE_LEVEL = /\bPORTFOLIO_LEVEL\b/;
+const NAMES_THE_LEVEL = /\bLEVEL_ABOVE_THE_LEAF_UNITS\b/;
 
 const isProductionSource = (path: string): boolean => {
 	const name = path.split("/").pop() ?? "";
