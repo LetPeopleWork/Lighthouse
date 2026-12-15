@@ -6,7 +6,7 @@ using Lighthouse.Backend.Tests.TestHelpers;
 namespace Lighthouse.Backend.Tests.Models
 {
     // The numbers of a Delivery: the guards are decided first, and the combination across Teams is left to
-    // DeliveryCompletionForecast, so both the headline likelihood and the 70/85/95 dates come off one joint histogram.
+    // OutlookDates, so both the headline likelihood and the 70/85/95 dates come off one joint histogram.
     //
     // Guard order: (1) no features -> 0 %; (2) any feature that cannot be forecast -> unknown, teams named, BEFORE
     // the maths; (3) no remaining work -> 100 % with the day-0 marker; (4) a contributing pair with no forecast row

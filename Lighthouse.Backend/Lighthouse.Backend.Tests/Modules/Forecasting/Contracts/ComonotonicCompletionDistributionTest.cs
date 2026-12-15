@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 
 namespace Lighthouse.Backend.Tests.Modules.Forecasting.Contracts
 {
@@ -84,7 +85,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Contracts
         {
             // Defence in depth, not the mechanism: after guard 2 a zero-trial row with remaining work
             // cannot reach Min at all. A test must not treat this filter as THE rule for a finished
-            // pair - that rule is the remaining-work predicate in DeliveryCompletionForecast.
+            // pair - that rule is the remaining-work predicate in OutlookDates.
             var contributor = new Dictionary<int, int> { { 1, 5 }, { 4, 5 } };
 
             var minimum = ComonotonicCompletionDistribution.Min([contributor, new Dictionary<int, int>()]);

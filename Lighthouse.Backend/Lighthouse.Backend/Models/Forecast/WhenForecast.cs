@@ -6,7 +6,7 @@
         {
         }
 
-        // Production seam for hand-built histograms: DeliveryCompletionForecast builds a per-team
+        // Production seam for hand-built histograms: OutlookDates builds a per-team
         // carrier through it and Delivery its all-done day-0 marker. It began as a test seam, so it is
         // easy to mistake for scaffolding - it is not.
         internal WhenForecast(Dictionary<int, int> simulationResult) : this()

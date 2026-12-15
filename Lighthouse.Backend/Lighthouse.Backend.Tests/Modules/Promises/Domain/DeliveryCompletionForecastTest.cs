@@ -1,11 +1,12 @@
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.Promises.Domain;
 
 namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
 {
-    // Story #5587 (ADR-113), slice-01. The composing builder: contributing (team, feature) pairs ->
+    // The composing builder: contributing (team, feature) pairs ->
     // bucket by team -> Min within a bucket -> carrier -> AggregatedWhenForecast (product across
     // buckets). Deliberately constructible without a Delivery graph, so the grain traps are pinned on a
     // pure target rather than through an EF entity.
@@ -64,7 +65,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
             var checkout = FeatureFor([new Row(alpha, 3, AlphaOnCheckout), new Row(beta, 3, BetaOnCheckout)]);
             var reporting = FeatureFor([new Row(beta, 4, BetaOnReporting)]);
 
-            var forecast = DeliveryCompletionForecast.Build([checkout, reporting], ForecastsArrangedForTheFeatures.OfEach([checkout, reporting]))!;
+            var forecast = OutlookDates.Build([checkout, reporting], ForecastsArrangedForTheFeatures.OfEach([checkout, reporting]))!;
 
             using (Assert.EnterMultipleScope())
             {
@@ -108,7 +109,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
 
             var expected = ForecastsArrangedForTheFeatures.Of(shared).Completion();
 
-            var forecast = DeliveryCompletionForecast.Build([shared], ForecastsArrangedForTheFeatures.OfEach([shared]))!;
+            var forecast = OutlookDates.Build([shared], ForecastsArrangedForTheFeatures.OfEach([shared]))!;
 
             using (Assert.EnterMultipleScope())
             {
@@ -126,7 +127,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
                 // Sufficiency is NOT part of the bit-identity claim. The carriers do not carry it, so the
                 // delivery aggregate's flag is false by default rather than by computation, and nothing
                 // reads it - Delivery.HasSufficientDataAcrossContributingFeatures owns the rule at the
-                // grain AC-02.1 words it (slice-02). Asserting equality here would pin an accident.
+                // Feature grain. Asserting equality here would pin an accident.
             }
         }
 
@@ -143,7 +144,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
 
             var checkout = FeatureFor([new Row(alpha, 3, AlphaOnCheckout), new Row(newlySynced, 3, null)]);
 
-            var forecast = DeliveryCompletionForecast.Build([checkout], ForecastsArrangedForTheFeatures.OfEach([checkout]));
+            var forecast = OutlookDates.Build([checkout], ForecastsArrangedForTheFeatures.OfEach([checkout]));
 
             Assert.That(forecast, Is.Null);
         }
@@ -158,7 +159,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
 
             var checkout = FeatureFor([new Row(alpha, 0, null), new Row(beta, 3, BetaOnCheckout)]);
 
-            Assert.That(DeliveryCompletionForecast.Build([checkout], ForecastsArrangedForTheFeatures.OfEach([checkout])), Is.Not.Null);
+            Assert.That(OutlookDates.Build([checkout], ForecastsArrangedForTheFeatures.OfEach([checkout])), Is.Not.Null);
         }
 
         [Test]
@@ -173,7 +174,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
 
             var checkout = FeatureFor([new Row(alpha, 0, AlphaOnCheckout), new Row(beta, 3, BetaOnCheckout)]);
 
-            var forecast = DeliveryCompletionForecast.Build([checkout], ForecastsArrangedForTheFeatures.OfEach([checkout]));
+            var forecast = OutlookDates.Build([checkout], ForecastsArrangedForTheFeatures.OfEach([checkout]));
 
             using (Assert.EnterMultipleScope())
             {
@@ -237,7 +238,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
                 },
             ]);
 
-            var forecast = DeliveryCompletionForecast.Build([checkout, reporting], ForecastsArrangedForTheFeatures.OfEach([checkout, reporting]))!;
+            var forecast = OutlookDates.Build([checkout, reporting], ForecastsArrangedForTheFeatures.OfEach([checkout, reporting]))!;
 
             using (Assert.EnterMultipleScope())
             {
@@ -271,7 +272,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
                 new WhenForecast(new Dictionary<int, int>()) { TeamId = alpha.Id },
             ]);
 
-            Assert.That(DeliveryCompletionForecast.Build([checkout], ForecastsArrangedForTheFeatures.OfEach([checkout])), Is.Null);
+            Assert.That(OutlookDates.Build([checkout], ForecastsArrangedForTheFeatures.OfEach([checkout])), Is.Null);
         }
 
         [Test]
@@ -290,7 +291,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
                 new WhenForecast(BetaOnReporting) { TeamId = alpha.Id, NumberOfItems = 4, ExcludedSummary = BetaExcludedSummary },
             ]);
 
-            var forecast = DeliveryCompletionForecast.Build([reporting, checkout], ForecastsArrangedForTheFeatures.OfEach([reporting, checkout]))!;
+            var forecast = OutlookDates.Build([reporting, checkout], ForecastsArrangedForTheFeatures.OfEach([reporting, checkout]))!;
 
             Assert.That(forecast.ExcludedSummary, Is.EqualTo($"{AlphaExcludedSummary}; {BetaExcludedSummary}"));
         }
@@ -304,7 +305,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
 
             var checkout = FeatureFor([new Row(alpha, 3, AlphaOnCheckout)]);
 
-            var forecast = DeliveryCompletionForecast.Build([checkout], ForecastsArrangedForTheFeatures.OfEach([checkout]))!;
+            var forecast = OutlookDates.Build([checkout], ForecastsArrangedForTheFeatures.OfEach([checkout]))!;
 
             Assert.That(forecast.ExcludedSummary, Is.Null);
         }
@@ -317,7 +318,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
             var checkout = FeatureFor([new Row(alpha, 3, AlphaOnCheckout), new Row(beta, 3, BetaOnCheckout)]);
             var reporting = FeatureFor([new Row(beta, 4, BetaOnReporting)]);
 
-            return DeliveryCompletionForecast.Build([checkout, reporting], ForecastsArrangedForTheFeatures.OfEach([checkout, reporting]))!;
+            return OutlookDates.Build([checkout, reporting], ForecastsArrangedForTheFeatures.OfEach([checkout, reporting]))!;
         }
 
         private static Dictionary<int, int> HistogramOf(WhenForecast forecast)
