@@ -15,7 +15,9 @@ namespace Lighthouse.Backend.API
         IBlockedItemService blockedItemService,
         ILighthouseClock clock,
         IItemForecastReader itemForecasts,
-        IUnitReader unitReader)
+        IUnitReader unitReader,
+        IUpperItemOutlookReader? upperItemOutlooks = null,
+        IOrganisationStructureQuery? structureQuery = null)
     {
         public async Task<FeatureListDto> Of(FeatureListRead read)
         {
@@ -36,17 +38,37 @@ namespace Lighthouse.Backend.API
             var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
                 forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
 
-            var unitNames = unitReader.NamesOf(Feature.LeafUnitIdsOf(read.Features));
+            var upperFacts = await FactsOfTheUpperItems(read.Features);
+            var teamIds = Feature.LeafUnitIdsOf(read.Features)
+                .Concat(upperFacts.Values.SelectMany(facts => ItemOutlook.LeafUnitsWithoutForecastIn(facts.Outlook)))
+                .Distinct()
+                .ToList();
+            var unitNames = unitReader.NamesOf(teamIds);
 
-            return [.. read.Features.Select(feature => ARow(feature, forecasts[feature.Id], blackoutPeriods, unitNames, read))];
+            return [.. read.Features.Select(feature => ARow(feature, forecasts[feature.Id], blackoutPeriods, unitNames, read, upperFacts.GetValueOrDefault(feature.Id)))];
         }
 
-        private FeatureListRowDto ARow(Feature feature, ItemForecast forecast, IReadOnlyList<BlackoutPeriod> blackoutPeriods, UnitNames unitNames, FeatureListRead read)
+        // An item above the Teams holds no work of a Team: its date and progress come from the items right below it.
+        private async Task<Dictionary<int, UpperItemFacts>> FactsOfTheUpperItems(IReadOnlyList<Feature> features)
+        {
+            var structure = await StructureRead.Of(structureQuery, CancellationToken.None);
+            var upperIds = features.Where(feature => feature.IsAboveTheItemsOfLeafUnits(structure.IsRightAboveTheLeaf)).Select(feature => feature.Id).ToList();
+            if (upperItemOutlooks is null || upperIds.Count == 0)
+            {
+                return [];
+            }
+
+            var outlooks = await upperItemOutlooks.OutlookOfEach(upperIds);
+
+            return outlooks.ToDictionary(outlook => outlook.Key, outlook => UpperItemFacts.Of(outlook.Value));
+        }
+
+        private FeatureListRowDto ARow(Feature feature, ItemForecast forecast, IReadOnlyList<BlackoutPeriod> blackoutPeriods, UnitNames unitNames, FeatureListRead read, UpperItemFacts? upperItem)
         {
             var isBlocked = feature.Portfolios.Any(portfolio => blockedItemService.IsBlocked(feature, portfolio));
             var verdict = read.Verdicts[feature.Id];
 
-            var row = new FeatureListRowDto(feature, forecast, clock, blackoutPeriods, isBlocked, unitNames, read.ReadablePortfolioIds)
+            var row = new FeatureListRowDto(feature, forecast, clock, blackoutPeriods, isBlocked, unitNames, read.ReadablePortfolioIds, upperItem)
             {
                 // Null only if the Feature was deleted between the row read and the position read.
                 Position = read.Positions.TryGetValue(feature.Id, out var position) ? position : null,

@@ -33,8 +33,6 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         public static IReadOnlyList<string> ModelsTypesThatMove { get; } =
         [
-            "ComonotonicCompletionDistribution",
-            "DeliveryCompletionForecast",
             "DeliveryForecastBlock",
             "DeliveryForecastBlockPercentile",
             "DeliveryMetrics",

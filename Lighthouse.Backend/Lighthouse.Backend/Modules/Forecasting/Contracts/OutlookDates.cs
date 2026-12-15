@@ -1,13 +1,12 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
-using Lighthouse.Backend.Modules.Forecasting.Contracts;
 
-namespace Lighthouse.Backend.Modules.Promises.Domain
+namespace Lighthouse.Backend.Modules.Forecasting.Contracts
 {
-    // Composes a delivery's completion distribution from the existing combinators, reimplementing no
+    // Composes the completion distribution of an outlook from the existing combinators, reimplementing no
     // maths. Separate from DeliveryMetrics so the grain rule is machine-checkable and the mutation gate has a
     // target needing no EF graph. Whether there is a date at all is the completion outlook's answer.
-    internal static class DeliveryCompletionForecast
+    public static class OutlookDates
     {
         // Null when a part cannot be forecast: the delivery reports "cannot forecast" rather than quietly
         // assuming that part is already done.
@@ -21,6 +20,14 @@ namespace Lighthouse.Backend.Modules.Promises.Domain
                 rowsOfOneTeam => CarrierOfOneTeam(rowsOfOneTeam, forecasts),
                 teams => new AggregatedWhenForecast(teams)),
             CompletionOutlook.NothingLeftOutlook => new AggregatedWhenForecast([]),
+            _ => null,
+        };
+
+        /// <summary>The distribution an outlook shows as dates: nothing left reads as today, and an outlook without a forecast has none.</summary>
+        public static WhenForecast? DatesOf(CompletionOutlook outlook, IReadOnlyDictionary<int, ItemForecast> forecasts) => outlook switch
+        {
+            CompletionOutlook.ForecastOutlook => Build(outlook, forecasts),
+            CompletionOutlook.NothingLeftOutlook => ItemOutlook.DoneToday(),
             _ => null,
         };
 

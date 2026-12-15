@@ -96,7 +96,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         [TestCase("DeliverySelectionMode", OnTheWire)]
         [TestCase("DeliverySourceUnavailableReason", OnTheWire)]
         [TestCase("DeliveryArchivedException", ReachedByTheKernel)]
-        [TestCase("DeliveryCompletionForecast", Admitted)]
         [TestCase("DeliveryFeatureMetric", ReachedByTheKernel)]
         [TestCase("DeliveryMetricsProjection", UsedByCodeThatStays)]
         [TestCase("DeliverySourceBoundException", ReachedByTheKernel)]

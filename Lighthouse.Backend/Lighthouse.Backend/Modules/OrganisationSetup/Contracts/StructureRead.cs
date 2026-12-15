@@ -8,6 +8,17 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
         {
         }
 
+        /// <summary>The structure the query reads, or the one before the levels were built when nothing can be asked.</summary>
+        public static async Task<StructureRead> Of(IOrganisationStructureQuery? structureQuery, CancellationToken cancellationToken)
+        {
+            // A structure query that answers nothing is read as no structure built yet.
+            var read = structureQuery is null ? null : (StructureRead?)await structureQuery.Structure(cancellationToken);
+            return read ?? new NotMigrated();
+        }
+
+        /// <summary>Whether this level is the one on the place right above the leaf units.</summary>
+        public abstract bool IsRightAboveTheLeaf(LevelId level);
+
         /// <summary>The level on the place right above the leaf units, or none while the leaf level is the only one.</summary>
         public abstract LevelId? LevelRightAboveTheLeafUnits { get; }
 
@@ -15,11 +26,16 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
         public sealed record NotMigrated : StructureRead
         {
             public override LevelId? LevelRightAboveTheLeafUnits => LevelId.Portfolio;
+
+            public override bool IsRightAboveTheLeaf(LevelId level) => level == LevelId.Portfolio;
         }
 
         public sealed record Migrated(OrganisationStructureView Structure) : StructureRead
         {
             public override LevelId? LevelRightAboveTheLeafUnits => Structure.Levels.FirstOrDefault(level => level.Position.IsRightAboveTheLeaf)?.Level;
+
+            public override bool IsRightAboveTheLeaf(LevelId level)
+                => Structure.Levels.FirstOrDefault(held => held.Level == level) is { } placed && placed.Position.IsRightAboveTheLeaf;
         }
     }
 }

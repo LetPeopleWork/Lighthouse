@@ -135,7 +135,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             InPlace("IForecastThroughput", "Forecasting", ContractAdmission.Seed),
             InPlace("NoForecastReason", "Forecasting", ContractAdmission.Seed),
             InPlace("CompletionOutlook", "Forecasting", ContractAdmission.Seed),
-            InPlace("ForecastRow", "Forecasting", ContractAdmission.Seed),
+            InPlace("ForecastRow", "Forecasting", ContractAdmission.Closure),
         ];
 
         /// <summary>Types another context reaches that hold behaviour, so they are not published; each such edge is listed by the contracts rule with its owner.</summary>
@@ -144,6 +144,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             string.Join('.', TheModulesRoot, "Access.Application.CurrentUserProfileService"),
             string.Join('.', TheModulesRoot, "FlowMetrics.Domain.PercentileCalculator"),
             string.Join('.', TheModulesRoot, "Forecasting.Contracts.ItemOutlook"),
+            string.Join('.', TheModulesRoot, "Forecasting.Contracts.OutlookDates"),
             string.Join('.', TheModulesRoot, "OrganisationSetup.Domain.WeeklyRecurrence"),
             string.Join('.', TheModulesRoot, "TrackerIntegration.Domain.ParentSourceSelector"),
             string.Join('.', TheModulesRoot, "WorkItems.Application.FeatureFieldProvider"),

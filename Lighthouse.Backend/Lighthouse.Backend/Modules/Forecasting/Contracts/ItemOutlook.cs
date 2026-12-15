@@ -21,14 +21,34 @@ namespace Lighthouse.Backend.Modules.Forecasting.Contracts
         /// </summary>
         public static CompletionOutlook Of(Feature feature, ItemForecast forecast)
         {
-            var outlook = Blended(feature.FeatureWork
-                .Where(work => work.RemainingWorkItems > 0)
-                .Select(work => OfTeam(feature.Id, work.TeamId, forecast)));
+            var withoutForecast = forecast.LeafUnitsWithoutForecast(feature.FeatureWork);
+
+            var named = withoutForecast.Select(teamId => CompletionOutlook.NoForecast([new NoForecastReason.TeamHasNoForecast(teamId)]));
+            var forecastRows = feature.FeatureWork
+                .Where(work => work.RemainingWorkItems > 0 && !withoutForecast.Contains(work.TeamId))
+                .Select(work => forecast.CompletionForecastFor(work.TeamId) is { } row
+                    ? CompletionOutlook.Forecast([new ForecastRow(feature.Id, work.TeamId, WhenForecast.EveryRunOf(row))])
+                    : CompletionOutlook.NothingLeft);
+
+            var outlook = Blended(named.Concat(forecastRows));
 
             return outlook is CompletionOutlook.NothingLeftOutlook && feature.HasNoChildWorkItemsYet
                 ? CompletionOutlook.NoForecast([new NoForecastReason.ItemHasNoWorkItems(feature.Id)])
                 : outlook;
         }
+
+        /// <summary>The Teams an outlook names as having no forecast, each once, in id order.</summary>
+        public static IReadOnlyList<int> LeafUnitsWithoutForecastIn(CompletionOutlook outlook)
+            => outlook is CompletionOutlook.NoForecastOutlook noForecast
+                ? [.. noForecast.Reasons.OfType<NoForecastReason.TeamHasNoForecast>().Select(reason => reason.TeamId).Distinct().Order()]
+                : [];
+
+        /// <summary>The chance the Feature is done by a date, from its own work.</summary>
+        public static double? LikelihoodOn(Feature feature, ItemForecast forecast, DateTime date, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
+            => forecast.LikelihoodOn(date, today, blackoutPeriods, feature.FeatureWork);
+
+        /// <summary>The day an outlook with nothing left reads as: today.</summary>
+        public static WhenForecast DoneToday() => new(new Dictionary<int, int> { { 0, 0 } });
 
         /// <summary>
         /// The outlook of an item above the Teams: nothing is left when it is done and has no children, it cannot be
@@ -45,11 +65,6 @@ namespace Lighthouse.Backend.Modules.Forecasting.Contracts
                 ? CompletionOutlook.NothingLeft
                 : CompletionOutlook.NoForecast([new NoForecastReason.ItemHasNoChildren(itemId)]);
         }
-
-        private static CompletionOutlook OfTeam(int featureId, int teamId, ItemForecast forecast)
-            => forecast.CompletionForecastFor(teamId) is { } row
-                ? CompletionOutlook.Forecast([new ForecastRow(featureId, teamId, WhenForecast.EveryRunOf(row))])
-                : CompletionOutlook.NoForecast([new NoForecastReason.TeamHasNoForecast(teamId)]);
 
         private static CompletionOutlook Blended(IEnumerable<CompletionOutlook> parts)
             => parts.Aggregate(CompletionOutlook.NothingLeft, (blended, part) => blended.Blend(part));

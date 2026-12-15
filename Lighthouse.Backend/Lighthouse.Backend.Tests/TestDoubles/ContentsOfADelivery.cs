@@ -30,6 +30,11 @@ namespace Lighthouse.Backend.Tests.TestDoubles
                 => Task.FromResult<IReadOnlyList<Feature>>(
                     [.. source().Where(feature => featureIds.Contains(feature.Id)).DistinctBy(feature => feature.Id).OrderBy(feature => feature.Id)]);
 
+            public Task<IReadOnlyDictionary<int, IReadOnlyList<Feature>>> ChildrenOf(IReadOnlyCollection<int> itemIds)
+                => Task.FromResult<IReadOnlyDictionary<int, IReadOnlyList<Feature>>>(itemIds.Distinct().ToDictionary(
+                    id => id,
+                    id => (IReadOnlyList<Feature>)[.. source().Where(child => source().Any(parent => parent.Id == id && parent.ReferenceId == child.ParentReferenceId)).DistinctBy(child => child.Id)]));
+
             public IReadOnlyCollection<int> GetPortfolioIdsForTeam(int teamId) => GetPortfolioIdsForTeams([teamId]);
 
             public IReadOnlyCollection<int> TeamIdsOf(int portfolioId)

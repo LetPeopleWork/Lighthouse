@@ -15,20 +15,7 @@ namespace Lighthouse.Backend.Modules.Promises.Domain
 
         // Ids, not names: a Delivery holds no unit's name, so each reader turns these into the one
         // sentence it shows, and a live and an archived Delivery name the same units.
-        public IReadOnlyList<int> LeafUnitsWithoutForecast()
-        {
-            var teamsWithoutForecast = ReasonsWithoutForecast()
-                .OfType<NoForecastReason.TeamHasNoForecast>()
-                .Select(reason => reason.TeamId)
-                .ToHashSet();
-
-            // In the order the Teams first appear in the Delivery's work, not in the order the reasons were found.
-            return [.. features
-                .SelectMany(feature => feature.FeatureWork)
-                .Select(work => work.TeamId)
-                .Distinct()
-                .Where(teamsWithoutForecast.Contains)];
-        }
+        public IReadOnlyList<int> LeafUnitsWithoutForecast() => ItemOutlook.LeafUnitsWithoutForecastIn(Outlook);
 
         public DeliveryMetricsProjection Calculate(DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods, params int[] percentiles)
         {
@@ -44,10 +31,10 @@ namespace Lighthouse.Backend.Modules.Promises.Domain
 
             if (outlook is CompletionOutlook.NothingLeftOutlook)
             {
-                return new DeliveryMetricsProjection(100.0, PercentilesOf(DayZeroMarker, today, blackoutPeriods, percentiles), featureBreakdown, hasSufficientData);
+                return new DeliveryMetricsProjection(100.0, PercentilesOf(ItemOutlook.DoneToday(), today, blackoutPeriods, percentiles), featureBreakdown, hasSufficientData);
             }
 
-            var deliveryForecast = DeliveryCompletionForecast.Build(outlook, forecasts);
+            var deliveryForecast = OutlookDates.Build(outlook, forecasts);
 
             // A part that cannot be forecast makes the whole delivery un-forecastable: reporting a number
             // for the rest would quietly ignore work that must still happen.
@@ -62,9 +49,6 @@ namespace Lighthouse.Backend.Modules.Promises.Domain
                 featureBreakdown,
                 hasSufficientData);
         }
-
-        // A delivery whose work is all done reports today rather than a stale future date.
-        private static WhenForecast DayZeroMarker => new(new Dictionary<int, int> { { 0, 0 } });
 
         // Features with nothing left to do are left out on purpose. A finished feature carries the
         // day-0 marker ForecastService emits, which names no team, and the flag never gets set on it -

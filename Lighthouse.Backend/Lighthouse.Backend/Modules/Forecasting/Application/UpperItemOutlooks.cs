@@ -1,10 +1,101 @@
+using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 
 namespace Lighthouse.Backend.Modules.Forecasting.Application
 {
-    public sealed class UpperItemOutlooks : IUpperItemOutlookReader
+    /// <summary>Walks the items below each item above the Teams and blends what the items right above the Teams say.</summary>
+    public sealed class UpperItemOutlooks(IFeatureWorkReader featureWork, IItemForecastReader itemForecasts, IOrganisationStructureQuery? structureQuery = null) : IUpperItemOutlookReader
     {
-        public Task<IReadOnlyDictionary<int, CompletionOutlook>> OutlookOfEach(IReadOnlyCollection<int> upperItemIds)
-            => Task.FromResult<IReadOnlyDictionary<int, CompletionOutlook>>(new Dictionary<int, CompletionOutlook>());
+        public async Task<IReadOnlyDictionary<int, UpperItemOutlook>> OutlookOfEach(IReadOnlyCollection<int> upperItemIds)
+        {
+            var roots = await featureWork.FeaturesWithTheirWork(upperItemIds);
+            var structure = await StructureRead.Of(structureQuery, CancellationToken.None);
+
+            var below = await BelowThe(roots, structure);
+            var forecasts = await itemForecasts.ForecastsOf([.. below.RightAboveTheTeams.Keys], ForecastParts.Completion);
+            var leafOutlooks = below.RightAboveTheTeams.ToDictionary(item => item.Key, item => ItemOutlook.Of(item.Value, ItemForecast.Of(forecasts, item.Key)));
+
+            var blended = new Dictionary<int, CompletionOutlook>();
+            var answer = new Dictionary<int, UpperItemOutlook>();
+            foreach (var rootId in roots.Select(root => root.Id))
+            {
+                var outlook = BlendOf(rootId, below, leafOutlooks, blended, []);
+                var childIds = below.ChildrenOf.GetValueOrDefault(rootId) ?? [];
+                var doneBelow = childIds.Count(id => (below.Upper.GetValueOrDefault(id) ?? below.RightAboveTheTeams[id]).StateCategory == StateCategories.Done);
+                answer[rootId] = new UpperItemOutlook(outlook, OutlookDates.DatesOf(outlook, forecasts), childIds.Count, doneBelow);
+            }
+
+            return answer;
+        }
+
+        private async Task<ItemsBelow> BelowThe(IReadOnlyList<Feature> roots, StructureRead structure)
+        {
+            var below = new ItemsBelow();
+            var held = roots.ToDictionary(root => root.Id);
+            var frontier = roots.Select(root => root.Id).ToList();
+            var seen = frontier.ToHashSet();
+
+            while (frontier.Count > 0)
+            {
+                var next = new List<int>();
+                foreach (var (parentId, children) in await featureWork.ChildrenOf(frontier))
+                {
+                    below.ChildrenOf[parentId] = [.. children.Select(child => child.Id).Distinct()];
+                    foreach (var child in children.Where(child => seen.Add(child.Id)))
+                    {
+                        if (child.IsAboveTheItemsOfLeafUnits(structure.IsRightAboveTheLeaf))
+                        {
+                            held[child.Id] = child;
+                            next.Add(child.Id);
+                        }
+                        else
+                        {
+                            below.RightAboveTheTeams[child.Id] = child;
+                        }
+                    }
+                }
+
+                frontier = next;
+            }
+
+            below.Upper = held;
+
+            return below;
+        }
+
+        private static CompletionOutlook BlendOf(int itemId, ItemsBelow below, Dictionary<int, CompletionOutlook> leafOutlooks, Dictionary<int, CompletionOutlook> blended, HashSet<int> walking)
+        {
+            if (leafOutlooks.TryGetValue(itemId, out var own))
+            {
+                return own;
+            }
+
+            if (blended.TryGetValue(itemId, out var known))
+            {
+                return known;
+            }
+
+            var children = walking.Add(itemId) && below.ChildrenOf.TryGetValue(itemId, out var ids)
+                ? ids.Where(id => !walking.Contains(id)).Select(id => BlendOf(id, below, leafOutlooks, blended, walking)).ToList()
+                : [];
+            walking.Remove(itemId);
+
+            var outlook = ItemOutlook.OfUpper(itemId, below.Upper[itemId].StateCategory == StateCategories.Done, children);
+            blended[itemId] = outlook;
+
+            return outlook;
+        }
+
+        private sealed class ItemsBelow
+        {
+            public Dictionary<int, List<int>> ChildrenOf { get; } = [];
+
+            public Dictionary<int, Feature> RightAboveTheTeams { get; } = [];
+
+            public Dictionary<int, Feature> Upper { get; set; } = [];
+        }
     }
 }

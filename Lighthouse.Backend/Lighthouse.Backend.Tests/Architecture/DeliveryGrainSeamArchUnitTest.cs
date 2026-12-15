@@ -13,7 +13,7 @@ namespace Lighthouse.Backend.Tests.Architecture
     {
         private const string DeliveryEntity = "Lighthouse.Backend.Models.Delivery";
         private const string DeliveryNumbers = "Lighthouse.Backend.Modules.Promises.Domain.DeliveryMetrics";
-        private const string ComonotonicCombinator = "Lighthouse.Backend.Modules.Promises.Domain.ComonotonicCompletionDistribution";
+        private const string ComonotonicCombinator = "Lighthouse.Backend.Modules.Forecasting.Contracts.ComonotonicCompletionDistribution";
         private const string JointCombinator = "Lighthouse.Backend.Models.Forecast.JointCompletionDistribution";
 
         private static readonly ArchitectureModel Architecture = LighthouseArchitecture.Production;
@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Classes().That().HaveFullName(DeliveryEntity).Or().HaveFullName(DeliveryNumbers)
                 .Should().NotDependOnAny(Types().That().HaveFullName(ComonotonicCombinator).Or().HaveFullName(JointCombinator))
                 .Because(
-                    "only DeliveryCompletionForecast may compose the two combinators. DeliveryMetrics keeps the guards - " +
+                    "only OutlookDates may compose the two combinators. DeliveryMetrics keeps the guards - " +
                     "empty / cannot forecast / all done are delivery policy - and delegates the combination, so neither it nor the entity " +
                     "can apply the elementwise minimum at the wrong grain (across teams instead of within a team).")
                 .Check(Architecture);

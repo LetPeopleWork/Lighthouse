@@ -37,6 +37,6 @@ namespace Lighthouse.Backend.Modules.Promises.Application
         public IReadOnlyList<NoForecastReason> ReasonsWithoutForecast() => metrics.ReasonsWithoutForecast();
 
         /// <summary>When every Team is done with the Delivery, or nothing when that cannot be forecast.</summary>
-        public WhenForecast? Completion() => DeliveryCompletionForecast.Build(features, forecasts);
+        public WhenForecast? Completion() => OutlookDates.Build(features, forecasts);
     }
 }

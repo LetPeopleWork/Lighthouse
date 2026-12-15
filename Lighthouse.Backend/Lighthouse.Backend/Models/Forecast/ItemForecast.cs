@@ -95,7 +95,8 @@ namespace Lighthouse.Backend.Models.Forecast
             var withoutThroughput = completionRows
                 .Where(forecast => forecast.TotalTrials == 0)
                 .Select(forecast => work.FirstOrDefault(unit => unit.TeamId == forecast.TeamId))
-                .OfType<FeatureWork>();
+                .OfType<FeatureWork>()
+                .Where(unit => unit.RemainingWorkItems > 0);
 
             // A pair added by work-item sync after the last forecast run has no row at all, which
             // is strictly worse than a zero-trial one - nothing has been simulated for it.

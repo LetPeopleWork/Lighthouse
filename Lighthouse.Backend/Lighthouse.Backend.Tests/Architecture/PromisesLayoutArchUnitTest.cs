@@ -52,8 +52,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly string[] DeliveryNumbersTypes =
         [
             "DeliveryMetrics",
-            "DeliveryCompletionForecast",
-            "ComonotonicCompletionDistribution",
         ];
 
         private static readonly string[] RuleServiceTypes =

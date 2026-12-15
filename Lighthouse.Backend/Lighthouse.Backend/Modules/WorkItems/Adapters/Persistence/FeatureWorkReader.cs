@@ -22,6 +22,41 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
                 .ToListAsync();
         }
 
+        public async Task<IReadOnlyDictionary<int, IReadOnlyList<Feature>>> ChildrenOf(IReadOnlyCollection<int> itemIds)
+        {
+            var answer = itemIds.Distinct().ToDictionary(id => id, _ => (IReadOnlyList<Feature>)[]);
+            if (answer.Count == 0)
+            {
+                return answer;
+            }
+
+            var parents = await context.Features
+                .AsNoTracking()
+                .Where(feature => answer.Keys.Contains(feature.Id))
+                .Select(feature => new { feature.Id, feature.ReferenceId })
+                .ToListAsync();
+            var references = parents.Select(parent => parent.ReferenceId).Where(reference => reference != string.Empty).Distinct().ToList();
+            if (references.Count == 0)
+            {
+                return answer;
+            }
+
+            var children = await context.Features
+                .AsNoTracking()
+                .Include(feature => feature.FeatureWork)
+                .Include(feature => feature.Portfolios)
+                .Where(feature => references.Contains(feature.ParentReferenceId))
+                .OrderBy(feature => feature.Id)
+                .ToListAsync();
+
+            foreach (var parent in parents)
+            {
+                answer[parent.Id] = [.. children.Where(child => child.ParentReferenceId == parent.ReferenceId && child.Id != parent.Id)];
+            }
+
+            return answer;
+        }
+
         public IReadOnlyCollection<int> GetPortfolioIdsForTeam(int teamId)
         {
             return GetPortfolioIdsForTeams([teamId]);

@@ -4,6 +4,6 @@ namespace Lighthouse.Backend.Modules.Forecasting.Contracts
     public interface IUpperItemOutlookReader
     {
         /// <summary>The outlook of each given item by its id. An id the reader holds no item for is left out.</summary>
-        Task<IReadOnlyDictionary<int, CompletionOutlook>> OutlookOfEach(IReadOnlyCollection<int> upperItemIds);
+        Task<IReadOnlyDictionary<int, UpperItemOutlook>> OutlookOfEach(IReadOnlyCollection<int> upperItemIds);
     }
 }

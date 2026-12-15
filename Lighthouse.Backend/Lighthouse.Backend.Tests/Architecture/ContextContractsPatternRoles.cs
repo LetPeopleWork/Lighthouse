@@ -52,6 +52,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             ["DependencySingleDecisionArchUnitTest.TheConnectors"] = PatternDeclaration.Context(Namespace, WholeContextOrMore),
             ["DependencySingleDecisionArchUnitTest.TheNamespaceThisEpicOwns"] = PatternDeclaration.Context(Namespace, WholeContextOrMore),
             ["FastWithManyFeaturesArchUnitTest.ProductionProjectDirectory"] = PatternDeclaration.Context(Namespace, WholeContextOrMore),
+            ["OnlyOwnersReadFeatureWorkArchUnitTest.TheOwners"] = PatternDeclaration.Context(Namespace, WholeContextOrMore),
             ["FlowMetricsInboundApplicationArchUnitTest.TheLegalCallerNamespaces"] = PatternDeclaration.Context(Namespace, WholeContextOrMore),
             ["FlowMetricsInboundDomainAndAdaptersArchUnitTest.BelowTheFlowMetricsStartUp"] = PatternDeclaration.Context(Namespace, WholeContextOrMore),
             ["ForecastingModuleBoundariesArchUnitTest.BelowTheForecastingStartUp"] = PatternDeclaration.Context(Namespace, WholeContextOrMore),

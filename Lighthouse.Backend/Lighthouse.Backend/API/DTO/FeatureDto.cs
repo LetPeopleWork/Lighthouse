@@ -1,8 +1,8 @@
 ﻿using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
-using Lighthouse.Backend.Modules.WorkItems.Domain;
 using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.API.DTO
@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.API.DTO
         /// report different ages for the same Feature over the same range.
         /// </param>
 #pragma warning disable S107 // Bug #5567: the instance calendar has to arrive with the item, taking this one past the threshold. Grouping the projection flags into a record would hide which ones the aging surfaces depend on.
-        public FeatureDto(Feature feature, ItemForecast forecast, ILighthouseClock clock, IReadOnlyList<BlackoutPeriod> blackoutPeriods, bool isBlocked, DateTime? blockedSince, UnitNames unitNames, ISet<int>? readablePortfolioIds = null, IReadOnlyList<NamedCycleTimeValue>? namedCycleTimes = null, DateTime? asOf = null, StateAsOf? stateAsOf = null)
+        public FeatureDto(Feature feature, ItemForecast forecast, ILighthouseClock clock, IReadOnlyList<BlackoutPeriod> blackoutPeriods, bool isBlocked, DateTime? blockedSince, UnitNames unitNames, ISet<int>? readablePortfolioIds = null, IReadOnlyList<NamedCycleTimeValue>? namedCycleTimes = null, DateTime? asOf = null, StateAsOf? stateAsOf = null, UpperItemFacts? upperItem = null)
 #pragma warning restore S107
             : base(feature, clock, isBlocked, namedCycleTimes ?? [], blockedSince, asOf, stateAsOf)
         {
@@ -31,18 +31,20 @@ namespace Lighthouse.Backend.API.DTO
             Size = feature.Size;
             OwningTeam = feature.OwningTeam;
 
-            var progress = ItemProgress.OfWorkItemsOf(feature);
-            ProgressDone = progress.Done;
-            ProgressTotal = progress.Total;
+            ProgressDone = upperItem?.ProgressDone ?? feature.WorkItemsDone;
+            ProgressTotal = upperItem?.ProgressTotal ?? feature.WorkItemsTotal;
 
             // A feature a contributing team cannot be forecast for reports no dates at all rather than
             // dates built from the teams that could be forecast - a partial forecast reads as a whole one.
-            var teamsWithoutForecast = forecast.LeafUnitsWithoutForecast(feature.FeatureWork).ToList();
+            var outlook = upperItem?.Outlook ?? ItemOutlook.Of(feature, forecast);
+            var teamsWithoutForecast = ItemOutlook.LeafUnitsWithoutForecastIn(outlook);
             TeamsWithoutForecast.AddRange(unitNames.NamesOf(teamsWithoutForecast));
+            OutlookReasons.AddRange(OutlookReasonDto.Of(outlook, unitNames));
 
-            if (teamsWithoutForecast.Count == 0)
+            var dates = upperItem is null ? forecast.Completion() : upperItem.Dates;
+            if (teamsWithoutForecast.Count == 0 && dates is not null)
             {
-                Forecasts.AddRange(forecast.Completion().CreateForecastDtos(clock.Today, blackoutPeriods, TheUsualPercentiles));
+                Forecasts.AddRange(dates.CreateForecastDtos(clock.Today, blackoutPeriods, TheUsualPercentiles));
             }
 
             StartForecast = new FeatureStartDto(forecast.StartOf(feature), clock.Today, blackoutPeriods, TheUsualPercentiles);

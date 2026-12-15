@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models.DeliverySources;
 using Lighthouse.Backend.Modules.Promises.Application;
@@ -86,6 +87,7 @@ namespace Lighthouse.Backend.API.DTO
                 Features = contents.Features.Select(f => f.Id).ToList(),
                 FeatureLikelihoods = featureLikelihoods,
                 TeamsWithoutForecast = unitNames.NamesOf(contents.LeafUnitsWithoutForecast()),
+                OutlookReasons = OutlookReasonDto.Of(contents.ReasonsWithoutForecast(), unitNames),
                 HasSufficientData = metrics.HasSufficientData,
                 SelectionMode = delivery.SelectionMode,
                 SourceKey = delivery.SourceKey,
@@ -151,7 +153,7 @@ namespace Lighthouse.Backend.API.DTO
             foreach (var feature in contents.Features)
             {
                 var forecast = contents.ForecastOf(feature);
-                var teamsWithoutForecast = forecast.LeafUnitsWithoutForecast(feature.FeatureWork).ToList();
+                var teamsWithoutForecast = ItemOutlook.LeafUnitsWithoutForecastIn(ItemOutlook.Of(feature, forecast));
 
                 var completionDates = teamsWithoutForecast.Count == 0
                     ? forecast.Completion().CreateForecastDtos(today, blackoutPeriods, 70, 85, 95).ToList()
@@ -160,7 +162,7 @@ namespace Lighthouse.Backend.API.DTO
                 featureLikelihoods.Add(new FeatureLikelihoodDto
                 {
                     FeatureId = feature.Id,
-                    LikelihoodPercentage = forecast.LikelihoodOn(contents.Delivery.Date, today, blackoutPeriods, feature.FeatureWork),
+                    LikelihoodPercentage = ItemOutlook.LikelihoodOn(feature, forecast, contents.Delivery.Date, today, blackoutPeriods),
                     TeamsWithoutForecast = unitNames.NamesOf(teamsWithoutForecast),
                     CompletionDates = completionDates,
                     HasSufficientData = forecast.Completion().HasSufficientData,

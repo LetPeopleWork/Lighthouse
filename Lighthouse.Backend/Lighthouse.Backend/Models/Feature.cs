@@ -116,6 +116,19 @@ namespace Lighthouse.Backend.Models
         /// </summary>
         public int? HolderUnitId { get; }
 
+        /// <summary>
+        /// Whether every unit that holds this Feature sits above the place right above the leaf units, so the Feature holds no
+        /// work of any leaf unit and takes its date and progress from the items below it.
+        /// </summary>
+        public bool IsAboveTheItemsOfLeafUnits(Func<LevelId, bool> isRightAboveTheLeafUnits)
+            => Portfolios.Count > 0 && Portfolios.TrueForAll(owner => !isRightAboveTheLeafUnits(LevelId.Of(owner)));
+
+        /// <summary>How many Work Items of the Teams are in this Feature, in any state.</summary>
+        public int WorkItemsTotal => FeatureWork.Sum(work => work.TotalWorkItems);
+
+        /// <summary>How many Work Items of the Teams in this Feature are done.</summary>
+        public int WorkItemsDone => WorkItemsTotal - FeatureWork.Sum(work => work.RemainingWorkItems);
+
         /// <summary>Whether another upper unit than this one holds the Feature, so this one may neither list nor write it.</summary>
         public bool IsHeldByAnotherUpperUnitThan(int upperUnitId) => HolderUnitId is { } holder && holder != upperUnitId;
 

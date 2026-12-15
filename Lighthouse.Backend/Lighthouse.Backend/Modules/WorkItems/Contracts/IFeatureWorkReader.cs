@@ -9,6 +9,12 @@ namespace Lighthouse.Backend.Modules.WorkItems.Contracts
         Task<IReadOnlyList<Feature>> FeaturesWithTheirWork(IReadOnlyCollection<int> featureIds);
 
         /// <summary>
+        /// The Features whose parent is each given item, by the id of that item, with their work and the units that hold them,
+        /// to be read and not changed. An item without children is answered with an empty list.
+        /// </summary>
+        Task<IReadOnlyDictionary<int, IReadOnlyList<Feature>>> ChildrenOf(IReadOnlyCollection<int> itemIds);
+
+        /// <summary>
         /// The ids of the portfolios the given team does work for, and nothing else about them. Reading a
         /// portfolio brings every feature and its work with it, which is far more reading
         /// than a refresh trigger needs to decide which portfolios its team just made stale.

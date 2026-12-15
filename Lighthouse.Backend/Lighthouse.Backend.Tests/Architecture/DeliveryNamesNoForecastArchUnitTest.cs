@@ -39,7 +39,7 @@ namespace Lighthouse.Backend.Tests.Architecture
     [TestFixture]
     public partial class DeliveryNamesNoForecastArchUnitTest
     {
-        private const string TheOneThatMayCombineTheTeams = "DeliveryCompletionForecast";
+        private const string TheOneThatMayCombineTheTeams = "OutlookDates";
 
         private const string WorkItOutElsewhere = "Work the number out in Promises, outside the Delivery, and remove the member from the Delivery.";
 
@@ -379,7 +379,7 @@ namespace Lighthouse.Backend.Tests.Architecture.DeliveryNumbersFixtures
         public static Func<Dictionary<int, int>> Combined(Dictionary<int, int> team) => () => JointCompletionDistribution.Combine([team]);
     }
 
-    internal static class DeliveryCompletionForecast
+    internal static class OutlookDates
     {
         public static Dictionary<int, int> Combined(Dictionary<int, int> team) => ComonotonicCompletionDistribution.Min([team]);
     }

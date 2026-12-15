@@ -29,7 +29,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         // deliberate act; a diff to this list is the moment to ask whether those clients were told.
         private static readonly string[] ExpectedDeliveryPayloadKeys =
         [
-            "id", "name", "date", "portfolioId", "likelihoodPercentage", "teamsWithoutForecast",
+            "id", "name", "date", "portfolioId", "likelihoodPercentage", "teamsWithoutForecast", "outlookReasons",
             "completionDates", "progress", "remainingWork", "totalWork", "features",
             "featureLikelihoods", "hasSufficientData", "metricSnapshotCount", "selectionMode",
             "rules", "mode", "concurrencyToken",

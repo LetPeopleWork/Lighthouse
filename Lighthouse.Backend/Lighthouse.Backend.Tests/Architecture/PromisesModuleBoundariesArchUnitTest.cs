@@ -94,7 +94,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         // layer holds, so a type added to the module is placed here on purpose.
         private static readonly Dictionary<string, (string[] Types, string FormerHome)> TypesByLayer = new(StringComparer.Ordinal)
         {
-            [PromisesDomainNamespace] = (["ComonotonicCompletionDistribution", "DeliveryCompletionForecast", "DeliveryForecastBlock", "DeliveryForecastBlockPercentile", "DeliveryMetrics"], KernelRules.TheModels),
+            [PromisesDomainNamespace] = (["DeliveryForecastBlock", "DeliveryForecastBlockPercentile", "DeliveryMetrics"], KernelRules.TheModels),
             [PromisesApplicationNamespace] =
             (
                 [
