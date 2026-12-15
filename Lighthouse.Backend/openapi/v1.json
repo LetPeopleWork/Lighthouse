@@ -14390,7 +14390,8 @@
           "activeWork",
           "features",
           "heldElsewhere",
-          "parents"
+          "parents",
+          "withoutParent"
         ],
         "type": "object",
         "properties": {
@@ -14421,6 +14422,11 @@
               "$ref": "#/components/schemas/FeatureListParentDto"
             },
             "readOnly": true
+          },
+          "withoutParent": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
           }
         },
         "additionalProperties": false

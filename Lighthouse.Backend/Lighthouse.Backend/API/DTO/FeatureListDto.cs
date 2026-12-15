@@ -15,5 +15,8 @@ namespace Lighthouse.Backend.API.DTO
         public List<FeatureListActiveWorkDto> ActiveWork { get; } = [];
 
         public List<ItemHeldElsewhere> HeldElsewhere { get; } = [];
+
+        /// <summary>How many of the items have no parent on the next level up, or nothing when that is not known.</summary>
+        public int? WithoutParent { get; set; }
     }
 }

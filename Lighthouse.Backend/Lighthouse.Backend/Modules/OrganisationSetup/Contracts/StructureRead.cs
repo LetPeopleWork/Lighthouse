@@ -19,6 +19,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
         /// <summary>Whether this level is the one on the place right above the leaf units.</summary>
         public abstract bool IsRightAboveTheLeaf(LevelId level);
 
+        /// <summary>The level on the next place up from this one, or none when this is the top level.</summary>
+        public abstract LevelId? LevelAbove(LevelId level);
+
         /// <summary>The level on the place right above the leaf units, or none while the leaf level is the only one.</summary>
         public abstract LevelId? LevelRightAboveTheLeafUnits { get; }
 
@@ -28,11 +31,15 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
             public override LevelId? LevelRightAboveTheLeafUnits => LevelId.Portfolio;
 
             public override bool IsRightAboveTheLeaf(LevelId level) => level == LevelId.Portfolio;
+
+            public override LevelId? LevelAbove(LevelId level) => null;
         }
 
         public sealed record Migrated(OrganisationStructureView Structure) : StructureRead
         {
             public override LevelId? LevelRightAboveTheLeafUnits => Structure.Levels.FirstOrDefault(level => level.Position.IsRightAboveTheLeaf)?.Level;
+
+            public override LevelId? LevelAbove(LevelId level) => null;
 
             public override bool IsRightAboveTheLeaf(LevelId level)
                 => Structure.Levels.FirstOrDefault(held => held.Level == level) is { } placed && placed.Position.IsRightAboveTheLeaf;

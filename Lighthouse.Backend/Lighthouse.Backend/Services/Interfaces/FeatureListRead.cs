@@ -13,5 +13,6 @@ namespace Lighthouse.Backend.Services.Interfaces
         DependenciesAsRead Dependencies,
         IReadOnlyList<FeatureParent> Parents,
         IReadOnlyList<LeafUnitAtWork> ActiveWork,
-        IReadOnlyList<ItemHeldElsewhere> HeldElsewhere);
+        IReadOnlyList<ItemHeldElsewhere> HeldElsewhere,
+        int? WithoutParent = null);
 }

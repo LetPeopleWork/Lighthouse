@@ -27,6 +27,7 @@ namespace Lighthouse.Backend.API
             list.Parents.AddRange(read.Parents.Select(parent => new FeatureListParentDto(parent.ReferenceId, parent.Name, parent.Url)));
             list.ActiveWork.AddRange(read.ActiveWork.Select(work => new FeatureListActiveWorkDto(work.LeafUnitId, work.FeatureReferenceIds)));
             list.HeldElsewhere.AddRange(read.HeldElsewhere);
+            list.WithoutParent = read.WithoutParent;
 
             return list;
         }

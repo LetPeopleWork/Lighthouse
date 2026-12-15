@@ -15,6 +15,7 @@ export const FeatureListSchema = z.object({
 			z.object({ referenceId: z.string(), holderName: z.string().nullable() }),
 		)
 		.default([]),
+	withoutParent: z.number().nullish(),
 });
 
 /** Whose Features a list shows: a Portfolio's, or the ones a Team works on. */
@@ -47,4 +48,6 @@ export interface IFeatureList {
 	parents: IFeatureListParent[];
 	activeWork: IFeatureListActiveWork[];
 	heldElsewhere?: IItemHeldElsewhere[];
+	/** How many of the items have no parent on the next level up; absent while that is not known. */
+	withoutParent?: number | null;
 }
