@@ -38,14 +38,19 @@ export abstract class BaseAddWizard<T> extends BaseSettingsPage<T> {
 		}
 	}
 
-	/** Goes on to the step that lists the types, unless the connection already opened it. */
+	/** Goes on to the step that lists the types, by choosing to configure manually when the connection offers a wizard, unless the connection already opened it. */
 	async goToConfigureStep(): Promise<void> {
 		const typesHeading = this.page.getByRole("heading", {
 			name: "Work Item Types",
 			exact: true,
 			level: 6,
 		});
-		if (!(await typesHeading.isVisible())) {
+		const configureManually = this.page.getByRole("button", {
+			name: "Configure Manually",
+		});
+		if (await configureManually.isVisible()) {
+			await configureManually.click();
+		} else if (!(await typesHeading.isVisible())) {
 			await this.goToNextStep();
 		}
 		await expect(typesHeading).toBeVisible();
