@@ -723,7 +723,7 @@
 "C": 1,
 "D": 6,
 "E": 19,
-"F": 580,
+"F": 599,
 "K": 4,
 "L": 6,
 "P": 7,
@@ -2184,6 +2184,84 @@
 }
 }
 },
+"examination": {
+"E1": {
+"reason": "F581",
+"verdict": "not_examined"
+},
+"E10": {
+"reason": "F590",
+"verdict": "not_examined"
+},
+"E11": {
+"reason": "F591",
+"verdict": "not_examined"
+},
+"E12": {
+"reason": "F592",
+"verdict": "not_examined"
+},
+"E13": {
+"reason": "F593",
+"verdict": "not_examined"
+},
+"E14": {
+"reason": "F594",
+"verdict": "not_examined"
+},
+"E15": {
+"reason": "F595",
+"verdict": "not_examined"
+},
+"E16": {
+"reason": "F596",
+"verdict": "not_examined"
+},
+"E17": {
+"reason": "F597",
+"verdict": "not_examined"
+},
+"E18": {
+"reason": "F598",
+"verdict": "not_examined"
+},
+"E19": {
+"reason": "F599",
+"verdict": "not_examined"
+},
+"E2": {
+"reason": "F582",
+"verdict": "not_examined"
+},
+"E3": {
+"reason": "F583",
+"verdict": "not_examined"
+},
+"E4": {
+"reason": "F584",
+"verdict": "not_examined"
+},
+"E5": {
+"reason": "F585",
+"verdict": "not_examined"
+},
+"E6": {
+"reason": "F586",
+"verdict": "not_examined"
+},
+"E7": {
+"reason": "F587",
+"verdict": "not_examined"
+},
+"E8": {
+"reason": "F588",
+"verdict": "not_examined"
+},
+"E9": {
+"reason": "F589",
+"verdict": "not_examined"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -2828,7 +2906,26 @@
 "F579": "Target of the slice: Extend of PortfolioMetricsController; the private forecast gathering is deleted and the port is called",
 "F58": "view=filtered in any letter case shows the filtered throughput, any other or missing view shows the unfiltered one, and the predictability score still skips the filter when no view is given",
 "F580": "Retargeted in S10 so that only ChartBlackoutDays and FeatureForecastContextReader are the readers that must depend on the union blackout service; its test is now named ForecastAndChartBlackoutReaders_DependOnTheUnionService. The constructor and DI migrations in the other supports keep every expectation",
+"F581": "Architectural layout (controller contents, read-side ports). Public probes cannot show it. Owner: candidate review.",
+"F582": "Blackout marking on run and PBI charts needs the captured before-change baseline. Compare probe blocked: missing candidate DB fixture (O2). Owner: evidence-capture (compare fixture).",
+"F583": "No-blackout range and cross-chart identity need captured chart responses. Compare probe blocked (O2). Owner: evidence-capture (compare fixture).",
+"F584": "Filtered/unfiltered throughput answers need captured baseline and candidate responses. Compare probe blocked (O2). Owner: evidence-capture (compare fixture).",
+"F585": "Predictability score unfiltered-by-default needs captured baseline. Compare probe blocked (O2). Owner: evidence-capture (compare fixture).",
+"F586": "400 messages as before need baseline wording and captured responses. Compare probe blocked (O2). Owner: evidence-capture (compare fixture).",
+"F587": "Open-window acceptance and same recorded days need baseline day sets. Compare probe blocked (O2). Owner: evidence-capture (compare fixture).",
+"F588": "Blocked items at a date need baseline items. Compare probe blocked (O2). Owner: evidence-capture (compare fixture).",
+"F589": "In-progress past-day list and blocked count history need baseline answers. Compare probe blocked (O2). Owner: evidence-capture (compare fixture).",
 "F59": "Then clause restated in the reader's words; port statement moved to P7",
+"F590": "Rebuilt-list-served under count mismatch needs a blocked-spell fixture and captured response. Not captured (O2, O3). Owner: evidence-capture.",
+"F591": "Feature list forecast/blackout rows need baseline values and an upper-unit fixture. Not captured (O2). Owner: evidence-capture.",
+"F592": "Leaf-unit Feature rows need baseline values and a fixture naming the blackout period. Not captured (O2). Owner: evidence-capture.",
+"F593": "Route, DTO, response and guard unchanged needs a captured baseline or candidate review; public probes see no route table. Owner: candidate review plus evidence-capture.",
+"F594": "Port existence and absence of host is implementation; public observation cannot show it. Owner: candidate review and acceptance evidence.",
+"F595": "Test inventory is not public. Owner: acceptance evidence and candidate review.",
+"F596": "Global absence of duplicate logic cannot be proven by finite public observations. Owner: candidate review.",
+"F597": "Warning log is not a public surface; maintainer-side log check only. Owner: maintainer-side evidence-capture.",
+"F598": "Class and identifier names are code-internal, not user-visible. Owner: candidate review.",
+"F599": "Mutation run and architecture-rule diff not in public packet; architecture-rules probe killed (O3). Owner: tooling evidence and candidate review.",
 "F6": "A reader opens the throughput run chart and the throughput process behaviour chart of a leaf unit and of an upper unit for that range",
 "F60": "Each request is answered with the same 400 message as before, a lone start or end bound stays a legal open window, and a valid window returns the same recorded days",
 "F61": "Then clause restated in the reader's words; shared-check statement moved to P7",

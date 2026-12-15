@@ -1814,4 +1814,154 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+not_examined
+
+```text
+Architectural layout (controller contents, read-side ports). Public probes cannot show it. Owner: candidate review.
+```
+
+### E2
+
+not_examined
+
+```text
+Blackout marking on run and PBI charts needs the captured before-change baseline. Compare probe blocked: missing candidate DB fixture (O2). Owner: evidence-capture (compare fixture).
+```
+
+### E3
+
+not_examined
+
+```text
+No-blackout range and cross-chart identity need captured chart responses. Compare probe blocked (O2). Owner: evidence-capture (compare fixture).
+```
+
+### E4
+
+not_examined
+
+```text
+Filtered/unfiltered throughput answers need captured baseline and candidate responses. Compare probe blocked (O2). Owner: evidence-capture (compare fixture).
+```
+
+### E5
+
+not_examined
+
+```text
+Predictability score unfiltered-by-default needs captured baseline. Compare probe blocked (O2). Owner: evidence-capture (compare fixture).
+```
+
+### E6
+
+not_examined
+
+```text
+400 messages as before need baseline wording and captured responses. Compare probe blocked (O2). Owner: evidence-capture (compare fixture).
+```
+
+### E7
+
+not_examined
+
+```text
+Open-window acceptance and same recorded days need baseline day sets. Compare probe blocked (O2). Owner: evidence-capture (compare fixture).
+```
+
+### E8
+
+not_examined
+
+```text
+Blocked items at a date need baseline items. Compare probe blocked (O2). Owner: evidence-capture (compare fixture).
+```
+
+### E9
+
+not_examined
+
+```text
+In-progress past-day list and blocked count history need baseline answers. Compare probe blocked (O2). Owner: evidence-capture (compare fixture).
+```
+
+### E10
+
+not_examined
+
+```text
+Rebuilt-list-served under count mismatch needs a blocked-spell fixture and captured response. Not captured (O2, O3). Owner: evidence-capture.
+```
+
+### E11
+
+not_examined
+
+```text
+Feature list forecast/blackout rows need baseline values and an upper-unit fixture. Not captured (O2). Owner: evidence-capture.
+```
+
+### E12
+
+not_examined
+
+```text
+Leaf-unit Feature rows need baseline values and a fixture naming the blackout period. Not captured (O2). Owner: evidence-capture.
+```
+
+### E13
+
+not_examined
+
+```text
+Route, DTO, response and guard unchanged needs a captured baseline or candidate review; public probes see no route table. Owner: candidate review plus evidence-capture.
+```
+
+### E14
+
+not_examined
+
+```text
+Port existence and absence of host is implementation; public observation cannot show it. Owner: candidate review and acceptance evidence.
+```
+
+### E15
+
+not_examined
+
+```text
+Test inventory is not public. Owner: acceptance evidence and candidate review.
+```
+
+### E16
+
+not_examined
+
+```text
+Global absence of duplicate logic cannot be proven by finite public observations. Owner: candidate review.
+```
+
+### E17
+
+not_examined
+
+```text
+Warning log is not a public surface; maintainer-side log check only. Owner: maintainer-side evidence-capture.
+```
+
+### E18
+
+not_examined
+
+```text
+Class and identifier names are code-internal, not user-visible. Owner: candidate review.
+```
+
+### E19
+
+not_examined
+
+```text
+Mutation run and architecture-rule diff not in public packet; architecture-rules probe killed (O3). Owner: tooling evidence and candidate review.
+```
