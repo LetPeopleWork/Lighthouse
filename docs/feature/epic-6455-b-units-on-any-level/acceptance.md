@@ -9,11 +9,11 @@
 P1
 
 ```text
-A Premium System Admin adds a level named Program above the Initiatives, with Jira ticking Epic and Initiative for the Initiatives
+A Premium System Admin adds a level named Program on top of the Initiatives, with Jira ticking Epic and Initiative for the Initiatives
 ```
 
 ```text
-The add is done; the levels read Squads on place 1, Initiatives on place 2, Program on place 3 with level id 3; LevelIntroduced(3, 2) is published once; Jira ticks no type for the new level and keeps the Initiatives' types
+The add is done; the levels read Squads on place 1, Initiatives on place 2, Program on place 3 with level id 3; LevelIntroduced for level 3, with the Initiatives right above the Teams, is published once; Jira ticks no type for the new level and keeps the Initiatives' types
 ```
 
 ```text
@@ -26,7 +26,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/AddLevelAnywhereTest\.cs
 
-A\_Premium\_admin\_adds\_a\_level\_on\_top\_of\_the\_Initiatives\_and\_it\_gets\_id\_three\_with\_no\_types\_ticked
+A\_Premium\_admin\_adds\_a\_level\_on\_top\_and\_it\_gets\_id\_three\_with\_no\_types\_ticked
 
 ```text
 a mapping row for the new level holding an empty list, which still means no type ticked
@@ -40,15 +40,15 @@ a mapping row for the new level holding an empty list, which still means no type
 P1
 
 ```text
-After Program was added on top, the admin inserts a level named Value Stream above the Teams
+After Program was added on top, the admin adds a level named Value Stream on top again
 ```
 
 ```text
-The add is done; the levels read Squads 1, Value Stream (id 4) 2, Initiatives (id 2) 3, Program (id 3) 4; LevelIntroduced(4, 4) is published after LevelIntroduced(3, 2); Checkout keeps its key, query, types, states and connection
+The add is done; the levels read Squads 1, Initiatives (id 2) 2, Program (id 3) 3, Value Stream (id 4) 4; LevelIntroduced for level 4 is published after the one for level 3, both naming the Initiatives as right above the Teams; Checkout keeps its key, query, types, states and connection
 ```
 
 ```text
-The new level sits between the Teams and the Initiatives, and the Initiatives keep their settings one place higher
+A further level goes on top, and every level below keeps its id, place and settings
 ```
 
 ##### Disposition
@@ -57,10 +57,10 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/AddLevelAnywhereTest\.cs
 
-A\_level\_inserted\_above\_the\_Teams\_gets\_the\_next\_id\_and\_the\_Initiatives\_keep\_their\_id\_and\_settings\_one\_place\_higher
+A\_second\_level\_added\_on\_top\_gets\_the\_next\_id\_and\_every\_level\_below\_keeps\_its\_id\_place\_and\_settings
 
 ```text
-a unit setting outside key, query, types, states and connection (such as its default size) changed by the insert
+a unit setting outside key, query, types, states and connection (such as its default size) changed by the add
 ```
 
 ###### Obligations
@@ -102,73 +102,11 @@ the clean-up deleting and immediately rewriting identical rows
 P1
 
 ```text
-Checkout's items hold Payments' work and forecast rows; the admin inserts a level above the Teams
+Program and then Value Stream added on top, the empty top level (Value Stream, id 4) removed, then Solution added on top
 ```
 
 ```text
-The add is done; every Checkout item has no per-Team work (FeaturesWithTheirWork) and no forecast row (ForecastsOf); Checkout holds the same items
-```
-
-```text
-Items that left the level right above the Teams no longer count as per-Team work, and their unit keeps them
-```
-
-##### Disposition
-
-Tested
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/AddLevelAnywhereTest\.cs
-
-The\_items\_of\_Initiatives\_that\_are\_no\_longer\_right\_above\_the\_Teams\_lose\_their\_per\_Team\_work\_and\_forecast
-
-```text
-start rows of the items left behind while completion rows are gone (only completion rows are read per Team)
-```
-
-###### Obligations
-
-
-##### Covers
-
-P1
-
-```text
-After the insert above the Teams, Checkout is refreshed again
-```
-
-```text
-After its refresh, Checkout's items have no per-Team work and no forecast row, and Checkout holds the same items
-```
-
-```text
-A refresh that ran during the change cannot leave per-Team work behind on a unit off the second place
-```
-
-##### Disposition
-
-Tested
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/AddLevelAnywhereTest\.cs
-
-A\_refresh\_of\_an\_Initiative\_that\_left\_the\_second\_place\_writes\_no\_per\_Team\_work\_for\_its\_items
-
-```text
-a refresh that is skipped altogether for units off the second place, leaving the handler's clean result untouched
-```
-
-###### Obligations
-
-
-##### Covers
-
-P1
-
-```text
-Program added on top, Value Stream inserted above the Teams, the empty top level removed, then Solution added above the Initiatives
-```
-
-```text
-The levels read Squads 1, Value Stream (id 4) 2, Initiatives (id 2) 3, Solution (id 5) 4: the id is the highest held plus one, never a held one
+The levels read Squads 1, Initiatives (id 2) 2, Program (id 3) 3, Solution (id 4) 4: the id is the highest held plus one, so the removed id 4 is given again and no held id is reused
 ```
 
 ```text
@@ -181,10 +119,10 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/AddLevelAnywhereTest\.cs
 
-A\_level\_added\_after\_the\_top\_level\_was\_removed\_gets\_a\_new\_id\_never\_one\_still\_held
+A\_level\_added\_after\_the\_top\_level\_was\_removed\_takes\_the\_highest\_id\_still\_held\_plus\_one
 
 ```text
-an id counter that never gives back a removed id (5 either way here)
+an id taken from the number of levels plus one, which agrees with highest held plus one whenever only the top level can be removed
 ```
 
 ###### Obligations
@@ -226,37 +164,6 @@ a refusal that reads the licence after loading and saving nothing (allowed)
 P1
 
 ```text
-The admin adds a level above level 7, which the organization does not have
-```
-
-```text
-The add answers NotFound; levels unchanged; nothing announced
-```
-
-```text
-A level is only ever added above a level that exists
-```
-
-##### Disposition
-
-Tested
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/AddLevelAnywhereTest\.cs
-
-Adding\_above\_a\_level\_the\_organization\_does\_not\_have\_is\_refused\_as\_not\_found\_and\_nothing\_changes
-
-```text
-NotFound answered for the right reason after a write that was rolled back
-```
-
-###### Obligations
-
-
-##### Covers
-
-P1
-
-```text
 The admin adds a level whose item plural is blank
 ```
 
@@ -288,7 +195,7 @@ trimmed words stored with surrounding spaces kept on accepted names
 P1
 
 ```text
-Two admins add a level above the Initiatives against one version; the other admin's add (Value Stream) is saved first
+Two admins add a level on top against one version; the other admin's add (Value Stream) is saved first
 ```
 
 ```text
@@ -319,11 +226,11 @@ a retry of the lost add that is then refused for another reason
 P1
 
 ```text
-The admin presses + on a row and looks at the four names; then adds while the server refuses with level-needs-premium; then adds while the server has not answered
+The admin presses the one Add button above the Levels table and looks at the four names; then adds while the server refuses with level-needs-premium; then adds while the server has not answered
 ```
 
 ```text
-The four fields are empty without placeholders and Add is disabled; a refusal shows the refusal's text in the dialog, reads the levels again and reports nothing; Add is busy while the add is on its way; a viewer sees no +
+The four fields are empty without placeholders and Add is disabled; a refusal shows the refusal's text in the dialog, reads the levels again and reports nothing; Add is busy while the add is on its way; a viewer sees no + button
 ```
 
 ```text
@@ -447,11 +354,11 @@ None.
 P1
 
 ```text
-The browser's level client adds a level named Program above level 2
+The browser's level client adds a level named Program on top
 ```
 
 ```text
-It posts to /levels the body below 2 plus unitSingular, unitPlural, itemSingular, itemPlural
+It posts to /levels a body of exactly unitSingular, unitPlural, itemSingular and itemPlural, with no level below
 ```
 
 ```text
@@ -464,10 +371,10 @@ Tested
 
 Lighthouse\.Frontend\/src\/services\/Api\/LevelService\.test\.ts
 
-adds a named level directly above the given level by posting the level and the four names
+adds a named level on top by posting the four names and no level below it
 
 ```text
-extra body fields beside the five
+a below field carried as undefined, which the equality ignores and the JSON body drops
 ```
 
 ###### Obligations
@@ -545,15 +452,15 @@ P1
 P3
 
 ```text
-In the Levels box of four levels, a Premium System Admin presses + on a row, types four names and presses Add
+In the Levels box of the Teams alone, of two levels and of four levels, a System Admin presses the Add button above the top level, types four names and presses Add
 ```
 
 ```text
-addLevelAbove is called with the row's level id and the names; LevelAdded is reported once with levelPlace Second, Third, Fourth or FifthOrHigher for + on place 1 to 4; the levels are read again and the dialog closes
+LevelAdded is reported exactly once, with name and levelPlace only: Second on top of the Teams alone, Third on top of two levels, FifthOrHigher on top of four levels
 ```
 
 ```text
-The admin adds a level above any row, and usage data counts only its place
+The admin adds a level on top, and usage data counts only its place from the Teams
 ```
 
 ##### Disposition
@@ -562,10 +469,10 @@ Tested
 
 Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LevelsBox\.addLevel\.test\.tsx
 
-adds a level named as typed above \%s and reports it on its place\, \%s below it\, \%s
+reports the new level on its place from the Teams after an add on top of \%s
 
 ```text
-extra properties beside name and levelPlace on the report (toHaveBeenCalledWith matches the whole object, so none pass)
+the place taken from the top level's id instead of the number of levels, which agrees in all three cases because no fixture has a removed id
 ```
 
 ###### Obligations
@@ -579,15 +486,15 @@ P1
 P2
 
 ```text
-POST api/latest/levels with a body naming below and the four words: a second level on the free tier, a third level on the free tier, below 7, a blank item plural
+POST api/latest/levels with a body of the four words: a second level on the free tier, a third level on the free tier, a body that still names level 7 as below, a blank item plural
 ```
 
 ```text
-201 with the level in its words; 403 level-needs-premium naming Premium with levels unchanged; 404 level-not-found; 400 level-name-missing; the bodiless add-back and removal rows stay as they are
+201 with the level in its words; 403 level-needs-premium naming Premium with levels unchanged; 201 with the level added on top, the below field ignored; 400 level-name-missing; the bodiless add-back and removal rows stay as they are
 ```
 
 ```text
-A separately released client and the browser get the add's outcome by status and code
+A separately released client and the browser get the add's outcome by status and code, and an older client naming a level below still adds on top
 ```
 
 ##### Disposition
@@ -596,7 +503,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/LevelRemovedWireContractTest\.cs
 
-A\_System\_Admin\_on\_the\_free\_tier\_adds\_a\_named\_second\_level\_above\_the\_Teams\_and\_gets\_it\_with\_its\_words\; Adding\_a\_named\_third\_level\_on\_the\_free\_tier\_is\_refused\_with\_level\_needs\_premium\_naming\_Premium\; Adding\_a\_named\_level\_above\_a\_level\_nobody\_created\_is\_refused\_with\_level\_not\_found\; Adding\_a\_named\_level\_with\_a\_blank\_name\_is\_refused\_with\_level\_name\_missing
+A\_System\_Admin\_on\_the\_free\_tier\_adds\_a\_named\_second\_level\_above\_the\_Teams\_and\_gets\_it\_with\_its\_words\; Adding\_a\_named\_third\_level\_on\_the\_free\_tier\_is\_refused\_with\_level\_needs\_premium\_naming\_Premium\; Adding\_a\_named\_level\_that\_names\_a\_level\_below\_nobody\_created\_is\_added\_on\_top\_and\_not\_refused\; Adding\_a\_named\_level\_with\_a\_blank\_name\_is\_refused\_with\_level\_name\_missing
 
 ```text
 409 level-changed-meanwhile on the body path, which the port scenario covers
@@ -694,6 +601,40 @@ ALevelAddedWithItsPlace\_TravelsWithThePlacesName
 
 ```text
 level_place also written on events that carry no place (the shapes row refuses such events before they are sent)
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P2
+
+```text
+A System Admin opens the Levels box of two and of three levels, with and without Premium, presses the Add button named for the top level's units, types four names and presses Add; an organization with the Teams alone does the same without Premium
+```
+
+```text
+The table lists the top level first and the Teams last, with one + Add a level above <top units> button above it and none on a row, Edit on every row and Remove on the top row only; Add saves the typed names once as a new top level, reads the levels again and closes; without Premium Add is disabled with the premium tooltip on two or more levels and saves nothing, but stays enabled with the Teams alone
+```
+
+```text
+The admin adds a level only on top, and learns that Premium is needed before typing anything when the add would make a third level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LevelsBox\.addOnTop\.test\.tsx
+
+lists the top level first and the Teams last\, with one Add button above the table and no plus on a row\, given \%s\; keeps Edit on every row and Remove on the top row only\; saves the typed names as a new top level and reads the levels again\; disables Add with the Premium tooltip when \%s exist without Premium and saves nothing\; lets an organization with the Teams alone add its second level without Premium
+
+```text
+the disabled Add button still reachable by keyboard to open the dialog, which a click on a disabled button cannot show
 ```
 
 ###### Obligations
@@ -1752,7 +1693,7 @@ Progress reads in items one level below, dash when none
 
 Tested
 
-Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.datesAndProgress\.test\.tsx
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitFeatureList\.datesAndProgress\.test\.tsx
 
 shows the done and the total of the items one level below\, and a dash when it has none
 
@@ -1784,7 +1725,7 @@ Every reason is listed in the tenant's words
 
 Tested
 
-Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.datesAndProgress\.test\.tsx
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitFeatureList\.datesAndProgress\.test\.tsx
 
 shows Cannot forecast with every reason grouped in the tooltip
 
@@ -1816,7 +1757,7 @@ A Change without Epics says there is no forecast and how many
 
 Tested
 
-Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.datesAndProgress\.test\.tsx
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitFeatureList\.datesAndProgress\.test\.tsx
 
 shows Cannot forecast for an item whose only reason is that it has no items below it
 
@@ -1848,7 +1789,7 @@ The Delivery chip says why it has no date
 
 Tested
 
-Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.datesAndProgress\.test\.tsx
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitFeatureList\.datesAndProgress\.test\.tsx
 
 shows Cannot forecast with the grouped reasons in the tooltip
 
@@ -2102,7 +2043,7 @@ The unit page shows a date or the reason
 
 Tested
 
-Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.datesAndProgress\.test\.tsx
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitFeatureList\.datesAndProgress\.test\.tsx
 
 shows the likely\-by dates of an item with a forecast and no Cannot forecast\, and the reason for one without
 
@@ -2136,7 +2077,7 @@ The page and the backend agree on the names
 
 Tested
 
-Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.datesAndProgress\.test\.tsx
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitFeatureList\.datesAndProgress\.test\.tsx
 
 parses the wire names of a row
 
@@ -2566,15 +2507,15 @@ Already held and kept green; this slice does not change it
 P1
 
 ```text
-Add a level above the Initiatives and then above the Teams
+Add a level on top, then another on top
 ```
 
 ```text
-The next id is taken and the Initiatives keep theirs
+Each takes the next id and every level below keeps its id and place
 ```
 
 ```text
-A level can be added anywhere above the Teams
+A level can be added on top of the Teams' structure without moving any level below
 ```
 
 ##### Disposition
@@ -2583,7 +2524,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/AddLevelAnywhereTest\.cs
 
-A\_level\_inserted\_above\_the\_Teams\_gets\_the\_next\_id\_and\_the\_Initiatives\_keep\_their\_id\_and\_settings\_one\_place\_higher
+A\_second\_level\_added\_on\_top\_gets\_the\_next\_id\_and\_every\_level\_below\_keeps\_its\_id\_place\_and\_settings
 
 ```text
 Already held and kept green; this slice does not change it

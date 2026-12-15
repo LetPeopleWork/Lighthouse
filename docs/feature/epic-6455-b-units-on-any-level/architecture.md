@@ -238,7 +238,7 @@ Additive fields; per-Team dictionaries kept, so CLI and MCP clients stay compati
 
 Feature DTO progress and outlook reason
 
-Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.tsx\:31
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitFeatureList\.tsx\:32
 
 Consumer
 
@@ -623,7 +623,7 @@ two admins add at once
 ```
 
 ```text
-add above the Portfolios then above the Teams
+add a level on top, then another on top: each takes the next id and every level below keeps its id and place
 ```
 
 ```text
@@ -641,7 +641,7 @@ docs\/feature\/epic\-6455\-b\-units\-on\-any\-level\/models\/levels\_b1\.qnt
 #### L6
 
 ```text
-After its unit's refresh, an item not on place 2 has no FeatureWork and no forecast row; with no stale refresh, the LevelIntroduced handlers leave none either
+Adding a level on top leaves the FeatureWork and forecast rows of the items right above the Teams as they were; after its unit's refresh, an item not right above the Teams has no FeatureWork and no forecast row, and the LevelIntroduced handlers leave none either
 ```
 
 Invariant
@@ -657,11 +657,7 @@ Finite
 ###### Cases
 
 ```text
-insert above the Teams with no refresh running
-```
-
-```text
-insert while a refresh of the moved unit is running, then refresh again
+add a level on top with no refresh running: the items right above the Teams keep their per-Team work and forecast
 ```
 
 ```text
@@ -1610,13 +1606,13 @@ Extend
 
 None.
 
-Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/AddLevelAboveButton\.tsx
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/AddLevelOnTopButton\.tsx
 
 Extend
 
 None.
 
-Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/useLevelAboveChanges\.ts
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/useTopLevelChanges\.ts
 
 Extend
 
@@ -1725,7 +1721,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/Remov
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Platform\/UsageData\/UsageDataEventShapesTests\.cs
 
-Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/useLevelAboveChanges\.test\.tsx
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/useTopLevelChanges\.test\.tsx
 
 Lighthouse\.Frontend\/src\/components\/Common\/OnboardingStepper\/OnboardingStepper\.levels\.test\.tsx
 
@@ -1740,6 +1736,8 @@ Lighthouse\.Frontend\/src\/tests\/MockApiServiceProvider\.ts
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/UsageDataControllerTests\.cs
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Platform\/UsageData\/UsageDataPublishedMessageTests\.cs
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LevelsBox\.addOnTop\.test\.tsx
 
 None.
 
@@ -1997,24 +1995,24 @@ Extend
 Existing levels table (sketch B1): + on every row, reuses RenameLevelDialog fields for the new words (DL12)
 ```
 
-AddLevelAboveButton
+AddLevelOnTopButton
 
-Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/AddLevelAboveButton\.tsx\:9
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/AddLevelOnTopButton\.tsx\:8
 
 Extend
 
 ```text
-Existing add button; extended to take the row it sits on as below
+Existing add button; now the one button above the Levels table that adds a level on top
 ```
 
-useLevelAboveChanges
+useTopLevelChanges
 
-Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/useLevelAboveChanges\.ts\:24
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/useTopLevelChanges\.ts\:30
 
 Extend
 
 ```text
-Existing hook for level writes; calls addLevelAbove(below, names) and reports LevelAdded with its place
+Existing hook for level writes; calls addLevelOnTop(names) and reports LevelAdded with its place
 ```
 
 LevelService
@@ -2331,17 +2329,17 @@ Row actions change; Remove stays on the empty top level only
 
 react component
 
-Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/AddLevelAboveButton\.tsx\:9
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/AddLevelOnTopButton\.tsx\:8
 
 Changed
 
 ```text
-Button per row
+One button above the table, adding on top
 ```
 
 react hook
 
-Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/useLevelAboveChanges\.ts\:24
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/useTopLevelChanges\.ts\:30
 
 Changed
 
@@ -2921,7 +2919,7 @@ Extend
 they stage only for a unit on place 2 (LevelPosition, DD9) and write its own level
 ```
 
-Lighthouse\.Frontend\/src\/pages\/Portfolios\/Edit\/EditPortfolio\.tsx
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Edit\/EditUpperUnit\.tsx
 
 Extend
 
@@ -3525,9 +3523,9 @@ Extend
 Stage and StageForNewPortfolio write a guess for any upper unit with the level defaulting to 2; they stage only for a unit on place 2 (LevelPosition, DD9) and write its own level
 ```
 
-EditPortfolio
+EditUpperUnit
 
-Lighthouse\.Frontend\/src\/pages\/Portfolios\/Edit\/EditPortfolio\.tsx\:29
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Edit\/EditUpperUnit\.tsx\:192
 
 Extend
 
@@ -3999,7 +3997,7 @@ No size guess above place 2; place-2 behavior unchanged
 
 react page
 
-Lighthouse\.Frontend\/src\/pages\/Portfolios\/Edit\/EditPortfolio\.tsx\:29
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Edit\/EditUpperUnit\.tsx\:192
 
 Changed
 
@@ -4545,12 +4543,6 @@ None.
 
 #### Targets
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Domain\/ItemProgress\.cs
-
-Create
-
-None.
-
 Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Feature\.cs
 
 Extend
@@ -4569,7 +4561,7 @@ Extend
 
 None.
 
-Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.tsx
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitFeatureList\.tsx
 
 Extend
 
@@ -4743,16 +4735,16 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/Up
 
 ```text
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~UpperItemDatesAndProgressTest"
-pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/UpperUnitFeatureList.datesAndProgress.test.tsx
+pnpm --dir Lighthouse.Frontend test src/pages/Units/Detail/UpperUnitFeatureList.datesAndProgress.test.tsx
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~OnlyOwnersReadFeatureWorkArchUnitTest|FullyQualifiedName~OnlyItemOutlookDecidesAnItemsDateArchUnitTest"
-pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/UpperUnitFeatureList.test.tsx src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.test.tsx
+pnpm --dir Lighthouse.Frontend test src/pages/Units/Detail/UpperUnitFeatureList.test.tsx src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.test.tsx
 ```
 
 #### Supports
 
-Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.datesAndProgress\.test\.tsx
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitFeatureList\.datesAndProgress\.test\.tsx
 
-Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.test\.tsx
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitFeatureList\.test\.tsx
 
 Lighthouse\.Frontend\/src\/components\/Common\/FeatureListDataGrid\/FeatureProgressIndicator\.test\.tsx
 
@@ -4800,7 +4792,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/FeatureDtoTest\.cs
 
 ```text
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~FeatureDtoTest"
-pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/UpperUnitFeatureList.test.tsx src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.test.tsx
+pnpm --dir Lighthouse.Frontend test src/pages/Units/Detail/UpperUnitFeatureList.test.tsx src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.test.tsx
 ```
 
 #### Records
@@ -4837,16 +4829,6 @@ None.
 
 ##### Reuse
 
-ItemProgress
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Domain\/ItemProgress\.cs\:1
-
-CreateNew
-
-```text
-No owner: progress is read off FeatureWork in about ten places (design 15); ItemProgress (done, total) of the next level down
-```
-
 ItemForecast
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Forecast\/ItemForecast\.cs\:7
@@ -4864,7 +4846,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Feature\.cs\:6
 Extend
 
 ```text
-Feature carries the item facts the outlook and progress read; extended as before
+Feature carries the item facts the outlook and progress read; WorkItemsDone and WorkItemsTotal are the progress pair of an item, so no separate progress type exists
 ```
 
 FeatureDto
@@ -4889,7 +4871,7 @@ Existing row DTO; one progress pair without Teams for upper items
 
 UpperUnitFeatureList
 
-Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.tsx\:31
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitFeatureList\.tsx\:32
 
 Extend
 
@@ -5171,16 +5153,6 @@ The internal kernel type CompletionHistogram gains one reacher, Forecasting.Cont
 
 domain value object
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Domain\/ItemProgress\.cs\:1
-
-Changed
-
-```text
-New; level 2 reads it from FeatureWork
-```
-
-domain value object
-
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Contracts\/CompletionOutlook\.cs\:1
 
 UnchangedCompatible
@@ -5196,7 +5168,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Feature\.cs\:6
 Changed
 
 ```text
-Level-2 members unchanged
+Gains the progress pair WorkItemsDone and WorkItemsTotal; level-2 members unchanged
 ```
 
 wire dto
@@ -5221,7 +5193,7 @@ Additive; per-Team dictionaries kept for level 2
 
 react component
 
-Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.tsx\:31
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitFeatureList\.tsx\:32
 
 Changed
 
@@ -5662,7 +5634,7 @@ None.
 ###### T5
 
 ```text
-FeatureWork is read only by Work Items, Forecasting and Team metrics; every other reader asks ItemProgress or the outlook (shrinking exception list)
+FeatureWork is read only by Work Items, Forecasting and Team metrics; every other reader asks the item's progress pair or the outlook (shrinking exception list)
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OnlyOwnersReadFeatureWorkArchUnitTest\.cs
@@ -5751,7 +5723,7 @@ Extend
 
 None.
 
-Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.tsx
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitFeatureList\.tsx
 
 Extend
 
@@ -5826,7 +5798,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Featu
 
 ```text
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~FeatureListServiceTest|FullyQualifiedName~FeatureListRowsTest"
-pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/ItemsHeldElsewhereNote.test.tsx
+pnpm --dir Lighthouse.Frontend test src/pages/Units/Detail/ItemsHeldElsewhereNote.test.tsx
 ```
 
 #### Records
@@ -5953,7 +5925,7 @@ Gains withoutParent mirroring the DTO
 
 UpperUnitFeatureList
 
-Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.tsx\:31
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitFeatureList\.tsx\:32
 
 Extend
 
@@ -6095,7 +6067,7 @@ Gains withoutParent mirroring the DTO
 
 react component
 
-Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.tsx\:31
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitFeatureList\.tsx\:32
 
 Changed
 
