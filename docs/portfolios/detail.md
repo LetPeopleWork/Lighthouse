@@ -17,6 +17,18 @@ You can directly go to the portfolio detail page if you bookmark the specific UR
 
 ![Portfolio Details](../../assets/features/portfoliodetail.png)
 
+# Units on Every Level Above the Teams
+This page describes a Portfolio, but a unit on any level above the Teams has the same page. If your organization has a third level, for example a *Strategy* level whose *Initiatives* hold Features, a Strategy's page looks and works the same: the same tabs, the same list of its items, the same Deliveries. Its address is `/levels/{level}/units/{unit}`, like every unit page. The differences are in what an item shows:
+
+- **Dates** of an item above the Portfolios are blended from the forecasts of the Teams beneath it, level by level. See [Forecasts above the Portfolios](../concepts/howlighthouseforecasts.html#forecasts-above-the-portfolios).
+- **Progress** counts the items of the level directly below. An Initiative with 4 Features, 2 of them done, shows *2 of 4*, however many Work Items are beneath. An item with no items below shows *-*. On the Portfolio level, progress still counts Work Items.
+- **Default size** exists only on the Portfolio level, the level right above the Teams. An open item on a higher level that has no items below it gets no forecast, and says so.
+
+## Items without a Parent
+On the page of a unit that has a level above it, a note says how many of its items have no parent on the next level up, for example *3 Features have no parent on the next level up.* Such an item counts for its own unit, but not for any item of the level above. To fix it, set the parent in your tracker, or change the [Parent sources](edit.html#parent-sources) of the unit. While the list loads, the note shows nothing. If it cannot be loaded, it says *The note about items without a parent could not be loaded.* with **Retry**.
+
+An item belongs to one unit of its level only. If your query returns items that another unit holds, a note above the list says how many and which unit holds them, for example *2 Features your query returns belong to another Portfolio.*
+
 # General Portfolio Information and Actions
 On top you can see general portfolio information, which includes the name of the portfolio and it was last updated.
 
@@ -83,13 +95,17 @@ If features towards the bottom are in progress, you may focus on the wrong thing
 ### Feature Progress
 In the progress column, you can see how many items are done and how many are pending for this feature. This is split by the total amount for the feature and a more detailed view for every involved team.
 
+On a level above the Portfolios, the column shows one bar without team rows. It counts the items of the level directly below, as *done of total*, and shows *-* when the item has none.
+
 {: .note}
 If a team is working solo on a feature, both bars will show the same numbers.
 
 ### Forecasts
 For each Feature you will see the forecasted completion date. You'll get four different probabilities, from *Certain* to *Risky*. Naturally, the riskier the forecast, the earlier the projected completion.
 
-A probability that too few simulated runs reach within five years reads **More than 5 years** instead of a date. See [When a Forecast Reaches Beyond Five Years](../concepts/howlighthouseforecasts.html#when-a-forecast-reaches-beyond-five-years).
+A probability that too few simulated runs reach within five years reads **More than 5 years** instead of a date.
+
+When an item cannot be forecast, it shows **Cannot forecast** instead of dates. Hover the chip to read every reason, one line per kind of reason, in your organization's words, for example *1 Feature has no Work Items.* and *No throughput history for Team Atlas. Forecast unavailable until that team has data.* A [Delivery](#deliveries) that holds such an item shows the same chip with the same reasons. See [When a Forecast Reaches Beyond Five Years](../concepts/howlighthouseforecasts.html#when-a-forecast-reaches-beyond-five-years).
 
 {: .note}
 The completion dates of each feature will take into account **all teams** that are involved. If a single item is planned to be done by one team, but this is far down their priority, this will mean that the feature completion will be moving backwards. Lighthouse cares about delivering complete features. You may be able to use such scenarios to kick off a discussion about how work or teams are sliced (as less dependencies mean more effective delivery).
@@ -268,6 +284,8 @@ When a write is refused, the delivery says so, quotes Jira's own words, and name
 ## After it's added
 
 After creating a delivery it appears in the Deliveries view with its name, target date and the list of included features.
+
+A Delivery's date comes from the same forecast as its items: every item must have one. If one item cannot be forecast, the Delivery has no date and shows **Cannot forecast** with the reasons in its tooltip. This also holds for a Feature that has no Work Items while its Portfolio uses no [Default Feature Size](edit.html#default-feature-size): it stops the Delivery's date and is named as the reason. A finished item without children counts as done. On a level above the Portfolios, a Delivery holds that level's items and works the same way.
 
 ![Delivery Details](../assets/features/delivery_detail.png)
 

@@ -15,12 +15,14 @@ Portfolios are an essential building block for using Lighthouse. You can use Por
 # Gain an Overview
 The overview, as the name suggests, shows you a rough overview over all the portfolios. You can see which portfolios are defined, and how many Features are defined as part of this portfolio.
 
+The Overview shows one table per level of your organization, the highest level first and the Teams last. If your organization has a level above the Portfolios, for example a *Strategy* level, its units have a table of their own above the Portfolios, with its own **Add** button. Everything on this page works the same for the units of every level above the Teams: you create, edit, open and delete them the same way, and their pages look the same as a Portfolio's page.
+
 Long names are cut with an ellipsis and show in full on hover or keyboard focus. The *Delete* action is pinned as the last column, and a soft shadow on an edge shows that more columns are out of sight. On a phone, *Details*, *Edit*, *Clone* and *Delete* are folded into one **⋮** menu at the end of the row.
 
 The *Deliveries* and *Reports* columns show at most two entries each: a chip per Delivery, and each [report](../reports/reports.html#reports-on-the-overview) by name. When a portfolio has more, a *+N more* link under them opens its Deliveries or Reports tab. While a cell is loading it shows a small spinner, and if its data cannot be loaded it says *Couldn't load Deliveries* or *Couldn't load Reports* rather than claiming there are none.
 
 # Create a new Portfolio
-If you want to create a new portfolio, click on the *Add New* button on top. That will bring you to the [Portfolio Creation Page](./edit.html). The wizard picks the connection by itself when there is only one, and the Portfolio's item types are ticked from that connection's [Connection mapping](../settings/connectionmapping.html). If your organization works with [Teams only](../settings/terminology.html#work-with-teams-only), a Portfolio cannot be created.
+If you want to create a new portfolio, click on the **Add Portfolio** button of the Portfolios table. On a level above, the button names that level's unit, for example **Add Strategy**. That will bring you to the [Portfolio Creation Page](./edit.html). The wizard picks the connection by itself when there is only one, and the Portfolio's item types are ticked from that connection's [Connection mapping](../settings/connectionmapping.html). If your organization works with [Teams only](../settings/terminology.html#work-with-teams-only), a Portfolio cannot be created.
 
 # Navigate to the Portfolio Details
 If you want to see more details for a specific portfolio, either click on the ℹ️ icon on the right side of the portfolio or the portfolio name to navigate to the [Portfolio Details](./detail.html).
@@ -41,7 +43,7 @@ You can always add a portfolio again using the same queries. Deleting a portfoli
 
 
 # Constraints in the Free Version
-If you are using the free version, you are restricted to one Portfolio on a single Lighthouse instance.
+If you are using the free version, you are restricted to one Portfolio on a single Lighthouse instance. Levels above the Portfolios need a [Premium license](../licensing/licensing.html#licensed-features); without one, units on those levels stay readable but are not refreshed.
 
 {: .important}
 If you have more than the allowed number, Lighthouse will prevent any updates to all portfolios until you are not above the maximum number.

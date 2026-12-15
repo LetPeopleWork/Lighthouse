@@ -17,9 +17,9 @@ This documentation writes the words Lighthouse seeds: Team, Portfolio, Work Item
 ![Structure & terms](../assets/settings/structureandterms.png)
 
 ## Levels
-Lighthouse works on two levels. Teams work on Work Items. Work Items roll up into Features, and Features belong to Portfolios.
+Lighthouse works on as many levels as your organization needs. Teams work on Work Items, on the lowest level. Each level above groups the items of the level directly below it: Work Items roll up into Features, and Features belong to Portfolios. A level above the Portfolios can group Features in its own items, for example a *Strategy* level with *Initiatives*.
 
-The **Levels** box shows one row per level with its number, its **unit** words (Team · Teams, Portfolio · Portfolios) and its **item** words (Work Item · Work Items, Feature · Features). A line above the table says how many levels your organization has.
+The **Levels** box shows one row per level with its number, its **unit** words (Team · Teams, Portfolio · Portfolios) and its **item** words (Work Item · Work Items, Feature · Features). The top level is the first row and the Teams level is the last row. A line above the table says how many levels your organization has.
 
 ### Rename a level
 A System Administrator with a [Premium license](../licensing/licensing.html#licensed-features) renames a level with **Edit** on its row. The dialog asks for four words:
@@ -33,30 +33,47 @@ Every field needs a name. When you save, every screen, chart and doc page of you
 
 Renaming a level changes words only. No Team, Portfolio or number changes.
 
+### Add a level
+A System Administrator adds a level with the one button above the table, **+ Add a level above** followed by the unit word of the top level, for example *+ Add a level above Portfolios*.
+
+1. Select the button. The dialog *New level above Portfolios* opens with four empty fields: unit and item, singular and plural.
+2. Enter the four words of the new level.
+3. Select **Add**.
+
+A new level always goes on top. You cannot put a level between two levels. To get a level in between, add a level on top, [rename the levels](#rename-a-level) so that their words fit, and move the item types to the level where they belong on [Connection mapping](connectionmapping.html). The units then tick their types again. This is a one-time set-up.
+
+The new level reads no item types yet. Add its types on [Connection mapping](connectionmapping.html), then create its units on the Overview.
+
+The second level is free. The third level and every level above it need a [Premium license](../licensing/licensing.html#licensed-features). Without one, the button is disabled when your organization already has two levels, and its tooltip names Premium.
+
+### Remove a level
+Only the top level can be removed, and only while it holds no units. **Remove** shows on the top row only. While the level holds units, *Remove* is disabled and its tooltip says how many to delete. The Teams level cannot be removed.
+
 ### Work with Teams only
-If you only work with Teams, remove the empty level 2:
+If you only work with Teams, remove the levels above them, one by one from the top:
 
-1. Delete all Portfolios first. While level 2 holds Portfolios, *Remove* is disabled and its tooltip says how many to delete.
-2. Select **Remove** on level 2 and confirm *Remove the Portfolio level? Lighthouse then shows Teams only.*
+1. Delete all units of the top level first, for example all Portfolios.
+2. Select **Remove** on the top row and confirm. For level 2 the dialog asks *Remove the Portfolio level? Lighthouse then shows Teams only.*
 
-The box then reads *Your organization has one level.* At one level, Portfolios, Features and Deliveries are not shown anywhere in Lighthouse, and a Portfolio cannot be created.
+When only the Teams level is left, the box reads *Your organization has one level.* At one level, Portfolios, Features and Deliveries are not shown anywhere in Lighthouse, and a Portfolio cannot be created.
 
-To go back, select **+ Add a level above Teams**. The new level has the seeded words (Portfolio, Portfolios, Feature, Features), not the words it had before.
+To go back, select **+ Add a level above Teams** and name the level again.
 
 {: .note}
-If a change to the levels is saved at the same moment as another one, Lighthouse reads the levels again. If a save fails, the box says *Could not save. Try again.*
+If a change to the levels is saved at the same moment as another one, Lighthouse reads the levels again. If a save fails, the box says *Could not save. Try again.*, or the reason the server gave, such as the Premium license.
 
 ![Rename a level](../assets/settings/structure_rename_level.png)
 
-## After the upgrade
-When Lighthouse upgraded to levels, it picked each Team's and Portfolio's item types from what they read before. The **After the upgrade** box lists what it found and you may want to check. It shows only while there is something to show, and only to System Administrators. It holds two kinds of line:
+## Configuration issues
+The **Configuration issues** box lists what in your set-up you may want to check. It shows only while there is something to show, and only to System Administrators. It goes away by itself when every line is fixed. It holds three kinds of line:
 
 | Line | What to do |
 |------|------------|
 | *{Unit} reads no Work Item types and is not refreshed until one is ticked.* | Select **Open settings** and tick at least one type. The line goes away by itself. |
-| *On {connection}, {type} is a Work Item type and a Feature type. Teams and Portfolios read it as before.* | A type on both levels often means a type is missing in your tracker. Fix the mapping on [Connection mapping](connectionmapping.html), or select **Dismiss** if it is as intended. |
+| *On {connection}, {type} is a Work Item type and a Feature type. Teams and Portfolios read it as before. Lighthouse is not meant to be used this way: it often means a type is missing in your tracker.* | Fix the mapping on [Connection mapping](connectionmapping.html), or select **Dismiss** if it is as intended. |
+| *{item} now belongs to {Portfolio} only. {Other Portfolio} read it too and no longer lists it (the Portfolio with the lower number keeps it).* | Nothing to do if this is correct. Otherwise narrow the query of one of the two units. If the item left a Delivery of the other unit, the line names that Delivery. |
 
-A dismissal is kept for that connection and type. If the dismissal cannot be saved, the line says *Could not save. Try again.*
+A dismissal is kept for that connection and type. If the dismissal cannot be saved, the line says *Could not save. Try again.* If the box cannot load, it says *Could not load the upgrade notes.* with **Try again**.
 
 ## Terminology
 Lighthouse allows you to customize the terminology used throughout the application to better align with your organization's language and workflow conventions. This helps eliminate confusion by ensuring consistent terminology that matches how your organization refers to work and concepts.

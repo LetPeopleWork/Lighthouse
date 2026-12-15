@@ -41,11 +41,11 @@ flowchart TD
 ```
 
 # Levels
-Lighthouse has two levels. On the first level, **Teams** work on **Work Items**. On the second level, **Portfolios** hold **Features**, and Work Items roll up into the Features they belong to. These are the seeded words; your organization may use its own on [Structure & terms](../settings/terminology.html#levels).
+Lighthouse has as many levels as your organization needs. On the first level, **Teams** work on **Work Items**. On the second level, **Portfolios** hold **Features**, and Work Items roll up into the Features they belong to. Each further level groups the items of the level directly below it, for example a *Strategy* level whose *Initiatives* hold Features. These are the seeded words; your organization may use its own on [Structure & terms](../settings/terminology.html#levels). A new level is always added on top; the third level and higher need a [Premium license](../licensing/licensing.html#licensed-features).
 
-Which item types of a Work Tracking System count at each level is decided once per connection on [Connection mapping](../settings/connectionmapping.html). Teams and Portfolios tick their types from that list.
+Which item types of a Work Tracking System count at each level is decided once per connection on [Connection mapping](../settings/connectionmapping.html). The units of each level tick their types from that level's list.
 
-If you only work with Teams, you can remove the second level. Lighthouse then has one level: Teams and their Work Items, and no Portfolios, Features or Deliveries. See [Work with Teams only](../settings/terminology.html#work-with-teams-only).
+If you only work with Teams, you can remove the levels above them, from the top down. Lighthouse then has one level: Teams and their Work Items, and no Portfolios, Features or Deliveries. See [Work with Teams only](../settings/terminology.html#work-with-teams-only).
 
 # Work Tracking System
 The Work Tracking System is the place where your backlog lives. Lighthouse is designed to onboard more systems as needed, join our Slack or reach out via email if you'd like to see a new system supported.

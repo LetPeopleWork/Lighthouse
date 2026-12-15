@@ -278,6 +278,8 @@ This is different from the *insufficient data* warning, which means the forecast
 
 The fix is in your data, not in Lighthouse: give that team some closed work items in its history, and the Feature starts forecasting again.
 
+A Feature that has no Work Items yet and no [Default Feature Size](../portfolios/edit.html#default-feature-size) cannot be forecast either. It shows **Cannot forecast** with the reason *1 Feature has no Work Items.*, and a Delivery that holds it has no date until the Feature is broken down or the Portfolio uses a default size.
+
 {: .note}
 A Feature with no remaining work is not affected. It is done - that is a fact, not a forecast - and it still reads as 100%.
 
@@ -336,6 +338,19 @@ Across teams this multiplication assumes the teams are independent of each other
 
 {: .note}
 A Feature with no remaining work drops out of the calculation - it is done, and multiplying by a certainty changes nothing. A Delivery whose work is all finished simply reads 100%.
+
+### Forecasts above the Portfolios
+
+If your organization has levels above the Portfolios, for example a *Strategy* level whose *Initiatives* hold Features, their items get dates too. Only Teams have throughput, so every date above the Portfolios comes from the Teams' forecasts beneath it.
+
+Lighthouse blends level by level. An Initiative takes the forecasts of its Features, per Team: for each Team it takes the latest of that Team's forecasts. The result is again one forecast per Team, so the level above blends it the same way, for any number of levels. Only for the date you see are the Teams combined, exactly as for [a Delivery with several Features](#a-delivery-with-several-features). Blending level by level therefore gives the same date as blending all Features beneath it directly.
+
+Some rules hold for every level above the Portfolios:
+
+- An item counts only the items of the level directly below that name it as their parent.
+- An open item with no items below it has no forecast. The default size exists only on the Portfolio level.
+- One part without a forecast means no date. The item shows **Cannot forecast**, and its tooltip names every reason, one line per kind, such as *1 Initiative has no Features.*
+- The order in which the Teams work is always decided on the Portfolio level. Higher levels do not change it.
 
 ## Dependencies
 You cannot *define* a dependency in Lighthouse. There is no screen that says "this Feature has to wait for those two other Features", and there never will be: Lighthouse reads your work tracking system, it does not become a second place to plan in.

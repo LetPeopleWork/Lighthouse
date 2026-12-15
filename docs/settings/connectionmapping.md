@@ -9,7 +9,7 @@ nav_order: 2
 # Connection mapping
 Found on **Settings → Organization → Connection mapping**. Only System Administrators open it.
 
-A Work Tracking System names its item types in its own way: a Jira type `Story`, an Azure DevOps type `User Story`. Connection mapping decides, once for each connection, which of those types count as Work Items and which as Features. Every Team and Portfolio on the connection then ticks its types from that list. See [Structure & terms](terminology.html#levels) for the levels.
+A Work Tracking System names its item types in its own way: a Jira type `Story`, an Azure DevOps type `User Story`. Connection mapping decides, once for each connection, which of those types count on which level: as Work Items, as Features, or as the items of a level above. Every unit on the connection then ticks its types from the list of its own level. See [Structure & terms](terminology.html#levels) for the levels.
 
 {: .note}
 The words on this page follow your own words from [Structure & terms](terminology.html): Team, Portfolio, Work Item and Feature are the seeded defaults.
@@ -19,7 +19,7 @@ The words on this page follow your own words from [Structure & terms](terminolog
 ## One sub-tab per connection
 The tab has one sub-tab for each connection, named after the connection's name. Select a sub-tab to see its mapping.
 
-Each level shows its types as chips, for example *Team level* with `User Story` and `Bug`, and *Portfolio level* with `Epic`. The level is named after its unit.
+Each level of your organization shows its types as chips, for example *Team level* with `User Story` and `Bug`, and *Portfolio level* with `Epic`. A third level, for example *Strategy level*, shows its own types the same way. The level is named after its unit. A type is meant to sit on one level of a connection.
 
 A connection whose tracker uses no item types, such as Linear, has nothing to map. Its sub-tab says *Linear does not use types; nothing to map.*
 
@@ -28,19 +28,19 @@ A connection whose tracker uses no item types, such as Linear, has nothing to ma
 2. Enter the type as your tracker spells it.
 3. Select **Add**.
 
-The dialog says how many Teams on this connection could read the type. None reads it until it is ticked in the Team's settings. A type already on the level, in any spelling of upper and lower case, cannot be added again.
+The dialog says how many units of that level on this connection could read the type. None reads it until it is ticked in the unit's settings. A type already on the level, in any spelling of upper and lower case, cannot be added again.
 
 ## Remove a type
 1. Select the remove icon on the chip.
-2. The dialog names the Teams that stop reading the type, or says that no Team reads it. It also says that to move the type to another level, the units must tick it again there.
+2. The dialog names the units of that level that stop reading the type, or says that no unit reads it. It also says that to move the type to another level, the units must tick it again there.
 3. Select **Remove**.
 
-The removal covers exactly the units the dialog showed. A unit left with no type is not refreshed until you tick a type in its settings, and it shows in the *After the upgrade* box on [Structure & terms](terminology.html#after-the-upgrade). The units that stop reading a type are refreshed right away.
+The removal covers exactly the units the dialog showed. A change to the types of one level narrows only the units of that level; units on other levels keep their types. A unit left with no type is not refreshed until you tick a type in its settings, and it shows in the *Configuration issues* box on [Structure & terms](terminology.html#configuration-issues). The units that stop reading a type are refreshed right away.
 
 ![Remove a type](../assets/settings/connectionmapping_remove.png)
 
-## A type on both levels
-A type listed on both levels shows a warning on its chips and a line below: *{type} is on both levels. Lighthouse is not meant to be used this way: it often means a type is missing in your tracker. Each Team's and Portfolio's query decides which {type} items it reads.* Lighthouse still accepts it.
+## A type on two levels
+A type listed on two levels of a connection shows a warning on its chips and a line below: *{type} is on both levels. Lighthouse is not meant to be used this way: it often means a type is missing in your tracker. Each Team's and Portfolio's query decides which {type} items it reads.* The line names the units of the levels that list the type. Lighthouse still accepts it.
 
 ## Copy mapping from another connection
 If another connection of the same tracker kind exists, **Copy mapping from…** copies its mapping to this one. A Jira connection copies from another Jira connection only.
