@@ -19,6 +19,12 @@ export const LevelSchema = z.object({
 
 export type ILevel = z.infer<typeof LevelSchema>;
 
+/** The place of the level where the work is done, the level of the leaf units. */
+export const LEAF_UNITS_PLACE = 1;
+
+/** The place right above the leaf units, the first a level can be added on or removed from. */
+export const PLACE_RIGHT_ABOVE_THE_LEAF_UNITS = LEAF_UNITS_PLACE + 1;
+
 /** The levels from the one where the work is done upward, whatever order they arrive in. */
 export const inOrdinalOrder = (levels: readonly ILevel[]): ILevel[] =>
 	[...levels].sort((a, b) => a.ordinal - b.ordinal);

@@ -1,6 +1,10 @@
 import { useContext, useState } from "react";
 import { useUnitListsChanged } from "../../../hooks/useUnitLists";
-import type { ILevel } from "../../../models/Levels/Level";
+import {
+	type ILevel,
+	LEAF_UNITS_PLACE,
+	PLACE_RIGHT_ABOVE_THE_LEAF_UNITS,
+} from "../../../models/Levels/Level";
 import type { ILevelNames } from "../../../models/Levels/LevelNames";
 import { usageDataLevelPlaceOf } from "../../../models/UsageData/UsageData";
 import { ApiError } from "../../../services/Api/ApiError";
@@ -11,10 +15,6 @@ import { useUsageDataReporter } from "../../../services/UsageData/usageDataRepor
 import { fireAndForget } from "../../../utils/fireAndForget";
 
 const LEVEL_HOLDS_UNITS = "level-holds-units";
-
-const THE_TEAMS_PLACE = 1;
-
-const RIGHT_ABOVE_THE_TEAMS = THE_TEAMS_PLACE + 1;
 
 /** How a System Admin removes the level above from its row; undefined for anybody else. */
 export interface LevelRemoval {
@@ -52,7 +52,8 @@ export const useLevelAboveChanges = (
 	// Without a row chosen, as on the first-run set-up of an organization with two levels, the level right above the
 	// Teams is the one removed.
 	const removeTheLevel = async () => {
-		const removedPlace = levelBeingRemoved?.ordinal ?? RIGHT_ABOVE_THE_TEAMS;
+		const removedPlace =
+			levelBeingRemoved?.ordinal ?? PLACE_RIGHT_ABOVE_THE_LEAF_UNITS;
 		try {
 			await (levelBeingRemoved === undefined
 				? levelService.removeLevelAbove()
@@ -89,7 +90,7 @@ export const useLevelAboveChanges = (
 		reportUsage({
 			name: UsageDataEventName.LevelAdded,
 			levelPlace: usageDataLevelPlaceOf(
-				(levelBeingAddedAbove?.ordinal ?? THE_TEAMS_PLACE) + 1,
+				(levelBeingAddedAbove?.ordinal ?? LEAF_UNITS_PLACE) + 1,
 			),
 		});
 	};

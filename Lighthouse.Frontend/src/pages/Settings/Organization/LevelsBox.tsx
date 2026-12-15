@@ -15,7 +15,11 @@ import { TERMINOLOGY_PREMIUM_EXPLANATION } from "../../../components/Terminology
 import { useLevels } from "../../../hooks/useLevels";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { useRbac } from "../../../hooks/useRbac";
-import { type ILevel, inOrdinalOrder } from "../../../models/Levels/Level";
+import {
+	type ILevel,
+	inOrdinalOrder,
+	LEAF_UNITS_PLACE,
+} from "../../../models/Levels/Level";
 import type { ILevelNames } from "../../../models/Levels/LevelNames";
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
@@ -57,8 +61,9 @@ const textOfTheRefusal = (error: unknown): string =>
 
 const COULD_NOT_LOAD_THE_LEVELS = "Could not load the levels.";
 
-// The level where the work is done is always level 1; every level above it groups the one below.
-const isWhereTheWorkIsDone = (level: ILevel): boolean => level.ordinal === 1;
+// Every level above the one where the work is done groups the one below.
+const isWhereTheWorkIsDone = (level: ILevel): boolean =>
+	level.ordinal === LEAF_UNITS_PLACE;
 
 /** How a System Admin renames a level from its row; undefined for anybody else. */
 interface LevelRenaming {

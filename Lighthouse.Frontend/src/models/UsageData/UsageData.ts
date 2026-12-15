@@ -1,3 +1,4 @@
+import { PLACE_RIGHT_ABOVE_THE_LEAF_UNITS } from "../Levels/Level";
 /** The two answers a person can give. Withdrawal is a separate act, not a third button. */
 export type UsageDataDecisionValue = "granted" | "declined";
 
@@ -206,13 +207,17 @@ const PLACES_ABOVE_THE_TEAMS: readonly UsageDataLevelPlace[] = [
 
 /** The place of a level above the Teams, from its ordinal; the Teams' own level is never added or removed. */
 export const usageDataLevelPlaceOf = (ordinal: number): UsageDataLevelPlace => {
-	if (!Number.isInteger(ordinal) || ordinal < 2) {
+	if (
+		!Number.isInteger(ordinal) ||
+		ordinal < PLACE_RIGHT_ABOVE_THE_LEAF_UNITS
+	) {
 		throw new RangeError(
 			`Only a level above the Teams has a place to report, but ordinal ${ordinal} was given. Report the place of the level that was added or removed.`,
 		);
 	}
 	return (
-		PLACES_ABOVE_THE_TEAMS[ordinal - 2] ?? UsageDataLevelPlace.FifthOrHigher
+		PLACES_ABOVE_THE_TEAMS[ordinal - PLACE_RIGHT_ABOVE_THE_LEAF_UNITS] ??
+		UsageDataLevelPlace.FifthOrHigher
 	);
 };
 
