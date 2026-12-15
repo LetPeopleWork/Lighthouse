@@ -52,3 +52,21 @@ One mutant has no coverage (counted in the score).
 
 ### Not mutated
 `TeamMetricsController.cs` and `PortfolioMetricsController.cs`: the three over-time actions now only map the answer; see the S6 note.
+
+## S9 (blocked history port)
+
+Run 2026-12-15, `perTest` coverage, config `stryker.6386-s9.backend.json`, files `BlockedHistoryQuery.cs`, `LeafUnitBlockedHistory.cs`, `UpperUnitBlockedHistory.cs`, `BlockedReadingRule.cs`, `BlockedItemReading.cs`, `BlockedCountPoint.cs`.
+
+| stack | score | tested | killed | survived | timeout | wall clock |
+| --- | --- | --- | --- | --- | --- | --- |
+| Backend, first run | 77.42 % | 30 | 24 | 6 | 0 | about 1 m |
+| Backend, after the kill round | **93.55 %** | 31 | 29 | 2 | 0 | about 1 m |
+
+### Closed by this pass
+`BlockedHistoryReadingEdgesTest` pins: today's and later in-progress reads never consult the spells (four `isPast ? ... : []` guards), a past day with two spell rows takes the first, and an unknown unit kind is refused by name (the uncovered string mutant).
+
+### Accepted survivors
+`group.First()` to `FirstOrDefault()` in `LeafUnitBlockedHistory.cs` and `UpperUnitBlockedHistory.cs`: `GroupBy` never yields an empty group, so both calls return the same row. Equivalent mutants.
+
+### Not mutated
+`TeamMetricsController.cs` and `PortfolioMetricsController.cs`: the reads became calls to the port; the six wiring rows pin the day, window and unit they pass.

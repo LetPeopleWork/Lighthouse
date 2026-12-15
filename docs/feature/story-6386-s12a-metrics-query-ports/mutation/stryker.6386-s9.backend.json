@@ -13,7 +13,7 @@
     ],
     "thresholds": { "high": 80, "low": 70, "break": 0 },
     "coverage-analysis": "perTest",
-    "test-case-filter": "FullyQualifiedName~.BlockedHistoryQueryTest|FullyQualifiedName~.TeamMetricsControllerTest|FullyQualifiedName~.PortfolioMetricsControllerTests",
+    "test-case-filter": "FullyQualifiedName~.BlockedHistoryQueryTest|FullyQualifiedName~.BlockedHistoryReadingEdgesTest|FullyQualifiedName~.TeamMetricsControllerTest|FullyQualifiedName~.PortfolioMetricsControllerTests",
     "reporters": ["progress", "json", "cleartext"],
     "concurrency": 4,
     "additional-timeout": 30000,
