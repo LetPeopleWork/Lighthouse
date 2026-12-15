@@ -27,6 +27,9 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
                 .Select(group => new { ConnectionId = group.Key, Count = group.Count() })
                 .ToDictionary(entry => entry.ConnectionId, entry => entry.Count);
 
+        /// <summary>How many units stored on this connection sit on this level.</summary>
+        public virtual int CountOn(LevelId level, int connectionId) => OnConnection(connectionId).Count(team => team.LevelId == level.Id);
+
         public virtual IReadOnlyList<UnitNameAndCutoff> NamesAndCutoffs()
             => [.. GetAllByPredicate(_ => true)
                 .OrderBy(team => team.Id)

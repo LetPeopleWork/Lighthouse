@@ -305,14 +305,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
             var onBothLevels = structure is null ? mapping.TypesOnBothLevels() : mapping.TypesOnBothLevelsIn(structure);
             return [.. LevelsHeldBy(structure).Select(level => new MappedLevel(
                 level,
-                UnitCountOn(level, mapping.ConnectionId),
+                unitReader.UnitCountOn(level, mapping.ConnectionId),
                 [.. mapping.TypesOn(level).Select(type => new MappedType(type, onBothLevels.Contains(type, ItemTypeSpelling.Comparer)))]))];
-        }
-
-        private int UnitCountOn(LevelId level, int connectionId)
-        {
-            var counts = level == LevelId.Team ? unitReader.TeamCountsByConnection() : unitReader.PortfolioCountsByConnection();
-            return counts.GetValueOrDefault(connectionId);
         }
     }
 }

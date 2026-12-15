@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistence
 {
-    /// <summary>The Portfolios are the units of the level above the Teams; a level with another key holds none.</summary>
+    /// <summary>A level counts the units whose own level it is, whatever place the level holds.</summary>
     [TestFixture]
     public class LevelUnitCountTest
     {
@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
         public void RemoveTheTestsDatabase() => harness.Dispose();
 
         [Test]
-        public async Task The_Portfolios_are_counted_on_the_level_above_and_on_no_level_with_another_key()
+        public async Task Each_upper_level_counts_the_units_that_sit_on_it()
         {
             using (var scope = harness.NewScope())
             {
@@ -30,11 +30,14 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
                 jira.Name = "Jira";
                 context.WorkTrackingSystemConnections.Add(jira);
                 context.SaveChanges();
-                context.Portfolios.Add(new Portfolio
+                context.Portfolios.Add(AnUpperUnit("Checkout Revamp", jira.Id));
+                foreach (var name in new[] { "Digital", "Growth" })
                 {
-                    Name = "Checkout Revamp", WorkTrackingSystemConnectionId = jira.Id, DataRetrievalValue = "project = PAY", WorkItemTypes = ["Epic"],
-                    ToDoStates = ["To Do"], DoingStates = ["In Progress"], DoneStates = ["Done"],
-                });
+                    var program = AnUpperUnit(name, jira.Id);
+                    program.PlaceOnUpperLevel(new LevelId(3));
+                    context.Portfolios.Add(program);
+                }
+
                 context.SaveChanges();
             }
 
@@ -42,8 +45,18 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
             var count = new LevelUnitCount(counting.ServiceProvider.GetRequiredService<LighthouseAppContext>());
 
             using var _ = Assert.EnterMultipleScope();
-            Assert.That(await count.UnitsOn(LevelId.Portfolio, CancellationToken.None), Is.EqualTo(1));
-            Assert.That(await count.UnitsOn(new LevelId(3), CancellationToken.None), Is.Zero);
+            Assert.That(await count.UnitsOn(LevelId.Portfolio, CancellationToken.None), Is.EqualTo(1),
+                "WHAT: level 2 counts other than its one unit. WHY: a unit on level 3 is not on level 2. HOW: count the units whose own level is level 2.");
+            Assert.That(await count.UnitsOn(new LevelId(3), CancellationToken.None), Is.EqualTo(2),
+                "WHAT: level 3 counts other than its two units. WHY: a level above the second holds units too. HOW: count the units whose own level is level 3.");
+            Assert.That(await count.UnitsOn(new LevelId(4), CancellationToken.None), Is.Zero,
+                "WHAT: a level without units counts some. HOW: count only the units whose own level it is.");
         }
+
+        private static Portfolio AnUpperUnit(string name, int connection) => new()
+        {
+            Name = name, WorkTrackingSystemConnectionId = connection, DataRetrievalValue = "project = PAY", WorkItemTypes = ["Epic"],
+            ToDoStates = ["To Do"], DoingStates = ["In Progress"], DoneStates = ["Done"],
+        };
     }
 }

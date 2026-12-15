@@ -54,8 +54,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Mapping
             structureStore.Setup(store => store.Load(It.IsAny<CancellationToken>())).ReturnsAsync((OrganisationStructure?)null);
 
             unitReader = new Mock<IUnitReader>();
-            unitReader.Setup(reader => reader.TeamCountsByConnection()).Returns(new Dictionary<int, int> { [ConnectionId] = 2 });
-            unitReader.Setup(reader => reader.PortfolioCountsByConnection()).Returns(new Dictionary<int, int> { [ConnectionId] = 1 });
+            unitReader.Setup(reader => reader.UnitCountOn(LevelId.Team, ConnectionId)).Returns(2);
+            unitReader.Setup(reader => reader.UnitCountOn(LevelId.Portfolio, ConnectionId)).Returns(1);
             unitReader.Setup(reader => reader.TeamsStoredOnConnection(ConnectionId)).Returns([]);
 
             dispatcher = new Mock<IDomainEventDispatcher>();
