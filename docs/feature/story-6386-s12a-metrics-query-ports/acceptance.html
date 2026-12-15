@@ -1080,6 +1080,151 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S9</h3>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<p>P7</p>
+
+<pre><code>A leaf unit and an upper unit have blocked spells and a captured count of 3 for 2026-12-10 against 2 rebuilt; a reader asks the blocked items at that day
+</code></pre>
+
+<pre><code>The two rebuilt items come back with their blocked flags and blocked-since values; exactly one warning is logged; none when the counts agree or none was captured
+</code></pre>
+
+<pre><code>The reader sees the same items and the operator sees the same single warning as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/BlockedHistoryQueryTest.cs</p>
+
+<p>LogNoWarning_WhenTheCapturedCountAgreesOrNoCountWasCaptured</p>
+
+<pre><code>A list shaped by the captured count, or a warning logged twice, would fail; a warning for an agreeing count would fail
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A reader asks blocked items for today or later, and the in-progress list for a past day and for today or later
+</code></pre>
+
+<pre><code>Today and later follow the rule now with no warning; a past day follows the spells of that day, falling back to the rule only for items with no history; leaf and upper units keep their own blocked-since
+</code></pre>
+
+<pre><code>Lists, flags and dates read as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/BlockedHistoryQueryTest.cs</p>
+
+<p>LeaveOutTheFeaturesThatLeftTheUpperUnit_EvenWhenTheyHadASpellThatDay</p>
+
+<pre><code>Using the rule now for a past day, or the leaf unit&#x27;s blocked-since for an upper unit, would fail
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Spells open on the day, across it, entered in its last minute, left at its first instant, ended the day before or begin the day after, with captured counts missing, equal, different or on other days, kinds or units; and captured counts with gaps
+</code></pre>
+
+<pre><code>Exactly the items with a spell open that day in the unit&#x27;s own place, one warning exactly on a differing count; one count per day from the first capture carrying the latest count of that unit
+</code></pre>
+
+<pre><code>Blocked lists, warnings and the blocked trend are unchanged for any history
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/BlockedHistoryQueryTest.cs</p>
+
+<p>ServeTheLatestCapturedCountForEveryDayFromTheFirstCapture</p>
+
+<pre><code>Reading an upper unit through the work item place, an off-by-one overlap, or the other kind&#x27;s counts would fail
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P7</p>
+
+<pre><code>A maintainer opens the two metrics controllers; the architecture rule lists the API types that depend on a repository; the capability exposes its operations and readings
+</code></pre>
+
+<pre><code>Neither metrics controller depends on a repository (list 9 to 7, compared both ways); the capability offers exactly the declared operations, readings and construction
+</code></pre>
+
+<pre><code>The controllers hold only HTTP concerns and C1 can call one capability
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs</p>
+
+<p>TheApi_DependsOnARepositoryOnlyInTheTypesOnTheList</p>
+
+<pre><code>A controller keeping one repository would fail the ratchet
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>C1&#x27;s unit controller asks the blocked history capability
+</code></pre>
+
+<pre><code>One capability with exactly three operations, two reading shapes and the declared construction
+</code></pre>
+
+<pre><code>One capability per kind of need that any unit controller can call
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/BlockedHistoryQueryTest.cs</p>
+
+<p>KnowExactlyTheDeclaredOperationsReadingsAndConstruction</p>
+
+<pre><code>An extra operation or a missing reading field would fail
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

@@ -1058,6 +1058,171 @@ Dropping the horizon refusal from the route fails
 
 None.
 
+### S9
+
+##### Covers
+
+P5
+
+P7
+
+```text
+A leaf unit and an upper unit have blocked spells and a captured count of 3 for 2026-12-10 against 2 rebuilt; a reader asks the blocked items at that day
+```
+
+```text
+The two rebuilt items come back with their blocked flags and blocked-since values; exactly one warning is logged; none when the counts agree or none was captured
+```
+
+```text
+The reader sees the same items and the operator sees the same single warning as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/BlockedHistoryQueryTest\.cs
+
+LogNoWarning\_WhenTheCapturedCountAgreesOrNoCountWasCaptured
+
+```text
+A list shaped by the captured count, or a warning logged twice, would fail; a warning for an agreeing count would fail
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P5
+
+```text
+A reader asks blocked items for today or later, and the in-progress list for a past day and for today or later
+```
+
+```text
+Today and later follow the rule now with no warning; a past day follows the spells of that day, falling back to the rule only for items with no history; leaf and upper units keep their own blocked-since
+```
+
+```text
+Lists, flags and dates read as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/BlockedHistoryQueryTest\.cs
+
+LeaveOutTheFeaturesThatLeftTheUpperUnit\_EvenWhenTheyHadASpellThatDay
+
+```text
+Using the rule now for a past day, or the leaf unit's blocked-since for an upper unit, would fail
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+Spells open on the day, across it, entered in its last minute, left at its first instant, ended the day before or begin the day after, with captured counts missing, equal, different or on other days, kinds or units; and captured counts with gaps
+```
+
+```text
+Exactly the items with a spell open that day in the unit's own place, one warning exactly on a differing count; one count per day from the first capture carrying the latest count of that unit
+```
+
+```text
+Blocked lists, warnings and the blocked trend are unchanged for any history
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/BlockedHistoryQueryTest\.cs
+
+ServeTheLatestCapturedCountForEveryDayFromTheFirstCapture
+
+```text
+Reading an upper unit through the work item place, an off-by-one overlap, or the other kind's counts would fail
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P1
+
+P7
+
+```text
+A maintainer opens the two metrics controllers; the architecture rule lists the API types that depend on a repository; the capability exposes its operations and readings
+```
+
+```text
+Neither metrics controller depends on a repository (list 9 to 7, compared both ways); the capability offers exactly the declared operations, readings and construction
+```
+
+```text
+The controllers hold only HTTP concerns and C1 can call one capability
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RepositoryLeakRatchetArchUnitTest\.cs
+
+TheApi\_DependsOnARepositoryOnlyInTheTypesOnTheList
+
+```text
+A controller keeping one repository would fail the ratchet
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+C1's unit controller asks the blocked history capability
+```
+
+```text
+One capability with exactly three operations, two reading shapes and the declared construction
+```
+
+```text
+One capability per kind of need that any unit controller can call
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/BlockedHistoryQueryTest\.cs
+
+KnowExactlyTheDeclaredOperationsReadingsAndConstruction
+
+```text
+An extra operation or a missing reading field would fail
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

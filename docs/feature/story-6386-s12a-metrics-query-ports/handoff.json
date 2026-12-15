@@ -517,6 +517,95 @@
 "stimulus": "F530",
 "user_result": "F532"
 }
+],
+"S9": [
+{
+"covers": [
+"P5",
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5",
+"L5/F300"
+],
+"still_passes_if": "F537",
+"test": "LogNoWarning_WhenTheCapturedCountAgreesOrNoCountWasCaptured",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/BlockedHistoryQueryTest.cs"
+},
+"expected": "F535",
+"stimulus": "F534",
+"user_result": "F536"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F541",
+"test": "LeaveOutTheFeaturesThatLeftTheUpperUnit_EvenWhenTheyHadASpellThatDay",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/BlockedHistoryQueryTest.cs"
+},
+"expected": "F539",
+"stimulus": "F538",
+"user_result": "F540"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5",
+"L5/F298",
+"L5/F299"
+],
+"still_passes_if": "F545",
+"test": "ServeTheLatestCapturedCountForEveryDayFromTheFirstCapture",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/BlockedHistoryQueryTest.cs"
+},
+"expected": "F543",
+"stimulus": "F542",
+"user_result": "F544"
+},
+{
+"covers": [
+"P1",
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"still_passes_if": "F549",
+"test": "TheApi_DependsOnARepositoryOnlyInTheTypesOnTheList",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs"
+},
+"expected": "F547",
+"stimulus": "F546",
+"user_result": "F548"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F553",
+"test": "KnowExactlyTheDeclaredOperationsReadingsAndConstruction",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/BlockedHistoryQueryTest.cs"
+},
+"expected": "F551",
+"stimulus": "F550",
+"user_result": "F552"
+}
 ]
 },
 "counters": {
@@ -524,7 +613,7 @@
 "C": 1,
 "D": 6,
 "E": 19,
-"F": 533,
+"F": 553,
 "K": 4,
 "L": 6,
 "P": 7,
@@ -2571,7 +2660,27 @@
 "F531": "HTTP 400 with the horizon sentence for 45, and 200 for 30",
 "F532": "The route answers as before",
 "F533": "Dropping the horizon refusal from the route fails",
+"F534": "A leaf unit and an upper unit have blocked spells and a captured count of 3 for 2026-12-10 against 2 rebuilt; a reader asks the blocked items at that day",
+"F535": "The two rebuilt items come back with their blocked flags and blocked-since values; exactly one warning is logged; none when the counts agree or none was captured",
+"F536": "The reader sees the same items and the operator sees the same single warning as before",
+"F537": "A list shaped by the captured count, or a warning logged twice, would fail; a warning for an agreeing count would fail",
+"F538": "A reader asks blocked items for today or later, and the in-progress list for a past day and for today or later",
+"F539": "Today and later follow the rule now with no warning; a past day follows the spells of that day, falling back to the rule only for items with no history; leaf and upper units keep their own blocked-since",
+"F540": "Lists, flags and dates read as before",
+"F541": "Using the rule now for a past day, or the leaf unit's blocked-since for an upper unit, would fail",
+"F542": "Spells open on the day, across it, entered in its last minute, left at its first instant, ended the day before or begin the day after, with captured counts missing, equal, different or on other days, kinds or units; and captured counts with gaps",
+"F543": "Exactly the items with a spell open that day in the unit's own place, one warning exactly on a differing count; one count per day from the first capture carrying the latest count of that unit",
+"F544": "Blocked lists, warnings and the blocked trend are unchanged for any history",
+"F545": "Reading an upper unit through the work item place, an off-by-one overlap, or the other kind's counts would fail",
+"F546": "A maintainer opens the two metrics controllers; the architecture rule lists the API types that depend on a repository; the capability exposes its operations and readings",
+"F547": "Neither metrics controller depends on a repository (list 9 to 7, compared both ways); the capability offers exactly the declared operations, readings and construction",
+"F548": "The controllers hold only HTTP concerns and C1 can call one capability",
+"F549": "A controller keeping one repository would fail the ratchet",
 "F55": "Both charts mark day indices 23, 24 and 25 as blackout days, exactly as before this change; a range with no blackout period marks none",
+"F550": "C1's unit controller asks the blocked history capability",
+"F551": "One capability with exactly three operations, two reading shapes and the declared construction",
+"F552": "One capability per kind of need that any unit controller can call",
+"F553": "An extra operation or a missing reading field would fail",
 "F56": "DD28 (maintainer, 2026-12-12) via DISCUSS review rejection of this feature",
 "F57": "Then clause restated in the reader's words; port and host-free statements moved to P7",
 "F58": "view=filtered in any letter case shows the filtered throughput, any other or missing view shows the unfiltered one, and the predictability score still skips the filter when no view is given",
