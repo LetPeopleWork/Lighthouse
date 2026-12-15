@@ -1995,7 +1995,11 @@ namespace Lighthouse.Backend.Tests.API
 
             var response = CreateSubject().GetWithinSleOverTime(1, 30);
 
-            Assert.That(response.Result, Is.InstanceOf<OkObjectResult>());
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(response.Result, Is.InstanceOf<OkObjectResult>());
+                withinSleOverTimeSeriesQueryMock.Verify(q => q.GetSeries(1, OwnerType.Team, 30, null, null), Times.Once);
+            }
         }
 
         private TeamMetricsController CreateSubject()

@@ -265,7 +265,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         }
 
         /// <summary>
-        /// L2: a window is refused exactly when both bounds are given and the start day is later than the end day;
+        /// A window is refused exactly when both bounds are given and the start day is later than the end day;
         /// a lone bound or no bound is accepted. Cases are pairs of nullable dates from 2020 to 2030 with equal days
         /// and the same day at different times, generated from a fixed seed per case so a failure names its seed.
         /// </summary>
