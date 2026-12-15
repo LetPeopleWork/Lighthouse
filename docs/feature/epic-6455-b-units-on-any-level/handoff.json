@@ -1042,7 +1042,7 @@
 "C": 1,
 "D": 7,
 "E": 9,
-"F": 858,
+"F": 874,
 "K": 7,
 "L": 8,
 "N": 54,
@@ -3642,7 +3642,9 @@
 "F702",
 "F703",
 "F704",
-"F755"
+"F755",
+"F860",
+"F861"
 ],
 "impact": [
 {
@@ -3782,6 +3784,78 @@
 "kind": "persistence adapter",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/FeatureWorkReader.cs:8",
 "reason": "F738"
+},
+{
+"decision": "Changed",
+"kind": "published pure builder",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/OutlookDates.cs:1",
+"reason": "F862"
+},
+{
+"decision": "Changed",
+"kind": "pure combinator",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ComonotonicCompletionDistribution.cs:1",
+"reason": "F873"
+},
+{
+"decision": "Changed",
+"kind": "contract value",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/StructureRead.cs:1",
+"reason": "F864"
+},
+{
+"decision": "Changed",
+"kind": "architecture catalogue",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:1",
+"reason": "F865"
+},
+{
+"decision": "Changed",
+"kind": "architecture catalogue",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesMembership.cs:1",
+"reason": "F866"
+},
+{
+"decision": "Changed",
+"kind": "architecture test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesLayoutArchUnitTest.cs:1",
+"reason": "F867"
+},
+{
+"decision": "Changed",
+"kind": "architecture test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesModuleBoundariesArchUnitTest.cs:1",
+"reason": "F867"
+},
+{
+"decision": "Changed",
+"kind": "architecture test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesUnitTestPlacementTest.cs:1",
+"reason": "F868"
+},
+{
+"decision": "Changed",
+"kind": "architecture test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeliveryGrainSeamArchUnitTest.cs:1",
+"reason": "F869"
+},
+{
+"decision": "Changed",
+"kind": "architecture test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeliveryNamesNoForecastArchUnitTest.cs:1",
+"reason": "F870"
+},
+{
+"decision": "Changed",
+"kind": "architecture catalogue",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs:1",
+"reason": "F871"
+},
+{
+"decision": "Changed",
+"kind": "pure combinator",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/ComonotonicCompletionDistribution.cs:13",
+"reason": "F874"
 }
 ],
 "laws": [
@@ -3970,6 +4044,78 @@
 "locator": "Lighthouse.Frontend/src/models/Delivery.ts:1",
 "reason": "F722",
 "symbol": "Delivery"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/OutlookDates.cs:1",
+"reason": "F862",
+"symbol": "OutlookDates"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ComonotonicCompletionDistribution.cs:1",
+"reason": "F863",
+"symbol": "ComonotonicCompletionDistribution"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/StructureRead.cs:1",
+"reason": "F864",
+"symbol": "StructureRead"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:1",
+"reason": "F865",
+"symbol": "ContextContractsMembership"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesMembership.cs:1",
+"reason": "F866",
+"symbol": "PromisesMembership"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesLayoutArchUnitTest.cs:1",
+"reason": "F867",
+"symbol": "PromisesLayoutArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesModuleBoundariesArchUnitTest.cs:1",
+"reason": "F867",
+"symbol": "PromisesModuleBoundariesArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesUnitTestPlacementTest.cs:1",
+"reason": "F868",
+"symbol": "PromisesUnitTestPlacementTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeliveryGrainSeamArchUnitTest.cs:1",
+"reason": "F869",
+"symbol": "DeliveryGrainSeamArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeliveryNamesNoForecastArchUnitTest.cs:1",
+"reason": "F870",
+"symbol": "DeliveryNamesNoForecastArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs:1",
+"reason": "F871",
+"symbol": "KernelCatalogueArchUnitTest"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/ComonotonicCompletionDistribution.cs:13",
+"reason": "F872",
+"symbol": "ComonotonicCompletionDistribution"
 }
 ]
 },
@@ -4068,6 +4214,55 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/ItemForecast.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/OutlookDates.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ComonotonicCompletionDistribution.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/StructureRead.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesMembership.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesLayoutArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesModuleBoundariesArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesUnitTestPlacementTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeliveryGrainSeamArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeliveryNamesNoForecastArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/ComonotonicCompletionDistribution.cs",
+"reason": "F859"
 }
 ],
 "verification": [
@@ -5103,8 +5298,24 @@
 "F856": "progressTotal and outlookReasons with kind, count and names are read as sent",
 "F857": "The page and the backend agree on the names",
 "F858": "A model that renames both sides consistently; the backend wire test pins the sending side",
+"F859": "Deleted: moved to Forecasting.Contracts",
 "F86": "The order items were blended in",
+"F860": "Outlook to dates has one owner: OutlookDates (public static) in Forecasting.Contracts, with Build, DatesOf and the per-Team carrier moved from Promises.Domain DeliveryCompletionForecast, which is deleted, and ComonotonicCompletionDistribution moved beside it as an internal type. OutlookDates reads only the kernel (Feature, ItemForecast, WhenForecast, CompletionHistogram) and other Contracts, which the Contracts rule allows. Promises.Domain (DeliveryMetrics) and Forecasting.Application (UpperItemOutlooks) and API.DTO.UpperItemFacts call it; Promises reaches it through ModuleRules.ForecastingsPublishedOutlook, which gains typeof(OutlookDates). OutlookDates stays out of CompletionOutlookUsesOnlyForecastingDomain's signature list because it reads kernel types by design. API.DTO reaches no Promises or WorkItems Domain type: UpperItemOutlook carries done and total as plain integers and the DTO pair is filled from them, so the ItemProgress reachers list adds nothing.",
+"F861": "The place right above the Teams is asked of the structure, never of a level id: StructureRead.IsRightAboveTheLeaf(LevelId) answers through LevelPosition.IsRightAboveTheLeaf for a built structure, and NotMigrated, which already stands for the two-level world, answers it for the legacy upper level. UpperItemOutlooks and every other consumer call it and branch on no LevelId (no LevelId.Portfolio in Forecasting.Application or API.DTO); StructureRead.Of(null) stays NotMigrated.",
+"F862": "The step from an outlook to its dates lives in Promises.Domain, out of reach of Forecasting.Application and the DTOs; no Forecasting owner exists. It moves here from DeliveryCompletionForecast (Build, DatesOf, the per-Team carrier) so Delivery, upper items and the DTOs ask one place",
+"F863": "The combinator moves from Promises.Domain with unchanged behavior; the Promises file is deleted. OutlookDates is its only caller",
+"F864": "Gains IsRightAboveTheLeaf(LevelId): the structure answers through LevelPosition and NotMigrated, the one owner of the legacy two-level world, answers for it; consumers branch on no level id",
+"F865": "Lists OutlookDates and every other new public Forecasting Contracts type as InPlace Forecasting Seed",
+"F866": "Drops ComonotonicCompletionDistribution and DeliveryCompletionForecast, which leave Promises.Domain",
+"F867": "Drops the two moved types from its Domain list",
+"F868": "Drops the ComonotonicCompletionDistributionTest placement row; the test moves to the Forecasting Contracts tests",
+"F869": "Its combinator name points at Forecasting.Contracts.ComonotonicCompletionDistribution",
 "F87": "Equal when both are NothingLeft, or both Forecast with the same set of (item, Team, distribution) rows, or both NoForecast with the same set of reasons",
+"F870": "Its combinator type reference points at the moved type",
+"F871": "The internal kernel type CompletionHistogram gains one reacher, Forecasting.Contracts.ComonotonicCompletionDistribution, replacing the Promises.Domain one; ItemProgress gains no API reacher",
+"F872": "Replaced by the moved copy in Forecasting.Contracts; Promises keeps none",
+"F873": "Moves with unchanged behavior from Promises.Domain; OutlookDates is its only caller, so it stays internal",
+"F874": "Deleted; its caller DeliveryCompletionForecast is deleted too",
 "F88": "Blend is commutative, associative and idempotent, and NothingLeft is its identity",
 "F89": "outlooks of all three states over 1 to 3 items and Teams",
 "F9": "An item on a level above the Teams shows its progress as the done and total items of the level directly below (Work Items on level 2), shown as - when it has none",

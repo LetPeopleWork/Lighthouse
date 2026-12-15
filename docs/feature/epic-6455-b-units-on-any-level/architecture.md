@@ -4739,6 +4739,80 @@ Extend
 
 None.
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Contracts\/OutlookDates\.cs
+
+Create
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Contracts\/ComonotonicCompletionDistribution\.cs
+
+Create
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Contracts\/StructureRead\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ContextContractsMembership\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PromisesMembership\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PromisesLayoutArchUnitTest\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PromisesModuleBoundariesArchUnitTest\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PromisesUnitTestPlacementTest\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DeliveryGrainSeamArchUnitTest\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DeliveryNamesNoForecastArchUnitTest\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelCatalogueArchUnitTest\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Domain\/ComonotonicCompletionDistribution\.cs
+
+Extend
+
+```text
+Deleted: moved to Forecasting.Contracts
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UpperItemDatesAndProgressTest\.cs
 
 #### Verification
@@ -4823,6 +4897,14 @@ Wire shape: FeatureDto, FeatureListRowDto and DeliveryWithLikelihoodDto gain out
 
 ```text
 A Team with nothing left adds no reason. Craft changes ItemForecast.LeafUnitsWithoutForecast so a zero-run row of a Team with no remaining Work Items, beside a sibling Team with work, is not named: a Team is named only when it has remaining Work Items and no honest row. The invariant law stays unnarrowed and ItemOutlook keeps delegating to this one primitive. Rejected: narrowing the law to rows where work remains, because it would leave two answers to one question.
+```
+
+```text
+Outlook to dates has one owner: OutlookDates (public static) in Forecasting.Contracts, with Build, DatesOf and the per-Team carrier moved from Promises.Domain DeliveryCompletionForecast, which is deleted, and ComonotonicCompletionDistribution moved beside it as an internal type. OutlookDates reads only the kernel (Feature, ItemForecast, WhenForecast, CompletionHistogram) and other Contracts, which the Contracts rule allows. Promises.Domain (DeliveryMetrics) and Forecasting.Application (UpperItemOutlooks) and API.DTO.UpperItemFacts call it; Promises reaches it through ModuleRules.ForecastingsPublishedOutlook, which gains typeof(OutlookDates). OutlookDates stays out of CompletionOutlookUsesOnlyForecastingDomain's signature list because it reads kernel types by design. API.DTO reaches no Promises or WorkItems Domain type: UpperItemOutlook carries done and total as plain integers and the DTO pair is filled from them, so the ItemProgress reachers list adds nothing.
+```
+
+```text
+The place right above the Teams is asked of the structure, never of a level id: StructureRead.IsRightAboveTheLeaf(LevelId) answers through LevelPosition.IsRightAboveTheLeaf for a built structure, and NotMigrated, which already stands for the two-level world, answers it for the legacy upper level. UpperItemOutlooks and every other consumer call it and branch on no LevelId (no LevelId.Portfolio in Forecasting.Application or API.DTO); StructureRead.Of(null) stays NotMigrated.
 ```
 
 ##### Constraints
@@ -5061,6 +5143,126 @@ Extend
 The TypeScript Delivery model mirrors DeliveryWithLikelihoodDto; gains outlookReasons
 ```
 
+OutlookDates
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Contracts\/OutlookDates\.cs\:1
+
+CreateNew
+
+```text
+The step from an outlook to its dates lives in Promises.Domain, out of reach of Forecasting.Application and the DTOs; no Forecasting owner exists. It moves here from DeliveryCompletionForecast (Build, DatesOf, the per-Team carrier) so Delivery, upper items and the DTOs ask one place
+```
+
+ComonotonicCompletionDistribution
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Contracts\/ComonotonicCompletionDistribution\.cs\:1
+
+CreateNew
+
+```text
+The combinator moves from Promises.Domain with unchanged behavior; the Promises file is deleted. OutlookDates is its only caller
+```
+
+StructureRead
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Contracts\/StructureRead\.cs\:1
+
+Extend
+
+```text
+Gains IsRightAboveTheLeaf(LevelId): the structure answers through LevelPosition and NotMigrated, the one owner of the legacy two-level world, answers for it; consumers branch on no level id
+```
+
+ContextContractsMembership
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ContextContractsMembership\.cs\:1
+
+Extend
+
+```text
+Lists OutlookDates and every other new public Forecasting Contracts type as InPlace Forecasting Seed
+```
+
+PromisesMembership
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PromisesMembership\.cs\:1
+
+Extend
+
+```text
+Drops ComonotonicCompletionDistribution and DeliveryCompletionForecast, which leave Promises.Domain
+```
+
+PromisesLayoutArchUnitTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PromisesLayoutArchUnitTest\.cs\:1
+
+Extend
+
+```text
+Drops the two moved types from its Domain list
+```
+
+PromisesModuleBoundariesArchUnitTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PromisesModuleBoundariesArchUnitTest\.cs\:1
+
+Extend
+
+```text
+Drops the two moved types from its Domain list
+```
+
+PromisesUnitTestPlacementTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PromisesUnitTestPlacementTest\.cs\:1
+
+Extend
+
+```text
+Drops the ComonotonicCompletionDistributionTest placement row; the test moves to the Forecasting Contracts tests
+```
+
+DeliveryGrainSeamArchUnitTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DeliveryGrainSeamArchUnitTest\.cs\:1
+
+Extend
+
+```text
+Its combinator name points at Forecasting.Contracts.ComonotonicCompletionDistribution
+```
+
+DeliveryNamesNoForecastArchUnitTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DeliveryNamesNoForecastArchUnitTest\.cs\:1
+
+Extend
+
+```text
+Its combinator type reference points at the moved type
+```
+
+KernelCatalogueArchUnitTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelCatalogueArchUnitTest\.cs\:1
+
+Extend
+
+```text
+The internal kernel type CompletionHistogram gains one reacher, Forecasting.Contracts.ComonotonicCompletionDistribution, replacing the Promises.Domain one; ItemProgress gains no API reacher
+```
+
+ComonotonicCompletionDistribution
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Domain\/ComonotonicCompletionDistribution\.cs\:13
+
+Replace
+
+```text
+Replaced by the moved copy in Forecasting.Contracts; Promises keeps none
+```
+
 ##### Impact
 
 domain value object
@@ -5291,6 +5493,126 @@ Changed
 
 ```text
 Implements the new children read
+```
+
+published pure builder
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Contracts\/OutlookDates\.cs\:1
+
+Changed
+
+```text
+The step from an outlook to its dates lives in Promises.Domain, out of reach of Forecasting.Application and the DTOs; no Forecasting owner exists. It moves here from DeliveryCompletionForecast (Build, DatesOf, the per-Team carrier) so Delivery, upper items and the DTOs ask one place
+```
+
+pure combinator
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Contracts\/ComonotonicCompletionDistribution\.cs\:1
+
+Changed
+
+```text
+Moves with unchanged behavior from Promises.Domain; OutlookDates is its only caller, so it stays internal
+```
+
+contract value
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Contracts\/StructureRead\.cs\:1
+
+Changed
+
+```text
+Gains IsRightAboveTheLeaf(LevelId): the structure answers through LevelPosition and NotMigrated, the one owner of the legacy two-level world, answers for it; consumers branch on no level id
+```
+
+architecture catalogue
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ContextContractsMembership\.cs\:1
+
+Changed
+
+```text
+Lists OutlookDates and every other new public Forecasting Contracts type as InPlace Forecasting Seed
+```
+
+architecture catalogue
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PromisesMembership\.cs\:1
+
+Changed
+
+```text
+Drops ComonotonicCompletionDistribution and DeliveryCompletionForecast, which leave Promises.Domain
+```
+
+architecture test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PromisesLayoutArchUnitTest\.cs\:1
+
+Changed
+
+```text
+Drops the two moved types from its Domain list
+```
+
+architecture test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PromisesModuleBoundariesArchUnitTest\.cs\:1
+
+Changed
+
+```text
+Drops the two moved types from its Domain list
+```
+
+architecture test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PromisesUnitTestPlacementTest\.cs\:1
+
+Changed
+
+```text
+Drops the ComonotonicCompletionDistributionTest placement row; the test moves to the Forecasting Contracts tests
+```
+
+architecture test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DeliveryGrainSeamArchUnitTest\.cs\:1
+
+Changed
+
+```text
+Its combinator name points at Forecasting.Contracts.ComonotonicCompletionDistribution
+```
+
+architecture test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DeliveryNamesNoForecastArchUnitTest\.cs\:1
+
+Changed
+
+```text
+Its combinator type reference points at the moved type
+```
+
+architecture catalogue
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelCatalogueArchUnitTest\.cs\:1
+
+Changed
+
+```text
+The internal kernel type CompletionHistogram gains one reacher, Forecasting.Contracts.ComonotonicCompletionDistribution, replacing the Promises.Domain one; ItemProgress gains no API reacher
+```
+
+pure combinator
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Domain\/ComonotonicCompletionDistribution\.cs\:13
+
+Changed
+
+```text
+Deleted; its caller DeliveryCompletionForecast is deleted too
 ```
 
 ##### Agreement
