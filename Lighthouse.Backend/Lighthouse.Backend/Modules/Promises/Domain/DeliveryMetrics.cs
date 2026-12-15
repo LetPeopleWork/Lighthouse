@@ -7,7 +7,7 @@ namespace Lighthouse.Backend.Modules.Promises.Domain
     /// <summary>The numbers of a Delivery, worked out from its Features, their work and their forecasts.</summary>
     internal sealed class DeliveryMetrics(Delivery delivery, List<Feature> features, IReadOnlyDictionary<int, ItemForecast> forecasts)
     {
-        private CompletionOutlook Outlook => DeliveryCompletionForecast.OutlookOf(features, forecasts);
+        private CompletionOutlook Outlook => ItemOutlook.OfAll(features, forecasts);
 
         /// <summary>Why the Delivery has no date: each Team and each item that stops it, named once.</summary>
         public IReadOnlyList<NoForecastReason> ReasonsWithoutForecast()

@@ -13441,6 +13441,7 @@
           "metricSnapshotCount",
           "mode",
           "name",
+          "outlookReasons",
           "portfolioId",
           "progress",
           "publishForecastToSource",
@@ -13516,6 +13517,12 @@
           },
           "name": {
             "type": "string"
+          },
+          "outlookReasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutlookReasonDto"
+            }
           },
           "portfolioId": {
             "type": "integer",
@@ -14050,9 +14057,12 @@
           "moveBlockReason",
           "name",
           "namedCycleTimes",
+          "outlookReasons",
           "owningTeam",
           "parentWorkItemReference",
           "position",
+          "progressDone",
+          "progressTotal",
           "projects",
           "referenceId",
           "remainingWork",
@@ -14171,6 +14181,13 @@
             },
             "readOnly": true
           },
+          "outlookReasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutlookReasonDto"
+            },
+            "readOnly": true
+          },
           "owningTeam": {
             "type": "string",
             "readOnly": true
@@ -14183,6 +14200,16 @@
             "type": "integer",
             "format": "int32",
             "nullable": true
+          },
+          "progressDone": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          },
+          "progressTotal": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
           },
           "projects": {
             "type": "array",
@@ -14438,9 +14465,12 @@
           "moveBlockReason",
           "name",
           "namedCycleTimes",
+          "outlookReasons",
           "owningTeam",
           "parentWorkItemReference",
           "position",
+          "progressDone",
+          "progressTotal",
           "projects",
           "referenceId",
           "remainingWork",
@@ -14558,6 +14588,13 @@
             },
             "readOnly": true
           },
+          "outlookReasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutlookReasonDto"
+            },
+            "readOnly": true
+          },
           "owningTeam": {
             "type": "string",
             "readOnly": true
@@ -14570,6 +14607,16 @@
             "type": "integer",
             "format": "int32",
             "nullable": true
+          },
+          "progressDone": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          },
+          "progressTotal": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
           },
           "projects": {
             "type": "array",
@@ -15776,6 +15823,30 @@
           },
           "name": {
             "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "OutlookReasonDto": {
+        "required": [
+          "count",
+          "kind",
+          "names"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false

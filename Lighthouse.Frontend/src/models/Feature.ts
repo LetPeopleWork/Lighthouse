@@ -9,6 +9,7 @@ import {
 } from "./FeatureDependency";
 import { WhenForecastSchema } from "./Forecasts/forecastSchemas";
 import { type IWhenForecast, WhenForecast } from "./Forecasts/WhenForecast";
+import { type IOutlookReason, OutlookReasonSchema } from "./OutlookReason";
 import type { IWorkItem, StateCategory } from "./WorkItem";
 
 export interface IFeature extends IWorkItem {
@@ -28,6 +29,11 @@ export interface IFeature extends IWorkItem {
 	teamForecasts?: IFeatureTeamForecast[];
 	// Non-empty means no forecast exists at all, and names the teams to chase.
 	teamsWithoutForecast?: string[];
+	// Every reason this item has no date, grouped by kind; empty when it has one.
+	outlookReasons?: IOutlookReason[];
+	// Done and total items one level below, from the backend.
+	progressDone?: number;
+	progressTotal?: number;
 	// The place in the order across the whole instance, supplied by the backend and never counted here.
 	position?: number;
 	// The move verdict is the SERVER's, never re-derived here. `projects` has already had the Portfolios
@@ -119,6 +125,9 @@ export const FeatureSchema = z.object({
 	startForecast: FeatureStartSchema.optional(),
 	teamForecasts: z.array(FeatureTeamForecastSchema).optional().default([]),
 	teamsWithoutForecast: z.array(z.string()).optional().default([]),
+	outlookReasons: z.array(OutlookReasonSchema).optional().default([]),
+	progressDone: z.number().optional().default(0),
+	progressTotal: z.number().optional().default(0),
 	position: z.number().nullable().optional(),
 	canMove: z.boolean().nullable().optional(),
 	moveBlockReason: z.string().nullable().optional(),
@@ -163,6 +172,9 @@ export class Feature implements IFeature {
 	startForecast?: IFeatureStart;
 	teamForecasts: IFeatureTeamForecast[] = [];
 	teamsWithoutForecast: string[] = [];
+	outlookReasons: IOutlookReason[] = [];
+	progressDone = 0;
+	progressTotal = 0;
 	position?: number;
 	canMove?: boolean;
 	moveBlockReason?: string;
@@ -276,6 +288,9 @@ export class Feature implements IFeature {
 			completionPercentiles: asWhenForecasts(forTeam.completionPercentiles),
 		}));
 		feature.teamsWithoutForecast = data.teamsWithoutForecast ?? [];
+		feature.outlookReasons = data.outlookReasons;
+		feature.progressDone = data.progressDone;
+		feature.progressTotal = data.progressTotal;
 		feature.position = data.position ?? undefined;
 		feature.canMove = data.canMove ?? undefined;
 		feature.moveBlockReason = data.moveBlockReason ?? undefined;

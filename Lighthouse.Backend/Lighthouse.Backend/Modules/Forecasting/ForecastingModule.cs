@@ -21,6 +21,7 @@ namespace Lighthouse.Backend.Modules.Forecasting
             serviceCollection.AddScoped<ForecastFilterRuleService>();
             serviceCollection.AddScoped<IForecastFilterRuleService>(sp => sp.GetRequiredService<ForecastFilterRuleService>());
             serviceCollection.AddScoped<IForecastThroughput, ForecastThroughput>();
+            serviceCollection.AddScoped<IUpperItemOutlookReader, UpperItemOutlooks>();
             serviceCollection.AddScoped<ForecastingAnswersToFlowMetrics>();
             serviceCollection.AddScoped<IWriteBackService, WriteBackService>();
             serviceCollection.AddScoped<IWriteBackTriggerService, WriteBackTriggerService>();

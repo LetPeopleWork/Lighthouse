@@ -9,39 +9,10 @@ namespace Lighthouse.Backend.Modules.Promises.Domain
     // target needing no EF graph. Whether there is a date at all is the completion outlook's answer.
     internal static class DeliveryCompletionForecast
     {
-        /// <summary>The outlook of every Feature blended into one: any Feature that cannot be forecast stops it.</summary>
-        public static CompletionOutlook OutlookOf(IEnumerable<Feature> features, IReadOnlyDictionary<int, ItemForecast> forecasts)
-            => Blended(features.Select(feature => OutlookOf(feature, ItemForecast.Of(forecasts, feature.Id))));
-
-        /// <summary>
-        /// When one Feature is likely done, read from its work and never from its rows alone: a Team with remaining Work
-        /// Items adds its row or, without an honest distribution, its name, and a Team with nothing left adds nothing. An
-        /// open Feature without a single Work Item and no default size cannot be forecast. The day-0 row a finished
-        /// Feature carries is never read.
-        /// </summary>
-        public static CompletionOutlook OutlookOf(Feature feature, ItemForecast forecast)
-        {
-            var outlook = Blended(feature.FeatureWork
-                .Where(work => work.RemainingWorkItems > 0)
-                .Select(work => OutlookOfTeam(feature.Id, work.TeamId, forecast)));
-
-            return outlook is CompletionOutlook.NothingLeftOutlook && feature.HasNoChildWorkItemsYet
-                ? CompletionOutlook.NoForecast([new NoForecastReason.ItemHasNoWorkItems(feature.Id)])
-                : outlook;
-        }
-
-        private static CompletionOutlook OutlookOfTeam(int featureId, int teamId, ItemForecast forecast)
-            => forecast.CompletionForecastFor(teamId) is { } row
-                ? CompletionOutlook.Forecast([new ForecastRow(featureId, teamId, WhenForecast.EveryRunOf(row))])
-                : CompletionOutlook.NoForecast([new NoForecastReason.TeamHasNoForecast(teamId)]);
-
-        private static CompletionOutlook Blended(IEnumerable<CompletionOutlook> parts)
-            => parts.Aggregate(CompletionOutlook.NothingLeft, (blended, part) => blended.Blend(part));
-
         // Null when a part cannot be forecast: the delivery reports "cannot forecast" rather than quietly
         // assuming that part is already done.
         public static AggregatedWhenForecast? Build(List<Feature> features, IReadOnlyDictionary<int, ItemForecast> forecasts)
-            => Build(OutlookOf(features, forecasts), forecasts);
+            => Build(ItemOutlook.OfAll(features, forecasts), forecasts);
 
         // Each Team's rows are folded into one carrier, and the Teams joined, only here where the date is shown.
         public static AggregatedWhenForecast? Build(CompletionOutlook outlook, IReadOnlyDictionary<int, ItemForecast> forecasts) => outlook switch

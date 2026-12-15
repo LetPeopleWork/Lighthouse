@@ -2,6 +2,7 @@
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.WorkItems.Domain;
 using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.API.DTO
@@ -29,6 +30,10 @@ namespace Lighthouse.Backend.API.DTO
             HasNoChildWorkItemsYet = feature.HasNoChildWorkItemsYet;
             Size = feature.Size;
             OwningTeam = feature.OwningTeam;
+
+            var progress = ItemProgress.OfWorkItemsOf(feature);
+            ProgressDone = progress.Done;
+            ProgressTotal = progress.Total;
 
             // A feature a contributing team cannot be forecast for reports no dates at all rather than
             // dates built from the teams that could be forecast - a partial forecast reads as a whole one.
@@ -82,6 +87,12 @@ namespace Lighthouse.Backend.API.DTO
         public int Size { get; init; }
 
         public string OwningTeam { get; }
+
+        public int ProgressDone { get; }
+
+        public int ProgressTotal { get; }
+
+        public List<OutlookReasonDto> OutlookReasons { get; } = [];
 
         public List<EntityReferenceDto> Projects { get; } = new List<EntityReferenceDto>();
 

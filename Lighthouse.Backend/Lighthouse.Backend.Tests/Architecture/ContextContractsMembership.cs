@@ -143,6 +143,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             string.Join('.', TheModulesRoot, "Access.Application.CurrentUserProfileService"),
             string.Join('.', TheModulesRoot, "FlowMetrics.Domain.PercentileCalculator"),
+            string.Join('.', TheModulesRoot, "Forecasting.Contracts.ItemOutlook"),
             string.Join('.', TheModulesRoot, "OrganisationSetup.Domain.WeeklyRecurrence"),
             string.Join('.', TheModulesRoot, "TrackerIntegration.Domain.ParentSourceSelector"),
             string.Join('.', TheModulesRoot, "WorkItems.Application.FeatureFieldProvider"),

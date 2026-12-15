@@ -322,7 +322,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         /// Domain may read, named one by one so that nothing else of Forecasting's Contracts comes with them.
         /// </summary>
         public static string ForecastingsPublishedOutlook
-            => $"^(?:{string.Join('|', new[] { typeof(CompletionOutlook), typeof(ForecastRow), typeof(NoForecastReason) }.Select(type => Regex.Escape(type.FullName!)))})$";
+            => $"^(?:{string.Join('|', new[] { typeof(CompletionOutlook), typeof(ForecastRow), typeof(NoForecastReason), typeof(ItemOutlook) }.Select(type => Regex.Escape(type.FullName!)))})$";
 
         /// <summary>
         /// No type in the Domain reaches anything but its own Domain, the shared kernel, the base library and, when they

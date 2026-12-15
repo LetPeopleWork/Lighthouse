@@ -20,6 +20,8 @@ namespace Lighthouse.Backend.API.DTO
 
         public List<string> TeamsWithoutForecast { get; set; } = [];
 
+        public List<OutlookReasonDto> OutlookReasons { get; set; } = [];
+
         public List<WhenForecastDto> CompletionDates { get; set; } = [];
 
         public double Progress { get; set; }

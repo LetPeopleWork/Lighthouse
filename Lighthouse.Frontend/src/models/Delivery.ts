@@ -1,5 +1,6 @@
 import type { DeliverySourceUnavailableReason } from "./Delivery/DeliverySource";
 import { WhenForecast } from "./Forecasts/WhenForecast";
+import type { IOutlookReason } from "./OutlookReason";
 import {
 	DeliverySelectionMode,
 	type IWorkItemRuleCondition,
@@ -22,6 +23,7 @@ export interface IDelivery {
 	features: number[];
 	likelihoodPercentage: number | null;
 	teamsWithoutForecast?: string[];
+	outlookReasons?: IOutlookReason[];
 	progress: number;
 	remainingWork: number;
 	totalWork: number;
@@ -54,6 +56,7 @@ export class Delivery implements IDelivery {
 	features!: number[];
 	likelihoodPercentage!: number | null;
 	teamsWithoutForecast!: string[];
+	outlookReasons!: IOutlookReason[];
 	progress!: number;
 	remainingWork!: number;
 	totalWork!: number;
@@ -83,6 +86,7 @@ export class Delivery implements IDelivery {
 		delivery.features = data.features || [];
 		delivery.likelihoodPercentage = data.likelihoodPercentage ?? null;
 		delivery.teamsWithoutForecast = data.teamsWithoutForecast ?? [];
+		delivery.outlookReasons = data.outlookReasons ?? [];
 		delivery.progress = data.progress || 0;
 		delivery.remainingWork = data.remainingWork || 0;
 		delivery.totalWork = data.totalWork || 0;
