@@ -449,6 +449,487 @@ A controller that stops calling the capability fails
 
 None.
 
+### S8
+
+##### Covers
+
+P4
+
+```text
+A reader asks percentiles, process behavior and within-SLE over time of a leaf unit and of an upper unit for 2026-12-01 09:30 to 2026-12-14 17:45
+```
+
+```text
+The stored days are returned, read for the recorded days 2026-12-01 to 2026-12-14
+```
+
+```text
+A valid window shows the same recorded days as before, whatever the time of day
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/OverTimeHistoryTest\.cs
+
+ReturnTheRecordedDaysOfTheWindow\_WhenTheWindowIsValidWhateverTheTimeOfDay
+
+```text
+Passing the time of day on to the read, or reading the wrong unit kind, fails the read check
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+A reader asks for the percentiles with only a start, only an end, or no bound
+```
+
+```text
+The request is accepted and the other bound is open
+```
+
+```text
+A lone bound stays a legal open window
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/OverTimeHistoryTest\.cs
+
+TreatALoneBoundOrNoBoundAsAnOpenWindow
+
+```text
+Refusing a lone bound or reading a default day for the missing bound fails
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P4
+
+```text
+A reader asks each of the three series, for a leaf unit and an upper unit, with an end before the start
+```
+
+```text
+The request is refused and no recorded day is read
+```
+
+```text
+An inverted window gets the unchanged 400, never an empty chart
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/OverTimeHistoryTest\.cs
+
+RefuseTheRequestWithoutReadingAnyDay\_WhenTheWindowEndsBeforeItStarts
+
+```text
+Comparing with the time of day, or refusing after the read, fails
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+A reader asks the process behavior series with an unsupported type
+```
+
+```text
+The request is refused and no recorded day is read
+```
+
+```text
+An unsupported type gets the unchanged 400
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/OverTimeHistoryTest\.cs
+
+RefuseTheRequestWithoutReadingAnyDay\_WhenTheProcessBehaviorTypeIsNotSupported
+
+```text
+Answering an empty series fails
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+A reader asks within-SLE over time with a horizon of 45, 0 or 120
+```
+
+```text
+The request is refused and no recorded day is read
+```
+
+```text
+A horizon the record does not keep gets the unchanged 400
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/OverTimeHistoryTest\.cs
+
+RefuseTheRequestWithoutReadingAnyDay\_WhenTheHorizonIsNotKept
+
+```text
+Accepting any positive horizon fails
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+A reader asks within-SLE over time with a horizon of 30, 60 or 90
+```
+
+```text
+The request is answered with the series
+```
+
+```text
+The kept horizons keep working
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/OverTimeHistoryTest\.cs
+
+AnswerTheKeptHorizons\_WhenTheHorizonIs30\_60\_Or90
+
+```text
+Refusing a kept horizon fails
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+A reader makes an inverted-window, an unsupported-type and a not-kept-horizon request on a leaf unit and an upper unit
+```
+
+```text
+Each cause has its own reason, the same on both kinds of unit
+```
+
+```text
+The reader is told which input to fix, as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/OverTimeHistoryTest\.cs
+
+GiveEachCauseOfRefusalItsOwnReasonWhateverTheUnit
+
+```text
+One shared reason for every refusal fails
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+A reader sends an unsupported type or a not-kept horizon together with an inverted window
+```
+
+```text
+The reason is the type or the horizon, as before
+```
+
+```text
+The same 400 message as before for a request with two faults
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/OverTimeHistoryTest\.cs
+
+CheckTheTypeAndTheHorizonBeforeTheWindow\_WhenBothAreBad
+
+```text
+Checking the window first changes the reason and fails
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+A reader asks a valid request for a leaf unit or an upper unit that does not exist
+```
+
+```text
+The answer is no such unit, the same for any missing unit, and the lookup uses the unit's own level only
+```
+
+```text
+A missing unit still answers 404
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/OverTimeHistoryTest\.cs
+
+AnswerThatNoSuchUnitExists\_WhenAValidRequestNamesAUnitThatIsNotThere
+
+```text
+Looking a leaf unit up as an upper unit, or answering a series for a missing unit, fails
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+A reader sends an inverted window, an unsupported type or a not-kept horizon for a unit that does not exist
+```
+
+```text
+The answer is the refusal, as for an existing unit, with no unit lookup and no read
+```
+
+```text
+A bad request for a missing unit answers 400, not 404
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/OverTimeHistoryTest\.cs
+
+RefuseBeforeLookingForTheUnit\_WhenTheRequestIsBadAndTheUnitIsMissing
+
+```text
+Checking unit existence before the window fails
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P4
+
+```text
+Generated pairs of nullable dates from 2020 to 2030, including equal days at different times
+```
+
+```text
+A window is refused exactly when both bounds are given and the start day is later than the end day
+```
+
+```text
+Only a truly inverted window is refused
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/OverTimeHistoryTest\.cs
+
+RefuseAWindowExactlyWhenBothBoundsAreGivenAndTheStartDayIsLater
+
+```text
+Comparing with the time of day refuses a same-day window and fails with a replayable seed
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+```text
+A maintainer opens the Team and Portfolio metrics controllers
+```
+
+```text
+Neither depends on the three over-time series ports; each depends on the over-time history; only the history reads the ports
+```
+
+```text
+The controllers read as HTTP-only for over-time series
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/MetricsControllersHoldOnlyHttpConcernsArchUnitTest\.cs
+
+NeitherMetricsControllerReadsAnOverTimeSeriesPortItself
+
+```text
+A controller keeping one series port fails
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+A maintainer checks which class reads the over-time series ports
+```
+
+```text
+OverTimeHistory depends on all three ports
+```
+
+```text
+One class owns the over-time reads
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/MetricsControllersHoldOnlyHttpConcernsArchUnitTest\.cs
+
+OnlyTheOverTimeHistoryReadsTheOverTimeSeriesPorts
+
+```text
+A history that skips a port fails
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+A maintainer checks how the controllers read the over-time series
+```
+
+```text
+Both depend on the over-time history
+```
+
+```text
+The later unit controller can call the same capability
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/MetricsControllersHoldOnlyHttpConcernsArchUnitTest\.cs
+
+EveryMetricsControllerReadsOverTimeSeriesThroughTheOverTimeHistory
+
+```text
+A controller that stops calling the history fails
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+A reader's request is refused for each of the three causes
+```
+
+```text
+HTTP 400 with Start date must be before end date., Horizon must be one of 30, 60 or 90 days., or Unsupported process behavior metric type.
+```
+
+```text
+Clients and the frontend read the same sentences as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/OverTimeRefusalResponseTest\.cs
+
+AnswerHttp400WithTheSameSentenceAsBefore\_WhenARequestIsRefused
+
+```text
+A reworded sentence or a status other than 400 fails
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

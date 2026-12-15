@@ -230,6 +230,237 @@
 "stimulus": "F442",
 "user_result": "F444"
 }
+],
+"S8": [
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F449",
+"test": "ReturnTheRecordedDaysOfTheWindow_WhenTheWindowIsValidWhateverTheTimeOfDay",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeHistoryTest.cs"
+},
+"expected": "F447",
+"stimulus": "F446",
+"user_result": "F448"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F212",
+"L2/F213"
+],
+"still_passes_if": "F453",
+"test": "TreatALoneBoundOrNoBoundAsAnOpenWindow",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeHistoryTest.cs"
+},
+"expected": "F451",
+"stimulus": "F450",
+"user_result": "F452"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F457",
+"test": "RefuseTheRequestWithoutReadingAnyDay_WhenTheWindowEndsBeforeItStarts",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeHistoryTest.cs"
+},
+"expected": "F455",
+"stimulus": "F454",
+"user_result": "F456"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F460",
+"test": "RefuseTheRequestWithoutReadingAnyDay_WhenTheProcessBehaviorTypeIsNotSupported",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeHistoryTest.cs"
+},
+"expected": "F455",
+"stimulus": "F458",
+"user_result": "F459"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F463",
+"test": "RefuseTheRequestWithoutReadingAnyDay_WhenTheHorizonIsNotKept",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeHistoryTest.cs"
+},
+"expected": "F455",
+"stimulus": "F461",
+"user_result": "F462"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F467",
+"test": "AnswerTheKeptHorizons_WhenTheHorizonIs30_60_Or90",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeHistoryTest.cs"
+},
+"expected": "F465",
+"stimulus": "F464",
+"user_result": "F466"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F471",
+"test": "GiveEachCauseOfRefusalItsOwnReasonWhateverTheUnit",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeHistoryTest.cs"
+},
+"expected": "F469",
+"stimulus": "F468",
+"user_result": "F470"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F475",
+"test": "CheckTheTypeAndTheHorizonBeforeTheWindow_WhenBothAreBad",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeHistoryTest.cs"
+},
+"expected": "F473",
+"stimulus": "F472",
+"user_result": "F474"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F479",
+"test": "AnswerThatNoSuchUnitExists_WhenAValidRequestNamesAUnitThatIsNotThere",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeHistoryTest.cs"
+},
+"expected": "F477",
+"stimulus": "F476",
+"user_result": "F478"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F219",
+"L3/F220",
+"L3/F221"
+],
+"still_passes_if": "F483",
+"test": "RefuseBeforeLookingForTheUnit_WhenTheRequestIsBadAndTheUnitIsMissing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeHistoryTest.cs"
+},
+"expected": "F481",
+"stimulus": "F480",
+"user_result": "F482"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2",
+"L2/F214"
+],
+"still_passes_if": "F487",
+"test": "RefuseAWindowExactlyWhenBothBoundsAreGivenAndTheStartDayIsLater",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeHistoryTest.cs"
+},
+"expected": "F485",
+"stimulus": "F484",
+"user_result": "F486"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F490",
+"test": "NeitherMetricsControllerReadsAnOverTimeSeriesPortItself",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs"
+},
+"expected": "F488",
+"stimulus": "F381",
+"user_result": "F489"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F494",
+"test": "OnlyTheOverTimeHistoryReadsTheOverTimeSeriesPorts",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs"
+},
+"expected": "F492",
+"stimulus": "F491",
+"user_result": "F493"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F498",
+"test": "EveryMetricsControllerReadsOverTimeSeriesThroughTheOverTimeHistory",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs"
+},
+"expected": "F496",
+"stimulus": "F495",
+"user_result": "F497"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F502",
+"test": "AnswerHttp400WithTheSameSentenceAsBefore_WhenARequestIsRefused",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/OverTimeRefusalResponseTest.cs"
+},
+"expected": "F500",
+"stimulus": "F499",
+"user_result": "F501"
+}
 ]
 },
 "counters": {
@@ -237,7 +468,7 @@
 "C": 1,
 "D": 6,
 "E": 19,
-"F": 445,
+"F": 502,
 "K": 4,
 "L": 6,
 "P": 7,
@@ -2192,9 +2423,66 @@
 "F443": "It depends on the throughput view capability",
 "F444": "One capability owns the view choice, which the later unit controller can call",
 "F445": "A controller that stops calling the capability fails",
+"F446": "A reader asks percentiles, process behavior and within-SLE over time of a leaf unit and of an upper unit for 2026-12-01 09:30 to 2026-12-14 17:45",
+"F447": "The stored days are returned, read for the recorded days 2026-12-01 to 2026-12-14",
+"F448": "A valid window shows the same recorded days as before, whatever the time of day",
+"F449": "Passing the time of day on to the read, or reading the wrong unit kind, fails the read check",
+"F450": "A reader asks for the percentiles with only a start, only an end, or no bound",
+"F451": "The request is accepted and the other bound is open",
+"F452": "A lone bound stays a legal open window",
+"F453": "Refusing a lone bound or reading a default day for the missing bound fails",
+"F454": "A reader asks each of the three series, for a leaf unit and an upper unit, with an end before the start",
+"F455": "The request is refused and no recorded day is read",
+"F456": "An inverted window gets the unchanged 400, never an empty chart",
+"F457": "Comparing with the time of day, or refusing after the read, fails",
+"F458": "A reader asks the process behavior series with an unsupported type",
+"F459": "An unsupported type gets the unchanged 400",
+"F460": "Answering an empty series fails",
+"F461": "A reader asks within-SLE over time with a horizon of 45, 0 or 120",
+"F462": "A horizon the record does not keep gets the unchanged 400",
+"F463": "Accepting any positive horizon fails",
+"F464": "A reader asks within-SLE over time with a horizon of 30, 60 or 90",
+"F465": "The request is answered with the series",
+"F466": "The kept horizons keep working",
+"F467": "Refusing a kept horizon fails",
+"F468": "A reader makes an inverted-window, an unsupported-type and a not-kept-horizon request on a leaf unit and an upper unit",
+"F469": "Each cause has its own reason, the same on both kinds of unit",
 "F47": "A reader asks the Team throughput chart, its process behaviour chart and the predictability score with view=filtered, other letter case and no view, and gets the same data as before",
+"F470": "The reader is told which input to fix, as before",
+"F471": "One shared reason for every refusal fails",
+"F472": "A reader sends an unsupported type or a not-kept horizon together with an inverted window",
+"F473": "The reason is the type or the horizon, as before",
+"F474": "The same 400 message as before for a request with two faults",
+"F475": "Checking the window first changes the reason and fails",
+"F476": "A reader asks a valid request for a leaf unit or an upper unit that does not exist",
+"F477": "The answer is no such unit, the same for any missing unit, and the lookup uses the unit's own level only",
+"F478": "A missing unit still answers 404",
+"F479": "Looking a leaf unit up as an upper unit, or answering a series for a missing unit, fails",
+"F480": "A reader sends an inverted window, an unsupported type or a not-kept horizon for a unit that does not exist",
+"F481": "The answer is the refusal, as for an existing unit, with no unit lookup and no read",
+"F482": "A bad request for a missing unit answers 400, not 404",
+"F483": "Checking unit existence before the window fails",
+"F484": "Generated pairs of nullable dates from 2020 to 2030, including equal days at different times",
+"F485": "A window is refused exactly when both bounds are given and the start day is later than the end day",
+"F486": "Only a truly inverted window is refused",
+"F487": "Comparing with the time of day refuses a same-day window and fails with a replayable seed",
+"F488": "Neither depends on the three over-time series ports; each depends on the over-time history; only the history reads the ports",
+"F489": "The controllers read as HTTP-only for over-time series",
 "F49": "A reader asks percentiles, process behaviour and within-SLE over time for a leaf unit and an upper unit, valid and invalid windows, and gets the same recorded days and the same 400 messages as before",
+"F490": "A controller keeping one series port fails",
+"F491": "A maintainer checks which class reads the over-time series ports",
+"F492": "OverTimeHistory depends on all three ports",
+"F493": "One class owns the over-time reads",
+"F494": "A history that skips a port fails",
+"F495": "A maintainer checks how the controllers read the over-time series",
+"F496": "Both depend on the over-time history",
+"F497": "The later unit controller can call the same capability",
+"F498": "A controller that stops calling the history fails",
+"F499": "A reader's request is refused for each of the three causes",
 "F5": "A blackout period covers 2026-12-24 to 2026-12-26 (Proposal value) and a unit has finished items in the range 2026-12-01 to 2026-12-31",
+"F500": "HTTP 400 with Start date must be before end date., Horizon must be one of 30, 60 or 90 days., or Unsupported process behavior metric type.",
+"F501": "Clients and the frontend read the same sentences as before",
+"F502": "A reworded sentence or a status other than 400 fails",
 "F51": "A reader opens blocked items at a date, the in-progress list as of a past day and the blocked count history for a leaf unit and an upper unit and gets the same items, flags, dates and warning as before",
 "F55": "Both charts mark day indices 23, 24 and 25 as blackout days, exactly as before this change; a range with no blackout period marks none",
 "F56": "DD28 (maintainer, 2026-12-12) via DISCUSS review rejection of this feature",
