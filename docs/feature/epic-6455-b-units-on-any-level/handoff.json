@@ -1035,6 +1035,243 @@
 "stimulus": "F855",
 "user_result": "F857"
 }
+],
+"S5": [
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F913",
+"test": "The_Initiative_lists_all_five_Epics_and_counts_the_three_without_a_parent_on_the_next_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/ItemsWithoutParentTest.cs"
+},
+"expected": "F911",
+"stimulus": "F910",
+"user_result": "F912"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F917",
+"test": "The_Program_counts_the_Changes_without_a_parent_on_the_Value_Stream_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/ItemsWithoutParentTest.cs"
+},
+"expected": "F915",
+"stimulus": "F914",
+"user_result": "F916"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F921",
+"test": "The_unit_on_the_top_level_carries_no_count",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/ItemsWithoutParentTest.cs"
+},
+"expected": "F919",
+"stimulus": "F918",
+"user_result": "F920"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L9/F903",
+"L9/F904"
+],
+"still_passes_if": "F925",
+"test": "An_item_with_no_parent_or_a_parent_held_only_two_levels_up_has_no_parent_on_the_next_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/ItemsWithoutParentTest.cs"
+},
+"expected": "F923",
+"stimulus": "F922",
+"user_result": "F924"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L9"
+],
+"still_passes_if": "F929",
+"test": "The_count_of_items_without_a_parent_equals_the_items_whose_reference_is_empty_or_not_held",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/ItemsWithoutParentTest.cs"
+},
+"expected": "F927",
+"stimulus": "F926",
+"user_result": "F928"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F933",
+"test": "says how many items have no parent, in the tenant's words",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/ItemsWithoutParentNote.test.tsx"
+},
+"expected": "F931",
+"stimulus": "F930",
+"user_result": "F932"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F937",
+"test": "shows nothing while the list loads, even when a count from before is at hand, and never zero",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/ItemsWithoutParentNote.test.tsx"
+},
+"expected": "F935",
+"stimulus": "F934",
+"user_result": "F936"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F941",
+"test": "shows nothing for a unit that has no level above, which carries no count",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/ItemsWithoutParentNote.test.tsx"
+},
+"expected": "F939",
+"stimulus": "F938",
+"user_result": "F940"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F945",
+"test": "shows one line with a Retry that loads the list again when it cannot be loaded",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/ItemsWithoutParentNote.test.tsx"
+},
+"expected": "F943",
+"stimulus": "F942",
+"user_result": "F944"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F949",
+"test": "A_blend_keeps_every_reason_and_has_no_forecast_when_either_part_has_none",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/CompletionOutlookLawsTest.cs"
+},
+"expected": "F947",
+"stimulus": "F946",
+"user_result": "F948"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3"
+],
+"still_passes_if": "F953",
+"test": "A_Delivery_is_stopped_named_forecast_or_done_as_its_Features_say",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/CompletionOutlookLawsTest.cs"
+},
+"expected": "F951",
+"stimulus": "F950",
+"user_result": "F952"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4"
+],
+"still_passes_if": "F953",
+"test": "A_Delivery_that_takes_on_one_more_Feature_is_never_done_sooner",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/CompletionOutlookLawsTest.cs"
+},
+"expected": "F955",
+"stimulus": "F954",
+"user_result": "F956"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F106"
+],
+"still_passes_if": "F953",
+"test": "Of_two_admins_adding_a_level_at_once_one_is_saved_and_the_other_is_told_the_levels_changed_meanwhile",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/AddLevelAnywhereTest.cs"
+},
+"expected": "F958",
+"stimulus": "F957",
+"user_result": "F959"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F107"
+],
+"still_passes_if": "F953",
+"test": "A_level_inserted_above_the_Teams_gets_the_next_id_and_the_Initiatives_keep_their_id_and_settings_one_place_higher",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/AddLevelAnywhereTest.cs"
+},
+"expected": "F961",
+"stimulus": "F960",
+"user_result": "F962"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F108"
+],
+"still_passes_if": "F953",
+"test": "Without_Premium_a_third_level_is_refused_naming_Premium_and_nothing_changes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/AddLevelAnywhereTest.cs"
+},
+"expected": "F964",
+"stimulus": "F963",
+"user_result": "F965"
+}
 ]
 },
 "counters": {
@@ -1042,7 +1279,7 @@
 "C": 1,
 "D": 7,
 "E": 10,
-"F": 909,
+"F": 965,
 "K": 7,
 "L": 9,
 "N": 54,
@@ -5326,11 +5563,67 @@
 "F908": "While the count of a unit's items with no parent on the next level up is loading, the page shows nothing in its place; when the count cannot be loaded, the page shows one line with a Retry.",
 "F909": "A check of one slow or failing load may not see a stale earlier count still showing, a count that appears before its load ends, or the Retry line bringing the count back.",
 "F91": "order and grouping of a list of outlooks",
+"F910": "Read the Checkout Initiative's list: five Epics, two under the Change Portal, one under a reference nobody holds, one under a Value Stream held two levels up only, one with no parent",
+"F911": "All five Epics are listed and three are counted without a parent on the next level",
+"F912": "The Initiative's page counts 3 items without a parent and hides none",
+"F913": "A count of 5 or 0 is refused; a rule that counts a parent held on any level as a parent still counts 2",
+"F914": "Read the Digital Program's list: Portal under a Value Stream held on the next level up, Archive with no parent",
+"F915": "Both Changes are listed and 1 is counted",
+"F916": "A Program counts the Changes that have no Value Stream",
+"F917": "A rule that always asks the level of the Initiatives instead of the level above the unit",
+"F918": "Read the list of the unit on the top level",
+"F919": "Its item is listed and no count is carried",
 "F92": "A blend that keeps the first forecast or merges reasons by size",
+"F920": "The top unit's page shows no note",
+"F921": "none known; satisfied by the stub and kept green (a count of 0 on the top unit fails it)",
+"F922": "An item with an empty parent reference, one whose parent is held two levels up only, and one whose parent is held on the next level",
+"F923": "Only the last has a parent",
+"F924": "Only a parent on the next level up counts as a parent",
+"F925": "A rule that treats a non-empty reference as a parent and ignores the held set only if the held example is also wrong",
+"F926": "Generated lists of up to 40 items with empty, held, other-level or unheld parent references, and up to 10 held references (seed 6844)",
+"F927": "The number without a parent equals a plain filter and never exceeds the item count",
+"F928": "The count never loses or invents an item",
+"F929": "none known; a rule that ignores empty references or the held set fails it",
 "F93": "Blend never loses a reason and any reason wins",
+"F930": "The note with a count of 3 under the tenant's words Change and Program",
+"F931": "It says 3 Changes have no parent on the next level",
+"F932": "The page words the count in the organization's terms",
+"F933": "A fixed English word for the items",
+"F934": "The note while the list loads, with a count from before at hand",
+"F935": "Nothing is shown, never zero and never the old count",
+"F936": "The page shows nothing while the count loads",
+"F937": "none known; satisfied by the stub and kept green (a note that renders the count while loading fails it)",
+"F938": "The note for a unit with no level above",
+"F939": "Nothing is shown",
 "F94": "pairs of outlooks with reasons",
+"F940": "A top unit's page shows no note",
+"F941": "A note that shows 0 for an absent count would fail; satisfied by the stub today",
+"F942": "The note when the list cannot be loaded",
+"F943": "One line with a Retry that loads the list again, and no count",
+"F944": "A failed count offers a Retry",
+"F945": "A Retry that does not call the reload",
+"F946": "Blend outlooks that hold reasons with others",
+"F947": "Every reason is kept and any reason wins",
+"F948": "A date is never shown while a reason against it stands",
+"F949": "Already held and kept green by the completion outlook laws; this slice does not change it",
 "F95": "reasons of the inputs against reasons of the result",
+"F950": "Deliveries generated from Features with work, without Work Items, and finished without Work Items",
+"F951": "Never nothing left while a Work Item remains; an open item without Work Items has no forecast",
+"F952": "A Delivery is never done early",
+"F953": "Already held and kept green; this slice does not change it",
+"F954": "A generated Delivery that takes on one more Feature",
+"F955": "It is never done sooner",
+"F956": "More work never moves a date earlier",
+"F957": "Two admins add a level at once",
+"F958": "One is saved and the other is told the levels changed",
+"F959": "No two admins create the same level",
 "F96": "A blend where a forecast beats a reason",
+"F960": "Add a level above the Initiatives and then above the Teams",
+"F961": "The next id is taken and the Initiatives keep theirs",
+"F962": "A level can be added anywhere above the Teams",
+"F963": "Add a third level without Premium",
+"F964": "It is refused naming Premium and nothing changes",
+"F965": "The free tier keeps two levels",
 "F97": "Never nothing left while a Work Item beneath remains; an open level-2 item without Work Items and without default size has no forecast; an open upper item without children has no forecast",
 "F98": "items of each row of the counts-as table",
 "F99": "kind of the outlook against the item's remaining Work Items"

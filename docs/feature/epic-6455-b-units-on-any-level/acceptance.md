@@ -2148,6 +2148,481 @@ A model that renames both sides consistently; the backend wire test pins the sen
 
 None.
 
+### S5
+
+##### Covers
+
+P9
+
+```text
+Read the Checkout Initiative's list: five Epics, two under the Change Portal, one under a reference nobody holds, one under a Value Stream held two levels up only, one with no parent
+```
+
+```text
+All five Epics are listed and three are counted without a parent on the next level
+```
+
+```text
+The Initiative's page counts 3 items without a parent and hides none
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/ItemsWithoutParentTest\.cs
+
+The\_Initiative\_lists\_all\_five\_Epics\_and\_counts\_the\_three\_without\_a\_parent\_on\_the\_next\_level
+
+```text
+A count of 5 or 0 is refused; a rule that counts a parent held on any level as a parent still counts 2
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+Read the Digital Program's list: Portal under a Value Stream held on the next level up, Archive with no parent
+```
+
+```text
+Both Changes are listed and 1 is counted
+```
+
+```text
+A Program counts the Changes that have no Value Stream
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/ItemsWithoutParentTest\.cs
+
+The\_Program\_counts\_the\_Changes\_without\_a\_parent\_on\_the\_Value\_Stream\_level
+
+```text
+A rule that always asks the level of the Initiatives instead of the level above the unit
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+Read the list of the unit on the top level
+```
+
+```text
+Its item is listed and no count is carried
+```
+
+```text
+The top unit's page shows no note
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/ItemsWithoutParentTest\.cs
+
+The\_unit\_on\_the\_top\_level\_carries\_no\_count
+
+```text
+none known; satisfied by the stub and kept green (a count of 0 on the top unit fails it)
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+An item with an empty parent reference, one whose parent is held two levels up only, and one whose parent is held on the next level
+```
+
+```text
+Only the last has a parent
+```
+
+```text
+Only a parent on the next level up counts as a parent
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/ItemsWithoutParentTest\.cs
+
+An\_item\_with\_no\_parent\_or\_a\_parent\_held\_only\_two\_levels\_up\_has\_no\_parent\_on\_the\_next\_level
+
+```text
+A rule that treats a non-empty reference as a parent and ignores the held set only if the held example is also wrong
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P9
+
+```text
+Generated lists of up to 40 items with empty, held, other-level or unheld parent references, and up to 10 held references (seed 6844)
+```
+
+```text
+The number without a parent equals a plain filter and never exceeds the item count
+```
+
+```text
+The count never loses or invents an item
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/ItemsWithoutParentTest\.cs
+
+The\_count\_of\_items\_without\_a\_parent\_equals\_the\_items\_whose\_reference\_is\_empty\_or\_not\_held
+
+```text
+none known; a rule that ignores empty references or the held set fails it
+```
+
+###### Obligations
+
+
+##### Covers
+
+P9
+
+```text
+The note with a count of 3 under the tenant's words Change and Program
+```
+
+```text
+It says 3 Changes have no parent on the next level
+```
+
+```text
+The page words the count in the organization's terms
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/ItemsWithoutParentNote\.test\.tsx
+
+says how many items have no parent\, in the tenant\'s words
+
+```text
+A fixed English word for the items
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+The note while the list loads, with a count from before at hand
+```
+
+```text
+Nothing is shown, never zero and never the old count
+```
+
+```text
+The page shows nothing while the count loads
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/ItemsWithoutParentNote\.test\.tsx
+
+shows nothing while the list loads\, even when a count from before is at hand\, and never zero
+
+```text
+none known; satisfied by the stub and kept green (a note that renders the count while loading fails it)
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+The note for a unit with no level above
+```
+
+```text
+Nothing is shown
+```
+
+```text
+A top unit's page shows no note
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/ItemsWithoutParentNote\.test\.tsx
+
+shows nothing for a unit that has no level above\, which carries no count
+
+```text
+A note that shows 0 for an absent count would fail; satisfied by the stub today
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+The note when the list cannot be loaded
+```
+
+```text
+One line with a Retry that loads the list again, and no count
+```
+
+```text
+A failed count offers a Retry
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/ItemsWithoutParentNote\.test\.tsx
+
+shows one line with a Retry that loads the list again when it cannot be loaded
+
+```text
+A Retry that does not call the reload
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Blend outlooks that hold reasons with others
+```
+
+```text
+Every reason is kept and any reason wins
+```
+
+```text
+A date is never shown while a reason against it stands
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Domain\/CompletionOutlookLawsTest\.cs
+
+A\_blend\_keeps\_every\_reason\_and\_has\_no\_forecast\_when\_either\_part\_has\_none
+
+```text
+Already held and kept green by the completion outlook laws; this slice does not change it
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+Deliveries generated from Features with work, without Work Items, and finished without Work Items
+```
+
+```text
+Never nothing left while a Work Item remains; an open item without Work Items has no forecast
+```
+
+```text
+A Delivery is never done early
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Domain\/CompletionOutlookLawsTest\.cs
+
+A\_Delivery\_is\_stopped\_named\_forecast\_or\_done\_as\_its\_Features\_say
+
+```text
+Already held and kept green; this slice does not change it
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+A generated Delivery that takes on one more Feature
+```
+
+```text
+It is never done sooner
+```
+
+```text
+More work never moves a date earlier
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Domain\/CompletionOutlookLawsTest\.cs
+
+A\_Delivery\_that\_takes\_on\_one\_more\_Feature\_is\_never\_done\_sooner
+
+```text
+Already held and kept green; this slice does not change it
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Two admins add a level at once
+```
+
+```text
+One is saved and the other is told the levels changed
+```
+
+```text
+No two admins create the same level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/AddLevelAnywhereTest\.cs
+
+Of\_two\_admins\_adding\_a\_level\_at\_once\_one\_is\_saved\_and\_the\_other\_is\_told\_the\_levels\_changed\_meanwhile
+
+```text
+Already held and kept green; this slice does not change it
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Add a level above the Initiatives and then above the Teams
+```
+
+```text
+The next id is taken and the Initiatives keep theirs
+```
+
+```text
+A level can be added anywhere above the Teams
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/AddLevelAnywhereTest\.cs
+
+A\_level\_inserted\_above\_the\_Teams\_gets\_the\_next\_id\_and\_the\_Initiatives\_keep\_their\_id\_and\_settings\_one\_place\_higher
+
+```text
+Already held and kept green; this slice does not change it
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Add a third level without Premium
+```
+
+```text
+It is refused naming Premium and nothing changes
+```
+
+```text
+The free tier keeps two levels
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/AddLevelAnywhereTest\.cs
+
+Without\_Premium\_a\_third\_level\_is\_refused\_naming\_Premium\_and\_nothing\_changes
+
+```text
+Already held and kept green; this slice does not change it
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
