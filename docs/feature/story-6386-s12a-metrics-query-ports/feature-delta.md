@@ -274,3 +274,4 @@ Whole-fast-loop: `Lighthouse.Backend/Test-Fast.ps1`. Existing controller tests (
 3. The convention ADR is `docs/product/architecture/adr-298-<slug>.md`, renamed from `adr-298-a-read-side-query-port-composes-the-answer-a-route-serves.md` in S6 (numbers 293 to 296 are reserved for Epic 6455). S6 fixes every reference.
 4. S6's acceptance designer first re-measures the stale counts in `architecture.md` (blackout call sites, test files) and diffs Portfolio's blackout and reconciliation copies against Team's. If they are not identical, it records the difference and the slice keeps each behaviour as it is: no behaviour change.
 5. Rigor profile: standard. Acceptance designer, crafter and architect run on sonnet; every reviewer and the examiner on haiku.
+6. No property-based test package is added. The seeded enumeration of 160 cases in `ChartBlackoutDaysTest` stands as the property observation for the blackout law.

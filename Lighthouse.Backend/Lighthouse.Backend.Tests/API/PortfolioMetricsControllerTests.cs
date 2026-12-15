@@ -123,6 +123,44 @@ namespace Lighthouse.Backend.Tests.API
             }
         }
 
+        private static readonly int[] ChristmasBreakIndices = [23, 24, 25];
+
+        [Test]
+        public void GetThroughput_WithAChristmasBreakInDecember_MarksDecember24To26OnTheRunChart()
+        {
+            var startDate = new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc);
+            var endDate = new DateTime(2026, 12, 31, 0, 0, 0, DateTimeKind.Utc);
+            projectMetricsService.Setup(x => x.GetThroughputForPortfolio(project, startDate, endDate))
+                .Returns(RunChartDataGenerator.GenerateThroughput(new int[31]));
+            blackoutPeriodServiceMock.Setup(s => s.GetEffectiveBlackoutDays(startDate, endDate))
+                .Returns([new BlackoutPeriod(new DateOnly(2026, 12, 24), new DateOnly(2026, 12, 26), "Christmas break")]);
+
+            var result = subject.GetThroughput(1, startDate, endDate);
+
+            var payload = (result.Result as OkObjectResult)?.Value as RunChartDataDto<PortfolioRunChartWorkItemDto>;
+            Assert.That(payload?.BlackoutDayIndices, Is.EqualTo(ChristmasBreakIndices));
+        }
+
+        [Test]
+        public void GetThroughputProcessBehaviourChart_WithAChristmasBreakInDecember_MarksDecember24To26OnTheChart()
+        {
+            var startDate = new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc);
+            var endDate = new DateTime(2026, 12, 31, 0, 0, 0, DateTimeKind.Utc);
+            var points = Enumerable.Range(0, 31)
+                .Select(day => new ProcessBehaviourChartDataPoint(startDate.AddDays(day).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), 2, [], []))
+                .ToArray();
+            projectMetricsService.Setup(x => x.GetThroughputProcessBehaviourChart(project, startDate, endDate))
+                .Returns(new ProcessBehaviourChart { Status = BaselineStatus.Ready, XAxisKind = XAxisKind.Date, Average = 2, DataPoints = points });
+            blackoutPeriodServiceMock.Setup(s => s.GetEffectiveBlackoutDays(startDate, endDate))
+                .Returns([new BlackoutPeriod(new DateOnly(2026, 12, 24), new DateOnly(2026, 12, 26), "Christmas break")]);
+
+            var result = subject.GetThroughputProcessBehaviourChart(1, startDate, endDate);
+
+            var chart = (result.Result as OkObjectResult)?.Value as ProcessBehaviourChart;
+            var marked = chart!.DataPoints.Select((point, index) => (point, index)).Where(entry => entry.point.IsBlackout).Select(entry => entry.index);
+            Assert.That(marked, Is.EqualTo(ChristmasBreakIndices));
+        }
+
         [Test]
         public void GetThroughput_WithInvalidDateRange_ReturnsBadRequest()
         {
