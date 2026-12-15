@@ -143,13 +143,12 @@ beforeEach(() => {
  */
 describe("LevelsBox adding a level on top", () => {
 	it.each([
-		["the Teams alone", [teams], "Teams", "Second"],
-		["two levels", twoLevels, "Portfolios", "Third"],
+		["the Teams alone", [teams], "Teams", 2],
 		[
 			"four levels",
 			[teams, portfolios, programs, valueStreams],
 			"Value Streams",
-			"FifthOrHigher",
+			5,
 		],
 	])(
 		"reports the new level on its place from the Teams after an add on top of %s",

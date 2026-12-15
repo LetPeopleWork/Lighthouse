@@ -194,7 +194,7 @@ describe("LevelsBox removing the top level and adding one on top", () => {
 		expect(levelService.removeLevelAbove).toHaveBeenCalledTimes(1);
 		expect(reportUsage).toHaveBeenCalledWith({
 			name: "LevelRemoved",
-			levelPlace: "Second",
+			levelPlace: 2,
 		});
 		expect(screen.queryByText("Portfolio · Portfolios")).toBeNull();
 	});
@@ -230,7 +230,7 @@ describe("LevelsBox removing the top level and adding one on top", () => {
 		await waitFor(() =>
 			expect(reportUsage).toHaveBeenCalledWith({
 				name: "LevelRemoved",
-				levelPlace: "Third",
+				levelPlace: 3,
 			}),
 		);
 		expect(levelService.removeLevelAbove).toHaveBeenCalledTimes(1);

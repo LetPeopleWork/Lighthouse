@@ -33,5 +33,5 @@ namespace Lighthouse.Backend.Platform.UsageData
         UsageDataReportTemplate? ReportTemplate = null,
         UsageDataUpdates? Updates = null,
         UsageDataFeaturesHeld? FeaturesHeld = null,
-        UsageDataLevelPlace? LevelPlace = null);
+        int? LevelPlace = null);
 }

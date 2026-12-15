@@ -262,7 +262,7 @@ describe("The first-run set-up", () => {
 		expect(levelService.removeLevelAbove).toHaveBeenCalledTimes(1);
 		expect(usageReported.report).toHaveBeenCalledWith({
 			name: UsageDataEventName.LevelRemoved,
-			levelPlace: "Second",
+			levelPlace: 2,
 		});
 		expect(screen.queryByText(QUESTION)).toBeNull();
 		expect(screen.queryByText("Add Portfolio")).toBeNull();

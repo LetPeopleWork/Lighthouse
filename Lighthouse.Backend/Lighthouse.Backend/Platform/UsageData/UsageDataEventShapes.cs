@@ -93,12 +93,16 @@ namespace Lighthouse.Backend.Platform.UsageData
             FrozenSet.ToFrozenSet([UsageDataEventName.TeamTabOpened, UsageDataEventName.PortfolioTabOpened]);
 
         /// <summary>
-        /// Adding and removing a level, which say where the level sits counted from the Teams and nothing
+        /// Adding and removing a level, which say where the level sits counted from the Teams, as a number, and nothing
         /// else about it. The place is the whole reason they are counted, so one arriving without it is
         /// refused rather than counted on no place, and no other event has a level to place.
         /// </summary>
         private static readonly FrozenSet<UsageDataEventName> EventsThatSayWhereALevelSits =
             FrozenSet.ToFrozenSet([UsageDataEventName.LevelAdded, UsageDataEventName.LevelRemoved]);
+
+        private const int PlaceRightAboveTheTeams = 2;
+
+        private const int HighestLevelPlace = 100;
 
         public static bool Fits(UsageDataEventReported reported)
         {
@@ -113,7 +117,18 @@ namespace Lighthouse.Backend.Platform.UsageData
                 && IsCarriedExactlyWhenDeclared(EventsThatSayWhichTypeOfReport, name, reported.ReportTemplate)
                 && IsCarriedExactlyWhenDeclared(EventsThatSayWhenTheUpdatesRun, name, reported.Updates)
                 && IsCarriedExactlyWhenDeclared(EventsThatSayWhereALevelSits, name, reported.LevelPlace)
+                && (reported.LevelPlace is not { } place || IsAPlaceAboveTheTeams(place))
                 && IsCarriedOnlyWhenDeclared(EventsThatSayHowManyFeaturesTheirPageHolds, name, reported.FeaturesHeld);
+        }
+
+        /// <summary>
+        /// The Teams are the first place, so a level that can be added or removed sits on 2 or higher. No organization
+        /// comes anywhere near the cap; it keeps the place a small number, so a large one, which could pass for an id,
+        /// never travels in it.
+        /// </summary>
+        private static bool IsAPlaceAboveTheTeams(int place)
+        {
+            return place is >= PlaceRightAboveTheTeams and <= HighestLevelPlace;
         }
 
         private static bool NamesItsPage(UsageDataEventName name, UsageDataRouteKey? route)

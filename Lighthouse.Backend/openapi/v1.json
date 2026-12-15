@@ -13593,7 +13593,8 @@
           "isPremium",
           "projects",
           "teams",
-          "title"
+          "title",
+          "topLevelUnits"
         ],
         "type": "object",
         "properties": {
@@ -13623,6 +13624,13 @@
           },
           "title": {
             "type": "string"
+          },
+          "topLevelUnits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "readOnly": true
           }
         },
         "additionalProperties": false
@@ -20483,11 +20491,8 @@
             "nullable": true
           },
           "levelPlace": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/UsageDataLevelPlace"
-              }
-            ],
+            "type": "integer",
+            "format": "int32",
             "nullable": true
           },
           "name": {
@@ -20617,15 +20622,6 @@
           "From101To399",
           "From400",
           "Unknown"
-        ],
-        "type": "string"
-      },
-      "UsageDataLevelPlace": {
-        "enum": [
-          "Second",
-          "Third",
-          "Fourth",
-          "FifthOrHigher"
         ],
         "type": "string"
       },

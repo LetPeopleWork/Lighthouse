@@ -123,23 +123,23 @@ namespace Lighthouse.Backend.Tests.Platform.UsageData
         }
 
         /// <summary>
-        /// A level added travels with its place by the place's name, beside the other properties, so the collector
+        /// A level added travels with its place as a plain number, beside the other properties, so the collector
         /// counts where the level sits and never which level it is.
         /// </summary>
         [Test]
-        public async Task ALevelAddedWithItsPlace_TravelsWithThePlacesName()
+        public async Task ALevelAddedWithItsPlace_TravelsWithThePlaceAsANumber()
         {
             var posted = new WhatWasPosted();
             var wayOut = AWayOutToldToSendTo(AnAddressAnythingCanPostTo, posted);
 
-            await wayOut.PublishAsync(APermit(), ALevelAddedOn(UsageDataLevelPlace.Third), CancellationToken.None);
+            await wayOut.PublishAsync(APermit(), ALevelAddedOn(3), CancellationToken.None);
 
             var carried = TheOneMessageIn(posted).GetProperty("properties");
 
             Assert.That(
-                carried.TryGetProperty("level_place", out var written) ? written.GetString() : null,
-                Is.EqualTo("Third"),
-                "the level's place did not leave as its name, so the collector cannot count where levels are added");
+                carried.TryGetProperty("level_place", out var written) && written.ValueKind == JsonValueKind.Number ? written.GetInt32() : (int?)null,
+                Is.EqualTo(3),
+                "the level's place did not leave as a number, so the collector cannot count where levels are added");
         }
 
         /// <summary>
@@ -326,7 +326,7 @@ namespace Lighthouse.Backend.Tests.Platform.UsageData
                 source);
         }
 
-        private static AcceptedUsageDataBatch ALevelAddedOn(UsageDataLevelPlace place)
+        private static AcceptedUsageDataBatch ALevelAddedOn(int place)
         {
             return new AcceptedUsageDataBatch(
                 "a-token-a-browser-presented",

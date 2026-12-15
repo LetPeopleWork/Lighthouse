@@ -206,7 +206,7 @@ namespace Lighthouse.Backend.Platform.UsageData
                     reported.ReportTemplate?.ToString(),
                     reported.Updates?.ToString(),
                     reported.FeaturesHeld?.ToString(),
-                    reported.LevelPlace?.ToString(),
+                    reported.LevelPlace,
                     facts.Version,
                     facts.DeploymentMode.ToString(),
                     facts.LicenceTier,
@@ -241,7 +241,7 @@ namespace Lighthouse.Backend.Platform.UsageData
         /// Refinement; which verdict a Refinement day showed; which type of report was created or
         /// opened; whether a connection's updates run now or later after its fields were changed;
         /// roughly how many Features the opened page holds, as a band rather than a count; where a level
-        /// that was added or removed sits, counted from the Teams; the
+        /// that was added or removed sits, counted from the Teams, as a plain number; the
         /// four facts about the instance, none of which the browser is ever asked for; which surface
         /// the batch came from, written on every message so a count can always be split by it; and the
         /// two instructions that keep the caller's own address out of what the collector stores.
@@ -284,7 +284,7 @@ namespace Lighthouse.Backend.Platform.UsageData
             string? FeaturesHeld,
             [property: JsonPropertyName("level_place")]
             [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-            string? LevelPlace,
+            int? LevelPlace,
             [property: JsonPropertyName("version")] string Version,
             [property: JsonPropertyName("deployment_mode")] string DeploymentMode,
             [property: JsonPropertyName("licence_tier")] string LicenceTier,

@@ -55,7 +55,7 @@ namespace Lighthouse.Backend.Tests.Platform.UsageData
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(UsageDataEventShapes.Fits(inItsOwnShape with { LevelPlace = UsageDataLevelPlace.Third }), Is.EqualTo(isALevelEvent),
+                Assert.That(UsageDataEventShapes.Fits(inItsOwnShape with { LevelPlace = 3 }), Is.EqualTo(isALevelEvent),
                     $"{name} carrying a level place: only adding or removing a level says where the level sits, and nothing else may carry it");
                 Assert.That(UsageDataEventShapes.Fits(inItsOwnShape with { LevelPlace = null }), Is.EqualTo(!isALevelEvent),
                     $"{name} without a level place: a level added or removed is counted by its place, so one without it is dropped rather than counted as no place");
@@ -110,7 +110,7 @@ namespace Lighthouse.Backend.Tests.Platform.UsageData
                 UsageDataEventName.TeamRefinementDayVerdictShown => nameOnly with { RefinementVerdict = UsageDataRefinementVerdict.None },
                 UsageDataEventName.ReportCreated or UsageDataEventName.ReportOpened or UsageDataEventName.ReportPdfExportStarted => nameOnly with { ReportTemplate = UsageDataReportTemplate.ThenAndNow },
                 UsageDataEventName.WorkTrackingSystemFieldsChanged => nameOnly with { Updates = UsageDataUpdates.Now },
-                UsageDataEventName.LevelAdded or UsageDataEventName.LevelRemoved => nameOnly with { LevelPlace = UsageDataLevelPlace.Second },
+                UsageDataEventName.LevelAdded or UsageDataEventName.LevelRemoved => nameOnly with { LevelPlace = 2 },
                 _ => nameOnly,
             };
         }

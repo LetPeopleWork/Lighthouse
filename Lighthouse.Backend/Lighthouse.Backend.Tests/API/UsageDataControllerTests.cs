@@ -255,11 +255,12 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         /// <summary>
-        /// Adding or removing a level is counted by the level's place, counted from the Teams, and that place waits with it.
+        /// Adding or removing a level is counted by the level's place counted from the Teams, as a plain whole number, and
+        /// that number waits with it. The Teams are the first place, so the level right above them is the second.
         /// </summary>
-        [TestCase(UsageDataEventName.LevelAdded, UsageDataLevelPlace.Third)]
-        [TestCase(UsageDataEventName.LevelRemoved, UsageDataLevelPlace.Second)]
-        public async Task ALevelAddedOrRemoved_WaitsWithItsPlace(UsageDataEventName name, UsageDataLevelPlace place)
+        [TestCase(UsageDataEventName.LevelAdded, 7)]
+        [TestCase(UsageDataEventName.LevelRemoved, 2)]
+        public async Task ALevelAddedOrRemoved_WaitsWithItsPlace(UsageDataEventName name, int place)
         {
             var queue = new UsageDataEventQueue(Mock.Of<ILogger<UsageDataEventQueue>>());
             var controller = AController(queue, ABrowserThatAgreed());
@@ -269,7 +270,7 @@ namespace Lighthouse.Backend.Tests.API
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(answer, Is.InstanceOf<NoContentResult>(), $"{name} carrying its place was refused");
+                Assert.That(answer, Is.InstanceOf<NoContentResult>(), $"{name} on place {place} was refused");
                 Assert.That(queue.TryTakeNext(out var waiting), Is.True, $"{name} was accepted and then not kept");
                 Assert.That(waiting?.Events[0].LevelPlace, Is.EqualTo(place),
                     $"{name} waits without the place it was sent with, so the level change is counted on no place");
@@ -277,36 +278,57 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         /// <summary>
-        /// A level change from a browser still on the bundle before places existed carries none; its batch is refused and
-        /// nothing of it is counted, rather than counted on no place.
+        /// A level change from a browser still on the bundle before places existed carries none, and a place that is the
+        /// Teams' own, or no place at all, names no level that can be added or removed. Its batch is refused and nothing
+        /// of it is counted. A number far beyond any organization's levels is refused too, so a place can never pass for
+        /// an id.
         /// </summary>
-        [TestCase(UsageDataEventName.LevelAdded)]
-        [TestCase(UsageDataEventName.LevelRemoved)]
-        public async Task ALevelAddedOrRemovedWithoutAPlace_IsRefusedAndNothingWaits(UsageDataEventName name)
+        [TestCase(UsageDataEventName.LevelAdded, null, TestName = "ALevelAddedWithoutAPlace_IsRefusedAndNothingWaits")]
+        [TestCase(UsageDataEventName.LevelRemoved, null, TestName = "ALevelRemovedWithoutAPlace_IsRefusedAndNothingWaits")]
+        [TestCase(UsageDataEventName.LevelAdded, 1, TestName = "ALevelAddedOnTheTeamsPlace_IsRefusedAndNothingWaits")]
+        [TestCase(UsageDataEventName.LevelAdded, 0, TestName = "ALevelAddedOnPlaceZero_IsRefusedAndNothingWaits")]
+        [TestCase(UsageDataEventName.LevelRemoved, -3, TestName = "ALevelRemovedOnANegativePlace_IsRefusedAndNothingWaits")]
+        [TestCase(UsageDataEventName.LevelAdded, 101, TestName = "ALevelAddedOnAPlaceNoOrganizationHas_IsRefusedAndNothingWaits")]
+        public async Task ALevelAddedOrRemovedOnNoPlaceAboveTheTeams_IsRefusedAndNothingWaits(UsageDataEventName name, int? place)
         {
             var queue = new UsageDataEventQueue(Mock.Of<ILogger<UsageDataEventQueue>>());
             var controller = AController(queue, ABrowserThatAgreed());
 
             var answer = await controller.HandInEvents(
-                ABatchOf(ALevelChange(name, place: null)), APresentedToken, TestContext.CurrentContext.CancellationToken);
+                ABatchOf(ALevelChange(name, place)), APresentedToken, TestContext.CurrentContext.CancellationToken);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(answer, Is.InstanceOf<BadRequestResult>(), $"{name} without a place was taken in");
-                Assert.That(queue.TryTakeNext(out _), Is.False, $"{name} without a place was refused and kept anyway");
+                Assert.That(answer, Is.InstanceOf<BadRequestResult>(), $"{name} on place {place?.ToString() ?? "none"} was taken in");
+                Assert.That(queue.TryTakeNext(out _), Is.False, $"{name} on place {place?.ToString() ?? "none"} was refused and kept anyway");
             }
         }
 
         [Test]
-        public void APlaceWrittenByItsName_IsReadAsThatPlace()
+        public void APlaceWrittenAsAWholeNumber_IsReadAsThatNumber()
         {
-            var read = JsonSerializer.Deserialize<UsageDataEventDto>(
-                "{\"name\":\"LevelAdded\",\"levelPlace\":\"Third\",\"offsetMs\":0,\"sequence\":0}", AsTheApplicationReadsIt)!;
-
-            Assert.That(read.LevelPlace, Is.EqualTo(UsageDataLevelPlace.Third));
+            Assert.That(ReadALevelAddedOn("7").LevelPlace, Is.EqualTo(7));
         }
 
-        private static UsageDataEventDto ALevelChange(UsageDataEventName name, UsageDataLevelPlace? place)
+        /// <summary>
+        /// The place is only ever a number. A word, a fraction or a number written as text is not read as a place.
+        /// </summary>
+        [TestCase("\"Second\"")]
+        [TestCase("\"7\"")]
+        [TestCase("2.5")]
+        public void APlaceWrittenAsAnythingButAWholeNumber_IsNotReadAsAPlace(string written)
+        {
+            Assert.That(() => ReadALevelAddedOn(written), Throws.InstanceOf<JsonException>(),
+                $"{written} was read as a level's place, so something other than a number could travel in it");
+        }
+
+        private static UsageDataEventDto ReadALevelAddedOn(string place)
+        {
+            return JsonSerializer.Deserialize<UsageDataEventDto>(
+                $"{{\"name\":\"LevelAdded\",\"levelPlace\":{place},\"offsetMs\":0,\"sequence\":0}}", AsTheApplicationReadsIt)!;
+        }
+
+        private static UsageDataEventDto ALevelChange(UsageDataEventName name, int? place)
         {
             return new UsageDataEventDto(
                 name,

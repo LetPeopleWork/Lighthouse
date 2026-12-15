@@ -186,39 +186,28 @@ export type UsageDataFeaturesHeld =
 	(typeof UsageDataFeaturesHeld)[keyof typeof UsageDataFeaturesHeld];
 
 /**
- * Where a level sits, counted from the Teams: the level right above them is the second. Only the place
- * travels, never the level's name, its id or how many levels there are.
+ * Where a level sits, counted from the Teams, as a plain whole number: the Teams are the first place, so the level right
+ * above them is 2. Only the number travels, never the level's name, its id or how many levels there are.
  */
-export const UsageDataLevelPlace = {
-	Second: "Second",
-	Third: "Third",
-	Fourth: "Fourth",
-	FifthOrHigher: "FifthOrHigher",
-} as const;
+export type UsageDataLevelPlace = number & {
+	readonly __levelPlace: unique symbol;
+};
 
-export type UsageDataLevelPlace =
-	(typeof UsageDataLevelPlace)[keyof typeof UsageDataLevelPlace];
-
-const PLACES_ABOVE_THE_TEAMS: readonly UsageDataLevelPlace[] = [
-	UsageDataLevelPlace.Second,
-	UsageDataLevelPlace.Third,
-	UsageDataLevelPlace.Fourth,
-];
+/** No organization comes near this many levels; the cap keeps a large number, which could pass for an id, from travelling. */
+const HIGHEST_LEVEL_PLACE = 100;
 
 /** The place of a level above the Teams, from its ordinal; the Teams' own level is never added or removed. */
 export const usageDataLevelPlaceOf = (ordinal: number): UsageDataLevelPlace => {
 	if (
 		!Number.isInteger(ordinal) ||
-		ordinal < PLACE_RIGHT_ABOVE_THE_LEAF_UNITS
+		ordinal < PLACE_RIGHT_ABOVE_THE_LEAF_UNITS ||
+		ordinal > HIGHEST_LEVEL_PLACE
 	) {
 		throw new RangeError(
-			`Only a level above the Teams has a place to report, but ordinal ${ordinal} was given. Report the place of the level that was added or removed.`,
+			`Only a level above the Teams, on a place from ${PLACE_RIGHT_ABOVE_THE_LEAF_UNITS} to ${HIGHEST_LEVEL_PLACE}, has a place to report, but ordinal ${ordinal} was given. Report the place of the level that was added or removed.`,
 		);
 	}
-	return (
-		PLACES_ABOVE_THE_TEAMS[ordinal - PLACE_RIGHT_ABOVE_THE_LEAF_UNITS] ??
-		UsageDataLevelPlace.FifthOrHigher
-	);
+	return ordinal as UsageDataLevelPlace;
 };
 
 export const USAGE_DATA_DOCS_URL =
