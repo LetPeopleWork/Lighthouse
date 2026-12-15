@@ -101,6 +101,34 @@ describe("StatesList", () => {
 		expect(mockSuggestionService.getStatesForProjects).not.toHaveBeenCalled();
 	});
 
+	it("fetches the other kind of states when the level changes", async () => {
+		let view: ReturnType<typeof renderWithContext> | undefined;
+		await actAndSettle(() => {
+			view = renderWithContext(TEAM_LEVEL);
+		});
+
+		await actAndSettle(() => {
+			view?.rerender(
+				<ApiServiceContext.Provider value={mockApiContext}>
+					<StatesList
+						toDoStates={toDoStates}
+						onAddToDoState={mockOnAddToDoState}
+						onRemoveToDoState={mockOnRemoveToDoState}
+						doingStates={doingStates}
+						onAddDoingState={mockOnAddDoingState}
+						onRemoveDoingState={mockOnRemoveDoingState}
+						doneStates={doneStates}
+						onAddDoneState={mockOnAddDoneState}
+						onRemoveDoneState={mockOnRemoveDoneState}
+						level={PORTFOLIO_LEVEL}
+					/>
+				</ApiServiceContext.Provider>,
+			);
+		});
+
+		expect(mockSuggestionService.getStatesForProjects).toHaveBeenCalledTimes(1);
+	});
+
 	it("fetches project states on a level above the Teams", async () => {
 		await actAndSettle(() => {
 			renderWithContext(PORTFOLIO_LEVEL);

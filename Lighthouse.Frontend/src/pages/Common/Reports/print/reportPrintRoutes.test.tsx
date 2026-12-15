@@ -1,6 +1,6 @@
 import { screen } from "@testing-library/react";
 import { Suspense } from "react";
-import { MemoryRouter, Routes } from "react-router";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { ApiServiceContext } from "../../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../../services/TerminologyContext";
@@ -71,7 +71,10 @@ describe("the print address of a report at its level and number", () => {
 				<ApiServiceContext.Provider value={createMockApiServiceContext({})}>
 					<TerminologyProvider>
 						<Suspense fallback={null}>
-							<Routes>{reportPrintRoutes()}</Routes>
+							<Routes>
+								{reportPrintRoutes()}
+								<Route path="/" element={<p>the overview</p>} />
+							</Routes>
 						</Suspense>
 					</TerminologyProvider>
 				</ApiServiceContext.Provider>
@@ -81,6 +84,7 @@ describe("the print address of a report at its level and number", () => {
 	it.each([
 		["/print/levels/1/units/7/reports/3", "team"],
 		["/print/levels/2/units/7/reports/3", "portfolio"],
+		["/print/levels/3/units/7/reports/3", "portfolio"],
 	])("opens %s as the report of a %s", async (address, kind) => {
 		handed.length = 0;
 		renderAt(address);
@@ -89,10 +93,11 @@ describe("the print address of a report at its level and number", () => {
 		expect(handed.at(-1)).toMatchObject({ kind });
 	});
 
-	it("opens no print page for a level that does not exist", () => {
+	it("opens no print page for a level that does not exist", async () => {
 		handed.length = 0;
 		renderAt("/print/levels/0/units/7/reports/3");
 
+		await screen.findByText("the overview");
 		expect(screen.queryByText("the print page")).not.toBeInTheDocument();
 	});
 });

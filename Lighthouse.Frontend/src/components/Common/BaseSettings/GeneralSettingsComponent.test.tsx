@@ -1131,6 +1131,31 @@ describe("GeneralSettingsComponent", () => {
 			).toBeInTheDocument();
 		});
 
+		it.each([
+			[TEAM_LEVEL, true],
+			[PORTFOLIO_LEVEL, false],
+		])(
+			"offers the Linear team picker on level %s only if that level holds Teams: %s",
+			(level, offered) => {
+				render(
+					<GeneralSettingsComponent
+						settings={testSettings}
+						onSettingsChange={mockOnSettingsChange}
+						workTrackingSystems={mockWorkTrackingSystems}
+						selectedWorkTrackingSystem={{
+							...mockWorkTrackingSystems[0],
+							workTrackingSystem: "Linear",
+						}}
+						level={level}
+					/>,
+				);
+
+				expect(
+					screen.queryByRole("button", { name: "Select Linear Team" }) !== null,
+				).toBe(offered);
+			},
+		);
+
 		it("does not offer it to someone who cannot open it", () => {
 			rbac.isSystemAdmin = false;
 
