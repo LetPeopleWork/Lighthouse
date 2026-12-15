@@ -1225,6 +1225,179 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S10</h3>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<p>P1</p>
+
+<pre><code>An upper unit has three Features in progress, with forecasts ending on working days 10, 25 and 40 and a Christmas break inside the window, and a reader opens its Feature list late in the evening UTC on a day that is already tomorrow in the instance zone
+</code></pre>
+
+<pre><code>Each of the three Features has its stored forecast, the blackout days read once from today at UTC midnight through the 94th day, and the names of exactly the leaf units that hold the work
+</code></pre>
+
+<pre><code>Each Feature row shows the same forecast dates, blocked flag, blocked-since, estimate and unit names as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/FeatureForecastContextReaderTest.cs</p>
+
+<p>GatherTheForecastsBlackoutDaysAndUnitNames_ForThreeFeaturesInProgressOfAnUpperUnit</p>
+
+<pre><code>The blackout window starts at the current instant or at the UTC day instead of the instance day, or ends at the latest forecast day without the doubling and headroom, or names a leaf unit that holds no asked work
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>A list asks for its Features&#x27; forecasts in each of the four ways the caller can name the stored rows
+</code></pre>
+
+<pre><code>The stored forecasts are read once, for exactly the asked Feature ids, in the rows the caller named
+</code></pre>
+
+<pre><code>A Feature list loads only the forecast rows it needs, in one read
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/FeatureForecastContextReaderTest.cs</p>
+
+<p>ReadTheStoredForecastsOnceForEveryAskedFeature_InTheRowsTheCallerNames</p>
+
+<pre><code>The forecast reader is asked once per Feature, or always for the same rows whatever the caller names
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<p>P1</p>
+
+<pre><code>A maintainer opens the two metrics controllers
+</code></pre>
+
+<pre><code>Neither depends on the stored forecast reader or the blackout period service, and both gather Feature forecasts through the Feature forecast context port
+</code></pre>
+
+<pre><code>The controllers stay HTTP-only, and the forecasts of a Feature list come from one place
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs</p>
+
+<p>NeitherMetricsControllerReadsStoredForecastsOrBlackoutDaysItself</p>
+
+<pre><code>A controller keeps one gathering copy while the port exists beside it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>A maintainer opens the two metrics controllers to add the unit metrics controller
+</code></pre>
+
+<pre><code>Both gather Feature forecasts through the Feature forecast context port
+</code></pre>
+
+<pre><code>The forecasts of a Feature list come from one place the new controller can call
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs</p>
+
+<p>EveryMetricsControllerGathersFeatureForecastsThroughTheFeatureForecastContext</p>
+
+<pre><code>A controller drops its own gathering but never calls the port, so a Feature list loses its forecasts
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>A reader opens the Features in progress of a leaf unit, one of which has no stored forecast rows
+</code></pre>
+
+<pre><code>All three Features hold a forecast, including the one with nothing stored, and only that leaf unit is named
+</code></pre>
+
+<pre><code>The leaf unit&#x27;s Feature rows show the same forecast dates and unit name as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/FeatureForecastContextReaderTest.cs</p>
+
+<p>GatherTheForecastsBlackoutDaysAndUnitNames_ForTheFeaturesInProgressOfALeafUnit</p>
+
+<pre><code>A Feature without stored rows is dropped from the forecasts, or every leaf unit of the instance is named
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P7</p>
+
+<pre><code>Any of the four lists asks for none, some or up to thirty Features, some or all without stored rows, with forecasts ending up to 400 days ahead, on seeds 1 to 60 each
+</code></pre>
+
+<pre><code>Forecasts keyed by exactly the asked Feature ids, the effective blackout days for today at UTC midnight through the latest forecast end read once, and the names of the leaf units holding the asked work read once
+</code></pre>
+
+<pre><code>Whichever Features a Feature list shows, every row carries its forecast, blackout days and unit names as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/FeatureForecastContextReaderTest.cs</p>
+
+<p>HoldAForecastForEveryAskedFeature_AndTheBlackoutDaysFromTodayThroughTheLatestForecastEnd_ForEveryList</p>
+
+<pre><code>A Feature without stored rows or the empty list is handled differently, or the window start is the instant instead of UTC midnight
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
