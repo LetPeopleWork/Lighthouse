@@ -1279,7 +1279,7 @@
 "C": 1,
 "D": 7,
 "E": 10,
-"F": 965,
+"F": 978,
 "K": 7,
 "L": 9,
 "N": 54,
@@ -4451,12 +4451,12 @@
 ]
 },
 "public_oracle": {
-"expected": "F882",
-"falsifier": "F883",
+"expected": "F967",
+"falsifier": "F968",
 "promises": [
 "P9"
 ],
-"stimulus": "F881"
+"stimulus": "F966"
 },
 "records": {
 "agreement": [
@@ -4476,7 +4476,9 @@
 }
 ],
 "decisions": [
-"F886"
+"F886",
+"F969",
+"F970"
 ],
 "impact": [
 {
@@ -4495,19 +4497,19 @@
 "decision": "Changed",
 "kind": "application service",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListService.cs:1",
-"reason": "F889"
+"reason": "F975"
 },
 {
 "decision": "Changed",
 "kind": "read port",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureListReader.cs:1",
-"reason": "F890"
+"reason": "F976"
 },
 {
 "decision": "Changed",
 "kind": "persistence adapter",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1",
-"reason": "F891"
+"reason": "F977"
 },
 {
 "decision": "Changed",
@@ -4544,6 +4546,12 @@
 "kind": "react component",
 "locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitFeatureList.tsx:31",
 "reason": "F897"
+},
+{
+"decision": "Changed",
+"kind": "application collaborator",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListOwners.cs:6",
+"reason": "F978"
 }
 ],
 "laws": [
@@ -4593,19 +4601,19 @@
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListService.cs:1",
-"reason": "F889",
+"reason": "F971",
 "symbol": "FeatureListService"
 },
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureListReader.cs:1",
-"reason": "F890",
+"reason": "F972",
 "symbol": "IFeatureListReader"
 },
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1",
-"reason": "F891",
+"reason": "F973",
 "symbol": "FeatureRepository"
 },
 {
@@ -4643,6 +4651,12 @@
 "locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitFeatureList.tsx:31",
 "reason": "F897",
 "symbol": "UpperUnitFeatureList"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListOwners.cs:6",
+"reason": "F974",
+"symbol": "FeatureListOwners"
 }
 ]
 },
@@ -4693,6 +4707,10 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitFeatureList.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListOwners.cs"
 }
 ],
 "verification": [
@@ -5530,18 +5548,12 @@
 "F879": "See which items have no parent: each unit page counts its items that have no parent on the next level up",
 "F88": "Blend is commutative, associative and idempotent, and NothingLeft is its identity",
 "F880": "Paradigm object_oriented, ports and adapters (CLAUDE.md, ARCHITECTURE.md). Owners and carriers: OrganisationStructure (OrganisationSetup domain aggregate) owns the level list, ids, order and count; LevelPosition (OrganisationSetup Contracts value object: leaf, place two, higher) is the one comparer of positions; LevelAllowance carries the licence answer into the aggregate; LevelAddOutcome and LevelWriteOutcome are the result types (no exceptions for domain outcomes); LevelIntroduced (OrganisationSetup Contracts) is the event; CompletionOutlook (Forecasting Contracts, published language, closed choice NothingLeft | Forecast rows | NoForecast reasons) owns the date rule; ItemProgress (Work Items domain, done and total) owns progress; ItemsWithoutParent is decided by Feature against the references held on the next level up. No new per-process state.",
-"F881": "On the in-process SQLite harness with Epics on level 2 and Changes on level 3: the Epic unit holds 5 Epics, 2 of them with a parent Change held by the level-3 unit, 1 with a parent reference held by nobody, 1 with a parent held two levels up only, 1 with no parent; read the Epic unit's Feature list and the level-3 unit's Feature list through the list service",
-"F882": "The Epic unit's answer lists all 5 Epics and carries withoutParent 3; the level-3 unit, which has no level above, carries no count; on the unit page the note reads 3 Epics have no parent on the next level up in the organization's terms, shows nothing while the list loads, and one line with a Retry when it cannot load",
-"F883": "The count is 2 or 5 or 0, an Epic without a parent is missing from the list, the top-level unit shows a count, a parent on another level counts as a parent, the note shows 0 while loading, or the failure shows no Retry",
 "F884": "L1 stubs, one refactor(levels) commit before the oracle RED: FeatureListDto.WithoutParent (int, null when unknown) answered null, IFeatureList.withoutParent optional in the zod model, and Feature.HasParentIn(references) answering true, so the oracle RED is the semantic count and not a missing member. Follow-up it eases: S5 fills the count from the references held on the next level up. Per file: FeatureListDto.cs, FeatureListRead.cs, FeatureList.ts one type each, not-applicable; Feature.cs holds one type, not-applicable; ItemsWithoutParentNote.tsx is new.",
 "F885": "The Feature list answer, its rows and the held-elsewhere note as today",
 "F886": "Count rule: an item has a parent when its parent reference is non-empty and an item held by a unit on the level directly above the item's unit holds that reference. The level above is asked of StructureRead.LevelAbove (positions, no level id; none for the top level, then no count and no note). The count covers the readable items of the unit and hides none of them from the list. It rides the Feature list answer as withoutParent, so the note shares the list's loading and failure look: nothing while loading, never 0, one line with a Retry when the list cannot load. Levels 3 and above read the tracker's own parent and a unit keeps its own override as the refresh already does; levels 1 and 2 keep today's connection defaults. Nothing of the connection mapping changes: its per-level parent-source default is outside this slice.",
 "F887": "Gains withoutParent beside heldElsewhere: the count of the unit's readable items with no parent on the next level up, absent when the unit has no level above",
 "F888": "Carries the count from the service to the rows builder",
-"F889": "Asks the structure for the level above the unit and the reader for the references held there, counts through Feature.HasParentIn",
 "F89": "outlooks of all three states over 1 to 3 items and Teams",
-"F890": "Gains the references among the given ones that an item on a given level holds, read without tracking",
-"F891": "Implements the new held-on-level read next to ParentsOf",
 "F892": "Copies the count into the answer",
 "F893": "Owns the decision about its own data: HasParentIn(references) is true when its parent reference is non-empty and among the references held on the next level up",
 "F894": "Gains LevelAbove(LevelId), answered through LevelPosition and nothing when the level is the top; NotMigrated answers for the legacy two-level world",
@@ -5624,7 +5636,20 @@
 "F963": "Add a third level without Premium",
 "F964": "It is refused naming Premium and nothing changes",
 "F965": "The free tier keeps two levels",
+"F966": "On the in-process SQLite harness with four levels, Epics on level 2, Changes on level 3 and Capabilities on level 4: the Checkout Initiative holds 5 Epics (2 under the Change Portal, 1 under a reference nobody holds, 1 under the Capability Growth only, 1 with no parent); the Digital Program holds the Changes Portal, under Growth, and Archive with no parent; Growth sits on the top level. Read each unit's Feature list through the list service",
+"F967": "The Initiative lists all 5 Epics with withoutParent 3 (nobody holds one reference, the Growth one is two levels up, one has none); the Program lists its 2 Changes with withoutParent 1 (Archive); the top-level unit carries no count; on the unit page the note reads the count in the organization's terms, shows nothing while the list loads, and one line with a Retry when it cannot load",
+"F968": "A count other than 3, 1 and none; an Epic missing from the list; the top-level unit shows a count; a parent held two levels up counts as a parent; the Program is counted against the level of the Initiatives instead of its own level above; the note shows 0 while loading or the failure has no Retry",
+"F969": "Placement: the level above is decided in the service layer, never in persistence. FeatureListOwners.LevelAboveUnit(upperUnitId) reads the unit's level and asks StructureRead.LevelAbove (positions, none at the top); FeatureListService passes that level to IFeatureListReader.ReferencesHeldOn(level, references). The adapter reads no structure. Cost: one structure read per Feature list read of an upper unit, a handful of level rows through a scoped query, not cached and not measured; accepted.",
 "F97": "Never nothing left while a Work Item beneath remains; an open level-2 item without Work Items and without default size has no forecast; an open upper item without children has no forecast",
+"F970": "Rights: the count is of the unit's own readable items against every item held on the level above, by design. A parent exists whatever the reader may see of it, so an item whose parent sits in a unit the reader cannot read has a parent and is not counted. The count discloses only a number of the reader's own items; it names no holder and no parent. No readability filter belongs in ReferencesHeldOn.",
+"F971": "Asks FeatureListOwners for the level above the unit and the reader for the references held there, counts through Feature.HasParentIn; its constructor stays at its present parameters",
+"F972": "Gains the references among the given ones that an item held by a unit on the given level holds; it takes the level, never a unit, and reads no structure",
+"F973": "Implements ReferencesHeldOn(level, references) as one query over Features and their holders next to ParentsOf; it takes no structure query in its constructor",
+"F974": "The named collaborator that already answers questions about the owning unit; it gains LevelAboveUnit(upperUnitId) from the unit read and StructureRead.LevelAbove, so FeatureListService gains no constructor parameter",
+"F975": "Asks FeatureListOwners for the level above the unit and the reader for the references held there, counts through Feature.HasParentIn",
+"F976": "Gains ReferencesHeldOn(level, references); the unit-taking variant the first craft added is removed",
+"F977": "Implements ReferencesHeldOn(level, references); the optional IOrganisationStructureQuery in its constructor goes",
+"F978": "Gains IOrganisationStructureQuery and LevelAboveUnit; its callers (FeatureListService) are unchanged in shape",
 "F98": "items of each row of the counts-as table",
 "F99": "kind of the outlook against the item's remaining Work Items"
 },

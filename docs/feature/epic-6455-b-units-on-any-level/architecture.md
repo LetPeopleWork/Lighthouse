@@ -5757,6 +5757,12 @@ Extend
 
 None.
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/FeatureListOwners\.cs
+
+Extend
+
+None.
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/ItemsWithoutParentTest\.cs
 
 #### Verification
@@ -5777,15 +5783,15 @@ None.
 #### Public oracle
 
 ```text
-On the in-process SQLite harness with Epics on level 2 and Changes on level 3: the Epic unit holds 5 Epics, 2 of them with a parent Change held by the level-3 unit, 1 with a parent reference held by nobody, 1 with a parent held two levels up only, 1 with no parent; read the Epic unit's Feature list and the level-3 unit's Feature list through the list service
+On the in-process SQLite harness with four levels, Epics on level 2, Changes on level 3 and Capabilities on level 4: the Checkout Initiative holds 5 Epics (2 under the Change Portal, 1 under a reference nobody holds, 1 under the Capability Growth only, 1 with no parent); the Digital Program holds the Changes Portal, under Growth, and Archive with no parent; Growth sits on the top level. Read each unit's Feature list through the list service
 ```
 
 ```text
-The Epic unit's answer lists all 5 Epics and carries withoutParent 3; the level-3 unit, which has no level above, carries no count; on the unit page the note reads 3 Epics have no parent on the next level up in the organization's terms, shows nothing while the list loads, and one line with a Retry when it cannot load
+The Initiative lists all 5 Epics with withoutParent 3 (nobody holds one reference, the Growth one is two levels up, one has none); the Program lists its 2 Changes with withoutParent 1 (Archive); the top-level unit carries no count; on the unit page the note reads the count in the organization's terms, shows nothing while the list loads, and one line with a Retry when it cannot load
 ```
 
 ```text
-The count is 2 or 5 or 0, an Epic without a parent is missing from the list, the top-level unit shows a count, a parent on another level counts as a parent, the note shows 0 while loading, or the failure shows no Retry
+A count other than 3, 1 and none; an Epic missing from the list; the top-level unit shows a count; a parent held two levels up counts as a parent; the Program is counted against the level of the Initiatives instead of its own level above; the note shows 0 while loading or the failure has no Retry
 ```
 
 ##### Promises
@@ -5817,6 +5823,14 @@ pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/ItemsHeldElsewhe
 
 ```text
 Count rule: an item has a parent when its parent reference is non-empty and an item held by a unit on the level directly above the item's unit holds that reference. The level above is asked of StructureRead.LevelAbove (positions, no level id; none for the top level, then no count and no note). The count covers the readable items of the unit and hides none of them from the list. It rides the Feature list answer as withoutParent, so the note shares the list's loading and failure look: nothing while loading, never 0, one line with a Retry when the list cannot load. Levels 3 and above read the tracker's own parent and a unit keeps its own override as the refresh already does; levels 1 and 2 keep today's connection defaults. Nothing of the connection mapping changes: its per-level parent-source default is outside this slice.
+```
+
+```text
+Placement: the level above is decided in the service layer, never in persistence. FeatureListOwners.LevelAboveUnit(upperUnitId) reads the unit's level and asks StructureRead.LevelAbove (positions, none at the top); FeatureListService passes that level to IFeatureListReader.ReferencesHeldOn(level, references). The adapter reads no structure. Cost: one structure read per Feature list read of an upper unit, a handful of level rows through a scoped query, not cached and not measured; accepted.
+```
+
+```text
+Rights: the count is of the unit's own readable items against every item held on the level above, by design. A parent exists whatever the reader may see of it, so an item whose parent sits in a unit the reader cannot read has a parent and is not counted. The count discloses only a number of the reader's own items; it names no holder and no parent. No readability filter belongs in ReferencesHeldOn.
 ```
 
 ##### Constraints
@@ -5852,7 +5866,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/FeatureListS
 Extend
 
 ```text
-Asks the structure for the level above the unit and the reader for the references held there, counts through Feature.HasParentIn
+Asks FeatureListOwners for the level above the unit and the reader for the references held there, counts through Feature.HasParentIn; its constructor stays at its present parameters
 ```
 
 IFeatureListReader
@@ -5862,7 +5876,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IF
 Extend
 
 ```text
-Gains the references among the given ones that an item on a given level holds, read without tracking
+Gains the references among the given ones that an item held by a unit on the given level holds; it takes the level, never a unit, and reads no structure
 ```
 
 FeatureRepository
@@ -5872,7 +5886,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories
 Extend
 
 ```text
-Implements the new held-on-level read next to ParentsOf
+Implements ReferencesHeldOn(level, references) as one query over Features and their holders next to ParentsOf; it takes no structure query in its constructor
 ```
 
 FeatureListRows
@@ -5935,6 +5949,16 @@ Extend
 Mounts the note beside ItemsHeldElsewhereNote and passes the list's look and refetch
 ```
 
+FeatureListOwners
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/FeatureListOwners\.cs\:6
+
+Extend
+
+```text
+The named collaborator that already answers questions about the owning unit; it gains LevelAboveUnit(upperUnitId) from the unit read and StructureRead.LevelAbove, so FeatureListService gains no constructor parameter
+```
+
 ##### Impact
 
 wire dto
@@ -5964,7 +5988,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/FeatureListS
 Changed
 
 ```text
-Asks the structure for the level above the unit and the reader for the references held there, counts through Feature.HasParentIn
+Asks FeatureListOwners for the level above the unit and the reader for the references held there, counts through Feature.HasParentIn
 ```
 
 read port
@@ -5974,7 +5998,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IF
 Changed
 
 ```text
-Gains the references among the given ones that an item on a given level holds, read without tracking
+Gains ReferencesHeldOn(level, references); the unit-taking variant the first craft added is removed
 ```
 
 persistence adapter
@@ -5984,7 +6008,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories
 Changed
 
 ```text
-Implements the new held-on-level read next to ParentsOf
+Implements ReferencesHeldOn(level, references); the optional IOrganisationStructureQuery in its constructor goes
 ```
 
 list builder
@@ -6045,6 +6069,16 @@ Changed
 
 ```text
 Mounts the note beside ItemsHeldElsewhereNote and passes the list's look and refetch
+```
+
+application collaborator
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/FeatureListOwners\.cs\:6
+
+Changed
+
+```text
+Gains IOrganisationStructureQuery and LevelAboveUnit; its callers (FeatureListService) are unchanged in shape
 ```
 
 ##### Agreement
