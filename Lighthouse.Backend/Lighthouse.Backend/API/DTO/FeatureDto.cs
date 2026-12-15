@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.API.DTO
         /// report different ages for the same Feature over the same range.
         /// </param>
 #pragma warning disable S107 // Bug #5567: the instance calendar has to arrive with the item, taking this one past the threshold. Grouping the projection flags into a record would hide which ones the aging surfaces depend on.
-        public FeatureDto(Feature feature, ItemForecast forecast, ILighthouseClock clock, IReadOnlyList<BlackoutPeriod> blackoutPeriods, bool isBlocked, DateTime? blockedSince, UnitNames unitNames, ISet<int>? readablePortfolioIds = null, IReadOnlyList<NamedCycleTimeValue>? namedCycleTimes = null, DateTime? asOf = null, StateAsOf? stateAsOf = null, UpperItemFacts? upperItem = null)
+        public FeatureDto(Feature feature, ItemForecast forecast, ILighthouseClock clock, IReadOnlyList<BlackoutPeriod> blackoutPeriods, bool isBlocked, DateTime? blockedSince, UnitNames unitNames, ISet<int>? readableUpperUnitIds = null, IReadOnlyList<NamedCycleTimeValue>? namedCycleTimes = null, DateTime? asOf = null, StateAsOf? stateAsOf = null, UpperItemFacts? upperItem = null)
 #pragma warning restore S107
             : base(feature, clock, isBlocked, namedCycleTimes ?? [], blockedSince, asOf, stateAsOf)
         {
@@ -37,12 +37,12 @@ namespace Lighthouse.Backend.API.DTO
             // A feature a contributing team cannot be forecast for reports no dates at all rather than
             // dates built from the teams that could be forecast - a partial forecast reads as a whole one.
             var outlook = upperItem?.Outlook ?? ItemOutlook.Of(feature, forecast);
-            var teamsWithoutForecast = ItemOutlook.LeafUnitsWithoutForecastIn(outlook);
-            TeamsWithoutForecast.AddRange(unitNames.NamesOf(teamsWithoutForecast));
+            var leafUnitsWithoutForecast = ItemOutlook.LeafUnitsWithoutForecastIn(outlook);
+            TeamsWithoutForecast.AddRange(unitNames.NamesOf(leafUnitsWithoutForecast));
             OutlookReasons.AddRange(OutlookReasonDto.Of(outlook, unitNames));
 
             var dates = upperItem is null ? forecast.Completion() : upperItem.Dates;
-            if (teamsWithoutForecast.Count == 0 && dates is not null)
+            if (leafUnitsWithoutForecast.Count == 0 && dates is not null)
             {
                 Forecasts.AddRange(dates.CreateForecastDtos(clock.Today, blackoutPeriods, TheUsualPercentiles));
             }
@@ -71,14 +71,14 @@ namespace Lighthouse.Backend.API.DTO
                 TotalWork[work.TeamId] += work.TotalWorkItems;
             }
 
-            foreach (var project in feature.Portfolios)
+            foreach (var upperUnit in feature.Portfolios)
             {
-                if (readablePortfolioIds is not null && !readablePortfolioIds.Contains(project.Id))
+                if (readableUpperUnitIds is not null && !readableUpperUnitIds.Contains(upperUnit.Id))
                 {
                     continue;
                 }
 
-                Projects.Add(new EntityReferenceDto(project.Id, project.Name));
+                Projects.Add(new EntityReferenceDto(upperUnit.Id, upperUnit.Name));
             }
         }
         

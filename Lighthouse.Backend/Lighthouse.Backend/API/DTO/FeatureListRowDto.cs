@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.API.DTO
             IReadOnlyList<BlackoutPeriod> blackoutPeriods,
             bool isBlocked,
             UnitNames unitNames,
-            ISet<int> readablePortfolioIds,
+            ISet<int> readableUpperUnitIds,
             UpperItemFacts? upperItem = null)
             : base(feature, clock, isBlocked, [], null)
         {
@@ -37,12 +37,12 @@ namespace Lighthouse.Backend.API.DTO
             ProgressTotal = upperItem?.ProgressTotal ?? feature.WorkItemsTotal;
 
             var outlook = upperItem?.Outlook ?? ItemOutlook.Of(feature, forecast);
-            var teamsWithoutForecast = ItemOutlook.LeafUnitsWithoutForecastIn(outlook);
-            TeamsWithoutForecast.AddRange(unitNames.NamesOf(teamsWithoutForecast));
+            var leafUnitsWithoutForecast = ItemOutlook.LeafUnitsWithoutForecastIn(outlook);
+            TeamsWithoutForecast.AddRange(unitNames.NamesOf(leafUnitsWithoutForecast));
             OutlookReasons.AddRange(OutlookReasonDto.Of(outlook, unitNames));
 
             var dates = upperItem is null ? forecast.Completion() : upperItem.Dates;
-            if (teamsWithoutForecast.Count == 0 && dates is not null)
+            if (leafUnitsWithoutForecast.Count == 0 && dates is not null)
             {
                 Forecasts.AddRange(dates.CreateForecastDtos(clock.Today, blackoutPeriods, TheUsualPercentiles));
             }
@@ -61,8 +61,8 @@ namespace Lighthouse.Backend.API.DTO
             }
 
             Projects.AddRange(feature.Portfolios
-                .Where(portfolio => readablePortfolioIds.Contains(portfolio.Id))
-                .Select(portfolio => new EntityReferenceDto(portfolio.Id, portfolio.Name)));
+                .Where(upperUnit => readableUpperUnitIds.Contains(upperUnit.Id))
+                .Select(upperUnit => new EntityReferenceDto(upperUnit.Id, upperUnit.Name)));
         }
 
         public bool IsUsingDefaultFeatureSize { get; }

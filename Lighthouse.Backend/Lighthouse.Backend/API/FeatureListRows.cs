@@ -39,11 +39,11 @@ namespace Lighthouse.Backend.API
                 forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
 
             var upperFacts = await FactsOfTheUpperItems(read.Features);
-            var teamIds = Feature.LeafUnitIdsOf(read.Features)
+            var leafUnitIds = Feature.LeafUnitIdsOf(read.Features)
                 .Concat(upperFacts.Values.SelectMany(facts => ItemOutlook.LeafUnitsWithoutForecastIn(facts.Outlook)))
                 .Distinct()
                 .ToList();
-            var unitNames = unitReader.NamesOf(teamIds);
+            var unitNames = unitReader.NamesOf(leafUnitIds);
 
             return [.. read.Features.Select(feature => ARow(feature, forecasts[feature.Id], blackoutPeriods, unitNames, read, upperFacts.GetValueOrDefault(feature.Id)))];
         }
@@ -65,7 +65,7 @@ namespace Lighthouse.Backend.API
 
         private FeatureListRowDto ARow(Feature feature, ItemForecast forecast, IReadOnlyList<BlackoutPeriod> blackoutPeriods, UnitNames unitNames, FeatureListRead read, UpperItemFacts? upperItem)
         {
-            var isBlocked = feature.Portfolios.Any(portfolio => blockedItemService.IsBlocked(feature, portfolio));
+            var isBlocked = feature.Portfolios.Any(upperUnit => blockedItemService.IsBlocked(feature, upperUnit));
             var verdict = read.Verdicts[feature.Id];
 
             var row = new FeatureListRowDto(feature, forecast, clock, blackoutPeriods, isBlocked, unitNames, read.ReadablePortfolioIds, upperItem)
