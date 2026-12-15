@@ -11,14 +11,14 @@ import {
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import CreateWizardShell from "./CreateWizardShell";
 
-interface CreatePortfolioWizardProps {
+interface CreateUpperUnitWizardProps {
 	getConnections: () => Promise<IWorkTrackingSystemConnection[]>;
 	validatePortfolioSettings: (settings: IPortfolioSettings) => Promise<boolean>;
 	savePortfolioSettings: (settings: IPortfolioSettings) => Promise<void>;
 	onCancel: () => void;
 }
 
-const CreatePortfolioWizard: React.FC<CreatePortfolioWizardProps> = ({
+const CreateUpperUnitWizard: React.FC<CreateUpperUnitWizardProps> = ({
 	getConnections,
 	validatePortfolioSettings,
 	savePortfolioSettings,
@@ -122,4 +122,4 @@ const CreatePortfolioWizard: React.FC<CreatePortfolioWizardProps> = ({
 	);
 };
 
-export default CreatePortfolioWizard;
+export default CreateUpperUnitWizard;

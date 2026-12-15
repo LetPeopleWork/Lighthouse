@@ -9,7 +9,7 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IWizardService } from "../../../services/Api/WizardService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
-import CreatePortfolioWizard from "./CreatePortfolioWizard";
+import CreateUpperUnitWizard from "./CreateUpperUnitWizard";
 import CreateTeamWizard from "./CreateTeamWizard";
 
 const NO_BOARDS_FOR_THIS_SIGN_IN =
@@ -54,7 +54,7 @@ const theCreateFlow = (flow: CreateFlow, authenticationMethodKey: string) => {
 			onCancel={vi.fn()}
 		/>
 	) : (
-		<CreatePortfolioWizard
+		<CreateUpperUnitWizard
 			getConnections={getConnections}
 			validatePortfolioSettings={vi.fn().mockResolvedValue(true)}
 			savePortfolioSettings={vi.fn().mockResolvedValue(undefined)}

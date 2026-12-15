@@ -8,7 +8,7 @@ import {
 	createMockSuggestionService,
 } from "../../../tests/MockApiServiceProvider";
 import { createMockProjectSettings } from "../../../tests/TestDataProvider";
-import ModifyProjectSettings from "./ModifyProjectSettings";
+import ModifyUpperUnitSettings from "./ModifyUpperUnitSettings";
 
 vi.mock("../BaseSettings/GeneralSettingsComponent", () => ({
 	default: () => <div>GeneralSettingsComponent</div>,
@@ -88,7 +88,7 @@ const thePortfolioSettingsOpen = async (
 	};
 
 	await renderWithTerms(
-		<ModifyProjectSettings
+		<ModifyUpperUnitSettings
 			title="Edit Portfolio"
 			getWorkTrackingSystems={vi.fn().mockResolvedValue([])}
 			getProjectSettings={vi

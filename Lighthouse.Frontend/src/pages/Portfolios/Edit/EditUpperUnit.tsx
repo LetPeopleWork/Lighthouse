@@ -3,8 +3,8 @@ import type React from "react";
 import { useContext } from "react";
 import { Link as RouterLink, useNavigate, useParams } from "react-router";
 import { LICENSE_CHECK_FAILED_MESSAGE } from "../../../components/App/License/licenseCheckCopy";
-import CreatePortfolioWizard from "../../../components/Common/CreateWizards/CreatePortfolioWizard";
-import ModifyProjectSettings from "../../../components/Common/ProjectSettings/ModifyProjectSettings";
+import CreateUpperUnitWizard from "../../../components/Common/CreateWizards/CreateUpperUnitWizard";
+import ModifyUpperUnitSettings from "../../../components/Common/ProjectSettings/ModifyUpperUnitSettings";
 import SnackbarErrorHandler from "../../../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { useRefreshPermissions } from "../../../hooks/useRbac";
@@ -154,7 +154,7 @@ const EditUpperUnitOnItsLevel: React.FC<{
 					<Typography variant="h4" sx={{ mb: 2 }}>
 						{pageTitle}
 					</Typography>
-					<CreatePortfolioWizard
+					<CreateUpperUnitWizard
 						getConnections={getConnections}
 						validatePortfolioSettings={validateProjectSettings}
 						savePortfolioSettings={wizardSavePortfolioSettings}
@@ -167,7 +167,7 @@ const EditUpperUnitOnItsLevel: React.FC<{
 
 	return (
 		<SnackbarErrorHandler>
-			<ModifyProjectSettings
+			<ModifyUpperUnitSettings
 				title={pageTitle}
 				getProjectSettings={getPortfolioSettings}
 				getWorkTrackingSystems={getWorkTrackingSystems}
@@ -187,7 +187,7 @@ const EditUpperUnitOnItsLevel: React.FC<{
 };
 
 /** An address that names no level above the Teams finds no upper unit to create or change. */
-const EditPortfolio: React.FC = () => {
+const EditUpperUnit: React.FC = () => {
 	const { level } = useParams<{ level?: string }>();
 	const unitLevel = upperLevelOfAddress(level);
 	if (unitLevel === undefined) {
@@ -201,4 +201,4 @@ const EditPortfolio: React.FC = () => {
 	return <EditUpperUnitOnItsLevel unitLevel={unitLevel} />;
 };
 
-export default EditPortfolio;
+export default EditUpperUnit;

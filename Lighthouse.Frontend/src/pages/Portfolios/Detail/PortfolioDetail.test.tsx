@@ -90,7 +90,7 @@ vi.mock("../../../components/Common/ActionButton/ActionButton", () => ({
 // The stand-in loads connections the way the real form does and shows which one it selected, or that
 // the load was refused.
 vi.mock(
-	"../../../components/Common/ProjectSettings/ModifyProjectSettings",
+	"../../../components/Common/ProjectSettings/ModifyUpperUnitSettings",
 	async () => {
 		const { useEffect, useState } = await import("react");
 		return {

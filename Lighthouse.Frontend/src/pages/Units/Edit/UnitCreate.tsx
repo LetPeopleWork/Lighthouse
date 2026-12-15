@@ -8,7 +8,7 @@ import {
 } from "../../../models/Units/unitAddress";
 
 const EditTeam = lazy(() => import("../../Teams/Edit/EditTeam"));
-const EditPortfolio = lazy(() => import("../../Portfolios/Edit/EditPortfolio"));
+const EditUpperUnit = lazy(() => import("../../Portfolios/Edit/EditUpperUnit"));
 
 /** The page that creates a unit of the level in the address. */
 const UnitCreate: React.FC = () => {
@@ -21,7 +21,7 @@ const UnitCreate: React.FC = () => {
 	}
 
 	if (levelInAddress !== undefined && isUpperLevel(levelInAddress)) {
-		return <EditPortfolio />;
+		return <EditUpperUnit />;
 	}
 
 	return <Navigate to="/" replace />;

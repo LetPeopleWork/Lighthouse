@@ -17,7 +17,7 @@ const DEMO_TEAM_NAME = "Team Zenith";
 // differed in which owner they navigated to, so each cost a full demo re-seed to
 // re-prove a component that was already proven. They now sit a layer down:
 //   - portfolio read path -> PortfolioTimeInStateReadApiIntegrationTest.cs
-//   - portfolio opt-in seed of 14 -> ModifyProjectSettings.test.tsx
+//   - portfolio opt-in seed of 14 -> ModifyUpperUnitSettings.test.tsx
 //     ("seeds the revealed field with the portfolio default of 14 on opt-in")
 
 test("flow coach sees how long each in-progress item has been in its current state", async ({

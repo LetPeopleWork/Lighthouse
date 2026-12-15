@@ -9,7 +9,7 @@ import type { ITeamSettings } from "../models/Team/TeamSettings";
 import { WorkTrackingSystemConnection } from "../models/WorkTracking/WorkTrackingSystemConnection";
 import OverviewDashboard from "../pages/Overview/OverviewDashboard";
 import UpperUnitDetail from "../pages/Portfolios/Detail/UpperUnitDetail";
-import EditPortfolio from "../pages/Portfolios/Edit/EditPortfolio";
+import EditUpperUnit from "../pages/Portfolios/Edit/EditUpperUnit";
 import LeafUnitDetail from "../pages/Teams/Detail/LeafUnitDetail";
 import EditTeam from "../pages/Teams/Edit/EditTeam";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
@@ -54,14 +54,14 @@ vi.mock("../components/Common/CreateWizards/CreateTeamWizard", () => ({
 	},
 }));
 
-vi.mock("../components/Common/ProjectSettings/ModifyProjectSettings", () => ({
+vi.mock("../components/Common/ProjectSettings/ModifyUpperUnitSettings", () => ({
 	default: (props: { saveProjectSettings: SaveSettings<unknown> }) => {
 		held.savePortfolio = props.saveProjectSettings;
 		return <div>Portfolio settings form</div>;
 	},
 }));
 
-vi.mock("../components/Common/CreateWizards/CreatePortfolioWizard", () => ({
+vi.mock("../components/Common/CreateWizards/CreateUpperUnitWizard", () => ({
 	default: (props: { savePortfolioSettings: SaveSettings<unknown> }) => {
 		held.savePortfolio = props.savePortfolioSettings;
 		return <div>Create Portfolio wizard</div>;
@@ -245,11 +245,11 @@ class OwnChangeScenario {
 								/>
 								<Route
 									path="/levels/:level/units/new"
-									element={<EditPortfolio />}
+									element={<EditUpperUnit />}
 								/>
 								<Route
 									path="/levels/:level/units/:unit/settings"
-									element={<EditPortfolio />}
+									element={<EditUpperUnit />}
 								/>
 								<Route
 									path="/levels/:level/units/:unit/:tab"

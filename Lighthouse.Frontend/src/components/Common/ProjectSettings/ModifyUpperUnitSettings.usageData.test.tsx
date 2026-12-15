@@ -13,7 +13,7 @@ import {
 import { pastTheAutosaveDelay } from "../../../tests/pastTheAutosaveDelay";
 import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
 import { createMockProjectSettings } from "../../../tests/TestDataProvider";
-import ModifyProjectSettings from "./ModifyProjectSettings";
+import ModifyUpperUnitSettings from "./ModifyUpperUnitSettings";
 
 const { reportUsage } = vi.hoisted(() => ({ reportUsage: vi.fn() }));
 
@@ -100,7 +100,7 @@ describe("Switching default Feature sizing off is counted once, when the save is
 					portfolioService,
 				})}
 			>
-				<ModifyProjectSettings
+				<ModifyUpperUnitSettings
 					title="Modify Project Settings"
 					getWorkTrackingSystems={() => Promise.resolve([jira])}
 					getProjectSettings={() =>

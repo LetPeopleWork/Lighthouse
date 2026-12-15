@@ -11,7 +11,7 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
 import { getWizardsForSystem } from "../../DataRetrievalWizards";
-import CreatePortfolioWizard from "./CreatePortfolioWizard";
+import CreateUpperUnitWizard from "./CreateUpperUnitWizard";
 
 const COULD_NOT_CHECK =
 	"Couldn't check your license. Reload the page to try again.";
@@ -108,7 +108,7 @@ const anAdminReachesTheLastStep = async (): Promise<HTMLElement> => {
 						})}
 					>
 						<TerminologyProvider>
-							<CreatePortfolioWizard
+							<CreateUpperUnitWizard
 								getConnections={vi.fn().mockResolvedValue([connection])}
 								validatePortfolioSettings={vi.fn().mockResolvedValue(true)}
 								savePortfolioSettings={vi.fn().mockResolvedValue(undefined)}

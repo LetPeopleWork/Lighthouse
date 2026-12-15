@@ -10,7 +10,7 @@ import SystemWideRulesNotice from "../../../components/Common/Authorization/Syst
 import DetailHeader from "../../../components/Common/DetailHeader/DetailHeader";
 import FeatureOwnerHeader from "../../../components/Common/FeatureOwnerHeader/FeatureOwnerHeader";
 import LoadingAnimation from "../../../components/Common/LoadingAnimation/LoadingAnimation";
-import ModifyProjectSettings from "../../../components/Common/ProjectSettings/ModifyProjectSettings";
+import ModifyUpperUnitSettings from "../../../components/Common/ProjectSettings/ModifyUpperUnitSettings";
 import PortfolioFeatureWipQuickSetting from "../../../components/Common/QuickSettings/PortfolioFeatureWipQuickSetting";
 import SleQuickSetting from "../../../components/Common/QuickSettings/SleQuickSetting";
 import SystemWipQuickSetting from "../../../components/Common/QuickSettings/SystemWipQuickSetting";
@@ -498,7 +498,7 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 									))}
 
 								{activeView === "settings" && portfolio && (
-									<ModifyProjectSettings
+									<ModifyUpperUnitSettings
 										title="Edit Portfolio"
 										getWorkTrackingSystems={() =>
 											workTrackingSystemService.getConnectionSummaries()

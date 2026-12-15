@@ -46,7 +46,7 @@ import PortfolioSizeNote from "./PortfolioSizeNote";
 import { portfolioAutoSaveBlockers } from "./portfolioAutoSaveBlockers";
 import { useDefaultFeatureSizingSavedReporter } from "./useDefaultFeatureSizingSavedReporter";
 
-interface ModifyProjectSettingsProps {
+interface ModifyUpperUnitSettingsProps {
 	title: string;
 	getWorkTrackingSystems: () => Promise<IWorkTrackingSystemConnection[]>;
 	getProjectSettings: () => Promise<IPortfolioSettings>;
@@ -64,7 +64,7 @@ interface ModifyProjectSettingsProps {
 	notSavedReason?: string;
 }
 
-const ModifyProjectSettings: React.FC<ModifyProjectSettingsProps> = ({
+const ModifyUpperUnitSettings: React.FC<ModifyUpperUnitSettingsProps> = ({
 	title,
 	getWorkTrackingSystems,
 	getProjectSettings,
@@ -407,4 +407,4 @@ const ModifyProjectSettings: React.FC<ModifyProjectSettingsProps> = ({
 	);
 };
 
-export default ModifyProjectSettings;
+export default ModifyUpperUnitSettings;

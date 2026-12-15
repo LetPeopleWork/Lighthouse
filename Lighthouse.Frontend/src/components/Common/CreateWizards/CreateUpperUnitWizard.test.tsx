@@ -22,7 +22,7 @@ import {
 } from "../../../tests/MockApiServiceProvider";
 // ---------- mock wizard registry ----------
 import { getWizardsForSystem } from "../../DataRetrievalWizards";
-import CreatePortfolioWizard from "./CreatePortfolioWizard";
+import CreateUpperUnitWizard from "./CreateUpperUnitWizard";
 
 vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 	useLicenseRestrictions: () => ({ status: "ready", canCreatePortfolio: true }),
@@ -248,7 +248,7 @@ const renderWizard = (options: RenderOptions = {}) => {
 			<MemoryRouter>
 				<ApiServiceContext.Provider value={mockApiServiceContext}>
 					<TerminologyProvider>
-						<CreatePortfolioWizard
+						<CreateUpperUnitWizard
 							getConnections={getConnections}
 							validatePortfolioSettings={validatePortfolioSettings}
 							savePortfolioSettings={savePortfolioSettings}
@@ -269,7 +269,7 @@ const renderWizard = (options: RenderOptions = {}) => {
 };
 
 // ---------- tests ----------
-describe("CreatePortfolioWizard", () => {
+describe("CreateUpperUnitWizard", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		mockGetWizardsForSystem.mockReturnValue([]);

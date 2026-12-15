@@ -14,7 +14,7 @@ vi.mock("../Portfolios/Detail/UpperUnitDetail", () => ({
 vi.mock("../Teams/Edit/EditTeam", () => ({
 	default: () => <div>create leaf unit</div>,
 }));
-vi.mock("../Portfolios/Edit/EditPortfolio", () => ({
+vi.mock("../Portfolios/Edit/EditUpperUnit", () => ({
 	default: () => <div>create upper unit</div>,
 }));
 

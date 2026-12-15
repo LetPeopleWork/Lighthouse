@@ -16,7 +16,7 @@ import {
 	createMockProjectSettings,
 	createMockTeamSettings,
 } from "../../../tests/TestDataProvider";
-import ModifyProjectSettings from "../ProjectSettings/ModifyProjectSettings";
+import ModifyUpperUnitSettings from "../ProjectSettings/ModifyUpperUnitSettings";
 import ModifyTeamSettings from "./ModifyTeamSettings";
 
 const { reportUsage } = vi.hoisted(() => ({ reportUsage: vi.fn() }));
@@ -161,7 +161,7 @@ const teamPage = (settings: Partial<IBaseSettings>) => (
 );
 
 const portfolioPage = (settings: Partial<IBaseSettings>) => (
-	<ModifyProjectSettings
+	<ModifyUpperUnitSettings
 		title="Portfolio"
 		getWorkTrackingSystems={async () => [jira]}
 		getProjectSettings={async () =>

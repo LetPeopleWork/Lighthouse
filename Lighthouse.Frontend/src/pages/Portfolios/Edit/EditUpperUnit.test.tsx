@@ -9,7 +9,7 @@ import {
 	type IApiServiceContext,
 } from "../../../services/Api/ApiServiceContext";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
-import EditPortfolio from "./EditPortfolio";
+import EditUpperUnit from "./EditUpperUnit";
 
 // Mock the router navigation
 const mockNavigate = vi.fn();
@@ -34,12 +34,12 @@ vi.mock("../../../hooks/useRbacGate", () => ({
 	useRbacGate: () => mockRbacGate,
 }));
 
-// Mock CreatePortfolioWizard
+// Mock CreateUpperUnitWizard
 vi.mock(
-	"../../../components/Common/CreateWizards/CreatePortfolioWizard",
+	"../../../components/Common/CreateWizards/CreateUpperUnitWizard",
 	() => ({
 		default: () => (
-			<div data-testid="create-portfolio-wizard">CreatePortfolioWizard</div>
+			<div data-testid="create-portfolio-wizard">CreateUpperUnitWizard</div>
 		),
 	}),
 );
@@ -53,7 +53,7 @@ const renderedForm = vi.hoisted(() => ({
 }));
 
 vi.mock(
-	"../../../components/Common/ProjectSettings/ModifyProjectSettings",
+	"../../../components/Common/ProjectSettings/ModifyUpperUnitSettings",
 	() => ({
 		default: (props: {
 			title: string;
@@ -62,7 +62,7 @@ vi.mock(
 			renderedForm.getProjectSettings = props.getProjectSettings;
 			lastFormTitle.value = props.title;
 			return (
-				<div data-testid="modify-project-settings">ModifyProjectSettings</div>
+				<div data-testid="modify-project-settings">ModifyUpperUnitSettings</div>
 			);
 		},
 	}),
@@ -110,7 +110,7 @@ vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 	useLicenseRestrictions: () => mockLicenseRestrictions,
 }));
 
-describe("EditPortfolio", () => {
+describe("EditUpperUnit", () => {
 	let mockPortfolioService: {
 		validatePortfolioSettings: MockedFunction<() => Promise<boolean>>;
 	};
@@ -138,7 +138,7 @@ describe("EditPortfolio", () => {
 		getTeams: MockedFunction<() => Promise<unknown[]>>;
 	};
 
-	const renderEditPortfolioWithContext = () => {
+	const renderEditUpperUnitWithContext = () => {
 		const mockApiServiceContext = {
 			portfolioService: mockPortfolioService,
 			unitService: mockUnitService,
@@ -151,7 +151,7 @@ describe("EditPortfolio", () => {
 		return renderWithQueryClient(
 			<BrowserRouter>
 				<ApiServiceContext.Provider value={mockApiServiceContext}>
-					<EditPortfolio />
+					<EditUpperUnit />
 				</ApiServiceContext.Provider>
 			</BrowserRouter>,
 		);
@@ -256,8 +256,8 @@ describe("EditPortfolio", () => {
 		mockTeamService.getTeams.mockResolvedValue([]);
 	});
 
-	it("renders CreatePortfolioWizard for new portfolio without cloneFrom", async () => {
-		renderEditPortfolioWithContext();
+	it("renders CreateUpperUnitWizard for new portfolio without cloneFrom", async () => {
+		renderEditUpperUnitWithContext();
 		await waitFor(() => {
 			expect(screen.getByTestId("create-portfolio-wizard")).toBeInTheDocument();
 		});
@@ -268,20 +268,20 @@ describe("EditPortfolio", () => {
 
 	it("titles a new unit and an edited unit with the word of the level in the address", async () => {
 		mockParams = { level: "3" };
-		const { unmount } = renderEditPortfolioWithContext();
+		const { unmount } = renderEditUpperUnitWithContext();
 		expect(await screen.findByText("Create Program")).toBeInTheDocument();
 		unmount();
 
 		mockParams = { level: "3", id: "42" };
-		renderEditPortfolioWithContext();
+		renderEditUpperUnitWithContext();
 		await waitFor(() => {
 			expect(lastFormTitle.value).toBe("Update Program");
 		});
 	});
 
-	it("renders ModifyProjectSettings for edit mode", async () => {
+	it("renders ModifyUpperUnitSettings for edit mode", async () => {
 		mockParams = { id: "42", level: "2" };
-		renderEditPortfolioWithContext();
+		renderEditUpperUnitWithContext();
 		await waitFor(() => {
 			expect(screen.getByTestId("modify-project-settings")).toBeInTheDocument();
 		});
@@ -290,10 +290,10 @@ describe("EditPortfolio", () => {
 		).not.toBeInTheDocument();
 	});
 
-	it("renders CreatePortfolioWizard when cloneFrom is not a number", async () => {
+	it("renders CreateUpperUnitWizard when cloneFrom is not a number", async () => {
 		globalThis.location.search = "?cloneFrom=abc";
 		mockGet.mockReturnValue("abc");
-		renderEditPortfolioWithContext();
+		renderEditUpperUnitWithContext();
 		await waitFor(() => {
 			expect(screen.getByTestId("create-portfolio-wizard")).toBeInTheDocument();
 		});
@@ -302,10 +302,10 @@ describe("EditPortfolio", () => {
 		).not.toBeInTheDocument();
 	});
 
-	it("renders ModifyProjectSettings when cloneFrom param is present", async () => {
+	it("renders ModifyUpperUnitSettings when cloneFrom param is present", async () => {
 		globalThis.location.search = "?cloneFrom=5";
 		mockGet.mockReturnValue("5");
-		renderEditPortfolioWithContext();
+		renderEditUpperUnitWithContext();
 		await waitFor(() => {
 			expect(screen.getByTestId("modify-project-settings")).toBeInTheDocument();
 		});
@@ -333,7 +333,7 @@ describe("EditPortfolio", () => {
 			mockParams = { id: "7", level: "2" };
 			mockUnitService.getUnitSettings.mockResolvedValue(sourceSettings);
 
-			renderEditPortfolioWithContext();
+			renderEditUpperUnitWithContext();
 			const loaded = await loadSettingsThroughForm();
 
 			expect(mockUnitService.getUnitSettings).toHaveBeenCalledWith(2, 7);
@@ -347,7 +347,7 @@ describe("EditPortfolio", () => {
 			);
 			mockUnitService.getUnitSettings.mockResolvedValue(sourceSettings);
 
-			renderEditPortfolioWithContext();
+			renderEditUpperUnitWithContext();
 			const loaded = await loadSettingsThroughForm();
 
 			expect(mockUnitService.getUnitSettings).toHaveBeenCalledWith(2, 5);
@@ -362,7 +362,7 @@ describe("EditPortfolio", () => {
 	describe("RBAC guard", () => {
 		it("renders no-access alert and hides wizard when user is not SystemAdmin", async () => {
 			mockRbacGate = { allowed: false, isLoading: false };
-			renderEditPortfolioWithContext();
+			renderEditUpperUnitWithContext();
 			await waitFor(() => {
 				expect(
 					screen.getByTestId("portfolio-edit-no-access-alert"),
@@ -380,7 +380,7 @@ describe("EditPortfolio", () => {
 
 		it("renders wizard form and hides alert when user is allowed", async () => {
 			mockRbacGate = { allowed: true, isLoading: false };
-			renderEditPortfolioWithContext();
+			renderEditUpperUnitWithContext();
 			await waitFor(() => {
 				expect(
 					screen.getByTestId("create-portfolio-wizard"),
@@ -393,7 +393,7 @@ describe("EditPortfolio", () => {
 
 		it("renders neither alert nor form while RBAC summary is loading", () => {
 			mockRbacGate = { allowed: false, isLoading: true };
-			renderEditPortfolioWithContext();
+			renderEditUpperUnitWithContext();
 			expect(
 				screen.queryByTestId("portfolio-edit-no-access-alert"),
 			).not.toBeInTheDocument();
@@ -407,7 +407,7 @@ describe("EditPortfolio", () => {
 
 		it("renders wizard form in PERMISSIVE_SUMMARY case where allowed defaults to true", async () => {
 			mockRbacGate = { allowed: true, isLoading: false };
-			renderEditPortfolioWithContext();
+			renderEditUpperUnitWithContext();
 			await waitFor(() => {
 				expect(
 					screen.getByTestId("create-portfolio-wizard"),

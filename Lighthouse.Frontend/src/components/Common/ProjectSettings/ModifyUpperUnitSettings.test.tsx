@@ -19,7 +19,7 @@ import {
 import { pastTheAutosaveDelay } from "../../../tests/pastTheAutosaveDelay";
 import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
 import { createMockProjectSettings } from "../../../tests/TestDataProvider";
-import ModifyProjectSettings from "./ModifyProjectSettings";
+import ModifyUpperUnitSettings from "./ModifyUpperUnitSettings";
 
 vi.mock("./PortfolioSizeNote", () => ({ default: () => null }));
 
@@ -269,7 +269,7 @@ vi.mock("../../../hooks/useRbac", () => ({
 	}),
 }));
 
-describe("ModifyProjectSettings", () => {
+describe("ModifyUpperUnitSettings", () => {
 	const mockGetWorkTrackingSystems = vi.fn();
 	const mockGetProjectSettings = vi.fn();
 	const mockGetAllTeams = vi.fn();
@@ -448,7 +448,7 @@ describe("ModifyProjectSettings", () => {
 			workTrackingSystemConnectionId: 7,
 		});
 		renderWithProvider(
-			<ModifyProjectSettings
+			<ModifyUpperUnitSettings
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -478,7 +478,7 @@ describe("ModifyProjectSettings", () => {
 
 	it("renders loading state initially", () => {
 		renderWithProvider(
-			<ModifyProjectSettings
+			<ModifyUpperUnitSettings
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -493,7 +493,7 @@ describe("ModifyProjectSettings", () => {
 
 	it("renders components correctly after loading", async () => {
 		renderWithProvider(
-			<ModifyProjectSettings
+			<ModifyUpperUnitSettings
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -517,7 +517,7 @@ describe("ModifyProjectSettings", () => {
 
 	it("handles project settings change", async () => {
 		render(
-			<ModifyProjectSettings
+			<ModifyUpperUnitSettings
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -537,7 +537,7 @@ describe("ModifyProjectSettings", () => {
 
 	it("handles adding and removing work item types", async () => {
 		render(
-			<ModifyProjectSettings
+			<ModifyUpperUnitSettings
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -559,7 +559,7 @@ describe("ModifyProjectSettings", () => {
 
 	it("handles adding and removing states", async () => {
 		render(
-			<ModifyProjectSettings
+			<ModifyUpperUnitSettings
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -585,7 +585,7 @@ describe("ModifyProjectSettings", () => {
 
 	it("handles work tracking system change", async () => {
 		render(
-			<ModifyProjectSettings
+			<ModifyUpperUnitSettings
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -612,7 +612,7 @@ describe("ModifyProjectSettings", () => {
 
 	it("auto-saves a valid portfolio field change after the debounce window", async () => {
 		render(
-			<ModifyProjectSettings
+			<ModifyUpperUnitSettings
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -633,7 +633,7 @@ describe("ModifyProjectSettings", () => {
 
 	it("does not render a Save button", async () => {
 		render(
-			<ModifyProjectSettings
+			<ModifyUpperUnitSettings
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -657,7 +657,7 @@ describe("ModifyProjectSettings", () => {
 		mockCanUpdatePortfolioData.mockReturnValue(false);
 
 		render(
-			<ModifyProjectSettings
+			<ModifyUpperUnitSettings
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -679,7 +679,7 @@ describe("ModifyProjectSettings", () => {
 
 	it("a caller that switches saving off says why, whatever the license allows", async () => {
 		render(
-			<ModifyProjectSettings
+			<ModifyUpperUnitSettings
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -708,7 +708,7 @@ describe("ModifyProjectSettings", () => {
 		mockCanUpdatePortfolioData.mockReturnValue(false);
 
 		render(
-			<ModifyProjectSettings
+			<ModifyUpperUnitSettings
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -729,7 +729,7 @@ describe("ModifyProjectSettings", () => {
 
 	it("refreshes dependent portfolio data after a valid state-mapping change", async () => {
 		renderWithProvider(
-			<ModifyProjectSettings
+			<ModifyUpperUnitSettings
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -770,7 +770,7 @@ describe("ModifyProjectSettings", () => {
 			mockGetAllTeams.mockResolvedValue(teams);
 
 			render(
-				<ModifyProjectSettings
+				<ModifyUpperUnitSettings
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -808,7 +808,7 @@ describe("ModifyProjectSettings", () => {
 			mockGetProjectSettings.mockResolvedValue(linearPortfolioSettings);
 
 			renderWithProvider(
-				<ModifyProjectSettings
+				<ModifyUpperUnitSettings
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -844,7 +844,7 @@ describe("ModifyProjectSettings", () => {
 			mockValidateProjectSettings.mockResolvedValue(true);
 
 			renderWithProvider(
-				<ModifyProjectSettings
+				<ModifyUpperUnitSettings
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -872,7 +872,7 @@ describe("ModifyProjectSettings", () => {
 			});
 
 			renderWithProvider(
-				<ModifyProjectSettings
+				<ModifyUpperUnitSettings
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -902,7 +902,7 @@ describe("ModifyProjectSettings", () => {
 			});
 
 			renderWithProvider(
-				<ModifyProjectSettings
+				<ModifyUpperUnitSettings
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -921,7 +921,7 @@ describe("ModifyProjectSettings", () => {
 			).not.toBeInTheDocument();
 		});
 
-		// The seed value is owner-specific wiring: ModifyProjectSettings passes 14,
+		// The seed value is owner-specific wiring: ModifyUpperUnitSettings passes 14,
 		// ModifyTeamSettings passes 5. FlowMetricsConfigurationComponent's own test
 		// only proves it seeds with whatever it is handed, so the per-owner number
 		// is only pinned here.
@@ -932,7 +932,7 @@ describe("ModifyProjectSettings", () => {
 			});
 
 			renderWithProvider(
-				<ModifyProjectSettings
+				<ModifyUpperUnitSettings
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -964,7 +964,7 @@ describe("ModifyProjectSettings", () => {
 			});
 
 			renderWithProvider(
-				<ModifyProjectSettings
+				<ModifyUpperUnitSettings
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -990,7 +990,7 @@ describe("ModifyProjectSettings", () => {
 			});
 
 			render(
-				<ModifyProjectSettings
+				<ModifyUpperUnitSettings
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -1026,7 +1026,7 @@ describe("ModifyProjectSettings", () => {
 			});
 
 			render(
-				<ModifyProjectSettings
+				<ModifyUpperUnitSettings
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -1066,7 +1066,7 @@ describe("ModifyProjectSettings", () => {
 			});
 
 			render(
-				<ModifyProjectSettings
+				<ModifyUpperUnitSettings
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -1100,7 +1100,7 @@ describe("ModifyProjectSettings", () => {
 			});
 
 			render(
-				<ModifyProjectSettings
+				<ModifyUpperUnitSettings
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -1135,7 +1135,7 @@ describe("ModifyProjectSettings", () => {
 			});
 
 			render(
-				<ModifyProjectSettings
+				<ModifyUpperUnitSettings
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -1171,7 +1171,7 @@ describe("ModifyProjectSettings", () => {
 			});
 
 			render(
-				<ModifyProjectSettings
+				<ModifyUpperUnitSettings
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -1201,7 +1201,7 @@ describe("ModifyProjectSettings", () => {
 
 		it("renders no warning while the form can be saved", async () => {
 			renderWithProvider(
-				<ModifyProjectSettings
+				<ModifyUpperUnitSettings
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -1244,7 +1244,7 @@ describe("ModifyProjectSettings", () => {
 			estimationSource: "ConnectionDefault",
 		});
 		renderWithProvider(
-			<ModifyProjectSettings
+			<ModifyUpperUnitSettings
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -1312,7 +1312,7 @@ describe("ModifyProjectSettings", () => {
 			});
 
 			renderWithProvider(
-				<ModifyProjectSettings
+				<ModifyUpperUnitSettings
 					title="Modify Project Settings"
 					getWorkTrackingSystems={mockGetWorkTrackingSystems}
 					getProjectSettings={mockGetProjectSettings}
@@ -1380,7 +1380,7 @@ describe("ModifyProjectSettings", () => {
 		});
 
 		renderWithProvider(
-			<ModifyProjectSettings
+			<ModifyUpperUnitSettings
 				title="Modify Project Settings"
 				getWorkTrackingSystems={mockGetWorkTrackingSystems}
 				getProjectSettings={mockGetProjectSettings}
@@ -1470,7 +1470,7 @@ describe("ModifyProjectSettings", () => {
 					...following,
 				});
 				renderWithProvider(
-					<ModifyProjectSettings
+					<ModifyUpperUnitSettings
 						title="Modify Project Settings"
 						getWorkTrackingSystems={mockGetWorkTrackingSystems}
 						getProjectSettings={mockGetProjectSettings}

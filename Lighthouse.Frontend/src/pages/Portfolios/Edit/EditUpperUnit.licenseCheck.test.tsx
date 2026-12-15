@@ -8,7 +8,7 @@ import {
 	type IApiServiceContext,
 } from "../../../services/Api/ApiServiceContext";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
-import EditPortfolioPage from "./EditPortfolio";
+import EditUpperUnitPage from "./EditUpperUnit";
 
 const COULD_NOT_CHECK =
 	"Couldn't check your license. Reload the page to try again.";
@@ -63,13 +63,13 @@ vi.mock(
 );
 
 vi.mock(
-	"../../../components/Common/ProjectSettings/ModifyProjectSettings",
+	"../../../components/Common/ProjectSettings/ModifyUpperUnitSettings",
 	() => ({
 		default: (props: { disableSave?: boolean; notSavedReason?: string }) => {
 			theForm.saves = !props.disableSave;
 			return (
 				<div data-testid="modify-project-settings">
-					ModifyProjectSettings
+					ModifyUpperUnitSettings
 					<SaveStateIndicator
 						saveState="idle"
 						canSave={!props.disableSave}
@@ -109,7 +109,7 @@ const openTheSettingsPage = async () => {
 	renderWithQueryClient(
 		<MemoryRouter>
 			<ApiServiceContext.Provider value={{} as IApiServiceContext}>
-				<EditPortfolioPage />
+				<EditUpperUnitPage />
 			</ApiServiceContext.Provider>
 		</MemoryRouter>,
 	);

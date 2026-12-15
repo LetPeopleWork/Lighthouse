@@ -6,7 +6,7 @@ import {
 	type IApiServiceContext,
 } from "../../../services/Api/ApiServiceContext";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
-import EditPortfolio from "../../Portfolios/Edit/EditPortfolio";
+import EditUpperUnit from "../../Portfolios/Edit/EditUpperUnit";
 import EditTeam from "../../Teams/Edit/EditTeam";
 
 const navigate = vi.fn();
@@ -60,7 +60,7 @@ vi.mock("../../../components/Common/CreateWizards/CreateTeamWizard", () => ({
 	},
 }));
 vi.mock(
-	"../../../components/Common/CreateWizards/CreatePortfolioWizard",
+	"../../../components/Common/CreateWizards/CreateUpperUnitWizard",
 	() => ({
 		default: (props: { savePortfolioSettings: Save }) => {
 			rendered.upperWizard = props.savePortfolioSettings;
@@ -75,7 +75,7 @@ vi.mock("../../../components/Common/Team/ModifyTeamSettings", () => ({
 	},
 }));
 vi.mock(
-	"../../../components/Common/ProjectSettings/ModifyProjectSettings",
+	"../../../components/Common/ProjectSettings/ModifyUpperUnitSettings",
 	() => ({
 		default: (props: { saveProjectSettings: Save }) => {
 			rendered.upperForm = props.saveProjectSettings;
@@ -151,21 +151,21 @@ describe("where a leaf unit and an upper unit go after they are saved", () => {
 	});
 
 	it("sends an upper unit made in the wizard to its metrics", async () => {
-		show(<EditPortfolio />);
+		show(<EditUpperUnit />);
 		await saveThrough(() => rendered.upperWizard);
 		expect(navigate).toHaveBeenCalledWith("/levels/2/units/8/metrics");
 	});
 
 	it("sends an upper unit made as a copy to its settings", async () => {
 		globalThis.history.pushState({}, "", "/?cloneFrom=3");
-		show(<EditPortfolio />);
+		show(<EditUpperUnit />);
 		await saveThrough(() => rendered.upperForm);
 		expect(navigate).toHaveBeenCalledWith("/levels/2/units/8/settings");
 	});
 
 	it("sends an upper unit that was edited to its page", async () => {
 		params = { id: "8", level: "2" };
-		show(<EditPortfolio />);
+		show(<EditUpperUnit />);
 		await saveThrough(() => rendered.upperForm);
 		expect(navigate).toHaveBeenCalledWith("/levels/2/units/8");
 	});

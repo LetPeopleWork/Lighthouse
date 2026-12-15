@@ -24,7 +24,7 @@ const ALLOWED_LEAKS = [
 	"src/components/Common/DateRangeSelector/DateRangePresets.tsx → src/pages/Common/MetricsView/dateWindow.ts",
 	"src/components/Common/DateRangeSelector/DateRangeSelector.tsx → src/pages/Common/MetricsView/dateWindow.ts",
 	"src/components/Common/FeatureListDataGrid/FeatureListDataGrid.tsx → src/pages/Common/MetricsView/WidgetShell.tsx",
-	"src/components/Common/ProjectSettings/ModifyProjectSettings.tsx → src/pages/Common/AdvancedInputs/AdvancedInputs.tsx",
+	"src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx → src/pages/Common/AdvancedInputs/AdvancedInputs.tsx",
 	"src/components/Common/Team/ModifyTeamSettings.tsx → src/pages/Common/AdvancedInputs/AdvancedInputs.tsx",
 	"src/components/Common/Team/ModifyTeamSettings.tsx → src/pages/Teams/Edit/ForecastSettingsComponent.tsx",
 	"src/components/Common/Team/RefinementBandSettings.tsx → src/pages/Teams/Detail/Refinement/InfoTooltip.tsx",

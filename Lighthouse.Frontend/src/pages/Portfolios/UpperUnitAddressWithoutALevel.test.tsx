@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ApiServiceContext } from "../../services/Api/ApiServiceContext";
 import { createMockApiServiceContext } from "../../tests/MockApiServiceProvider";
 import UpperUnitDetail from "./Detail/UpperUnitDetail";
-import EditPortfolio from "./Edit/EditPortfolio";
+import EditUpperUnit from "./Edit/EditUpperUnit";
 
 const anAddressWithoutALevel = (page: "detail" | "edit") => {
 	const services = createMockApiServiceContext({});
@@ -19,7 +19,7 @@ const anAddressWithoutALevel = (page: "detail" | "edit") => {
 					<Route
 						path="/units/:unit"
 						element={
-							page === "detail" ? <UpperUnitDetail /> : <EditPortfolio />
+							page === "detail" ? <UpperUnitDetail /> : <EditUpperUnit />
 						}
 					/>
 				</Routes>

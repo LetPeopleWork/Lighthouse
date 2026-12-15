@@ -32,7 +32,7 @@ import {
 } from "../../../tests/TestDataProvider";
 import GeneralSettingsComponent from "../BaseSettings/GeneralSettingsComponent";
 import CreateTeamWizard from "../CreateWizards/CreateTeamWizard";
-import ModifyProjectSettings from "../ProjectSettings/ModifyProjectSettings";
+import ModifyUpperUnitSettings from "../ProjectSettings/ModifyUpperUnitSettings";
 import ModifyTeamSettings from "../Team/ModifyTeamSettings";
 import WorkItemTypesComponent from "./WorkItemTypesComponent";
 
@@ -411,7 +411,7 @@ const theInitiativeSettingsOn = (
 ) =>
 	renderInTheApp(
 		{},
-		<ModifyProjectSettings
+		<ModifyUpperUnitSettings
 			title="Initiative settings"
 			getWorkTrackingSystems={() => Promise.resolve(connections)}
 			getProjectSettings={() => Promise.resolve(aSavedInitiative())}

@@ -40,7 +40,7 @@ vi.mock("../../Portfolios/Detail/PortfolioMetricsView", () => ({
 	default: () => <div>metrics tab</div>,
 }));
 vi.mock(
-	"../../../components/Common/ProjectSettings/ModifyProjectSettings",
+	"../../../components/Common/ProjectSettings/ModifyUpperUnitSettings",
 	() => ({ default: () => <div>settings form</div> }),
 );
 vi.mock("../../Common/Reports/ReportsTab", () => ({

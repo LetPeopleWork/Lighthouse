@@ -17,7 +17,7 @@ import type { DataRetrievalWizardProps } from "../../../models/DataRetrievalWiza
 import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { ITeamSettings } from "../../../models/Team/TeamSettings";
 import { WorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
-import EditPortfolioPage from "../../../pages/Portfolios/Edit/EditPortfolio";
+import EditUpperUnitPage from "../../../pages/Portfolios/Edit/EditUpperUnit";
 import EditTeamPage from "../../../pages/Teams/Edit/EditTeam";
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
@@ -514,7 +514,7 @@ describe("A refused create of a Portfolio", () => {
 					<ApiServiceContext.Provider value={context}>
 						<TerminologyProvider>
 							<Routes>
-								<Route path={route} element={<EditPortfolioPage />} />
+								<Route path={route} element={<EditUpperUnitPage />} />
 							</Routes>
 						</TerminologyProvider>
 					</ApiServiceContext.Provider>

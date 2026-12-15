@@ -13,7 +13,7 @@ import {
 import { pastTheAutosaveDelay } from "../../../tests/pastTheAutosaveDelay";
 import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
 import { createMockProjectSettings } from "../../../tests/TestDataProvider";
-import ModifyProjectSettings from "./ModifyProjectSettings";
+import ModifyUpperUnitSettings from "./ModifyUpperUnitSettings";
 
 vi.mock("../../../hooks/useRbac", () => ({
 	useRbac: () => ({
@@ -38,7 +38,7 @@ vi.mock("../../../hooks/useRbac", () => ({
 // A full page render plus a typed query can take several seconds on a loaded machine.
 vi.setConfig({ testTimeout: 20000 });
 
-describe("ModifyProjectSettings query field", () => {
+describe("ModifyUpperUnitSettings query field", () => {
 	const mockSaveProjectSettings = vi.fn();
 
 	const jira: IWorkTrackingSystemConnection = {
@@ -93,7 +93,7 @@ describe("ModifyProjectSettings query field", () => {
 					portfolioService,
 				})}
 			>
-				<ModifyProjectSettings
+				<ModifyUpperUnitSettings
 					title="Modify Project Settings"
 					getWorkTrackingSystems={() => Promise.resolve([jira])}
 					getProjectSettings={() => Promise.resolve(aSavedPortfolio())}

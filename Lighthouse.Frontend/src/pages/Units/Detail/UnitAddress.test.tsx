@@ -71,7 +71,7 @@ vi.mock("../../../components/App/PageMoveRefresh/PageMoveRefresh", () => ({
 vi.mock("../../Teams/Edit/EditTeam", () => ({
 	default: () => <div>leaf unit create page</div>,
 }));
-vi.mock("../../Portfolios/Edit/EditPortfolio", () => ({
+vi.mock("../../Portfolios/Edit/EditUpperUnit", () => ({
 	default: () => <div>upper unit create page</div>,
 }));
 vi.mock("../../Teams/Detail/TeamFeaturesView", () => ({
@@ -96,7 +96,7 @@ vi.mock("../../Portfolios/Detail/PortfolioMetricsView", () => ({
 	default: () => <div>upper unit metrics tab</div>,
 }));
 vi.mock(
-	"../../../components/Common/ProjectSettings/ModifyProjectSettings",
+	"../../../components/Common/ProjectSettings/ModifyUpperUnitSettings",
 	() => ({
 		default: () => <div>upper unit settings form</div>,
 	}),

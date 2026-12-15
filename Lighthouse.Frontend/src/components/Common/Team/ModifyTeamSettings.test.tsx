@@ -983,7 +983,7 @@ describe("ModifyTeamSettings", () => {
 	});
 
 	// The seed value is owner-specific wiring: ModifyTeamSettings passes 5,
-	// ModifyProjectSettings passes 14. FlowMetricsConfigurationComponent's own test
+	// ModifyUpperUnitSettings passes 14. FlowMetricsConfigurationComponent's own test
 	// only proves it seeds with whatever it is handed, so the per-owner number is
 	// only pinned here.
 	describe("staleness opt-in", () => {
