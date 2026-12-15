@@ -3,7 +3,8 @@
 "B": 3,
 "C": 3,
 "D": 4,
-"F": 221,
+"E": 3,
+"F": 227,
 "K": 2,
 "L": 4,
 "N": 1,
@@ -1116,6 +1117,34 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F223",
+"promises": [
+"P1"
+],
+"text": "F222"
+},
+{
+"id": "E2",
+"lacuna": "F225",
+"promises": [
+"P2"
+],
+"text": "F224"
+},
+{
+"id": "E3",
+"lacuna": "F227",
+"promises": [
+"P3"
+],
+"text": "F226"
+}
+]
+},
 "facts": {
 "F1": "Three fixes from maintainer review of Epic 6455 feature B: R3 level-aware unit forms, R1 empty portfolio work item types after upgrade, R2 levels table add-on-top only",
 "F10": "Add level only on top via one button, top first",
@@ -1254,6 +1283,12 @@
 "F22": "addLevelAbove(below, names) becomes addLevelOnTop(names) and sends no below.",
 "F220": "Levels table after the add",
 "F221": "A client sending below is ignored, not refused",
+"F222": "When a unit is created or edited on any upper level, the form and saved view show that level's own Work Item types, words and board mapping, not those of the level directly above Teams.",
+"F223": "Observes only the upper levels and units a capture creates or edits; does not see unedited existing units, levels with unusual mappings, or whether the words and board mapping shown equal the stored mapping.",
+"F224": "After the upgrade, an upper unit still shows the Work Item types it showed before the upgrade, and the box listing configuration issues is named Configuration issues.",
+"F225": "Observes one pre-upgrade fixture and one upgrade path; does not see other data shapes, other upper units, or whether the box name appears on every screen where issues are listed.",
+"F226": "A new level can be added only through one button placed above the Levels table, and the Levels table lists the top level first and the Teams level last.",
+"F227": "Observes the visible add control and table order in captured screens; does not prove no other add path exists (API, other screens, or direct data edits) and does not see orderings under deeper or unusual hierarchies.",
 "F23": "Sends below 2 while only two levels exist, so the level lands on top either way.",
 "F24": "The separately released client's add-back is untouched.",
 "F25": "Only the box heading text changes; no field of the wire shape changes.",
