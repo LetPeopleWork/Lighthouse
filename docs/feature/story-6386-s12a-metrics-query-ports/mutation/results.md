@@ -19,3 +19,20 @@ None.
 ### Not mutated
 `TeamMetricsController.cs` and `PortfolioMetricsController.cs` changed only by deleting the private helpers and calling the port; mutating those two large files would bury the change under untouched code. The calls are pinned by the two wiring rows per controller that stub the exact window.
 `ChartBlackoutDays.cs` is two thin methods that forward to the existing extension methods, which are unchanged and covered by their own tests; hence only 2 mutants.
+
+## S7 (throughput view port)
+
+Run 2026-12-15, `perTest` coverage, config `stryker.6386-s7.backend.json`, files `ThroughputViewQuery.cs` and `ThroughputView.cs`.
+
+| stack | score | tested | killed | survived | timeout | wall clock |
+| --- | --- | --- | --- | --- | --- | --- |
+| Backend (Stryker.NET) | **90.91 %** | 11 | 10 | 1 | 0 | about 1 m |
+
+### Closed by this pass
+Nothing to close beyond the one survivor below.
+
+### Accepted survivors
+`ThroughputView.cs` private constructor body removal (the `IsFiltered` assignment). The port and the tests pick the overload by comparing against the two named instances, so the flag is read nowhere; the mutant is equivalent for every observable answer. The flag is kept as the readable form of the view for later ports.
+
+### Not mutated
+`TeamMetricsController.cs`: the change only deletes three private methods and calls the port; see the S6 note.
