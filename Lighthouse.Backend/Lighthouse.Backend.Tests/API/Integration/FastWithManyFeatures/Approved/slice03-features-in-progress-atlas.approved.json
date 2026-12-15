@@ -4,6 +4,9 @@
     "hasNoChildWorkItemsYet": false,
     "size": 8,
     "owningTeam": "",
+    "progressDone": 6,
+    "progressTotal": 16,
+    "outlookReasons": [],
     "projects": [
       {
         "id": 5,
