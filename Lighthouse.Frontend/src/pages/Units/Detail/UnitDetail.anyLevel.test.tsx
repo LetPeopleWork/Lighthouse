@@ -24,10 +24,10 @@ vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 	}),
 }));
 
-vi.mock("../../Portfolios/Detail/PortfolioForecastView", () => ({
-	default: ({ portfolio }: { portfolio: Portfolio }) => (
+vi.mock("../../Portfolios/Detail/UpperUnitForecastView", () => ({
+	default: ({ upperUnit }: { upperUnit: Portfolio }) => (
 		<ul aria-label="items of the unit">
-			{portfolio.features.map((item) => (
+			{upperUnit.features.map((item) => (
 				<li key={item.id}>{item.name}</li>
 			))}
 		</ul>
