@@ -34,6 +34,12 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
         IReadOnlyList<Feature> FeaturesOfTeam(int teamId);
 
         /// <summary>
+        /// Which of the given references an item held by a unit on the level right above this upper unit's level holds, each
+        /// once, or nothing when the unit's level has no level above. Nothing is tracked.
+        /// </summary>
+        Task<IReadOnlyCollection<string>?> ReferencesHeldOnTheLevelAbove(int upperUnitId, IReadOnlyCollection<string> references, CancellationToken cancellationToken);
+
+        /// <summary>
         /// The Features the upper unit's query returns that another upper unit holds: each one's reference id and the
         /// number of the unit that holds it. Nothing is tracked.
         /// </summary>

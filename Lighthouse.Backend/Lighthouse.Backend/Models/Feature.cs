@@ -136,10 +136,9 @@ namespace Lighthouse.Backend.Models
         /// <summary>How many Work Items of the Teams in this Feature are done.</summary>
         public int WorkItemsDone => WorkItemsTotal - FeatureWork.Sum(work => work.RemainingWorkItems);
 
-        /// <summary>Whether this Feature names a parent that is among the given references.</summary>
-#pragma warning disable S2325 // Answers true until the count of items without a parent reads the parent reference of this Feature.
-        public bool HasParentIn(IReadOnlyCollection<string> references) => true;
-#pragma warning restore S2325
+        /// <summary>Whether this Feature names a parent, and that parent is among the given references held on the next level up.</summary>
+        public bool HasParentIn(IReadOnlyCollection<string> references)
+            => ParentReferenceId.Length > 0 && references.Contains(ParentReferenceId);
 
         /// <summary>Whether another upper unit than this one holds the Feature, so this one may neither list nor write it.</summary>
         public bool IsHeldByAnotherUpperUnitThan(int upperUnitId) => HolderUnitId is { } holder && holder != upperUnitId;

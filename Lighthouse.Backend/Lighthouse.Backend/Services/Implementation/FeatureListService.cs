@@ -23,15 +23,15 @@ namespace Lighthouse.Backend.Services.Implementation
         public async Task<FeatureListRead> ForPortfolioAsync(ClaimsPrincipal user, int portfolioId, CancellationToken cancellationToken)
         {
             var heldElsewhere = await HeldElsewhere(user, portfolioId, cancellationToken);
-            return await ListOf(user, reader.FeaturesOfPortfolio(portfolioId), heldElsewhere, cancellationToken);
+            return await ListOf(user, reader.FeaturesOfPortfolio(portfolioId), heldElsewhere, portfolioId, cancellationToken);
         }
 
         public async Task<FeatureListRead> ForTeamAsync(ClaimsPrincipal user, int teamId, CancellationToken cancellationToken)
         {
-            return await ListOf(user, reader.FeaturesOfTeam(teamId), [], cancellationToken);
+            return await ListOf(user, reader.FeaturesOfTeam(teamId), [], null, cancellationToken);
         }
 
-        private async Task<FeatureListRead> ListOf(ClaimsPrincipal user, IReadOnlyList<Feature> held, IReadOnlyList<ItemHeldElsewhere> heldElsewhere, CancellationToken cancellationToken)
+        private async Task<FeatureListRead> ListOf(ClaimsPrincipal user, IReadOnlyList<Feature> held, IReadOnlyList<ItemHeldElsewhere> heldElsewhere, int? upperUnitId, CancellationToken cancellationToken)
         {
             var readablePortfolioIds = await ReadablePortfolioIds(user, held.SelectMany(feature => feature.Portfolios).Select(portfolio => portfolio.Id), cancellationToken);
             var readable = held.Where(feature => FeatureReadability.IsReadableBy(feature, readablePortfolioIds)).ToList();
@@ -42,7 +42,18 @@ namespace Lighthouse.Backend.Services.Implementation
             var parents = await ParentsOf(user, readable, cancellationToken);
             var leafUnitsAtWork = await activeWork.Of(user, readable, cancellationToken);
 
-            return new FeatureListRead(readable, readablePortfolioIds, positions, verdicts, dependencies, parents, leafUnitsAtWork, heldElsewhere);
+            var withoutParent = upperUnitId is { } unitId ? await ItemsWithoutParent(unitId, readable, cancellationToken) : null;
+
+            return new FeatureListRead(readable, readablePortfolioIds, positions, verdicts, dependencies, parents, leafUnitsAtWork, heldElsewhere, withoutParent);
+        }
+
+        /// <summary>How many of the items have no parent held on the next level up, or nothing when the unit has no level above.</summary>
+        private async Task<int?> ItemsWithoutParent(int upperUnitId, IReadOnlyCollection<Feature> items, CancellationToken cancellationToken)
+        {
+            var references = items.Select(item => item.ParentReferenceId).Where(reference => reference.Length > 0).Distinct(StringComparer.Ordinal).ToList();
+            var held = await reader.ReferencesHeldOnTheLevelAbove(upperUnitId, references, cancellationToken);
+
+            return held is null ? null : items.Count(item => !item.HasParentIn(held));
         }
 
         /// <summary>The items this upper unit's query returns that another unit holds. A holder the reader may not read is never named.</summary>

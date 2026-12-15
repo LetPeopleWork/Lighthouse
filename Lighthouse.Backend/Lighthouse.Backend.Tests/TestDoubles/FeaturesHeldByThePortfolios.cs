@@ -34,6 +34,9 @@ namespace Lighthouse.Backend.Tests.TestDoubles
 
         public IReadOnlyDictionary<string, int> ClaimedButHeldElsewhere(int upperUnitId) => new Dictionary<string, int>();
 
+        public Task<IReadOnlyCollection<string>?> ReferencesHeldOnTheLevelAbove(int upperUnitId, IReadOnlyCollection<string> references, CancellationToken cancellationToken)
+            => Task.FromResult<IReadOnlyCollection<string>?>(null);
+
         public IReadOnlyList<Feature> WholeGraphWithoutHistograms() => throw new NotSupportedException();
 
         public IReadOnlyList<FeatureParent> ParentsOf(IReadOnlyCollection<string> referenceIds) => throw new NotSupportedException();

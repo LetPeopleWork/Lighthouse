@@ -39,7 +39,10 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
         {
             public override LevelId? LevelRightAboveTheLeafUnits => Structure.Levels.FirstOrDefault(level => level.Position.IsRightAboveTheLeaf)?.Level;
 
-            public override LevelId? LevelAbove(LevelId level) => null;
+            public override LevelId? LevelAbove(LevelId level)
+                => Structure.Levels.FirstOrDefault(held => held.Level == level) is { } placed
+                    ? Structure.Levels.Where(other => other.Position.IsAbove(placed.Position)).MinBy(other => other.Position)?.Level
+                    : null;
 
             public override bool IsRightAboveTheLeaf(LevelId level)
                 => Structure.Levels.FirstOrDefault(held => held.Level == level) is { } placed && placed.Position.IsRightAboveTheLeaf;
