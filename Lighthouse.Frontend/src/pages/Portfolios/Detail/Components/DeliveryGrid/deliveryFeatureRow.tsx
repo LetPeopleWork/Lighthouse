@@ -198,11 +198,13 @@ export const OwningTeams: React.FC<{
  */
 export function featureColumns({
 	featureTerm,
+	leafUnitTerm,
 	delivery,
 	teams,
 	onShowDetails,
 }: {
 	featureTerm: string;
+	leafUnitTerm: string;
 	delivery: Delivery;
 	teams: IEntityReference[];
 	onShowDetails: (feature: IFeature) => void;
@@ -215,7 +217,7 @@ export function featureColumns({
 		},
 		{
 			field: "owningTeam",
-			headerName: "Team",
+			headerName: leafUnitTerm,
 			minWidth: 100,
 			flex: 0.5,
 			valueFormatter: (_value, row) => owningTeamsText(row, teams),

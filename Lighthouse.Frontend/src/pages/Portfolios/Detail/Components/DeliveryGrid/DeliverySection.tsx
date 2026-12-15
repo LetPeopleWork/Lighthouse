@@ -137,6 +137,7 @@ const DeliverySection: React.FC<DeliverySectionProps> = ({
 
 	const { getTerm } = useTerminology();
 	const featureTerm = getTerm(TERMINOLOGY_KEYS.FEATURE);
+	const leafUnitTerm = getTerm(TERMINOLOGY_KEYS.TEAM);
 	const featuresTerm = getTerm(TERMINOLOGY_KEYS.FEATURES);
 	const workItemsTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
 	const deliveryTerm = getTerm(TERMINOLOGY_KEYS.DELIVERY);
@@ -197,11 +198,12 @@ const DeliverySection: React.FC<DeliverySectionProps> = ({
 		() =>
 			featureColumns({
 				featureTerm,
+				leafUnitTerm,
 				delivery,
 				teams,
 				onShowDetails: handleShowFeatureDetails,
 			}),
-		[featureTerm, delivery, teams, handleShowFeatureDetails],
+		[featureTerm, leafUnitTerm, delivery, teams, handleShowFeatureDetails],
 	);
 
 	// Everyone sees that this Delivery follows a source; only a reader who may edit it can act on

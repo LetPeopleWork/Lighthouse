@@ -203,6 +203,7 @@ describe("the work items tab", () => {
 					features={props.features ?? []}
 					columns={featureColumns({
 						featureTerm: "Feature",
+						leafUnitTerm: "Team",
 						delivery,
 						teams,
 						onShowDetails: vi.fn(),

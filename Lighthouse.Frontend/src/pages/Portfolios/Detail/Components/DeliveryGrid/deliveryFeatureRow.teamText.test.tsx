@@ -20,6 +20,7 @@ const teamTextOf = (totalWork: Feature["totalWork"]): string => {
 	feature.forecasts = [];
 	const column = featureColumns({
 		featureTerm: "Feature",
+		leafUnitTerm: "Team",
 		delivery: new Delivery(),
 		teams: [alpha, beta],
 		onShowDetails: () => {},

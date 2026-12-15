@@ -67,6 +67,7 @@ const givenTheDeliveryWorkItemsTab = async (features: IFeature[]) => {
 			features={features}
 			columns={featureColumns({
 				featureTerm: "Feature",
+				leafUnitTerm: "Team",
 				delivery,
 				teams: [Atlas, Borealis],
 				onShowDetails: vi.fn(),

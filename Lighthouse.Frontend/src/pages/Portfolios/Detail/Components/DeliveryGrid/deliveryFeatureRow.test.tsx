@@ -47,6 +47,7 @@ function renderRoutable(ui: ReactNode) {
 function columnNamed(field: string, delivery = deliveryWithLikelihoods([])) {
 	const column = featureColumns({
 		featureTerm: "Feature",
+		leafUnitTerm: "Team",
 		delivery,
 		teams: [alpha, beta],
 		onShowDetails: vi.fn(),
@@ -216,9 +217,10 @@ describe("OwningTeams", () => {
 });
 
 describe("featureColumns", () => {
-	it("lists the columns in reading order under the renamed Feature term", () => {
+	it("lists the columns in reading order under the renamed Feature and Team terms", () => {
 		const columns = featureColumns({
 			featureTerm: "Initiative",
+			leafUnitTerm: "Squad",
 			delivery: deliveryWithLikelihoods([]),
 			teams: [alpha],
 			onShowDetails: vi.fn(),
@@ -226,7 +228,7 @@ describe("featureColumns", () => {
 
 		expect(columns.map((column) => column.headerName)).toEqual([
 			"Initiative Name",
-			"Team",
+			"Squad",
 			"Progress",
 			"Forecasted Start",
 			"Forecasted Completion",
@@ -247,6 +249,7 @@ describe("featureColumns", () => {
 	it("sizes the forecast columns by flex rather than a fixed width", () => {
 		const columns = featureColumns({
 			featureTerm: "Feature",
+			leafUnitTerm: "Team",
 			delivery: deliveryWithLikelihoods([]),
 			teams: [alpha],
 			onShowDetails: vi.fn(),
@@ -263,6 +266,7 @@ describe("featureColumns", () => {
 	it("keeps the name column always visible and the progress and likelihood columns unsortable", () => {
 		const columns = featureColumns({
 			featureTerm: "Feature",
+			leafUnitTerm: "Team",
 			delivery: deliveryWithLikelihoods([]),
 			teams: [alpha],
 			onShowDetails: vi.fn(),
@@ -324,6 +328,7 @@ describe("featureColumns", () => {
 		});
 		const column = featureColumns({
 			featureTerm: "Feature",
+			leafUnitTerm: "Team",
 			delivery: deliveryWithLikelihoods([]),
 			teams: [alpha],
 			onShowDetails,
