@@ -69,7 +69,7 @@ namespace Lighthouse.Backend.API
             var isBlocked = feature.Portfolios.Any(upperUnit => blockedItemService.IsBlocked(feature, upperUnit));
             var verdict = read.Verdicts[feature.Id];
 
-            var row = new FeatureListRowDto(feature, forecast, clock, blackoutPeriods, isBlocked, unitNames, read.ReadablePortfolioIds, upperItem)
+            var row = new FeatureListRowDto(feature, forecast, clock, blackoutPeriods, isBlocked, unitNames, read.ReadableUpperUnitIds, upperItem)
             {
                 // Null only if the Feature was deleted between the row read and the position read.
                 Position = read.Positions.TryGetValue(feature.Id, out var position) ? position : null,

@@ -7,7 +7,7 @@ namespace Lighthouse.Backend.Services.Interfaces
     /// <summary>What one read of a list worked out. Turning it into the rows of an answer is the caller's.</summary>
     public sealed record FeatureListRead(
         IReadOnlyList<Feature> Features,
-        HashSet<int> ReadablePortfolioIds,
+        HashSet<int> ReadableUpperUnitIds,
         IReadOnlyDictionary<int, int> Positions,
         IReadOnlyDictionary<int, FeatureMoveVerdict> Verdicts,
         DependenciesAsRead Dependencies,
