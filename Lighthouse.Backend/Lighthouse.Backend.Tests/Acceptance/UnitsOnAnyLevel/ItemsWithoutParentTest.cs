@@ -214,8 +214,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
                 }
             }
 
-            await GivenALevelWasAddedAbove(Initiatives, ProgramNames);
-            await GivenALevelWasAddedAbove(Programs, ValueStreamNames);
+            await GivenALevelWasAddedOnTop(ProgramNames);
+            await GivenALevelWasAddedOnTop(ValueStreamNames);
             await GivenTheTypesTicked(new Dictionary<LevelId, IReadOnlyList<string>>
             {
                 [TheLeaf] = ["User Story", "Bug"],
@@ -227,11 +227,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             await GivenAUnitWasCreatedOn(ValueStreams, "Growth", "Story");
         }
 
-        private async Task GivenALevelWasAddedAbove(LevelId below, LevelNames names)
+        private async Task GivenALevelWasAddedOnTop(LevelNames names)
         {
             using var scope = harness.NewScope();
-            var outcome = await scope.ServiceProvider.GetRequiredService<ILevelAdministration>().AddLevelAbove(below, names);
-            Assert.That(outcome, Is.InstanceOf<LevelWriteOutcome.Done>(), $"a level of {names.UnitPlural} must be added above {below} before the scenario's step; the add answered {outcome}");
+            var outcome = await scope.ServiceProvider.GetRequiredService<ILevelAdministration>().AddLevelOnTop(names);
+            Assert.That(outcome, Is.InstanceOf<LevelWriteOutcome.Done>(), $"a level of {names.UnitPlural} must be added on top before the scenario's step; the add answered {outcome}");
         }
 
         private async Task GivenTheTypesTicked(Dictionary<LevelId, IReadOnlyList<string>> typesByLevel)
