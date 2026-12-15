@@ -74,5 +74,21 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 Assert.That(row.Forecasts, Is.Empty);
             }
         }
+
+        [Test]
+        public void The_dates_of_an_item_above_the_Teams_are_the_ones_it_was_given_and_never_the_stored_rows_of_the_item()
+        {
+            var facts = new UpperItemFacts(CompletionOutlook.NothingLeft, null, 0, 0);
+            var change = AFeature(1);
+
+            var row = new FeatureListRowDto(change, AForecast(1, (3, Runs)), TestToday.Clock, [], false, Teams, new HashSet<int>(), facts);
+            var item = new FeatureDto(change, AForecast(1, (3, Runs)), TestToday.Clock, [], false, null, Teams, upperItem: facts);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(row.Forecasts, Is.Empty);
+                Assert.That(item.Forecasts, Is.Empty);
+            }
+        }
     }
 }

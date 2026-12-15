@@ -152,5 +152,35 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Contracts
 
             Assert.That(today.SimulationResult.ToDictionary(day => day.Key, day => day.Value), Is.EqualTo(new Dictionary<int, int> { [0] = 0 }));
         }
+
+        [Test]
+        public void A_Team_with_nothing_left_is_not_named_even_when_its_row_has_no_runs()
+        {
+            var feature = AFeature(7, work: [(3, 2, 5), (4, 0, 2)]);
+
+            var outlook = ItemOutlook.Of(feature, AForecast(7, (3, TenToTwenty), (4, [])));
+
+            Assert.That(outlook, Is.InstanceOf<CompletionOutlook.ForecastOutlook>(), "Team 4 has nothing left, so its empty row says nothing against the date.");
+        }
+
+        [Test]
+        public void What_a_forecast_excluded_reaches_the_dates_only_when_it_excluded_something()
+        {
+            var feature = AFeature(1, work: (3, 2, 5));
+            var plain = new Dictionary<int, ItemForecast> { [1] = AForecast(1, (3, TenToTwenty)) };
+            var excluding = new Dictionary<int, ItemForecast>
+            {
+                [1] = new ItemForecast(1, [new WhenForecast(TenToTwenty) { FeatureId = 1, TeamId = 3, ExcludedSummary = "2 outliers" }], []),
+            };
+
+            var withNothingExcluded = OutlookDates.Build(ItemOutlook.Of(feature, plain[1]), plain);
+            var withSomethingExcluded = OutlookDates.Build(ItemOutlook.Of(feature, excluding[1]), excluding);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(withNothingExcluded!.ExcludedSummary, Is.Null);
+                Assert.That(withSomethingExcluded!.ExcludedSummary, Is.EqualTo("2 outliers"));
+            }
+        }
     }
 }

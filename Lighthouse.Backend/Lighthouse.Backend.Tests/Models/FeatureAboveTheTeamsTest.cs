@@ -75,5 +75,22 @@ namespace Lighthouse.Backend.Tests.Models
                 Assert.That(withASilentQuery, Is.InstanceOf<StructureRead.NotMigrated>());
             }
         }
+
+        [Test]
+        public async Task A_structure_query_that_answers_is_the_structure_read()
+        {
+            StructureRead.Migrated built = new(new OrganisationStructureView([new LevelView(Three, 2, "Program", "Programs", "Change", "Changes")]));
+            var query = new Mock<IOrganisationStructureQuery>();
+            query.Setup(q => q.Structure(It.IsAny<CancellationToken>())).ReturnsAsync(built);
+
+            var read = await StructureRead.Of(query.Object, CancellationToken.None);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(read, Is.SameAs(built));
+                Assert.That(read.LevelRightAboveTheLeafUnits, Is.EqualTo(Three));
+                Assert.That(new StructureRead.Migrated(new OrganisationStructureView([])).LevelRightAboveTheLeafUnits, Is.Null, "A structure with no level above the leaf units has none right above them.");
+            }
+        }
     }
 }
