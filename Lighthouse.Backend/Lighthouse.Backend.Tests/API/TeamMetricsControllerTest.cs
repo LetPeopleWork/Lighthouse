@@ -1449,14 +1449,14 @@ namespace Lighthouse.Backend.Tests.API
             var response = CreateSubject().GetCurrentWipForTeam(team.Id, asOfDate);
 
             var items = ((IEnumerable<WorkItemDto>)((OkObjectResult)response.Result!).Value!).ToList();
-            var expected1 = new DateTime?[] { blockedSince, null };
+            var expectedBlockedSince = new DateTime?[] { blockedSince, null };
 
-            var expected11 = new[] { true, false };
+            var expectedBlockedFlags = new[] { true, false };
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(items.Select(item => item.IsBlocked), Is.EqualTo(expected11));
-                Assert.That(items.Select(item => item.BlockedSince), Is.EqualTo(expected1));
+                Assert.That(items.Select(item => item.IsBlocked), Is.EqualTo(expectedBlockedFlags));
+                Assert.That(items.Select(item => item.BlockedSince), Is.EqualTo(expectedBlockedSince));
             }
         }
 
@@ -1472,11 +1472,11 @@ namespace Lighthouse.Backend.Tests.API
             var response = CreateSubject().GetBlockedItemsAtDate(1, new DateTime(2026, 7, 3, 15, 30, 0));
 
             var items = ((IEnumerable<WorkItemDto>)((OkObjectResult)response.Result!).Value!).ToList();
-            var expected12 = new[] { "W-21" };
+            var expectedReferences = new[] { "W-21" };
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(items.Select(dto => dto.ReferenceId), Is.EqualTo(expected12));
+                Assert.That(items.Select(dto => dto.ReferenceId), Is.EqualTo(expectedReferences));
                 Assert.That(items.Single().IsBlocked, Is.True);
                 Assert.That(items.Single().BlockedSince, Is.EqualTo(blockedSince));
             }
@@ -1493,14 +1493,14 @@ namespace Lighthouse.Backend.Tests.API
             var response = CreateSubject().GetBlockedCountHistory(1, new DateTime(2026, 7, 1, 13, 0, 0), new DateTime(2026, 7, 2, 7, 0, 0));
 
             var dtos = ((IEnumerable<BlockedCountSnapshotDto>)((OkObjectResult)response.Result!).Value!).ToList();
-            var expected13 = new[] { "2026-07-01", "2026-07-02" };
+            var expectedDays = new[] { "2026-07-01", "2026-07-02" };
 
-            var expected14 = new[] { 5, 8 };
+            var expectedCounts = new[] { 5, 8 };
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(dtos.Select(dto => dto.RecordedAt), Is.EqualTo(expected13));
-                Assert.That(dtos.Select(dto => dto.BlockedCount), Is.EqualTo(expected14));
+                Assert.That(dtos.Select(dto => dto.RecordedAt), Is.EqualTo(expectedDays));
+                Assert.That(dtos.Select(dto => dto.BlockedCount), Is.EqualTo(expectedCounts));
             }
         }
 

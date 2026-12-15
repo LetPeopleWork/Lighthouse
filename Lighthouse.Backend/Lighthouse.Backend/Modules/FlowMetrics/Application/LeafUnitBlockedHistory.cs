@@ -14,7 +14,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         IWorkItemRepository workItems,
         ILighthouseClock clock)
     {
-        public bool IsPast(DateOnly day) => day < clock.Today;
+        public bool IsPast(DateOnly day) => BlockedReadingRule.IsPast(clock, day);
 
         public IReadOnlyList<BlockedItemReading> BlockedItemsAt(Team leafUnit, DateOnly day)
         {
@@ -43,32 +43,22 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             var inProgress = metrics.GetWipSnapshotForTeam(leafUnit, asOfDate).ToList();
             var asOfDay = DateOnly.FromDateTime(asOfDate);
-
-            // For a past day the blocked rule cannot be asked of today's item, because the tags and state it
-            // matches on have moved on since. The spells are the record of what was true then, so a past day
-            // prefers them. An item with no spell history at all predates capture, and there the rule now is
-            // the only answer there is.
             var isPast = IsPast(asOfDay);
 
-            // Indexed once rather than scanned per item: both lookups sit inside the projection below, so a
-            // linear scan would make a board of n items cost n squared.
-            var openSpellByItem = (isPast ? spells.GetBlockedTransitionsAt(asOfDay) : [])
+            // Indexed once rather than scanned per item, so a board of n items does not cost n squared.
+            var spellStartByItem = (isPast ? spells.GetBlockedTransitionsAt(asOfDay) : [])
                 .GroupBy(spell => spell.WorkItemId)
-                .ToDictionary(group => group.Key, group => group.First());
+                .ToDictionary(group => group.Key, group => group.First().EnteredAt);
             var idsWithHistory = (isPast ? spells.GetWorkItemIdsWithBlockedHistory([.. inProgress.Select(item => item.Id)]) : [])
                 .ToHashSet();
+            var rule = new BlockedReadingRule(isPast, spellStartByItem, idsWithHistory);
 
             return
             [
-                .. inProgress.Select(item =>
-                {
-                    var answerFromHistory = isPast && idsWithHistory.Contains(item.Id);
-                    var spell = openSpellByItem.GetValueOrDefault(item.Id);
-                    var isBlocked = answerFromHistory ? spell != null : blockedRule.IsBlocked(item, leafUnit);
-                    var liveBlockedSince = isBlocked ? item.CurrentStateEnteredAt : (DateTime?)null;
-                    var blockedSince = answerFromHistory ? spell?.EnteredAt : liveBlockedSince;
-                    return new BlockedItemReading(item, isBlocked, blockedSince);
-                }),
+                .. inProgress.Select(item => rule.Read(
+                    item,
+                    () => blockedRule.IsBlocked(item, leafUnit),
+                    isBlocked => isBlocked ? item.CurrentStateEnteredAt : null)),
             ];
         }
     }
