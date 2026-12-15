@@ -824,6 +824,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
             services.AddSingleton(NoBlackoutDays());
             services.AddSingleton<IChartBlackoutDays, ChartBlackoutDays>();
             services.AddSingleton<IThroughputViewQuery, ThroughputViewQuery>();
+            services.AddScoped<IOverTimeHistory, OverTimeHistory>();
             services.AddScoped(provider => EveryItemIsInProgress(provider.GetRequiredService<IWorkItemRepository>()));
 
             services.AddSingleton(Mock.Of<IBlockedItemService>());

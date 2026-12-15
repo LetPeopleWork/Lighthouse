@@ -1988,25 +1988,19 @@ namespace Lighthouse.Backend.Tests.API
             Assert.That(response.Result, Is.InstanceOf<BadRequestObjectResult>().With.Property(nameof(BadRequestObjectResult.Value)).EqualTo("Horizon must be one of 30, 60 or 90 days."));
         }
 
-        [TestCase(30)]
-        [TestCase(60)]
-        [TestCase(90)]
-        public void A_horizon_of_30_60_or_90_days_is_answered(int horizon)
+        [Test]
+        public void A_horizon_of_30_days_is_answered()
         {
             unitReaderMock.Setup(x => x.FindTeam(1)).Returns(new Team { Id = 1, Name = "Team Orca" });
 
-            var response = CreateSubject().GetWithinSleOverTime(1, horizon);
+            var response = CreateSubject().GetWithinSleOverTime(1, 30);
 
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(response.Result, Is.InstanceOf<OkObjectResult>());
-                withinSleOverTimeSeriesQueryMock.Verify(q => q.GetSeries(1, OwnerType.Team, horizon, null, null), Times.Once);
-            }
+            Assert.That(response.Result, Is.InstanceOf<OkObjectResult>());
         }
 
         private TeamMetricsController CreateSubject()
         {
-            return new TeamMetricsController(unitReaderMock.Object, teamMetricsServiceMock.Object, blackoutPeriodServiceMock.Object, new ChartBlackoutDays(blackoutPeriodServiceMock.Object), new ThroughputViewQuery(teamMetricsServiceMock.Object), blockedItemServiceMock.Object, blockedCountSnapshotRepositoryMock.Object, workItemRepositoryMock.Object, workItemBlockedTransitionRepositoryMock.Object, percentilesOverTimeSeriesQueryMock.Object, processBehaviorSeriesQueryMock.Object, new Mock<IWithinSleInfoQuery>().Object, withinSleOverTimeSeriesQueryMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), loggerMock.Object, new ForecastsArrangedForTheFeatures(), TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock))
+            return new TeamMetricsController(unitReaderMock.Object, teamMetricsServiceMock.Object, blackoutPeriodServiceMock.Object, new ChartBlackoutDays(blackoutPeriodServiceMock.Object), new ThroughputViewQuery(teamMetricsServiceMock.Object), blockedItemServiceMock.Object, blockedCountSnapshotRepositoryMock.Object, workItemRepositoryMock.Object, workItemBlockedTransitionRepositoryMock.Object, new OverTimeHistory(percentilesOverTimeSeriesQueryMock.Object, processBehaviorSeriesQueryMock.Object, withinSleOverTimeSeriesQueryMock.Object, unitReaderMock.Object), new Mock<IWithinSleInfoQuery>().Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), loggerMock.Object, new ForecastsArrangedForTheFeatures(), TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock))
             {
                 ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
             };

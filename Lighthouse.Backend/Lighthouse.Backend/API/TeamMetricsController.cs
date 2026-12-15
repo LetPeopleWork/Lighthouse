@@ -1,6 +1,7 @@
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.API.DTO;
+using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Models.Forecast;
@@ -23,12 +24,12 @@ namespace Lighthouse.Backend.API
     [Route("api/latest/teams/{teamId:int}/metrics")]
     [ApiController]
     [RbacGuard(RbacGuardRequirement.TeamRead, ScopeIdRouteKey = "teamId")]
+#pragma warning disable S6960 // The over-time series now go through one port that no other route here uses, so the rule sees them as a second responsibility; the controller keeps one route family per unit and a later item replaces it with the unit controller.
     public class TeamMetricsController : ControllerBase
+#pragma warning restore S6960
     {
         private const string StartDateMustBeBeforeEndDateErrorMessage = "Start date must be before end date.";
-        private const string HorizonMustBeOneOfErrorMessage = "Horizon must be one of 30, 60 or 90 days.";
         private const string StateMustNotBeEmptyErrorMessage = "State must not be empty.";
-        private const string UnsupportedProcessBehaviorMetricTypeErrorMessage = "Unsupported process behavior metric type.";
         private readonly IUnitReader unitReader;
         private readonly IConnectionReader connectionReader;
         private readonly ITeamMetricsService teamMetricsService;
@@ -39,16 +40,14 @@ namespace Lighthouse.Backend.API
         private readonly IBlockedCountSnapshotRepository blockedCountSnapshotRepository;
         private readonly IWorkItemRepository workItemRepository;
         private readonly IWorkItemBlockedTransitionRepository workItemBlockedTransitionRepository;
-        private readonly IPercentilesOverTimeSeriesQuery percentilesOverTimeSeriesQuery;
-        private readonly IProcessBehaviorSeriesQuery processBehaviorSeriesQuery;
+        private readonly IOverTimeHistory overTimeHistory;
         private readonly IWithinSleInfoQuery withinSleInfoQuery;
-        private readonly IWithinSleOverTimeSeriesQuery withinSleOverTimeSeriesQuery;
         private readonly ILighthouseClock clock;
         private readonly IItemForecastReader itemForecasts;
         private readonly ILogger<TeamMetricsController> logger;
 
 #pragma warning disable S107 // The blocked-drill-through endpoint (slice-08) genuinely needs the snapshot repo, work-item repo and blocked-transition repo alongside the existing metrics collaborators; grouping them into an aggregate purely to dodge the 7-param threshold would add indirection without a domain rationale (same rationale as OAuthService).
-        public TeamMetricsController(IUnitReader unitReader, ITeamMetricsService teamMetricsService, IBlackoutPeriodService blackoutPeriodService, IChartBlackoutDays chartBlackoutDays, IThroughputViewQuery throughputViewQuery, IBlockedItemService blockedItemService, IBlockedCountSnapshotRepository blockedCountSnapshotRepository, IWorkItemRepository workItemRepository, IWorkItemBlockedTransitionRepository workItemBlockedTransitionRepository, IPercentilesOverTimeSeriesQuery percentilesOverTimeSeriesQuery, IProcessBehaviorSeriesQuery processBehaviorSeriesQuery, IWithinSleInfoQuery withinSleInfoQuery, IWithinSleOverTimeSeriesQuery withinSleOverTimeSeriesQuery, ILighthouseClock clock, ILogger<TeamMetricsController> logger, IItemForecastReader itemForecasts, IConnectionReader connectionReader)
+        public TeamMetricsController(IUnitReader unitReader, ITeamMetricsService teamMetricsService, IBlackoutPeriodService blackoutPeriodService, IChartBlackoutDays chartBlackoutDays, IThroughputViewQuery throughputViewQuery, IBlockedItemService blockedItemService, IBlockedCountSnapshotRepository blockedCountSnapshotRepository, IWorkItemRepository workItemRepository, IWorkItemBlockedTransitionRepository workItemBlockedTransitionRepository, IOverTimeHistory overTimeHistory, IWithinSleInfoQuery withinSleInfoQuery, ILighthouseClock clock, ILogger<TeamMetricsController> logger, IItemForecastReader itemForecasts, IConnectionReader connectionReader)
 #pragma warning restore S107
         {
             this.unitReader = unitReader;
@@ -61,10 +60,8 @@ namespace Lighthouse.Backend.API
             this.blockedCountSnapshotRepository = blockedCountSnapshotRepository;
             this.workItemRepository = workItemRepository;
             this.workItemBlockedTransitionRepository = workItemBlockedTransitionRepository;
-            this.percentilesOverTimeSeriesQuery = percentilesOverTimeSeriesQuery;
-            this.processBehaviorSeriesQuery = processBehaviorSeriesQuery;
+            this.overTimeHistory = overTimeHistory;
             this.withinSleInfoQuery = withinSleInfoQuery;
-            this.withinSleOverTimeSeriesQuery = withinSleOverTimeSeriesQuery;
             this.clock = clock;
             this.logger = logger;
             this.itemForecasts = itemForecasts;
@@ -569,15 +566,11 @@ namespace Lighthouse.Backend.API
         [HttpGet("percentiles-over-time")]
         public ActionResult<IEnumerable<PercentilesOverTimeSnapshotDto>> GetPercentilesOverTime(int teamId, [FromQuery] int? horizon, [FromQuery] MetricType metricType = MetricType.CycleTime, [FromQuery] DateTime? startDate = null, [FromQuery] DateTime? endDate = null)
         {
-            if (IsInvertedWindow(startDate, endDate))
-            {
-                return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
-            }
-
-            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
-                percentilesOverTimeSeriesQuery
-                    .GetSeries(teamId, OwnerType.Team, metricType, horizon, AsRecordedDay(startDate), AsRecordedDay(endDate))
-                    .Select(snapshot => new PercentilesOverTimeSnapshotDto(snapshot)));
+            return overTimeHistory.Percentiles(UnitId.ForTeam(teamId), metricType, horizon, startDate, endDate).Match<ActionResult<IEnumerable<PercentilesOverTimeSnapshotDto>>>(
+                refused => this.RefusedWith(refused),
+                () => NotFound(),
+                recorded => Ok(recorded.Select(snapshot => new PercentilesOverTimeSnapshotDto(snapshot)))
+            );
         }
 
         /// <summary>
@@ -592,20 +585,11 @@ namespace Lighthouse.Backend.API
         [HttpGet("process-behavior-over-time")]
         public ActionResult<IEnumerable<ProcessBehaviorSnapshotDto>> GetProcessBehaviorOverTime(int teamId, [FromQuery] ProcessBehaviorMetricType type = ProcessBehaviorMetricType.Throughput, [FromQuery] DateTime? startDate = null, [FromQuery] DateTime? endDate = null)
         {
-            if (!Enum.IsDefined(type))
-            {
-                return BadRequest(UnsupportedProcessBehaviorMetricTypeErrorMessage);
-            }
-
-            if (IsInvertedWindow(startDate, endDate))
-            {
-                return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
-            }
-
-            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
-                processBehaviorSeriesQuery
-                    .GetSeries(teamId, OwnerType.Team, type, AsRecordedDay(startDate), AsRecordedDay(endDate))
-                    .Select(snapshot => new ProcessBehaviorSnapshotDto(snapshot)));
+            return overTimeHistory.ProcessBehavior(UnitId.ForTeam(teamId), type, startDate, endDate).Match<ActionResult<IEnumerable<ProcessBehaviorSnapshotDto>>>(
+                refused => this.RefusedWith(refused),
+                () => NotFound(),
+                recorded => Ok(recorded.Select(snapshot => new ProcessBehaviorSnapshotDto(snapshot)))
+            );
         }
 
         /// <summary>
@@ -615,29 +599,12 @@ namespace Lighthouse.Backend.API
         [HttpGet("within-sle-over-time")]
         public ActionResult<WithinSleOverTimeDto> GetWithinSleOverTime(int teamId, [FromQuery] int horizon = 30, [FromQuery] DateTime? startDate = null, [FromQuery] DateTime? endDate = null)
         {
-            if (!WithinSleSnapshotWriter.Horizons.Contains(horizon))
-            {
-                return BadRequest(HorizonMustBeOneOfErrorMessage);
-            }
-
-            if (IsInvertedWindow(startDate, endDate))
-            {
-                return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
-            }
-
-            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (_) =>
-                withinSleOverTimeSeriesQuery.GetSeries(teamId, OwnerType.Team, horizon, AsRecordedDay(startDate), AsRecordedDay(endDate)));
+            return overTimeHistory.WithinSle(UnitId.ForTeam(teamId), horizon, startDate, endDate).Match<ActionResult<WithinSleOverTimeDto>>(
+                refused => this.RefusedWith(refused),
+                () => NotFound(),
+                recorded => Ok(recorded)
+            );
         }
-
-        /// <summary>
-        /// A window is only invertible when BOTH bounds are supplied — a lone bound has nothing to be
-        /// inverted against and stays a legal open-ended request.
-        /// </summary>
-        private static bool IsInvertedWindow(DateTime? startDate, DateTime? endDate)
-            => startDate.HasValue && endDate.HasValue && startDate.Value.Date > endDate.Value.Date;
-
-        private static DateOnly? AsRecordedDay(DateTime? bound)
-            => bound.HasValue ? DateOnly.FromDateTime(bound.Value.Date) : null;
 
         [HttpGet("blockedItemsAtDate")]
         public ActionResult<IEnumerable<WorkItemDto>> GetBlockedItemsAtDate(int teamId, [FromQuery] DateTime date)

@@ -19,6 +19,17 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private const string ThroughputViewPortFullName = "Lighthouse.Backend.Modules.FlowMetrics.Application.IThroughputViewQuery";
 
+        private static readonly string[] OverTimeSeriesPortFullNames =
+        [
+            "Lighthouse.Backend.Modules.FlowMetrics.Application.IPercentilesOverTimeSeriesQuery",
+            "Lighthouse.Backend.Modules.FlowMetrics.Application.IProcessBehaviorSeriesQuery",
+            "Lighthouse.Backend.Modules.FlowMetrics.Application.IWithinSleOverTimeSeriesQuery",
+        ];
+
+        private const string OverTimeHistoryFullName = "Lighthouse.Backend.Modules.FlowMetrics.Application.OverTimeHistory";
+
+        private const string OverTimeHistoryPortFullName = "Lighthouse.Backend.Modules.FlowMetrics.Application.IOverTimeHistory";
+
         private const string ChartBlackoutPortFullName = "Lighthouse.Backend.Modules.FlowMetrics.Application.IChartBlackoutDays";
 
         private static readonly ArchitectureModel Architecture = LighthouseArchitecture.Production;
@@ -77,6 +88,40 @@ namespace Lighthouse.Backend.Tests.Architecture
 
             Assert.That(team.GetTypeDependencies().Any(dependency => dependency.FullName == ThroughputViewPortFullName), Is.True,
                 "WHAT: the Team metrics controller does not depend on IThroughputViewQuery. WHY: throughput, its process behaviour chart and the predictability score follow the requested view through that capability. HOW: inject IThroughputViewQuery and call it.");
+        }
+
+        [Test]
+        public void NeitherMetricsControllerReadsAnOverTimeSeriesPortItself()
+        {
+            var reading = MetricsControllers()
+                .SelectMany(controller => controller.GetTypeDependencies().Where(dependency => OverTimeSeriesPortFullNames.Contains(dependency.FullName)).Select(dependency => $"{controller.Name} -> {dependency.Name}"))
+                .ToList();
+
+            Assert.That(reading, Is.Empty,
+                "WHAT: a metrics controller depends on an over-time series port. WHY: the window, horizon and type checks live in one capability that reads the series. HOW: call IOverTimeHistory instead.");
+        }
+
+        [Test]
+        public void OnlyTheOverTimeHistoryReadsTheOverTimeSeriesPorts()
+        {
+            var readers = Architecture.Classes
+                .Where(c => c.GetTypeDependencies().Any(dependency => OverTimeSeriesPortFullNames.Contains(dependency.FullName))
+                    && !c.ImplementedInterfaces.Any(implemented => OverTimeSeriesPortFullNames.Contains(implemented.FullName))
+                    && !c.FullName.StartsWith("Lighthouse.Backend.Modules.FlowMetrics.FlowMetricsModule", StringComparison.Ordinal))
+                .Select(c => c.FullName);
+
+            Assert.That(readers, Is.EquivalentTo(new[] { OverTimeHistoryFullName }),
+                "WHAT: the classes that read the over-time series ports are not exactly OverTimeHistory. WHY: the window, horizon and type checks live in one capability that reads the series. HOW: let only OverTimeHistory take the three ports, and no other class.");
+        }
+
+        [Test]
+        public void EveryMetricsControllerReadsOverTimeSeriesThroughTheOverTimeHistory()
+        {
+            var without = MetricsControllers()
+                .Where(controller => controller.GetTypeDependencies().All(dependency => dependency.FullName != OverTimeHistoryPortFullName))
+                .Select(controller => controller.Name).ToList();
+
+            Assert.That(without, Is.Empty, "WHAT: a metrics controller does not depend on IOverTimeHistory. WHY: percentiles, process behavior and within-SLE over time are answered by it. HOW: inject IOverTimeHistory and call it.");
         }
 
         private static IEnumerable<Class> MetricsControllers()

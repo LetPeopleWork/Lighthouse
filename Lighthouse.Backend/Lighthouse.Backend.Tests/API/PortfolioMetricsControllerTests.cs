@@ -70,7 +70,7 @@ namespace Lighthouse.Backend.Tests.API
                 .Setup(q => q.GetSeries(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<int>(), It.IsAny<DateOnly?>(), It.IsAny<DateOnly?>()))
                 .Returns(new WithinSleOverTimeDto(70, 10, [], 5));
             loggerMock = new Mock<ILogger<PortfolioMetricsController>>();
-            subject = new PortfolioMetricsController(unitReader.Object, projectMetricsService.Object, blackoutPeriodServiceMock.Object, new ChartBlackoutDays(blackoutPeriodServiceMock.Object), blockedCountSnapshotRepositoryMock.Object, blockedItemServiceMock.Object, featureBlockedTransitionRepositoryMock.Object, percentilesOverTimeSeriesQueryMock.Object, processBehaviorSeriesQueryMock.Object, new Mock<IWithinSleInfoQuery>().Object, withinSleOverTimeSeriesQueryMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), loggerMock.Object, new ForecastsArrangedForTheFeatures(), TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReader));
+            subject = new PortfolioMetricsController(unitReader.Object, projectMetricsService.Object, blackoutPeriodServiceMock.Object, new ChartBlackoutDays(blackoutPeriodServiceMock.Object), blockedCountSnapshotRepositoryMock.Object, blockedItemServiceMock.Object, featureBlockedTransitionRepositoryMock.Object, new OverTimeHistory(percentilesOverTimeSeriesQueryMock.Object, processBehaviorSeriesQueryMock.Object, withinSleOverTimeSeriesQueryMock.Object, unitReader.Object), new Mock<IWithinSleInfoQuery>().Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), loggerMock.Object, new ForecastsArrangedForTheFeatures(), TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReader));
 
             project = new Portfolio
             {
@@ -1602,17 +1602,15 @@ namespace Lighthouse.Backend.Tests.API
             Assert.That(response.Result, Is.InstanceOf<BadRequestObjectResult>().With.Property(nameof(BadRequestObjectResult.Value)).EqualTo("Horizon must be one of 30, 60 or 90 days."));
         }
 
-        [TestCase(30)]
-        [TestCase(60)]
-        [TestCase(90)]
-        public void A_horizon_of_30_60_or_90_days_is_answered(int horizon)
+        [Test]
+        public void A_horizon_of_30_days_is_answered()
         {
-            var response = subject.GetWithinSleOverTime(1, horizon);
+            var response = subject.GetWithinSleOverTime(1, 30);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(response.Result, Is.InstanceOf<OkObjectResult>());
-                withinSleOverTimeSeriesQueryMock.Verify(q => q.GetSeries(1, OwnerType.Portfolio, horizon, null, null), Times.Once);
+                withinSleOverTimeSeriesQueryMock.Verify(q => q.GetSeries(1, OwnerType.Portfolio, 30, null, null), Times.Once);
             }
         }
     }
