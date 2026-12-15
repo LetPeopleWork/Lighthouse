@@ -1,0 +1,22 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": ["Lighthouse.Backend.Tests.csproj"],
+    "mutate": [
+      "**/Modules/FlowMetrics/Application/BlockedHistoryQuery.cs",
+      "**/Modules/FlowMetrics/Application/LeafUnitBlockedHistory.cs",
+      "**/Modules/FlowMetrics/Application/UpperUnitBlockedHistory.cs",
+      "**/Modules/FlowMetrics/Application/BlockedReadingRule.cs",
+      "**/Modules/FlowMetrics/Application/BlockedItemReading.cs",
+      "**/Modules/FlowMetrics/Application/BlockedCountPoint.cs"
+    ],
+    "thresholds": { "high": 80, "low": 70, "break": 0 },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "FullyQualifiedName~.BlockedHistoryQueryTest|FullyQualifiedName~.TeamMetricsControllerTest|FullyQualifiedName~.PortfolioMetricsControllerTests",
+    "reporters": ["progress", "json", "cleartext"],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
