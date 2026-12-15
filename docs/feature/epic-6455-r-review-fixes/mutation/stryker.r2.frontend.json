@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../../Lighthouse.Frontend/node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "vitest": {
+    "configFile": "vitest.stryker.r2.ts",
+    "related": false
+  },
+  "reporters": [
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "coverageAnalysis": "perTest",
+  "incremental": true,
+  "incrementalFile": "reports/mutation/stryker-incremental-r2.json",
+  "concurrency": 4,
+  "timeoutMS": 120000,
+  "inPlace": true,
+  "ignorePatterns": [
+    "/dist",
+    "/coverage",
+    "/playwright-report",
+    "/reports",
+    "/src-tauri/target"
+  ],
+  "mutate": [
+    "src/pages/Settings/Organization/AddLevelAboveButton.tsx",
+    "src/pages/Settings/Organization/useLevelAboveChanges.ts",
+    "src/pages/Settings/Organization/LevelsBox.tsx",
+		"src/services/Api/LevelService.ts:48-52"
+  ],
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 0
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/stryker-r2-frontend.json"
+  },
+  "tempDirName": ".stryker-tmp-r2",
+  "disableTypeChecks": false
+}
