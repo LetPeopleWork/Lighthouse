@@ -4329,13 +4329,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 
 <p>None.</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/CompletionOutlook.cs</p>
-
-<p>Extend</p>
-
-<pre><code>Adds the upper-item blend to the type S3 creates
-</code></pre>
-
 <p>Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs</p>
 
 <p>Extend</p>
@@ -4366,6 +4359,102 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 
 <p>None.</p>
 
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ItemOutlook.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IUpperItemOutlookReader.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IFeatureWorkReader.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/FeatureWorkReader.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryCompletionForecast.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryMetrics.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/OutlookReasonDto.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ModuleRules.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyItemOutlookDecidesAnItemsDateArchUnitTest.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Forecasts/FeatureLikelihoodChip.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/DeliveriesChips.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/models/Feature.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/models/Delivery.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemDatesAndProgressTest.cs</p>
 
 <h4>Verification</h4>
@@ -4388,13 +4477,13 @@ pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/UpperUnitFeature
 
 <h4>Public oracle</h4>
 
-<pre><code>On the in-process SQLite harness with Changes on level 3 and Epics on level 2: refresh and forecast the Teams, then read the level-3 unit&#x27;s items through the unit services: CH-1 with 4 Epics (3 Done, the fourth with all Work Items finished but open), CH-2 with no Epics, CH-3 whose Epics sit with a Team that has no forecast
+<pre><code>On the in-process SQLite harness with Changes on level 3 and Epics on level 2: refresh and forecast the Teams, then read the level-3 unit&#x27;s items and the level-2 unit&#x27;s items through the unit services, and a Delivery holding an Epic whose Team has no Throughput: CH-1 with 4 Epics (3 Done, the fourth with all Work Items finished but open), CH-2 with no Epics, CH-3 whose Epics sit with a Team that has no forecast
 </code></pre>
 
-<pre><code>CH-1 shows 3 of 4 Epics and the date today; CH-2 shows - and No forecast: has no Epics; CH-3 shows 0 of 3 Epics and No forecast: 1 Team has no Throughput; a Change&#x27;s date equals the date of blending all Features beneath it directly; no default size appears above level 2; level-2 progress still counts Work Items; on the unit page the dates and progress arrive with the rows
+<pre><code>CH-1 shows 3 of 4 Epics and the date today; CH-2 shows - progress and an outlookReasons entry ItemHasNoChildren with count 1; CH-3 shows 0 of 3 Epics and an outlookReasons entry TeamHasNoForecast with count 1 and the Team name, teamsWithoutForecast still holding that name; the same Epic gives the same reasons on its level-2 row and on the Delivery chip; a Change&#x27;s date equals the date of blending all Epics beneath it directly; no default size appears above the place right above the Teams; level-2 progress still counts Work Items; on the unit page dates, reasons and progress arrive with the rows
 </code></pre>
 
-<pre><code>An upper item with no per-Team work shows finished or 100 %, progress counts Work Items above level 2, a reason is missing or names a unit the reader may not see, or a level-3 date differs from the directly blended one
+<pre><code>An upper item with no per-Team work shows finished or 100 %, progress counts Work Items above level 2, a reason is missing from outlookReasons, is not grouped, or names a unit the reader may not see, the Delivery chip and the item row give different reasons for one Epic, or a level-3 date differs from the directly blended one
 </code></pre>
 
 <h5>Promises</h5>
@@ -4423,7 +4512,14 @@ pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/UpperUnitFeature
 
 <h5>Decisions</h5>
 
-<p>None.</p>
+<pre><code>ONE item-level outlook builder: static pure ItemOutlook in Modules/Forecasting/Contracts (published language beside CompletionOutlook; reads only the kernel types Feature and ItemForecast). ItemOutlook.Of(feature, forecast) is today&#x27;s DeliveryCompletionForecast.OutlookOf rule: a Team with remaining Work Items adds its row or, when ItemForecast.LeafUnitsWithoutForecast names it, its TeamHasNoForecast reason; a Team with nothing left adds nothing; an open Feature with no Work Items and no default size adds ItemHasNoWorkItems. ItemOutlook.OfAll blends the outlooks of many items (Delivery). ItemOutlook.OfUpper(itemId, isDone, childOutlooks) is the blend one level up: done without children is NothingLeft, open without children is NoForecast(ItemHasNoChildren), otherwise the Blend of the children&#x27;s outlooks; there is no default size above the place right above the Teams.
+</code></pre>
+
+<pre><code>Callers, all through ItemOutlook and nothing else: FeatureDto, FeatureListRowDto and the Delivery chip (DeliveryWithLikelihoodDto, DeliveryMetrics) read reasons and the date from it; Promises.Domain reaches it through the named pattern ModuleRules.ForecastingsPublishedOutlook, which gains ItemOutlook; the upper-item blend runs inside Forecasting.Application (UpperItemOutlooks behind IUpperItemOutlookReader in Contracts), bottom-up level by level, reading children through IFeatureWorkReader (WorkItems Contracts, which Forecasting.Application already reads); the item DTO builders ask that reader for the outlook of upper items. ItemForecast.LeafUnitsWithoutForecast and CanBeForecast stay the single Team-level primitive in the kernel (used by LikelihoodOn, StartOf, DependencyFacts and by ItemOutlook itself); ItemOutlook adds no second copy of the Team rule. DeliveryCompletionForecast.OutlookOf (both overloads) and its Blended helper are deleted; DeliveryCompletionForecast keeps Build and the per-Team carrier and calls ItemOutlook. ContributingRows and RowsFor do not exist in the code today, so nothing is left to delete.
+</code></pre>
+
+<pre><code>Wire shape: FeatureDto, FeatureListRowDto and DeliveryWithLikelihoodDto gain outlookReasons: List&lt;OutlookReasonDto&gt; beside teamsWithoutForecast, which stays and is the TeamHasNoForecast subset by name. OutlookReasonDto is {kind: closed string TeamHasNoForecast | ItemHasNoWorkItems | ItemHasNoChildren, count: int, names: string[]}; one entry per kind; count is the number of distinct subjects; names holds the unit names the reader may read (UnitNames) for TeamHasNoForecast and is empty for the two item kinds; a unit the reader may not see counts but is not named. One mapper OutlookReasonDto.Of(reasons, unitNames) serves all three DTOs. The Cannot forecast chip (FeatureLikelihoodChip, DeliveriesChips) renders every group in its tooltip in the organization&#x27;s terminology, on every level. Progress is ItemProgress (done, total) of the items one level below, shown as - when none; Features with Team work keep their Work Item sums.
+</code></pre>
 
 <h5>Constraints</h5>
 
@@ -4453,9 +4549,9 @@ pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/UpperUnitFeature
 
 <p>Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/ItemForecast.cs:7</p>
 
-<p>Extend</p>
+<p>Reuse</p>
 
-<pre><code>CompletionOutlook is created by S3 from the rule in ItemForecast and DeliveryCompletionForecast; S4 extends it with the upper-item blend
+<pre><code>Stays the one Team-level primitive (LeafUnitsWithoutForecast, CanBeForecast, CompletionForecastFor); ItemOutlook calls it instead of repeating the Team rule
 </code></pre>
 
 <p>Feature</p>
@@ -4507,9 +4603,153 @@ pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/UpperUnitFeature
 
 <p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/CompletionOutlook.cs:1</p>
 
+<p>Reuse</p>
+
+<pre><code>Its Blend already composes outlooks of any number of parts; the upper-item blend is built from it in ItemOutlook and adds no member
+</code></pre>
+
+<p>ItemOutlook</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ItemOutlook.cs:1</p>
+
 <p>CreateNew</p>
 
-<pre><code>New in this feature: S3 creates it because no existing owner (ItemForecast, DeliveryCompletionForecast, AggregatedWhenForecast, Delivery) can hold the date rule for items of every level; S4 adds the upper-item blend to that same new type, it does not create a second one
+<pre><code>Its rule lives in Promises.Domain DeliveryCompletionForecast.OutlookOf, which Forecasting may not read and the shared kernel cannot hold; ItemForecast (kernel, may not reach Forecasting Contracts) and CompletionOutlook (held to plain rows and reasons) cannot own it. The rule moves to Forecasting Contracts as the published pure builder
+</code></pre>
+
+<p>DeliveryCompletionForecast</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryCompletionForecast.cs:10</p>
+
+<p>Extend</p>
+
+<pre><code>Loses OutlookOf and Blended and calls ItemOutlook; keeps the date carrier build
+</code></pre>
+
+<p>DeliveryMetrics</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryMetrics.cs:8</p>
+
+<p>Extend</p>
+
+<pre><code>Reads its outlook from ItemOutlook.OfAll instead of DeliveryCompletionForecast
+</code></pre>
+
+<p>DeliveryWithLikelihoodDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs:86</p>
+
+<p>Extend</p>
+
+<pre><code>Gains outlookReasons next to teamsWithoutForecast, both from the delivery outlook
+</code></pre>
+
+<p>OutlookReasonDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/OutlookReasonDto.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No DTO carries grouped reasons; one mapper keeps the three DTOs identical
+</code></pre>
+
+<p>IFeatureWorkReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IFeatureWorkReader.cs:6</p>
+
+<p>Extend</p>
+
+<pre><code>Already the batch read Forecasting.Application uses; gains the children of upper items by ids
+</code></pre>
+
+<p>FeatureListRows</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs:13</p>
+
+<p>Extend</p>
+
+<pre><code>The one builder of list rows; asks the upper-item outlook reader for upper rows
+</code></pre>
+
+<p>FeatureLikelihoodChip</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Forecasts/FeatureLikelihoodChip.tsx:1</p>
+
+<p>Extend</p>
+
+<pre><code>Already shows the Cannot forecast chip; its tooltip lists every reason group
+</code></pre>
+
+<p>ModuleRules</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ModuleRules.cs:324</p>
+
+<p>Extend</p>
+
+<pre><code>ForecastingsPublishedOutlook gains ItemOutlook so Promises.Domain may call it
+</code></pre>
+
+<p>IUpperItemOutlookReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IUpperItemOutlookReader.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>IItemForecastReader answers stored simulation rows only; upper items have none, so a separate read port answers their blended outlook
+</code></pre>
+
+<p>UpperItemOutlooks</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Walks children level by level and hands them to ItemOutlook.OfUpper; no existing Forecasting service reads item trees
+</code></pre>
+
+<p>FeatureWorkReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/FeatureWorkReader.cs:8</p>
+
+<p>Extend</p>
+
+<pre><code>The one implementation of IFeatureWorkReader; gains the children read
+</code></pre>
+
+<p>OnlyItemOutlookDecidesAnItemsDateArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyItemOutlookDecidesAnItemsDateArchUnitTest.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing test pins that callers use ItemOutlook; CompletionOutlookUsesOnlyForecastingDomainArchUnitTest guards the outlook&#x27;s own reach and stays with S3
+</code></pre>
+
+<p>DeliveriesChips</p>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/DeliveriesChips.tsx:1</p>
+
+<p>Extend</p>
+
+<pre><code>Already renders the Delivery Cannot forecast chip from teamsWithoutForecast; renders every reason group
+</code></pre>
+
+<p>Feature</p>
+
+<p>Lighthouse.Frontend/src/models/Feature.ts:1</p>
+
+<p>Extend</p>
+
+<pre><code>The TypeScript Feature model mirrors FeatureDto; gains outlookReasons
+</code></pre>
+
+<p>Delivery</p>
+
+<p>Lighthouse.Frontend/src/models/Delivery.ts:1</p>
+
+<p>Extend</p>
+
+<pre><code>The TypeScript Delivery model mirrors DeliveryWithLikelihoodDto; gains outlookReasons
 </code></pre>
 
 <h5>Impact</h5>
@@ -4536,9 +4776,9 @@ pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/UpperUnitFeature
 
 <p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/CompletionOutlook.cs:1</p>
 
-<p>Changed</p>
+<p>UnchangedCompatible</p>
 
-<pre><code>New; S3 creates it, S4 adds the upper-item blend
+<pre><code>Blend and the three outlook cases serve the upper-item blend unchanged
 </code></pre>
 
 <p>domain entity</p>
@@ -4586,6 +4826,159 @@ pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/UpperUnitFeature
 <pre><code>Upper rows show one bar
 </code></pre>
 
+<p>published pure builder</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ItemOutlook.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New; sole decider of an item&#x27;s outlook
+</code></pre>
+
+<p>domain static</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryCompletionForecast.cs:10</p>
+
+<p>Changed</p>
+
+<pre><code>OutlookOf removed; callers DeliveryMetrics and DeliveryContents move to ItemOutlook
+</code></pre>
+
+<p>domain class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryMetrics.cs:8</p>
+
+<p>Changed</p>
+
+<pre><code>Outlook read from ItemOutlook.OfAll
+</code></pre>
+
+<p>wire dto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs:86</p>
+
+<p>Changed</p>
+
+<pre><code>Adds outlookReasons; teamsWithoutForecast unchanged
+</code></pre>
+
+<p>wire dto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/OutlookReasonDto.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New wire type
+</code></pre>
+
+<p>contract port</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IFeatureWorkReader.cs:6</p>
+
+<p>Changed</p>
+
+<pre><code>New children read; its one implementation FeatureWorkReader changes with it, no other implementer
+</code></pre>
+
+<p>forecast kernel</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/ItemForecast.cs:7</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Team primitive untouched; LikelihoodOn, StartOf and DependencyFacts read it as before
+</code></pre>
+
+<p>list builder</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs:13</p>
+
+<p>Changed</p>
+
+<pre><code>Fills outlook and progress of upper rows
+</code></pre>
+
+<p>react component</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Forecasts/FeatureLikelihoodChip.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>Tooltip lists every reason group
+</code></pre>
+
+<p>react component</p>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/DeliveriesChips.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>Delivery chip tooltip lists every reason group
+</code></pre>
+
+<p>typescript model</p>
+
+<p>Lighthouse.Frontend/src/models/Feature.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>Gains outlookReasons
+</code></pre>
+
+<p>typescript model</p>
+
+<p>Lighthouse.Frontend/src/models/Delivery.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>Gains outlookReasons
+</code></pre>
+
+<p>architecture test rule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ModuleRules.cs:324</p>
+
+<p>Changed</p>
+
+<pre><code>Named pattern gains ItemOutlook; whole Contracts stays out of reach
+</code></pre>
+
+<p>contract port</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IUpperItemOutlookReader.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New read port; consumers are the item DTO builders
+</code></pre>
+
+<p>application service</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New; implements the reader port, registered in the Forecasting module
+</code></pre>
+
+<p>persistence adapter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/FeatureWorkReader.cs:8</p>
+
+<p>Changed</p>
+
+<pre><code>Implements the new children read
+</code></pre>
+
+<p>architecture test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyItemOutlookDecidesAnItemsDateArchUnitTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New law over the callers of ItemOutlook
+</code></pre>
+
 <h5>Agreement</h5>
 
 <p>None.</p>
@@ -4611,6 +5004,98 @@ pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/UpperUnitFeature
 <p>None.</p>
 
 <h5>Laws</h5>
+
+<h6>L7</h6>
+
+<pre><code>Blending is level independent: for any upper item, the outlook ItemOutlook.OfUpper gives equals the Blend of ItemOutlook.Of over all Features beneath it, for any tree depth, child order and grouping
+</code></pre>
+
+<p>Algebraic</p>
+
+<p>Domain</p>
+
+<p>ItemOutlook</p>
+
+<h6>Treatment</h6>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>Trees of upper items over Features with Team work; each Team with a forecast, a zero-trial row or no row; items open or done; with or without Work Items
+</code></pre>
+
+<p>depth 1-5, up to 6 children per item, up to 4 Teams</p>
+
+<p>seeded, seed printed on failure</p>
+
+<h6>Must include</h6>
+
+<pre><code>done upper item without children
+</code></pre>
+
+<pre><code>open upper item without children
+</code></pre>
+
+<pre><code>Team without a row
+</code></pre>
+
+<p>5</p>
+
+<pre><code>remove a child, then a level
+</code></pre>
+
+<pre><code>Blend of ItemOutlook.Of over the flattened Features, computed by a plain loop
+</code></pre>
+
+<pre><code>A level-3 item date differs from the date of blending its Features directly
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L8</h6>
+
+<pre><code>The Team rule has one owner: the TeamHasNoForecast ids in ItemOutlook.Of equal ItemForecast.LeafUnitsWithoutForecast for the same work
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>ItemOutlook</p>
+
+<h6>Treatment</h6>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>Features with 0-4 Teams, remaining 0..5, each Team with a forecast, a zero-trial row or no row
+</code></pre>
+
+<p>4 Teams, remaining up to 5</p>
+
+<p>seeded, seed printed on failure</p>
+
+<h6>Must include</h6>
+
+<pre><code>Team with remaining work and no row
+</code></pre>
+
+<p>1</p>
+
+<pre><code>drop Teams one at a time
+</code></pre>
+
+<pre><code>ItemForecast.LeafUnitsWithoutForecast on the same inputs
+</code></pre>
+
+<pre><code>a chip names a different Team than teamsWithoutForecast
+</code></pre>
+
+<h6>Evidence</h6>
 
 <p>None.</p>
 
@@ -4648,6 +5133,16 @@ pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/UpperUnitFeature
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyOwnersReadFeatureWorkArchUnitTest.cs</p>
 
 <pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~OnlyOwnersReadFeatureWorkArchUnitTest&quot;
+</code></pre>
+
+<h6>T6</h6>
+
+<pre><code>Only ItemOutlook decides an item&#x27;s outlook: the item DTOs, FeatureListRows and Promises.Domain build no CompletionOutlook case themselves and do not call ItemForecast.LeafUnitsWithoutForecast, and Promises.Domain reaches Forecasting only through the named published outlook pattern, ItemOutlook included, never IItemForecastReader or IForecastService
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyItemOutlookDecidesAnItemsDateArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~OnlyItemOutlookDecidesAnItemsDateArchUnitTest&quot;
 </code></pre>
 
 <h5>Contract tests</h5>

@@ -674,13 +674,13 @@
 "C": 1,
 "D": 7,
 "E": 9,
-"F": 698,
+"F": 754,
 "K": 7,
-"L": 6,
+"L": 8,
 "N": 54,
 "P": 9,
 "S": 5,
-"T": 5,
+"T": 6,
 "Y": 7
 },
 "design": {
@@ -3247,13 +3247,13 @@
 ]
 },
 "public_oracle": {
-"expected": "F31",
-"falsifier": "F32",
+"expected": "F700",
+"falsifier": "F701",
 "promises": [
 "P6",
 "P7"
 ],
-"stimulus": "F30"
+"stimulus": "F699"
 },
 "records": {
 "architectural_tests": [
@@ -3262,7 +3262,18 @@
 "id": "T5",
 "obligation": "F345",
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyOwnersReadFeatureWorkArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~OnlyItemOutlookDecidesAnItemsDateArchUnitTest\"",
+"id": "T6",
+"obligation": "F754",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyItemOutlookDecidesAnItemsDateArchUnitTest.cs"
 }
+],
+"decisions": [
+"F702",
+"F703",
+"F704"
 ],
 "impact": [
 {
@@ -3278,10 +3289,10 @@
 "reason": "F339"
 },
 {
-"decision": "Changed",
+"decision": "UnchangedCompatible",
 "kind": "domain value object",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/CompletionOutlook.cs:1",
-"reason": "F207"
+"reason": "F723"
 },
 {
 "decision": "Changed",
@@ -3312,6 +3323,156 @@
 "kind": "react component",
 "locator": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.tsx:30",
 "reason": "F344"
+},
+{
+"decision": "Changed",
+"kind": "published pure builder",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ItemOutlook.cs:1",
+"reason": "F724"
+},
+{
+"decision": "Changed",
+"kind": "domain static",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryCompletionForecast.cs:10",
+"reason": "F725"
+},
+{
+"decision": "Changed",
+"kind": "domain class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryMetrics.cs:8",
+"reason": "F726"
+},
+{
+"decision": "Changed",
+"kind": "wire dto",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs:86",
+"reason": "F727"
+},
+{
+"decision": "Changed",
+"kind": "wire dto",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/OutlookReasonDto.cs:1",
+"reason": "F728"
+},
+{
+"decision": "Changed",
+"kind": "contract port",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IFeatureWorkReader.cs:6",
+"reason": "F729"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "forecast kernel",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/ItemForecast.cs:7",
+"reason": "F730"
+},
+{
+"decision": "Changed",
+"kind": "list builder",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs:13",
+"reason": "F731"
+},
+{
+"decision": "Changed",
+"kind": "react component",
+"locator": "Lighthouse.Frontend/src/components/Common/Forecasts/FeatureLikelihoodChip.tsx:1",
+"reason": "F732"
+},
+{
+"decision": "Changed",
+"kind": "react component",
+"locator": "Lighthouse.Frontend/src/components/Common/DataOverviewTable/DeliveriesChips.tsx:1",
+"reason": "F733"
+},
+{
+"decision": "Changed",
+"kind": "typescript model",
+"locator": "Lighthouse.Frontend/src/models/Feature.ts:1",
+"reason": "F734"
+},
+{
+"decision": "Changed",
+"kind": "typescript model",
+"locator": "Lighthouse.Frontend/src/models/Delivery.ts:1",
+"reason": "F734"
+},
+{
+"decision": "Changed",
+"kind": "architecture test rule",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ModuleRules.cs:324",
+"reason": "F735"
+},
+{
+"decision": "Changed",
+"kind": "contract port",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IUpperItemOutlookReader.cs:1",
+"reason": "F736"
+},
+{
+"decision": "Changed",
+"kind": "application service",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:1",
+"reason": "F737"
+},
+{
+"decision": "Changed",
+"kind": "persistence adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/FeatureWorkReader.cs:8",
+"reason": "F738"
+},
+{
+"decision": "Changed",
+"kind": "architecture test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyItemOutlookDecidesAnItemsDateArchUnitTest.cs:1",
+"reason": "F739"
+}
+],
+"laws": [
+{
+"id": "L7",
+"kind": "Algebraic",
+"layer": "Domain",
+"owner": "ItemOutlook",
+"statement": "F740",
+"treatment": {
+"falsifier": "F747",
+"generator": {
+"depth_bound": "5",
+"domain": "F741",
+"must_include": [
+"F742",
+"F743",
+"F744"
+],
+"seed_policy": "seeded, seed printed on failure",
+"shrinking": "F745",
+"size_bound": "depth 1-5, up to 6 children per item, up to 4 Teams"
+},
+"independent_observation": "F746",
+"kind": "Broad"
+}
+},
+{
+"id": "L8",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "ItemOutlook",
+"statement": "F748",
+"treatment": {
+"falsifier": "F753",
+"generator": {
+"depth_bound": "1",
+"domain": "F749",
+"must_include": [
+"F750"
+],
+"seed_policy": "seeded, seed printed on failure",
+"shrinking": "F751",
+"size_bound": "4 Teams, remaining up to 5"
+},
+"independent_observation": "F752",
+"kind": "Broad"
+}
 }
 ],
 "reuse": [
@@ -3328,9 +3489,9 @@
 "symbol": "OnlyOwnersReadFeatureWorkArchUnitTest"
 },
 {
-"decision": "Extend",
+"decision": "Reuse",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/ItemForecast.cs:7",
-"reason": "F331",
+"reason": "F705",
 "symbol": "ItemForecast"
 },
 {
@@ -3364,10 +3525,106 @@
 "symbol": "FeatureProgressIndicator"
 },
 {
-"decision": "CreateNew",
+"decision": "Reuse",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/CompletionOutlook.cs:1",
-"reason": "F337",
+"reason": "F706",
 "symbol": "CompletionOutlook"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ItemOutlook.cs:1",
+"reason": "F707",
+"symbol": "ItemOutlook"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryCompletionForecast.cs:10",
+"reason": "F708",
+"symbol": "DeliveryCompletionForecast"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryMetrics.cs:8",
+"reason": "F709",
+"symbol": "DeliveryMetrics"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs:86",
+"reason": "F710",
+"symbol": "DeliveryWithLikelihoodDto"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/OutlookReasonDto.cs:1",
+"reason": "F711",
+"symbol": "OutlookReasonDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IFeatureWorkReader.cs:6",
+"reason": "F712",
+"symbol": "IFeatureWorkReader"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs:13",
+"reason": "F713",
+"symbol": "FeatureListRows"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/Forecasts/FeatureLikelihoodChip.tsx:1",
+"reason": "F714",
+"symbol": "FeatureLikelihoodChip"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ModuleRules.cs:324",
+"reason": "F715",
+"symbol": "ModuleRules"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IUpperItemOutlookReader.cs:1",
+"reason": "F716",
+"symbol": "IUpperItemOutlookReader"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:1",
+"reason": "F717",
+"symbol": "UpperItemOutlooks"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/FeatureWorkReader.cs:8",
+"reason": "F718",
+"symbol": "FeatureWorkReader"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyItemOutlookDecidesAnItemsDateArchUnitTest.cs:1",
+"reason": "F719",
+"symbol": "OnlyItemOutlookDecidesAnItemsDateArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/DataOverviewTable/DeliveriesChips.tsx:1",
+"reason": "F720",
+"symbol": "DeliveriesChips"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/models/Feature.ts:1",
+"reason": "F721",
+"symbol": "Feature"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/models/Delivery.ts:1",
+"reason": "F722",
+"symbol": "Delivery"
 }
 ]
 },
@@ -3384,11 +3641,6 @@
 {
 "change": "Create",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyOwnersReadFeatureWorkArchUnitTest.cs"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/CompletionOutlook.cs",
-"reason": "F635"
 },
 {
 "change": "Extend",
@@ -3409,6 +3661,70 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.tsx"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ItemOutlook.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IUpperItemOutlookReader.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IFeatureWorkReader.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/FeatureWorkReader.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryCompletionForecast.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryMetrics.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/OutlookReasonDto.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ModuleRules.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyItemOutlookDecidesAnItemsDateArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/Forecasts/FeatureLikelihoodChip.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/DataOverviewTable/DeliveriesChips.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/Feature.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/Delivery.ts"
 }
 ],
 "verification": [
@@ -3774,7 +4090,6 @@
 "F204": "Existing forecast rows; CanBeForecast, LikelihoodOn, LeafUnitsWithoutForecast route through the outlook",
 "F205": "Existing aggregated forecast; built by Combine only for display",
 "F206": "Existing projector; asks the outlook instead of CanBeForecast",
-"F207": "New; S3 creates it, S4 adds the upper-item blend",
 "F208": "New transitive rule",
 "F209": "Date from the outlook; a Feature without Work Items now stops it",
 "F210": "Same dates except the DD16 change",
@@ -3868,7 +4183,6 @@
 "F298": "New subscriber; deletes FeatureWork of items held by units not on levels 1 and RightAboveTheLeaf",
 "F299": "New subscriber; deletes forecast rows of items off place 2",
 "F3": "A Premium System Admin adds a level anywhere above the Teams, on top or between two levels; it gets the next level id, starts with no types ticked, and units above an inserted level keep their settings and history; the set-up sentence names every level",
-"F30": "On the in-process SQLite harness with Changes on level 3 and Epics on level 2: refresh and forecast the Teams, then read the level-3 unit's items through the unit services: CH-1 with 4 Epics (3 Done, the fourth with all Work Items finished but open), CH-2 with no Epics, CH-3 whose Epics sit with a Team that has no forecast",
 "F300": "New rule over all modules",
 "F301": "New value handed to OrganisationStructure.AddLevelAbove",
 "F302": "New closed enum Second..FifthOrHigher",
@@ -3879,7 +4193,6 @@
 "F307": "New overload; add-back, rename, removal unchanged",
 "F308": "Bodiless POST unchanged (wire contract test stays green)",
 "F309": "Upper items above place 2 no longer move the order",
-"F31": "CH-1 shows 3 of 4 Epics and the date today; CH-2 shows - and No forecast: has no Epics; CH-3 shows 0 of 3 Epics and No forecast: 1 Team has no Throughput; a Change's date equals the date of blending all Features beneath it directly; no default size appears above level 2; level-2 progress still counts Work Items; on the unit page the dates and progress arrive with the rows",
 "F310": "Count per level; free-tier numbers unchanged for two levels",
 "F311": "Additive value",
 "F313": "Row actions change; Remove stays on the empty top level only",
@@ -3889,7 +4202,6 @@
 "F317": "Sentence built from the level list",
 "F318": "Additive case",
 "F319": "More than two level rows stored; version check unchanged",
-"F32": "An upper item with no per-Team work shows finished or 100 %, progress counts Work Items above level 2, a reason is missing or names a unit the reader may not see, or a level-3 date differs from the directly blended one",
 "F320": "Additive optional field",
 "F321": "Additive optional wire field",
 "F322": "Additive",
@@ -3902,13 +4214,11 @@
 "F329": "No owner: progress is read off FeatureWork in about ten places (design 15); ItemProgress (done, total) of the next level down",
 "F33": "On the in-process SQLite harness with three levels: through the connection mapping service, read the parent sources of a Jira and an Azure DevOps connection, set one for level 3, override it on one unit; refresh the units and read each unit's count of items without a parent on the next level up",
 "F330": "Follows FeatureWorkHoldsTheLeafUnitIdArchUnitTest; no rule limits FeatureWork readers",
-"F331": "CompletionOutlook is created by S3 from the rule in ItemForecast and DeliveryCompletionForecast; S4 extends it with the upper-item blend",
 "F332": "Owns item state; upper items expose ItemProgress and outlook, never FeatureWork",
 "F333": "Existing DTO; one progress pair and the outlook reason for upper items",
 "F334": "Existing row DTO; one progress pair without Teams for upper items",
 "F335": "Existing list of an upper unit; Progress and Likely by columns (sketch B2/B4/B5)",
 "F336": "Existing bar; same bar without Team rows, - when 0 of 0",
-"F337": "New in this feature: S3 creates it because no existing owner (ItemForecast, DeliveryCompletionForecast, AggregatedWhenForecast, Delivery) can hold the date rule for items of every level; S4 adds the upper-item blend to that same new type, it does not create a second one",
 "F338": "New; level 2 reads it from FeatureWork",
 "F339": "New rule with a shrinking exception list",
 "F34": "Levels 1 and 2 read today's Team and Portfolio values; level 3 uses its own; the unit override wins; Epics whose parent field names no Change are counted on the level-2 unit and nothing is hidden; the settings are disabled while read and say so when not editable; the note shows nothing while loading, never 0, and one line with Retry on failure",
@@ -4213,7 +4523,6 @@
 "F632": "No size guess above place 2; place-2 behavior unchanged",
 "F633": "Create and edit titles name the level's own unit word",
 "F634": "Paradigm object_oriented, ports and adapters (CLAUDE.md, ARCHITECTURE.md). Owners and carriers: OrganisationStructure (OrganisationSetup domain aggregate) owns the level list, ids, order and count; LevelPosition (OrganisationSetup Contracts value object: leaf, place two, higher) is the one comparer of positions; LevelAllowance carries the licence answer into the aggregate; LevelAddOutcome and LevelWriteOutcome are the result types (no exceptions for domain outcomes); LevelIntroduced (OrganisationSetup Contracts) is the event; CompletionOutlook (Forecasting Contracts, published language, closed choice NothingLeft | Forecast rows | NoForecast reasons) owns the date rule; ItemProgress (Work Items domain, done and total) owns progress; ConnectionMapping (OrganisationSetup domain) owns the parent source per level. No new per-process state.",
-"F635": "Adds the upper-item blend to the type S3 creates",
 "F636": "Forecasting owns the completion outlook and publishes it in its Contracts as published language for Promises and the Models kernel",
 "F638": "L1 stubs, one refactor(forecasting) commit before the oracle RED: Forecasting/Contracts/CompletionOutlook.cs, registered as published in ContextContractsMembership.PublishedInPlace (Seed, plus Closure entries for its row and reason types), with its public shape (NothingLeft, Forecast rows, NoForecast reasons, Blend, Combine) read by nobody, and the reason the Delivery read exposes, answering from today's LeafUnitsWithoutForecast. Follow-up it eases: S3 switches the readers of design section 5 to the outlook. Per file: Delivery.cs, DeliveryCompletionForecast.cs, ItemForecast.cs, AggregatedWhenForecast.cs, DeliveryMetricValuesProjector.cs not-applicable (one type each); CompletionOutlook.cs and the architecture test new; ContextContractsMembership.cs not-applicable (its ContractAdmission enum is the vocabulary of the membership table it sits beside, read by every context-contract rule; S3 adds entries only)",
 "F639": "Every Delivery date, likelihood and Team-without-forecast list as today; every architecture rule stays green with ForecastingModuleBoundariesArchUnitTest's lists unchanged",
@@ -4282,13 +4591,69 @@
 "F696": "New named pattern; the rule and every other caller unchanged",
 "F697": "Promises Domain may read the outlook and nothing else from Forecasting",
 "F698": "Same rule as the layout test",
+"F699": "On the in-process SQLite harness with Changes on level 3 and Epics on level 2: refresh and forecast the Teams, then read the level-3 unit's items and the level-2 unit's items through the unit services, and a Delivery holding an Epic whose Team has no Throughput: CH-1 with 4 Epics (3 Done, the fourth with all Work Items finished but open), CH-2 with no Epics, CH-3 whose Epics sit with a Team that has no forecast",
 "F7": "A Delivery's date comes from one completion outlook: a part without a forecast means no date and the reason is named; a Feature with no Work Items and no default size now stops the date; a finished item without children counts as done; other dates stay as they are",
 "F70": "IFeatureWorkReader",
+"F700": "CH-1 shows 3 of 4 Epics and the date today; CH-2 shows - progress and an outlookReasons entry ItemHasNoChildren with count 1; CH-3 shows 0 of 3 Epics and an outlookReasons entry TeamHasNoForecast with count 1 and the Team name, teamsWithoutForecast still holding that name; the same Epic gives the same reasons on its level-2 row and on the Delivery chip; a Change's date equals the date of blending all Epics beneath it directly; no default size appears above the place right above the Teams; level-2 progress still counts Work Items; on the unit page dates, reasons and progress arrive with the rows",
+"F701": "An upper item with no per-Team work shows finished or 100 %, progress counts Work Items above level 2, a reason is missing from outlookReasons, is not grouped, or names a unit the reader may not see, the Delivery chip and the item row give different reasons for one Epic, or a level-3 date differs from the directly blended one",
+"F702": "ONE item-level outlook builder: static pure ItemOutlook in Modules/Forecasting/Contracts (published language beside CompletionOutlook; reads only the kernel types Feature and ItemForecast). ItemOutlook.Of(feature, forecast) is today's DeliveryCompletionForecast.OutlookOf rule: a Team with remaining Work Items adds its row or, when ItemForecast.LeafUnitsWithoutForecast names it, its TeamHasNoForecast reason; a Team with nothing left adds nothing; an open Feature with no Work Items and no default size adds ItemHasNoWorkItems. ItemOutlook.OfAll blends the outlooks of many items (Delivery). ItemOutlook.OfUpper(itemId, isDone, childOutlooks) is the blend one level up: done without children is NothingLeft, open without children is NoForecast(ItemHasNoChildren), otherwise the Blend of the children's outlooks; there is no default size above the place right above the Teams.",
+"F703": "Callers, all through ItemOutlook and nothing else: FeatureDto, FeatureListRowDto and the Delivery chip (DeliveryWithLikelihoodDto, DeliveryMetrics) read reasons and the date from it; Promises.Domain reaches it through the named pattern ModuleRules.ForecastingsPublishedOutlook, which gains ItemOutlook; the upper-item blend runs inside Forecasting.Application (UpperItemOutlooks behind IUpperItemOutlookReader in Contracts), bottom-up level by level, reading children through IFeatureWorkReader (WorkItems Contracts, which Forecasting.Application already reads); the item DTO builders ask that reader for the outlook of upper items. ItemForecast.LeafUnitsWithoutForecast and CanBeForecast stay the single Team-level primitive in the kernel (used by LikelihoodOn, StartOf, DependencyFacts and by ItemOutlook itself); ItemOutlook adds no second copy of the Team rule. DeliveryCompletionForecast.OutlookOf (both overloads) and its Blended helper are deleted; DeliveryCompletionForecast keeps Build and the per-Team carrier and calls ItemOutlook. ContributingRows and RowsFor do not exist in the code today, so nothing is left to delete.",
+"F704": "Wire shape: FeatureDto, FeatureListRowDto and DeliveryWithLikelihoodDto gain outlookReasons: List<OutlookReasonDto> beside teamsWithoutForecast, which stays and is the TeamHasNoForecast subset by name. OutlookReasonDto is {kind: closed string TeamHasNoForecast | ItemHasNoWorkItems | ItemHasNoChildren, count: int, names: string[]}; one entry per kind; count is the number of distinct subjects; names holds the unit names the reader may read (UnitNames) for TeamHasNoForecast and is empty for the two item kinds; a unit the reader may not see counts but is not named. One mapper OutlookReasonDto.Of(reasons, unitNames) serves all three DTOs. The Cannot forecast chip (FeatureLikelihoodChip, DeliveriesChips) renders every group in its tooltip in the organization's terminology, on every level. Progress is ItemProgress (done, total) of the items one level below, shown as - when none; Features with Team work keep their Work Item sums.",
+"F705": "Stays the one Team-level primitive (LeafUnitsWithoutForecast, CanBeForecast, CompletionForecastFor); ItemOutlook calls it instead of repeating the Team rule",
+"F706": "Its Blend already composes outlooks of any number of parts; the upper-item blend is built from it in ItemOutlook and adds no member",
+"F707": "Its rule lives in Promises.Domain DeliveryCompletionForecast.OutlookOf, which Forecasting may not read and the shared kernel cannot hold; ItemForecast (kernel, may not reach Forecasting Contracts) and CompletionOutlook (held to plain rows and reasons) cannot own it. The rule moves to Forecasting Contracts as the published pure builder",
+"F708": "Loses OutlookOf and Blended and calls ItemOutlook; keeps the date carrier build",
+"F709": "Reads its outlook from ItemOutlook.OfAll instead of DeliveryCompletionForecast",
 "F71": "IItemForecastReader",
+"F710": "Gains outlookReasons next to teamsWithoutForecast, both from the delivery outlook",
+"F711": "No DTO carries grouped reasons; one mapper keeps the three DTOs identical",
+"F712": "Already the batch read Forecasting.Application uses; gains the children of upper items by ids",
+"F713": "The one builder of list rows; asks the upper-item outlook reader for upper rows",
+"F714": "Already shows the Cannot forecast chip; its tooltip lists every reason group",
+"F715": "ForecastingsPublishedOutlook gains ItemOutlook so Promises.Domain may call it",
+"F716": "IItemForecastReader answers stored simulation rows only; upper items have none, so a separate read port answers their blended outlook",
+"F717": "Walks children level by level and hands them to ItemOutlook.OfUpper; no existing Forecasting service reads item trees",
+"F718": "The one implementation of IFeatureWorkReader; gains the children read",
+"F719": "No existing test pins that callers use ItemOutlook; CompletionOutlookUsesOnlyForecastingDomainArchUnitTest guards the outlook's own reach and stays with S3",
 "F72": "tracker connectors (Jira, Azure DevOps)",
+"F720": "Already renders the Delivery Cannot forecast chip from teamsWithoutForecast; renders every reason group",
+"F721": "The TypeScript Feature model mirrors FeatureDto; gains outlookReasons",
+"F722": "The TypeScript Delivery model mirrors DeliveryWithLikelihoodDto; gains outlookReasons",
+"F723": "Blend and the three outlook cases serve the upper-item blend unchanged",
+"F724": "New; sole decider of an item's outlook",
+"F725": "OutlookOf removed; callers DeliveryMetrics and DeliveryContents move to ItemOutlook",
+"F726": "Outlook read from ItemOutlook.OfAll",
+"F727": "Adds outlookReasons; teamsWithoutForecast unchanged",
+"F728": "New wire type",
+"F729": "New children read; its one implementation FeatureWorkReader changes with it, no other implementer",
 "F73": "domain event dispatcher",
+"F730": "Team primitive untouched; LikelihoodOn, StartOf and DependencyFacts read it as before",
+"F731": "Fills outlook and progress of upper rows",
+"F732": "Tooltip lists every reason group",
+"F733": "Delivery chip tooltip lists every reason group",
+"F734": "Gains outlookReasons",
+"F735": "Named pattern gains ItemOutlook; whole Contracts stays out of reach",
+"F736": "New read port; consumers are the item DTO builders",
+"F737": "New; implements the reader port, registered in the Forecasting module",
+"F738": "Implements the new children read",
+"F739": "New law over the callers of ItemOutlook",
 "F74": "API and React adapters to application services to domain; modules meet only through Contracts and domain events",
+"F740": "Blending is level independent: for any upper item, the outlook ItemOutlook.OfUpper gives equals the Blend of ItemOutlook.Of over all Features beneath it, for any tree depth, child order and grouping",
+"F741": "Trees of upper items over Features with Team work; each Team with a forecast, a zero-trial row or no row; items open or done; with or without Work Items",
+"F742": "done upper item without children",
+"F743": "open upper item without children",
+"F744": "Team without a row",
+"F745": "remove a child, then a level",
+"F746": "Blend of ItemOutlook.Of over the flattened Features, computed by a plain loop",
+"F747": "A level-3 item date differs from the date of blending its Features directly",
+"F748": "The Team rule has one owner: the TeamHasNoForecast ids in ItemOutlook.Of equal ItemForecast.LeafUnitsWithoutForecast for the same work",
+"F749": "Features with 0-4 Teams, remaining 0..5, each Team with a forecast, a zero-trial row or no row",
 "F75": "Add above the second level without Premium",
+"F750": "Team with remaining work and no row",
+"F751": "drop Teams one at a time",
+"F752": "ItemForecast.LeafUnitsWithoutForecast on the same inputs",
+"F753": "a chip names a different Team than teamsWithoutForecast",
+"F754": "Only ItemOutlook decides an item's outlook: the item DTOs, FeatureListRows and Promises.Domain build no CompletionOutlook case themselves and do not call ItemForecast.LeafUnitsWithoutForecast, and Promises.Domain reaches Forecasting only through the named published outlook pattern, ItemOutlook included, never IItemForecastReader or IForecastService",
 "F76": "403 level-needs-premium naming Premium; levels unchanged",
 "F77": "Two admins add against one version",
 "F78": "409 level-changed-meanwhile for one of them",
