@@ -533,7 +533,7 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 								{activeView === "access" && portfolio && (
 									<Stack spacing={2}>
 										<ScopedMembershipManager
-											title="Portfolio Access"
+											title={`${unitSingular} Access`}
 											members={access.members}
 											allowedRoles={["PortfolioAdmin", "Viewer"]}
 											loading={access.membersLoading}
@@ -546,7 +546,7 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 											unitId={portfolio.id}
 										/>
 										<ScopedGroupMappingManager
-											title="Portfolio Group Access"
+											title={`${unitSingular} Group Access`}
 											allowedRoles={["PortfolioAdmin", "Viewer"]}
 											groupMappingsFetcher={access.loadGroupMappings}
 											onCreateMapping={createGroupMapping}

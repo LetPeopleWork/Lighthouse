@@ -47,10 +47,28 @@ vi.mock("../../../services/TerminologyContext", () => ({
 	}),
 }));
 
+const levelsUpTo = (
+	top: number,
+	words: { unitSingular: string; unitPlural: string },
+) =>
+	Array.from({ length: top }, (_, index) => ({
+		level: index + 1,
+		ordinal: index + 1,
+		unitSingular: index + 1 === top ? words.unitSingular : `Level ${index + 1}`,
+		unitPlural: index + 1 === top ? words.unitPlural : `Levels ${index + 1}`,
+		itemSingular: "Item",
+		itemPlural: "Items",
+		unitCount: 1,
+	}));
+
 const openTheAccessTabAs = (
 	isSystemAdmin: boolean,
 	summaryAnswer?: Promise<unknown>,
 	tune?: (rbacService: ReturnType<typeof createMockRbacService>) => void,
+	onLevel: {
+		level: number;
+		words?: { unitSingular: string; unitPlural: string };
+	} = { level: 2 },
 ) => {
 	const portfolio = new Portfolio();
 	portfolio.id = 1;
@@ -95,9 +113,18 @@ const openTheAccessTabAs = (
 				teamService: createMockTeamService(),
 				rbacService,
 				updateSubscriptionService: createMockUpdateSubscriptionService(),
+				levelService: onLevel.words
+					? {
+							getLevels: vi
+								.fn()
+								.mockResolvedValue(levelsUpTo(onLevel.level, onLevel.words)),
+						}
+					: undefined,
 			})}
 		>
-			<MemoryRouter initialEntries={["/levels/2/units/1/access"]}>
+			<MemoryRouter
+				initialEntries={[`/levels/${onLevel.level}/units/1/access`]}
+			>
 				<Routes>
 					<Route
 						path="/levels/:level/units/:unit"
@@ -117,6 +144,18 @@ describe("The Access tab of a Portfolio", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		terms.portfolio = "Portfolio";
+	});
+
+	it("names both access lists by the unit's own level's word on a level above the Portfolios", async () => {
+		openTheAccessTabAs(true, undefined, undefined, {
+			level: 3,
+			words: { unitSingular: "Program", unitPlural: "Programs" },
+		});
+
+		expect(await screen.findByText("Program Access")).toBeInTheDocument();
+		expect(screen.getByText("Program Group Access")).toBeInTheDocument();
+		expect(screen.queryByText("Portfolio Access")).toBeNull();
+		expect(screen.queryByText("Portfolio Group Access")).toBeNull();
 	});
 
 	it("shows a Portfolio Admin which rules for all Teams and Portfolios reach the Portfolio, and offers no form to add a group", async () => {
