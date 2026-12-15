@@ -1241,7 +1241,10 @@ on main, CI green, their Stories Closed. Feature C has not started.
 1. A structured walkthrough of feature B on the maintainer's instance (`guided-review` skill), collecting every
    issue. Start from the findings below.
 2. Fix them test-first through the bugfix route; UI wording gets a sketch first.
-3. Then feature C, C2 first (order C2, C3, C4, C5, C1).
+3. Then feature C. C1 may go first now that #6386 is done (maintainer, 2026-12-15); otherwise C2, C3, C4, C5.
+
+The DL14 renames may run in parallel to the walkthrough and the fixes, as their own refactor item (maintainer,
+2026-12-15).
 
 **Findings from the maintainer's first test (version 26.12.15.15):**
 
