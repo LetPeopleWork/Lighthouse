@@ -18,10 +18,6 @@ const PLACES_TIED_TO_THE_LEVEL_ABOVE_THE_TEAMS: Record<string, string> = {
 		"the step that adds the level above the Teams",
 	"src/pages/Overview/OverviewDashboard.tsx":
 		"the fallback while the levels are not read yet",
-	"src/services/UsageData/usageDataFeaturesHeld.ts":
-		"the usage-data key named Portfolio",
-	"src/services/UsageData/usageDataRouteKeys.ts":
-		"the usage-data key named Portfolio",
 	"src/pages/Teams/Detail/TeamFeatureList.tsx":
 		"a Team's work is held by items of the level right above the Teams",
 	"src/components/Common/DataOverviewTable/DeliveriesChips.tsx":
