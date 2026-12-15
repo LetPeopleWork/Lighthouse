@@ -165,6 +165,15 @@ jobs:
           --source-root Lighthouse.Backend/Lighthouse.Backend.Tests \
           "${TRX_FILES[@]}"
 
+    - name: Upload backend test results when the run failed
+      if: failure() || cancelled()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: test-results-backend
+        path: Lighthouse.Backend/**/TestResults/**
+        if-no-files-found: warn
+        retention-days: 14
+
     - name: Upload backend per-test timings
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
