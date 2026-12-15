@@ -1,15 +1,26 @@
 import requests
 import random
 import argparse
+import sys
 from datetime import datetime, timedelta
 
+from demo_upper_items import UPPER_ITEM_TITLE_PREFIX, jira_type_above, parent_links_to_add, titles_to_create
+
 parser = argparse.ArgumentParser()
-parser.add_argument("api_token", type=str, help="API Token for Jira")
+parser.add_argument("api_token", type=str, nargs="?", default="", help="API Token for Jira")
+parser.add_argument("--dry-run", action="store_true", help="Print what would be created or changed, and change nothing. Runs without a token too.")
 args = parser.parse_args()
+dry_run = args.dry_run
+has_token = bool(args.api_token)
+
+if not has_token and not dry_run:
+    print("❌ No Jira API token was given, so nothing can be read or changed. Pass the token as the first argument, or add --dry-run to see the plan without one.")
+    sys.exit(2)
 
 API_TOKEN = args.api_token
 USERNAME = 'atlassian.pushchair@huser-berta.com'
 JIRA_BASE_URL = 'https://letpeoplework.atlassian.net/rest/api/3'
+PROJECT_KEY = 'LGHTHSDMO'
 STORY_POINT_VALUES = [1, 2, 3, 5, 8, 13, 23]
 
 # One Release on this board has to keep a date somebody could still forecast to, because that is what
@@ -78,6 +89,10 @@ for team, throughput in teams_targets.items():
         if not is_epic:
             fields["labels"] = [team]
 
+        if dry_run:
+            print(f"  🔍 [DRY-RUN] Would create {item_type}: {summary}")
+            continue
+
         # Create the issue
         create_resp = session.post(f"{JIRA_BASE_URL}/issue", json={"fields": fields})
         if create_resp.status_code != 201:
@@ -92,6 +107,9 @@ for team, throughput in teams_targets.items():
 
 # Function to move issues stepwise
 def move_issues_stepwise(team):
+    if not has_token:
+        print(f"  🔍 [DRY-RUN] No token, so no '{team}' items are read or moved")
+        return
     is_epic = team == "Epics"
     issue_type = "Epic" if is_epic else "Story"
     label_filter = "" if is_epic else f'AND labels = "{team}"'
@@ -116,6 +134,9 @@ def move_issues_stepwise(team):
     print(f"  🔄 Moving {num_to_move}/{len(new_issues)} items from 'To Do' to 'In Progress'")
     
     for issue_key in random.sample(new_issues, num_to_move):
+        if dry_run:
+            print(f"    🔍 [DRY-RUN] Would move {issue_key} to In Progress")
+            continue
         transition_resp = session.post(f"{JIRA_BASE_URL}/issue/{issue_key}/transitions", json={"transition": {"id": "21"}})
         if transition_resp.status_code == 204:
             print(f"    ➡️ Moved {issue_key} to In Progress")
@@ -142,6 +163,9 @@ def move_issues_stepwise(team):
     print(f"  🔄 Moving {num_to_move_done}/{len(in_progress_issues)} items from 'In Progress' to 'Done'")
     
     for issue_key in random.sample(in_progress_issues, num_to_move_done):
+        if dry_run:
+            print(f"    🔍 [DRY-RUN] Would move {issue_key} to Done")
+            continue
         transition_resp = session.post(f"{JIRA_BASE_URL}/issue/{issue_key}/transitions", json={"transition": {"id": "31"}})
         if transition_resp.status_code == 204:
             print(f"    ✅ Moved {issue_key} to Done")
@@ -161,6 +185,9 @@ for team in teams_targets.keys():
 # and the demo would be forecasting to a date nobody believes.
 def keep_the_dated_release_ahead_of_today():
     release_date = (today + timedelta(days=DAYS_THE_DATED_RELEASE_STAYS_AHEAD)).strftime('%Y-%m-%d')
+    if dry_run:
+        print(f"  🔍 [DRY-RUN] Would date '{DATED_RELEASE_NAME}' {release_date}")
+        return
 
     resp = session.put(f"{JIRA_BASE_URL}/version/{DATED_RELEASE_ID}", json={"releaseDate": release_date})
     if resp.status_code == 200:
@@ -171,6 +198,86 @@ def keep_the_dated_release_ahead_of_today():
 
 print("\n📅 Keeping the dated Release ahead of today...")
 keep_the_dated_release_ahead_of_today()
+
+
+
+# --- Items above the Epics (add-only) ---
+# Jira has a level above Epic only where the site has an issue type there (Initiative on Premium plans). The script
+# only looks for one; it never creates or configures an issue type, and skips this part when the site has none.
+def search_issues(jql, fields):
+    issues = []
+    next_page = None
+    while True:
+        params = {"jql": jql, "fields": fields, "maxResults": 100}
+        if next_page:
+            params["nextPageToken"] = next_page
+        resp = session.get(f"{JIRA_BASE_URL}/search/jql", params=params)
+        if resp.status_code != 200:
+            print(f"  ❌ Search failed: {resp.status_code}, {resp.text}")
+            return None
+        body = resp.json()
+        issues.extend(body.get("issues", []))
+        next_page = body.get("nextPageToken")
+        if not next_page:
+            return issues
+
+
+def add_items_above_the_epics():
+    print(f"\n🏔️ Keeping the items above the Epics (summaries starting '{UPPER_ITEM_TITLE_PREFIX}')")
+    if not has_token:
+        print("  🔍 [DRY-RUN] No token, so the issue types cannot be read; nothing above the Epics is planned")
+        return
+
+    project_resp = session.get(f"{JIRA_BASE_URL}/project/{PROJECT_KEY}")
+    if project_resp.status_code != 200:
+        print(f"  ❌ Reading the project's issue types failed: {project_resp.status_code}, {project_resp.text}")
+        return
+    upper_type = jira_type_above(project_resp.json().get("issueTypes", []))
+    if upper_type is None:
+        print("  ⏭️ The site has no issue type above Epic, so nothing is created. Add one in Jira (for example Initiative) to fill this level.")
+        return
+    print(f"  📌 Issue type above Epic: {upper_type}")
+
+    def read_uppers():
+        found = search_issues(f'project = {PROJECT_KEY} AND issuetype = "{upper_type}" AND summary ~ "\\"{UPPER_ITEM_TITLE_PREFIX}\\""', "summary")
+        return found or []
+
+    uppers = read_uppers()
+    for title in titles_to_create([issue["fields"]["summary"] for issue in uppers]):
+        if dry_run:
+            print(f"  🔍 [DRY-RUN] Would create {upper_type}: {title}")
+            continue
+        resp = session.post(f"{JIRA_BASE_URL}/issue", json={"fields": {"project": {"key": PROJECT_KEY}, "summary": title, "issuetype": {"name": upper_type}}})
+        if resp.status_code == 201:
+            print(f"  ✅ Created {upper_type}: {resp.json()['key']} - {title}")
+        else:
+            print(f"  ❌ Failed to create {upper_type}: {resp.status_code}, {resp.text}")
+
+    if not dry_run:
+        uppers = read_uppers()
+
+    upper_by_title = {issue["fields"]["summary"]: issue["key"] for issue in uppers}
+    children_by_upper = {}
+    for key in upper_by_title.values():
+        children = search_issues(f'parent = {key}', "key")
+        children_by_upper[key] = len(children or [])
+
+    epics_without_parent = search_issues(f'project = {PROJECT_KEY} AND issuetype = Epic AND parent is EMPTY', "key") or []
+    orphan_keys = [issue["key"] for issue in epics_without_parent]
+    print(f"  📊 {len(upper_by_title)} {upper_type}(s) exist; {len(orphan_keys)} Epic(s) have no parent")
+
+    for child_key, parent_key in parent_links_to_add(upper_by_title, children_by_upper, orphan_keys):
+        if dry_run:
+            print(f"  🔍 [DRY-RUN] Would make {parent_key} the parent of {child_key}")
+            continue
+        resp = session.put(f"{JIRA_BASE_URL}/issue/{child_key}", json={"fields": {"parent": {"key": parent_key}}})
+        if resp.status_code == 204:
+            print(f"  🔗 {child_key} now sits under {parent_key}")
+        else:
+            print(f"  ❌ Failed to link {child_key} to {parent_key}: {resp.status_code}, {resp.text}")
+
+
+add_items_above_the_epics()
 
 # Print summary
 print("\n📊 Summary of operations:")
