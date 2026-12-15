@@ -1,0 +1,32 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Services/Implementation/Repositories/TeamRepository.cs",
+      "**/Services/Implementation/Repositories/PortfolioRepository.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.UnitCountsPerLevelTest|FullyQualifiedName~.LevelUnitCountTest|FullyQualifiedName~.ConnectionMappingAdministrationServiceTest|FullyQualifiedName~.ConnectionMappingEditTest|FullyQualifiedName~.UnitReaderTest|FullyQualifiedName~.UnitReaderLevelAboveTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  },
+  "allowed-slow-classes": [
+    "UnitCountsPerLevelTest",
+    "ConnectionMappingEditTest"
+  ]
+}
