@@ -40,15 +40,15 @@ The tab asks for the unit with no level, or the level 2 route, and still draws r
 P1
 
 ```text
-Move the tab from a level-2 unit to a level-3 unit with the same number
+Open a level-2 unit with items and both notes, then move the tab to a level-3 unit with the same number
 ```
 
 ```text
-The level-3 unit shows its own items and none of the level-2 unit's items
+The level-2 unit shows its items and both notes; right after the move none of its items stay shown, and the level-3 unit then shows its own items
 ```
 
 ```text
-A unit on another level with the same number never shows another unit's items
+A unit on another level with the same number never shows another unit's items, and a level-2 unit keeps its notes
 ```
 
 ##### Disposition
@@ -60,7 +60,7 @@ Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitFeatureList\.anyLevel\
 never shows the list of a level\-2 unit for a level\-3 unit with the same number
 
 ```text
-The list is kept under the unit number alone, so the first answer is reused for the second level
+The list is kept under the unit number alone, so the first answer stays shown as the second's, or the level-2 notes are dropped
 ```
 
 ###### Obligations

@@ -27,13 +27,13 @@
 "obligations": [
 "L1/F110"
 ],
-"still_passes_if": "F279",
+"still_passes_if": "F295",
 "test": "never shows the list of a level-2 unit for a level-3 unit with the same number",
 "test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.anyLevel.test.tsx"
 },
-"expected": "F277",
-"stimulus": "F276",
-"user_result": "F278"
+"expected": "F293",
+"stimulus": "F292",
+"user_result": "F294"
 },
 {
 "covers": [
@@ -93,7 +93,7 @@
 "C": 1,
 "D": 4,
 "E": 4,
-"F": 291,
+"F": 295,
 "K": 4,
 "L": 5,
 "N": 4,
@@ -1718,10 +1718,6 @@
 "F273": "The grid lists the unit's items, the held-elsewhere note names the items another unit holds, the without-parent note shows its count, and no failure look appears",
 "F274": "A level-3 unit's items tab lists its items and shows both notes instead of failing to load",
 "F275": "The tab asks for the unit with no level, or the level 2 route, and still draws rows from a lenient fake",
-"F276": "Move the tab from a level-2 unit to a level-3 unit with the same number",
-"F277": "The level-3 unit shows its own items and none of the level-2 unit's items",
-"F278": "A unit on another level with the same number never shows another unit's items",
-"F279": "The list is kept under the unit number alone, so the first answer is reused for the second level",
 "F28": "The list or size read fails in transport",
 "F280": "Ask the feature service for the list of a level-3 unit",
 "F281": "The request goes to the level-3 unit items route and rows, parents and active work are read",
@@ -1736,6 +1732,10 @@
 "F29": "List: the notes and grid show the existing failure look with retry. Size: the note shows its could-not-check line, which is now reached only when the read truly failed",
 "F290": "A team's list is unchanged",
 "F291": "Teams are sent to a levels route",
+"F292": "Open a level-2 unit with items and both notes, then move the tab to a level-3 unit with the same number",
+"F293": "The level-2 unit shows its items and both notes; right after the move none of its items stay shown, and the level-3 unit then shows its own items",
+"F294": "A unit on another level with the same number never shows another unit's items, and a level-2 unit keeps its notes",
+"F295": "The list is kept under the unit number alone, so the first answer stays shown as the second's, or the level-2 notes are dropped",
 "F3": "A unit on any level above the Teams lists its items on its items tab, with both notes (items another unit holds, items without a parent), instead of failing to load",
 "F30": "Upper item with items below it on any depth",
 "F31": "Upper item with no item below it: size 0, no children yet",

@@ -94,7 +94,12 @@ describe("The items tab of a unit above the Teams", () => {
 			{
 				level: 2,
 				id: 8,
-				answer: aList([aRow(41, "NW-41", "Level two item")]),
+				// A level sits above level 2, so its answer carries the count of items without a parent.
+				answer: {
+					...aList([aRow(41, "NW-41", "Level two item")]),
+					heldElsewhere: [{ referenceId: "NW-91", holderName: "Atlas" }],
+					withoutParent: 1,
+				},
 			},
 			{
 				level: 3,
@@ -107,11 +112,24 @@ describe("The items tab of a unit above the Teams", () => {
 			{ featureService: service },
 		);
 		await screen.findByText(/Level two item/);
+		expect(
+			screen.getByText(/1 Features your query returns belong to another/),
+			"The note about items another unit holds must show on a level-2 unit.",
+		).toBeInTheDocument();
+		expect(screen.getByText(/NW-91 -> Atlas/)).toBeInTheDocument();
+		expect(
+			screen.getByText(/1 Features have no parent on the next level/),
+			"The note about items without a parent must show on a level-2 unit that has a level above.",
+		).toBeInTheDocument();
 
 		page.rerender(
 			<UpperUnitFeatureList upperUnit={unitNumbered(8)} unitLevel={3} />,
 		);
 
+		expect(
+			screen.queryByText(/Level two item/),
+			"Right after the move, the first unit's items must not stay shown as the new unit's items.",
+		).not.toBeInTheDocument();
 		expect(
 			await screen.findByText(/Level three item/),
 			"A unit on another level with the same number must show its own items, not the answer read for the first.",
