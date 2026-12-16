@@ -1271,6 +1271,14 @@ on main, CI green, their Stories Closed. Feature C has not started.
   - W11 Access tab of a level-3 unit: roles "Portfolio Admin" and "Viewer"; should be "Admin" and "Viewer".
   - W12 Settings → Access, "Everyone signed in can view all Teams and Portfolios": should say everything, not just
     Teams and Portfolios.
+- DL33 (maintainer, 2026-12-16, answers W10): Default size, Ownership settings, the estimation field and dependencies
+  are level-2 only for now; units on other upper levels do not show them. May change later.
+- DL34 (answers W1): the top-bar page now named after the level-2 items becomes "Ranking", or
+  "{level-2 plural} Ranking"; settle the exact words in the C1 sketch.
+- DL35: the ADO demo environment is enough for a third level for now; no Jira set-up.
+- DL36 (where the findings go): a bugfix feature before C takes W2, W3/W4 (level-3 item without children, 0 Teams),
+  W8 and W9 with DL33; the demo-data scripts (DL32) run beside it. Feature C takes W5 (C3), W6, W11, W12 (C2), and W7,
+  W1/DL34 and the Overview count column (C1, thorough, every metric and every place that names the level-2 items).
 
 **Next session, in this order:**
 
