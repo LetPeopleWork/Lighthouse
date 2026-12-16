@@ -3,6 +3,7 @@ using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.FlowMetrics.Domain;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
@@ -40,7 +41,8 @@ namespace Lighthouse.Backend.API
         OwnerSettingRefusals ownerSettingRefusals,
         IDefaultSizeGuessStore defaultSizeGuessStore,
         IFeatureRepository featureRepository,
-        IUpperUnitStartsOver upperUnitStartsOver)
+        IUpperUnitStartsOver upperUnitStartsOver,
+        IUpperItemOutlookReader upperItemOutlooks)
         : ControllerBase
 #pragma warning restore S107, S6960
     {
@@ -50,7 +52,7 @@ namespace Lighthouse.Backend.API
             return await ReadUpperUnit(unitId, async upperUnit =>
             {
                 var features = featureRepository.FeaturesOfUpperUnitWithoutTheirUpperUnits(upperUnit.Id);
-                var leafUnitIds = Feature.LeafUnitIdsOf(features).ToArray();
+                var leafUnitIds = (await upperItemOutlooks.LeafUnitsWorkingOn([.. features.Select(feature => feature.Id)])).ToArray();
                 var readableLeafUnitIds = await rbacAdministrationService
                     .GetReadableTeamIdsAsync(User, leafUnitIds, HttpContext?.RequestAborted ?? default)
                     .ConfigureAwait(false);
@@ -58,7 +60,7 @@ namespace Lighthouse.Backend.API
                     .ToHashSet();
 
                 var sizeGuess = await defaultSizeGuessStore.For(upperUnit, HttpContext?.RequestAborted ?? default);
-                return new PortfolioDto(upperUnit, features, featureOrdering, unitReader.NamesOf(leafUnitIds), sizeGuess, readableLeafUnitIdSet);
+                return new PortfolioDto(upperUnit, features, leafUnitIds, featureOrdering, unitReader.NamesOf(leafUnitIds), sizeGuess, readableLeafUnitIdSet);
             });
         }
 
@@ -140,14 +142,15 @@ namespace Lighthouse.Backend.API
                 await upperUnitStartsOver.LetGoOfEveryItem(savedUpperUnit);
             }
 
-            return AnswerTo(outcome, savedUpperUnit, storedUpperUnit.Connection, sizeGuess);
+            return await AnswerTo(outcome, savedUpperUnit, storedUpperUnit.Connection, sizeGuess);
         }
 
-        private IReadOnlyCollection<int> LeafUnitIdsOf(Portfolio upperUnit) => Feature.LeafUnitIdsOf(featureRepository.FeaturesOfUpperUnitWithoutTheirUpperUnits(upperUnit.Id));
+        private Task<IReadOnlyCollection<int>> LeafUnitIdsOf(Portfolio upperUnit)
+            => upperItemOutlooks.LeafUnitsWorkingOn([.. featureRepository.FeaturesOfUpperUnitWithoutTheirUpperUnits(upperUnit.Id).Select(feature => feature.Id)]);
 
-        private PortfolioSettingDto SettingDtoOf(PortfolioOnItsConnection upperUnit, DefaultSizeGuessValues sizeGuess)
+        private async Task<PortfolioSettingDto> SettingDtoOf(PortfolioOnItsConnection upperUnit, DefaultSizeGuessValues sizeGuess)
         {
-            var leafUnitIds = LeafUnitIdsOf(upperUnit.Portfolio);
+            var leafUnitIds = await LeafUnitIdsOf(upperUnit.Portfolio);
             return upperUnit.ToPortfolioSettingDto(sizeGuess, leafUnitIds, unitReader.NamesOf(leafUnitIds.ToArray()));
         }
 
@@ -164,10 +167,10 @@ namespace Lighthouse.Backend.API
             }
         }
 
-        private ActionResult<PortfolioSettingDto> AnswerTo(UnitSaveOutcome outcome, Portfolio? savedUpperUnit, WorkTrackingSystemConnection storedOn, DefaultSizeGuessValues sizeGuess) => outcome switch
+        private async Task<ActionResult<PortfolioSettingDto>> AnswerTo(UnitSaveOutcome outcome, Portfolio? savedUpperUnit, WorkTrackingSystemConnection storedOn, DefaultSizeGuessValues sizeGuess) => outcome switch
         {
             UnitSaveOutcome.ItemTypeNotMapped refused => this.ItemTypeNotOnLevel(UnitRefusals.PortfolioItemTypeNotOnLevel, refused),
-            UnitSaveOutcome.UnitSaved when savedUpperUnit is not null => Ok(SettingDtoOf(OnTheConnectionItIsStoredOn(savedUpperUnit, storedOn), sizeGuess)),
+            UnitSaveOutcome.UnitSaved when savedUpperUnit is not null => Ok(await SettingDtoOf(OnTheConnectionItIsStoredOn(savedUpperUnit, storedOn), sizeGuess)),
             UnitSaveOutcome.ChangedMeanwhile => this.SavedByAnotherMeanwhile(),
             _ => NotFound(),
         };
@@ -206,7 +209,7 @@ namespace Lighthouse.Backend.API
             return await ReadUpperUnit(unitId, OnItsConnection, async upperUnitOnItsConnection =>
             {
                 var upperUnit = upperUnitOnItsConnection.Portfolio;
-                var leafUnitIds = LeafUnitIdsOf(upperUnit);
+                var leafUnitIds = await LeafUnitIdsOf(upperUnit);
                 var relatedLeafUnitIds = leafUnitIds.AsEnumerable();
                 if (upperUnit.OwningTeam is not null)
                 {

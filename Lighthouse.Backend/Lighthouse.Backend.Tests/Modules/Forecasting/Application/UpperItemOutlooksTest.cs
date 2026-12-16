@@ -14,6 +14,10 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
     {
         private static readonly Dictionary<int, int> TenToTwenty = new() { [10] = 50, [20] = 50 };
 
+        private static readonly int[] TeamsThreeAndFive = [3, 5];
+
+        private static readonly int[] TeamsThreeAndSeven = [3, 7];
+
         private Dictionary<int, Feature> items = [];
 
         private Dictionary<int, ItemForecast> forecasts = [];
@@ -114,6 +118,35 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var answer = await reader.OutlookOfEach([1]);
 
             Assert.That(answer[1].Outlook, Is.InstanceOf<CompletionOutlook.NoForecastOutlook>());
+        }
+
+        [Test]
+        public async Task A_Change_sums_the_size_and_names_the_Teams_of_the_Epics_below_it_through_a_level_between()
+        {
+            AnUpperItem(1);
+            AnUpperItem(2, parent: "F-1");
+            AnEpic(3, "F-2", done: false, (3, 1, 4));
+            AnEpic(4, "F-1", done: false, (5, 0, 2), (3, 1, 1));
+
+            var answer = await reader.OutlookOfEach([1]);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(answer[1].SizeBelow, Is.EqualTo(7), "Both Epics count once, the one two levels down as much as the one right below.");
+                Assert.That(answer[1].LeafUnitsBelow.Order(), Is.EqualTo(TeamsThreeAndFive));
+            }
+        }
+
+        [Test]
+        public async Task The_Teams_working_on_held_items_are_their_own_for_an_Epic_and_those_of_the_Epics_below_for_a_Change()
+        {
+            AnUpperItem(1);
+            AnEpic(2, "F-1", done: false, (3, 1, 1));
+            AnEpic(5, string.Empty, done: false, (7, 1, 1));
+
+            var teams = await reader.LeafUnitsWorkingOn([1, 5]);
+
+            Assert.That(teams.Order(), Is.EqualTo(TeamsThreeAndSeven));
         }
 
         private void AnUpperItem(int id, bool done = false, string parent = "")

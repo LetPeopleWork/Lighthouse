@@ -14,12 +14,16 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
                 return [];
             }
 
+            // Split queries are configured globally for every relational provider (DatabaseConfigurator), so S8733's Cartesian explosion cannot occur.
+#pragma warning disable S8733
             return await context.Features
                 .AsNoTracking()
                 .Include(feature => feature.FeatureWork)
+                .Include(feature => feature.UpperUnits)
                 .Where(feature => featureIds.Contains(feature.Id))
                 .OrderBy(feature => feature.Id)
                 .ToListAsync();
+#pragma warning restore S8733
         }
 
         public async Task<IReadOnlyDictionary<int, IReadOnlyList<Feature>>> ChildrenOf(IReadOnlyCollection<int> itemIds)

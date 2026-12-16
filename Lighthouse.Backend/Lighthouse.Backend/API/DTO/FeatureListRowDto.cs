@@ -29,8 +29,8 @@ namespace Lighthouse.Backend.API.DTO
         {
             LastUpdated = DateTime.SpecifyKind(forecast.Completion().CreationTime, DateTimeKind.Utc);
             IsUsingDefaultFeatureSize = feature.IsUsingDefaultFeatureSize;
-            HasNoChildWorkItemsYet = feature.HasNoChildWorkItemsYet;
-            Size = feature.Size;
+            HasNoChildWorkItemsYet = upperItem?.HasNoChildrenYet ?? feature.HasNoChildWorkItemsYet;
+            Size = upperItem?.Size ?? feature.Size;
             OwningTeam = feature.OwningTeam;
 
             ProgressDone = upperItem?.ProgressDone ?? feature.WorkItemsDone;

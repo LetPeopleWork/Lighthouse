@@ -1099,7 +1099,8 @@ namespace Lighthouse.Backend.Tests.API
                 new OwnerSettingRefusals(connectionReaderMock.Object, terminologyServiceMock.Object),
                 defaultSizeGuessStore,
                 TheFeaturesOfTheRepositoryPortfolios(),
-                upperUnitStartsOverMock.Object
+                upperUnitStartsOverMock.Object,
+                Lighthouse.Backend.Tests.TestDoubles.ItemsBelowTheArrangedFeatures.Over(() => arrangedFeatures)
             ), unitReaderMock.Object, null!, null!, null!));
         }
 

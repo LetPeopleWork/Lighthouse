@@ -85,6 +85,7 @@ namespace Lighthouse.Backend.Tests.API
             services.AddSingleton(FeatureOrderingTestHelper.FollowingTheTracker());
             services.AddSingleton<ILighthouseClock>(new FakeLighthouseClock(TestToday.FrozenNow));
             services.AddSingleton<IFeatureListReader>(new FeaturesHeldByTheUpperUnits(_ => []));
+            services.AddSingleton(Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IUpperItemOutlookReader>());
             services.AddSingleton<OwnerSettingRefusals>();
 
             using var provider = services.BuildServiceProvider();

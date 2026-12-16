@@ -39,7 +39,8 @@ namespace Lighthouse.Backend.API
             var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
                 forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
 
-            var upperFacts = await FactsOfTheUpperItems(read.Features);
+            // An item above the Teams holds no work of a Team: its date, progress and size come from the items below it.
+            var upperFacts = await UpperItemFacts.OfTheUpperItemsAmong(read.Features, upperItemOutlooks, structureQuery, CancellationToken.None);
             var leafUnitIds = Feature.LeafUnitIdsOf(read.Features)
                 .Concat(upperFacts.Values.SelectMany(facts => ItemOutlook.LeafUnitsWithoutForecastIn(facts.Outlook)))
                 .Distinct()
@@ -47,21 +48,6 @@ namespace Lighthouse.Backend.API
             var unitNames = unitReader.NamesOf(leafUnitIds);
 
             return [.. read.Features.Select(feature => ARow(feature, forecasts[feature.Id], blackoutPeriods, unitNames, read, upperFacts.GetValueOrDefault(feature.Id)))];
-        }
-
-        // An item above the Teams holds no work of a Team: its date and progress come from the items right below it.
-        private async Task<Dictionary<int, UpperItemFacts>> FactsOfTheUpperItems(IReadOnlyList<Feature> features)
-        {
-            var structure = await StructureRead.Of(structureQuery, CancellationToken.None);
-            var upperIds = features.Where(feature => feature.IsAboveTheItemsOfLeafUnits(structure.IsRightAboveTheLeaf)).Select(feature => feature.Id).ToList();
-            if (upperItemOutlooks is null || upperIds.Count == 0)
-            {
-                return [];
-            }
-
-            var outlooks = await upperItemOutlooks.OutlookOfEach(upperIds);
-
-            return outlooks.ToDictionary(outlook => outlook.Key, outlook => UpperItemFacts.Of(outlook.Value));
         }
 
         private FeatureListRowDto ARow(Feature feature, ItemForecast forecast, IReadOnlyList<BlackoutPeriod> blackoutPeriods, UnitNames unitNames, FeatureListRead read, UpperItemFacts? upperItem)

@@ -374,6 +374,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneKindOfUnit
                     services.AddSingleton(EveryoneReadsEverything());
                     services.AddSingleton(NoDependenciesAreWaitedOn());
                     services.AddSingleton(NoForecastsAreHeld());
+                    services.AddScoped(provider => UpperItemReaders.Built(provider));
                     services.AddSingleton(Mock.Of<IBlackoutPeriodService>(blackouts => blackouts.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>()) == new List<BlackoutPeriod>()));
                     services.AddScoped<IDefaultSizeGuessStore, Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence.DefaultSizeGuessStore>();
                     services.AddSingleton(FeatureOrderingTestHelper.FollowingTheTracker());

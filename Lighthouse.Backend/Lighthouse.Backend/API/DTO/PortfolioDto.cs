@@ -11,9 +11,10 @@ namespace Lighthouse.Backend.API.DTO
         {
         }
 
-        public PortfolioDto(Portfolio portfolio, IReadOnlyList<Feature> features, IFeatureOrdering featureOrdering, UnitNames unitNames, DefaultSizeGuessValues sizeGuess, ISet<int>? readableTeamIds = null) : base(portfolio)
+        /// <param name="leafUnitIds">The Teams working on the unit's items, found through the items below them on a unit above the level right above the Teams.</param>
+        public PortfolioDto(Portfolio portfolio, IReadOnlyList<Feature> features, IReadOnlyCollection<int> leafUnitIds, IFeatureOrdering featureOrdering, UnitNames unitNames, DefaultSizeGuessValues sizeGuess, ISet<int>? readableTeamIds = null) : base(portfolio)
         {
-            InvolvedTeams.AddRange(DtoExtensions.CreateInvolvedTeamDtos(Feature.LeafUnitIdsOf(features), unitNames, readableTeamIds));
+            InvolvedTeams.AddRange(DtoExtensions.CreateInvolvedTeamDtos(leafUnitIds, unitNames, readableTeamIds));
 
             foreach (var feature in featureOrdering.Order(features))
             {

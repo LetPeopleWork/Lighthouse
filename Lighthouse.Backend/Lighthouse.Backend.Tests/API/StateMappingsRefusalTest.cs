@@ -446,7 +446,7 @@ namespace Lighthouse.Backend.Tests.API
             services.AddSingleton(Mock.Of<IUnitRefresh>());
             services.AddSingleton(Mock.Of<IUnitItemTypes>());
             services.AddSingleton(Mock.Of<IPortfolioRepository>());
-            services.AddSingleton(Mock.Of<Lighthouse.Backend.Modules.WorkItems.Contracts.IFeatureWorkReader>());
+            services.AddSingleton(Mock.Of<Lighthouse.Backend.Modules.WorkItems.Contracts.IFeatureWorkReader>(reader => reader.FeaturesWithTheirWork(It.IsAny<IReadOnlyCollection<int>>()) == Task.FromResult<IReadOnlyList<Feature>>(new List<Feature>())));
             services.AddSingleton<Lighthouse.Backend.Modules.Refinement.Application.IRefinementSettingsStore>(new Lighthouse.Backend.Tests.TestDoubles.RefinementSettingsHeldInMemory());
             services.AddSingleton(Mock.Of<IWorkItemRepository>());
             services.AddSingleton(Mock.Of<IWorkTrackingConnectorFactory>());
@@ -488,7 +488,7 @@ namespace Lighthouse.Backend.Tests.API
             services.AddSingleton(Mock.Of<IUnitRefresh>());
             services.AddSingleton(Mock.Of<IUnitItemTypes>());
             services.AddSingleton(Mock.Of<IPortfolioRepository>());
-            services.AddSingleton(Mock.Of<Lighthouse.Backend.Modules.WorkItems.Contracts.IFeatureWorkReader>());
+            services.AddSingleton(Mock.Of<Lighthouse.Backend.Modules.WorkItems.Contracts.IFeatureWorkReader>(reader => reader.FeaturesWithTheirWork(It.IsAny<IReadOnlyCollection<int>>()) == Task.FromResult<IReadOnlyList<Feature>>(new List<Feature>())));
             services.AddSingleton<Lighthouse.Backend.Modules.Refinement.Application.IRefinementSettingsStore>(new Lighthouse.Backend.Tests.TestDoubles.RefinementSettingsHeldInMemory());
             var featureRepository = new Mock<IFeatureRepository>();
             featureRepository.Setup(x => x.FeaturesOfUpperUnitWithoutTheirUpperUnits(It.IsAny<int>())).Returns([]);

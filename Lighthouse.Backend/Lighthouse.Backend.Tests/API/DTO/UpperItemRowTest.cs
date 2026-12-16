@@ -19,7 +19,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         [Test]
         public void An_item_with_dates_shows_them_with_its_progress_and_no_reason()
         {
-            var facts = new UpperItemFacts(CompletionOutlook.NothingLeft, new WhenForecast(Runs), 3, 4);
+            var facts = new UpperItemFacts(CompletionOutlook.NothingLeft, new WhenForecast(Runs), 3, 4, 0);
             var change = AFeature(1);
 
             var row = new FeatureListRowDto(change, ItemForecast.None(1), TestToday.Clock, [], false, Teams, new HashSet<int>(), facts);
@@ -40,7 +40,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         public void An_item_without_a_date_shows_its_reasons_and_the_Teams_it_names_and_no_dates()
         {
             var outlook = CompletionOutlook.NoForecast([new NoForecastReason.TeamHasNoForecast(4), new NoForecastReason.ItemHasNoChildren(2)]);
-            var facts = new UpperItemFacts(outlook, new WhenForecast(Runs), 0, 3);
+            var facts = new UpperItemFacts(outlook, new WhenForecast(Runs), 0, 3, 0);
             var change = AFeature(1);
 
             var row = new FeatureListRowDto(change, ItemForecast.None(1), TestToday.Clock, [], false, Teams, new HashSet<int>(), facts);
@@ -78,7 +78,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         [Test]
         public void The_dates_of_an_item_above_the_Teams_are_the_ones_it_was_given_and_never_the_stored_rows_of_the_item()
         {
-            var facts = new UpperItemFacts(CompletionOutlook.NothingLeft, null, 0, 0);
+            var facts = new UpperItemFacts(CompletionOutlook.NothingLeft, null, 0, 0, 0);
             var change = AFeature(1);
 
             var row = new FeatureListRowDto(change, AForecast(1, (3, Runs)), TestToday.Clock, [], false, Teams, new HashSet<int>(), facts);

@@ -36,6 +36,7 @@ namespace Lighthouse.Backend.API
         IForecastInputFingerprintStore fingerprintStore,
         IDefaultSizeGuessStore defaultSizeGuessStore,
         IFeatureListReader featureListReader,
+        IUpperItemOutlookReader upperItemOutlooks,
         IOrganisationStructureQuery? structureQuery = null)
         : ControllerBase
 #pragma warning restore S107
@@ -59,7 +60,13 @@ namespace Lighthouse.Backend.API
                 .ConfigureAwait(false);
             var readableUpperUnitIdSet = (readableUpperUnitIds ?? upperUnitIds).ToHashSet();
             var featuresByUpperUnit = featureListReader.FeaturesOfUpperUnits([.. allUpperUnits.Select(p => p.Id)]);
-            var leafUnitIds = featuresByUpperUnit.Values.SelectMany(Feature.LeafUnitIdsOf).Distinct().ToArray();
+            var leafUnitsByUpperUnit = new Dictionary<int, IReadOnlyCollection<int>>();
+            foreach (var (upperUnitId, features) in featuresByUpperUnit)
+            {
+                leafUnitsByUpperUnit[upperUnitId] = await upperItemOutlooks.LeafUnitsWorkingOn([.. features.Select(feature => feature.Id)]);
+            }
+
+            var leafUnitIds = leafUnitsByUpperUnit.Values.SelectMany(ids => ids).Distinct().ToArray();
             var unitNames = unitReader.NamesOf(leafUnitIds);
             var readableLeafUnitIdSet = await rbacAdministrationService
                 .GetReadableTeamIdsAsync(User, leafUnitIds, HttpContext?.RequestAborted ?? default)
@@ -71,7 +78,7 @@ namespace Lighthouse.Backend.API
 
             foreach (var upperUnit in allUpperUnits.Where(upperUnit => readableUpperUnitIdSet.Contains(upperUnit.Id)))
             {
-                var upperUnitDto = new PortfolioDto(upperUnit, featuresByUpperUnit[upperUnit.Id], featureOrdering, unitNames, sizeGuesses[UnitId.ForPortfolio(upperUnit.Id)], effectiveReadableLeafUnitIds);
+                var upperUnitDto = new PortfolioDto(upperUnit, featuresByUpperUnit[upperUnit.Id], leafUnitsByUpperUnit[upperUnit.Id], featureOrdering, unitNames, sizeGuesses[UnitId.ForPortfolio(upperUnit.Id)], effectiveReadableLeafUnitIds);
                 upperUnitDtos.Add(upperUnitDto);
             }
 

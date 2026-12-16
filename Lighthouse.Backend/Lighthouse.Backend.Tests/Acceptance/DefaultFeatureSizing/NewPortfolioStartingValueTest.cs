@@ -239,7 +239,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing
                     Mock.Of<IBlockedItemService>(),
                     new ForecastInputFingerprintStore(context),
                     new DefaultSizeGuessStore(context),
-                    new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByTheUpperUnits(_ => [])), null!));
+                    new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByTheUpperUnits(_ => []),
+                    Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IUpperItemOutlookReader>()), null!));
 
                 var response = await controller.CreatePortfolio(Read(payload));
 

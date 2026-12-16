@@ -41,7 +41,7 @@ namespace Lighthouse.Backend.Tests.API
             upperItems.Setup(reader => reader.OutlookOfEach(It.IsAny<IReadOnlyCollection<int>>()))
                 .ReturnsAsync((IReadOnlyCollection<int> ids) => ids.ToDictionary(
                     id => id,
-                    id => new UpperItemOutlook(CompletionOutlook.NoForecast([new NoForecastReason.TeamHasNoForecast(3)]), null, 4, 1)));
+                    id => new UpperItemOutlook(CompletionOutlook.NoForecast([new NoForecastReason.TeamHasNoForecast(3)]), null, 4, 1, 0, [])));
         }
 
         [Test]

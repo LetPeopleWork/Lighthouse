@@ -6,7 +6,10 @@ using Lighthouse.Backend.Modules.WorkItems.Contracts;
 
 namespace Lighthouse.Backend.Modules.Forecasting.Application
 {
-    /// <summary>Walks the items below each item above the Teams and blends what the items right above the Teams say.</summary>
+    /// <summary>
+    /// Walks the items below each item above the Teams and answers from what the items right above the Teams say: their
+    /// blended dates, the progress of the items directly below, their summed size and the Teams working on them.
+    /// </summary>
     public sealed class UpperItemOutlooks(IFeatureWorkReader featureWork, IItemForecastReader itemForecasts, IOrganisationStructureQuery? structureQuery = null) : IUpperItemOutlookReader
     {
         public async Task<IReadOnlyDictionary<int, UpperItemOutlook>> OutlookOfEach(IReadOnlyCollection<int> upperItemIds)
@@ -26,10 +29,22 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
                 var outlook = BlendOf(rootId, below, leafOutlooks, blended, []);
                 var childIds = below.ChildrenOf.GetValueOrDefault(rootId) ?? [];
                 var doneBelow = childIds.Count(id => (below.Upper.GetValueOrDefault(id) ?? below.RightAboveTheTeams[id]).StateCategory == StateCategories.Done);
-                answer[rootId] = new UpperItemOutlook(outlook, OutlookDates.DatesOf(outlook, forecasts), childIds.Count, doneBelow, levelOfItems);
+                var rightAboveTheTeams = below.RightAboveTheTeamsUnder(rootId);
+                answer[rootId] = new UpperItemOutlook(outlook, OutlookDates.DatesOf(outlook, forecasts), childIds.Count, doneBelow, rightAboveTheTeams.Sum(item => item.Size), Feature.LeafUnitIdsOf(rightAboveTheTeams), levelOfItems);
             }
 
             return answer;
+        }
+
+        public async Task<IReadOnlyCollection<int>> LeafUnitsWorkingOn(IReadOnlyCollection<int> itemIds)
+        {
+            var items = await featureWork.FeaturesWithTheirWork(itemIds);
+            var structure = await StructureRead.Of(structureQuery, CancellationToken.None);
+            var upper = items.Where(item => item.IsAboveTheItemsOfLeafUnits(structure.IsRightAboveTheLeaf)).ToList();
+
+            var below = await BelowThe(upper, structure);
+
+            return Feature.LeafUnitIdsOf([.. items.Except(upper), .. below.RightAboveTheTeams.Values]);
         }
 
         private async Task<ItemsBelow> BelowThe(IReadOnlyList<Feature> roots, StructureRead structure)
@@ -97,6 +112,33 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
             public Dictionary<int, Feature> RightAboveTheTeams { get; } = [];
 
             public Dictionary<int, Feature> Upper { get; set; } = [];
+
+            /// <summary>Each item right above the Teams somewhere below this one, once, however many paths lead to it.</summary>
+            public List<Feature> RightAboveTheTeamsUnder(int itemId)
+            {
+                var visited = new HashSet<int> { itemId };
+                var pending = new Stack<int>(ChildrenOf.GetValueOrDefault(itemId) ?? []);
+                var found = new List<Feature>();
+                while (pending.TryPop(out var id))
+                {
+                    if (!visited.Add(id))
+                    {
+                        continue;
+                    }
+
+                    if (RightAboveTheTeams.TryGetValue(id, out var item))
+                    {
+                        found.Add(item);
+                    }
+
+                    foreach (var child in ChildrenOf.GetValueOrDefault(id) ?? [])
+                    {
+                        pending.Push(child);
+                    }
+                }
+
+                return found;
+            }
         }
     }
 }
