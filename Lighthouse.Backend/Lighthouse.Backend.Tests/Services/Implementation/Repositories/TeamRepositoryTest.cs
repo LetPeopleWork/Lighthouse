@@ -100,7 +100,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             await DatabaseContext.SaveChangesAsync();
 
             var feature = new Feature { ReferenceId = "F1", Name = "Feature 1", Order = "1" };
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
             feature.AddOrUpdateWorkForTeam(team, 3, 5);
             DatabaseContext.Features.Add(feature);
             await DatabaseContext.SaveChangesAsync();

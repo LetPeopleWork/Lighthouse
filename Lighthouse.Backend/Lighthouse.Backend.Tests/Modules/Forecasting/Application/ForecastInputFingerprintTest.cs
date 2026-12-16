@@ -381,7 +381,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                     Order = id.ToString(CultureInfo.InvariantCulture),
                 };
 
-                feature.Portfolios.Add(portfolio);
+                feature.UpperUnits.Add(portfolio);
 
                 // A Feature the last forecast could not simulate for one of its Teams cannot be waited on.
                 ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).AddRange(work.Select(row => AStoredForecast(row.Team.Id, canBeForecast)));

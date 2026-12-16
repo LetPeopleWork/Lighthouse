@@ -26,7 +26,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             arrangedFeatures.Add(feature);
         }
 
-        private List<Feature> FeaturesHeldBy(Portfolio portfolio) => [.. arrangedFeatures.Where(feature => feature.Portfolios.Contains(portfolio))];
+        private List<Feature> FeaturesHeldBy(Portfolio portfolio) => [.. arrangedFeatures.Where(feature => feature.UpperUnits.Contains(portfolio))];
 
         private readonly ForecastsOfTheFeaturesItIsShown forecastsTheReaderIsShown = new();
 

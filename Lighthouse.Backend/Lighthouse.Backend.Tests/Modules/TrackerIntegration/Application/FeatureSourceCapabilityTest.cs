@@ -216,7 +216,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(
-                    scenario.KnownFeatures.Where(feature => feature.Portfolios.Contains(scenario.Portfolio)),
+                    scenario.KnownFeatures.Where(feature => feature.UpperUnits.Contains(scenario.Portfolio)),
                     Is.EquivalentTo(new[] { scenario.StoredFeature }),
                     "WHAT: the Portfolio's Features changed during a failed ServiceNow refresh. WHY: a refresh that read nothing must leave " +
                     "what the Portfolio holds as it was. HOW: fail at the Portfolio Feature read, before the Features are rebuilt.");

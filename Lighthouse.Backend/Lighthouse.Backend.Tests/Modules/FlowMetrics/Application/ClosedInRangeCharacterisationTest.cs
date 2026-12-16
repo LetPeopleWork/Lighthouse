@@ -167,7 +167,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 StateCategory = item.State,
                 ClosedDate = item.ClosedAt,
             };
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
             feature.FeatureWork.Add(new FeatureWork(team, remainingWork: 0, totalWorkItems: item.Size, feature));
             return feature;
         }

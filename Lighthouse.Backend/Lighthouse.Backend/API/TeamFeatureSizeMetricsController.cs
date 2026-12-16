@@ -54,7 +54,7 @@ namespace Lighthouse.Backend.API
                     forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
 
                 var unitNames = unitReader.NamesOf(Feature.LeafUnitIdsOf(features));
-                return features.Select(f => new FeatureDto(f, forecasts[f.Id], clock, blackoutPeriods, f.Portfolios.Any(p => blockedItemService.IsBlocked(f, p)), null, unitNames, readablePortfolioIds)
+                return features.Select(f => new FeatureDto(f, forecasts[f.Id], clock, blackoutPeriods, f.UpperUnits.Any(p => blockedItemService.IsBlocked(f, p)), null, unitNames, readablePortfolioIds)
                 {
                     Size = f.SizeFor(team.Id),
                 });
@@ -89,7 +89,7 @@ namespace Lighthouse.Backend.API
         // counts, but that Portfolio's name is withheld from them.
         private async Task<HashSet<int>> GetReadablePortfolioIds(List<Feature> features)
         {
-            var requestedPortfolioIds = features.SelectMany(f => f.Portfolios).Select(p => p.Id).Distinct().ToArray();
+            var requestedPortfolioIds = features.SelectMany(f => f.UpperUnits).Select(p => p.Id).Distinct().ToArray();
             var readablePortfolioIds = await rbacAdministrationService
                 .GetReadablePortfolioIdsAsync(User, requestedPortfolioIds, HttpContext.RequestAborted)
                 .ConfigureAwait(false);

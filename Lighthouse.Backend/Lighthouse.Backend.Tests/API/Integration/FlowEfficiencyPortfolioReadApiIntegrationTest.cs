@@ -270,7 +270,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 CurrentStateEnteredAt = null,
                 Order = "1",
             };
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
             featureRepository.Add(feature);
             featureRepository.Save().GetAwaiter().GetResult();
 

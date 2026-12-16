@@ -282,7 +282,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 ClosedDate = closed,
                 StateCategory = closed.HasValue ? StateCategories.Done : StateCategories.Doing,
             };
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
             features.Add(feature);
         }
 

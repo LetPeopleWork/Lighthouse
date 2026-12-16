@@ -18,7 +18,7 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
 
         public int FeatureCountOf(int portfolioId)
         {
-            return Context.Features.Count(feature => feature.Portfolios.Any(portfolio => portfolio.Id == portfolioId));
+            return Context.Features.Count(feature => feature.UpperUnits.Any(portfolio => portfolio.Id == portfolioId));
         }
 
         public IReadOnlyList<Portfolio> AllWithoutForecasts()

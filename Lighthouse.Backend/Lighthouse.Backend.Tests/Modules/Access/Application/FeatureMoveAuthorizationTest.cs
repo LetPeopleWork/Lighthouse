@@ -28,7 +28,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             var feature = new Feature { Id = id };
             foreach (var portfolioId in portfolioIds)
             {
-                feature.Portfolios.Add(new Portfolio { Id = portfolioId, Name = $"Portfolio {portfolioId}" });
+                feature.UpperUnits.Add(new Portfolio { Id = portfolioId, Name = $"Portfolio {portfolioId}" });
             }
 
             return feature;

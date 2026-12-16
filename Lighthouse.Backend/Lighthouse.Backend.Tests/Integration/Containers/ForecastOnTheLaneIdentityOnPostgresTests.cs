@@ -160,7 +160,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
 
             var featureIds = context.Features.AsNoTracking()
-                .Where(feature => feature.Portfolios.Any(owner => owner.Id == portfolioId))
+                .Where(feature => feature.UpperUnits.Any(owner => owner.Id == portfolioId))
                 .Select(feature => feature.Id);
 
             var forecast = await context.Set<WhenForecast>().AsNoTracking()

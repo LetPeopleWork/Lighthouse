@@ -119,14 +119,14 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         private void AnUpperItem(int id, bool done = false, string parent = "")
         {
             var item = AFeature(id, done, parent: parent);
-            item.Portfolios.Add(AnUpperUnitOn(3, id));
+            item.UpperUnits.Add(AnUpperUnitOn(3, id));
             items[id] = item;
         }
 
         private void AnEpic(int id, string parent, bool done, params (int TeamId, int Remaining, int Total)[] work)
         {
             var epic = AFeature(id, done, parent: parent, work: work);
-            epic.Portfolios.Add(AnUpperUnitOn(2, 100 + id));
+            epic.UpperUnits.Add(AnUpperUnitOn(2, 100 + id));
             items[id] = epic;
         }
 

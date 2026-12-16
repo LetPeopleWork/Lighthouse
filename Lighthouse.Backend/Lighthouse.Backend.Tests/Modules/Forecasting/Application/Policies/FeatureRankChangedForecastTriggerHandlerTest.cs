@@ -34,7 +34,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
             arrangedFeatures.Add(feature);
         }
 
-        private List<Feature> FeaturesHeldBy(Portfolio portfolio) => [.. arrangedFeatures.Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolio.Id))];
+        private List<Feature> FeaturesHeldBy(Portfolio portfolio) => [.. arrangedFeatures.Where(feature => feature.UpperUnits.Exists(owner => owner.Id == portfolio.Id))];
 
         private const int SiblingTeamId = 42;
 
@@ -146,7 +146,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
         private void GivenTheMovedFeatureBelongsTo(int featureId, params int[] portfolioIds)
         {
             var feature = new Feature { Id = featureId };
-            feature.Portfolios.AddRange(portfolioIds.Select(id => new Portfolio { Id = id }));
+            feature.UpperUnits.AddRange(portfolioIds.Select(id => new Portfolio { Id = id }));
 
             featureRepositoryMock.Setup(r => r.GetById(featureId)).Returns(feature);
         }

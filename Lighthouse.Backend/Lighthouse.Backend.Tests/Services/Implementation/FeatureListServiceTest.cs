@@ -330,7 +330,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
                 Id = id,
             };
 
-            feature.Portfolios.Add(new Portfolio { Id = portfolioId, Name = "Northwind Platform" });
+            feature.UpperUnits.Add(new Portfolio { Id = portfolioId, Name = "Northwind Platform" });
 
             return feature;
         }

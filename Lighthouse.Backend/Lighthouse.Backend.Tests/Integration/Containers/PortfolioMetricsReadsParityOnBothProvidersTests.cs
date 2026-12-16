@@ -165,7 +165,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 var entry = context.Entry(feature);
                 return string.Join(" | ",
                     $"{feature.Id} {feature.ReferenceId} {entry.State}",
-                    $"portfolios {Loaded(entry.Collection(f => f.Portfolios).IsLoaded)} {string.Join(",", feature.Portfolios.Select(portfolio => portfolio.Name).Order(StringComparer.Ordinal))}",
+                    $"portfolios {Loaded(entry.Collection(f => f.UpperUnits).IsLoaded)} {string.Join(",", feature.UpperUnits.Select(portfolio => portfolio.Name).Order(StringComparer.Ordinal))}",
                     $"work {Loaded(entry.Collection(f => f.FeatureWork).IsLoaded)} {string.Join(",", feature.FeatureWork.Select(work => $"{work.TeamId}:{work.TotalWorkItems}").Order(StringComparer.Ordinal))}",
                     $"depends on {Loaded(entry.Collection(f => f.DependsOnReferences).IsLoaded)} {string.Join(",", feature.DependsOnReferences.Select(reference => reference.ReferenceId).Order(StringComparer.Ordinal))}");
             }));
@@ -187,32 +187,32 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var payments = new Portfolio { Name = "Payments", StoredOn = AConnection("Payments") };
 
             var checkout = new Feature([(atlas, 3, 3), (borealis, 2, 2)]) { Name = "Checkout", ReferenceId = "CHECKOUT-1", Order = "1", StateCategory = StateCategories.Doing };
-            checkout.Portfolios.AddRange([platform, payments]);
+            checkout.UpperUnits.AddRange([platform, payments]);
 
             var search = new Feature(atlas, 2) { Name = "Search", ReferenceId = "SEARCH-1", Order = "2", StateCategory = StateCategories.Done };
-            search.Portfolios.Add(platform);
+            search.UpperUnits.Add(platform);
 
             var reporting = new Feature([(atlas, 0, 0), (borealis, 4, 4)]) { Name = "Reporting", ReferenceId = "REPORTING-1", Order = "3", StateCategory = StateCategories.ToDo };
-            reporting.Portfolios.Add(platform);
+            reporting.UpperUnits.Add(platform);
 
             var inbox = new Feature([(atlas, 2, 2), (borealis, 1, 1)]) { Name = "Inbox", ReferenceId = "INBOX-1", Order = "4", StateCategory = StateCategories.Unknown };
-            inbox.Portfolios.Add(platform);
+            inbox.UpperUnits.Add(platform);
 
             var billing = new Feature([new FeatureDependencyReference(0, "CHECKOUT-1", DependencySource.TrackerLink)])
             {
                 Name = "Billing", ReferenceId = "BILLING-1", Order = "5", StateCategory = StateCategories.ToDo,
             };
             billing.FeatureWork.Add(new FeatureWork(atlas, 5, 5, billing));
-            billing.Portfolios.Add(payments);
+            billing.UpperUnits.Add(payments);
 
             var archive = new Feature([(atlas, 1, 1), (borealis, 1, 1)]) { Name = "Archive", ReferenceId = "ARCHIVE-1", Order = "6", StateCategory = StateCategories.Done };
-            archive.Portfolios.Add(payments);
+            archive.UpperUnits.Add(payments);
 
             var refunds = new Feature(borealis, 3) { Name = "Refunds", ReferenceId = "REFUNDS-1", Order = "7", StateCategory = StateCategories.Doing };
-            refunds.Portfolios.Add(payments);
+            refunds.UpperUnits.Add(payments);
 
             var triage = new Feature(borealis, 1) { Name = "Triage", ReferenceId = "TRIAGE-1", Order = "8", StateCategory = StateCategories.Unknown };
-            triage.Portfolios.Add(payments);
+            triage.UpperUnits.Add(payments);
 
             var orphan = new Feature(atlas, 4) { Name = "Orphan", ReferenceId = "ORPHAN-1", Order = "9", StateCategory = StateCategories.Doing };
 

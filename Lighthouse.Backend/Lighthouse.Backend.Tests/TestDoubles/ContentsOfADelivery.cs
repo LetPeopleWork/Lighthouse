@@ -38,12 +38,12 @@ namespace Lighthouse.Backend.Tests.TestDoubles
             public IReadOnlyCollection<int> GetPortfolioIdsForTeam(int teamId) => GetPortfolioIdsForTeams([teamId]);
 
             public IReadOnlyCollection<int> TeamIdsOf(int portfolioId)
-                => [.. source().Where(feature => feature.Portfolios.Any(portfolio => portfolio.Id == portfolioId))
+                => [.. source().Where(feature => feature.UpperUnits.Any(portfolio => portfolio.Id == portfolioId))
                     .SelectMany(feature => feature.FeatureWork).Select(work => work.TeamId).Distinct()];
 
             public IReadOnlyCollection<int> GetPortfolioIdsForTeams(IReadOnlyCollection<int> teamIds)
                 => [.. source().Where(feature => feature.FeatureWork.Any(work => teamIds.Contains(work.TeamId)))
-                    .SelectMany(feature => feature.Portfolios).Select(portfolio => portfolio.Id).Distinct()];
+                    .SelectMany(feature => feature.UpperUnits).Select(portfolio => portfolio.Id).Distinct()];
         }
     }
 }

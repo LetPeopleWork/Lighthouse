@@ -494,7 +494,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
             var checkout = dbContext.Portfolios.Single(portfolio => portfolio.Id == Checkout);
             var payByInvoice = AFeatureTheTeamsWorkOn("CHK-1", [(dbContext.Teams.Single(team => team.Id == Payments), 3, 5), (growth, 2, 2), (release, 1, 1), (imports, 1, 1)]);
-            payByInvoice.Portfolios.Add(checkout);
+            payByInvoice.UpperUnits.Add(checkout);
             dbContext.Features.Add(payByInvoice);
             dbContext.SaveChanges();
             foreach (var portfolio in new[] { checkout, partners })

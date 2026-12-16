@@ -32,7 +32,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies
             var facts = features
                 .Select(feature => new FeatureDependencyFacts(
                     feature.ReferenceId,
-                    feature.Portfolios.Select(portfolio => portfolio.Id).ToList(),
+                    feature.UpperUnits.Select(portfolio => portfolio.Id).ToList(),
                     PlaceOf(feature, placeOfEachFeature),
                     ItemForecast.Of(forecasts, feature.Id).CanBeForecast(feature.FeatureWork),
                     feature.DependsOnReferences.Select(reference => reference.ReferenceId).ToList()))
@@ -47,7 +47,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies
         /// </summary>
         private static List<int> PortfoliosSettingTheirDependenciesAside(IReadOnlyCollection<Feature> features)
             => features
-                .SelectMany(feature => feature.Portfolios)
+                .SelectMany(feature => feature.UpperUnits)
                 .Where(portfolio => portfolio.IgnoreDependencies)
                 .Select(portfolio => portfolio.Id)
                 .Distinct()

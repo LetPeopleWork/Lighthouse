@@ -194,7 +194,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 var entry = context.Entry(feature);
                 return string.Join(" | ",
                     $"{feature.Id} {feature.ReferenceId} {entry.State}",
-                    $"portfolios {Loaded(entry.Collection(f => f.Portfolios).IsLoaded)} {string.Join(",", feature.Portfolios.Select(portfolio => portfolio.Name).Order(StringComparer.Ordinal))}",
+                    $"portfolios {Loaded(entry.Collection(f => f.UpperUnits).IsLoaded)} {string.Join(",", feature.UpperUnits.Select(portfolio => portfolio.Name).Order(StringComparer.Ordinal))}",
                     $"work {Loaded(entry.Collection(f => f.FeatureWork).IsLoaded)} {string.Join(",", feature.FeatureWork.Select(work => $"{work.TeamId}:{work.TotalWorkItems}").Order(StringComparer.Ordinal))}",
                     $"depends on {Loaded(entry.Collection(f => f.DependsOnReferences).IsLoaded)} {string.Join(",", feature.DependsOnReferences.Select(reference => reference.ReferenceId).Order(StringComparer.Ordinal))}");
             }));
@@ -228,26 +228,26 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             context.WorkItems.AddRange(items);
 
             var checkout = new Feature([(atlas, 3, 3), (borealis, 2, 2)]) { Name = "Checkout", ReferenceId = "CHECKOUT-1", Order = "1", StateCategory = StateCategories.Doing };
-            checkout.Portfolios.AddRange([platform, payments]);
+            checkout.UpperUnits.AddRange([platform, payments]);
 
             var search = new Feature(atlas, 2) { Name = "Search", ReferenceId = "SEARCH-1", Order = "2", StateCategory = StateCategories.Done, IsUsingDefaultFeatureSize = true };
-            search.Portfolios.Add(platform);
+            search.UpperUnits.Add(platform);
 
             var reporting = new Feature([(atlas, 0, 0), (borealis, 4, 4)]) { Name = "Reporting", ReferenceId = "REPORTING-1", Order = "3", StateCategory = StateCategories.ToDo };
-            reporting.Portfolios.Add(payments);
+            reporting.UpperUnits.Add(payments);
 
             var billing = new Feature([new FeatureDependencyReference(0, "CHECKOUT-1", DependencySource.TrackerLink)])
             {
                 Name = "Billing", ReferenceId = "BILLING-1", Order = "4", StateCategory = StateCategories.ToDo,
             };
             billing.FeatureWork.Add(new FeatureWork(atlas, 5, 5, billing));
-            billing.Portfolios.Add(payments);
+            billing.UpperUnits.Add(payments);
 
             var archive = new Feature([(atlas, 1, 1), (borealis, 1, 1)]) { Name = "Archive", ReferenceId = "ARCHIVE-1", Order = "5", StateCategory = StateCategories.Done };
-            archive.Portfolios.Add(platform);
+            archive.UpperUnits.Add(platform);
 
             var inbox = new Feature([(atlas, 2, 2), (borealis, 1, 1)]) { Name = "Inbox", ReferenceId = "INBOX-1", Order = "6", StateCategory = StateCategories.Unknown };
-            inbox.Portfolios.Add(platform);
+            inbox.UpperUnits.Add(platform);
 
             context.Features.AddRange(checkout, search, reporting, billing, archive, inbox);
             await context.SaveChangesAsync();

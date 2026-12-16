@@ -70,7 +70,7 @@ namespace Lighthouse.Backend.API
                 forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
 
             var unitNames = units.NamesOf(Feature.LeafUnitIdsOf(result));
-            var matchingFeatures = new List<FeatureDto>(result.Select(f => new FeatureDto(f, forecasts[f.Id], clock, blackoutPeriods, f.Portfolios.Any(p => blockedItemService.IsBlocked(f, p)), null, unitNames)));
+            var matchingFeatures = new List<FeatureDto>(result.Select(f => new FeatureDto(f, forecasts[f.Id], clock, blackoutPeriods, f.UpperUnits.Any(p => blockedItemService.IsBlocked(f, p)), null, unitNames)));
 
             if (matchingFeatures.Count == 0)
             {

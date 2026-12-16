@@ -111,7 +111,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var ofThePortfolio = Describe(repository.FeaturesOfPortfolio(platformId));
             var ofTheTeam = Describe(repository.FeaturesOfTeam(atlasId));
 
-            var plainOfThePortfolio = Describe(plain.Where(feature => feature.Portfolios.Any(portfolio => portfolio.Id == platformId)).ToList());
+            var plainOfThePortfolio = Describe(plain.Where(feature => feature.UpperUnits.Any(portfolio => portfolio.Id == platformId)).ToList());
             var plainOfTheTeam = Describe(plain.Where(feature => feature.FeatureWork.Any(work => work.TeamId == atlasId)).ToList());
 
             return new Parity(
@@ -122,7 +122,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         private static string Describe(IReadOnlyList<Feature> features)
             => string.Join("\n", features.Select(feature => string.Join(" | ",
                 feature.ReferenceId,
-                $"portfolios={string.Join(",", feature.Portfolios.Select(portfolio => portfolio.Name).Order(StringComparer.Ordinal))}",
+                $"portfolios={string.Join(",", feature.UpperUnits.Select(portfolio => portfolio.Name).Order(StringComparer.Ordinal))}",
                 $"teams={string.Join(",", feature.FeatureWork.Select(work => $"{work.TeamId}:{work.TotalWorkItems}").Order(StringComparer.Ordinal))}")));
 
         private static async Task<(int PlatformId, int AtlasId)> SeedTheInstance(ServiceProvider provider)
@@ -141,13 +141,13 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var checkout = new Feature { Name = "Checkout", ReferenceId = "CHECKOUT-1", Order = "1" };
             checkout.FeatureWork.Add(new FeatureWork(atlas, 3, 3, checkout));
             checkout.FeatureWork.Add(new FeatureWork(borealis, 2, 2, checkout));
-            checkout.Portfolios.AddRange([platform, payments]);
+            checkout.UpperUnits.AddRange([platform, payments]);
 
             var search = new Feature(atlas, 2) { Name = "Search", ReferenceId = "SEARCH-1", Order = "2" };
-            search.Portfolios.Add(platform);
+            search.UpperUnits.Add(platform);
 
             var paymentProvider = new Feature(borealis, 2) { Name = "Payment provider", ReferenceId = "PAYMENTS-1", Order = "3" };
-            paymentProvider.Portfolios.Add(payments);
+            paymentProvider.UpperUnits.Add(payments);
 
             context.Features.AddRange(checkout, search, paymentProvider);
             await context.SaveChangesAsync();

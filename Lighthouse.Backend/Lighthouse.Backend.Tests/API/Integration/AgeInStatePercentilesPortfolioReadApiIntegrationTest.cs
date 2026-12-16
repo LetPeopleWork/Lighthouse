@@ -171,7 +171,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 ClosedDate = null,
                 Order = "EPIC-WIP",
             };
-            inFlight.Portfolios.Add(portfolio);
+            inFlight.UpperUnits.Add(portfolio);
             featureRepository.Add(inFlight);
             featureRepository.Save().GetAwaiter().GetResult();
 
@@ -192,7 +192,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 ClosedDate = startedDate.AddDays(closedAfterAgeDays),
                 Order = referenceId,
             };
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
             repository.Add(feature);
             repository.Save().GetAwaiter().GetResult();
             return feature;

@@ -96,7 +96,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                     _ => null,
                 })
                 .OfType<Feature>()
-                .Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolioId))
+                .Where(feature => feature.UpperUnits.Exists(owner => owner.Id == portfolioId))
                 .GroupBy(feature => feature.ReferenceId)
                 .Select(sameReference => sameReference.Last())];
 
@@ -108,6 +108,6 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         }
 
         private static IEnumerable<Feature> OfPortfolio(IEnumerable<Feature> features, int portfolioId)
-            => features.Where(f => f.Portfolios.Any(p => p.Id == portfolioId));
+            => features.Where(f => f.UpperUnits.Any(p => p.Id == portfolioId));
     }
 }

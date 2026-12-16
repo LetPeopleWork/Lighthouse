@@ -13,7 +13,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
             CancellationToken cancellationToken = default)
         {
             var requestedPortfolioIds = features
-                .SelectMany(feature => feature.Portfolios)
+                .SelectMany(feature => feature.UpperUnits)
                 .Select(portfolio => portfolio.Id)
                 .Distinct()
                 .ToArray();
@@ -33,12 +33,12 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
         private static FeatureMoveVerdict VerdictFor(Feature feature, HashSet<int> writablePortfolioIds, ISet<int> readablePortfolioIds)
         {
-            if (feature.Portfolios.Count == 0)
+            if (feature.UpperUnits.Count == 0)
             {
                 return new FeatureMoveVerdict(false, FeatureMoveVerdict.NotInAnyPortfolio, []);
             }
 
-            var blocking = feature.Portfolios
+            var blocking = feature.UpperUnits
                 .Where(portfolio => !writablePortfolioIds.Contains(portfolio.Id))
                 .ToList();
 

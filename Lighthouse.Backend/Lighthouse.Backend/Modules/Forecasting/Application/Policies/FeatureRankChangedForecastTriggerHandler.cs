@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.Policies
         {
             var feature = featureRepository.GetById(domainEvent.FeatureId);
 
-            foreach (var portfolio in feature?.Portfolios ?? [])
+            foreach (var portfolio in feature?.UpperUnits ?? [])
             {
                 forecastUpdater.TriggerImmediateUpdate(portfolio.Id);
             }

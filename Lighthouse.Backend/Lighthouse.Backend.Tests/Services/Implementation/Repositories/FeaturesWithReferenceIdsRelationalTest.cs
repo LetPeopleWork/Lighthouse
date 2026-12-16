@@ -88,7 +88,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(checkout.Portfolios.Select(portfolio => portfolio.Name), Is.EqualTo(JustPlatform));
+                Assert.That(checkout.UpperUnits.Select(portfolio => portfolio.Name), Is.EqualTo(JustPlatform));
                 Assert.That(checkout.FeatureWork.Select(work => work.TeamId), Is.EqualTo(new[] { atlasId }));
             }
         }
@@ -147,7 +147,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var features = new[] { ("CHECKOUT-1", "Checkout"), ("SEARCH-1", "Search"), ("LEGACY-1", "Legacy") }
                 .Select(held => new Feature(team, 2) { Name = held.Item2, ReferenceId = held.Item1, Order = held.Item1 })
                 .ToList();
-            features.ForEach(feature => feature.Portfolios.Add(platform));
+            features.ForEach(feature => feature.UpperUnits.Add(platform));
 
             context.Features.AddRange(features);
             await context.SaveChangesAsync();

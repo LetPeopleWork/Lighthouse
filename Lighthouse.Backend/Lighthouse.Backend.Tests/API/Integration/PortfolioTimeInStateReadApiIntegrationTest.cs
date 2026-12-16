@@ -143,7 +143,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 Order = referenceId,
                 CurrentStateEnteredAt = currentStateEnteredAt,
             };
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
 
             var featureRepository = sp.GetRequiredService<IRepository<Feature>>();
             featureRepository.Add(feature);

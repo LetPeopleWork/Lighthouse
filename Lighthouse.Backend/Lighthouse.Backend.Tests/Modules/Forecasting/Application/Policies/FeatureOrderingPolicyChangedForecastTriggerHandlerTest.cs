@@ -35,7 +35,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
             arrangedFeatures.Add(feature);
         }
 
-        private List<Feature> FeaturesHeldBy(Portfolio portfolio) => [.. arrangedFeatures.Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolio.Id))];
+        private List<Feature> FeaturesHeldBy(Portfolio portfolio) => [.. arrangedFeatures.Where(feature => feature.UpperUnits.Exists(owner => owner.Id == portfolio.Id))];
 
         private const int SiblingTeamId = 42;
 

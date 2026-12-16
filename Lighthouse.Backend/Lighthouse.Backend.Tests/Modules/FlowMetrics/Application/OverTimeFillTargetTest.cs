@@ -238,7 +238,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         private static Feature DeliveryOf(List<Portfolio> portfolios, DateOnly? finishedOn)
         {
             var delivery = new Feature { ClosedDate = finishedOn is { } day ? InTheMorningOf(day) : null };
-            delivery.Portfolios.AddRange(portfolios);
+            delivery.UpperUnits.AddRange(portfolios);
 
             return delivery;
         }
@@ -258,7 +258,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var storedDeliveries = new Mock<IFeatureRepository>();
             storedDeliveries
                 .Setup(repository => repository.EarliestClosedDateOfPortfolio(It.IsAny<int>()))
-                .Returns((int portfolioId) => (deliveries ?? []).Where(delivery => delivery.ClosedDate != null && delivery.Portfolios.Any(owner => owner.Id == portfolioId)).Min(delivery => delivery.ClosedDate));
+                .Returns((int portfolioId) => (deliveries ?? []).Where(delivery => delivery.ClosedDate != null && delivery.UpperUnits.Any(owner => owner.Id == portfolioId)).Min(delivery => delivery.ClosedDate));
 
             var units = new Mock<IUnitReader>();
             units.Setup(reader => reader.FindTeam(OwnerId)).Returns(team);

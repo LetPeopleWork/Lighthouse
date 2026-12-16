@@ -325,7 +325,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
                 StateCategory = StateCategories.Doing,
                 Order = "1",
             };
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
 
             for (var i = 1; i <= teamCount; i++)
             {
@@ -435,7 +435,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
                 StateCategory = StateCategories.Doing,
                 Order = "1",
             };
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
             feature.AdditionalFieldValues[sizeField.Id] = StaleSize;
             feature.AdditionalFieldValues[forecastField.Id] = StaleForecast;
 

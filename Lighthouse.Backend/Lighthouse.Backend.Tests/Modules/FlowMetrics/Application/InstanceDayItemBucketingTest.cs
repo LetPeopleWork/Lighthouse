@@ -220,7 +220,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 ClosedDate = closedAtUtc,
             };
 
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
             features.Add(feature);
             return feature;
         }

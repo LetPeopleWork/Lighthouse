@@ -266,7 +266,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.BehaviourSettings
 
             foreach (var portfolioId in portfolioIds)
             {
-                feature.Portfolios.Add(portfolioRepository.GetById(portfolioId)!);
+                feature.UpperUnits.Add(portfolioRepository.GetById(portfolioId)!);
             }
 
             featureRepository.Add(feature);

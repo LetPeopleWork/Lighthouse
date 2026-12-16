@@ -11,7 +11,7 @@ namespace Lighthouse.Backend.Services.Implementation
         ILogger<OrphanedFeatureCleanupService> logger)
         : IOrphanedFeatureCleanupService
     {
-        private static readonly Expression<Func<Feature, bool>> IsInAPortfolio = f => f.Portfolios.Any();
+        private static readonly Expression<Func<Feature, bool>> IsInAPortfolio = f => f.UpperUnits.Any();
 
         private static Expression<Func<Feature, bool>> ParentsAPortfolioFeature(IQueryable<Feature> featuresInAPortfolio) =>
             f => featuresInAPortfolio.Any(child => child.ParentReferenceId == f.ReferenceId);

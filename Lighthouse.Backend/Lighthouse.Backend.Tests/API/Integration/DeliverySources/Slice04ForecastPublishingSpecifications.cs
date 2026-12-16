@@ -145,7 +145,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.DeliverySources
                 StateCategory = StateCategories.Done,
                 Order = "1",
             };
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
 
             var featureRepository = serviceProvider.GetRequiredService<IRepository<Feature>>();
             featureRepository.Add(feature);

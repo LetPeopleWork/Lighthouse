@@ -71,7 +71,7 @@ namespace Lighthouse.Backend.API.DTO
                 TotalWork[work.TeamId] += work.TotalWorkItems;
             }
 
-            foreach (var upperUnit in feature.Portfolios)
+            foreach (var upperUnit in feature.UpperUnits)
             {
                 if (readableUpperUnitIds is not null && !readableUpperUnitIds.Contains(upperUnit.Id))
                 {

@@ -268,13 +268,13 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
                 Tags = tags ?? [],
             };
 
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
 
             if (additionalPortfolioId.HasValue)
             {
                 var additional = portfolioRepository.GetById(additionalPortfolioId.Value)
                     ?? throw new InvalidOperationException($"Portfolio {additionalPortfolioId} not found");
-                feature.Portfolios.Add(additional);
+                feature.UpperUnits.Add(additional);
             }
 
             var featureRepository = sp.GetRequiredService<IRepository<Feature>>();

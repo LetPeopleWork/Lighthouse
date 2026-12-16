@@ -87,7 +87,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
                 .Returns((int teamId) => storedItems.Where(item => item.TeamId == teamId && item.ClosedDate != null).Min(item => item.ClosedDate));
             deliveryRepositoryMock
                 .Setup(repository => repository.EarliestClosedDateOfPortfolio(It.IsAny<int>()))
-                .Returns((int portfolioId) => storedDeliveries.Where(delivery => delivery.ClosedDate != null && delivery.Portfolios.Any(owner => owner.Id == portfolioId)).Min(delivery => delivery.ClosedDate));
+                .Returns((int portfolioId) => storedDeliveries.Where(delivery => delivery.ClosedDate != null && delivery.UpperUnits.Any(owner => owner.Id == portfolioId)).Min(delivery => delivery.ClosedDate));
             limitWriterMock.Setup(writer => writer.FamiliesFor(It.IsAny<Team>())).Returns([]);
             limitWriterMock.Setup(writer => writer.FamiliesFor(It.IsAny<Portfolio>())).Returns([]);
 
@@ -677,7 +677,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
         private void GivenThePortfolioFinishedADeliveryOn(DateOnly day)
         {
             var delivery = new Feature { ClosedDate = day.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc) };
-            delivery.Portfolios.Add(portfolio!);
+            delivery.UpperUnits.Add(portfolio!);
             storedDeliveries.Add(delivery);
         }
 

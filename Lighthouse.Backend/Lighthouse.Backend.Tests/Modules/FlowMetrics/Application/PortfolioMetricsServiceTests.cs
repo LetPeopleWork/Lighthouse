@@ -149,7 +149,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 StartedDate = new DateTime(2023, 1, 2, 0, 0, 0, DateTimeKind.Utc),
                 StateCategory = StateCategories.ToDo,
             };
-            toDoFeature.Portfolios.Add(portfolio);
+            toDoFeature.UpperUnits.Add(portfolio);
             features.Add(toDoFeature);
 
             // A feature shared with ANOTHER portfolio must still be included (membership is Any-of, not
@@ -162,8 +162,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 StartedDate = new DateTime(2023, 1, 2, 0, 0, 0, DateTimeKind.Utc),
                 StateCategory = StateCategories.Doing,
             };
-            sharedFeature.Portfolios.Add(portfolio);
-            sharedFeature.Portfolios.Add(new Portfolio { Id = 2, Name = "Other Portfolio" });
+            sharedFeature.UpperUnits.Add(portfolio);
+            sharedFeature.UpperUnits.Add(new Portfolio { Id = 2, Name = "Other Portfolio" });
             features.Add(sharedFeature);
 
             var result = subject.GetBlockedEligibleFeaturesForPortfolio(portfolio).ToList();
@@ -244,7 +244,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 StartedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-30),
                 ClosedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-2),
             };
-            done.Portfolios.Add(portfolio);
+            done.UpperUnits.Add(portfolio);
             features.Add(done);
 
             var percentiles = subject.GetWorkItemAgePercentilesForPortfolio(portfolio, TestToday.FrozenNow.UtcDateTime.Date).ToList();
@@ -268,7 +268,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 StartedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-100),
                 ClosedDate = TestToday.FrozenNow.UtcDateTime,
             };
-            closed.Portfolios.Add(portfolio);
+            closed.UpperUnits.Add(portfolio);
             features.Add(closed);
 
             var endDate = TestToday.FrozenNow.UtcDateTime.Date;
@@ -420,7 +420,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 Id = 1,
                 StateCategory = StateCategories.ToDo,
             };
-            feature1.Portfolios.Add(portfolio);
+            feature1.UpperUnits.Add(portfolio);
             features.Add(feature1);
 
             var feature2 = new Feature
@@ -428,7 +428,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 Id = 2,
                 StateCategory = StateCategories.Done,
             };
-            feature2.Portfolios.Add(portfolio);
+            feature2.UpperUnits.Add(portfolio);
             features.Add(feature2);
 
             var totalAge = subject.GetTotalWorkItemAge(portfolio, TestToday.FrozenNow.UtcDateTime.Date);
@@ -447,7 +447,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 StateCategory = StateCategories.Doing,
                 StartedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-5),
             };
-            feature.Portfolios.Add(otherProject);
+            feature.UpperUnits.Add(otherProject);
             features.Add(feature);
 
             var totalAge = subject.GetTotalWorkItemAge(portfolio, TestToday.FrozenNow.UtcDateTime.Date);
@@ -465,7 +465,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 StateCategory = StateCategories.Doing,
                 StartedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-5),
             };
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
             features.Add(feature);
 
             var totalAge = subject.GetTotalWorkItemAge(portfolio, TestToday.FrozenNow.UtcDateTime.Date);
@@ -483,7 +483,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 StateCategory = StateCategories.Doing,
                 StartedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-10),
             };
-            feature1.Portfolios.Add(portfolio);
+            feature1.UpperUnits.Add(portfolio);
             features.Add(feature1);
 
             var feature2 = new Feature
@@ -492,7 +492,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 StateCategory = StateCategories.Doing,
                 StartedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-5),
             };
-            feature2.Portfolios.Add(portfolio);
+            feature2.UpperUnits.Add(portfolio);
             features.Add(feature2);
 
             var feature3 = new Feature
@@ -501,7 +501,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 StateCategory = StateCategories.Doing,
                 StartedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-2),
             };
-            feature3.Portfolios.Add(portfolio);
+            feature3.UpperUnits.Add(portfolio);
             features.Add(feature3);
 
             var totalAge = subject.GetTotalWorkItemAge(portfolio, TestToday.FrozenNow.UtcDateTime.Date);
@@ -520,7 +520,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 StateCategory = StateCategories.Doing,
                 StartedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-7),
             };
-            feature1.Portfolios.Add(portfolio);
+            feature1.UpperUnits.Add(portfolio);
             features.Add(feature1);
 
             var feature2 = new Feature
@@ -530,7 +530,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 StartedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-15),
                 ClosedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-3),
             };
-            feature2.Portfolios.Add(portfolio);
+            feature2.UpperUnits.Add(portfolio);
             features.Add(feature2);
 
             var feature3 = new Feature
@@ -538,7 +538,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 Id = 3,
                 StateCategory = StateCategories.ToDo,
             };
-            feature3.Portfolios.Add(portfolio);
+            feature3.UpperUnits.Add(portfolio);
             features.Add(feature3);
 
             var totalAge = subject.GetTotalWorkItemAge(portfolio, TestToday.FrozenNow.UtcDateTime.Date);
@@ -557,7 +557,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 StartedDate = null,
                 CreatedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-9),
             };
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
             features.Add(feature);
 
             var totalAge = subject.GetTotalWorkItemAge(portfolio, TestToday.FrozenNow.UtcDateTime.Date);
@@ -597,7 +597,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 StateCategory = StateCategories.ToDo,
                 CreatedDate = TestToday.FrozenNow.UtcDateTime
             });
-            features[features.Count - 1].Portfolios.Add(portfolio);
+            features[features.Count - 1].UpperUnits.Add(portfolio);
 
             var startDate = new DateTime(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             var endDate = new DateTime(2023, 1, 31, 0, 0, 0, DateTimeKind.Utc);
@@ -645,7 +645,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 ClosedDate = new DateTime(2022, 12, 15, 0, 0, 0, DateTimeKind.Utc),
                 StateCategory = StateCategories.Done,
             });
-            features[features.Count - 1].Portfolios.Add(portfolio);
+            features[features.Count - 1].UpperUnits.Add(portfolio);
 
             var startDate = new DateTime(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             var endDate = new DateTime(2023, 1, 31, 0, 0, 0, DateTimeKind.Utc);
@@ -672,7 +672,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 StateCategory = StateCategories.ToDo,
                 CreatedDate = TestToday.FrozenNow.UtcDateTime
             });
-            features[features.Count - 1].Portfolios.Add(portfolio);
+            features[features.Count - 1].UpperUnits.Add(portfolio);
 
             features.Add(new Feature
             {
@@ -682,7 +682,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 StateCategory = StateCategories.Doing,
                 StartedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-2)
             });
-            features[features.Count - 1].Portfolios.Add(portfolio);
+            features[features.Count - 1].UpperUnits.Add(portfolio);
 
             var startDate = new DateTime(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             var endDate = new DateTime(2023, 1, 31, 0, 0, 0, DateTimeKind.Utc);
@@ -712,7 +712,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 StateCategory = StateCategories.ToDo,
                 CreatedDate = TestToday.FrozenNow.UtcDateTime
             });
-            features[features.Count - 1].Portfolios.Add(portfolio);
+            features[features.Count - 1].UpperUnits.Add(portfolio);
 
             features.Add(new Feature
             {
@@ -722,7 +722,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 StateCategory = StateCategories.Doing,
                 StartedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-2)
             });
-            features[features.Count - 1].Portfolios.Add(portfolio);
+            features[features.Count - 1].UpperUnits.Add(portfolio);
 
             var startDate = new DateTime(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             var endDate = new DateTime(2023, 1, 31, 0, 0, 0, DateTimeKind.Utc);
@@ -770,7 +770,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 StateCategory = StateCategories.Doing,
                 StartedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-2)
             });
-            features[features.Count - 1].Portfolios.Add(otherProject);
+            features[features.Count - 1].UpperUnits.Add(otherProject);
 
             var startDate = new DateTime(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             var endDate = new DateTime(2023, 1, 31, 0, 0, 0, DateTimeKind.Utc);
@@ -881,7 +881,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                     ClosedDate = day,
                     StateCategory = StateCategories.Done,
                 };
-                feature.Portfolios.Add(portfolio);
+                feature.UpperUnits.Add(portfolio);
                 features.Add(feature);
             }
         }
@@ -991,7 +991,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 ClosedDate = displayStart.AddDays(5),
                 StateCategory = StateCategories.Done,
             };
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
             features.Add(feature);
 
             var result = subject.GetCycleTimeProcessBehaviourChart(portfolio, displayStart, displayEnd);
@@ -1039,7 +1039,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 ClosedDate = displayStart.AddDays(5),
                 StateCategory = StateCategories.Done,
             };
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
             features.Add(feature);
 
             var result = subject.GetFeatureSizeProcessBehaviourChart(portfolio, displayStart, displayEnd);
@@ -1071,7 +1071,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 StateCategory = StateCategories.Done,
             };
             feature.AddOrUpdateWorkForTeam(team, 2, 10);
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
             features.Add(feature);
 
             var result = subject.GetFeatureSizeProcessBehaviourChart(portfolio, displayStart, displayEnd);
@@ -1113,7 +1113,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 StateCategory = StateCategories.Done,
             };
             feature.AddOrUpdateWorkForTeam(new Team(), 2, 10);
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
             features.Add(feature);
 
             var result = GetPortfolioProcessBehaviourChart(chart, displayStart, displayEnd);
@@ -1159,7 +1159,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 StateCategory = StateCategories.Done,
             };
             baselineFeature.AddOrUpdateWorkForTeam(team, 3, 8);
-            baselineFeature.Portfolios.Add(portfolio);
+            baselineFeature.UpperUnits.Add(portfolio);
             features.Add(baselineFeature);
 
             var result = subject.GetFeatureSizeProcessBehaviourChart(portfolio, TestToday.FrozenNow.UtcDateTime.AddDays(-7).Date, TestToday.FrozenNow.UtcDateTime.Date);
@@ -1243,7 +1243,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 ReferenceId = "F10",
                 StateCategory = StateCategories.ToDo,
             };
-            todoFeature.Portfolios.Add(portfolio);
+            todoFeature.UpperUnits.Add(portfolio);
             todoFeature.AdditionalFieldValues[fieldId] = "2";
             features.Add(todoFeature);
 
@@ -1550,7 +1550,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 StartedDate = startedDate,
                 ClosedDate = validatingExit,
             };
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
 
             transitions.Add(new FeatureStateTransition { FeatureId = id, FromState = "Analyzing", ToState = "Building", TransitionedAt = analyzingExit });
             transitions.Add(new FeatureStateTransition { FeatureId = id, FromState = "Building", ToState = "Validating", TransitionedAt = buildingExit });
@@ -1574,7 +1574,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 StartedDate = currentStateEnteredAt,
                 CurrentStateEnteredAt = currentStateEnteredAt,
             };
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
             return feature;
         }
 
@@ -1694,7 +1694,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 StartedDate = started,
                 ClosedDate = started.AddDays(30),
             };
-            feature.Portfolios.Add(mappedPortfolio);
+            feature.UpperUnits.Add(mappedPortfolio);
             List<Feature> mappedFeatures = [feature];
 
             // After a sync, the transitions carry the mapping's name, never the raw states it groups.
@@ -1737,7 +1737,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 StartedDate = startedDate,
                 ClosedDate = exit,
             };
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
 
             transitions.Add(new FeatureStateTransition { FeatureId = id, FromState = "Analyzing", ToState = doingState, TransitionedAt = startedDate });
             transitions.Add(new FeatureStateTransition { FeatureId = id, FromState = doingState, ToState = "Done", TransitionedAt = exit });
@@ -1757,7 +1757,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 StateCategory = StateCategories.Doing,
                 StartedDate = TestToday.FrozenNow.UtcDateTime.Date.AddDays(-(ageDays - 1)),
             };
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
             features.Add(feature);
             return feature;
         }
@@ -1805,7 +1805,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 }
             };
 
-            features.ForEach(f => f.Portfolios.Add(portfolio));
+            features.ForEach(f => f.UpperUnits.Add(portfolio));
         }
 
         // ── GetFeatureStatesAsOf (UPSTREAM-7) ────────────────────────────────

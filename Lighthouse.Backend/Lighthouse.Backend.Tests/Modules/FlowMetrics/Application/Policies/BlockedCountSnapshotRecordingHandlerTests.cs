@@ -129,7 +129,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             {
                 foreach (var portfolio in portfolios)
                 {
-                    feature.Portfolios.Add(portfolio);
+                    feature.UpperUnits.Add(portfolio);
                 }
             }
             return feature;

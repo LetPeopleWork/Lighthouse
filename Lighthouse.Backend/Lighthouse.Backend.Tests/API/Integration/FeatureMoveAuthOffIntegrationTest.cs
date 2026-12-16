@@ -229,7 +229,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 Order = sourceOrder,
             };
 
-            feature.Portfolios.Add(portfolioRepository.GetById(portfolioId)!);
+            feature.UpperUnits.Add(portfolioRepository.GetById(portfolioId)!);
 
             featureRepository.Add(feature);
             featureRepository.Save().GetAwaiter().GetResult();

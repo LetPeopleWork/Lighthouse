@@ -468,7 +468,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.TeamFeatureSize
 
             foreach (var portfolioId in portfolioIds)
             {
-                feature.Portfolios.Add(portfolios.GetById(portfolioId)!);
+                feature.UpperUnits.Add(portfolios.GetById(portfolioId)!);
             }
 
             foreach (var (teamId, workItems) in workItemsPerTeam)

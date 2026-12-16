@@ -30,7 +30,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             await subject.LetGoOfEveryItem(upperUnit);
 
-            Assert.That(item.Portfolios, Does.Not.Contain(upperUnit));
+            Assert.That(item.UpperUnits, Does.Not.Contain(upperUnit));
             dispatcher.Verify(d => d.PublishAsync(new ItemLeftUpperUnit(1, UnitId.ForPortfolio(7)), It.IsAny<CancellationToken>()), Times.Once);
         }
     }

@@ -369,7 +369,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
                     ClosedDate = During(item.FinishedOn),
                     Order = "1",
                 };
-                feature.Portfolios.Add(owner);
+                feature.UpperUnits.Add(owner);
                 repository.Add(feature);
             }
 

@@ -93,7 +93,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(checkout.Portfolios.Select(portfolio => portfolio.Name), Is.EquivalentTo(PlatformAndPayments));
+                Assert.That(checkout.UpperUnits.Select(portfolio => portfolio.Name), Is.EquivalentTo(PlatformAndPayments));
                 Assert.That(checkout.FeatureWork.Select(work => work.TeamId), Is.EquivalentTo(new[] { atlasId, borealisId }));
             }
         }
@@ -115,9 +115,9 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
                 var platform = context.Portfolios.Single(portfolio => portfolio.Name == "Platform");
                 var payments = context.Portfolios.Single(portfolio => portfolio.Name == "Payments");
                 var inPayments = new Feature { Name = "Copy in Payments", ReferenceId = "SHARED-1", Order = "8" };
-                inPayments.Portfolios.Add(payments);
+                inPayments.UpperUnits.Add(payments);
                 var inPlatform = new Feature { Name = "Copy in Platform", ReferenceId = "SHARED-1", Order = "9" };
-                inPlatform.Portfolios.Add(platform);
+                inPlatform.UpperUnits.Add(platform);
                 context.Features.AddRange(inPayments, inPlatform);
                 await context.SaveChangesAsync();
             }
@@ -218,13 +218,13 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var checkout = new Feature { Name = "Checkout", ReferenceId = "CHECKOUT-1", Order = "1" };
             checkout.FeatureWork.Add(new FeatureWork(atlas, 3, 3, checkout));
             checkout.FeatureWork.Add(new FeatureWork(borealis, 2, 2, checkout));
-            checkout.Portfolios.AddRange([platform, payments]);
+            checkout.UpperUnits.AddRange([platform, payments]);
 
             var search = new Feature(atlas, 2) { Name = "Search", ReferenceId = "SEARCH-1", Order = "2" };
-            search.Portfolios.Add(platform);
+            search.UpperUnits.Add(platform);
 
             var paymentProvider = new Feature(borealis, 2) { Name = "Payment provider", ReferenceId = "PAYMENTS-1", Order = "3" };
-            paymentProvider.Portfolios.Add(payments);
+            paymentProvider.UpperUnits.Add(payments);
 
             context.Features.AddRange(checkout, search, paymentProvider);
             await context.SaveChangesAsync();

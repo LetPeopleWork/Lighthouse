@@ -60,7 +60,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
                 Order = "12",
             };
 
-            feature.Portfolios.Add(project);
+            feature.UpperUnits.Add(project);
 
             feature.FeatureWork.Add(new FeatureWork(team, 12, 12, feature));
             feature.IsHeldBy(project);
@@ -105,7 +105,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
                 Order = "12",
             };
 
-            feature.Portfolios.Add(project);
+            feature.UpperUnits.Add(project);
 
             feature.FeatureWork.Add(new FeatureWork(team, 12, 12, feature));
             feature.IsHeldBy(project);
@@ -154,7 +154,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
                 Order = "12",
             };
 
-            feature.Portfolios.Add(project);
+            feature.UpperUnits.Add(project);
 
             feature.FeatureWork.Add(new FeatureWork(team1, 12, 21, feature));
             feature.FeatureWork.Add(new FeatureWork(team2, 7, 42, feature));
@@ -192,7 +192,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             await projectRepository.Save();
 
             var feature = new Feature { Name = "My Feature", Order = "12" };
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
             feature.IsHeldBy(portfolio);
 
             var featureRepository = ServiceProvider.GetService<IRepository<Feature>>();
@@ -246,7 +246,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             await projectRepository.Save();
 
             var feature = new Feature { Name = "My Feature", Order = "12" };
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
             feature.IsHeldBy(portfolio);
 
             var featureRepository = ServiceProvider.GetService<IRepository<Feature>>();

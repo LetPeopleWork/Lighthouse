@@ -388,7 +388,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.NamedCycleTime
                     Url = $"https://example.test/features/{reference}",
                     Order = reference,
                 };
-                feature.Portfolios.Add(ThePortfolio(scope));
+                feature.UpperUnits.Add(ThePortfolio(scope));
                 var features = scope.ServiceProvider.GetRequiredService<IFeatureRepository>();
                 features.Add(Moved(feature, journey, currentState, lastMove, isDone));
                 features.Save().GetAwaiter().GetResult();

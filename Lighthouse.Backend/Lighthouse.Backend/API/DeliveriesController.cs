@@ -640,7 +640,7 @@ namespace Lighthouse.Backend.API
 
             var selectableIds = featureRepository.FeaturesWithIds(request.FeatureIds)
                 .Where(feature => featuresAlreadyHeld.Contains(feature.Id)
-                    || feature.Portfolios.Exists(portfolio => portfolio.Id == delivery.PortfolioId))
+                    || feature.UpperUnits.Exists(portfolio => portfolio.Id == delivery.PortfolioId))
                 .Select(feature => feature.Id)
                 .ToList();
 

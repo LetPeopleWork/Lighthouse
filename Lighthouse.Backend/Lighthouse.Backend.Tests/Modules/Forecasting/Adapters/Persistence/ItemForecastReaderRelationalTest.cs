@@ -284,7 +284,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
             var empty = AnItem("Empty", "EMPTY-1", "4", (team1, 1));
 
             var features = new[] { checkout, search, planning, empty };
-            Array.ForEach(features, feature => feature.Portfolios.Add(portfolio));
+            Array.ForEach(features, feature => feature.UpperUnits.Add(portfolio));
 
             context.Features.AddRange(features);
             await context.SaveChangesAsync();

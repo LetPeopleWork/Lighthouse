@@ -51,7 +51,7 @@ namespace Lighthouse.Backend.Models
 
         public List<FeatureWork> FeatureWork { get; } = new List<FeatureWork>();
 
-        public List<Portfolio> Portfolios { get; } = [];
+        public List<Portfolio> UpperUnits { get; } = [];
 
         // Handed out read-only because the sync rewrites this list wholesale on every refresh. A caller
         // that added or removed a reference here would be writing half a graph that the next refresh
@@ -121,10 +121,10 @@ namespace Lighthouse.Backend.Models
         /// work of any leaf unit and takes its date and progress from the items below it.
         /// </summary>
         public bool IsAboveTheItemsOfLeafUnits(Func<LevelId, bool> isRightAboveTheLeafUnits)
-            => Portfolios.Count > 0 && Portfolios.TrueForAll(owner => !isRightAboveTheLeafUnits(LevelId.Of(owner)));
+            => UpperUnits.Count > 0 && UpperUnits.TrueForAll(owner => !isRightAboveTheLeafUnits(LevelId.Of(owner)));
 
         /// <summary>The number of the level this Feature sits on, by the first unit that holds it, or nothing when no unit does.</summary>
-        public int? LevelNumber => Portfolios.Count > 0 ? LevelId.Of(Portfolios[0]).ToNumber() : null;
+        public int? LevelNumber => UpperUnits.Count > 0 ? LevelId.Of(UpperUnits[0]).ToNumber() : null;
 
         /// <summary>The level number of each of these Features by id, leaving out one no unit holds.</summary>
         public static IReadOnlyDictionary<int, int> LevelNumbersOf(IEnumerable<Feature> features)
@@ -144,14 +144,14 @@ namespace Lighthouse.Backend.Models
         public bool IsHeldByAnotherUpperUnitThan(int upperUnitId) => HolderUnitId is { } holder && holder != upperUnitId;
 
         /// <summary>Writes the join row from this side: the Portfolio no longer holds the Feature.</summary>
-        public void IsNoLongerHeldBy(Portfolio portfolio) => Portfolios.RemoveAll(owner => owner.Id == portfolio.Id);
+        public void IsNoLongerHeldBy(Portfolio portfolio) => UpperUnits.RemoveAll(owner => owner.Id == portfolio.Id);
 
         /// <summary>Writes the join row from this side: the Portfolio holds the Feature.</summary>
         public void IsHeldBy(Portfolio portfolio)
         {
-            if (!Portfolios.Exists(owner => owner.Id == portfolio.Id))
+            if (!UpperUnits.Exists(owner => owner.Id == portfolio.Id))
             {
-                Portfolios.Add(portfolio);
+                UpperUnits.Add(portfolio);
             }
         }
 

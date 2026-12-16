@@ -182,13 +182,13 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var checkout = new Feature { Name = "Checkout", ReferenceId = "CHECKOUT-1", Order = "1" };
             checkout.FeatureWork.Add(new FeatureWork(atlas, 3, 3, checkout));
             checkout.FeatureWork.Add(new FeatureWork(borealis, 2, 2, checkout));
-            checkout.Portfolios.Add(platform);
+            checkout.UpperUnits.Add(platform);
 
             var search = new Feature(atlas, 2) { Name = "Search", ReferenceId = "SEARCH-1", Order = "2" };
-            search.Portfolios.Add(platform);
+            search.UpperUnits.Add(platform);
 
             var paymentProvider = new Feature(borealis, 2) { Name = "Payment provider", ReferenceId = "PAYMENTS-1", Order = "3" };
-            paymentProvider.Portfolios.Add(payments);
+            paymentProvider.UpperUnits.Add(payments);
 
             context.Features.AddRange(checkout, search, paymentProvider);
             await context.SaveChangesAsync();

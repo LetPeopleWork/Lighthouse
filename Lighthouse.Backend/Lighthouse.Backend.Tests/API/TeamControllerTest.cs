@@ -39,7 +39,7 @@ namespace Lighthouse.Backend.Tests.API
             arrangedFeatures.Add(feature);
         }
 
-        private List<Feature> FeaturesHeldBy(int portfolioId) => [.. arrangedFeatures.Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolioId))];
+        private List<Feature> FeaturesHeldBy(int portfolioId) => [.. arrangedFeatures.Where(feature => feature.UpperUnits.Exists(owner => owner.Id == portfolioId))];
 
         private Mock<IUnitReader> unitReaderMock;
         private Mock<IUnitStore> unitStoreMock;

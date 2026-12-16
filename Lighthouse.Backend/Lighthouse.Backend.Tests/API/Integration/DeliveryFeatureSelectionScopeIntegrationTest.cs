@@ -330,8 +330,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
         {
             using var scope = factory.Services.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            var feature = await context.Features.Include(f => f.Portfolios).SingleAsync(f => f.Id == featureId);
-            feature.Portfolios.RemoveAll(owner => owner.Id == portfolioId);
+            var feature = await context.Features.Include(f => f.UpperUnits).SingleAsync(f => f.Id == featureId);
+            feature.UpperUnits.RemoveAll(owner => owner.Id == portfolioId);
             await context.SaveChangesAsync();
         }
 

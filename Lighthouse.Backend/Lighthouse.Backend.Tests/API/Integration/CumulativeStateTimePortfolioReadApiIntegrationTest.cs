@@ -461,7 +461,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 CurrentStateEnteredAt = currentStateEnteredAt,
                 Order = referenceId,
             };
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
             return feature;
         }
 
@@ -641,7 +641,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var inWindow = windowStart.AddDays(20);
             var feature = NewFeature(portfolio, sharedReferenceId, state: Done, category: StateCategories.Done,
                 startedDate: inWindow, closedDate: inWindow.AddDays(15), currentStateEnteredAt: null);
-            feature.Portfolios.Add(otherPortfolio);
+            feature.UpperUnits.Add(otherPortfolio);
             featureRepository.Add(feature);
             featureRepository.Save().GetAwaiter().GetResult();
 

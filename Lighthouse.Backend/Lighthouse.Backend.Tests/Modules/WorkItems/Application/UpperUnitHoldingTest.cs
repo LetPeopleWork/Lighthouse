@@ -54,8 +54,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 Assert.That(held, Is.EqualTo(new[] { kept }));
                 Assert.That(events, Is.EqualTo(new IDomainEvent[] { new ItemLeftUpperUnit(1, UnitId.ForPortfolio(7)) }),
                     "Only an item the unit really let go of has left it.");
-                Assert.That(dropped.Portfolios, Does.Not.Contain(upperUnit));
-                Assert.That(heldByAnother.Portfolios, Does.Contain(upperUnit), "The unit still claims an item another unit holds.");
+                Assert.That(dropped.UpperUnits, Does.Not.Contain(upperUnit));
+                Assert.That(heldByAnother.UpperUnits, Does.Contain(upperUnit), "The unit still claims an item another unit holds.");
             }
 
             holders.Verify(store => store.Release(3, It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never, "An item the query still returns is kept.");

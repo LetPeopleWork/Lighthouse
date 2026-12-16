@@ -37,7 +37,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         }
 
         // The Portfolios here are never stored and all carry id 0, so a Feature is matched to the very Portfolio it was arranged on.
-        private List<Feature> FeaturesHeldBy(Portfolio portfolio) => [.. arrangedFeatures.Where(feature => feature.Portfolios.Exists(owner => ReferenceEquals(owner, portfolio)))];
+        private List<Feature> FeaturesHeldBy(Portfolio portfolio) => [.. arrangedFeatures.Where(feature => feature.UpperUnits.Exists(owner => ReferenceEquals(owner, portfolio)))];
 
         private const int WorkingDaysToCompletion = 10;
         private const string FieldReference = "customfield_forecast";

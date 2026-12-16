@@ -419,8 +419,8 @@ namespace Lighthouse.Backend.Tests.API
             var feature = ATrackedFeature();
             var boardThatBlocksIt = APortfolioNamed(2, "The board that blocks it");
             var boardThatDoesNot = APortfolioNamed(3, "The board that does not");
-            feature.Portfolios.Add(boardThatBlocksIt);
-            feature.Portfolios.Add(boardThatDoesNot);
+            feature.UpperUnits.Add(boardThatBlocksIt);
+            feature.UpperUnits.Add(boardThatDoesNot);
             blockedItemServiceMock.Setup(s => s.IsBlocked(feature, boardThatBlocksIt)).Returns(true);
 
             GivenTheResolverAnswers(

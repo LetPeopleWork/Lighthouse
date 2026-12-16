@@ -584,7 +584,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         {
             var change = AnItem(reference, name, string.Empty, done: false, "Change");
             change.IsUsingDefaultFeatureSize = defaultSize;
-            change.Portfolios.Add(unit);
+            change.UpperUnits.Add(unit);
             return change;
         }
 
@@ -596,7 +596,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
                 epic.AddOrUpdateWorkForTeam(team, remaining, total);
             }
 
-            epic.Portfolios.Add(unit);
+            epic.UpperUnits.Add(unit);
             return epic;
         }
 

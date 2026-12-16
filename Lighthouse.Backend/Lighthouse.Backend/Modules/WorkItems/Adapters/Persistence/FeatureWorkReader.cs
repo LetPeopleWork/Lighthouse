@@ -46,7 +46,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
             var children = await context.Features
                 .AsNoTracking()
                 .Include(feature => feature.FeatureWork)
-                .Include(feature => feature.Portfolios)
+                .Include(feature => feature.UpperUnits)
                 .Where(feature => references.Contains(feature.ParentReferenceId))
                 .OrderBy(feature => feature.Id)
                 .ToListAsync();
@@ -68,7 +68,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
         public IReadOnlyCollection<int> TeamIdsOf(int portfolioId)
         {
             return context.Features
-                .Where(feature => feature.Portfolios.Any(portfolio => portfolio.Id == portfolioId))
+                .Where(feature => feature.UpperUnits.Any(portfolio => portfolio.Id == portfolioId))
                 .SelectMany(feature => feature.FeatureWork)
                 .Select(work => work.TeamId)
                 .Distinct()
@@ -79,7 +79,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
         {
             return context.Features
                 .Where(feature => feature.FeatureWork.Any(work => teamIds.Contains(work.TeamId)))
-                .SelectMany(feature => feature.Portfolios)
+                .SelectMany(feature => feature.UpperUnits)
                 .Select(portfolio => portfolio.Id)
                 .Distinct()
                 .ToList();

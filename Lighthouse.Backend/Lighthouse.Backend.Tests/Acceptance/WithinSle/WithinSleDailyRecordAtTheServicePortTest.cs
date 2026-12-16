@@ -585,7 +585,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WithinSle
                         Url = $"https://example.test/features/{reference}",
                         Order = reference,
                     };
-                    feature.Portfolios.Add(portfolio);
+                    feature.UpperUnits.Add(portfolio);
                     var features = scope.ServiceProvider.GetRequiredService<IFeatureRepository>();
                     features.Add(Dated(feature, startedOn, closedOn));
                     features.Save().GetAwaiter().GetResult();

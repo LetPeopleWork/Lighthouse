@@ -182,7 +182,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ResponsiveDuringUpdates
             // The tracker is only sent a value that differs from the one Lighthouse last read off the item,
             // so the Feature starts out having read the field, empty.
             var features = scope.ServiceProvider.GetRequiredService<IRepository<Feature>>();
-            var feature = features.GetAll().Single(candidate => candidate.Portfolios.Any(owner => owner.Id == portfolio.Id));
+            var feature = features.GetAll().Single(candidate => candidate.UpperUnits.Any(owner => owner.Id == portfolio.Id));
             feature.AdditionalFieldValues[field.Id] = string.Empty;
             features.Update(feature);
             features.Save().GetAwaiter().GetResult();
@@ -275,7 +275,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ResponsiveDuringUpdates
         {
             using var scope = Factory.Services.CreateScope();
             var feature = scope.ServiceProvider.GetRequiredService<IRepository<Feature>>().GetAll()
-                .Single(candidate => candidate.Portfolios.Any(owner => owner.Id == portfolio.Id));
+                .Single(candidate => candidate.UpperUnits.Any(owner => owner.Id == portfolio.Id));
             var forecast = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Set<WhenForecast>()
                 .Include(row => row.SimulationResults)
                 .Single(row => row.FeatureId == feature.Id);

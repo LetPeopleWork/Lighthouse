@@ -539,7 +539,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts
         {
             using var scope = Factory.Services.CreateScope();
             var features = scope.ServiceProvider.GetRequiredService<IRepository<Feature>>().GetAll()
-                .Where(feature => feature.Portfolios.Any(owner => owner.Id == portfolioId))
+                .Where(feature => feature.UpperUnits.Any(owner => owner.Id == portfolioId))
                 .OrderBy(feature => feature.ReferenceId, StringComparer.Ordinal);
 
             return [.. features.SelectMany(feature => ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Select(forecast => AsStored(feature.ReferenceId, $"completion {forecast.TeamId}", forecast))

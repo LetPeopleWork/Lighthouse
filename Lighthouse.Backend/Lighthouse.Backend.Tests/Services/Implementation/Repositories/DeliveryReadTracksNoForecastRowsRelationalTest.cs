@@ -39,8 +39,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var portfolio = new Portfolio { Name = "Test Portfolio", StoredOn = connection };
             var checkout = new Feature([(alpha, 3, 3)]) { Name = "Checkout", ReferenceId = "11", Order = "11" };
             var reporting = new Feature([(beta, 3, 3)]) { Name = "Reporting", ReferenceId = "12", Order = "12" };
-            checkout.Portfolios.Add(portfolio);
-            reporting.Portfolios.Add(portfolio);
+            checkout.UpperUnits.Add(portfolio);
+            reporting.UpperUnits.Add(portfolio);
             context.Features.AddRange(checkout, reporting);
             await context.SaveChangesAsync();
 

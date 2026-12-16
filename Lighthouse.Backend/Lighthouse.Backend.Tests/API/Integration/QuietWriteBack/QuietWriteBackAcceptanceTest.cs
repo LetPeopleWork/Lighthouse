@@ -331,7 +331,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.QuietWriteBack
                 StateCategory = StateCategories.Doing,
                 Order = "1",
             };
-            feature.Portfolios.Add(sp.GetRequiredService<IRepository<Portfolio>>().GetById(portfolioId)!);
+            feature.UpperUnits.Add(sp.GetRequiredService<IRepository<Portfolio>>().GetById(portfolioId)!);
 
             foreach (var (fieldId, storedValue) in storedFields)
             {

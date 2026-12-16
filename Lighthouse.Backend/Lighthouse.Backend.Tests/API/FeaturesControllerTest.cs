@@ -253,10 +253,10 @@ namespace Lighthouse.Backend.Tests.API
             var hiddenPortfolio = new Portfolio { Id = 2, Name = "Hidden" };
 
             var visibleFeature = CreateFeatureById(1886);
-            visibleFeature.Portfolios.Add(visiblePortfolio);
+            visibleFeature.UpperUnits.Add(visiblePortfolio);
 
             var hiddenFeature = CreateFeatureById(1887);
-            hiddenFeature.Portfolios.Add(hiddenPortfolio);
+            hiddenFeature.UpperUnits.Add(hiddenPortfolio);
 
             features.Add(visibleFeature);
             features.Add(hiddenFeature);
@@ -282,8 +282,8 @@ namespace Lighthouse.Backend.Tests.API
             var hiddenPortfolio = new Portfolio { Id = 2, Name = "Hidden" };
 
             var feature = CreateFeatureById(1886);
-            feature.Portfolios.Add(visiblePortfolio);
-            feature.Portfolios.Add(hiddenPortfolio);
+            feature.UpperUnits.Add(visiblePortfolio);
+            feature.UpperUnits.Add(hiddenPortfolio);
             features.Add(feature);
 
             rbacAdministrationServiceMock
@@ -315,10 +315,10 @@ namespace Lighthouse.Backend.Tests.API
             var hiddenPortfolio = new Portfolio { Id = 2, Name = "Hidden" };
 
             var blocker = new Feature { Id = 4365, ReferenceId = TheBlockerBehindTheWall, Name = "Rebuild the search index" };
-            blocker.Portfolios.Add(hiddenPortfolio);
+            blocker.UpperUnits.Add(hiddenPortfolio);
 
             var waiting = new Feature { Id = 4366, ReferenceId = TheFeatureThatWaits, Name = "Publish the partner catalogue" };
-            waiting.Portfolios.Add(visiblePortfolio);
+            waiting.UpperUnits.Add(visiblePortfolio);
             waiting.ReplaceDependsOnReferences(
                 [new FeatureDependencyReference(waiting.Id, TheBlockerBehindTheWall, DependencySource.TrackerLink)]);
 
@@ -448,7 +448,7 @@ namespace Lighthouse.Backend.Tests.API
             var hiddenPortfolio = new Portfolio { Id = 2, Name = "Hidden" };
             var feature = CreateFeatureById(1886);
             feature.ReferenceId = "FTR-1886";
-            feature.Portfolios.Add(hiddenPortfolio);
+            feature.UpperUnits.Add(hiddenPortfolio);
             features.Add(feature);
 
             rbacAdministrationServiceMock
@@ -556,7 +556,7 @@ namespace Lighthouse.Backend.Tests.API
         private Feature AFeatureInPortfolio(int featureId, int portfolioId)
         {
             var feature = CreateFeatureById(featureId);
-            feature.Portfolios.Add(new Portfolio { Id = portfolioId, Name = $"Portfolio {portfolioId}" });
+            feature.UpperUnits.Add(new Portfolio { Id = portfolioId, Name = $"Portfolio {portfolioId}" });
 
             return feature;
         }
@@ -574,10 +574,10 @@ namespace Lighthouse.Backend.Tests.API
             var team = new Team { Id = 3, Name = "Search" };
 
             var blocker = new Feature([(team, 4, 6)]) { Id = 4365, ReferenceId = "F-BLOCKER", Name = "Rebuild the search index" };
-            blocker.Portfolios.Add(portfolio);
+            blocker.UpperUnits.Add(portfolio);
 
             var waiting = new Feature { Id = 4366, ReferenceId = TheFeatureThatWaits, Name = "Publish the partner catalogue" };
-            waiting.Portfolios.Add(portfolio);
+            waiting.UpperUnits.Add(portfolio);
             waiting.ReplaceDependsOnReferences(
                 [new FeatureDependencyReference(waiting.Id, blocker.ReferenceId, DependencySource.TrackerLink)]);
 

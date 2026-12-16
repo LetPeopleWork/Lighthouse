@@ -167,8 +167,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             var checkout = AFeature("Checkout", "CHECKOUT-1", "1", team, remaining: 4);
             var refunds = AFeature("Refunds", "REFUNDS-1", "2", team, remaining: 6);
-            checkout.Portfolios.Add(portfolio);
-            refunds.Portfolios.Add(portfolio);
+            checkout.UpperUnits.Add(portfolio);
+            refunds.UpperUnits.Add(portfolio);
 
             context.Features.AddRange(checkout, refunds);
             await context.SaveChangesAsync();

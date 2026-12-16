@@ -153,7 +153,7 @@ namespace Lighthouse.Backend.Tests
                     StartedDate = new DateTime(2026, 1, 5, 0, 0, 0, DateTimeKind.Local),
                     ClosedDate = DateTime.UtcNow
                 };
-                feature.Portfolios.Add(portfolio);
+                feature.UpperUnits.Add(portfolio);
 
                 context.Features.Add(feature);
                 await context.SaveChangesAsync();

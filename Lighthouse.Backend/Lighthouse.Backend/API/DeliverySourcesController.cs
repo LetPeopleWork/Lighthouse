@@ -176,7 +176,7 @@ namespace Lighthouse.Backend.API
             return features
                 .Select(feature => new FeatureDto(
                     feature, forecasts[feature.Id], clock, blackoutPeriods,
-                    feature.Portfolios.Any(portfolio => blockedItemService.IsBlocked(feature, portfolio)), null, unitNames))
+                    feature.UpperUnits.Any(portfolio => blockedItemService.IsBlocked(feature, portfolio)), null, unitNames))
                 .ToList();
         }
 

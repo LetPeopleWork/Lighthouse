@@ -538,7 +538,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
         private async Task<bool> MayMoveAFeatureOfThePortfolio(ClaimsPrincipal who)
         {
             var feature = new Feature { Id = 501, Name = "Deep-sea sonar" };
-            feature.Portfolios.Add(new Portfolio { Id = PortfolioOceanExplorer, Name = "Ocean Explorer" });
+            feature.UpperUnits.Add(new Portfolio { Id = PortfolioOceanExplorer, Name = "Ocean Explorer" });
             var verdicts = await Port(port => new FeatureMoveAuthorization(port).GetVerdictsAsync(who, [feature], new HashSet<int> { PortfolioOceanExplorer }));
             return verdicts[feature.Id].CanMove;
         }

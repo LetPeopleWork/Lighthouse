@@ -359,7 +359,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
 
         private void ThenThePortfolioHolds(int portfolioId, params string[] expected)
         {
-            var read = Read(dbContext => dbContext.Features.Where(feature => feature.Portfolios.Any(portfolio => portfolio.Id == portfolioId)).OrderBy(feature => feature.ReferenceId).AsEnumerable()
+            var read = Read(dbContext => dbContext.Features.Where(feature => feature.UpperUnits.Any(portfolio => portfolio.Id == portfolioId)).OrderBy(feature => feature.ReferenceId).AsEnumerable()
                 .Select(feature => $"{feature.ReferenceId} | {feature.Name} | {feature.Type} | {feature.State} | {feature.StateCategory} | started {Day(feature.StartedDate)} | closed {Day(feature.ClosedDate)} | parent {OrDash(feature.ParentReferenceId)} | size {feature.EstimatedSize}")
                 .ToList());
 
@@ -388,7 +388,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             var read = Read(dbContext =>
                 (from move in dbContext.FeatureStateTransitions
                  join feature in dbContext.Features on move.FeatureId equals feature.Id
-                 where feature.Portfolios.Any(portfolio => portfolio.Id == portfolioId)
+                 where feature.UpperUnits.Any(portfolio => portfolio.Id == portfolioId)
                  select new { feature.ReferenceId, move.FromState, move.ToState, move.TransitionedAt })
                 .AsEnumerable()
                 .OrderBy(move => move.ReferenceId, StringComparer.Ordinal).ThenBy(move => move.TransitionedAt)

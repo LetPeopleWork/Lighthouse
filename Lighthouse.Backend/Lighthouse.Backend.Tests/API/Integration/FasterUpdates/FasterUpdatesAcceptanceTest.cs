@@ -801,7 +801,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             });
 
             feature.IsHeldBy(portfolio);
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
 
             if (teamId.HasValue)
             {
@@ -876,7 +876,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
                 };
 
                 feature.IsHeldBy(portfolio);
-                feature.Portfolios.Add(portfolio);
+                feature.UpperUnits.Add(portfolio);
                 repository.Add(feature);
             }
 

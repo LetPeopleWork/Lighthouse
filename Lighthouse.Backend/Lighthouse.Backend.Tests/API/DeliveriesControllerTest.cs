@@ -38,7 +38,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private List<Feature> FeaturesHeldBy(Portfolio portfolio) => FeaturesHeldBy(portfolio.Id);
 
-        private List<Feature> FeaturesHeldBy(int portfolioId) => [.. arrangedFeatures.Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolioId))];
+        private List<Feature> FeaturesHeldBy(int portfolioId) => [.. arrangedFeatures.Where(feature => feature.UpperUnits.Exists(owner => owner.Id == portfolioId))];
 
         private List<Delivery> deliveriesShown = [];
 
@@ -494,7 +494,7 @@ namespace Lighthouse.Backend.Tests.API
                 Order = "1000",
                 Type = "Epic",
                 State = "New",
-                Portfolios = { new Portfolio { Id = portfolioId } }
+                UpperUnits = { new Portfolio { Id = portfolioId } }
             }).ToList();
         }
 
@@ -671,8 +671,8 @@ namespace Lighthouse.Backend.Tests.API
             const int deliveryId = 1;
             var existingDelivery = new Delivery("Original Name", TestToday.FrozenNow.UtcDateTime.AddDays(10), 1);
             var portfolio = new Portfolio { Id = existingDelivery.PortfolioId };
-            var feature1 = new Feature { Id = 1, Name = "Feature 1", Portfolios = { portfolio } };
-            var feature2 = new Feature { Id = 2, Name = "Feature 2", Portfolios = { portfolio } };
+            var feature1 = new Feature { Id = 1, Name = "Feature 1", UpperUnits = { portfolio } };
+            var feature2 = new Feature { Id = 2, Name = "Feature 2", UpperUnits = { portfolio } };
 
             var request = new UpdateDeliveryRequest
             {
@@ -1537,7 +1537,7 @@ namespace Lighthouse.Backend.Tests.API
         private static Feature AFeatureOfThePortfolio(int id)
         {
             var feature = AFeature(id);
-            feature.Portfolios.Add(new Portfolio { Id = ThePortfolioItLivesIn });
+            feature.UpperUnits.Add(new Portfolio { Id = ThePortfolioItLivesIn });
             return feature;
         }
 

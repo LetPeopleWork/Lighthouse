@@ -238,7 +238,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 ClosedDate = today.AddDays(-5),
                 Order = "EPIC-DONE",
             };
-            done.Portfolios.Add(portfolio);
+            done.UpperUnits.Add(portfolio);
             featureRepository.Add(done);
             featureRepository.Save().GetAwaiter().GetResult();
             return portfolio.Id;
@@ -259,7 +259,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 ClosedDate = null,
                 Order = referenceId,
             };
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
             return feature;
         }
 

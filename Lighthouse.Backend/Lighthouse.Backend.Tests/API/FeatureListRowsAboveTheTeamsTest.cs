@@ -33,9 +33,9 @@ namespace Lighthouse.Backend.Tests.API
             var initiative = new Portfolio { Id = 11, Name = "Initiative" };
 
             change = AFeature(1);
-            change.Portfolios.Add(program);
+            change.UpperUnits.Add(program);
             epic = AFeature(2, work: (3, 2, 5));
-            epic.Portfolios.Add(initiative);
+            epic.UpperUnits.Add(initiative);
 
             upperItems = new Mock<IUpperItemOutlookReader>();
             upperItems.Setup(reader => reader.OutlookOfEach(It.IsAny<IReadOnlyCollection<int>>()))

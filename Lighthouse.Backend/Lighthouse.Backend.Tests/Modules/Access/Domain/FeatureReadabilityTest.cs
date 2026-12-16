@@ -18,8 +18,8 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Domain
         public void A_Feature_in_Portfolios_is_readable_when_one_of_them_is_readable()
         {
             var feature = new Feature { Id = 1 };
-            feature.Portfolios.Add(new Portfolio { Id = 10, Name = "Hidden" });
-            feature.Portfolios.Add(new Portfolio { Id = 11, Name = "Visible" });
+            feature.UpperUnits.Add(new Portfolio { Id = 10, Name = "Hidden" });
+            feature.UpperUnits.Add(new Portfolio { Id = 11, Name = "Visible" });
 
             Assert.That(FeatureReadability.IsReadableBy(feature, [11]), Is.True);
         }
@@ -28,8 +28,8 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Domain
         public void A_Feature_in_Portfolios_is_not_readable_when_none_of_them_is_readable()
         {
             var feature = new Feature { Id = 1 };
-            feature.Portfolios.Add(new Portfolio { Id = 10, Name = "Hidden" });
-            feature.Portfolios.Add(new Portfolio { Id = 11, Name = "Hidden too" });
+            feature.UpperUnits.Add(new Portfolio { Id = 10, Name = "Hidden" });
+            feature.UpperUnits.Add(new Portfolio { Id = 11, Name = "Hidden too" });
 
             Assert.That(FeatureReadability.IsReadableBy(feature, [12]), Is.False);
         }

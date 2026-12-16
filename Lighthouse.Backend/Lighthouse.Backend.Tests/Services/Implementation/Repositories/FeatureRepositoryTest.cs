@@ -117,7 +117,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var connection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
             var portfolio = new Portfolio { Name = "Atlas", StoredOn = connection };
             var feature = AFeature("F-held", "1", "Feature");
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
             writer.Add(feature);
             await writer.Save();
 
@@ -127,7 +127,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             Assert.That(found, Is.Not.Null);
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(found.Portfolios.Select(held => held.Name), Is.EqualTo(JustAtlas));
+                Assert.That(found.UpperUnits.Select(held => held.Name), Is.EqualTo(JustAtlas));
                 Assert.That(reading.Entry(found).State, Is.EqualTo(Microsoft.EntityFrameworkCore.EntityState.Unchanged));
             }
         }
@@ -164,7 +164,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var connection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
             var portfolio = new Portfolio { Name = "Atlas", StoredOn = connection };
             var feature = AFeature("F-held", "1", "Feature");
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
             writer.Add(feature);
             await writer.Save();
 
@@ -174,7 +174,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             Assert.That(read, Has.Count.EqualTo(1));
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(read[0].Portfolios.Select(held => held.Name), Is.EqualTo(JustAtlas));
+                Assert.That(read[0].UpperUnits.Select(held => held.Name), Is.EqualTo(JustAtlas));
                 Assert.That(reading.Entry(read[0]).State, Is.EqualTo(Microsoft.EntityFrameworkCore.EntityState.Unchanged));
             }
         }
@@ -215,7 +215,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             foreach (var (reference, order, owner) in seeded)
             {
                 var feature = AFeature(reference, order, "Feature");
-                feature.Portfolios.Add(owner);
+                feature.UpperUnits.Add(owner);
                 writer.Add(feature);
                 stored.Add((feature, owner));
             }
@@ -232,7 +232,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(read.Select(feature => feature.ReferenceId), Is.EqualTo(AtlasFeaturesInForecastOrder));
-                Assert.That(read.SelectMany(feature => feature.Portfolios).Select(held => held.Name), Has.All.EqualTo("Atlas"));
+                Assert.That(read.SelectMany(feature => feature.UpperUnits).Select(held => held.Name), Has.All.EqualTo("Atlas"));
             }
         }
 
@@ -243,8 +243,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var atlas = new Portfolio { Name = "Atlas", StoredOn = connection };
             var borealis = new Portfolio { Name = "Borealis", StoredOn = connection };
             var shared = AFeature("F-shared", "1", "Feature");
-            shared.Portfolios.Add(atlas);
-            shared.Portfolios.Add(borealis);
+            shared.UpperUnits.Add(atlas);
+            shared.UpperUnits.Add(borealis);
             var writer = CreateSubject();
             writer.Add(shared);
             await writer.Save();
@@ -362,24 +362,24 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
                 {
                     var feature = AFeature($"F-{number}", "1", "Feature");
                     feature.ClosedDate = random.Next(3) == 0 ? null : new DateTime(2026, 3, 1, 8, 0, 0, DateTimeKind.Utc).AddDays(random.Next(0, 90));
-                    feature.Portfolios.Add(portfolios[number % 2]);
+                    feature.UpperUnits.Add(portfolios[number % 2]);
                     return feature;
                 })
                 .ToList();
             var quietFeature = AFeature("F-quiet", "1", "Feature");
-            quietFeature.Portfolios.Add(portfolios[2]);
+            quietFeature.UpperUnits.Add(portfolios[2]);
             seeded.Add(quietFeature);
             var writer = CreateSubject();
             seeded.ForEach(writer.Add);
             await writer.Save();
             foreach (var feature in seeded)
             {
-                await GivenTheUpperUnitHolds(feature.Portfolios[0], feature);
+                await GivenTheUpperUnitHolds(feature.UpperUnits[0], feature);
             }
 
             var idOf = (string name) => DatabaseContext.Portfolios.Single(portfolio => portfolio.Name == name).Id;
-            var expectedAtlas = seeded.Where(feature => feature.Portfolios[0] == portfolios[0] && feature.ClosedDate != null).Min(feature => feature.ClosedDate);
-            var expectedBorealis = seeded.Where(feature => feature.Portfolios[0] == portfolios[1] && feature.ClosedDate != null).Min(feature => feature.ClosedDate);
+            var expectedAtlas = seeded.Where(feature => feature.UpperUnits[0] == portfolios[0] && feature.ClosedDate != null).Min(feature => feature.ClosedDate);
+            var expectedBorealis = seeded.Where(feature => feature.UpperUnits[0] == portfolios[1] && feature.ClosedDate != null).Min(feature => feature.ClosedDate);
 
             var subject = new FeatureRepository(AFreshContext(), FeatureOrderingTestHelper.FollowingTheTracker(), Mock.Of<ILogger<FeatureRepository>>());
 
@@ -400,8 +400,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var borealis = new Portfolio { Name = "Borealis", StoredOn = connection };
             var shared = AFeature("F-shared", "1", "Feature");
             shared.ClosedDate = new DateTime(2026, 3, 5, 8, 0, 0, DateTimeKind.Utc);
-            shared.Portfolios.Add(atlas);
-            shared.Portfolios.Add(borealis);
+            shared.UpperUnits.Add(atlas);
+            shared.UpperUnits.Add(borealis);
             var writer = CreateSubject();
             writer.Add(shared);
             await writer.Save();
@@ -423,13 +423,13 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var atlas = new Portfolio { Name = "Atlas", StoredOn = connection };
             var borealis = new Portfolio { Name = "Borealis", StoredOn = connection };
             var heldByBorealis = AFeature("F-shared", "1", "Feature");
-            heldByBorealis.Portfolios.AddRange([atlas, borealis]);
+            heldByBorealis.UpperUnits.AddRange([atlas, borealis]);
             var heldByAtlas = AFeature("F-own", "2", "Feature");
-            heldByAtlas.Portfolios.Add(atlas);
+            heldByAtlas.UpperUnits.Add(atlas);
             var heldByNobody = AFeature("F-new", "3", "Feature");
-            heldByNobody.Portfolios.Add(atlas);
+            heldByNobody.UpperUnits.Add(atlas);
             var onlyBorealis = AFeature("F-other", "4", "Feature");
-            onlyBorealis.Portfolios.Add(borealis);
+            onlyBorealis.UpperUnits.Add(borealis);
             var writer = CreateSubject();
             new[] { heldByBorealis, heldByAtlas, heldByNobody, onlyBorealis }.ToList().ForEach(writer.Add);
             await writer.Save();
@@ -467,7 +467,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             {
                 var feature = AFeature(reference, (stored.Count + 1).ToString(), "Feature");
                 feature.StateCategory = category;
-                feature.Portfolios.AddRange([atlas, borealis]);
+                feature.UpperUnits.AddRange([atlas, borealis]);
                 writer.Add(feature);
                 stored.Add((feature, holder));
             }

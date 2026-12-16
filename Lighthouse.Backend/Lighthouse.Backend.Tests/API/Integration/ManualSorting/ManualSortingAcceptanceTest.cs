@@ -281,7 +281,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ManualSorting
 
             foreach (var portfolioId in portfolioIds)
             {
-                feature.Portfolios.Add(portfolioRepository.GetById(portfolioId)!);
+                feature.UpperUnits.Add(portfolioRepository.GetById(portfolioId)!);
             }
 
             featureRepository.Add(feature);
@@ -316,7 +316,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ManualSorting
 
                 foreach (var portfolioId in portfoliosForRank(rank))
                 {
-                    feature.Portfolios.Add(portfolioRepository.GetById(portfolioId)!);
+                    feature.UpperUnits.Add(portfolioRepository.GetById(portfolioId)!);
                 }
 
                 featureRepository.Add(feature);

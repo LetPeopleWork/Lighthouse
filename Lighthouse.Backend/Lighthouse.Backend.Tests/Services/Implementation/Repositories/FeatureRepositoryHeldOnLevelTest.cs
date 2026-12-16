@@ -77,7 +77,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         private static Feature AnItem(string reference, Portfolio unit)
         {
             var item = new Feature(new WorkItemBase { ReferenceId = reference, Name = reference, Type = "Epic", State = "In Progress", StateCategory = StateCategories.Doing, Order = reference });
-            item.Portfolios.Add(unit);
+            item.UpperUnits.Add(unit);
             return item;
         }
 
@@ -91,7 +91,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             context.Portfolios.AddRange(initiative, program);
             await context.SaveChangesAsync();
             var shared = AnItem("CH-9", initiative);
-            shared.Portfolios.Add(program);
+            shared.UpperUnits.Add(program);
             context.Features.Add(shared);
             await context.SaveChangesAsync();
             context.ChangeTracker.Clear();

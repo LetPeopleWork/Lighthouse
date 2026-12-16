@@ -139,7 +139,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(new WhenForecast { TeamId = team.Id, TotalTrials = random.Next(4) == 0 ? 0 : 200, CreationTime = DateTime.UtcNow });
                 }
 
-                feature.Portfolios.AddRange(portfolios.Where(_ => random.Next(3) == 0).DefaultIfEmpty(portfolios[0]));
+                feature.UpperUnits.AddRange(portfolios.Where(_ => random.Next(3) == 0).DefaultIfEmpty(portfolios[0]));
                 features.Add(feature);
             }
 

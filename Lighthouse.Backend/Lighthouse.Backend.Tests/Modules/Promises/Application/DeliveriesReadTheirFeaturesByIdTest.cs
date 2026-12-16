@@ -220,8 +220,8 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var checkout = new Feature([(alpha, 3, 10)]) { Id = Checkout, Name = "Checkout", ReferenceId = "F-21", Order = "3" };
             var refunds = new Feature([(alpha, 2, 6)]) { Id = Refunds, Name = "Refunds", ReferenceId = "F-22", Order = "2" };
             var reporting = new Feature([(alpha, 5, 9)]) { Id = Reporting, Name = "Reporting", ReferenceId = "F-23", Order = "1" };
-            checkout.Portfolios.Add(payments);
-            reporting.Portfolios.Add(payments);
+            checkout.UpperUnits.Add(payments);
+            reporting.UpperUnits.Add(payments);
 
             await UnitPorts.Stored(harness, context =>
             {

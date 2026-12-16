@@ -22,8 +22,8 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         {
             var store = new ItemHolderStore(context);
             var unheld = await items.AsNoTracking()
-                .Where(item => item.HolderUnitId == null && item.Portfolios.Any())
-                .Select(item => new { item.Id, Lowest = item.Portfolios.Min(upperUnit => upperUnit.Id) })
+                .Where(item => item.HolderUnitId == null && item.UpperUnits.Any())
+                .Select(item => new { item.Id, Lowest = item.UpperUnits.Min(upperUnit => upperUnit.Id) })
                 .ToListAsync(cancellationToken);
 
             foreach (var item in unheld)

@@ -12,8 +12,8 @@ namespace Lighthouse.Backend.Modules.Access.Domain
         // A Feature in no Portfolio is visible to everyone; otherwise one readable Portfolio is enough.
         public static bool IsReadableBy(Feature feature, HashSet<int> readablePortfolioIds)
         {
-            return feature.Portfolios.Count == 0
-                || feature.Portfolios.Any(portfolio => readablePortfolioIds.Contains(portfolio.Id));
+            return feature.UpperUnits.Count == 0
+                || feature.UpperUnits.Any(portfolio => readablePortfolioIds.Contains(portfolio.Id));
         }
     }
 }

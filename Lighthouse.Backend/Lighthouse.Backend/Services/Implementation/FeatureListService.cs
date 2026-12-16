@@ -34,7 +34,7 @@ namespace Lighthouse.Backend.Services.Implementation
 
         private async Task<FeatureListRead> ListOf(ClaimsPrincipal user, IReadOnlyList<Feature> held, IReadOnlyList<ItemHeldElsewhere> heldElsewhere, int? upperUnitId, CancellationToken cancellationToken)
         {
-            var readableUpperUnitIds = await ReadableUpperUnitIds(user, held.SelectMany(feature => feature.Portfolios).Select(upperUnit => upperUnit.Id), cancellationToken);
+            var readableUpperUnitIds = await ReadableUpperUnitIds(user, held.SelectMany(feature => feature.UpperUnits).Select(upperUnit => upperUnit.Id), cancellationToken);
             var readable = held.Where(feature => FeatureReadability.IsReadableBy(feature, readableUpperUnitIds)).ToList();
 
             var positions = await featurePositionMap.GetAsync(cancellationToken);

@@ -554,7 +554,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 OwningTeam = team.Name,
             };
             feature.AdditionalFieldValues[fieldId] = estimate;
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
             feature.FeatureWork.Add(new FeatureWork(team, 0, 3, feature));
             return feature;
         }
@@ -575,7 +575,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 OwningTeam = team.Name,
             };
             feature.AdditionalFieldValues[fieldId] = estimate;
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
             feature.FeatureWork.Add(new FeatureWork(team, 2, 4, feature));
             return feature;
         }

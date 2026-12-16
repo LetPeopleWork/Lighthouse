@@ -39,15 +39,15 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         private protected Portfolio Known(Portfolio portfolio)
         {
             portfoliosRefreshed[portfolio.Id] = portfolio;
-            featureRepositoryMock.Setup(x => x.EveryFeatureOfPortfolio(portfolio.Id)).Returns(() => [.. arrangedFeatures.Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolio.Id)).Concat(FeaturesAddedFor(portfolio)).Distinct()]);
-            featureRepositoryMock.Setup(x => x.EveryFeatureClaimedBy(portfolio.Id)).Returns(() => [.. arrangedFeatures.Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolio.Id)).Concat(FeaturesAddedFor(portfolio)).Distinct()]);
+            featureRepositoryMock.Setup(x => x.EveryFeatureOfPortfolio(portfolio.Id)).Returns(() => [.. arrangedFeatures.Where(feature => feature.UpperUnits.Exists(owner => owner.Id == portfolio.Id)).Concat(FeaturesAddedFor(portfolio)).Distinct()]);
+            featureRepositoryMock.Setup(x => x.EveryFeatureClaimedBy(portfolio.Id)).Returns(() => [.. arrangedFeatures.Where(feature => feature.UpperUnits.Exists(owner => owner.Id == portfolio.Id)).Concat(FeaturesAddedFor(portfolio)).Distinct()]);
             return portfolio;
         }
 
         // The refresh writes the join rows from the Feature side, so what a Portfolio holds afterwards is read
         // from the Features it arranged or added, by whom they name as their Portfolios.
         private protected List<Feature> FeaturesHeldBy(Portfolio portfolio)
-            => [.. arrangedFeatures.Concat(FeaturesAddedFor(portfolio)).Distinct().Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolio.Id))];
+            => [.. arrangedFeatures.Concat(FeaturesAddedFor(portfolio)).Distinct().Where(feature => feature.UpperUnits.Exists(owner => owner.Id == portfolio.Id))];
 
         private protected IEnumerable<Feature> FeaturesAddedFor(Portfolio portfolio)
             => featureRepositoryMock.TheFeaturesAddedFor(portfolio.Id);

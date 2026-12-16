@@ -72,7 +72,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(checkout.Portfolios.Select(portfolio => portfolio.Name), Is.EquivalentTo(PlatformAndPayments));
+                Assert.That(checkout.UpperUnits.Select(portfolio => portfolio.Name), Is.EquivalentTo(PlatformAndPayments));
                 Assert.That(checkout.FeatureWork.Select(work => work.TeamId), Is.EqualTo(new[] { atlasId }));
                 Assert.That(checkout.DependsOnReferences.Select(reference => reference.ReferenceId), Is.EqualTo(JustSearch));
             }
@@ -85,7 +85,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var read = TheGraph(out _);
 
             var teams = read.SelectMany(feature => feature.FeatureWork).Select(work => work.TeamId).Distinct().ToList();
-            var portfolios = read.SelectMany(feature => feature.Portfolios).Distinct().ToList();
+            var portfolios = read.SelectMany(feature => feature.UpperUnits).Distinct().ToList();
 
             using (Assert.EnterMultipleScope())
             {
@@ -132,10 +132,10 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
                 Order = "1",
             };
             checkout.FeatureWork.Add(new FeatureWork(team, 3, 3, checkout));
-            checkout.Portfolios.AddRange([platform, payments]);
+            checkout.UpperUnits.AddRange([platform, payments]);
 
             var search = new Feature(team, 2) { Name = "Search", ReferenceId = "SEARCH-1", Order = "2" };
-            search.Portfolios.Add(platform);
+            search.UpperUnits.Add(platform);
 
             context.Features.AddRange(checkout, search);
             await context.SaveChangesAsync();

@@ -127,7 +127,7 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
 
         // What an upper unit's query returned at its last refresh, whoever holds it.
         private static IQueryable<Feature> ClaimedBy(IQueryable<Feature> features, int upperUnitId)
-            => features.Where(feature => feature.Portfolios.Any(upperUnit => upperUnit.Id == upperUnitId));
+            => features.Where(feature => feature.UpperUnits.Any(upperUnit => upperUnit.Id == upperUnitId));
 
         // Every read of the Features an upper unit has goes through these three: an upper unit has the Features it
         // holds, whichever other units' queries return them too.
@@ -156,7 +156,7 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
             var held = Context.Features
                 .AsNoTracking()
                 .Where(feature => referenceIds.Contains(feature.ReferenceId))
-                .Select(feature => new { feature.ReferenceId, feature.Name, feature.Url, PortfolioIds = feature.Portfolios.Select(portfolio => portfolio.Id).ToList() })
+                .Select(feature => new { feature.ReferenceId, feature.Name, feature.Url, PortfolioIds = feature.UpperUnits.Select(portfolio => portfolio.Id).ToList() })
                 .ToList();
 
             return [.. held
@@ -171,7 +171,7 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
             }
 
             return await Context.Features.AsNoTracking()
-                .Where(feature => references.Contains(feature.ReferenceId) && feature.Portfolios.Any(unit => unit.LevelId == level.Id))
+                .Where(feature => references.Contains(feature.ReferenceId) && feature.UpperUnits.Any(unit => unit.LevelId == level.Id))
                 .Select(feature => feature.ReferenceId)
                 .Distinct()
                 .ToListAsync(cancellationToken);
@@ -193,7 +193,7 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
         public Feature? FeatureWithReferenceId(string referenceId)
             => GetByPredicate(feature => feature.ReferenceId == referenceId);
 
-        private IQueryable<Feature> GetFeatures() => FeaturesWithTheirWork().Include(f => f.Portfolios);
+        private IQueryable<Feature> GetFeatures() => FeaturesWithTheirWork().Include(f => f.UpperUnits);
 
         private IQueryable<Feature> FeaturesWithTheirWork()
         {

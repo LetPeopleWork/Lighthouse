@@ -93,7 +93,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(checkout.Portfolios.Select(portfolio => portfolio.Name), Is.EquivalentTo(PlatformAndPayments));
+                Assert.That(checkout.UpperUnits.Select(portfolio => portfolio.Name), Is.EquivalentTo(PlatformAndPayments));
                 Assert.That(checkout.FeatureWork.Select(work => work.TeamId), Is.EqualTo(new[] { atlasId }));
                 Assert.That(checkout.DependsOnReferences.Select(reference => reference.ReferenceId), Is.EqualTo(JustSearch));
             }
@@ -190,16 +190,16 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
                 Order = "1",
             };
             checkout.FeatureWork.Add(new FeatureWork(atlas, 3, 3, checkout));
-            checkout.Portfolios.AddRange([platform, payments]);
+            checkout.UpperUnits.AddRange([platform, payments]);
 
             var search = new Feature([(atlas, 2, 2), (borealis, 1, 1)]) { Name = "Search", ReferenceId = "SEARCH-1", Order = "2" };
-            search.Portfolios.Add(platform);
+            search.UpperUnits.Add(platform);
 
             var billing = new Feature(borealis, 4) { Name = "Billing", ReferenceId = "BILLING-1", Order = "3" };
-            billing.Portfolios.Add(platform);
+            billing.UpperUnits.Add(platform);
 
             var untouched = new Feature { Name = "Untouched", ReferenceId = "UNTOUCHED-1", Order = "4" };
-            untouched.Portfolios.Add(lonely);
+            untouched.UpperUnits.Add(lonely);
 
             context.Features.AddRange(checkout, search, billing, untouched);
             await context.SaveChangesAsync();

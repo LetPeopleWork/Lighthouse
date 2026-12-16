@@ -222,7 +222,7 @@ namespace Lighthouse.Backend.Tests.StoredData
         {
             var feature = UnitPorts.AFeature(id, name);
             feature.Type = type;
-            feature.Portfolios.Add(heldBy);
+            feature.UpperUnits.Add(heldBy);
 
             return feature;
         }

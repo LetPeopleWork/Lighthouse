@@ -199,7 +199,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
         {
             using var scope = harness.NewScope();
             return [.. scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Features
-                .Where(feature => feature.Portfolios.Any(owner => owner.Id == portfolioId))
+                .Where(feature => feature.UpperUnits.Any(owner => owner.Id == portfolioId))
                 .Select(feature => feature.Id)];
         }
 

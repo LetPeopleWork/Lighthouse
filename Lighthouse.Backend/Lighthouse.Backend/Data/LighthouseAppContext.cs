@@ -316,7 +316,7 @@ namespace Lighthouse.Backend.Data
             // EF names the columns of a many-to-many table after the navigations on either side, so dropping one of
             // them would rename a column. Stating the table here keeps today's schema whichever navigations remain.
             modelBuilder.Entity<Feature>()
-                .HasMany(f => f.Portfolios)
+                .HasMany(f => f.UpperUnits)
                 .WithMany()
                 .UsingEntity(
                     "FeaturePortfolio",

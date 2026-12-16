@@ -498,7 +498,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ParentFromIssueLinks
 
             storage
                 .Setup(repository => repository.EveryFeatureOfPortfolio(It.IsAny<int>()))
-                .Returns((int portfolioId) => [.. whatStorageHoldsForTheFeatures.Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolioId))]);
+                .Returns((int portfolioId) => [.. whatStorageHoldsForTheFeatures.Where(feature => feature.UpperUnits.Exists(owner => owner.Id == portfolioId))]);
 
             storage
                 .Setup(repository => repository.GetStoredFeatureCreatedDates())
@@ -521,7 +521,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ParentFromIssueLinks
         }
 
         private List<Feature> TheFeaturesOfThePortfolioBeingSized()
-            => [.. whatStorageHoldsForTheFeatures.Where(feature => feature.Portfolios.Exists(owner => owner.Id == ThePortfolioBeingSized().Id))];
+            => [.. whatStorageHoldsForTheFeatures.Where(feature => feature.UpperUnits.Exists(owner => owner.Id == ThePortfolioBeingSized().Id))];
 
         private List<string> WhichFeaturesAreSizedByThePortfolioDefault()
             => TheFeaturesOfThePortfolioBeingSized()

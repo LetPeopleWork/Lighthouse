@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             arrangedFeatures.Add(feature);
         }
 
-        private List<Feature> FeaturesHeldBy(Portfolio portfolio) => [.. arrangedFeatures.Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolio.Id))];
+        private List<Feature> FeaturesHeldBy(Portfolio portfolio) => [.. arrangedFeatures.Where(feature => feature.UpperUnits.Exists(owner => owner.Id == portfolio.Id))];
 
         private DeliveryRuleService subject;
         private Mock<IFeatureRepository> featureRepository;

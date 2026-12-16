@@ -267,7 +267,7 @@ namespace Lighthouse.Backend.API
         private async Task<List<FeatureDto>> FeatureDtosOf(
             IReadOnlyList<Feature> features, bool everyFeatureIsLoaded = false)
         {
-            var readablePortfolioIdSet = await GetReadablePortfolioIds(features.SelectMany(f => f.Portfolios).Select(p => p.Id));
+            var readablePortfolioIdSet = await GetReadablePortfolioIds(features.SelectMany(f => f.UpperUnits).Select(p => p.Id));
             var positions = await featurePositionMap.GetAsync(RequestAborted);
             var forecasts = await itemForecasts.ForecastsOf([.. features.Select(f => f.Id)], ForecastParts.CompletionAndStarts);
             var forecastWindowStart = clock.TodayAsUtcMidnight;
@@ -292,7 +292,7 @@ namespace Lighthouse.Backend.API
             FeatureMoveVerdict verdict,
             FeatureDtoReadings readings)
         {
-            var isBlocked = feature.Portfolios.Any(p => blockedItemService.IsBlocked(feature, p));
+            var isBlocked = feature.UpperUnits.Any(p => blockedItemService.IsBlocked(feature, p));
 
             var dto = new FeatureDto(feature, forecast, clock, readings.BlackoutPeriods, isBlocked, null, readings.UnitNames, readings.ReadablePortfolioIds)
             {
@@ -310,14 +310,14 @@ namespace Lighthouse.Backend.API
 
         private async Task<IReadOnlyDictionary<int, FeatureMoveVerdict>> GetMoveVerdicts(IReadOnlyCollection<Feature> features)
         {
-            var readablePortfolioIdSet = await GetReadablePortfolioIds(features.SelectMany(f => f.Portfolios).Select(p => p.Id));
+            var readablePortfolioIdSet = await GetReadablePortfolioIds(features.SelectMany(f => f.UpperUnits).Select(p => p.Id));
 
             return await featureMoveAuthorization.GetVerdictsAsync(User, features, readablePortfolioIdSet, RequestAborted);
         }
 
         private async Task<bool> TheCallerMayRead(Feature feature)
         {
-            var readablePortfolioIdSet = await GetReadablePortfolioIds(feature.Portfolios.Select(p => p.Id));
+            var readablePortfolioIdSet = await GetReadablePortfolioIds(feature.UpperUnits.Select(p => p.Id));
 
             return IsReadableBy(feature, readablePortfolioIdSet);
         }

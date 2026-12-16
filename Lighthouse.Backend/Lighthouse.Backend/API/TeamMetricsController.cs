@@ -135,7 +135,7 @@ namespace Lighthouse.Backend.API
                 var features = teamMetricsService.GetCurrentFeaturesInProgressForTeam(team, asOfDate).ToList();
                 var context = await featureForecastContext.OfFeatures(features, ForecastParts.CompletionAndStarts);
 
-                return features.Select(f => new FeatureDto(f, context.Forecasts[f.Id], clock, context.BlackoutPeriods, f.Portfolios.Any(p => blockedItemService.IsBlocked(f, p)), null, context.UnitNames) { Size = f.SizeFor(team.Id) });
+                return features.Select(f => new FeatureDto(f, context.Forecasts[f.Id], clock, context.BlackoutPeriods, f.UpperUnits.Any(p => blockedItemService.IsBlocked(f, p)), null, context.UnitNames) { Size = f.SizeFor(team.Id) });
             });
         }
 

@@ -35,8 +35,8 @@ namespace Lighthouse.Backend.Tests.API
             {
                 Id = 1,
             };
-            checkout.Portfolios.Add(platform);
-            checkout.Portfolios.Add(strategy);
+            checkout.UpperUnits.Add(platform);
+            checkout.UpperUnits.Add(strategy);
 
             blockedMock = new Mock<IBlockedItemService>();
         }

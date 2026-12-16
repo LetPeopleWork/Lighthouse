@@ -49,7 +49,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Dependencies
             var blockers = ByReferenceId(wholeGraph);
 
             var requestedPortfolioIds = blockers.Values
-                .SelectMany(blocker => blocker.Portfolios)
+                .SelectMany(blocker => blocker.UpperUnits)
                 .Select(portfolio => portfolio.Id)
                 .Distinct()
                 .ToArray();

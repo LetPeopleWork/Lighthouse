@@ -434,7 +434,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
             };
             foreach (var portfolio in portfolios)
             {
-                feature.Portfolios.Add(portfolio);
+                feature.UpperUnits.Add(portfolio);
             }
 
             foreach (var otherTeam in alsoWorkedOnBy ?? [])

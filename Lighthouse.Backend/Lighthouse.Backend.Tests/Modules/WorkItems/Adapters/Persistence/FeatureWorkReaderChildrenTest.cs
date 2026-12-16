@@ -62,7 +62,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Persistence
                 Assert.That(answer[change.Id].Select(child => child.ReferenceId), Is.EqualTo(new List<string> { "EP-1", "EP-2" }));
                 Assert.That(answer[otherChange.Id], Is.Empty, "An item nobody names as parent has no children, and a stray parent is not matched.");
                 Assert.That(answer[change.Id][0].FeatureWork.Select(work => work.RemainingWorkItems), Is.EqualTo(new List<int> { 2 }));
-                Assert.That(answer[change.Id][0].Portfolios.Select(held => held.Id), Is.EqualTo(new[] { unit.Id }));
+                Assert.That(answer[change.Id][0].UpperUnits.Select(held => held.Id), Is.EqualTo(new[] { unit.Id }));
             }
         }
 

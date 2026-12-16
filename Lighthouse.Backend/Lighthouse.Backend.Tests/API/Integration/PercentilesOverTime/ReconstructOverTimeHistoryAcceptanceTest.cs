@@ -399,7 +399,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.PercentilesOverTime
                 ClosedDate = closedOn.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc),
                 Order = referenceId,
             };
-            delivery.Portfolios.Add(portfolio);
+            delivery.UpperUnits.Add(portfolio);
 
             repository.Add(delivery);
             repository.Save().GetAwaiter().GetResult();

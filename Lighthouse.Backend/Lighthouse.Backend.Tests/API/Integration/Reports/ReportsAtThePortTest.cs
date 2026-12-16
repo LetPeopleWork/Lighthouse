@@ -171,7 +171,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
                     ClosedDate = done ? During(finishedOn!.Value) : null,
                     Order = "1",
                 };
-                feature.Portfolios.Add(portfolio);
+                feature.UpperUnits.Add(portfolio);
                 features.Add(feature);
             }
 

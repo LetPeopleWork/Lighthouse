@@ -692,7 +692,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 ClosedDate = closedDate,
                 Order = referenceId,
             };
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
 
             featureRepository.Add(feature);
             featureRepository.Save().GetAwaiter().GetResult();

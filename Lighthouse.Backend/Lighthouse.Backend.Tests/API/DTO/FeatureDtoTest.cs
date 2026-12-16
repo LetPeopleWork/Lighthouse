@@ -159,8 +159,8 @@ namespace Lighthouse.Backend.Tests.API.DTO
         public void TheFeaturePayloadAndTheListRow_ListOnlyThePortfoliosTheCallerMayRead()
         {
             var feature = new Feature();
-            feature.Portfolios.Add(new Portfolio { Id = 1, Name = "Hidden" });
-            feature.Portfolios.Add(new Portfolio { Id = 2, Name = "Readable" });
+            feature.UpperUnits.Add(new Portfolio { Id = 1, Name = "Hidden" });
+            feature.UpperUnits.Add(new Portfolio { Id = 2, Name = "Readable" });
 
             var (full, row) = BothDtosFor(feature, new HashSet<int> { 2 });
             var unrestricted = new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, [], false, null, NamesOfTheTeams.Of(teamsOfTheTest), null);
@@ -175,7 +175,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
 
         private (FeatureDto Full, FeatureListRowDto Row) BothDtosFor(Feature feature, ISet<int>? readablePortfolioIds = null)
         {
-            var readable = readablePortfolioIds ?? feature.Portfolios.Select(portfolio => portfolio.Id).ToHashSet();
+            var readable = readablePortfolioIds ?? feature.UpperUnits.Select(portfolio => portfolio.Id).ToHashSet();
             return (
                 new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, [], false, null, NamesOfTheTeams.Of(teamsOfTheTest), readable),
                 new FeatureListRowDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, [], false, NamesOfTheTeams.Of(teamsOfTheTest), readable));

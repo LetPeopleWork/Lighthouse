@@ -39,7 +39,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             arrangedFeatures.Add(feature);
         }
 
-        private List<Feature> FeaturesHeldBy(Portfolio portfolio) => [.. arrangedFeatures.Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolio.Id))];
+        private List<Feature> FeaturesHeldBy(Portfolio portfolio) => [.. arrangedFeatures.Where(feature => feature.UpperUnits.Exists(owner => owner.Id == portfolio.Id))];
 
         private Mock<IConnectionReader> connectionReaderMock;
         private Mock<ILicenseService> licenseServiceMock;

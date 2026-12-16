@@ -265,7 +265,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Staleness
                 Order = referenceId,
                 CurrentStateEnteredAt = enteredStateAt,
             };
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
 
             var repository = sp.GetRequiredService<IRepository<Feature>>();
             repository.Add(feature);

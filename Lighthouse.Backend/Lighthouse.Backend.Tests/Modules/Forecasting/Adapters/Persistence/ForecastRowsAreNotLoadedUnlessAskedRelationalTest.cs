@@ -200,8 +200,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
                 var portfolio = new Portfolio { Name = "Payments", StoredOn = AConnection("Payments") };
                 var checkout = AnItem("Checkout", CheckoutReference, "1", team);
                 var search = AnItem("Search", "SEARCH-1", "2", team);
-                checkout.Portfolios.Add(portfolio);
-                search.Portfolios.Add(portfolio);
+                checkout.UpperUnits.Add(portfolio);
+                search.UpperUnits.Add(portfolio);
 
                 context.Features.AddRange(checkout, search);
                 await context.SaveChangesAsync();

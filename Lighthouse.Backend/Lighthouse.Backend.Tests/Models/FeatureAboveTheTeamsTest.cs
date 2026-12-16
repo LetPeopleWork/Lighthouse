@@ -18,10 +18,10 @@ namespace Lighthouse.Backend.Tests.Models
             upper.PlaceOnUpperLevel(Three);
 
             var noHolder = feature.IsAboveTheItemsOfLeafUnits(level => level == Three);
-            feature.Portfolios.Add(upper);
+            feature.UpperUnits.Add(upper);
             var heldRightAbove = feature.IsAboveTheItemsOfLeafUnits(level => level == Three);
             var heldElsewhere = feature.IsAboveTheItemsOfLeafUnits(level => level == LevelId.Portfolio);
-            feature.Portfolios.Add(new Portfolio { Id = 2 });
+            feature.UpperUnits.Add(new Portfolio { Id = 2 });
             var oneHolderRightAbove = feature.IsAboveTheItemsOfLeafUnits(level => level == LevelId.Portfolio);
 
             using (Assert.EnterMultipleScope())

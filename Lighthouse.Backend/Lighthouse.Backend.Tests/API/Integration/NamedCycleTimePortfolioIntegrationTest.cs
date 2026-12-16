@@ -265,7 +265,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 ClosedDate = workStart.AddDays(18),
                 Order = "EPIC-1",
             };
-            feature.Portfolios.Add(portfolio);
+            feature.UpperUnits.Add(portfolio);
             featureRepository.Add(feature);
             featureRepository.Save().GetAwaiter().GetResult();
 

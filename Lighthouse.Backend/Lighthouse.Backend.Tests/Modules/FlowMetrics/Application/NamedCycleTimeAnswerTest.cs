@@ -255,7 +255,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             public void AFeatureWent(int id, params (string State, DateTime On)[] journey)
             {
                 var feature = Moved(new Feature { Id = id, ReferenceId = $"F{id}", Name = $"Feature {id}", Type = "Epic" }, journey);
-                feature.Portfolios.Add(portfolio);
+                feature.UpperUnits.Add(portfolio);
                 features.Add(feature);
                 transitions.AddRange(Moves(journey).Select(move => new FeatureStateTransition { FeatureId = id, FromState = move.From, ToState = move.To, TransitionedAt = move.At }));
             }

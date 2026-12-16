@@ -603,7 +603,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 Order = ClosedFeatureReferenceId,
                 OwningTeam = OwningTeamName,
             };
-            closedFeature.Portfolios.Add(portfolio);
+            closedFeature.UpperUnits.Add(portfolio);
             closedFeature.FeatureWork.Add(new FeatureWork(team, 0, ClosedFeatureSize, closedFeature));
             featureRepository.Add(closedFeature);
 
@@ -620,7 +620,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 Order = InProgressFeatureReferenceId,
                 OwningTeam = OwningTeamName,
             };
-            inProgressFeature.Portfolios.Add(portfolio);
+            inProgressFeature.UpperUnits.Add(portfolio);
             inProgressFeature.FeatureWork.Add(new FeatureWork(team, InProgressFeatureSize, InProgressFeatureSize, inProgressFeature));
             featureRepository.Add(inProgressFeature);
 

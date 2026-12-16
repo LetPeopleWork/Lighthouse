@@ -60,7 +60,7 @@ namespace Lighthouse.Backend.API.DTO
                 TotalWork[work.TeamId] += work.TotalWorkItems;
             }
 
-            Projects.AddRange(feature.Portfolios
+            Projects.AddRange(feature.UpperUnits
                 .Where(upperUnit => readableUpperUnitIds.Contains(upperUnit.Id))
                 .Select(upperUnit => new EntityReferenceDto(upperUnit.Id, upperUnit.Name)));
         }

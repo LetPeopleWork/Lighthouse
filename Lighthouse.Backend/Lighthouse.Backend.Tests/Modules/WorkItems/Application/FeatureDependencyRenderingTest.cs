@@ -74,7 +74,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             {
                 Id = 1,
             };
-            feature.Portfolios.Add(new Portfolio { Id = portfolioId, Name = "Northwind Platform" });
+            feature.UpperUnits.Add(new Portfolio { Id = portfolioId, Name = "Northwind Platform" });
 
             return feature;
         }

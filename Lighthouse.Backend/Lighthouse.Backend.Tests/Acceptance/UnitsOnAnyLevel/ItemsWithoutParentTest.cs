@@ -355,7 +355,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
                 StateCategory = StateCategories.Doing,
                 Order = reference,
             }, []);
-            item.Portfolios.Add(unit);
+            item.UpperUnits.Add(unit);
             return item;
         }
     }

@@ -66,7 +66,7 @@ namespace Lighthouse.Backend.API
 
         private FeatureListRowDto ARow(Feature feature, ItemForecast forecast, IReadOnlyList<BlackoutPeriod> blackoutPeriods, UnitNames unitNames, FeatureListRead read, UpperItemFacts? upperItem)
         {
-            var isBlocked = feature.Portfolios.Any(upperUnit => blockedItemService.IsBlocked(feature, upperUnit));
+            var isBlocked = feature.UpperUnits.Any(upperUnit => blockedItemService.IsBlocked(feature, upperUnit));
             var verdict = read.Verdicts[feature.Id];
 
             var row = new FeatureListRowDto(feature, forecast, clock, blackoutPeriods, isBlocked, unitNames, read.ReadableUpperUnitIds, upperItem)

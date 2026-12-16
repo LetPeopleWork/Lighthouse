@@ -298,7 +298,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
             // The tracker is only sent a value that differs from the one last read off the item, so each Feature starts
             // out having read the field, empty.
             var features = scope.ServiceProvider.GetRequiredService<IRepository<Feature>>();
-            foreach (var feature in features.GetAll().Where(candidate => candidate.Portfolios.Any(owner => owner.Id == portfolio.Id)).ToList())
+            foreach (var feature in features.GetAll().Where(candidate => candidate.UpperUnits.Any(owner => owner.Id == portfolio.Id)).ToList())
             {
                 feature.AdditionalFieldValues[startField.Id] = string.Empty;
                 features.Update(feature);
