@@ -24,7 +24,10 @@ vi.mock("../../DataRetrievalWizards", () => ({
 }));
 
 vi.mock("../../../hooks/useLicenseRestrictions", () => ({
-	useLicenseRestrictions: () => ({ canUpdatePortfolioData: true }),
+	useLicenseRestrictions: () => ({
+		canUpdatePortfolioData: true,
+		licenseStatus: { canUsePremiumFeatures: true },
+	}),
 }));
 
 const levelRightAboveTheTeams = LEVEL_ABOVE_THE_LEAF_UNITS;
