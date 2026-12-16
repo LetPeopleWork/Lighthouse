@@ -30,12 +30,12 @@ const anAppLikeClient = () =>
 
 const theNoteOpenedOn = (
 	queryClient: QueryClient,
-	getSize: () => Promise<IPortfolioSize>,
+	getTheSize: () => Promise<IPortfolioSize>,
 	unitId = NORTHWIND_PLATFORM,
 ) => {
 	const unitService = {
 		...createMockUnitService(),
-		getUnitSize: vi.fn(getSize),
+		getUnitSize: vi.fn(getTheSize),
 	};
 	const ui = (
 		<QueryClientProvider client={queryClient}>
@@ -54,7 +54,7 @@ const theNoteOpenedOn = (
 	return { unitService, ui };
 };
 
-describe("The Portfolio size note", () => {
+describe("The unit size note", () => {
 	it("reopening the page asks for the size again instead of showing an answer remembered from earlier", async () => {
 		const queryClient = anAppLikeClient();
 		queryClient.setQueryData(
@@ -78,7 +78,7 @@ describe("The Portfolio size note", () => {
 		);
 	});
 
-	it("a Portfolio under the threshold shows no note, neither while its size is on the way nor once it is known", async () => {
+	it("a unit under the threshold shows no note, neither while its size is on the way nor once it is known", async () => {
 		const { unitService, ui } = theNoteOpenedOn(anAppLikeClient(), () =>
 			Promise.resolve(aSize(40)),
 		);
@@ -91,7 +91,7 @@ describe("The Portfolio size note", () => {
 		expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 	});
 
-	it("moving to another Portfolio asks for that Portfolio's size", async () => {
+	it("moving to another unit asks for that unit's size", async () => {
 		const queryClient = anAppLikeClient();
 		const { unitService, ui } = theNoteOpenedOn(queryClient, () =>
 			Promise.resolve(aSize(40)),

@@ -12,7 +12,7 @@ interface UnitSizeNoteProps {
 	readonly unitId: number;
 }
 
-/** Says when the Portfolio holds more Features than its pages handle quickly, or that its size could not be read. Never blocks anything. */
+/** Says when the unit holds more Features than its pages handle quickly, or that its size could not be read. Never blocks anything. */
 const UnitSizeNote: React.FC<UnitSizeNoteProps> = ({ level, unitId }) => {
 	const { unitService } = useContext(ApiServiceContext);
 	const { getTerm } = useTerminology();
@@ -24,14 +24,14 @@ const UnitSizeNote: React.FC<UnitSizeNoteProps> = ({ level, unitId }) => {
 		staleTime: 0,
 	});
 
-	const portfolio = getTerm(TERMINOLOGY_KEYS.PORTFOLIO);
+	const unit = getTerm(TERMINOLOGY_KEYS.PORTFOLIO);
 	const features = getTerm(TERMINOLOGY_KEYS.FEATURES);
 
 	let message: string | null = null;
 	if (size.isError) {
-		message = `Couldn't check this ${portfolio}'s size.`;
+		message = `Couldn't check this ${unit}'s size.`;
 	} else if (size.data?.isOverThreshold) {
-		message = `This ${portfolio} holds ${size.data.featureCount} ${features} (as of its last update). Above ${size.data.threshold}, its pages and forecasts get slower. If you don't plan with all of them, narrow the query.`;
+		message = `This ${unit} holds ${size.data.featureCount} ${features} (as of its last update). Above ${size.data.threshold}, its pages and forecasts get slower. If you don't plan with all of them, narrow the query.`;
 	}
 
 	if (message === null) {
