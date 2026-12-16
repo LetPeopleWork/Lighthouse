@@ -14,7 +14,10 @@ import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { useModifySettings } from "../../../hooks/useModifySettings";
 import type { IBaseSettings } from "../../../models/Common/BaseSettings";
 import { getDefaultPortfolioSchema } from "../../../models/Common/DataRetrievalSchemaDefaults";
-import type { UpperLevelOfList } from "../../../models/Mapping/UnitLevel";
+import {
+	isRightAboveTheLeafUnits,
+	type UpperLevelOfList,
+} from "../../../models/Mapping/UnitLevel";
 import type { IPortfolioSettings } from "../../../models/Portfolio/PortfolioSettings";
 import type { ITeam } from "../../../models/Team/Team";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
@@ -79,6 +82,7 @@ const ModifyUpperUnitSettings: React.FC<ModifyUpperUnitSettingsProps> = ({
 	isNew = false,
 	notSavedReason,
 }) => {
+	const showsSizeSections = isRightAboveTheLeafUnits(level);
 	const [teams, setTeams] = useState<ITeam[]>([]);
 	const { canUpdatePortfolioData } = useLicenseRestrictions();
 	const canSave =
@@ -155,6 +159,7 @@ const ModifyUpperUnitSettings: React.FC<ModifyUpperUnitSettingsProps> = ({
 				isDefault,
 				getTerm,
 				storedStateSettingsOf(stored),
+				level,
 			),
 		additionalFetch: refreshDependentData,
 		initialFetch: loadTeams,
@@ -258,24 +263,28 @@ const ModifyUpperUnitSettings: React.FC<ModifyUpperUnitSettingsProps> = ({
 							}
 						/>
 
-						<FeatureSizeComponent
-							projectSettings={projectSettings}
-							onProjectSettingsChange={updateSettings}
-							additionalFieldDefinitions={
-								selectedWorkTrackingSystem?.additionalFieldDefinitions ?? []
-							}
-							connection={selectedWorkTrackingSystem}
-						/>
+						{showsSizeSections && (
+							<FeatureSizeComponent
+								projectSettings={projectSettings}
+								onProjectSettingsChange={updateSettings}
+								additionalFieldDefinitions={
+									selectedWorkTrackingSystem?.additionalFieldDefinitions ?? []
+								}
+								connection={selectedWorkTrackingSystem}
+							/>
+						)}
 
-						<OwnershipComponent
-							projectSettings={projectSettings}
-							onProjectSettingsChange={updateSettings}
-							availableTeams={teams}
-							additionalFieldDefinitions={
-								selectedWorkTrackingSystem?.additionalFieldDefinitions ?? []
-							}
-							connection={selectedWorkTrackingSystem}
-						/>
+						{showsSizeSections && (
+							<OwnershipComponent
+								projectSettings={projectSettings}
+								onProjectSettingsChange={updateSettings}
+								availableTeams={teams}
+								additionalFieldDefinitions={
+									selectedWorkTrackingSystem?.additionalFieldDefinitions ?? []
+								}
+								connection={selectedWorkTrackingSystem}
+							/>
+						)}
 
 						<FlowMetricsConfigurationComponent
 							settings={projectSettings}
@@ -284,66 +293,70 @@ const ModifyUpperUnitSettings: React.FC<ModifyUpperUnitSettingsProps> = ({
 							blockedStalenessSeedDefault={14}
 						/>
 
-						<EstimationFieldComponent
-							estimationFieldDefinitionId={
-								projectSettings.estimationAdditionalFieldDefinitionId ?? null
-							}
-							onEstimationFieldChange={(v) =>
-								updateSettings("estimationAdditionalFieldDefinitionId", v)
-							}
-							estimationUnit={projectSettings.estimationUnit ?? null}
-							onEstimationUnitChange={(v) =>
-								updateSettings("estimationUnit", v || null)
-							}
-							useNonNumericEstimation={
-								projectSettings.useNonNumericEstimation ?? false
-							}
-							onUseNonNumericEstimationChange={(v) =>
-								updateSettings("useNonNumericEstimation", v)
-							}
-							estimationCategoryValues={
-								projectSettings.estimationCategoryValues ?? []
-							}
-							onAddCategoryValue={(v) =>
-								updateSettings("estimationCategoryValues", [
-									...(projectSettings.estimationCategoryValues ?? []),
-									v.trim(),
-								])
-							}
-							onRemoveCategoryValue={(v) =>
-								updateSettings(
-									"estimationCategoryValues",
-									(projectSettings.estimationCategoryValues ?? []).filter(
-										(x) => x !== v,
+						{showsSizeSections && (
+							<EstimationFieldComponent
+								estimationFieldDefinitionId={
+									projectSettings.estimationAdditionalFieldDefinitionId ?? null
+								}
+								onEstimationFieldChange={(v) =>
+									updateSettings("estimationAdditionalFieldDefinitionId", v)
+								}
+								estimationUnit={projectSettings.estimationUnit ?? null}
+								onEstimationUnitChange={(v) =>
+									updateSettings("estimationUnit", v || null)
+								}
+								useNonNumericEstimation={
+									projectSettings.useNonNumericEstimation ?? false
+								}
+								onUseNonNumericEstimationChange={(v) =>
+									updateSettings("useNonNumericEstimation", v)
+								}
+								estimationCategoryValues={
+									projectSettings.estimationCategoryValues ?? []
+								}
+								onAddCategoryValue={(v) =>
+									updateSettings("estimationCategoryValues", [
+										...(projectSettings.estimationCategoryValues ?? []),
+										v.trim(),
+									])
+								}
+								onRemoveCategoryValue={(v) =>
+									updateSettings(
+										"estimationCategoryValues",
+										(projectSettings.estimationCategoryValues ?? []).filter(
+											(x) => x !== v,
+										),
+									)
+								}
+								onReorderCategoryValues={(v) =>
+									updateSettings("estimationCategoryValues", v)
+								}
+								additionalFieldDefinitions={
+									selectedWorkTrackingSystem?.additionalFieldDefinitions ?? []
+								}
+								followable={{
+									settings: projectSettings,
+									connection: selectedWorkTrackingSystem,
+									theDefault: "estimationForPortfolios",
+									...followOrOwn<IBaseSettings>(
+										updateSettings,
+										"estimationSource",
+										"estimationAdditionalFieldDefinitionId",
 									),
-								)
-							}
-							onReorderCategoryValues={(v) =>
-								updateSettings("estimationCategoryValues", v)
-							}
-							additionalFieldDefinitions={
-								selectedWorkTrackingSystem?.additionalFieldDefinitions ?? []
-							}
-							followable={{
-								settings: projectSettings,
-								connection: selectedWorkTrackingSystem,
-								theDefault: "estimationForPortfolios",
-								...followOrOwn<IBaseSettings>(
-									updateSettings,
-									"estimationSource",
-									"estimationAdditionalFieldDefinitionId",
-								),
-							}}
-						/>
+								}}
+							/>
+						)}
 
-						<DependenciesComponent
-							projectSettings={projectSettings}
-							onProjectSettingsChange={updateSettings}
-							additionalFieldDefinitions={
-								selectedWorkTrackingSystem?.additionalFieldDefinitions ?? []
-							}
-							connection={selectedWorkTrackingSystem}
-						/>
+						{showsSizeSections && (
+							<DependenciesComponent
+								projectSettings={projectSettings}
+								onProjectSettingsChange={updateSettings}
+								additionalFieldDefinitions={
+									selectedWorkTrackingSystem?.additionalFieldDefinitions ?? []
+								}
+								connection={selectedWorkTrackingSystem}
+							/>
+						)}
 
 						<AdvancedInputsComponent
 							settings={projectSettings}

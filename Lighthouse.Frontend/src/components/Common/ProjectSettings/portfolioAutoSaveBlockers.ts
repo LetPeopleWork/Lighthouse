@@ -1,3 +1,4 @@
+import { isRightAboveTheLeafUnits } from "../../../models/Mapping/UnitLevel";
 import type { IPortfolioSettings } from "../../../models/Portfolio/PortfolioSettings";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
@@ -13,6 +14,7 @@ export function portfolioAutoSaveBlockers(
 	isDefault: boolean,
 	getTerm: (key: string) => string,
 	stored: IStoredStateSettings | undefined,
+	level: number,
 ): string[] {
 	const schema = s.dataRetrievalSchema;
 	const featureTerm = getTerm(TERMINOLOGY_KEYS.FEATURE);
@@ -20,12 +22,14 @@ export function portfolioAutoSaveBlockers(
 	if (s.name === "") {
 		reasons.push("Enter a Name");
 	}
-	if (s.defaultAmountOfWorkItemsPerFeature === undefined) {
+	const showsDefaultSize = isRightAboveTheLeafUnits(level);
+	if (showsDefaultSize && s.defaultAmountOfWorkItemsPerFeature === undefined) {
 		reasons.push(
 			`Set a Default Number of ${getTerm(TERMINOLOGY_KEYS.WORK_ITEMS)} per ${featureTerm}`,
 		);
 	}
 	if (
+		showsDefaultSize &&
 		s.usePercentileToCalculateDefaultAmountOfWorkItems &&
 		!(s.defaultWorkItemPercentile > 0 && s.percentileHistoryInDays >= 30)
 	) {

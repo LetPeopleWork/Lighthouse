@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { LEVEL_ABOVE_THE_LEAF_UNITS } from "../../../models/Mapping/UnitLevel";
 import type { IPortfolioSettings } from "../../../models/Portfolio/PortfolioSettings";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { createMockProjectSettings } from "../../../tests/TestDataProvider";
@@ -31,6 +32,7 @@ const blockersOf = (
 		options.isDefault ?? false,
 		getTerm,
 		options.stored,
+		LEVEL_ABOVE_THE_LEAF_UNITS,
 	);
 
 const percentileReason =
