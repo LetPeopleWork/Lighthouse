@@ -156,7 +156,142 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
-<p>None.</p>
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Open the items tab of a unit on level 3 whose list can be read only for that level and number
+</code></pre>
+
+<pre><code>The grid lists the unit&#x27;s items, the held-elsewhere note names the items another unit holds, the without-parent note shows its count, and no failure look appears
+</code></pre>
+
+<pre><code>A level-3 unit&#x27;s items tab lists its items and shows both notes instead of failing to load
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.anyLevel.test.tsx</p>
+
+<p>lists the unit&#x27;s items and shows both notes on level 3</p>
+
+<pre><code>The tab asks for the unit with no level, or the level 2 route, and still draws rows from a lenient fake
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Move the tab from a level-2 unit to a level-3 unit with the same number
+</code></pre>
+
+<pre><code>The level-3 unit shows its own items and none of the level-2 unit&#x27;s items
+</code></pre>
+
+<pre><code>A unit on another level with the same number never shows another unit&#x27;s items
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.anyLevel.test.tsx</p>
+
+<p>never shows the list of a level-2 unit for a level-3 unit with the same number</p>
+
+<pre><code>The list is kept under the unit number alone, so the first answer is reused for the second level
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Ask the feature service for the list of a level-3 unit
+</code></pre>
+
+<pre><code>The request goes to the level-3 unit items route and rows, parents and active work are read
+</code></pre>
+
+<pre><code>A unit&#x27;s items come from the route of its own level and number
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/services/Api/FeatureService.test.ts</p>
+
+<p>should ask for a unit on level 3&#x27;s list at its own address and read rows, parents and active work from the answer</p>
+
+<pre><code>Every unit goes to the legacy portfolio route or the level segment is fixed to 2
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Ask the feature service for the list of a level-2 unit
+</code></pre>
+
+<pre><code>The request goes to the level-2 unit items route
+</code></pre>
+
+<pre><code>A level-2 unit keeps listing its items
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/services/Api/FeatureService.test.ts</p>
+
+<p>should ask for a unit on level 2&#x27;s list at its own address and read rows, parents and active work from the answer</p>
+
+<pre><code>The level segment is fixed to 3
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Ask the feature service for the list of a team
+</code></pre>
+
+<pre><code>The request goes to the team feature-list route
+</code></pre>
+
+<pre><code>A team&#x27;s list is unchanged
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/services/Api/FeatureService.test.ts</p>
+
+<p>should ask for a team&#x27;s list at its own address and read rows, parents and active work from the answer</p>
+
+<pre><code>Teams are sent to a levels route
+</code></pre>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 

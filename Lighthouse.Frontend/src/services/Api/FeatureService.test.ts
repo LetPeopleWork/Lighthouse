@@ -418,14 +418,27 @@ describe("FeatureService", () => {
 		});
 
 		it.each([
-			["portfolio", 2, "/portfolios/2/feature-list"],
-			["team", 3, "/teams/3/feature-list"],
+			[
+				"unit on level 2",
+				{ kind: "upper", level: 2, id: 2 },
+				"/levels/2/units/2/items",
+			],
+			[
+				"unit on level 3",
+				{ kind: "upper", level: 3, id: 8 },
+				"/levels/3/units/8/items",
+			],
+			["team", { kind: "team", id: 3 }, "/teams/3/feature-list"],
 		] as const)(
 			"should ask for a %s's list at its own address and read rows, parents and active work from the answer",
-			async (kind, id, expectedUrl) => {
+			async (_name, owner, expectedUrl) => {
 				mockedAxios.get.mockResolvedValueOnce({ data: theAnswer() });
 
-				const list = await featureService.getFeatureList({ kind, id });
+				const list = await featureService.getFeatureList(
+					owner as unknown as Parameters<
+						typeof featureService.getFeatureList
+					>[0],
+				);
 
 				expect(mockedAxios.get).toHaveBeenCalledWith(expectedUrl);
 				expect(list.features).toHaveLength(1);

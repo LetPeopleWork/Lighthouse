@@ -1,10 +1,99 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F109"
+],
+"still_passes_if": "F275",
+"test": "lists the unit's items and shows both notes on level 3",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.anyLevel.test.tsx"
+},
+"expected": "F273",
+"stimulus": "F272",
+"user_result": "F274"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F110"
+],
+"still_passes_if": "F279",
+"test": "never shows the list of a level-2 unit for a level-3 unit with the same number",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.anyLevel.test.tsx"
+},
+"expected": "F277",
+"stimulus": "F276",
+"user_result": "F278"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F109"
+],
+"still_passes_if": "F283",
+"test": "should ask for a unit on level 3's list at its own address and read rows, parents and active work from the answer",
+"test_path": "Lighthouse.Frontend/src/services/Api/FeatureService.test.ts"
+},
+"expected": "F281",
+"stimulus": "F280",
+"user_result": "F282"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F108"
+],
+"still_passes_if": "F287",
+"test": "should ask for a unit on level 2's list at its own address and read rows, parents and active work from the answer",
+"test_path": "Lighthouse.Frontend/src/services/Api/FeatureService.test.ts"
+},
+"expected": "F285",
+"stimulus": "F284",
+"user_result": "F286"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F111"
+],
+"still_passes_if": "F291",
+"test": "should ask for a team's list at its own address and read rows, parents and active work from the answer",
+"test_path": "Lighthouse.Frontend/src/services/Api/FeatureService.test.ts"
+},
+"expected": "F289",
+"stimulus": "F288",
+"user_result": "F290"
+}
+]
+},
 "counters": {
 "B": 2,
 "C": 1,
 "D": 4,
 "E": 4,
-"F": 271,
+"F": 291,
 "K": 4,
 "L": 5,
 "N": 4,
@@ -1625,8 +1714,28 @@
 "F27": "404 from the level route; the frontend shows its existing could-not-load look",
 "F270": "Opening the settings of a unit on the level right above the Teams shows Default size, Ownership, Estimation field and Dependencies; on every other upper level these four sections are absent and all other sections look and work as before.",
 "F271": "A presence check does not show absence on each other level, nor that the remaining page is unchanged, nor that the level right above the Teams did not lose its sections.",
+"F272": "Open the items tab of a unit on level 3 whose list can be read only for that level and number",
+"F273": "The grid lists the unit's items, the held-elsewhere note names the items another unit holds, the without-parent note shows its count, and no failure look appears",
+"F274": "A level-3 unit's items tab lists its items and shows both notes instead of failing to load",
+"F275": "The tab asks for the unit with no level, or the level 2 route, and still draws rows from a lenient fake",
+"F276": "Move the tab from a level-2 unit to a level-3 unit with the same number",
+"F277": "The level-3 unit shows its own items and none of the level-2 unit's items",
+"F278": "A unit on another level with the same number never shows another unit's items",
+"F279": "The list is kept under the unit number alone, so the first answer is reused for the second level",
 "F28": "The list or size read fails in transport",
+"F280": "Ask the feature service for the list of a level-3 unit",
+"F281": "The request goes to the level-3 unit items route and rows, parents and active work are read",
+"F282": "A unit's items come from the route of its own level and number",
+"F283": "Every unit goes to the legacy portfolio route or the level segment is fixed to 2",
+"F284": "Ask the feature service for the list of a level-2 unit",
+"F285": "The request goes to the level-2 unit items route",
+"F286": "A level-2 unit keeps listing its items",
+"F287": "The level segment is fixed to 3",
+"F288": "Ask the feature service for the list of a team",
+"F289": "The request goes to the team feature-list route",
 "F29": "List: the notes and grid show the existing failure look with retry. Size: the note shows its could-not-check line, which is now reached only when the read truly failed",
+"F290": "A team's list is unchanged",
+"F291": "Teams are sent to a levels route",
 "F3": "A unit on any level above the Teams lists its items on its items tab, with both notes (items another unit holds, items without a parent), instead of failing to load",
 "F30": "Upper item with items below it on any depth",
 "F31": "Upper item with no item below it: size 0, no children yet",
