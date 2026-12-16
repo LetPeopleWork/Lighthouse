@@ -6,12 +6,13 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
-	createMockPortfolioService,
 	createMockTerminologyService,
+	createMockUnitService,
 } from "../../../tests/MockApiServiceProvider";
 import UnitSizeNote from "./UnitSizeNote";
 
 const NORTHWIND_PLATFORM = 2;
+const THE_LEVEL = 2;
 
 const aSize = (featureCount: number): IPortfolioSize => ({
 	featureCount,
@@ -32,39 +33,45 @@ const theNoteOpenedOn = (
 	getSize: () => Promise<IPortfolioSize>,
 	unitId = NORTHWIND_PLATFORM,
 ) => {
-	const portfolioService = {
-		...createMockPortfolioService(),
-		getSize: vi.fn(getSize),
+	const unitService = {
+		...createMockUnitService(),
+		getUnitSize: vi.fn(getSize),
 	};
 	const ui = (
 		<QueryClientProvider client={queryClient}>
 			<ApiServiceContext.Provider
 				value={createMockApiServiceContext({
-					portfolioService,
+					unitService,
 					terminologyService: createMockTerminologyService(),
 				})}
 			>
 				<TerminologyProvider>
-					<UnitSizeNote unitId={unitId} />
+					<UnitSizeNote level={THE_LEVEL} unitId={unitId} />
 				</TerminologyProvider>
 			</ApiServiceContext.Provider>
 		</QueryClientProvider>
 	);
-	return { portfolioService, ui };
+	return { unitService, ui };
 };
 
 describe("The Portfolio size note", () => {
 	it("reopening the page asks for the size again instead of showing an answer remembered from earlier", async () => {
 		const queryClient = anAppLikeClient();
-		queryClient.setQueryData(["portfolioSize", NORTHWIND_PLATFORM], aSize(150));
-		const { portfolioService, ui } = theNoteOpenedOn(queryClient, () =>
+		queryClient.setQueryData(
+			["unitSize", THE_LEVEL, NORTHWIND_PLATFORM],
+			aSize(150),
+		);
+		const { unitService, ui } = theNoteOpenedOn(queryClient, () =>
 			Promise.resolve(aSize(40)),
 		);
 
 		render(ui);
 
 		await waitFor(() =>
-			expect(portfolioService.getSize).toHaveBeenCalledWith(NORTHWIND_PLATFORM),
+			expect(unitService.getUnitSize).toHaveBeenCalledWith(
+				THE_LEVEL,
+				NORTHWIND_PLATFORM,
+			),
 		);
 		await waitFor(() =>
 			expect(screen.queryByText(/holds 150/)).not.toBeInTheDocument(),
@@ -72,24 +79,24 @@ describe("The Portfolio size note", () => {
 	});
 
 	it("a Portfolio under the threshold shows no note, neither while its size is on the way nor once it is known", async () => {
-		const { portfolioService, ui } = theNoteOpenedOn(anAppLikeClient(), () =>
+		const { unitService, ui } = theNoteOpenedOn(anAppLikeClient(), () =>
 			Promise.resolve(aSize(40)),
 		);
 
 		render(ui);
 
 		expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-		await waitFor(() => expect(portfolioService.getSize).toHaveBeenCalled());
+		await waitFor(() => expect(unitService.getUnitSize).toHaveBeenCalled());
 		await act(async () => {});
 		expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 	});
 
 	it("moving to another Portfolio asks for that Portfolio's size", async () => {
 		const queryClient = anAppLikeClient();
-		const { portfolioService, ui } = theNoteOpenedOn(queryClient, () =>
+		const { unitService, ui } = theNoteOpenedOn(queryClient, () =>
 			Promise.resolve(aSize(40)),
 		);
-		const { portfolioService: serviceForAnother, ui: uiForAnother } =
+		const { unitService: serviceForAnother, ui: uiForAnother } =
 			theNoteOpenedOn(
 				queryClient,
 				() => Promise.resolve(aSize(40)),
@@ -98,19 +105,23 @@ describe("The Portfolio size note", () => {
 
 		const { rerender } = render(ui);
 		await waitFor(() =>
-			expect(portfolioService.getSize).toHaveBeenCalledWith(NORTHWIND_PLATFORM),
+			expect(unitService.getUnitSize).toHaveBeenCalledWith(
+				THE_LEVEL,
+				NORTHWIND_PLATFORM,
+			),
 		);
 		rerender(uiForAnother);
 
 		await waitFor(() =>
-			expect(serviceForAnother.getSize).toHaveBeenCalledWith(
+			expect(serviceForAnother.getUnitSize).toHaveBeenCalledWith(
+				THE_LEVEL,
 				NORTHWIND_PLATFORM + 1,
 			),
 		);
 	});
 
 	it("when the size cannot be checked it says so after one attempt, without retrying", async () => {
-		const { portfolioService, ui } = theNoteOpenedOn(anAppLikeClient(), () =>
+		const { unitService, ui } = theNoteOpenedOn(anAppLikeClient(), () =>
 			Promise.reject(new Error("the network dropped")),
 		);
 
@@ -119,6 +130,6 @@ describe("The Portfolio size note", () => {
 		expect(
 			await screen.findByText("Couldn't check this Portfolio's size."),
 		).toBeInTheDocument();
-		expect(portfolioService.getSize).toHaveBeenCalledTimes(1);
+		expect(unitService.getUnitSize).toHaveBeenCalledTimes(1);
 	});
 });

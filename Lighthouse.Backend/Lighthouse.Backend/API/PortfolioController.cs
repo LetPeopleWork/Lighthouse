@@ -1,6 +1,7 @@
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.API.Swagger;
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
@@ -49,6 +50,6 @@ namespace Lighthouse.Backend.API
         [HttpGet("size")]
         [RbacGuard(RbacGuardRequirement.PortfolioRead, ScopeIdRouteKey = "portfolioId")]
         public ActionResult<PortfolioSizeDto> GetPortfolioSize(int portfolioId)
-            => units.Serving(this).Upper.Size(portfolioId);
+            => units.Serving(this).Upper.Size(UnitId.ForPortfolio(portfolioId));
     }
 }

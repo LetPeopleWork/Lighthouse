@@ -232,14 +232,14 @@ namespace Lighthouse.Backend.API
         }
 
         [NonAction]
-        public ActionResult<PortfolioSizeDto> Size(int unitId)
+        public ActionResult<PortfolioSizeDto> Size(UnitId unit)
         {
-            if (!unitReader.Exists(UnitId.ForPortfolio(unitId)))
+            if (!unitReader.Exists(unit))
             {
                 return NotFound();
             }
 
-            return Ok(new PortfolioSizeDto(new PortfolioSize(upperUnitRepository.FeatureCountOf(unitId))));
+            return Ok(new PortfolioSizeDto(new PortfolioSize(upperUnitRepository.FeatureCountOf(unit.Number))));
         }
 
         // The Portfolio is read for its names and counts only, so no forecast comes with it.

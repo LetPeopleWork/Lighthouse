@@ -80,6 +80,7 @@ const unitServiceOverTheOldOnes = (
 			) ?? unanswered()) as IUnitService["getUnitSettings"],
 		validateUnit: vi.fn(),
 		saveUnit: vi.fn(),
+		getUnitSize: vi.fn(),
 		refreshUnit: vi.fn().mockResolvedValue(undefined),
 		deleteUnit: vi.fn().mockResolvedValue(undefined),
 	};
@@ -329,7 +330,6 @@ export const createMockPortfolioService = (): IPortfolioService => {
 		getPortfolio: vi.fn(),
 		refreshForecastsForPortfolio: vi.fn(),
 		refreshFeaturesForAllPortfolios: vi.fn(),
-		getSize: vi.fn(),
 	};
 };
 
@@ -341,6 +341,7 @@ export const createMockUnitService = (): IUnitService => {
 		getUnitSettings: vi.fn(),
 		validateUnit: vi.fn(),
 		saveUnit: vi.fn(),
+		getUnitSize: vi.fn(),
 		refreshUnit: vi.fn(),
 		deleteUnit: vi.fn(),
 	};

@@ -8,16 +8,17 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { useTerminology } from "../../../services/TerminologyContext";
 
 interface UnitSizeNoteProps {
+	readonly level: number;
 	readonly unitId: number;
 }
 
 /** Says when the Portfolio holds more Features than its pages handle quickly, or that its size could not be read. Never blocks anything. */
-const UnitSizeNote: React.FC<UnitSizeNoteProps> = ({ unitId }) => {
-	const { portfolioService } = useContext(ApiServiceContext);
+const UnitSizeNote: React.FC<UnitSizeNoteProps> = ({ level, unitId }) => {
+	const { unitService } = useContext(ApiServiceContext);
 	const { getTerm } = useTerminology();
 	const size = useQuery({
-		queryKey: ["portfolioSize", unitId],
-		queryFn: () => portfolioService.getSize(unitId),
+		queryKey: ["unitSize", level, unitId],
+		queryFn: () => unitService.getUnitSize(level, unitId),
 		enabled: unitId > 0,
 		retry: false,
 		staleTime: 0,

@@ -73,6 +73,14 @@ namespace Lighthouse.Backend.API
             return NotFound();
         }
 
+        [HttpGet("size")]
+        [RbacGuard(RbacGuardRequirement.TeamRead, LevelRouteKey = "levelId", ScopeIdRouteKey = "unitId")]
+        public ActionResult<PortfolioSizeDto> Size(int levelId, int unitId)
+        {
+            var level = LevelId.FromNumber(levelId);
+            return level.IsUpper ? Upper.Size(new UnitId(level, unitId)) : NotFound();
+        }
+
         [HttpPost("refresh")]
         [LicenseGuard(LevelRouteKey = "levelId")]
         [RbacGuard(RbacGuardRequirement.TeamWrite, LevelRouteKey = "levelId", ScopeIdRouteKey = "unitId")]

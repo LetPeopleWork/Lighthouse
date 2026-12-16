@@ -3,6 +3,7 @@ import { parseBlockedStalenessThreshold } from "../../models/Common/BaseSettings
 import { TEAM_LEVEL } from "../../models/Mapping/UnitLevel";
 import type { Portfolio } from "../../models/Portfolio/Portfolio";
 import type { IPortfolioSettings } from "../../models/Portfolio/PortfolioSettings";
+import type { IPortfolioSize } from "../../models/Portfolio/PortfolioSize";
 import type { Team } from "../../models/Team/Team";
 import type { ITeamSettings } from "../../models/Team/TeamSettings";
 import { ApiError } from "./ApiError";
@@ -47,6 +48,8 @@ export interface IUnitService {
 		level: L,
 		settings: UnitSettingsOfLevel<L>,
 	): Promise<UnitSettingsOfLevel<L>>;
+	/** How many Features an upper unit held after its last update. */
+	getUnitSize(level: number, unit: number): Promise<IPortfolioSize>;
 	refreshUnit(level: number, unit: number): Promise<void>;
 	deleteUnit(level: number, unit: number): Promise<void>;
 }
@@ -201,6 +204,15 @@ export class UnitService extends BaseApiService implements IUnitService {
 			const response = await this.apiService.put<UnitSettingsOfLevel<L>>(
 				addressOf(level, settings.id),
 				settings,
+			);
+			return response.data;
+		});
+	}
+
+	getUnitSize(level: number, unit: number): Promise<IPortfolioSize> {
+		return this.withErrorHandling(async () => {
+			const response = await this.apiService.get<IPortfolioSize>(
+				`${addressOf(level, unit)}/size`,
 			);
 			return response.data;
 		});

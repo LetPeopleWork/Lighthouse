@@ -189,7 +189,7 @@ const ModifyUpperUnitSettings: React.FC<ModifyUpperUnitSettingsProps> = ({
 							<Typography variant="h4">{title}</Typography>
 						</Grid>
 
-						<UnitSizeNote unitId={projectSettings.id} />
+						<UnitSizeNote level={level} unitId={projectSettings.id} />
 
 						<GeneralSettingsComponent
 							settings={projectSettings}

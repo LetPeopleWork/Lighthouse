@@ -68,6 +68,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddScoped<IConnectionStore, ConnectionStore>();
             services.AddScoped<IApiKeyRepository, ApiKeyRepository>();
             services.AddScoped<TerminologySeeder>();
+            services.AddScoped<Lighthouse.Backend.API.Helpers.OwnerSettingRefusals>();
 
             services.AddOrganisationSetup();
             services.AddOrganisationStructure();

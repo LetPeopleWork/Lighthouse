@@ -1,7 +1,6 @@
 import { parseBlockedStalenessThreshold } from "../../models/Common/BaseSettings";
 import type { IUpperUnit, Portfolio } from "../../models/Portfolio/Portfolio";
 import type { IPortfolioSettings } from "../../models/Portfolio/PortfolioSettings";
-import type { IPortfolioSize } from "../../models/Portfolio/PortfolioSize";
 import { ApiError } from "./ApiError";
 import { BaseApiService } from "./BaseApiService";
 
@@ -14,8 +13,6 @@ export interface IPortfolioService {
 	): Promise<IPortfolioSettings>;
 	refreshFeaturesForAllPortfolios(): Promise<void>;
 	refreshForecastsForPortfolio(id: number): Promise<void>;
-	/** How many Features the Portfolio held after its last update. */
-	getSize(id: number): Promise<IPortfolioSize>;
 }
 
 export class PortfolioService
@@ -46,15 +43,6 @@ export class PortfolioService
 
 			throw error;
 		}
-	}
-
-	getSize(id: number): Promise<IPortfolioSize> {
-		return this.withErrorHandling(async () => {
-			const response = await this.apiService.get<IPortfolioSize>(
-				`/portfolios/${id}/size`,
-			);
-			return response.data;
-		});
 	}
 
 	getPortfolioSettings(id: number): Promise<IPortfolioSettings> {

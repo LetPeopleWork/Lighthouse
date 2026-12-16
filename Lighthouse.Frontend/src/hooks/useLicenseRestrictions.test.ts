@@ -34,7 +34,6 @@ const mockPortfolioService = {
 	createPortfolio: vi.fn(),
 	refreshForecastsForPortfolio: vi.fn(),
 	refreshFeaturesForAllPortfolios: vi.fn(),
-	getSize: vi.fn(),
 };
 
 const mockApiServiceContext = createMockApiServiceContext({
