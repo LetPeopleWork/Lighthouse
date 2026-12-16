@@ -1,6 +1,6 @@
 import { QueryClientContext, useQuery } from "@tanstack/react-query";
 import { useCallback, useContext, useMemo } from "react";
-import type { FeatureListOwner } from "../models/FeatureList";
+import type { FeatureListOwner } from "../models/FeatureListOwner";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
 import { fireAndForget } from "../utils/fireAndForget";
 import type { ParentWorkItem } from "./useParentWorkItems";

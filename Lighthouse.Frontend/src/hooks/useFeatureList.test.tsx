@@ -6,7 +6,8 @@ import {
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import type { FeatureListOwner, IFeatureList } from "../models/FeatureList";
+import type { IFeatureList } from "../models/FeatureList";
+import type { FeatureListOwner } from "../models/FeatureListOwner";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
 import {
 	aFeatureServiceAnswering,
@@ -17,7 +18,7 @@ import { deferred } from "../tests/HeldMetricsService";
 import { createMockApiServiceContext } from "../tests/MockApiServiceProvider";
 import { featureListKey, useFeatureList } from "./useFeatureList";
 
-const portfolio = (id: number): FeatureListOwner => ({ kind: "portfolio", id });
+const portfolio = (id: number): FeatureListOwner => ({ kind: "upper", id });
 
 const renderTheHook = (
 	featureService: ReturnType<typeof aFeatureServiceAnswering>,

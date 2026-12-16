@@ -86,7 +86,7 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 	}>();
 	const upperUnitId = Number(unit);
 	const refreshFeatureList = useRefreshFeatureList({
-		kind: "portfolio",
+		kind: "upper",
 		id: upperUnitId,
 	});
 

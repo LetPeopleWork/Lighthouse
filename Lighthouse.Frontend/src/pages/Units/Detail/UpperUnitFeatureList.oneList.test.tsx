@@ -29,7 +29,7 @@ const CHECKOUT_REDESIGN = /Checkout redesign/;
 
 const theListKeyOf = (portfolioId: number) => [
 	"feature-list",
-	"portfolio",
+	"upper",
 	portfolioId,
 ];
 
@@ -56,7 +56,7 @@ describe("Story 6408 (slice 04): Martin opens Northwind Platform's Features and 
 		expect(await screen.findByText(CHECKOUT_REDESIGN)).toBeInTheDocument();
 		expect(featureService.getFeatureList).toHaveBeenCalledTimes(1);
 		expect(featureService.getFeatureList).toHaveBeenCalledWith({
-			kind: "portfolio",
+			kind: "upper",
 			id: NorthwindPlatform.id,
 		});
 		expect(featureService.getFeaturesByIds).not.toHaveBeenCalled();

@@ -18,11 +18,6 @@ export const FeatureListSchema = z.object({
 	withoutParent: z.number().nullish(),
 });
 
-/** Whose Features a list shows: a Portfolio's, or the ones a Team works on. */
-export type FeatureListOwner =
-	| { kind: "portfolio"; id: number }
-	| { kind: "team"; id: number };
-
 /** A parent the list's rows point at, named so the list does not have to read it separately. */
 export interface IFeatureListParent {
 	referenceId: string;

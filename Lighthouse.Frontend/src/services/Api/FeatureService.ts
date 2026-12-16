@@ -1,9 +1,6 @@
 import { Feature, type IFeature } from "../../models/Feature";
-import {
-	type FeatureListOwner,
-	FeatureListSchema,
-	type IFeatureList,
-} from "../../models/FeatureList";
+import { FeatureListSchema, type IFeatureList } from "../../models/FeatureList";
+import type { FeatureListOwner } from "../../models/FeatureListOwner";
 import type { FeatureMoveTarget } from "../../models/FeatureOrdering";
 import type { IWorkItem } from "../../models/WorkItem";
 import { BaseApiService } from "./BaseApiService";
@@ -68,7 +65,7 @@ export class FeatureService extends BaseApiService implements IFeatureService {
 
 	getFeatureList(owner: FeatureListOwner): Promise<IFeatureList> {
 		return this.withErrorHandling(async () => {
-			const collection = owner.kind === "portfolio" ? "portfolios" : "teams";
+			const collection = owner.kind === "upper" ? "portfolios" : "teams";
 			const response = await this.apiService.get<unknown>(
 				`/${collection}/${owner.id}/feature-list`,
 			);

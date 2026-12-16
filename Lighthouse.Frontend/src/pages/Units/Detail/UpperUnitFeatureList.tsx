@@ -37,7 +37,7 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 	upperUnit,
 	unitLevel,
 }) => {
-	const featureList = useFeatureList({ kind: "portfolio", id: upperUnit.id });
+	const featureList = useFeatureList({ kind: "upper", id: upperUnit.id });
 	const features = featureList.data?.features ?? NO_FEATURES;
 	const { parentsByReferenceId } = featureList;
 

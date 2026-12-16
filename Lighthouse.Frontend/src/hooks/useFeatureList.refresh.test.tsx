@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import type { FeatureListOwner } from "../models/FeatureList";
+import type { FeatureListOwner } from "../models/FeatureListOwner";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
 import {
 	aFeatureServiceAnswering,
