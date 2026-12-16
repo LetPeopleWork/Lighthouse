@@ -45,8 +45,8 @@ import WorkItemTypesComponent from "../WorkItemTypes/WorkItemTypesComponent";
 import DependenciesComponent from "./Advanced/DependenciesComponent";
 import FeatureSizeComponent from "./Advanced/FeatureSizeComponent";
 import OwnershipComponent from "./Advanced/OwnershipComponent";
-import PortfolioSizeNote from "./PortfolioSizeNote";
 import { portfolioAutoSaveBlockers } from "./portfolioAutoSaveBlockers";
+import UnitSizeNote from "./UnitSizeNote";
 import { useDefaultFeatureSizingSavedReporter } from "./useDefaultFeatureSizingSavedReporter";
 
 interface ModifyUpperUnitSettingsProps {
@@ -189,7 +189,7 @@ const ModifyUpperUnitSettings: React.FC<ModifyUpperUnitSettingsProps> = ({
 							<Typography variant="h4">{title}</Typography>
 						</Grid>
 
-						<PortfolioSizeNote portfolioId={projectSettings.id} />
+						<UnitSizeNote unitId={projectSettings.id} />
 
 						<GeneralSettingsComponent
 							settings={projectSettings}

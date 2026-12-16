@@ -9,7 +9,7 @@ import {
 	createMockPortfolioService,
 	createMockTerminologyService,
 } from "../../../tests/MockApiServiceProvider";
-import PortfolioSizeNote from "./PortfolioSizeNote";
+import UnitSizeNote from "./UnitSizeNote";
 
 const NORTHWIND_PLATFORM = 2;
 
@@ -30,7 +30,7 @@ const anAppLikeClient = () =>
 const theNoteOpenedOn = (
 	queryClient: QueryClient,
 	getSize: () => Promise<IPortfolioSize>,
-	portfolioId = NORTHWIND_PLATFORM,
+	unitId = NORTHWIND_PLATFORM,
 ) => {
 	const portfolioService = {
 		...createMockPortfolioService(),
@@ -45,7 +45,7 @@ const theNoteOpenedOn = (
 				})}
 			>
 				<TerminologyProvider>
-					<PortfolioSizeNote portfolioId={portfolioId} />
+					<UnitSizeNote unitId={unitId} />
 				</TerminologyProvider>
 			</ApiServiceContext.Provider>
 		</QueryClientProvider>

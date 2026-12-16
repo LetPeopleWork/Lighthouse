@@ -17,7 +17,7 @@ import { renderWithQueryClient as render } from "../../../tests/renderWithQueryC
 import { createMockProjectSettings } from "../../../tests/TestDataProvider";
 import ModifyUpperUnitSettings from "./ModifyUpperUnitSettings";
 
-vi.mock("./PortfolioSizeNote", () => ({ default: () => null }));
+vi.mock("./UnitSizeNote", () => ({ default: () => null }));
 
 vi.mock("../../DataRetrievalWizards", () => ({
 	getWizardsForSystem: () => [],

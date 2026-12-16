@@ -97,7 +97,7 @@ vi.mock("../../DataRetrievalWizards", () => ({
 vi.mock("../BaseSettings/GeneralSettingsComponent", () => ({
 	default: () => null,
 }));
-vi.mock("../ProjectSettings/PortfolioSizeNote", () => ({
+vi.mock("../ProjectSettings/UnitSizeNote", () => ({
 	default: () => null,
 }));
 vi.mock("../WorkItemTypes/WorkItemTypesComponent", () => ({
