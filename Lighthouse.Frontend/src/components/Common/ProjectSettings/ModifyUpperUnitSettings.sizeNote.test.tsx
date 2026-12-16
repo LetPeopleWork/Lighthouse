@@ -71,8 +71,8 @@ const aSize = (featureCount: number): IPortfolioSize => ({
 });
 
 /** The edit page of a unit on the third level, whose size the server answers with what the scenario chooses, for that level and that unit only. */
-const thePortfolioSettingsOpen = async (
-	portfolioId: number,
+const theUnitSettingsOpen = async (
+	unitId: number,
 	size: Promise<IPortfolioSize>,
 	terms: Record<string, string> = {},
 ) => {
@@ -84,7 +84,7 @@ const thePortfolioSettingsOpen = async (
 	const unitService = {
 		...createMockUnitService(),
 		getUnitSize: vi.fn((level: number, unit: number) =>
-			level === THE_LEVEL_ABOVE_THE_INITIATIVES && unit === portfolioId
+			level === THE_LEVEL_ABOVE_THE_INITIATIVES && unit === unitId
 				? size
 				: Promise.reject(new ApiError(404, "not found")),
 		),
@@ -105,7 +105,7 @@ const thePortfolioSettingsOpen = async (
 			getWorkTrackingSystems={vi.fn().mockResolvedValue([])}
 			getProjectSettings={vi
 				.fn()
-				.mockResolvedValue({ ...createMockProjectSettings(), id: portfolioId })}
+				.mockResolvedValue({ ...createMockProjectSettings(), id: unitId })}
 			getAllTeams={vi.fn().mockResolvedValue([])}
 			saveProjectSettings={vi.fn()}
 			validateProjectSettings={vi.fn().mockResolvedValue(true)}
@@ -119,11 +119,8 @@ const thePortfolioSettingsOpen = async (
 };
 
 describe("A unit's settings say when it holds more than 100 Features", () => {
-	it("a Portfolio holding 101 Features shows the note with its count, as information", async () => {
-		await thePortfolioSettingsOpen(
-			NORTHWIND_PLATFORM,
-			Promise.resolve(aSize(101)),
-		);
+	it("a unit holding 101 Features shows the note with its count, as information", async () => {
+		await theUnitSettingsOpen(NORTHWIND_PLATFORM, Promise.resolve(aSize(101)));
 
 		const note = (await screen.findByText(theNoteFor(101))).closest(
 			'[role="alert"]',
@@ -135,7 +132,7 @@ describe("A unit's settings say when it holds more than 100 Features", () => {
 	});
 
 	it("the note asks for the size of the unit being edited on its own level", async () => {
-		const unitService = await thePortfolioSettingsOpen(
+		const unitService = await theUnitSettingsOpen(
 			NORTHWIND_PLATFORM,
 			Promise.resolve(aSize(101)),
 		);
@@ -148,7 +145,7 @@ describe("A unit's settings say when it holds more than 100 Features", () => {
 	});
 
 	it("when the size cannot be checked, the page says so and stays usable", async () => {
-		await thePortfolioSettingsOpen(
+		await theUnitSettingsOpen(
 			NORTHWIND_PLATFORM,
 			Promise.reject(new Error("the network dropped")),
 		);
@@ -157,8 +154,8 @@ describe("A unit's settings say when it holds more than 100 Features", () => {
 		expect(screen.getByText("GeneralSettingsComponent")).toBeInTheDocument();
 	});
 
-	it("the note uses the instance's own words for Features and Portfolios", async () => {
-		await thePortfolioSettingsOpen(
+	it("the note uses the instance's own words for Features and units", async () => {
+		await theUnitSettingsOpen(
 			NORTHWIND_PLATFORM,
 			Promise.resolve(aSize(240)),
 			RenamedTerms,
@@ -171,8 +168,8 @@ describe("A unit's settings say when it holds more than 100 Features", () => {
 		).toBeInTheDocument();
 	});
 
-	it("the could-not-check message uses the instance's own word for Portfolios", async () => {
-		await thePortfolioSettingsOpen(
+	it("the could-not-check message uses the instance's own word for the unit", async () => {
+		await theUnitSettingsOpen(
 			NORTHWIND_PLATFORM,
 			Promise.reject(new Error("the network dropped")),
 			RenamedTerms,
@@ -183,12 +180,9 @@ describe("A unit's settings say when it holds more than 100 Features", () => {
 		).toBeInTheDocument();
 	});
 
-	it("a Portfolio holding exactly 100 Features shows no note", async () => {
+	it("a unit holding exactly 100 Features shows no note", async () => {
 		const size = Promise.resolve(aSize(100));
-		const unitService = await thePortfolioSettingsOpen(
-			NORTHWIND_PLATFORM,
-			size,
-		);
+		const unitService = await theUnitSettingsOpen(NORTHWIND_PLATFORM, size);
 
 		await waitFor(() =>
 			expect(unitService.getUnitSize).toHaveBeenCalledWith(
@@ -207,7 +201,7 @@ describe("A unit's settings say when it holds more than 100 Features", () => {
 	});
 
 	it("while the size is on its way the page shows no note and no warning", async () => {
-		const unitService = await thePortfolioSettingsOpen(
+		const unitService = await theUnitSettingsOpen(
 			NORTHWIND_PLATFORM,
 			deferred<IPortfolioSize>().promise,
 		);
@@ -224,8 +218,8 @@ describe("A unit's settings say when it holds more than 100 Features", () => {
 		expect(screen.queryByText(COULD_NOT_CHECK)).not.toBeInTheDocument();
 	});
 
-	it("a Portfolio being created is not asked for its size", async () => {
-		const unitService = await thePortfolioSettingsOpen(
+	it("a unit being created is not asked for its size", async () => {
+		const unitService = await theUnitSettingsOpen(
 			A_NEW_PORTFOLIO,
 			Promise.resolve(aSize(0)),
 		);

@@ -27,8 +27,8 @@ using Moq;
 namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
 {
     /// <summary>
-    /// The size check in a unit's settings works on every level above the Squads: a unit that exists on a level above the
-    /// Squads answers how many items it holds and the threshold above which its pages get slow, and a level or number
+    /// The size check in a unit's settings works on every level above the Teams: a unit that exists on a level above the
+    /// Teams answers how many items it holds and the threshold above which its pages get slow, and a level or number
     /// that holds no such unit is not found. The installation is the upgrade fixture's (Initiatives Checkout on Jira), with
     /// a level of Programs on top and a Program called Digital.
     ///
@@ -138,13 +138,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         }
 
         [Test]
-        public async Task The_Squads_level_has_no_size_to_ask_for()
+        public async Task The_Teams_level_has_no_size_to_ask_for()
         {
             var checkout = UnitNumberOf("Checkout");
 
             var answer = await WhenTheSizeIsAskedOn(LevelId.Team, checkout);
 
-            Assert.That(answer.Status, Is.EqualTo(StatusCodes.Status404NotFound), AWhat(LevelId.Team, checkout, answer, "no size is answered for the Squads level") + AWhy());
+            Assert.That(answer.Status, Is.EqualTo(StatusCodes.Status404NotFound), AWhat(LevelId.Team, checkout, answer, "no size is answered for the Teams level") + AWhy());
         }
 
         // --- Given ---
@@ -289,7 +289,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             => $"WHAT: asking the size of unit {unitNumber} on level {level} answered {answer.Describe()}, expected: {expected}. ";
 
         private static string AWhy()
-            => "WHY: the size check in a unit's settings must work on every level above the Squads, and a unit that exists must never show a failed check. "
+            => "WHY: the size check in a unit's settings must work on every level above the Teams, and a unit that exists must never show a failed check. "
                + "HOW: answer the size on the level address of the unit, checking that the unit exists on that level and counting the items it holds, and answer not found for any other level or number.";
 
         private sealed record SizeAnswer(int? Status, PortfolioSizeDto? Size, string? Missing)
