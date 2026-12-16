@@ -51,11 +51,14 @@ const lookOf = (isError: boolean, isLoading: boolean): FeatureListLook => {
  */
 export const useRefreshFeatureList = (owner: FeatureListOwner) => {
 	const queryClient = useContext(QueryClientContext);
-	const keyText = JSON.stringify(featureListKey(owner));
+	const { id } = owner;
+	const level = owner.kind === "upper" ? owner.level : undefined;
 
 	return useCallback(() => {
+		const current: FeatureListOwner =
+			level === undefined ? { kind: "team", id } : { kind: "upper", level, id };
 		fireAndForget(
-			queryClient?.invalidateQueries({ queryKey: JSON.parse(keyText) }),
+			queryClient?.invalidateQueries({ queryKey: featureListKey(current) }),
 		);
-	}, [queryClient, keyText]);
+	}, [queryClient, level, id]);
 };

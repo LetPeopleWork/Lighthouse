@@ -32,7 +32,7 @@ Governed slices: S1, S2, S3, S4
 #### D4
 
 ```text
-Type strength: TypeScript and C# compile-time types. The frontend upper owner of a list carries its level as UpperLevelOfList, so an upper list without a level does not compile. Property testing: the S3 laws get a seeded generated-tree property in the backend oracle, as UpperItemDatesAndProgressTest already does for progress; S1, S2 and S4 have finite domains and use examples.
+Type strength: TypeScript and C# compile-time types. The frontend upper owner of a list and UpperUnitFeatureList carry the unit's level as a plain number in a required field, so an upper list without a level does not compile. The UpperUnitLevel brand is not used there: it would force a cast on every caller and on literal levels in tests, and Biome (Sonar S6564) refuses a bare number alias. A wrong upper level number is not excluded by type; the backend answers it with 404. Property testing: the S3 laws get a seeded generated-tree property in the backend oracle, as UpperItemDatesAndProgressTest already does for progress; S1, S2 and S4 have finite domains and use examples.
 ```
 Governed slices: S1, S2, S3, S4
 
@@ -631,7 +631,7 @@ Lighthouse\.Frontend\/src\/models\/FeatureListOwner\.ts\:2
 Replace
 
 ```text
-Its portfolio variant could not name a level; replaced by an upper variant that must carry UpperLevelOfList, so a level-less upper list does not compile
+Its portfolio variant could not name a level; replaced by an upper variant with a required level: number, so a level-less upper list does not compile. Plain number, not the UpperUnitLevel brand: the brand forces casts on every caller and on literal levels in the oracle, and Biome (Sonar S6564) refuses a bare number alias
 ```
 
 getFeatureList
@@ -760,10 +760,10 @@ test
 
 Lighthouse\.Frontend\/src\/components\/Common\/FeatureListDataGrid\/featureChildItemsDialog\.test\.tsx\:149
 
-UnchangedCompatible
+Migrated
 
 ```text
-Stubs getFeatureList whatever the owner
+unitLevel became required on the upper list, and the cached feature-list key now carries the level (["feature-list","upper",level,id])
 ```
 
 test
@@ -844,6 +844,76 @@ Changed
 
 ```text
 Refresh owner with the level
+```
+
+test
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/PortfolioDetail\.test\.tsx\:1
+
+Migrated
+
+```text
+unitLevel became required on the upper list, and the cached feature-list key now carries the level (["feature-list","upper",level,id])
+```
+
+test
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitFeatureList\.oneList\.test\.tsx\:1
+
+Migrated
+
+```text
+unitLevel became required on the upper list, and the cached feature-list key now carries the level (["feature-list","upper",level,id])
+```
+
+test
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitFeatureList\.datesAndProgress\.test\.tsx\:1
+
+Migrated
+
+```text
+unitLevel became required on the upper list, and the cached feature-list key now carries the level (["feature-list","upper",level,id])
+```
+
+test
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitFeatureList\.withoutParent\.test\.tsx\:1
+
+Migrated
+
+```text
+unitLevel became required on the upper list, and the cached feature-list key now carries the level (["feature-list","upper",level,id])
+```
+
+test
+
+Lighthouse\.Frontend\/src\/pages\/Common\/featureListSearch\.everyList\.test\.tsx\:1
+
+Migrated
+
+```text
+unitLevel became required on the upper list, and the cached feature-list key now carries the level (["feature-list","upper",level,id])
+```
+
+test
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitForecastView\.test\.tsx\:1
+
+Migrated
+
+```text
+unitLevel became required on the upper list, and the cached feature-list key now carries the level (["feature-list","upper",level,id])
+```
+
+test
+
+Lighthouse\.Frontend\/src\/hooks\/useFeatureList\.refresh\.test\.tsx\:1
+
+Migrated
+
+```text
+unitLevel became required on the upper list, and the cached feature-list key now carries the level (["feature-list","upper",level,id])
 ```
 
 ##### Agreement
@@ -977,7 +1047,7 @@ Pass
 DesignedNotBuilt
 
 ```text
-An upper owner without a level does not compile
+An upper owner without a level does not compile; a wrong level number is answered 404 by the backend
 ```
 
 ###### Evidence

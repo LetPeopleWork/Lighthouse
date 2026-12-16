@@ -287,7 +287,7 @@
 "C": 1,
 "D": 4,
 "E": 4,
-"F": 350,
+"F": 354,
 "K": 4,
 "L": 5,
 "N": 4,
@@ -395,7 +395,7 @@
 "S3",
 "S4"
 ],
-"text": "F18"
+"text": "F351"
 }
 ],
 "models": [
@@ -615,7 +615,7 @@
 "closure": [
 {
 "axis": "Safety",
-"basis": "F114",
+"basis": "F353",
 "design": "Pass",
 "runtime": "DesignedNotBuilt",
 "subject": "F113"
@@ -674,10 +674,10 @@
 "reason": "F92"
 },
 {
-"decision": "UnchangedCompatible",
+"decision": "Migrated",
 "kind": "test",
 "locator": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/featureChildItemsDialog.test.tsx:149",
-"reason": "F93"
+"reason": "F354"
 },
 {
 "decision": "Migrated",
@@ -726,6 +726,48 @@
 "kind": "component",
 "locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.tsx:88",
 "reason": "F101"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDetail.test.tsx:1",
+"reason": "F354"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.oneList.test.tsx:1",
+"reason": "F354"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.datesAndProgress.test.tsx:1",
+"reason": "F354"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.withoutParent.test.tsx:1",
+"reason": "F354"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Common/featureListSearch.everyList.test.tsx:1",
+"reason": "F354"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitForecastView.test.tsx:1",
+"reason": "F354"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/hooks/useFeatureList.refresh.test.tsx:1",
+"reason": "F354"
 }
 ],
 "laws": [
@@ -770,7 +812,7 @@
 {
 "decision": "Replace",
 "locator": "Lighthouse.Frontend/src/models/FeatureListOwner.ts:2",
-"reason": "F333",
+"reason": "F352",
 "symbol": "FeatureListOwner"
 },
 {
@@ -1739,7 +1781,6 @@
 "F111": "team id 3 -> /teams/3/feature-list",
 "F112": "Finite mapping over the owner variants",
 "F113": "Upper items tab on any level",
-"F114": "An upper owner without a level does not compile",
 "F115": "UpperUnitDetail holds an UpperUnitLevel from the address and passes it down",
 "F116": "address level -> UpperUnitDetail -> UpperUnitForecastView -> UpperUnitFeatureList -> useFeatureList -> FeatureService -> UnitController.Items",
 "F117": "No liveness claim: one synchronous read with no wait or retry step",
@@ -1811,7 +1852,6 @@
 "F177": "Unit Get and Items answers",
 "F178": "IFeatureWorkReader.TeamIdsOf, kept for ForecastUpdater only",
 "F179": "Teams, size and children through the items below",
-"F18": "Type strength: TypeScript and C# compile-time types. The frontend upper owner of a list carries its level as UpperLevelOfList, so an upper list without a level does not compile. Property testing: the S3 laws get a seeded generated-tree property in the backend oracle, as UpperItemDatesAndProgressTest already does for progress; S1, S2 and S4 have finite domains and use examples.",
 "F180": "quint verify of the four laws passed over every tree of five items; each current-defect mutant was killed by quint run",
 "F181": "A level-3 item with linked level-2 children yields non-empty Teams and size in the model",
 "F182": "UnitController Get/Items -> UpperUnitEndpoints / FeatureListRows -> IUpperItemOutlookReader -> UpperItemOutlooks.BelowThe -> IFeatureWorkReader.ChildrenOf",
@@ -1973,7 +2013,6 @@
 "F327": "A walk that follows a parent two levels up; the generator keeps parents exactly one level up, as the tracker query admits",
 "F33": "Item whose parent is not admitted by the unit below it",
 "F332": "The Forecasting adapters stay reachable from outside the module only through the composition root: the new wiring of UpperUnitEndpoints and UpperUnitCollectionEndpoints to IUpperItemOutlookReader adds no direct use of a Forecasting adapter type. It does not check that the endpoints avoid Forecasting application types; the API is a legal caller of that layer, and the behavioural rows carry the outcome",
-"F333": "Its portfolio variant could not name a level; replaced by an upper variant that must carry UpperLevelOfList, so a level-less upper list does not compile",
 "F334": "The wire schema of the list stays here unchanged; only the owner type left this file",
 "F335": "The units of the Programs level are listed, with the Program holding the Change whose Epics are worked on by Atlas and Borealis",
 "F336": "The listed Program names Atlas and Borealis as its Teams",
@@ -1989,6 +2028,10 @@
 "F349": "None directly; the walk that finds Teams and size stays behind Forecasting's boundary",
 "F35": "An upper item's size is the sum of the sizes of the distinct items right above the Teams below it",
 "F350": "An endpoint using a Forecasting application type instead of the Contracts reader, which the API may legally do; the behavioural rows carry the outcome",
+"F351": "Type strength: TypeScript and C# compile-time types. The frontend upper owner of a list and UpperUnitFeatureList carry the unit's level as a plain number in a required field, so an upper list without a level does not compile. The UpperUnitLevel brand is not used there: it would force a cast on every caller and on literal levels in tests, and Biome (Sonar S6564) refuses a bare number alias. A wrong upper level number is not excluded by type; the backend answers it with 404. Property testing: the S3 laws get a seeded generated-tree property in the backend oracle, as UpperItemDatesAndProgressTest already does for progress; S1, S2 and S4 have finite domains and use examples.",
+"F352": "Its portfolio variant could not name a level; replaced by an upper variant with a required level: number, so a level-less upper list does not compile. Plain number, not the UpperUnitLevel brand: the brand forces casts on every caller and on literal levels in the oracle, and Biome (Sonar S6564) refuses a bare number alias",
+"F353": "An upper owner without a level does not compile; a wrong level number is answered 404 by the backend",
+"F354": "unitLevel became required on the upper list, and the cached feature-list key now carries the level ([\"feature-list\",\"upper\",level,id])",
 "F36": "An upper item says it has no children only when no item is below it",
 "F37": "A unit's Teams are the union of its items' Teams",
 "F38": "Items sit on levels 2 to 4 and a parent link is kept only when the parent is one level up",
@@ -2051,7 +2094,6 @@
 "F90": "Reads only FeatureListLook",
 "F91": "Owner kind renamed; upper owners carry a level",
 "F92": "The upper row expects /levels/{level}/units/{id}/items",
-"F93": "Stubs getFeatureList whatever the owner",
 "F94": "Renders with a required unitLevel",
 "F95": "New home of the list owner, upper variant with level",
 "F96": "Owner moved out",
