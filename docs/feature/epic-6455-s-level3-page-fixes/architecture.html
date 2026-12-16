@@ -1356,7 +1356,7 @@ pnpm --dir Lighthouse.Frontend test src/components/Common/ProjectSettings/Modify
 
 <p>Migrated</p>
 
-<pre><code>Renamed with the component; fakes getUnitSize
+<pre><code>Renamed with the component to UnitSizeNote.test.tsx in the prefactoring commit, and fakes UnitService.getUnitSize instead of PortfolioService.getSize
 </code></pre>
 
 <p>test</p>
@@ -1374,7 +1374,7 @@ pnpm --dir Lighthouse.Frontend test src/components/Common/ProjectSettings/Modify
 
 <p>Migrated</p>
 
-<pre><code>Drops the getSize stub of PortfolioService
+<pre><code>Drops the PortfolioService.getSize stub; getSize is removed from IPortfolioService
 </code></pre>
 
 <p>test</p>
@@ -1383,7 +1383,7 @@ pnpm --dir Lighthouse.Frontend test src/components/Common/ProjectSettings/Modify
 
 <p>Migrated</p>
 
-<pre><code>Drops the getSize stub of PortfolioService
+<pre><code>Drops the PortfolioService.getSize stub; getSize is removed from IPortfolioService
 </code></pre>
 
 <p>production</p>
@@ -1437,7 +1437,7 @@ pnpm --dir Lighthouse.Frontend test src/components/Common/ProjectSettings/Modify
 
 <p>Changed</p>
 
-<pre><code>getSize removed
+<pre><code>getSize removed from IPortfolioService and PortfolioService; its one caller, the size note, reads UnitService.getUnitSize. The backend legacy route /portfolios/{id}/size stays for outside clients
 </code></pre>
 
 <p>component</p>
@@ -1456,6 +1456,24 @@ pnpm --dir Lighthouse.Frontend test src/components/Common/ProjectSettings/Modify
 <p>Changed</p>
 
 <pre><code>Passes the level to the note
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/services/Api/PortfolioService.test.ts:39</p>
+
+<p>Migrated</p>
+
+<pre><code>Its getSize case is removed with the method; the level size route is pinned in UnitService.test.ts
+</code></pre>
+
+<p>test-support</p>
+
+<p>Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts:332</p>
+
+<p>Migrated</p>
+
+<pre><code>createMockPortfolioService drops getSize; the unit service mock gains getUnitSize
 </code></pre>
 
 <h5>Agreement</h5>

@@ -1346,7 +1346,7 @@ Lighthouse\.Frontend\/src\/components\/Common\/ProjectSettings\/PortfolioSizeNot
 Migrated
 
 ```text
-Renamed with the component; fakes getUnitSize
+Renamed with the component to UnitSizeNote.test.tsx in the prefactoring commit, and fakes UnitService.getUnitSize instead of PortfolioService.getSize
 ```
 
 test
@@ -1366,7 +1366,7 @@ Lighthouse\.Frontend\/src\/components\/TerminologyConfiguration\.test\.tsx\:42
 Migrated
 
 ```text
-Drops the getSize stub of PortfolioService
+Drops the PortfolioService.getSize stub; getSize is removed from IPortfolioService
 ```
 
 test
@@ -1376,7 +1376,7 @@ Lighthouse\.Frontend\/src\/hooks\/useLicenseRestrictions\.test\.ts\:37
 Migrated
 
 ```text
-Drops the getSize stub of PortfolioService
+Drops the PortfolioService.getSize stub; getSize is removed from IPortfolioService
 ```
 
 production
@@ -1436,7 +1436,7 @@ Lighthouse\.Frontend\/src\/services\/Api\/PortfolioService\.ts\:51
 Changed
 
 ```text
-getSize removed
+getSize removed from IPortfolioService and PortfolioService; its one caller, the size note, reads UnitService.getUnitSize. The backend legacy route /portfolios/{id}/size stays for outside clients
 ```
 
 component
@@ -1457,6 +1457,26 @@ Changed
 
 ```text
 Passes the level to the note
+```
+
+test
+
+Lighthouse\.Frontend\/src\/services\/Api\/PortfolioService\.test\.ts\:39
+
+Migrated
+
+```text
+Its getSize case is removed with the method; the level size route is pinned in UnitService.test.ts
+```
+
+test\-support
+
+Lighthouse\.Frontend\/src\/tests\/MockApiServiceProvider\.ts\:332
+
+Migrated
+
+```text
+createMockPortfolioService drops getSize; the unit service mock gains getUnitSize
 ```
 
 ##### Agreement

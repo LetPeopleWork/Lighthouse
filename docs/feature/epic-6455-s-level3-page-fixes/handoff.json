@@ -408,7 +408,7 @@
 "C": 1,
 "D": 4,
 "E": 4,
-"F": 386,
+"F": 391,
 "K": 4,
 "L": 5,
 "N": 4,
@@ -1101,7 +1101,7 @@
 "decision": "Migrated",
 "kind": "test",
 "locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/PortfolioSizeNote.test.tsx:32",
-"reason": "F236"
+"reason": "F387"
 },
 {
 "decision": "Migrated",
@@ -1113,13 +1113,13 @@
 "decision": "Migrated",
 "kind": "test",
 "locator": "Lighthouse.Frontend/src/components/TerminologyConfiguration.test.tsx:42",
-"reason": "F238"
+"reason": "F388"
 },
 {
 "decision": "Migrated",
 "kind": "test",
 "locator": "Lighthouse.Frontend/src/hooks/useLicenseRestrictions.test.ts:37",
-"reason": "F238"
+"reason": "F388"
 },
 {
 "decision": "UnchangedCompatible",
@@ -1155,7 +1155,7 @@
 "decision": "Changed",
 "kind": "adapter",
 "locator": "Lighthouse.Frontend/src/services/Api/PortfolioService.ts:51",
-"reason": "F244"
+"reason": "F389"
 },
 {
 "decision": "Changed",
@@ -1168,6 +1168,18 @@
 "kind": "component",
 "locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx:187",
 "reason": "F246"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/services/Api/PortfolioService.test.ts:39",
+"reason": "F390"
+},
+{
+"decision": "Migrated",
+"kind": "test-support",
+"locator": "Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts:332",
+"reason": "F391"
 }
 ],
 "laws": [
@@ -2034,16 +2046,13 @@
 "F233": "Replaced by UnitService.getUnitSize; its one caller moves",
 "F234": "PortfolioSizeNote renamed in its own refactor commit (DL14); same component, keeps its warning on every level",
 "F235": "Renders the note with the level",
-"F236": "Renamed with the component; fakes getUnitSize",
 "F237": "Fakes getUnitSize with the level",
-"F238": "Drops the getSize stub of PortfolioService",
 "F239": "Uses FeatureCountOf directly, untouched",
 "F24": "IPortfolioRepository.FeatureCountOf (size)",
 "F240": "New size route on the level address",
 "F241": "Size takes a UnitId",
 "F242": "Legacy route passes UnitId.ForPortfolio",
 "F243": "getUnitSize added",
-"F244": "getSize removed",
 "F245": "Renamed note reading the level route",
 "F246": "Passes the level to the note",
 "F247": "New level route answering the existing PortfolioSizeDto",
@@ -2188,7 +2197,12 @@
 "F384": "The service asks the size on the level address of the unit and returns the answer as given",
 "F385": "The settings page reaches the level-aware size answer",
 "F386": "the service asks the legacy portfolio size address",
+"F387": "Renamed with the component to UnitSizeNote.test.tsx in the prefactoring commit, and fakes UnitService.getUnitSize instead of PortfolioService.getSize",
+"F388": "Drops the PortfolioService.getSize stub; getSize is removed from IPortfolioService",
+"F389": "getSize removed from IPortfolioService and PortfolioService; its one caller, the size note, reads UnitService.getUnitSize. The backend legacy route /portfolios/{id}/size stays for outside clients",
 "F39": "Only items right above the Teams hold Team work and a size",
+"F390": "Its getSize case is removed with the method; the level size route is pinned in UnitService.test.ts",
+"F391": "createMockPortfolioService drops getSize; the unit service mock gains getUnitSize",
 "F4": "The size check in a unit's settings works on every level above the Teams; a unit that exists never shows a size-check failure",
 "F40": "A unit holds items of its own level only",
 "F41": "Upper item answers its own Team work (the current defect)",
