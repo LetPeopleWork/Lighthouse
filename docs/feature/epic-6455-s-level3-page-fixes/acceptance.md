@@ -507,6 +507,135 @@ An endpoint using a Forecasting application type instead of the Contracts reader
 ###### Obligations
 
 
+### S4
+
+##### Covers
+
+P4
+
+```text
+Open the settings of a unit on the level right above the Teams
+```
+
+```text
+Default size, Ownership, Estimation and Dependencies sections are all shown
+```
+
+```text
+The person sees all four sections on a level-2 unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/ProjectSettings\/ModifyUpperUnitSettings\.levelSections\.test\.tsx
+
+shows Default size\, Ownership\, Estimation and Dependencies on the level right above the Teams
+
+```text
+The four sections are hidden on level 2 as well, or only some of them show
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Open the settings of a unit on level 3 and on level 4
+```
+
+```text
+None of the four sections shows; name field, cycle times and flow metrics stay
+```
+
+```text
+The person sees today page without those four sections
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/ProjectSettings\/ModifyUpperUnitSettings\.levelSections\.test\.tsx
+
+shows none of those four sections on \%s and keeps the rest of the page
+
+```text
+Only some of the four are hidden, or other sections are hidden with them
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P4
+
+```text
+Change a level 3 unit whose stored default size values would fail the checks
+```
+
+```text
+The change is saved and no blocking warning appears
+```
+
+```text
+The person edits on a level-3 unit are not held back by a hidden section
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/ProjectSettings\/ModifyUpperUnitSettings\.levelSections\.test\.tsx
+
+saves a level 3 unit whose stored size values would fail the Default size checks
+
+```text
+Sections are hidden but their checks still block the save, or the checks are dropped on every level
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+Change a level 2 unit whose default size value is missing
+```
+
+```text
+The save is held back and a blocking warning shows
+```
+
+```text
+The person is told what blocks the save on level 2
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/ProjectSettings\/ModifyUpperUnitSettings\.levelSections\.test\.tsx
+
+still holds back the save of a level\-2 unit whose size values fail the checks
+
+```text
+The size checks are removed on every level
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

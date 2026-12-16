@@ -280,6 +280,71 @@
 "stimulus": "F347",
 "user_result": "F349"
 }
+],
+"S4": [
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F206"
+],
+"still_passes_if": "F358",
+"test": "shows Default size, Ownership, Estimation and Dependencies on the level right above the Teams",
+"test_path": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.levelSections.test.tsx"
+},
+"expected": "F356",
+"stimulus": "F355",
+"user_result": "F357"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F207",
+"L4/F208"
+],
+"still_passes_if": "F362",
+"test": "shows none of those four sections on %s and keeps the rest of the page",
+"test_path": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.levelSections.test.tsx"
+},
+"expected": "F360",
+"stimulus": "F359",
+"user_result": "F361"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F366",
+"test": "saves a level 3 unit whose stored size values would fail the Default size checks",
+"test_path": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.levelSections.test.tsx"
+},
+"expected": "F364",
+"stimulus": "F363",
+"user_result": "F365"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F370",
+"test": "still holds back the save of a level-2 unit whose size values fail the checks",
+"test_path": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.levelSections.test.tsx"
+},
+"expected": "F368",
+"stimulus": "F367",
+"user_result": "F369"
+}
 ]
 },
 "counters": {
@@ -287,7 +352,7 @@
 "C": 1,
 "D": 4,
 "E": 4,
-"F": 354,
+"F": 370,
 "K": 4,
 "L": 5,
 "N": 4,
@@ -2032,8 +2097,24 @@
 "F352": "Its portfolio variant could not name a level; replaced by an upper variant with a required level: number, so a level-less upper list does not compile. Plain number, not the UpperUnitLevel brand: the brand forces casts on every caller and on literal levels in the oracle, and Biome (Sonar S6564) refuses a bare number alias",
 "F353": "An upper owner without a level does not compile; a wrong level number is answered 404 by the backend",
 "F354": "unitLevel became required on the upper list, and the cached feature-list key now carries the level ([\"feature-list\",\"upper\",level,id])",
+"F355": "Open the settings of a unit on the level right above the Teams",
+"F356": "Default size, Ownership, Estimation and Dependencies sections are all shown",
+"F357": "The person sees all four sections on a level-2 unit",
+"F358": "The four sections are hidden on level 2 as well, or only some of them show",
+"F359": "Open the settings of a unit on level 3 and on level 4",
 "F36": "An upper item says it has no children only when no item is below it",
+"F360": "None of the four sections shows; name field, cycle times and flow metrics stay",
+"F361": "The person sees today page without those four sections",
+"F362": "Only some of the four are hidden, or other sections are hidden with them",
+"F363": "Change a level 3 unit whose stored default size values would fail the checks",
+"F364": "The change is saved and no blocking warning appears",
+"F365": "The person edits on a level-3 unit are not held back by a hidden section",
+"F366": "Sections are hidden but their checks still block the save, or the checks are dropped on every level",
+"F367": "Change a level 2 unit whose default size value is missing",
+"F368": "The save is held back and a blocking warning shows",
+"F369": "The person is told what blocks the save on level 2",
 "F37": "A unit's Teams are the union of its items' Teams",
+"F370": "The size checks are removed on every level",
 "F38": "Items sit on levels 2 to 4 and a parent link is kept only when the parent is one level up",
 "F39": "Only items right above the Teams hold Team work and a size",
 "F4": "The size check in a unit's settings works on every level above the Teams; a unit that exists never shows a size-check failure",

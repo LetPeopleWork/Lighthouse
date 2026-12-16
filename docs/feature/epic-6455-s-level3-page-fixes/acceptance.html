@@ -597,6 +597,119 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Open the settings of a unit on the level right above the Teams
+</code></pre>
+
+<pre><code>Default size, Ownership, Estimation and Dependencies sections are all shown
+</code></pre>
+
+<pre><code>The person sees all four sections on a level-2 unit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.levelSections.test.tsx</p>
+
+<p>shows Default size, Ownership, Estimation and Dependencies on the level right above the Teams</p>
+
+<pre><code>The four sections are hidden on level 2 as well, or only some of them show
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Open the settings of a unit on level 3 and on level 4
+</code></pre>
+
+<pre><code>None of the four sections shows; name field, cycle times and flow metrics stay
+</code></pre>
+
+<pre><code>The person sees today page without those four sections
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.levelSections.test.tsx</p>
+
+<p>shows none of those four sections on %s and keeps the rest of the page</p>
+
+<pre><code>Only some of the four are hidden, or other sections are hidden with them
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Change a level 3 unit whose stored default size values would fail the checks
+</code></pre>
+
+<pre><code>The change is saved and no blocking warning appears
+</code></pre>
+
+<pre><code>The person edits on a level-3 unit are not held back by a hidden section
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.levelSections.test.tsx</p>
+
+<p>saves a level 3 unit whose stored size values would fail the Default size checks</p>
+
+<pre><code>Sections are hidden but their checks still block the save, or the checks are dropped on every level
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Change a level 2 unit whose default size value is missing
+</code></pre>
+
+<pre><code>The save is held back and a blocking warning shows
+</code></pre>
+
+<pre><code>The person is told what blocks the save on level 2
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.levelSections.test.tsx</p>
+
+<p>still holds back the save of a level-2 unit whose size values fail the checks</p>
+
+<pre><code>The size checks are removed on every level
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
