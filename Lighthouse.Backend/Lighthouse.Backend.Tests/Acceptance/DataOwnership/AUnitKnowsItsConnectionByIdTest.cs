@@ -665,7 +665,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
         private async Task<List<WorkItemDto>> WhenTheChildItemsAreOpened()
         {
             using var scope = harness.NewScope();
-            var controller = ActivatorUtilities.CreateInstance<FeaturesController>(scope.ServiceProvider, AFeatureRepositoryHolding(new Feature { Id = 1, ReferenceId = "FTR-1", Name = "Checkout revamp" }));
+            var controller = ActivatorUtilities.CreateInstance<FeaturesController>(
+                scope.ServiceProvider,
+                AFeatureRepositoryHolding(new Feature { Id = 1, ReferenceId = "FTR-1", Name = "Checkout revamp" }),
+                UpperItemReaders.Of(scope.ServiceProvider),
+                scope.ServiceProvider.GetService<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>() ?? Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>());
 
             reads.StartAfresh();
             List<WorkItemDto> rows = [.. Shown(await controller.GetFeatureWorkItems(1))];

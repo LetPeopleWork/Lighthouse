@@ -31,8 +31,14 @@ namespace Lighthouse.Backend.Tests.API
     {
         private readonly List<Feature> arrangedFeatures = [];
 
+        // Each arranged Feature gets an id of its own, as a stored one has, so the walk below items reads each once.
         private void Hold(Portfolio portfolio, Feature feature)
         {
+            if (feature.Id == 0)
+            {
+                feature.Id = arrangedFeatures.Count + 1000;
+            }
+
             feature.IsHeldBy(portfolio);
             arrangedFeatures.Add(feature);
         }

@@ -60,11 +60,10 @@ namespace Lighthouse.Backend.API
                 .ConfigureAwait(false);
             var readableUpperUnitIdSet = (readableUpperUnitIds ?? upperUnitIds).ToHashSet();
             var featuresByUpperUnit = featureListReader.FeaturesOfUpperUnits([.. allUpperUnits.Select(p => p.Id)]);
-            var leafUnitsByUpperUnit = new Dictionary<int, IReadOnlyCollection<int>>();
-            foreach (var (upperUnitId, features) in featuresByUpperUnit)
-            {
-                leafUnitsByUpperUnit[upperUnitId] = await upperItemOutlooks.LeafUnitsWorkingOn([.. features.Select(feature => feature.Id)]);
-            }
+            var leafUnitsByItem = await upperItemOutlooks.LeafUnitsWorkingOnEach([.. featuresByUpperUnit.Values.SelectMany(features => features).Select(feature => feature.Id).Distinct()]);
+            var leafUnitsByUpperUnit = featuresByUpperUnit.ToDictionary(
+                held => held.Key,
+                held => (IReadOnlyCollection<int>)[.. held.Value.SelectMany(feature => leafUnitsByItem.GetValueOrDefault(feature.Id) ?? []).Distinct()]);
 
             var leafUnitIds = leafUnitsByUpperUnit.Values.SelectMany(ids => ids).Distinct().ToArray();
             var unitNames = unitReader.NamesOf(leafUnitIds);

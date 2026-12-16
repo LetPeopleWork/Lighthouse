@@ -41,8 +41,8 @@ namespace Lighthouse.Backend.API
         private readonly IItemForecastReader itemForecasts;
         private readonly IUnitReader unitReader;
         private readonly IConnectionReader connectionReader;
-        private readonly IUpperItemOutlookReader? upperItemOutlooks;
-        private readonly IOrganisationStructureQuery? structureQuery;
+        private readonly IUpperItemOutlookReader upperItemOutlooks;
+        private readonly IOrganisationStructureQuery structureQuery;
 
 #pragma warning disable S107 // Every parameter is a distinct port this controller drives; bundling them into a parameter object would only hide the arity, not the coupling.
         public FeaturesController(
@@ -60,8 +60,8 @@ namespace Lighthouse.Backend.API
             IItemForecastReader itemForecasts,
             IUnitReader unitReader,
             IConnectionReader connectionReader,
-            IUpperItemOutlookReader? upperItemOutlooks = null,
-            IOrganisationStructureQuery? structureQuery = null)
+            IUpperItemOutlookReader upperItemOutlooks,
+            IOrganisationStructureQuery structureQuery)
 #pragma warning restore S107
         {
             this.unitReader = unitReader;

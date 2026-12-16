@@ -37,14 +37,19 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
         }
 
         public async Task<IReadOnlyCollection<int>> LeafUnitsWorkingOn(IReadOnlyCollection<int> itemIds)
+            => [.. (await LeafUnitsWorkingOnEach(itemIds)).Values.SelectMany(leafUnitIds => leafUnitIds).Distinct()];
+
+        public async Task<IReadOnlyDictionary<int, IReadOnlyCollection<int>>> LeafUnitsWorkingOnEach(IReadOnlyCollection<int> itemIds)
         {
             var items = await featureWork.FeaturesWithTheirWork(itemIds);
             var structure = await StructureRead.Of(structureQuery, CancellationToken.None);
-            var upper = items.Where(item => item.IsAboveTheItemsOfLeafUnits(structure.IsRightAboveTheLeaf)).ToList();
+            var upper = items.Where(item => item.IsAboveTheItemsOfLeafUnits(structure.IsRightAboveTheLeaf)).ToHashSet();
 
-            var below = await BelowThe(upper, structure);
+            var below = await BelowThe([.. upper], structure);
 
-            return Feature.LeafUnitIdsOf([.. items.Except(upper), .. below.RightAboveTheTeams.Values]);
+            return items.ToDictionary(
+                item => item.Id,
+                item => Feature.LeafUnitIdsOf(upper.Contains(item) ? below.RightAboveTheTeamsUnder(item.Id) : [item]));
         }
 
         private async Task<ItemsBelow> BelowThe(IReadOnlyList<Feature> roots, StructureRead structure)
