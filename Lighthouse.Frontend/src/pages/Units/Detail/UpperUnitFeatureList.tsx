@@ -29,15 +29,19 @@ const NO_FEATURES: IFeature[] = [];
 
 interface UpperUnitFeatureListProps {
 	upperUnit: IUpperUnit;
-	/** The level the unit sits on, whose words the notes use; without it they use the Feature and Portfolio terms. */
-	unitLevel?: number;
+	/** The level the unit sits on: its list is asked for at that level and the notes use that level's words. */
+	unitLevel: number;
 }
 
 const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 	upperUnit,
 	unitLevel,
 }) => {
-	const featureList = useFeatureList({ kind: "upper", id: upperUnit.id });
+	const featureList = useFeatureList({
+		kind: "upper",
+		level: unitLevel,
+		id: upperUnit.id,
+	});
 	const features = featureList.data?.features ?? NO_FEATURES;
 	const { parentsByReferenceId } = featureList;
 

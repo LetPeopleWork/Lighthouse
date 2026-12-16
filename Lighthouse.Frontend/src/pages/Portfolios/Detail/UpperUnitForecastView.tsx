@@ -5,7 +5,7 @@ import UpperUnitFeatureList from "../../Units/Detail/UpperUnitFeatureList";
 
 interface UpperUnitForecastViewProps {
 	upperUnit: IUpperUnit;
-	unitLevel?: number;
+	unitLevel: number;
 }
 
 const UpperUnitForecastView: React.FC<UpperUnitForecastViewProps> = ({

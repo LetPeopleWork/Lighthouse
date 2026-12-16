@@ -30,6 +30,7 @@ const CHECKOUT_REDESIGN = /Checkout redesign/;
 const theListKeyOf = (portfolioId: number) => [
 	"feature-list",
 	"upper",
+	2,
 	portfolioId,
 ];
 
@@ -49,7 +50,7 @@ describe("Story 6408 (slice 04): Martin opens Northwind Platform's Features and 
 		const teamMetricsService = aTeamMetricsService();
 
 		await renderAFeatureList(
-			<UpperUnitFeatureList upperUnit={NorthwindPlatform} />,
+			<UpperUnitFeatureList upperUnit={NorthwindPlatform} unitLevel={2} />,
 			{ featureService, teamMetricsService },
 		);
 
@@ -57,6 +58,7 @@ describe("Story 6408 (slice 04): Martin opens Northwind Platform's Features and 
 		expect(featureService.getFeatureList).toHaveBeenCalledTimes(1);
 		expect(featureService.getFeatureList).toHaveBeenCalledWith({
 			kind: "upper",
+			level: 2,
 			id: NorthwindPlatform.id,
 		});
 		expect(featureService.getFeaturesByIds).not.toHaveBeenCalled();
@@ -67,7 +69,7 @@ describe("Story 6408 (slice 04): Martin opens Northwind Platform's Features and 
 	it("while the first answer is on its way the list shows a spinner and no rows, and once it lands it says it is ready", async () => {
 		const answer = deferred<IFeatureList>();
 		const { container } = await renderAFeatureList(
-			<UpperUnitFeatureList upperUnit={NorthwindPlatform} />,
+			<UpperUnitFeatureList upperUnit={NorthwindPlatform} unitLevel={2} />,
 			{ featureService: aFeatureServiceAnswering(answer.promise) },
 		);
 
@@ -86,7 +88,7 @@ describe("Story 6408 (slice 04): Martin opens Northwind Platform's Features and 
 
 	it("a row's parent is named from the same answer", async () => {
 		await renderAFeatureList(
-			<UpperUnitFeatureList upperUnit={NorthwindPlatform} />,
+			<UpperUnitFeatureList upperUnit={NorthwindPlatform} unitLevel={2} />,
 			{
 				featureService: aFeatureServiceAnswering(
 					Promise.resolve(NorthwindPlatformsList),
@@ -100,7 +102,7 @@ describe("Story 6408 (slice 04): Martin opens Northwind Platform's Features and 
 
 	it("a row shows the Teams working on it, from the same answer", async () => {
 		await renderAFeatureList(
-			<UpperUnitFeatureList upperUnit={NorthwindPlatform} />,
+			<UpperUnitFeatureList upperUnit={NorthwindPlatform} unitLevel={2} />,
 			{
 				featureService: aFeatureServiceAnswering(
 					Promise.resolve(NorthwindPlatformsList),
@@ -126,7 +128,7 @@ describe("Story 6408 (slice 04): Martin opens Northwind Platform's Features and 
 describe("Story 6408 (slice 04): the list says when it cannot show Features", () => {
 	it("when the list cannot be loaded it says so and offers to try again", async () => {
 		const { container } = await renderAFeatureList(
-			<UpperUnitFeatureList upperUnit={NorthwindPlatform} />,
+			<UpperUnitFeatureList upperUnit={NorthwindPlatform} unitLevel={2} />,
 			{ featureService: aFeatureServiceAnswering(aDroppedConnection()) },
 		);
 
@@ -141,7 +143,7 @@ describe("Story 6408 (slice 04): the list says when it cannot show Features", ()
 			Promise.resolve(NorthwindPlatformsList),
 		);
 		const { container } = await renderAFeatureList(
-			<UpperUnitFeatureList upperUnit={NorthwindPlatform} />,
+			<UpperUnitFeatureList upperUnit={NorthwindPlatform} unitLevel={2} />,
 			{ featureService },
 		);
 
@@ -154,7 +156,7 @@ describe("Story 6408 (slice 04): the list says when it cannot show Features", ()
 
 	it("a Portfolio with no Features yet says so, as an answer that has arrived", async () => {
 		const { container } = await renderAFeatureList(
-			<UpperUnitFeatureList upperUnit={NorthwindMobile} />,
+			<UpperUnitFeatureList upperUnit={NorthwindMobile} unitLevel={2} />,
 			{ featureService: aFeatureServiceAnswering(Promise.resolve(aList([]))) },
 		);
 
@@ -174,7 +176,7 @@ describe("Story 6408 (slice 04): the list says when it cannot show Features", ()
 		);
 
 		await renderAFeatureList(
-			<UpperUnitFeatureList upperUnit={NorthwindPlatform} />,
+			<UpperUnitFeatureList upperUnit={NorthwindPlatform} unitLevel={2} />,
 			{
 				featureService: aFeatureServiceAnswering(
 					Promise.resolve(everyFeatureDone),
@@ -191,7 +193,7 @@ describe("Story 6408 (slice 04): the list says when it cannot show Features", ()
 
 	it("every message uses the instance's own words for Features and Portfolios", async () => {
 		await renderAFeatureList(
-			<UpperUnitFeatureList upperUnit={NorthwindMobile} />,
+			<UpperUnitFeatureList upperUnit={NorthwindMobile} unitLevel={2} />,
 			{
 				featureService: aFeatureServiceAnswering(Promise.resolve(aList([]))),
 				terms: RenamedTerms,
@@ -205,7 +207,7 @@ describe("Story 6408 (slice 04): the list says when it cannot show Features", ()
 
 	it("the could-not-load message uses the instance's own word for Features", async () => {
 		await renderAFeatureList(
-			<UpperUnitFeatureList upperUnit={NorthwindPlatform} />,
+			<UpperUnitFeatureList upperUnit={NorthwindPlatform} unitLevel={2} />,
 			{
 				featureService: aFeatureServiceAnswering(aDroppedConnection()),
 				terms: RenamedTerms,
@@ -222,7 +224,7 @@ describe("Story 6408 (slice 04): after an update the list refreshes without hidi
 	it("while a refresh is on its way the rows stay, dimmed and out of the pointer's reach, and the list says it is loading", async () => {
 		const refresh = deferred<IFeatureList>();
 		const { container, queryClient } = await renderAFeatureList(
-			<UpperUnitFeatureList upperUnit={NorthwindPlatform} />,
+			<UpperUnitFeatureList upperUnit={NorthwindPlatform} unitLevel={2} />,
 			{
 				featureService: aFeatureServiceAnswering(
 					Promise.resolve(NorthwindPlatformsList),
@@ -257,7 +259,7 @@ describe("Story 6408 (slice 04): after an update the list refreshes without hidi
 
 	it("a refresh that fails takes the could-not-load look rather than showing the old rows as current", async () => {
 		const { container, queryClient } = await renderAFeatureList(
-			<UpperUnitFeatureList upperUnit={NorthwindPlatform} />,
+			<UpperUnitFeatureList upperUnit={NorthwindPlatform} unitLevel={2} />,
 			{
 				featureService: aFeatureServiceAnswering(
 					Promise.resolve(NorthwindPlatformsList),
@@ -284,7 +286,7 @@ describe("Story 6408 (slice 04): after an update the list refreshes without hidi
 		const platformsAnswer = deferred<IFeatureList>();
 		const mobilesAnswer = deferred<IFeatureList>();
 		const { rerender } = await renderAFeatureList(
-			<UpperUnitFeatureList upperUnit={NorthwindPlatform} />,
+			<UpperUnitFeatureList upperUnit={NorthwindPlatform} unitLevel={2} />,
 			{
 				featureService: aFeatureServiceAnswering(
 					platformsAnswer.promise,
@@ -293,7 +295,9 @@ describe("Story 6408 (slice 04): after an update the list refreshes without hidi
 			},
 		);
 
-		rerender(<UpperUnitFeatureList upperUnit={NorthwindMobile} />);
+		rerender(
+			<UpperUnitFeatureList upperUnit={NorthwindMobile} unitLevel={2} />,
+		);
 		await act(async () => mobilesAnswer.resolve(aList([])));
 		await act(async () => platformsAnswer.resolve(NorthwindPlatformsList));
 

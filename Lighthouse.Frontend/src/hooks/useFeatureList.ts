@@ -7,9 +7,11 @@ import type { ParentWorkItem } from "./useParentWorkItems";
 
 export type FeatureListLook = "loading" | "ready" | "error";
 
-/** Keyed by owner, so an answer for an owner the reader has left lands under its own key and is never read. */
+/** Keyed by owner and, for an upper unit, its level, so a unit on another level with the same number never shares an answer and one the reader has left lands under its own key. */
 export const featureListKey = (owner: FeatureListOwner) =>
-	["feature-list", owner.kind, owner.id] as const;
+	owner.kind === "upper"
+		? (["feature-list", owner.kind, owner.level, owner.id] as const)
+		: (["feature-list", owner.kind, owner.id] as const);
 
 /** Everything one Features tab shows, read once. */
 export const useFeatureList = (owner: FeatureListOwner) => {
@@ -49,13 +51,11 @@ const lookOf = (isError: boolean, isLoading: boolean): FeatureListLook => {
  */
 export const useRefreshFeatureList = (owner: FeatureListOwner) => {
 	const queryClient = useContext(QueryClientContext);
-	const { kind, id } = owner;
+	const keyText = JSON.stringify(featureListKey(owner));
 
 	return useCallback(() => {
 		fireAndForget(
-			queryClient?.invalidateQueries({
-				queryKey: featureListKey({ kind, id }),
-			}),
+			queryClient?.invalidateQueries({ queryKey: JSON.parse(keyText) }),
 		);
-	}, [queryClient, kind, id]);
+	}, [queryClient, keyText]);
 };

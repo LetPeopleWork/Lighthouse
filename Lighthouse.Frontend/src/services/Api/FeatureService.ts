@@ -65,10 +65,11 @@ export class FeatureService extends BaseApiService implements IFeatureService {
 
 	getFeatureList(owner: FeatureListOwner): Promise<IFeatureList> {
 		return this.withErrorHandling(async () => {
-			const collection = owner.kind === "upper" ? "portfolios" : "teams";
-			const response = await this.apiService.get<unknown>(
-				`/${collection}/${owner.id}/feature-list`,
-			);
+			const address =
+				owner.kind === "upper"
+					? `/levels/${owner.level}/units/${owner.id}/items`
+					: `/teams/${owner.id}/feature-list`;
+			const response = await this.apiService.get<unknown>(address);
 
 			const answer = BaseApiService.parse(FeatureListSchema, response.data);
 

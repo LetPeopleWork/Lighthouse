@@ -19,7 +19,7 @@ beforeEach(() => {
 describe("The count of items without a parent on an upper unit's page", () => {
 	it("shows the count the list came with, in the tenant's word for the items", async () => {
 		await renderAFeatureList(
-			<UpperUnitFeatureList upperUnit={NorthwindPlatform} />,
+			<UpperUnitFeatureList upperUnit={NorthwindPlatform} unitLevel={2} />,
 			{
 				featureService: aFeatureServiceAnswering(
 					Promise.resolve({
@@ -44,7 +44,7 @@ describe("The count of items without a parent on an upper unit's page", () => {
 			}),
 		);
 		await renderAFeatureList(
-			<UpperUnitFeatureList upperUnit={NorthwindPlatform} />,
+			<UpperUnitFeatureList upperUnit={NorthwindPlatform} unitLevel={2} />,
 			{ featureService },
 		);
 

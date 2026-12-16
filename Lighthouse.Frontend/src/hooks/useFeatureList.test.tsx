@@ -18,7 +18,11 @@ import { deferred } from "../tests/HeldMetricsService";
 import { createMockApiServiceContext } from "../tests/MockApiServiceProvider";
 import { featureListKey, useFeatureList } from "./useFeatureList";
 
-const portfolio = (id: number): FeatureListOwner => ({ kind: "upper", id });
+const portfolio = (id: number): FeatureListOwner => ({
+	kind: "upper",
+	level: 2,
+	id,
+});
 
 const renderTheHook = (
 	featureService: ReturnType<typeof aFeatureServiceAnswering>,

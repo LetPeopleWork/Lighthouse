@@ -1079,7 +1079,7 @@ describe("PortfolioDetail - RBAC Access Tab and Write Controls Visibility", () =
 				});
 
 				expect(invalidate).toHaveBeenCalledWith({
-					queryKey: ["feature-list", "upper", 2],
+					queryKey: ["feature-list", "upper", 2, 2],
 				});
 			},
 		);

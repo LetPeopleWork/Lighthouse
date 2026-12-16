@@ -73,7 +73,7 @@ const hoverTheCannotForecastOf = async (row: HTMLElement) => {
 describe("An item above the Teams shows how many items below it are done", () => {
 	it("shows the done and the total of the items one level below, and a dash when it has none", async () => {
 		await renderAFeatureList(
-			<UpperUnitFeatureList upperUnit={NorthwindPlatform} />,
+			<UpperUnitFeatureList upperUnit={NorthwindPlatform} unitLevel={2} />,
 			{
 				featureService: aFeatureServiceAnswering(
 					Promise.resolve(
@@ -105,7 +105,7 @@ describe("An item above the Teams shows how many items below it are done", () =>
 describe("An item above the Teams without a date says why in the instance's words", () => {
 	it("shows Cannot forecast with every reason grouped in the tooltip", async () => {
 		await renderAFeatureList(
-			<UpperUnitFeatureList upperUnit={NorthwindPlatform} />,
+			<UpperUnitFeatureList upperUnit={NorthwindPlatform} unitLevel={2} />,
 			{
 				terms: TermsOfTheTenant,
 				featureService: aFeatureServiceAnswering(
@@ -139,7 +139,7 @@ describe("An item above the Teams without a date says why in the instance's word
 
 	it("shows Cannot forecast for an item whose only reason is that it has no items below it", async () => {
 		await renderAFeatureList(
-			<UpperUnitFeatureList upperUnit={NorthwindPlatform} />,
+			<UpperUnitFeatureList upperUnit={NorthwindPlatform} unitLevel={2} />,
 			{
 				terms: TermsOfTheTenant,
 				featureService: aFeatureServiceAnswering(
@@ -179,7 +179,7 @@ describe("An item above the Teams with a date shows it instead of a reason", () 
 			},
 		);
 		await renderAFeatureList(
-			<UpperUnitFeatureList upperUnit={NorthwindPlatform} />,
+			<UpperUnitFeatureList upperUnit={NorthwindPlatform} unitLevel={2} />,
 			{
 				featureService: aFeatureServiceAnswering(
 					Promise.resolve(

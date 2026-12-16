@@ -97,7 +97,7 @@ describe("UpperUnitForecastView component", () => {
 	it("renders all components correctly", () => {
 		render(
 			<MemoryRouter>
-				<UpperUnitForecastView upperUnit={mockPortfolio} />
+				<UpperUnitForecastView upperUnit={mockPortfolio} unitLevel={2} />
 			</MemoryRouter>,
 		);
 
