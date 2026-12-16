@@ -86,6 +86,166 @@
 "stimulus": "F288",
 "user_result": "F290"
 }
+],
+"S3": [
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F299",
+"test": "A_Program_names_the_Teams_working_on_the_Epics_below_its_Changes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemTeamsAndSizeTest.cs"
+},
+"expected": "F297",
+"stimulus": "F296",
+"user_result": "F298"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F303",
+"test": "The_settings_of_a_Program_name_the_Teams_working_on_the_Epics_below_its_Changes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemTeamsAndSizeTest.cs"
+},
+"expected": "F301",
+"stimulus": "F300",
+"user_result": "F302"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3"
+],
+"still_passes_if": "F307",
+"test": "A_Change_shows_the_size_of_the_Epics_below_it_and_that_it_has_children",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemTeamsAndSizeTest.cs"
+},
+"expected": "F305",
+"stimulus": "F304",
+"user_result": "F306"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F163"
+],
+"still_passes_if": "F311",
+"test": "A_Change_with_nothing_below_it_shows_size_0_and_that_it_has_no_children_yet",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemTeamsAndSizeTest.cs"
+},
+"expected": "F309",
+"stimulus": "F308",
+"user_result": "F310"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F164"
+],
+"still_passes_if": "F315",
+"test": "A_Value_Stream_two_levels_above_the_Epics_finds_the_same_Teams_and_size",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemTeamsAndSizeTest.cs"
+},
+"expected": "F313",
+"stimulus": "F312",
+"user_result": "F314"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3"
+],
+"still_passes_if": "F319",
+"test": "The_Initiative_keeps_its_Teams_and_the_size_and_children_of_its_Epics",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemTeamsAndSizeTest.cs"
+},
+"expected": "F317",
+"stimulus": "F316",
+"user_result": "F318"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F323",
+"test": "A_Team_the_reader_may_not_read_is_not_named_on_the_Program",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemTeamsAndSizeTest.cs"
+},
+"expected": "F321",
+"stimulus": "F320",
+"user_result": "F322"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2",
+"L3",
+"L2/F163",
+"L2/F164",
+"L2/F165",
+"L3/F163"
+],
+"still_passes_if": "F327",
+"test": "Every_unit_and_item_on_any_level_finds_its_Teams_size_and_children_through_the_items_below",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemTeamsAndSizeTest.cs"
+},
+"expected": "F325",
+"stimulus": "F324",
+"user_result": "F326"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F331",
+"test": "TheForecastingAdapters_AreReachedFromOutsideOnlyByTheCompositionRoot",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F329",
+"stimulus": "F328",
+"user_result": "F330"
+}
 ]
 },
 "counters": {
@@ -93,7 +253,7 @@
 "C": 1,
 "D": 4,
 "E": 4,
-"F": 295,
+"F": 331,
 "K": 4,
 "L": 5,
 "N": 4,
@@ -1736,11 +1896,47 @@
 "F293": "The level-2 unit shows its items and both notes; right after the move none of its items stay shown, and the level-3 unit then shows its own items",
 "F294": "A unit on another level with the same number never shows another unit's items, and a level-2 unit keeps its notes",
 "F295": "The list is kept under the unit number alone, so the first answer stays shown as the second's, or the level-2 notes are dropped",
+"F296": "A Program holds a Change whose two Epics are held by an Initiative and worked on by Atlas with 3 Work Items and Borealis with 2; the Program is opened",
+"F297": "The Program names Atlas and Borealis as its Teams",
+"F298": "The Program page names the Teams working beneath it instead of 0 Teams",
+"F299": "Teams taken only from the Epics directly below, so a unit two levels above them still finds none; the Value Stream and generated-tree tests catch that",
 "F3": "A unit on any level above the Teams lists its items on its items tab, with both notes (items another unit holds, items without a parent), instead of failing to load",
 "F30": "Upper item with items below it on any depth",
+"F300": "The settings of the same Program are opened",
+"F301": "The settings name Atlas and Borealis as the Program's Teams",
+"F302": "The Program's settings show the Teams working beneath it",
+"F303": "Settings answering the Teams from a second walk that disagrees with the page only on deeper trees; only the page side is checked by the generated trees",
+"F304": "The items of the same Program are listed",
+"F305": "The Change Portal shows size 5 and that it has children",
+"F306": "The Change shows the size of the Epics below it instead of size 0 and no children",
+"F307": "Size counted from Work Items of every Team under the Epics, including default-sized Epics counted by their default; the generated trees include default-sized Epics counting 0",
+"F308": "The items of the same Program are listed; the Change Archive has nothing below it",
+"F309": "Archive shows size 0 and that it has no children yet",
 "F31": "Upper item with no item below it: size 0, no children yet",
+"F310": "A Change with nothing below it still says it has no children yet",
+"F311": "No-children decided by size 0 instead of no item below, which this example cannot tell apart; the generated trees hold items below with no Work Items",
+"F312": "A Value Stream holds the Capability Customer, the parent of Portal; the Value Stream is opened and its items listed",
+"F313": "The Value Stream names Atlas and Borealis, and Customer shows size 5 and that it has children",
+"F314": "A unit two levels above the Epics finds the same Teams and size",
+"F315": "A walk that counts an Epic twice when it is reached by two paths; parents are one level up only, so no such path is built here",
+"F316": "The Initiative holding the two Epics is opened and its items listed",
+"F317": "The Initiative names Atlas and Borealis; Login shows size 3 and Search size 2, both with children",
+"F318": "The level right above the Teams shows its Teams and Epic sizes as before",
+"F319": "A default-sized Epic shown with its default instead of 0; none is in this example, the generated trees hold some",
 "F32": "An upper list or size read without a level",
+"F320": "The same Program is opened by a reader who may not read Borealis",
+"F321": "The Program names Atlas only",
+"F322": "A Team the reader may not read stays hidden on an upper unit, as before",
+"F323": "A hidden Team still counted elsewhere on the page, which this test does not look at",
+"F324": "Twelve seeded generated trees of up to 12 items on levels 2 to 4, each with an Initiative, a Program and a Value Stream, including a Program item with nothing below, a Value Stream item two levels above the Epics and an Epic held by no unit; every unit is opened and its items listed",
+"F325": "Each unit names the union of the Teams of the Epics below its items; each upper item shows the summed size of the distinct Epics below it and has no children only when nothing is below; Epics keep their own size and children",
+"F326": "Teams, sizes and children are right on every level, whatever the shape of the tree",
+"F327": "A walk that follows a parent two levels up; the generator keeps parents exactly one level up, as the tracker query admits",
+"F328": "The compiled product is read for every type outside Forecasting that reaches Forecasting's adapters or domain, including the upper-unit endpoints",
+"F329": "Only the composition root reaches Forecasting's adapters and only listed types its domain, so the upper-unit endpoints read Teams and size through Forecasting's published reader",
 "F33": "Item whose parent is not admitted by the unit below it",
+"F330": "None directly; it keeps the walk that finds Teams and size in one owner, so the page answers never disagree",
+"F331": "An endpoint reaching UpperItemOutlooks in Forecasting.Application directly instead of the Contracts reader, which the application rule admits for the API; the review must check the endpoints take IUpperItemOutlookReader",
 "F34": "An upper item's Teams are the Team work of the items right above the Teams below it",
 "F35": "An upper item's size is the sum of the sizes of the distinct items right above the Teams below it",
 "F36": "An upper item says it has no children only when no item is below it",

@@ -293,6 +293,256 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A Program holds a Change whose two Epics are held by an Initiative and worked on by Atlas with 3 Work Items and Borealis with 2; the Program is opened
+</code></pre>
+
+<pre><code>The Program names Atlas and Borealis as its Teams
+</code></pre>
+
+<pre><code>The Program page names the Teams working beneath it instead of 0 Teams
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemTeamsAndSizeTest.cs</p>
+
+<p>A_Program_names_the_Teams_working_on_the_Epics_below_its_Changes</p>
+
+<pre><code>Teams taken only from the Epics directly below, so a unit two levels above them still finds none; the Value Stream and generated-tree tests catch that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The settings of the same Program are opened
+</code></pre>
+
+<pre><code>The settings name Atlas and Borealis as the Program&#x27;s Teams
+</code></pre>
+
+<pre><code>The Program&#x27;s settings show the Teams working beneath it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemTeamsAndSizeTest.cs</p>
+
+<p>The_settings_of_a_Program_name_the_Teams_working_on_the_Epics_below_its_Changes</p>
+
+<pre><code>Settings answering the Teams from a second walk that disagrees with the page only on deeper trees; only the page side is checked by the generated trees
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The items of the same Program are listed
+</code></pre>
+
+<pre><code>The Change Portal shows size 5 and that it has children
+</code></pre>
+
+<pre><code>The Change shows the size of the Epics below it instead of size 0 and no children
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemTeamsAndSizeTest.cs</p>
+
+<p>A_Change_shows_the_size_of_the_Epics_below_it_and_that_it_has_children</p>
+
+<pre><code>Size counted from Work Items of every Team under the Epics, including default-sized Epics counted by their default; the generated trees include default-sized Epics counting 0
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The items of the same Program are listed; the Change Archive has nothing below it
+</code></pre>
+
+<pre><code>Archive shows size 0 and that it has no children yet
+</code></pre>
+
+<pre><code>A Change with nothing below it still says it has no children yet
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemTeamsAndSizeTest.cs</p>
+
+<p>A_Change_with_nothing_below_it_shows_size_0_and_that_it_has_no_children_yet</p>
+
+<pre><code>No-children decided by size 0 instead of no item below, which this example cannot tell apart; the generated trees hold items below with no Work Items
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A Value Stream holds the Capability Customer, the parent of Portal; the Value Stream is opened and its items listed
+</code></pre>
+
+<pre><code>The Value Stream names Atlas and Borealis, and Customer shows size 5 and that it has children
+</code></pre>
+
+<pre><code>A unit two levels above the Epics finds the same Teams and size
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemTeamsAndSizeTest.cs</p>
+
+<p>A_Value_Stream_two_levels_above_the_Epics_finds_the_same_Teams_and_size</p>
+
+<pre><code>A walk that counts an Epic twice when it is reached by two paths; parents are one level up only, so no such path is built here
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The Initiative holding the two Epics is opened and its items listed
+</code></pre>
+
+<pre><code>The Initiative names Atlas and Borealis; Login shows size 3 and Search size 2, both with children
+</code></pre>
+
+<pre><code>The level right above the Teams shows its Teams and Epic sizes as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemTeamsAndSizeTest.cs</p>
+
+<p>The_Initiative_keeps_its_Teams_and_the_size_and_children_of_its_Epics</p>
+
+<pre><code>A default-sized Epic shown with its default instead of 0; none is in this example, the generated trees hold some
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The same Program is opened by a reader who may not read Borealis
+</code></pre>
+
+<pre><code>The Program names Atlas only
+</code></pre>
+
+<pre><code>A Team the reader may not read stays hidden on an upper unit, as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemTeamsAndSizeTest.cs</p>
+
+<p>A_Team_the_reader_may_not_read_is_not_named_on_the_Program</p>
+
+<pre><code>A hidden Team still counted elsewhere on the page, which this test does not look at
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Twelve seeded generated trees of up to 12 items on levels 2 to 4, each with an Initiative, a Program and a Value Stream, including a Program item with nothing below, a Value Stream item two levels above the Epics and an Epic held by no unit; every unit is opened and its items listed
+</code></pre>
+
+<pre><code>Each unit names the union of the Teams of the Epics below its items; each upper item shows the summed size of the distinct Epics below it and has no children only when nothing is below; Epics keep their own size and children
+</code></pre>
+
+<pre><code>Teams, sizes and children are right on every level, whatever the shape of the tree
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemTeamsAndSizeTest.cs</p>
+
+<p>Every_unit_and_item_on_any_level_finds_its_Teams_size_and_children_through_the_items_below</p>
+
+<pre><code>A walk that follows a parent two levels up; the generator keeps parents exactly one level up, as the tracker query admits
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The compiled product is read for every type outside Forecasting that reaches Forecasting&#x27;s adapters or domain, including the upper-unit endpoints
+</code></pre>
+
+<pre><code>Only the composition root reaches Forecasting&#x27;s adapters and only listed types its domain, so the upper-unit endpoints read Teams and size through Forecasting&#x27;s published reader
+</code></pre>
+
+<pre><code>None directly; it keeps the walk that finds Teams and size in one owner, so the page answers never disagree
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs</p>
+
+<p>TheForecastingAdapters_AreReachedFromOutsideOnlyByTheCompositionRoot</p>
+
+<pre><code>An endpoint reaching UpperItemOutlooks in Forecasting.Application directly instead of the Contracts reader, which the application rule admits for the API; the review must check the endpoints take IUpperItemOutlookReader
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
