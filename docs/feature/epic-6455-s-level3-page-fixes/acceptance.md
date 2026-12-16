@@ -419,15 +419,77 @@ A walk that follows a parent two levels up; the generator keeps parents exactly 
 P3
 
 ```text
-The compiled product is read for every type outside Forecasting that reaches Forecasting's adapters or domain, including the upper-unit endpoints
+The units of the Programs level are listed, with the Program holding the Change whose Epics are worked on by Atlas and Borealis
 ```
 
 ```text
-Only the composition root reaches Forecasting's adapters and only listed types its domain, so the upper-unit endpoints read Teams and size through Forecasting's published reader
+The listed Program names Atlas and Borealis as its Teams
 ```
 
 ```text
-None directly; it keeps the walk that finds Teams and size in one owner, so the page answers never disagree
+The list of Programs shows each Program's Teams instead of 0 Teams
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UpperItemTeamsAndSizeTest\.cs
+
+The\_list\_of\_Programs\_names\_the\_Teams\_working\_on\_the\_Epics\_below\_each\_Program
+
+```text
+The list naming Teams through the items directly below only, so a Value Stream in its own list would still show none; only the Programs list is checked here
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+The details of the Change Portal are read, whose Epics below hold 3 and 2 Work Items
+```
+
+```text
+The details show size 5 and that it has children
+```
+
+```text
+The item details agree with the item's row on size and children
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UpperItemTeamsAndSizeTest\.cs
+
+The\_details\_of\_a\_Change\_show\_the\_size\_of\_the\_Epics\_below\_it\_and\_that\_it\_has\_children
+
+```text
+Details taking size from a second walk that counts an Epic reached twice; no such tree is built here
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+The compiled product is read for every type outside Forecasting that reaches a Forecasting adapter, including the upper-unit endpoints and their new reader wiring
+```
+
+```text
+Only the composition root reaches the Forecasting adapters; the endpoints use no Forecasting adapter type
+```
+
+```text
+None directly; the walk that finds Teams and size stays behind Forecasting's boundary
 ```
 
 ##### Disposition
@@ -439,7 +501,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastingModule
 TheForecastingAdapters\_AreReachedFromOutsideOnlyByTheCompositionRoot
 
 ```text
-An endpoint reaching UpperItemOutlooks in Forecasting.Application directly instead of the Contracts reader, which the application rule admits for the API; the review must check the endpoints take IUpperItemOutlookReader
+An endpoint using a Forecasting application type instead of the Contracts reader, which the API may legally do; the behavioural rows carry the outcome
 ```
 
 ###### Obligations

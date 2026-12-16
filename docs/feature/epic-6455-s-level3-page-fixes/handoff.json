@@ -236,15 +236,49 @@
 "disposition": {
 "kind": "Tested",
 "obligations": [
-"T1"
+"L2"
 ],
-"still_passes_if": "F331",
+"still_passes_if": "F338",
+"test": "The_list_of_Programs_names_the_Teams_working_on_the_Epics_below_each_Program",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemTeamsAndSizeTest.cs"
+},
+"expected": "F336",
+"stimulus": "F335",
+"user_result": "F337"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3"
+],
+"still_passes_if": "F342",
+"test": "The_details_of_a_Change_show_the_size_of_the_Epics_below_it_and_that_it_has_children",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemTeamsAndSizeTest.cs"
+},
+"expected": "F340",
+"stimulus": "F339",
+"user_result": "F341"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F350",
 "test": "TheForecastingAdapters_AreReachedFromOutsideOnlyByTheCompositionRoot",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs"
 },
-"expected": "F329",
-"stimulus": "F328",
-"user_result": "F330"
+"expected": "F348",
+"stimulus": "F347",
+"user_result": "F349"
 }
 ]
 },
@@ -253,13 +287,13 @@
 "C": 1,
 "D": 4,
 "E": 4,
-"F": 331,
+"F": 350,
 "K": 4,
 "L": 5,
 "N": 4,
 "P": 4,
 "S": 4,
-"T": 1,
+"T": 2,
 "Y": 5
 },
 "design": {
@@ -735,8 +769,8 @@
 },
 {
 "decision": "Replace",
-"locator": "Lighthouse.Frontend/src/models/FeatureList.ts:22",
-"reason": "F82",
+"locator": "Lighthouse.Frontend/src/models/FeatureListOwner.ts:2",
+"reason": "F333",
 "symbol": "FeatureListOwner"
 },
 {
@@ -774,6 +808,12 @@
 "locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.tsx:88",
 "reason": "F88",
 "symbol": "useRefreshFeatureList"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/models/FeatureList.ts:5",
+"reason": "F334",
+"symbol": "FeatureListSchema"
 }
 ]
 },
@@ -1139,9 +1179,9 @@
 ],
 "architectural_tests": [
 {
-"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ForecastingModuleBoundariesArchUnitTest",
-"id": "T1",
-"obligation": "F184",
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ForecastingModuleBoundariesArchUnitTest.TheForecastingAdapters_AreReachedFromOutsideOnlyByTheCompositionRoot",
+"id": "T2",
+"obligation": "F332",
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs"
 }
 ],
@@ -1776,7 +1816,6 @@
 "F181": "A level-3 item with linked level-2 children yields non-empty Teams and size in the model",
 "F182": "UnitController Get/Items -> UpperUnitEndpoints / FeatureListRows -> IUpperItemOutlookReader -> UpperItemOutlooks.BelowThe -> IFeatureWorkReader.ChildrenOf",
 "F183": "No liveness claim: the walk is bounded by the levels and its seen set, inside one synchronous read",
-"F184": "UpperUnitEndpoints and UpperUnitCollectionEndpoints reach Forecasting only through its Contracts namespace",
 "F185": "isRightAboveTheLeafUnits(level): the one helper the S4 rule asks, next to LEVEL_ABOVE_THE_LEAF_UNITS",
 "F186": "Renders FeatureSizeComponent, OwnershipComponent, EstimationFieldComponent and DependenciesComponent only when the helper says so; the rest of the page unchanged",
 "F187": "The Default size blockers apply only where that section shows, so a hidden section never blocks a save",
@@ -1932,13 +1971,24 @@
 "F325": "Each unit names the union of the Teams of the Epics below its items; each upper item shows the summed size of the distinct Epics below it and has no children only when nothing is below; Epics keep their own size and children",
 "F326": "Teams, sizes and children are right on every level, whatever the shape of the tree",
 "F327": "A walk that follows a parent two levels up; the generator keeps parents exactly one level up, as the tracker query admits",
-"F328": "The compiled product is read for every type outside Forecasting that reaches Forecasting's adapters or domain, including the upper-unit endpoints",
-"F329": "Only the composition root reaches Forecasting's adapters and only listed types its domain, so the upper-unit endpoints read Teams and size through Forecasting's published reader",
 "F33": "Item whose parent is not admitted by the unit below it",
-"F330": "None directly; it keeps the walk that finds Teams and size in one owner, so the page answers never disagree",
-"F331": "An endpoint reaching UpperItemOutlooks in Forecasting.Application directly instead of the Contracts reader, which the application rule admits for the API; the review must check the endpoints take IUpperItemOutlookReader",
+"F332": "The Forecasting adapters stay reachable from outside the module only through the composition root: the new wiring of UpperUnitEndpoints and UpperUnitCollectionEndpoints to IUpperItemOutlookReader adds no direct use of a Forecasting adapter type. It does not check that the endpoints avoid Forecasting application types; the API is a legal caller of that layer, and the behavioural rows carry the outcome",
+"F333": "Its portfolio variant could not name a level; replaced by an upper variant that must carry UpperLevelOfList, so a level-less upper list does not compile",
+"F334": "The wire schema of the list stays here unchanged; only the owner type left this file",
+"F335": "The units of the Programs level are listed, with the Program holding the Change whose Epics are worked on by Atlas and Borealis",
+"F336": "The listed Program names Atlas and Borealis as its Teams",
+"F337": "The list of Programs shows each Program's Teams instead of 0 Teams",
+"F338": "The list naming Teams through the items directly below only, so a Value Stream in its own list would still show none; only the Programs list is checked here",
+"F339": "The details of the Change Portal are read, whose Epics below hold 3 and 2 Work Items",
 "F34": "An upper item's Teams are the Team work of the items right above the Teams below it",
+"F340": "The details show size 5 and that it has children",
+"F341": "The item details agree with the item's row on size and children",
+"F342": "Details taking size from a second walk that counts an Epic reached twice; no such tree is built here",
+"F347": "The compiled product is read for every type outside Forecasting that reaches a Forecasting adapter, including the upper-unit endpoints and their new reader wiring",
+"F348": "Only the composition root reaches the Forecasting adapters; the endpoints use no Forecasting adapter type",
+"F349": "None directly; the walk that finds Teams and size stays behind Forecasting's boundary",
 "F35": "An upper item's size is the sum of the sizes of the distinct items right above the Teams below it",
+"F350": "An endpoint using a Forecasting application type instead of the Contracts reader, which the API may legally do; the behavioural rows carry the outcome",
 "F36": "An upper item says it has no children only when no item is below it",
 "F37": "A unit's Teams are the union of its items' Teams",
 "F38": "Items sit on levels 2 to 4 and a parent link is kept only when the parent is one level up",
@@ -1990,7 +2040,6 @@
 "F8": "Deliveries and Reports on level 3 (W5, W6: feature C3 and C2), access role words (W11, W12: C2), metric and page words and the top-bar Ranking name (W1, W7: C1), the parent link written by the ADO refresh unless shown broken, a backend gate on level-2-only settings (Epic 6349)",
 "F80": "Every list keeps its route, key and rows; the existing useFeatureList, FeatureService and UpperUnitFeatureList tests stay green unchanged except the renamed kind",
 "F81": "Already answers the items of a unit on any level; the defect is only that the frontend never asks it",
-"F82": "Its portfolio variant cannot name a level; replaced by an upper variant that must carry UpperLevelOfList, so a level-less upper list does not compile",
 "F83": "Single owner of the list request; no other code builds the list URL",
 "F84": "Single owner of the list cache key",
 "F85": "New file from the prefactoring split of FeatureList.ts; no other file owns the owner of a list",

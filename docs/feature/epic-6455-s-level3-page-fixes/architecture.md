@@ -626,12 +626,12 @@ Already answers the items of a unit on any level; the defect is only that the fr
 
 FeatureListOwner
 
-Lighthouse\.Frontend\/src\/models\/FeatureList\.ts\:22
+Lighthouse\.Frontend\/src\/models\/FeatureListOwner\.ts\:2
 
 Replace
 
 ```text
-Its portfolio variant cannot name a level; replaced by an upper variant that must carry UpperLevelOfList, so a level-less upper list does not compile
+Its portfolio variant could not name a level; replaced by an upper variant that must carry UpperLevelOfList, so a level-less upper list does not compile
 ```
 
 getFeatureList
@@ -692,6 +692,16 @@ Extend
 
 ```text
 The page's refresh names the same owner
+```
+
+FeatureListSchema
+
+Lighthouse\.Frontend\/src\/models\/FeatureList\.ts\:5
+
+Reuse
+
+```text
+The wire schema of the list stays here unchanged; only the owner type left this file
 ```
 
 ##### Impact
@@ -2293,16 +2303,16 @@ None.
 
 ##### Architectural tests
 
-###### T1
+###### T2
 
 ```text
-UpperUnitEndpoints and UpperUnitCollectionEndpoints reach Forecasting only through its Contracts namespace
+The Forecasting adapters stay reachable from outside the module only through the composition root: the new wiring of UpperUnitEndpoints and UpperUnitCollectionEndpoints to IUpperItemOutlookReader adds no direct use of a Forecasting adapter type. It does not check that the endpoints avoid Forecasting application types; the API is a legal caller of that layer, and the behavioural rows carry the outcome
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastingModuleBoundariesArchUnitTest\.cs
 
 ```text
-dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ForecastingModuleBoundariesArchUnitTest
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ForecastingModuleBoundariesArchUnitTest.TheForecastingAdapters_AreReachedFromOutsideOnlyByTheCompositionRoot
 ```
 
 ##### Contract tests

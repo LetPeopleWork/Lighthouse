@@ -520,13 +520,67 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P3</p>
 
-<pre><code>The compiled product is read for every type outside Forecasting that reaches Forecasting&#x27;s adapters or domain, including the upper-unit endpoints
+<pre><code>The units of the Programs level are listed, with the Program holding the Change whose Epics are worked on by Atlas and Borealis
 </code></pre>
 
-<pre><code>Only the composition root reaches Forecasting&#x27;s adapters and only listed types its domain, so the upper-unit endpoints read Teams and size through Forecasting&#x27;s published reader
+<pre><code>The listed Program names Atlas and Borealis as its Teams
 </code></pre>
 
-<pre><code>None directly; it keeps the walk that finds Teams and size in one owner, so the page answers never disagree
+<pre><code>The list of Programs shows each Program&#x27;s Teams instead of 0 Teams
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemTeamsAndSizeTest.cs</p>
+
+<p>The_list_of_Programs_names_the_Teams_working_on_the_Epics_below_each_Program</p>
+
+<pre><code>The list naming Teams through the items directly below only, so a Value Stream in its own list would still show none; only the Programs list is checked here
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The details of the Change Portal are read, whose Epics below hold 3 and 2 Work Items
+</code></pre>
+
+<pre><code>The details show size 5 and that it has children
+</code></pre>
+
+<pre><code>The item details agree with the item&#x27;s row on size and children
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemTeamsAndSizeTest.cs</p>
+
+<p>The_details_of_a_Change_show_the_size_of_the_Epics_below_it_and_that_it_has_children</p>
+
+<pre><code>Details taking size from a second walk that counts an Epic reached twice; no such tree is built here
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The compiled product is read for every type outside Forecasting that reaches a Forecasting adapter, including the upper-unit endpoints and their new reader wiring
+</code></pre>
+
+<pre><code>Only the composition root reaches the Forecasting adapters; the endpoints use no Forecasting adapter type
+</code></pre>
+
+<pre><code>None directly; the walk that finds Teams and size stays behind Forecasting&#x27;s boundary
 </code></pre>
 
 <h5>Disposition</h5>
@@ -537,7 +591,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>TheForecastingAdapters_AreReachedFromOutsideOnlyByTheCompositionRoot</p>
 
-<pre><code>An endpoint reaching UpperItemOutlooks in Forecasting.Application directly instead of the Contracts reader, which the application rule admits for the API; the review must check the endpoints take IUpperItemOutlookReader
+<pre><code>An endpoint using a Forecasting application type instead of the Contracts reader, which the API may legally do; the behavioural rows carry the outcome
 </code></pre>
 
 <h6>Obligations</h6>

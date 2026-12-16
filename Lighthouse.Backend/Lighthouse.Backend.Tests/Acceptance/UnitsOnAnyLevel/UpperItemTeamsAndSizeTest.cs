@@ -83,6 +83,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
                 UpgradeFixture.RegisterTheForecastingInstallation(services, Today);
                 services.AddScoped<IUnitDirectory, UnitDirectory>();
                 services.AddScoped(_ => TheReadersRights());
+                services.AddScoped(_ => NoItemHasAPlace());
+                services.AddScoped(_ => EveryMoveIsAllowed());
             });
             queue.RunIn(harness.NewScope);
 
@@ -111,6 +113,29 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             var settings = await WhenTheSettingsAreOpened(Programs, "Digital");
 
             ThenTheTeamsAre("Digital", settings.InvolvedTeams, AtlasAndBorealis);
+        }
+
+        [Test]
+        public async Task The_list_of_Programs_names_the_Teams_working_on_the_Epics_below_each_Program()
+        {
+            GivenTheCheckoutDigitalAndGrowthItems();
+
+            var programs = await WhenTheUnitsOfTheLevelAreListed(Programs);
+
+            ThenTheTeamsAre("Digital", programs.Single(unit => unit.Name == "Digital").InvolvedTeams, AtlasAndBorealis);
+        }
+
+        [Test]
+        public async Task The_details_of_a_Change_show_the_size_of_the_Epics_below_it_and_that_it_has_children()
+        {
+            GivenTheCheckoutDigitalAndGrowthItems();
+
+            var portal = await WhenTheDetailsOfTheItemAreRead("CH-1");
+
+            Assert.That(
+                (portal.Size, portal.HasNoChildWorkItemsYet),
+                Is.EqualTo((5, false)),
+                $"WHAT: the details of CH-1 show size {portal.Size} and no-children {portal.HasNoChildWorkItemsYet}, expected 5 and False. WHY: the details of an item above the Teams must agree with its row: the summed size of the Epics below it, and children because Epics are below it. HOW: hand the details the same facts from the walk below the item.");
         }
 
         [Test]
@@ -347,6 +372,33 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             return ((FeatureListDto)((OkObjectResult)answer.Result!).Value!).Features.ToDictionary(row => row.ReferenceId);
         }
 
+        private async Task<IReadOnlyList<PortfolioDto>> WhenTheUnitsOfTheLevelAreListed(LevelId level)
+        {
+            using var scope = harness.NewScope();
+            var services = scope.ServiceProvider;
+            var units = new UnitsController(null!, BuiltAsTheHostBuildsIt<UpperUnitCollectionEndpoints>(services), new SettingBodies(Options.Create(new JsonOptions())))
+            {
+                ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal() } },
+            };
+
+            var answer = await units.All(level.ToNumber());
+
+            return [.. (IEnumerable<PortfolioDto>)((OkObjectResult)answer).Value!];
+        }
+
+        private async Task<FeatureDto> WhenTheDetailsOfTheItemAreRead(string reference)
+        {
+            using var scope = harness.NewScope();
+            var services = scope.ServiceProvider;
+            var itemId = services.GetRequiredService<LighthouseAppContext>().Features.Single(item => item.ReferenceId == reference).Id;
+            var details = BuiltAsTheHostBuildsIt<FeaturesController>(services);
+            details.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal() } };
+
+            var answer = await details.GetFeatureDetailsById([itemId]);
+
+            return ((List<FeatureDto>)((OkObjectResult)answer.Result!).Value!).Single();
+        }
+
         // The unit service of the product, its endpoints built from what the container holds; what a read does not use is a double.
         private static UnitController TheUnitService(IServiceProvider services)
             => new(
@@ -364,10 +416,23 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         {
             var constructor = typeof(T).GetConstructors().Single();
             var arguments = constructor.GetParameters()
-                .Select(parameter => services.GetService(parameter.ParameterType) ?? ADoubleOf(parameter.ParameterType, services))
+                .Select(parameter => WhatTheContainerBuilds(services, parameter.ParameterType) ?? ADoubleOf(parameter.ParameterType, services))
                 .ToArray();
 
             return (T)constructor.Invoke(arguments);
+        }
+
+        // A service the installation registers without all it needs is one a read does not use, so it becomes a double too.
+        private static object? WhatTheContainerBuilds(IServiceProvider services, Type type)
+        {
+            try
+            {
+                return services.GetService(type);
+            }
+            catch (InvalidOperationException)
+            {
+                return null;
+            }
         }
 
         private static object ADoubleOf(Type type, IServiceProvider services)
@@ -399,6 +464,21 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
                 new FeatureDependencyRendering(listReader, rights, decision, services.GetRequiredService<IItemForecastReader>()),
                 new FeatureListActiveWork(metrics.Object, rights, services.GetRequiredService<ILighthouseClock>(), units),
                 new FeatureListOwners(units));
+        }
+
+        private static IFeaturePositionMap NoItemHasAPlace()
+        {
+            var positions = new Mock<IFeaturePositionMap>();
+            positions.Setup(map => map.GetAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new Dictionary<int, int>());
+            return positions.Object;
+        }
+
+        private static IFeatureMoveAuthorization EveryMoveIsAllowed()
+        {
+            var moves = new Mock<IFeatureMoveAuthorization>();
+            moves.Setup(authorization => authorization.GetVerdictsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IReadOnlyCollection<Feature>>(), It.IsAny<ISet<int>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((ClaimsPrincipal _, IReadOnlyCollection<Feature> requested, ISet<int> _, CancellationToken _) => requested.ToDictionary(feature => feature.Id, _ => FeatureMoveVerdict.Allowed));
+            return moves.Object;
         }
 
         // The reader may read every unit and every Team except those the scenario hides from them.
