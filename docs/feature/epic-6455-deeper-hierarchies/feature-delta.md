@@ -1279,6 +1279,11 @@ on main, CI green, their Stories Closed. Feature C has not started.
 - DL36 (where the findings go): a bugfix feature before C takes W2, W3/W4 (level-3 item without children, 0 Teams),
   W8 and W9 with DL33; the demo-data scripts (DL32) run beside it. Feature C takes W5 (C3), W6, W11, W12 (C2), and W7,
   W1/DL34 and the Overview count column (C1, thorough, every metric and every place that names the level-2 items).
+- DL37 (sketch approved, 2026-12-16): the settings page of a unit on level 3 or higher is today's page without the
+  sections Default <item> Size, Ownership settings, Estimation field and Dependencies, and without the "Couldn't
+  check this Portfolio's size." line. Level 2 unchanged. Stored values are left alone; only the page stops showing them.
+- DL38 (rigor of the pre-C bugfix): the W3/W4 slice (level-3 item without children, 0 Teams) is `thorough`
+  (opus crafts, sonnet reviews); the W2, W8 and W9 slices are `standard` (sonnet crafts, haiku reviews).
 
 **Next session, in this order:**
 
