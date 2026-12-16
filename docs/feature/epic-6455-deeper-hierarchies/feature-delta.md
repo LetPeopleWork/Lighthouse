@@ -1282,6 +1282,11 @@ on main, CI green, their Stories Closed. Feature C has not started.
 - DL37 (sketch approved, 2026-12-16): the settings page of a unit on level 3 or higher is today's page without the
   sections Default <item> Size, Ownership settings, Estimation field and Dependencies, and without the "Couldn't
   check this Portfolio's size." line. Level 2 unchanged. Stored values are left alone; only the page stops showing them.
+- W4 settled (maintainer, 2026-12-16): `/levels/3/units/8/items` gives item 6887 `progressDone` 0 and
+  `progressTotal` 1, so the level-2 items carry their level-3 parent and the refresh links them. Only one of the four
+  child Epics counts because the other three are in "New", which the level-2 unit does not map (configuration). No
+  parent-link slice; the pre-C bugfix runs as `epic-6455-s-level3-page-fixes` with four slices (S1 W2, S2 W8,
+  S3 W3+W4, S4 W9+DL33).
 - DL38 (rigor of the pre-C bugfix): the W3/W4 slice (level-3 item without children, 0 Teams) is `thorough`
   (opus crafts, sonnet reviews); the W2, W8 and W9 slices are `standard` (sonnet crafts, haiku reviews).
 

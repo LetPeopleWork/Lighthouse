@@ -1,0 +1,2562 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>:root{
+  /* The font stack is inlined here because the nwdes renderer injects only
+     this stylesheet; the nwave_ai page builder takes the same stack from
+     manifest.json. Both carriers are pinned by tests. */
+  --nwave-font-stack:"Lato", -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+    --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+    --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+    --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+    --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+  }
+}
+:root[data-theme="light"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+:root[data-theme="dark"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+  --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+  --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--nwave-font-stack);
+  font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem 6rem;
+  display:flex;flex-direction:column;gap:1.1rem}
+.brandbar{background:#131316;border-radius:4px;padding:.7rem 1rem;display:flex;align-items:center}
+.brandbar-logo{height:1.9rem;width:auto;display:block}
+.provenance{
+  display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:baseline;
+  background:var(--accent-soft);border-left:3px solid var(--accent);
+  padding:.7rem .95rem;border-radius:0 4px 4px 0;font-size:.8rem;color:var(--muted);
+}
+.provenance strong{color:var(--ink);font-weight:600}
+.provenance code{background:none;padding:0;color:var(--accent)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.22;margin:0;font-weight:640}
+h1{font-size:1.9rem;letter-spacing:-.018em;margin-top:.6rem}
+h2{font-size:1.28rem;letter-spacing:-.01em;margin-top:2.2rem;
+  padding-bottom:.4rem;border-bottom:1px solid var(--rule)}
+h3{font-size:1.02rem;margin-top:1.5rem;color:var(--accent)}
+h4{font-size:.9rem;margin-top:1.1rem;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted)}
+p{margin:0;max-width:74ch}
+ul,ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem;max-width:74ch}
+hr{border:0;border-top:1px solid var(--rule);margin:1.6rem 0;width:100%}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
+  background:var(--accent-soft);padding:.1em .34em;border-radius:3px}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:5px;
+  padding:1rem 1.1rem;overflow-x:auto;margin:0;font-size:.78rem;line-height:1.5}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:0;padding:.75rem 1rem;background:var(--panel);
+  border-left:3px solid var(--quar);border-radius:0 4px 4px 0;color:var(--muted);max-width:74ch}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:5px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.83rem;
+  font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel);text-align:left;
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);font-weight:620;padding:.6rem .75rem;
+  border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:.55rem .75rem;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:.12em .55em;border-radius:100px;
+  font-size:.7rem;font-weight:650;letter-spacing:.03em;white-space:nowrap;
+  border:1px solid currentColor}
+.s-ready{color:var(--ready)} .s-wip{color:var(--wip)} .s-done{color:var(--done)}
+.s-quar{color:var(--quar)} .s-cont{color:var(--cont)} .s-guard{color:var(--guard)}
+.s-dsn{color:var(--dsn)}
+.v-keep{color:var(--keep)} .v-simp{color:var(--simp)}
+.v-drop{color:var(--drop)} .v-unk{color:var(--unk)}
+/* --- directory tree: connectors drawn with borders, not characters,
+   so the chips stay aligned regardless of name length --- */
+.treewrap{border:1px solid var(--rule);border-radius:5px;background:var(--panel);
+  padding:.9rem 1.1rem;overflow-x:auto}
+ul.tree{list-style:none;margin:0;padding:0;display:block;max-width:none;
+  font-size:.83rem;line-height:1.5}
+ul.tree ul.tree{margin-left:.62rem;padding-left:.95rem;border-left:1px solid var(--rule)}
+ul.tree li{position:relative;padding:.16rem 0 .16rem .95rem;margin:0}
+ul.tree ul.tree>li::before{content:"";position:absolute;left:-.95rem;top:.72rem;
+  width:.82rem;border-top:1px solid var(--rule)}
+ul.tree ul.tree>li:last-child::after{content:"";position:absolute;left:-1.02rem;
+  top:.75rem;bottom:0;width:1px;background:var(--panel)}
+ul.tree summary{cursor:pointer;list-style:none;padding:.16rem 0;margin-left:-.95rem;
+  padding-left:.95rem;border-radius:3px}
+ul.tree summary::-webkit-details-marker{display:none}
+ul.tree summary::before{content:"▾";position:absolute;left:-.15rem;color:var(--muted);
+  font-size:.7rem;transition:transform .12s ease}
+ul.tree details:not([open])>summary::before{content:"▸"}
+ul.tree summary:hover{background:var(--accent-soft)}
+ul.tree summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.t-id{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:650;
+  color:var(--accent);margin-right:.55rem;white-space:nowrap}
+.t-name{color:var(--ink);margin-right:.55rem}
+.t-badge{display:inline-block;font-size:.7rem;color:var(--muted);
+  border:1px solid var(--rule);border-radius:3px;padding:.02em .4em;
+  margin-right:.35rem;white-space:nowrap}
+li.t-branch>details>summary .t-id{font-size:.86rem;letter-spacing:.01em}
+/* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
+li.row-s-done>.t-name,li.row-s-done>details>summary .t-name{color:var(--done);
+  text-decoration:line-through;text-decoration-thickness:1px;opacity:.82}
+li.row-s-done>.t-id,li.row-s-done>details>summary .t-id{color:var(--done)}
+li.row-s-wip>.t-name,li.row-s-wip>details>summary .t-name{color:var(--wip);font-weight:560}
+li.row-s-wip>.t-id,li.row-s-wip>details>summary .t-id{color:var(--wip)}
+li.row-s-wip>details>summary{background:color-mix(in srgb,var(--wip) 9%,transparent);
+  border-left:2px solid var(--wip);margin-left:-1.15rem;padding-left:1.1rem}
+li.row-s-quar>.t-name,li.row-s-quar>details>summary .t-name{color:var(--muted);opacity:.72}
+li.row-s-cont>.t-name,li.row-s-cont>details>summary .t-name{color:var(--cont)}
+li.row-s-dsn>.t-name,li.row-s-dsn>details>summary .t-name{color:var(--dsn)}
+li.row-s-dsn>.t-id,li.row-s-dsn>details>summary .t-id{color:var(--dsn)}
+/* leaf with detail: closed by default, so the tree stays scannable
+   and the full row is a click away instead of a table to search */
+li.t-has-detail>details>summary::before{content:"›";font-size:.85rem}
+li.t-has-detail>details[open]>summary::before{content:"⌄";font-size:.7rem}
+li.t-has-detail>details[open]>summary{background:var(--accent-soft)}
+dl.t-detail{display:grid;grid-template-columns:auto 1fr;gap:.28rem .9rem;
+  margin:.45rem 0 .6rem .3rem;padding:.6rem .8rem;font-size:.78rem;
+  background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+dl.t-detail dt{color:var(--muted);font-size:.7rem;text-transform:uppercase;
+  letter-spacing:.05em;font-weight:620;white-space:nowrap;padding-top:.06rem}
+dl.t-detail dd{margin:0;color:var(--ink)}
+@media (max-width:640px){.wrap{padding:1.5rem 1rem 4rem}h1{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
+  <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
+  <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
+    <path
+      d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
+      fill="#fbcf09" aria-label="n" />
+    <path
+      fill="#ffffff"
+      d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
+      aria-label="Wave" />
+  </g>
+</svg>
+
+<h1>Architecture brief: epic-6455-s-level3-page-fixes</h1>
+
+<h2>Paradigm</h2>
+
+<p>object_oriented</p>
+
+<h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>DL33 and DL37 confirmed unchanged. DL13 holds: no code branches on a level number except the S4 rule, which asks for the level right above the Teams through LEVEL_ABOVE_THE_LEAF_UNITS (frontend) and nothing on the backend. DL14 holds: every old Portfolio name the slices touch is renamed in its own refactor commit before the behaviour change (FeatureListOwner kind portfolio to upper, PortfolioSizeNote to UnitSizeNote). Legacy /portfolios and /teams routes stay as they are.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>D2</h4>
+
+<pre><code>Paradigm object_oriented, as the repository declares. Carriers: UnitController (API, driving adapter) owns level-aware routing; UpperUnitEndpoints owns upper-unit answers; UpperItemOutlooks (Forecasting application) is the single owner of the walk below items above the Teams; UpperItemOutlook (Forecasting contract record) carries what the walk found; UpperItemFacts (API DTO record) carries it into rows; Feature (domain entity) keeps the rules over an item that holds Team work. No new per-process state; every carrier is built per request.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>D3</h4>
+
+<pre><code>Checker per claim: the S3 laws (Teams, size and children of an upper item through the items below it, and a unit&#x27;s Teams as the union of its items&#x27; Teams) are checked by Quint simulation over the model at docs/feature/epic-6455-s-level3-page-fixes/models/upper_items_below.qnt, because they are laws of a pure walk over a finite item tree. No model for S1, S2 and S4: each is a stateless mapping from a unit&#x27;s level and id to a route or to a set of shown sections, with no shared state, no multi-step protocol, no concurrency and no crash window; their finite domains are covered by native examples. No liveness claim: every path is one synchronous read with no wait, retry or background step.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>D4</h4>
+
+<pre><code>Type strength: TypeScript and C# compile-time types. The frontend upper owner of a list carries its level as UpperLevelOfList, so an upper list without a level does not compile. Property testing: the S3 laws get a seeded generated-tree property in the backend oracle, as UpperItemDatesAndProgressTest already does for progress; S1, S2 and S4 have finite domains and use examples.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>Levels: the Team level is 1, upper levels are every number above it with no upper bound; the level right above the Teams is the only level with the four sections of S4. Stored settings values are never changed by this feature.
+</code></pre>
+<p>Governed slices: S3, S4</p>
+
+<h4>K2</h4>
+
+<pre><code>Backend scenarios drive the application-service port (UnitController and its endpoints built in-process over ServicePortHarness); no web host, no container. No nWave scenario tags in any test.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K3</h4>
+
+<pre><code>DL33: Default size, Ownership, Estimation field and Dependencies belong to the level right above the Teams only; units on other upper levels do not show them; stored values stay untouched
+</code></pre>
+<p>Governed slices: S4</p>
+
+<h4>K4</h4>
+
+<pre><code>DL37: approved sketch, the settings page of a unit on level 3 or higher is today&#x27;s page without those four sections and without the size-check failure line
+</code></pre>
+<p>Governed slices: S2, S4</p>
+
+<h3>Reuse</h3>
+
+<p>None.</p>
+
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>None.</p>
+
+<h3>Not applicable</h3>
+
+<p>contract_tests</p>
+
+<pre><code>Every producer and consumer changed here (UnitController routes, FeatureListRowDto, PortfolioDto and the frontend services) ship in the same deployable and change in the same commit; the primary oracles cover them. The legacy routes kept for outside clients do not change.
+</code></pre>
+
+<h3>Boundaries</h3>
+
+<pre><code>Frontend: the unit page and settings components through their service fakes (IFeatureService, IUnitService). Backend: UnitController routes /levels/{levelId}/units/{unitId}[/items|/size]
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>IFeatureWorkReader (items and their children with their work)
+</code></pre>
+
+<pre><code>IPortfolioRepository.FeatureCountOf (size)
+</code></pre>
+
+<pre><code>Frontend component -&gt; service -&gt; HTTP route -&gt; UnitController -&gt; UpperUnitEndpoints -&gt; Forecasting contract IUpperItemOutlookReader -&gt; WorkItems contract IFeatureWorkReader; nothing points outward
+</code></pre>
+
+<h4>Failures</h4>
+
+<h5>B1</h5>
+
+<pre><code>Unit id not on the given level
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>404 from the level route; the frontend shows its existing could-not-load look
+</code></pre>
+
+<h5>B2</h5>
+
+<pre><code>The list or size read fails in transport
+</code></pre>
+
+<p>Indeterminate</p>
+
+<pre><code>List: the notes and grid show the existing failure look with retry. Size: the note shows its could-not-check line, which is now reached only when the read truly failed
+</code></pre>
+
+<h3>Observations</h3>
+
+<p>None.</p>
+
+<h3>Equality</h3>
+
+<p>None.</p>
+
+<h3>Constructors</h3>
+
+<p>None.</p>
+
+<h3>Laws</h3>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<p>None.</p>
+
+<h3>Claims</h3>
+
+<p>None.</p>
+
+<h3>States</h3>
+
+<p>Admitted</p>
+
+<pre><code>Upper item with items below it on any depth
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<p>Admitted</p>
+
+<pre><code>Upper item with no item below it: size 0, no children yet
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<p>Excluded</p>
+
+<pre><code>An upper list or size read without a level
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<p>Unknown</p>
+
+<pre><code>Item whose parent is not admitted by the unit below it
+</code></pre>
+
+<p>maintainer</p>
+
+<h3>Models</h3>
+
+<p>Quint</p>
+
+<p>docs/feature/epic-6455-s-level3-page-fixes/models/upper_items_below.qnt</p>
+
+<h5>Properties</h5>
+
+<p>teamsThroughBelow</p>
+
+<p>Invariant</p>
+
+<pre><code>An upper item&#x27;s Teams are the Team work of the items right above the Teams below it
+</code></pre>
+
+<p>UpperItemOutlook leaf units below</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/UpperItemOutlook.cs:9</p>
+
+<p>sizeThroughBelow</p>
+
+<p>Invariant</p>
+
+<pre><code>An upper item&#x27;s size is the sum of the sizes of the distinct items right above the Teams below it
+</code></pre>
+
+<p>UpperItemFacts size</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/UpperItemFacts.cs:7</p>
+
+<p>childrenThroughBelow</p>
+
+<p>Invariant</p>
+
+<pre><code>An upper item says it has no children only when no item is below it
+</code></pre>
+
+<p>FeatureListRowDto.HasNoChildWorkItemsYet</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs:32</p>
+
+<p>unitTeamsAreItemTeams</p>
+
+<p>Invariant</p>
+
+<pre><code>A unit&#x27;s Teams are the union of its items&#x27; Teams
+</code></pre>
+
+<p>PortfolioDto.InvolvedTeams</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs:16</p>
+
+<h5>Atoms</h5>
+
+<p>State</p>
+
+<p>parentOf</p>
+
+<p>Feature.ParentReferenceId</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/FeatureWorkReader.cs:57</p>
+
+<p>None.</p>
+
+<p>State</p>
+
+<p>workOf</p>
+
+<p>Feature.FeatureWork</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:134</p>
+
+<p>None.</p>
+
+<p>State</p>
+
+<p>sizeOf</p>
+
+<p>Feature.Size</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:77</p>
+
+<p>None.</p>
+
+<p>Action</p>
+
+<p>walkBelow</p>
+
+<p>UpperItemOutlooks.BelowThe</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:35</p>
+
+<p>None.</p>
+
+<h5>Assumptions</h5>
+
+<pre><code>Items sit on levels 2 to 4 and a parent link is kept only when the parent is one level up
+</code></pre>
+
+<pre><code>Only items right above the Teams hold Team work and a size
+</code></pre>
+
+<pre><code>A unit holds items of its own level only
+</code></pre>
+
+<h5>Mutants</h5>
+
+<h6>N1</h6>
+
+<pre><code>Upper item answers its own Team work (the current defect)
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>teamsThroughBelow</p>
+
+<h6>N2</h6>
+
+<pre><code>Upper item answers its own size (the current defect)
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>sizeThroughBelow</p>
+
+<h6>N3</h6>
+
+<pre><code>Upper item has no children when its own size is 0 (the current defect)
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>childrenThroughBelow</p>
+
+<h6>N4</h6>
+
+<pre><code>Unit Teams from its items&#x27; own Team work (the current defect)
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>unitTeamsAreItemTeams</p>
+
+<h3>Closure</h3>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<h4>Y1</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption negated: every level-2 item carries its level-3 parent link
+</code></pre>
+
+<pre><code>Linked children still give Teams, size and children
+</code></pre>
+
+<pre><code>An unlinked item counts under no parent and shows in the without-parent note
+</code></pre>
+
+<pre><code>A failed read or a guessed parent
+</code></pre>
+
+<pre><code>Unmapped states such as New hide children by configuration, not by defect
+</code></pre>
+
+<p>maintainer</p>
+
+<h4>Y2</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption negated: parent links form a tree
+</code></pre>
+
+<pre><code>The walk ends: it visits each item once by its seen set
+</code></pre>
+
+<pre><code>An item in a cycle is counted once
+</code></pre>
+
+<pre><code>Endless walk or double count
+</code></pre>
+
+<pre><code>none
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h4>Y3</h4>
+
+<p>Bypass</p>
+
+<pre><code>Legacy routes /portfolios/{id}/feature-list and /portfolios/{id}/size answer level 2 only
+</code></pre>
+
+<pre><code>Old clients keep their answers
+</code></pre>
+
+<pre><code>A level-3 id there answers 404 as before
+</code></pre>
+
+<pre><code>The app itself calling a legacy route for an upper unit
+</code></pre>
+
+<pre><code>Legacy routes stay level-2 only by design
+</code></pre>
+
+<p>nw-solution-architect</p>
+
+<h4>Y4</h4>
+
+<p>SinglePointOfFailure</p>
+
+<pre><code>IOrganisationStructureQuery decides which level is right above the Teams
+</code></pre>
+
+<pre><code>The same structure read decides progress, dates, Teams and size, so they never disagree
+</code></pre>
+
+<pre><code>Structure unreadable: the read fails loudly
+</code></pre>
+
+<pre><code>Teams from one structure and progress from another
+</code></pre>
+
+<pre><code>none
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h4>Y5</h4>
+
+<p>Stressor</p>
+
+<pre><code>Second stressor set (walkthrough, not executed): a unit on level 4 with items two levels above the Teams; a level-2 unit whose items hold no Team work yet; a deep tree with many items
+</code></pre>
+
+<pre><code>Level 4 walks two rounds; level 2 is unchanged because its items answer their own work; the walk reads one batch per level
+</code></pre>
+
+<pre><code>Slower answer on a very wide tree
+</code></pre>
+
+<pre><code>A level-2 unit changing its answers
+</code></pre>
+
+<pre><code>Wide-tree latency not measured
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h3>Architectural tests</h3>
+
+<p>None.</p>
+
+<h3>Contract tests</h3>
+
+<p>None.</p>
+
+<h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Frontend/src/models/FeatureListOwner.ts</p>
+
+<p>Create</p>
+
+<pre><code>The owner of a list moves out of FeatureList.ts in the prefactoring split; its upper variant carries the unit&#x27;s level
+</code></pre>
+
+<p>Lighthouse.Frontend/src/models/FeatureList.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Loses FeatureListOwner to its own file
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/FeatureService.ts</p>
+
+<p>Extend</p>
+
+<pre><code>getFeatureList asks /levels/{level}/units/{id}/items for an upper owner; a team owner keeps /teams/{id}/feature-list
+</code></pre>
+
+<p>Lighthouse.Frontend/src/hooks/useFeatureList.ts</p>
+
+<p>Extend</p>
+
+<pre><code>The query key holds the level, so a level-2 and a level-3 unit with the same number never share an answer
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Asks for its list with the unit&#x27;s level; unitLevel becomes required
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitForecastView.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>unitLevel becomes required and is passed on
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>The refresh of the list names the same owner, with the level
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.anyLevel.test.tsx</p>
+
+<h4>Verification</h4>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test src/pages/Units/Detail/UpperUnitFeatureList.anyLevel.test.tsx src/services/Api/FeatureService.test.ts
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/services/Api/FeatureService.test.ts</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Render the items tab of an upper unit on level 3 (unitLevel 3, id 8) with a feature service whose list answers only for an upper owner of level 3 and id 8, and fails for any other owner
+</code></pre>
+
+<pre><code>The grid lists the unit&#x27;s items, the held-elsewhere note names the items another unit holds, and the without-parent note shows its count; no failure look; the service test sees GET /levels/3/units/8/items
+</code></pre>
+
+<pre><code>Today&#x27;s list asks for an owner without a level (/portfolios/8/feature-list), so the fake fails and the tab shows the failure look with no rows and no notes
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>L2 rename plus L4 split, own refactor commit before the behaviour change, behaviour unchanged. FeatureList.ts: split-now, FeatureListOwner moves to models/FeatureListOwner.ts with its kind portfolio renamed to upper (DL14); the schema and the interfaces of one wire answer stay. FeatureService.ts: not-applicable, it holds the IFeatureService port and its one adapter as every services/Api file does; moving only this one breaks the convention its siblings follow, so no move in this slice. useFeatureList.ts: not-applicable, one hook module whose FeatureListLook alias is part of the hook&#x27;s answer. UpperUnitFeatureList.tsx, UpperUnitForecastView.tsx: not-applicable, one component and its props each. UpperUnitDetail.tsx: not-applicable, the change is one argument to a hook call in the page component. Follow-up made easier: adding the level to the upper owner
+</code></pre>
+
+<pre><code>Every list keeps its route, key and rows; the existing useFeatureList, FeatureService and UpperUnitFeatureList tests stay green unchanged except the renamed kind
+</code></pre>
+
+<p>Lighthouse.Frontend/src/hooks/useFeatureList.test.tsx</p>
+
+<h5>Verification</h5>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test src/hooks/useFeatureList.test.tsx src/services/Api/FeatureService.test.ts src/pages/Units/Detail
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>Items</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitController.cs:60</p>
+
+<p>Reuse</p>
+
+<pre><code>Already answers the items of a unit on any level; the defect is only that the frontend never asks it
+</code></pre>
+
+<p>FeatureListOwner</p>
+
+<p>Lighthouse.Frontend/src/models/FeatureList.ts:22</p>
+
+<p>Replace</p>
+
+<pre><code>Its portfolio variant cannot name a level; replaced by an upper variant that must carry UpperLevelOfList, so a level-less upper list does not compile
+</code></pre>
+
+<p>getFeatureList</p>
+
+<p>Lighthouse.Frontend/src/services/Api/FeatureService.ts:69</p>
+
+<p>Extend</p>
+
+<pre><code>Single owner of the list request; no other code builds the list URL
+</code></pre>
+
+<p>featureListKey</p>
+
+<p>Lighthouse.Frontend/src/hooks/useFeatureList.ts:11</p>
+
+<p>Extend</p>
+
+<pre><code>Single owner of the list cache key
+</code></pre>
+
+<p>FeatureListOwner</p>
+
+<p>Lighthouse.Frontend/src/models/FeatureListOwner.ts:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>New file from the prefactoring split of FeatureList.ts; no other file owns the owner of a list
+</code></pre>
+
+<p>UpperUnitFeatureList</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx:36</p>
+
+<p>Extend</p>
+
+<pre><code>The upper items tab; already holds unitLevel
+</code></pre>
+
+<p>UpperUnitForecastView</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitForecastView.tsx:11</p>
+
+<p>Extend</p>
+
+<pre><code>Passes unitLevel on
+</code></pre>
+
+<p>useRefreshFeatureList</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.tsx:88</p>
+
+<p>Extend</p>
+
+<pre><code>The page&#x27;s refresh names the same owner
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>production</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitDetail.tsx:99</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Team owner unchanged
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamFeatureList.tsx:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Team owner unchanged
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/ItemsHeldElsewhereNote.tsx:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Reads only FeatureListLook
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/hooks/useFeatureList.test.tsx:37</p>
+
+<p>Migrated</p>
+
+<pre><code>Owner kind renamed; upper owners carry a level
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/services/Api/FeatureService.test.ts:421</p>
+
+<p>Migrated</p>
+
+<pre><code>The upper row expects /levels/{level}/units/{id}/items
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/featureChildItemsDialog.test.tsx:149</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Stubs getFeatureList whatever the owner
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.test.tsx:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Renders with a required unitLevel
+</code></pre>
+
+<p>type</p>
+
+<p>Lighthouse.Frontend/src/models/FeatureListOwner.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>New home of the list owner, upper variant with level
+</code></pre>
+
+<p>type</p>
+
+<p>Lighthouse.Frontend/src/models/FeatureList.ts:22</p>
+
+<p>Changed</p>
+
+<pre><code>Owner moved out
+</code></pre>
+
+<p>adapter</p>
+
+<p>Lighthouse.Frontend/src/services/Api/FeatureService.ts:69</p>
+
+<p>Changed</p>
+
+<pre><code>Level route for upper owners
+</code></pre>
+
+<p>hook</p>
+
+<p>Lighthouse.Frontend/src/hooks/useFeatureList.ts:11</p>
+
+<p>Changed</p>
+
+<pre><code>Key holds the level
+</code></pre>
+
+<p>component</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx:40</p>
+
+<p>Changed</p>
+
+<pre><code>Asks with the level
+</code></pre>
+
+<p>component</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitForecastView.tsx:8</p>
+
+<p>Changed</p>
+
+<pre><code>unitLevel required
+</code></pre>
+
+<p>component</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.tsx:88</p>
+
+<p>Changed</p>
+
+<pre><code>Refresh owner with the level
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>GET /levels/{levelId}/units/{unitId}/items -&gt; FeatureListDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitController.cs:58</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Same FeatureListDto the legacy route forwards
+</code></pre>
+
+<p>GET /levels/{levelId}/units/{unitId}/items -&gt; FeatureListDto</p>
+
+<p>Lighthouse.Frontend/src/services/Api/FeatureService.ts:69</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Parses the same FeatureListSchema from the level route
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>architectural_tests</p>
+
+<pre><code>No dependency, boundary or owner law changes: a frontend service calls a different existing backend route of the same controller
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<pre><code>Rows, held-elsewhere items and without-parent count of the list the tab shows
+</code></pre>
+
+<p>FeatureList</p>
+
+<pre><code>Which route the answer came from; the service test observes that
+</code></pre>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L1</h6>
+
+<pre><code>An upper list asks the items route of the unit&#x27;s own level and id, and its cache key holds both
+</code></pre>
+
+<p>Algebraic</p>
+
+<p>Adapter</p>
+
+<p>FeatureService</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>level 2, id 2 -&gt; /levels/2/units/2/items
+</code></pre>
+
+<pre><code>level 3, id 8 -&gt; /levels/3/units/8/items
+</code></pre>
+
+<pre><code>level 2 and level 3 with the same id get different keys
+</code></pre>
+
+<pre><code>team id 3 -&gt; /teams/3/feature-list
+</code></pre>
+
+<pre><code>Finite mapping over the owner variants
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>Upper items tab on any level
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>An upper owner without a level does not compile
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Upper items tab on any level
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>UpperUnitDetail holds an UpperUnitLevel from the address and passes it down
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Upper items tab on any level
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>address level -&gt; UpperUnitDetail -&gt; UpperUnitForecastView -&gt; UpperUnitFeatureList -&gt; useFeatureList -&gt; FeatureService -&gt; UnitController.Items
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Upper items tab on any level
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>No liveness claim: one synchronous read with no wait or retry step
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Adds GET size on the level route: an upper level and an existing unit answer its size, anything else 404
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitEndpoints.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Size takes a UnitId and checks the unit on its own level
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The legacy size route hands UnitId.ForPortfolio to the same Size
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/UnitService.ts</p>
+
+<p>Extend</p>
+
+<pre><code>getUnitSize(level, unit) asks /levels/{level}/units/{unit}/size
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/PortfolioService.ts</p>
+
+<p>Extend</p>
+
+<pre><code>getSize goes: its one caller moves to UnitService
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/UnitSizeNote.tsx</p>
+
+<p>Create</p>
+
+<pre><code>PortfolioSizeNote renamed in the prefactoring commit; takes the unit&#x27;s level and keys its query on level and id
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Renders UnitSizeNote with its level
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UnitSizeOnAnyLevelTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~UnitSizeOnAnyLevelTest
+pnpm --dir Lighthouse.Frontend test src/components/Common/ProjectSettings/ModifyUpperUnitSettings.sizeNote.test.tsx src/services/Api/UnitService.test.ts
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.sizeNote.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/services/Api/UnitService.test.ts</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Through UnitController built over ServicePortHarness: ask the size of a level-3 unit that exists and holds items, of a level-2 unit, and of a number no unit has on level 3; in the frontend, render the settings of a level-3 unit with a unit service that answers the size only for level 3 and that id
+</code></pre>
+
+<pre><code>Level 3 and level 2 answer 200 with the unit&#x27;s item count and threshold; the missing number answers 404; the settings show no could-not-check line
+</code></pre>
+
+<pre><code>Today Size checks the unit as a Portfolio, so the level-3 unit answers 404 and the settings show Couldn&#x27;t check this Portfolio&#x27;s size
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>L2 rename, own refactor commit before the behaviour change, behaviour unchanged. PortfolioSizeNote.tsx: rename to UnitSizeNote.tsx and its component and props (DL14), one component per file, so the rename is the whole move. ModifyUpperUnitSettings.tsx: not-applicable, one component and its props. UnitController.cs, UpperUnitEndpoints.cs, PortfolioController.cs: not-applicable, one class each. UnitService.ts and PortfolioService.ts: not-applicable, a port and its one adapter as every services/Api file holds; moving only these breaks the convention of their siblings. Follow-up made easier: the note taking the unit&#x27;s level
+</code></pre>
+
+<pre><code>The note&#x27;s words, threshold and failure line stay; the existing PortfolioSizeNote and sizeNote tests stay green under the new name
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/PortfolioSizeNote.test.tsx</p>
+
+<h5>Verification</h5>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test src/components/Common/ProjectSettings
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>Size</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitEndpoints.cs:232</p>
+
+<p>Extend</p>
+
+<pre><code>Sole owner of the size answer; only its existence check is level-blind
+</code></pre>
+
+<p>FeatureCountOf</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:19</p>
+
+<p>Reuse</p>
+
+<pre><code>Counts the items of an upper unit by its number on any level
+</code></pre>
+
+<p>WhereTheUnitIs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitController.cs:101</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing level-aware existence check every unit route uses
+</code></pre>
+
+<p>addressOf</p>
+
+<p>Lighthouse.Frontend/src/services/Api/UnitService.ts:55</p>
+
+<p>Extend</p>
+
+<pre><code>Owner of level route addresses on the frontend; getUnitSize joins it
+</code></pre>
+
+<p>PortfolioSizeNote</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/PortfolioSizeNote.tsx:15</p>
+
+<p>Extend</p>
+
+<pre><code>Keeps its warning on every level; only the read and its key take the level
+</code></pre>
+
+<p>GetPortfolioSize</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:51</p>
+
+<p>Extend</p>
+
+<pre><code>Legacy route hands UnitId.ForPortfolio to Size
+</code></pre>
+
+<p>getSize</p>
+
+<p>Lighthouse.Frontend/src/services/Api/PortfolioService.ts:51</p>
+
+<p>Replace</p>
+
+<pre><code>Replaced by UnitService.getUnitSize; its one caller moves
+</code></pre>
+
+<p>UnitSizeNote</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/UnitSizeNote.tsx:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>PortfolioSizeNote renamed in its own refactor commit (DL14); same component, keeps its warning on every level
+</code></pre>
+
+<p>PortfolioSizeNote</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx:187</p>
+
+<p>Extend</p>
+
+<pre><code>Renders the note with the level
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/PortfolioSizeNote.test.tsx:32</p>
+
+<p>Migrated</p>
+
+<pre><code>Renamed with the component; fakes getUnitSize
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.sizeNote.test.tsx:79</p>
+
+<p>Migrated</p>
+
+<pre><code>Fakes getUnitSize with the level
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/components/TerminologyConfiguration.test.tsx:42</p>
+
+<p>Migrated</p>
+
+<pre><code>Drops the getSize stub of PortfolioService
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/hooks/useLicenseRestrictions.test.ts:37</p>
+
+<p>Migrated</p>
+
+<pre><code>Drops the getSize stub of PortfolioService
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:119</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Uses FeatureCountOf directly, untouched
+</code></pre>
+
+<p>controller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitController.cs:58</p>
+
+<p>Changed</p>
+
+<pre><code>New size route on the level address
+</code></pre>
+
+<p>endpoint</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitEndpoints.cs:232</p>
+
+<p>Changed</p>
+
+<pre><code>Size takes a UnitId
+</code></pre>
+
+<p>controller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:51</p>
+
+<p>Changed</p>
+
+<pre><code>Legacy route passes UnitId.ForPortfolio
+</code></pre>
+
+<p>adapter</p>
+
+<p>Lighthouse.Frontend/src/services/Api/UnitService.ts:55</p>
+
+<p>Changed</p>
+
+<pre><code>getUnitSize added
+</code></pre>
+
+<p>adapter</p>
+
+<p>Lighthouse.Frontend/src/services/Api/PortfolioService.ts:51</p>
+
+<p>Changed</p>
+
+<pre><code>getSize removed
+</code></pre>
+
+<p>component</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/UnitSizeNote.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>Renamed note reading the level route
+</code></pre>
+
+<p>component</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx:187</p>
+
+<p>Changed</p>
+
+<pre><code>Passes the level to the note
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>GET /levels/{levelId}/units/{unitId}/size -&gt; PortfolioSizeDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitController.cs:25</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>New level route answering the existing PortfolioSizeDto
+</code></pre>
+
+<p>GET /levels/{levelId}/units/{unitId}/size -&gt; PortfolioSizeDto</p>
+
+<p>Lighthouse.Frontend/src/services/Api/UnitService.ts:55</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Reads the same size shape from the level route
+</code></pre>
+
+<p>GET /portfolios/{portfolioId}/size -&gt; PortfolioSizeDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:49</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Legacy route kept, same answer for level-2 units
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>architectural_tests</p>
+
+<pre><code>No dependency, boundary or owner law changes: a route on the existing unit controller calls the existing endpoint
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<pre><code>Status and body of the size route; presence of the could-not-check line in settings
+</code></pre>
+
+<p>PortfolioSizeDto</p>
+
+<pre><code>A slow read from a fast one
+</code></pre>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L5</h6>
+
+<pre><code>The size route answers 200 for a unit that exists on an upper level and 404 for any other level or number
+</code></pre>
+
+<p>Algebraic</p>
+
+<p>Application</p>
+
+<p>UnitController</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>level 2, existing unit -&gt; 200
+</code></pre>
+
+<pre><code>level 3, existing unit -&gt; 200
+</code></pre>
+
+<pre><code>level 3, a number held on level 2 -&gt; 404
+</code></pre>
+
+<pre><code>level 1 -&gt; 404
+</code></pre>
+
+<pre><code>Finite partition of level kind and existence
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>Size check on any upper level
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>A number held on another level is 404 by WhereTheUnitIs
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Size check on any upper level
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Any existing upper unit has a count from FeatureCountOf
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Size check on any upper level
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>ModifyUpperUnitSettings level -&gt; UnitSizeNote -&gt; UnitService.getUnitSize -&gt; UnitController size -&gt; UpperUnitEndpoints.Size
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Size check on any upper level
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>No liveness claim: one synchronous read with no retry
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/UpperItemOutlook.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Carries SizeBelow and the leaf unit ids below the item
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IUpperItemOutlookReader.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Adds LeafUnitsWorkingOn(items): the Teams of held items, through the items below those above the Teams
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs</p>
+
+<p>Extend</p>
+
+<pre><code>One walk (BelowThe) answers dates, progress, Teams and size
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/UpperItemFacts.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Size and HasNoChildrenYet of an upper item
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Size and HasNoChildWorkItemsYet from UpperItemFacts when present
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Same, for the item details
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>InvolvedTeams from the leaf unit ids it is handed, not from the items&#x27; own work
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitEndpoints.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Get and Settings ask IUpperItemOutlookReader.LeafUnitsWorkingOn for the unit&#x27;s Teams
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitCollectionEndpoints.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Each unit of a level list hands PortfolioDto the same Teams
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemTeamsAndSizeTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~UpperItemTeamsAndSizeTest|FullyQualifiedName~UpperItemOutlooksTest|FullyQualifiedName~UpperItemDatesAndProgressTest
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/UpperItemOutlooksTest.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Over ServicePortHarness: a level-3 unit holds an item with two level-2 children, each held by a level-2 unit and worked on by Teams Atlas and Borealis with 3 and 2 Work Items; ask UnitController Get and Items for level 3, and Get for the level-2 unit; plus a seeded generated-tree property over trees of items on levels 2 to 4
+</code></pre>
+
+<pre><code>Level 3 names Atlas and Borealis as its Teams; the item&#x27;s row has Size 5 and HasNoChildWorkItemsYet false; a level-3 item with no item below has Size 0 and HasNoChildWorkItemsYet true; the level-2 unit&#x27;s Teams and rows are as before; the property matches the reference sums for every generated tree
+</code></pre>
+
+<pre><code>Today the level-3 unit lists 0 Teams and the item shows Size 0 with HasNoChildWorkItemsYet true, because both come from the item&#x27;s own Team work
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>One decision per touched file. UpperItemOutlook.cs, IUpperItemOutlookReader.cs, UpperItemFacts.cs, FeatureListRowDto.cs, FeatureDto.cs, PortfolioDto.cs, UpperUnitEndpoints.cs, UpperUnitCollectionEndpoints.cs: not-applicable, each holds one type. UpperItemOutlooks.cs: not-applicable, its second type ItemsBelow is a private nested class of the walk and is not a type of its own. No preserving move precedes the behaviour
+</code></pre>
+
+<pre><code>Not applicable: no move
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemDatesAndProgressTest.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~UpperItemDatesAndProgressTest
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>BelowThe</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:35</p>
+
+<p>Extend</p>
+
+<pre><code>The one walk below upper items, already used for dates and progress; Teams and size read the same items it finds, so the answers never disagree
+</code></pre>
+
+<p>LeafUnitIdsOf</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:159</p>
+
+<p>Reuse</p>
+
+<pre><code>Domain rule for the Teams of items that hold work; applied to the items right above the Teams found below
+</code></pre>
+
+<p>Size</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:77</p>
+
+<p>Reuse</p>
+
+<pre><code>Size of an item right above the Teams, default-sized items counting 0 as on level 2
+</code></pre>
+
+<p>TeamIdsOf</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IFeatureWorkReader.cs:28</p>
+
+<p>Reuse</p>
+
+<pre><code>Left as is: its one production caller, ForecastUpdater, recomputes the forecasts of a unit&#x27;s Teams; an upper item&#x27;s date comes from the items right above the Teams, whose own units hold those Teams
+</code></pre>
+
+<p>HasNoChildWorkItemsYet</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:69</p>
+
+<p>Reuse</p>
+
+<pre><code>Stays the rule for items that hold Team work; an upper item&#x27;s answer comes from UpperItemFacts
+</code></pre>
+
+<p>UpperItemOutlook</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/UpperItemOutlook.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>Contract record of the walk gains SizeBelow and leaf units below
+</code></pre>
+
+<p>IUpperItemOutlookReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IUpperItemOutlookReader.cs:4</p>
+
+<p>Extend</p>
+
+<pre><code>Reader of the walk gains LeafUnitsWorkingOn
+</code></pre>
+
+<p>UpperItemFacts</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/UpperItemFacts.cs:7</p>
+
+<p>Extend</p>
+
+<pre><code>Carries the walk&#x27;s answers into rows
+</code></pre>
+
+<p>HasNoChildWorkItemsYet</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs:32</p>
+
+<p>Extend</p>
+
+<pre><code>Row takes size and children from UpperItemFacts
+</code></pre>
+
+<p>HasNoChildWorkItemsYet</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs:30</p>
+
+<p>Extend</p>
+
+<pre><code>Details take size and children from UpperItemFacts
+</code></pre>
+
+<p>InvolvedTeams</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs:16</p>
+
+<p>Extend</p>
+
+<pre><code>Teams handed in
+</code></pre>
+
+<p>LeafUnitIdsOf</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitEndpoints.cs:146</p>
+
+<p>Extend</p>
+
+<pre><code>Unit Teams from the reader
+</code></pre>
+
+<p>PortfolioDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitCollectionEndpoints.cs:74</p>
+
+<p>Extend</p>
+
+<pre><code>Level lists hand the same Teams
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs:53</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Already turns UpperItemOutlook into UpperItemFacts; carries the new fields with no change
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs:136</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Keeps TeamIdsOf, see reuse
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListRowsAboveTheTeamsTest.cs:22</p>
+
+<p>Migrated</p>
+
+<pre><code>Mocks IUpperItemOutlookReader; the record gains fields
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandlerTest.cs:161</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>TeamIdsOf unchanged
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:69</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Item rules unchanged
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/UpperItemOutlook.cs:9</p>
+
+<p>Changed</p>
+
+<pre><code>New fields
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IUpperItemOutlookReader.cs:4</p>
+
+<p>Changed</p>
+
+<pre><code>New method
+</code></pre>
+
+<p>application</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:35</p>
+
+<p>Changed</p>
+
+<pre><code>Walk answers Teams and size
+</code></pre>
+
+<p>dto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/UpperItemFacts.cs:7</p>
+
+<p>Changed</p>
+
+<pre><code>Size and no-children
+</code></pre>
+
+<p>dto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs:32</p>
+
+<p>Changed</p>
+
+<pre><code>Upper values from facts
+</code></pre>
+
+<p>dto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs:30</p>
+
+<p>Changed</p>
+
+<pre><code>Upper values from facts
+</code></pre>
+
+<p>dto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs:16</p>
+
+<p>Changed</p>
+
+<pre><code>Teams handed in
+</code></pre>
+
+<p>endpoint</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitEndpoints.cs:146</p>
+
+<p>Changed</p>
+
+<pre><code>Teams from the reader in Get and Settings
+</code></pre>
+
+<p>endpoint</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitCollectionEndpoints.cs:74</p>
+
+<p>Changed</p>
+
+<pre><code>Teams from the reader per unit
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>FeatureListRowDto and FeatureDto Size, HasNoChildWorkItemsYet; PortfolioDto.InvolvedTeams</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs:32</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Same names and shapes; only the values for upper items change
+</code></pre>
+
+<p>FeatureListRowDto and FeatureDto Size, HasNoChildWorkItemsYet; PortfolioDto.InvolvedTeams</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx:74</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Reads the same fields
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<pre><code>PortfolioDto.InvolvedTeams; row Size and HasNoChildWorkItemsYet
+</code></pre>
+
+<p>Unit and row DTOs</p>
+
+<pre><code>Teams the reader may not read, which are left out by RBAC as before
+</code></pre>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L2</h6>
+
+<pre><code>An upper item&#x27;s Teams are the Team work of the items right above the Teams below it, and a unit&#x27;s Teams are the union over its items
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>UpperItemOutlooks</p>
+
+<h6>Treatment</h6>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>Trees of items on levels 2 to 4, parent one level up or none, Team work and size only on level 2, a unit holding items of its own level
+</code></pre>
+
+<p>up to 12 items, 3 Teams</p>
+
+<p>fixed seed, printed on failure</p>
+
+<h6>Must include</h6>
+
+<pre><code>a level-3 item with no item below
+</code></pre>
+
+<pre><code>a level-4 item two levels above the Teams
+</code></pre>
+
+<pre><code>a level-2 child held by no level-2 unit
+</code></pre>
+
+<p>3 levels</p>
+
+<pre><code>No shrinking library: the failing tree is printed with its seed and replayed by that seed
+</code></pre>
+
+<pre><code>Reference sum over items whose parent chain reaches the root
+</code></pre>
+
+<pre><code>Teams from the item&#x27;s own work
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>docs/feature/epic-6455-s-level3-page-fixes/models/upper_items_below.qnt</p>
+
+<h6>L3</h6>
+
+<pre><code>An upper item&#x27;s size is the sum of the sizes of the distinct items right above the Teams below it, and it has no children only when no item is below it; a level-2 item&#x27;s answers are unchanged
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>UpperItemFacts</p>
+
+<h6>Treatment</h6>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>Same trees as the Teams law
+</code></pre>
+
+<p>up to 12 items</p>
+
+<p>fixed seed, printed on failure</p>
+
+<h6>Must include</h6>
+
+<pre><code>a level-3 item with no item below
+</code></pre>
+
+<p>3 levels</p>
+
+<pre><code>Seed replay of the printed tree
+</code></pre>
+
+<pre><code>Reference sum of Feature.Size over items whose parent chain reaches the root
+</code></pre>
+
+<pre><code>Size and no-children from the item&#x27;s own Team work
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>docs/feature/epic-6455-s-level3-page-fixes/models/upper_items_below.qnt</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<h6>C1</h6>
+
+<pre><code>An upper item&#x27;s Teams, size and children come from the same walk as its progress
+</code></pre>
+
+<pre><code>Two walks would let progress say 1 child while size says 0
+</code></pre>
+
+<p>UpperItemOutlooks</p>
+
+<pre><code>Item ids of the unit
+</code></pre>
+
+<p>UpperItemOutlooks.OutlookOfEach</p>
+
+<p>FeatureListRows, UpperUnitEndpoints</p>
+
+<pre><code>Unit Get and Items answers
+</code></pre>
+
+<pre><code>IFeatureWorkReader.TeamIdsOf, kept for ForecastUpdater only
+</code></pre>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>Teams, size and children through the items below
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>quint verify of the four laws passed over every tree of five items; each current-defect mutant was killed by quint run
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Teams, size and children through the items below
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>A level-3 item with linked level-2 children yields non-empty Teams and size in the model
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Teams, size and children through the items below
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>UnitController Get/Items -&gt; UpperUnitEndpoints / FeatureListRows -&gt; IUpperItemOutlookReader -&gt; UpperItemOutlooks.BelowThe -&gt; IFeatureWorkReader.ChildrenOf
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Teams, size and children through the items below
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>No liveness claim: the walk is bounded by the levels and its seen set, inside one synchronous read
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T1</h6>
+
+<pre><code>UpperUnitEndpoints and UpperUnitCollectionEndpoints reach Forecasting only through its Contracts namespace
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ForecastingModuleBoundariesArchUnitTest
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S4</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Frontend/src/models/Mapping/UnitLevel.ts</p>
+
+<p>Extend</p>
+
+<pre><code>isRightAboveTheLeafUnits(level): the one helper the S4 rule asks, next to LEVEL_ABOVE_THE_LEAF_UNITS
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Renders FeatureSizeComponent, OwnershipComponent, EstimationFieldComponent and DependenciesComponent only when the helper says so; the rest of the page unchanged
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/portfolioAutoSaveBlockers.ts</p>
+
+<p>Extend</p>
+
+<pre><code>The Default size blockers apply only where that section shows, so a hidden section never blocks a save
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.levelSections.test.tsx</p>
+
+<h4>Verification</h4>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test src/components/Common/ProjectSettings/ModifyUpperUnitSettings.levelSections.test.tsx src/components/Common/ProjectSettings/portfolioAutoSaveBlockers.test.ts
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/portfolioAutoSaveBlockers.test.ts</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Render the settings of a level-3 unit and of a level-2 unit through ModifyUpperUnitSettings with their service fakes
+</code></pre>
+
+<pre><code>Level 3 shows none of Default size, Ownership, Estimation field, Dependencies, and every other section as today; level 2 shows all four; a level-3 unit whose stored size values would fail the Default size checks still saves
+</code></pre>
+
+<pre><code>Today the four sections render on every level
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>LEVEL_ABOVE_THE_LEAF_UNITS</p>
+
+<p>Lighthouse.Frontend/src/models/Mapping/UnitLevel.ts:7</p>
+
+<p>Extend</p>
+
+<pre><code>The one name of the level right above the Teams; DL13 lets only such a rule name it
+</code></pre>
+
+<p>ModifyUpperUnitSettings</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx:69</p>
+
+<p>Extend</p>
+
+<pre><code>Already holds the level prop; the four sections are its children
+</code></pre>
+
+<p>portfolioAutoSaveBlockers</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/portfolioAutoSaveBlockers.ts:10</p>
+
+<p>Extend</p>
+
+<pre><code>Sole owner of what blocks an upper unit&#x27;s save
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>production</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.tsx:169</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Already passes the level
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.tsx:509</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Already passes the level
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/portfolioAutoSaveBlockers.test.ts:28</p>
+
+<p>Migrated</p>
+
+<pre><code>Calls with the level
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitEndpoints.cs:204</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Backend stays as is; stored values untouched (DL33)
+</code></pre>
+
+<p>model</p>
+
+<p>Lighthouse.Frontend/src/models/Mapping/UnitLevel.ts:7</p>
+
+<p>Changed</p>
+
+<pre><code>isRightAboveTheLeafUnits helper
+</code></pre>
+
+<p>component</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx:261</p>
+
+<p>Changed</p>
+
+<pre><code>Four sections only on the level right above the Teams
+</code></pre>
+
+<p>function</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/portfolioAutoSaveBlockers.ts:10</p>
+
+<p>Changed</p>
+
+<pre><code>Default size blockers only where the section shows
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>UnitLevel.ts: not-applicable, it holds the level constants and the UpperUnitLevel brand of one concept, no type to move. ModifyUpperUnitSettings.tsx: not-applicable, one component and its props. portfolioAutoSaveBlockers.ts: not-applicable, one function with its private helper. No move eases the change
+</code></pre>
+
+<p>agreement</p>
+
+<pre><code>Frontend rendering only; no shared contract changes and the saved settings body keeps every field
+</code></pre>
+
+<p>architectural_tests</p>
+
+<pre><code>The DL13 rule (only a rule tied to the level right above the Teams names it) has no executable check in the repository; the review checks it
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<pre><code>Which settings sections the page shows
+</code></pre>
+
+<p>Rendered sections</p>
+
+<pre><code>Stored values of hidden sections, which stay untouched
+</code></pre>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L4</h6>
+
+<pre><code>The four sections show exactly when the unit&#x27;s level is the level right above the Teams
+</code></pre>
+
+<p>Algebraic</p>
+
+<p>Domain</p>
+
+<p>UnitLevel</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>level 2 -&gt; shown
+</code></pre>
+
+<pre><code>level 3 -&gt; hidden
+</code></pre>
+
+<pre><code>level 4 -&gt; hidden
+</code></pre>
+
+<pre><code>Finite partition: the level right above the Teams or any other upper level
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>Level-bound settings sections
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>One helper decides; a hidden section adds no blocker
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Level-bound settings sections
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Level 2 keeps all four
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Level-bound settings sections
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Unit settings page -&gt; ModifyUpperUnitSettings level -&gt; isRightAboveTheLeafUnits
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Level-bound settings sections
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>No liveness claim: a pure render decision
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h2>ADRs</h2>
+
+<p>None.</p>
+
+</body></html>

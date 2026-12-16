@@ -1,0 +1,1744 @@
+{
+"counters": {
+"B": 2,
+"C": 1,
+"D": 4,
+"F": 263,
+"K": 4,
+"L": 5,
+"N": 4,
+"P": 4,
+"S": 4,
+"T": 1,
+"Y": 5
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"boundaries": {
+"dependency_direction": "F25",
+"driven_ports": [
+"F23",
+"F24"
+],
+"driving_port": "F22",
+"failures": [
+{
+"condition": "F26",
+"id": "B1",
+"observation": "F27",
+"outcome": "Refusal"
+},
+{
+"condition": "F28",
+"id": "B2",
+"observation": "F29",
+"outcome": "Indeterminate"
+}
+]
+},
+"constraints": [
+{
+"id": "K1",
+"slices": [
+"S3",
+"S4"
+],
+"text": "F19"
+},
+{
+"id": "K2",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F20"
+},
+{
+"id": "K3",
+"slices": [
+"S4"
+],
+"text": "F9"
+},
+{
+"id": "K4",
+"slices": [
+"S2",
+"S4"
+],
+"text": "F10"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F15"
+},
+{
+"id": "D2",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F16"
+},
+{
+"id": "D3",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F17"
+},
+{
+"id": "D4",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F18"
+}
+],
+"models": [
+{
+"assumptions": [
+"F38",
+"F39",
+"F40"
+],
+"atoms": [
+{
+"kind": "State",
+"name": "parentOf",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/FeatureWorkReader.cs:57",
+"symbol": "Feature.ParentReferenceId"
+},
+{
+"kind": "State",
+"name": "workOf",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:134",
+"symbol": "Feature.FeatureWork"
+},
+{
+"kind": "State",
+"name": "sizeOf",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:77",
+"symbol": "Feature.Size"
+},
+{
+"kind": "Action",
+"name": "walkBelow",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:35",
+"symbol": "UpperItemOutlooks.BelowThe"
+}
+],
+"language": "Quint",
+"mutants": [
+{
+"description": "F41",
+"id": "N1",
+"kills": [
+"teamsThroughBelow"
+]
+},
+{
+"description": "F42",
+"id": "N2",
+"kills": [
+"sizeThroughBelow"
+]
+},
+{
+"description": "F43",
+"id": "N3",
+"kills": [
+"childrenThroughBelow"
+]
+},
+{
+"description": "F44",
+"id": "N4",
+"kills": [
+"unitTeamsAreItemTeams"
+]
+}
+],
+"path": "docs/feature/epic-6455-s-level3-page-fixes/models/upper_items_below.qnt",
+"properties": [
+{
+"kind": "Invariant",
+"name": "teamsThroughBelow",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/UpperItemOutlook.cs:9",
+"statement": "F34",
+"symbol": "UpperItemOutlook leaf units below"
+},
+{
+"kind": "Invariant",
+"name": "sizeThroughBelow",
+"site": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UpperItemFacts.cs:7",
+"statement": "F35",
+"symbol": "UpperItemFacts size"
+},
+{
+"kind": "Invariant",
+"name": "childrenThroughBelow",
+"site": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs:32",
+"statement": "F36",
+"symbol": "FeatureListRowDto.HasNoChildWorkItemsYet"
+},
+{
+"kind": "Invariant",
+"name": "unitTeamsAreItemTeams",
+"site": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs:16",
+"statement": "F37",
+"symbol": "PortfolioDto.InvolvedTeams"
+}
+]
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F21"
+}
+],
+"risks": [
+{
+"allowed": "F47",
+"forbidden": "F48",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "maintainer",
+"preserved": "F46",
+"residue": "F49",
+"source": "F45"
+},
+{
+"allowed": "F52",
+"forbidden": "F53",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "nw-software-crafter",
+"preserved": "F51",
+"residue": "F54",
+"source": "F50"
+},
+{
+"allowed": "F57",
+"forbidden": "F58",
+"id": "Y3",
+"kind": "Bypass",
+"owner": "nw-solution-architect",
+"preserved": "F56",
+"residue": "F59",
+"source": "F55"
+},
+{
+"allowed": "F62",
+"forbidden": "F63",
+"id": "Y4",
+"kind": "SinglePointOfFailure",
+"owner": "nw-software-crafter",
+"preserved": "F61",
+"residue": "F54",
+"source": "F60"
+},
+{
+"allowed": "F66",
+"forbidden": "F67",
+"id": "Y5",
+"kind": "Stressor",
+"owner": "nw-software-crafter",
+"preserved": "F65",
+"residue": "F68",
+"source": "F64"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"owner": "nw-software-crafter",
+"state": "F30"
+},
+{
+"kind": "Admitted",
+"owner": "nw-software-crafter",
+"state": "F31"
+},
+{
+"kind": "Excluded",
+"owner": "nw-software-crafter",
+"state": "F32"
+},
+{
+"kind": "Unknown",
+"owner": "maintainer",
+"state": "F33"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.anyLevel.test.tsx",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Frontend/src/hooks/useFeatureList.test.tsx",
+"move": "F79",
+"preserved": "F80",
+"verification": [
+"pnpm --dir Lighthouse.Frontend test src/hooks/useFeatureList.test.tsx src/services/Api/FeatureService.test.ts src/pages/Units/Detail"
+]
+},
+"public_oracle": {
+"expected": "F77",
+"falsifier": "F78",
+"promises": [
+"P1"
+],
+"stimulus": "F76"
+},
+"records": {
+"agreement": [
+{
+"contract": "GET /levels/{levelId}/units/{unitId}/items -> FeatureListDto",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UnitController.cs:58",
+"party": "Producer",
+"reason": "F102"
+},
+{
+"contract": "GET /levels/{levelId}/units/{unitId}/items -> FeatureListDto",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/services/Api/FeatureService.ts:69",
+"party": "Consumer",
+"reason": "F103"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F114",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F113"
+},
+{
+"axis": "Inhabitation",
+"basis": "F115",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F113"
+},
+{
+"axis": "PublicReachability",
+"basis": "F116",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F113"
+},
+{
+"axis": "Liveness",
+"basis": "F117",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F113"
+}
+],
+"impact": [
+{
+"decision": "UnchangedCompatible",
+"kind": "production",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitDetail.tsx:99",
+"reason": "F89"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "production",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamFeatureList.tsx:1",
+"reason": "F89"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "production",
+"locator": "Lighthouse.Frontend/src/pages/Units/Detail/ItemsHeldElsewhereNote.tsx:1",
+"reason": "F90"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/hooks/useFeatureList.test.tsx:37",
+"reason": "F91"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/services/Api/FeatureService.test.ts:421",
+"reason": "F92"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/featureChildItemsDialog.test.tsx:149",
+"reason": "F93"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.test.tsx:1",
+"reason": "F94"
+},
+{
+"decision": "Changed",
+"kind": "type",
+"locator": "Lighthouse.Frontend/src/models/FeatureListOwner.ts:1",
+"reason": "F95"
+},
+{
+"decision": "Changed",
+"kind": "type",
+"locator": "Lighthouse.Frontend/src/models/FeatureList.ts:22",
+"reason": "F96"
+},
+{
+"decision": "Changed",
+"kind": "adapter",
+"locator": "Lighthouse.Frontend/src/services/Api/FeatureService.ts:69",
+"reason": "F97"
+},
+{
+"decision": "Changed",
+"kind": "hook",
+"locator": "Lighthouse.Frontend/src/hooks/useFeatureList.ts:11",
+"reason": "F98"
+},
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx:40",
+"reason": "F99"
+},
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitForecastView.tsx:8",
+"reason": "F100"
+},
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.tsx:88",
+"reason": "F101"
+}
+],
+"laws": [
+{
+"id": "L1",
+"kind": "Algebraic",
+"layer": "Adapter",
+"owner": "FeatureService",
+"statement": "F107",
+"treatment": {
+"cases": [
+"F108",
+"F109",
+"F110",
+"F111"
+],
+"kind": "Finite",
+"reason": "F112"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "architectural_tests",
+"reason": "F104"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F106",
+"description": "F105",
+"result_type": "FeatureList"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UnitController.cs:60",
+"reason": "F81",
+"symbol": "Items"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Frontend/src/models/FeatureList.ts:22",
+"reason": "F82",
+"symbol": "FeatureListOwner"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/services/Api/FeatureService.ts:69",
+"reason": "F83",
+"symbol": "getFeatureList"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/hooks/useFeatureList.ts:11",
+"reason": "F84",
+"symbol": "featureListKey"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/models/FeatureListOwner.ts:1",
+"reason": "F85",
+"symbol": "FeatureListOwner"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx:36",
+"reason": "F86",
+"symbol": "UpperUnitFeatureList"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitForecastView.tsx:11",
+"reason": "F87",
+"symbol": "UpperUnitForecastView"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.tsx:88",
+"reason": "F88",
+"symbol": "useRefreshFeatureList"
+}
+]
+},
+"supports": [
+"Lighthouse.Frontend/src/services/Api/FeatureService.test.ts"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/models/FeatureListOwner.ts",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/FeatureList.ts",
+"reason": "F70"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/FeatureService.ts",
+"reason": "F71"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/hooks/useFeatureList.ts",
+"reason": "F72"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx",
+"reason": "F73"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitForecastView.tsx",
+"reason": "F74"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.tsx",
+"reason": "F75"
+}
+],
+"verification": [
+"pnpm --dir Lighthouse.Frontend test src/pages/Units/Detail/UpperUnitFeatureList.anyLevel.test.tsx src/services/Api/FeatureService.test.ts"
+]
+},
+"S2": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UnitSizeOnAnyLevelTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Frontend/src/components/Common/ProjectSettings/PortfolioSizeNote.test.tsx",
+"move": "F225",
+"preserved": "F226",
+"verification": [
+"pnpm --dir Lighthouse.Frontend test src/components/Common/ProjectSettings"
+]
+},
+"public_oracle": {
+"expected": "F223",
+"falsifier": "F224",
+"promises": [
+"P2"
+],
+"stimulus": "F222"
+},
+"records": {
+"agreement": [
+{
+"contract": "GET /levels/{levelId}/units/{unitId}/size -> PortfolioSizeDto",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UnitController.cs:25",
+"party": "Producer",
+"reason": "F247"
+},
+{
+"contract": "GET /levels/{levelId}/units/{unitId}/size -> PortfolioSizeDto",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/services/Api/UnitService.ts:55",
+"party": "Consumer",
+"reason": "F248"
+},
+{
+"contract": "GET /portfolios/{portfolioId}/size -> PortfolioSizeDto",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:49",
+"party": "Producer",
+"reason": "F249"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F260",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F259"
+},
+{
+"axis": "Inhabitation",
+"basis": "F261",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F259"
+},
+{
+"axis": "PublicReachability",
+"basis": "F262",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F259"
+},
+{
+"axis": "Liveness",
+"basis": "F263",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F259"
+}
+],
+"impact": [
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/PortfolioSizeNote.test.tsx:32",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.sizeNote.test.tsx:79",
+"reason": "F237"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/components/TerminologyConfiguration.test.tsx:42",
+"reason": "F238"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/hooks/useLicenseRestrictions.test.ts:37",
+"reason": "F238"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:119",
+"reason": "F239"
+},
+{
+"decision": "Changed",
+"kind": "controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UnitController.cs:58",
+"reason": "F240"
+},
+{
+"decision": "Changed",
+"kind": "endpoint",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitEndpoints.cs:232",
+"reason": "F241"
+},
+{
+"decision": "Changed",
+"kind": "controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:51",
+"reason": "F242"
+},
+{
+"decision": "Changed",
+"kind": "adapter",
+"locator": "Lighthouse.Frontend/src/services/Api/UnitService.ts:55",
+"reason": "F243"
+},
+{
+"decision": "Changed",
+"kind": "adapter",
+"locator": "Lighthouse.Frontend/src/services/Api/PortfolioService.ts:51",
+"reason": "F244"
+},
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/UnitSizeNote.tsx:1",
+"reason": "F245"
+},
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx:187",
+"reason": "F246"
+}
+],
+"laws": [
+{
+"id": "L5",
+"kind": "Algebraic",
+"layer": "Application",
+"owner": "UnitController",
+"statement": "F253",
+"treatment": {
+"cases": [
+"F254",
+"F255",
+"F256",
+"F257"
+],
+"kind": "Finite",
+"reason": "F258"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "architectural_tests",
+"reason": "F250"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F252",
+"description": "F251",
+"result_type": "PortfolioSizeDto"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitEndpoints.cs:232",
+"reason": "F227",
+"symbol": "Size"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:19",
+"reason": "F228",
+"symbol": "FeatureCountOf"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UnitController.cs:101",
+"reason": "F229",
+"symbol": "WhereTheUnitIs"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/services/Api/UnitService.ts:55",
+"reason": "F230",
+"symbol": "addressOf"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/PortfolioSizeNote.tsx:15",
+"reason": "F231",
+"symbol": "PortfolioSizeNote"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:51",
+"reason": "F232",
+"symbol": "GetPortfolioSize"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Frontend/src/services/Api/PortfolioService.ts:51",
+"reason": "F233",
+"symbol": "getSize"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/UnitSizeNote.tsx:1",
+"reason": "F234",
+"symbol": "UnitSizeNote"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx:187",
+"reason": "F235",
+"symbol": "PortfolioSizeNote"
+}
+]
+},
+"supports": [
+"Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.sizeNote.test.tsx",
+"Lighthouse.Frontend/src/services/Api/UnitService.test.ts"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/UnitController.cs",
+"reason": "F215"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitEndpoints.cs",
+"reason": "F216"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs",
+"reason": "F217"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/UnitService.ts",
+"reason": "F218"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/PortfolioService.ts",
+"reason": "F219"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/components/Common/ProjectSettings/UnitSizeNote.tsx",
+"reason": "F220"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx",
+"reason": "F221"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~UnitSizeOnAnyLevelTest",
+"pnpm --dir Lighthouse.Frontend test src/components/Common/ProjectSettings/ModifyUpperUnitSettings.sizeNote.test.tsx src/services/Api/UnitService.test.ts"
+]
+},
+"S3": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemTeamsAndSizeTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemDatesAndProgressTest.cs",
+"move": "F130",
+"preserved": "F131",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~UpperItemDatesAndProgressTest"
+]
+},
+"public_oracle": {
+"expected": "F128",
+"falsifier": "F129",
+"promises": [
+"P3"
+],
+"stimulus": "F127"
+},
+"records": {
+"agreement": [
+{
+"contract": "FeatureListRowDto and FeatureDto Size, HasNoChildWorkItemsYet; PortfolioDto.InvolvedTeams",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs:32",
+"party": "Producer",
+"reason": "F157"
+},
+{
+"contract": "FeatureListRowDto and FeatureDto Size, HasNoChildWorkItemsYet; PortfolioDto.InvolvedTeams",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx:74",
+"party": "Consumer",
+"reason": "F158"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ForecastingModuleBoundariesArchUnitTest",
+"id": "T1",
+"obligation": "F184",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs"
+}
+],
+"claims": [
+{
+"admitted_input": "F176",
+"bypass": "F178",
+"constructor": "UpperItemOutlooks.OutlookOfEach",
+"consumer": "FeatureListRows, UpperUnitEndpoints",
+"harm": "F175",
+"id": "C1",
+"owner": "UpperItemOutlooks",
+"proposition": "F174",
+"public_observation": "F177"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F180",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F179"
+},
+{
+"axis": "Inhabitation",
+"basis": "F181",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F179"
+},
+{
+"axis": "PublicReachability",
+"basis": "F182",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F179"
+},
+{
+"axis": "Liveness",
+"basis": "F183",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F179"
+}
+],
+"impact": [
+{
+"decision": "UnchangedCompatible",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs:53",
+"reason": "F145"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs:136",
+"reason": "F146"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListRowsAboveTheTeamsTest.cs:22",
+"reason": "F147"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandlerTest.cs:161",
+"reason": "F148"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:69",
+"reason": "F149"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/UpperItemOutlook.cs:9",
+"reason": "F150"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IUpperItemOutlookReader.cs:4",
+"reason": "F151"
+},
+{
+"decision": "Changed",
+"kind": "application",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:35",
+"reason": "F152"
+},
+{
+"decision": "Changed",
+"kind": "dto",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UpperItemFacts.cs:7",
+"reason": "F153"
+},
+{
+"decision": "Changed",
+"kind": "dto",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs:32",
+"reason": "F154"
+},
+{
+"decision": "Changed",
+"kind": "dto",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs:30",
+"reason": "F154"
+},
+{
+"decision": "Changed",
+"kind": "dto",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs:16",
+"reason": "F142"
+},
+{
+"decision": "Changed",
+"kind": "endpoint",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitEndpoints.cs:146",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "endpoint",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitCollectionEndpoints.cs:74",
+"reason": "F156"
+}
+],
+"laws": [
+{
+"evidence": [
+"docs/feature/epic-6455-s-level3-page-fixes/models/upper_items_below.qnt"
+],
+"id": "L2",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "UpperItemOutlooks",
+"statement": "F161",
+"treatment": {
+"falsifier": "F168",
+"generator": {
+"depth_bound": "3 levels",
+"domain": "F162",
+"must_include": [
+"F163",
+"F164",
+"F165"
+],
+"seed_policy": "fixed seed, printed on failure",
+"shrinking": "F166",
+"size_bound": "up to 12 items, 3 Teams"
+},
+"independent_observation": "F167",
+"kind": "Broad"
+}
+},
+{
+"evidence": [
+"docs/feature/epic-6455-s-level3-page-fixes/models/upper_items_below.qnt"
+],
+"id": "L3",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "UpperItemFacts",
+"statement": "F169",
+"treatment": {
+"falsifier": "F173",
+"generator": {
+"depth_bound": "3 levels",
+"domain": "F170",
+"must_include": [
+"F163"
+],
+"seed_policy": "fixed seed, printed on failure",
+"shrinking": "F171",
+"size_bound": "up to 12 items"
+},
+"independent_observation": "F172",
+"kind": "Broad"
+}
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F160",
+"description": "F159",
+"result_type": "Unit and row DTOs"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:35",
+"reason": "F132",
+"symbol": "BelowThe"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:159",
+"reason": "F133",
+"symbol": "LeafUnitIdsOf"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:77",
+"reason": "F134",
+"symbol": "Size"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IFeatureWorkReader.cs:28",
+"reason": "F135",
+"symbol": "TeamIdsOf"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:69",
+"reason": "F136",
+"symbol": "HasNoChildWorkItemsYet"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/UpperItemOutlook.cs:9",
+"reason": "F137",
+"symbol": "UpperItemOutlook"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IUpperItemOutlookReader.cs:4",
+"reason": "F138",
+"symbol": "IUpperItemOutlookReader"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UpperItemFacts.cs:7",
+"reason": "F139",
+"symbol": "UpperItemFacts"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs:32",
+"reason": "F140",
+"symbol": "HasNoChildWorkItemsYet"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs:30",
+"reason": "F141",
+"symbol": "HasNoChildWorkItemsYet"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs:16",
+"reason": "F142",
+"symbol": "InvolvedTeams"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitEndpoints.cs:146",
+"reason": "F143",
+"symbol": "LeafUnitIdsOf"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitCollectionEndpoints.cs:74",
+"reason": "F144",
+"symbol": "PortfolioDto"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/UpperItemOutlooksTest.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/UpperItemOutlook.cs",
+"reason": "F118"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IUpperItemOutlookReader.cs",
+"reason": "F119"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs",
+"reason": "F120"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UpperItemFacts.cs",
+"reason": "F121"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs",
+"reason": "F122"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs",
+"reason": "F124"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitEndpoints.cs",
+"reason": "F125"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitCollectionEndpoints.cs",
+"reason": "F126"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~UpperItemTeamsAndSizeTest|FullyQualifiedName~UpperItemOutlooksTest|FullyQualifiedName~UpperItemDatesAndProgressTest"
+]
+},
+"S4": {
+"oracle": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.levelSections.test.tsx",
+"public_oracle": {
+"expected": "F189",
+"falsifier": "F190",
+"promises": [
+"P4"
+],
+"stimulus": "F188"
+},
+"records": {
+"closure": [
+{
+"axis": "Safety",
+"basis": "F211",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F210"
+},
+{
+"axis": "Inhabitation",
+"basis": "F212",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F210"
+},
+{
+"axis": "PublicReachability",
+"basis": "F213",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F210"
+},
+{
+"axis": "Liveness",
+"basis": "F214",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F210"
+}
+],
+"impact": [
+{
+"decision": "UnchangedCompatible",
+"kind": "production",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.tsx:169",
+"reason": "F194"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "production",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.tsx:509",
+"reason": "F194"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/portfolioAutoSaveBlockers.test.ts:28",
+"reason": "F195"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitEndpoints.cs:204",
+"reason": "F196"
+},
+{
+"decision": "Changed",
+"kind": "model",
+"locator": "Lighthouse.Frontend/src/models/Mapping/UnitLevel.ts:7",
+"reason": "F197"
+},
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx:261",
+"reason": "F198"
+},
+{
+"decision": "Changed",
+"kind": "function",
+"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/portfolioAutoSaveBlockers.ts:10",
+"reason": "F199"
+}
+],
+"laws": [
+{
+"id": "L4",
+"kind": "Algebraic",
+"layer": "Domain",
+"owner": "UnitLevel",
+"statement": "F205",
+"treatment": {
+"cases": [
+"F206",
+"F207",
+"F208"
+],
+"kind": "Finite",
+"reason": "F209"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F200"
+},
+{
+"analysis": "agreement",
+"reason": "F201"
+},
+{
+"analysis": "architectural_tests",
+"reason": "F202"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F204",
+"description": "F203",
+"result_type": "Rendered sections"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/models/Mapping/UnitLevel.ts:7",
+"reason": "F191",
+"symbol": "LEVEL_ABOVE_THE_LEAF_UNITS"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx:69",
+"reason": "F192",
+"symbol": "ModifyUpperUnitSettings"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/portfolioAutoSaveBlockers.ts:10",
+"reason": "F193",
+"symbol": "portfolioAutoSaveBlockers"
+}
+]
+},
+"supports": [
+"Lighthouse.Frontend/src/components/Common/ProjectSettings/portfolioAutoSaveBlockers.test.ts"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/Mapping/UnitLevel.ts",
+"reason": "F185"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx",
+"reason": "F186"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/ProjectSettings/portfolioAutoSaveBlockers.ts",
+"reason": "F187"
+}
+],
+"verification": [
+"pnpm --dir Lighthouse.Frontend test src/components/Common/ProjectSettings/ModifyUpperUnitSettings.levelSections.test.tsx src/components/Common/ProjectSettings/portfolioAutoSaveBlockers.test.ts"
+]
+}
+}
+},
+"facts": {
+"F1": "Bugfix before feature C of Epic 6455, from the maintainer's walkthrough of feature B on a level-3 unit (My Initiatives, ADO type Initiatives): W2 the items tab and both notes fail to load; W8 settings show 'Couldn't check this Portfolio's size.'; W3 the unit finds no Teams ('Epic WIP: 0 Teams'); W4 the level-3 item knows no children (Size 0, hasNoChildWorkItemsYet true); W9 settings show Default Epic Size, and by DL33 Ownership, Estimation field and Dependencies too, which belong to the level right above the Teams only",
+"F10": "DL37: approved sketch, the settings page of a unit on level 3 or higher is today's page without those four sections and without the size-check failure line",
+"F100": "unitLevel required",
+"F101": "Refresh owner with the level",
+"F102": "Same FeatureListDto the legacy route forwards",
+"F103": "Parses the same FeatureListSchema from the level route",
+"F104": "No dependency, boundary or owner law changes: a frontend service calls a different existing backend route of the same controller",
+"F105": "Rows, held-elsewhere items and without-parent count of the list the tab shows",
+"F106": "Which route the answer came from; the service test observes that",
+"F107": "An upper list asks the items route of the unit's own level and id, and its cache key holds both",
+"F108": "level 2, id 2 -> /levels/2/units/2/items",
+"F109": "level 3, id 8 -> /levels/3/units/8/items",
+"F11": "A level-3 unit's items tab lists its items and shows both notes",
+"F110": "level 2 and level 3 with the same id get different keys",
+"F111": "team id 3 -> /teams/3/feature-list",
+"F112": "Finite mapping over the owner variants",
+"F113": "Upper items tab on any level",
+"F114": "An upper owner without a level does not compile",
+"F115": "UpperUnitDetail holds an UpperUnitLevel from the address and passes it down",
+"F116": "address level -> UpperUnitDetail -> UpperUnitForecastView -> UpperUnitFeatureList -> useFeatureList -> FeatureService -> UnitController.Items",
+"F117": "No liveness claim: one synchronous read with no wait or retry step",
+"F118": "Carries SizeBelow and the leaf unit ids below the item",
+"F119": "Adds LeafUnitsWorkingOn(items): the Teams of held items, through the items below those above the Teams",
+"F12": "A level-3 unit's settings show no size-check failure",
+"F120": "One walk (BelowThe) answers dates, progress, Teams and size",
+"F121": "Size and HasNoChildrenYet of an upper item",
+"F122": "Size and HasNoChildWorkItemsYet from UpperItemFacts when present",
+"F123": "Same, for the item details",
+"F124": "InvolvedTeams from the leaf unit ids it is handed, not from the items' own work",
+"F125": "Get and Settings ask IUpperItemOutlookReader.LeafUnitsWorkingOn for the unit's Teams",
+"F126": "Each unit of a level list hands PortfolioDto the same Teams",
+"F127": "Over ServicePortHarness: a level-3 unit holds an item with two level-2 children, each held by a level-2 unit and worked on by Teams Atlas and Borealis with 3 and 2 Work Items; ask UnitController Get and Items for level 3, and Get for the level-2 unit; plus a seeded generated-tree property over trees of items on levels 2 to 4",
+"F128": "Level 3 names Atlas and Borealis as its Teams; the item's row has Size 5 and HasNoChildWorkItemsYet false; a level-3 item with no item below has Size 0 and HasNoChildWorkItemsYet true; the level-2 unit's Teams and rows are as before; the property matches the reference sums for every generated tree",
+"F129": "Today the level-3 unit lists 0 Teams and the item shows Size 0 with HasNoChildWorkItemsYet true, because both come from the item's own Team work",
+"F13": "A level-3 unit names the Teams working beneath it, and its item shows the size and children it has through the level below",
+"F130": "One decision per touched file. UpperItemOutlook.cs, IUpperItemOutlookReader.cs, UpperItemFacts.cs, FeatureListRowDto.cs, FeatureDto.cs, PortfolioDto.cs, UpperUnitEndpoints.cs, UpperUnitCollectionEndpoints.cs: not-applicable, each holds one type. UpperItemOutlooks.cs: not-applicable, its second type ItemsBelow is a private nested class of the walk and is not a type of its own. No preserving move precedes the behaviour",
+"F131": "Not applicable: no move",
+"F132": "The one walk below upper items, already used for dates and progress; Teams and size read the same items it finds, so the answers never disagree",
+"F133": "Domain rule for the Teams of items that hold work; applied to the items right above the Teams found below",
+"F134": "Size of an item right above the Teams, default-sized items counting 0 as on level 2",
+"F135": "Left as is: its one production caller, ForecastUpdater, recomputes the forecasts of a unit's Teams; an upper item's date comes from the items right above the Teams, whose own units hold those Teams",
+"F136": "Stays the rule for items that hold Team work; an upper item's answer comes from UpperItemFacts",
+"F137": "Contract record of the walk gains SizeBelow and leaf units below",
+"F138": "Reader of the walk gains LeafUnitsWorkingOn",
+"F139": "Carries the walk's answers into rows",
+"F14": "A level-3 unit's settings show none of Default size, Ownership, Estimation field, Dependencies; a level-2 unit's settings still show all four",
+"F140": "Row takes size and children from UpperItemFacts",
+"F141": "Details take size and children from UpperItemFacts",
+"F142": "Teams handed in",
+"F143": "Unit Teams from the reader",
+"F144": "Level lists hand the same Teams",
+"F145": "Already turns UpperItemOutlook into UpperItemFacts; carries the new fields with no change",
+"F146": "Keeps TeamIdsOf, see reuse",
+"F147": "Mocks IUpperItemOutlookReader; the record gains fields",
+"F148": "TeamIdsOf unchanged",
+"F149": "Item rules unchanged",
+"F15": "DL33 and DL37 confirmed unchanged. DL13 holds: no code branches on a level number except the S4 rule, which asks for the level right above the Teams through LEVEL_ABOVE_THE_LEAF_UNITS (frontend) and nothing on the backend. DL14 holds: every old Portfolio name the slices touch is renamed in its own refactor commit before the behaviour change (FeatureListOwner kind portfolio to upper, PortfolioSizeNote to UnitSizeNote). Legacy /portfolios and /teams routes stay as they are.",
+"F150": "New fields",
+"F151": "New method",
+"F152": "Walk answers Teams and size",
+"F153": "Size and no-children",
+"F154": "Upper values from facts",
+"F155": "Teams from the reader in Get and Settings",
+"F156": "Teams from the reader per unit",
+"F157": "Same names and shapes; only the values for upper items change",
+"F158": "Reads the same fields",
+"F159": "PortfolioDto.InvolvedTeams; row Size and HasNoChildWorkItemsYet",
+"F16": "Paradigm object_oriented, as the repository declares. Carriers: UnitController (API, driving adapter) owns level-aware routing; UpperUnitEndpoints owns upper-unit answers; UpperItemOutlooks (Forecasting application) is the single owner of the walk below items above the Teams; UpperItemOutlook (Forecasting contract record) carries what the walk found; UpperItemFacts (API DTO record) carries it into rows; Feature (domain entity) keeps the rules over an item that holds Team work. No new per-process state; every carrier is built per request.",
+"F160": "Teams the reader may not read, which are left out by RBAC as before",
+"F161": "An upper item's Teams are the Team work of the items right above the Teams below it, and a unit's Teams are the union over its items",
+"F162": "Trees of items on levels 2 to 4, parent one level up or none, Team work and size only on level 2, a unit holding items of its own level",
+"F163": "a level-3 item with no item below",
+"F164": "a level-4 item two levels above the Teams",
+"F165": "a level-2 child held by no level-2 unit",
+"F166": "No shrinking library: the failing tree is printed with its seed and replayed by that seed",
+"F167": "Reference sum over items whose parent chain reaches the root",
+"F168": "Teams from the item's own work",
+"F169": "An upper item's size is the sum of the sizes of the distinct items right above the Teams below it, and it has no children only when no item is below it; a level-2 item's answers are unchanged",
+"F17": "Checker per claim: the S3 laws (Teams, size and children of an upper item through the items below it, and a unit's Teams as the union of its items' Teams) are checked by Quint simulation over the model at docs/feature/epic-6455-s-level3-page-fixes/models/upper_items_below.qnt, because they are laws of a pure walk over a finite item tree. No model for S1, S2 and S4: each is a stateless mapping from a unit's level and id to a route or to a set of shown sections, with no shared state, no multi-step protocol, no concurrency and no crash window; their finite domains are covered by native examples. No liveness claim: every path is one synchronous read with no wait, retry or background step.",
+"F170": "Same trees as the Teams law",
+"F171": "Seed replay of the printed tree",
+"F172": "Reference sum of Feature.Size over items whose parent chain reaches the root",
+"F173": "Size and no-children from the item's own Team work",
+"F174": "An upper item's Teams, size and children come from the same walk as its progress",
+"F175": "Two walks would let progress say 1 child while size says 0",
+"F176": "Item ids of the unit",
+"F177": "Unit Get and Items answers",
+"F178": "IFeatureWorkReader.TeamIdsOf, kept for ForecastUpdater only",
+"F179": "Teams, size and children through the items below",
+"F18": "Type strength: TypeScript and C# compile-time types. The frontend upper owner of a list carries its level as UpperLevelOfList, so an upper list without a level does not compile. Property testing: the S3 laws get a seeded generated-tree property in the backend oracle, as UpperItemDatesAndProgressTest already does for progress; S1, S2 and S4 have finite domains and use examples.",
+"F180": "quint verify of the four laws passed over every tree of five items; each current-defect mutant was killed by quint run",
+"F181": "A level-3 item with linked level-2 children yields non-empty Teams and size in the model",
+"F182": "UnitController Get/Items -> UpperUnitEndpoints / FeatureListRows -> IUpperItemOutlookReader -> UpperItemOutlooks.BelowThe -> IFeatureWorkReader.ChildrenOf",
+"F183": "No liveness claim: the walk is bounded by the levels and its seen set, inside one synchronous read",
+"F184": "UpperUnitEndpoints and UpperUnitCollectionEndpoints reach Forecasting only through its Contracts namespace",
+"F185": "isRightAboveTheLeafUnits(level): the one helper the S4 rule asks, next to LEVEL_ABOVE_THE_LEAF_UNITS",
+"F186": "Renders FeatureSizeComponent, OwnershipComponent, EstimationFieldComponent and DependenciesComponent only when the helper says so; the rest of the page unchanged",
+"F187": "The Default size blockers apply only where that section shows, so a hidden section never blocks a save",
+"F188": "Render the settings of a level-3 unit and of a level-2 unit through ModifyUpperUnitSettings with their service fakes",
+"F189": "Level 3 shows none of Default size, Ownership, Estimation field, Dependencies, and every other section as today; level 2 shows all four; a level-3 unit whose stored size values would fail the Default size checks still saves",
+"F19": "Levels: the Team level is 1, upper levels are every number above it with no upper bound; the level right above the Teams is the only level with the four sections of S4. Stored settings values are never changed by this feature.",
+"F190": "Today the four sections render on every level",
+"F191": "The one name of the level right above the Teams; DL13 lets only such a rule name it",
+"F192": "Already holds the level prop; the four sections are its children",
+"F193": "Sole owner of what blocks an upper unit's save",
+"F194": "Already passes the level",
+"F195": "Calls with the level",
+"F196": "Backend stays as is; stored values untouched (DL33)",
+"F197": "isRightAboveTheLeafUnits helper",
+"F198": "Four sections only on the level right above the Teams",
+"F199": "Default size blockers only where the section shows",
+"F2": "A unit on any level above the Teams shows its items, its Teams, its items' children and only the settings that apply to its level",
+"F20": "Backend scenarios drive the application-service port (UnitController and its endpoints built in-process over ServicePortHarness); no web host, no container. No nWave scenario tags in any test.",
+"F200": "UnitLevel.ts: not-applicable, it holds the level constants and the UpperUnitLevel brand of one concept, no type to move. ModifyUpperUnitSettings.tsx: not-applicable, one component and its props. portfolioAutoSaveBlockers.ts: not-applicable, one function with its private helper. No move eases the change",
+"F201": "Frontend rendering only; no shared contract changes and the saved settings body keeps every field",
+"F202": "The DL13 rule (only a rule tied to the level right above the Teams names it) has no executable check in the repository; the review checks it",
+"F203": "Which settings sections the page shows",
+"F204": "Stored values of hidden sections, which stay untouched",
+"F205": "The four sections show exactly when the unit's level is the level right above the Teams",
+"F206": "level 2 -> shown",
+"F207": "level 3 -> hidden",
+"F208": "level 4 -> hidden",
+"F209": "Finite partition: the level right above the Teams or any other upper level",
+"F21": "Every producer and consumer changed here (UnitController routes, FeatureListRowDto, PortfolioDto and the frontend services) ship in the same deployable and change in the same commit; the primary oracles cover them. The legacy routes kept for outside clients do not change.",
+"F210": "Level-bound settings sections",
+"F211": "One helper decides; a hidden section adds no blocker",
+"F212": "Level 2 keeps all four",
+"F213": "Unit settings page -> ModifyUpperUnitSettings level -> isRightAboveTheLeafUnits",
+"F214": "No liveness claim: a pure render decision",
+"F215": "Adds GET size on the level route: an upper level and an existing unit answer its size, anything else 404",
+"F216": "Size takes a UnitId and checks the unit on its own level",
+"F217": "The legacy size route hands UnitId.ForPortfolio to the same Size",
+"F218": "getUnitSize(level, unit) asks /levels/{level}/units/{unit}/size",
+"F219": "getSize goes: its one caller moves to UnitService",
+"F22": "Frontend: the unit page and settings components through their service fakes (IFeatureService, IUnitService). Backend: UnitController routes /levels/{levelId}/units/{unitId}[/items|/size]",
+"F220": "PortfolioSizeNote renamed in the prefactoring commit; takes the unit's level and keys its query on level and id",
+"F221": "Renders UnitSizeNote with its level",
+"F222": "Through UnitController built over ServicePortHarness: ask the size of a level-3 unit that exists and holds items, of a level-2 unit, and of a number no unit has on level 3; in the frontend, render the settings of a level-3 unit with a unit service that answers the size only for level 3 and that id",
+"F223": "Level 3 and level 2 answer 200 with the unit's item count and threshold; the missing number answers 404; the settings show no could-not-check line",
+"F224": "Today Size checks the unit as a Portfolio, so the level-3 unit answers 404 and the settings show Couldn't check this Portfolio's size",
+"F225": "L2 rename, own refactor commit before the behaviour change, behaviour unchanged. PortfolioSizeNote.tsx: rename to UnitSizeNote.tsx and its component and props (DL14), one component per file, so the rename is the whole move. ModifyUpperUnitSettings.tsx: not-applicable, one component and its props. UnitController.cs, UpperUnitEndpoints.cs, PortfolioController.cs: not-applicable, one class each. UnitService.ts and PortfolioService.ts: not-applicable, a port and its one adapter as every services/Api file holds; moving only these breaks the convention of their siblings. Follow-up made easier: the note taking the unit's level",
+"F226": "The note's words, threshold and failure line stay; the existing PortfolioSizeNote and sizeNote tests stay green under the new name",
+"F227": "Sole owner of the size answer; only its existence check is level-blind",
+"F228": "Counts the items of an upper unit by its number on any level",
+"F229": "Existing level-aware existence check every unit route uses",
+"F23": "IFeatureWorkReader (items and their children with their work)",
+"F230": "Owner of level route addresses on the frontend; getUnitSize joins it",
+"F231": "Keeps its warning on every level; only the read and its key take the level",
+"F232": "Legacy route hands UnitId.ForPortfolio to Size",
+"F233": "Replaced by UnitService.getUnitSize; its one caller moves",
+"F234": "PortfolioSizeNote renamed in its own refactor commit (DL14); same component, keeps its warning on every level",
+"F235": "Renders the note with the level",
+"F236": "Renamed with the component; fakes getUnitSize",
+"F237": "Fakes getUnitSize with the level",
+"F238": "Drops the getSize stub of PortfolioService",
+"F239": "Uses FeatureCountOf directly, untouched",
+"F24": "IPortfolioRepository.FeatureCountOf (size)",
+"F240": "New size route on the level address",
+"F241": "Size takes a UnitId",
+"F242": "Legacy route passes UnitId.ForPortfolio",
+"F243": "getUnitSize added",
+"F244": "getSize removed",
+"F245": "Renamed note reading the level route",
+"F246": "Passes the level to the note",
+"F247": "New level route answering the existing PortfolioSizeDto",
+"F248": "Reads the same size shape from the level route",
+"F249": "Legacy route kept, same answer for level-2 units",
+"F25": "Frontend component -> service -> HTTP route -> UnitController -> UpperUnitEndpoints -> Forecasting contract IUpperItemOutlookReader -> WorkItems contract IFeatureWorkReader; nothing points outward",
+"F250": "No dependency, boundary or owner law changes: a route on the existing unit controller calls the existing endpoint",
+"F251": "Status and body of the size route; presence of the could-not-check line in settings",
+"F252": "A slow read from a fast one",
+"F253": "The size route answers 200 for a unit that exists on an upper level and 404 for any other level or number",
+"F254": "level 2, existing unit -> 200",
+"F255": "level 3, existing unit -> 200",
+"F256": "level 3, a number held on level 2 -> 404",
+"F257": "level 1 -> 404",
+"F258": "Finite partition of level kind and existence",
+"F259": "Size check on any upper level",
+"F26": "Unit id not on the given level",
+"F260": "A number held on another level is 404 by WhereTheUnitIs",
+"F261": "Any existing upper unit has a count from FeatureCountOf",
+"F262": "ModifyUpperUnitSettings level -> UnitSizeNote -> UnitService.getUnitSize -> UnitController size -> UpperUnitEndpoints.Size",
+"F263": "No liveness claim: one synchronous read with no retry",
+"F27": "404 from the level route; the frontend shows its existing could-not-load look",
+"F28": "The list or size read fails in transport",
+"F29": "List: the notes and grid show the existing failure look with retry. Size: the note shows its could-not-check line, which is now reached only when the read truly failed",
+"F3": "A unit on any level above the Teams lists its items on its items tab, with both notes (items another unit holds, items without a parent), instead of failing to load",
+"F30": "Upper item with items below it on any depth",
+"F31": "Upper item with no item below it: size 0, no children yet",
+"F32": "An upper list or size read without a level",
+"F33": "Item whose parent is not admitted by the unit below it",
+"F34": "An upper item's Teams are the Team work of the items right above the Teams below it",
+"F35": "An upper item's size is the sum of the sizes of the distinct items right above the Teams below it",
+"F36": "An upper item says it has no children only when no item is below it",
+"F37": "A unit's Teams are the union of its items' Teams",
+"F38": "Items sit on levels 2 to 4 and a parent link is kept only when the parent is one level up",
+"F39": "Only items right above the Teams hold Team work and a size",
+"F4": "The size check in a unit's settings works on every level above the Teams; a unit that exists never shows a size-check failure",
+"F40": "A unit holds items of its own level only",
+"F41": "Upper item answers its own Team work (the current defect)",
+"F42": "Upper item answers its own size (the current defect)",
+"F43": "Upper item has no children when its own size is 0 (the current defect)",
+"F44": "Unit Teams from its items' own Team work (the current defect)",
+"F45": "Assumption negated: every level-2 item carries its level-3 parent link",
+"F46": "Linked children still give Teams, size and children",
+"F47": "An unlinked item counts under no parent and shows in the without-parent note",
+"F48": "A failed read or a guessed parent",
+"F49": "Unmapped states such as New hide children by configuration, not by defect",
+"F5": "A unit above the level right above the Teams finds its Teams, and its items find their size and children, through the items below them",
+"F50": "Assumption negated: parent links form a tree",
+"F51": "The walk ends: it visits each item once by its seen set",
+"F52": "An item in a cycle is counted once",
+"F53": "Endless walk or double count",
+"F54": "none",
+"F55": "Legacy routes /portfolios/{id}/feature-list and /portfolios/{id}/size answer level 2 only",
+"F56": "Old clients keep their answers",
+"F57": "A level-3 id there answers 404 as before",
+"F58": "The app itself calling a legacy route for an upper unit",
+"F59": "Legacy routes stay level-2 only by design",
+"F6": "The settings of a unit show Default size, Ownership, Estimation field and Dependencies only on the level right above the Teams; on every other upper level these sections are absent and the rest of the page is unchanged",
+"F60": "IOrganisationStructureQuery decides which level is right above the Teams",
+"F61": "The same structure read decides progress, dates, Teams and size, so they never disagree",
+"F62": "Structure unreadable: the read fails loudly",
+"F63": "Teams from one structure and progress from another",
+"F64": "Second stressor set (walkthrough, not executed): a unit on level 4 with items two levels above the Teams; a level-2 unit whose items hold no Team work yet; a deep tree with many items",
+"F65": "Level 4 walks two rounds; level 2 is unchanged because its items answer their own work; the walk reads one batch per level",
+"F66": "Slower answer on a very wide tree",
+"F67": "A level-2 unit changing its answers",
+"F68": "Wide-tree latency not measured",
+"F69": "The owner of a list moves out of FeatureList.ts in the prefactoring split; its upper variant carries the unit's level",
+"F7": "The unit page and settings of upper units: items tab and its notes, the size check, the Teams and children of upper items, which settings sections show per level",
+"F70": "Loses FeatureListOwner to its own file",
+"F71": "getFeatureList asks /levels/{level}/units/{id}/items for an upper owner; a team owner keeps /teams/{id}/feature-list",
+"F72": "The query key holds the level, so a level-2 and a level-3 unit with the same number never share an answer",
+"F73": "Asks for its list with the unit's level; unitLevel becomes required",
+"F74": "unitLevel becomes required and is passed on",
+"F75": "The refresh of the list names the same owner, with the level",
+"F76": "Render the items tab of an upper unit on level 3 (unitLevel 3, id 8) with a feature service whose list answers only for an upper owner of level 3 and id 8, and fails for any other owner",
+"F77": "The grid lists the unit's items, the held-elsewhere note names the items another unit holds, and the without-parent note shows its count; no failure look; the service test sees GET /levels/3/units/8/items",
+"F78": "Today's list asks for an owner without a level (/portfolios/8/feature-list), so the fake fails and the tab shows the failure look with no rows and no notes",
+"F79": "L2 rename plus L4 split, own refactor commit before the behaviour change, behaviour unchanged. FeatureList.ts: split-now, FeatureListOwner moves to models/FeatureListOwner.ts with its kind portfolio renamed to upper (DL14); the schema and the interfaces of one wire answer stay. FeatureService.ts: not-applicable, it holds the IFeatureService port and its one adapter as every services/Api file does; moving only this one breaks the convention its siblings follow, so no move in this slice. useFeatureList.ts: not-applicable, one hook module whose FeatureListLook alias is part of the hook's answer. UpperUnitFeatureList.tsx, UpperUnitForecastView.tsx: not-applicable, one component and its props each. UpperUnitDetail.tsx: not-applicable, the change is one argument to a hook call in the page component. Follow-up made easier: adding the level to the upper owner",
+"F8": "Deliveries and Reports on level 3 (W5, W6: feature C3 and C2), access role words (W11, W12: C2), metric and page words and the top-bar Ranking name (W1, W7: C1), the parent link written by the ADO refresh unless shown broken, a backend gate on level-2-only settings (Epic 6349)",
+"F80": "Every list keeps its route, key and rows; the existing useFeatureList, FeatureService and UpperUnitFeatureList tests stay green unchanged except the renamed kind",
+"F81": "Already answers the items of a unit on any level; the defect is only that the frontend never asks it",
+"F82": "Its portfolio variant cannot name a level; replaced by an upper variant that must carry UpperLevelOfList, so a level-less upper list does not compile",
+"F83": "Single owner of the list request; no other code builds the list URL",
+"F84": "Single owner of the list cache key",
+"F85": "New file from the prefactoring split of FeatureList.ts; no other file owns the owner of a list",
+"F86": "The upper items tab; already holds unitLevel",
+"F87": "Passes unitLevel on",
+"F88": "The page's refresh names the same owner",
+"F89": "Team owner unchanged",
+"F9": "DL33: Default size, Ownership, Estimation field and Dependencies belong to the level right above the Teams only; units on other upper levels do not show them; stored values stay untouched",
+"F90": "Reads only FeatureListLook",
+"F91": "Owner kind renamed; upper owners carry a level",
+"F92": "The upper row expects /levels/{level}/units/{id}/items",
+"F93": "Stubs getFeatureList whatever the owner",
+"F94": "Renders with a required unitLevel",
+"F95": "New home of the list owner, upper variant with level",
+"F96": "Owner moved out",
+"F97": "Level route for upper owners",
+"F98": "Key holds the level",
+"F99": "Asks with the level"
+},
+"product": {
+"decisions": [
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F9"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F10"
+}
+],
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+}
+],
+"scope_in": [
+"F7"
+],
+"scope_out": [
+"F8"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F11",
+"promises": [
+"P1"
+]
+},
+{
+"id": "S2",
+"observation": "F12",
+"promises": [
+"P2"
+]
+},
+{
+"id": "S3",
+"observation": "F13",
+"promises": [
+"P3"
+]
+},
+{
+"id": "S4",
+"observation": "F14",
+"promises": [
+"P4"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "epic-6455-s-level3-page-fixes",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "M",
+"value": "F2"
+}
+}
