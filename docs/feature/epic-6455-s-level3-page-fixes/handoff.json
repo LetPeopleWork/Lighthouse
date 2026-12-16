@@ -3,7 +3,8 @@
 "B": 2,
 "C": 1,
 "D": 4,
-"F": 263,
+"E": 4,
+"F": 271,
 "K": 4,
 "L": 5,
 "N": 4,
@@ -1391,6 +1392,46 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E1",
+"lacuna": "F265",
+"promises": [
+"P1"
+],
+"text": "F264"
+},
+{
+"blocking": "yes",
+"id": "E2",
+"lacuna": "F267",
+"promises": [
+"P2"
+],
+"text": "F266"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"lacuna": "F269",
+"promises": [
+"P3"
+],
+"text": "F268"
+},
+{
+"blocking": "yes",
+"id": "E4",
+"lacuna": "F271",
+"promises": [
+"P4"
+],
+"text": "F270"
+}
+]
+},
 "facts": {
 "F1": "Bugfix before feature C of Epic 6455, from the maintainer's walkthrough of feature B on a level-3 unit (My Initiatives, ADO type Initiatives): W2 the items tab and both notes fail to load; W8 settings show 'Couldn't check this Portfolio's size.'; W3 the unit finds no Teams ('Epic WIP: 0 Teams'); W4 the level-3 item knows no children (Size 0, hasNoChildWorkItemsYet true); W9 settings show Default Epic Size, and by DL33 Ownership, Estimation field and Dependencies too, which belong to the level right above the Teams only",
 "F10": "DL37: approved sketch, the settings page of a unit on level 3 or higher is today's page without those four sections and without the size-check failure line",
@@ -1575,7 +1616,15 @@
 "F261": "Any existing upper unit has a count from FeatureCountOf",
 "F262": "ModifyUpperUnitSettings level -> UnitSizeNote -> UnitService.getUnitSize -> UnitController size -> UpperUnitEndpoints.Size",
 "F263": "No liveness claim: one synchronous read with no retry",
+"F264": "On a unit of any level above the Teams, opening the items tab shows the unit's items instead of a load failure, together with both notes: the note for items another unit holds and the note for items without a parent.",
+"F265": "A passing oracle may check one level or one note only; it does not show every upper level, nor that both notes appear together with real items, nor that no error banner flashes.",
+"F266": "In the settings of a unit on any level above the Teams, running the size check completes and shows its result; it never shows a size-check failure for a unit that exists.",
+"F267": "An oracle on one level cannot show that every upper level works, nor that a transient failure message is absent from what the user sees.",
+"F268": "For a unit more than one level above the Teams, the Teams it contains are found and listed, and each of its items shows its size and its children, though they are reached through the units in between.",
+"F269": "Data-level checks do not show the user sees the correct Teams, sizes and children on the page; two-level depth only may hide deeper levels.",
 "F27": "404 from the level route; the frontend shows its existing could-not-load look",
+"F270": "Opening the settings of a unit on the level right above the Teams shows Default size, Ownership, Estimation field and Dependencies; on every other upper level these four sections are absent and all other sections look and work as before.",
+"F271": "A presence check does not show absence on each other level, nor that the remaining page is unchanged, nor that the level right above the Teams did not lose its sections.",
 "F28": "The list or size read fails in transport",
 "F29": "List: the notes and grid show the existing failure look with retry. Size: the note shows its could-not-check line, which is now reached only when the read truly failed",
 "F3": "A unit on any level above the Teams lists its items on its items tab, with both notes (items another unit holds, items without a parent), instead of failing to load",
