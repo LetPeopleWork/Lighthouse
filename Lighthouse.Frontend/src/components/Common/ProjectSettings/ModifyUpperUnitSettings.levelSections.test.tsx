@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	LEVEL_ABOVE_THE_LEAF_UNITS,
@@ -12,6 +12,7 @@ import {
 	createMockApiServiceContext,
 	createMockUnitService,
 } from "../../../tests/MockApiServiceProvider";
+import { pastTheAutosaveDelay } from "../../../tests/pastTheAutosaveDelay";
 import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
 import { createMockProjectSettings } from "../../../tests/TestDataProvider";
 import ModifyUpperUnitSettings from "./ModifyUpperUnitSettings";
@@ -130,10 +131,16 @@ describe("The settings page of an upper unit", () => {
 
 		renameUnit();
 
-		await waitFor(() =>
-			expect(saveSettings).toHaveBeenCalledWith(
-				expect.objectContaining({ name: "Renamed" }),
-			),
+		await pastTheAutosaveDelay();
+
+		expect(saveSettings).toHaveBeenCalledWith(
+			expect.objectContaining({
+				name: "Renamed",
+				defaultAmountOfWorkItemsPerFeature: undefined,
+				usePercentileToCalculateDefaultAmountOfWorkItems: true,
+				defaultWorkItemPercentile: 0,
+				percentileHistoryInDays: 0,
+			}),
 		);
 		expect(
 			screen.queryByTestId("settings-blocking-warning"),

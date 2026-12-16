@@ -352,7 +352,7 @@
 "C": 1,
 "D": 4,
 "E": 4,
-"F": 370,
+"F": 374,
 "K": 4,
 "L": 5,
 "N": 4,
@@ -1658,6 +1658,9 @@
 "subject": "F210"
 }
 ],
+"decisions": [
+"F372"
+],
 "impact": [
 {
 "decision": "UnchangedCompatible",
@@ -1675,7 +1678,7 @@
 "decision": "Migrated",
 "kind": "test",
 "locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/portfolioAutoSaveBlockers.test.ts:28",
-"reason": "F195"
+"reason": "F373"
 },
 {
 "decision": "UnchangedCompatible",
@@ -1699,7 +1702,7 @@
 "decision": "Changed",
 "kind": "function",
 "locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/portfolioAutoSaveBlockers.ts:10",
-"reason": "F199"
+"reason": "F374"
 }
 ],
 "laws": [
@@ -1779,7 +1782,7 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/components/Common/ProjectSettings/portfolioAutoSaveBlockers.ts",
-"reason": "F187"
+"reason": "F371"
 }
 ],
 "verification": [
@@ -1923,7 +1926,6 @@
 "F183": "No liveness claim: the walk is bounded by the levels and its seen set, inside one synchronous read",
 "F185": "isRightAboveTheLeafUnits(level): the one helper the S4 rule asks, next to LEVEL_ABOVE_THE_LEAF_UNITS",
 "F186": "Renders FeatureSizeComponent, OwnershipComponent, EstimationFieldComponent and DependenciesComponent only when the helper says so; the rest of the page unchanged",
-"F187": "The Default size blockers apply only where that section shows, so a hidden section never blocks a save",
 "F188": "Render the settings of a level-3 unit and of a level-2 unit through ModifyUpperUnitSettings with their service fakes",
 "F189": "Level 3 shows none of Default size, Ownership, Estimation field, Dependencies, and every other section as today; level 2 shows all four; a level-3 unit whose stored size values would fail the Default size checks still saves",
 "F19": "Levels: the Team level is 1, upper levels are every number above it with no upper bound; the level right above the Teams is the only level with the four sections of S4. Stored settings values are never changed by this feature.",
@@ -1932,11 +1934,9 @@
 "F192": "Already holds the level prop; the four sections are its children",
 "F193": "Sole owner of what blocks an upper unit's save",
 "F194": "Already passes the level",
-"F195": "Calls with the level",
 "F196": "Backend stays as is; stored values untouched (DL33)",
 "F197": "isRightAboveTheLeafUnits helper",
 "F198": "Four sections only on the level right above the Teams",
-"F199": "Default size blockers only where the section shows",
 "F2": "A unit on any level above the Teams shows its items, its Teams, its items' children and only the settings that apply to its level",
 "F20": "Backend scenarios drive the application-service port (UnitController and its endpoints built in-process over ServicePortHarness); no web host, no container. No nWave scenario tags in any test.",
 "F200": "UnitLevel.ts: not-applicable, it holds the level constants and the UpperUnitLevel brand of one concept, no type to move. ModifyUpperUnitSettings.tsx: not-applicable, one component and its props. portfolioAutoSaveBlockers.ts: not-applicable, one function with its private helper. No move eases the change",
@@ -2115,6 +2115,10 @@
 "F369": "The person is told what blocks the save on level 2",
 "F37": "A unit's Teams are the union of its items' Teams",
 "F370": "The size checks are removed on every level",
+"F371": "Gains a required sixth parameter level: number after stored; the Default size blockers apply only where that section shows, so a hidden section never blocks a save",
+"F372": "portfolioAutoSaveBlockers takes a required sixth parameter level: number, after stored: portfolioAutoSaveBlockers(s: IPortfolioSettings, system: IWorkTrackingSystemConnection | null, isDefault: boolean, getTerm: (key: string) => string, stored: IStoredStateSettings | undefined, level: number): string[]. The Default size checks (default number of items, size percentile and history) run only when isRightAboveTheLeafUnits(level); every other check runs on every level. Required, not optional: an upper unit's settings always know their level, and a required parameter cannot be forgotten. ModifyUpperUnitSettings passes its level prop. The five-argument blockersOf helper in portfolioAutoSaveBlockers.test.ts migrates in the same delta as the signature change, passing the level.",
+"F373": "Declared S4 support: its blockersOf helper passes the level as the new required sixth argument, in the same delta as the signature change",
+"F374": "Required sixth parameter level: number; Default size blockers only where the section shows",
 "F38": "Items sit on levels 2 to 4 and a parent link is kept only when the parent is one level up",
 "F39": "Only items right above the Teams hold Team work and a size",
 "F4": "The size check in a unit's settings works on every level above the Teams; a unit that exists never shows a size-check failure",

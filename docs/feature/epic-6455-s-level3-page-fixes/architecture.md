@@ -2414,7 +2414,7 @@ Lighthouse\.Frontend\/src\/components\/Common\/ProjectSettings\/portfolioAutoSav
 Extend
 
 ```text
-The Default size blockers apply only where that section shows, so a hidden section never blocks a save
+Gains a required sixth parameter level: number after stored; the Default size blockers apply only where that section shows, so a hidden section never blocks a save
 ```
 
 Lighthouse\.Frontend\/src\/components\/Common\/ProjectSettings\/ModifyUpperUnitSettings\.levelSections\.test\.tsx
@@ -2459,7 +2459,9 @@ None.
 
 ##### Decisions
 
-None.
+```text
+portfolioAutoSaveBlockers takes a required sixth parameter level: number, after stored: portfolioAutoSaveBlockers(s: IPortfolioSettings, system: IWorkTrackingSystemConnection | null, isDefault: boolean, getTerm: (key: string) => string, stored: IStoredStateSettings | undefined, level: number): string[]. The Default size checks (default number of items, size percentile and history) run only when isRightAboveTheLeafUnits(level); every other check runs on every level. Required, not optional: an upper unit's settings always know their level, and a required parameter cannot be forgotten. ModifyUpperUnitSettings passes its level prop. The five-argument blockersOf helper in portfolioAutoSaveBlockers.test.ts migrates in the same delta as the signature change, passing the level.
+```
 
 ##### Constraints
 
@@ -2526,7 +2528,7 @@ Lighthouse\.Frontend\/src\/components\/Common\/ProjectSettings\/portfolioAutoSav
 Migrated
 
 ```text
-Calls with the level
+Declared S4 support: its blockersOf helper passes the level as the new required sixth argument, in the same delta as the signature change
 ```
 
 production
@@ -2566,7 +2568,7 @@ Lighthouse\.Frontend\/src\/components\/Common\/ProjectSettings\/portfolioAutoSav
 Changed
 
 ```text
-Default size blockers only where the section shows
+Required sixth parameter level: number; Default size blockers only where the section shows
 ```
 
 ##### Agreement

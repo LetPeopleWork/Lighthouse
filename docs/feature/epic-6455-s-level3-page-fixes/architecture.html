@@ -2314,7 +2314,7 @@ pnpm --dir Lighthouse.Frontend test src/components/Common/ProjectSettings/Modify
 
 <p>Extend</p>
 
-<pre><code>The Default size blockers apply only where that section shows, so a hidden section never blocks a save
+<pre><code>Gains a required sixth parameter level: number after stored; the Default size blockers apply only where that section shows, so a hidden section never blocks a save
 </code></pre>
 
 <p>Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.levelSections.test.tsx</p>
@@ -2355,7 +2355,8 @@ pnpm --dir Lighthouse.Frontend test src/components/Common/ProjectSettings/Modify
 
 <h5>Decisions</h5>
 
-<p>None.</p>
+<pre><code>portfolioAutoSaveBlockers takes a required sixth parameter level: number, after stored: portfolioAutoSaveBlockers(s: IPortfolioSettings, system: IWorkTrackingSystemConnection | null, isDefault: boolean, getTerm: (key: string) =&gt; string, stored: IStoredStateSettings | undefined, level: number): string[]. The Default size checks (default number of items, size percentile and history) run only when isRightAboveTheLeafUnits(level); every other check runs on every level. Required, not optional: an upper unit&#x27;s settings always know their level, and a required parameter cannot be forgotten. ModifyUpperUnitSettings passes its level prop. The five-argument blockersOf helper in portfolioAutoSaveBlockers.test.ts migrates in the same delta as the signature change, passing the level.
+</code></pre>
 
 <h5>Constraints</h5>
 
@@ -2416,7 +2417,7 @@ pnpm --dir Lighthouse.Frontend test src/components/Common/ProjectSettings/Modify
 
 <p>Migrated</p>
 
-<pre><code>Calls with the level
+<pre><code>Declared S4 support: its blockersOf helper passes the level as the new required sixth argument, in the same delta as the signature change
 </code></pre>
 
 <p>production</p>
@@ -2452,7 +2453,7 @@ pnpm --dir Lighthouse.Frontend test src/components/Common/ProjectSettings/Modify
 
 <p>Changed</p>
 
-<pre><code>Default size blockers only where the section shows
+<pre><code>Required sixth parameter level: number; Default size blockers only where the section shows
 </code></pre>
 
 <h5>Agreement</h5>
