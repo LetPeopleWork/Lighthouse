@@ -8,6 +8,13 @@ demo environment and the screenshot runs have something live to read. They are r
 preconditions the ServiceNow **integration tests** depend on after a Personal Developer Instance has
 been reclaimed. `.github/workflows/provision-servicenow-pdi.yml` runs it on demand.
 
+`ADOSystemUpdater.py` also keeps three Objectives titled "Demo Objective: ..." in the Portfolio area,
+one level above the Epics, so the demo shows a third level. Each night it looks them up by title,
+creates the missing ones, and parent-links parentless Epics under them (three under the first, two
+under the second, none under the third on purpose). It only adds: an Epic that already has a parent is
+never touched, and a full set adds nothing. `--dry-run` prints the plan and writes nothing, and needs
+no token. The plan lives in `demo_upper_items.py`; run its tests with `python -m pytest Scripts/DemoEnv`.
+
 `BasecampSystemUpdater.py` signs in with OAuth, because Basecamp offers no personal access token on
 its Free plan. It takes the client id and secret of a Launchpad app (registered with the redirect URI
 `http://localhost:8765/callback`) and a refresh token, and trades the refresh token for a fresh access

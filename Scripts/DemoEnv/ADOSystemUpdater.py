@@ -4,6 +4,8 @@ import argparse
 from datetime import datetime, timezone
 import random
 
+from demo_upper_items import OBJECTIVE_TITLES, parent_links_to_add, titles_to_create
+
 # --- Configuration ---
 organization_url = "https://dev.azure.com/LetPeopleWork"
 project_name = "Lighthouse Demo"
@@ -12,9 +14,20 @@ dry_run = False  # Set to True to test without making real changes
 # --- Parse token ---
 parser = argparse.ArgumentParser()
 parser.add_argument(
-    "personal_access_token", type=str, help="Azure DevOps Personal Access Token"
+    "personal_access_token",
+    type=str,
+    nargs="?",
+    default="",
+    help="Azure DevOps Personal Access Token (optional with --dry-run)",
+)
+parser.add_argument(
+    "--dry-run", action="store_true", help="Print what would change and write nothing"
 )
 args = parser.parse_args()
+dry_run = dry_run or args.dry_run
+
+if not args.personal_access_token and not dry_run:
+    parser.error("the Personal Access Token is required unless --dry-run is given")
 
 token_bytes = f":{args.personal_access_token}".encode("ascii")
 base64_encoded_token = base64.b64encode(token_bytes).decode("ascii")
@@ -73,6 +86,8 @@ def create_work_item(title, area_path, work_item_type):
 
 def query_work_items(state, area_path, title_prefix, work_item_type):
     print(f"🔍 Querying {work_item_type}s in '{state}' state for {area_path}")
+    if not args.personal_access_token:
+        return []
     wiql = {
         "query": f"""
         SELECT [System.Id]
@@ -116,6 +131,107 @@ def update_work_item_state(work_item_id, new_state):
         )
 
 
+PORTFOLIO_AREA_PATH = "Lighthouse Demo\\Portfolio"
+PARENT_LINK = "System.LinkTypes.Hierarchy-Reverse"
+CHILD_LINK = "System.LinkTypes.Hierarchy-Forward"
+
+
+def read_work_items(ids):
+    """Id -> (title, relations) of the given work items; empty when there is no token to read with."""
+    items = {}
+    for start in range(0, len(ids), 200):
+        batch = ids[start : start + 200]
+        response = requests.get(
+            f"{organization_url}/_apis/wit/workitems",
+            headers=query_headers,
+            params={"ids": ",".join(str(i) for i in batch), "$expand": "relations", "api-version": "6.0"},
+        )
+        if response.status_code != 200:
+            print(f"❌ Reading work items failed: {response.status_code} - {response.text}")
+            continue
+        for item in response.json().get("value", []):
+            items[item["id"]] = (item["fields"].get("System.Title", ""), item.get("relations") or [])
+    return items
+
+
+def query_ids(work_item_type, extra_condition=""):
+    wiql = {
+        "query": f"""
+        SELECT [System.Id]
+        FROM WorkItems
+        WHERE [System.TeamProject] = '{project_name}'
+          AND [System.WorkItemType] = '{work_item_type}'
+          {extra_condition}
+        ORDER BY [System.Id]
+        """
+    }
+    response = requests.post(
+        f"{organization_url}/{project_name}/_apis/wit/wiql?api-version=6.0",
+        headers=query_headers,
+        json=wiql,
+    )
+    if response.status_code != 200:
+        print(f"❌ WIQL query failed: {response.status_code} - {response.text}")
+        return []
+    return [item["id"] for item in response.json().get("workItems", [])]
+
+
+def link_epic_to_objective(epic_id, objective_id):
+    if dry_run:
+        print(f"🔍 [DRY-RUN] Would link Epic {epic_id} under Objective {objective_id}")
+        return
+    payload = [
+        {
+            "op": "add",
+            "path": "/relations/-",
+            "value": {
+                "rel": PARENT_LINK,
+                "url": f"{organization_url}/_apis/wit/workItems/{objective_id}",
+            },
+        }
+    ]
+    response = requests.patch(
+        f"{organization_url}/_apis/wit/workitems/{epic_id}?api-version=6.0",
+        headers=patch_headers,
+        json=payload,
+    )
+    if response.status_code == 200:
+        print(f"🔗 Linked Epic {epic_id} under Objective {objective_id}")
+    else:
+        print(f"❌ Failed to link Epic {epic_id} to {objective_id}: {response.status_code} - {response.text}")
+
+
+def keep_objectives_above_epics():
+    """Add-only: create missing demo Objectives, then give them parentless Epics up to their fixed count."""
+    print("\n🎯 Keeping Objectives above the Epics")
+    can_read = bool(args.personal_access_token)
+    if not can_read:
+        print("🔍 [DRY-RUN] No token, planning against an empty board")
+
+    objective_items = read_work_items(query_ids("Objective")) if can_read else {}
+    objectives = {title: item_id for item_id, (title, _) in objective_items.items() if title in OBJECTIVE_TITLES}
+
+    for title in titles_to_create(objectives):
+        created_id = create_work_item(title, PORTFOLIO_AREA_PATH, "Objective")
+        if created_id is not None:
+            objectives[title] = created_id
+
+    epic_items = read_work_items(query_ids("Epic")) if can_read else {}
+    epics_without_parent = [
+        item_id
+        for item_id, (_, relations) in epic_items.items()
+        if not any(r.get("rel") == PARENT_LINK for r in relations)
+    ]
+    epics_by_objective = {
+        objective_id: sum(1 for r in objective_items[objective_id][1] if r.get("rel") == CHILD_LINK)
+        for objective_id in objectives.values()
+        if objective_id in objective_items
+    }
+
+    for epic_id, objective_id in parent_links_to_add(objectives, epics_by_objective, epics_without_parent):
+        link_epic_to_objective(epic_id, objective_id)
+
+
 # --- Main loop ---
 for area_path, throughput_pattern in area_path_targets.items():
     throughput = throughput_pattern[today_index]
@@ -150,5 +266,7 @@ for area_path, throughput_pattern in area_path_targets.items():
 
     for item_id in to_close:
         update_work_item_state(item_id, "Closed")
+
+keep_objectives_above_epics()
 
 print("\n🏁 ADO System Update complete!")
