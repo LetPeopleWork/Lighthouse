@@ -38,6 +38,14 @@ describe("UnitService", () => {
 		expect(settings.processBehaviourChartBaselineStartDate).toBeNull();
 	});
 
+	it("reads the size of a unit from its level and number", async () => {
+		const size = { featureCount: 3, threshold: 100, isOverThreshold: false };
+		mockedAxios.get.mockResolvedValueOnce({ data: size });
+
+		await expect(service.getUnitSize(3, 7)).resolves.toEqual(size);
+		expect(mockedAxios.get).toHaveBeenCalledWith("/levels/3/units/7/size");
+	});
+
 	it("answers nothing for a unit the server does not know", async () => {
 		mockedAxios.get.mockRejectedValueOnce(new ApiError(404, "not found"));
 

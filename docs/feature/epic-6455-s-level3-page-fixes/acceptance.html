@@ -293,6 +293,92 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Ask the size of a Program that exists and holds three items, of one holding 101 items, of an Initiative, of an Initiative number on the Programs level, of a number no unit has, and of the Squads level
+</code></pre>
+
+<pre><code>Programs and Initiatives that exist answer with their item count and a threshold of 100, with over-threshold true only above 100; a number held on another level, a missing number and the Squads level are not found
+</code></pre>
+
+<pre><code>A unit on any level above the Squads can be size-checked, so its settings show no failed check
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UnitSizeOnAnyLevelTest.cs</p>
+
+<p>UnitSizeOnAnyLevelTest</p>
+
+<pre><code>the size is still checked only as an Initiative, so a Program answers not found, or the level is ignored so an Initiative number answers on the Programs level
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Open the settings of a unit on the third level whose unit service answers the size only for that level and number, with 101 items, 100 items, a pending answer, and a failed answer
+</code></pre>
+
+<pre><code>The size is asked on the unit&#x27;s own level and number; 101 items show the note and no could-not-check line; 100 items and a pending answer show neither; a failed answer still shows the could-not-check line; a unit being created asks nothing
+</code></pre>
+
+<pre><code>A unit that exists never shows Couldn&#x27;t check this size, and the warning still appears above the threshold
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.sizeNote.test.tsx</p>
+
+<p>The Portfolio&#x27;s settings say when it holds more than 100 Features</p>
+
+<pre><code>the note asks the old Portfolio size route or the wrong level, so the third-level unit shows the failure line
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Read the size of unit 7 on level 3 through the unit service
+</code></pre>
+
+<pre><code>The service asks the size on the level address of the unit and returns the answer as given
+</code></pre>
+
+<pre><code>The settings page reaches the level-aware size answer
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/services/Api/UnitService.test.ts</p>
+
+<p>reads the size of a unit from its level and number</p>
+
+<pre><code>the service asks the legacy portfolio size address
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h3>S3</h3>
 
 <h5>Covers</h5>

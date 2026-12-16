@@ -2,11 +2,13 @@ import { act, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { LEVEL_ABOVE_THE_LEAF_UNITS } from "../../../models/Mapping/UnitLevel";
 import type { IPortfolioSize } from "../../../models/Portfolio/PortfolioSize";
+import { ApiError } from "../../../services/Api/ApiError";
 import { RenamedTerms, renderWithTerms } from "../../../tests/FieldTipsTestKit";
 import { deferred } from "../../../tests/HeldMetricsService";
 import {
 	createMockPortfolioService,
 	createMockSuggestionService,
+	createMockUnitService,
 } from "../../../tests/MockApiServiceProvider";
 import { createMockProjectSettings } from "../../../tests/TestDataProvider";
 import ModifyUpperUnitSettings from "./ModifyUpperUnitSettings";
@@ -50,6 +52,7 @@ vi.mock("../../../hooks/useRbac", () => ({
 	}),
 }));
 
+const THE_LEVEL_ABOVE_THE_INITIATIVES = LEVEL_ABOVE_THE_LEAF_UNITS + 1;
 const NORTHWIND_PLATFORM = 2;
 const A_NEW_PORTFOLIO = 0;
 
@@ -67,7 +70,7 @@ const aSize = (featureCount: number): IPortfolioSize => ({
 	isOverThreshold: featureCount > 100,
 });
 
-/** The edit page of a Portfolio, whose size the server answers with what the scenario chooses. */
+/** The edit page of a unit on the third level, whose size the server answers with what the scenario chooses, for that level and that unit only. */
 const thePortfolioSettingsOpen = async (
 	portfolioId: number,
 	size: Promise<IPortfolioSize>,
@@ -76,8 +79,15 @@ const thePortfolioSettingsOpen = async (
 	size.catch(() => undefined);
 	const portfolioService = {
 		...createMockPortfolioService(),
-		getSize: vi.fn(() => size),
 		getPortfolios: vi.fn().mockResolvedValue([]),
+	};
+	const unitService = {
+		...createMockUnitService(),
+		getUnitSize: vi.fn((level: number, unit: number) =>
+			level === THE_LEVEL_ABOVE_THE_INITIATIVES && unit === portfolioId
+				? size
+				: Promise.reject(new ApiError(404, "not found")),
+		),
 	};
 	const suggestionService = {
 		...createMockSuggestionService(),
@@ -90,7 +100,7 @@ const thePortfolioSettingsOpen = async (
 
 	await renderWithTerms(
 		<ModifyUpperUnitSettings
-			level={LEVEL_ABOVE_THE_LEAF_UNITS}
+			level={THE_LEVEL_ABOVE_THE_INITIATIVES}
 			title="Edit Portfolio"
 			getWorkTrackingSystems={vi.fn().mockResolvedValue([])}
 			getProjectSettings={vi
@@ -101,11 +111,11 @@ const thePortfolioSettingsOpen = async (
 			validateProjectSettings={vi.fn().mockResolvedValue(true)}
 		/>,
 		terms,
-		{ portfolioService, suggestionService },
+		{ portfolioService, suggestionService, unitService },
 	);
 	await screen.findByText("Edit Portfolio");
 
-	return portfolioService;
+	return unitService;
 };
 
 describe("The Portfolio's settings say when it holds more than 100 Features", () => {
@@ -121,16 +131,20 @@ describe("The Portfolio's settings say when it holds more than 100 Features", ()
 		expect(note).not.toBeNull();
 		expect(note).toHaveTextContent(theNoteFor(101));
 		expect(note).toHaveClass("MuiAlert-colorInfo");
+		expect(screen.queryByText(COULD_NOT_CHECK)).not.toBeInTheDocument();
 	});
 
-	it("the note asks for the size of the Portfolio being edited", async () => {
-		const portfolioService = await thePortfolioSettingsOpen(
+	it("the note asks for the size of the unit being edited on its own level", async () => {
+		const unitService = await thePortfolioSettingsOpen(
 			NORTHWIND_PLATFORM,
 			Promise.resolve(aSize(101)),
 		);
 
 		await screen.findByText(theNoteFor(101));
-		expect(portfolioService.getSize).toHaveBeenCalledWith(NORTHWIND_PLATFORM);
+		expect(unitService.getUnitSize).toHaveBeenCalledWith(
+			THE_LEVEL_ABOVE_THE_INITIATIVES,
+			NORTHWIND_PLATFORM,
+		);
 	});
 
 	it("when the size cannot be checked, the page says so and stays usable", async () => {
@@ -171,13 +185,16 @@ describe("The Portfolio's settings say when it holds more than 100 Features", ()
 
 	it("a Portfolio holding exactly 100 Features shows no note", async () => {
 		const size = Promise.resolve(aSize(100));
-		const portfolioService = await thePortfolioSettingsOpen(
+		const unitService = await thePortfolioSettingsOpen(
 			NORTHWIND_PLATFORM,
 			size,
 		);
 
 		await waitFor(() =>
-			expect(portfolioService.getSize).toHaveBeenCalledWith(NORTHWIND_PLATFORM),
+			expect(unitService.getUnitSize).toHaveBeenCalledWith(
+				THE_LEVEL_ABOVE_THE_INITIATIVES,
+				NORTHWIND_PLATFORM,
+			),
 		);
 		await act(async () => {
 			await size;
@@ -190,13 +207,16 @@ describe("The Portfolio's settings say when it holds more than 100 Features", ()
 	});
 
 	it("while the size is on its way the page shows no note and no warning", async () => {
-		const portfolioService = await thePortfolioSettingsOpen(
+		const unitService = await thePortfolioSettingsOpen(
 			NORTHWIND_PLATFORM,
 			deferred<IPortfolioSize>().promise,
 		);
 
 		await waitFor(() =>
-			expect(portfolioService.getSize).toHaveBeenCalledWith(NORTHWIND_PLATFORM),
+			expect(unitService.getUnitSize).toHaveBeenCalledWith(
+				THE_LEVEL_ABOVE_THE_INITIATIVES,
+				NORTHWIND_PLATFORM,
+			),
 		);
 		expect(
 			screen.queryByText(/\(as of its last update\)/),
@@ -205,11 +225,11 @@ describe("The Portfolio's settings say when it holds more than 100 Features", ()
 	});
 
 	it("a Portfolio being created is not asked for its size", async () => {
-		const portfolioService = await thePortfolioSettingsOpen(
+		const unitService = await thePortfolioSettingsOpen(
 			A_NEW_PORTFOLIO,
 			Promise.resolve(aSize(0)),
 		);
 
-		expect(portfolioService.getSize).not.toHaveBeenCalled();
+		expect(unitService.getUnitSize).not.toHaveBeenCalled();
 	});
 });

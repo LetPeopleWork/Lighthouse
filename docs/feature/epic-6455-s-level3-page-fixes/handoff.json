@@ -87,6 +87,62 @@
 "user_result": "F290"
 }
 ],
+"S2": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F254",
+"L5/F255",
+"L5/F256",
+"L5/F257"
+],
+"still_passes_if": "F378",
+"test": "UnitSizeOnAnyLevelTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UnitSizeOnAnyLevelTest.cs"
+},
+"expected": "F376",
+"stimulus": "F375",
+"user_result": "F377"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F255"
+],
+"still_passes_if": "F382",
+"test": "The Portfolio's settings say when it holds more than 100 Features",
+"test_path": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.sizeNote.test.tsx"
+},
+"expected": "F380",
+"stimulus": "F379",
+"user_result": "F381"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F255"
+],
+"still_passes_if": "F386",
+"test": "reads the size of a unit from its level and number",
+"test_path": "Lighthouse.Frontend/src/services/Api/UnitService.test.ts"
+},
+"expected": "F384",
+"stimulus": "F383",
+"user_result": "F385"
+}
+],
 "S3": [
 {
 "covers": [
@@ -352,7 +408,7 @@
 "C": 1,
 "D": 4,
 "E": 4,
-"F": 374,
+"F": 386,
 "K": 4,
 "L": 5,
 "N": 4,
@@ -2119,7 +2175,19 @@
 "F372": "portfolioAutoSaveBlockers takes a required sixth parameter level: number, after stored: portfolioAutoSaveBlockers(s: IPortfolioSettings, system: IWorkTrackingSystemConnection | null, isDefault: boolean, getTerm: (key: string) => string, stored: IStoredStateSettings | undefined, level: number): string[]. The Default size checks (default number of items, size percentile and history) run only when isRightAboveTheLeafUnits(level); every other check runs on every level. Required, not optional: an upper unit's settings always know their level, and a required parameter cannot be forgotten. ModifyUpperUnitSettings passes its level prop. The five-argument blockersOf helper in portfolioAutoSaveBlockers.test.ts migrates in the same delta as the signature change, passing the level.",
 "F373": "Declared S4 support: its blockersOf helper passes the level as the new required sixth argument, in the same delta as the signature change",
 "F374": "Required sixth parameter level: number; Default size blockers only where the section shows",
+"F375": "Ask the size of a Program that exists and holds three items, of one holding 101 items, of an Initiative, of an Initiative number on the Programs level, of a number no unit has, and of the Squads level",
+"F376": "Programs and Initiatives that exist answer with their item count and a threshold of 100, with over-threshold true only above 100; a number held on another level, a missing number and the Squads level are not found",
+"F377": "A unit on any level above the Squads can be size-checked, so its settings show no failed check",
+"F378": "the size is still checked only as an Initiative, so a Program answers not found, or the level is ignored so an Initiative number answers on the Programs level",
+"F379": "Open the settings of a unit on the third level whose unit service answers the size only for that level and number, with 101 items, 100 items, a pending answer, and a failed answer",
 "F38": "Items sit on levels 2 to 4 and a parent link is kept only when the parent is one level up",
+"F380": "The size is asked on the unit's own level and number; 101 items show the note and no could-not-check line; 100 items and a pending answer show neither; a failed answer still shows the could-not-check line; a unit being created asks nothing",
+"F381": "A unit that exists never shows Couldn't check this size, and the warning still appears above the threshold",
+"F382": "the note asks the old Portfolio size route or the wrong level, so the third-level unit shows the failure line",
+"F383": "Read the size of unit 7 on level 3 through the unit service",
+"F384": "The service asks the size on the level address of the unit and returns the answer as given",
+"F385": "The settings page reaches the level-aware size answer",
+"F386": "the service asks the legacy portfolio size address",
 "F39": "Only items right above the Teams hold Team work and a size",
 "F4": "The size check in a unit's settings works on every level above the Teams; a unit that exists never shows a size-check failure",
 "F40": "A unit holds items of its own level only",
