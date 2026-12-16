@@ -4,7 +4,7 @@ import argparse
 from datetime import datetime, timezone
 import random
 
-from demo_upper_items import OBJECTIVE_TITLES, parent_links_to_add, titles_to_create
+from demo_upper_items import OBJECTIVE_TITLES, linkable_epics, parent_links_to_add, titles_to_create
 
 # --- Configuration ---
 organization_url = "https://dev.azure.com/LetPeopleWork"
@@ -217,11 +217,11 @@ def keep_objectives_above_epics():
             objectives[title] = created_id
 
     epic_items = read_work_items(query_ids("Epic")) if can_read else {}
-    epics_without_parent = [
-        item_id
-        for item_id, (_, relations) in epic_items.items()
+    epics_without_parent = linkable_epics({
+        item_id: title
+        for item_id, (title, relations) in epic_items.items()
         if not any(r.get("rel") == PARENT_LINK for r in relations)
-    ]
+    })
     epics_by_objective = {
         objective_id: sum(1 for r in objective_items[objective_id][1] if r.get("rel") == CHILD_LINK)
         for objective_id in objectives.values()

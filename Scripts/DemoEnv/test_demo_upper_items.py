@@ -1,4 +1,15 @@
-from demo_upper_items import OBJECTIVE_TITLES, parent_links_to_add, titles_to_create
+from demo_upper_items import OBJECTIVE_TITLES, linkable_epics, parent_links_to_add, titles_to_create
+
+
+def test_only_generated_epics_are_linkable_newest_first():
+    epics = {
+        1: "Instantaneous data synchronization",
+        840: "Some Other Epic",
+        6001: "Auto-Generated Epic 2026-12-01 #1",
+        6500: "Auto-Generated Epic 2026-12-10 #1",
+    }
+
+    assert linkable_epics(epics) == [6500, 6001]
 
 
 def test_an_empty_board_gets_every_objective_in_fixed_order():
@@ -16,9 +27,9 @@ def test_a_full_board_creates_nothing():
 def test_the_first_two_objectives_get_three_and_two_epics_and_the_third_none():
     objectives = {t: i for i, t in zip([100, 200, 300], OBJECTIVE_TITLES)}
 
-    links = parent_links_to_add(objectives, {}, [5, 1, 4, 2, 3, 6])
+    links = parent_links_to_add(objectives, {}, [6, 5, 4, 3, 2, 1])
 
-    assert links == [(1, 100), (2, 100), (3, 100), (4, 200), (5, 200)]
+    assert links == [(6, 100), (5, 100), (4, 100), (3, 200), (2, 200)]
 
 
 def test_a_second_run_adds_nothing_when_the_objectives_are_full():

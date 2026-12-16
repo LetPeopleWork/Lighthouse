@@ -11,7 +11,9 @@ been reclaimed. `.github/workflows/provision-servicenow-pdi.yml` runs it on dema
 `ADOSystemUpdater.py` also keeps three Objectives titled "Demo Objective: ..." in the Portfolio area,
 one level above the Epics, so the demo shows a third level. Each night it looks them up by title,
 creates the missing ones, and parent-links parentless Epics under them (three under the first, two
-under the second, none under the third on purpose). It only adds: an Epic that already has a parent is
+under the second, none under the third on purpose). It links only the "Auto-Generated Epic" items it
+made itself, newest first, never the hand-made Epics the live connector tests read. It only adds: an
+Epic that already has a parent is
 never touched, and a full set adds nothing. `--dry-run` prints the plan and writes nothing, and needs
 no token. The plan lives in `demo_upper_items.py`; run its tests with `python -m pytest Scripts/DemoEnv`.
 
