@@ -1,6 +1,6 @@
 import { act, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { LEVEL_ABOVE_THE_LEAF_UNITS } from "../../../models/Mapping/UnitLevel";
+import type { UpperUnitLevel } from "../../../models/Mapping/UnitLevel";
 import type { IPortfolioSize } from "../../../models/Portfolio/PortfolioSize";
 import { ApiError } from "../../../services/Api/ApiError";
 import { RenamedTerms, renderWithTerms } from "../../../tests/FieldTipsTestKit";
@@ -52,7 +52,7 @@ vi.mock("../../../hooks/useRbac", () => ({
 	}),
 }));
 
-const THE_LEVEL_ABOVE_THE_INITIATIVES = LEVEL_ABOVE_THE_LEAF_UNITS + 1;
+const THE_LEVEL_ABOVE_THE_INITIATIVES = 3 as UpperUnitLevel;
 const NORTHWIND_PLATFORM = 2;
 const A_NEW_PORTFOLIO = 0;
 
