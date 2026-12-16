@@ -60,15 +60,15 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
             using var scope = harness.NewScope();
             var reader = UnitPorts.Reader(scope);
             var team = reader.FindTeam(SharedNumber);
-            var portfolio = reader.FindUpperUnit(SharedNumber);
+            var upperUnit = reader.FindUpperUnit(SharedNumber);
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(team?.Name, Is.EqualTo("Payments Crew"), $"WHAT: Team {SharedNumber} came back as '{team?.Name}'. WHY: a Team and a Portfolio with the same number are different units. HOW: look a Team up in the Team table only.");
-                Assert.That(portfolio?.Name, Is.EqualTo("Checkout Revamp"), $"WHAT: Portfolio {SharedNumber} came back as '{portfolio?.Name}'. WHY: a Team and a Portfolio with the same number are different units. HOW: look a Portfolio up in the Portfolio table only.");
+                Assert.That(upperUnit?.Name, Is.EqualTo("Checkout Revamp"), $"WHAT: Portfolio {SharedNumber} came back as '{upperUnit?.Name}'. WHY: a Team and a Portfolio with the same number are different units. HOW: look a Portfolio up in the Portfolio table only.");
                 Assert.That(team is null ? EntityState.Detached : context.Entry(team).State, Is.EqualTo(EntityState.Unchanged), "WHAT: the Team found is not tracked. WHY: callers change it and save it. HOW: return the tracked row the repository returns.");
-                Assert.That(portfolio is null ? EntityState.Detached : context.Entry(portfolio).State, Is.EqualTo(EntityState.Unchanged), "WHAT: the Portfolio found is not tracked. WHY: callers change it and save it. HOW: return the tracked row the repository returns.");
+                Assert.That(upperUnit is null ? EntityState.Detached : context.Entry(upperUnit).State, Is.EqualTo(EntityState.Unchanged), "WHAT: the Portfolio found is not tracked. WHY: callers change it and save it. HOW: return the tracked row the repository returns.");
             }
         }
 
@@ -80,12 +80,12 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
 
             using var scope = harness.NewScope();
             var reader = UnitPorts.Reader(scope);
-            var portfolio = reader.FindUpperUnit(SharedNumber);
+            var upperUnit = reader.FindUpperUnit(SharedNumber);
             var otherTeam = reader.FindTeam(404);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(portfolio, Is.Null, $"WHAT: Portfolio {SharedNumber} was found although only a Team has that number. WHY: units are numbered per level. HOW: look a Portfolio up in the Portfolio table.");
+                Assert.That(upperUnit, Is.Null, $"WHAT: Portfolio {SharedNumber} was found although only a Team has that number. WHY: units are numbered per level. HOW: look a Portfolio up in the Portfolio table.");
                 Assert.That(otherTeam, Is.Null, "WHAT: Team 404 was found. WHY: nobody uses that number. HOW: answer nothing for a number without a row.");
             }
         }

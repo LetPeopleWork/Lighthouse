@@ -15,13 +15,13 @@ namespace Lighthouse.Backend.Modules.Access.Application
     {
         /// <summary>
         /// One verdict per Feature, resolved with a single write-scope lookup rather than one per row.
-        /// <paramref name="readablePortfolioIds"/> filters what a refusal may <i>name</i>: a Portfolio the
+        /// <paramref name="readableUpperUnitIds"/> filters what a refusal may <i>name</i>: a Portfolio the
         /// caller cannot read is never named, because naming it would say that it exists (ADR-136 §3).
         /// </summary>
         Task<IReadOnlyDictionary<int, FeatureMoveVerdict>> GetVerdictsAsync(
             ClaimsPrincipal user,
             IReadOnlyCollection<Feature> features,
-            ISet<int> readablePortfolioIds,
+            ISet<int> readableUpperUnitIds,
             CancellationToken cancellationToken = default);
     }
 }

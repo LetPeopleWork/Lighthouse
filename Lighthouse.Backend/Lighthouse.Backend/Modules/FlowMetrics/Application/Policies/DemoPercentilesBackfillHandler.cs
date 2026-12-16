@@ -71,13 +71,13 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
         public async Task HandleAsync(PortfolioFeaturesRefreshed domainEvent, CancellationToken cancellationToken)
         {
-            var portfolio = unitReader.FindUpperUnit(domainEvent.PortfolioId);
-            if (portfolio == null || !IsDemoOwner(portfolio))
+            var upperUnit = unitReader.FindUpperUnit(domainEvent.PortfolioId);
+            if (upperUnit == null || !IsDemoOwner(upperUnit))
             {
                 return;
             }
 
-            await BackfillAsync(portfolio.Id, OwnerType.Portfolio);
+            await BackfillAsync(upperUnit.Id, OwnerType.Portfolio);
         }
 
         private bool IsDemoOwner(Unit owner)

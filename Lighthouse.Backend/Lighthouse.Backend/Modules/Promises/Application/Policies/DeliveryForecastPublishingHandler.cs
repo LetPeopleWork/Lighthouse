@@ -42,14 +42,14 @@ namespace Lighthouse.Backend.Modules.Promises.Application.Policies
                     return;
                 }
 
-                var portfolio = units.FindUpperUnit(domainEvent.PortfolioId);
+                var upperUnit = units.FindUpperUnit(domainEvent.PortfolioId);
 
-                if (portfolio == null || connections.Find(portfolio.WorkTrackingSystemConnectionId) is not { } connection)
+                if (upperUnit == null || connections.Find(upperUnit.WorkTrackingSystemConnectionId) is not { } connection)
                 {
                     return;
                 }
 
-                await publishingService.PublishForPortfolio(portfolio, connection, deliveries);
+                await publishingService.PublishForPortfolio(upperUnit, connection, deliveries);
 
                 // What publishing writes to a Delivery is what its source answered - that the Release is
                 // not there, or the sentence it refused with. Somebody editing that Delivery while this

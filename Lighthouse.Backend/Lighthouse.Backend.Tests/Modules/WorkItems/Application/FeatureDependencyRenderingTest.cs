@@ -62,7 +62,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var read = await ARendering().WhatTheseFeaturesWaitOn(new ClaimsPrincipal(), [checkout], NoPositions, everyFeatureIsLoaded: true, CancellationToken.None);
 
-            Assert.That(read.ReadablePortfolioIds, Is.EqualTo(OnlyPlatform));
+            Assert.That(read.ReadableUpperUnitIds, Is.EqualTo(OnlyPlatform));
         }
 
         private FeatureDependencyRendering ARendering()

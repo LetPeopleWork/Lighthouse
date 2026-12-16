@@ -114,13 +114,13 @@ namespace Lighthouse.Backend.API
         {
             var portfolios = unitReader.AllPortfolios();
             var portfolioIds = portfolios.Select(p => p.Id).ToArray();
-            var readablePortfolioIds = await rbacAdministrationService
+            var readableUpperUnitIds = await rbacAdministrationService
                 .GetReadableUpperUnitIdsAsync(User, portfolioIds, HttpContext?.RequestAborted ?? default)
                 .ConfigureAwait(false);
-            var readablePortfolioIdSet = (readablePortfolioIds ?? portfolioIds)
+            var readableUpperUnitIdSet = (readableUpperUnitIds ?? portfolioIds)
                 .ToHashSet();
 
-            return portfolios.Where(p => readablePortfolioIdSet.Contains(p.Id)).OrderBy(p => p.Id);
+            return portfolios.Where(p => readableUpperUnitIdSet.Contains(p.Id)).OrderBy(p => p.Id);
         }
     }
 }

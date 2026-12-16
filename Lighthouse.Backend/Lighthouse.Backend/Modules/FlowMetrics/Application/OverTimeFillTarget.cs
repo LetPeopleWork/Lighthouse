@@ -67,8 +67,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         private static OverTimeFillTarget? ForPortfolio(IServiceProvider services, int portfolioId)
         {
-            var portfolio = services.GetRequiredService<IUnitReader>().FindUpperUnit(portfolioId);
-            if (portfolio is null)
+            var upperUnit = services.GetRequiredService<IUnitReader>().FindUpperUnit(portfolioId);
+            if (upperUnit is null)
             {
                 return null;
             }
@@ -76,15 +76,15 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             var metrics = services.GetRequiredService<IPortfolioMetricsService>();
             var deliveries = services.GetRequiredService<IFeatureRepository>();
             var clock = services.GetRequiredService<ILighthouseClock>();
-            var lastObservedOn = clock.ToInstanceDay(portfolio.UpdateTime);
-            var retention = RetentionEdge.For(lastObservedOn, portfolio);
+            var lastObservedOn = clock.ToInstanceDay(upperUnit.UpdateTime);
+            var retention = RetentionEdge.For(lastObservedOn, upperUnit);
 
             return new OverTimeFillTarget(
                 lastObservedOn,
-                [.. Application.PercentileFamilies.For(portfolio, metrics).Select(retention.Guard)],
-                [.. services.GetRequiredService<IProcessBehaviorSnapshotWriter>().FamiliesFor(portfolio).Select(retention.Guard)],
-                retention.Guard(WithinSleFamilies.For(portfolio, metrics, clock)),
-                () => metrics.InvalidatePortfolioMetrics(portfolio),
+                [.. Application.PercentileFamilies.For(upperUnit, metrics).Select(retention.Guard)],
+                [.. services.GetRequiredService<IProcessBehaviorSnapshotWriter>().FamiliesFor(upperUnit).Select(retention.Guard)],
+                retention.Guard(WithinSleFamilies.For(upperUnit, metrics, clock)),
+                () => metrics.InvalidatePortfolioMetrics(upperUnit),
                 () => retention.NoEarlierThanTheEdge(EarliestFinishedDay(
                     clock,
                     deliveries.EarliestClosedDateOfPortfolio(portfolioId))));

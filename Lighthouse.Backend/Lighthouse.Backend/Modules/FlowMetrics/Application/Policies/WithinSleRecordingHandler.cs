@@ -39,17 +39,17 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
         public async Task HandleAsync(PortfolioFeaturesRefreshed domainEvent, CancellationToken cancellationToken)
         {
-            var portfolio = unitReader.FindUpperUnit(domainEvent.PortfolioId);
-            if (portfolio == null)
+            var upperUnit = unitReader.FindUpperUnit(domainEvent.PortfolioId);
+            if (upperUnit == null)
             {
                 return;
             }
 
             await RecordAsync(
-                portfolio.Id,
+                upperUnit.Id,
                 OwnerType.Portfolio,
-                WithinSleFamilies.For(portfolio, portfolioMetricsService, clock),
-                () => portfolioMetricsService.InvalidatePortfolioMetrics(portfolio));
+                WithinSleFamilies.For(upperUnit, portfolioMetricsService, clock),
+                () => portfolioMetricsService.InvalidatePortfolioMetrics(upperUnit));
         }
 
         private async Task RecordAsync(int ownerId, OwnerType ownerType, WithinSleFamilyReader family, Action invalidateReadCache)

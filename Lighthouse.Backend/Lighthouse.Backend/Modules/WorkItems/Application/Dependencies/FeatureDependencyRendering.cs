@@ -48,17 +48,17 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Dependencies
 
             var blockers = ByReferenceId(wholeGraph);
 
-            var requestedPortfolioIds = blockers.Values
+            var requestedUpperUnitIds = blockers.Values
                 .SelectMany(blocker => blocker.UpperUnits)
                 .Select(portfolio => portfolio.Id)
                 .Distinct()
                 .ToArray();
 
             var readable = await rbacAdministrationService
-                .GetReadableUpperUnitIdsAsync(user, requestedPortfolioIds, cancellationToken)
+                .GetReadableUpperUnitIdsAsync(user, requestedUpperUnitIds, cancellationToken)
                 .ConfigureAwait(false);
 
-            var readablePortfolioIds = readable is { } ? readable.ToHashSet() : requestedPortfolioIds.ToHashSet();
+            var readableUpperUnitIds = readable is { } ? readable.ToHashSet() : requestedUpperUnitIds.ToHashSet();
 
             var forecasts = await itemForecasts
                 .ForecastsOf([.. wholeGraph.Select(feature => feature.Id)], ForecastParts.CompletionWithoutHistograms)
@@ -66,7 +66,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Dependencies
 
             var verdicts = VerdictsBy(dependencyDecision.About(wholeGraph, forecasts, positions));
 
-            return new DependenciesAsRead(blockers, readablePortfolioIds, verdicts);
+            return new DependenciesAsRead(blockers, readableUpperUnitIds, verdicts);
         }
 
         // Two Features can carry the same tracker id across Portfolios; a dependency names an id, so the
@@ -89,6 +89,6 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Dependencies
     /// </summary>
     public sealed record DependenciesAsRead(
         Dictionary<string, Feature> Blockers,
-        HashSet<int> ReadablePortfolioIds,
+        HashSet<int> ReadableUpperUnitIds,
         Dictionary<(string Dependent, string Blocker), DependencyVerdict> Verdicts);
 }

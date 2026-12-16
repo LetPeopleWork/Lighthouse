@@ -349,11 +349,11 @@ namespace Lighthouse.Backend.Tests.API.Integration.ManualSorting
         /// at another. Applying the two grants separately would not express it — each call replaces the
         /// caller's identity outright, so the second would silently drop the first.
         /// </summary>
-        protected void TheCallerCanWriteSomePortfoliosAndOnlyReadOthers(int[] writablePortfolioIds, int[] readablePortfolioIds)
+        protected void TheCallerCanWriteSomePortfoliosAndOnlyReadOthers(int[] writableUpperUnitIds, int[] readableUpperUnitIds)
         {
-            var grants = writablePortfolioIds
+            var grants = writableUpperUnitIds
                 .Select(id => $"{ClaimsDrivenRbacAdministrationService.PortfolioAdminGrantPrefix}{id}")
-                .Concat(readablePortfolioIds.Select(id => $"{ClaimsDrivenRbacAdministrationService.ViewerPortfolioGrantPrefix}{id}"));
+                .Concat(readableUpperUnitIds.Select(id => $"{ClaimsDrivenRbacAdministrationService.ViewerPortfolioGrantPrefix}{id}"));
 
             ApplyIdentity("test-portfolio-admin", string.Join(',', grants));
         }

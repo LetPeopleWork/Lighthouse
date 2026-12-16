@@ -8,7 +8,7 @@ namespace Lighthouse.Backend.API
     internal sealed record FeatureDtoReadings(
         IReadOnlyList<BlackoutPeriod> BlackoutPeriods,
         UnitNames UnitNames,
-        HashSet<int> ReadablePortfolioIds,
+        HashSet<int> ReadableUpperUnitIds,
         IReadOnlyDictionary<int, int> Positions,
         DependenciesAsRead Dependencies);
 }

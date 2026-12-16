@@ -22,7 +22,7 @@ namespace Lighthouse.Backend.API.DTO
             var blocker = dependencies.Blockers[reference.ReferenceId];
             var verdict = dependencies.Verdicts.GetValueOrDefault((feature.ReferenceId, reference.ReferenceId));
 
-            if (!FeatureReadability.IsReadableBy(blocker, dependencies.ReadablePortfolioIds))
+            if (!FeatureReadability.IsReadableBy(blocker, dependencies.ReadableUpperUnitIds))
             {
                 return FeatureDependsOnDto.Withheld(reference.Source, verdict);
             }

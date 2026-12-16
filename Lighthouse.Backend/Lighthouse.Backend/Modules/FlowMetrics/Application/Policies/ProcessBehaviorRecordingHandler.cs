@@ -55,8 +55,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
         public async Task HandleAsync(PortfolioFeaturesRefreshed domainEvent, CancellationToken cancellationToken)
         {
-            var portfolio = unitReader.FindUpperUnit(domainEvent.PortfolioId);
-            if (portfolio == null)
+            var upperUnit = unitReader.FindUpperUnit(domainEvent.PortfolioId);
+            if (upperUnit == null)
             {
                 return;
             }
@@ -64,8 +64,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             await RecordAsync(
                 domainEvent.PortfolioId,
                 OwnerType.Portfolio,
-                snapshotWriter.FamiliesFor(portfolio),
-                () => portfolioMetricsService.InvalidatePortfolioMetrics(portfolio));
+                snapshotWriter.FamiliesFor(upperUnit),
+                () => portfolioMetricsService.InvalidatePortfolioMetrics(upperUnit));
         }
 
         private async Task RecordAsync(

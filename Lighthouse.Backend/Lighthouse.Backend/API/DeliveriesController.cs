@@ -153,13 +153,13 @@ namespace Lighthouse.Backend.API
                 return deliveryRequestErrorCode;
             }
 
-            var portfolio = units.FindUpperUnit(portfolioId);
-            if (portfolio == null)
+            var upperUnit = units.FindUpperUnit(portfolioId);
+            if (upperUnit == null)
             {
                 return NotFound($"Portfolio with ID {portfolioId} not found");
             }
 
-            var (sourceError, sourcePreview) = await ResolveBoundSource(portfolio, request);
+            var (sourceError, sourcePreview) = await ResolveBoundSource(upperUnit, request);
             if (sourceError != null)
             {
                 return sourceError;
@@ -307,13 +307,13 @@ namespace Lighthouse.Backend.API
                 return (null, null);
             }
 
-            var portfolio = units.FindUpperUnit(existingDelivery.PortfolioId);
-            if (portfolio == null)
+            var upperUnit = units.FindUpperUnit(existingDelivery.PortfolioId);
+            if (upperUnit == null)
             {
                 return (NotFound($"Portfolio with ID {existingDelivery.PortfolioId} not found"), null);
             }
 
-            return await ResolveBoundSource(portfolio, request);
+            return await ResolveBoundSource(upperUnit, request);
         }
 
         [CheckedInHandler("Looks up the Portfolio of the Delivery and requires write access to it, because the route carries no Portfolio id.")]
@@ -672,9 +672,9 @@ namespace Lighthouse.Backend.API
 
         private List<Feature> GetFeaturesForPortfolio(int portfolioId)
         {
-            var portfolio = units.FindUpperUnit(portfolioId);
+            var upperUnit = units.FindUpperUnit(portfolioId);
 
-            return portfolio == null ? [] : [.. featureRepository.EveryFeatureOfPortfolio(portfolio.Id)];
+            return upperUnit == null ? [] : [.. featureRepository.EveryFeatureOfPortfolio(upperUnit.Id)];
         }
 
         private ObjectResult? VerifyDeliveryRequest(int portfolioId, UpdateDeliveryRequest request)

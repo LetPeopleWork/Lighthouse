@@ -81,19 +81,19 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
         public async Task HandleAsync(PortfolioFeaturesRefreshed domainEvent, CancellationToken cancellationToken)
         {
-            var portfolio = unitReader.FindUpperUnit(domainEvent.PortfolioId);
-            if (portfolio == null || !IsDemoOwner(portfolio))
+            var upperUnit = unitReader.FindUpperUnit(domainEvent.PortfolioId);
+            if (upperUnit == null || !IsDemoOwner(upperUnit))
             {
                 return;
             }
 
-            var blockedFeatures = portfolioMetricsService.GetBlockedEligibleFeaturesForPortfolio(portfolio)
-                .Where(feature => blockedItemService.IsBlocked(feature, portfolio))
+            var blockedFeatures = portfolioMetricsService.GetBlockedEligibleFeaturesForPortfolio(upperUnit)
+                .Where(feature => blockedItemService.IsBlocked(feature, upperUnit))
                 .OrderBy(feature => feature.Id)
                 .Select(feature => (feature.Id, feature.StartedDate))
                 .ToList();
 
-            await BackfillAsync(UnitId.Of(portfolio), OwnerType.Portfolio, blockedFeatures);
+            await BackfillAsync(UnitId.Of(upperUnit), OwnerType.Portfolio, blockedFeatures);
         }
 
         private bool IsDemoOwner(Unit owner)

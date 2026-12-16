@@ -267,7 +267,7 @@ namespace Lighthouse.Backend.API
         private async Task<List<FeatureDto>> FeatureDtosOf(
             IReadOnlyList<Feature> features, bool everyFeatureIsLoaded = false)
         {
-            var readablePortfolioIdSet = await GetReadableUpperUnitIds(features.SelectMany(f => f.UpperUnits).Select(p => p.Id));
+            var readableUpperUnitIdSet = await GetReadableUpperUnitIds(features.SelectMany(f => f.UpperUnits).Select(p => p.Id));
             var positions = await featurePositionMap.GetAsync(RequestAborted);
             var forecasts = await itemForecasts.ForecastsOf([.. features.Select(f => f.Id)], ForecastParts.CompletionAndStarts);
             var forecastWindowStart = clock.TodayAsUtcMidnight;
@@ -275,11 +275,11 @@ namespace Lighthouse.Backend.API
                 forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
 
             var unitNames = unitReader.NamesOf(Feature.LeafUnitIdsOf(features));
-            var readable = features.Where(f => IsReadableBy(f, readablePortfolioIdSet)).ToList();
-            var verdicts = await featureMoveAuthorization.GetVerdictsAsync(User, readable, readablePortfolioIdSet, RequestAborted);
+            var readable = features.Where(f => IsReadableBy(f, readableUpperUnitIdSet)).ToList();
+            var verdicts = await featureMoveAuthorization.GetVerdictsAsync(User, readable, readableUpperUnitIdSet, RequestAborted);
             var dependencies = await dependencyRendering.WhatTheseFeaturesWaitOn(User, features, positions, everyFeatureIsLoaded, RequestAborted);
 
-            var readings = new FeatureDtoReadings(blackoutPeriods, unitNames, readablePortfolioIdSet, positions, dependencies);
+            var readings = new FeatureDtoReadings(blackoutPeriods, unitNames, readableUpperUnitIdSet, positions, dependencies);
 
             return readable
                 .Select(f => BuildFeatureDto(f, forecasts[f.Id], verdicts[f.Id], readings))
@@ -294,7 +294,7 @@ namespace Lighthouse.Backend.API
         {
             var isBlocked = feature.UpperUnits.Any(p => blockedItemService.IsBlocked(feature, p));
 
-            var dto = new FeatureDto(feature, forecast, clock, readings.BlackoutPeriods, isBlocked, null, readings.UnitNames, readings.ReadablePortfolioIds)
+            var dto = new FeatureDto(feature, forecast, clock, readings.BlackoutPeriods, isBlocked, null, readings.UnitNames, readings.ReadableUpperUnitIds)
             {
                 // Null only if the Feature was deleted between the row read and the position read.
                 Position = readings.Positions.TryGetValue(feature.Id, out var position) ? position : null,
@@ -310,29 +310,29 @@ namespace Lighthouse.Backend.API
 
         private async Task<IReadOnlyDictionary<int, FeatureMoveVerdict>> GetMoveVerdicts(IReadOnlyCollection<Feature> features)
         {
-            var readablePortfolioIdSet = await GetReadableUpperUnitIds(features.SelectMany(f => f.UpperUnits).Select(p => p.Id));
+            var readableUpperUnitIdSet = await GetReadableUpperUnitIds(features.SelectMany(f => f.UpperUnits).Select(p => p.Id));
 
-            return await featureMoveAuthorization.GetVerdictsAsync(User, features, readablePortfolioIdSet, RequestAborted);
+            return await featureMoveAuthorization.GetVerdictsAsync(User, features, readableUpperUnitIdSet, RequestAborted);
         }
 
         private async Task<bool> TheCallerMayRead(Feature feature)
         {
-            var readablePortfolioIdSet = await GetReadableUpperUnitIds(feature.UpperUnits.Select(p => p.Id));
+            var readableUpperUnitIdSet = await GetReadableUpperUnitIds(feature.UpperUnits.Select(p => p.Id));
 
-            return IsReadableBy(feature, readablePortfolioIdSet);
+            return IsReadableBy(feature, readableUpperUnitIdSet);
         }
 
-        private static bool IsReadableBy(Feature feature, HashSet<int> readablePortfolioIds)
-            => FeatureReadability.IsReadableBy(feature, readablePortfolioIds);
+        private static bool IsReadableBy(Feature feature, HashSet<int> readableUpperUnitIds)
+            => FeatureReadability.IsReadableBy(feature, readableUpperUnitIds);
 
         private async Task<HashSet<int>> GetReadableUpperUnitIds(IEnumerable<int> portfolioIds)
         {
-            var requestedPortfolioIds = portfolioIds.Distinct().ToArray();
-            var readablePortfolioIds = await rbacAdministrationService
-                .GetReadableUpperUnitIdsAsync(User, requestedPortfolioIds, RequestAborted)
+            var requestedUpperUnitIds = portfolioIds.Distinct().ToArray();
+            var readableUpperUnitIds = await rbacAdministrationService
+                .GetReadableUpperUnitIdsAsync(User, requestedUpperUnitIds, RequestAborted)
                 .ConfigureAwait(false);
 
-            return readablePortfolioIds is { } ? readablePortfolioIds.ToHashSet() : requestedPortfolioIds.ToHashSet();
+            return readableUpperUnitIds is { } ? readableUpperUnitIds.ToHashSet() : requestedUpperUnitIds.ToHashSet();
         }
 
         private CancellationToken RequestAborted => HttpContext?.RequestAborted ?? default;

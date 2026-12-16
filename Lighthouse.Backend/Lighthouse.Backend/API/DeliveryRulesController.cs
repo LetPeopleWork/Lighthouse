@@ -56,14 +56,14 @@ namespace Lighthouse.Backend.API
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> Validate(int portfolioId, [FromBody] ValidateDeliveryRulesRequest request)
         {
-            var portfolio = units.FindUpperUnit(portfolioId);
-            if (portfolio == null)
+            var upperUnit = units.FindUpperUnit(portfolioId);
+            if (upperUnit == null)
             {
                 return NotFound($"Portfolio with ID {portfolioId} not found");
             }
 
             var ruleSet = ConvertToRuleSet(request);
-            var result = deliveryRuleService.GetMatchingFeaturesForRuleset(ruleSet, featureListReader.FeaturesOfUpperUnit(portfolio.Id)).ToList();
+            var result = deliveryRuleService.GetMatchingFeaturesForRuleset(ruleSet, featureListReader.FeaturesOfUpperUnit(upperUnit.Id)).ToList();
             var forecasts = await itemForecasts.ForecastsOf([.. result.Select(feature => feature.Id).Distinct()], ForecastParts.Completion);
             var forecastWindowStart = clock.TodayAsUtcMidnight;
             var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(

@@ -11,13 +11,13 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
     {
         public Task HandleAsync(PortfolioFeaturesRefreshed domainEvent, CancellationToken cancellationToken)
         {
-            var portfolio = unitReader.FindUpperUnit(domainEvent.PortfolioId);
-            if (portfolio == null)
+            var upperUnit = unitReader.FindUpperUnit(domainEvent.PortfolioId);
+            if (upperUnit == null)
             {
                 return Task.CompletedTask;
             }
 
-            portfolioMetricsService.InvalidatePortfolioMetrics(portfolio);
+            portfolioMetricsService.InvalidatePortfolioMetrics(upperUnit);
             return Task.CompletedTask;
         }
     }

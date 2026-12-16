@@ -47,14 +47,14 @@ namespace Lighthouse.Backend.API
             return await this.GetTeamByIdAnExecuteAction(unitReader, teamId, async team =>
             {
                 var features = teamMetricsService.GetAllFeaturesForSizeChart(team, startDate, endDate).ToList();
-                var readablePortfolioIds = await GetReadableUpperUnitIds(features);
+                var readableUpperUnitIds = await GetReadableUpperUnitIds(features);
                 var forecasts = await itemForecasts.ForecastsOf([.. features.Select(f => f.Id)], ForecastParts.CompletionAndStarts);
                 var forecastWindowStart = clock.TodayAsUtcMidnight;
                 var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
                     forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
 
                 var unitNames = unitReader.NamesOf(Feature.LeafUnitIdsOf(features));
-                return features.Select(f => new FeatureDto(f, forecasts[f.Id], clock, blackoutPeriods, f.UpperUnits.Any(p => blockedItemService.IsBlocked(f, p)), null, unitNames, readablePortfolioIds)
+                return features.Select(f => new FeatureDto(f, forecasts[f.Id], clock, blackoutPeriods, f.UpperUnits.Any(p => blockedItemService.IsBlocked(f, p)), null, unitNames, readableUpperUnitIds)
                 {
                     Size = f.SizeFor(team.Id),
                 });
@@ -89,12 +89,12 @@ namespace Lighthouse.Backend.API
         // counts, but that Portfolio's name is withheld from them.
         private async Task<HashSet<int>> GetReadableUpperUnitIds(List<Feature> features)
         {
-            var requestedPortfolioIds = features.SelectMany(f => f.UpperUnits).Select(p => p.Id).Distinct().ToArray();
-            var readablePortfolioIds = await rbacAdministrationService
-                .GetReadableUpperUnitIdsAsync(User, requestedPortfolioIds, HttpContext.RequestAborted)
+            var requestedUpperUnitIds = features.SelectMany(f => f.UpperUnits).Select(p => p.Id).Distinct().ToArray();
+            var readableUpperUnitIds = await rbacAdministrationService
+                .GetReadableUpperUnitIdsAsync(User, requestedUpperUnitIds, HttpContext.RequestAborted)
                 .ConfigureAwait(false);
 
-            return readablePortfolioIds is { } ? readablePortfolioIds.ToHashSet() : requestedPortfolioIds.ToHashSet();
+            return readableUpperUnitIds is { } ? readableUpperUnitIds.ToHashSet() : requestedUpperUnitIds.ToHashSet();
         }
     }
 }

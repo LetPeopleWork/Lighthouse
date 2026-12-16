@@ -173,9 +173,9 @@ namespace Lighthouse.Backend.Tests.API.DTO
             }
         }
 
-        private (FeatureDto Full, FeatureListRowDto Row) BothDtosFor(Feature feature, ISet<int>? readablePortfolioIds = null)
+        private (FeatureDto Full, FeatureListRowDto Row) BothDtosFor(Feature feature, ISet<int>? readableUpperUnitIds = null)
         {
-            var readable = readablePortfolioIds ?? feature.UpperUnits.Select(portfolio => portfolio.Id).ToHashSet();
+            var readable = readableUpperUnitIds ?? feature.UpperUnits.Select(portfolio => portfolio.Id).ToHashSet();
             return (
                 new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, [], false, null, NamesOfTheTeams.Of(teamsOfTheTest), readable),
                 new FeatureListRowDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, [], false, NamesOfTheTeams.Of(teamsOfTheTest), readable));

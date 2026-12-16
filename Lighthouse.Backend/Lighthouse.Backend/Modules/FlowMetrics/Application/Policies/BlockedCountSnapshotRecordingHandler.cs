@@ -65,15 +65,15 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             // Stryker disable once all: diagnostic log text is not behaviour
             logger.LogDebug("Recording blocked-item snapshot for Portfolio {PortfolioId}", domainEvent.PortfolioId);
 
-            var portfolio = unitReader.FindUpperUnit(domainEvent.PortfolioId);
-            if (portfolio == null)
+            var upperUnit = unitReader.FindUpperUnit(domainEvent.PortfolioId);
+            if (upperUnit == null)
             {
                 return;
             }
 
-            var blockedEligibleFeatures = portfolioMetricsService.GetBlockedEligibleFeaturesForPortfolio(portfolio);
+            var blockedEligibleFeatures = portfolioMetricsService.GetBlockedEligibleFeaturesForPortfolio(upperUnit);
 
-            var blockedCount = blockedEligibleFeatures.Count(item => blockedItemService.IsBlocked(item, portfolio));
+            var blockedCount = blockedEligibleFeatures.Count(item => blockedItemService.IsBlocked(item, upperUnit));
 
             await UpsertSnapshotAsync(domainEvent.PortfolioId, OwnerType.Portfolio, blockedCount);
         }

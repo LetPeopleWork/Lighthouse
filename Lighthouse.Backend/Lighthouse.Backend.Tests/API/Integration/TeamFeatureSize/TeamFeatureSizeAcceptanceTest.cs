@@ -253,9 +253,9 @@ namespace Lighthouse.Backend.Tests.API.Integration.TeamFeatureSize
         }
 
         /// <summary>Someone who may read the Team and each of the named Portfolios, and nothing else.</summary>
-        protected void AsAReaderOf(int teamId, params int[] readablePortfolioIds)
+        protected void AsAReaderOf(int teamId, params int[] readableUpperUnitIds)
         {
-            var grants = readablePortfolioIds
+            var grants = readableUpperUnitIds
                 .Select(id => $"{ClaimsDrivenRbacAdministrationService.ViewerPortfolioGrantPrefix}{id}")
                 .Prepend($"{ClaimsDrivenRbacAdministrationService.ViewerTeamGrantPrefix}{teamId}");
 

@@ -19,13 +19,13 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             foreach (var portfolioId in featureWork.GetPortfolioIdsForTeam(team.Id))
             {
-                var portfolio = unitReader.FindUpperUnit(portfolioId);
+                var upperUnit = unitReader.FindUpperUnit(portfolioId);
 
-                if (portfolio != null)
+                if (upperUnit != null)
                 {
                     await remainingWorkRefresh.UpdateRemainingWorkOfUpperUnit(
-                        portfolio,
-                        new Lazy<PortfolioOnItsConnection?>(() => OnItsConnection(portfolio, connectionsRead)));
+                        upperUnit,
+                        new Lazy<PortfolioOnItsConnection?>(() => OnItsConnection(upperUnit, connectionsRead)));
                 }
             }
         }

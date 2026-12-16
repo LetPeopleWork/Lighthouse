@@ -31,9 +31,9 @@ namespace Lighthouse.Backend.API
             var portfolioIds = everyOwner.Where(row => row.Owner.Kind == ReportOwnerKind.Portfolio).Select(row => row.Owner.Id).ToArray();
 
             var readableTeamIds = await rbacAdministrationService.GetReadableTeamIdsAsync(User, teamIds, HttpContext.RequestAborted);
-            var readablePortfolioIds = await rbacAdministrationService.GetReadableUpperUnitIdsAsync(User, portfolioIds, HttpContext.RequestAborted);
+            var readableUpperUnitIds = await rbacAdministrationService.GetReadableUpperUnitIdsAsync(User, portfolioIds, HttpContext.RequestAborted);
 
-            return [.. readableTeamIds.Select(ReportOwner.Team), .. readablePortfolioIds.Select(ReportOwner.Portfolio)];
+            return [.. readableTeamIds.Select(ReportOwner.Team), .. readableUpperUnitIds.Select(ReportOwner.Portfolio)];
         }
 
         [CheckedInHandler("Write access is checked for each Team or Portfolio named, and one the caller may not change is refused.")]
