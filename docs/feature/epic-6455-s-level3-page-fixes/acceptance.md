@@ -217,7 +217,7 @@ Tested
 
 Lighthouse\.Frontend\/src\/components\/Common\/ProjectSettings\/ModifyUpperUnitSettings\.sizeNote\.test\.tsx
 
-The Portfolio\'s settings say when it holds more than 100 Features
+A unit\'s settings say when it holds more than 100 Features
 
 ```text
 the note asks the old Portfolio size route or the wrong level, so the third-level unit shows the failure line

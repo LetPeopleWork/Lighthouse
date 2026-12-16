@@ -101,7 +101,7 @@ const thePortfolioSettingsOpen = async (
 	await renderWithTerms(
 		<ModifyUpperUnitSettings
 			level={THE_LEVEL_ABOVE_THE_INITIATIVES}
-			title="Edit Portfolio"
+			title="Edit Unit"
 			getWorkTrackingSystems={vi.fn().mockResolvedValue([])}
 			getProjectSettings={vi
 				.fn()
@@ -113,12 +113,12 @@ const thePortfolioSettingsOpen = async (
 		terms,
 		{ portfolioService, suggestionService, unitService },
 	);
-	await screen.findByText("Edit Portfolio");
+	await screen.findByText("Edit Unit");
 
 	return unitService;
 };
 
-describe("The Portfolio's settings say when it holds more than 100 Features", () => {
+describe("A unit's settings say when it holds more than 100 Features", () => {
 	it("a Portfolio holding 101 Features shows the note with its count, as information", async () => {
 		await thePortfolioSettingsOpen(
 			NORTHWIND_PLATFORM,

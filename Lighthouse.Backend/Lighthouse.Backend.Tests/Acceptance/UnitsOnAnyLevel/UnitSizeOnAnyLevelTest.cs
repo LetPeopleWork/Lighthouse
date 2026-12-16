@@ -239,12 +239,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
 
             using var scope = harness.NewScope();
             var controller = TheUnitController(scope.ServiceProvider);
-            var arguments = action.GetParameters().Select(parameter => parameter.Name switch
-            {
-                "levelId" => (object?)level.ToNumber(),
-                "unitId" => unitNumber,
-                _ => parameter.HasDefaultValue ? parameter.DefaultValue : default(CancellationToken),
-            }).ToArray();
+            var numbers = new Queue<int>([level.ToNumber(), unitNumber]);
+            var arguments = action.GetParameters().Select(parameter => parameter.ParameterType == typeof(int)
+                ? (object?)numbers.Dequeue()
+                : parameter.ParameterType == typeof(CancellationToken) ? default(CancellationToken) : null).ToArray();
+            Assert.That(numbers, Is.Empty,
+                "WHAT: the size action does not take the level number and the unit number as its two whole-number parameters. WHY: the size is asked on the level address of a unit, by the level and then the number. HOW: declare the action as Size(int levelId, int unitId) with an optional cancellation token.");
 
             var returned = action.Invoke(controller, arguments);
             if (returned is Task task)
@@ -266,12 +266,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
 
         private static UnitController TheUnitController(IServiceProvider services)
             => new(
-                null!,
+                ActivatorUtilities.CreateInstance<LeafUnitEndpoints>(services),
                 ActivatorUtilities.CreateInstance<UpperUnitEndpoints>(services, UpperItemReaders.Of(services)),
                 services.GetRequiredService<IUnitReader>(),
                 new SettingBodies(Options.Create(new JsonOptions())),
                 Mock.Of<IFeatureListService>(),
-                null!);
+                ActivatorUtilities.CreateInstance<FeatureListRows>(services));
 
         private int UnitNumberOf(string name)
         {

@@ -118,7 +118,7 @@
 "L5/F255"
 ],
 "still_passes_if": "F382",
-"test": "The Portfolio's settings say when it holds more than 100 Features",
+"test": "A unit's settings say when it holds more than 100 Features",
 "test_path": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.sizeNote.test.tsx"
 },
 "expected": "F380",
