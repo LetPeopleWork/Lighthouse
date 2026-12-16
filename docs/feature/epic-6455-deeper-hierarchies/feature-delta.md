@@ -1235,6 +1235,10 @@ on main, CI green, their Stories Closed. Feature C has not started.
 - Usage data: a level travels as its plain place number, as DO5 decided.
 - Screenshots are regenerated once at the end of the Epic, not per feature.
 - E2E stays minimal: no general rule for create and edit paths on new levels.
+- DL31 (maintainer, 2026-12-16): `epic-6455-r-review-fixes` (R3, R1, R2) gets no whole-candidate review and no
+  EXAMINE. Each slice passed its slice review, and the maintainer's guided walkthrough of feature B tries the fixes
+  in the running app, which is what EXAMINE would check. The backend DL14 renames run today as a behaviour-free
+  refactor beside the walkthrough; the frontend renames go with the fixes that touch those components.
 
 **Next session, in this order:**
 
