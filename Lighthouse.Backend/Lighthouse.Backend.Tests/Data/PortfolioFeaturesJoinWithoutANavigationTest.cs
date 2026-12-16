@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Tests.StoredData
     public class PortfolioFeaturesJoinWithoutANavigationTest
     {
         private const string JoinTable = "FeaturePortfolio";
-        private const string TheFeaturesListOfAFeature = "Portfolios";
+        private const string TheFeaturesListOfAFeature = "UpperUnits";
         private const string FeatureColumn = "FeaturesId";
         private const string PortfolioColumn = "PortfoliosLevelId, PortfoliosId";
 

@@ -102,7 +102,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         private Portfolio ArrangePortfolio(int portfolioId, int connectionId)
         {
             var portfolio = new Portfolio { Id = portfolioId, Name = $"Portfolio {portfolioId}", WorkTrackingSystemConnectionId = connectionId };
-            unitReaderMock.Setup(x => x.FindPortfolio(portfolioId)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindUpperUnit(portfolioId)).Returns(portfolio);
             return portfolio;
         }
 
@@ -197,7 +197,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         [Test]
         public async Task HandlePortfolioRefreshed_NullPortfolio_DoesNothing()
         {
-            unitReaderMock.Setup(x => x.FindPortfolio(404)).Returns((Portfolio?)null);
+            unitReaderMock.Setup(x => x.FindUpperUnit(404)).Returns((Portfolio?)null);
 
             using var context = CreateContext();
             var subject = CreateSubject(context);

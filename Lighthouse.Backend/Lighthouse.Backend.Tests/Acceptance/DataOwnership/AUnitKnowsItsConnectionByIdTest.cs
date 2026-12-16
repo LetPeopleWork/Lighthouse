@@ -882,7 +882,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
         {
             var rbac = new Mock<IRbacAdministrationService>();
             rbac
-                .Setup(service => service.GetReadablePortfolioIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+                .Setup(service => service.GetReadableUpperUnitIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> ids, CancellationToken _) => ids.Distinct().ToArray());
             return rbac.Object;
         }

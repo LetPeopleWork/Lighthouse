@@ -54,9 +54,9 @@ namespace Lighthouse.Backend.API
                 .ConfigureAwait(false);
             var allUpperUnits = upperUnitRepository.AllWithoutForecasts().ToList();
             var upperUnitIds = allUpperUnits.Select(p => p.Id).ToArray();
-            var featuresByUpperUnit = featureListReader.FeaturesOfPortfolios(upperUnitIds);
+            var featuresByUpperUnit = featureListReader.FeaturesOfUpperUnits(upperUnitIds);
             var readableUpperUnitIds = await rbacAdministrationService
-                .GetReadablePortfolioIdsAsync(User, upperUnitIds, HttpContext?.RequestAborted ?? default)
+                .GetReadableUpperUnitIdsAsync(User, upperUnitIds, HttpContext?.RequestAborted ?? default)
                 .ConfigureAwait(false);
             var effectiveReadableLeafUnitIds = readableLeafUnitIds ?? leafUnitIds;
             var readableLeafUnitIdSet = effectiveReadableLeafUnitIds.ToHashSet();

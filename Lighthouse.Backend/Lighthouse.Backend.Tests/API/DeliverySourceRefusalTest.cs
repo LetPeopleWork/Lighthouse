@@ -366,7 +366,7 @@ namespace Lighthouse.Backend.Tests.API
         private DeliveriesController CreateSubject()
         {
             var unitReader = new Mock<IUnitReader>();
-            unitReader.Setup(x => x.FindPortfolio(PortfolioId)).Returns(new Portfolio { Id = PortfolioId, Name = "Lighthouse" });
+            unitReader.Setup(x => x.FindUpperUnit(PortfolioId)).Returns(new Portfolio { Id = PortfolioId, Name = "Lighthouse" });
             unitReader.Setup(x => x.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns(UnitNames.None);
             var connections = new Mock<IConnectionReader>();
             connections.Setup(x => x.Find(It.IsAny<int>())).Returns(new WorkTrackingSystemConnection());

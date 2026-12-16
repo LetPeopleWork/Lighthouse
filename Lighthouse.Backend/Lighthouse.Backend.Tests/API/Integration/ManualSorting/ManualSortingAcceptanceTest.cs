@@ -542,7 +542,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ManualSorting
 
         /// <summary>
         /// Builds the real <see cref="RbacAdministrationService"/> over an isolated in-memory store so
-        /// the four early-return branches of <c>GetWritablePortfolioIdsAsync</c> are exercised against
+        /// the four early-return branches of <c>GetWritableUpperUnitIdsAsync</c> are exercised against
         /// production logic, not against the claims-driven double. Mirrors
         /// <c>RbacAdministrationServiceTest.CreateSubject</c>.
         /// </summary>

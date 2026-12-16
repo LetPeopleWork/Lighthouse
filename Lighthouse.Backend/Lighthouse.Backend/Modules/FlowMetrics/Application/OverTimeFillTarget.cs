@@ -67,7 +67,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         private static OverTimeFillTarget? ForPortfolio(IServiceProvider services, int portfolioId)
         {
-            var portfolio = services.GetRequiredService<IUnitReader>().FindPortfolio(portfolioId);
+            var portfolio = services.GetRequiredService<IUnitReader>().FindUpperUnit(portfolioId);
             if (portfolio is null)
             {
                 return null;

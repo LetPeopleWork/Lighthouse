@@ -83,7 +83,7 @@ namespace Lighthouse.Backend.Tests.API
                 .Returns((string parentReferenceId) => workItems.Where(w => w.ParentReferenceId == parentReferenceId).ToList());
 
             rbacAdministrationServiceMock
-                .Setup(x => x.GetReadablePortfolioIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+                .Setup(x => x.GetReadableUpperUnitIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> ids, CancellationToken _) => ids.Distinct().ToArray());
         }
 
@@ -262,7 +262,7 @@ namespace Lighthouse.Backend.Tests.API
             features.Add(hiddenFeature);
 
             rbacAdministrationServiceMock
-                .Setup(x => x.GetReadablePortfolioIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+                .Setup(x => x.GetReadableUpperUnitIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([visiblePortfolio.Id]);
 
             var subject = CreateSubject();
@@ -287,7 +287,7 @@ namespace Lighthouse.Backend.Tests.API
             features.Add(feature);
 
             rbacAdministrationServiceMock
-                .Setup(x => x.GetReadablePortfolioIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+                .Setup(x => x.GetReadableUpperUnitIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([visiblePortfolio.Id]);
 
             var subject = CreateSubject();
@@ -326,7 +326,7 @@ namespace Lighthouse.Backend.Tests.API
             features.Add(blocker);
 
             rbacAdministrationServiceMock
-                .Setup(x => x.GetReadablePortfolioIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+                .Setup(x => x.GetReadableUpperUnitIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([visiblePortfolio.Id]);
 
             var subject = CreateSubject();
@@ -452,7 +452,7 @@ namespace Lighthouse.Backend.Tests.API
             features.Add(feature);
 
             rbacAdministrationServiceMock
-                .Setup(x => x.GetReadablePortfolioIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+                .Setup(x => x.GetReadableUpperUnitIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(Array.Empty<int>());
 
             var subject = CreateSubject();
@@ -549,7 +549,7 @@ namespace Lighthouse.Backend.Tests.API
         private void TheCallerCannotRead(int portfolioId)
         {
             rbacAdministrationServiceMock
-                .Setup(x => x.GetReadablePortfolioIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+                .Setup(x => x.GetReadableUpperUnitIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> ids, CancellationToken _) => ids.Distinct().Where(id => id != portfolioId).ToArray());
         }
 

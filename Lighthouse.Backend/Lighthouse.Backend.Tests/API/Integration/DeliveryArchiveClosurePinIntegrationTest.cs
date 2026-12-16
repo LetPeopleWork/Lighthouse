@@ -430,7 +430,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var portfolioRepository = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
 
             var portfolio = portfolioRepository.GetAll().Single();
-            var teamId = scope.ServiceProvider.GetRequiredService<IFeatureListReader>().FeaturesOfPortfolio(portfolio.Id).SelectMany(feature => feature.FeatureWork).Select(work => work.TeamId).First();
+            var teamId = scope.ServiceProvider.GetRequiredService<IFeatureListReader>().FeaturesOfUpperUnit(portfolio.Id).SelectMany(feature => feature.FeatureWork).Select(work => work.TeamId).First();
             var team = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Teams.Single(candidate => candidate.Id == teamId);
 
             var arrival = new Feature([(team, RemainingWorkItems, TotalWorkItems)]) { Name = "Reporting", ReferenceId = "FTR-2", Order = "12" };

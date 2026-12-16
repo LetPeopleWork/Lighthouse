@@ -335,7 +335,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             public Scenario()
             {
                 units.Setup(reader => reader.FindTeam(1)).Returns(new Team { Id = 1 });
-                units.Setup(reader => reader.FindPortfolio(2)).Returns(new Portfolio { Id = 2 });
+                units.Setup(reader => reader.FindUpperUnit(2)).Returns(new Portfolio { Id = 2 });
                 percentiles.Setup(query => query.GetSeries(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<MetricType>(), It.IsAny<int?>(), It.IsAny<DateOnly?>(), It.IsAny<DateOnly?>())).Returns(storedPercentiles);
                 processBehavior.Setup(query => query.GetSeries(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<ProcessBehaviorMetricType>(), It.IsAny<DateOnly?>(), It.IsAny<DateOnly?>())).Returns(storedProcessBehavior);
                 withinSle.Setup(query => query.GetSeries(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<int>(), It.IsAny<DateOnly?>(), It.IsAny<DateOnly?>())).Returns(storedWithinSle);
@@ -394,7 +394,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 using (Assert.EnterMultipleScope())
                 {
                     units.Verify(reader => reader.FindTeam(It.IsAny<int>()), kind == Kind.Leaf ? Times.AtLeastOnce() : Times.Never());
-                    units.Verify(reader => reader.FindPortfolio(It.IsAny<int>()), kind == Kind.Upper ? Times.AtLeastOnce() : Times.Never());
+                    units.Verify(reader => reader.FindUpperUnit(It.IsAny<int>()), kind == Kind.Upper ? Times.AtLeastOnce() : Times.Never());
                 }
             }
 

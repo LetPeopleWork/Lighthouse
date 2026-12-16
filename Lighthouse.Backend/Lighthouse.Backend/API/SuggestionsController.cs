@@ -115,7 +115,7 @@ namespace Lighthouse.Backend.API
             var portfolios = unitReader.AllPortfolios();
             var portfolioIds = portfolios.Select(p => p.Id).ToArray();
             var readablePortfolioIds = await rbacAdministrationService
-                .GetReadablePortfolioIdsAsync(User, portfolioIds, HttpContext?.RequestAborted ?? default)
+                .GetReadableUpperUnitIdsAsync(User, portfolioIds, HttpContext?.RequestAborted ?? default)
                 .ConfigureAwait(false);
             var readablePortfolioIdSet = (readablePortfolioIds ?? portfolioIds)
                 .ToHashSet();

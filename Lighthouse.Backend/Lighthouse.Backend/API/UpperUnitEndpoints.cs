@@ -49,7 +49,7 @@ namespace Lighthouse.Backend.API
         {
             return await ReadUpperUnit(unitId, async upperUnit =>
             {
-                var features = featureRepository.FeaturesOfPortfolioWithoutTheirPortfolios(upperUnit.Id);
+                var features = featureRepository.FeaturesOfUpperUnitWithoutTheirUpperUnits(upperUnit.Id);
                 var leafUnitIds = Feature.LeafUnitIdsOf(features).ToArray();
                 var readableLeafUnitIds = await rbacAdministrationService
                     .GetReadableTeamIdsAsync(User, leafUnitIds, HttpContext?.RequestAborted ?? default)
@@ -143,7 +143,7 @@ namespace Lighthouse.Backend.API
             return AnswerTo(outcome, savedUpperUnit, storedUpperUnit.Connection, sizeGuess);
         }
 
-        private IReadOnlyCollection<int> LeafUnitIdsOf(Portfolio upperUnit) => Feature.LeafUnitIdsOf(featureRepository.FeaturesOfPortfolioWithoutTheirPortfolios(upperUnit.Id));
+        private IReadOnlyCollection<int> LeafUnitIdsOf(Portfolio upperUnit) => Feature.LeafUnitIdsOf(featureRepository.FeaturesOfUpperUnitWithoutTheirUpperUnits(upperUnit.Id));
 
         private PortfolioSettingDto SettingDtoOf(PortfolioOnItsConnection upperUnit, DefaultSizeGuessValues sizeGuess)
         {

@@ -262,7 +262,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             var units = new Mock<IUnitReader>();
             units.Setup(reader => reader.FindTeam(OwnerId)).Returns(team);
-            units.Setup(reader => reader.FindPortfolio(OwnerId)).Returns(portfolio);
+            units.Setup(reader => reader.FindUpperUnit(OwnerId)).Returns(portfolio);
 
             var limitWriter = new Mock<IProcessBehaviorSnapshotWriter>();
             limitWriter.Setup(writer => writer.FamiliesFor(It.IsAny<Team>())).Returns(limitFamilies ?? []);

@@ -13,7 +13,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
         Team? FindTeam(int teamId);
 
         /// <summary>The Portfolio with this number, tracked and without its Features or connection, or null when there is none.</summary>
-        Portfolio? FindPortfolio(int portfolioId);
+        Portfolio? FindUpperUnit(int upperUnitId);
 
         IReadOnlyList<Team> AllTeams();
 

@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
             // One lookup for the whole page, not one per row (OQ-1). At five hundred Features the per-row
             // form is a thousand permission checks for a list nobody asked to be authorized.
             var writablePortfolioIds = await rbacAdministrationService
-                .GetWritablePortfolioIdsAsync(user, requestedPortfolioIds, cancellationToken)
+                .GetWritableUpperUnitIdsAsync(user, requestedPortfolioIds, cancellationToken)
                 .ConfigureAwait(false);
 
             var writable = writablePortfolioIds is { } ? writablePortfolioIds.ToHashSet() : requestedPortfolioIds.ToHashSet();

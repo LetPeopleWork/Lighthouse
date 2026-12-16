@@ -1609,7 +1609,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
         }
 
         [Test]
-        public async Task GetReadablePortfolioIdsAsync_WhenRbacDisabled_ReturnsAllRequestedIds()
+        public async Task GetReadableUpperUnitIdsAsync_WhenRbacDisabled_ReturnsAllRequestedIds()
         {
             // Pins line 125-126 LogicalNot/Block-removal mutants.
             using var context = new LighthouseAppContext(options, cryptoService.Object, appContextLogger.Object);
@@ -1617,7 +1617,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             var principal = BuildPrincipal(new Claim("sub", "auth0|user"));
             var subject = CreateSubject(context, emergencySubjects: [], enabled: false);
 
-            var ids = await subject.GetReadablePortfolioIdsAsync(principal, [10, 20, 30], CancellationToken.None);
+            var ids = await subject.GetReadableUpperUnitIdsAsync(principal, [10, 20, 30], CancellationToken.None);
 
             Assert.That(ids, Is.EquivalentTo([10, 20, 30]));
         }

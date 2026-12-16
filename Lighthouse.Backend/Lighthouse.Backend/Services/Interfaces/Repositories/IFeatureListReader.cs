@@ -12,26 +12,26 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
         /// The Features of one Portfolio in forecast order, each with its Portfolios, its work per Team and those
         /// Teams, and what it depends on. Nothing is tracked.
         /// </summary>
-        IReadOnlyList<Feature> FeaturesOfPortfolio(int portfolioId);
+        IReadOnlyList<Feature> FeaturesOfUpperUnit(int upperUnitId);
 
         /// <summary>
         /// The Features of one Portfolio in forecast order with their work per unit and what they depend on.
-        /// <see cref="Feature.Portfolios"/> is empty on all of them, so nothing returned may name a Feature's
+        /// <see cref="Feature.UpperUnits"/> is empty on all of them, so nothing returned may name a Feature's
         /// Portfolios or be saved. Nothing is tracked.
         /// </summary>
-        IReadOnlyList<Feature> FeaturesOfPortfolioWithoutTheirPortfolios(int portfolioId);
+        IReadOnlyList<Feature> FeaturesOfUpperUnitWithoutTheirUpperUnits(int upperUnitId);
 
         /// <summary>
         /// The Features of several Portfolios in one read, grouped by Portfolio id, each group read exactly as
-        /// <see cref="FeaturesOfPortfolio"/> reads it. Every id asked for is a key, with an empty list when the
+        /// <see cref="FeaturesOfUpperUnit"/> reads it. Every id asked for is a key, with an empty list when the
         /// Portfolio holds no Feature. A Feature in two Portfolios is one object in both groups. Nothing is tracked.
         /// </summary>
-        IReadOnlyDictionary<int, IReadOnlyList<Feature>> FeaturesOfPortfolios(IReadOnlyCollection<int> portfolioIds);
+        IReadOnlyDictionary<int, IReadOnlyList<Feature>> FeaturesOfUpperUnits(IReadOnlyCollection<int> upperUnitIds);
 
         /// <summary>
-        /// The Features one Team has work in, across Portfolios, read exactly as <see cref="FeaturesOfPortfolio"/> reads them.
+        /// The Features one Team has work in, across Portfolios, read exactly as <see cref="FeaturesOfUpperUnit"/> reads them.
         /// </summary>
-        IReadOnlyList<Feature> FeaturesOfTeam(int teamId);
+        IReadOnlyList<Feature> FeaturesOfLeafUnit(int leafUnitId);
 
         /// <summary>
         /// Which of the given references an item held by a unit on this level holds, each once. Every held item counts,

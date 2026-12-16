@@ -260,7 +260,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
             var tracker = connections.Find(connectionId)!.WorkTrackingSystem;
             foreach (var narrowing in rewritten)
             {
-                Unit? tracked = narrowing.Id.IsTeam ? unitReader.FindTeam(narrowing.Id.Number) : unitReader.FindPortfolio(narrowing.Id.Number);
+                Unit? tracked = narrowing.Id.IsTeam ? unitReader.FindTeam(narrowing.Id.Number) : unitReader.FindUpperUnit(narrowing.Id.Number);
                 tracked?.ReadOnly(narrowing.TypesAfter, ConnectionMapping.NeedsItemTypes(tracker, narrowing.TypesAfter));
             }
         }

@@ -336,7 +336,7 @@ namespace Lighthouse.Backend.Tests.StoredData
 
             private readonly RecordableDeliveries read = Deliveries(scope).GetRecordableByPortfolio(Payments);
 
-            private readonly Portfolio portfolio = scope.ServiceProvider.GetRequiredService<IUnitReader>().FindPortfolio(Payments)!;
+            private readonly Portfolio portfolio = scope.ServiceProvider.GetRequiredService<IUnitReader>().FindUpperUnit(Payments)!;
 
             public void PicksTheFeaturesAgain()
                 => scope.ServiceProvider.GetRequiredService<IDeliveryRuleService>().RecomputeRuleBasedDeliveries(

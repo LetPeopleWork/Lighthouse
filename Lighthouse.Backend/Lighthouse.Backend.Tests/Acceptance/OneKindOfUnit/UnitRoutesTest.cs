@@ -409,7 +409,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneKindOfUnit
                 var rbac = new Mock<Lighthouse.Backend.Modules.Access.Contracts.IRbacAdministrationService>();
                 rbac.Setup(access => access.GetReadableTeamIdsAsync(It.IsAny<System.Security.Claims.ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                     .ReturnsAsync((System.Security.Claims.ClaimsPrincipal _, IEnumerable<int> ids, CancellationToken _) => (IReadOnlyList<int>)[.. ids]);
-                rbac.Setup(access => access.GetReadablePortfolioIdsAsync(It.IsAny<System.Security.Claims.ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+                rbac.Setup(access => access.GetReadableUpperUnitIdsAsync(It.IsAny<System.Security.Claims.ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                     .ReturnsAsync((System.Security.Claims.ClaimsPrincipal _, IEnumerable<int> ids, CancellationToken _) => (IReadOnlyList<int>)[.. ids]);
                 return rbac.Object;
             }

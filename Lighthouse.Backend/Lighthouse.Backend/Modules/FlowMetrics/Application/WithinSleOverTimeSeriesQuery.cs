@@ -35,7 +35,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         private ServiceLevelExpectation? CurrentSleOf(int ownerId, OwnerType ownerType)
         {
-            Unit? owner = ownerType == OwnerType.Team ? units.FindTeam(ownerId) : units.FindPortfolio(ownerId);
+            Unit? owner = ownerType == OwnerType.Team ? units.FindTeam(ownerId) : units.FindUpperUnit(ownerId);
 
             return owner is null ? null : ServiceLevelExpectation.For(owner);
         }

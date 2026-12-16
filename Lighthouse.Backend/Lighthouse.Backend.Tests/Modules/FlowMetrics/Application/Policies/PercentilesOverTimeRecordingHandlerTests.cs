@@ -241,7 +241,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task PortfolioFeaturesRefreshed_RecordsOneRowPerHorizon_WithHorizonScopedPercentiles()
         {
             var portfolio = CreatePortfolio(7);
-            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
 
             teamMetricsServiceMock.Reset();
             portfolioMetricsServiceMock
@@ -352,7 +352,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task PortfolioFeaturesRefreshed_RepositoryThrows_DoesNotRethrow_AndLogsStructuredError()
         {
             var portfolio = CreatePortfolio(7);
-            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
             portfolioMetricsServiceMock
                 .Setup(x => x.GetCycleTimePercentilesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns(Percentiles(1, 2, 3, 4));
@@ -393,7 +393,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         [Test]
         public async Task PortfolioFeaturesRefreshed_NullPortfolio_ReturnsWithoutRecording()
         {
-            unitReaderMock.Setup(x => x.FindPortfolio(999)).Returns((Portfolio?)null);
+            unitReaderMock.Setup(x => x.FindUpperUnit(999)).Returns((Portfolio?)null);
 
             using var context = CreateContext();
             var subject = CreateSubject(context);
@@ -420,7 +420,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         [Test]
         public async Task PortfolioFeaturesRefreshed_NullPortfolio_ReadsNoMetrics_AndLeavesTheCacheAlone()
         {
-            unitReaderMock.Setup(x => x.FindPortfolio(999)).Returns((Portfolio?)null);
+            unitReaderMock.Setup(x => x.FindUpperUnit(999)).Returns((Portfolio?)null);
 
             using var context = CreateContext();
             var subject = CreateSubject(context);
@@ -589,7 +589,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task PortfolioFeaturesRefreshed_AfterRecording_InvalidatesPortfolioMetricsCache()
         {
             var portfolio = CreatePortfolio(7);
-            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
             portfolioMetricsServiceMock
                 .Setup(x => x.GetCycleTimePercentilesForPortfolio(portfolio, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns(Percentiles(1, 2, 3, 4));
@@ -647,7 +647,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task PortfolioFeaturesRefreshed_RecordsTodaysWorkItemAgePercentiles_AsASingleHorizonlessRow()
         {
             var portfolio = CreatePortfolio(7);
-            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
             portfolioMetricsServiceMock
                 .Setup(x => x.GetCycleTimePercentilesForPortfolio(portfolio, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns(Percentiles(1, 2, 3, 4));

@@ -8,7 +8,7 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
         /// Every portfolio with its connection and options, its Features and the Teams working on them, and no
         /// forecast. For callers that name or count portfolios and Teams. Nothing returned is tracked, so do not
         /// pass any of it to a write; read a portfolio to change with
-        /// <see cref="Modules.OrganisationSetup.Contracts.IUnitReader.FindPortfolio"/>.
+        /// <see cref="Modules.OrganisationSetup.Contracts.IUnitReader.FindUpperUnit"/>.
         /// </summary>
         IReadOnlyList<Portfolio> AllWithoutForecasts();
 

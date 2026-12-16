@@ -20,7 +20,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
             => Saved(unitReader.FindTeam(teamId), unitStore.Update, UnitId.ForTeam(teamId), applyRequestedSettings, cancellationToken);
 
         public Task<UnitSaveOutcome> SavePortfolio(int portfolioId, Action<Portfolio> applyRequestedSettings, CancellationToken cancellationToken)
-            => Saved(unitReader.FindPortfolio(portfolioId), unitStore.Update, UnitId.ForPortfolio(portfolioId), applyRequestedSettings, cancellationToken);
+            => Saved(unitReader.FindUpperUnit(portfolioId), unitStore.Update, UnitId.ForPortfolio(portfolioId), applyRequestedSettings, cancellationToken);
 
         public Task<RefreshRequest> RequestRefresh(UnitId unit, CancellationToken cancellationToken)
         {
@@ -48,7 +48,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
 
         public Task<PortfolioSettingsView> ReadPortfolioSettings(int portfolioId, CancellationToken cancellationToken)
         {
-            PortfolioSettingsView view = unitReader.FindPortfolio(portfolioId) is { } portfolio
+            PortfolioSettingsView view = unitReader.FindUpperUnit(portfolioId) is { } portfolio
                 ? new PortfolioSettingsView.Found(portfolio)
                 : new PortfolioSettingsView.PortfolioNotFound(portfolioId);
 
@@ -107,7 +107,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
 
         private async Task<RefreshRequest> RefreshPortfolio(UnitId unit, CancellationToken cancellationToken)
         {
-            if (unitReader.FindPortfolio(unit.Number) is { NeedsItemTypes: true })
+            if (unitReader.FindUpperUnit(unit.Number) is { NeedsItemTypes: true })
             {
                 return new RefreshRequest.UnitNeedsItemTypes(unit);
             }

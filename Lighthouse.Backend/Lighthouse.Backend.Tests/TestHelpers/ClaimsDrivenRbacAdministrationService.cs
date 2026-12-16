@@ -79,17 +79,17 @@ namespace Lighthouse.Backend.Tests.TestHelpers
 
         // The batch methods resolve the same grants the per-id checks do, so an integration test that
         // hands out PortfolioRead on one Portfolio really is filtered to it.
-        public Task<IReadOnlyList<int>> GetReadablePortfolioIdsAsync(
+        public Task<IReadOnlyList<int>> GetReadableUpperUnitIdsAsync(
             ClaimsPrincipal principal,
-            IEnumerable<int> portfolioIds,
+            IEnumerable<int> upperUnitIds,
             CancellationToken cancellationToken = default)
-            => ScopedTo(principal, portfolioIds, RbacGuardRequirement.PortfolioRead, cancellationToken);
+            => ScopedTo(principal, upperUnitIds, RbacGuardRequirement.PortfolioRead, cancellationToken);
 
-        public Task<IReadOnlyList<int>> GetWritablePortfolioIdsAsync(
+        public Task<IReadOnlyList<int>> GetWritableUpperUnitIdsAsync(
             ClaimsPrincipal principal,
-            IEnumerable<int> portfolioIds,
+            IEnumerable<int> upperUnitIds,
             CancellationToken cancellationToken = default)
-            => ScopedTo(principal, portfolioIds, RbacGuardRequirement.PortfolioWrite, cancellationToken);
+            => ScopedTo(principal, upperUnitIds, RbacGuardRequirement.PortfolioWrite, cancellationToken);
 
         private async Task<IReadOnlyList<int>> ScopedTo(
             ClaimsPrincipal principal,

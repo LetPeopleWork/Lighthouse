@@ -33,7 +33,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         {
             portfolio = new Portfolio { Name = "Apollo", Id = SharedId };
             units = new Mock<IUnitReader>();
-            units.Setup(repository => repository.FindPortfolio(SharedId)).Returns(portfolio);
+            units.Setup(repository => repository.FindUpperUnit(SharedId)).Returns(portfolio);
 
             metrics = new Mock<IPortfolioMetricsService>();
             metrics.Setup(service => service.GetCycleTimePercentilesForPortfolio(portfolio, FirstDay, LastDay)).Returns(Percentiles);
@@ -94,7 +94,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(() => subject.CycleTimePercentiles(ReportOwner.Team(SharedId), Window), Throws.ArgumentException);
-                units.Verify(repository => repository.FindPortfolio(It.IsAny<int>()), Times.Never);
+                units.Verify(repository => repository.FindUpperUnit(It.IsAny<int>()), Times.Never);
             }
         }
     }

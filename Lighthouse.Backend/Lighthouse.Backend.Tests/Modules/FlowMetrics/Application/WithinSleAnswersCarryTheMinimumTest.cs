@@ -47,7 +47,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             var units = new Mock<IUnitReader>();
             units.Setup(reader => reader.FindTeam(7)).Returns(new Team { Id = 7, Name = "Team", ServiceLevelExpectationProbability = 85, ServiceLevelExpectationRange = 10 });
-            units.Setup(reader => reader.FindPortfolio(7)).Returns(new Portfolio { Id = 7, Name = "Portfolio", ServiceLevelExpectationProbability = 70, ServiceLevelExpectationRange = 30 });
+            units.Setup(reader => reader.FindUpperUnit(7)).Returns(new Portfolio { Id = 7, Name = "Portfolio", ServiceLevelExpectationProbability = 70, ServiceLevelExpectationRange = 30 });
             var query = new WithinSleOverTimeSeriesQuery(
                 Mock.Of<IWithinSleSnapshotRepository>(snapshots =>
                     snapshots.GetSeries(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<int>(), It.IsAny<DateOnly?>(), It.IsAny<DateOnly?>()) == new List<WithinSleSnapshot>()),

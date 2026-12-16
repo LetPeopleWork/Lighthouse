@@ -25,7 +25,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 .Setup(r => r.EveryFeatureClaimedBy(It.IsAny<int>()))
                 .Returns(() => held);
             repository
-                .Setup(r => r.FeaturesOfPortfolio(It.IsAny<int>()))
+                .Setup(r => r.FeaturesOfUpperUnit(It.IsAny<int>()))
                 .Returns(() => held);
             repository
                 .Setup(r => r.FeaturesWithIds(It.IsAny<IReadOnlyCollection<int>>()))

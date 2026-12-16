@@ -57,13 +57,13 @@ namespace Lighthouse.Backend.API
                 var allUpperUnits = upperUnitRepository.AllWithoutForecasts().ToList();
                 var upperUnitIds = allUpperUnits.Select(p => p.Id).ToArray();
                 var readableUpperUnitIds = await rbacAdministrationService
-                    .GetReadablePortfolioIdsAsync(User, upperUnitIds, HttpContext?.RequestAborted ?? default)
+                    .GetReadableUpperUnitIdsAsync(User, upperUnitIds, HttpContext?.RequestAborted ?? default)
                     .ConfigureAwait(false);
                 var readableUpperUnitIdSet = (readableUpperUnitIds ?? upperUnitIds)
                     .ToHashSet();
 
                 var capacity = await leafCapacityStore.ForTeam(UnitId.ForTeam(leafUnit.Id), HttpContext?.RequestAborted ?? default);
-                var leafUnitDto = leafUnit.CreateTeamDto(allUpperUnits, featureListReader.FeaturesOfPortfolios([.. allUpperUnits.Select(p => p.Id)]), capacity, clock.Today, refinementSettings.HasRefinementStates(leafUnit.Id), readableUpperUnitIdSet);
+                var leafUnitDto = leafUnit.CreateTeamDto(allUpperUnits, featureListReader.FeaturesOfUpperUnits([.. allUpperUnits.Select(p => p.Id)]), capacity, clock.Today, refinementSettings.HasRefinementStates(leafUnit.Id), readableUpperUnitIdSet);
                 var throughputSettings = capacity.ThroughputWindowOn(clock.Today);
                 var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(throughputSettings.StartDate, throughputSettings.EndDate);
                 leafUnitDto.HasThroughputBlackoutOverlap = blackoutPeriods.HasOverlapWithDateRange(throughputSettings.StartDate, throughputSettings.EndDate);

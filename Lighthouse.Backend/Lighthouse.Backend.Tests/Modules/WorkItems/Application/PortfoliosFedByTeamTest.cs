@@ -140,7 +140,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 var featureWork = new Mock<IFeatureWorkReader>();
                 featureWork.Setup(reader => reader.GetPortfolioIdsForTeam(team.Id)).Returns(portfolioIdsOfTheTeam);
                 var units = new Mock<IUnitReader>();
-                units.Setup(reader => reader.FindPortfolio(It.IsAny<int>())).Returns((int id) => portfolios.GetValueOrDefault(id));
+                units.Setup(reader => reader.FindUpperUnit(It.IsAny<int>())).Returns((int id) => portfolios.GetValueOrDefault(id));
                 units.Setup(reader => reader.AllTeams()).Returns([team]);
                 var items = new Mock<IWorkItemRepository>();
                 items.Setup(repository => repository.ItemsWithParent(It.IsAny<string>())).Returns([]);

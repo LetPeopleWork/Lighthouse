@@ -135,7 +135,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
 
             await subject.HandleAsync(new PortfolioForecastsUpdated(ThePortfolio), CancellationToken.None);
 
-            unitReaderMock.Verify(repository => repository.FindPortfolio(It.IsAny<int>()), Times.Never);
+            unitReaderMock.Verify(repository => repository.FindUpperUnit(It.IsAny<int>()), Times.Never);
             publishingServiceMock.Verify(
                 service => service.PublishForPortfolio(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<RecordableDeliveries>()),
                 Times.Never);
@@ -145,7 +145,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
         public async Task A_Portfolio_that_is_gone_by_the_time_the_forecast_lands_publishes_nothing()
         {
             GivenTheRecordableDeliveries();
-            unitReaderMock.Setup(repository => repository.FindPortfolio(ThePortfolio)).Returns((Portfolio?)null);
+            unitReaderMock.Setup(repository => repository.FindUpperUnit(ThePortfolio)).Returns((Portfolio?)null);
 
             await subject.HandleAsync(new PortfolioForecastsUpdated(ThePortfolio), CancellationToken.None);
 
@@ -180,7 +180,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
         private Portfolio GivenAPortfolio()
         {
             var portfolio = new Portfolio { Id = ThePortfolio, Name = "Zenith", StoredOn = new WorkTrackingSystemConnection() };
-            unitReaderMock.Setup(repository => repository.FindPortfolio(ThePortfolio)).Returns(portfolio);
+            unitReaderMock.Setup(repository => repository.FindUpperUnit(ThePortfolio)).Returns(portfolio);
 
             return portfolio;
         }

@@ -42,7 +42,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application.Policies
                     return;
                 }
 
-                var portfolio = units.FindPortfolio(domainEvent.PortfolioId);
+                var portfolio = units.FindUpperUnit(domainEvent.PortfolioId);
 
                 if (portfolio == null || connections.Find(portfolio.WorkTrackingSystemConnectionId) is not { } connection)
                 {

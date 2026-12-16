@@ -119,16 +119,16 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 .ToList();
         }
 
-        public async Task<IReadOnlyList<int>> GetReadablePortfolioIdsAsync(
+        public async Task<IReadOnlyList<int>> GetReadableUpperUnitIdsAsync(
             ClaimsPrincipal principal,
-            IEnumerable<int> portfolioIds,
+            IEnumerable<int> upperUnitIds,
             CancellationToken cancellationToken = default)
         {
-            var distinctPortfolioIds = portfolioIds.Distinct().ToArray();
+            var distinctUpperUnitIds = upperUnitIds.Distinct().ToArray();
 
             if (!await IsRbacEnforcedAsync(cancellationToken))
             {
-                return distinctPortfolioIds;
+                return distinctUpperUnitIds;
             }
 
             if (!await IsEnforcementGateSatisfiedAsync(cancellationToken))
@@ -138,7 +138,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
             if (await CanManageRbacAsync(principal, cancellationToken))
             {
-                return distinctPortfolioIds;
+                return distinctUpperUnitIds;
             }
 
             var currentUser = await currentUserProfileService.GetOrCreateFromPrincipalAsync(principal, cancellationToken);
@@ -149,25 +149,25 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
             var effectiveAccess = await GetEffectiveAccessAsync(principal, currentUser, cancellationToken);
 
-            return distinctPortfolioIds
-                .Where(portfolioId => effectiveAccess.CanRead(UnitId.ForPortfolio(portfolioId)))
+            return distinctUpperUnitIds
+                .Where(upperUnitId => effectiveAccess.CanRead(UnitId.ForPortfolio(upperUnitId)))
                 .ToList();
         }
 
         /// <summary>
-        /// The write twin of <see cref="GetReadablePortfolioIdsAsync"/>, kept branch-for-branch identical with the
+        /// The write twin of <see cref="GetReadableUpperUnitIdsAsync"/>, kept branch-for-branch identical with the
         /// write check swapped in: any other difference between the two silently grants more than it should.
         /// </summary>
-        public async Task<IReadOnlyList<int>> GetWritablePortfolioIdsAsync(
+        public async Task<IReadOnlyList<int>> GetWritableUpperUnitIdsAsync(
             ClaimsPrincipal principal,
-            IEnumerable<int> portfolioIds,
+            IEnumerable<int> upperUnitIds,
             CancellationToken cancellationToken = default)
         {
-            var distinctPortfolioIds = portfolioIds.Distinct().ToArray();
+            var distinctUpperUnitIds = upperUnitIds.Distinct().ToArray();
 
             if (!await IsRbacEnforcedAsync(cancellationToken))
             {
-                return distinctPortfolioIds;
+                return distinctUpperUnitIds;
             }
 
             if (!await IsEnforcementGateSatisfiedAsync(cancellationToken))
@@ -177,7 +177,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
             if (await CanManageRbacAsync(principal, cancellationToken))
             {
-                return distinctPortfolioIds;
+                return distinctUpperUnitIds;
             }
 
             var currentUser = await currentUserProfileService.GetOrCreateFromPrincipalAsync(principal, cancellationToken);
@@ -188,8 +188,8 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
             var effectiveAccess = await GetEffectiveAccessAsync(principal, currentUser, cancellationToken);
 
-            return distinctPortfolioIds
-                .Where(portfolioId => effectiveAccess.CanWrite(UnitId.ForPortfolio(portfolioId)))
+            return distinctUpperUnitIds
+                .Where(upperUnitId => effectiveAccess.CanWrite(UnitId.ForPortfolio(upperUnitId)))
                 .ToList();
         }
 

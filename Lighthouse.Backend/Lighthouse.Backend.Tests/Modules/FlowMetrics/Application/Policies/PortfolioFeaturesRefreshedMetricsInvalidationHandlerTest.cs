@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task HandleAsync_InvalidatesMetricsForThePortfolioCarriedByTheEvent()
         {
             var portfolio = new Portfolio { Id = 17, Name = "Release 1" };
-            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
 
             var subject = CreateSubject();
             await subject.HandleAsync(new PortfolioFeaturesRefreshed(portfolio.Id), CancellationToken.None);
@@ -35,7 +35,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         [Test]
         public async Task HandleAsync_PortfolioNoLongerExists_DoesNotInvalidate()
         {
-            unitReaderMock.Setup(x => x.FindPortfolio(It.IsAny<int>())).Returns((Portfolio?)null);
+            unitReaderMock.Setup(x => x.FindUpperUnit(It.IsAny<int>())).Returns((Portfolio?)null);
 
             var subject = CreateSubject();
             await subject.HandleAsync(new PortfolioFeaturesRefreshed(99), CancellationToken.None);

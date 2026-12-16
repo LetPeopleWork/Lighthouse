@@ -273,7 +273,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var (_, storedPortfolios, unitReader, unitSettings) = APortfolioHost();
             var stored = AStoredPortfolioHolding([new StateMapping { Name = "Review", States = ["Inspect"] }], doingStates: ["Review", "Inspect"]);
-            unitReader.Setup(x => x.FindPortfolio(1)).Returns(stored);
+            unitReader.Setup(x => x.FindUpperUnit(1)).Returns(stored);
             unitSettings.Setup(x => x.SavePortfolio(1, It.IsAny<Action<Portfolio>>(), It.IsAny<CancellationToken>()))
                 .Returns((int _, Action<Portfolio> apply, CancellationToken _) =>
                 {
@@ -309,8 +309,8 @@ namespace Lighthouse.Backend.Tests.API
         public async Task RefuseTheMapping_WhenOnlyAnotherPortfolioThanTheOneEditedHoldsIt()
         {
             var (_, storedPortfolios, unitReader, _) = APortfolioHost();
-            unitReader.Setup(x => x.FindPortfolio(1)).Returns(AStoredPortfolioHolding([], doingStates: ["Review", "Inspect"]));
-            unitReader.Setup(x => x.FindPortfolio(2)).Returns(AStoredPortfolioHolding([new StateMapping { Name = "Review", States = ["Inspect"] }], doingStates: ["Review", "Inspect"]));
+            unitReader.Setup(x => x.FindUpperUnit(1)).Returns(AStoredPortfolioHolding([], doingStates: ["Review", "Inspect"]));
+            unitReader.Setup(x => x.FindUpperUnit(2)).Returns(AStoredPortfolioHolding([new StateMapping { Name = "Review", States = ["Inspect"] }], doingStates: ["Review", "Inspect"]));
 
             var answer = await AnsweredThroughTheRefusalFilter(() => storedPortfolios.UpdatePortfolio(1,
                 APortfolioSending(_ => [new StateMapping { Name = "Review", States = ["Inspect"] }], [], doingStates: ["Review", "Inspect"])));
@@ -471,7 +471,7 @@ namespace Lighthouse.Backend.Tests.API
             var connection = new WorkTrackingSystemConnection { Id = StoredConnectionId };
             var unitReader = new Mock<IUnitReader>();
             unitReader.Setup(x => x.AllPortfolios()).Returns([]);
-            unitReader.Setup(x => x.FindPortfolio(1)).Returns(new Portfolio { Id = 1, DoneItemsCutoffDays = 180, WorkTrackingSystemConnectionId = StoredConnectionId });
+            unitReader.Setup(x => x.FindUpperUnit(1)).Returns(new Portfolio { Id = 1, DoneItemsCutoffDays = 180, WorkTrackingSystemConnectionId = StoredConnectionId });
             var connectionReader = new Mock<IConnectionReader>();
             connectionReader.Setup(x => x.All()).Returns([]);
             connectionReader.Setup(x => x.Find(StoredConnectionId)).Returns(connection);
@@ -491,7 +491,7 @@ namespace Lighthouse.Backend.Tests.API
             services.AddSingleton(Mock.Of<Lighthouse.Backend.Modules.WorkItems.Contracts.IFeatureWorkReader>());
             services.AddSingleton<Lighthouse.Backend.Modules.Refinement.Application.IRefinementSettingsStore>(new Lighthouse.Backend.Tests.TestDoubles.RefinementSettingsHeldInMemory());
             var featureRepository = new Mock<IFeatureRepository>();
-            featureRepository.Setup(x => x.FeaturesOfPortfolioWithoutTheirPortfolios(It.IsAny<int>())).Returns([]);
+            featureRepository.Setup(x => x.FeaturesOfUpperUnitWithoutTheirUpperUnits(It.IsAny<int>())).Returns([]);
             services.AddSingleton(featureRepository.Object);
             services.AddSingleton(Mock.Of<Lighthouse.Backend.Modules.WorkItems.Contracts.IUpperUnitStartsOver>());
             services.AddSingleton((IDefaultSizeGuessStore)new Lighthouse.Backend.Tests.TestDoubles.SizeGuessFromTheColumns(_ => null));

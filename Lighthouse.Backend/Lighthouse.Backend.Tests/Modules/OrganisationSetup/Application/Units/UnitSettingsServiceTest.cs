@@ -70,7 +70,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         [Test]
         public async Task SavePortfolio_StoredPortfolio_AppliesTheRequestedSettingsThenUpdatesAndSavesIt()
         {
-            unitReaderMock.Setup(x => x.FindPortfolio(132)).Returns(new Portfolio { Id = 132, Name = "Old" });
+            unitReaderMock.Setup(x => x.FindUpperUnit(132)).Returns(new Portfolio { Id = 132, Name = "Old" });
 
             var outcome = await CreateSubject().SavePortfolio(132, portfolio => portfolio.Name = "Updated Portfolio", CancellationToken.None);
 
@@ -165,7 +165,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         [Test]
         public async Task RequestRefresh_PortfolioThatNeedsItemTypes_IsRefusedAndNothingIsPublishedOrTriggered()
         {
-            unitReaderMock.Setup(x => x.FindPortfolio(42)).Returns(new Portfolio { Id = 42, NeedsItemTypes = true });
+            unitReaderMock.Setup(x => x.FindUpperUnit(42)).Returns(new Portfolio { Id = 42, NeedsItemTypes = true });
 
             var refresh = await CreateSubject().RequestRefresh(UnitId.ForPortfolio(42), CancellationToken.None);
 

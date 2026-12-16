@@ -47,7 +47,7 @@ namespace Lighthouse.Backend.API
             return await this.GetTeamByIdAnExecuteAction(unitReader, teamId, async team =>
             {
                 var features = teamMetricsService.GetAllFeaturesForSizeChart(team, startDate, endDate).ToList();
-                var readablePortfolioIds = await GetReadablePortfolioIds(features);
+                var readablePortfolioIds = await GetReadableUpperUnitIds(features);
                 var forecasts = await itemForecasts.ForecastsOf([.. features.Select(f => f.Id)], ForecastParts.CompletionAndStarts);
                 var forecastWindowStart = clock.TodayAsUtcMidnight;
                 var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
@@ -87,11 +87,11 @@ namespace Lighthouse.Backend.API
 
         // A reader of the Team may see a Feature from a Portfolio they cannot open; the Feature still
         // counts, but that Portfolio's name is withheld from them.
-        private async Task<HashSet<int>> GetReadablePortfolioIds(List<Feature> features)
+        private async Task<HashSet<int>> GetReadableUpperUnitIds(List<Feature> features)
         {
             var requestedPortfolioIds = features.SelectMany(f => f.UpperUnits).Select(p => p.Id).Distinct().ToArray();
             var readablePortfolioIds = await rbacAdministrationService
-                .GetReadablePortfolioIdsAsync(User, requestedPortfolioIds, HttpContext.RequestAborted)
+                .GetReadableUpperUnitIdsAsync(User, requestedPortfolioIds, HttpContext.RequestAborted)
                 .ConfigureAwait(false);
 
             return readablePortfolioIds is { } ? readablePortfolioIds.ToHashSet() : requestedPortfolioIds.ToHashSet();

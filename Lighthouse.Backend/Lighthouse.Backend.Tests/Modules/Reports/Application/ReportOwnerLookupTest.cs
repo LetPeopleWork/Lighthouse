@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
 
             var units = new Mock<IUnitReader>();
             units.Setup(reader => reader.FindTeam(SharedId)).Returns(team);
-            units.Setup(reader => reader.FindPortfolio(SharedId)).Returns(portfolio);
+            units.Setup(reader => reader.FindUpperUnit(SharedId)).Returns(portfolio);
             units.Setup(reader => reader.AllUnitNamesAndCutoffs()).Returns([
                 new UnitNameAndCutoff(UnitId.ForTeam(SharedId), "Team Lightspeed", 180),
                 new UnitNameAndCutoff(UnitId.ForPortfolio(SharedId), "Project Apollo", 365),

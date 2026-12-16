@@ -427,7 +427,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
 
         public Task<IReadOnlyList<int>> TheTeamsListed(ClaimsPrincipal person) => Port(port => port.GetReadableTeamIdsAsync(person, EveryTeamAskedAbout));
 
-        public Task<IReadOnlyList<int>> ThePortfoliosListed(ClaimsPrincipal person) => Port(port => port.GetReadablePortfolioIdsAsync(person, EveryPortfolioAskedAbout));
+        public Task<IReadOnlyList<int>> ThePortfoliosListed(ClaimsPrincipal person) => Port(port => port.GetReadableUpperUnitIdsAsync(person, EveryPortfolioAskedAbout));
 
         public async Task<IReadOnlyList<(UserRole Role, string Holder)>> TheRulesReachingTeam(int teamId)
             => [.. (await Port(port => port.GetTeamSystemWideRulesAsync(teamId))).Select(rule => (rule.Role, rule.Holder))];

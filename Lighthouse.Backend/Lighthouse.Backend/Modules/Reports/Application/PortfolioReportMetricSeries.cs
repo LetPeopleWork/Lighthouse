@@ -48,7 +48,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application
                 throw new ArgumentException($"Only a Portfolio's series can be read here, not a {owner.Kind}'s", nameof(owner));
             }
 
-            return units.FindPortfolio(owner.Id) ?? throw new ReportOwnerGoneException(owner);
+            return units.FindUpperUnit(owner.Id) ?? throw new ReportOwnerGoneException(owner);
         }
     }
 }

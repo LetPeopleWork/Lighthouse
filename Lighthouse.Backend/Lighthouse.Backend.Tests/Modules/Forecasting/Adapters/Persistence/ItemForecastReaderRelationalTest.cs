@@ -226,8 +226,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
             return oldRead switch
             {
                 EveryFeatureById => features.FeaturesWithIds(AllFourItems()),
-                TheFeaturesOfThePortfolioForTheList => features.FeaturesOfPortfolio(portfolioId),
-                TheFeaturesOfThePortfolio => features.FeaturesOfPortfolio(portfolioId),
+                TheFeaturesOfThePortfolioForTheList => features.FeaturesOfUpperUnit(portfolioId),
+                TheFeaturesOfThePortfolio => features.FeaturesOfUpperUnit(portfolioId),
                 TheFeaturesOfTheDelivery => features.FeaturesWithIds(new DeliveryRepository(context, NullLogger<DeliveryRepository>.Instance).GetById(deliveryId)!.FeatureIds),
                 TheWholeGraphWithoutHistograms => features.WholeGraphWithoutHistograms(),
                 _ => throw new ArgumentOutOfRangeException(nameof(oldRead), oldRead, "No such read."),

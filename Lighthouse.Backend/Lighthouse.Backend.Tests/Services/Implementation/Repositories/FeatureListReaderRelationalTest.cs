@@ -183,7 +183,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             ordering.Setup(o => o.Order(It.IsAny<IEnumerable<Feature>>()))
                 .Returns((IEnumerable<Feature> features) => features.OrderBy(feature => feature.ReferenceId, StringComparer.Ordinal));
 
-            return new FeatureRepository(context, ordering.Object, NullLogger<FeatureRepository>.Instance).FeaturesOfPortfolios(portfolioIds);
+            return new FeatureRepository(context, ordering.Object, NullLogger<FeatureRepository>.Instance).FeaturesOfUpperUnits(portfolioIds);
         }
 
         private int PortfolioId(string name)
@@ -199,7 +199,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             ordering.Setup(o => o.Order(It.IsAny<IEnumerable<Feature>>()))
                 .Returns((IEnumerable<Feature> features) => features.OrderBy(feature => feature.ReferenceId, StringComparer.Ordinal));
 
-            return new FeatureRepository(context, ordering.Object, NullLogger<FeatureRepository>.Instance).FeaturesOfTeam(teamId);
+            return new FeatureRepository(context, ordering.Object, NullLogger<FeatureRepository>.Instance).FeaturesOfLeafUnit(teamId);
         }
 
         private LighthouseAppContext AContext()

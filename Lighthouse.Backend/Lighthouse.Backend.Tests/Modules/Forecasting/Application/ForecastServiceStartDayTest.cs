@@ -314,7 +314,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             {
                 held.IsHeldBy(portfolio);
             }
-            featureRepository.Setup(x => x.FeaturesOfPortfolio(portfolio.Id)).Returns([.. features]);
+            featureRepository.Setup(x => x.FeaturesOfUpperUnit(portfolio.Id)).Returns([.. features]);
 
             var forecastService = new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
                 new RandomNumberService(),

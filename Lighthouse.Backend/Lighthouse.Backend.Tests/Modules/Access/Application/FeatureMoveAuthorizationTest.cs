@@ -20,7 +20,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
         }
 
         private void WritableIs(IReadOnlyList<int>? writable) =>
-            rbac.Setup(r => r.GetWritablePortfolioIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()))
+            rbac.Setup(r => r.GetWritableUpperUnitIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(writable!);
 
         private static Feature FeatureIn(int id, params int[] portfolioIds)

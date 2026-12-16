@@ -336,7 +336,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         public List<string> TheTeamsFeaturesTab(Team team)
         {
             using var context = NewContext();
-            return [.. Features(context).FeaturesOfTeam(team.Id).Select(feature => feature.ReferenceId)];
+            return [.. Features(context).FeaturesOfLeafUnit(team.Id).Select(feature => feature.ReferenceId)];
         }
 
         public List<string> TheFeaturesTheTeamsForecastsTakeIn(params Team[] teams)

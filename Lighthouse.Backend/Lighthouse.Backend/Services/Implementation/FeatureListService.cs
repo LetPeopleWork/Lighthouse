@@ -24,12 +24,12 @@ namespace Lighthouse.Backend.Services.Implementation
         public async Task<FeatureListRead> ForUpperUnitAsync(ClaimsPrincipal user, int upperUnitId, CancellationToken cancellationToken)
         {
             var heldElsewhere = await HeldElsewhere(user, upperUnitId, cancellationToken);
-            return await ListOf(user, reader.FeaturesOfPortfolio(upperUnitId), heldElsewhere, upperUnitId, cancellationToken);
+            return await ListOf(user, reader.FeaturesOfUpperUnit(upperUnitId), heldElsewhere, upperUnitId, cancellationToken);
         }
 
         public async Task<FeatureListRead> ForLeafUnitAsync(ClaimsPrincipal user, int leafUnitId, CancellationToken cancellationToken)
         {
-            return await ListOf(user, reader.FeaturesOfTeam(leafUnitId), [], null, cancellationToken);
+            return await ListOf(user, reader.FeaturesOfLeafUnit(leafUnitId), [], null, cancellationToken);
         }
 
         private async Task<FeatureListRead> ListOf(ClaimsPrincipal user, IReadOnlyList<Feature> held, IReadOnlyList<ItemHeldElsewhere> heldElsewhere, int? upperUnitId, CancellationToken cancellationToken)
@@ -93,7 +93,7 @@ namespace Lighthouse.Backend.Services.Implementation
         private async Task<HashSet<int>> ReadableUpperUnitIds(ClaimsPrincipal user, IEnumerable<int> upperUnitIds, CancellationToken cancellationToken)
         {
             var requested = upperUnitIds.Distinct().ToArray();
-            var readable = await rbacAdministrationService.GetReadablePortfolioIdsAsync(user, requested, cancellationToken).ConfigureAwait(false);
+            var readable = await rbacAdministrationService.GetReadableUpperUnitIdsAsync(user, requested, cancellationToken).ConfigureAwait(false);
 
             return readable is { } ? readable.ToHashSet() : requested.ToHashSet();
         }

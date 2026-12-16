@@ -19,7 +19,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             foreach (var portfolioId in featureWork.GetPortfolioIdsForTeam(team.Id))
             {
-                var portfolio = unitReader.FindPortfolio(portfolioId);
+                var portfolio = unitReader.FindUpperUnit(portfolioId);
 
                 if (portfolio != null)
                 {

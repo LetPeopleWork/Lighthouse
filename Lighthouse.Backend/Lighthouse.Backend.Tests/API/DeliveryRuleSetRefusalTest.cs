@@ -54,7 +54,7 @@ namespace Lighthouse.Backend.Tests.API
             deliveryRepository = new Mock<IDeliveryRepository>();
             deliveryRepository.Setup(x => x.Add(It.IsAny<Delivery>())).Callback<Delivery>(delivery => added = delivery);
             unitReader = new Mock<IUnitReader>();
-            unitReader.Setup(x => x.FindPortfolio(It.IsAny<int>())).Returns(new Portfolio { Id = PortfolioId, Name = "Lighthouse" });
+            unitReader.Setup(x => x.FindUpperUnit(It.IsAny<int>())).Returns(new Portfolio { Id = PortfolioId, Name = "Lighthouse" });
             unitReader.Setup(x => x.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns(UnitNames.None);
             licenseService = new Mock<ILicenseService>();
             licenseService.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
@@ -220,7 +220,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task CreatingARuleBasedDeliveryWithNoRulesInAPortfolioThatDoesNotExist_AnswersBadRequestAndNotNotFound()
         {
-            unitReader.Setup(x => x.FindPortfolio(It.IsAny<int>())).Returns((Portfolio?)null);
+            unitReader.Setup(x => x.FindUpperUnit(It.IsAny<int>())).Returns((Portfolio?)null);
 
             var answer = await Answer(() => CreateSubject().CreateDelivery(PortfolioId, RuleBased([])));
 

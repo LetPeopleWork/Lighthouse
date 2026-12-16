@@ -77,7 +77,7 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
             var licenseService = serviceProvider.GetRequiredService<ILicenseService>();
             var projectCount = unitReader.AllPortfolios().Count;
 
-            var project = unitReader.FindPortfolio(id);
+            var project = unitReader.FindUpperUnit(id);
             if (project == null)
             {
                 return;
@@ -148,7 +148,7 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
 
                     writeBackCollector.Stage(
                         connection,
-                        writeBackTriggerService.ResolveFeatureWriteBackForPortfolio(project, connection, serviceProvider.GetRequiredService<IFeatureListReader>().FeaturesOfPortfolio(project.Id)));
+                        writeBackTriggerService.ResolveFeatureWriteBackForPortfolio(project, connection, serviceProvider.GetRequiredService<IFeatureListReader>().FeaturesOfUpperUnit(project.Id)));
 
                     // Forecasting here as well would run the unseeded simulation a second time for the
                     // same portfolio in one bulk refresh, and the operator would watch the delivery date

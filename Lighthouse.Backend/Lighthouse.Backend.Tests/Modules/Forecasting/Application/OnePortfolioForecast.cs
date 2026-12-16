@@ -80,7 +80,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             {
                 held.IsHeldBy(portfolio);
             }
-            features.Setup(x => x.FeaturesOfPortfolio(portfolio.Id)).Returns([.. all]);
+            features.Setup(x => x.FeaturesOfUpperUnit(portfolio.Id)).Returns([.. all]);
 
             await TheSimulation(draws, limits, waits).UpdateForecastsForPortfolio(portfolio, DateOnly.MinValue);
 

@@ -189,7 +189,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ManualSorting
             using var store = BuildIsolatedContext();
             var subject = GivenAccessControlIsSwitchedOff(store);
 
-            var writable = await subject.GetWritablePortfolioIdsAsync(PrincipalFor("visitor"), RequestedPortfolios, CancellationToken.None);
+            var writable = await subject.GetWritableUpperUnitIdsAsync(PrincipalFor("visitor"), RequestedPortfolios, CancellationToken.None);
 
             ThenEveryPortfolioIsWritable(writable, RequestedPortfolios);
         }
@@ -201,7 +201,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ManualSorting
             using var store = BuildIsolatedContext();
             var subject = GivenAccessControlIsOnButUnusable(store);
 
-            var writable = await subject.GetWritablePortfolioIdsAsync(PrincipalFor("someone"), RequestedPortfolios, CancellationToken.None);
+            var writable = await subject.GetWritableUpperUnitIdsAsync(PrincipalFor("someone"), RequestedPortfolios, CancellationToken.None);
 
             ThenNoPortfolioIsWritable(writable);
         }
@@ -213,7 +213,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ManualSorting
             using var store = BuildIsolatedContext();
             var subject = await GivenAccessControlIsOnWithAnAdministrator(store, "the-administrator");
 
-            var writable = await subject.GetWritablePortfolioIdsAsync(PrincipalFor("the-administrator"), RequestedPortfolios, CancellationToken.None);
+            var writable = await subject.GetWritableUpperUnitIdsAsync(PrincipalFor("the-administrator"), RequestedPortfolios, CancellationToken.None);
 
             ThenEveryPortfolioIsWritable(writable, RequestedPortfolios);
         }
@@ -225,7 +225,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ManualSorting
             using var store = BuildIsolatedContext();
             var subject = await GivenAccessControlIsOnAndTheCallerIsUnrecognised(store);
 
-            var writable = await subject.GetWritablePortfolioIdsAsync(PrincipalFor("stranger"), RequestedPortfolios, CancellationToken.None);
+            var writable = await subject.GetWritableUpperUnitIdsAsync(PrincipalFor("stranger"), RequestedPortfolios, CancellationToken.None);
 
             ThenNoPortfolioIsWritable(writable);
         }
@@ -237,8 +237,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ManualSorting
             using var store = BuildIsolatedContext();
             var subject = await GivenAccessControlIsOnWithAReaderOf(store, "the-reader", RequestedPortfolios[0]);
 
-            var readable = await subject.GetReadablePortfolioIdsAsync(PrincipalFor("the-reader"), RequestedPortfolios, CancellationToken.None);
-            var writable = await subject.GetWritablePortfolioIdsAsync(PrincipalFor("the-reader"), RequestedPortfolios, CancellationToken.None);
+            var readable = await subject.GetReadableUpperUnitIdsAsync(PrincipalFor("the-reader"), RequestedPortfolios, CancellationToken.None);
+            var writable = await subject.GetWritableUpperUnitIdsAsync(PrincipalFor("the-reader"), RequestedPortfolios, CancellationToken.None);
 
             int[] onlyTheReadOne = [RequestedPortfolios[0]];
             Assert.That(readable, Is.EqualTo(onlyTheReadOne), "The reader may read the one Portfolio they were given.");

@@ -74,7 +74,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         public void No_forecast_and_no_histogram_row_is_read_although_the_Features_hold_them()
         {
             var read = TheRepository(out var context).AllWithoutForecasts();
-            var features = read.SelectMany(portfolio => new FeatureRepository(context, FeatureOrderingTestHelper.FollowingTheTracker(), NullLogger<FeatureRepository>.Instance).FeaturesOfPortfolio(portfolio.Id)).ToList();
+            var features = read.SelectMany(portfolio => new FeatureRepository(context, FeatureOrderingTestHelper.FollowingTheTracker(), NullLogger<FeatureRepository>.Instance).FeaturesOfUpperUnit(portfolio.Id)).ToList();
 
             using (Assert.EnterMultipleScope())
             {
@@ -164,7 +164,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
         // The Portfolio read no longer carries its Features; Work Items answers them.
         private IReadOnlyList<Feature> FeaturesOf(Portfolio portfolio)
-            => new FeatureRepository(AContext(), FeatureOrderingTestHelper.FollowingTheTracker(), NullLogger<FeatureRepository>.Instance).FeaturesOfPortfolio(portfolio.Id);
+            => new FeatureRepository(AContext(), FeatureOrderingTestHelper.FollowingTheTracker(), NullLogger<FeatureRepository>.Instance).FeaturesOfUpperUnit(portfolio.Id);
 
         private LighthouseAppContext AContext()
             => new(options, new Mock<ICryptoService>().Object, Mock.Of<ILogger<LighthouseAppContext>>());

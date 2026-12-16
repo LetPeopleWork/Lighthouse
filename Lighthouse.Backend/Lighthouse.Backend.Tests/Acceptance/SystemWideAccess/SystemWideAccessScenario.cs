@@ -236,7 +236,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
 
         public Task<IReadOnlyList<int>> TheTeamsListed(ClaimsPrincipal person, params int[] teamIds) => Port(port => port.GetReadableTeamIdsAsync(person, teamIds));
 
-        public Task<IReadOnlyList<int>> ThePortfoliosListed(ClaimsPrincipal person, params int[] portfolioIds) => Port(port => port.GetReadablePortfolioIdsAsync(person, portfolioIds));
+        public Task<IReadOnlyList<int>> ThePortfoliosListed(ClaimsPrincipal person, params int[] portfolioIds) => Port(port => port.GetReadableUpperUnitIdsAsync(person, portfolioIds));
 
         public Task<UserAuthorizationSummary> TheSummaryOf(ClaimsPrincipal person) => Port(port => port.GetAuthorizationSummaryAsync(person));
 

@@ -320,7 +320,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var unblockedFeature = CreateFeature(200, portfolios: [portfolio]);
             var features = new List<Feature> { blockedFeature, unblockedFeature };
 
-            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
             portfolioMetricsServiceMock
                 .Setup(x => x.GetBlockedEligibleFeaturesForPortfolio(It.IsAny<Portfolio>()))
                 .Returns(features);
@@ -363,7 +363,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         [Test]
         public async Task PortfolioFeaturesRefreshed_NullPortfolio_ReturnsWithoutRecording()
         {
-            unitReaderMock.Setup(x => x.FindPortfolio(999)).Returns((Portfolio?)null);
+            unitReaderMock.Setup(x => x.FindUpperUnit(999)).Returns((Portfolio?)null);
 
             using var context = CreateContext();
             var subject = CreateSubject(context);
@@ -453,7 +453,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var portfolio = CreatePortfolio(7);
             var features = new List<Feature>();
 
-            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
             portfolioMetricsServiceMock
                 .Setup(x => x.GetBlockedEligibleFeaturesForPortfolio(It.IsAny<Portfolio>()))
                 .Returns(features);
@@ -591,7 +591,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var portfolio = CreatePortfolio(7);
             var inProgressBlocked = CreateFeature(100, portfolios: [portfolio]);
 
-            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
 
             portfolioMetricsServiceMock
                 .Setup(x => x.GetBlockedEligibleFeaturesForPortfolio(It.IsAny<Portfolio>()))

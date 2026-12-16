@@ -10,9 +10,9 @@ namespace Lighthouse.Backend.Tests.TestDoubles
     /// </summary>
     public sealed class FeaturesHeldByTheUpperUnits(Func<int, IEnumerable<Feature>> featuresOf) : IFeatureListReader
     {
-        public IReadOnlyList<Feature> FeaturesOfPortfolio(int portfolioId) => [.. featuresOf(portfolioId)];
+        public IReadOnlyList<Feature> FeaturesOfUpperUnit(int upperUnitId) => [.. featuresOf(upperUnitId)];
 
-        public IReadOnlyList<Feature> FeaturesOfPortfolioWithoutTheirPortfolios(int portfolioId) => FeaturesOfPortfolio(portfolioId);
+        public IReadOnlyList<Feature> FeaturesOfUpperUnitWithoutTheirUpperUnits(int upperUnitId) => FeaturesOfUpperUnit(upperUnitId);
 
         /// <summary>
         /// The same Features for a reader that asks for the tracked read. A read by id finds none: a test that picks
@@ -21,16 +21,16 @@ namespace Lighthouse.Backend.Tests.TestDoubles
         public IFeatureRepository AsTrackedRepository()
         {
             var repository = new Mock<IFeatureRepository>();
-            repository.Setup(r => r.EveryFeatureOfPortfolio(It.IsAny<int>())).Returns((int upperUnitId) => FeaturesOfPortfolio(upperUnitId));
-            repository.Setup(r => r.EveryFeatureClaimedBy(It.IsAny<int>())).Returns((int upperUnitId) => FeaturesOfPortfolio(upperUnitId));
+            repository.Setup(r => r.EveryFeatureOfPortfolio(It.IsAny<int>())).Returns((int upperUnitId) => FeaturesOfUpperUnit(upperUnitId));
+            repository.Setup(r => r.EveryFeatureClaimedBy(It.IsAny<int>())).Returns((int upperUnitId) => FeaturesOfUpperUnit(upperUnitId));
             repository.Setup(r => r.FeaturesWithIds(It.IsAny<IReadOnlyCollection<int>>())).Returns([]);
             return repository.Object;
         }
 
-        public IReadOnlyDictionary<int, IReadOnlyList<Feature>> FeaturesOfPortfolios(IReadOnlyCollection<int> portfolioIds)
-            => portfolioIds.Distinct().ToDictionary(id => id, FeaturesOfPortfolio);
+        public IReadOnlyDictionary<int, IReadOnlyList<Feature>> FeaturesOfUpperUnits(IReadOnlyCollection<int> upperUnitIds)
+            => upperUnitIds.Distinct().ToDictionary(id => id, FeaturesOfUpperUnit);
 
-        public IReadOnlyList<Feature> FeaturesOfTeam(int teamId) => throw new NotSupportedException();
+        public IReadOnlyList<Feature> FeaturesOfLeafUnit(int leafUnitId) => throw new NotSupportedException();
 
         public IReadOnlyDictionary<string, int> ClaimedButHeldElsewhere(int upperUnitId) => new Dictionary<string, int>();
 

@@ -153,7 +153,7 @@ namespace Lighthouse.Backend.API
                 return deliveryRequestErrorCode;
             }
 
-            var portfolio = units.FindPortfolio(portfolioId);
+            var portfolio = units.FindUpperUnit(portfolioId);
             if (portfolio == null)
             {
                 return NotFound($"Portfolio with ID {portfolioId} not found");
@@ -307,7 +307,7 @@ namespace Lighthouse.Backend.API
                 return (null, null);
             }
 
-            var portfolio = units.FindPortfolio(existingDelivery.PortfolioId);
+            var portfolio = units.FindUpperUnit(existingDelivery.PortfolioId);
             if (portfolio == null)
             {
                 return (NotFound($"Portfolio with ID {existingDelivery.PortfolioId} not found"), null);
@@ -672,7 +672,7 @@ namespace Lighthouse.Backend.API
 
         private List<Feature> GetFeaturesForPortfolio(int portfolioId)
         {
-            var portfolio = units.FindPortfolio(portfolioId);
+            var portfolio = units.FindUpperUnit(portfolioId);
 
             return portfolio == null ? [] : [.. featureRepository.EveryFeatureOfPortfolio(portfolio.Id)];
         }

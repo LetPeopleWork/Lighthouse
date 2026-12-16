@@ -50,7 +50,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         private bool Exists(UnitId unit)
         {
-            return unit.IsTeam ? units.FindTeam(unit.Number) != null : units.FindPortfolio(unit.Number) != null;
+            return unit.IsTeam ? units.FindTeam(unit.Number) != null : units.FindUpperUnit(unit.Number) != null;
         }
 
         private static bool IsInverted(DateTime? start, DateTime? end)

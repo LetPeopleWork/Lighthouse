@@ -267,7 +267,7 @@ namespace Lighthouse.Backend.API
         private async Task<List<FeatureDto>> FeatureDtosOf(
             IReadOnlyList<Feature> features, bool everyFeatureIsLoaded = false)
         {
-            var readablePortfolioIdSet = await GetReadablePortfolioIds(features.SelectMany(f => f.UpperUnits).Select(p => p.Id));
+            var readablePortfolioIdSet = await GetReadableUpperUnitIds(features.SelectMany(f => f.UpperUnits).Select(p => p.Id));
             var positions = await featurePositionMap.GetAsync(RequestAborted);
             var forecasts = await itemForecasts.ForecastsOf([.. features.Select(f => f.Id)], ForecastParts.CompletionAndStarts);
             var forecastWindowStart = clock.TodayAsUtcMidnight;
@@ -310,14 +310,14 @@ namespace Lighthouse.Backend.API
 
         private async Task<IReadOnlyDictionary<int, FeatureMoveVerdict>> GetMoveVerdicts(IReadOnlyCollection<Feature> features)
         {
-            var readablePortfolioIdSet = await GetReadablePortfolioIds(features.SelectMany(f => f.UpperUnits).Select(p => p.Id));
+            var readablePortfolioIdSet = await GetReadableUpperUnitIds(features.SelectMany(f => f.UpperUnits).Select(p => p.Id));
 
             return await featureMoveAuthorization.GetVerdictsAsync(User, features, readablePortfolioIdSet, RequestAborted);
         }
 
         private async Task<bool> TheCallerMayRead(Feature feature)
         {
-            var readablePortfolioIdSet = await GetReadablePortfolioIds(feature.UpperUnits.Select(p => p.Id));
+            var readablePortfolioIdSet = await GetReadableUpperUnitIds(feature.UpperUnits.Select(p => p.Id));
 
             return IsReadableBy(feature, readablePortfolioIdSet);
         }
@@ -325,11 +325,11 @@ namespace Lighthouse.Backend.API
         private static bool IsReadableBy(Feature feature, HashSet<int> readablePortfolioIds)
             => FeatureReadability.IsReadableBy(feature, readablePortfolioIds);
 
-        private async Task<HashSet<int>> GetReadablePortfolioIds(IEnumerable<int> portfolioIds)
+        private async Task<HashSet<int>> GetReadableUpperUnitIds(IEnumerable<int> portfolioIds)
         {
             var requestedPortfolioIds = portfolioIds.Distinct().ToArray();
             var readablePortfolioIds = await rbacAdministrationService
-                .GetReadablePortfolioIdsAsync(User, requestedPortfolioIds, RequestAborted)
+                .GetReadableUpperUnitIdsAsync(User, requestedPortfolioIds, RequestAborted)
                 .ConfigureAwait(false);
 
             return readablePortfolioIds is { } ? readablePortfolioIds.ToHashSet() : requestedPortfolioIds.ToHashSet();

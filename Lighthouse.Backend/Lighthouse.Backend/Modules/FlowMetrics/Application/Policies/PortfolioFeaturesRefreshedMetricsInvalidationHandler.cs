@@ -11,7 +11,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
     {
         public Task HandleAsync(PortfolioFeaturesRefreshed domainEvent, CancellationToken cancellationToken)
         {
-            var portfolio = unitReader.FindPortfolio(domainEvent.PortfolioId);
+            var portfolio = unitReader.FindUpperUnit(domainEvent.PortfolioId);
             if (portfolio == null)
             {
                 return Task.CompletedTask;

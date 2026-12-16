@@ -60,7 +60,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
             using var scope = harness.NewScope();
             var reader = UnitPorts.Reader(scope);
             var team = reader.FindTeam(SharedNumber);
-            var portfolio = reader.FindPortfolio(SharedNumber);
+            var portfolio = reader.FindUpperUnit(SharedNumber);
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
 
             using (Assert.EnterMultipleScope())
@@ -80,7 +80,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
 
             using var scope = harness.NewScope();
             var reader = UnitPorts.Reader(scope);
-            var portfolio = reader.FindPortfolio(SharedNumber);
+            var portfolio = reader.FindUpperUnit(SharedNumber);
             var otherTeam = reader.FindTeam(404);
 
             using (Assert.EnterMultipleScope())

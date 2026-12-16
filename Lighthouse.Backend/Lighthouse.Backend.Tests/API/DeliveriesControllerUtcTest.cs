@@ -101,7 +101,7 @@ namespace Lighthouse.Backend.Tests.API
                 FeatureIds = new List<int>()
             };
 
-            unitReader.Setup(x => x.FindPortfolio(portfolioId))
+            unitReader.Setup(x => x.FindUpperUnit(portfolioId))
                 .Returns(new Portfolio { Id = portfolioId, Name = "Test Portfolio" });
             licenseService.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
 
@@ -136,7 +136,7 @@ namespace Lighthouse.Backend.Tests.API
                 FeatureIds = new List<int>()
             };
 
-            unitReader.Setup(x => x.FindPortfolio(portfolioId))
+            unitReader.Setup(x => x.FindUpperUnit(portfolioId))
                 .Returns(new Portfolio { Id = portfolioId, Name = "Test Portfolio" });
             licenseService.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
 
@@ -170,7 +170,7 @@ namespace Lighthouse.Backend.Tests.API
                 FeatureIds = new List<int>()
             };
 
-            unitReader.Setup(x => x.FindPortfolio(portfolioId))
+            unitReader.Setup(x => x.FindUpperUnit(portfolioId))
                 .Returns(new Portfolio { Id = portfolioId, Name = "Test Portfolio" });
             licenseService.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
 

@@ -86,8 +86,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Mapping
             GivenThePortfolios(later, earlier);
             var trackedLater = APortfolio(12, "Initiative", "Epic");
             var trackedEarlier = APortfolio(3, "Initiative");
-            unitReader.Setup(reader => reader.FindPortfolio(12)).Returns(trackedLater);
-            unitReader.Setup(reader => reader.FindPortfolio(3)).Returns(trackedEarlier);
+            unitReader.Setup(reader => reader.FindUpperUnit(12)).Returns(trackedLater);
+            unitReader.Setup(reader => reader.FindUpperUnit(3)).Returns(trackedEarlier);
 
             var readers = await service.ReadersOf(ConnectionId, LevelId.Portfolio, "Initiative");
             var outcome = await service.Remove(ConnectionId, LevelId.Portfolio, "Initiative", Version, [UnitId.ForPortfolio(3), UnitId.ForPortfolio(12)]);

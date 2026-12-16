@@ -108,8 +108,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             var plain = repository.GetAll().ToList();
 
-            var ofThePortfolio = Describe(repository.FeaturesOfPortfolio(platformId));
-            var ofTheTeam = Describe(repository.FeaturesOfTeam(atlasId));
+            var ofThePortfolio = Describe(repository.FeaturesOfUpperUnit(platformId));
+            var ofTheTeam = Describe(repository.FeaturesOfLeafUnit(atlasId));
 
             var plainOfThePortfolio = Describe(plain.Where(feature => feature.UpperUnits.Any(portfolio => portfolio.Id == platformId)).ToList());
             var plainOfTheTeam = Describe(plain.Where(feature => feature.FeatureWork.Any(work => work.TeamId == atlasId)).ToList());

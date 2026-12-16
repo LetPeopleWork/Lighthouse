@@ -96,23 +96,23 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
         private List<Feature> WholeFeaturesOfUpperUnit(int upperUnitId, Expression<Func<Feature, bool>> alsoMatching)
             => [.. featureOrdering.Order(OfUpperUnit(GetFeatures(), upperUnitId).Where(alsoMatching).AsEnumerable())];
 
-        public IReadOnlyList<Feature> FeaturesOfPortfolio(int portfolioId)
-            => UntrackedListRead(OfUpperUnit(GetFeatures(), portfolioId));
+        public IReadOnlyList<Feature> FeaturesOfUpperUnit(int upperUnitId)
+            => UntrackedListRead(OfUpperUnit(GetFeatures(), upperUnitId));
 
-        public IReadOnlyList<Feature> FeaturesOfPortfolioWithoutTheirPortfolios(int portfolioId)
-            => UntrackedListRead(OfUpperUnit(FeaturesWithTheirWork(), portfolioId));
+        public IReadOnlyList<Feature> FeaturesOfUpperUnitWithoutTheirUpperUnits(int upperUnitId)
+            => UntrackedListRead(OfUpperUnit(FeaturesWithTheirWork(), upperUnitId));
 
-        public IReadOnlyDictionary<int, IReadOnlyList<Feature>> FeaturesOfPortfolios(IReadOnlyCollection<int> portfolioIds)
+        public IReadOnlyDictionary<int, IReadOnlyList<Feature>> FeaturesOfUpperUnits(IReadOnlyCollection<int> upperUnitIds)
         {
-            if (portfolioIds.Count == 0)
+            if (upperUnitIds.Count == 0)
             {
                 return new Dictionary<int, IReadOnlyList<Feature>>();
             }
 
-            var held = UntrackedListRead(OfAnyUpperUnit(GetFeatures(), portfolioIds));
-            return portfolioIds.Distinct().ToDictionary(
-                portfolioId => portfolioId,
-                portfolioId => (IReadOnlyList<Feature>)[.. held.Where(feature => IsOfUpperUnit(feature, portfolioId))]);
+            var held = UntrackedListRead(OfAnyUpperUnit(GetFeatures(), upperUnitIds));
+            return upperUnitIds.Distinct().ToDictionary(
+                upperUnitId => upperUnitId,
+                upperUnitId => (IReadOnlyList<Feature>)[.. held.Where(feature => IsOfUpperUnit(feature, upperUnitId))]);
         }
 
         public IReadOnlyList<Feature> EveryFeatureClaimedBy(int upperUnitId)
@@ -140,8 +140,8 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
         private static bool IsOfUpperUnit(Feature feature, int upperUnitId)
             => feature.HolderUnitId == upperUnitId;
 
-        public IReadOnlyList<Feature> FeaturesOfTeam(int teamId)
-            => UntrackedListRead(GetFeatures().Where(feature => feature.FeatureWork.Any(work => work.TeamId == teamId)));
+        public IReadOnlyList<Feature> FeaturesOfLeafUnit(int leafUnitId)
+            => UntrackedListRead(GetFeatures().Where(feature => feature.FeatureWork.Any(work => work.TeamId == leafUnitId)));
 
         private List<Feature> UntrackedListRead(IQueryable<Feature> features)
             => [.. featureOrdering.Order(features.AsNoTrackingWithIdentityResolution().ToList())];

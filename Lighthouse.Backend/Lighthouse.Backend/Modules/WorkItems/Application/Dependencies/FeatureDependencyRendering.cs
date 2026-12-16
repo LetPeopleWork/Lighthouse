@@ -55,7 +55,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Dependencies
                 .ToArray();
 
             var readable = await rbacAdministrationService
-                .GetReadablePortfolioIdsAsync(user, requestedPortfolioIds, cancellationToken)
+                .GetReadableUpperUnitIdsAsync(user, requestedPortfolioIds, cancellationToken)
                 .ConfigureAwait(false);
 
             var readablePortfolioIds = readable is { } ? readable.ToHashSet() : requestedPortfolioIds.ToHashSet();

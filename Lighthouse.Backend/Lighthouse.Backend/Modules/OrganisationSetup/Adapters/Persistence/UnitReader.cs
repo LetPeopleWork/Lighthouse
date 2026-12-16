@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
 
         public Team? FindTeam(int teamId) => teams.GetById(teamId);
 
-        public Portfolio? FindPortfolio(int portfolioId) => portfolios.GetById(portfolioId);
+        public Portfolio? FindUpperUnit(int upperUnitId) => portfolios.GetById(upperUnitId);
 
         public IReadOnlyList<Team> AllTeams() => [.. teams.GetAll()];
 

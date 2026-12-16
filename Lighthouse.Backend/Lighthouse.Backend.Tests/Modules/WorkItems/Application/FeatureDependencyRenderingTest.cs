@@ -41,7 +41,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         public async Task A_list_that_is_already_the_whole_graph_is_used_as_it_stands_without_reading_the_graph_again()
         {
             var checkout = AFeature("NW-1", portfolioId: 1);
-            rbacMock.Setup(rbac => rbac.GetReadablePortfolioIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+            rbacMock.Setup(rbac => rbac.GetReadableUpperUnitIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(OnlyPlatform);
 
             var read = await ARendering().WhatTheseFeaturesWaitOn(new ClaimsPrincipal(), [checkout], NoPositions, everyFeatureIsLoaded: true, CancellationToken.None);
@@ -57,7 +57,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         public async Task Where_nothing_limits_what_the_reader_may_read_every_Portfolio_the_blockers_sit_in_is_readable()
         {
             var checkout = AFeature("NW-1", portfolioId: 1);
-            rbacMock.Setup(rbac => rbac.GetReadablePortfolioIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+            rbacMock.Setup(rbac => rbac.GetReadableUpperUnitIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((IReadOnlyList<int>)null!);
 
             var read = await ARendering().WhatTheseFeaturesWaitOn(new ClaimsPrincipal(), [checkout], NoPositions, everyFeatureIsLoaded: true, CancellationToken.None);

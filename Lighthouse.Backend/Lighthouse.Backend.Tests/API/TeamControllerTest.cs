@@ -94,7 +94,7 @@ namespace Lighthouse.Backend.Tests.API
             licenseServiceMock = new Mock<ILicenseService>();
             licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
             rbacAdministrationServiceMock
-                .Setup(x => x.GetReadablePortfolioIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+                .Setup(x => x.GetReadableUpperUnitIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> ids, CancellationToken _) => ids.Distinct().ToArray());
 
             unitLifecycleMock = new Mock<IUnitLifecycle>();
@@ -166,7 +166,7 @@ namespace Lighthouse.Backend.Tests.API
 
             unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
             rbacAdministrationServiceMock
-                .Setup(x => x.GetReadablePortfolioIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+                .Setup(x => x.GetReadableUpperUnitIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([visiblePortfolio.Id]);
 
             var subject = CreateSubject([team], [visiblePortfolio, hiddenPortfolio]);

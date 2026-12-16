@@ -39,7 +39,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         [Test]
         public async Task GetPortfolioByIdAnExecuteAction_AsyncAction_KnownPortfolio_AnswersOkWithTheActionsResult()
         {
-            unitReaderMock.Setup(x => x.FindPortfolio(7)).Returns(new Portfolio { Id = 7, Name = "Seven" });
+            unitReaderMock.Setup(x => x.FindUpperUnit(7)).Returns(new Portfolio { Id = 7, Name = "Seven" });
 
             var result = await new AController().GetPortfolioByIdAnExecuteAction(unitReaderMock.Object, 7, async portfolio =>
             {

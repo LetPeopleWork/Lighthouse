@@ -671,7 +671,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
         private void GivenAPortfolioLastObservedOn(DateOnly day)
         {
             portfolio = new Portfolio { Id = PortfolioId, DoneItemsCutoffDays = 0, UpdateTime = day.ToDateTime(new TimeOnly(9, 0), DateTimeKind.Utc) };
-            unitReaderMock.Setup(repository => repository.FindPortfolio(PortfolioId)).Returns(portfolio);
+            unitReaderMock.Setup(repository => repository.FindUpperUnit(PortfolioId)).Returns(portfolio);
         }
 
         private void GivenThePortfolioFinishedADeliveryOn(DateOnly day)

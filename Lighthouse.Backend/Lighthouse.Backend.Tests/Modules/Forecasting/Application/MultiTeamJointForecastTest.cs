@@ -129,7 +129,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 held.IsHeldBy(portfolio);
             }
 
-            featureRepositoryMock.Setup(x => x.FeaturesOfPortfolio(portfolio.Id)).Returns([.. features]);
+            featureRepositoryMock.Setup(x => x.FeaturesOfUpperUnit(portfolio.Id)).Returns([.. features]);
 
             return portfolio;
         }

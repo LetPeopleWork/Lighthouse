@@ -20,7 +20,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Dependencies
     {
         public async Task ReportOn(Portfolio portfolio)
         {
-            var features = featureListReader.FeaturesOfPortfolio(portfolio.Id);
+            var features = featureListReader.FeaturesOfUpperUnit(portfolio.Id);
             var forecasts = await itemForecasts
                 .ForecastsOf([.. features.Select(feature => feature.Id)], ForecastParts.CompletionWithoutHistograms)
                 .ConfigureAwait(false);

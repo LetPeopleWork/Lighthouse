@@ -192,7 +192,7 @@ namespace Lighthouse.Backend.Tests.API
             CreateFeature(hiddenPortfolio, team, 5);
 
             rbacAdministrationServiceMock
-                .Setup(x => x.GetReadablePortfolioIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+                .Setup(x => x.GetReadableUpperUnitIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([visiblePortfolio.Id]);
 
             var subject = CreateSubject([team], [visiblePortfolio, hiddenPortfolio]);

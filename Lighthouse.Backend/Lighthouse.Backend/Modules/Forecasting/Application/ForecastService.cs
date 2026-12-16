@@ -101,7 +101,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
         {
             var recorded = await fingerprintStore.Read(UnitId.ForPortfolio(portfolio.Id), cancellationToken);
             var everyTeam = unitReader.AllTeams().ToDictionary(team => team.Id);
-            var teams = TeamsOfTheUnits(Feature.LeafUnitIdsOf(featureRepository.FeaturesOfPortfolio(portfolio.Id)), everyTeam);
+            var teams = TeamsOfTheUnits(Feature.LeafUnitIdsOf(featureRepository.FeaturesOfUpperUnit(portfolio.Id)), everyTeam);
 
             logger.LogInformation("Running Monte Carlo Forecast for all Features with involved of teams {Teams}", string.Join(',', teams.Select(t => t.Name)));
 

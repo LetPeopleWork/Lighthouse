@@ -25,7 +25,7 @@ namespace Lighthouse.Backend.Platform.UpdateQueue
         {
             var name = UpdateEntityKinds.Of(work.UpdateType) == UpdateEntityKind.Team
                 ? units.FindTeam(work.Id)?.Name
-                : units.FindPortfolio(work.Id)?.Name;
+                : units.FindUpperUnit(work.Id)?.Name;
 
             return string.IsNullOrWhiteSpace(name) ? $"{work.UpdateType} {work.Id}" : name;
         }

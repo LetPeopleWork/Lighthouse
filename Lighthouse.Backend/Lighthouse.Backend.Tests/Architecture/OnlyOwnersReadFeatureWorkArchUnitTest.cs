@@ -56,7 +56,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Modules.Promises.Domain.DeliveryMetrics.ToFeatureMetric uses Lighthouse.Backend.Models.Feature.FeatureWork",
             "Lighthouse.Backend.Modules.Promises.Domain.DeliveryMetrics.ToFeatureMetric uses Lighthouse.Backend.Models.FeatureWork.RemainingWorkItems",
             "Lighthouse.Backend.Modules.Promises.Domain.DeliveryMetrics.ToFeatureMetric uses Lighthouse.Backend.Models.FeatureWork.TotalWorkItems",
-            "Lighthouse.Backend.Services.Implementation.Repositories.FeatureRepository.FeaturesOfTeam uses Lighthouse.Backend.Models.Feature.FeatureWork",
+            "Lighthouse.Backend.Services.Implementation.Repositories.FeatureRepository.FeaturesOfLeafUnit uses Lighthouse.Backend.Models.Feature.FeatureWork",
             "Lighthouse.Backend.Services.Implementation.Repositories.FeatureRepository.FeaturesWithRealWorkForTeam uses Lighthouse.Backend.Models.Feature.FeatureWork",
             "Lighthouse.Backend.Services.Implementation.Repositories.FeatureRepository.FeaturesWithRealWorkForTeam uses Lighthouse.Backend.Models.FeatureWork.TotalWorkItems",
             "Lighthouse.Backend.Services.Implementation.Repositories.FeatureRepository.FeaturesWithTheirWork uses Lighthouse.Backend.Models.Feature.FeatureWork",

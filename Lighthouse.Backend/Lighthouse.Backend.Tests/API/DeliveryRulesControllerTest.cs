@@ -57,7 +57,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetSchema_PortfolioNotFound_ReturnsNotFound()
         {
-            unitReaderMock.Setup(r => r.FindPortfolio(1)).Returns((Portfolio?)null);
+            unitReaderMock.Setup(r => r.FindUpperUnit(1)).Returns((Portfolio?)null);
 
             var result = subject.GetSchema(1);
 
@@ -76,7 +76,7 @@ namespace Lighthouse.Backend.Tests.API
                 MaxValueLength = 500
             };
             
-            unitReaderMock.Setup(r => r.FindPortfolio(1)).Returns(portfolio);
+            unitReaderMock.Setup(r => r.FindUpperUnit(1)).Returns(portfolio);
             deliveryRuleServiceMock.Setup(s => s.GetRuleSchema(portfolio.ItsConnection())).Returns(schema);
 
             var result = subject.GetSchema(1);
@@ -89,7 +89,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task Validate_PortfolioNotFound_ReturnsNotFound()
         {
-            unitReaderMock.Setup(r => r.FindPortfolio(1)).Returns((Portfolio?)null);
+            unitReaderMock.Setup(r => r.FindUpperUnit(1)).Returns((Portfolio?)null);
             var request = new ValidateDeliveryRulesRequest { Rules = [] };
 
             var result = await subject.Validate(1, request);
@@ -101,7 +101,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task Validate_InvalidRules_ReturnsBadRequest()
         {
             var portfolio = CreateTestPortfolio();
-            unitReaderMock.Setup(r => r.FindPortfolio(1)).Returns(portfolio);
+            unitReaderMock.Setup(r => r.FindUpperUnit(1)).Returns(portfolio);
             
             deliveryRuleServiceMock
                 .Setup(s => s.GetMatchingFeaturesForRuleset(It.IsAny<WorkItemRuleSet>(), It.IsAny<IEnumerable<Feature>>()))
@@ -128,7 +128,7 @@ namespace Lighthouse.Backend.Tests.API
             var feature = CreateTestFeature();
             Hold(portfolio, feature);
             
-            unitReaderMock.Setup(r => r.FindPortfolio(1)).Returns(portfolio);
+            unitReaderMock.Setup(r => r.FindUpperUnit(1)).Returns(portfolio);
             
             deliveryRuleServiceMock
                 .Setup(s => s.GetMatchingFeaturesForRuleset(It.IsAny<WorkItemRuleSet>(), It.IsAny<IEnumerable<Feature>>()))

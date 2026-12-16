@@ -337,7 +337,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Background
                 return null;
             }
 
-            return (connection, await serviceProvider.GetRequiredService<IWriteBackTriggerService>().ResolveForecastWriteBackForPortfolio(portfolio, connection, serviceProvider.GetRequiredService<IFeatureListReader>().FeaturesOfPortfolio(portfolio.Id)));
+            return (connection, await serviceProvider.GetRequiredService<IWriteBackTriggerService>().ResolveForecastWriteBackForPortfolio(portfolio, connection, serviceProvider.GetRequiredService<IFeatureListReader>().FeaturesOfUpperUnit(portfolio.Id)));
         }
 
         private static bool MapsAForecast(WorkTrackingSystemConnection connection)

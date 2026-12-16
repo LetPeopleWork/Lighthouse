@@ -96,7 +96,7 @@ namespace Lighthouse.Backend.Tests.API
 
             featureRepositoryMock.Setup(x => x.FeaturesWithIds(It.IsAny<IReadOnlyCollection<int>>())).Returns(new List<Feature>());
 
-            unitReaderMock.Setup(x => x.FindPortfolio(It.IsAny<int>())).Returns(ThePortfolio());
+            unitReaderMock.Setup(x => x.FindUpperUnit(It.IsAny<int>())).Returns(ThePortfolio());
             deliverySourceResolverMock
                 .Setup(x => x.OffersSource(It.IsAny<WorkTrackingSystemConnection>(), JiraReleaseSourceKey))
                 .Returns(true);
@@ -949,7 +949,7 @@ namespace Lighthouse.Backend.Tests.API
             };
             Hold(portfolio, new Feature { Id = 12 });
 
-            unitReaderMock.Setup(x => x.FindPortfolio(portfolioId)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindUpperUnit(portfolioId)).Returns(portfolio);
             deliveryRuleServiceMock.Setup(x =>
                     x.GetMatchingFeaturesForRuleset(It.IsAny<WorkItemRuleSet>(), It.IsAny<IEnumerable<Feature>>()))
                 .Returns(FeaturesHeldBy(portfolio));
@@ -997,7 +997,7 @@ namespace Lighthouse.Backend.Tests.API
             };
             Hold(portfolio, new Feature { Id = 12 });
 
-            unitReaderMock.Setup(x => x.FindPortfolio(portfolioId)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindUpperUnit(portfolioId)).Returns(portfolio);
             deliveryRuleServiceMock.Setup(x =>
                     x.GetMatchingFeaturesForRuleset(It.IsAny<WorkItemRuleSet>(), It.IsAny<IEnumerable<Feature>>()))
                 .Returns([]);

@@ -62,7 +62,7 @@ namespace Lighthouse.Backend.Tests.API
 
             unitReaderMock = new Mock<IUnitReader>();
             unitReaderMock.Setup(x => x.AllPortfolios()).Returns([]);
-            unitReaderMock.Setup(x => x.FindPortfolio(1)).Returns(new Portfolio { Id = 1, DoneItemsCutoffDays = 180, WorkTrackingSystemConnectionId = StoredConnectionId });
+            unitReaderMock.Setup(x => x.FindUpperUnit(1)).Returns(new Portfolio { Id = 1, DoneItemsCutoffDays = 180, WorkTrackingSystemConnectionId = StoredConnectionId });
             connectionReaderMock = new Mock<IConnectionReader>();
             connectionReaderMock.Setup(x => x.All()).Returns([]);
             connectionReaderMock.Setup(x => x.Find(StoredConnectionId)).Returns(connection);

@@ -891,7 +891,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
         protected List<Feature> TheFeaturesInThePortfolio(int portfolioId)
         {
             using var scope = Factory.Services.CreateScope();
-            return [.. scope.ServiceProvider.GetRequiredService<IFeatureListReader>().FeaturesOfPortfolio(portfolioId).OrderBy(feature => feature.ReferenceId, StringComparer.Ordinal)];
+            return [.. scope.ServiceProvider.GetRequiredService<IFeatureListReader>().FeaturesOfUpperUnit(portfolioId).OrderBy(feature => feature.ReferenceId, StringComparer.Ordinal)];
         }
 
         protected List<FeatureStateTransition> TheStoredTransitionsForFeature(int featureId)

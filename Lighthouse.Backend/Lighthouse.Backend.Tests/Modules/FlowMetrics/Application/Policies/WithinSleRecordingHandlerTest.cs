@@ -57,7 +57,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task PortfolioRefresh_WhenTheWriterFails_LogsAnErrorDropsTheReadCacheAndLetsTheRefreshFinish()
         {
             var portfolio = new Portfolio { Id = 9, Name = "Portfolio" };
-            units.Setup(reader => reader.FindPortfolio(9)).Returns(portfolio);
+            units.Setup(reader => reader.FindUpperUnit(9)).Returns(portfolio);
 
             await HandlingIsQuiet(() => CreateSubject().HandleAsync(new PortfolioFeaturesRefreshed(9), CancellationToken.None));
 

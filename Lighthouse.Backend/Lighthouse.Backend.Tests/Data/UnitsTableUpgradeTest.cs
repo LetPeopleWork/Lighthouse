@@ -321,7 +321,7 @@ namespace Lighthouse.Backend.Tests.StoredData
             using var scope = services.CreateScope();
             var units = scope.ServiceProvider.GetRequiredService<IUnitReader>();
             var teamsRead = TheTeams.Select(team => Described(units.FindTeam(team.Number))).ToList();
-            var portfoliosRead = ThePortfolios.Select(portfolio => Described(units.FindPortfolio(portfolio.Number))).ToList();
+            var portfoliosRead = ThePortfolios.Select(portfolio => Described(units.FindUpperUnit(portfolio.Number))).ToList();
 
             using (Assert.EnterMultipleScope())
             {

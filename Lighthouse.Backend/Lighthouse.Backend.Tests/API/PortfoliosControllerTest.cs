@@ -79,7 +79,7 @@ namespace Lighthouse.Backend.Tests.API
                 .Setup(x => x.CreateUpperUnit(LevelId.Portfolio, It.IsAny<Unit>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((LevelId _, Unit upperUnit, CancellationToken _) => new UnitSaveOutcome.UnitSaved(UnitId.ForPortfolio(upperUnit.Id)));
             rbacAdministrationServiceMock
-                .Setup(x => x.GetReadablePortfolioIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+                .Setup(x => x.GetReadableUpperUnitIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> ids, CancellationToken _) => ids.Distinct().ToArray());
         }
 
@@ -104,7 +104,7 @@ namespace Lighthouse.Backend.Tests.API
             unitReaderMock.Setup(x => x.AllPortfolios()).Returns(testPortfolios);
             foreach (var portfolio in testPortfolios)
             {
-                unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
+                unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
             }
 
             var calls = new List<string>();
@@ -464,7 +464,7 @@ namespace Lighthouse.Backend.Tests.API
             portfolioRepoMock.Setup(x => x.AllWithoutForecasts()).Returns([firstPortfolio, secondPortfolio]);
 
             rbacAdministrationServiceMock
-                .Setup(x => x.GetReadablePortfolioIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+                .Setup(x => x.GetReadableUpperUnitIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([firstPortfolio.Id]);
 
             var subject = CreateSubject();

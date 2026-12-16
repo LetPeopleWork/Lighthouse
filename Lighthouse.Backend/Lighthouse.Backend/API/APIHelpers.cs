@@ -25,12 +25,12 @@ namespace Lighthouse.Backend.API
 
         public static ActionResult<TResult> GetPortfolioByIdAnExecuteAction<TResult>(this ControllerBase controller, IUnitReader units, int id, Func<Portfolio, TResult> action)
         {
-            return GetEntityByIdAndExecuteActionInternal(controller, units.FindPortfolio, id, portfolio => Task.FromResult(action(portfolio))).Result;
+            return GetEntityByIdAndExecuteActionInternal(controller, units.FindUpperUnit, id, portfolio => Task.FromResult(action(portfolio))).Result;
         }
 
         public static async Task<ActionResult<TResult>> GetPortfolioByIdAnExecuteAction<TResult>(this ControllerBase controller, IUnitReader units, int id, Func<Portfolio, Task<TResult>> action)
         {
-            return await GetEntityByIdAndExecuteActionInternal(controller, units.FindPortfolio, id, action);
+            return await GetEntityByIdAndExecuteActionInternal(controller, units.FindUpperUnit, id, action);
         }
 
         public static ActionResult<TResult> GetTeamOnItsConnectionAndExecuteAction<TResult>(this ControllerBase controller, IUnitReader units, IConnectionReader connections, int id, Func<TeamOnItsConnection, TResult> action)
@@ -56,7 +56,7 @@ namespace Lighthouse.Backend.API
 
         /// <summary>Null when the Portfolio is gone, or its connection is, which takes the Portfolio with it.</summary>
         public static PortfolioOnItsConnection? PortfolioOnItsConnection(this IUnitReader units, IConnectionReader connections, int portfolioId)
-            => units.FindPortfolio(portfolioId) is { } portfolio && connections.Find(portfolio.WorkTrackingSystemConnectionId) is { } connection
+            => units.FindUpperUnit(portfolioId) is { } portfolio && connections.Find(portfolio.WorkTrackingSystemConnectionId) is { } connection
                 ? new PortfolioOnItsConnection(portfolio, connection)
                 : null;
 

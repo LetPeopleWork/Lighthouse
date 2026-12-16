@@ -31,7 +31,7 @@ namespace Lighthouse.Backend.API
             var portfolioIds = everyOwner.Where(row => row.Owner.Kind == ReportOwnerKind.Portfolio).Select(row => row.Owner.Id).ToArray();
 
             var readableTeamIds = await rbacAdministrationService.GetReadableTeamIdsAsync(User, teamIds, HttpContext.RequestAborted);
-            var readablePortfolioIds = await rbacAdministrationService.GetReadablePortfolioIdsAsync(User, portfolioIds, HttpContext.RequestAborted);
+            var readablePortfolioIds = await rbacAdministrationService.GetReadableUpperUnitIdsAsync(User, portfolioIds, HttpContext.RequestAborted);
 
             return [.. readableTeamIds.Select(ReportOwner.Team), .. readablePortfolioIds.Select(ReportOwner.Portfolio)];
         }

@@ -497,7 +497,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
             AdminCheck.ChangeAPortfolio => CanWritePortfolio(who, PortfolioOceanExplorer),
             AdminCheck.ChangeATeamThroughItsRoute => SatisfiesTheRequirement(who, RbacGuardRequirement.TeamWrite, teamCreatedLater),
             AdminCheck.ChangeAPortfolioThroughItsRoute => SatisfiesTheRequirement(who, RbacGuardRequirement.PortfolioWrite, PortfolioOceanExplorer),
-            AdminCheck.WritablePortfoliosOfAFeatureList => Port(async port => (await port.GetWritablePortfolioIdsAsync(who, [PortfolioOceanExplorer])).Contains(PortfolioOceanExplorer)),
+            AdminCheck.WritablePortfoliosOfAFeatureList => Port(async port => (await port.GetWritableUpperUnitIdsAsync(who, [PortfolioOceanExplorer])).Contains(PortfolioOceanExplorer)),
             AdminCheck.MoveAFeatureOfThePortfolio => MayMoveAFeatureOfThePortfolio(who),
             AdminCheck.WriteAReportOfATeam => Port(port => new ReportOwnerWriteAccess(port, who).MayWriteAsync(new ReportOwner(ReportOwnerKind.Team, teamCreatedLater))),
             AdminCheck.WriteAReportOfAPortfolio => Port(port => new ReportOwnerWriteAccess(port, who).MayWriteAsync(new ReportOwner(ReportOwnerKind.Portfolio, PortfolioOceanExplorer))),

@@ -140,7 +140,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void A_Portfolio_that_does_not_exist_has_no_delivery_sources_to_list()
         {
-            unitReaderMock.Setup(r => r.FindPortfolio(PortfolioId)).Returns((Portfolio?)null);
+            unitReaderMock.Setup(r => r.FindUpperUnit(PortfolioId)).Returns((Portfolio?)null);
 
             var result = subject.GetDeliverySources(PortfolioId);
 
@@ -238,7 +238,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task A_Portfolio_that_does_not_exist_has_no_options_to_offer()
         {
-            unitReaderMock.Setup(r => r.FindPortfolio(PortfolioId)).Returns((Portfolio?)null);
+            unitReaderMock.Setup(r => r.FindUpperUnit(PortfolioId)).Returns((Portfolio?)null);
 
             var result = await subject.GetOptions(PortfolioId, JiraReleaseSourceKey);
 
@@ -472,7 +472,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task A_Portfolio_that_does_not_exist_has_nothing_to_preview()
         {
-            unitReaderMock.Setup(r => r.FindPortfolio(PortfolioId)).Returns((Portfolio?)null);
+            unitReaderMock.Setup(r => r.FindUpperUnit(PortfolioId)).Returns((Portfolio?)null);
 
             var result = await subject.Preview(PortfolioId, JiraReleaseSourceKey, ARequestForTheBoundRelease());
 
@@ -578,8 +578,8 @@ namespace Lighthouse.Backend.Tests.API
                 },
             };
 
-            unitReaderMock.Setup(r => r.FindPortfolio(PortfolioId)).Returns(portfolio);
-            unitReaderMock.Setup(r => r.FindPortfolio(PortfolioId)).Returns(portfolio);
+            unitReaderMock.Setup(r => r.FindUpperUnit(PortfolioId)).Returns(portfolio);
+            unitReaderMock.Setup(r => r.FindUpperUnit(PortfolioId)).Returns(portfolio);
 
             var connector = offersDeliverySources
                 ? deliverySourceProviderMock.As<IWorkTrackingConnector>().Object

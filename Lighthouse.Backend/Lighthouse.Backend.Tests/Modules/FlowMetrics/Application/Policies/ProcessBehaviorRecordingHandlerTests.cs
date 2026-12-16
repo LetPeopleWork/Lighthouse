@@ -387,7 +387,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task PortfolioFeaturesRefreshed_ReadyBaseline_RecordsTodaysThroughputLimits()
         {
             var portfolio = CreatePortfolio(7);
-            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
             SetupPortfolioThroughputChart(portfolio, ReadyChart(unpl: 21, average: 13, lnpl: 5));
 
             using var context = CreateContext();
@@ -435,7 +435,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task PortfolioFeaturesRefreshed_BaselineNotReady_WritesNoRow(BaselineStatus status)
         {
             var portfolio = CreatePortfolio(7);
-            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
             SetupPortfolioThroughputChart(portfolio, ProcessBehaviourChart.NotReady(status, "not ready"));
 
             using var context = CreateContext();
@@ -503,7 +503,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task PortfolioFeaturesRefreshed_ReadyChartWithFullyCollapsedBand_WritesNoRow()
         {
             var portfolio = CreatePortfolio(7);
-            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
             SetupPortfolioThroughputChart(portfolio, ReadyChart(unpl: 0, average: 0, lnpl: 0));
 
             using var context = CreateContext();
@@ -669,7 +669,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task PortfolioFeaturesRefreshed_RepositoryThrows_DoesNotRethrow_AndLogsProcessBehaviorFamily()
         {
             var portfolio = CreatePortfolio(7);
-            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
             SetupPortfolioThroughputChart(portfolio, ReadyChart(unpl: 5, average: 3, lnpl: 1));
 
             var throwingRepo = new Mock<IProcessBehaviorSnapshotRepository>();
@@ -760,7 +760,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task PortfolioFeaturesRefreshed_InvalidatesPortfolioMetricsCache(bool chartReadThrows)
         {
             var portfolio = CreatePortfolio(7);
-            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
 
             if (chartReadThrows)
             {
@@ -805,7 +805,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         [Test]
         public async Task PortfolioFeaturesRefreshed_NullPortfolio_ReturnsWithoutRecording()
         {
-            unitReaderMock.Setup(x => x.FindPortfolio(999)).Returns((Portfolio?)null);
+            unitReaderMock.Setup(x => x.FindUpperUnit(999)).Returns((Portfolio?)null);
 
             using var context = CreateContext();
             var subject = CreateSubject(context);
@@ -856,7 +856,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task PortfolioFeaturesRefreshed_ReadsTheSameAsOfTodayWindowTheWidgetUses()
         {
             var portfolio = CreatePortfolio(4);
-            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
             SetupPortfolioThroughputChart(portfolio, ReadyChart(unpl: 2, average: 1, lnpl: 0));
 
             using var context = CreateContext();
@@ -978,7 +978,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task PortfolioFeaturesRefreshed_ReadyBaselines_RecordsOneDistinguishableRowPerPortfolioFamily()
         {
             var portfolio = CreatePortfolio(7);
-            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
             SetupPortfolioChartsForAllFamilies(portfolio);
 
             using var context = CreateContext();

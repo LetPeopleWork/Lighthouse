@@ -847,7 +847,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneKindOfUnit
         private IRbacAdministrationService TheReadersAccess()
         {
             var access = new Mock<IRbacAdministrationService>();
-            access.Setup(rbac => rbac.GetReadablePortfolioIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+            access.Setup(rbac => rbac.GetReadableUpperUnitIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> requested, CancellationToken _) => (IReadOnlyList<int>)[.. requested.Where(unit => !upperUnitsTheReaderMayNotRead.Contains(unit))]);
             access.Setup(rbac => rbac.GetReadableTeamIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> requested, CancellationToken _) => (IReadOnlyList<int>)[.. requested]);

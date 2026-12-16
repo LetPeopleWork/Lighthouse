@@ -54,7 +54,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(foundProject, Is.EqualTo(project));
-                Assert.That(Feature.LeafUnitIdsOf(FeaturesOfPortfolio(foundProject!.Id)), Is.EqualTo([team.Id]));
+                Assert.That(Feature.LeafUnitIdsOf(FeaturesOfUpperUnit(foundProject!.Id)), Is.EqualTo([team.Id]));
             }
         }
 
@@ -86,7 +86,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(foundProject, Is.EqualTo(project));
-                Assert.That(FeaturesOfPortfolio(foundProject!.Id), Has.Count.EqualTo(1));
+                Assert.That(FeaturesOfUpperUnit(foundProject!.Id), Has.Count.EqualTo(1));
             }
         }
 
@@ -272,8 +272,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             };
         }
 
-        private IReadOnlyList<Feature> FeaturesOfPortfolio(int portfolioId)
-            => new FeatureRepository(DatabaseContext, FeatureOrderingTestHelper.FollowingTheTracker(), Mock.Of<ILogger<FeatureRepository>>()).FeaturesOfPortfolio(portfolioId);
+        private IReadOnlyList<Feature> FeaturesOfUpperUnit(int portfolioId)
+            => new FeatureRepository(DatabaseContext, FeatureOrderingTestHelper.FollowingTheTracker(), Mock.Of<ILogger<FeatureRepository>>()).FeaturesOfUpperUnit(portfolioId);
 
         private PortfolioRepository CreateSubject()
         {

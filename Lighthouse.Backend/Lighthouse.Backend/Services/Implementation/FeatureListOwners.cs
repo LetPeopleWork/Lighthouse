@@ -11,6 +11,6 @@ namespace Lighthouse.Backend.Services.Implementation
         /// <summary>The level on the next place up from the upper unit's level, or why there is none.</summary>
         public Task<LevelAboveUnit> LevelAboveUnit(int upperUnitId, CancellationToken cancellationToken) => units.LevelAboveUnit(upperUnitId, cancellationToken);
 
-        public string? UpperUnitName(int upperUnitId) => units.FindPortfolio(upperUnitId)?.Name;
+        public string? UpperUnitName(int upperUnitId) => units.FindUpperUnit(upperUnitId)?.Name;
     }
 }
