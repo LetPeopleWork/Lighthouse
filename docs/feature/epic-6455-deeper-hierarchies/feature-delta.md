@@ -1239,6 +1239,38 @@ on main, CI green, their Stories Closed. Feature C has not started.
   EXAMINE. Each slice passed its slice review, and the maintainer's guided walkthrough of feature B tries the fixes
   in the running app, which is what EXAMINE would check. The backend DL14 renames run today as a behaviour-free
   refactor beside the walkthrough; the frontend renames go with the fixes that touch those components.
+- DL32 (maintainer, 2026-12-16, reopens the DL20 narrowing): the ADO and Jira demo generator scripts
+  (`Scripts/DemoEnv/ADOSystemUpdater.py`, `JiraSystemUpdater.py`) create level-3 items and parent-link the level-2
+  items to them, so the real-tracker demo boards carry a third level to test against. If a demo environment lacks a
+  type above its level-2 type, it is set up so it has one. Found on 2026-12-16: the ADO project "Lighthouse Demo"
+  already has an `Objective` type, but it is on no portfolio backlog (only Epics and Features); level 2 there is
+  `Epic`, so the third level is `Objective` above `Epic`, not Epics above Features as in the reverted `9116c0f60`.
+- Walkthrough of 2026-12-16 (in progress), first notes: the Overview's count column says the level-2 item word
+  ("Epics") on every level's table. Maintainer: ideally one table design for level 1 to n, possibly without the
+  overall count; if the count stays, the level-1 and level-2 tables use the level-2 item word and each table above
+  uses its own level's item word. The level-3 create wizard still says "Portfolio Name" / "New Portfolio".
+- Walkthrough of 2026-12-16, screenshots (level-3 unit "My Initiatives", id 8, ADO type Initiatives, v26.12.16.2).
+  All findings of 2026-12-15 above are still there. New or confirmed:
+  - W1 Overview and top bar: the top-bar menu says "Epics" (the level-2 item word); with n levels it needs another
+    name, maybe after what the page does (manual ordering); maintainer not sure yet. The search box says "Search by
+    Portfolio or Team name (Ctrl+F)"; it should just say "Search".
+  - W2 Items tab of a level-3 unit: both notes and the list fail to load ("The Epics couldn't be loaded"); probably
+    the old frontend route (see the 12-15 finding).
+  - W3 The level-3 unit finds no Teams: the top bar says "Epic WIP: 0 Teams" (also the wrong word).
+  - W4 The level-3 item "Proper LLM Support" (6887) knows no children: Size 0 in the metrics details, although
+    level-2 items name it as their parent (same as the 12-15 finding).
+  - W5 Deliveries tab: the Add Delivery form lists the level-3 item (so it is in the system), but Save fails with
+    500 on `POST /api/latest/deliveries/portfolio/8`. Maintainer: probably part of feature C (C3).
+  - W6 Reports tab: Create Report fails with 500 on `POST /api/latest/portfolios/8/reports`. Maintainer: feature C.
+  - W7 Metrics words: "Epics in Progress", "Epics Size Percentiles", "Epics Details", the "Portfolio & Features"
+    chip, Epics over time and more. Minor; feature C (C1) fixes them all, thoroughly, across every metric.
+  - W8 Settings of a level-3 unit: an info line "Couldn't check this Portfolio's size." with no known source; wrong.
+  - W9 Settings of a level-3 unit show "Default Epic Size". Default size is level 2 only (DD9 / DL5): a defect.
+  - W10 Maintainer, leaning, not decided: Ownership settings, the estimation field and dependencies are needed only
+    on level 2 too (forecast-related; dependencies are modelled on the level for now). Matters for Epic #6349.
+  - W11 Access tab of a level-3 unit: roles "Portfolio Admin" and "Viewer"; should be "Admin" and "Viewer".
+  - W12 Settings → Access, "Everyone signed in can view all Teams and Portfolios": should say everything, not just
+    Teams and Portfolios.
 
 **Next session, in this order:**
 
