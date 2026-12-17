@@ -4,7 +4,7 @@
 FROM ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd AS runner-download
 
 # renovate: datasource=github-releases depName=actions/runner
-ARG RUNNER_VERSION=2.338.2
+ARG RUNNER_VERSION=2.339.0
 # A version bump without the matching checksum fails this build on purpose, so nobody ships an unchecked runner.
 ARG RUNNER_SHA256=baebf204307bac6193480852732f0aba2ae97b6c5597c244f4d5558390147c40
 
