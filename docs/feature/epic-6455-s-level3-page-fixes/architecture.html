@@ -212,6 +212,12 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 </code></pre>
 <p>Governed slices: S2, S4</p>
 
+<h4>K5</h4>
+
+<pre><code>DL39: the create wizard takes every word naming the unit from its level, on every level; the wizards are named after leaf and upper units, not Teams and Portfolios
+</code></pre>
+<p>Governed slices: S5</p>
+
 <h3>Reuse</h3>
 
 <p>None.</p>
@@ -1303,9 +1309,9 @@ pnpm --dir Lighthouse.Frontend test src/components/Common/ProjectSettings/Modify
 <pre><code>Owner of level route addresses on the frontend; getUnitSize joins it
 </code></pre>
 
-<p>PortfolioSizeNote</p>
+<p>UnitSizeNote</p>
 
-<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/PortfolioSizeNote.tsx:15</p>
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/UnitSizeNote.tsx:16</p>
 
 <p>Extend</p>
 
@@ -1321,15 +1327,6 @@ pnpm --dir Lighthouse.Frontend test src/components/Common/ProjectSettings/Modify
 <pre><code>Legacy route hands UnitId.ForPortfolio to Size
 </code></pre>
 
-<p>getSize</p>
-
-<p>Lighthouse.Frontend/src/services/Api/PortfolioService.ts:51</p>
-
-<p>Replace</p>
-
-<pre><code>Replaced by UnitService.getUnitSize; its one caller moves
-</code></pre>
-
 <p>UnitSizeNote</p>
 
 <p>Lighthouse.Frontend/src/components/Common/ProjectSettings/UnitSizeNote.tsx:1</p>
@@ -1339,13 +1336,22 @@ pnpm --dir Lighthouse.Frontend test src/components/Common/ProjectSettings/Modify
 <pre><code>PortfolioSizeNote renamed in its own refactor commit (DL14); same component, keeps its warning on every level
 </code></pre>
 
-<p>PortfolioSizeNote</p>
+<p>UnitSizeNote</p>
 
-<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx:187</p>
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx:192</p>
 
 <p>Extend</p>
 
 <pre><code>Renders the note with the level
+</code></pre>
+
+<p>PortfolioService</p>
+
+<p>Lighthouse.Frontend/src/services/Api/PortfolioService.ts:20</p>
+
+<p>Extend</p>
+
+<pre><code>Its getSize left with the move of the size read to UnitService.getUnitSize
 </code></pre>
 
 <h5>Impact</h5>
@@ -2637,6 +2643,789 @@ pnpm --dir Lighthouse.Frontend test src/components/Common/ProjectSettings/Modify
 <h5>Risks</h5>
 
 <p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S5</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Frontend/src/models/Wizard/WizardEntityType.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Deleted: the leaf/upper kind is derived from the level where the wizards are chosen, so no second two-valued carrier remains
+</code></pre>
+
+<p>Lighthouse.Frontend/src/hooks/useCreateWizard.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Takes the level instead of entityType; the name starts as the default and follows it until the person types
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>entityLabel becomes unitWord, the lower-case word of the level the two sentences use
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Reads the level&#x27;s words, passes name label, default name, unit word and the free-tier sentence from them; props renamed to unit names
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Edit/EditTeam.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Imports and renders the renamed leaf wizard with renamed props
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Passes the renamed unit props to the upper wizard
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateTeamWizard.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Moved with git mv to CreateLeafUnitWizard.tsx in the prefactoring commit; the crafter edits it at the new path, where it reads the Teams level&#x27;s words
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizard.levelWords.test.tsx</p>
+
+<h4>Verification</h4>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test src/components/Common/CreateWizards/CreateWizard.levelWords.test.tsx
+pnpm --dir Lighthouse.Frontend test src/components/Common/CreateWizards src/hooks/useCreateWizard.test.ts src/hooks/unitListsOwnChanges.test.tsx src/pages/Portfolios/Edit src/pages/Teams/Edit src/pages/Units/Edit src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/hooks/useCreateWizard.test.ts</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateUpperUnitWizard.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateUpperUnitWizard.licenseCheck.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizard.boardPicker.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/RefusedCreateShowsServerWords.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/hooks/unitListsOwnChanges.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Edit/EditTeam.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Edit/UnitSaveAddresses.test.tsx</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Render the create wizard through its public component for the Teams level renamed Squad and for a level-3 unit whose level is named Strategy, with the levels service faked, and read the connection step, the data step and the name field
+</code></pre>
+
+<pre><code>Level 3 shows the field Strategy Name with the default New Strategy and the sentences naming a strategy; the Teams level shows Squad Name, New Squad and sentences naming a squad; a name the person typed is kept when the level words load afterwards; the free-tier sentence uses the level&#x27;s word
+</code></pre>
+
+<pre><code>Today the upper wizard shows Portfolio Name and New Portfolio on every level and the Teams wizard shows Team Name and New Team whatever the levels are named, so every assertion fails
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Rename in their own commit before the behavior change: git mv CreateTeamWizard.tsx and its two test files to CreateLeafUnitWizard (component, importers, mock paths, test ids create-team-wizard and create-portfolio-wizard to create-leaf-unit-wizard and create-upper-unit-wizard); rename the wizard props validate/saveTeamSettings and validate/savePortfolioSettings to validate/saveUnitSettings; delete WizardEntityType and make useCreateWizard take the level; rename entityLabel to unitWord. Makes the words-from-the-level change a one-place edit per wizard
+</code></pre>
+
+<pre><code>Every wizard behavior and every shown word is unchanged by the move: the Team and Portfolio words still show until the behavior commit
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateUpperUnitWizard.test.tsx</p>
+
+<h5>Verification</h5>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test src/components/Common/CreateWizards/CreateUpperUnitWizard.test.tsx src/components/Common/CreateWizards/CreateWizardShell.test.tsx src/components/Common/CreateWizards/CreateWizard.boardPicker.test.tsx src/components/Common/CreateWizards/RefusedCreateShowsServerWords.test.tsx src/hooks/useCreateWizard.test.ts src/hooks/unitListsOwnChanges.test.tsx src/pages/Portfolios/Edit src/pages/Teams/Edit src/pages/Units/Edit src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>Paradigm object_oriented as settled; the frontend keeps hooks and components as today. The word owner is useLevelWords: each wizard calls it for its own level and derives unitSingular, its lower-case form for the shell sentences, and unitSingular plus &#x27; Name&#x27; for the field. The shell stays word-free: it receives unitWord and nameLabel as props and holds no level knowledge. No file branches on a level number (the leaf wizard passes TEAM_LEVEL, the upper wizard its level prop).
+</code></pre>
+
+<pre><code>Default name follows the words: useCreateWizard keeps the text the person typed as state that starts absent, and the name is that text when present, otherwise the defaultName prop the wizard computes each render as &#x27;New &#x27; plus unitSingular. A level-words load after the first render therefore updates an untouched name and never overwrites a typed one. No stored literal remains.
+</code></pre>
+
+<pre><code>WizardEntityType is deleted. useCreateWizard takes the level and chooses the board wizards with isUpperLevel(level), giving the registry&#x27;s existing SettingsContext values; which board wizards are offered for leaf and upper units is unchanged. GeneralSettingsComponent keeps its own isUpperLevel expression: not touched by S5.
+</code></pre>
+
+<pre><code>Free-tier sentence: S5 changes it to the level&#x27;s words, same rule as the page: &#x27;Free users can only create up to N&#x27; followed by the lower-case unitSingular when N is 1, else the lower-case unitPlural. UnitsOfLevelTable already words it from the level and stays as it is; the Teams count sentence on OverviewDashboard is out of scope.
+</code></pre>
+
+<pre><code>Renames per the maintainer&#x27;s rules: CreateTeamWizard becomes CreateLeafUnitWizard (file, component, tests, importers); wizard props validate/saveTeamSettings and validate/savePortfolioSettings become validate/saveUnitSettings; entityLabel becomes unitWord; mock test ids become create-leaf-unit-wizard and create-upper-unit-wizard. Not renamed, named for the owner: EditTeam.tsx (legacy /teams page, only its wizard import changes), the model types ITeamSettings and IPortfolioSettings, and the license hook names canCreateTeam and canCreatePortfolio; each is a wider old-name rename than this slice.
+</code></pre>
+
+<pre><code>Checker per claim: no formal model. The wizard words are a stateless mapping from a level&#x27;s words to strings plus one render-time default with a typed-name override; no concurrency, crash window or multi-step protocol. Native examples cover the finite domain (Teams level, upper level, words loading late, typed name kept). No liveness claim: every path is one synchronous render. Types: TypeScript only; unitWord is a plain string, so a wrong word is not excluded by type but is pinned by the oracle.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<pre><code>Frontend only; no wire, backend, route or stored-value change. The level words the page titles already use are the only source of words. Test rules: no web host, no scenario tags, component tests under the default budgets.
+</code></pre>
+
+<h5>Reuse</h5>
+
+<p>useLevelWords</p>
+
+<p>Lighthouse.Frontend/src/hooks/useLevelWords.ts:8</p>
+
+<p>Reuse</p>
+
+<pre><code>Sole owner of a level&#x27;s words with the Team and Portfolio fallback; both wizards call it
+</code></pre>
+
+<p>isUpperLevel</p>
+
+<p>Lighthouse.Frontend/src/models/Units/unitAddress.ts:65</p>
+
+<p>Reuse</p>
+
+<pre><code>The leaf/upper distinction without naming a level; useCreateWizard derives the board wizards&#x27; context from it
+</code></pre>
+
+<p>SettingsContext</p>
+
+<p>Lighthouse.Frontend/src/models/DataRetrievalWizard/DataRetrievalWizard.ts:4</p>
+
+<p>Reuse</p>
+
+<pre><code>The registry&#x27;s own two-valued context already carries what WizardEntityType duplicated
+</code></pre>
+
+<p>WizardEntityType</p>
+
+<p>Lighthouse.Frontend/src/models/Wizard/WizardEntityType.ts:1</p>
+
+<p>Replace</p>
+
+<pre><code>Duplicate of SettingsContext, a second leaf/upper carrier named with old words
+</code></pre>
+
+<p>useCreateWizard</p>
+
+<p>Lighthouse.Frontend/src/hooks/useCreateWizard.ts:94</p>
+
+<p>Extend</p>
+
+<pre><code>Owns the wizard&#x27;s name state and the board wizards offered; takes the level
+</code></pre>
+
+<p>CreateWizardShell</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.tsx:92</p>
+
+<p>Extend</p>
+
+<pre><code>Owns the two sentences and the name field; stays word-free and receives the words
+</code></pre>
+
+<p>CreateUpperUnitWizard</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx:24</p>
+
+<p>Extend</p>
+
+<pre><code>Already knows its level; gains the words
+</code></pre>
+
+<p>CreateTeamWizard</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateTeamWizard.tsx:22</p>
+
+<p>Replace</p>
+
+<pre><code>Renamed CreateLeafUnitWizard, which reads the Teams level&#x27;s words; same body otherwise
+</code></pre>
+
+<p>EditTeamPage</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Edit/EditTeam.tsx:28</p>
+
+<p>Extend</p>
+
+<pre><code>Only its wizard import and props change
+</code></pre>
+
+<p>EditUpperUnit</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.tsx:155</p>
+
+<p>Extend</p>
+
+<pre><code>Only the wizard props change
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>component</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.tsx:211</p>
+
+<p>Changed</p>
+
+<pre><code>Sentences use unitWord
+</code></pre>
+
+<p>component</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.tsx:229</p>
+
+<p>Changed</p>
+
+<pre><code>Sentences use unitWord
+</code></pre>
+
+<p>hook</p>
+
+<p>Lighthouse.Frontend/src/hooks/useCreateWizard.ts:36</p>
+
+<p>Changed</p>
+
+<pre><code>entityType replaced by level; name state follows the default until typed
+</code></pre>
+
+<p>model</p>
+
+<p>Lighthouse.Frontend/src/models/Wizard/WizardEntityType.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>Deleted; no importer remains after the hook change
+</code></pre>
+
+<p>component</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx:33</p>
+
+<p>Changed</p>
+
+<pre><code>Default name, labels, free-tier sentence and props from the level&#x27;s words
+</code></pre>
+
+<p>component</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateTeamWizard.tsx:30</p>
+
+<p>Migrated</p>
+
+<pre><code>Moved to CreateLeafUnitWizard.tsx and given the Teams level&#x27;s words
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Edit/EditTeam.tsx:154</p>
+
+<p>Changed</p>
+
+<pre><code>Renders CreateLeafUnitWizard with validateUnitSettings and saveUnitSettings
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.tsx:155</p>
+
+<p>Changed</p>
+
+<pre><code>Passes validateUnitSettings and saveUnitSettings
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.test.tsx:134</p>
+
+<p>Migrated</p>
+
+<pre><code>Props entityLabel becomes unitWord; assertions on the sentence keep their words
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/hooks/useCreateWizard.test.ts:100</p>
+
+<p>Migrated</p>
+
+<pre><code>Options pass level instead of entityType
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateTeamWizard.test.tsx:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moved to CreateLeafUnitWizard.test.tsx; wording assertions follow the Teams level&#x27;s words
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateTeamWizard.licenseCheck.test.tsx:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moved to CreateLeafUnitWizard.licenseCheck.test.tsx; the free-tier sentence follows the level&#x27;s words
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateUpperUnitWizard.test.tsx:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Props renamed; Portfolio-word assertions follow the level&#x27;s words
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateUpperUnitWizard.licenseCheck.test.tsx:203</p>
+
+<p>Migrated</p>
+
+<pre><code>Free-tier sentence follows the level&#x27;s words
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizard.boardPicker.test.tsx:13</p>
+
+<p>Migrated</p>
+
+<pre><code>Imports and props renamed
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/RefusedCreateShowsServerWords.test.tsx:35</p>
+
+<p>Migrated</p>
+
+<pre><code>Imports and entityType option renamed
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx:38</p>
+
+<p>Migrated</p>
+
+<pre><code>Import and props renamed
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/hooks/unitListsOwnChanges.test.tsx:50</p>
+
+<p>Migrated</p>
+
+<pre><code>Mock path and prop names renamed
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Edit/UnitSaveAddresses.test.tsx:56</p>
+
+<p>Migrated</p>
+
+<pre><code>Mock path and prop names renamed
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Edit/EditTeam.test.tsx:32</p>
+
+<p>Migrated</p>
+
+<pre><code>Mock path and test id renamed
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.test.tsx:42</p>
+
+<p>Migrated</p>
+
+<pre><code>Mock test id renamed
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>CreateWizardShell props: entityLabel becomes unitWord</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx:85</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Passes the level&#x27;s lower-case word
+</code></pre>
+
+<p>CreateWizardShell props: entityLabel becomes unitWord</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateTeamWizard.tsx:79</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves with the leaf wizard and passes the Teams level&#x27;s word
+</code></pre>
+
+<p>CreateWizardShell props: entityLabel becomes unitWord</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.tsx:31</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Renders unitWord in both sentences
+</code></pre>
+
+<p>useCreateWizard options: entityType replaced by level, defaultName derived per render</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx:32</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Passes its level and the default name from the words
+</code></pre>
+
+<p>useCreateWizard options: entityType replaced by level, defaultName derived per render</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateTeamWizard.tsx:29</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Passes TEAM_LEVEL and the default name from the words
+</code></pre>
+
+<p>useCreateWizard options: entityType replaced by level, defaultName derived per render</p>
+
+<p>Lighthouse.Frontend/src/hooks/useCreateWizard.ts:94</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Uses the level for the board wizards and the default name for an untouched name
+</code></pre>
+
+<p>Wizard component props: validate/saveUnitSettings</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.tsx:155</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Passes the renamed props
+</code></pre>
+
+<p>Wizard component props: validate/saveUnitSettings</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Edit/EditTeam.tsx:154</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Passes the renamed props to the leaf wizard
+</code></pre>
+
+<p>Wizard component props: validate/saveUnitSettings</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx:14</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Declares the renamed props
+</code></pre>
+
+<p>Wizard component props: validate/saveUnitSettings</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateTeamWizard.tsx:15</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Declares the renamed props in CreateLeafUnitWizard
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>architectural_tests</p>
+
+<pre><code>No new boundary or dependency direction: the shell stays word-free and the wizards already depend on hooks. The level-number law is checked by review (no level-id branch is added: the wizards pass TEAM_LEVEL or their level prop) and the existing frontend layer checks stay untouched.
+</code></pre>
+
+<p>contract_tests</p>
+
+<pre><code>Producer and consumer are components and hooks of one deployable changed in the same commit; there is no wire, persisted data or separate release, so the primary oracle covers the callers.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<pre><code>CreateUpperUnitWizard and CreateLeafUnitWizard components rendered with their props, as EditUpperUnit and EditTeam render them
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>useLevelWords (levels read through the levels service); useLicenseRestrictions; the wizard connection and settings callbacks
+</code></pre>
+
+<pre><code>Wizards depend on useLevelWords and useCreateWizard; the shell depends on neither and only receives words
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<pre><code>Text a person sees in the wizard: name field label, name field value, the connection-step sentence, the data-step sentence and the free-tier sentence
+</code></pre>
+
+<p>string</p>
+
+<pre><code>Which hook produced a word; whether it came from a level name or the Terminology fallback
+</code></pre>
+
+<h5>Equality</h5>
+
+<p>wizard words</p>
+
+<pre><code>Two wizards are equal when all five shown strings are equal
+</code></pre>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L6</h6>
+
+<pre><code>For a level with unitSingular U, the wizard shows the name label &#x27;U Name&#x27;, the default name &#x27;New U&#x27; and the two sentences naming the lower-case U, whichever level it is, the Teams level included
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>CreateWizardShell</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>Teams level renamed Squad
+</code></pre>
+
+<pre><code>level 3 named Strategy
+</code></pre>
+
+<pre><code>levels not read yet: Team and Portfolio terms
+</code></pre>
+
+<pre><code>levels load after first render: untouched name updates
+</code></pre>
+
+<pre><code>typed name kept when the words load
+</code></pre>
+
+<pre><code>Finite domain of levels and load orders; native examples falsify a wrong word, a stored literal and a name overwritten after typing
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<h6>C2</h6>
+
+<pre><code>No wizard shows a word naming a unit that is not its level&#x27;s word
+</code></pre>
+
+<pre><code>A person creating a Strategy is told to name a Portfolio
+</code></pre>
+
+<p>CreateLeafUnitWizard</p>
+
+<pre><code>A level and the words useLevelWords answers for it
+</code></pre>
+
+<p>useLevelWords</p>
+
+<p>CreateWizardShell</p>
+
+<pre><code>The five shown strings
+</code></pre>
+
+<pre><code>A hard-coded literal added to a wizard later; a reviewer and the oracle&#x27;s two levels catch it, no type does
+</code></pre>
+
+<h5>States</h5>
+
+<p>Admitted</p>
+
+<pre><code>Any level at or above the Teams, with words from the levels service or the Terminology fallback
+</code></pre>
+
+<p>useLevelWords</p>
+
+<p>Unknown</p>
+
+<pre><code>Levels read fails: the fallback words show, as the page titles do today
+</code></pre>
+
+<p>useLevelWords</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>Wizard words follow the level
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Finite-example oracle in the repository&#x27;s component test substrate; no formal model, justified by the stateless mapping
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Wizard words follow the level
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>EditTeam and EditUpperUnit render the wizards through the real routes; the oracle renders the same components
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Wizard words follow the level
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Not applicable: one synchronous render, no wait, retry or background step
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<h6>Y6</h6>
+
+<p>Stressor</p>
+
+<pre><code>Assumption: levels are read before the wizard opens, negated
+</code></pre>
+
+<pre><code>Wizard usable with fallback words
+</code></pre>
+
+<pre><code>Team and Portfolio terms until the levels arrive
+</code></pre>
+
+<pre><code>A typed name overwritten, or a stale default after the words load
+</code></pre>
+
+<pre><code>Brief flash of fallback words
+</code></pre>
+
+<p>useLevelWords</p>
+
+<h6>Y7</h6>
+
+<p>Bypass</p>
+
+<pre><code>A new literal word added to a wizard or the shell
+</code></pre>
+
+<pre><code>Words come from the level
+</code></pre>
+
+<pre><code>None
+</code></pre>
+
+<pre><code>A hard-coded unit word
+</code></pre>
+
+<pre><code>Caught by review and the oracle&#x27;s two levels, not by a type
+</code></pre>
+
+<p>CreateWizardShell</p>
 
 <h5>Architectural tests</h5>
 

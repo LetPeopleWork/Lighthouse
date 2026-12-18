@@ -405,17 +405,17 @@
 },
 "counters": {
 "B": 2,
-"C": 1,
+"C": 2,
 "D": 4,
 "E": 4,
-"F": 397,
-"K": 4,
-"L": 5,
+"F": 492,
+"K": 5,
+"L": 6,
 "N": 4,
 "P": 5,
 "S": 5,
 "T": 2,
-"Y": 5
+"Y": 7
 },
 "design": {
 "paradigm": "object_oriented",
@@ -475,6 +475,13 @@
 "S4"
 ],
 "text": "F10"
+},
+{
+"id": "K5",
+"slices": [
+"S5"
+],
+"text": "F395"
 }
 ],
 "decisions": [
@@ -1241,21 +1248,15 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/PortfolioSizeNote.tsx:15",
+"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/UnitSizeNote.tsx:16",
 "reason": "F231",
-"symbol": "PortfolioSizeNote"
+"symbol": "UnitSizeNote"
 },
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:51",
 "reason": "F232",
 "symbol": "GetPortfolioSize"
-},
-{
-"decision": "Replace",
-"locator": "Lighthouse.Frontend/src/services/Api/PortfolioService.ts:51",
-"reason": "F233",
-"symbol": "getSize"
 },
 {
 "decision": "CreateNew",
@@ -1265,9 +1266,15 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx:187",
+"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx:192",
 "reason": "F235",
-"symbol": "PortfolioSizeNote"
+"symbol": "UnitSizeNote"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/services/Api/PortfolioService.ts:20",
+"reason": "F492",
+"symbol": "PortfolioService"
 }
 ]
 },
@@ -1856,6 +1863,474 @@
 "verification": [
 "pnpm --dir Lighthouse.Frontend test src/components/Common/ProjectSettings/ModifyUpperUnitSettings.levelSections.test.tsx src/components/Common/ProjectSettings/portfolioAutoSaveBlockers.test.ts"
 ]
+},
+"S5": {
+"oracle": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizard.levelWords.test.tsx",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateUpperUnitWizard.test.tsx",
+"move": "F408",
+"preserved": "F409",
+"verification": [
+"pnpm --dir Lighthouse.Frontend test src/components/Common/CreateWizards/CreateUpperUnitWizard.test.tsx src/components/Common/CreateWizards/CreateWizardShell.test.tsx src/components/Common/CreateWizards/CreateWizard.boardPicker.test.tsx src/components/Common/CreateWizards/RefusedCreateShowsServerWords.test.tsx src/hooks/useCreateWizard.test.ts src/hooks/unitListsOwnChanges.test.tsx src/pages/Portfolios/Edit src/pages/Teams/Edit src/pages/Units/Edit src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx"
+]
+},
+"public_oracle": {
+"expected": "F406",
+"falsifier": "F407",
+"promises": [
+"P5"
+],
+"stimulus": "F405"
+},
+"records": {
+"agreement": [
+{
+"contract": "CreateWizardShell props: entityLabel becomes unitWord",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx:85",
+"party": "Producer",
+"reason": "F446"
+},
+{
+"contract": "CreateWizardShell props: entityLabel becomes unitWord",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateTeamWizard.tsx:79",
+"party": "Producer",
+"reason": "F447"
+},
+{
+"contract": "CreateWizardShell props: entityLabel becomes unitWord",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.tsx:31",
+"party": "Consumer",
+"reason": "F448"
+},
+{
+"contract": "useCreateWizard options: entityType replaced by level, defaultName derived per render",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx:32",
+"party": "Producer",
+"reason": "F449"
+},
+{
+"contract": "useCreateWizard options: entityType replaced by level, defaultName derived per render",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateTeamWizard.tsx:29",
+"party": "Producer",
+"reason": "F450"
+},
+{
+"contract": "useCreateWizard options: entityType replaced by level, defaultName derived per render",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/hooks/useCreateWizard.ts:94",
+"party": "Consumer",
+"reason": "F451"
+},
+{
+"contract": "Wizard component props: validate/saveUnitSettings",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.tsx:155",
+"party": "Producer",
+"reason": "F452"
+},
+{
+"contract": "Wizard component props: validate/saveUnitSettings",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Edit/EditTeam.tsx:154",
+"party": "Producer",
+"reason": "F453"
+},
+{
+"contract": "Wizard component props: validate/saveUnitSettings",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx:14",
+"party": "Consumer",
+"reason": "F454"
+},
+{
+"contract": "Wizard component props: validate/saveUnitSettings",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateTeamWizard.tsx:15",
+"party": "Consumer",
+"reason": "F455"
+}
+],
+"boundaries": {
+"dependency_direction": "F460",
+"driven_ports": [
+"F459"
+],
+"driving_port": "F458"
+},
+"claims": [
+{
+"admitted_input": "F473",
+"bypass": "F475",
+"constructor": "useLevelWords",
+"consumer": "CreateWizardShell",
+"harm": "F472",
+"id": "C2",
+"owner": "CreateLeafUnitWizard",
+"proposition": "F471",
+"public_observation": "F474"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F479",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F478"
+},
+{
+"axis": "PublicReachability",
+"basis": "F480",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F478"
+},
+{
+"axis": "Liveness",
+"basis": "F481",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F478"
+}
+],
+"constraints": [
+"F416"
+],
+"decisions": [
+"F410",
+"F411",
+"F412",
+"F413",
+"F414",
+"F415"
+],
+"equality": [
+{
+"definition": "F463",
+"under": "wizard words"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.tsx:211",
+"reason": "F427"
+},
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.tsx:229",
+"reason": "F427"
+},
+{
+"decision": "Changed",
+"kind": "hook",
+"locator": "Lighthouse.Frontend/src/hooks/useCreateWizard.ts:36",
+"reason": "F428"
+},
+{
+"decision": "Changed",
+"kind": "model",
+"locator": "Lighthouse.Frontend/src/models/Wizard/WizardEntityType.ts:1",
+"reason": "F429"
+},
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx:33",
+"reason": "F430"
+},
+{
+"decision": "Migrated",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateTeamWizard.tsx:30",
+"reason": "F431"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Edit/EditTeam.tsx:154",
+"reason": "F432"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.tsx:155",
+"reason": "F433"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.test.tsx:134",
+"reason": "F434"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/hooks/useCreateWizard.test.ts:100",
+"reason": "F435"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateTeamWizard.test.tsx:1",
+"reason": "F436"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateTeamWizard.licenseCheck.test.tsx:1",
+"reason": "F437"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateUpperUnitWizard.test.tsx:1",
+"reason": "F438"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateUpperUnitWizard.licenseCheck.test.tsx:203",
+"reason": "F439"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizard.boardPicker.test.tsx:13",
+"reason": "F440"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/RefusedCreateShowsServerWords.test.tsx:35",
+"reason": "F441"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx:38",
+"reason": "F442"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/hooks/unitListsOwnChanges.test.tsx:50",
+"reason": "F443"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Units/Edit/UnitSaveAddresses.test.tsx:56",
+"reason": "F443"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Edit/EditTeam.test.tsx:32",
+"reason": "F444"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.test.tsx:42",
+"reason": "F445"
+}
+],
+"laws": [
+{
+"id": "L6",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "CreateWizardShell",
+"statement": "F464",
+"treatment": {
+"cases": [
+"F465",
+"F466",
+"F467",
+"F468",
+"F469"
+],
+"kind": "Finite",
+"reason": "F470"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "architectural_tests",
+"reason": "F456"
+},
+{
+"analysis": "contract_tests",
+"reason": "F457"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F462",
+"description": "F461",
+"result_type": "string"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/hooks/useLevelWords.ts:8",
+"reason": "F417",
+"symbol": "useLevelWords"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/models/Units/unitAddress.ts:65",
+"reason": "F418",
+"symbol": "isUpperLevel"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/models/DataRetrievalWizard/DataRetrievalWizard.ts:4",
+"reason": "F419",
+"symbol": "SettingsContext"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Frontend/src/models/Wizard/WizardEntityType.ts:1",
+"reason": "F420",
+"symbol": "WizardEntityType"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/hooks/useCreateWizard.ts:94",
+"reason": "F421",
+"symbol": "useCreateWizard"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.tsx:92",
+"reason": "F422",
+"symbol": "CreateWizardShell"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx:24",
+"reason": "F423",
+"symbol": "CreateUpperUnitWizard"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateTeamWizard.tsx:22",
+"reason": "F424",
+"symbol": "CreateTeamWizard"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Edit/EditTeam.tsx:28",
+"reason": "F425",
+"symbol": "EditTeamPage"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.tsx:155",
+"reason": "F426",
+"symbol": "EditUpperUnit"
+}
+],
+"risks": [
+{
+"allowed": "F484",
+"forbidden": "F485",
+"id": "Y6",
+"kind": "Stressor",
+"owner": "useLevelWords",
+"preserved": "F483",
+"residue": "F486",
+"source": "F482"
+},
+{
+"allowed": "F489",
+"forbidden": "F490",
+"id": "Y7",
+"kind": "Bypass",
+"owner": "CreateWizardShell",
+"preserved": "F488",
+"residue": "F491",
+"source": "F487"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"owner": "useLevelWords",
+"state": "F476"
+},
+{
+"kind": "Unknown",
+"owner": "useLevelWords",
+"state": "F477"
+}
+]
+},
+"supports": [
+"Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.test.tsx",
+"Lighthouse.Frontend/src/hooks/useCreateWizard.test.ts",
+"Lighthouse.Frontend/src/components/Common/CreateWizards/CreateUpperUnitWizard.test.tsx",
+"Lighthouse.Frontend/src/components/Common/CreateWizards/CreateUpperUnitWizard.licenseCheck.test.tsx",
+"Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizard.boardPicker.test.tsx",
+"Lighthouse.Frontend/src/components/Common/CreateWizards/RefusedCreateShowsServerWords.test.tsx",
+"Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx",
+"Lighthouse.Frontend/src/hooks/unitListsOwnChanges.test.tsx",
+"Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.test.tsx",
+"Lighthouse.Frontend/src/pages/Teams/Edit/EditTeam.test.tsx",
+"Lighthouse.Frontend/src/pages/Units/Edit/UnitSaveAddresses.test.tsx"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/Wizard/WizardEntityType.ts",
+"reason": "F398"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/hooks/useCreateWizard.ts",
+"reason": "F399"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.tsx",
+"reason": "F400"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx",
+"reason": "F401"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Teams/Edit/EditTeam.tsx",
+"reason": "F402"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.tsx",
+"reason": "F403"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateTeamWizard.tsx",
+"reason": "F404"
+}
+],
+"verification": [
+"pnpm --dir Lighthouse.Frontend test src/components/Common/CreateWizards/CreateWizard.levelWords.test.tsx",
+"pnpm --dir Lighthouse.Frontend test src/components/Common/CreateWizards src/hooks/useCreateWizard.test.ts src/hooks/unitListsOwnChanges.test.tsx src/pages/Portfolios/Edit src/pages/Teams/Edit src/pages/Units/Edit src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx"
+]
 }
 }
 },
@@ -2043,7 +2518,6 @@
 "F230": "Owner of level route addresses on the frontend; getUnitSize joins it",
 "F231": "Keeps its warning on every level; only the read and its key take the level",
 "F232": "Legacy route hands UnitId.ForPortfolio to Size",
-"F233": "Replaced by UnitService.getUnitSize; its one caller moves",
 "F234": "PortfolioSizeNote renamed in its own refactor commit (DL14); same component, keeps its warning on every level",
 "F235": "Renders the note with the level",
 "F237": "Fakes getUnitSize with the level",
@@ -2209,17 +2683,112 @@
 "F395": "DL39: the create wizard takes every word naming the unit from its level, on every level; the wizards are named after leaf and upper units, not Teams and Portfolios",
 "F396": "Creating a unit on level 3 names it with the level's word (Strategy Name, New Strategy); the Teams level uses its own word",
 "F397": "A person creating a unit on any level sees that level's own word instead of Portfolio",
+"F398": "Deleted: the leaf/upper kind is derived from the level where the wizards are chosen, so no second two-valued carrier remains",
+"F399": "Takes the level instead of entityType; the name starts as the default and follows it until the person types",
 "F4": "The size check in a unit's settings works on every level above the Teams; a unit that exists never shows a size-check failure",
 "F40": "A unit holds items of its own level only",
+"F400": "entityLabel becomes unitWord, the lower-case word of the level the two sentences use",
+"F401": "Reads the level's words, passes name label, default name, unit word and the free-tier sentence from them; props renamed to unit names",
+"F402": "Imports and renders the renamed leaf wizard with renamed props",
+"F403": "Passes the renamed unit props to the upper wizard",
+"F404": "Moved with git mv to CreateLeafUnitWizard.tsx in the prefactoring commit; the crafter edits it at the new path, where it reads the Teams level's words",
+"F405": "Render the create wizard through its public component for the Teams level renamed Squad and for a level-3 unit whose level is named Strategy, with the levels service faked, and read the connection step, the data step and the name field",
+"F406": "Level 3 shows the field Strategy Name with the default New Strategy and the sentences naming a strategy; the Teams level shows Squad Name, New Squad and sentences naming a squad; a name the person typed is kept when the level words load afterwards; the free-tier sentence uses the level's word",
+"F407": "Today the upper wizard shows Portfolio Name and New Portfolio on every level and the Teams wizard shows Team Name and New Team whatever the levels are named, so every assertion fails",
+"F408": "Rename in their own commit before the behavior change: git mv CreateTeamWizard.tsx and its two test files to CreateLeafUnitWizard (component, importers, mock paths, test ids create-team-wizard and create-portfolio-wizard to create-leaf-unit-wizard and create-upper-unit-wizard); rename the wizard props validate/saveTeamSettings and validate/savePortfolioSettings to validate/saveUnitSettings; delete WizardEntityType and make useCreateWizard take the level; rename entityLabel to unitWord. Makes the words-from-the-level change a one-place edit per wizard",
+"F409": "Every wizard behavior and every shown word is unchanged by the move: the Team and Portfolio words still show until the behavior commit",
 "F41": "Upper item answers its own Team work (the current defect)",
+"F410": "Paradigm object_oriented as settled; the frontend keeps hooks and components as today. The word owner is useLevelWords: each wizard calls it for its own level and derives unitSingular, its lower-case form for the shell sentences, and unitSingular plus ' Name' for the field. The shell stays word-free: it receives unitWord and nameLabel as props and holds no level knowledge. No file branches on a level number (the leaf wizard passes TEAM_LEVEL, the upper wizard its level prop).",
+"F411": "Default name follows the words: useCreateWizard keeps the text the person typed as state that starts absent, and the name is that text when present, otherwise the defaultName prop the wizard computes each render as 'New ' plus unitSingular. A level-words load after the first render therefore updates an untouched name and never overwrites a typed one. No stored literal remains.",
+"F412": "WizardEntityType is deleted. useCreateWizard takes the level and chooses the board wizards with isUpperLevel(level), giving the registry's existing SettingsContext values; which board wizards are offered for leaf and upper units is unchanged. GeneralSettingsComponent keeps its own isUpperLevel expression: not touched by S5.",
+"F413": "Free-tier sentence: S5 changes it to the level's words, same rule as the page: 'Free users can only create up to N' followed by the lower-case unitSingular when N is 1, else the lower-case unitPlural. UnitsOfLevelTable already words it from the level and stays as it is; the Teams count sentence on OverviewDashboard is out of scope.",
+"F414": "Renames per the maintainer's rules: CreateTeamWizard becomes CreateLeafUnitWizard (file, component, tests, importers); wizard props validate/saveTeamSettings and validate/savePortfolioSettings become validate/saveUnitSettings; entityLabel becomes unitWord; mock test ids become create-leaf-unit-wizard and create-upper-unit-wizard. Not renamed, named for the owner: EditTeam.tsx (legacy /teams page, only its wizard import changes), the model types ITeamSettings and IPortfolioSettings, and the license hook names canCreateTeam and canCreatePortfolio; each is a wider old-name rename than this slice.",
+"F415": "Checker per claim: no formal model. The wizard words are a stateless mapping from a level's words to strings plus one render-time default with a typed-name override; no concurrency, crash window or multi-step protocol. Native examples cover the finite domain (Teams level, upper level, words loading late, typed name kept). No liveness claim: every path is one synchronous render. Types: TypeScript only; unitWord is a plain string, so a wrong word is not excluded by type but is pinned by the oracle.",
+"F416": "Frontend only; no wire, backend, route or stored-value change. The level words the page titles already use are the only source of words. Test rules: no web host, no scenario tags, component tests under the default budgets.",
+"F417": "Sole owner of a level's words with the Team and Portfolio fallback; both wizards call it",
+"F418": "The leaf/upper distinction without naming a level; useCreateWizard derives the board wizards' context from it",
+"F419": "The registry's own two-valued context already carries what WizardEntityType duplicated",
 "F42": "Upper item answers its own size (the current defect)",
+"F420": "Duplicate of SettingsContext, a second leaf/upper carrier named with old words",
+"F421": "Owns the wizard's name state and the board wizards offered; takes the level",
+"F422": "Owns the two sentences and the name field; stays word-free and receives the words",
+"F423": "Already knows its level; gains the words",
+"F424": "Renamed CreateLeafUnitWizard, which reads the Teams level's words; same body otherwise",
+"F425": "Only its wizard import and props change",
+"F426": "Only the wizard props change",
+"F427": "Sentences use unitWord",
+"F428": "entityType replaced by level; name state follows the default until typed",
+"F429": "Deleted; no importer remains after the hook change",
 "F43": "Upper item has no children when its own size is 0 (the current defect)",
+"F430": "Default name, labels, free-tier sentence and props from the level's words",
+"F431": "Moved to CreateLeafUnitWizard.tsx and given the Teams level's words",
+"F432": "Renders CreateLeafUnitWizard with validateUnitSettings and saveUnitSettings",
+"F433": "Passes validateUnitSettings and saveUnitSettings",
+"F434": "Props entityLabel becomes unitWord; assertions on the sentence keep their words",
+"F435": "Options pass level instead of entityType",
+"F436": "Moved to CreateLeafUnitWizard.test.tsx; wording assertions follow the Teams level's words",
+"F437": "Moved to CreateLeafUnitWizard.licenseCheck.test.tsx; the free-tier sentence follows the level's words",
+"F438": "Props renamed; Portfolio-word assertions follow the level's words",
+"F439": "Free-tier sentence follows the level's words",
 "F44": "Unit Teams from its items' own Team work (the current defect)",
+"F440": "Imports and props renamed",
+"F441": "Imports and entityType option renamed",
+"F442": "Import and props renamed",
+"F443": "Mock path and prop names renamed",
+"F444": "Mock path and test id renamed",
+"F445": "Mock test id renamed",
+"F446": "Passes the level's lower-case word",
+"F447": "Moves with the leaf wizard and passes the Teams level's word",
+"F448": "Renders unitWord in both sentences",
+"F449": "Passes its level and the default name from the words",
 "F45": "Assumption negated: every level-2 item carries its level-3 parent link",
+"F450": "Passes TEAM_LEVEL and the default name from the words",
+"F451": "Uses the level for the board wizards and the default name for an untouched name",
+"F452": "Passes the renamed props",
+"F453": "Passes the renamed props to the leaf wizard",
+"F454": "Declares the renamed props",
+"F455": "Declares the renamed props in CreateLeafUnitWizard",
+"F456": "No new boundary or dependency direction: the shell stays word-free and the wizards already depend on hooks. The level-number law is checked by review (no level-id branch is added: the wizards pass TEAM_LEVEL or their level prop) and the existing frontend layer checks stay untouched.",
+"F457": "Producer and consumer are components and hooks of one deployable changed in the same commit; there is no wire, persisted data or separate release, so the primary oracle covers the callers.",
+"F458": "CreateUpperUnitWizard and CreateLeafUnitWizard components rendered with their props, as EditUpperUnit and EditTeam render them",
+"F459": "useLevelWords (levels read through the levels service); useLicenseRestrictions; the wizard connection and settings callbacks",
 "F46": "Linked children still give Teams, size and children",
+"F460": "Wizards depend on useLevelWords and useCreateWizard; the shell depends on neither and only receives words",
+"F461": "Text a person sees in the wizard: name field label, name field value, the connection-step sentence, the data-step sentence and the free-tier sentence",
+"F462": "Which hook produced a word; whether it came from a level name or the Terminology fallback",
+"F463": "Two wizards are equal when all five shown strings are equal",
+"F464": "For a level with unitSingular U, the wizard shows the name label 'U Name', the default name 'New U' and the two sentences naming the lower-case U, whichever level it is, the Teams level included",
+"F465": "Teams level renamed Squad",
+"F466": "level 3 named Strategy",
+"F467": "levels not read yet: Team and Portfolio terms",
+"F468": "levels load after first render: untouched name updates",
+"F469": "typed name kept when the words load",
 "F47": "An unlinked item counts under no parent and shows in the without-parent note",
+"F470": "Finite domain of levels and load orders; native examples falsify a wrong word, a stored literal and a name overwritten after typing",
+"F471": "No wizard shows a word naming a unit that is not its level's word",
+"F472": "A person creating a Strategy is told to name a Portfolio",
+"F473": "A level and the words useLevelWords answers for it",
+"F474": "The five shown strings",
+"F475": "A hard-coded literal added to a wizard later; a reviewer and the oracle's two levels catch it, no type does",
+"F476": "Any level at or above the Teams, with words from the levels service or the Terminology fallback",
+"F477": "Levels read fails: the fallback words show, as the page titles do today",
+"F478": "Wizard words follow the level",
+"F479": "Finite-example oracle in the repository's component test substrate; no formal model, justified by the stateless mapping",
 "F48": "A failed read or a guessed parent",
+"F480": "EditTeam and EditUpperUnit render the wizards through the real routes; the oracle renders the same components",
+"F481": "Not applicable: one synchronous render, no wait, retry or background step",
+"F482": "Assumption: levels are read before the wizard opens, negated",
+"F483": "Wizard usable with fallback words",
+"F484": "Team and Portfolio terms until the levels arrive",
+"F485": "A typed name overwritten, or a stale default after the words load",
+"F486": "Brief flash of fallback words",
+"F487": "A new literal word added to a wizard or the shell",
+"F488": "Words come from the level",
+"F489": "None",
 "F49": "Unmapped states such as New hide children by configuration, not by defect",
+"F490": "A hard-coded unit word",
+"F491": "Caught by review and the oracle's two levels, not by a type",
+"F492": "Its getSize left with the move of the size read to UnitService.getUnitSize",
 "F5": "A unit above the level right above the Teams finds its Teams, and its items find their size and children, through the items below them",
 "F50": "Assumption negated: parent links form a tree",
 "F51": "The walk ends: it visits each item once by its seen set",
