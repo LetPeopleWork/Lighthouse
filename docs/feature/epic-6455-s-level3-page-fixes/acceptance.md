@@ -999,7 +999,77 @@ None.
 
 ### Waivers
 
-None.
+#### E1
+
+```text
+Benjamin Huser-Berta (maintainer, 2026-12-18)
+```
+
+```text
+2026-12-18T08:00:35Z
+```
+
+```text
+Observation gap: no admitted examine probe shows this screen or answer; the maintainer waived it in chat.
+```
+
+```text
+S1 oracles UpperUnitFeatureList.anyLevel.test.tsx and FeatureService.test.ts (approved, GREEN); frontend suite 11047 passed
+```
+
+#### E2
+
+```text
+Benjamin Huser-Berta (maintainer, 2026-12-18)
+```
+
+```text
+2026-12-18T08:00:36Z
+```
+
+```text
+Observation gap: no admitted examine probe shows this screen or answer; the maintainer waived it in chat.
+```
+
+```text
+S2 oracles UnitSizeOnAnyLevelTest.cs, ModifyUpperUnitSettings.sizeNote.test.tsx, UnitService.test.ts (approved, GREEN)
+```
+
+#### E3
+
+```text
+Benjamin Huser-Berta (maintainer, 2026-12-18)
+```
+
+```text
+2026-12-18T08:00:36Z
+```
+
+```text
+Observation gap: no admitted examine probe shows this screen or answer; the maintainer waived it in chat.
+```
+
+```text
+S3 oracles UpperItemTeamsAndSizeTest.cs and UpperItemOutlooksTest.cs (re-approved, two added tests each fail on a deliberate break); backend fast suite 15925 passed
+```
+
+#### E5
+
+```text
+Benjamin Huser-Berta (maintainer, 2026-12-18)
+```
+
+```text
+2026-12-18T08:00:36Z
+```
+
+```text
+Observation gap: no admitted examine probe shows this screen or answer; the maintainer waived it in chat.
+```
+
+```text
+S5 oracle CreateWizard.levelWords.test.tsx, 5 rows (approved, GREEN; plural row fails on a deliberate break)
+```
 
 ## Charter
 

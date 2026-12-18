@@ -493,7 +493,7 @@
 "C": 2,
 "D": 4,
 "E": 5,
-"F": 516,
+"F": 524,
 "K": 5,
 "L": 6,
 "N": 4,
@@ -2502,7 +2502,33 @@
 ],
 "text": "F513"
 }
-]
+],
+"waivers": {
+"E1": {
+"by": "F517",
+"coverage": "F520",
+"reason": "F519",
+"waived_at": "F518"
+},
+"E2": {
+"by": "F517",
+"coverage": "F522",
+"reason": "F519",
+"waived_at": "F521"
+},
+"E3": {
+"by": "F517",
+"coverage": "F523",
+"reason": "F519",
+"waived_at": "F521"
+},
+"E5": {
+"by": "F517",
+"coverage": "F524",
+"reason": "F519",
+"waived_at": "F521"
+}
+}
 },
 "facts": {
 "F1": "Bugfix before feature C of Epic 6455, from the maintainer's walkthrough of feature B on a level-3 unit (My Initiatives, ADO type Initiatives): W2 the items tab and both notes fail to load; W8 settings show 'Couldn't check this Portfolio's size.'; W3 the unit finds no Teams ('Epic WIP: 0 Teams'); W4 the level-3 item knows no children (Size 0, hasNoChildWorkItemsYet true); W9 settings show Default Epic Size, and by DL33 Ownership, Estimation field and Dependencies too, which belong to the level right above the Teams only",
@@ -2946,7 +2972,15 @@
 "F514": "Any step, field label, default name or sentence of the wizard still says Portfolio or Team (for example 'Portfolio Name' or 'New Portfolio') on a level that has its own word.",
 "F515": "Probe frontend-tests ProjectSettings: ModifyUpperUnitSettings.levelSections.test.tsx passed: shows Default size, Ownership, Estimation, Dependencies on level right above Teams; none on level 3 and level 4 with rest of page kept; level-3 unit with failing stored size values saves; level-2 still holds back invalid save.",
 "F516": "Probes frontend-tests (Wizard, CreateWizards, Units, FeatureList paths): all passed (first run 35 files/667 tests). Output shown to me did not include any row naming Strategy Name, New Strategy, Squad Name, held-elsewhere or without-parent notes, size-check could-not-check line, or Teams listing for level 3. UnitDetail.anyLevel test shows items on every upper unit page but notes not observed. backend-tests --help printed nothing; I made no backend probe; feature-proof is for test-only features. No admitted probe exposes the app UI or API for my own stimuli.",
+"F517": "Benjamin Huser-Berta (maintainer, 2026-12-18)",
+"F518": "2026-12-18T08:00:35Z",
+"F519": "Observation gap: no admitted examine probe shows this screen or answer; the maintainer waived it in chat.",
 "F52": "An item in a cycle is counted once",
+"F520": "S1 oracles UpperUnitFeatureList.anyLevel.test.tsx and FeatureService.test.ts (approved, GREEN); frontend suite 11047 passed",
+"F521": "2026-12-18T08:00:36Z",
+"F522": "S2 oracles UnitSizeOnAnyLevelTest.cs, ModifyUpperUnitSettings.sizeNote.test.tsx, UnitService.test.ts (approved, GREEN)",
+"F523": "S3 oracles UpperItemTeamsAndSizeTest.cs and UpperItemOutlooksTest.cs (re-approved, two added tests each fail on a deliberate break); backend fast suite 15925 passed",
+"F524": "S5 oracle CreateWizard.levelWords.test.tsx, 5 rows (approved, GREEN; plural row fails on a deliberate break)",
 "F53": "Endless walk or double count",
 "F54": "none",
 "F55": "Legacy routes /portfolios/{id}/feature-list and /portfolios/{id}/size answer level 2 only",
