@@ -80,6 +80,8 @@ namespace Lighthouse.Backend.API.DTO
 
                 Projects.Add(new EntityReferenceDto(upperUnit.Id, upperUnit.Name));
             }
+
+            UnitsBelow.AddRange(UpperItemFacts.UnitsBelowOpenTo(upperItem, readableUpperUnitIds));
         }
         
         public bool IsUsingDefaultFeatureSize { get; }
@@ -97,6 +99,8 @@ namespace Lighthouse.Backend.API.DTO
         public List<OutlookReasonDto> OutlookReasons { get; } = [];
 
         public List<EntityReferenceDto> Projects { get; } = new List<EntityReferenceDto>();
+
+        public List<UnitBelowProgressDto> UnitsBelow { get; } = [];
 
         public DateTime LastUpdated { get; }
 

@@ -9,12 +9,18 @@ namespace Lighthouse.Backend.API.DTO
     /// What an item above the Teams shows: its outlook with the dates it reads as, how many of the items below it are done out
     /// of how many there are, and the summed size of the items right above the Teams below it.
     /// </summary>
-    public sealed record UpperItemFacts(CompletionOutlook Outlook, WhenForecast? Dates, int ProgressDone, int ProgressTotal, int Size, IReadOnlyDictionary<int, int>? LevelOfItems = null)
+    public sealed record UpperItemFacts(CompletionOutlook Outlook, WhenForecast? Dates, int ProgressDone, int ProgressTotal, int Size, IReadOnlyDictionary<int, int>? LevelOfItems = null, IReadOnlyCollection<ItemsHeldByUnit>? UnitsBelow = null)
     {
         /// <summary>An item above the Teams has children as soon as any item is below it, whatever that item holds.</summary>
         public bool HasNoChildrenYet => ProgressTotal == 0;
 
-        public static UpperItemFacts Of(UpperItemOutlook read) => new(read.Outlook, read.Dates, read.ItemsBelowDone, read.ItemsBelow, read.SizeBelow, read.LevelOfItems);
+        public static UpperItemFacts Of(UpperItemOutlook read) => new(read.Outlook, read.Dates, read.ItemsBelowDone, read.ItemsBelow, read.SizeBelow, read.LevelOfItems, read.UnitsBelow);
+
+        /// <summary>The units below that hold the item's directly-below children and that the reader may open; a unit they may not open is left out, its children still counting in the progress. A null set opens every unit.</summary>
+        public static List<UnitBelowProgressDto> UnitsBelowOpenTo(UpperItemFacts? facts, ISet<int>? readableUpperUnitIds)
+            => [.. (facts?.UnitsBelow ?? [])
+                .Where(held => readableUpperUnitIds is null || readableUpperUnitIds.Contains(held.Id))
+                .Select(UnitBelowProgressDto.Of)];
 
         /// <summary>The facts of each of these items that sits above the Teams, by its id; an item that holds Team work has none.</summary>
         public static async Task<IReadOnlyDictionary<int, UpperItemFacts>> OfTheUpperItemsAmong(IReadOnlyCollection<Feature> features, IUpperItemOutlookReader? upperItemOutlooks, IOrganisationStructureQuery? structureQuery, CancellationToken cancellationToken)
