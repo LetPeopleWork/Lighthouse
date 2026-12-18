@@ -30,7 +30,7 @@ const EditUpperUnitOnItsLevel: React.FC<{
 	readonly unitLevel: UpperUnitLevel;
 }> = ({ unitLevel }) => {
 	const { id } = useParams<{ id?: string }>();
-	const isNewPortfolio = id === undefined;
+	const isNewUnit = id === undefined;
 	const gate = useRbacGate({ kind: "systemAdmin" });
 	const reportUsage = useUsageDataReporter();
 	const refreshPermissions = useRefreshPermissions();
@@ -42,7 +42,7 @@ const EditUpperUnitOnItsLevel: React.FC<{
 		10,
 	);
 	const hasCloneSource = !Number.isNaN(cloneFromId);
-	const useWizard = isNewPortfolio && !hasCloneSource;
+	const useWizard = isNewUnit && !hasCloneSource;
 
 	const navigate = useNavigate();
 	const { unitService, workTrackingSystemService } =
@@ -50,11 +50,11 @@ const EditUpperUnitOnItsLevel: React.FC<{
 	const { status, canCreatePortfolio } = useLicenseRestrictions();
 	const { unitSingular } = useLevelWords()(unitLevel);
 
-	const pageTitle = isNewPortfolio
+	const pageTitle = isNewUnit
 		? `Create ${unitSingular}`
 		: `Update ${unitSingular}`;
 
-	const getPortfolioSettings = async (): Promise<IPortfolioSettings> => {
+	const loadUnitSettings = async (): Promise<IPortfolioSettings> => {
 		if (id !== undefined) {
 			return await unitService.getUnitSettings(
 				unitLevel,
@@ -85,7 +85,7 @@ const EditUpperUnitOnItsLevel: React.FC<{
 
 	const saveProjectSettings = async (updatedSettings: IPortfolioSettings) => {
 		let savedSettings: IPortfolioSettings;
-		if (isNewPortfolio) {
+		if (isNewUnit) {
 			savedSettings = await unitService.createUnit(unitLevel, updatedSettings);
 			reportUsage({ name: UsageDataEventName.PortfolioCreated });
 			await refreshPermissions();
@@ -108,7 +108,7 @@ const EditUpperUnitOnItsLevel: React.FC<{
 		return await workTrackingSystemService.getConfiguredWorkTrackingSystems();
 	};
 
-	const wizardSavePortfolioSettings = async (
+	const wizardSaveUnitSettings = async (
 		updatedSettings: IPortfolioSettings,
 	) => {
 		const savedSettings = await unitService.createUnit(
@@ -156,7 +156,7 @@ const EditUpperUnitOnItsLevel: React.FC<{
 						level={unitLevel}
 						getConnections={getConnections}
 						validateUnitSettings={validateProjectSettings}
-						saveUnitSettings={wizardSavePortfolioSettings}
+						saveUnitSettings={wizardSaveUnitSettings}
 						onCancel={() => navigate("/")}
 					/>
 				</Container>
@@ -169,15 +169,15 @@ const EditUpperUnitOnItsLevel: React.FC<{
 			<ModifyUpperUnitSettings
 				level={unitLevel}
 				title={pageTitle}
-				getProjectSettings={getPortfolioSettings}
+				getProjectSettings={loadUnitSettings}
 				getWorkTrackingSystems={getWorkTrackingSystems}
 				getAllTeams={getAllTeams}
 				validateProjectSettings={validateProjectSettings}
 				saveProjectSettings={saveProjectSettings}
-				disableSave={isNewPortfolio ? !canCreatePortfolio : undefined}
-				isNew={isNewPortfolio}
+				disableSave={isNewUnit ? !canCreatePortfolio : undefined}
+				isNew={isNewUnit}
 				notSavedReason={
-					isNewPortfolio && status === "failed"
+					isNewUnit && status === "failed"
 						? LICENSE_CHECK_FAILED_MESSAGE
 						: undefined
 				}
