@@ -1328,6 +1328,11 @@ on main, CI green, their Stories Closed. Feature C has not started.
 - DL46 (maintainer, 2026-12-18, C1): metrics snapshots that level-3 units recorded before C1 are stored under level 2
   (their level came from the old owner type); they are kept as they are, no repair migration. From C1 on, snapshots
   carry the unit's own level.
+- DL47 (maintainer, 2026-12-18, early user feedback: people confuse "Unit" with "Item"): the Levels table in
+  Settings → Structure & terms and its add/edit dialog (`RenameLevelDialog`) say "Name" instead of "Unit" and
+  "Item name" instead of "Item" (fields: Name singular/plural, Item name singular/plural). Shown words only; code keeps
+  unit and item. Not "Item Types", which would read as the tracker's Work Item Types a unit pulls in. Goes into slice
+  S5 of feature C, which already touches that box.
 
 **Next session, in this order:**
 
