@@ -1375,6 +1375,9 @@ on main, CI green, their Stories Closed. Feature C has not started.
   filled from the old kind (Team to the leaf level, Portfolio to level 2), the level-2 check constraint goes, the old kind
   column stays until a later contract step. Wire: the owner gains its level; the old kind field stays, deprecated, so
   the CLI, MCP and older clients keep working. Part of S2.
+  Host decision (2026-12-18, from the S2 design review): new code still fills the old owner columns too (TeamId for a
+  leaf owner, PortfolioId with its level for an upper owner, no level-number branch), so a rollback to the previous
+  release still reads the reports it knows. The exactly-one-owner check stays until the contract step.
 
 **Next session, in this order:**
 
