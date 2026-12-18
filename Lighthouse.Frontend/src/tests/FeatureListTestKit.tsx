@@ -3,7 +3,6 @@ import { type RenderResult, render, waitFor } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router";
 import { expect, vi } from "vitest";
-import { pageFreshQueryKey } from "../hooks/pageFreshQueryKey";
 import { Feature, type IFeature } from "../models/Feature";
 import type { IFeatureList, IFeatureListParent } from "../models/FeatureList";
 import { Portfolio } from "../models/Portfolio/Portfolio";
@@ -245,11 +244,6 @@ export const renderAFeatureList = async (
 	const result = render(wrap(ui));
 	await waitFor(() =>
 		expect(queryClient.getQueryData(["terminology-database"])).toBeDefined(),
-	);
-	await waitFor(() =>
-		expect(
-			queryClient.getQueryData(pageFreshQueryKey(["levels"])),
-		).toBeDefined(),
 	);
 
 	return {
