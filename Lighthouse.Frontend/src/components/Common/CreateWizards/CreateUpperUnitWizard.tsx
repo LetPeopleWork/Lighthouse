@@ -4,6 +4,7 @@ import { useCreateWizard } from "../../../hooks/useCreateWizard";
 import { useLevelWords } from "../../../hooks/useLevelWords";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { getDefaultPortfolioSchema } from "../../../models/Common/DataRetrievalSchemaDefaults";
+import { freeLimitSentence } from "../../../models/Levels/freeLimitSentence";
 import type { UpperLevelOfList } from "../../../models/Mapping/UnitLevel";
 import {
 	DEFAULT_PERCENTILE_HISTORY_DAYS,
@@ -29,7 +30,8 @@ const CreateUpperUnitWizard: React.FC<CreateUpperUnitWizardProps> = ({
 	onCancel,
 }) => {
 	const mappedTypesOn = useMappedTypesLoader(level);
-	const { unitSingular, unitPlural } = useLevelWords()(level);
+	const words = useLevelWords()(level);
+	const { unitSingular } = words;
 	const unitWord = unitSingular.toLowerCase();
 	const wizard = useCreateWizard<IPortfolioSettings>({
 		level,
@@ -83,7 +85,7 @@ const CreateUpperUnitWizard: React.FC<CreateUpperUnitWizardProps> = ({
 			createLicenseGate={{
 				status,
 				allowed: canCreatePortfolio,
-				premiumExtraInfo: `Free users can only create up to ${maxPortfoliosWithoutPremium} ${maxPortfoliosWithoutPremium === 1 ? unitWord : unitPlural.toLowerCase()}`,
+				premiumExtraInfo: freeLimitSentence(maxPortfoliosWithoutPremium, words),
 			}}
 			unitWord={unitWord}
 			nameLabel={`${unitSingular} Name`}

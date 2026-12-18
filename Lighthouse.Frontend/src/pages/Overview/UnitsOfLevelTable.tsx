@@ -11,6 +11,7 @@ import {
 	useUnitsOfLevelQuery,
 } from "../../hooks/useUnitLists";
 import type { IFeatureOwner } from "../../models/IFeatureOwner";
+import { freeLimitSentence } from "../../models/Levels/freeLimitSentence";
 import type { UpperLevelOfList } from "../../models/Mapping/UnitLevel";
 import { newUnitAddress } from "../../models/Units/unitAddress";
 import { reportFailedNavigation } from "../../utils/navigation";
@@ -71,7 +72,10 @@ const UnitsOfLevelTable: React.FC<UnitsOfLevelTableProps> = ({
 						canUseFeature={canCreatePortfolio}
 						checkStatus={licenseCheckStatus}
 						defaultTooltip=""
-						premiumExtraInfo={`Free users can only create up to ${maxPortfoliosWithoutPremium} ${unitSingular.toLowerCase()}`}
+						premiumExtraInfo={freeLimitSentence(maxPortfoliosWithoutPremium, {
+							unitSingular,
+							unitPlural,
+						})}
 					>
 						<span>
 							<ActionButton

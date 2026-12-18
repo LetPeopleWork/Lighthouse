@@ -4,6 +4,7 @@ import { useCreateWizard } from "../../../hooks/useCreateWizard";
 import { useLevelWords } from "../../../hooks/useLevelWords";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { getDefaultTeamSchema } from "../../../models/Common/DataRetrievalSchemaDefaults";
+import { freeLimitSentence } from "../../../models/Levels/freeLimitSentence";
 import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import {
 	DEFAULT_FEATURE_WIP,
@@ -27,7 +28,8 @@ const CreateLeafUnitWizard: React.FC<CreateLeafUnitWizardProps> = ({
 	onCancel,
 }) => {
 	const mappedTypesOn = useMappedTypesLoader(TEAM_LEVEL);
-	const { unitSingular, unitPlural } = useLevelWords()(TEAM_LEVEL);
+	const words = useLevelWords()(TEAM_LEVEL);
+	const { unitSingular } = words;
 	const unitWord = unitSingular.toLowerCase();
 	const wizard = useCreateWizard<ITeamSettings>({
 		level: TEAM_LEVEL,
@@ -77,7 +79,7 @@ const CreateLeafUnitWizard: React.FC<CreateLeafUnitWizardProps> = ({
 			createLicenseGate={{
 				status,
 				allowed: canCreateTeam,
-				premiumExtraInfo: `Free users can only create up to ${maxTeamsWithoutPremium} ${maxTeamsWithoutPremium === 1 ? unitWord : unitPlural.toLowerCase()}`,
+				premiumExtraInfo: freeLimitSentence(maxTeamsWithoutPremium, words),
 			}}
 			unitWord={unitWord}
 			nameLabel={`${unitSingular} Name`}
