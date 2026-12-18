@@ -1289,6 +1289,17 @@ on main, CI green, their Stories Closed. Feature C has not started.
   S3 W3+W4, S4 W9+DL33).
 - DL38 (rigor of the pre-C bugfix): the W3/W4 slice (level-3 item without children, 0 Teams) is `thorough`
   (opus crafts, sonnet reviews); the W2, W8 and W9 slices are `standard` (sonnet crafts, haiku reviews).
+- W13 (maintainer, 2026-12-18, found after S2): Create Strategy (`/levels/3/units/new`) still says "Portfolio Name"
+  and "New Portfolio". Noted in the 12-16 walkthrough but DL36 gave it to no feature. Cause: `CreateUpperUnitWizard`
+  hard-codes `defaultName: "New Portfolio"`, `nameLabel="Portfolio Name"` and `entityLabel="portfolio"` (the shell's
+  "Select the connection to use for this portfolio:" and "load your portfolio data"); `CreateTeamWizard` hard-codes
+  "Team Name" / "New Team" the same way, so a renamed Teams level shows the wrong word too.
+- DL39 (maintainer, 2026-12-18, sketch approved): W13 becomes slice S5 of `epic-6455-s-level3-page-fixes`, rigor
+  `standard`. The create wizard of every level, Teams included, takes its words from the level: name field
+  "{Unit} Name", default name "New {Unit}", and "this {unit}" / "your {unit} data" in the shell's sentences. The
+  maintainer: these must not be a "Portfolio wizard" and a "Team wizard"; touching them renames them (DL14):
+  `CreateTeamWizard` becomes `CreateLeafUnitWizard`, `entityType` / `entityLabel` give way to the level, and the
+  Portfolio-named props and settings of the wizards to unit names.
 
 **Next session, in this order:**
 

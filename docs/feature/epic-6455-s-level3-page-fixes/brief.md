@@ -68,6 +68,24 @@ The settings of a unit show Default size, Ownership, Estimation field and Depend
 
 None.
 
+### P5
+
+Outcome
+
+```text
+The create wizard of a unit on any level, the Teams level included, names the unit with its own level's word: the name field, the default name, and the sentences that refer to the unit
+```
+
+#### Amendment
+
+```text
+maintainer decision DL39, 2026-12-18 (feature-delta.md)
+```
+
+```text
+the create wizard still named every upper unit a Portfolio (W13), found after S2
+```
+
 ## Scope
 
 ```text
@@ -91,6 +109,15 @@ Confirmed
 
 ```text
 DL37: approved sketch, the settings page of a unit on level 3 or higher is today's page without those four sections and without the size-check failure line
+```
+
+#### Status
+
+Confirmed
+
+
+```text
+DL39: the create wizard takes every word naming the unit from its level, on every level; the wizards are named after leaf and upper units, not Teams and Portfolios
 ```
 
 #### Status
@@ -173,5 +200,31 @@ P4
 None.
 
 #### Slice work
+
+None.
+
+### S5
+
+```text
+Creating a unit on level 3 names it with the level's word (Strategy Name, New Strategy); the Teams level uses its own word
+```
+
+#### Promises
+
+P5
+
+#### Depends on
+
+None.
+
+#### Slice work
+
+S
+
+```text
+A person creating a unit on any level sees that level's own word instead of Portfolio
+```
+
+##### Rework
 
 None.
