@@ -14,7 +14,7 @@ This document defines the roles and contacts responsible for CRA compliance and 
 | Field | Value |
 |-------|-------|
 | **Legal Entity** | LetPeopleWork GmbH |
-| **Address** | Switzerland (registered office) |
+| **Address** | Mühlackerstrasse 108, 8046 Zürich, Switzerland |
 | **Website** | [https://letpeople.work](https://letpeople.work) |
 | **Product** | Lighthouse |
 | **Product Website** | [https://letpeople.work/lighthouse](https://letpeople.work/lighthouse) |
@@ -44,9 +44,18 @@ This document defines the roles and contacts responsible for CRA compliance and 
 | **PSIRT Backup** | Peter Zylka-Greger | Backup for all PSIRT functions when primary is unavailable |
 | **Engineering Representative** | Benjamin Huser-Berta, Peter Zylka-Greger | Technical implementation of security controls, fixes, and SBOM generation |
 
+## CRA Reporting (ENISA)
+
+| Field | Value |
+|-------|-------|
+| **Reporting channel** | ENISA Single Reporting Platform (SRP), <https://portal.cra-srp.enisa.europa.eu> |
+| **Member state** | Germany (decided 2026-12-18; see [PSIRT Process](./psirt-process.html#where-we-report)) |
+| **Submitted by** | PSIRT Contact (Main); PSIRT Contact (Backup) when the Main is unavailable |
+
 ## Escalation Path
 
 1. **Vulnerability reports** → PSIRT Contact (Main) → PSIRT Contact (Backup)
+   - Actively exploited vulnerability or severe incident → CRA report to ENISA within 24 h (see [PSIRT Process](./psirt-process.html#cra-reporting-enisa-srp))
 2. **Compliance questions** → CRA Compliance Owner
 3. **Technical security issues** → Engineering Representative
 
@@ -56,6 +65,6 @@ LetPeopleWork GmbH is a small company (2 persons) with limited capacity. Respons
 
 ---
 
-**Document Version**: 1.0  
-**Last Updated**: 2025-12-30  
-**Next Review**: 2026-12-30
+**Document Version**: 1.1  
+**Last Updated**: 2026-12-18  
+**Next Review**: 2027-12-18

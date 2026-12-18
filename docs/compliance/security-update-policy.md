@@ -86,6 +86,11 @@ For each security fix, we aim to provide:
 - Mitigation steps (if applicable before upgrade)
 - Credit to reporter (if desired)
 
+### Reporting to Authorities
+
+Actively exploited vulnerabilities and severe incidents are reported to ENISA under the EU Cyber
+Resilience Act (Art. 14). See the [PSIRT Process](./psirt-process.html#cra-reporting-enisa-srp).
+
 ## Coordinated Disclosure
 
 We support coordinated disclosure:
@@ -100,6 +105,17 @@ For vulnerabilities in third-party dependencies:
 - Renovate proposes dependency updates once a release is 7 days old, and security fixes at once; each merges automatically once the required checks pass
 - We update dependencies in accordance with this policy
 - If upstream fixes are delayed, we may apply workarounds or document mitigations
+
+## Support Period
+
+Lighthouse is developed continuously and released as one product line. Security updates are delivered
+as new releases of that product line.
+
+| Field | Value |
+|-------|-------|
+| **Support period** | Until at least **31 December 2032**. At each annual review we extend this date so that it stays at least 5 years after the latest release. We announce any end of support at least 12 months in advance. |
+| **What is supported** | The latest release. Upgrading to the latest release is free for every user, Community and Premium, and keeps the same installation, data and configuration. |
+| **Availability of updates** | Every release, including every security update, stays downloadable from GitHub Releases and the container registry for at least 10 years after it was published. |
 
 ## Unsupported Versions
 
@@ -126,6 +142,6 @@ See [SECURITY.md](https://github.com/LetPeopleWork/Lighthouse/blob/main/SECURITY
 
 ---
 
-**Document Version**: 1.0  
-**Last Updated**: 2025-12-30  
-**Next Review**: 2026-12-30
+**Document Version**: 1.1  
+**Last Updated**: 2026-12-18  
+**Next Review**: 2027-12-18

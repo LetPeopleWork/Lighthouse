@@ -17,6 +17,7 @@ Lighthouse is distributed through the following channels:
 |---------|----------------|----------------|
 | **GitHub Releases** | [github.com/LetPeopleWork/Lighthouse/releases](https://github.com/LetPeopleWork/Lighthouse/releases) | Windows zip, Linux zip, macOS dmg, macOS app zip |
 | **GitHub Container Registry (GHCR)** | `ghcr.io/letpeoplework/lighthouse` | Docker images (linux/amd64, linux/arm64) |
+| **Helm chart (Kubernetes)** | `helm repo add letpeoplework https://docs.lighthouse.letpeople.work/charts` | Helm chart that deploys the Docker image |
 | **Product Website** | [letpeople.work/lighthouse](https://letpeople.work/lighthouse) | Links to GitHub Releases |
 | **Documentation** | [docs.lighthouse.letpeople.work](https://docs.lighthouse.letpeople.work) | Online documentation |
 
@@ -91,7 +92,7 @@ Each release includes the following artifacts:
 | Standalone (Linux) | `Lighthouse-standalone.AppImage` | Linux x64 |
 | SBOM | `Lighthouse-SBOM.zip` | All |
 
-The standalone apps also ship `.sig` files and `tauri-update.json` for their built-in updater.
+The standalone apps also ship `.sig` files and `tauri-update.json` for their built-in updater. The updater only installs an update whose signature matches the public key built into the app.
 
 ### Code Signing
 
@@ -109,6 +110,6 @@ The standalone apps also ship `.sig` files and `tauri-update.json` for their bui
 
 ---
 
-**Document Version**: 1.1  
-**Last Updated**: 2026-11-20  
-**Next Review**: 2026-12-30
+**Document Version**: 1.2  
+**Last Updated**: 2026-12-18  
+**Next Review**: 2027-12-18

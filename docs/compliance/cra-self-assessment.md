@@ -16,9 +16,9 @@ This checklist documents the self-assessment of Lighthouse against the essential
 | **Product** | Lighthouse |
 | **Version Assessed** | All versions from implementation date forward |
 | **CRA Classification** | Standard product with digital elements |
-| **Assessment Date** | 2025-12-30, rows 1.3 and 1.5 re-evidenced 2026-08-17 |
+| **Assessment Date** | 2025-12-30; annual review 2026-12-18 (Part I row 1.9 corrected, Part II row 1.5 added) |
 | **Assessor** | Benjamin Huser-Berta (CRA Compliance Owner) |
-| **Next Review** | 2026-12-30 |
+| **Next Review** | 2027-12-18 |
 
 ## Part I: Security Requirements for Products with Digital Elements
 
@@ -34,7 +34,7 @@ This checklist documents the self-assessment of Lighthouse against the essential
 | 1.6 | Products shall protect the integrity of data | ✅ Implemented | Database integrity, input validation |
 | 1.7 | Products shall process only data necessary for intended purpose | ✅ Implemented | Work tracking data is fetched only for the Teams and Portfolios an operator configured. Beyond that, an instance can report which of ten Team and Portfolio detail tabs were opened, along with its version, deployment mode, licence tier and whether authentication is switched on. That reporting is **opt-in per browser**: off until somebody agrees on that instance, revocable from the footer at any time, and an instance nobody has answered on sends nothing at all. Nothing about work content, names, identifiers, addresses or free text is included, and the message has no field able to carry any of them. Evidence: [Usage Data](../settings/usagedata.html) |
 | 1.8 | Products shall protect availability and minimize negative impact | ✅ Implemented | Self-hosted architecture, user controls availability |
-| 1.9 | Products shall minimize negative impact on other devices/networks | ✅ Implemented | No outbound connections except to configured work tracking systems |
+| 1.9 | Products shall minimize negative impact on other devices/networks | ✅ Implemented | Outbound connections only to the configured work tracking systems, the GitHub Releases API (update check) and, only after opt-in, the usage data endpoint (see 1.7) |
 
 ### 2. Vulnerability Handling
 
@@ -46,7 +46,7 @@ This checklist documents the self-assessment of Lighthouse against the essential
 | 2.4 | Publicly disclose information about fixed vulnerabilities | ✅ Implemented | Release notes, GitHub Security Advisories |
 | 2.5 | Provide a mechanism for sharing vulnerability information | ✅ Implemented | security@letpeople.work, SECURITY.md |
 | 2.6 | Provide mechanisms for security updates | ✅ Implemented | GitHub Releases, Docker images, in-app update check |
-| 2.7 | Security updates shall be available for expected lifetime | ✅ Implemented | Latest version always supported |
+| 2.7 | Security updates shall be available for expected lifetime | ✅ Implemented | Support period until at least 31 December 2032, latest release supported, upgrades free; releases stay available for at least 10 years ([Security Update Policy](./security-update-policy.html#support-period)) |
 
 ### 3. Software Bill of Materials (SBOM)
 
@@ -66,6 +66,7 @@ This checklist documents the self-assessment of Lighthouse against the essential
 | 1.2 | Provide contact point for vulnerability reports | ✅ Implemented | security@letpeople.work |
 | 1.3 | Take appropriate remediation measures | ✅ Implemented | Security update policy |
 | 1.4 | Apply effective policies for coordinated disclosure | ✅ Implemented | SECURITY.md, 90-day disclosure policy |
+| 1.5 | Report actively exploited vulnerabilities and severe incidents to ENISA (CRA Art. 14, since 2026-09-11) | ✅ Implemented | Reporting process documented in [PSIRT Process](./psirt-process.html#cra-reporting-enisa-srp); reporting member state Germany; the PSIRT Contact (Main) holds the account needed to report |
 
 ### 2. Documentation and Transparency
 
@@ -82,12 +83,12 @@ This checklist documents the self-assessment of Lighthouse against the essential
 | Security by Design | 9 | 9 | 0 | 0 |
 | Vulnerability Handling | 7 | 7 | 0 | 0 |
 | SBOM | 3 | 3 | 0 | 0 |
-| Manufacturer Obligations | 7 | 7 | 0 | 0 |
-| **Total** | **26** | **26** | **0** | **0** |
+| Manufacturer Obligations | 8 | 8 | 0 | 0 |
+| **Total** | **27** | **27** | **0** | **0** |
 
 ## Open Items
 
-**No open items.** All CRA Annex I requirements have been implemented.
+**No open items.** All CRA Annex I requirements and the Art. 14 reporting process have been implemented.
 
 ## Conclusion
 
@@ -97,6 +98,6 @@ Based on this self-assessment, Lighthouse **fully meets** the essential cybersec
 
 ---
 
-**Document Version**: 1.1  
-**Last Updated**: 2026-08-17  
-**Next Review**: 2026-12-30
+**Document Version**: 1.2  
+**Last Updated**: 2026-12-18  
+**Next Review**: 2027-12-18
