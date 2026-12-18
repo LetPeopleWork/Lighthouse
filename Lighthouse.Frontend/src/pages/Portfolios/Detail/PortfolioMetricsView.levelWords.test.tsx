@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ILevel } from "../../../models/Levels/Level";
@@ -78,7 +78,7 @@ const theDigitalStrategy = () => {
 	return unit;
 };
 
-/** The Metrics tab of the Digital Strategy, on level 3, opened on its Flow Overview while its metrics are on their way. */
+/** The Metrics tab of the Digital Strategy, on level 3, opened on its Flow Overview; its metrics answer as the service usually does. */
 const openTheMetricsTabOfALevel3Unit = () => {
 	const unit = theDigitalStrategy();
 	localStorage.setItem(
@@ -119,6 +119,17 @@ const openTheMetricsTabOfALevel3Unit = () => {
 			</QueryClientProvider>
 		</MemoryRouter>,
 	);
+	return held;
+};
+
+// A widget shows its title only once its data has arrived, and some reads are asked only after others answered.
+const answerEveryReadAsUsual = async (
+	held: ReturnType<typeof createHeldMetricsService>,
+) => {
+	const answerWhatIsWaiting = () => act(async () => held.answer());
+	await answerWhatIsWaiting();
+	await answerWhatIsWaiting();
+	await answerWhatIsWaiting();
 };
 
 describe("PortfolioMetricsView of a unit above the level right above the Teams", () => {
@@ -127,7 +138,8 @@ describe("PortfolioMetricsView of a unit above the level right above the Teams",
 	});
 
 	it("names the unit's own items in its titles and chips, and sizes them by the items one level below", async () => {
-		openTheMetricsTabOfALevel3Unit();
+		const held = openTheMetricsTabOfALevel3Unit();
+		await answerEveryReadAsUsual(held);
 
 		expect(
 			await screen.findByText("Initiatives in Progress"),
