@@ -159,3 +159,26 @@ the tests went into new classes instead.
   Reports run.
 - `IApiKeyService`, `IRbacAdministrationService`, `IScopedRow`: interfaces, no mutants. `ApiDocumentConfiguration.cs`: one registration line, pinned by
   `ReplacedScopeValuesAreDeprecatedFilterTest` (the descriptions are absent without it).
+
+## S2 — Reports (the report controllers, Models/Reports, Modules/Reports/Application, ReportRepository)
+
+Run 2026-12-18 against the lane @ `d2be10bdf`. Config: `stryker.S2-reports.backend.json`. `mutate` = the 23 Reports files S2 changed
+(`git diff --name-only $(git merge-base HEAD origin/main) HEAD`, interfaces left out). Filter: 34 unit and in-process port test classes by
+name (the Reports unit tests under `Modules/Reports`, `ReportTest`, `ReportRepositoryTest`, `ReportsControllerTest`, `TeamReportsControllerTest`,
+`ReportNotesControllerCallerTest`, the port scenarios of `Acceptance/BaselineReportCreation` and `Acceptance/ReportNotes`,
+`RolesAndReportsOnAnyLevelTest`, `OwnersThroughTheUnitTest`; none starts a host). Config check `OK: 34 include terms`. `perTest`,
+concurrency 3. Wall clock 8 m 44 s. 253 mutants tested out of 26680 created; 385 tests.
+
+| view | score | killed | survived | no coverage |
+| --- | --- | --- | --- | --- |
+| First run, raw, 23 whole files | **91.32 %** | 242 | 11 | 12 |
+| First run, S2-changed lines only (new files whole) | 95.3 % | 61 | 0 | 3 |
+
+Six files have no mutants at all (one-line delegations or plain records): `TeamReportsController`, `PortfolioReportsController`,
+`TeamReportNotesController`, `PortfolioReportNotesController`, `ReportBulkOutcomes`, `NewReportsForOwnersRequest`.
+
+S2-line survivors, all three in `ReportsController.ReadableOwners` (no coverage: the reports list and the creation options are reached only
+by host suites the filter leaves out): 31 (`!row.Owner.Unit.IsUpper` negated) and 39 (the upper/leaf conditional forced `true` and `false`).
+
+Whole-file survivors outside the S2 lines (not S2's, not triaged here): Report 21/23/29 (strings), ReportReadModels 76, ReportMetricCatalog 13,
+ReportCommands 83/87/139 (two), ReportQueries 119/129/167, ThenAndNowTemplate 80/82/95/97/160 (strings), ReportRepository 47/51/123.
