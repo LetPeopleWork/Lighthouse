@@ -1346,6 +1346,16 @@ on main, CI green, their Stories Closed. Feature C has not started.
 - For Epic #6349 (maintainer, 2026-12-18; noted as a comment there): a newly added level is mapped on no connection,
   so its units find no items. The Levels table marks such a level as not set up yet and links to the Connection
   mapping tab for it. Not part of Epic 6455.
+- S1 walkthrough (maintainer, 2026-12-18, dev server): sizes count correctly; level-2 metrics unchanged.
+- DL49 (maintainer, 2026-12-18, replaces DL22's "Size (Epics)"): every size title on every level names the sized items
+  only: "{items} Size" ("Features Size Percentiles" on level 2, "Initiatives Size Percentiles" on level 3, the PBC tab
+  "Initiatives Size"); the info text says what the size counts. Same shape on every level (DL13).
+- W14 (bug in S1, fixed before its push): empty-state and hint texts of a size metric name the counted items instead
+  of the unit's own ("No closed features with a non-zero size were found" on a Strategy, which closes Initiatives).
+  Every empty-state and hint text of the Metrics tab names the unit's own items.
+- DL50 (maintainer, 2026-12-18, wish, new Story in Epic 6455 after feature C): on level 3 and up an item's Progress
+  shows each unit below that holds its children (as level 2 shows each Team), linked to that unit; one holder replaces
+  "Overall", several show "Overall" plus one row each; the same on every level. Sketch before building.
 
 **Next session, in this order:**
 
