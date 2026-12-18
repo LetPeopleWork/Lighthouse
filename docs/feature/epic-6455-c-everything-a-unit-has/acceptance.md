@@ -77,15 +77,15 @@ Percentiles of 3 and 2 equal those of 2 and 2, so counting only open children pa
 P1
 
 ```text
-The Metrics tab of a level-3 unit opens on its Flow Overview in an organization whose level-2 items are Epics and level-3 items Initiatives; its metrics reads answer as the service usually does, so the widgets show loaded.
+The Metrics tab of a level-3 unit opens on its Flow Overview in an organization whose level-2 items are Epics and level-3 items Initiatives; its metrics answer as the service usually does, with no closed item that has a size.
 ```
 
 ```text
-The in-progress title reads 'Initiatives in Progress', a Size title names the Epics as 'Size (Epics)', and no 'Portfolio & Features' chip shows.
+The in-progress title reads Initiatives in Progress; the size percentiles are titled Initiatives Size Percentiles and their empty text says No closed Initiatives with a non-zero size were found, naming neither Epics nor features; no Size (Epics) title and no Portfolio & Features chip shows.
 ```
 
 ```text
-Every metric title and chip names the unit's own items in the organization's words.
+Every metric title, chip and size empty text names the unit's own items in the organization's words.
 ```
 
 ##### Disposition
@@ -94,10 +94,10 @@ Tested
 
 Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/PortfolioMetricsView\.levelWords\.test\.tsx
 
-names the unit\'s own items in its titles and chips\, and sizes them by the items one level below
+names the unit\'s own items in its titles\, chips and size percentiles\, also when none has a size
 
 ```text
-Only the Flow Overview category is rendered, so a wrong word on a widget of another category passes.
+Only the Flow Overview category is rendered here, so a wrong word on a widget of another category passes; the hint text of the size status chip is not read.
 ```
 
 ###### Obligations
@@ -194,6 +194,70 @@ names the unit and its items in the words of the unit\'s own level
 
 ```text
 The could-not-load message keeps the level-2 word, since only the over-limit note is rendered.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+The Metrics tab of the same level-3 unit opens on Predictability; the service reports for its size process behaviour chart that no closed item in the range has a size, with its usual reason text that speaks of features.
+```
+
+```text
+The process behaviour metric toggle offers Initiatives Size; the size chart is titled Initiatives Size Process Behaviour Chart and says No closed Initiatives with a non-zero size were found, naming neither Epics nor features; no Size (Epics) title shows.
+```
+
+```text
+On a level-3 unit the size process behaviour chart, its tab and its empty text speak of the unit's own items.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/PortfolioMetricsView\.levelWords\.test\.tsx
+
+titles its size process behaviour chart and tab with its own items\, and says so when none has a size
+
+```text
+The toggle label of a level-2 unit is not read, so a level-2 tab that names the singular item stays unchecked.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+The Metrics tab of a level-2 unit opens on its Flow Overview in the same organization, its metrics answered as usual.
+```
+
+```text
+The size percentiles are titled Epics Size Percentiles.
+```
+
+```text
+A unit right above the Teams keeps naming its own items in its size title.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/PortfolioMetricsView\.levelWords\.test\.tsx
+
+titles the size percentiles with its own items
+
+```text
+Only the percentiles title is read; the size chart and tab of a level-2 unit are not.
 ```
 
 ###### Obligations

@@ -222,13 +222,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>The Metrics tab of a level-3 unit opens on its Flow Overview in an organization whose level-2 items are Epics and level-3 items Initiatives; its metrics reads answer as the service usually does, so the widgets show loaded.
+<pre><code>The Metrics tab of a level-3 unit opens on its Flow Overview in an organization whose level-2 items are Epics and level-3 items Initiatives; its metrics answer as the service usually does, with no closed item that has a size.
 </code></pre>
 
-<pre><code>The in-progress title reads &#x27;Initiatives in Progress&#x27;, a Size title names the Epics as &#x27;Size (Epics)&#x27;, and no &#x27;Portfolio &amp; Features&#x27; chip shows.
+<pre><code>The in-progress title reads Initiatives in Progress; the size percentiles are titled Initiatives Size Percentiles and their empty text says No closed Initiatives with a non-zero size were found, naming neither Epics nor features; no Size (Epics) title and no Portfolio &amp; Features chip shows.
 </code></pre>
 
-<pre><code>Every metric title and chip names the unit&#x27;s own items in the organization&#x27;s words.
+<pre><code>Every metric title, chip and size empty text names the unit&#x27;s own items in the organization&#x27;s words.
 </code></pre>
 
 <h5>Disposition</h5>
@@ -237,9 +237,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioMetricsView.levelWords.test.tsx</p>
 
-<p>names the unit&#x27;s own items in its titles and chips, and sizes them by the items one level below</p>
+<p>names the unit&#x27;s own items in its titles, chips and size percentiles, also when none has a size</p>
 
-<pre><code>Only the Flow Overview category is rendered, so a wrong word on a widget of another category passes.
+<pre><code>Only the Flow Overview category is rendered here, so a wrong word on a widget of another category passes; the hint text of the size status chip is not read.
 </code></pre>
 
 <h6>Obligations</h6>
@@ -324,6 +324,62 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>names the unit and its items in the words of the unit&#x27;s own level</p>
 
 <pre><code>The could-not-load message keeps the level-2 word, since only the over-limit note is rendered.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The Metrics tab of the same level-3 unit opens on Predictability; the service reports for its size process behaviour chart that no closed item in the range has a size, with its usual reason text that speaks of features.
+</code></pre>
+
+<pre><code>The process behaviour metric toggle offers Initiatives Size; the size chart is titled Initiatives Size Process Behaviour Chart and says No closed Initiatives with a non-zero size were found, naming neither Epics nor features; no Size (Epics) title shows.
+</code></pre>
+
+<pre><code>On a level-3 unit the size process behaviour chart, its tab and its empty text speak of the unit&#x27;s own items.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioMetricsView.levelWords.test.tsx</p>
+
+<p>titles its size process behaviour chart and tab with its own items, and says so when none has a size</p>
+
+<pre><code>The toggle label of a level-2 unit is not read, so a level-2 tab that names the singular item stays unchecked.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The Metrics tab of a level-2 unit opens on its Flow Overview in the same organization, its metrics answered as usual.
+</code></pre>
+
+<pre><code>The size percentiles are titled Epics Size Percentiles.
+</code></pre>
+
+<pre><code>A unit right above the Teams keeps naming its own items in its size title.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioMetricsView.levelWords.test.tsx</p>
+
+<p>titles the size percentiles with its own items</p>
+
+<pre><code>Only the percentiles title is read; the size chart and tab of a level-2 unit are not.
 </code></pre>
 
 <h6>Obligations</h6>

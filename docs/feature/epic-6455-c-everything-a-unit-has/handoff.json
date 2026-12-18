@@ -47,13 +47,13 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F225",
-"test": "names the unit's own items in its titles and chips, and sizes them by the items one level below",
+"still_passes_if": "F283",
+"test": "names the unit's own items in its titles, chips and size percentiles, also when none has a size",
 "test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioMetricsView.levelWords.test.tsx"
 },
-"expected": "F223",
-"stimulus": "F279",
-"user_result": "F224"
+"expected": "F281",
+"stimulus": "F280",
+"user_result": "F282"
 },
 {
 "covers": [
@@ -96,6 +96,34 @@
 "expected": "F235",
 "stimulus": "F234",
 "user_result": "F236"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F287",
+"test": "titles its size process behaviour chart and tab with its own items, and says so when none has a size",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioMetricsView.levelWords.test.tsx"
+},
+"expected": "F285",
+"stimulus": "F284",
+"user_result": "F286"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F291",
+"test": "titles the size percentiles with its own items",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioMetricsView.levelWords.test.tsx"
+},
+"expected": "F289",
+"stimulus": "F288",
+"user_result": "F290"
 }
 ]
 },
@@ -116,7 +144,7 @@
 "C": 1,
 "D": 7,
 "E": 13,
-"F": 279,
+"F": 291,
 "K": 21,
 "L": 6,
 "N": 2,
@@ -1931,9 +1959,6 @@
 "F22": "DL25: only the top level above the Teams can be removed, and only while it holds no unit.",
 "F220": "On level 3 and up Size counts the items one level below; right above the Teams it still counts Work Items.",
 "F221": "Percentiles of 3 and 2 equal those of 2 and 2, so counting only open children passes the percentile row; the scatter row catches it.",
-"F223": "The in-progress title reads 'Initiatives in Progress', a Size title names the Epics as 'Size (Epics)', and no 'Portfolio & Features' chip shows.",
-"F224": "Every metric title and chip names the unit's own items in the organization's words.",
-"F225": "Only the Flow Overview category is rendered, so a wrong word on a widget of another category passes.",
 "F226": "The top bar is rendered where the items right above the Teams are called Features, and where they are called Epics.",
 "F227": "The way in reads 'Features Ranking' or 'Epics Ranking', sits between Overview and Reports and leads to the ranking page.",
 "F228": "The top-bar page reads as the ranking of the items right above the Teams in the organization's words.",
@@ -1991,9 +2016,20 @@
 "F276": "Frozen is a set of many actions; the oracle sees a few, and the date move through refresh below is a time effect it may not see.",
 "F277": "Settings > Structure & terms shows a notice that says why the units above level 2 are frozen.",
 "F278": "The exact reason text and its display only when frozen (not when Premium is active) may not be seen.",
-"F279": "The Metrics tab of a level-3 unit opens on its Flow Overview in an organization whose level-2 items are Epics and level-3 items Initiatives; its metrics reads answer as the service usually does, so the widgets show loaded.",
 "F28": "DL43: the Settings → Access switch reads 'Everyone signed in can view everything'.",
+"F280": "The Metrics tab of a level-3 unit opens on its Flow Overview in an organization whose level-2 items are Epics and level-3 items Initiatives; its metrics answer as the service usually does, with no closed item that has a size.",
+"F281": "The in-progress title reads Initiatives in Progress; the size percentiles are titled Initiatives Size Percentiles and their empty text says No closed Initiatives with a non-zero size were found, naming neither Epics nor features; no Size (Epics) title and no Portfolio & Features chip shows.",
+"F282": "Every metric title, chip and size empty text names the unit's own items in the organization's words.",
+"F283": "Only the Flow Overview category is rendered here, so a wrong word on a widget of another category passes; the hint text of the size status chip is not read.",
+"F284": "The Metrics tab of the same level-3 unit opens on Predictability; the service reports for its size process behaviour chart that no closed item in the range has a size, with its usual reason text that speaks of features.",
+"F285": "The process behaviour metric toggle offers Initiatives Size; the size chart is titled Initiatives Size Process Behaviour Chart and says No closed Initiatives with a non-zero size were found, naming neither Epics nor features; no Size (Epics) title shows.",
+"F286": "On a level-3 unit the size process behaviour chart, its tab and its empty text speak of the unit's own items.",
+"F287": "The toggle label of a level-2 unit is not read, so a level-2 tab that names the singular item stays unchecked.",
+"F288": "The Metrics tab of a level-2 unit opens on its Flow Overview in the same organization, its metrics answered as usual.",
+"F289": "The size percentiles are titled Epics Size Percentiles.",
 "F29": "DL44: DL26's freeze stands unchanged, plus a notice under Settings → Structure & terms saying why the units above level 2 are frozen.",
+"F290": "A unit right above the Teams keeps naming its own items in its size title.",
+"F291": "Only the percentiles title is read; the size chart and tab of a level-2 unit are not.",
 "F3": "A person opens a unit on any level above the Teams and finds today's Metrics tab, with the same widgets and states and its history. On level 3 and up, Size counts the items one level below, titled with that level's word (\"Size (Epics)\"). Every metric, chip and title names the unit's own items in the organization's words (no \"Portfolio & Features\", no level-2 word on a level-3 unit). The top-bar page reads \"{level-2 plural} Ranking\" (for example \"Epics Ranking\") and the search box says \"Search\". On the Overview, each upper level's table counts its own level's items in its own words (\"3 Initiatives\" on Strategies, \"12 Epics\" on Epics); the Teams table keeps the level-2 item word. The size note names the level's own words.\n",
 "F31": "A person whose organization has a third level opens a unit above the Teams and finds metrics, access, reports and Deliveries as on level 2, each named in that level's own words.",
 "F32": "Not supplied.",
