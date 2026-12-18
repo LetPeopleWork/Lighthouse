@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models.Auth;
+using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Access.Domain;
 
 namespace Lighthouse.Backend.Modules.Access.Application
@@ -22,6 +23,9 @@ namespace Lighthouse.Backend.Modules.Access.Application
             string createdByUser,
             string ownerSubject,
             IReadOnlyList<ApiKeyScopeDto>? scope);
+
+        /// <summary>The role and scope a key entry asks for, its unit named on its own level.</summary>
+        Task<PermissionRule> ReadAskedEntryAsync(ApiKeyScopeDto entry, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Returns metadata for API keys owned by the given subject. Never includes the plaintext key or hash.

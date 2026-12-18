@@ -25,7 +25,8 @@ namespace Lighthouse.Backend.Models
         /// <summary>The stored report owner kind of a unit: every upper unit, on any level, is stored with the kind of the level above the Teams.</summary>
         public static ReportOwnerKind ReportOwnerKindOf(UnitId unit) => unit.Level.IsUpper ? ReportOwnerKind.Portfolio : ReportOwnerKind.Team;
 
-        public static PermissionScopeType PermissionScopeTypeOf(UnitId unit) => KindNamedBy<PermissionScopeType>(unit);
+        /// <summary>The stored scope kind of a unit: every upper unit, on any level, is stored with the kind of the level above the Teams.</summary>
+        public static PermissionScopeType PermissionScopeTypeOf(UnitId unit) => unit.Level.IsUpper ? PermissionScopeType.Portfolio : PermissionScopeType.Team;
 
         /// <summary>The level number of the unit an owner kind names: always a level, because an owner is a unit.</summary>
         public static int LevelNumberOf(OwnerType kind) => LevelNamedBy(kind)?.Id ?? throw NoLevel(kind);
@@ -45,17 +46,5 @@ namespace Lighthouse.Backend.Models
         private static UnitId UnitNamedBy<TKind>(TKind kind, int id)
             where TKind : struct, Enum
             => new(LevelNamedBy(kind) ?? throw new ArgumentOutOfRangeException(nameof(kind), kind, $"The stored {typeof(TKind).Name} '{kind}' names no level, so it is not a unit. Decide '{kind}' where it is stored, and ask for a unit only for {string.Join(" or ", LevelsByKindName.Keys)}."), id);
-
-        private static TKind KindNamedBy<TKind>(UnitId unit)
-            where TKind : struct, Enum
-        {
-            var name = LevelsByKindName.FirstOrDefault(pair => pair.Value == unit.Level).Key;
-            if (name is not null && Enum.TryParse<TKind>(name, ignoreCase: false, out var kind))
-            {
-                return kind;
-            }
-
-            throw new ArgumentOutOfRangeException(nameof(unit), unit.Level, $"The unit {unit.Number} names the level '{unit.Level}', which has no stored {typeof(TKind).Name}. Name the unit with UnitId.ForTeam or UnitId.ForPortfolio.");
-        }
     }
 }

@@ -52,7 +52,7 @@ namespace Lighthouse.Backend.API
             {
                 foreach (var scopeEntry in request.Scope)
                 {
-                    var entry = new PermissionRule(scopeEntry.ScopeType, scopeEntry.ScopeId, scopeEntry.Role);
+                    var entry = await apiKeyService.ReadAskedEntryAsync(scopeEntry, cancellationToken);
                     if (!RoleInScope.TryForApiKeyEntry(entry, out var roleInScope))
                     {
                         return BadRequest("API key scope entry is invalid.");

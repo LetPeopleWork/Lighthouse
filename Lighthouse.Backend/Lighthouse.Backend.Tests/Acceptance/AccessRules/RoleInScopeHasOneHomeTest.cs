@@ -109,9 +109,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
                 $"WHAT: a {TheOneHomeName} can be built without asking whether the role fits. WHY: whoever holds one relies on the role fitting the scope. HOW: make it a class with private constructors and no setters, handed out only by its questions.");
         }
 
-        [TestCase(PermissionScopeType.System, "SystemAdmin on System", "SystemAdmin on System 5")]
-        [TestCase(PermissionScopeType.Team, "TeamAdmin on Team 5", "Viewer on Team 5")]
-        [TestCase(PermissionScopeType.Portfolio, "PortfolioAdmin on Portfolio 5", "Viewer on Portfolio 5")]
+        [TestCase(PermissionScopeType.System, "SystemAdmin on System")]
+        [TestCase(PermissionScopeType.Team, "TeamAdmin on Team 5", "Viewer on Team 5", "UnitAdmin on Team 5")]
+        [TestCase(PermissionScopeType.Portfolio, "PortfolioAdmin on Portfolio 5", "Viewer on Portfolio 5", "UnitAdmin on Portfolio 5")]
         [TestCase(PermissionScopeType.AllUnits)]
         [TestCase(AScopeNobodyKnows)]
         public async Task An_API_key_on_this_scope_takes_exactly_these_entries_and_stores_them_as_sent(PermissionScopeType scope, params string[] accepted)
@@ -130,8 +130,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
             var everyOtherEntry = EveryEntryOn(scope).Select(Shown).Except(accepted).Select(entry => $"{entry}: {KeyEntryRefused}");
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(stored, Is.EquivalentTo(accepted),
-                    $"WHAT: the keys stored for {scope} are not the ones allowed. WHY: a key is limited to one unit, or is a System Admin key; a key on all units would reach every Team and Portfolio, and a System Admin key that loses the unit number it was sent with would gain rights it does not have. HOW: refuse every other entry before storing, and store an accepted one as sent.");
+                Assert.That(stored, Is.EquivalentTo(accepted.Select(StoredAs)),
+                    $"WHAT: the keys stored for {scope} are not the ones allowed. WHY: a key is limited to one unit, or is a System Admin key; a key on all units would reach every Team and Portfolio, and a System Admin entry with a unit number names nothing. HOW: refuse every other entry before storing, and store an accepted one as sent, Admin of a unit as the old admin role of its kind of unit.");
                 Assert.That(refusals, Is.EquivalentTo(everyOtherEntry),
                     "WHAT: an entry that does not fit was not refused with the text for API keys. WHY: the caller is told what to mend. HOW: answer 400 with that text for every entry that does not fit.");
             }
@@ -155,13 +155,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
         {
             var answer = await scenario.AsksForAKey(AccessScenario.RobinWhoIsAdminOfTeamFive, Entry(UserRole.SystemAdmin, PermissionScopeType.System, UnitFive));
 
-            Assert.That(answer, Is.EqualTo(KeyNotTheirsToGive),
-                "WHAT: a Team Admin was not refused a System Admin key. WHY: only a System Admin gives one, whatever number the entry carries. HOW: ask for System Admin, never for a right on the unit numbered.");
+            Assert.That(answer, Is.EqualTo(KeyEntryRefused),
+                "WHAT: a Team Admin was not refused a System Admin key. WHY: a System Admin entry with a unit number names nothing, so it is refused before any right on the unit numbered is asked. HOW: read the entry through PermissionScope.FromStored.");
         }
 
         [TestCase(PermissionScopeType.System, UserRole.SystemAdmin)]
-        [TestCase(PermissionScopeType.Team, UserRole.TeamAdmin, UserRole.Viewer)]
-        [TestCase(PermissionScopeType.Portfolio, UserRole.PortfolioAdmin, UserRole.Viewer)]
+        [TestCase(PermissionScopeType.Team, UserRole.TeamAdmin, UserRole.Viewer, UserRole.UnitAdmin)]
+        [TestCase(PermissionScopeType.Portfolio, UserRole.PortfolioAdmin, UserRole.Viewer, UserRole.UnitAdmin)]
         [TestCase(PermissionScopeType.AllUnits, UserRole.Viewer, UserRole.UnitAdmin)]
         public async Task A_group_rule_on_this_scope_changes_to_exactly_these_roles(PermissionScopeType scope, params UserRole[] accepted)
         {
@@ -174,7 +174,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
             }
 
             var everyChange = EveryRole.Select(role => accepted.Contains(role)
-                ? $"{role}: accepted, rule holds {role}"
+                ? $"{role}: accepted, rule holds {StoredRoleOf(role, scope)}"
                 : $"{role}: {GroupRuleRefused}, rule holds {accepted[0]}");
             Assert.That(changes, Is.EqualTo(everyChange),
                 $"WHAT: a rule on {scope} changed to a role it may not hold, or was refused another way. WHY: a rule holds only roles that fit where it applies, and a refusal leaves it as it was. HOW: ask whether the role fits before changing the rule.");
@@ -186,8 +186,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
             string[] accepted =
             [
                 "SystemAdmin on System",
-                "TeamAdmin on Team 5", "Viewer on Team 5",
-                "PortfolioAdmin on Portfolio 5", "Viewer on Portfolio 5",
+                "TeamAdmin on Team 5", "Viewer on Team 5", "UnitAdmin on Team 5",
+                "PortfolioAdmin on Portfolio 5", "Viewer on Portfolio 5", "UnitAdmin on Portfolio 5",
                 "Viewer on AllUnits", "UnitAdmin on AllUnits",
             ];
 
@@ -214,8 +214,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
 
             string[] everyAnswer =
             [
-                .. EveryRole.Select(role => role == itsAdmin || role == UserRole.Viewer
-                    ? $"{role}: accepted, stored {role} on {unitKind} {UnitFive}"
+                .. EveryRole.Select(role => role == itsAdmin || role == UserRole.Viewer || role == UserRole.UnitAdmin
+                    ? $"{role}: accepted, stored {StoredRoleOf(role, unitKind)} on {unitKind} {UnitFive}"
                     : $"{role}: {refusal}{StoredNothing}"),
             ];
             Assert.That(answers, Is.EqualTo(everyAnswer),
@@ -226,11 +226,22 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
         [TestCase(PermissionScopeType.Portfolio, PortfolioMemberRefused)]
         public async Task A_role_no_member_can_hold_is_refused_before_the_person_is_looked_up(PermissionScopeType unitKind, string refusal)
         {
-            var answer = await scenario.MakesAStrangerAMember(unitKind, UnitFive, UserRole.UnitAdmin);
+            var answer = await scenario.MakesAStrangerAMember(unitKind, UnitFive, UserRole.SystemAdmin);
 
             Assert.That(answer, Is.EqualTo(refusal),
                 "WHAT: the person was looked up first. WHY: whether a role fits needs nothing stored, so it is answered before any read. HOW: ask it first.");
         }
+
+        // Admin of a unit is stored as the old admin role of its kind of unit, so the release before reads the row unchanged.
+        private static UserRole StoredRoleOf(UserRole role, PermissionScopeType scope) => (role, scope) switch
+        {
+            (UserRole.UnitAdmin, PermissionScopeType.Team) => UserRole.TeamAdmin,
+            (UserRole.UnitAdmin, PermissionScopeType.Portfolio) => UserRole.PortfolioAdmin,
+            _ => role,
+        };
+
+        private static string StoredAs(string shownEntry)
+            => shownEntry.Replace("UnitAdmin on Team", "TeamAdmin on Team", StringComparison.Ordinal).Replace("UnitAdmin on Portfolio", "PortfolioAdmin on Portfolio", StringComparison.Ordinal);
 
         private static IEnumerable<TestCaseData> KeysWithTwoEntries()
         {

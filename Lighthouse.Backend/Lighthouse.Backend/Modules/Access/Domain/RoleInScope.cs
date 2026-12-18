@@ -39,15 +39,11 @@ namespace Lighthouse.Backend.Modules.Access.Domain
 
         public static bool TryForGroupRule(PermissionRule rule, [NotNullWhen(true)] out RoleInScope? roleInScope)
         {
-            var onTheOrganisation = rule.ScopeId is null ? OnTheOrganisation(rule) : null;
-            roleInScope = onTheOrganisation ?? OnAllUnits(rule) ?? OnItsUnit(rule);
+            roleInScope = OnTheOrganisation(rule) ?? OnAllUnits(rule) ?? OnItsUnit(rule);
             return roleInScope is not null;
         }
 
-        /// <summary>
-        /// A System Admin entry that names a unit number fits, and the number must stay on it: a stored entry with a
-        /// number grants nothing, so taking the number away would turn a key without rights into a System Admin key.
-        /// </summary>
+        /// <summary>A key entry gives a role on the organisation or on one unit, never on all units.</summary>
         public static bool TryForApiKeyEntry(PermissionRule entry, [NotNullWhen(true)] out RoleInScope? roleInScope)
         {
             roleInScope = OnTheOrganisation(entry) ?? OnItsUnit(entry);
@@ -56,7 +52,7 @@ namespace Lighthouse.Backend.Modules.Access.Domain
 
         private static RoleInScope? OnTheOrganisation(PermissionRule rule)
         {
-            return IsTheOrganisation(rule.ScopeType) && rule.Role == UserRole.SystemAdmin ? new RoleInScope(rule.Role, null) : null;
+            return rule.Scope == PermissionScope.TheOrganisation && rule.Role == UserRole.SystemAdmin ? new RoleInScope(rule.Role, null) : null;
         }
 
         private static RoleInScope? OnAllUnits(PermissionRule rule)
@@ -66,19 +62,13 @@ namespace Lighthouse.Backend.Modules.Access.Domain
 
         private static RoleInScope? OnItsUnit(PermissionRule rule)
         {
-            return rule is { ScopeType: PermissionScopeType.Team or PermissionScopeType.Portfolio, ScopeId: { } unitId }
-                ? OnUnit(StoredUnitKind.UnitOf(rule.ScopeType, unitId), rule.Role)
-                : null;
+            return rule.Scope is PermissionScope.OnUnit { Unit: var unit } ? OnUnit(unit, rule.Role) : null;
         }
 
+        // On a unit of any level the roles are Viewer and Admin.
         private static RoleInScope? OnUnit(UnitId unit, UserRole role)
         {
-            return role == UserRole.Viewer || role == AdminRoleOn(unit) ? new RoleInScope(role, unit) : null;
-        }
-
-        private static UserRole AdminRoleOn(UnitId unit)
-        {
-            return unit.Role == LevelRole.Leaf ? UserRole.TeamAdmin : UserRole.PortfolioAdmin;
+            return role is UserRole.Viewer or UserRole.UnitAdmin ? new RoleInScope(role, unit) : null;
         }
     }
 }

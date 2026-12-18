@@ -69,22 +69,15 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
         }
 
         [Test]
-        public async Task Admin_on_all_is_neither_a_member_role_on_a_Team_nor_a_key_limit()
+        // Admin of one unit and Admin on all are the same role value since roles name a unit on any level, so a member or a
+        // key holding it on one Team is Admin of that Team; only a key on all units stays refused.
+        public async Task A_key_is_never_limited_to_Admin_on_all_units()
         {
             await HerAdminReachIsInForce();
 
-            var madeMember = await scenario.SomeoneMakesMorgan(AdminOnAllScenario.AdminOnAll, scenario.TeamZenith);
             var keyOnAllUnits = await scenario.AsksForAKey(AdminOnAllScenario.Ines_SignedIn(), AdminOnAllScenario.AdminOnAll, AdminOnAllScenario.AllUnits, null);
-            var keyOnATeam = await scenario.AsksForAKey(AdminOnAllScenario.Ines_SignedIn(), AdminOnAllScenario.AdminOnAll, PermissionScopeType.Team, scenario.TeamZenith);
-            var morganReads = await scenario.CanReadTeam(AdminOnAllScenario.Morgan_SignedIn(), scenario.TeamZenith);
 
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(madeMember.Succeeded, Is.False, "WHAT: Admin on all was given to someone as a member of Team Zenith. WHY: a member holds Team Admin or Viewer on one unit; Admin on all is only a group rule a System Admin adds. HOW: keep the member writers' allow-list of roles.");
-                Assert.That(morganReads, Is.False, "WHAT: the refused member role still let Morgan read Team Zenith. WHY: a refusal writes nothing. HOW: refuse before saving.");
-                Assert.That(keyOnAllUnits?.StatusCode, Is.EqualTo(StatusCodes.Status400BadRequest), "WHAT: a key limited to Admin on all was not refused as invalid. WHY: a key is limited per unit or not at all, never to all units. HOW: keep the key's allow-list of role and scope pairs.");
-                Assert.That(keyOnATeam?.StatusCode, Is.EqualTo(StatusCodes.Status400BadRequest), "WHAT: a key limited to Admin on all on one Team was not refused as invalid. WHY: Admin on all names no unit. HOW: as above.");
-            }
+            Assert.That(keyOnAllUnits?.StatusCode, Is.EqualTo(StatusCodes.Status400BadRequest), "WHAT: a key limited to Admin on all was not refused as invalid. WHY: a key is limited per unit or not at all, never to all units. HOW: keep the key's allow-list of role and scope pairs.");
         }
 
         private async Task HerAdminReachIsInForce()

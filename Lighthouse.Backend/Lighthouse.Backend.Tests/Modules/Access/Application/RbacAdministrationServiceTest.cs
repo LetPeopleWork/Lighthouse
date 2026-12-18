@@ -1796,6 +1796,8 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             context.UserPermissions.Add(new UserPermission { UserProfileId = 2, Role = UserRole.PortfolioAdmin, ScopeType = PermissionScopeType.Portfolio, ScopeId = 8 });
             // Add a Viewer entry on a team to verify it is NOT promoted to AdminTeamIds.
             context.UserPermissions.Add(new UserPermission { UserProfileId = 2, Role = UserRole.Viewer, ScopeType = PermissionScopeType.Team, ScopeId = 99 });
+            context.Portfolios.Add(new Portfolio { Id = 7, Name = "Seven" });
+            context.Portfolios.Add(new Portfolio { Id = 8, Name = "Eight" });
             await context.SaveChangesAsync();
 
             var principal = BuildPrincipal(new Claim("sub", "auth0|portfolio-admin"));
@@ -1827,6 +1829,8 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             context.UserPermissions.Add(new UserPermission { UserProfileId = 2, Role = UserRole.TeamAdmin, ScopeType = PermissionScopeType.Team, ScopeId = 10 });
             context.UserPermissions.Add(new UserPermission { UserProfileId = 2, Role = UserRole.TeamAdmin, ScopeType = PermissionScopeType.Team, ScopeId = 11 });
             context.UserPermissions.Add(new UserPermission { UserProfileId = 2, Role = UserRole.Viewer, ScopeType = PermissionScopeType.Portfolio, ScopeId = 99 });
+            context.Teams.Add(new Team { Id = 10, Name = "Alpha" });
+            context.Teams.Add(new Team { Id = 11, Name = "Beta" });
             await context.SaveChangesAsync();
 
             var principal = BuildPrincipal(new Claim("sub", "auth0|team-admin"));
@@ -2933,6 +2937,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             context.UserPermissions.Add(new UserPermission { UserProfileId = 2, Role = UserRole.TeamAdmin, ScopeType = PermissionScopeType.Team, ScopeId = null });
             // Plus a legitimate one to make sure the legitimate entry IS included.
             context.UserPermissions.Add(new UserPermission { UserProfileId = 2, Role = UserRole.TeamAdmin, ScopeType = PermissionScopeType.Team, ScopeId = 11 });
+            context.Teams.Add(new Team { Id = 11, Name = "Beta" });
             await context.SaveChangesAsync();
 
             var principal = BuildPrincipal(new Claim("sub", "auth0|user"));
@@ -2960,6 +2965,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             context.UserProfiles.Add(new UserProfile { Id = 2, Subject = "auth0|user", SubjectClaimType = "sub" });
             context.UserPermissions.Add(new UserPermission { UserProfileId = 2, Role = UserRole.PortfolioAdmin, ScopeType = PermissionScopeType.Portfolio, ScopeId = null });
             context.UserPermissions.Add(new UserPermission { UserProfileId = 2, Role = UserRole.PortfolioAdmin, ScopeType = PermissionScopeType.Portfolio, ScopeId = 8 });
+            context.Portfolios.Add(new Portfolio { Id = 8, Name = "Eight" });
             await context.SaveChangesAsync();
 
             var principal = BuildPrincipal(new Claim("sub", "auth0|user"));

@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Models.Authorization
         /// </summary>
         public static bool TryFrom(PermissionRule row, [NotNullWhen(true)] out AppliesTo? appliesTo)
         {
-            appliesTo = row is { ScopeType: PermissionScopeType.AllUnits, ScopeId: null, Role: UserRole.Viewer or UserRole.UnitAdmin }
+            appliesTo = row.Scope == PermissionScope.AllUnits && row.Role is (UserRole.Viewer or UserRole.UnitAdmin)
                 ? AllUnits
                 : null;
             return appliesTo is not null;

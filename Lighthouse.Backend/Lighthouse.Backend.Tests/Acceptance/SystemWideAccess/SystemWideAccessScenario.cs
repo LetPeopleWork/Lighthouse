@@ -208,6 +208,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
         {
             using var scope = harness.NewScope();
             var keys = new Mock<IApiKeyService>(MockBehavior.Strict);
+            keys.ReadsEntriesAsTheServiceDoes();
             var controller = new ApiKeyController(keys.Object, scope.ServiceProvider.GetRequiredService<IRbacAdministrationService>())
             {
                 ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { User = person } },

@@ -74,8 +74,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
         private static IEnumerable<TestCaseData> PairsAnAdminOnAllRuleMayNotTake()
         {
             yield return new TestCaseData("UnitAdmin", PermissionScopeType.System, null).SetName("Admin on all on the System is refused");
-            yield return new TestCaseData("UnitAdmin", PermissionScopeType.Team, AdminOnAllScenario.AnyUnitNumber).SetName("Admin on all on one Team is refused");
-            yield return new TestCaseData("UnitAdmin", PermissionScopeType.Portfolio, AdminOnAllScenario.AnyUnitNumber).SetName("Admin on all on one Portfolio is refused");
             yield return new TestCaseData("UnitAdmin", PermissionScopeType.AllUnits, AdminOnAllScenario.AnyUnitNumber).SetName("Admin on all naming a unit is refused");
             yield return new TestCaseData("SystemAdmin", PermissionScopeType.AllUnits, null).SetName("System Admin on all units is refused");
             yield return new TestCaseData("TeamAdmin", PermissionScopeType.AllUnits, null).SetName("Team Admin on all units is refused");
@@ -467,6 +465,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
         {
             using var scope = harness.NewScope();
             var keys = new Mock<IApiKeyService>(MockBehavior.Strict);
+            keys.ReadsEntriesAsTheServiceDoes();
             var controller = new ApiKeyController(keys.Object, scope.ServiceProvider.GetRequiredService<IRbacAdministrationService>())
             {
                 ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { User = person } },

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestHelpers;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.Models.Auth;
 using Lighthouse.Backend.Models.Authorization;
@@ -23,6 +24,7 @@ namespace Lighthouse.Backend.Tests.API
         public void Setup()
         {
             apiKeyServiceMock = new Mock<IApiKeyService>();
+            apiKeyServiceMock.ReadsEntriesAsTheServiceDoes();
             rbacAdministrationServiceMock = new Mock<IRbacAdministrationService>();
             rbacAdministrationServiceMock
                 .Setup(s => s.CanSatisfyRequirementAsync(

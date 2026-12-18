@@ -63,12 +63,12 @@ namespace Lighthouse.Backend.Tests.Models
 
         [TestCase(3)]
         [TestCase(99)]
-        public void A_unit_on_a_level_named_like_a_non_unit_scope_has_no_stored_scope(int level)
+        public void A_unit_on_any_upper_level_is_stored_with_the_upper_unit_scope(int level)
         {
             Assert.That(
-                () => StoredUnitKind.PermissionScopeTypeOf(new UnitId(new LevelId(level), 4)),
-                Throws.InstanceOf<ArgumentOutOfRangeException>().With.Message.Contains($"names the level '{level}'"),
-                "WHAT: a unit off the Team and Portfolio levels read as a stored scope. WHY: a scope name that is not a level is not a unit. HOW: check the level key before parsing the kind.");
+                StoredUnitKind.PermissionScopeTypeOf(new UnitId(new LevelId(level), 4)),
+                Is.EqualTo(PermissionScopeType.Portfolio),
+                "WHAT: a unit above level 2 is not stored with the upper unit's scope kind. WHY: the kind says leaf or upper unit, and the row's own level says which upper level. HOW: answer the scope kind by leaf or upper unit.");
         }
     }
 }
