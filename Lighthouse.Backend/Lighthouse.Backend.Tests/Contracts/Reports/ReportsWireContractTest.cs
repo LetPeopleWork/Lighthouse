@@ -5,11 +5,14 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Platform.Seeding;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Moq;
 
 namespace Lighthouse.Backend.Tests.Contracts.Reports
 {
@@ -29,13 +32,30 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
 
         private static readonly string[] OnlyLightspeed = ["Lightspeed"];
 
+        private const string TheAnswerTheBrowserIsCheckedAgainst = "Lighthouse.Frontend/src/tests/bulkCreationAnswer.json";
+
+        private static readonly string[] IdsThatDifferPerDatabase = ["ownerId", "reportId"];
+
         private DateTimeOffset scenarioStartedAt;
 
+        private bool premium;
+
         protected override WebApplicationFactory<Program> AdjustTheHost(TestWebApplicationFactory<Program> unchanged)
-            => TestWebApplicationFactory<Program>.WithTestAuthentication(unchanged);
+            => TestWebApplicationFactory<Program>.WithTestAuthentication(unchanged)
+            .WithWebHostBuilder(builder => builder.ConfigureServices(services =>
+            {
+                var licence = new Mock<ILicenseService>();
+                licence.Setup(service => service.CanUsePremiumFeatures()).Returns(() => premium);
+                services.RemoveAll<ILicenseService>();
+                services.AddScoped(_ => licence.Object);
+            }));
 
         [SetUp]
-        public void NoteWhenTheScenarioStarted() => scenarioStartedAt = DateTimeOffset.UtcNow;
+        public void NoteWhenTheScenarioStarted()
+        {
+            scenarioStartedAt = DateTimeOffset.UtcNow;
+            premium = false;
+        }
 
         [Test]
         public async Task A_Team_admin_creates_a_report_and_a_reader_of_the_Team_reads_it_but_is_forbidden_to_create_one()
@@ -265,6 +285,62 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
             }
         }
 
+        // The browser's result dialog is tested against a copy of this answer, so the copy has to stay what the server really sends.
+        [Test]
+        public async Task A_bulk_run_answers_what_the_browsers_result_dialog_is_tested_against()
+        {
+            premium = true;
+            var today = await TodayOnTheInstance();
+            var zenith = await ATeam("Zenith", keepsFinishedItemsForDays: 3650);
+            var apollo = await APortfolio("Apollo", keepsFinishedItemsForDays: today.DayNumber - new DateOnly(2026, 7, 30).DayNumber);
+            var run = AReportEndingOn("2026-07-29");
+            run["owners"] = new JsonArray(
+                new JsonObject { ["ownerKind"] = "Team", ["ownerId"] = zenith },
+                new JsonObject { ["ownerKind"] = "Portfolio", ["ownerId"] = apollo });
+
+            using var response = await Send(Client.AsSystemAdmin(), HttpMethod.Post, BulkCreation, run);
+            var answer = await response.Content.ReadAsStringAsync();
+            var copy = await File.ReadAllTextAsync(Path.Combine(RepositoryRoot(), TheAnswerTheBrowserIsCheckedAgainst.Replace('/', Path.DirectorySeparatorChar)));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), $"WHAT: the bulk run was answered {(int)response.StatusCode}: {answer}. WHY: a Premium instance runs it for every owner named. HOW: answer 200 with one outcome per owner.");
+                Assert.That(WithTheIdsBlanked(answer), Is.EqualTo(WithTheIdsBlanked(copy)), $"WHAT: the answer differs from {TheAnswerTheBrowserIsCheckedAgainst}. WHY: the browser's result dialog is tested against that copy. HOW: change the copy together with the answer, or keep the answer's names and formats.");
+            }
+        }
+
+        private async Task<DateOnly> TodayOnTheInstance()
+        {
+            using var response = await Client.AsSystemAdmin().GetAsync("/api/latest/reports/creation-options");
+            return DateOnly.Parse(JsonElement.Parse(await response.Content.ReadAsStringAsync()).GetProperty("today").GetString()!, CultureInfo.InvariantCulture);
+        }
+
+        private static string WithTheIdsBlanked(string answer)
+        {
+            var blanked = JsonNode.Parse(answer)!;
+            foreach (var outcome in blanked["outcomes"]!.AsArray().OfType<JsonObject>())
+            {
+                foreach (var id in IdsThatDifferPerDatabase.Where(id => outcome[id] is not null))
+                {
+                    outcome[id] = 0;
+                }
+            }
+
+            return blanked.ToJsonString();
+        }
+
+        /// <summary>The checkout's root, where the answers shared with the browser's tests live.</summary>
+        private static string RepositoryRoot()
+        {
+            var directory = new DirectoryInfo(AppContext.BaseDirectory);
+            while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Lighthouse.sln")))
+            {
+                directory = directory.Parent;
+            }
+
+            return Directory.GetParent(directory?.FullName ?? throw new InvalidOperationException("Lighthouse.sln could not be found to anchor the answers shared with the browser."))!.FullName;
+        }
+
         // Which owners a caller may read is decided in the route; the creation options must not offer the others.
         [Test]
         public async Task The_creation_options_leave_out_an_owner_the_caller_cannot_read()
@@ -319,7 +395,7 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
 
         private static string ReportsOfPortfolio(int portfolio) => $"/api/latest/portfolios/{portfolio}/reports";
 
-        private async Task<int> APortfolio(string name = "Apollo")
+        private async Task<int> APortfolio(string name = "Apollo", int keepsFinishedItemsForDays = 365)
         {
             using var scope = NewScope();
             foreach (var seeder in scope.ServiceProvider.GetServices<ISeeder>())
@@ -333,7 +409,7 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
                 Name = name,
                 StoredOn = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira },
                 DataRetrievalValue = "project = APOLLO",
-                DoneItemsCutoffDays = 365,
+                DoneItemsCutoffDays = keepsFinishedItemsForDays,
             };
             context.Portfolios.Add(portfolio);
             await context.SaveChangesAsync();
@@ -354,7 +430,7 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
             return JsonElement.Parse(body).GetProperty("id").GetInt32();
         }
 
-        private async Task<int> ATeam()
+        private async Task<int> ATeam(string name = "Lightspeed", int keepsFinishedItemsForDays = 365)
         {
             using var scope = NewScope();
             foreach (var seeder in scope.ServiceProvider.GetServices<ISeeder>())
@@ -365,10 +441,10 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
             var team = new Team
             {
-                Name = "Lightspeed",
+                Name = name,
                 StoredOn = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira },
                 DataRetrievalValue = "project = LIGHTSPEED",
-                DoneItemsCutoffDays = 365,
+                DoneItemsCutoffDays = keepsFinishedItemsForDays,
             };
             context.Teams.Add(team);
             await context.SaveChangesAsync();
