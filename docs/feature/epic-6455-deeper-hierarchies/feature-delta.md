@@ -1378,6 +1378,9 @@ on main, CI green, their Stories Closed. Feature C has not started.
   Host decision (2026-12-18, from the S2 design review): new code still fills the old owner columns too (TeamId for a
   leaf owner, PortfolioId with its level for an upper owner, no level-number branch), so a rollback to the previous
   release still reads the reports it knows. The exactly-one-owner check stays until the contract step.
+- DL55 (maintainer, 2026-12-18, extends DL43): the whole view-everything switch uses the same words, no level names:
+  label "Everyone signed in can view everything", "On: everyone signed in can view everything.", dialog "Let everyone
+  signed in view everything?".
 
 **Next session, in this order:**
 
