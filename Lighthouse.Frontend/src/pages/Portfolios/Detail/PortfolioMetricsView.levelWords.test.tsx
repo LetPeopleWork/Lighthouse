@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ILevel } from "../../../models/Levels/Level";
@@ -69,6 +69,7 @@ const RENAMED_TERMS: ITerminology[] = [
 	},
 ];
 
+const PORTFOLIO_LEVEL = 2;
 const STRATEGY_LEVEL = 3;
 
 const theDigitalStrategy = () => {
@@ -78,12 +79,15 @@ const theDigitalStrategy = () => {
 	return unit;
 };
 
-/** The Metrics tab of the Digital Strategy, on level 3, opened on its Flow Overview; its metrics answer as the service usually does. */
-const openTheMetricsTabOfALevel3Unit = () => {
+/** The Metrics tab of the Digital unit on the given level, opened on the given category; its metrics wait to be answered. */
+const openTheMetricsTab = (
+	level: number,
+	category: "flow-overview" | "predictability",
+) => {
 	const unit = theDigitalStrategy();
 	localStorage.setItem(
 		`lighthouse:metrics:portfolio:${unit.id}:category`,
-		"flow-overview",
+		category,
 	);
 	const levelService = createMockLevelService();
 	levelService.getLevels = vi.fn().mockResolvedValue(RENAMED_LEVELS);
@@ -113,13 +117,36 @@ const openTheMetricsTabOfALevel3Unit = () => {
 					}}
 				>
 					<TerminologyProvider>
-						<PortfolioMetricsView portfolio={unit} level={STRATEGY_LEVEL} />
+						<PortfolioMetricsView portfolio={unit} level={level} />
 					</TerminologyProvider>
 				</ApiServiceContext.Provider>
 			</QueryClientProvider>
 		</MemoryRouter>,
 	);
 	return held;
+};
+
+// What the service answers for the size process behaviour chart when no closed item in the range has a size.
+const noClosedItemWithASize = {
+	status: "InsufficientData",
+	statusReason:
+		"No closed features with a non-zero size were found in the selected date range.",
+	xAxisKind: "DateTime",
+	average: 0,
+	upperNaturalProcessLimit: 0,
+	lowerNaturalProcessLimit: 0,
+	baselineConfigured: false,
+	dataPoints: [],
+};
+
+const cardAround = (title: HTMLElement): HTMLElement => {
+	const card = title.closest<HTMLElement>(".MuiCard-root");
+	if (card === null) {
+		throw new Error(
+			`Expected the title "${title.textContent}" to sit on a card, but it has none; the test reads the card's empty text.`,
+		);
+	}
+	return card;
 };
 
 // A widget shows its title only once its data has arrived, and some reads are asked only after others answered.
@@ -137,16 +164,61 @@ describe("PortfolioMetricsView of a unit above the level right above the Teams",
 		localStorage.clear();
 	});
 
-	it("names the unit's own items in its titles and chips, and sizes them by the items one level below", async () => {
-		const held = openTheMetricsTabOfALevel3Unit();
+	it("names the unit's own items in its titles, chips and size percentiles, also when none has a size", async () => {
+		const held = openTheMetricsTab(STRATEGY_LEVEL, "flow-overview");
 		await answerEveryReadAsUsual(held);
 
 		expect(
 			await screen.findByText("Initiatives in Progress"),
 		).toBeInTheDocument();
 		expect(screen.queryByText("Epics in Progress")).not.toBeInTheDocument();
-		expect(screen.getAllByText(/Size \(Epics\)/).length).toBeGreaterThan(0);
-		expect(screen.queryByText(/Initiatives Size/)).not.toBeInTheDocument();
 		expect(screen.queryByText("Portfolio & Features")).not.toBeInTheDocument();
+		expect(screen.queryByText(/Size \(Epics\)/)).not.toBeInTheDocument();
+		const sizePercentiles = cardAround(
+			screen.getByText("Initiatives Size Percentiles"),
+		);
+		expect(sizePercentiles).toHaveTextContent(
+			/No closed Initiatives with a non-zero size were found/,
+		);
+		expect(sizePercentiles).not.toHaveTextContent(/Epics|features/);
+	});
+
+	it("titles its size process behaviour chart and tab with its own items, and says so when none has a size", async () => {
+		const held = openTheMetricsTab(STRATEGY_LEVEL, "predictability");
+		await act(async () =>
+			held.answer({ method: "getFeatureSizePbc" }, noClosedItemWithASize),
+		);
+		await answerEveryReadAsUsual(held);
+
+		expect(
+			within(
+				await screen.findByRole("group", {
+					name: "Process behaviour metric type",
+				}),
+			).getByText("Initiatives Size"),
+		).toBeInTheDocument();
+		const sizeChart = cardAround(
+			screen.getByText("Initiatives Size Process Behaviour Chart"),
+		);
+		expect(sizeChart).toHaveTextContent(
+			/No closed Initiatives with a non-zero size were found/,
+		);
+		expect(sizeChart).not.toHaveTextContent(/Epics|features/);
+		expect(screen.queryByText(/Size \(Epics\)/)).not.toBeInTheDocument();
+	});
+});
+
+describe("PortfolioMetricsView of a unit right above the Teams", () => {
+	afterEach(() => {
+		localStorage.clear();
+	});
+
+	it("titles the size percentiles with its own items", async () => {
+		const held = openTheMetricsTab(PORTFOLIO_LEVEL, "flow-overview");
+		await answerEveryReadAsUsual(held);
+
+		expect(
+			await screen.findByText("Epics Size Percentiles"),
+		).toBeInTheDocument();
 	});
 });
