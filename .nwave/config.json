@@ -4,5 +4,8 @@
     "level": "extended"
   },
   "jev": "unauthorized",
-  "schema-version": 1
+  "schema-version": 1,
+  "lanes": {
+    "trunk": "main"
+  }
 }
