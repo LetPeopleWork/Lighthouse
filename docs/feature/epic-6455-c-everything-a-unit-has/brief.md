@@ -184,7 +184,7 @@ Confirmed
 
 
 ```text
-DL27: rigor of feature C: C2 and C3 thorough (opus crafts, sonnet reviews); C1, C4 and C5 standard (sonnet crafts, haiku reviews).
+DL27 as amended by DL45: C1, C2 and C3 thorough (opus crafts, sonnet reviews); C4 and C5 standard (sonnet crafts, haiku reviews)
 ```
 
 #### Status
@@ -238,14 +238,22 @@ Confirmed
 
 
 ```text
-Rigor of C1: DL27 (12-15) sets C1 standard, DL36 (12-16) calls C1 thorough when it assigns W1, W7 and the Overview count column to it. The root dispatch uses standard; the maintainer confirms which holds.
+DL45: C1 is thorough (opus crafts, sonnet reviews), as DL36 said; this amends DL27.
 ```
 
 #### Status
 
-Open
+Confirmed
 
-Product
+
+```text
+DL46: metrics snapshots that level-3 units recorded before C1 are stored under level 2 and are kept as they are, with no repair migration; from C1 on, snapshots carry the unit's own level.
+```
+
+#### Status
+
+Confirmed
+
 
 ## Journey
 

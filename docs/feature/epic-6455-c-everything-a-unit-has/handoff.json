@@ -2,7 +2,7 @@
 "counters": {
 "C": 1,
 "D": 7,
-"F": 179,
+"F": 182,
 "K": 18,
 "L": 6,
 "N": 2,
@@ -1529,20 +1529,21 @@
 "F178": "Closed set of positions by count; Quint model covers the state space",
 "F179": "C1, C2 and C3 thorough (opus crafts, sonnet reviews); C4 and C5 standard (sonnet crafts, haiku reviews) — DL27 as amended by DL45 (maintainer, 2026-12-18)",
 "F18": "DL14: Portfolio and Team are old code names; whatever a slice touches is renamed to leaf unit or upper unit in its own refactor commit and checked for a two-level assumption; user-facing words stay the Terminology terms.",
+"F180": "DL27 as amended by DL45: C1, C2 and C3 thorough (opus crafts, sonnet reviews); C4 and C5 standard (sonnet crafts, haiku reviews)",
+"F181": "DL45: C1 is thorough (opus crafts, sonnet reviews), as DL36 said; this amends DL27.",
+"F182": "DL46: metrics snapshots that level-3 units recorded before C1 are stored under level 2 and are kept as they are, with no repair migration; from C1 on, snapshots carry the unit's own level.",
 "F19": "DL22: an upper unit's Metrics tab is today's Portfolio Metrics tab with the same widgets and states; on level 3 and up Size counts the items one level below, titled with that level's word.",
 "F2": "Every unit, on any level, has everything a unit has today: metrics, roles, reports and Deliveries, named in its own level's words",
 "F20": "DL23: Access and Reports tabs as today on every upper unit; pickers list units under their level; a role reaches no unit below or above; a page never names a unit the reader cannot open; the admin-team and admin-portfolio summary lists are marked deprecated.",
 "F21": "DL24: a Delivery without a date shows the Cannot-forecast chip with its reasons in the tooltip, in the Deliveries tab too; Deliveries by rule and from the tracker need nothing new, today's screens work on any level.",
 "F22": "DL25: only the top level above the Teams can be removed, and only while it holds no unit.",
 "F23": "DL26: when Premium lapses, level 2 keeps its one free unit; every unit higher up stays readable and deletable but cannot be changed or refreshed; the level stays, is removable when empty, and no level can be added; a frozen unit's date may still move.",
-"F24": "DL27: rigor of feature C: C2 and C3 thorough (opus crafts, sonnet reviews); C1, C4 and C5 standard (sonnet crafts, haiku reviews).",
 "F25": "DL40: the top-bar page named after the level-2 items becomes '{level-2 plural} Ranking', in the organization's words.",
 "F26": "DL41: on the Overview each upper level's table counts its own level's items in its own words; the Teams table keeps the level-2 item word.",
 "F27": "DL42: a unit's Access tab offers the roles 'Viewer' and 'Admin' on every level, the Teams level included, with no unit word in the role name.",
 "F28": "DL43: the Settings → Access switch reads 'Everyone signed in can view everything'.",
 "F29": "DL44: DL26's freeze stands unchanged, plus a notice under Settings → Structure & terms saying why the units above level 2 are frozen.",
 "F3": "A person opens a unit on any level above the Teams and finds today's Metrics tab, with the same widgets and states and its history. On level 3 and up, Size counts the items one level below, titled with that level's word (\"Size (Epics)\"). Every metric, chip and title names the unit's own items in the organization's words (no \"Portfolio & Features\", no level-2 word on a level-3 unit). The top-bar page reads \"{level-2 plural} Ranking\" (for example \"Epics Ranking\") and the search box says \"Search\". On the Overview, each upper level's table counts its own level's items in its own words (\"3 Initiatives\" on Strategies, \"12 Epics\" on Epics); the Teams table keeps the level-2 item word. The size note names the level's own words.\n",
-"F30": "Rigor of C1: DL27 (12-15) sets C1 standard, DL36 (12-16) calls C1 thorough when it assigns W1, W7 and the Overview count column to it. The root dispatch uses standard; the maintainer confirms which holds.",
 "F31": "A person whose organization has a third level opens a unit above the Teams and finds metrics, access, reports and Deliveries as on level 2, each named in that level's own words.",
 "F32": "Not supplied.",
 "F33": "Upper unit's metrics in its own words: a level-3 unit's Metrics tab shows today's widgets with its history, Size counts the items one level below titled with that level's word, every title and chip names its own items, the top bar reads '{level-2 plural} Ranking', the search box says 'Search', and each Overview table counts its own level's items.",
@@ -1667,7 +1668,7 @@
 "status": {
 "kind": "Confirmed"
 },
-"text": "F24"
+"text": "F180"
 },
 {
 "status": {
@@ -1701,10 +1702,15 @@
 },
 {
 "status": {
-"kind": "Open",
-"owner": "Product"
+"kind": "Confirmed"
 },
-"text": "F30"
+"text": "F181"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F182"
 }
 ],
 "journey": [
