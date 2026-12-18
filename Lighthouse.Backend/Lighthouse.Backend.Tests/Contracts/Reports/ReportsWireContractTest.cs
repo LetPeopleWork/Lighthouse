@@ -27,6 +27,8 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
 
         private static readonly string[] OnlyOceanExplorer = ["Ocean Explorer"];
 
+        private static readonly string[] OnlyLightspeed = ["Lightspeed"];
+
         private DateTimeOffset scenarioStartedAt;
 
         protected override WebApplicationFactory<Program> AdjustTheHost(TestWebApplicationFactory<Program> unchanged)
@@ -45,8 +47,8 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
             var createdBody = await created.Content.ReadAsStringAsync();
             using var refused = await Send(Client.AsTeamViewer(team), HttpMethod.Post, ReportsOf(team), request);
             using var listed = await Client.AsTeamViewer(team).GetAsync(ReportsOf(team));
-            var names = JsonElement.Parse(await listed.Content.ReadAsStringAsync()).GetProperty("reports").EnumerateArray()
-                .Select(report => report.GetProperty("name").GetString()).ToList();
+            var listedReports = JsonElement.Parse(await listed.Content.ReadAsStringAsync()).GetProperty("reports").EnumerateArray().ToList();
+            var names = listedReports.Select(report => report.GetProperty("name").GetString()).ToList();
 
             using (Assert.EnterMultipleScope())
             {
@@ -55,6 +57,7 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
                 Assert.That(refused.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden), $"WHAT: a reader's create was answered {(int)refused.StatusCode}. WHY: making a report takes write access on the Team. HOW: guard the POST with write access on the Team named in the route.");
                 Assert.That(listed.StatusCode, Is.EqualTo(HttpStatusCode.OK), "WHAT: the reader could not read the list. WHY: every reader of the Team sees its reports, so the refusal above is about writing. HOW: guard the GET with read access only.");
                 Assert.That(names, Is.EqualTo(new[] { EngagementStart }), "WHAT: the refused create left a report behind, or the made one is missing. WHY: a refused request changes nothing. HOW: refuse before writing.");
+                Assert.That(listedReports.Select(report => report.TryGetProperty("ownerName", out _)), Has.All.False, "WHAT: the Team's own list names the owner. WHY: older clients read this list and it must not gain a member. HOW: write no ownerName when it is not set.");
             }
         }
 
@@ -279,6 +282,37 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
                 Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), $"WHAT: the creation options were answered {(int)response.StatusCode}: {body}. WHY: every signed-in reader may start the bulk wizard. HOW: answer 200.");
                 Assert.That(offered, Is.EqualTo(OnlyOceanExplorer), "WHAT: the options offer an owner the caller cannot read, or miss one it can. WHY: a reader only sees owners it may read. HOW: offer only the owners the caller's read access allows.");
             }
+        }
+
+        // Which owners a caller may read is decided in the route; the list of every report must not show the others.
+        [Test]
+        public async Task The_list_of_every_report_holds_only_the_owners_the_caller_can_read()
+        {
+            var lightspeed = await ATeam();
+            var oceanExplorer = await APortfolio("Ocean Explorer");
+            var apollo = await APortfolio("Apollo");
+            await AReportOf(lightspeed);
+            await AReportOfPortfolio(oceanExplorer);
+            await AReportOfPortfolio(apollo);
+
+            var portfolioReader = await OwnersInTheListOfEveryReport(Client.AsPortfolioViewer(oceanExplorer));
+            var teamReader = await OwnersInTheListOfEveryReport(Client.AsTeamViewer(lightspeed));
+            var noRole = await OwnersInTheListOfEveryReport(Client.AsViewer());
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(portfolioReader, Is.EqualTo(OnlyOceanExplorer), "WHAT: a reader of one Portfolio sees reports of another Portfolio or a Team, or misses its own. WHY: a reader only sees owners it may read. HOW: list only the upper units and Teams the caller's read access allows.");
+                Assert.That(teamReader, Is.EqualTo(OnlyLightspeed), "WHAT: a reader of one Team sees reports of a Portfolio, or misses its own. WHY: a reader only sees owners it may read. HOW: list only the Teams and upper units the caller's read access allows.");
+                Assert.That(noRole, Is.Empty, "WHAT: somebody with no role sees reports. WHY: they may read no owner, and that is an empty list, not a failure. HOW: pass no owner on and answer 200 with no reports.");
+            }
+        }
+
+        private static async Task<List<string?>> OwnersInTheListOfEveryReport(HttpClient caller)
+        {
+            using var response = await caller.GetAsync("/api/latest/reports");
+            var body = await response.Content.ReadAsStringAsync();
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), $"WHAT: the list of every report was answered {(int)response.StatusCode}: {body}. WHY: every signed-in caller may list what it can read. HOW: answer 200.");
+            return [.. JsonElement.Parse(body).GetProperty("reports").EnumerateArray().Select(report => report.GetProperty("ownerName").GetString())];
         }
 
         private static string ReportsOf(int team) => $"/api/latest/teams/{team}/reports";

@@ -271,6 +271,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
             workItems.Save().GetAwaiter().GetResult();
         }
 
+        /// <summary>The owner's settings are changed so that it keeps finished items only for the last <paramref name="days"/> days.</summary>
+        protected void TheOwnerNowKeepsFinishedWorkFor(ReportOwner owner, int days)
+        {
+            using var scope = harness.NewScope();
+            _ = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Database
+                .ExecuteSql($"UPDATE \"Units\" SET \"DoneItemsCutoffDays\" = {days} WHERE \"LevelId\" = {owner.Level} AND \"Id\" = {owner.Id}");
+        }
+
         /// <summary>The Team is deleted, as the Teams page deletes one.</summary>
         protected void DeleteTheTeam(ReportOwner team)
         {
@@ -386,6 +394,15 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
             var options = scope.ServiceProvider.GetRequiredService<IReportQueries>().CreationOptions(readable);
             Assert.That(options.Status, Is.EqualTo(ReportOutcomeStatus.Done), $"The creation options could not be read: {options.Status} {options.Code}");
             return options.Value!;
+        }
+
+        /// <summary>The reports of every owner in <paramref name="readable"/>, in one list; who may read what is the route's rule.</summary>
+        protected ReportsAcrossOwners TheListOfEveryReport(params ReportOwner[] readable)
+        {
+            using var scope = harness.NewScope();
+            var every = scope.ServiceProvider.GetRequiredService<IReportQueries>().ListAcross(readable);
+            Assert.That(every.Status, Is.EqualTo(ReportOutcomeStatus.Done), $"The list of every report could not be read: {every.Status} {every.Code}");
+            return every.Value!;
         }
 
         /// <summary>One report made for each owner in one run, asking <paramref name="writeAccess"/> when the run reaches each.</summary>
