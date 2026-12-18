@@ -156,6 +156,282 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Open the items tab of a unit on level 2, 3 or 10 whose Initiative has items held by one unit the reader may open, among four items in all
+</code></pre>
+
+<pre><code>Overall with its details icon and the item total, plus one row for the unit with a name link to its page and no icon, shown as bars
+</code></pre>
+
+<pre><code>The reader sees Overall and the unit that carries part of the Initiative with how far it is, the same on every level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.unitsBelow.test.tsx</p>
+
+<p>shows Overall and a named link per unit below that the reader may open</p>
+
+<pre><code>The old bare count of items done out of items below, or an icon on the unit row, or a branch on the level number
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Open the items tab of a unit whose Initiative has one unit below holding every one of its items
+</code></pre>
+
+<pre><code>Only that unit is shown, carrying the details icon, and Overall is not shown
+</code></pre>
+
+<pre><code>The reader sees the single unit that carries the Initiative and can open its items
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.unitsBelow.test.tsx</p>
+
+<p>shows only the unit, with the details icon, when it holds every item of the Initiative</p>
+
+<pre><code>Overall is still drawn above the unit, or the unit has no details icon
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Open the items tab of a unit whose Initiative has items held by two units below
+</code></pre>
+
+<pre><code>Overall plus a named link for each unit in the order given, the details icon on Overall only
+</code></pre>
+
+<pre><code>The reader sees each unit carrying the Initiative and opens its page, with one details icon
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.unitsBelow.test.tsx</p>
+
+<p>shows Overall and one row per unit below, with the icon on Overall only, when several hold items</p>
+
+<pre><code>An icon on each unit row, or only the first unit shown
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Open the items tab of a unit whose Initiative has items held only by units the reader may not open
+</code></pre>
+
+<pre><code>Overall with its icon and the full item total, and no unit name or link
+</code></pre>
+
+<pre><code>The reader sees how far the Initiative is without any unit they may not open being named
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.unitsBelow.test.tsx</p>
+
+<p>shows Overall alone with its icon when the reader may open none of the units below</p>
+
+<pre><code>The old bare count of items, or a placeholder unit row
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Click the details icon on Overall of an Initiative held by two units
+</code></pre>
+
+<pre><code>A dialog lists all the Initiative items from both units and asks for the Initiative itself
+</code></pre>
+
+<pre><code>The reader sees every child item of the Initiative, not only one unit&#x27;s
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.unitsBelow.test.tsx</p>
+
+<p>opens all the items of the Initiative from Overall, not only those one unit holds</p>
+
+<pre><code>The dialog lists only the items of one unit
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Read the item list rows of an Initiative whose items are held by two units, one the reader may open
+</code></pre>
+
+<pre><code>One unit row with its id, name, level, done and total; the other unit is named nowhere in the row; the whole item progress is unchanged
+</code></pre>
+
+<pre><code>The reader never receives the name of a unit they may not open, and the Initiative still counts all its items
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListRowsUnitsBelowTest.cs</p>
+
+<p>A_unit_the_reader_may_not_open_gets_no_row_and_no_name_while_its_items_still_count_for_the_whole_item</p>
+
+<pre><code>The closed unit is listed under another field, or its items stop counting in the whole item
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Read the rows of an Initiative whose holders are all closed to the reader
+</code></pre>
+
+<pre><code>No unit is listed and the whole item progress is unchanged
+</code></pre>
+
+<pre><code>The reader sees only the whole item progress
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListRowsUnitsBelowTest.cs</p>
+
+<p>An_item_whose_holders_are_all_closed_to_the_reader_lists_none_and_keeps_its_progress</p>
+
+<pre><code>A row listing a blank unit, or a progress that drops the closed units items
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Read the rows of an Initiative whose holders are all open to the reader
+</code></pre>
+
+<pre><code>Every holder is listed, ordered by name, with its own done and total
+</code></pre>
+
+<pre><code>The reader sees every unit carrying the Initiative and how far each is
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListRowsUnitsBelowTest.cs</p>
+
+<p>An_item_whose_holders_are_all_open_to_the_reader_lists_every_one_by_name</p>
+
+<pre><code>Only the first holder is listed, or the order is by id
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Read the outlook of upper items from many generated forests of directly-below items held by up to four units, with items held by two units, by none, done ones and deeper items
+</code></pre>
+
+<pre><code>Each holder counts exactly the directly-below items listing it and how many are done, never grandchildren, and the item total is the number of directly-below items
+</code></pre>
+
+<pre><code>The reader sees true per-unit counts for every Initiative
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/UpperItemOutlooksUnitsBelowTest.cs</p>
+
+<p>Each_unit_holding_items_directly_below_an_item_counts_its_items_and_how_many_are_done_whatever_lies_deeper</p>
+
+<pre><code>Grandchildren counted, Done ignored, or a holder with no items built
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Read the outlook of an upper item with no item below it
+</code></pre>
+
+<pre><code>No holders
+</code></pre>
+
+<pre><code>The reader sees no unit rows for an Initiative that has no items
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/UpperItemOutlooksUnitsBelowTest.cs</p>
+
+<p>An_item_with_no_item_below_it_has_no_holders</p>
+
+<pre><code>A holder with zero items is built
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h3>S2</h3>
 
 <h5>Covers</h5>

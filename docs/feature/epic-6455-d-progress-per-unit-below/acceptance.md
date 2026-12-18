@@ -2,6 +2,322 @@
 
 ## Slices
 
+### S1
+
+##### Covers
+
+P1
+
+```text
+Open the items tab of a unit on level 2, 3 or 10 whose Initiative has items held by one unit the reader may open, among four items in all
+```
+
+```text
+Overall with its details icon and the item total, plus one row for the unit with a name link to its page and no icon, shown as bars
+```
+
+```text
+The reader sees Overall and the unit that carries part of the Initiative with how far it is, the same on every level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitFeatureList\.unitsBelow\.test\.tsx
+
+shows Overall and a named link per unit below that the reader may open
+
+```text
+The old bare count of items done out of items below, or an icon on the unit row, or a branch on the level number
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+```text
+Open the items tab of a unit whose Initiative has one unit below holding every one of its items
+```
+
+```text
+Only that unit is shown, carrying the details icon, and Overall is not shown
+```
+
+```text
+The reader sees the single unit that carries the Initiative and can open its items
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitFeatureList\.unitsBelow\.test\.tsx
+
+shows only the unit\, with the details icon\, when it holds every item of the Initiative
+
+```text
+Overall is still drawn above the unit, or the unit has no details icon
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Open the items tab of a unit whose Initiative has items held by two units below
+```
+
+```text
+Overall plus a named link for each unit in the order given, the details icon on Overall only
+```
+
+```text
+The reader sees each unit carrying the Initiative and opens its page, with one details icon
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitFeatureList\.unitsBelow\.test\.tsx
+
+shows Overall and one row per unit below\, with the icon on Overall only\, when several hold items
+
+```text
+An icon on each unit row, or only the first unit shown
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Open the items tab of a unit whose Initiative has items held only by units the reader may not open
+```
+
+```text
+Overall with its icon and the full item total, and no unit name or link
+```
+
+```text
+The reader sees how far the Initiative is without any unit they may not open being named
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitFeatureList\.unitsBelow\.test\.tsx
+
+shows Overall alone with its icon when the reader may open none of the units below
+
+```text
+The old bare count of items, or a placeholder unit row
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Click the details icon on Overall of an Initiative held by two units
+```
+
+```text
+A dialog lists all the Initiative items from both units and asks for the Initiative itself
+```
+
+```text
+The reader sees every child item of the Initiative, not only one unit's
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitFeatureList\.unitsBelow\.test\.tsx
+
+opens all the items of the Initiative from Overall\, not only those one unit holds
+
+```text
+The dialog lists only the items of one unit
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Read the item list rows of an Initiative whose items are held by two units, one the reader may open
+```
+
+```text
+One unit row with its id, name, level, done and total; the other unit is named nowhere in the row; the whole item progress is unchanged
+```
+
+```text
+The reader never receives the name of a unit they may not open, and the Initiative still counts all its items
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeatureListRowsUnitsBelowTest\.cs
+
+A\_unit\_the\_reader\_may\_not\_open\_gets\_no\_row\_and\_no\_name\_while\_its\_items\_still\_count\_for\_the\_whole\_item
+
+```text
+The closed unit is listed under another field, or its items stop counting in the whole item
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Read the rows of an Initiative whose holders are all closed to the reader
+```
+
+```text
+No unit is listed and the whole item progress is unchanged
+```
+
+```text
+The reader sees only the whole item progress
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeatureListRowsUnitsBelowTest\.cs
+
+An\_item\_whose\_holders\_are\_all\_closed\_to\_the\_reader\_lists\_none\_and\_keeps\_its\_progress
+
+```text
+A row listing a blank unit, or a progress that drops the closed units items
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Read the rows of an Initiative whose holders are all open to the reader
+```
+
+```text
+Every holder is listed, ordered by name, with its own done and total
+```
+
+```text
+The reader sees every unit carrying the Initiative and how far each is
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeatureListRowsUnitsBelowTest\.cs
+
+An\_item\_whose\_holders\_are\_all\_open\_to\_the\_reader\_lists\_every\_one\_by\_name
+
+```text
+Only the first holder is listed, or the order is by id
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Read the outlook of upper items from many generated forests of directly-below items held by up to four units, with items held by two units, by none, done ones and deeper items
+```
+
+```text
+Each holder counts exactly the directly-below items listing it and how many are done, never grandchildren, and the item total is the number of directly-below items
+```
+
+```text
+The reader sees true per-unit counts for every Initiative
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/UpperItemOutlooksUnitsBelowTest\.cs
+
+Each\_unit\_holding\_items\_directly\_below\_an\_item\_counts\_its\_items\_and\_how\_many\_are\_done\_whatever\_lies\_deeper
+
+```text
+Grandchildren counted, Done ignored, or a holder with no items built
+```
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P1
+
+```text
+Read the outlook of an upper item with no item below it
+```
+
+```text
+No holders
+```
+
+```text
+The reader sees no unit rows for an Initiative that has no items
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/UpperItemOutlooksUnitsBelowTest\.cs
+
+An\_item\_with\_no\_item\_below\_it\_has\_no\_holders
+
+```text
+A holder with zero items is built
+```
+
+###### Obligations
+
+
 ### S2
 
 ##### Covers

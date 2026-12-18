@@ -1,5 +1,181 @@
 {
 "acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F233",
+"L5/F189"
+],
+"still_passes_if": "F239",
+"test": "shows Overall and a named link per unit below that the reader may open",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.unitsBelow.test.tsx"
+},
+"expected": "F237",
+"stimulus": "F236",
+"user_result": "F238"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F232"
+],
+"still_passes_if": "F243",
+"test": "shows only the unit, with the details icon, when it holds every item of the Initiative",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.unitsBelow.test.tsx"
+},
+"expected": "F241",
+"stimulus": "F240",
+"user_result": "F242"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F234"
+],
+"still_passes_if": "F247",
+"test": "shows Overall and one row per unit below, with the icon on Overall only, when several hold items",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.unitsBelow.test.tsx"
+},
+"expected": "F245",
+"stimulus": "F244",
+"user_result": "F246"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F231"
+],
+"still_passes_if": "F251",
+"test": "shows Overall alone with its icon when the reader may open none of the units below",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.unitsBelow.test.tsx"
+},
+"expected": "F249",
+"stimulus": "F248",
+"user_result": "F250"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F255",
+"test": "opens all the items of the Initiative from Overall, not only those one unit holds",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.unitsBelow.test.tsx"
+},
+"expected": "F253",
+"stimulus": "F252",
+"user_result": "F254"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F181"
+],
+"still_passes_if": "F259",
+"test": "A_unit_the_reader_may_not_open_gets_no_row_and_no_name_while_its_items_still_count_for_the_whole_item",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListRowsUnitsBelowTest.cs"
+},
+"expected": "F257",
+"stimulus": "F256",
+"user_result": "F258"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F182"
+],
+"still_passes_if": "F263",
+"test": "An_item_whose_holders_are_all_closed_to_the_reader_lists_none_and_keeps_its_progress",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListRowsUnitsBelowTest.cs"
+},
+"expected": "F261",
+"stimulus": "F260",
+"user_result": "F262"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F183"
+],
+"still_passes_if": "F267",
+"test": "An_item_whose_holders_are_all_open_to_the_reader_lists_every_one_by_name",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListRowsUnitsBelowTest.cs"
+},
+"expected": "F265",
+"stimulus": "F264",
+"user_result": "F266"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2",
+"L2/F174",
+"L2/F175",
+"L2/F176"
+],
+"still_passes_if": "F271",
+"test": "Each_unit_holding_items_directly_below_an_item_counts_its_items_and_how_many_are_done_whatever_lies_deeper",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/UpperItemOutlooksUnitsBelowTest.cs"
+},
+"expected": "F269",
+"stimulus": "F268",
+"user_result": "F270"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F275",
+"test": "An_item_with_no_item_below_it_has_no_holders",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/UpperItemOutlooksUnitsBelowTest.cs"
+},
+"expected": "F273",
+"stimulus": "F272",
+"user_result": "F274"
+}
+],
 "S2": [
 {
 "covers": [
@@ -79,7 +255,7 @@
 "C": 2,
 "D": 10,
 "E": 5,
-"F": 235,
+"F": 275,
 "K": 4,
 "L": 5,
 "P": 4,
@@ -1129,10 +1305,50 @@
 "F233": "one holder with total below item total: Overall plus its row",
 "F234": "two holders: Overall plus two rows, icon on Overall only",
 "F235": "Five closed shapes; examples cover them",
+"F236": "Open the items tab of a unit on level 2, 3 or 10 whose Initiative has items held by one unit the reader may open, among four items in all",
+"F237": "Overall with its details icon and the item total, plus one row for the unit with a name link to its page and no icon, shown as bars",
+"F238": "The reader sees Overall and the unit that carries part of the Initiative with how far it is, the same on every level",
+"F239": "The old bare count of items done out of items below, or an icon on the unit row, or a branch on the level number",
 "F24": "Does not show the word on other surfaces of that unit such as empty-state text or the page heading, and does not compare the level-3 tab with a level-4 tab beyond the three named places.",
+"F240": "Open the items tab of a unit whose Initiative has one unit below holding every one of its items",
+"F241": "Only that unit is shown, carrying the details icon, and Overall is not shown",
+"F242": "The reader sees the single unit that carries the Initiative and can open its items",
+"F243": "Overall is still drawn above the unit, or the unit has no details icon",
+"F244": "Open the items tab of a unit whose Initiative has items held by two units below",
+"F245": "Overall plus a named link for each unit in the order given, the details icon on Overall only",
+"F246": "The reader sees each unit carrying the Initiative and opens its page, with one details icon",
+"F247": "An icon on each unit row, or only the first unit shown",
+"F248": "Open the items tab of a unit whose Initiative has items held only by units the reader may not open",
+"F249": "Overall with its icon and the full item total, and no unit name or link",
 "F25": "For an Initiative of a Strategy whose children are held by a readable and an unreadable Portfolio, Progress shows Overall plus one row for the readable Portfolio, linked to its page with a working details icon; the unreadable Portfolio shows no row and no name, and its children still count in Overall.",
+"F250": "The reader sees how far the Initiative is without any unit they may not open being named",
+"F251": "The old bare count of items, or a placeholder unit row",
+"F252": "Click the details icon on Overall of an Initiative held by two units",
+"F253": "A dialog lists all the Initiative items from both units and asks for the Initiative itself",
+"F254": "The reader sees every child item of the Initiative, not only one unit's",
+"F255": "The dialog lists only the items of one unit",
+"F256": "Read the item list rows of an Initiative whose items are held by two units, one the reader may open",
+"F257": "One unit row with its id, name, level, done and total; the other unit is named nowhere in the row; the whole item progress is unchanged",
+"F258": "The reader never receives the name of a unit they may not open, and the Initiative still counts all its items",
+"F259": "The closed unit is listed under another field, or its items stop counting in the whole item",
 "F26": "Does not show whether the unreadable Portfolio name or its children leak through the dialog, tooltips or the Overall figure beyond the stated count, nor the case where every holder is unreadable.",
+"F260": "Read the rows of an Initiative whose holders are all closed to the reader",
+"F261": "No unit is listed and the whole item progress is unchanged",
+"F262": "The reader sees only the whole item progress",
+"F263": "A row listing a blank unit, or a progress that drops the closed units items",
+"F264": "Read the rows of an Initiative whose holders are all open to the reader",
+"F265": "Every holder is listed, ordered by name, with its own done and total",
+"F266": "The reader sees every unit carrying the Initiative and how far each is",
+"F267": "Only the first holder is listed, or the order is by id",
+"F268": "Read the outlook of upper items from many generated forests of directly-below items held by up to four units, with items held by two units, by none, done ones and deeper items",
+"F269": "Each holder counts exactly the directly-below items listing it and how many are done, never grandchildren, and the item total is the number of directly-below items",
 "F27": "On a level-3 unit whose items word is a custom term, the items tab, its search placeholder and its name column show that custom term, as the same tab does on every other level.",
+"F270": "The reader sees true per-unit counts for every Initiative",
+"F271": "Grandchildren counted, Done ignored, or a holder with no items built",
+"F272": "Read the outlook of an upper item with no item below it",
+"F273": "No holders",
+"F274": "The reader sees no unit rows for an Initiative that has no items",
+"F275": "A holder with zero items is built",
 "F28": "Does not show the custom term on other surfaces of the unit, nor the default-term case, which P2 covers only for the stock word.",
 "F29": "Owner chain (OO): ItemsHeldByUnit (new value object in the Forecasting contract) counts, per unit holding any item directly below an upper item, how many of those items it holds and how many are done; UpperItemOutlooks produces it; UpperItemFacts carries it; FeatureListRowDto and FeatureDto drop holders the reader may not open (as Projects already does) and emit UnitBelowProgressDto; the frontend Feature model owns turning either shape into progress holders and an overall; FeatureProgressIndicator only renders them. No decision about one holder lives in an application service or in the component.",
 "F3": "A reader on a unit's item at level 3 or up sees its Progress per unit one level below that holds the item's children, in the same component and look as level 2's Teams: each name links to that unit's page, and the details icon opens the dialog of the item's children in that unit. One holder shows Overall only; several holders show Overall plus one row each.",
