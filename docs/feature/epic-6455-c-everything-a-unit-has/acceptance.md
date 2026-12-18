@@ -650,6 +650,205 @@ Other help text on the page keeping the old unit words; only the On line is chec
 
 None.
 
+##### Covers
+
+P2
+
+```text
+An installation upgraded from the release before holds a Portfolio Admin role on an Initiative and a Viewer role on a Program; the person reads her access and the Initiative's member list.
+```
+
+```text
+The Program role is stored on level 3 and the Initiative role on level 2; the person can change the Initiative, her summary lists exactly the Initiative as an administered unit, and the member list shows her as Admin (UnitAdmin).
+```
+
+```text
+After an upgrade every role stays on the unit it was given on, and an old admin role shows as Admin.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/RolesAndReportsOnAnyLevelTest\.cs
+
+Roles\_stored\_before\_the\_upgrade\_name\_their\_unit\_on\_its\_own\_level\_and\_an\_old\_admin\_role\_reads\_as\_Admin
+
+```text
+A migration that writes level 3 to every Portfolio row whatever its unit's level would fail the Initiative row; a member list that answers UnitAdmin only for new rows would fail the stored row.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+On a three-level organization, Ines is given Admin on the Program Digital through the member port, once asked as UnitAdmin and once as an older client's Portfolio Admin.
+```
+
+```text
+The request succeeds; exactly one row is stored, on level 3 for Digital, with the old Portfolio Admin value; Digital's member list shows Ines as UnitAdmin; she can change Digital and nothing on the Team, the Initiatives or the other Program.
+```
+
+```text
+Admin on a unit of any level is accepted, kept on that unit, and shown as Admin, also for older clients.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/RolesAndReportsOnAnyLevelTest\.cs
+
+Portfolio Admin asked by an older client on a Program is stored and listed as Admin on the Programs\' level
+
+```text
+Storing UnitAdmin itself instead of the old Portfolio Admin value would fail the stored-row check, which keeps the release before able to read the row.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+The System Admin Alex issues an API key limited to Admin of the Program Digital, its scope naming level 3 and Digital's number, and the key's access is asked on every unit.
+```
+
+```text
+The key can change Digital and does nothing on the Team, the two Initiatives or the other Program; its scope row is stored once on level 3 for Digital.
+```
+
+```text
+A key limited to a unit on any level reaches that unit and nothing else, even when its owner can do everything.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/RolesAndReportsOnAnyLevelTest\.cs
+
+An\_API\_key\_limited\_to\_a\_Program\_changes\_that\_Program\_and\_nothing\_below\_or\_beside\_it
+
+```text
+A key row stored with level 2 but still matched by number alone would pass the reach and fail the stored-row check.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+On the Teams' and an upper unit's Access tab an admin gives a member Admin and adds a group rule; in the API-key dialog a scope row picks Program by its level word, Write access and the unit Digital, and other rows pick Squad and Initiative.
+```
+
+```text
+The member is sent as UnitAdmin; the group rule is sent as UnitAdmin with the tab's level (1 or 2); the key scopes are sent with level 1, 2 or 3 beside the unit number, write access as UnitAdmin and the old scope kind filled by leaf or upper unit.
+```
+
+```text
+The screens offer Admin and Viewer on every level and name each unit with its level when they save.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/ApiKeys\/F\_FE\_1\_CreateApiKeyDialogScope\.test\.tsx
+
+FE\-1\.3 two scope rows send a scope array of length two with correct wire values
+
+```text
+A picker that sends the level of the first upper level for every upper unit would pass the Initiative row and fail the Program row.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Each stored role scope (the organisation, all units, a Team, a unit on level 2, a unit on level 3) is read from its stored kind, level and number and written back; a System row with a number and unit rows without level or number are read.
+```
+
+```text
+Each well-formed scope writes back the same kind, level and number and reads equal to itself; a level-3 unit is written with level 3, not 2; the malformed rows read as unreadable.
+```
+
+```text
+A role always stays on the unit it was given on, and a damaged role row grants nothing.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/Authorization\/PermissionScopeTest\.cs
+
+A\_stored\_row\_that\_names\_no\_scope\_reads\_as\_unreadable
+
+```text
+A reader that treats a numbered System row as unreadable but a Portfolio row without level as level 2 would pass the System case and fail the unit-without-level case.
+```
+
+###### Obligations
+
+
+
+
+
+
+
+##### Covers
+
+P2
+
+```text
+Admin and Viewer are written on a Team, a level-2 unit and a level-3 unit and read back; stored Team Admin and Portfolio Admin rows are read on a unit, on all units and on the organisation.
+```
+
+```text
+Admin is written as Team Admin on a Team and Portfolio Admin on an upper unit and reads back as Admin (UnitAdmin); Viewer stays Viewer; a stored admin role on a unit reads as Admin, and on all units or the organisation reads as itself.
+```
+
+```text
+Admin and Viewer look the same on every level, and an older release still reads the roles after a rollback.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/Authorization\/StoredRoleTest\.cs
+
+A\_stored\_admin\_role\_reads\_as\_Admin\_only\_on\_a\_unit
+
+```text
+A reader that turns Portfolio Admin into Admin on every scope would pass the unit cases and fail the all-units case.
+```
+
+###### Obligations
+
+
+
+
+
+
 ## Expectations
 
 ### Rows

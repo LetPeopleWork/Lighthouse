@@ -724,6 +724,181 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An installation upgraded from the release before holds a Portfolio Admin role on an Initiative and a Viewer role on a Program; the person reads her access and the Initiative&#x27;s member list.
+</code></pre>
+
+<pre><code>The Program role is stored on level 3 and the Initiative role on level 2; the person can change the Initiative, her summary lists exactly the Initiative as an administered unit, and the member list shows her as Admin (UnitAdmin).
+</code></pre>
+
+<pre><code>After an upgrade every role stays on the unit it was given on, and an old admin role shows as Admin.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RolesAndReportsOnAnyLevelTest.cs</p>
+
+<p>Roles_stored_before_the_upgrade_name_their_unit_on_its_own_level_and_an_old_admin_role_reads_as_Admin</p>
+
+<pre><code>A migration that writes level 3 to every Portfolio row whatever its unit&#x27;s level would fail the Initiative row; a member list that answers UnitAdmin only for new rows would fail the stored row.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>On a three-level organization, Ines is given Admin on the Program Digital through the member port, once asked as UnitAdmin and once as an older client&#x27;s Portfolio Admin.
+</code></pre>
+
+<pre><code>The request succeeds; exactly one row is stored, on level 3 for Digital, with the old Portfolio Admin value; Digital&#x27;s member list shows Ines as UnitAdmin; she can change Digital and nothing on the Team, the Initiatives or the other Program.
+</code></pre>
+
+<pre><code>Admin on a unit of any level is accepted, kept on that unit, and shown as Admin, also for older clients.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RolesAndReportsOnAnyLevelTest.cs</p>
+
+<p>Portfolio Admin asked by an older client on a Program is stored and listed as Admin on the Programs&#x27; level</p>
+
+<pre><code>Storing UnitAdmin itself instead of the old Portfolio Admin value would fail the stored-row check, which keeps the release before able to read the row.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The System Admin Alex issues an API key limited to Admin of the Program Digital, its scope naming level 3 and Digital&#x27;s number, and the key&#x27;s access is asked on every unit.
+</code></pre>
+
+<pre><code>The key can change Digital and does nothing on the Team, the two Initiatives or the other Program; its scope row is stored once on level 3 for Digital.
+</code></pre>
+
+<pre><code>A key limited to a unit on any level reaches that unit and nothing else, even when its owner can do everything.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RolesAndReportsOnAnyLevelTest.cs</p>
+
+<p>An_API_key_limited_to_a_Program_changes_that_Program_and_nothing_below_or_beside_it</p>
+
+<pre><code>A key row stored with level 2 but still matched by number alone would pass the reach and fail the stored-row check.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>On the Teams&#x27; and an upper unit&#x27;s Access tab an admin gives a member Admin and adds a group rule; in the API-key dialog a scope row picks Program by its level word, Write access and the unit Digital, and other rows pick Squad and Initiative.
+</code></pre>
+
+<pre><code>The member is sent as UnitAdmin; the group rule is sent as UnitAdmin with the tab&#x27;s level (1 or 2); the key scopes are sent with level 1, 2 or 3 beside the unit number, write access as UnitAdmin and the old scope kind filled by leaf or upper unit.
+</code></pre>
+
+<pre><code>The screens offer Admin and Viewer on every level and name each unit with its level when they save.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/ApiKeys/F_FE_1_CreateApiKeyDialogScope.test.tsx</p>
+
+<p>FE-1.3 two scope rows send a scope array of length two with correct wire values</p>
+
+<pre><code>A picker that sends the level of the first upper level for every upper unit would pass the Initiative row and fail the Program row.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Each stored role scope (the organisation, all units, a Team, a unit on level 2, a unit on level 3) is read from its stored kind, level and number and written back; a System row with a number and unit rows without level or number are read.
+</code></pre>
+
+<pre><code>Each well-formed scope writes back the same kind, level and number and reads equal to itself; a level-3 unit is written with level 3, not 2; the malformed rows read as unreadable.
+</code></pre>
+
+<pre><code>A role always stays on the unit it was given on, and a damaged role row grants nothing.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Authorization/PermissionScopeTest.cs</p>
+
+<p>A_stored_row_that_names_no_scope_reads_as_unreadable</p>
+
+<pre><code>A reader that treats a numbered System row as unreadable but a Portfolio row without level as level 2 would pass the System case and fail the unit-without-level case.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Admin and Viewer are written on a Team, a level-2 unit and a level-3 unit and read back; stored Team Admin and Portfolio Admin rows are read on a unit, on all units and on the organisation.
+</code></pre>
+
+<pre><code>Admin is written as Team Admin on a Team and Portfolio Admin on an upper unit and reads back as Admin (UnitAdmin); Viewer stays Viewer; a stored admin role on a unit reads as Admin, and on all units or the organisation reads as itself.
+</code></pre>
+
+<pre><code>Admin and Viewer look the same on every level, and an older release still reads the roles after a rollback.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Authorization/StoredRoleTest.cs</p>
+
+<p>A_stored_admin_role_reads_as_Admin_only_on_a_unit</p>
+
+<pre><code>A reader that turns Portfolio Admin into Admin on every scope would pass the unit cases and fail the all-units case.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
