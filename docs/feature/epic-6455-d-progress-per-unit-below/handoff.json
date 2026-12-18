@@ -26,15 +26,15 @@
 "disposition": {
 "kind": "Tested",
 "obligations": [
-"L5/F232"
+"L5/F279"
 ],
-"still_passes_if": "F243",
+"still_passes_if": "F284",
 "test": "shows only the unit, with the details icon, when it holds every item of the Initiative",
 "test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.unitsBelow.test.tsx"
 },
-"expected": "F241",
+"expected": "F282",
 "stimulus": "F240",
-"user_result": "F242"
+"user_result": "F283"
 },
 {
 "covers": [
@@ -174,6 +174,40 @@
 "expected": "F273",
 "stimulus": "F272",
 "user_result": "F274"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F181"
+],
+"still_passes_if": "F288",
+"test": "The_other_reads_of_an_item_also_leave_out_a_unit_the_reader_may_not_open_and_keep_its_items_in_the_progress",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListRowsUnitsBelowTest.cs"
+},
+"expected": "F286",
+"stimulus": "F285",
+"user_result": "F287"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F280"
+],
+"still_passes_if": "F292",
+"test": "shows Overall alone when the only unit below holds no work",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.unitsBelow.test.tsx"
+},
+"expected": "F290",
+"stimulus": "F289",
+"user_result": "F291"
 }
 ],
 "S2": [
@@ -255,7 +289,7 @@
 "C": 2,
 "D": 10,
 "E": 5,
-"F": 281,
+"F": 292,
 "K": 4,
 "L": 5,
 "P": 4,
@@ -1307,9 +1341,6 @@
 "F239": "The old bare count of items done out of items below, or an icon on the unit row, or a branch on the level number",
 "F24": "Does not show the word on other surfaces of that unit such as empty-state text or the page heading, and does not compare the level-3 tab with a level-4 tab beyond the three named places.",
 "F240": "Open the items tab of a unit whose Initiative has one unit below holding every one of its items",
-"F241": "Only that unit is shown, carrying the details icon, and Overall is not shown",
-"F242": "The reader sees the single unit that carries the Initiative and can open its items",
-"F243": "Overall is still drawn above the unit, or the unit has no details icon",
 "F244": "Open the items tab of a unit whose Initiative has items held by two units below",
 "F245": "Overall plus a named link for each unit in the order given, the details icon on Overall only",
 "F246": "The reader sees each unit carrying the Initiative and opens its page, with one details icon",
@@ -1352,7 +1383,18 @@
 "F28": "Does not show the custom term on other surfaces of the unit, nor the default-term case, which P2 covers only for the stock word.",
 "F280": "one holder without work: Overall only",
 "F281": "Six closed shapes; examples cover them",
+"F282": "Only that unit is shown as a name link, carrying the details icon, and Overall is not shown",
+"F283": "The reader sees the single unit that carries the Initiative and can open its page and its items",
+"F284": "Overall is still drawn above the unit, the unit has no details icon, or its name is not a link",
+"F285": "Read an Initiative in full, outside the item list, whose items are held by two units, one the reader may open",
+"F286": "Only the open unit is listed in unitsBelow, the closed unit is named in no field, and the whole item progress still counts all its items",
+"F287": "The reader never receives the name of a unit they may not open from any read of an item",
+"F288": "The full item read lists every holder without the readable filter",
+"F289": "Open the items tab of a unit whose Initiative has one unit below that holds no work",
 "F29": "Owner chain (OO): ItemsHeldByUnit (new value object in the Forecasting contract) counts, per unit holding any item directly below an upper item, how many of those items it holds and how many are done; UpperItemOutlooks produces it; UpperItemFacts carries it; FeatureListRowDto and FeatureDto drop holders the reader may not open (as Projects already does) and emit UnitBelowProgressDto; the frontend Feature model owns turning either shape into progress holders and an overall; FeatureProgressIndicator only renders them. No decision about one holder lives in an application service or in the component.",
+"F290": "Overall alone with its details icon and the item total, and no row for that unit",
+"F291": "The reader sees how far the Initiative is without an empty unit row",
+"F292": "A row or a replacing bar for the unit with no work",
 "F3": "A reader on a unit's item at level 3 or up sees its Progress per unit one level below that holds the item's children, in the same component and look as level 2's Teams: each name links to that unit's page, and the details icon opens the dialog of the item's children in that unit. One holder shows Overall only; several holders show Overall plus one row each.",
 "F31": "Overall for an upper item stays the distinct directly-below children (ProgressDone and ProgressTotal as today). A child held by several units counts once in Overall and once in each holder row, so holder totals can sum to more than Overall. Children held by a unit the reader may not open count in Overall only.",
 "F32": "Cross-layer algebra. Domain (Forecasting): state = tree of items with held-by sets; operation = group directly-below children by holding unit; observation = (unit id, name, level, done, total) per holder plus overall done and total. Application (API DTO): operation = drop holders outside the readable upper-unit set; observation = UnitsBelow list, absent holder never named. Adapter (HTTP JSON and zod): unitsBelow missing parses to empty. UI: Feature turns either shape into holders and overall; the component draws them. Infrastructure: no new storage, endpoint, query or recovery path; the children and their holders are already loaded by FeatureWorkReader.ChildrenOf with UpperUnits included.",

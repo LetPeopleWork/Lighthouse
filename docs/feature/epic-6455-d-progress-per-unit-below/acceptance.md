@@ -45,11 +45,11 @@ Open the items tab of a unit whose Initiative has one unit below holding every o
 ```
 
 ```text
-Only that unit is shown, carrying the details icon, and Overall is not shown
+Only that unit is shown as a name link, carrying the details icon, and Overall is not shown
 ```
 
 ```text
-The reader sees the single unit that carries the Initiative and can open its items
+The reader sees the single unit that carries the Initiative and can open its page and its items
 ```
 
 ##### Disposition
@@ -61,7 +61,7 @@ Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitFeatureList\.unitsBelo
 shows only the unit\, with the details icon\, when it holds every item of the Initiative
 
 ```text
-Overall is still drawn above the unit, or the unit has no details icon
+Overall is still drawn above the unit, the unit has no details icon, or its name is not a link
 ```
 
 ###### Obligations
@@ -313,6 +313,68 @@ An\_item\_with\_no\_item\_below\_it\_has\_no\_holders
 
 ```text
 A holder with zero items is built
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Read an Initiative in full, outside the item list, whose items are held by two units, one the reader may open
+```
+
+```text
+Only the open unit is listed in unitsBelow, the closed unit is named in no field, and the whole item progress still counts all its items
+```
+
+```text
+The reader never receives the name of a unit they may not open from any read of an item
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeatureListRowsUnitsBelowTest\.cs
+
+The\_other\_reads\_of\_an\_item\_also\_leave\_out\_a\_unit\_the\_reader\_may\_not\_open\_and\_keep\_its\_items\_in\_the\_progress
+
+```text
+The full item read lists every holder without the readable filter
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Open the items tab of a unit whose Initiative has one unit below that holds no work
+```
+
+```text
+Overall alone with its details icon and the item total, and no row for that unit
+```
+
+```text
+The reader sees how far the Initiative is without an empty unit row
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitFeatureList\.unitsBelow\.test\.tsx
+
+shows Overall alone when the only unit below holds no work
+
+```text
+A row or a replacing bar for the unit with no work
 ```
 
 ###### Obligations

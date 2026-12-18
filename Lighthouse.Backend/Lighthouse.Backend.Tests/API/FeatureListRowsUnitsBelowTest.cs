@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
@@ -87,6 +88,23 @@ namespace Lighthouse.Backend.Tests.API
             Assert.That(UnitsBelowOf(row).Select(unit => (unit.Id, unit.Done, unit.Total)), Is.EqualTo(new[] { (Contoso, 0, 1), (Northwind, 1, 2) }));
         }
 
+        [Test]
+        public async Task The_other_reads_of_an_item_also_leave_out_a_unit_the_reader_may_not_open_and_keep_its_items_in_the_progress()
+        {
+            var facts = (await UpperItemFacts.OfTheUpperItemsAmong([initiative], TheOutlookReader(), null, CancellationToken.None))[initiative.Id];
+
+            var item = new Lighthouse.Backend.API.DTO.FeatureDto(initiative, AForecast(1), new FakeLighthouseClock(Now), [], false, null, UnitNames.None, new HashSet<int> { TheInitiativeUnit, Northwind }, upperItem: facts);
+
+            var wire = JsonSerializer.SerializeToElement(item, Web);
+            Assert.That(wire.TryGetProperty("unitsBelow", out var unitsBelow), Is.True, "An item read in full must carry unitsBelow like a row of the list.");
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(unitsBelow.EnumerateArray().Select(unit => unit.GetProperty("id").GetInt32()), Is.EqualTo(new[] { Northwind }));
+                Assert.That((item.ProgressDone, item.ProgressTotal), Is.EqualTo((1, 3)));
+                Assert.That(wire.GetRawText(), Does.Not.Contain("Contoso"), "The name of a unit the reader may not open must not reach the reader in any field.");
+            }
+        }
+
         private static Feature HeldBy(Feature item, Portfolio unit)
         {
             item.UpperUnits.Add(unit);
@@ -94,7 +112,7 @@ namespace Lighthouse.Backend.Tests.API
             return item;
         }
 
-        private async Task<Lighthouse.Backend.API.DTO.FeatureListRowDto> TheRowOf(Feature item, HashSet<int> readable)
+        private UpperItemOutlooks TheOutlookReader()
         {
             var work = new Mock<IFeatureWorkReader>();
             work.Setup(w => w.FeaturesWithTheirWork(It.IsAny<IReadOnlyCollection<int>>()))
@@ -106,10 +124,16 @@ namespace Lighthouse.Backend.Tests.API
             var forecasts = new Mock<IItemForecastReader>();
             forecasts.Setup(r => r.ForecastsOf(It.IsAny<IReadOnlyCollection<int>>(), ForecastParts.Completion))
                 .ReturnsAsync((IReadOnlyCollection<int> ids, ForecastParts _) => (IReadOnlyDictionary<int, ItemForecast>)ids.ToDictionary(id => id, id => AForecast(id)));
+
+            return new UpperItemOutlooks(work.Object, forecasts.Object);
+        }
+
+        private async Task<Lighthouse.Backend.API.DTO.FeatureListRowDto> TheRowOf(Feature item, HashSet<int> readable)
+        {
             var blackouts = new Mock<IBlackoutPeriodService>();
             blackouts.Setup(service => service.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns([]);
 
-            var rows = new FeatureListRows(blackouts.Object, Mock.Of<IBlockedItemService>(), new FakeLighthouseClock(Now), new ForecastsArrangedForTheFeatures(item), UnitsOfTheTeams.Of([]), new UpperItemOutlooks(work.Object, forecasts.Object));
+            var rows = new FeatureListRows(blackouts.Object, Mock.Of<IBlockedItemService>(), new FakeLighthouseClock(Now), new ForecastsArrangedForTheFeatures(item), UnitsOfTheTeams.Of([]), TheOutlookReader());
             var read = new FeatureListRead(
                 [item],
                 readable,

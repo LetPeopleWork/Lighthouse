@@ -101,11 +101,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 if (!units.TryGetValue(unitId, out var unit))
                 {
                     unit = new Portfolio { Id = unitId, Name = $"Unit {unitId}" };
-                    if (unitId / 100 != 2)
-                    {
-                        unit.PlaceOnUpperLevel(LevelId.FromNumber(unitId / 100));
-                    }
-
+                    unit.PlaceOnUpperLevel(LevelId.FromNumber(unitId / 100));
                     units[unitId] = unit;
                 }
 

@@ -44,7 +44,7 @@ const Contoso: UnitBelow = {
 const Northwind: UnitBelow = {
 	id: 9,
 	name: "Northwind",
-	level: 2,
+	level: 3,
 	done: 0,
 	total: 3,
 };
@@ -140,6 +140,10 @@ describe("The progress of an item above the Teams, unit by unit", () => {
 			within(progress).getByRole("button", { name: "Contoso" }),
 			"A single unit holding every item replaces Overall and carries the details icon.",
 		).toBeInTheDocument();
+		expect(
+			within(progress).getByRole("link", { name: "Contoso" }),
+			"The unit that replaces Overall is still named as a link to its page.",
+		).toHaveAttribute("href", "/levels/2/units/7");
 		expect(within(progress).queryByText("Overall Progress")).toBeNull();
 	});
 
@@ -156,7 +160,7 @@ describe("The progress of an item above the Teams, unit by unit", () => {
 		).toEqual(["Contoso", "Northwind"]);
 		expect(within(progress).getAllByRole("link")[1]).toHaveAttribute(
 			"href",
-			"/levels/2/units/9",
+			"/levels/3/units/9",
 		);
 		expect(
 			within(progress)
@@ -177,6 +181,21 @@ describe("The progress of an item above the Teams, unit by unit", () => {
 			within(progress).queryAllByRole("link"),
 			"No unit is named when none may be opened.",
 		).toHaveLength(0);
+	});
+
+	it("shows Overall alone when the only unit below holds no work", async () => {
+		const { progress } = await showTheItemsOf(
+			searchInitiative([{ ...Contoso, done: 0, total: 0 }]),
+		);
+
+		expect(
+			within(progress).getByRole("button", { name: "Overall Progress" }),
+		).toBeInTheDocument();
+		expect(within(progress).getByText("25% (1/4)")).toBeInTheDocument();
+		expect(
+			within(progress).queryByRole("link", { name: "Contoso" }),
+			"A unit with no work gets no row of its own.",
+		).not.toBeInTheDocument();
 	});
 
 	it("opens all the items of the Initiative from Overall, not only those one unit holds", async () => {

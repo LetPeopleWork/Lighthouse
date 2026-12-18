@@ -193,10 +193,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Open the items tab of a unit whose Initiative has one unit below holding every one of its items
 </code></pre>
 
-<pre><code>Only that unit is shown, carrying the details icon, and Overall is not shown
+<pre><code>Only that unit is shown as a name link, carrying the details icon, and Overall is not shown
 </code></pre>
 
-<pre><code>The reader sees the single unit that carries the Initiative and can open its items
+<pre><code>The reader sees the single unit that carries the Initiative and can open its page and its items
 </code></pre>
 
 <h5>Disposition</h5>
@@ -207,7 +207,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>shows only the unit, with the details icon, when it holds every item of the Initiative</p>
 
-<pre><code>Overall is still drawn above the unit, or the unit has no details icon
+<pre><code>Overall is still drawn above the unit, the unit has no details icon, or its name is not a link
 </code></pre>
 
 <h6>Obligations</h6>
@@ -427,6 +427,60 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>An_item_with_no_item_below_it_has_no_holders</p>
 
 <pre><code>A holder with zero items is built
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Read an Initiative in full, outside the item list, whose items are held by two units, one the reader may open
+</code></pre>
+
+<pre><code>Only the open unit is listed in unitsBelow, the closed unit is named in no field, and the whole item progress still counts all its items
+</code></pre>
+
+<pre><code>The reader never receives the name of a unit they may not open from any read of an item
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListRowsUnitsBelowTest.cs</p>
+
+<p>The_other_reads_of_an_item_also_leave_out_a_unit_the_reader_may_not_open_and_keep_its_items_in_the_progress</p>
+
+<pre><code>The full item read lists every holder without the readable filter
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Open the items tab of a unit whose Initiative has one unit below that holds no work
+</code></pre>
+
+<pre><code>Overall alone with its details icon and the item total, and no row for that unit
+</code></pre>
+
+<pre><code>The reader sees how far the Initiative is without an empty unit row
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.unitsBelow.test.tsx</p>
+
+<p>shows Overall alone when the only unit below holds no work</p>
+
+<pre><code>A row or a replacing bar for the unit with no work
 </code></pre>
 
 <h6>Obligations</h6>
