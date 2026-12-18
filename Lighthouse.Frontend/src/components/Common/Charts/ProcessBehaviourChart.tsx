@@ -167,6 +167,8 @@ interface ProcessBehaviourChartProps {
 	type: ProcessBehaviourChartType;
 	filterToggle?: React.ReactNode;
 	ownerKind: WorkItemsDialogOwnerKind;
+	/** Said instead of the service's own reason when the range holds nothing to chart, in the words of the chart's items. */
+	noDataText?: string;
 }
 
 const ProcessBehaviourChart: React.FC<ProcessBehaviourChartProps> = ({
@@ -176,6 +178,7 @@ const ProcessBehaviourChart: React.FC<ProcessBehaviourChartProps> = ({
 	type,
 	filterToggle,
 	ownerKind,
+	noDataText,
 }) => {
 	const theme = useTheme();
 
@@ -311,7 +314,9 @@ const ProcessBehaviourChart: React.FC<ProcessBehaviourChartProps> = ({
 				<CardContent>
 					<Typography variant="h6">{`${title} Process Behaviour Chart`}</Typography>
 					<Typography variant="body2" color="text.secondary">
-						{data.statusReason}
+						{data.status === "InsufficientData" && noDataText !== undefined
+							? noDataText
+							: data.statusReason}
 					</Typography>
 				</CardContent>
 			</Card>
@@ -324,7 +329,7 @@ const ProcessBehaviourChart: React.FC<ProcessBehaviourChartProps> = ({
 				<CardContent>
 					<Typography variant="h6">{`${title} Process Behaviour Chart`}</Typography>
 					<Typography variant="body2" color="text.secondary">
-						No data available
+						{noDataText ?? "No data available"}
 					</Typography>
 				</CardContent>
 			</Card>

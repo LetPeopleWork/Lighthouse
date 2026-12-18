@@ -80,12 +80,14 @@ function buildPbcNode(
 	workItemLookup: Map<number, IWorkItem>,
 	ownerKind: WorkItemsDialogOwnerKind,
 	filterToggle?: ReactNode,
+	noDataText?: string,
 ): ReactNode | null {
 	if (!data) return null;
 	return (
 		<ProcessBehaviourChart
 			data={data}
 			title={titleSuffix}
+			noDataText={noDataText}
 			workItemLookup={workItemLookup}
 			type={type}
 			filterToggle={filterToggle}
@@ -107,8 +109,10 @@ type PbcNodesCtx = {
 	workItemAgeTerm: string;
 	workInProgressTerm: string;
 	featureTerm: string;
-	/** The title of the size of the unit's items, "Epics Size" or "Size (Epics)". */
+	/** The title of the size of the unit's items, "Epics Size". */
 	sizeTitle: string;
+	/** What the size charts say when none of the unit's closed items has a size. */
+	noneSizedText: string;
 	getTerm: (key: string) => string;
 	isPremium: boolean;
 	hasForecastFilter: boolean;
@@ -162,6 +166,7 @@ function buildPbcNodes(ctx: PbcNodesCtx): Record<string, ReactNode | null> {
 			titleSuffix: ctx.sizeTitle,
 			type: ProcessBehaviourChartType.FeatureSize,
 			filterToggle: undefined,
+			noDataText: ctx.noneSizedText,
 		},
 		{
 			id: "arrivalsPbc",
@@ -181,6 +186,7 @@ function buildPbcNodes(ctx: PbcNodesCtx): Record<string, ReactNode | null> {
 			ctx.workItemLookup,
 			ctx.ownerType,
 			config.filterToggle,
+			"noDataText" in config ? config.noDataText : undefined,
 		);
 	}
 	return result;
@@ -239,6 +245,7 @@ export function buildWidgetNodes(ctx: {
 	featureWip: number | undefined;
 	featureTerm: string;
 	sizeTitle: string;
+	noneSizedText: string;
 	featuresTerm: string;
 	predictabilityData: IForecastPredictabilityScore | null;
 	percentileValues: IPercentileValue[];

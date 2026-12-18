@@ -1694,7 +1694,7 @@ describe("Feature Size Percentiles on a Team's Flow Overview", () => {
 
 		expect(
 			within(frameOf("featureSizePercentiles")).getByText(
-				/^No data available$/,
+				/^No closed Features with a non-zero size were found in the selected date range\.$/,
 			),
 		).toBeInTheDocument();
 	});

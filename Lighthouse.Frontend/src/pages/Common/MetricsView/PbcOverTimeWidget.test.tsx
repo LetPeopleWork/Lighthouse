@@ -451,7 +451,7 @@ describe("PbcOverTimeWidget", () => {
 			"Arrivals",
 		);
 		expect(screen.getByTestId("pbc-metric-featuresize")).toHaveTextContent(
-			"Feature Size",
+			"Features Size",
 		);
 	});
 

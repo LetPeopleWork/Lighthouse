@@ -23,7 +23,7 @@ import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { useTerminology } from "../../../services/TerminologyContext";
-import { useSizeTitle } from "./ItemSizeWord";
+import { useSizeWords } from "./ItemSizeWord";
 import { OVER_TIME_EMPTY_COPY } from "./overTimeEmptyState";
 import { usePbcOverTime } from "./usePbcOverTime";
 import { useReportWidgetStatus } from "./widgetStatus";
@@ -98,25 +98,21 @@ export function processBehaviorMetricTestId(
  */
 const METRIC_TYPE_LABELS: Record<
 	ProcessBehaviorMetricType,
-	(
-		getTerm: (key: string) => string,
-		sizeTitle: (itemsTerm: string) => string,
-	) => string
+	(getTerm: (key: string) => string, sizeTitle: string) => string
 > = {
 	Throughput: (getTerm) => getTerm(TERMINOLOGY_KEYS.THROUGHPUT),
 	WorkItemAge: (getTerm) => getTerm(TERMINOLOGY_KEYS.WORK_ITEM_AGE),
 	Wip: (getTerm) => getTerm(TERMINOLOGY_KEYS.WORK_IN_PROGRESS),
 	CycleTime: (getTerm) => getTerm(TERMINOLOGY_KEYS.CYCLE_TIME),
 	Arrivals: () => "Arrivals",
-	FeatureSize: (getTerm, sizeTitle) =>
-		sizeTitle(getTerm(TERMINOLOGY_KEYS.FEATURE)),
+	FeatureSize: (_getTerm, sizeTitle) => sizeTitle,
 };
 
 /** Toggle-row copy for one metric family — one tooltip shape, never six. */
 function describeMetricType(
 	metricType: ProcessBehaviorMetricType,
 	getTerm: (key: string) => string,
-	sizeTitle: (itemsTerm: string) => string,
+	sizeTitle: string,
 ): {
 	metricType: ProcessBehaviorMetricType;
 	label: string;
@@ -149,7 +145,7 @@ const PbcOverTimeWidget: React.FC<PbcOverTimeWidgetProps> = ({
 }) => {
 	const theme = useTheme();
 	const { getTerm } = useTerminology();
-	const sizeTitle = useSizeTitle();
+	const sizeTitle = useSizeWords().title;
 	const { metricType, setMetricType, series, status } = usePbcOverTime(
 		owner,
 		metricsService,

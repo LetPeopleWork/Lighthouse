@@ -100,6 +100,10 @@ describe("FeatureSizePercentilesWidget", () => {
 			},
 		};
 		render(<FeatureSizePercentilesWidget data={emptyData} />);
-		expect(screen.getByText("No data available")).toBeInTheDocument();
+		expect(
+			screen.getByText(
+				"No closed Epics with a non-zero size were found in the selected date range.",
+			),
+		).toBeInTheDocument();
 	});
 });
