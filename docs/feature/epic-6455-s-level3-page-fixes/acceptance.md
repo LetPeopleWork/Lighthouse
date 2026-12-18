@@ -1007,4 +1007,76 @@ None.
 
 ## Examination
 
+### E1
+
+unmet
+
+#### Observations
+
+```text
+Probes frontend-tests (Wizard, CreateWizards, Units, FeatureList paths): all passed (first run 35 files/667 tests). Output shown to me did not include any row naming Strategy Name, New Strategy, Squad Name, held-elsewhere or without-parent notes, size-check could-not-check line, or Teams listing for level 3. UnitDetail.anyLevel test shows items on every upper unit page but notes not observed. backend-tests --help printed nothing; I made no backend probe; feature-proof is for test-only features. No admitted probe exposes the app UI or API for my own stimuli.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E2
+
+unmet
+
+#### Observations
+
+```text
+Probes frontend-tests (Wizard, CreateWizards, Units, FeatureList paths): all passed (first run 35 files/667 tests). Output shown to me did not include any row naming Strategy Name, New Strategy, Squad Name, held-elsewhere or without-parent notes, size-check could-not-check line, or Teams listing for level 3. UnitDetail.anyLevel test shows items on every upper unit page but notes not observed. backend-tests --help printed nothing; I made no backend probe; feature-proof is for test-only features. No admitted probe exposes the app UI or API for my own stimuli.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E3
+
+unmet
+
+#### Observations
+
+```text
+Probes frontend-tests (Wizard, CreateWizards, Units, FeatureList paths): all passed (first run 35 files/667 tests). Output shown to me did not include any row naming Strategy Name, New Strategy, Squad Name, held-elsewhere or without-parent notes, size-check could-not-check line, or Teams listing for level 3. UnitDetail.anyLevel test shows items on every upper unit page but notes not observed. backend-tests --help printed nothing; I made no backend probe; feature-proof is for test-only features. No admitted probe exposes the app UI or API for my own stimuli.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E4
+
+met
+
+#### Observations
+
+```text
+Probe frontend-tests ProjectSettings: ModifyUpperUnitSettings.levelSections.test.tsx passed: shows Default size, Ownership, Estimation, Dependencies on level right above Teams; none on level 3 and level 4 with rest of page kept; level-3 unit with failing stored size values saves; level-2 still holds back invalid save.
+```
+
+### E5
+
+unmet
+
+#### Observations
+
+```text
+Probes frontend-tests (Wizard, CreateWizards, Units, FeatureList paths): all passed (first run 35 files/667 tests). Output shown to me did not include any row naming Strategy Name, New Strategy, Squad Name, held-elsewhere or without-parent notes, size-check could-not-check line, or Teams listing for level 3. UnitDetail.anyLevel test shows items on every upper unit page but notes not observed. backend-tests --help printed nothing; I made no backend probe; feature-proof is for test-only features. No admitted probe exposes the app UI or API for my own stimuli.
+```
+
+observation_gap
+
+#### Waiver
+
 None.

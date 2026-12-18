@@ -493,7 +493,7 @@
 "C": 2,
 "D": 4,
 "E": 5,
-"F": 514,
+"F": 516,
 "K": 5,
 "L": 6,
 "N": 4,
@@ -2419,6 +2419,42 @@
 }
 }
 },
+"examination": {
+"E1": {
+"class": "observation_gap",
+"observations": [
+"F516"
+],
+"verdict": "unmet"
+},
+"E2": {
+"class": "observation_gap",
+"observations": [
+"F516"
+],
+"verdict": "unmet"
+},
+"E3": {
+"class": "observation_gap",
+"observations": [
+"F516"
+],
+"verdict": "unmet"
+},
+"E4": {
+"observations": [
+"F515"
+],
+"verdict": "met"
+},
+"E5": {
+"class": "observation_gap",
+"observations": [
+"F516"
+],
+"verdict": "unmet"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -2908,6 +2944,8 @@
 "F512": "The plural of the free-limit sentence stays a fixed Portfolios, or the singular is used above 1",
 "F513": "Creating a unit on a level named Strategy, the wizard says 'Select the connection to use for this strategy', offers the name field 'Strategy Name' with the default 'New Strategy', and the free-tier note speaks of strategies; on the Teams level, renamed (for example Squad) or not, it uses the Teams level's own word in the same places.",
 "F514": "Any step, field label, default name or sentence of the wizard still says Portfolio or Team (for example 'Portfolio Name' or 'New Portfolio') on a level that has its own word.",
+"F515": "Probe frontend-tests ProjectSettings: ModifyUpperUnitSettings.levelSections.test.tsx passed: shows Default size, Ownership, Estimation, Dependencies on level right above Teams; none on level 3 and level 4 with rest of page kept; level-3 unit with failing stored size values saves; level-2 still holds back invalid save.",
+"F516": "Probes frontend-tests (Wizard, CreateWizards, Units, FeatureList paths): all passed (first run 35 files/667 tests). Output shown to me did not include any row naming Strategy Name, New Strategy, Squad Name, held-elsewhere or without-parent notes, size-check could-not-check line, or Teams listing for level 3. UnitDetail.anyLevel test shows items on every upper unit page but notes not observed. backend-tests --help printed nothing; I made no backend probe; feature-proof is for test-only features. No admitted probe exposes the app UI or API for my own stimuli.",
 "F52": "An item in a cycle is counted once",
 "F53": "Endless walk or double count",
 "F54": "none",
