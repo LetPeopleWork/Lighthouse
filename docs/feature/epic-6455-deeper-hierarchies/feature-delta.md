@@ -1370,6 +1370,11 @@ on main, CI green, their Stories Closed. Feature C has not started.
 - Host decision (2026-12-18, S2 prefactoring): `ReportOwnerKind.Portfolio` keeps its name. It is the stored and wire
   value of the owner kind (pinned with its number), so DL14's exemption for stored values covers it; the code-side owner
   is `ReportOwner.UpperUnit`.
+- DL54 (maintainer, 2026-12-18, replaces the host decision above): a report's owner is a unit, `UnitId` (level,
+  number), not `ReportOwnerKind {Team, Portfolio}`; the enum leaves the domain. Storage expand-only: a level column
+  filled from the old kind (Team to the leaf level, Portfolio to level 2), the level-2 check constraint goes, the old kind
+  column stays until a later contract step. Wire: the owner gains its level; the old kind field stays, deprecated, so
+  the CLI, MCP and older clients keep working. Part of S2.
 
 **Next session, in this order:**
 
