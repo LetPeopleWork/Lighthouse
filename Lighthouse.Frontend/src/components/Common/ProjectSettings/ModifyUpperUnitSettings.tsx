@@ -45,8 +45,8 @@ import WorkItemTypesComponent from "../WorkItemTypes/WorkItemTypesComponent";
 import DependenciesComponent from "./Advanced/DependenciesComponent";
 import FeatureSizeComponent from "./Advanced/FeatureSizeComponent";
 import OwnershipComponent from "./Advanced/OwnershipComponent";
-import UnitSizeNote from "./UnitSizeNote";
 import { upperUnitAutoSaveBlockers } from "./upperUnitAutoSaveBlockers";
+import UnitSizeNote from "./UnitSizeNote";
 import { useDefaultFeatureSizingSavedReporter } from "./useDefaultFeatureSizingSavedReporter";
 
 interface ModifyUpperUnitSettingsProps {
