@@ -350,7 +350,8 @@ const renderTheHeader = (levels: Levels) => {
 	return { levelService, queryClient };
 };
 
-const featuresLinks = () => screen.queryAllByRole("link", { name: "Features" });
+const featuresLinks = () =>
+	screen.queryAllByRole("link", { name: "Features Ranking" });
 
 /** Waits until the shared levels read has failed, so what is asserted next is the failure look and not the loading look. */
 const untilTheLevelsReadFailed = (queryClient: QueryClient) =>
