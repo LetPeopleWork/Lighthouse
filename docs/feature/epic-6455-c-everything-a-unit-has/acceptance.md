@@ -202,6 +202,270 @@ None.
 
 ## Expectations
 
+### Rows
+
+#### E1
+
+##### Promises
+
+P1
+
+```text
+On a unit of level 3 or higher, the Metrics tab shows today's widgets, states and history, and Size is titled with the level below's word, for example Size (Epics); no metric, chip or title shows Portfolio & Features or a level-2 word on a level-3 unit.
+```
+
+```text
+The oracle may check one level or one word; it does not see other levels, other widgets, or an organization with renamed terms.
+```
+
+None.
+
+None.
+
+None.
+
+#### E2
+
+##### Promises
+
+P1
+
+```text
+The top bar reads {level-2 plural} Ranking (for example Epics Ranking) with a search box labelled Search, and the Overview counts each upper level's own items in its own words (3 Initiatives on Strategies, 12 Epics on Epics) while the Teams table keeps the level-2 word; the size note names the level's own words.
+```
+
+```text
+Counts and words may be checked only with default terms; renamed terms and mixed-level organizations are not seen.
+```
+
+None.
+
+None.
+
+None.
+
+#### E3
+
+##### Promises
+
+P2
+
+```text
+On a unit of any level above the Teams, the Access and Reports tabs work as today, and creating a report on a level-3 unit succeeds; the group-rule and API-key pickers list units under their level.
+```
+
+```text
+The oracle does not see the real save on a level-3 unit through the screen, nor pickers in an organization with several levels.
+```
+
+None.
+
+None.
+
+None.
+
+#### E4
+
+##### Promises
+
+P2
+
+```text
+A role on a unit reaches neither the units below nor the units above, and no page names a unit the reader cannot open.
+```
+
+```text
+Absence of a name across all pages cannot be shown by a few pages; the oracle sees only the pages it visits.
+```
+
+None.
+
+None.
+
+None.
+
+#### E5
+
+##### Promises
+
+P2
+
+```text
+The Access tab offers the roles Viewer and Admin on every level, the Teams level included, with no unit word in the role name; the Settings > Access switch reads Everyone signed in can view everything.
+```
+
+```text
+Role names may be checked on one level only; renamed terms could leak a unit word.
+```
+
+None.
+
+None.
+
+None.
+
+#### E6
+
+##### Promises
+
+P2
+
+```text
+The admin-team and admin-portfolio lists of the access summary are marked deprecated in the API description and still returned to clients.
+```
+
+```text
+A user sees only the API description and responses; the code mark and the retention until the routes go are not visible to a user.
+```
+
+None.
+
+None.
+
+None.
+
+#### E7
+
+##### Promises
+
+P3
+
+```text
+Adding a Delivery chosen by hand on a unit above the Teams saves successfully, on a level-3 unit too, and the Delivery shows a date and a chance blended from its items' forecasts.
+```
+
+```text
+The save may be tested on the service only; the screen path and the blended value from real item forecasts are not seen.
+```
+
+None.
+
+None.
+
+None.
+
+#### E8
+
+##### Promises
+
+P3
+
+```text
+A Delivery without a date shows the Cannot forecast chip with every reason in its tooltip, in the organization's words, in the Deliveries tab too; progress, burndown and burnup count the items one level below.
+```
+
+```text
+Reasons may be checked one at a time; the full list and renamed words are not seen, nor the count of the level below on a higher level.
+```
+
+None.
+
+None.
+
+None.
+
+#### E9
+
+##### Promises
+
+P3
+
+```text
+A daily history of the Delivery is recorded, also for units higher up when their dates move.
+```
+
+```text
+A single day's record does not show recording over several days, or on moves of dates caused by items below.
+```
+
+None.
+
+None.
+
+None.
+
+#### E10
+
+##### Promises
+
+P4
+
+```text
+On a unit above the Teams, Deliveries by rule and Deliveries from the tracker (Release sources) are set up with today's screens and match and fill the unit's own items as on level 2.
+```
+
+```text
+Matching is probably checked for level 2 items; the oracle does not see level-3 units or tracker data from a real source.
+```
+
+None.
+
+None.
+
+None.
+
+#### E11
+
+##### Promises
+
+P5
+
+```text
+An admin can remove the top level above the Teams while it holds no unit, and a level that holds units is refused as today.
+```
+
+```text
+The oracle may see the refusal in the service and not the message and state a user meets on the screen.
+```
+
+None.
+
+None.
+
+None.
+
+#### E12
+
+##### Promises
+
+P5
+
+```text
+After Premium lapses, level 2 keeps its one free unit and every unit higher up is frozen: readable and deletable, but it cannot be changed or refreshed, while its date may still move as items below refresh; the empty top level stays removable and no level can be added.
+```
+
+```text
+Frozen is a set of many actions; the oracle sees a few, and the date move through refresh below is a time effect it may not see.
+```
+
+None.
+
+None.
+
+None.
+
+#### E13
+
+##### Promises
+
+P5
+
+```text
+Settings > Structure & terms shows a notice that says why the units above level 2 are frozen.
+```
+
+```text
+The exact reason text and its display only when frozen (not when Premium is active) may not be seen.
+```
+
+None.
+
+None.
+
+None.
+
+### Waivers
+
 None.
 
 ## Charter

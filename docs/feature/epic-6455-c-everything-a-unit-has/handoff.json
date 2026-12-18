@@ -115,7 +115,8 @@
 "counters": {
 "C": 1,
 "D": 7,
-"F": 252,
+"E": 13,
+"F": 278,
 "K": 21,
 "L": 6,
 "N": 2,
@@ -1694,6 +1695,114 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F254",
+"promises": [
+"P1"
+],
+"text": "F253"
+},
+{
+"id": "E2",
+"lacuna": "F256",
+"promises": [
+"P1"
+],
+"text": "F255"
+},
+{
+"id": "E3",
+"lacuna": "F258",
+"promises": [
+"P2"
+],
+"text": "F257"
+},
+{
+"id": "E4",
+"lacuna": "F260",
+"promises": [
+"P2"
+],
+"text": "F259"
+},
+{
+"id": "E5",
+"lacuna": "F262",
+"promises": [
+"P2"
+],
+"text": "F261"
+},
+{
+"id": "E6",
+"lacuna": "F264",
+"promises": [
+"P2"
+],
+"text": "F263"
+},
+{
+"id": "E7",
+"lacuna": "F266",
+"promises": [
+"P3"
+],
+"text": "F265"
+},
+{
+"id": "E8",
+"lacuna": "F268",
+"promises": [
+"P3"
+],
+"text": "F267"
+},
+{
+"id": "E9",
+"lacuna": "F270",
+"promises": [
+"P3"
+],
+"text": "F269"
+},
+{
+"id": "E10",
+"lacuna": "F272",
+"promises": [
+"P4"
+],
+"text": "F271"
+},
+{
+"id": "E11",
+"lacuna": "F274",
+"promises": [
+"P5"
+],
+"text": "F273"
+},
+{
+"id": "E12",
+"lacuna": "F276",
+"promises": [
+"P5"
+],
+"text": "F275"
+},
+{
+"id": "E13",
+"lacuna": "F278",
+"promises": [
+"P5"
+],
+"text": "F277"
+}
+]
+},
 "facts": {
 "F1": "Epic 6455, feature C (everything a unit has), Stories 6853 (C1), 6854 (C2), 6855 (C3), 6856 (C4), 6857 (C5): a unit on any level above the Teams has today's Metrics tab with its history, in its own level's words (W7, W1 Ranking DL34/DL40, Overview count column DL41, size note words); Access and Reports tabs on every level with the roles Viewer and Admin and the switch 'Everyone signed in can view everything' (DL23, DL42, DL43, W6, W11, W12); Deliveries chosen by hand on every level with date, Cannot-forecast reasons and history (DL24, W5); Deliveries by rule and from the tracker on every level (C4); the top level can be removed while empty, and a lapsed Premium freezes the units above level 2 with a notice (DL25, DL26, DL44).",
 "F10": "P3: Deliveries chosen by hand on every level, with date, Cannot-forecast reasons and daily history (Story 6855)",
@@ -1855,8 +1964,34 @@
 "F250": "E4 (P4, blocking): On a level-3 unit a Delivery by rule and a Delivery from a Release source, set up with today's screens, fill on the unit's refresh with only that unit's own matching Epics, as they do on level 2. Lacuna: the rule or source screens are missing or fail on a level-3 unit, the Delivery stays empty after the refresh, or it holds items of another unit or another level.\n",
 "F251": "E5 (P5, blocking): An admin removes the top level above the Teams while it holds no unit; a level that holds units is refused as today. Without Premium, level 2 keeps its one free unit, and a level-3 unit can be read and deleted but its change and refresh are refused (its date may still move as the units below refresh); no level can be added; the empty top level stays removable; Settings → Structure & terms shows a notice that says why the units above level 2 are frozen. Lacuna: the empty top level cannot be removed or a level holding units is removed, without Premium a level-3 unit can still be changed or refreshed, cannot be read or cannot be deleted, a level can be added, or Settings → Structure & terms gives no reason.\n",
 "F252": "A unit above level 2 behaves like a second-class or level-2 copy: a Metrics, Access, Reports or Deliveries action fails or is missing on it (a report or a Delivery by hand cannot be saved, a rule or Release source stays empty or pulls in another unit's items), a title, chip, role or menu still names the level-2 items or \"Portfolio\" on a level-3 unit, a role reaches units below or above, a page names a unit the reader cannot open, or without Premium a unit above level 2 can still be changed or refreshed, cannot be read or deleted, a level can be added, the empty top level cannot be removed, or Settings → Structure & terms gives no reason.\n",
+"F253": "On a unit of level 3 or higher, the Metrics tab shows today's widgets, states and history, and Size is titled with the level below's word, for example Size (Epics); no metric, chip or title shows Portfolio & Features or a level-2 word on a level-3 unit.",
+"F254": "The oracle may check one level or one word; it does not see other levels, other widgets, or an organization with renamed terms.",
+"F255": "The top bar reads {level-2 plural} Ranking (for example Epics Ranking) with a search box labelled Search, and the Overview counts each upper level's own items in its own words (3 Initiatives on Strategies, 12 Epics on Epics) while the Teams table keeps the level-2 word; the size note names the level's own words.",
+"F256": "Counts and words may be checked only with default terms; renamed terms and mixed-level organizations are not seen.",
+"F257": "On a unit of any level above the Teams, the Access and Reports tabs work as today, and creating a report on a level-3 unit succeeds; the group-rule and API-key pickers list units under their level.",
+"F258": "The oracle does not see the real save on a level-3 unit through the screen, nor pickers in an organization with several levels.",
+"F259": "A role on a unit reaches neither the units below nor the units above, and no page names a unit the reader cannot open.",
 "F26": "DL41: on the Overview each upper level's table counts its own level's items in its own words; the Teams table keeps the level-2 item word.",
+"F260": "Absence of a name across all pages cannot be shown by a few pages; the oracle sees only the pages it visits.",
+"F261": "The Access tab offers the roles Viewer and Admin on every level, the Teams level included, with no unit word in the role name; the Settings > Access switch reads Everyone signed in can view everything.",
+"F262": "Role names may be checked on one level only; renamed terms could leak a unit word.",
+"F263": "The admin-team and admin-portfolio lists of the access summary are marked deprecated in the API description and still returned to clients.",
+"F264": "A user sees only the API description and responses; the code mark and the retention until the routes go are not visible to a user.",
+"F265": "Adding a Delivery chosen by hand on a unit above the Teams saves successfully, on a level-3 unit too, and the Delivery shows a date and a chance blended from its items' forecasts.",
+"F266": "The save may be tested on the service only; the screen path and the blended value from real item forecasts are not seen.",
+"F267": "A Delivery without a date shows the Cannot forecast chip with every reason in its tooltip, in the organization's words, in the Deliveries tab too; progress, burndown and burnup count the items one level below.",
+"F268": "Reasons may be checked one at a time; the full list and renamed words are not seen, nor the count of the level below on a higher level.",
+"F269": "A daily history of the Delivery is recorded, also for units higher up when their dates move.",
 "F27": "DL42: a unit's Access tab offers the roles 'Viewer' and 'Admin' on every level, the Teams level included, with no unit word in the role name.",
+"F270": "A single day's record does not show recording over several days, or on moves of dates caused by items below.",
+"F271": "On a unit above the Teams, Deliveries by rule and Deliveries from the tracker (Release sources) are set up with today's screens and match and fill the unit's own items as on level 2.",
+"F272": "Matching is probably checked for level 2 items; the oracle does not see level-3 units or tracker data from a real source.",
+"F273": "An admin can remove the top level above the Teams while it holds no unit, and a level that holds units is refused as today.",
+"F274": "The oracle may see the refusal in the service and not the message and state a user meets on the screen.",
+"F275": "After Premium lapses, level 2 keeps its one free unit and every unit higher up is frozen: readable and deletable, but it cannot be changed or refreshed, while its date may still move as items below refresh; the empty top level stays removable and no level can be added.",
+"F276": "Frozen is a set of many actions; the oracle sees a few, and the date move through refresh below is a time effect it may not see.",
+"F277": "Settings > Structure & terms shows a notice that says why the units above level 2 are frozen.",
+"F278": "The exact reason text and its display only when frozen (not when Premium is active) may not be seen.",
 "F28": "DL43: the Settings → Access switch reads 'Everyone signed in can view everything'.",
 "F29": "DL44: DL26's freeze stands unchanged, plus a notice under Settings → Structure & terms saying why the units above level 2 are frozen.",
 "F3": "A person opens a unit on any level above the Teams and finds today's Metrics tab, with the same widgets and states and its history. On level 3 and up, Size counts the items one level below, titled with that level's word (\"Size (Epics)\"). Every metric, chip and title names the unit's own items in the organization's words (no \"Portfolio & Features\", no level-2 word on a level-3 unit). The top-bar page reads \"{level-2 plural} Ranking\" (for example \"Epics Ranking\") and the search box says \"Search\". On the Overview, each upper level's table counts its own level's items in its own words (\"3 Initiatives\" on Strategies, \"12 Epics\" on Epics); the Teams table keeps the level-2 item word. The size note names the level's own words.\n",
