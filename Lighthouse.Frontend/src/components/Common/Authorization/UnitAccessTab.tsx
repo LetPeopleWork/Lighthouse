@@ -23,27 +23,30 @@ const UnitAccessTab: React.FC<UnitAccessTabProps> = ({
 	unitWord,
 	access,
 	groupsReadOnly,
-}) => (
-	<Stack spacing={2}>
-		<ScopedMembershipManager
-			title={`${unitWord} Access`}
-			members={access.members}
-			allowedRoles={[...UNIT_ROLES]}
-			loading={access.membersLoading}
-			error={access.membersError}
-			onAssignRole={access.assignRole}
-			onRemoveRole={access.removeMember}
-		/>
-		<SystemWideRulesNotice unitKind={unitKind} unitId={unitId} />
-		<ScopedGroupMappingManager
-			title={`${unitWord} Group Access`}
-			allowedRoles={[...UNIT_ROLES]}
-			groupMappingsFetcher={access.loadGroupMappings}
-			onCreateMapping={access.createGroupMapping}
-			onRemoveMapping={access.removeGroupMapping}
-			readOnly={groupsReadOnly}
-		/>
-	</Stack>
-);
+}) => {
+	const { createGroupMapping, removeGroupMapping } = access;
+	return (
+		<Stack spacing={2}>
+			<ScopedMembershipManager
+				title={`${unitWord} Access`}
+				members={access.members}
+				allowedRoles={[...UNIT_ROLES]}
+				loading={access.membersLoading}
+				error={access.membersError}
+				onAssignRole={access.assignRole}
+				onRemoveRole={access.removeMember}
+			/>
+			<SystemWideRulesNotice unitKind={unitKind} unitId={unitId} />
+			<ScopedGroupMappingManager
+				title={`${unitWord} Group Access`}
+				allowedRoles={[...UNIT_ROLES]}
+				groupMappingsFetcher={access.loadGroupMappings}
+				onCreateMapping={createGroupMapping}
+				onRemoveMapping={removeGroupMapping}
+				readOnly={groupsReadOnly}
+			/>
+		</Stack>
+	);
+};
 
 export default UnitAccessTab;

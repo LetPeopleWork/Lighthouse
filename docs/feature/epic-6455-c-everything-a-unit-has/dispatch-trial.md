@@ -25,3 +25,6 @@ Decided at the end of feature C from the rows below.
 | S2 | step 7: 2 Reports classes down (did 1) | ~29 | 1 (6e58a67cf) | no (stopped itself) | 0 | ~20 min | one big host class per dispatch is the real size |
 | S2 | step 8: CreateForSeveralTeams down | ~30+resume | 1 (5a85e95db) | 1 (turn limit before commit) | 0 | ~25 min | |
 | S2 | step 9: Slice06 Portfolio reports down | ~40+2 resumes | 1 (1035b68c5) | 2 (turn limit; test seeding bug) | 0 | ~30 min | |
+| S2 | FE step 1: access tabs | ~33+resume | 1 (f3993ee16) | 1 (turn limit) | 0 | ~15 min | |
+| S2 | FE step 2: API-key scope picker | 16 | 1 (d7431ea96) | no | 0 | ~10 min | |
+| S2 | FE step 3: view-everything switch | ~17 | 1 (95c18bcad) | no | 0 | ~10 min | full pnpm test found 1 rule hit from step 1; host fixed it |
