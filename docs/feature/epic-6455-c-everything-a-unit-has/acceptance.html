@@ -386,6 +386,288 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A person creates a report on the Program Digital, a unit on level 3, and reads it back.
+</code></pre>
+
+<pre><code>The report is saved and reads back with owner level 3 and Digital&#x27;s number; its old owner kind says Portfolio; the stored row names owner (3, Digital) and still fills the old Portfolio column with level 3.
+</code></pre>
+
+<pre><code>The Reports tab of a level-3 unit creates and shows reports as on level 2.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RolesAndReportsOnAnyLevelTest.cs</p>
+
+<p>A_report_created_on_a_Program_saves_and_reads_back_under_that_Program</p>
+
+<pre><code>A save that writes only the new owner columns and leaves the old Portfolio column empty fails the stored-row check; an old kind of Team for an upper unit fails the kind check.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An installation of the release before holds one Team report and one Portfolio report and is upgraded.
+</code></pre>
+
+<pre><code>After the upgrade the Team report names owner (1, its Team) and the Portfolio report names owner (2, its Portfolio).
+</code></pre>
+
+<pre><code>Reports made before the upgrade stay with the unit they were made for.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RolesAndReportsOnAnyLevelTest.cs</p>
+
+<p>Reports_stored_before_the_upgrade_name_their_owner_by_level_and_unit_once_upgraded</p>
+
+<pre><code>An upgrade that fills the owner level from a literal 2 instead of the stored level column still passes, since the old release only stored level-2 Portfolios.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Ines is made Admin of the Program Digital (level 3) and the Initiative Checkout (level 2), then reads her access summary.
+</code></pre>
+
+<pre><code>The summary lists admin units (3, Digital) and (2, Checkout); the deprecated Portfolio list still holds both numbers and the Team list is empty; she changes Digital and Checkout and has nothing on Atlas, Payments or Growth.
+</code></pre>
+
+<pre><code>An admin of a unit on any level sees that unit&#x27;s Settings and Access tabs, and nothing on the units below or above.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RolesAndReportsOnAnyLevelTest.cs</p>
+
+<p>Admin_on_a_Program_and_an_Initiative_is_listed_by_level_and_number_and_reaches_no_other_unit</p>
+
+<pre><code>A role reaching units below through item parent links is not caught, since the scenario links no items.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Seeded organizations of 2 to 4 levels with 1 to 3 units each, and up to 6 Viewer or Admin roles of one person on single units, starting with Admin on a level-3 unit with level-2 units below.
+</code></pre>
+
+<pre><code>On every unit the person changes it exactly where she holds Admin, reads it exactly where she holds a role, and has nothing elsewhere; a failing case is shrunk and printed with its seed.
+</code></pre>
+
+<pre><code>A role given on one unit, on any level, works there and nowhere else.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RolesAndReportsOnAnyLevelTest.cs</p>
+
+<p>L3_a_role_on_one_unit_gives_nothing_on_any_other_unit_of_any_level</p>
+
+<pre><code>A role that reaches units below only through item parent links is not generated, since the cases hold no items.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A System Admin opens a Team&#x27;s Access tab and opens the role picker of the group form.
+</code></pre>
+
+<pre><code>The picker offers exactly Admin and Viewer.
+</code></pre>
+
+<pre><code>The Teams level uses the same role words as every other level.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamDetailAccessTab.test.tsx</p>
+
+<p>offers a System Admin the form to add a group as Admin or Viewer, next to the same notice</p>
+
+<pre><code>A picker that shows Admin but sends a wrong stored role; the stored value is not observed here.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A System Admin opens an upper unit&#x27;s Access tab and opens the role picker of the group form.
+</code></pre>
+
+<pre><code>The picker offers exactly Admin and Viewer.
+</code></pre>
+
+<pre><code>An upper unit&#x27;s Access tab names the roles with no unit word.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDetailAccessTab.test.tsx</p>
+
+<p>offers a System Admin the form to add a group as Admin or Viewer, next to the same notice</p>
+
+<pre><code>A picker that shows Admin but sends a wrong stored role; the stored value is not observed here.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The Access tab lists a group rule giving Admin on a Team and one giving Admin on an upper unit.
+</code></pre>
+
+<pre><code>Each rule row says Admin and neither says Team Admin nor Portfolio Admin.
+</code></pre>
+
+<pre><code>Listed group rules use the same role words as the picker.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Authorization/ScopedGroupMappingManager.test.tsx</p>
+
+<p>labels an upper unit&#x27;s admin rule &#x27;Admin&#x27;, with no unit word in the role</p>
+
+<pre><code>A row reading some other word plus Admin, such as Unit Admin.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A System Admin opens Settings, Access.
+</code></pre>
+
+<pre><code>The switch reads &#x27;Everyone signed in can view everything&#x27;.
+</code></pre>
+
+<pre><code>The switch names its reach without the two old unit words.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Rbac/RbacSettingsEveryoneSignedIn.test.tsx</p>
+
+<p>shows the switch off under its own heading, with what off means, once it is known</p>
+
+<pre><code>The confirmation dialog and the On line keeping the old unit words; the design names only the switch label.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>In an organization of Squads, Initiatives and Programs, a person adds a scope row to a new API key, opens the scope type, picks Program and opens the target.
+</code></pre>
+
+<pre><code>The scope type lists System, Squad, Initiative, Program in level order; under Program the target lists only Digital.
+</code></pre>
+
+<pre><code>A key can be limited to a unit on any level, found under that level&#x27;s own word.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/ApiKeys/F_FE_1_CreateApiKeyDialogScope.test.tsx</p>
+
+<p>the scope type lists System and then each level by its unit word, and a Program is offered under Program</p>
+
+<pre><code>A wrong scope sent for the level-3 unit; the sent scope is not observed in this row.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The API description is built.
+</code></pre>
+
+<pre><code>adminTeamIds, adminPortfolioIds and the report answers&#x27; ownerKind are marked deprecated; adminUnits and ownerLevel are present and current.
+</code></pre>
+
+<pre><code>Client authors learn which access and report fields go away and which replace them.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiExactDocumentTest.cs</p>
+
+<p>Document_marks_the_old_admin_lists_and_report_owner_kind_deprecated_beside_their_unit_replacements</p>
+
+<pre><code>The bulk outcome&#x27;s ownerKind left unmarked; it is not checked.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

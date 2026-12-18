@@ -125,6 +125,152 @@
 "stimulus": "F288",
 "user_result": "F290"
 }
+],
+"S2": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F362",
+"test": "A_report_created_on_a_Program_saves_and_reads_back_under_that_Program",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RolesAndReportsOnAnyLevelTest.cs"
+},
+"expected": "F360",
+"stimulus": "F359",
+"user_result": "F361"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F366",
+"test": "Reports_stored_before_the_upgrade_name_their_owner_by_level_and_unit_once_upgraded",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RolesAndReportsOnAnyLevelTest.cs"
+},
+"expected": "F364",
+"stimulus": "F363",
+"user_result": "F365"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F370",
+"test": "Admin_on_a_Program_and_an_Initiative_is_listed_by_level_and_number_and_reaches_no_other_unit",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RolesAndReportsOnAnyLevelTest.cs"
+},
+"expected": "F368",
+"stimulus": "F367",
+"user_result": "F369"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3",
+"L3/F130"
+],
+"still_passes_if": "F374",
+"test": "L3_a_role_on_one_unit_gives_nothing_on_any_other_unit_of_any_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RolesAndReportsOnAnyLevelTest.cs"
+},
+"expected": "F372",
+"stimulus": "F371",
+"user_result": "F373"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F378",
+"test": "offers a System Admin the form to add a group as Admin or Viewer, next to the same notice",
+"test_path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamDetailAccessTab.test.tsx"
+},
+"expected": "F376",
+"stimulus": "F375",
+"user_result": "F377"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F378",
+"test": "offers a System Admin the form to add a group as Admin or Viewer, next to the same notice",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDetailAccessTab.test.tsx"
+},
+"expected": "F376",
+"stimulus": "F379",
+"user_result": "F380"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F384",
+"test": "labels an upper unit's admin rule 'Admin', with no unit word in the role",
+"test_path": "Lighthouse.Frontend/src/components/Common/Authorization/ScopedGroupMappingManager.test.tsx"
+},
+"expected": "F382",
+"stimulus": "F381",
+"user_result": "F383"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F388",
+"test": "shows the switch off under its own heading, with what off means, once it is known",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Rbac/RbacSettingsEveryoneSignedIn.test.tsx"
+},
+"expected": "F386",
+"stimulus": "F385",
+"user_result": "F387"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F392",
+"test": "the scope type lists System and then each level by its unit word, and a Program is offered under Program",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/ApiKeys/F_FE_1_CreateApiKeyDialogScope.test.tsx"
+},
+"expected": "F390",
+"stimulus": "F389",
+"user_result": "F391"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F396",
+"test": "Document_marks_the_old_admin_lists_and_report_owner_kind_deprecated_beside_their_unit_replacements",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiExactDocumentTest.cs"
+},
+"expected": "F394",
+"stimulus": "F393",
+"user_result": "F395"
+}
 ]
 },
 "charter": {
@@ -144,7 +290,7 @@
 "C": 1,
 "D": 7,
 "E": 13,
-"F": 358,
+"F": 396,
 "K": 21,
 "L": 6,
 "N": 2,
@@ -2578,10 +2724,48 @@
 "F356": "Accepts OwnerLevel; without it the old OwnerKind still resolves the unit",
 "F357": "Sends ownerLevel with the owner number",
 "F358": "New sizing owner split out of the upper unit metrics service",
+"F359": "A person creates a report on the Program Digital, a unit on level 3, and reads it back.",
 "F36": "Deliveries chosen by hand work on any level above the Teams, with a date or the reasons why there is none",
+"F360": "The report is saved and reads back with owner level 3 and Digital's number; its old owner kind says Portfolio; the stored row names owner (3, Digital) and still fills the old Portfolio column with level 3.",
+"F361": "The Reports tab of a level-3 unit creates and shows reports as on level 2.",
+"F362": "A save that writes only the new owner columns and leaves the old Portfolio column empty fails the stored-row check; an old kind of Team for an upper unit fails the kind check.",
+"F363": "An installation of the release before holds one Team report and one Portfolio report and is upgraded.",
+"F364": "After the upgrade the Team report names owner (1, its Team) and the Portfolio report names owner (2, its Portfolio).",
+"F365": "Reports made before the upgrade stay with the unit they were made for.",
+"F366": "An upgrade that fills the owner level from a literal 2 instead of the stored level column still passes, since the old release only stored level-2 Portfolios.",
+"F367": "Ines is made Admin of the Program Digital (level 3) and the Initiative Checkout (level 2), then reads her access summary.",
+"F368": "The summary lists admin units (3, Digital) and (2, Checkout); the deprecated Portfolio list still holds both numbers and the Team list is empty; she changes Digital and Checkout and has nothing on Atlas, Payments or Growth.",
+"F369": "An admin of a unit on any level sees that unit's Settings and Access tabs, and nothing on the units below or above.",
 "F37": "Deliveries by rule and from the tracker on every level: on a level-3 unit a Delivery rule and a Release source fill the Delivery with the unit's own matching items through today's screens.",
+"F370": "A role reaching units below through item parent links is not caught, since the scenario links no items.",
+"F371": "Seeded organizations of 2 to 4 levels with 1 to 3 units each, and up to 6 Viewer or Admin roles of one person on single units, starting with Admin on a level-3 unit with level-2 units below.",
+"F372": "On every unit the person changes it exactly where she holds Admin, reads it exactly where she holds a role, and has nothing elsewhere; a failing case is shrunk and printed with its seed.",
+"F373": "A role given on one unit, on any level, works there and nowhere else.",
+"F374": "A role that reaches units below only through item parent links is not generated, since the cases hold no items.",
+"F375": "A System Admin opens a Team's Access tab and opens the role picker of the group form.",
+"F376": "The picker offers exactly Admin and Viewer.",
+"F377": "The Teams level uses the same role words as every other level.",
+"F378": "A picker that shows Admin but sends a wrong stored role; the stored value is not observed here.",
+"F379": "A System Admin opens an upper unit's Access tab and opens the role picker of the group form.",
 "F38": "Remove the empty top level, and a lapsed Premium freezes the units above level 2: the empty top level is removed; without Premium a level-3 unit can be read and deleted but not changed or refreshed, no level can be added, and Settings → Structure & terms says why.",
+"F380": "An upper unit's Access tab names the roles with no unit word.",
+"F381": "The Access tab lists a group rule giving Admin on a Team and one giving Admin on an upper unit.",
+"F382": "Each rule row says Admin and neither says Team Admin nor Portfolio Admin.",
+"F383": "Listed group rules use the same role words as the picker.",
+"F384": "A row reading some other word plus Admin, such as Unit Admin.",
+"F385": "A System Admin opens Settings, Access.",
+"F386": "The switch reads 'Everyone signed in can view everything'.",
+"F387": "The switch names its reach without the two old unit words.",
+"F388": "The confirmation dialog and the On line keeping the old unit words; the design names only the switch label.",
+"F389": "In an organization of Squads, Initiatives and Programs, a person adds a scope row to a new API key, opens the scope type, picks Program and opens the target.",
 "F39": "Ports and adapters, object-oriented. Units are (level, number); a unit number is unique across levels (UnitCounter), so the legacy /portfolios/{number} routes and IUnitReader.FindUpperUnit(number) already resolve an upper unit on any level. Feature C keeps those routes as the driving adapters of every upper unit and adds no unit-address controller; design.md section 9 (one controller under the unit address, old class forwards) is stale against today's code: the frontend calls /portfolios/{number}/... for every upper unit and a forwarder adds no observable value.",
+"F390": "The scope type lists System, Squad, Initiative, Program in level order; under Program the target lists only Digital.",
+"F391": "A key can be limited to a unit on any level, found under that level's own word.",
+"F392": "A wrong scope sent for the level-3 unit; the sent scope is not observed in this row.",
+"F393": "The API description is built.",
+"F394": "adminTeamIds, adminPortfolioIds and the report answers' ownerKind are marked deprecated; adminUnits and ownerLevel are present and current.",
+"F395": "Client authors learn which access and report fields go away and which replace them.",
+"F396": "The bulk outcome's ownerKind left unmarked; it is not checked.",
 "F4": "A person opens the Access and Reports tabs of a unit on any level above the Teams and they work as today: creating a report on a level-3 unit succeeds instead of failing. The group-rule and API-key pickers list units under their level. A role on a unit reaches neither the units below nor the units above, and a page never names a unit the reader cannot open. The Access tab offers the roles \"Viewer\" and \"Admin\" on every level, the Teams level included, with no unit word in the role name. The Settings → Access switch reads \"Everyone signed in can view everything\". The admin-team and admin-portfolio lists of the access summary are marked deprecated in the API description and the code, and stay for clients until the deprecated routes go.\n",
 "F40": "A stored reference to an upper unit names its level in a shadow column built by UnitLevelColumn.ForUpperUnit (Data/UnitLevelColumn.cs), which defaults to level 2 when a writer sets only the number. Every writer a slice touches sets the level from the unit it names (the ItemHolderStore idiom), never from the default. A reference still built with UnitLevelColumn.For(..., LevelId.Portfolio) (check constraint level = 2) is remapped with ForUpperUnit through the CreateMigration script, expand-only. This is the cause of both 500s: Delivery (W5) is written with the default level 2 for a level-3 number, Report.PortfolioId (W6) is mapped to level 2 only.",
 "F41": "Carriers and owners: UnitId (Models/UnitId.cs) carries (level, number) through every application port C touches; LevelPosition (OrganisationSetup/Contracts) is the only owner of where a level sits; UnitRefreshEligibility (WorkItems/Application/Refresh) owns the free-tier refresh decision; EffectiveAccess (Access/Domain) owns what a role reaches; Delivery (Models) owns its items and owner; the metrics history snapshots own their (owner, level, day) row. Errors stay in today's refusal records (RefusedWithCode, UnitSaveOutcome, LicenseGuard); no new exception type.",
