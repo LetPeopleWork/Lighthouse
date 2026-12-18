@@ -18,7 +18,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 .Because(
                     "the repositories are the one place both scopes share for per-state data, " +
                     "so no class or interface named *PerStateAggregation* may exist. Per-state percentiles are " +
-                    "computed independently inside TeamMetricsService and PortfolioMetricsService via the protected " +
+                    "computed independently inside TeamMetricsService and UpperUnitMetricsService via the protected " +
                     "BaseMetricsService.ComputeAgeInStatePercentiles helper. Remove the aggregation service, or " +
                     "change the architecture decision record first and amend this test.")
                 .Check(Architecture);

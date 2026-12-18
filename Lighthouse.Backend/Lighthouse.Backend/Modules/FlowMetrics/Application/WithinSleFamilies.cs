@@ -19,7 +19,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 () => ServiceLevelExpectation.For(team));
         }
 
-        public static WithinSleFamilyReader For(Portfolio portfolio, IPortfolioMetricsService metrics, ILighthouseClock clock)
+        public static WithinSleFamilyReader For(Portfolio portfolio, IUpperUnitMetricsService metrics, ILighthouseClock clock)
         {
             return new WithinSleFamilyReader(
                 (windowStart, windowEnd) => Closed(metrics.GetCycleTimeDataForPortfolio(portfolio, windowStart, windowEnd).Select(feature => feature.CycleTime(clock.Zone))),

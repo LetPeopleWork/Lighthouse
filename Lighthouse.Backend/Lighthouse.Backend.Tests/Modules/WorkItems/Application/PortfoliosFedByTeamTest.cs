@@ -149,7 +149,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     new FakeLighthouseClock(new DateTimeOffset(2026, 3, 2, 9, 0, 0, TimeSpan.Zero)),
                     new UpdateCancellationContext(),
                     new SizeGuessFromTheColumns(id => portfolios.GetValueOrDefault(id)),
-                    Mock.Of<IPortfolioMetricsService>());
+                    Mock.Of<IUpperUnitMetricsService>());
                 var refresh = new RemainingWorkRefresh(Mock.Of<ILogger<RemainingWorkRefresh>>(), Features.Object, items.Object, units.Object, sizing);
 
                 await new PortfoliosFedByTeam(featureWork.Object, units.Object, Connections.Object, refresh)

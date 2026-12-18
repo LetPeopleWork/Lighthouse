@@ -16,7 +16,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
         private const string MetricFamily = "ProcessBehavior";
 
         private readonly ITeamMetricsService teamMetricsService;
-        private readonly IPortfolioMetricsService portfolioMetricsService;
+        private readonly IUpperUnitMetricsService upperUnitMetricsService;
         private readonly IUnitReader unitReader;
         private readonly IProcessBehaviorSnapshotRepository snapshotRepository;
         private readonly IProcessBehaviorSnapshotWriter snapshotWriter;
@@ -24,14 +24,14 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
         public ProcessBehaviorRecordingHandler(
             ITeamMetricsService teamMetricsService,
-            IPortfolioMetricsService portfolioMetricsService,
+            IUpperUnitMetricsService upperUnitMetricsService,
             IUnitReader unitReader,
             IProcessBehaviorSnapshotRepository snapshotRepository,
             IProcessBehaviorSnapshotWriter snapshotWriter,
             ILogger<ProcessBehaviorRecordingHandler> logger)
         {
             this.teamMetricsService = teamMetricsService;
-            this.portfolioMetricsService = portfolioMetricsService;
+            this.upperUnitMetricsService = upperUnitMetricsService;
             this.unitReader = unitReader;
             this.snapshotRepository = snapshotRepository;
             this.snapshotWriter = snapshotWriter;
@@ -63,7 +63,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             await RecordAsync(
                 UnitId.Of(upperUnit),
                 snapshotWriter.FamiliesFor(upperUnit),
-                () => portfolioMetricsService.InvalidatePortfolioMetrics(upperUnit));
+                () => upperUnitMetricsService.InvalidateUnitMetrics(upperUnit));
         }
 
         private async Task RecordAsync(

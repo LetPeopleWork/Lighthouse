@@ -349,7 +349,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             services.AddScoped(_ => NoPremiumLicence());
             services.AddScoped(_ => RefreshSettingsOfTeamsAndPortfolios());
             services.AddScoped<IFeatureStateTransitionRepository, FeatureStateTransitionRepository>();
-            services.AddScoped<IPortfolioMetricsService, PortfolioMetricsService>();
+            services.AddScoped<IUpperUnitMetricsService, UpperUnitMetricsService>();
+            services.AddScoped<ItemSizes>();
             services.AddSingleton<Cache<string, object>>();
             services.AddSingleton<IDomainEventDispatcher, DomainEventDispatcher>();
 

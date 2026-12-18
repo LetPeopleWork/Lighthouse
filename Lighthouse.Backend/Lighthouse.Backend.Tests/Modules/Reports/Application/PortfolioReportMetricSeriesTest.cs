@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         private static readonly PercentileValue[] Percentiles = [new(50, 6), new(70, 11), new(85, 21), new(95, 30)];
 
         private Mock<IUnitReader> units = null!;
-        private Mock<IPortfolioMetricsService> metrics = null!;
+        private Mock<IUpperUnitMetricsService> metrics = null!;
         private Portfolio portfolio = null!;
         private PortfolioReportMetricSeries subject = null!;
 
@@ -35,7 +35,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             units = new Mock<IUnitReader>();
             units.Setup(repository => repository.FindUpperUnit(SharedId)).Returns(portfolio);
 
-            metrics = new Mock<IPortfolioMetricsService>();
+            metrics = new Mock<IUpperUnitMetricsService>();
             metrics.Setup(service => service.GetCycleTimePercentilesForPortfolio(portfolio, FirstDay, LastDay)).Returns(Percentiles);
             metrics.Setup(service => service.GetCycleTimeDataForPortfolio(portfolio, FirstDay, LastDay)).Returns([]);
 

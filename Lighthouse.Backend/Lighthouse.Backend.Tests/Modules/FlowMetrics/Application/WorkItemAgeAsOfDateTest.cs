@@ -229,7 +229,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
     public class PortfolioWorkItemAgeAsOfDateTest
     {
         private Mock<IFeatureRepository> featureRepository;
-        private PortfolioMetricsService subject;
+        private UpperUnitMetricsService subject;
         private Portfolio portfolio;
         private List<Feature> features;
 
@@ -254,8 +254,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             featureTransitionRepository.AnswersTransitionReadsFrom([]);
 
             portfolio = new Portfolio { Id = 1, Name = "Test Portfolio" };
-            subject = new PortfolioMetricsService(
-                Mock.Of<ILogger<PortfolioMetricsService>>(),
+            subject = new UpperUnitMetricsService(
+                Mock.Of<ILogger<UpperUnitMetricsService>>(),
                 featureRepository.Object,
                 appSettingService.Object,
                 serviceProvider.Object,
@@ -269,7 +269,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [TearDown]
         public void TearDown()
         {
-            subject.InvalidatePortfolioMetrics(portfolio);
+            subject.InvalidateUnitMetrics(portfolio);
         }
 
         private void AddFeature(string referenceId, DateTime started, DateTime? closed)

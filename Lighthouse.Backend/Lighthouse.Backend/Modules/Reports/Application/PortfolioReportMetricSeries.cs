@@ -9,7 +9,7 @@ using Lighthouse.Backend.Modules.Reports.Domain;
 namespace Lighthouse.Backend.Modules.Reports.Application
 {
     /// <summary>A Portfolio's series over its Features, read through the same service the Portfolio's Metrics tab reads, so a report and the tab never disagree.</summary>
-    public class PortfolioReportMetricSeries(IUnitReader units, IPortfolioMetricsService metrics, ILighthouseClock clock) : IReportMetricSeries
+    public class PortfolioReportMetricSeries(IUnitReader units, IUpperUnitMetricsService metrics, ILighthouseClock clock) : IReportMetricSeries
     {
         public CycleTimePercentiles CycleTimePercentiles(ReportOwner owner, ReportWindow window)
             => OverWindow(owner, window, (portfolio, start, end) =>

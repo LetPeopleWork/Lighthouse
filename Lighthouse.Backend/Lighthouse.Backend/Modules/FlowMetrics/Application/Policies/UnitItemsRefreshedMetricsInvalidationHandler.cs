@@ -13,7 +13,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
     public class UnitItemsRefreshedMetricsInvalidationHandler(
         IUnitReader unitReader,
         IFeatureListReader items,
-        IPortfolioMetricsService portfolioMetricsService) : IDomainEventHandler<UnitItemsRefreshed>
+        IUpperUnitMetricsService upperUnitMetricsService) : IDomainEventHandler<UnitItemsRefreshed>
     {
         public Task HandleAsync(UnitItemsRefreshed domainEvent, CancellationToken cancellationToken)
         {
@@ -35,7 +35,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
                 return;
             }
 
-            portfolioMetricsService.InvalidatePortfolioMetrics(upperUnit);
+            upperUnitMetricsService.InvalidateUnitMetrics(upperUnit);
             foreach (var unitAbove in UnitsHoldingTheParentsOfTheItemsOf(unitId))
             {
                 stale.Enqueue(unitAbove);

@@ -7,7 +7,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
     public class BlackoutConfigurationChangedMetricsInvalidationHandler(
         IUnitReader unitReader,
         ITeamMetricsService teamMetricsService,
-        IPortfolioMetricsService portfolioMetricsService) : IDomainEventHandler<BlackoutConfigurationChanged>
+        IUpperUnitMetricsService upperUnitMetricsService) : IDomainEventHandler<BlackoutConfigurationChanged>
     {
         public Task HandleAsync(BlackoutConfigurationChanged domainEvent, CancellationToken cancellationToken)
         {
@@ -18,7 +18,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
             foreach (var portfolio in unitReader.AllPortfolios())
             {
-                portfolioMetricsService.InvalidatePortfolioMetrics(portfolio);
+                upperUnitMetricsService.InvalidateUnitMetrics(portfolio);
             }
 
             return Task.CompletedTask;

@@ -435,7 +435,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
             services.AddSingleton(Mock.Of<IDependencyReconciler>());
             services.AddSingleton(Mock.Of<IDependencyRefreshReporter>());
             services.AddSingleton(Mock.Of<IDomainEventDispatcher>());
-            services.AddSingleton(Mock.Of<IPortfolioMetricsService>());
+            services.AddSingleton(Mock.Of<IUpperUnitMetricsService>());
             services.AddSingleton(Mock.Of<IRefreshLogService>());
             services.AddSingleton(Mock.Of<ITrackedWorkItemCount>());
             services.AddSingleton(Mock.Of<IWriteBackTriggerService>());

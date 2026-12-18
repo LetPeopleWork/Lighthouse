@@ -34,7 +34,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             var portfolio = new Portfolio { Name = "Apollo", Id = SharedId };
             var portfolios = new Mock<IUnitReader>();
             portfolios.Setup(reader => reader.FindUpperUnit(SharedId)).Returns(portfolio);
-            var portfolioMetrics = new Mock<IPortfolioMetricsService>();
+            var portfolioMetrics = new Mock<IUpperUnitMetricsService>();
             portfolioMetrics.Setup(service => service.GetCycleTimePercentilesForPortfolio(portfolio, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns([new PercentileValue(50, 10), new PercentileValue(70, 20), new PercentileValue(85, 30), new PercentileValue(95, 40)]);
             portfolioMetrics.Setup(service => service.GetCycleTimeDataForPortfolio(portfolio, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns([]);

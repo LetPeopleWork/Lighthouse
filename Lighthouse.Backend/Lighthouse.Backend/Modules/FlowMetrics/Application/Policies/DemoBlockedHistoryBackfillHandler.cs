@@ -29,7 +29,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
         private const int HistoryWindowDays = 14;
 
         private readonly ITeamMetricsService teamMetricsService;
-        private readonly IPortfolioMetricsService portfolioMetricsService;
+        private readonly IUpperUnitMetricsService upperUnitMetricsService;
         private readonly IUnitReader unitReader;
         private readonly IConnectionReader connections;
         private readonly IBlockedItemService blockedItemService;
@@ -41,7 +41,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 #pragma warning disable S107 // This demo backfill genuinely needs both metrics services, both owner repos, the connection repo (demo gate), the blocked-item service, the backdating port and the snapshot repo; grouping them into an aggregate purely to dodge the 7-param threshold would add indirection without a domain rationale (same rationale as BlockedCountSnapshotRecordingHandler + TeamMetricsController).
         public DemoBlockedHistoryBackfillHandler(
             ITeamMetricsService teamMetricsService,
-            IPortfolioMetricsService portfolioMetricsService,
+            IUpperUnitMetricsService upperUnitMetricsService,
             IUnitReader unitReader,
             IConnectionReader connections,
             IBlockedItemService blockedItemService,
@@ -52,7 +52,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 #pragma warning restore S107
         {
             this.teamMetricsService = teamMetricsService;
-            this.portfolioMetricsService = portfolioMetricsService;
+            this.upperUnitMetricsService = upperUnitMetricsService;
             this.unitReader = unitReader;
             this.connections = connections;
             this.blockedItemService = blockedItemService;
@@ -87,7 +87,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
                 return;
             }
 
-            var blockedFeatures = portfolioMetricsService.GetBlockedEligibleFeaturesForPortfolio(upperUnit)
+            var blockedFeatures = upperUnitMetricsService.GetBlockedEligibleFeaturesForPortfolio(upperUnit)
                 .Where(feature => blockedItemService.IsBlocked(feature, upperUnit))
                 .OrderBy(feature => feature.Id)
                 .Select(feature => (feature.Id, feature.StartedDate))

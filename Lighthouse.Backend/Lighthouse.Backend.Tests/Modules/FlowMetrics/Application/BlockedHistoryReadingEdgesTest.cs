@@ -52,7 +52,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             var item = new Feature { Id = 1, ReferenceId = "F-1" };
             var spells = new Mock<IFeatureBlockedTransitionRepository>();
-            var metrics = new Mock<IPortfolioMetricsService>();
+            var metrics = new Mock<IUpperUnitMetricsService>();
             var rule = new Mock<IBlockedItemService>();
             var portfolio = new Portfolio { Id = 1 };
             metrics.Setup(service => service.GetInProgressFeaturesForPortfolio(portfolio, Today)).Returns([item]);
@@ -94,7 +94,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             var item = new Feature { Id = 1, ReferenceId = "F-1" };
             var spells = new Mock<IFeatureBlockedTransitionRepository>();
-            var metrics = new Mock<IPortfolioMetricsService>();
+            var metrics = new Mock<IUpperUnitMetricsService>();
             var portfolio = new Portfolio { Id = 1 };
             metrics.Setup(service => service.GetInProgressFeaturesForPortfolio(portfolio, PastDay)).Returns([item]);
             spells.Setup(repository => repository.GetOpenSpellsForPortfolio(1)).Returns(new Dictionary<int, FeatureBlockedTransition>());
@@ -115,7 +115,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             var query = new BlockedHistoryQuery(
                 LeafStrategy(new Mock<IWorkItemBlockedTransitionRepository>(), new Mock<ITeamMetricsService>(), new Mock<IBlockedItemService>()),
-                UpperStrategy(new Mock<IFeatureBlockedTransitionRepository>(), new Mock<IPortfolioMetricsService>(), new Mock<IBlockedItemService>()),
+                UpperStrategy(new Mock<IFeatureBlockedTransitionRepository>(), new Mock<IUpperUnitMetricsService>(), new Mock<IBlockedItemService>()),
                 new Mock<IBlockedCountSnapshotRepository>().Object,
                 NullLogger<BlockedHistoryQuery>.Instance);
 
@@ -127,7 +127,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         private static LeafUnitBlockedHistory LeafStrategy(Mock<IWorkItemBlockedTransitionRepository> spells, Mock<ITeamMetricsService> metrics, Mock<IBlockedItemService> rule)
             => new(spells.Object, rule.Object, metrics.Object, new Mock<IWorkItemRepository>().Object, Clock);
 
-        private static UpperUnitBlockedHistory UpperStrategy(Mock<IFeatureBlockedTransitionRepository> spells, Mock<IPortfolioMetricsService> metrics, Mock<IBlockedItemService> rule)
+        private static UpperUnitBlockedHistory UpperStrategy(Mock<IFeatureBlockedTransitionRepository> spells, Mock<IUpperUnitMetricsService> metrics, Mock<IBlockedItemService> rule)
             => new(spells.Object, rule.Object, metrics.Object, Clock);
 
         private sealed class UnitOfAnotherKind() : Unit(Lighthouse.Backend.Models.LevelId.Team)

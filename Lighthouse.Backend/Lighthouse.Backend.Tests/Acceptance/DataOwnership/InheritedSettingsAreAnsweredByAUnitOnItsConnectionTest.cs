@@ -655,7 +655,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
             services.AddScoped<UpperUnitBlockedHistory>();
             services.AddScoped<IBlockedHistoryQuery, BlockedHistoryQuery>();
             services.AddSingleton(Mock.Of<IFeatureBlockedTransitionRepository>());
-            services.AddSingleton(Mock.Of<IPortfolioMetricsService>());
+            services.AddSingleton(Mock.Of<IUpperUnitMetricsService>());
             services.AddScoped<IOverTimeHistory, OverTimeHistory>();
             services.AddSingleton(Mock.Of<IBlockedCountSnapshotRepository>());
             services.AddSingleton(Mock.Of<IPercentilesOverTimeSeriesQuery>());

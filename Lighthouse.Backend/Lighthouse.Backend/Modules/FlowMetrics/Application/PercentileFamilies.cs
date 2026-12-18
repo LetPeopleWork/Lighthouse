@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             ];
         }
 
-        public static IReadOnlyList<PercentileFamilyReader> For(Portfolio portfolio, IPortfolioMetricsService metrics)
+        public static IReadOnlyList<PercentileFamilyReader> For(Portfolio portfolio, IUpperUnitMetricsService metrics)
         {
             return
             [

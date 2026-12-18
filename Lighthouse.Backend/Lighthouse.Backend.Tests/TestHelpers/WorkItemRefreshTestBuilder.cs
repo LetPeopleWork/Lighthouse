@@ -35,7 +35,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         private IWorkItemRepository workItemRepository = Mock.Of<IWorkItemRepository>(repository =>
             repository.ItemsOfTeam(It.IsAny<int>()) == new List<WorkItem>() &&
             repository.ItemsWithParent(It.IsAny<string>()) == new List<WorkItem>());
-        private IPortfolioMetricsService portfolioMetricsService = Mock.Of<IPortfolioMetricsService>();
+        private IUpperUnitMetricsService upperUnitMetricsService = Mock.Of<IUpperUnitMetricsService>();
         private IRepository<Team> teamRepository = Mock.Of<IRepository<Team>>();
 
         private readonly IFeatureWorkReader featureWork = NoPortfolioTheTeamDeliversInto();
@@ -94,9 +94,9 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             return this;
         }
 
-        public WorkItemRefreshTestBuilder WithPortfolioMetricsService(IPortfolioMetricsService service)
+        public WorkItemRefreshTestBuilder WithPortfolioMetricsService(IUpperUnitMetricsService service)
         {
-            portfolioMetricsService = service;
+            upperUnitMetricsService = service;
             return this;
         }
 
@@ -235,7 +235,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                         clock,
                         cancellationContext,
                         defaultSizeGuessStore ?? new SizeGuessFromTheColumns(id => storedPortfolios.GetById(id)),
-                        portfolioMetricsService)),
+                        upperUnitMetricsService)),
                 new FetchShapeStore(fetchStates, clock),
                 new ParentPlacementPolicy(new TheServiceLog<ParentPlacementPolicy>(logger), featureRepository),
                 new RefreshFindingsReporter(new TheServiceLog<RefreshFindingsReporter>(logger)));

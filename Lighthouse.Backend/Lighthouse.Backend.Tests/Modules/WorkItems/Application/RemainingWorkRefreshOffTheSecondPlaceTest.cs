@@ -51,7 +51,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 new FakeLighthouseClock(new DateTimeOffset(2026, 3, 2, 9, 0, 0, TimeSpan.Zero)),
                 new UpdateCancellationContext(),
                 new SizeGuessFromTheColumns(_ => initiatives),
-                Mock.Of<IPortfolioMetricsService>());
+                Mock.Of<IUpperUnitMetricsService>());
             var refresh = new RemainingWorkRefresh(Mock.Of<ILogger<RemainingWorkRefresh>>(), features.Object, workItems.Object, units.Object, sizing, structureQuery.Object);
 
             await refresh.UpdateRemainingWorkOfUpperUnit(initiatives, new Lazy<PortfolioOnItsConnection?>(() => null));

@@ -19,7 +19,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         private readonly InvalidOperationException writerFailure = new("the record could not be written");
 
         private Mock<ITeamMetricsService> teamMetrics = null!;
-        private Mock<IPortfolioMetricsService> portfolioMetrics = null!;
+        private Mock<IUpperUnitMetricsService> portfolioMetrics = null!;
         private Mock<IUnitReader> units = null!;
         private Mock<IWithinSleSnapshotWriter> writer = null!;
         private Mock<ILogger<WithinSleRecordingHandler>> logger = null!;
@@ -28,7 +28,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public void SetUp()
         {
             teamMetrics = new Mock<ITeamMetricsService>();
-            portfolioMetrics = new Mock<IPortfolioMetricsService>();
+            portfolioMetrics = new Mock<IUpperUnitMetricsService>();
             units = new Mock<IUnitReader>();
             writer = new Mock<IWithinSleSnapshotWriter>();
             logger = new Mock<ILogger<WithinSleRecordingHandler>>();
@@ -64,7 +64,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             using (Assert.EnterMultipleScope())
             {
                 ThenTheFailureWasLoggedAsAnError(OwnerType.Portfolio, 9);
-                portfolioMetrics.Verify(metrics => metrics.InvalidatePortfolioMetrics(portfolio), Times.Once);
+                portfolioMetrics.Verify(metrics => metrics.InvalidateUnitMetrics(portfolio), Times.Once);
             }
         }
 

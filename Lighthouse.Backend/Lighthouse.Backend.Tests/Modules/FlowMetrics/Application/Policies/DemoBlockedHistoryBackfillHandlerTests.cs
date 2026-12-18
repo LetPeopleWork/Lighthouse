@@ -33,7 +33,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         private Mock<ILogger<LighthouseAppContext>> appContextLoggerMock = null!;
 
         private Mock<ITeamMetricsService> teamMetricsServiceMock = null!;
-        private Mock<IPortfolioMetricsService> portfolioMetricsServiceMock = null!;
+        private Mock<IUpperUnitMetricsService> upperUnitMetricsServiceMock = null!;
         private Mock<IUnitReader> unitReaderMock = null!;
         private Mock<IConnectionReader> connectionReaderMock = null!;
         private Mock<IBlockedItemService> blockedItemServiceMock = null!;
@@ -49,7 +49,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             appContextLoggerMock = new Mock<ILogger<LighthouseAppContext>>();
 
             teamMetricsServiceMock = new Mock<ITeamMetricsService>();
-            portfolioMetricsServiceMock = new Mock<IPortfolioMetricsService>();
+            upperUnitMetricsServiceMock = new Mock<IUpperUnitMetricsService>();
             unitReaderMock = new Mock<IUnitReader>();
             connectionReaderMock = new Mock<IConnectionReader>();
             blockedItemServiceMock = new Mock<IBlockedItemService>();
@@ -72,7 +72,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             return new DemoBlockedHistoryBackfillHandler(
                 teamMetricsServiceMock.Object,
-                portfolioMetricsServiceMock.Object,
+                upperUnitMetricsServiceMock.Object,
                 unitReaderMock.Object,
                 connectionReaderMock.Object,
                 blockedItemServiceMock.Object,

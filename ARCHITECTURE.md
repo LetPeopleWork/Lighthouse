@@ -171,7 +171,7 @@ graph TD
   - every listed Work Items type lives in its layer, and none is left under `Services`;
   - its `Domain` depends only on the kernel (`Models`) and the .NET base library, and outside types reach it only from 3 listed types (`Program`, the connection save, one API helper);
   - outside types reach its `Application` only from `API`, the composition root, Metrics, Forecasting, Refinement and Promises, plus 6 listed types (the Team and Portfolio updaters and the update hub, the feature list and its read, the refresh-log seeder);
-  - its `Application` depends on no EF Core, `Data`, `API` or module `Adapters` type; it reaches Metrics only along 2 listed edges (`DefaultFeatureSize` → `IPortfolioMetricsService`, `PercentileCalculator`), and Access, Licensing, Organisation set-up and the update queue only along 6 listed edges;
+  - its `Application` depends on no EF Core, `Data`, `API` or module `Adapters` type; it reaches Metrics only along 2 listed edges (`DefaultFeatureSize` → `IUpperUnitMetricsService`, `PercentileCalculator`), and Access, Licensing, Organisation set-up and the update queue only along 6 listed edges;
   - its `Application.Policies` holds nothing but domain-event handlers, and no connector reaches a Work Items type;
   - its unit tests sit under `Lighthouse.Backend.Tests/Modules/WorkItems/{Domain, Application, Application/Policies}`, each class in the namespace of its folder.
 - **Promises module rules** (same reading and list convention; `PromisesModuleBoundariesArchUnitTest`, Story 6362):

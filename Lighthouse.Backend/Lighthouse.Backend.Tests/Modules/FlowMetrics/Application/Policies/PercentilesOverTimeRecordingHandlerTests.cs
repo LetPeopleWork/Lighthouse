@@ -35,7 +35,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         private Mock<ILogger<LighthouseAppContext>> appContextLoggerMock = null!;
 
         private Mock<ITeamMetricsService> teamMetricsServiceMock = null!;
-        private Mock<IPortfolioMetricsService> portfolioMetricsServiceMock = null!;
+        private Mock<IUpperUnitMetricsService> upperUnitMetricsServiceMock = null!;
         private Mock<IUnitReader> unitReaderMock = null!;
         private Mock<ILogger<PercentilesOverTimeRecordingHandler>> handlerLoggerMock = null!;
 
@@ -50,7 +50,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             appContextLoggerMock = new Mock<ILogger<LighthouseAppContext>>();
 
             teamMetricsServiceMock = new Mock<ITeamMetricsService>();
-            portfolioMetricsServiceMock = new Mock<IPortfolioMetricsService>();
+            upperUnitMetricsServiceMock = new Mock<IUpperUnitMetricsService>();
             unitReaderMock = new Mock<IUnitReader>();
             handlerLoggerMock = new Mock<ILogger<PercentilesOverTimeRecordingHandler>>();
         }
@@ -71,7 +71,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var snapshotRepo = snapshotRepository ?? CreateSnapshotRepository(context);
             return new PercentilesOverTimeRecordingHandler(
                 teamMetricsServiceMock.Object,
-                portfolioMetricsServiceMock.Object,
+                upperUnitMetricsServiceMock.Object,
                 unitReaderMock.Object,
                 snapshotRepo,
                 new PercentileSnapshotWriter(snapshotRepo, Clock),
@@ -244,13 +244,13 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
 
             teamMetricsServiceMock.Reset();
-            portfolioMetricsServiceMock
+            upperUnitMetricsServiceMock
                 .Setup(x => x.GetCycleTimePercentilesForPortfolio(portfolio, TodayDate.AddDays(-30), TodayDate))
                 .Returns(Percentiles(1, 2, 3, 4));
-            portfolioMetricsServiceMock
+            upperUnitMetricsServiceMock
                 .Setup(x => x.GetCycleTimePercentilesForPortfolio(portfolio, TodayDate.AddDays(-60), TodayDate))
                 .Returns(Percentiles(5, 6, 7, 8));
-            portfolioMetricsServiceMock
+            upperUnitMetricsServiceMock
                 .Setup(x => x.GetCycleTimePercentilesForPortfolio(portfolio, TodayDate.AddDays(-90), TodayDate))
                 .Returns(Percentiles(9, 10, 11, 12));
 
@@ -353,7 +353,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         {
             var portfolio = CreatePortfolio(7);
             unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
-            portfolioMetricsServiceMock
+            upperUnitMetricsServiceMock
                 .Setup(x => x.GetCycleTimePercentilesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns(Percentiles(1, 2, 3, 4));
 
@@ -427,7 +427,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             await subject.HandleAsync(new UnitItemsRefreshed(999), CancellationToken.None);
 
-            portfolioMetricsServiceMock.VerifyNoOtherCalls();
+            upperUnitMetricsServiceMock.VerifyNoOtherCalls();
         }
 
         [Test]
@@ -590,7 +590,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         {
             var portfolio = CreatePortfolio(7);
             unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
-            portfolioMetricsServiceMock
+            upperUnitMetricsServiceMock
                 .Setup(x => x.GetCycleTimePercentilesForPortfolio(portfolio, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns(Percentiles(1, 2, 3, 4));
 
@@ -599,8 +599,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             await subject.HandleAsync(new UnitItemsRefreshed(portfolio.Id), CancellationToken.None);
 
-            portfolioMetricsServiceMock.Verify(
-                x => x.InvalidatePortfolioMetrics(portfolio),
+            upperUnitMetricsServiceMock.Verify(
+                x => x.InvalidateUnitMetrics(portfolio),
                 Times.Once,
                 "the portfolio recorder must invalidate the portfolio metrics cache it warmed");
         }
@@ -648,10 +648,10 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         {
             var portfolio = CreatePortfolio(7);
             unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
-            portfolioMetricsServiceMock
+            upperUnitMetricsServiceMock
                 .Setup(x => x.GetCycleTimePercentilesForPortfolio(portfolio, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns(Percentiles(1, 2, 3, 4));
-            portfolioMetricsServiceMock
+            upperUnitMetricsServiceMock
                 .Setup(x => x.GetWorkItemAgePercentilesForPortfolio(portfolio, TodayDate))
                 .Returns(Percentiles(2, 3, 5, 8));
 

@@ -17,20 +17,20 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         private const int FixedDatesTeamLookbackDays = 30;
 
         private readonly ITeamMetricsService teamMetricsService;
-        private readonly IPortfolioMetricsService portfolioMetricsService;
+        private readonly IUpperUnitMetricsService upperUnitMetricsService;
         private readonly IProcessBehaviorSnapshotRepository snapshotRepository;
         private readonly ITeamForecastWindow teamForecastWindow;
         private readonly ILighthouseClock clock;
 
         public ProcessBehaviorSnapshotWriter(
             ITeamMetricsService teamMetricsService,
-            IPortfolioMetricsService portfolioMetricsService,
+            IUpperUnitMetricsService upperUnitMetricsService,
             IProcessBehaviorSnapshotRepository snapshotRepository,
             ITeamForecastWindow teamForecastWindow,
             ILighthouseClock clock)
         {
             this.teamMetricsService = teamMetricsService;
-            this.portfolioMetricsService = portfolioMetricsService;
+            this.upperUnitMetricsService = upperUnitMetricsService;
             this.snapshotRepository = snapshotRepository;
             this.teamForecastWindow = teamForecastWindow;
             this.clock = clock;
@@ -58,12 +58,12 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             return
             [
-                new(ProcessBehaviorMetricType.Throughput, PortfolioLookbackDays, (startDate, endDate, asOf) => portfolioMetricsService.GetThroughputProcessBehaviourChart(portfolio, startDate, endDate, asOf)),
-                new(ProcessBehaviorMetricType.WorkItemAge, PortfolioLookbackDays, (startDate, endDate, asOf) => portfolioMetricsService.GetTotalWorkItemAgeProcessBehaviourChart(portfolio, startDate, endDate, asOf)),
-                new(ProcessBehaviorMetricType.Wip, PortfolioLookbackDays, (startDate, endDate, asOf) => portfolioMetricsService.GetWipProcessBehaviourChart(portfolio, startDate, endDate, asOf)),
-                new(ProcessBehaviorMetricType.CycleTime, PortfolioLookbackDays, (startDate, endDate, asOf) => portfolioMetricsService.GetCycleTimeProcessBehaviourChart(portfolio, startDate, endDate, asOf)),
-                new(ProcessBehaviorMetricType.Arrivals, PortfolioLookbackDays, (startDate, endDate, asOf) => portfolioMetricsService.GetArrivalsProcessBehaviourChart(portfolio, startDate, endDate, asOf)),
-                new(ProcessBehaviorMetricType.FeatureSize, PortfolioLookbackDays, (startDate, endDate, asOf) => portfolioMetricsService.GetFeatureSizeProcessBehaviourChart(portfolio, startDate, endDate, asOf)),
+                new(ProcessBehaviorMetricType.Throughput, PortfolioLookbackDays, (startDate, endDate, asOf) => upperUnitMetricsService.GetThroughputProcessBehaviourChart(portfolio, startDate, endDate, asOf)),
+                new(ProcessBehaviorMetricType.WorkItemAge, PortfolioLookbackDays, (startDate, endDate, asOf) => upperUnitMetricsService.GetTotalWorkItemAgeProcessBehaviourChart(portfolio, startDate, endDate, asOf)),
+                new(ProcessBehaviorMetricType.Wip, PortfolioLookbackDays, (startDate, endDate, asOf) => upperUnitMetricsService.GetWipProcessBehaviourChart(portfolio, startDate, endDate, asOf)),
+                new(ProcessBehaviorMetricType.CycleTime, PortfolioLookbackDays, (startDate, endDate, asOf) => upperUnitMetricsService.GetCycleTimeProcessBehaviourChart(portfolio, startDate, endDate, asOf)),
+                new(ProcessBehaviorMetricType.Arrivals, PortfolioLookbackDays, (startDate, endDate, asOf) => upperUnitMetricsService.GetArrivalsProcessBehaviourChart(portfolio, startDate, endDate, asOf)),
+                new(ProcessBehaviorMetricType.FeatureSize, PortfolioLookbackDays, (startDate, endDate, asOf) => upperUnitMetricsService.GetFeatureSizeProcessBehaviourChart(portfolio, startDate, endDate, asOf)),
             ];
         }
 

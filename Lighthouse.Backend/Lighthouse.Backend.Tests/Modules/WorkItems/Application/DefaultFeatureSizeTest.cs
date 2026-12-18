@@ -80,7 +80,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     DefaultWorkItemPercentile = 50,
                     DefaultAmountOfWorkItemsPerFeature = TheFallbackAmount,
                 };
-                Metrics = new Mock<IPortfolioMetricsService>();
+                Metrics = new Mock<IUpperUnitMetricsService>();
                 Metrics
                     .Setup(metrics => metrics.GetCycleTimeDataForPortfolio(It.IsAny<Portfolio>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                     .Returns(() => answers.Count > 1 ? answers.Dequeue() : answers.Peek());
@@ -94,7 +94,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             public Portfolio Portfolio { get; }
 
-            public Mock<IPortfolioMetricsService> Metrics { get; }
+            public Mock<IUpperUnitMetricsService> Metrics { get; }
 
             public DefaultFeatureSize Sizing { get; }
 

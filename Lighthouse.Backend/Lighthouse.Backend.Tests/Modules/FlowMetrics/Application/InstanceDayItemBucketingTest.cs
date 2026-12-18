@@ -36,7 +36,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         private Team team;
         private Portfolio portfolio;
         private TeamMetricsService teamMetrics;
-        private PortfolioMetricsService portfolioMetrics;
+        private UpperUnitMetricsService portfolioMetrics;
 
         [SetUp]
         public void Setup()
@@ -55,7 +55,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         public void TearDown()
         {
             teamMetrics.InvalidateTeamMetrics(team);
-            portfolioMetrics.InvalidatePortfolioMetrics(portfolio);
+            portfolioMetrics.InvalidateUnitMetrics(portfolio);
         }
 
         [Test]
@@ -251,7 +251,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 clock);
         }
 
-        private PortfolioMetricsService BuildPortfolioMetricsService()
+        private UpperUnitMetricsService BuildPortfolioMetricsService()
         {
             var featureRepository = new Mock<IFeatureRepository>();
             featureRepository.AnswersPortfolioReadsFrom(() => features);
@@ -261,8 +261,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var appSettingService = new Mock<IAppSettingService>();
             appSettingService.Setup(x => x.GetFeatureRefreshSettings()).Returns(new RefreshSettings { Interval = 30 });
 
-            return new PortfolioMetricsService(
-                Mock.Of<ILogger<PortfolioMetricsService>>(),
+            return new UpperUnitMetricsService(
+                Mock.Of<ILogger<UpperUnitMetricsService>>(),
                 featureRepository.Object,
                 appSettingService.Object,
                 BuildServiceProvider(),

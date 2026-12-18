@@ -35,7 +35,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             typeof(IFeatureStateTransitionRepository).FullName!,
             typeof(FeatureStateTransitionRepository).FullName!,
-            typeof(PortfolioMetricsService).FullName!,
+            typeof(UpperUnitMetricsService).FullName!,
             typeof(Program).FullName!,
         ];
 

@@ -234,7 +234,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.NamedCycleTime
                     return [.. teamAnswer.Select(entry => Seen(entry.WorkItem.ReferenceId, entry.NamedCycleTimes))];
                 }
 
-                var portfolioAnswer = scope.ServiceProvider.GetRequiredService<IPortfolioMetricsService>()
+                var portfolioAnswer = scope.ServiceProvider.GetRequiredService<IUpperUnitMetricsService>()
                     .GetNamedCycleTimeDataForPortfolio(ThePortfolio(scope), FirstOfNovember, LastOfNovember, AnalysisToReadyForRelease);
                 return [.. portfolioAnswer.Select(entry => Seen(entry.Feature.ReferenceId, entry.NamedCycleTimes))];
             }
@@ -249,7 +249,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.NamedCycleTime
                         .Select(entry => entry.WorkItem.ReferenceId)];
                 }
 
-                return [.. scope.ServiceProvider.GetRequiredService<IPortfolioMetricsService>()
+                return [.. scope.ServiceProvider.GetRequiredService<IUpperUnitMetricsService>()
                     .GetNamedCycleTimeDataForPortfolio(ThePortfolio(scope), FirstOfNovember, LastOfNovember)
                     .Select(entry => entry.Feature.ReferenceId)];
             }
@@ -260,7 +260,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.NamedCycleTime
                 var percentiles = kind == OwnerKind.Team
                     ? scope.ServiceProvider.GetRequiredService<ITeamMetricsService>()
                         .GetNamedCycleTimePercentilesForTeam(TheTeam(scope), FirstOfNovember, LastOfNovember, AnalysisToReadyForRelease)
-                    : scope.ServiceProvider.GetRequiredService<IPortfolioMetricsService>()
+                    : scope.ServiceProvider.GetRequiredService<IUpperUnitMetricsService>()
                         .GetNamedCycleTimePercentilesForPortfolio(ThePortfolio(scope), FirstOfNovember, LastOfNovember, AnalysisToReadyForRelease);
 
                 return [.. percentiles.Select(entry => (entry.Percentile, entry.Value))];
@@ -272,7 +272,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.NamedCycleTime
                 var widget = kind == OwnerKind.Team
                     ? scope.ServiceProvider.GetRequiredService<ITeamMetricsService>()
                         .GetCycleTimePercentilesInfoForTeam(TheTeam(scope), FirstOfNovember, LastOfNovember, AnalysisToReadyForRelease)
-                    : scope.ServiceProvider.GetRequiredService<IPortfolioMetricsService>()
+                    : scope.ServiceProvider.GetRequiredService<IUpperUnitMetricsService>()
                         .GetCycleTimePercentilesInfoForPortfolio(ThePortfolio(scope), FirstOfNovember, LastOfNovember, AnalysisToReadyForRelease);
 
                 return [.. widget.Percentiles.Select(entry => (entry.Percentile, entry.Value))];
@@ -284,7 +284,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.NamedCycleTime
                 return kind == OwnerKind.Team
                     ? scope.ServiceProvider.GetRequiredService<ITeamMetricsService>()
                         .GetCycleTimeOutliers(TheTeam(scope), FirstOfNovember, LastOfNovember, AnalysisToReadyForRelease)
-                    : scope.ServiceProvider.GetRequiredService<IPortfolioMetricsService>()
+                    : scope.ServiceProvider.GetRequiredService<IUpperUnitMetricsService>()
                         .GetCycleTimeOutliers(ThePortfolio(scope), FirstOfNovember, LastOfNovember, AnalysisToReadyForRelease);
             }
 
@@ -473,7 +473,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.NamedCycleTime
                 services.AddLeafCapacity();
                 services.AddScoped<IHowManyForecaster>(provider => provider.GetRequiredService<ForecastingAnswersToFlowMetrics>());
                 services.AddScoped<ITeamMetricsService, TeamMetricsService>();
-                services.AddScoped<IPortfolioMetricsService, PortfolioMetricsService>();
+                services.AddScoped<IUpperUnitMetricsService, UpperUnitMetricsService>();
+                services.AddScoped<ItemSizes>();
             }
 
             private static IAppSettingService RefreshSettingsOfTeamsAndPortfolios()

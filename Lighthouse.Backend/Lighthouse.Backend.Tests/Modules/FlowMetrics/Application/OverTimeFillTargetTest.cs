@@ -153,7 +153,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         public void APortfoliosPercentileFamilies_ReadNothingForAWindowReachingPastWhatItKeeps_AndReadAWindowStartingOnTheEdge()
         {
             var owner = new Portfolio { Id = OwnerId, UpdateTime = SeenInTheEvening, DoneItemsCutoffDays = ThirtyDays };
-            var metrics = new Mock<IPortfolioMetricsService>();
+            var metrics = new Mock<IUpperUnitMetricsService>();
             metrics.Setup(service => service.GetCycleTimePercentilesForPortfolio(owner, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns([new PercentileValue(50, 4)]);
             using var services = ServicesKnowing(portfolio: owner, portfolioMetrics: metrics.Object);
@@ -247,7 +247,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
         private static ServiceProvider ServicesKnowing(
             Team? team = null, Portfolio? portfolio = null, List<WorkItem>? workItems = null, List<Feature>? deliveries = null,
-            ITeamMetricsService? teamMetrics = null, IPortfolioMetricsService? portfolioMetrics = null,
+            ITeamMetricsService? teamMetrics = null, IUpperUnitMetricsService? portfolioMetrics = null,
             IReadOnlyList<ProcessBehaviorFamilyReader>? limitFamilies = null)
         {
             var storedItems = new Mock<IWorkItemRepository>();
@@ -273,7 +273,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             return new ServiceCollection()
                 .AddSingleton(units.Object)
                 .AddSingleton(teamMetrics ?? Mock.Of<ITeamMetricsService>())
-                .AddSingleton(portfolioMetrics ?? Mock.Of<IPortfolioMetricsService>())
+                .AddSingleton(portfolioMetrics ?? Mock.Of<IUpperUnitMetricsService>())
                 .AddSingleton(storedItems.Object)
                 .AddSingleton(storedDeliveries.Object)
                 .AddSingleton(limitWriter.Object)

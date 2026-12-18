@@ -79,7 +79,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         private Mock<ILogger<LighthouseAppContext>> appContextLoggerMock = null!;
 
         private Mock<ITeamMetricsService> teamMetricsServiceMock = null!;
-        private Mock<IPortfolioMetricsService> portfolioMetricsServiceMock = null!;
+        private Mock<IUpperUnitMetricsService> upperUnitMetricsServiceMock = null!;
         private Mock<IUnitReader> unitReaderMock = null!;
         private Mock<ILogger<ProcessBehaviorRecordingHandler>> handlerLoggerMock = null!;
 
@@ -94,7 +94,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             appContextLoggerMock = new Mock<ILogger<LighthouseAppContext>>();
 
             teamMetricsServiceMock = new Mock<ITeamMetricsService>();
-            portfolioMetricsServiceMock = new Mock<IPortfolioMetricsService>();
+            upperUnitMetricsServiceMock = new Mock<IUpperUnitMetricsService>();
             unitReaderMock = new Mock<IUnitReader>();
             handlerLoggerMock = new Mock<ILogger<ProcessBehaviorRecordingHandler>>();
 
@@ -102,7 +102,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             // family is making a claim about that family, not provoking a NullReferenceException in
             // the families it deliberately left alone.
             teamMetricsServiceMock.SetReturnsDefault(NoBaselineChart());
-            portfolioMetricsServiceMock.SetReturnsDefault(NoBaselineChart());
+            upperUnitMetricsServiceMock.SetReturnsDefault(NoBaselineChart());
         }
 
         // The day under test comes from the SAME clock the subject reads, pinned to a fixed instant.
@@ -128,11 +128,11 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             return new ProcessBehaviorRecordingHandler(
                 teamMetricsServiceMock.Object,
-                portfolioMetricsServiceMock.Object,
+                upperUnitMetricsServiceMock.Object,
                 unitReaderMock.Object,
                 snapshotRepo,
                 new ProcessBehaviorSnapshotWriter(
-                    teamMetricsServiceMock.Object, portfolioMetricsServiceMock.Object, snapshotRepo, new ForecastWindowFromTheTeam(), Clock),
+                    teamMetricsServiceMock.Object, upperUnitMetricsServiceMock.Object, snapshotRepo, new ForecastWindowFromTheTeam(), Clock),
                 handlerLoggerMock.Object);
         }
 
@@ -199,7 +199,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             };
         }
 
-        private static Expression<Func<IPortfolioMetricsService, ProcessBehaviourChart>> PortfolioChartCall(
+        private static Expression<Func<IUpperUnitMetricsService, ProcessBehaviourChart>> PortfolioChartCall(
             Portfolio portfolio, ProcessBehaviorMetricType family, DateTime startDate, DateTime endDate)
         {
             return family switch
@@ -240,7 +240,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
         private void SetupPortfolioChart(Portfolio portfolio, ProcessBehaviorMetricType family, ProcessBehaviourChart chart)
         {
-            portfolioMetricsServiceMock.Setup(PortfolioChartCall(portfolio, family, PortfolioWindowStart, TodayDate)).Returns(chart);
+            upperUnitMetricsServiceMock.Setup(PortfolioChartCall(portfolio, family, PortfolioWindowStart, TodayDate)).Returns(chart);
         }
 
         private void SetupTeamChartsForAllFamilies(Team team)
@@ -764,7 +764,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             if (chartReadThrows)
             {
-                portfolioMetricsServiceMock
+                upperUnitMetricsServiceMock
                     .Setup(x => x.GetThroughputProcessBehaviourChart(
                         It.IsAny<Portfolio>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                     .Throws(new InvalidOperationException("pbc boom"));
@@ -779,8 +779,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             await subject.HandleAsync(new UnitItemsRefreshed(portfolio.Id), CancellationToken.None);
 
-            portfolioMetricsServiceMock.Verify(
-                x => x.InvalidatePortfolioMetrics(portfolio),
+            upperUnitMetricsServiceMock.Verify(
+                x => x.InvalidateUnitMetrics(portfolio),
                 Times.Once,
                 "the portfolio recorder must invalidate the portfolio metrics cache it warmed, on both paths");
         }
@@ -816,13 +816,13 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(rows, Is.Zero);
-                portfolioMetricsServiceMock.Verify(
+                upperUnitMetricsServiceMock.Verify(
                     x => x.GetThroughputProcessBehaviourChart(
                         It.IsAny<Portfolio>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()),
                     Times.Never,
                     "a vanished portfolio must short-circuit before the recorder reads a chart for a null owner");
-                portfolioMetricsServiceMock.Verify(
-                    x => x.InvalidatePortfolioMetrics(It.IsAny<Portfolio>()),
+                upperUnitMetricsServiceMock.Verify(
+                    x => x.InvalidateUnitMetrics(It.IsAny<Portfolio>()),
                     Times.Never,
                     "nothing was read, so there is no warmed cache entry to invalidate");
             }
@@ -864,7 +864,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             await subject.HandleAsync(new UnitItemsRefreshed(portfolio.Id), CancellationToken.None);
 
-            portfolioMetricsServiceMock.Verify(
+            upperUnitMetricsServiceMock.Verify(
                 x => x.GetThroughputProcessBehaviourChart(
                     portfolio, TodayDate.AddDays(-PortfolioLookbackDays), TodayDate),
                 Times.Once,

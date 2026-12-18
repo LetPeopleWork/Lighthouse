@@ -29,7 +29,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly string[] FlowMetricsEdges =
         [
-            "Lighthouse.Backend.Modules.FlowMetrics.Contracts.IPortfolioMetricsService",
+            "Lighthouse.Backend.Modules.FlowMetrics.Contracts.IUpperUnitMetricsService",
             "Lighthouse.Backend.Modules.FlowMetrics.Domain.PercentileCalculator",
         ];
 

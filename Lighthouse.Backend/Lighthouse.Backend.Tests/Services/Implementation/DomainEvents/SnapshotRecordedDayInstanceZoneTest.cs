@@ -74,7 +74,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
         private Mock<ILogger<LighthouseAppContext>> appContextLoggerMock = null!;
 
         private Mock<ITeamMetricsService> teamMetricsServiceMock = null!;
-        private Mock<IPortfolioMetricsService> portfolioMetricsServiceMock = null!;
+        private Mock<IUpperUnitMetricsService> upperUnitMetricsServiceMock = null!;
         private Mock<IUnitReader> unitReaderMock = null!;
         private Mock<IBlockedItemService> blockedItemServiceMock = null!;
 
@@ -99,7 +99,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
             context.Database.EnsureCreated();
 
             teamMetricsServiceMock = new Mock<ITeamMetricsService>();
-            portfolioMetricsServiceMock = new Mock<IPortfolioMetricsService>();
+            upperUnitMetricsServiceMock = new Mock<IUpperUnitMetricsService>();
             unitReaderMock = new Mock<IUnitReader>();
             blockedItemServiceMock = new Mock<IBlockedItemService>();
 
@@ -282,7 +282,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
             using var context = CreateContext();
             var handler = new BlockedCountSnapshotRecordingHandler(
                 teamMetricsServiceMock.Object,
-                portfolioMetricsServiceMock.Object,
+                upperUnitMetricsServiceMock.Object,
                 unitReaderMock.Object,
                 blockedItemServiceMock.Object,
                 new BlockedCountSnapshotRepository(context, Mock.Of<ILogger<BlockedCountSnapshotRepository>>()),
@@ -313,7 +313,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
             var snapshotRepository = new PercentilesOverTimeSnapshotRepository(context, Mock.Of<ILogger<PercentilesOverTimeSnapshotRepository>>());
             var handler = new PercentilesOverTimeRecordingHandler(
                 teamMetricsServiceMock.Object,
-                portfolioMetricsServiceMock.Object,
+                upperUnitMetricsServiceMock.Object,
                 unitReaderMock.Object,
                 snapshotRepository,
                 new PercentileSnapshotWriter(snapshotRepository, clock),
@@ -341,11 +341,11 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
             var snapshotRepository = new ProcessBehaviorSnapshotRepository(context, Mock.Of<ILogger<ProcessBehaviorSnapshotRepository>>());
             var handler = new ProcessBehaviorRecordingHandler(
                 teamMetricsServiceMock.Object,
-                portfolioMetricsServiceMock.Object,
+                upperUnitMetricsServiceMock.Object,
                 unitReaderMock.Object,
                 snapshotRepository,
                 new ProcessBehaviorSnapshotWriter(
-                    teamMetricsServiceMock.Object, portfolioMetricsServiceMock.Object, snapshotRepository, new ForecastWindowFromTheTeam(), clock),
+                    teamMetricsServiceMock.Object, upperUnitMetricsServiceMock.Object, snapshotRepository, new ForecastWindowFromTheTeam(), clock),
                 Mock.Of<ILogger<ProcessBehaviorRecordingHandler>>());
 
             await handler.HandleAsync(new TeamDataRefreshed(TeamId), CancellationToken.None);

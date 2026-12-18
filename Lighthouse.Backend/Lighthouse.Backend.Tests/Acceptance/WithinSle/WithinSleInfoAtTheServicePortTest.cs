@@ -413,7 +413,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.WithinSle
                 services.AddLeafCapacity();
                 services.AddScoped<IHowManyForecaster>(provider => provider.GetRequiredService<ForecastingAnswersToFlowMetrics>());
                 services.AddScoped<ITeamMetricsService, TeamMetricsService>();
-                services.AddScoped<IPortfolioMetricsService, PortfolioMetricsService>();
+                services.AddScoped<IUpperUnitMetricsService, UpperUnitMetricsService>();
+                services.AddScoped<ItemSizes>();
                 services.AddScoped<IWithinSleInfoQuery, WithinSleInfoQuery>();
             }
 

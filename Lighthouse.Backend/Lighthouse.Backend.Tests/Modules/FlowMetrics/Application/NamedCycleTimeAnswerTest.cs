@@ -237,7 +237,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 CycleTimeDefinitions = TwoMeasures(),
             };
 
-            private readonly PortfolioMetricsService subject;
+            private readonly UpperUnitMetricsService subject;
 
             public PortfolioWithReleaseWorkflow()
             {
@@ -248,7 +248,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 var appSettings = new Mock<IAppSettingService>();
                 appSettings.Setup(service => service.GetFeatureRefreshSettings()).Returns(new RefreshSettings { Interval = 1 });
 
-                subject = new PortfolioMetricsService(Mock.Of<ILogger<PortfolioMetricsService>>(), featureRepository.Object, appSettings.Object,
+                subject = new UpperUnitMetricsService(Mock.Of<ILogger<UpperUnitMetricsService>>(), featureRepository.Object, appSettings.Object,
                     ServiceProviderWithACache().Object, transitionRepository.Object, FifthOfDecember, TestDoubles.ItemSizesWithoutLevels.Read());
             }
 

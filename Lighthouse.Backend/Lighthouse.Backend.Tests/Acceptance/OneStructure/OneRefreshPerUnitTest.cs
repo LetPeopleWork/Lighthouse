@@ -304,7 +304,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 foreach (var portfolio in services.GetRequiredService<IRepository<Portfolio>>().GetAll().OrderBy(portfolio => portfolio.Id).ToList())
                 {
                     var unit = $"Portfolio {portfolio.Id} {portfolio.Name}";
-                    var metrics = services.GetRequiredService<IPortfolioMetricsService>();
+                    var metrics = services.GetRequiredService<IUpperUnitMetricsService>();
 
                     var features = services.GetRequiredService<IFeatureRepository>().EveryFeatureOfPortfolio(portfolio.Id);
                     CountsByType(lines, unit, features.Select(feature => feature.Type));

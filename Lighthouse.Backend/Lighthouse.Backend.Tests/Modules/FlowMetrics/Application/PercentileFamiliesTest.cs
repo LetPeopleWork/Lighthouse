@@ -39,7 +39,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         public void APortfolioRecordsItsCycleTimeOverTheWindowAndItsWorkItemAgeAsOfTheWindowEnd()
         {
             var portfolio = new Portfolio { Id = 1 };
-            var metrics = new Mock<IPortfolioMetricsService>();
+            var metrics = new Mock<IUpperUnitMetricsService>();
             metrics.Setup(service => service.GetCycleTimePercentilesForPortfolio(portfolio, WindowStart, WindowEnd)).Returns([new(50, CycleTimeP50)]);
             metrics.Setup(service => service.GetWorkItemAgePercentilesForPortfolio(portfolio, WindowEnd)).Returns([new(50, WorkItemAgeP50)]);
 

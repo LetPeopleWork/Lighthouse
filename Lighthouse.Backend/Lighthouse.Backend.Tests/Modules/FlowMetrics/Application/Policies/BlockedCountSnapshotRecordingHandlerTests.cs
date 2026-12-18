@@ -27,7 +27,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         private Mock<ILogger<LighthouseAppContext>> appContextLoggerMock = null!;
 
         private Mock<ITeamMetricsService> teamMetricsServiceMock = null!;
-        private Mock<IPortfolioMetricsService> portfolioMetricsServiceMock = null!;
+        private Mock<IUpperUnitMetricsService> upperUnitMetricsServiceMock = null!;
         private Mock<IUnitReader> unitReaderMock = null!;
         private Mock<IBlockedItemService> blockedItemServiceMock = null!;
         private Mock<ILogger<BlockedCountSnapshotRecordingHandler>> handlerLoggerMock = null!;
@@ -43,7 +43,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             appContextLoggerMock = new Mock<ILogger<LighthouseAppContext>>();
 
             teamMetricsServiceMock = new Mock<ITeamMetricsService>();
-            portfolioMetricsServiceMock = new Mock<IPortfolioMetricsService>();
+            upperUnitMetricsServiceMock = new Mock<IUpperUnitMetricsService>();
             unitReaderMock = new Mock<IUnitReader>();
             blockedItemServiceMock = new Mock<IBlockedItemService>();
             handlerLoggerMock = new Mock<ILogger<BlockedCountSnapshotRecordingHandler>>();
@@ -64,7 +64,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var snapshotRepo = CreateSnapshotRepository(context);
             return new BlockedCountSnapshotRecordingHandler(
                 teamMetricsServiceMock.Object,
-                portfolioMetricsServiceMock.Object,
+                upperUnitMetricsServiceMock.Object,
                 unitReaderMock.Object,
                 blockedItemServiceMock.Object,
                 snapshotRepo,
@@ -321,7 +321,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var features = new List<Feature> { blockedFeature, unblockedFeature };
 
             unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
-            portfolioMetricsServiceMock
+            upperUnitMetricsServiceMock
                 .Setup(x => x.GetBlockedEligibleFeaturesForPortfolio(It.IsAny<Portfolio>()))
                 .Returns(features);
             blockedItemServiceMock
@@ -454,7 +454,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var features = new List<Feature>();
 
             unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
-            portfolioMetricsServiceMock
+            upperUnitMetricsServiceMock
                 .Setup(x => x.GetBlockedEligibleFeaturesForPortfolio(It.IsAny<Portfolio>()))
                 .Returns(features);
 
@@ -593,7 +593,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
 
-            portfolioMetricsServiceMock
+            upperUnitMetricsServiceMock
                 .Setup(x => x.GetBlockedEligibleFeaturesForPortfolio(It.IsAny<Portfolio>()))
                 .Returns(new List<Feature> { inProgressBlocked });
             blockedItemServiceMock
@@ -608,7 +608,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var snapshot = await FindSnapshot(context, portfolio.Id, OwnerType.Portfolio, Today);
             Assert.That(snapshot!.BlockedCount, Is.EqualTo(1),
                 "the snapshot must count blocked features over the in-progress set (matching the overview), not over all features");
-            portfolioMetricsServiceMock.Verify(
+            upperUnitMetricsServiceMock.Verify(
                 x => x.GetBlockedEligibleFeaturesForPortfolio(portfolio), Times.Once,
                 "the recorder must source its features from the blocked-eligible (To Do + In Progress) set, not from the full feature repository");
         }
@@ -641,7 +641,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             var subject = new BlockedCountSnapshotRecordingHandler(
                 teamMetricsServiceMock.Object,
-                portfolioMetricsServiceMock.Object,
+                upperUnitMetricsServiceMock.Object,
                 unitReaderMock.Object,
                 blockedItemServiceMock.Object,
                 snapshotRepositoryMock.Object,

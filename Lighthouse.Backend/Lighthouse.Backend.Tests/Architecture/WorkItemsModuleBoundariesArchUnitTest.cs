@@ -739,7 +739,7 @@ namespace Lighthouse.Backend.Modules.WorkItemsFixtures.BoundariesOutbound.Listed
 {
     internal static class AWorkItemQueryService
     {
-        public static bool Asks(global::Lighthouse.Backend.Modules.FlowMetrics.Contracts.IPortfolioMetricsService metrics) => metrics is not null;
+        public static bool Asks(global::Lighthouse.Backend.Modules.FlowMetrics.Contracts.IUpperUnitMetricsService metrics) => metrics is not null;
     }
 }
 
@@ -771,7 +771,7 @@ namespace Lighthouse.Backend.Modules.WorkItemsFixtures.BoundariesOutbound.Reachi
 {
     internal static class AWorkItemServiceUpdatingTeamMetrics
     {
-        public static bool Asks(global::Lighthouse.Backend.Modules.FlowMetrics.Contracts.IPortfolioMetricsService metrics) => metrics is not null;
+        public static bool Asks(global::Lighthouse.Backend.Modules.FlowMetrics.Contracts.IUpperUnitMetricsService metrics) => metrics is not null;
 
         public static bool Commands(global::Lighthouse.Backend.Modules.FlowMetrics.Contracts.ITeamMetricsService metrics) => metrics is not null;
     }

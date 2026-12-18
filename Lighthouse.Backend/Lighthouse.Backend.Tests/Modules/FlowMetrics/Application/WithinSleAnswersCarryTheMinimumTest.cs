@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 .Returns([]);
             var query = new WithinSleInfoQuery(
                 teamMetrics.Object,
-                Mock.Of<IPortfolioMetricsService>(),
+                Mock.Of<IUpperUnitMetricsService>(),
                 new FakeLighthouseClock(new DateTimeOffset(2026, 11, 27, 12, 0, 0, TimeSpan.Zero)));
 
             var answer = query.GetForTeam(new Team { Id = 1, Name = "Team" }, new DateTime(2026, 11, 1), new DateTime(2026, 11, 27));

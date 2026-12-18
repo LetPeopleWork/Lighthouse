@@ -43,7 +43,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Seed("IAuthModeResolver", "Access", "Application"),
             Seed("IRbacAdministrationService", "Access", "Application"),
             Seed("IHowManyForecaster", "FlowMetrics", "Application"),
-            Seed("IPortfolioMetricsService", "FlowMetrics", "Application"),
+            Seed("IUpperUnitMetricsService", "FlowMetrics", "Application"),
             Seed("ITeamMetricsService", "FlowMetrics", "Application"),
             Seed("IThroughputFilter", "FlowMetrics", "Application"),
             Closure("CycleTimeFeature", "FlowMetrics", "Application"),

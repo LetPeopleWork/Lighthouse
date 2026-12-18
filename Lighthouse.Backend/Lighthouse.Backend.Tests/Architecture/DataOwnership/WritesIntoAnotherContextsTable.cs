@@ -7,7 +7,7 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
     public static class WritesIntoAnotherContextsTable
     {
         public static IEnumerable<string> CrossContextWriters => [
-            "Lighthouse.Backend.Modules.FlowMetrics.Application.PortfolioMetricsService -> Feature",
+            "Lighthouse.Backend.Modules.FlowMetrics.Application.UpperUnitMetricsService -> Feature",
             "Lighthouse.Backend.Modules.FlowMetrics.Application.TeamMetricsService -> Feature",
             "Lighthouse.Backend.Modules.FlowMetrics.Application.TeamMetricsService -> WorkItem",
             "Lighthouse.Backend.Modules.OrganisationSetup.Domain.ConnectionFieldDefaults -> WorkTrackingSystemConnection",

@@ -115,10 +115,10 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 using (var teardownScope = factory.Services.CreateScope())
                 {
                     var dbContext = teardownScope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Data.LighthouseAppContext>();
-                    var portfolioMetricsService = teardownScope.ServiceProvider.GetRequiredService<IPortfolioMetricsService>();
+                    var upperUnitMetricsService = teardownScope.ServiceProvider.GetRequiredService<IUpperUnitMetricsService>();
                     foreach (var portfolio in dbContext.Portfolios.ToList())
                     {
-                        portfolioMetricsService.InvalidatePortfolioMetrics(portfolio);
+                        upperUnitMetricsService.InvalidateUnitMetrics(portfolio);
                     }
 
                     await dbContext.Database.EnsureDeletedAsync();

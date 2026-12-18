@@ -10,7 +10,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
     public class UpperUnitBlockedHistory(
         IFeatureBlockedTransitionRepository spells,
         IBlockedItemService blockedRule,
-        IPortfolioMetricsService metrics,
+        IUpperUnitMetricsService metrics,
         ILighthouseClock clock)
     {
         public bool IsPast(DateOnly day) => BlockedReadingRule.IsPast(clock, day);

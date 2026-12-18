@@ -11,7 +11,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 {
     public sealed class WithinSleRecordingHandler(
         ITeamMetricsService teamMetricsService,
-        IPortfolioMetricsService portfolioMetricsService,
+        IUpperUnitMetricsService upperUnitMetricsService,
         IUnitReader unitReader,
         IWithinSleSnapshotWriter snapshotWriter,
         ILighthouseClock clock,
@@ -46,8 +46,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
             await RecordAsync(
                 UnitId.Of(upperUnit),
-                WithinSleFamilies.For(upperUnit, portfolioMetricsService, clock),
-                () => portfolioMetricsService.InvalidatePortfolioMetrics(upperUnit));
+                WithinSleFamilies.For(upperUnit, upperUnitMetricsService, clock),
+                () => upperUnitMetricsService.InvalidateUnitMetrics(upperUnit));
         }
 
         private async Task RecordAsync(UnitId owner, WithinSleFamilyReader family, Action invalidateReadCache)

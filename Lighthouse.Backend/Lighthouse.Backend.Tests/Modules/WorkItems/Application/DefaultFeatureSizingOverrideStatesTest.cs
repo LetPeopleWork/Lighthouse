@@ -97,7 +97,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             private readonly JsonObject settings = JsonNode.Parse(TheSettingsOfAnOlderClient)!.AsObject();
             private readonly List<Team> teams = [];
             private readonly List<WorkItem> workItems = [];
-            private readonly Mock<IPortfolioMetricsService> history = new();
+            private readonly Mock<IUpperUnitMetricsService> history = new();
             private readonly Mock<IFeatureRepository> featureRepository = new();
             private readonly Mock<IWorkTrackingConnector> connector = new();
             private readonly Portfolio portfolio = AJiraPortfolio();

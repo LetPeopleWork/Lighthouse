@@ -103,7 +103,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
         {
             using var scope = harness.NewScope();
             var portfolio = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetById(portfolioId)!;
-            var metrics = scope.ServiceProvider.GetRequiredService<IPortfolioMetricsService>();
+            var metrics = scope.ServiceProvider.GetRequiredService<IUpperUnitMetricsService>();
 
             materialised.StartListening();
             var shown = metrics.GetInProgressFeaturesForPortfolio(portfolio, Today).ToList();
@@ -118,7 +118,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
         {
             using var scope = harness.NewScope();
             var portfolio = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetById(portfolioId)!;
-            var metrics = scope.ServiceProvider.GetRequiredService<IPortfolioMetricsService>();
+            var metrics = scope.ServiceProvider.GetRequiredService<IUpperUnitMetricsService>();
 
             materialised.StartListening();
             var shown = metrics.GetAllFeaturesForSizeChart(portfolio, TheStartOfTheChartRange, Today).ToList();

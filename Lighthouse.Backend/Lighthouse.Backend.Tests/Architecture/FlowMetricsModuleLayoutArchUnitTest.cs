@@ -95,7 +95,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly string[] PublishedTypes =
         [
             "ITeamMetricsService",
-            "IPortfolioMetricsService",
+            "IUpperUnitMetricsService",
             "ITeamForecastWindow",
             "IHowManyForecaster",
             "IThroughputFilter",
@@ -129,7 +129,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             "BaseMetricsService",
             "TeamMetricsService",
-            "PortfolioMetricsService",
+            "UpperUnitMetricsService",
             "MetricsCacheKey",
             "PercentileFamilies",
             "BlockedCountSeriesBuilder",

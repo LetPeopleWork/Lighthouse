@@ -541,7 +541,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             services.AddScoped<ITeamForecastWindow>(provider => provider.GetRequiredService<ForecastingAnswersToFlowMetrics>());
             services.AddLeafCapacity();
             services.AddScoped<ITeamMetricsService, TeamMetricsService>();
-            services.AddScoped<IPortfolioMetricsService, PortfolioMetricsService>();
+            services.AddScoped<IUpperUnitMetricsService, UpperUnitMetricsService>();
+            services.AddScoped<ItemSizes>();
 
             services.AddWorkItemRefresh();
             services.AddScoped<ITeamDataService, TeamDataService>();

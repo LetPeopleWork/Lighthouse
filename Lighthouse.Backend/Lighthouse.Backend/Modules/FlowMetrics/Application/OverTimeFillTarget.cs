@@ -75,7 +75,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 return null;
             }
 
-            var metrics = services.GetRequiredService<IPortfolioMetricsService>();
+            var metrics = services.GetRequiredService<IUpperUnitMetricsService>();
             var deliveries = services.GetRequiredService<IFeatureRepository>();
             var clock = services.GetRequiredService<ILighthouseClock>();
             var lastObservedOn = clock.ToInstanceDay(upperUnit.UpdateTime);
@@ -87,7 +87,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 [.. Application.PercentileFamilies.For(upperUnit, metrics).Select(retention.Guard)],
                 [.. services.GetRequiredService<IProcessBehaviorSnapshotWriter>().FamiliesFor(upperUnit).Select(retention.Guard)],
                 retention.Guard(WithinSleFamilies.For(upperUnit, metrics, clock)),
-                () => metrics.InvalidatePortfolioMetrics(upperUnit),
+                () => metrics.InvalidateUnitMetrics(upperUnit),
                 () => retention.NoEarlierThanTheEdge(EarliestFinishedDay(
                     clock,
                     deliveries.EarliestClosedDateOfPortfolio(upperUnitId))));

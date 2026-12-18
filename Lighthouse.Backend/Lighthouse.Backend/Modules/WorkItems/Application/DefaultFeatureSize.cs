@@ -12,7 +12,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         ILighthouseClock clock,
         UpdateCancellationContext cancellationContext,
         IDefaultSizeGuessStore defaultSizeGuessStore,
-        IPortfolioMetricsService portfolioMetricsService)
+        IUpperUnitMetricsService upperUnitMetricsService)
     {
         private readonly Dictionary<int, int> defaultWorkItemsBasedOnPercentile = new();
 
@@ -62,7 +62,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
                 var historyInDays = guess.PercentileHistoryInDays is int configuredDays and > 0 ? configuredDays : Portfolio.DefaultPercentileHistoryInDays;
                 var startDate = endDate.AddDays(-historyInDays);
-                var closedFeatures = portfolioMetricsService.GetCycleTimeDataForPortfolio(portfolio, startDate, endDate);
+                var closedFeatures = upperUnitMetricsService.GetCycleTimeDataForPortfolio(portfolio, startDate, endDate);
 
                 var historicalFeatureSize = closedFeatures.Where(f => f.Size > 0).Select(f => f.Size);
 

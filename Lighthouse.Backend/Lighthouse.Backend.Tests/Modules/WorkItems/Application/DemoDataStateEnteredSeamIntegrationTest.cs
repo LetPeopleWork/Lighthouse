@@ -187,9 +187,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             return ServiceProvider.GetService<ITeamMetricsService>() ?? throw new InvalidOperationException("Could not resolve Team Metrics Service");
         }
 
-        private IPortfolioMetricsService GetPortfolioMetricsService()
+        private IUpperUnitMetricsService GetPortfolioMetricsService()
         {
-            return ServiceProvider.GetService<IPortfolioMetricsService>() ?? throw new InvalidOperationException("Could not resolve Portfolio Metrics Service");
+            return ServiceProvider.GetService<IUpperUnitMetricsService>() ?? throw new InvalidOperationException("Could not resolve Portfolio Metrics Service");
         }
 
         private WorkItemRefreshTestBuilder CreateSubject(IWorkItemQueryOwner owner)

@@ -855,7 +855,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
             services.AddLeafCapacity();
             services.AddSingleton(Mock.Of<IOrphanedFeatureCleanupService>());
             services.AddSingleton(Mock.Of<IPercentilesOverTimeSeriesQuery>());
-            services.AddSingleton(Mock.Of<IPortfolioMetricsService>());
+            services.AddSingleton(Mock.Of<IUpperUnitMetricsService>());
             services.AddSingleton(Mock.Of<IProcessBehaviorSeriesQuery>());
             services.AddSingleton(Mock.Of<ITerminologyService>());
             services.AddSingleton(Mock.Of<ITrackedWorkItemCount>());

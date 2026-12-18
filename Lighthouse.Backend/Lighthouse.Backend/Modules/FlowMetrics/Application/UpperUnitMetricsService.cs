@@ -10,8 +10,8 @@ using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 {
-    public class PortfolioMetricsService(
-        ILogger<PortfolioMetricsService> logger,
+    public class UpperUnitMetricsService(
+        ILogger<UpperUnitMetricsService> logger,
         IFeatureRepository featureRepository,
         IAppSettingService appSettingService,
         IServiceProvider serviceProvider,
@@ -20,7 +20,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         ItemSizes itemSizes,
         ICycleTimeOutlierDefinition? outlierDefinition = null)
         : BaseMetricsService(appSettingService.GetFeatureRefreshSettings().Interval, serviceProvider, clock),
-            IPortfolioMetricsService
+            IUpperUnitMetricsService
     {
         private static readonly IReadOnlyList<int> DefaultPacePercentiles = [50, 70, 85, 95];
         private readonly ICycleTimeOutlierDefinition cycleTimeOutlierDefinition = outlierDefinition ?? ICycleTimeOutlierDefinition.Default;
@@ -728,7 +728,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             }, logger);
         }
 
-        public void InvalidatePortfolioMetrics(Portfolio portfolio)
+        public void InvalidateUnitMetrics(Portfolio portfolio)
         {
             InvalidateMetrics(portfolio, logger);
         }

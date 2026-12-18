@@ -354,7 +354,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         private static ProcessBehaviorSnapshotWriter WriterOver(IProcessBehaviorSnapshotRepository snapshots, FakeLighthouseClock clock)
             => new(
                 Mock.Of<ITeamMetricsService>(),
-                Mock.Of<IPortfolioMetricsService>(),
+                Mock.Of<IUpperUnitMetricsService>(),
                 snapshots,
                 new ForecastWindowFromTheTeam(),
                 clock);

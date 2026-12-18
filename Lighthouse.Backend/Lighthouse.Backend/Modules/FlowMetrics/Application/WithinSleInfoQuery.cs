@@ -7,7 +7,7 @@ using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 {
-    public sealed class WithinSleInfoQuery(ITeamMetricsService teamMetrics, IPortfolioMetricsService portfolioMetrics, ILighthouseClock clock) : IWithinSleInfoQuery
+    public sealed class WithinSleInfoQuery(ITeamMetricsService teamMetrics, IUpperUnitMetricsService portfolioMetrics, ILighthouseClock clock) : IWithinSleInfoQuery
     {
         public WithinSleInfoDto GetForTeam(Team team, DateTime startDate, DateTime endDate)
             => Answer(WithinSleFamilies.For(team, teamMetrics, clock), startDate, endDate);

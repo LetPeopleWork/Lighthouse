@@ -4,7 +4,7 @@ using Lighthouse.Backend.Models.Metrics;
 
 namespace Lighthouse.Backend.Modules.FlowMetrics.Contracts
 {
-    public interface IPortfolioMetricsService
+    public interface IUpperUnitMetricsService
     {
         ProcessBehaviourChart GetThroughputProcessBehaviourChart(Portfolio portfolio, DateTime startDate, DateTime endDate, DateOnly? asOf = null);
 
@@ -86,6 +86,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Contracts
 
         FlowEfficiencyInfoDto GetFlowEfficiencyInfoForPortfolio(Portfolio portfolio, DateTime startDate, DateTime endDate);
 
-        void InvalidatePortfolioMetrics(Portfolio portfolio);
+        void InvalidateUnitMetrics(Portfolio portfolio);
     }
 }

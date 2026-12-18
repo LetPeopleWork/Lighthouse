@@ -73,10 +73,10 @@ namespace Lighthouse.Backend.Tests.API.Integration
             using (var teardownScope = factory.Services.CreateScope())
             {
                 var dbContext = teardownScope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Data.LighthouseAppContext>();
-                var metricsService = teardownScope.ServiceProvider.GetRequiredService<IPortfolioMetricsService>();
+                var metricsService = teardownScope.ServiceProvider.GetRequiredService<IUpperUnitMetricsService>();
                 foreach (var seededPortfolio in dbContext.Portfolios.ToList())
                 {
-                    metricsService.InvalidatePortfolioMetrics(seededPortfolio);
+                    metricsService.InvalidateUnitMetrics(seededPortfolio);
                 }
 
                 dbContext.Database.EnsureDeleted();

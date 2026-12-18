@@ -71,7 +71,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         private protected Mock<IFeatureRepository> featureRepositoryMock;
         private protected Mock<IWorkItemRepository> workItemRepositoryMock;
         private protected Mock<IWorkTrackingConnector> workTrackingConnectorMock;
-        private protected Mock<IPortfolioMetricsService> projectMetricsServiceMock;
+        private protected Mock<IUpperUnitMetricsService> projectMetricsServiceMock;
         private protected Mock<IRepository<Team>> teamRepositoryMock;
         private protected Mock<IWorkItemStateTransitionRepository> stateTransitionRepositoryMock;
         private protected Mock<IFeatureStateTransitionRepository> featureStateTransitionRepositoryMock;
@@ -93,7 +93,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             workTrackingConnectorMock = new Mock<IWorkTrackingConnector>();
             featureRepositoryMock = new Mock<IFeatureRepository>();
             workItemRepositoryMock = new Mock<IWorkItemRepository>();
-            projectMetricsServiceMock = new Mock<IPortfolioMetricsService>();
+            projectMetricsServiceMock = new Mock<IUpperUnitMetricsService>();
             teamRepositoryMock = new Mock<IRepository<Team>>();
             stateTransitionRepositoryMock = new Mock<IWorkItemStateTransitionRepository>();
             featureStateTransitionRepositoryMock = new Mock<IFeatureStateTransitionRepository>();

@@ -133,10 +133,10 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
                 // Portfolio metrics are memoised per portfolio and date range, and the ids restart from 1
                 // once the database is recreated, so the next test would otherwise read this test's answers.
-                var portfolioMetricsService = teardownScope.ServiceProvider.GetRequiredService<IPortfolioMetricsService>();
+                var upperUnitMetricsService = teardownScope.ServiceProvider.GetRequiredService<IUpperUnitMetricsService>();
                 foreach (var portfolio in dbContext.Portfolios.ToList())
                 {
-                    portfolioMetricsService.InvalidatePortfolioMetrics(portfolio);
+                    upperUnitMetricsService.InvalidateUnitMetrics(portfolio);
                 }
 
                 dbContext.Database.EnsureDeleted();

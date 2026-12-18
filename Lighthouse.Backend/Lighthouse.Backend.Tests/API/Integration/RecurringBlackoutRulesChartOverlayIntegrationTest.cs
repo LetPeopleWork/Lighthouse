@@ -55,8 +55,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
                     {
                         services.RemoveAll<ITeamMetricsService>();
                         services.AddScoped(_ => teamMetricsServiceMock.Object);
-                        services.RemoveAll<IPortfolioMetricsService>();
-                        services.AddScoped(_ => Mock.Of<IPortfolioMetricsService>());
+                        services.RemoveAll<IUpperUnitMetricsService>();
+                        services.AddScoped(_ => Mock.Of<IUpperUnitMetricsService>());
                         services.RemoveAll<ILicenseService>();
                         services.AddScoped(_ => licenseServiceMock.Object);
                     });

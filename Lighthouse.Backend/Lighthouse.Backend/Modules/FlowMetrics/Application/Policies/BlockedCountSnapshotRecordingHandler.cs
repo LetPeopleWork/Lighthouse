@@ -15,7 +15,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
           IDomainEventHandler<UnitItemsRefreshed>
     {
         private readonly ITeamMetricsService teamMetricsService;
-        private readonly IPortfolioMetricsService portfolioMetricsService;
+        private readonly IUpperUnitMetricsService upperUnitMetricsService;
         private readonly IUnitReader unitReader;
         private readonly IBlockedItemService blockedItemService;
         private readonly IBlockedCountSnapshotRepository snapshotRepository;
@@ -25,7 +25,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 #pragma warning disable S107 // Bug #5567 adds the clock as the named seam for "which calendar day is it?"; folding it into an aggregate with the unrelated metrics services and repositories would hide it.
         public BlockedCountSnapshotRecordingHandler(
             ITeamMetricsService teamMetricsService,
-            IPortfolioMetricsService portfolioMetricsService,
+            IUpperUnitMetricsService upperUnitMetricsService,
             IUnitReader unitReader,
             IBlockedItemService blockedItemService,
             IBlockedCountSnapshotRepository snapshotRepository,
@@ -34,7 +34,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 #pragma warning restore S107
         {
             this.teamMetricsService = teamMetricsService;
-            this.portfolioMetricsService = portfolioMetricsService;
+            this.upperUnitMetricsService = upperUnitMetricsService;
             this.unitReader = unitReader;
             this.blockedItemService = blockedItemService;
             this.snapshotRepository = snapshotRepository;
@@ -71,7 +71,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
                 return;
             }
 
-            var blockedEligibleFeatures = portfolioMetricsService.GetBlockedEligibleFeaturesForPortfolio(upperUnit);
+            var blockedEligibleFeatures = upperUnitMetricsService.GetBlockedEligibleFeaturesForPortfolio(upperUnit);
 
             var blockedCount = blockedEligibleFeatures.Count(item => blockedItemService.IsBlocked(item, upperUnit));
 

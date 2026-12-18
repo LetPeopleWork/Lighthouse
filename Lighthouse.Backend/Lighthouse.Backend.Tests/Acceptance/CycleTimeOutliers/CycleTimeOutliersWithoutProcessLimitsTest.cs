@@ -287,7 +287,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.CycleTimeOutliers
         private OutlierVerdict WhenThePortfoliosOutliersAreAskedFor(Portfolio portfolio, DateTime rangeEnd)
         {
             using var scope = harness.NewScope();
-            return scope.ServiceProvider.GetRequiredService<IPortfolioMetricsService>().GetCycleTimeOutliers(portfolio, RangeStart, rangeEnd, null);
+            return scope.ServiceProvider.GetRequiredService<IUpperUnitMetricsService>().GetCycleTimeOutliers(portfolio, RangeStart, rangeEnd, null);
         }
 
         private static void ThenThereAreNoLimitsAndNoOutliers(OutlierVerdict verdict)
@@ -327,7 +327,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.CycleTimeOutliers
             services.AddScoped<IBlackoutPeriodService, BlackoutPeriodService>();
             services.AddSingleton<ICycleTimeOutlierDefinition, UpperNaturalProcessLimitOutlierDefinition>();
             services.AddScoped<ITeamMetricsService, TeamMetricsService>();
-            services.AddScoped<IPortfolioMetricsService, PortfolioMetricsService>();
+            services.AddScoped<IUpperUnitMetricsService, UpperUnitMetricsService>();
+            services.AddScoped<ItemSizes>();
         }
 
         private static IAppSettingService RefreshSettingsAsSeeded()

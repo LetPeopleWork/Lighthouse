@@ -11,14 +11,14 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
     {
         private Mock<IUnitReader> unitReaderMock;
         private Mock<ITeamMetricsService> teamMetricsServiceMock;
-        private Mock<IPortfolioMetricsService> portfolioMetricsServiceMock;
+        private Mock<IUpperUnitMetricsService> upperUnitMetricsServiceMock;
 
         [SetUp]
         public void SetUp()
         {
             unitReaderMock = new Mock<IUnitReader>();
             teamMetricsServiceMock = new Mock<ITeamMetricsService>();
-            portfolioMetricsServiceMock = new Mock<IPortfolioMetricsService>();
+            upperUnitMetricsServiceMock = new Mock<IUpperUnitMetricsService>();
 
             unitReaderMock.Setup(x => x.AllTeams()).Returns([]);
             unitReaderMock.Setup(x => x.AllPortfolios()).Returns([]);
@@ -53,8 +53,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             using (Assert.EnterMultipleScope())
             {
-                portfolioMetricsServiceMock.Verify(x => x.InvalidatePortfolioMetrics(portfolioA), Times.Once);
-                portfolioMetricsServiceMock.Verify(x => x.InvalidatePortfolioMetrics(portfolioB), Times.Once);
+                upperUnitMetricsServiceMock.Verify(x => x.InvalidateUnitMetrics(portfolioA), Times.Once);
+                upperUnitMetricsServiceMock.Verify(x => x.InvalidateUnitMetrics(portfolioB), Times.Once);
             }
         }
 
@@ -67,7 +67,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             using (Assert.EnterMultipleScope())
             {
                 teamMetricsServiceMock.Verify(x => x.InvalidateTeamMetrics(It.IsAny<Team>()), Times.Never);
-                portfolioMetricsServiceMock.Verify(x => x.InvalidatePortfolioMetrics(It.IsAny<Portfolio>()), Times.Never);
+                upperUnitMetricsServiceMock.Verify(x => x.InvalidateUnitMetrics(It.IsAny<Portfolio>()), Times.Never);
             }
         }
 
@@ -76,7 +76,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             return new BlackoutConfigurationChangedMetricsInvalidationHandler(
                 unitReaderMock.Object,
                 teamMetricsServiceMock.Object,
-                portfolioMetricsServiceMock.Object);
+                upperUnitMetricsServiceMock.Object);
         }
     }
 }

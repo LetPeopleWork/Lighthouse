@@ -92,8 +92,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var appSettings = new Mock<IAppSettingService>();
             appSettings.Setup(m => m.GetFeatureRefreshSettings()).Returns(new RefreshSettings { Interval = 30 });
 
-            var subject = new PortfolioMetricsService(
-                Mock.Of<ILogger<PortfolioMetricsService>>(),
+            var subject = new UpperUnitMetricsService(
+                Mock.Of<ILogger<UpperUnitMetricsService>>(),
                 Mock.Of<IFeatureRepository>(),
                 appSettings.Object,
                 ACacheOnly(Mock.Of<IHowManyForecaster>()),

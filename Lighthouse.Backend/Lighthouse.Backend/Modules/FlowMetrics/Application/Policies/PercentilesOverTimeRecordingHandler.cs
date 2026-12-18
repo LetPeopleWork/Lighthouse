@@ -19,7 +19,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
         private const string MetricFamily = "Percentiles";
 
         private readonly ITeamMetricsService teamMetricsService;
-        private readonly IPortfolioMetricsService portfolioMetricsService;
+        private readonly IUpperUnitMetricsService upperUnitMetricsService;
         private readonly IUnitReader unitReader;
         private readonly IPercentilesOverTimeSnapshotRepository snapshotRepository;
         private readonly IPercentileSnapshotWriter snapshotWriter;
@@ -27,14 +27,14 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
         public PercentilesOverTimeRecordingHandler(
             ITeamMetricsService teamMetricsService,
-            IPortfolioMetricsService portfolioMetricsService,
+            IUpperUnitMetricsService upperUnitMetricsService,
             IUnitReader unitReader,
             IPercentilesOverTimeSnapshotRepository snapshotRepository,
             IPercentileSnapshotWriter snapshotWriter,
             ILogger<PercentilesOverTimeRecordingHandler> logger)
         {
             this.teamMetricsService = teamMetricsService;
-            this.portfolioMetricsService = portfolioMetricsService;
+            this.upperUnitMetricsService = upperUnitMetricsService;
             this.unitReader = unitReader;
             this.snapshotRepository = snapshotRepository;
             this.snapshotWriter = snapshotWriter;
@@ -65,8 +65,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
             await RecordAsync(
                 UnitId.Of(upperUnit),
-                PercentileFamilies.For(upperUnit, portfolioMetricsService),
-                () => portfolioMetricsService.InvalidatePortfolioMetrics(upperUnit));
+                PercentileFamilies.For(upperUnit, upperUnitMetricsService),
+                () => upperUnitMetricsService.InvalidateUnitMetrics(upperUnit));
         }
 
         private async Task RecordAsync(

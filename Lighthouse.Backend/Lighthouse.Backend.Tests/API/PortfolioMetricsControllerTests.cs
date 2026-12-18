@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.Tests.API
     public class PortfolioMetricsControllerTests
     {
         private Mock<IUnitReader> unitReader;
-        private Mock<IPortfolioMetricsService> projectMetricsService;
+        private Mock<IUpperUnitMetricsService> projectMetricsService;
         private Mock<IBlackoutPeriodService> blackoutPeriodServiceMock;
         private Mock<IBlockedItemService> blockedItemServiceMock;
         private Mock<IBlockedHistoryQuery> blockedHistoryMock;
@@ -39,7 +39,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             unitReader = new Mock<IUnitReader>();
             unitReader.Setup(reader => reader.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns(UnitNames.None);
-            projectMetricsService = new Mock<IPortfolioMetricsService>();
+            projectMetricsService = new Mock<IUpperUnitMetricsService>();
             projectMetricsService
                 .Setup(x => x.GetFeatureStatesAsOf(It.IsAny<Portfolio>(), It.IsAny<IReadOnlyCollection<Feature>>(), It.IsAny<DateTime>()))
                 .Returns(new Dictionary<int, StateAsOf>());

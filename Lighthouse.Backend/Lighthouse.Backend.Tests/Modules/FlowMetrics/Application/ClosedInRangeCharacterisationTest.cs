@@ -114,7 +114,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             Assert.That(workItems.Select(i => i.Name), Is.EquivalentTo(closedInTheRange));
         }
 
-        private PortfolioMetricsService PortfolioMetrics(string zone)
+        private UpperUnitMetricsService PortfolioMetrics(string zone)
         {
             var features = Universe.Select(AFeatureOfThePortfolio).ToList();
 
@@ -126,8 +126,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var appSettings = new Mock<IAppSettingService>();
             appSettings.Setup(service => service.GetFeatureRefreshSettings()).Returns(new RefreshSettings { Interval = 30 });
 
-            return new PortfolioMetricsService(
-                Mock.Of<ILogger<PortfolioMetricsService>>(),
+            return new UpperUnitMetricsService(
+                Mock.Of<ILogger<UpperUnitMetricsService>>(),
                 featureRepository.Object,
                 appSettings.Object,
                 AFreshCache(),

@@ -336,7 +336,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             private readonly Mock<ITeamMetricsService> leafMetrics = new();
 
-            private readonly Mock<IPortfolioMetricsService> upperMetrics = new();
+            private readonly Mock<IUpperUnitMetricsService> upperMetrics = new();
 
             private readonly Mock<IWorkItemRepository> workItems = new();
 

@@ -200,7 +200,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             foreach (var portfolio in services.GetRequiredService<IRepository<Portfolio>>().GetAll().OrderBy(portfolio => portfolio.Id).ToList())
             {
                 var unit = $"Portfolio {portfolio.Id} {portfolio.Name}";
-                var metrics = services.GetRequiredService<IPortfolioMetricsService>();
+                var metrics = services.GetRequiredService<IUpperUnitMetricsService>();
 
                 var features = services.GetRequiredService<IFeatureRepository>().EveryFeatureOfPortfolio(portfolio.Id);
                 CountsByType(lines, unit, features.Select(feature => feature.Type));
@@ -309,7 +309,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddScoped<IForecastThroughput, ForecastThroughput>();
             services.AddScoped<IHowManyForecaster>(provider => provider.GetRequiredService<ForecastingAnswersToFlowMetrics>());
             services.AddScoped<ITeamMetricsService, TeamMetricsService>();
-            services.AddScoped<IPortfolioMetricsService, PortfolioMetricsService>();
+            services.AddScoped<IUpperUnitMetricsService, UpperUnitMetricsService>();
+            services.AddScoped<ItemSizes>();
 
             services.AddWorkItemRefresh();
             services.AddScoped<ITeamDataService, TeamDataService>();

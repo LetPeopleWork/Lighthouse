@@ -44,7 +44,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             typeof(WorkItemTransitionWriter).FullName!,
             typeof(FeatureTransitionWriter).FullName!,
             typeof(TeamMetricsService).FullName!,
-            typeof(PortfolioMetricsService).FullName!,
+            typeof(UpperUnitMetricsService).FullName!,
         ];
 
         [Test]

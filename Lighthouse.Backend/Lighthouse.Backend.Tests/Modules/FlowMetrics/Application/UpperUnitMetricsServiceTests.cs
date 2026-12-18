@@ -18,9 +18,9 @@ using Moq;
 namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 {
     [TestFixture]
-    public class PortfolioMetricsServiceTests
+    public class UpperUnitMetricsServiceTests
     {
-        private Mock<ILogger<PortfolioMetricsService>> logger;
+        private Mock<ILogger<UpperUnitMetricsService>> logger;
         private Mock<IFeatureRepository> featureRepository;
         private Mock<IAppSettingService> appSettingService;
         private Mock<IForecastService> forecastServiceMock;
@@ -29,7 +29,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         private const string CycleTimeChart = "CycleTime";
         private const string FeatureSizeChart = "FeatureSize";
 
-        private PortfolioMetricsService subject;
+        private UpperUnitMetricsService subject;
         private Portfolio portfolio;
         private List<Feature> features;
 
@@ -38,7 +38,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [SetUp]
         public void Setup()
         {
-            logger = new Mock<ILogger<PortfolioMetricsService>>();
+            logger = new Mock<ILogger<UpperUnitMetricsService>>();
             featureRepository = new Mock<IFeatureRepository>();
             appSettingService = new Mock<IAppSettingService>();
 
@@ -56,7 +56,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             featureStateTransitionRepository = new Mock<IFeatureStateTransitionRepository>();
             featureStateTransitionRepository.AnswersTransitionReadsFrom([]);
 
-            subject = new PortfolioMetricsService(logger.Object, featureRepository.Object, appSettingService.Object, serviceProvider.Object, featureStateTransitionRepository.Object, TestToday.Clock, TestDoubles.ItemSizesWithoutLevels.Read());
+            subject = new UpperUnitMetricsService(logger.Object, featureRepository.Object, appSettingService.Object, serviceProvider.Object, featureStateTransitionRepository.Object, TestToday.Clock, TestDoubles.ItemSizesWithoutLevels.Read());
 
             featureRepository.AnswersPortfolioReadsFrom(() => features);
 
@@ -66,7 +66,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [TearDown]
         public void TearDown()
         {
-            subject.InvalidatePortfolioMetrics(portfolio);
+            subject.InvalidateUnitMetrics(portfolio);
         }
 
         [Test]
@@ -382,7 +382,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [Test]
         public void InvalidateProjectMetrics_DoesNotThrow()
         {
-            Assert.DoesNotThrow(() => subject.InvalidatePortfolioMetrics(portfolio));
+            Assert.DoesNotThrow(() => subject.InvalidateUnitMetrics(portfolio));
         }
 
         [Test]

@@ -108,7 +108,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             "ITeamMetricsService.GetBlackoutAwareThroughputForTeam answers Throughput",
             "ITeamMetricsService.GetThroughputForTeam answers Throughput",
-            "IPortfolioMetricsService.GetThroughputForPortfolio answers Throughput",
+            "IUpperUnitMetricsService.GetThroughputForPortfolio answers Throughput",
             "IHowManyForecaster.HowMany takes Throughput",
             "IForecastService.HowMany takes Throughput",
         ];
@@ -129,7 +129,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         public void TheFinishedItemsOfAUnit_AreAnsweredAndForecastAsAThroughput()
         {
             var found = AnswersOf(typeof(ITeamMetricsService), "GetBlackoutAwareThroughputForTeam", "GetThroughputForTeam")
-                .Concat(AnswersOf(typeof(IPortfolioMetricsService), "GetThroughputForPortfolio"))
+                .Concat(AnswersOf(typeof(IUpperUnitMetricsService), "GetThroughputForPortfolio"))
                 .Concat(FirstParameterOf(typeof(IHowManyForecaster), nameof(IHowManyForecaster.HowMany)))
                 .Concat(FirstParameterOf(typeof(IForecastService), nameof(IForecastService.HowMany)))
                 .Distinct(StringComparer.Ordinal);

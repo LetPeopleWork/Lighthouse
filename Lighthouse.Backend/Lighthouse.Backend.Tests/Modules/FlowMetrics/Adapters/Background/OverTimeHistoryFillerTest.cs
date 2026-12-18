@@ -95,7 +95,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
                 .AddSingleton(unitReaderMock.Object)
                 .AddSingleton(teamMetricsMock.Object)
                 .AddSingleton(deliveryRepositoryMock.Object)
-                .AddSingleton(Mock.Of<IPortfolioMetricsService>())
+                .AddSingleton(Mock.Of<IUpperUnitMetricsService>())
                 .AddSingleton(workItemRepositoryMock.Object)
                 .AddSingleton(percentileWriterMock.Object)
                 .AddSingleton(limitWriterMock.Object)

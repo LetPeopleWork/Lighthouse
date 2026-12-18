@@ -11,14 +11,14 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
     public class UnitItemsRefreshedMetricsInvalidationHandlerTest
     {
         private Mock<IUnitReader> unitReaderMock;
-        private Mock<IPortfolioMetricsService> portfolioMetricsServiceMock;
+        private Mock<IUpperUnitMetricsService> upperUnitMetricsServiceMock;
         private Mock<IFeatureListReader> itemsMock;
 
         [SetUp]
         public void SetUp()
         {
             unitReaderMock = new Mock<IUnitReader>();
-            portfolioMetricsServiceMock = new Mock<IPortfolioMetricsService>();
+            upperUnitMetricsServiceMock = new Mock<IUpperUnitMetricsService>();
             itemsMock = new Mock<IFeatureListReader>();
             itemsMock.Setup(x => x.FeaturesOfUpperUnitWithoutTheirUpperUnits(It.IsAny<int>())).Returns([]);
             itemsMock.Setup(x => x.ParentsOf(It.IsAny<IReadOnlyCollection<string>>())).Returns([]);
@@ -33,7 +33,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var subject = CreateSubject();
             await subject.HandleAsync(new UnitItemsRefreshed(portfolio.Id), CancellationToken.None);
 
-            portfolioMetricsServiceMock.Verify(x => x.InvalidatePortfolioMetrics(portfolio), Times.Once);
+            upperUnitMetricsServiceMock.Verify(x => x.InvalidateUnitMetrics(portfolio), Times.Once);
         }
 
         [Test]
@@ -52,9 +52,9 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var subject = CreateSubject();
             await subject.HandleAsync(new UnitItemsRefreshed(program.Id), CancellationToken.None);
 
-            portfolioMetricsServiceMock.Verify(x => x.InvalidatePortfolioMetrics(program), Times.Once);
-            portfolioMetricsServiceMock.Verify(x => x.InvalidatePortfolioMetrics(initiative), Times.Once);
-            portfolioMetricsServiceMock.Verify(x => x.InvalidatePortfolioMetrics(valueStream), Times.Once);
+            upperUnitMetricsServiceMock.Verify(x => x.InvalidateUnitMetrics(program), Times.Once);
+            upperUnitMetricsServiceMock.Verify(x => x.InvalidateUnitMetrics(initiative), Times.Once);
+            upperUnitMetricsServiceMock.Verify(x => x.InvalidateUnitMetrics(valueStream), Times.Once);
         }
 
         [Test]
@@ -65,7 +65,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var subject = CreateSubject();
             await subject.HandleAsync(new UnitItemsRefreshed(99), CancellationToken.None);
 
-            portfolioMetricsServiceMock.Verify(x => x.InvalidatePortfolioMetrics(It.IsAny<Portfolio>()), Times.Never);
+            upperUnitMetricsServiceMock.Verify(x => x.InvalidateUnitMetrics(It.IsAny<Portfolio>()), Times.Never);
         }
 
         private void AnItemOf(int unitId, string parent, int heldBy)
@@ -77,7 +77,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
         private UnitItemsRefreshedMetricsInvalidationHandler CreateSubject()
         {
-            return new UnitItemsRefreshedMetricsInvalidationHandler(unitReaderMock.Object, itemsMock.Object, portfolioMetricsServiceMock.Object);
+            return new UnitItemsRefreshedMetricsInvalidationHandler(unitReaderMock.Object, itemsMock.Object, upperUnitMetricsServiceMock.Object);
         }
     }
 }
