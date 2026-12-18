@@ -1485,3 +1485,11 @@ acceptance-designer run refused (the port could not express B1); the architect c
    `docs/feature/epic-6455-b-units-on-any-level/.nwdes-drafts/` (it holds S1's prefactoring and decisions), then close.
 2. Rebuild the S1 acceptance-designer prompt with a root context made for feature B (the shared `root.md` still
    describes feature A) and dispatch it (opus). The crafter's first commit is the prefactoring stubs.
+
+- DL59 (maintainer, 2026-12-18, Story 6920 rework after review): the details icon's dialog lists the item's own children,
+  on every level, through ONE common read for all units: a level-2 item lists its work items as today, a level-3 item its
+  level-2 items, and so on; a per-holder icon lists only the children that holder holds. No upper-item special case.
+- DL60 (maintainer, 2026-12-18): the ADO incremental update must re-read an item whose parent link changed even when ADO
+  did not bump its changed date (a link added from the parent's side). Fixed now under Story 6920, no separate Bug item.
+- W16 (review 2026-12-18): a level-3 item's Progress showed only Overall — the units below were filtered by a readable set
+  built from the listed unit alone; the S1 oracle handed that set in by hand, so it never ran the production path.
