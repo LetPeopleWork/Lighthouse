@@ -977,6 +977,26 @@ None.
 
 None.
 
+#### E5
+
+##### Promises
+
+P5
+
+```text
+Creating a unit on a level named Strategy, the wizard says 'Select the connection to use for this strategy', offers the name field 'Strategy Name' with the default 'New Strategy', and the free-tier note speaks of strategies; on the Teams level, renamed (for example Squad) or not, it uses the Teams level's own word in the same places.
+```
+
+```text
+Any step, field label, default name or sentence of the wizard still says Portfolio or Team (for example 'Portfolio Name' or 'New Portfolio') on a level that has its own word.
+```
+
+yes
+
+None.
+
+None.
+
 ### Waivers
 
 None.

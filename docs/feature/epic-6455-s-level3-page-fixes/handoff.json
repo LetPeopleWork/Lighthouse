@@ -492,8 +492,8 @@
 "B": 2,
 "C": 2,
 "D": 4,
-"E": 4,
-"F": 512,
+"E": 5,
+"F": 514,
 "K": 5,
 "L": 6,
 "N": 4,
@@ -2456,6 +2456,15 @@
 "P4"
 ],
 "text": "F270"
+},
+{
+"blocking": "yes",
+"id": "E5",
+"lacuna": "F514",
+"promises": [
+"P5"
+],
+"text": "F513"
 }
 ]
 },
@@ -2897,6 +2906,8 @@
 "F510": "The free-limit reason says up to 3 strategies, the plural word of the level",
 "F511": "A person creating a strategy is told the free limit in the plural word of their level, not in portfolios",
 "F512": "The plural of the free-limit sentence stays a fixed Portfolios, or the singular is used above 1",
+"F513": "Creating a unit on a level named Strategy, the wizard says 'Select the connection to use for this strategy', offers the name field 'Strategy Name' with the default 'New Strategy', and the free-tier note speaks of strategies; on the Teams level, renamed (for example Squad) or not, it uses the Teams level's own word in the same places.",
+"F514": "Any step, field label, default name or sentence of the wizard still says Portfolio or Team (for example 'Portfolio Name' or 'New Portfolio') on a level that has its own word.",
 "F52": "An item in a cycle is counted once",
 "F53": "Endless walk or double count",
 "F54": "none",
