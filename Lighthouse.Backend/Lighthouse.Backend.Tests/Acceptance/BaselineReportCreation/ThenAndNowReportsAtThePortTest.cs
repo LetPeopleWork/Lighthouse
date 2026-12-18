@@ -7,6 +7,7 @@ using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.Reports.Application;
+using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
 using Lighthouse.Backend.Platform.Host;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.API.Integration.Reports;
@@ -134,6 +135,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
                 Name = name,
                 StoredOn = new WorkTrackingSystemConnection { Name = $"Connection {Guid.NewGuid():N}", WorkTrackingSystem = WorkTrackingSystems.Jira },
                 DataRetrievalValue = "project = APOLLO",
+                ToDoStates = ["Funnel"],
+                DoingStates = ["Implementing"],
+                DoneStates = ["Done"],
                 DoneItemsCutoffDays = 365,
             };
 
@@ -177,6 +181,45 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
             scope.ServiceProvider.GetRequiredService<ITeamMetricsService>().InvalidateTeamMetrics(owner);
         }
 
+        /// <summary>Finished Features of a Portfolio, one per entry, as <see cref="TheTeamFinished"/> does for Work Items.</summary>
+        protected void ThePortfolioFinished(ReportOwner portfolio, params Finished[] features)
+        {
+            using var scope = harness.NewScope();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            var owner = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetById(portfolio.Id)
+                ?? throw new InvalidOperationException($"Portfolio {portfolio.Id} was not seeded");
+
+            var seeded = new List<Feature>();
+            foreach (var item in features)
+            {
+                var started = item.FinishedOn.AddDays(-(item.TookDays - 1));
+                var feature = new Feature
+                {
+                    ReferenceId = item.ReferenceId ?? $"FT-{Guid.NewGuid():N}",
+                    Name = "Finished Feature",
+                    Type = "Epic",
+                    State = "Done",
+                    StateCategory = StateCategories.Done,
+                    CreatedDate = During(started.AddDays(-1)),
+                    StartedDate = During(started),
+                    ClosedDate = During(item.FinishedOn),
+                    Order = "1",
+                };
+                feature.UpperUnits.Add(owner);
+                context.Features.Add(feature);
+                seeded.Add(feature);
+            }
+
+            context.SaveChanges();
+
+            // A Portfolio lists only the Features it holds, and a refresh takes each one through the holder store.
+            var holders = new ItemHolderStore(context);
+            foreach (var feature in seeded)
+            {
+                holders.TakeIfUnheld(feature.Id, portfolio.Id, CancellationToken.None).GetAwaiter().GetResult();
+            }
+        }
+
         /// <summary>The tracker stops returning a Work Item, the way a changed query or a deleted item does.</summary>
         protected void TheTrackerNoLongerHolds(string referenceId)
         {
@@ -196,6 +239,15 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
             var teams = scope.ServiceProvider.GetRequiredService<IRepository<Team>>();
             teams.Remove(team.Id);
             teams.Save().GetAwaiter().GetResult();
+        }
+
+        /// <summary>The Portfolio is deleted, as the Portfolios page deletes one.</summary>
+        protected void DeleteThePortfolio(ReportOwner portfolio)
+        {
+            using var scope = harness.NewScope();
+            var portfolios = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
+            portfolios.Remove(portfolio.Id);
+            portfolios.Save().GetAwaiter().GetResult();
         }
 
         /// <summary>The Metrics tab's own view of the Team for the same inclusive days, read from the service it calls.</summary>

@@ -176,7 +176,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.API.Integration.Reports.Slice04ThroughputAndShownMetricsScenarios",
             "Lighthouse.Backend.Tests.API.Integration.Reports.Slice05WipAndWorkItemAgeScenarios",
             "Lighthouse.Backend.Tests.API.Integration.Reports.Slice05bCycleTime95thScenarios",
-            "Lighthouse.Backend.Tests.API.Integration.Reports.Slice06PortfolioReportScenarios",
             "Lighthouse.Backend.Tests.API.Integration.Reports.Slice07NowLengthScenarios",
             "Lighthouse.Backend.Tests.API.Integration.Reports.Slice10EditReportScenarios",
             "Lighthouse.Backend.Tests.API.Integration.ResponsiveDuringUpdates.Slice01PagesKeepAnsweringScenarios",

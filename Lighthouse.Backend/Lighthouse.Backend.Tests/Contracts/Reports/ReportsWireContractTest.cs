@@ -172,11 +172,20 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
         }
 
         [Test]
-        public async Task A_reader_of_the_Portfolio_is_forbidden_to_delete_its_report()
+        public async Task A_reader_of_the_Portfolio_reads_its_report_but_is_forbidden_to_create_or_delete_one()
         {
             var portfolio = await APortfolio();
-            var address = $"{ReportsOfPortfolio(portfolio)}/{await AReportOfPortfolio(portfolio)}";
 
+            // Asked before the Portfolio holds a report, so the Community cap of one report cannot be what refuses it.
+            var today = await PortfolioTodayOf(portfolio);
+            using var refusedCreate = await Send(Client.AsPortfolioViewer(portfolio), HttpMethod.Post, ReportsOfPortfolio(portfolio), AReportEndingOn(today));
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(refusedCreate.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden), $"WHAT: a reader's create was answered {(int)refusedCreate.StatusCode}. WHY: creating a report takes write access on the Portfolio. HOW: guard the POST with write access on the Portfolio named in the route.");
+                Assert.That(await StoredReports(), Is.Zero, "WHAT: a refused create stored a report. WHY: a refused request changes nothing. HOW: refuse before creating.");
+            }
+
+            var address = $"{ReportsOfPortfolio(portfolio)}/{await AReportOfPortfolio(portfolio)}";
             using var refused = await Client.AsPortfolioViewer(portfolio).DeleteAsync(address);
             using var kept = await Client.AsPortfolioViewer(portfolio).GetAsync(address);
 
@@ -249,11 +258,15 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
             return portfolio.Id;
         }
 
-        private async Task<int> AReportOfPortfolio(int portfolio)
+        private async Task<string> PortfolioTodayOf(int portfolio)
         {
             using var templates = await Client.AsPortfolioAdmin(portfolio).GetAsync($"{ReportsOfPortfolio(portfolio)}/templates");
-            var today = JsonElement.Parse(await templates.Content.ReadAsStringAsync()).GetProperty("today").GetString()!;
-            using var created = await Send(Client.AsPortfolioAdmin(portfolio), HttpMethod.Post, ReportsOfPortfolio(portfolio), AReportEndingOn(today));
+            return JsonElement.Parse(await templates.Content.ReadAsStringAsync()).GetProperty("today").GetString()!;
+        }
+
+        private async Task<int> AReportOfPortfolio(int portfolio)
+        {
+            using var created = await Send(Client.AsPortfolioAdmin(portfolio), HttpMethod.Post, ReportsOfPortfolio(portfolio), AReportEndingOn(await PortfolioTodayOf(portfolio)));
             var body = await created.Content.ReadAsStringAsync();
             Assert.That(created.StatusCode, Is.EqualTo(HttpStatusCode.Created), $"the report was not created: {body}");
             return JsonElement.Parse(body).GetProperty("id").GetInt32();
