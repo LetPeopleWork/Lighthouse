@@ -1,0 +1,161 @@
+{
+"counters": {
+"E": 5,
+"F": 28,
+"P": 4,
+"S": 2
+},
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F20",
+"promises": [
+"P1"
+],
+"text": "F19"
+},
+{
+"id": "E2",
+"lacuna": "F22",
+"promises": [
+"P1"
+],
+"text": "F21"
+},
+{
+"id": "E3",
+"lacuna": "F24",
+"promises": [
+"P2"
+],
+"text": "F23"
+},
+{
+"id": "E4",
+"isolated": "yes",
+"lacuna": "F26",
+"promises": [
+"P3"
+],
+"text": "F25"
+},
+{
+"id": "E5",
+"lacuna": "F28",
+"promises": [
+"P4"
+],
+"text": "F27"
+}
+]
+},
+"facts": {
+"F1": "Story 6920: on level 3 and up, an item's Progress shows each unit below that holds its children, the same component and look as level 2's Teams (DL52); and a level-3 unit's items tab uses its own items word (W15).",
+"F10": "a level-3 unit whose items word is set to a custom term",
+"F11": "the reader opens that unit's items tab",
+"F12": "the tab, the search placeholder and the name column use that term, exactly as the same tab does on any other level",
+"F13": "Nothing else excluded: no change to level 2 behaviour beyond sharing the same component, no new level-number branches, no change to other tabs or the item-list columns beyond the items word.",
+"F14": "Maintainer decisions DL50, DL52 and W15 bind this feature; sketch approved; no level-number branch (DL13); touched Portfolio/Team names renamed (DL14).",
+"F15": "On a level-3 or higher unit's item, Progress shows each readable unit below as a named link with a details icon, Overall alone for one holder or Overall plus rows for several, and unreadable holders only in Overall",
+"F16": "A reader sees which units below carry each item and how far each is, and opens them",
+"F17": "A level-3 unit's items tab shows the unit's own items word in tab, search placeholder and name column",
+"F18": "The items tab speaks the unit's own word",
+"F19": "On an item of a unit at level 3 or higher, Progress per unit lists the units one level below that hold the item children; each name opens that unit page and the details icon opens the dialog of the children held there, in the same look as the level-2 Teams list.",
+"F2": "A reader of a Strategy sees which Portfolios carry each Initiative and how far each is, and can open them, as they already can for Epics and Teams; the items tab speaks the unit's own word.",
+"F20": "Does not show whether the rendered look matches level 2 pixel-for-pixel, or whether the dialog lists exactly the children of that holder rather than the whole item.",
+"F21": "With exactly one holder one level below, Progress per unit shows only the Overall line; with several holders it shows Overall plus one row per holder.",
+"F22": "Does not show the zero-holder case or the row order when several holders exist.",
+"F23": "The items tab of a level-3 unit shows that unit own items word for the tab label, the search placeholder and the name column heading.",
+"F24": "Does not show the word on other surfaces of that unit such as empty-state text or the page heading, and does not compare the level-3 tab with a level-4 tab beyond the three named places.",
+"F25": "For an Initiative of a Strategy whose children are held by a readable and an unreadable Portfolio, Progress shows Overall plus one row for the readable Portfolio, linked to its page with a working details icon; the unreadable Portfolio shows no row and no name, and its children still count in Overall.",
+"F26": "Does not show whether the unreadable Portfolio name or its children leak through the dialog, tooltips or the Overall figure beyond the stated count, nor the case where every holder is unreadable.",
+"F27": "On a level-3 unit whose items word is a custom term, the items tab, its search placeholder and its name column show that custom term, as the same tab does on every other level.",
+"F28": "Does not show the custom term on other surfaces of the unit, nor the default-term case, which P2 covers only for the stock word.",
+"F3": "A reader on a unit's item at level 3 or up sees its Progress per unit one level below that holds the item's children, in the same component and look as level 2's Teams: each name links to that unit's page, and the details icon opens the dialog of the item's children in that unit. One holder shows Overall only; several holders show Overall plus one row each.",
+"F4": "A reader of a level-3 unit's items tab sees the unit's own items word (tab, search placeholder, name column), the same way on every level.",
+"F5": "Strategy reader sees which Portfolios carry an Initiative and how far each is",
+"F6": "an Initiative of a Strategy has children held by two Portfolios, one of which the reader may open and one not",
+"F7": "the reader views the Initiative's Progress",
+"F8": "Overall plus one row for the readable Portfolio appear, its name links to that Portfolio's page, the details icon opens the dialog of the Initiative's children in it, and the unreadable Portfolio has no row and no name while its children still count in Overall",
+"F9": "Level-3 unit's items tab speaks the unit's own word"
+},
+"product": {
+"decisions": [
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F14"
+}
+],
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"given": "F6",
+"id": "P3",
+"kind": "Scenario",
+"then": "F8",
+"title": "F5",
+"when": "F7"
+},
+{
+"given": "F10",
+"id": "P4",
+"kind": "Scenario",
+"then": "F12",
+"title": "F9",
+"when": "F11"
+}
+],
+"scope_out": [
+"F13"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F15",
+"promises": [
+"P1",
+"P3"
+],
+"work": {
+"size": "M",
+"value": "F16"
+}
+},
+{
+"id": "S2",
+"observation": "F17",
+"promises": [
+"P2",
+"P4"
+],
+"work": {
+"size": "S",
+"value": "F18"
+}
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "epic-6455-d-progress-per-unit-below",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "M",
+"value": "F2"
+}
+}
