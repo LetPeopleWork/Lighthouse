@@ -124,12 +124,6 @@ DL25: only the top level above the Teams can be removed, and only while it holds
 DL26: when Premium lapses, level 2 keeps its one free unit; every unit higher up stays readable and deletable but cannot be changed or refreshed; the level stays, is removable when empty, and no level can be added; a frozen unit's date may still move.
 ```
 
-#### K13
-
-```text
-C1, C2 and C3 thorough (opus crafts, sonnet reviews); C4 and C5 standard (sonnet crafts, haiku reviews) — DL27 as amended by DL45 (maintainer, 2026-12-18)
-```
-
 #### K14
 
 ```text
@@ -158,6 +152,24 @@ DL43: the Settings → Access switch reads 'Everyone signed in can view everythi
 
 ```text
 DL44: DL26's freeze stands unchanged, plus a notice under Settings → Structure & terms saying why the units above level 2 are frozen.
+```
+
+#### K19
+
+```text
+DL27 as amended by DL45: C1, C2 and C3 thorough (opus crafts, sonnet reviews); C4 and C5 standard (sonnet crafts, haiku reviews)
+```
+
+#### K20
+
+```text
+DL45: C1 is thorough (opus crafts, sonnet reviews), as DL36 said; this amends DL27.
+```
+
+#### K21
+
+```text
+DL46: metrics snapshots that level-3 units recorded before C1 are stored under level 2 and are kept as they are, with no repair migration; from C1 on, snapshots carry the unit's own level.
 ```
 
 ### Reuse
@@ -690,6 +702,22 @@ Extend
 
 None.
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/ItemSizes\.cs
+
+Create
+
+```text
+Owns the size of an item as the metrics read it: its own Work Items right above the Teams, its children one level below further up
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Feature\.cs
+
+Extend
+
+```text
+Feature.Size stays the Work Item count of an item right above the Teams; the doc says so and the metrics stop reading it for higher items
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UpperUnitMetricsOnAnyLevelTest\.cs
 
 #### Verification
@@ -714,15 +742,15 @@ None.
 #### Public oracle
 
 ```text
-On the ServicePortHarness, a three-level organization with a level-3 unit whose items have level-2 children; refresh the level-3 unit (UnitItemsRefreshed) and read its metrics through the metrics application service (the port behind /portfolios/{number}/metrics), including Size and the over-time series. Screens: render the level-3 unit's Metrics tab, the Header and the Overview with a renamed Terminology.
+On the ServicePortHarness, a three-level organization with a level-3 unit whose closed items have level-2 children (one with 3 children, one with 2) and Work Items under those children; refresh the level-3 unit (UnitItemsRefreshed) and read through the metrics application service behind /portfolios/{number}/metrics its history, size percentiles and size scatter. Screens: render the level-3 unit's Metrics tab, the Header and the Overview with a renamed Terminology.
 ```
 
 ```text
-Snapshots of the level-3 unit are stored with its own level and read back as its history; Size counts the level-2 items below each level-3 item; every title and chip says the level-3 item word ('Initiatives in Progress', 'Size (Epics)'), no 'Portfolio & Features'; the top bar reads '{level-2 plural} Ranking', the search box 'Search'; each Overview upper table counts its own items in its own word and the Teams table keeps the level-2 word.
+Snapshots of the level-3 unit are stored with its own level and read back as its history; the size percentiles and scatter of the level-3 unit report sizes 3 and 2 (children one level below), and a level-2 unit still reports its Work Item counts; every title and chip says the level-3 item word ('Initiatives in Progress', 'Size (Epics)'), no 'Portfolio & Features'; the top bar reads '{level-2 plural} Ranking', the search box 'Search'; each Overview upper table counts its own items in its own word and the Teams table keeps the level-2 word.
 ```
 
 ```text
-Today: snapshots of a level-3 unit carry level 2 (StoredUnitKind from OwnerType.Portfolio), Size counts Work Items, widgets say the level-2 word, the menu says the level-2 plural and the search box 'Search by Portfolio or Team name (Ctrl+F)'.
+Today: snapshots of a level-3 unit carry level 2, Feature.Size of a level-3 item is 0 (no FeatureWork) so its sizes are empty, widgets say the level-2 word, the menu says the level-2 plural and the search box 'Search by Portfolio or Team name (Ctrl+F)'.
 ```
 
 ##### Promises
@@ -751,7 +779,9 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 
 ##### Decisions
 
-None.
+```text
+Size path: PortfolioMetricsService asks ItemSizes (FlowMetrics/Application, new, one type per file) for the sizes of a unit's items. Position: ItemSizes reads StructureRead once from IOrganisationStructureQuery and asks each item Feature.IsAboveTheItemsOfLeafUnits(StructureRead.IsRightAboveTheLeaf), the predicate UpperItemOutlooks already uses (LevelPosition itself has only IsRightAboveTheLeaf; no member is added and no level id is compared). An item whose children are Work Items keeps Feature.Size; an item above that gets UpperItemOutlook.ItemsBelow from IUpperItemOutlookReader.OutlookOfEach. Async read: the size-reading metrics (size percentiles, size scatter, baseline filter) pre-read the sizes with one await of ItemSizes before calling GetFromCacheIfExists, and the synchronous cache factory receives the already-read sizes; the cache key is unchanged because the sizes are a function of the unit's items and their children, which the existing invalidation on UnitItemsRefreshed already clears for the refreshed unit and, through the same event, for the units above it.
+```
 
 ##### Constraints
 
@@ -999,6 +1029,46 @@ Extend
 Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
 ```
 
+ItemSizes
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/PortfolioMetricsService\.cs\:525
+
+CreateNew
+
+```text
+Feature.Size sums FeatureWork and cannot know children; IUpperItemOutlookReader knows children but not metrics; no existing owner decides per item which count is its size. ItemSizes decides by the item's level position through the existing Feature.IsAboveTheItemsOfLeafUnits(StructureRead.IsRightAboveTheLeaf), no level id, and reads UpperItemOutlook.ItemsBelow for items above that
+```
+
+IUpperItemOutlookReader
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Contracts\/IUpperItemOutlookReader\.cs\:9
+
+Reuse
+
+```text
+OutlookOfEach already counts the children one level below (UpperItemOutlook.ItemsBelow)
+```
+
+Size
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Feature\.cs\:77
+
+Reuse
+
+```text
+Unchanged count for items right above the Teams
+```
+
+ItemSizes
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/ItemSizes\.cs\:1
+
+CreateNew
+
+```text
+New owner of the size path; see the CreateNew row against PortfolioMetricsService.cs:525
+```
+
 ##### Impact
 
 domain\-event
@@ -1221,6 +1291,36 @@ Changed
 Changed by this slice; its existing tests move with it
 ```
 
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/PortfolioMetricsService\.cs\:525
+
+Changed
+
+```text
+Size percentiles, size scatter and the baseline filter (lines 99 and 525) read sizes through ItemSizes instead of f.Size
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/ItemSizes\.cs\:1
+
+Changed
+
+```text
+New owner of the size path
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Feature\.cs\:77
+
+UnchangedCompatible
+
+```text
+Value unchanged; only higher-level readers stop using it
+```
+
 ##### Agreement
 
 None.
@@ -1292,14 +1392,14 @@ None.
 ###### L2
 
 ```text
-Size of an upper item on place 3 or higher equals the number of its children on the level one below
+Size percentiles and the size scatter of a unit on place 3 or higher, read through the metrics port, use for each closed item the number of its children on the level one below; on place 2 they use the Work Item count
 ```
 
 Invariant
 
-Domain
+Application
 
-UpperItemOutlooks
+ItemSizes
 
 ###### Treatment
 
@@ -1308,15 +1408,19 @@ Finite
 ###### Cases
 
 ```text
-item with 0 children
+level-3 item with 0 children (excluded as size 0)
 ```
 
 ```text
-item with 3 children of which one is done
+level-3 item with 3 children of which one is done (size 3)
 ```
 
 ```text
-Reuses the shipped upper_items_below model; examples pin the count
+level-2 item with 5 Work Items (size 5)
+```
+
+```text
+Finite examples through the metrics application service distinguish children from Work Items
 ```
 
 ###### Evidence
@@ -2527,6 +2631,22 @@ Extend
 
 None.
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Licensing\/Application\/UnitChangeEligibility\.cs
+
+Create
+
+```text
+Owns whether a unit may be changed without Premium, by LevelPosition
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/AccessAndLicensingMembership\.cs
+
+Extend
+
+```text
+UnitChangeEligibility joins the LicensingApplication list that AccessAndLicensingMembershipArchUnitTest requires
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/FreeTierByPositionTest\.cs
 
 #### Verification
@@ -2540,6 +2660,8 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Organization
 
 Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LevelsBox\.frozenNotice\.test\.tsx
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/LevelsControllerLevelAboveTest\.cs
+
 None.
 
 None.
@@ -2547,15 +2669,15 @@ None.
 #### Public oracle
 
 ```text
-On the ServicePortHarness without Premium: an organization with one level-2 unit and one level-3 unit; run the refresh eligibility, try to change the level-3 unit, delete it, remove the empty top level, try to add a level. Screen: Settings, Structure & terms without Premium and a level above 2 holding units.
+On the ServicePortHarness without Premium: an organization with one level-2 unit and one level-3 unit; ask UnitRefreshEligibility and UnitChangeEligibility for both units, read the level-3 unit, delete it, and try to add a level. Screen: Settings, Structure & terms without Premium and a level above 2 holding units.
 ```
 
 ```text
-The level-2 unit refreshes; the level-3 unit is skipped and its change refused with the free-tier refusal, its read and delete succeed; the emptied top level is removed; adding a level is refused; the notice says the units above the level right above the Teams are frozen because Premium lapsed.
+The level-2 unit refreshes and may change; the level-3 unit is skipped and its change refused with the free-tier reason; its read and delete succeed; adding a level is refused; the notice says the units above the level right above the Teams are frozen because Premium lapsed. Removing the emptied top level stays as today (regression support, not RED).
 ```
 
 ```text
-Today a lone level-3 unit is changed through UnitController (LicenseGuard checks level 2 only) and PortfolioUpdater counts every upper unit together, so the level-2 unit freezes when a level-3 unit exists.
+Today a lone level-3 unit is changed through UnitController (the guard checks level 2 only), PortfolioUpdater counts every upper unit together so the level-2 unit freezes once a level-3 unit exists, and no application owner answers the change question.
 ```
 
 ##### Promises
@@ -2584,7 +2706,9 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 
 ##### Decisions
 
-None.
+```text
+Change decision: UnitChangeEligibility (Licensing/Application, new) answers May or Refused(FreeTierExceeded) for a unit from premium, the unit's LevelPosition and the unit count of its own level: leaf keeps its limit, right above the Teams keeps one free unit, above that refused. LicenseGuardAttribute keeps only the HTTP translation and calls it; its LevelId.Team / LevelId.Portfolio branches and the all-upper-units count go. Read and delete do not consult it.
+```
 
 ##### Constraints
 
@@ -2652,6 +2776,36 @@ Extend
 Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
 ```
 
+UnitChangeEligibility
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Licensing\/Adapters\/Http\/LicenseGuardAttribute\.cs\:62
+
+CreateNew
+
+```text
+Today the decision sits in an HTTP filter branching on LevelId.Team and LevelId.Portfolio and counting all upper units; UnitRefreshEligibility owns refresh only; a port-level owner lets the oracle see the refusal and removes the level-id branches (DL13)
+```
+
+UnitChangeEligibility
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Licensing\/Application\/UnitChangeEligibility\.cs\:1
+
+CreateNew
+
+```text
+New application owner of the change decision; see the CreateNew row against LicenseGuardAttribute.cs:62
+```
+
+LicensingApplication
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/AccessAndLicensingMembership\.cs\:86
+
+Extend
+
+```text
+The membership list owns which types may live in Licensing/Application
+```
+
 ##### Impact
 
 policy
@@ -2692,6 +2846,26 @@ Changed
 
 ```text
 Changed by this slice; its existing tests move with it
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Licensing\/Application\/UnitChangeEligibility\.cs\:1
+
+Changed
+
+```text
+New application owner the attribute and the unit save path call
+```
+
+architecture\-rule
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/AccessAndLicensingMembership\.cs\:86
+
+Changed
+
+```text
+Adds UnitChangeEligibility to LicensingApplication so the membership rule stays green
 ```
 
 ##### Agreement

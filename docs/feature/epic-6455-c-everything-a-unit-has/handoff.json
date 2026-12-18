@@ -2,8 +2,8 @@
 "counters": {
 "C": 1,
 "D": 7,
-"F": 182,
-"K": 18,
+"F": 213,
+"K": 21,
 "L": 6,
 "N": 2,
 "P": 5,
@@ -125,10 +125,6 @@
 "text": "F23"
 },
 {
-"id": "K13",
-"text": "F179"
-},
-{
 "id": "K14",
 "text": "F25"
 },
@@ -147,6 +143,18 @@
 {
 "id": "K18",
 "text": "F29"
+},
+{
+"id": "K19",
+"text": "F180"
+},
+{
+"id": "K20",
+"text": "F181"
+},
+{
+"id": "K21",
+"text": "F182"
 }
 ],
 "decisions": [
@@ -313,14 +321,17 @@
 ]
 },
 "public_oracle": {
-"expected": "F93",
-"falsifier": "F94",
+"expected": "F186",
+"falsifier": "F187",
 "promises": [
 "P1"
 ],
-"stimulus": "F92"
+"stimulus": "F185"
 },
 "records": {
+"decisions": [
+"F209"
+],
 "impact": [
 {
 "decision": "Migrated",
@@ -453,6 +464,24 @@
 "kind": "source",
 "locator": "Lighthouse.Frontend/src/pages/Overview/UnitsOfLevelTable.tsx:19",
 "reason": "F105"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PortfolioMetricsService.cs:525",
+"reason": "F193"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ItemSizes.cs:1",
+"reason": "F194"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:77",
+"reason": "F195"
 }
 ],
 "laws": [
@@ -475,16 +504,17 @@
 {
 "id": "L2",
 "kind": "Invariant",
-"layer": "Domain",
-"owner": "UpperItemOutlooks",
-"statement": "F112",
+"layer": "Application",
+"owner": "ItemSizes",
+"statement": "F196",
 "treatment": {
 "cases": [
-"F113",
-"F114"
+"F197",
+"F198",
+"F199"
 ],
 "kind": "Finite",
-"reason": "F115"
+"reason": "F200"
 }
 }
 ],
@@ -638,6 +668,30 @@
 "locator": "Lighthouse.Frontend/src/pages/Overview/UnitsOfLevelTable.tsx:19",
 "reason": "F101",
 "symbol": "UnitsOfLevelTable"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PortfolioMetricsService.cs:525",
+"reason": "F210",
+"symbol": "ItemSizes"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IUpperItemOutlookReader.cs:9",
+"reason": "F190",
+"symbol": "IUpperItemOutlookReader"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:77",
+"reason": "F191",
+"symbol": "Size"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ItemSizes.cs:1",
+"reason": "F192",
+"symbol": "ItemSizes"
 }
 ]
 },
@@ -730,6 +784,16 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/pages/Overview/UnitsOfLevelTable.tsx"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ItemSizes.cs",
+"reason": "F183"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs",
+"reason": "F184"
 }
 ],
 "verification": [
@@ -1309,14 +1373,17 @@
 ]
 },
 "public_oracle": {
-"expected": "F163",
-"falsifier": "F164",
+"expected": "F203",
+"falsifier": "F204",
 "promises": [
 "P5"
 ],
-"stimulus": "F162"
+"stimulus": "F202"
 },
 "records": {
+"decisions": [
+"F205"
+],
 "impact": [
 {
 "decision": "Changed",
@@ -1341,6 +1408,18 @@
 "kind": "source",
 "locator": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.tsx:211",
 "reason": "F105"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Application/UnitChangeEligibility.cs:1",
+"reason": "F208"
+},
+{
+"decision": "Changed",
+"kind": "architecture-rule",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs:86",
+"reason": "F213"
 }
 ],
 "laws": [
@@ -1407,11 +1486,30 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Adapters/Http/LicenseGuardAttribute.cs:11",
 "reason": "F101",
 "symbol": "LicenseGuardAttribute"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Adapters/Http/LicenseGuardAttribute.cs:62",
+"reason": "F206",
+"symbol": "UnitChangeEligibility"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Application/UnitChangeEligibility.cs:1",
+"reason": "F207",
+"symbol": "UnitChangeEligibility"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs:86",
+"reason": "F212",
+"symbol": "LicensingApplication"
 }
 ]
 },
 "supports": [
-"Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.frozenNotice.test.tsx"
+"Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.frozenNotice.test.tsx",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/LevelsControllerLevelAboveTest.cs"
 ],
 "targets": [
 {
@@ -1429,6 +1527,16 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.tsx"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Application/UnitChangeEligibility.cs",
+"reason": "F201"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs",
+"reason": "F211"
 }
 ],
 "verification": [
@@ -1454,10 +1562,6 @@
 "F11": "P4: Deliveries by rule and from the tracker on every level (Story 6856)",
 "F110": "level-4 unit, two units with equal day",
 "F111": "Levels are a closed small set in a test organization; examples cover leaf-above and higher",
-"F112": "Size of an upper item on place 3 or higher equals the number of its children on the level one below",
-"F113": "item with 0 children",
-"F114": "item with 3 children of which one is done",
-"F115": "Reuses the shipped upper_items_below model; examples pin the count",
 "F116": "On the ServicePortHarness, a three-level organization: create a report on a level-3 unit through the report commands port; grant Admin on one level-3 unit and Admin on one level-2 unit and ask IRbacAdministrationService for access on every unit; read the my-summary. Screens: the level-3 unit's Access tab and Settings, Access.",
 "F117": "The report saves and reads back under the level-3 unit; a role on one unit grants nothing on any unit below or above; the summary lists the unit as (level, number) and keeps the deprecated admin-team and admin-portfolio lists; the role picker offers 'Viewer' and 'Admin' on every level, Teams included; the switch reads 'Everyone signed in can view everything'; the group-rule and API-key pickers list units under their level.",
 "F118": "Today the report save fails (Report.PortfolioId is mapped to level 2 only, check constraint level = 2), the role reads 'Portfolio Admin' or 'Team Admin', the switch reads 'view all Teams and Portfolios'.",
@@ -1509,9 +1613,6 @@
 "F16": "Renaming the remaining Team and Portfolio code that no slice of this feature touches: the Epic wrap-up list.",
 "F160": "matching item held by another unit",
 "F161": "Two examples distinguish own items from others",
-"F162": "On the ServicePortHarness without Premium: an organization with one level-2 unit and one level-3 unit; run the refresh eligibility, try to change the level-3 unit, delete it, remove the empty top level, try to add a level. Screen: Settings, Structure & terms without Premium and a level above 2 holding units.",
-"F163": "The level-2 unit refreshes; the level-3 unit is skipped and its change refused with the free-tier refusal, its read and delete succeed; the emptied top level is removed; adding a level is refused; the notice says the units above the level right above the Teams are frozen because Premium lapsed.",
-"F164": "Today a lone level-3 unit is changed through UnitController (LicenseGuard checks level 2 only) and PortfolioUpdater counts every upper unit together, so the level-2 unit freezes when a level-3 unit exists.",
 "F165": "Own refactor commit: rename PortfolioUpdater's project variables and the LicenseGuard CheckPortfolioConstraint/PortfolioLimitOverride to upper-unit names (attribute arguments on legacy controllers keep working); each touched file holds one type (not-applicable for split). Follow-up: eligibility takes LevelPosition.",
 "F166": "Existing licensing and refresh tests stay green",
 "F167": "The one refresh rule; takes LevelPosition and the count of the unit's own level",
@@ -1527,15 +1628,43 @@
 "F176": "place 3, one unit",
 "F177": "place 4, one unit, Premium on",
 "F178": "Closed set of positions by count; Quint model covers the state space",
-"F179": "C1, C2 and C3 thorough (opus crafts, sonnet reviews); C4 and C5 standard (sonnet crafts, haiku reviews) — DL27 as amended by DL45 (maintainer, 2026-12-18)",
 "F18": "DL14: Portfolio and Team are old code names; whatever a slice touches is renamed to leaf unit or upper unit in its own refactor commit and checked for a two-level assumption; user-facing words stay the Terminology terms.",
 "F180": "DL27 as amended by DL45: C1, C2 and C3 thorough (opus crafts, sonnet reviews); C4 and C5 standard (sonnet crafts, haiku reviews)",
 "F181": "DL45: C1 is thorough (opus crafts, sonnet reviews), as DL36 said; this amends DL27.",
 "F182": "DL46: metrics snapshots that level-3 units recorded before C1 are stored under level 2 and are kept as they are, with no repair migration; from C1 on, snapshots carry the unit's own level.",
+"F183": "Owns the size of an item as the metrics read it: its own Work Items right above the Teams, its children one level below further up",
+"F184": "Feature.Size stays the Work Item count of an item right above the Teams; the doc says so and the metrics stop reading it for higher items",
+"F185": "On the ServicePortHarness, a three-level organization with a level-3 unit whose closed items have level-2 children (one with 3 children, one with 2) and Work Items under those children; refresh the level-3 unit (UnitItemsRefreshed) and read through the metrics application service behind /portfolios/{number}/metrics its history, size percentiles and size scatter. Screens: render the level-3 unit's Metrics tab, the Header and the Overview with a renamed Terminology.",
+"F186": "Snapshots of the level-3 unit are stored with its own level and read back as its history; the size percentiles and scatter of the level-3 unit report sizes 3 and 2 (children one level below), and a level-2 unit still reports its Work Item counts; every title and chip says the level-3 item word ('Initiatives in Progress', 'Size (Epics)'), no 'Portfolio & Features'; the top bar reads '{level-2 plural} Ranking', the search box 'Search'; each Overview upper table counts its own items in its own word and the Teams table keeps the level-2 word.",
+"F187": "Today: snapshots of a level-3 unit carry level 2, Feature.Size of a level-3 item is 0 (no FeatureWork) so its sizes are empty, widgets say the level-2 word, the menu says the level-2 plural and the search box 'Search by Portfolio or Team name (Ctrl+F)'.",
 "F19": "DL22: an upper unit's Metrics tab is today's Portfolio Metrics tab with the same widgets and states; on level 3 and up Size counts the items one level below, titled with that level's word.",
+"F190": "OutlookOfEach already counts the children one level below (UpperItemOutlook.ItemsBelow)",
+"F191": "Unchanged count for items right above the Teams",
+"F192": "New owner of the size path; see the CreateNew row against PortfolioMetricsService.cs:525",
+"F193": "Size percentiles, size scatter and the baseline filter (lines 99 and 525) read sizes through ItemSizes instead of f.Size",
+"F194": "New owner of the size path",
+"F195": "Value unchanged; only higher-level readers stop using it",
+"F196": "Size percentiles and the size scatter of a unit on place 3 or higher, read through the metrics port, use for each closed item the number of its children on the level one below; on place 2 they use the Work Item count",
+"F197": "level-3 item with 0 children (excluded as size 0)",
+"F198": "level-3 item with 3 children of which one is done (size 3)",
+"F199": "level-2 item with 5 Work Items (size 5)",
 "F2": "Every unit, on any level, has everything a unit has today: metrics, roles, reports and Deliveries, named in its own level's words",
 "F20": "DL23: Access and Reports tabs as today on every upper unit; pickers list units under their level; a role reaches no unit below or above; a page never names a unit the reader cannot open; the admin-team and admin-portfolio summary lists are marked deprecated.",
+"F200": "Finite examples through the metrics application service distinguish children from Work Items",
+"F201": "Owns whether a unit may be changed without Premium, by LevelPosition",
+"F202": "On the ServicePortHarness without Premium: an organization with one level-2 unit and one level-3 unit; ask UnitRefreshEligibility and UnitChangeEligibility for both units, read the level-3 unit, delete it, and try to add a level. Screen: Settings, Structure & terms without Premium and a level above 2 holding units.",
+"F203": "The level-2 unit refreshes and may change; the level-3 unit is skipped and its change refused with the free-tier reason; its read and delete succeed; adding a level is refused; the notice says the units above the level right above the Teams are frozen because Premium lapsed. Removing the emptied top level stays as today (regression support, not RED).",
+"F204": "Today a lone level-3 unit is changed through UnitController (the guard checks level 2 only), PortfolioUpdater counts every upper unit together so the level-2 unit freezes once a level-3 unit exists, and no application owner answers the change question.",
+"F205": "Change decision: UnitChangeEligibility (Licensing/Application, new) answers May or Refused(FreeTierExceeded) for a unit from premium, the unit's LevelPosition and the unit count of its own level: leaf keeps its limit, right above the Teams keeps one free unit, above that refused. LicenseGuardAttribute keeps only the HTTP translation and calls it; its LevelId.Team / LevelId.Portfolio branches and the all-upper-units count go. Read and delete do not consult it.",
+"F206": "Today the decision sits in an HTTP filter branching on LevelId.Team and LevelId.Portfolio and counting all upper units; UnitRefreshEligibility owns refresh only; a port-level owner lets the oracle see the refusal and removes the level-id branches (DL13)",
+"F207": "New application owner of the change decision; see the CreateNew row against LicenseGuardAttribute.cs:62",
+"F208": "New application owner the attribute and the unit save path call",
+"F209": "Size path: PortfolioMetricsService asks ItemSizes (FlowMetrics/Application, new, one type per file) for the sizes of a unit's items. Position: ItemSizes reads StructureRead once from IOrganisationStructureQuery and asks each item Feature.IsAboveTheItemsOfLeafUnits(StructureRead.IsRightAboveTheLeaf), the predicate UpperItemOutlooks already uses (LevelPosition itself has only IsRightAboveTheLeaf; no member is added and no level id is compared). An item whose children are Work Items keeps Feature.Size; an item above that gets UpperItemOutlook.ItemsBelow from IUpperItemOutlookReader.OutlookOfEach. Async read: the size-reading metrics (size percentiles, size scatter, baseline filter) pre-read the sizes with one await of ItemSizes before calling GetFromCacheIfExists, and the synchronous cache factory receives the already-read sizes; the cache key is unchanged because the sizes are a function of the unit's items and their children, which the existing invalidation on UnitItemsRefreshed already clears for the refreshed unit and, through the same event, for the units above it.",
 "F21": "DL24: a Delivery without a date shows the Cannot-forecast chip with its reasons in the tooltip, in the Deliveries tab too; Deliveries by rule and from the tracker need nothing new, today's screens work on any level.",
+"F210": "Feature.Size sums FeatureWork and cannot know children; IUpperItemOutlookReader knows children but not metrics; no existing owner decides per item which count is its size. ItemSizes decides by the item's level position through the existing Feature.IsAboveTheItemsOfLeafUnits(StructureRead.IsRightAboveTheLeaf), no level id, and reads UpperItemOutlook.ItemsBelow for items above that",
+"F211": "UnitChangeEligibility joins the LicensingApplication list that AccessAndLicensingMembershipArchUnitTest requires",
+"F212": "The membership list owns which types may live in Licensing/Application",
+"F213": "Adds UnitChangeEligibility to LicensingApplication so the membership rule stays green",
 "F22": "DL25: only the top level above the Teams can be removed, and only while it holds no unit.",
 "F23": "DL26: when Premium lapses, level 2 keeps its one free unit; every unit higher up stays readable and deletable but cannot be changed or refreshed; the level stays, is removable when empty, and no level can be added; a frozen unit's date may still move.",
 "F25": "DL40: the top-bar page named after the level-2 items becomes '{level-2 plural} Ranking', in the organization's words.",
@@ -1611,9 +1740,6 @@
 "F9": "P2: Access and Reports tabs, roles Viewer and Admin, and the view-everything switch on every level (Story 6854)",
 "F90": "Old level-3 rows recorded with level 2 before S1 stay as they are (no data repair)",
 "F91": "Only LevelPosition compares level positions; no code C touches compares level ids or places itself (DL13)",
-"F92": "On the ServicePortHarness, a three-level organization with a level-3 unit whose items have level-2 children; refresh the level-3 unit (UnitItemsRefreshed) and read its metrics through the metrics application service (the port behind /portfolios/{number}/metrics), including Size and the over-time series. Screens: render the level-3 unit's Metrics tab, the Header and the Overview with a renamed Terminology.",
-"F93": "Snapshots of the level-3 unit are stored with its own level and read back as its history; Size counts the level-2 items below each level-3 item; every title and chip says the level-3 item word ('Initiatives in Progress', 'Size (Epics)'), no 'Portfolio & Features'; the top bar reads '{level-2 plural} Ranking', the search box 'Search'; each Overview upper table counts its own items in its own word and the Teams table keeps the level-2 word.",
-"F94": "Today: snapshots of a level-3 unit carry level 2 (StoredUnitKind from OwnerType.Portfolio), Size counts Work Items, widgets say the level-2 word, the menu says the level-2 plural and the search box 'Search by Portfolio or Team name (Ctrl+F)'.",
 "F95": "Own refactor commits before behavior: rename PortfolioFeaturesRefreshed to UnitItemsRefreshed carrying UnitId (and its handler PortfolioFeaturesRefreshedMetricsInvalidationHandler to UnitItemsRefreshedMetricsInvalidationHandler); per touched file: every touched file holds one type (not-applicable for split), except categoryMetadata.ts and widgetViewData.ts which are data modules of one concept (not-applicable). Follow-up made easier: recording the snapshot level from the event's UnitId.",
 "F96": "Every existing metrics, snapshot and widget test stays green unchanged",
 "F97": "Its 39 routes already resolve any upper unit by number; no unit-address controller",
