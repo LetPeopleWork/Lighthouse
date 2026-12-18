@@ -1017,10 +1017,13 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
                     return "relations";
                 }
 
-                return fields is not null && fields.SequenceEqual(TheChangeStampAlone) ? "stamps" : "payload";
+                return fields is not null && (fields.SequenceEqual(TheChangeStampAlone) || fields.SequenceEqual(TheChangeStampAndTheParent)) ? "stamps" : "payload";
             }
 
             private static readonly string[] TheChangeStampAlone = [AzureDevOpsFieldNames.ChangedDate];
+
+            // A Feature's sweep also carries the parent in its stamp, so a parent added from the parent's side is noticed.
+            private static readonly string[] TheChangeStampAndTheParent = [AzureDevOpsFieldNames.ChangedDate, AzureDevOpsFieldNames.Parent];
 
             public void Holds(params int[] ids)
             {
