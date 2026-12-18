@@ -8,7 +8,7 @@ import {
 } from "../../../utils/stateMappingValidation";
 
 // Autosave is the only save trigger, so an invalid form has to name what blocks it.
-export function upperUnitAutoSaveBlockers(
+export function portfolioAutoSaveBlockers(
 	s: IPortfolioSettings,
 	system: IWorkTrackingSystemConnection | null,
 	isDefault: boolean,
