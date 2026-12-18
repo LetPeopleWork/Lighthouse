@@ -52,7 +52,7 @@ namespace Lighthouse.Backend.API
             return await ReadUpperUnit(unitId, async upperUnit =>
             {
                 var features = featureRepository.FeaturesOfUpperUnitWithoutTheirUpperUnits(upperUnit.Id);
-                var leafUnitIds = (await upperItemOutlooks.LeafUnitsWorkingOn([.. features.Select(feature => feature.Id)])).ToArray();
+                var leafUnitIds = (await upperItemOutlooks.LeafUnitsWorkingOnTheItemsOf(upperUnit, features)).ToArray();
                 var readableLeafUnitIds = await rbacAdministrationService
                     .GetReadableTeamIdsAsync(User, leafUnitIds, HttpContext?.RequestAborted ?? default)
                     .ConfigureAwait(false);
@@ -146,7 +146,7 @@ namespace Lighthouse.Backend.API
         }
 
         private Task<IReadOnlyCollection<int>> LeafUnitIdsOf(Portfolio upperUnit)
-            => upperItemOutlooks.LeafUnitsWorkingOn([.. featureRepository.FeaturesOfUpperUnitWithoutTheirUpperUnits(upperUnit.Id).Select(feature => feature.Id)]);
+            => upperItemOutlooks.LeafUnitsWorkingOnTheItemsOf(upperUnit, featureRepository.FeaturesOfUpperUnitWithoutTheirUpperUnits(upperUnit.Id));
 
         private async Task<PortfolioSettingDto> SettingDtoOf(PortfolioOnItsConnection upperUnit, DefaultSizeGuessValues sizeGuess)
         {

@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Models;
+
 namespace Lighthouse.Backend.Modules.Forecasting.Contracts
 {
     /// <summary>Reads the completion outlook of items above the Teams, blended from the items one level below them.</summary>
@@ -11,6 +13,13 @@ namespace Lighthouse.Backend.Modules.Forecasting.Contracts
         /// of an item above them, the Teams of the items right above the Teams below it. An id the reader holds no item for adds none.
         /// </summary>
         Task<IReadOnlyCollection<int>> LeafUnitsWorkingOn(IReadOnlyCollection<int> itemIds);
+
+        /// <summary>
+        /// The ids of the Teams working on the items an upper unit holds, each once, read from those items as they are already
+        /// loaded: on the level right above the Teams their own work, on a level above it the work of the items right above the
+        /// Teams below them. No other unit of the level is read.
+        /// </summary>
+        Task<IReadOnlyCollection<int>> LeafUnitsWorkingOnTheItemsOf(Unit upperUnit, IReadOnlyList<Feature> itemsOfTheUnit);
 
         /// <summary>The ids of the Teams working on each given item, by its id, read the same way and in one walk for all of them.</summary>
         Task<IReadOnlyDictionary<int, IReadOnlyCollection<int>>> LeafUnitsWorkingOnEach(IReadOnlyCollection<int> itemIds);
