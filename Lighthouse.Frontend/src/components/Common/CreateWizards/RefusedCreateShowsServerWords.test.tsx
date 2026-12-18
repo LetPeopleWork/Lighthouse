@@ -119,7 +119,7 @@ const aRetryThatNeverAnswers = () => {
 const boxText = (words: string) =>
 	screen.getByText(new RegExp(words.slice(0, 20))).textContent;
 
-describe("A refused create of a Team", () => {
+describe("A refused create of a leaf unit", () => {
 	let teamService: TeamService;
 
 	beforeEach(() => {
@@ -311,7 +311,7 @@ describe("A refused create of a Team", () => {
 			await pastTheAutosaveDelay();
 		};
 
-		it("shows the detail of a refused new Team, keeps the fields and clears the box when an input changes", async () => {
+		it("shows the detail of a refused new leaf unit, keeps the fields and clears the box when an input changes", async () => {
 			vi.useFakeTimers({ shouldAdvanceTime: true });
 			refusedCreateWith({
 				title: "Bad Request",
@@ -348,7 +348,7 @@ describe("A refused create of a Team", () => {
 			);
 		});
 
-		it("shows no new words when an existing Team is refused on an edit", async () => {
+		it("shows no new words when an existing leaf unit is refused on an edit", async () => {
 			vi.useFakeTimers({ shouldAdvanceTime: true });
 			mockedAxios.client.put.mockRejectedValueOnce(
 				aRefusalWithBody(PLAIN_WORDS),
@@ -458,7 +458,7 @@ describe("A refused create of a Team", () => {
 	});
 });
 
-describe("A refused create of a Portfolio", () => {
+describe("A refused create of an upper unit", () => {
 	beforeEach(() => {
 		vi.mocked(getWizardsForSystem).mockReturnValue([]);
 	});
@@ -589,7 +589,7 @@ describe("A refused create of a Portfolio", () => {
 		);
 	});
 
-	it("shows no new words when an existing Portfolio is refused on an edit", async () => {
+	it("shows no new words when an existing upper unit is refused on an edit", async () => {
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 		mockedAxios.client.put.mockRejectedValueOnce(
 			aRefusalWithBody(PORTFOLIO_WORDS),
