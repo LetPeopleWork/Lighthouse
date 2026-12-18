@@ -18,6 +18,46 @@ const ALPHA_TEAM_NAME = "Team Alpha";
 const BETA_TEAM_ID = 12;
 const BETA_TEAM_NAME = "Team Beta";
 
+const DIGITAL_PROGRAM_ID = 31;
+const DIGITAL_PROGRAM_NAME = "Digital";
+
+// The levels arrive out of order, so a picker that lists them as they come shows the Programs before the Initiatives.
+const THREE_LEVELS = [
+	{
+		level: 3,
+		ordinal: 3,
+		unitSingular: "Program",
+		unitPlural: "Programs",
+		itemSingular: "Change",
+		itemPlural: "Changes",
+	},
+	{
+		level: 1,
+		ordinal: 1,
+		unitSingular: "Squad",
+		unitPlural: "Squads",
+		itemSingular: "Work Item",
+		itemPlural: "Work Items",
+	},
+	{
+		level: 2,
+		ordinal: 2,
+		unitSingular: "Initiative",
+		unitPlural: "Initiatives",
+		itemSingular: "Feature",
+		itemPlural: "Features",
+	},
+];
+
+const UNITS_BY_LEVEL: Record<number, { id: number; name: string }[]> = {
+	1: [
+		{ id: ALPHA_TEAM_ID, name: ALPHA_TEAM_NAME },
+		{ id: BETA_TEAM_ID, name: BETA_TEAM_NAME },
+	],
+	2: [{ id: ROADMAP_PORTFOLIO_ID, name: ROADMAP_PORTFOLIO_NAME }],
+	3: [{ id: DIGITAL_PROGRAM_ID, name: DIGITAL_PROGRAM_NAME }],
+};
+
 const buildContext = (
 	apiKeyServiceOverrides: Partial<
 		ReturnType<typeof createMockApiKeyService>
@@ -56,6 +96,7 @@ const buildContext = (
 	};
 
 	const context = createMockApiServiceContext({
+		levelService: { getLevels: vi.fn().mockResolvedValue(THREE_LEVELS) },
 		apiKeyService,
 		authService: authService as unknown as ReturnType<
 			typeof createMockApiServiceContext
@@ -67,6 +108,13 @@ const buildContext = (
 			typeof createMockApiServiceContext
 		>["portfolioService"],
 	});
+
+	context.unitService = {
+		...context.unitService,
+		listUnits: vi.fn((level: number) =>
+			Promise.resolve(UNITS_BY_LEVEL[level] ?? []),
+		) as unknown as typeof context.unitService.listUnits,
+	};
 
 	const Wrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 		<ApiServiceContext.Provider value={context}>
@@ -261,6 +309,33 @@ describe("F-FE-1 — CreateApiKeyDialog scope UI", () => {
 		expect(
 			screen.queryByTestId("created-api-key-value"),
 		).not.toBeInTheDocument();
+	});
+
+	test("the scope type lists System and then each level by its unit word, and a Program is offered under Program", async () => {
+		const { Wrapper } = buildContext();
+		await openDialog(Wrapper);
+		await expandScopeAccordion();
+		addScopeRow();
+
+		const row = within(screen.getByTestId("scope-row-0"));
+		fireEvent.mouseDown(row.getAllByRole("combobox")[0]);
+		const scopeTypes = await screen.findAllByRole("option");
+		expect(scopeTypes.map((option) => option.textContent)).toEqual([
+			"System",
+			"Squad",
+			"Initiative",
+			"Program",
+		]);
+		fireEvent.click(screen.getByRole("option", { name: "Program" }));
+		await waitFor(() => {
+			expect(screen.getByTestId("scope-row-0-scope-type")).not.toHaveValue("");
+		});
+
+		fireEvent.mouseDown(row.getAllByRole("combobox")[2]);
+		const targets = await screen.findAllByRole("option");
+		expect(targets.map((option) => option.textContent)).toEqual([
+			DIGITAL_PROGRAM_NAME,
+		]);
 	});
 
 	test("FE-1.5 incomplete scope row prevents submission", async () => {

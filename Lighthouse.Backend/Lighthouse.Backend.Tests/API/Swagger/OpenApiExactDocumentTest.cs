@@ -14,6 +14,12 @@ namespace Lighthouse.Backend.Tests.API.Swagger
 
         private static readonly string[] ApplicationJsonConverters = ["JsonStringEnumConverter", "UtcDateTimeConverter"];
 
+        private static readonly string[] MarksOfTheOldFieldsAndTheirReplacements =
+        [
+            "UserAuthorizationSummary.adminTeamIds: deprecated", "UserAuthorizationSummary.adminPortfolioIds: deprecated", "UserAuthorizationSummary.adminUnits: current",
+            "ReportSummary.ownerKind: deprecated", "ReportSummary.ownerLevel: current", "ReportRead.ownerKind: deprecated", "ReportRead.ownerLevel: current",
+        ];
+
         private OpenApiDocumentFixture fixture = null!;
 
         [OneTimeSetUp]
@@ -56,6 +62,31 @@ namespace Lighthouse.Backend.Tests.API.Swagger
                 Assert.That(fixture.PropertyAcceptsNull(nameof(DeliveryWithLikelihoodDto), "sourceUnavailableReason"), Is.True,
                     "WHAT: DeliveryWithLikelihoodDto.sourceUnavailableReason is not an allOf over its enum marked nullable. WHY: a delivery with a reachable source answers null. HOW: same set-up as for estimate.");
             }
+        }
+
+        [Test]
+        public void Document_marks_the_old_admin_lists_and_report_owner_kind_deprecated_beside_their_unit_replacements()
+        {
+            (string Schema, string Property)[] properties =
+            [
+                ("UserAuthorizationSummary", "adminTeamIds"), ("UserAuthorizationSummary", "adminPortfolioIds"), ("UserAuthorizationSummary", "adminUnits"),
+                ("ReportSummary", "ownerKind"), ("ReportSummary", "ownerLevel"), ("ReportRead", "ownerKind"), ("ReportRead", "ownerLevel"),
+            ];
+
+            var marks = properties.Select(property => $"{property.Schema}.{property.Property}: {MarkOf(property.Schema, property.Property)}");
+
+            Assert.That(marks, Is.EqualTo(MarksOfTheOldFieldsAndTheirReplacements), "WHAT: the document does not mark the old admin lists and the report owner kind deprecated, or lacks the admin units or the owner level. WHY: a client generated from the document must learn which fields go away and which replace them, since a Team or Portfolio word cannot name a unit above level 2. HOW: mark the old members [Obsolete], have the document carry deprecated for them, and describe adminUnits and ownerLevel.");
+        }
+
+        private string MarkOf(string schema, string property)
+        {
+            var described = fixture.Schema(schema)?["properties"]?[property];
+            if (described is null)
+            {
+                return "absent";
+            }
+
+            return described["deprecated"]?.GetValue<bool>() == true ? "deprecated" : "current";
         }
 
         [Test]

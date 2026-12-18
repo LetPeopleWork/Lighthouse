@@ -139,7 +139,7 @@ describe("The Access tab of a Team", () => {
 		).not.toBeInTheDocument();
 	});
 
-	it("offers a System Admin the form to add a group as Team Admin or Viewer, next to the same notice", async () => {
+	it("offers a System Admin the form to add a group as Admin or Viewer, next to the same notice", async () => {
 		openTheAccessTabAs(true);
 
 		expect(await screen.findByLabelText(/^Group value$/)).toBeInTheDocument();
@@ -153,7 +153,7 @@ describe("The Access tab of a Team", () => {
 		);
 		expect(
 			screen.getAllByRole("option").map((option) => option.textContent),
-		).toEqual(["Team Admin", "Viewer"]);
+		).toEqual(["Admin", "Viewer"]);
 		expect(
 			await screen.findByText(
 				/^Also reachable through access to all Teams and Portfolios$/,

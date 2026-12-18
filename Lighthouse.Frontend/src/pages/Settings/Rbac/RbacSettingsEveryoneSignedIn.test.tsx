@@ -42,7 +42,7 @@ const theirWords: Record<string, string> = {
 	[TERMINOLOGY_KEYS.REFINEMENT]: "Refinement",
 };
 
-const theSwitchLabel = /^Everyone signed in can view all Squads and Programs$/;
+const theSwitchLabel = /^Everyone signed in can view everything$/;
 
 const offWithItsToken = { everyoneCanView: false, concurrencyToken: "token-1" };
 const onWithANewToken = { everyoneCanView: true, concurrencyToken: "token-2" };
