@@ -5,6 +5,7 @@ using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Reports.Application;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
 using Moq;
 
 namespace Lighthouse.Backend.Tests.API
@@ -149,6 +150,20 @@ namespace Lighthouse.Backend.Tests.API
                 "WHAT: the Now length of the request did not reach the service. WHY: the service refuses an unequal Now, so it has to see it. HOW: map the optional Now length of the request.");
         }
 
+        // An edit that does not name the version it was made on could silently overwrite anybody's change.
+        [Test]
+        public async Task An_edit_that_does_not_name_the_version_it_was_made_on_is_refused_before_the_service_is_asked()
+        {
+            var answer = await Subject().EditReport(TeamId, 17, new ReportEditRequest { Name = "Engagement start", ShownMetricKeys = ["cycle-time"] });
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(((ObjectResult)answer.Result!).StatusCode, Is.EqualTo(StatusCodes.Status400BadRequest));
+                Assert.That(ProblemOf(answer).Detail, Is.EqualTo("An edit needs the concurrency token of the report it was made on."));
+                commands.Verify(c => c.Edit(It.IsAny<ReportOwner>(), It.IsAny<int>(), It.IsAny<ReportEdit>()), Times.Never);
+            }
+        }
+
         private void AnswerCreateWith(ReportOutcome<ReportRead> outcome)
         {
             commands.Setup(c => c.Create(Lightspeed, It.IsAny<NewReport>()))
@@ -170,7 +185,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private TeamReportsController Subject()
         {
-            var httpContext = new DefaultHttpContext();
+            var httpContext = new DefaultHttpContext { RequestServices = new ServiceCollection().AddMvcCore().Services.BuildServiceProvider() };
             httpContext.Request.Path = ReportsAddress;
 
             return new TeamReportsController(queries.Object, commands.Object)

@@ -423,6 +423,39 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
             return await scope.ServiceProvider.GetRequiredService<IReportCommands>().Delete(owner, reportId);
         }
 
+        protected async Task<ReportOutcome<ReportRead>> EditTheReport(ReportOwner owner, int reportId, ReportEdit edit)
+        {
+            using var scope = harness.NewScope();
+            return await scope.ServiceProvider.GetRequiredService<IReportCommands>().Edit(owner, reportId, edit);
+        }
+
+        /// <summary>The report's row as stored, every column as text, so a scenario can tell which columns a write touched.</summary>
+        protected Dictionary<string, string?> TheStoredRowOf(int reportId)
+        {
+            using var scope = harness.NewScope();
+            var connection = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Database.GetDbConnection();
+            connection.Open();
+            try
+            {
+                using var command = connection.CreateCommand();
+                command.CommandText = "SELECT * FROM \"Reports\" WHERE \"Id\" = @id";
+                var id = command.CreateParameter();
+                id.ParameterName = "@id";
+                id.Value = reportId;
+                command.Parameters.Add(id);
+
+                using var reader = command.ExecuteReader();
+                Assert.That(reader.Read(), Is.True, $"Report {reportId} is not stored");
+                return Enumerable.Range(0, reader.FieldCount).ToDictionary(
+                    reader.GetName,
+                    column => reader.IsDBNull(column) ? null : Convert.ToString(reader.GetValue(column), CultureInfo.InvariantCulture));
+            }
+            finally
+            {
+                connection.Close();
+            }
+        }
+
         protected ReportOutcome<ReportRead> AskForTheReport(ReportOwner owner, int reportId)
         {
             using var scope = harness.NewScope();

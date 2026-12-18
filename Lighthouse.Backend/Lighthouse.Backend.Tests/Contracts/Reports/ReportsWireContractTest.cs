@@ -193,6 +193,32 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
             }
         }
 
+        // Editing takes write access on the owner named in the route; the edit carries the version it was made on.
+        [Test]
+        public async Task A_reader_of_the_Team_is_forbidden_to_edit_its_report_and_an_admins_edit_is_200()
+        {
+            var team = await ATeam();
+            var address = $"{ReportsOf(team)}/{await AReportOf(team)}";
+            using var read = await Client.AsTeamAdmin(team).GetAsync(address);
+            var edit = new JsonObject
+            {
+                ["name"] = "Lightspeed engagement — since August",
+                ["shownMetricKeys"] = new JsonArray("cycle-time"),
+                ["concurrencyToken"] = JsonElement.Parse(await read.Content.ReadAsStringAsync()).GetProperty("concurrencyToken").GetString(),
+            };
+
+            using var refused = await Send(Client.AsTeamViewer(team), HttpMethod.Put, address, edit);
+            using var saved = await Send(Client.AsTeamAdmin(team), HttpMethod.Put, address, edit);
+            var body = await saved.Content.ReadAsStringAsync();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(refused.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden), $"WHAT: a reader's edit was answered {(int)refused.StatusCode}. WHY: editing a report takes write access on the Team. HOW: guard the PUT with write access on the Team named in the route.");
+                Assert.That(saved.StatusCode, Is.EqualTo(HttpStatusCode.OK), $"WHAT: the admin's edit was answered {(int)saved.StatusCode}: {body}. WHY: an admin of the Team edits its reports, and the edit names the version it was made on. HOW: bind name, shownMetricKeys and concurrencyToken and answer 200.");
+                Assert.That(saved.StatusCode == HttpStatusCode.OK ? JsonElement.Parse(body).GetProperty("name").GetString() : null, Is.EqualTo("Lightspeed engagement — since August"), "WHAT: the saved report does not carry the new name. WHY: the answer is the edited report. HOW: answer the report the service saved.");
+            }
+        }
+
         [Test]
         public async Task A_reader_of_the_Portfolio_reads_its_report_but_is_forbidden_to_create_or_delete_one()
         {
