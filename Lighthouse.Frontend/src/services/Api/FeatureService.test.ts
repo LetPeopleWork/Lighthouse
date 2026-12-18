@@ -1,7 +1,6 @@
 import axios from "axios";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { IFeature } from "../../models/Feature";
-import type { FeatureListOwner } from "../../models/FeatureListOwner";
 import { ApiError } from "./ApiError";
 import { FeatureService } from "./FeatureService";
 
@@ -418,7 +417,7 @@ describe("FeatureService", () => {
 			activeWork: [{ teamId: 1, featureReferenceIds: ["NW-1"] }],
 		});
 
-		it.each<[string, FeatureListOwner, string]>([
+		it.each([
 			[
 				"unit on level 2",
 				{ kind: "upper", level: 2, id: 2 },
@@ -430,12 +429,16 @@ describe("FeatureService", () => {
 				"/levels/3/units/8/items",
 			],
 			["team", { kind: "team", id: 3 }, "/teams/3/feature-list"],
-		])(
+		] as const)(
 			"should ask for a %s's list at its own address and read rows, parents and active work from the answer",
 			async (_name, owner, expectedUrl) => {
 				mockedAxios.get.mockResolvedValueOnce({ data: theAnswer() });
 
-				const list = await featureService.getFeatureList(owner);
+				const list = await featureService.getFeatureList(
+					owner as unknown as Parameters<
+						typeof featureService.getFeatureList
+					>[0],
+				);
 
 				expect(mockedAxios.get).toHaveBeenCalledWith(expectedUrl);
 				expect(list.features).toHaveLength(1);
