@@ -1386,6 +1386,9 @@ on main, CI green, their Stories Closed. Feature C has not started.
   shape as DL54: expand-only storage (the scope gains its level, filled from the stored kind; old values kept readable
   until a contract step), old wire fields kept deprecated so the CLI, MCP and older clients keep working, no level-number
   branch (DL13). "It is about roles, so it belongs in this Story."
+- DL57 (maintainer, 2026-12-18): each slice moves down the host-starting tests whose subject it touches. S2 moves the 15
+  `API.Integration.Reports.*` scenario classes and `Slice03FeaturesListReadsScenarios` to the service port, in their own test
+  commits. No separate improvement item for the rest: the maintainer drives that; every slice applies it to what it touches.
 
 **Next session, in this order:**
 
