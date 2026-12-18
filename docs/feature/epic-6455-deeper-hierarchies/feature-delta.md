@@ -1364,6 +1364,9 @@ on main, CI green, their Stories Closed. Feature C has not started.
   holder; one holder replaces Overall; several show Overall plus one row each. A holder the reader may not open gets no
   row and no name (as level 2 drops unreadable Teams in CreateInvolvedTeamDtos) and its children count in Overall
   only. The separate ItemsBelowProgress branch for upper items goes.
+- W15 (maintainer, 2026-12-18, S1 walkthrough): a level-3 unit's items tab still uses the level-2 word: tab "FEATURES",
+  "Search Features", column "Feature Name" (should be Initiatives). Fix with the next Story: #6920, which reworks the
+  same item list, not in S1.
 
 **Next session, in this order:**
 
