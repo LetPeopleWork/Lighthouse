@@ -1394,6 +1394,12 @@ on main, CI green, their Stories Closed. Feature C has not started.
   (step, turns used, committed or not, resumes needed, wall clock). At the end of feature C the log decides whether this
   becomes the standard in afk.md / CLAUDE.md. Baseline before the trial (S2 so far): 4 crafter dispatches, each with 3-5
   steps, all hit the 40-turn limit, 2 of them before any commit; 1 lost uncommitted edit from two writers in one lane.
+- DL61 (maintainer, 2026-12-18, amends DL57): S2 stops moving test classes after Slice06 (5 of the 15 moved:
+  Slice01, Slice02, Slice08, CreateForSeveralTeams, Slice06). Once #6854 and #6920 are pushed, two lanes run side by
+  side: the feature lane (S3, then S4, S5) and a test lane that moves the rest (Slice04, Slice05, Slice05b, Slice07,
+  Slice10, EveryReportInOnePlace, PortfoliosJoinTheSelection, RemoveReportsInBulk, Slice03FeaturesListReads; the
+  sign-in-off and roles-not-enforced classes and the timing probe judged one by one), one class per dispatch, pushed
+  in batches.
 
 **Next session, in this order:**
 

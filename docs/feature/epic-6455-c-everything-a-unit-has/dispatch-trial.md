@@ -24,3 +24,4 @@ Decided at the end of feature C from the rows below.
 | S2 | step 6: 4 Reports host classes down (did 2) | ~30 | 2 (fccab7d66, 998a720b6) | no (stopped itself) | 0 | ~25 min | brief too big: 2 classes per dispatch fits |
 | S2 | step 7: 2 Reports classes down (did 1) | ~29 | 1 (6e58a67cf) | no (stopped itself) | 0 | ~20 min | one big host class per dispatch is the real size |
 | S2 | step 8: CreateForSeveralTeams down | ~30+resume | 1 (5a85e95db) | 1 (turn limit before commit) | 0 | ~25 min | |
+| S2 | step 9: Slice06 Portfolio reports down | ~40+2 resumes | 1 (1035b68c5) | 2 (turn limit; test seeding bug) | 0 | ~30 min | |
