@@ -1175,6 +1175,10 @@ the rename spreads far):** `TeamDetail.tsx`, `TeamFeatureList.tsx`, `EditTeam.ts
 `PortfolioFeatureWipQuickSetting.tsx` and their test families; the `api: "teams" | "portfolios"` prop of `DataOverviewTable`
 and `RowActionsCell` (becomes a level); the stub name `mockUpdateTeamData` in the `ModifyTeamSettings` tests; the casts in the
 test mock `unitServiceOverTheOldOnes`, which goes once the detail-page tests stub the unit service directly. Also left after feature A's candidate review: `getTeams`, `getPortfolios`, `createTeam`, `createPortfolio`, `getTeamSettings` and `getPortfolioSettings` on the old frontend services have no production caller any more, but about 45 test files still stub them through the mock's delegation; they go with the test rewrite, at the latest with Epic #6749.
+Also left by the pre-C bugfix's S5 (create wizard words, 2026-12-18), each used far beyond the wizards: the settings
+types `ITeamSettings` / `IPortfolioSettings`, the license hook's `canCreateTeam`, `canCreatePortfolio`,
+`maxTeamsWithoutPremium` and `maxPortfoliosWithoutPremium`, `getDefaultTeamSchema` / `getDefaultPortfolioSchema`, and
+the board-wizard registry's `"team" | "portfolio"` settings context (`applicableSettingsContexts`).
 
 ## Wave: DELIVER / [REF] Maintainer decisions before feature B (2026-12-13)
 
