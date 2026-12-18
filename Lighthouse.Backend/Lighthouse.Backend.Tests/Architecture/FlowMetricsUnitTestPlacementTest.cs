@@ -37,6 +37,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             ("BaseMetricsServiceTests", "Application"),
             ("BlockedCountSeriesBuilderTests", "Application"),
             ("GapAskingSeriesQueryTest", "Application"),
+            ("ItemSizesTest", "Application"),
             ("MetricsAsOfGroupNameTest", "Application"),
             ("MetricsCacheKeyTest", "Application"),
             ("OverTimeGapReconcilerTest", "Application"),

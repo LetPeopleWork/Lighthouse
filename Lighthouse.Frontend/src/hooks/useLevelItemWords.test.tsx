@@ -1,0 +1,100 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { renderHook, waitFor } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { describe, expect, it, vi } from "vitest";
+import type { ILevel } from "../models/Levels/Level";
+import { TEAM_LEVEL } from "../models/Mapping/UnitLevel";
+import {
+	ApiServiceContext,
+	type IApiServiceContext,
+} from "../services/Api/ApiServiceContext";
+import { TerminologyProvider } from "../services/TerminologyContext";
+import {
+	createMockApiServiceContext,
+	createMockTerminologyService,
+} from "../tests/MockApiServiceProvider";
+import { useLevelItemWords } from "./useLevelItemWords";
+
+const configuredTerms = [
+	["feature", "Feature", "Bet"],
+	["features", "Features", "Bets"],
+].map(([key, defaultValue, value], index) => ({
+	id: index + 1,
+	key,
+	defaultValue,
+	description: key,
+	value,
+}));
+
+const aLevel = (
+	level: number,
+	itemSingular: string,
+	itemPlural: string,
+): ILevel => ({
+	level,
+	ordinal: level,
+	unitSingular: `Unit ${level}`,
+	unitPlural: `Units ${level}`,
+	itemSingular,
+	itemPlural,
+	unitCount: 1,
+});
+
+const teams = aLevel(TEAM_LEVEL, "Work Item", "Work Items");
+const initiatives = aLevel(2, "Epic", "Epics");
+const programs = aLevel(3, "Change", "Changes");
+
+const itemWordsWith = (levels: () => Promise<ILevel[]>) => {
+	const terminologyService = createMockTerminologyService();
+	terminologyService.getAllTerminology = vi
+		.fn()
+		.mockResolvedValue(configuredTerms);
+	const context: IApiServiceContext = createMockApiServiceContext({
+		terminologyService,
+		levelService: { getLevels: vi.fn().mockImplementation(levels) },
+	});
+	const queryClient = new QueryClient({
+		defaultOptions: { queries: { retry: false } },
+	});
+	const wrapper = ({ children }: { children: ReactNode }) => (
+		<QueryClientProvider client={queryClient}>
+			<ApiServiceContext.Provider value={context}>
+				<TerminologyProvider>{children}</TerminologyProvider>
+			</ApiServiceContext.Provider>
+		</QueryClientProvider>
+	);
+	return renderHook(() => useLevelItemWords(), { wrapper });
+};
+
+describe("the item words of a level", () => {
+	it("stand in as the Feature terms, sized by Work Items, before the levels are read", async () => {
+		const { result } = itemWordsWith(() => new Promise<ILevel[]>(() => {}));
+
+		await waitFor(() =>
+			expect(result.current(programs.level)).toEqual({
+				itemSingular: "Bet",
+				itemPlural: "Bets",
+				sizedBy: null,
+			}),
+		);
+	});
+
+	it("are sized by Work Items right above the Teams and by the items one level below further up", async () => {
+		const { result } = itemWordsWith(() =>
+			Promise.resolve([teams, initiatives, programs]),
+		);
+
+		await waitFor(() =>
+			expect(result.current(programs.level)).toEqual({
+				itemSingular: "Change",
+				itemPlural: "Changes",
+				sizedBy: "Epics",
+			}),
+		);
+		expect(result.current(initiatives.level)).toEqual({
+			itemSingular: "Epic",
+			itemPlural: "Epics",
+			sizedBy: null,
+		});
+	});
+});
