@@ -28,6 +28,8 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
 
         private const string BulkCreation = "/api/latest/reports/bulk";
 
+        private const string BulkRemoval = "/api/latest/reports/bulk-removal";
+
         private static readonly string[] OnlyOceanExplorer = ["Ocean Explorer"];
 
         private static readonly string[] OnlyLightspeed = ["Lightspeed"];
@@ -306,6 +308,27 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
             {
                 Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), $"WHAT: the bulk run was answered {(int)response.StatusCode}: {answer}. WHY: a Premium instance runs it for every owner named. HOW: answer 200 with one outcome per owner.");
                 Assert.That(WithTheIdsBlanked(answer), Is.EqualTo(WithTheIdsBlanked(copy)), $"WHAT: the answer differs from {TheAnswerTheBrowserIsCheckedAgainst}. WHY: the browser's result dialog is tested against that copy. HOW: change the copy together with the answer, or keep the answer's names and formats.");
+            }
+        }
+
+        // Removing several reports at once stays open without a Premium licence, and the caller's right is checked per report's owner.
+        [Test]
+        public async Task A_bulk_removal_on_a_Community_instance_answers_each_report_and_keeps_the_one_the_caller_only_reads()
+        {
+            var lightspeed = await ATeam();
+            var zenith = await ATeam("Zenith");
+            var onLightspeed = await AReportOf(lightspeed);
+            var onZenith = await AReportOf(zenith);
+            var removal = new JsonObject { ["reportIds"] = new JsonArray(onLightspeed, onZenith) };
+
+            using var response = await Send(Client.AsTeamAdmin(lightspeed), HttpMethod.Post, BulkRemoval, removal);
+            var answer = await response.Content.ReadAsStringAsync();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), $"WHAT: a bulk removal on a Community instance was answered {(int)response.StatusCode}: {answer}. WHY: removing reports needs no Premium licence. HOW: leave the bulk-removal route without the Premium guard and answer 200 with one outcome per report.");
+                Assert.That(JsonNode.Parse(answer)!.ToJsonString(), Is.EqualTo($$"""{"outcomes":[{"reportId":{{onLightspeed}},"status":"removed","code":null},{"reportId":{{onZenith}},"status":"notRemoved","code":"not-admin"}]}"""), "WHAT: the removal answer has other names, values or order. WHY: the browser's result dialog reads reportId, status and code per report, in the order asked. HOW: answer each report with the caller's write access on its own owner.");
+                Assert.That(await StoredReports(), Is.EqualTo(1), "WHAT: the report on the Team the caller does not administer was removed, or the other was kept. WHY: each report is removed only with write access on its own owner. HOW: check write access on the owner the server finds for each report.");
             }
         }
 

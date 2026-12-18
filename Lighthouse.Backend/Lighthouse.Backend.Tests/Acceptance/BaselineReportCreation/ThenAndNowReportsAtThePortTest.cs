@@ -412,6 +412,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
             return await scope.ServiceProvider.GetRequiredService<IReportBulkCommands>().CreateForEach(owners, request, writeAccess);
         }
 
+        /// <summary>The reports removed in one run, asking <paramref name="writeAccess"/> when the run reaches each report's owner.</summary>
+        protected async Task<IReadOnlyList<ReportRemovalOutcome>> RemoveEach(IReadOnlyList<int> reportIds, IReportOwnerWriteAccess writeAccess)
+        {
+            using var scope = harness.NewScope();
+            return await scope.ServiceProvider.GetRequiredService<IReportBulkRemover>().RemoveEach(reportIds, writeAccess);
+        }
+
         protected ReportOutcome<ReportList> TheReportsListOf(ReportOwner owner)
         {
             using var scope = harness.NewScope();
