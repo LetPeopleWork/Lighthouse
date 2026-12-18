@@ -1356,6 +1356,8 @@ on main, CI green, their Stories Closed. Feature C has not started.
 - DL50 (maintainer, 2026-12-18, wish, new Story in Epic 6455 after feature C): on level 3 and up an item's Progress
   shows each unit below that holds its children (as level 2 shows each Team), linked to that unit; one holder replaces
   "Overall", several show "Overall" plus one row each; the same on every level. Sketch before building.
+  ADO Story #6920. DL51 (maintainer, 2026-12-18): planned right after S1 is pushed; it runs as its own nwdes feature
+  in its own lane (`nwdes lane open`) beside feature C, which continues with S2 on main. Heavy runs take turns.
 
 **Next session, in this order:**
 
