@@ -1,7 +1,11 @@
 import { Box } from "@mui/material";
 import type React from "react";
 import type { IEntityReference } from "../../../models/EntityReference";
-import type { IFeature } from "../../../models/Feature";
+import {
+	type IFeature,
+	overallProgressOf,
+	progressHoldersOf,
+} from "../../../models/Feature";
 import { unitAddress } from "../../../models/Units/unitAddress";
 import ProgressIndicator from "../ProgressIndicator/ProgressIndicator";
 import ProgressTitle from "../ProgressIndicator/ProgressTitle";
@@ -33,8 +37,8 @@ const FeatureProgressIndicator: React.FC<FeatureProgressIndicatorProps> = ({
 	onShowDetails,
 	isUsingDefaultFeatureSize = false,
 }) => {
-	const holders = feature.getProgressHolders(leafUnits);
-	const overall = feature.getOverallProgress();
+	const holders = progressHoldersOf(feature, leafUnits);
+	const overall = overallProgressOf(feature);
 
 	const isSingleHolderEquivalent =
 		holders.length === 1 && holders[0].totalWork === overall.totalWork;

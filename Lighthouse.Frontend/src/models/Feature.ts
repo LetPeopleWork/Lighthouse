@@ -80,8 +80,6 @@ export interface IFeature extends IWorkItem {
 	getRemainingWorkForTeam(id: number): number;
 	getTotalWorkForFeature(): number;
 	getTotalWorkForTeam(id: number): number;
-	getProgressHolders(leafUnits: IEntityReference[]): IProgressHolder[];
-	getOverallProgress(): { remainingWork: number; totalWork: number };
 }
 
 /**
@@ -185,6 +183,54 @@ const asWhenForecasts = (
 		),
 	);
 
+/**
+ * The units whose own share of this item Progress draws: the Teams that hold work in it, or, for an item
+ * above the Teams, the units below that hold its directly-below items. A holder without work has no row.
+ */
+export const progressHoldersOf = (
+	feature: IFeature,
+	leafUnits: IEntityReference[],
+): IProgressHolder[] => {
+	const teams = leafUnits
+		.filter((team) => feature.getTotalWorkForTeam(team.id) > 0)
+		.map((team) => ({
+			id: team.id,
+			name: team.name,
+			level: TEAM_LEVEL,
+			remainingWork: feature.getRemainingWorkForTeam(team.id),
+			totalWork: feature.getTotalWorkForTeam(team.id),
+		}));
+	const unitsBelow = (feature.unitsBelow ?? [])
+		.filter((unit) => unit.total > 0)
+		.map((unit) => ({
+			id: unit.id,
+			name: unit.name,
+			level: unit.level,
+			remainingWork: unit.total - unit.done,
+			totalWork: unit.total,
+		}));
+
+	return [...teams, ...unitsBelow];
+};
+
+/** The whole item: the work of its Teams, or for an item above the Teams, the items directly below it. */
+export const overallProgressOf = (
+	feature: IFeature,
+): { remainingWork: number; totalWork: number } => {
+	if (Object.keys(feature.totalWork ?? {}).length > 0) {
+		return {
+			remainingWork: feature.getRemainingWorkForFeature(),
+			totalWork: feature.getTotalWorkForFeature(),
+		};
+	}
+
+	const total = feature.progressTotal ?? 0;
+	return {
+		remainingWork: total - (feature.progressDone ?? 0),
+		totalWork: total,
+	};
+};
+
 export class Feature implements IFeature {
 	name!: string;
 	id!: number;
@@ -233,48 +279,6 @@ export class Feature implements IFeature {
 
 	getTotalWorkForTeam(id: number): number {
 		return this.getWorkForTeam(id, this.totalWork);
-	}
-
-	/**
-	 * The units whose own share of this item Progress draws: the Teams that hold work in it, or, for an item
-	 * above the Teams, the units below that hold its directly-below items. A holder without work has no row.
-	 */
-	getProgressHolders(leafUnits: IEntityReference[]): IProgressHolder[] {
-		const teams = leafUnits
-			.filter((team) => this.getTotalWorkForTeam(team.id) > 0)
-			.map((team) => ({
-				id: team.id,
-				name: team.name,
-				level: TEAM_LEVEL,
-				remainingWork: this.getRemainingWorkForTeam(team.id),
-				totalWork: this.getTotalWorkForTeam(team.id),
-			}));
-		const unitsBelow = this.unitsBelow
-			.filter((unit) => unit.total > 0)
-			.map((unit) => ({
-				id: unit.id,
-				name: unit.name,
-				level: unit.level,
-				remainingWork: unit.total - unit.done,
-				totalWork: unit.total,
-			}));
-
-		return [...teams, ...unitsBelow];
-	}
-
-	/** The whole item: the work of its Teams, or for an item above the Teams, the items directly below it. */
-	getOverallProgress(): { remainingWork: number; totalWork: number } {
-		if (Object.keys(this.totalWork ?? {}).length > 0) {
-			return {
-				remainingWork: this.getRemainingWorkForFeature(),
-				totalWork: this.getTotalWorkForFeature(),
-			};
-		}
-
-		return {
-			remainingWork: this.progressTotal - this.progressDone,
-			totalWork: this.progressTotal,
-		};
 	}
 
 	getCompletionPercentageForTeam(id: number): number {
