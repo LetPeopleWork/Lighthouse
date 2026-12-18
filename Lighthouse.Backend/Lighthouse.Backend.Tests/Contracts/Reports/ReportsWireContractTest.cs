@@ -124,6 +124,27 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
             }
         }
 
+        // The wizard offers the earliest start again with the refusal, so the coach can pick a day that is kept.
+        [Test]
+        public async Task A_Then_reaching_past_the_kept_history_is_answered_400_naming_the_earliest_start()
+        {
+            var team = await ATeam();
+            using var templatesResponse = await Client.AsTeamAdmin(team).GetAsync($"{ReportsOf(team)}/templates");
+            var templates = JsonElement.Parse(await templatesResponse.Content.ReadAsStringAsync());
+            var today = DateOnly.Parse(templates.GetProperty("today").GetString()!, System.Globalization.CultureInfo.InvariantCulture);
+            var request = AReportEndingOn(today.AddDays(-400).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
+
+            using var refused = await Send(Client.AsTeamAdmin(team), HttpMethod.Post, ReportsOf(team), request);
+            var problem = JsonElement.Parse(await refused.Content.ReadAsStringAsync());
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(refused.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest), $"WHAT: a Then before the kept history was answered {(int)refused.StatusCode}: {problem}. WHY: the window is the caller's mistake. HOW: answer 400.");
+                Assert.That(problem.GetProperty("code").GetString(), Is.EqualTo("then-before-cutoff"), "WHAT: the refusal does not name why. WHY: the client matches on the code. HOW: answer the problem code.");
+                Assert.That(problem.GetProperty("earliestStart").GetString(), Is.EqualTo(templates.GetProperty("earliestStart").GetString()), "WHAT: the refusal names no earliest start, or another one than the types of report offer. WHY: the coach is told the first day Then may start. HOW: add the owner's earliest start to the problem.");
+            }
+        }
+
         private static string ReportsOf(int team) => $"/api/latest/teams/{team}/reports";
 
         private async Task<int> ATeam()
