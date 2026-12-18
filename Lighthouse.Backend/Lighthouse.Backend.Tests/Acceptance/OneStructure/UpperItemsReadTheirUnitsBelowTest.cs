@@ -175,6 +175,37 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             ThenTheFeaturesReadAgainAre(fetch, []);
         }
 
+        [Test]
+        public async Task A_Feature_whose_parent_was_added_from_its_parents_side_is_not_read_again_on_the_update_after()
+        {
+            var tracker = AnAzureDevOpsHoldingOneFeature();
+            var stored = await GivenTheFeatureWasDownloadedWithoutAParent(tracker);
+            tracker.GivenTheParentLinkWasAddedFromTheParentsSideWithoutANewChangeDate("7");
+            var firstUpdate = await WhenTheNextUpdateRuns(tracker, stored);
+
+            var secondUpdate = await WhenTheNextUpdateRuns(tracker, firstUpdate.Features);
+
+            Assert.That(
+                secondUpdate.Features.Select(feature => feature.ReferenceId).ToList(),
+                Is.Empty,
+                "WHAT: the second update read the Feature again though nothing changed on the tracker. WHY: the parent the first update stored differs from the parent the sweep reports, so the Feature looks moved on every update. HOW: store and sweep the parent in the same text.");
+        }
+
+        [Test]
+        public async Task The_parent_the_sweep_names_for_a_Feature_is_the_parent_the_update_stores_for_it()
+        {
+            var tracker = AnAzureDevOpsHoldingOneFeature();
+            tracker.GivenTheParentLinkWasAddedFromTheParentsSideWithoutANewChangeDate("7");
+
+            var swept = await tracker.SweepEveryFeature();
+            var stored = await tracker.Connector.GetFeaturesForPortfolio(tracker.Portfolio.OnItsConnection(), CancellationToken.None);
+
+            Assert.That(
+                (swept.Single().TrackersOwnParent, stored.Single().ParentReferenceId),
+                Is.EqualTo(("7", "7")),
+                "WHAT: the sweep stamp and the stored Feature name the same tracker parent in different text. WHY: a stamp that never equals the stored parent makes the Feature read on every update. HOW: derive both from the same id text of the tracker's parent.");
+        }
+
         // --- Given ---
 
         private async Task GivenTheInstallationWithItsItems()
@@ -520,6 +551,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             public Portfolio Portfolio { get; } = portfolio;
 
             public void GivenTheParentLinkWasAddedFromTheParentsSideWithoutANewChangeDate(string parentId) => parent = parentId;
+
+            public async Task<List<RemoteRecordStamp>> SweepEveryFeature()
+                => (await Connector.SweepFeaturesForPortfolio(Portfolio.OnItsConnection(), CancellationToken.None)).ToList();
 
             public void AnswerPayloadReadsAsTheRealOneDoes(AzureDevOpsOrganisation ado)
                 => Mock.Get(ado.Client)
