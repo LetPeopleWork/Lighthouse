@@ -78,10 +78,27 @@ const UNITS_BY_LEVEL: Record<number, ReturnType<typeof aUnit>[]> = {
 	3: [aUnit(12, "Digital")],
 };
 
+const withItemCount = (
+	unit: ReturnType<typeof aUnit>,
+	remainingFeatures: number,
+) => ({
+	...unit,
+	remainingFeatures,
+});
+
+const COUNTED_UNITS_BY_LEVEL: Record<number, ReturnType<typeof aUnit>[]> = {
+	1: [withItemCount(aUnit(1, "Payments Team"), 5)],
+	2: [withItemCount(aUnit(2, "Checkout"), 12)],
+	3: [withItemCount(aUnit(12, "Digital"), 3)],
+};
+
 type ListOfLevel = (level: number) => Promise<ReturnType<typeof aUnit>[]>;
 
 const everyLevelAnswers: ListOfLevel = (level) =>
 	Promise.resolve(UNITS_BY_LEVEL[level] ?? []);
+
+const everyLevelAnswersWithItsCounts: ListOfLevel = (level) =>
+	Promise.resolve(COUNTED_UNITS_BY_LEVEL[level] ?? []);
 
 const theProgramsListNeverAnswers: ListOfLevel = (level) =>
 	level === 3 ? new Promise<never>(() => {}) : everyLevelAnswers(level);
@@ -212,5 +229,21 @@ describe("OverviewDashboard with a level above the Portfolios", () => {
 		expect(await screen.findByText("Checkout")).toBeInTheDocument();
 		expect(screen.getByText("Payments Team")).toBeInTheDocument();
 		expect(screen.queryByText("No Programs found.")).not.toBeInTheDocument();
+	});
+
+	it("counts each level's own items in its own words, the Teams in the words of the items right above them", async () => {
+		openTheOverview(everyLevelAnswersWithItsCounts);
+
+		expect(await screen.findByText("3 Changes")).toBeInTheDocument();
+		expect(screen.getByText("12 Features")).toBeInTheDocument();
+		expect(screen.getByText("5 Features")).toBeInTheDocument();
+		expect(screen.queryByText("3 Features")).not.toBeInTheDocument();
+	});
+
+	it("asks for a search with the one word Search", async () => {
+		openTheOverview(everyLevelAnswers);
+
+		expect(await screen.findByText("Digital")).toBeInTheDocument();
+		expect(screen.getByPlaceholderText("Search")).toBeInTheDocument();
 	});
 });

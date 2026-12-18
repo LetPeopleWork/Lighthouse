@@ -8,6 +8,7 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
+	createMockLevelService,
 	createMockRbacService,
 	createMockTerminologyService,
 	createMockUpdateSubscriptionService,
@@ -23,7 +24,7 @@ vi.mock("../../../hooks/useUpdateAll", () => ({
 	}),
 }));
 
-// A third way in, before the Settings menu, wearing whatever this instance calls its Features.
+// A third way in, before the Settings menu, named after the items right above the Teams in this instance's words.
 const renderHeaderWhereFeaturesAreCalled = (featuresTerm: string) => {
 	const terminology: ITerminology[] = [
 		{
@@ -38,7 +39,39 @@ const renderHeaderWhereFeaturesAreCalled = (featuresTerm: string) => {
 	const terminologyService = createMockTerminologyService();
 	terminologyService.getAllTerminology = vi.fn().mockResolvedValue(terminology);
 
+	const levelService = createMockLevelService();
+	levelService.getLevels = vi.fn().mockResolvedValue([
+		{
+			level: 1,
+			ordinal: 1,
+			unitSingular: "Team",
+			unitPlural: "Teams",
+			itemSingular: "Work Item",
+			itemPlural: "Work Items",
+			unitCount: 1,
+		},
+		{
+			level: 2,
+			ordinal: 2,
+			unitSingular: "Portfolio",
+			unitPlural: "Portfolios",
+			itemSingular: featuresTerm.replace(/s$/, ""),
+			itemPlural: featuresTerm,
+			unitCount: 1,
+		},
+		{
+			level: 3,
+			ordinal: 3,
+			unitSingular: "Strategy",
+			unitPlural: "Strategies",
+			itemSingular: "Initiative",
+			itemPlural: "Initiatives",
+			unitCount: 1,
+		},
+	]);
+
 	const apiContext = createMockApiServiceContext({
+		levelService,
 		rbacService: createMockRbacService(),
 		terminologyService,
 		updateSubscriptionService: createMockUpdateSubscriptionService(),
@@ -61,13 +94,13 @@ const renderHeaderWhereFeaturesAreCalled = (featuresTerm: string) => {
 	);
 };
 
-describe("Header — the way in to the Features view", () => {
+describe("Header — the way in to the ranking of the items right above the Teams", () => {
 	it("offers a third way in beside Overview and Reports", async () => {
 		renderHeaderWhereFeaturesAreCalled("Features");
 
 		await waitFor(() => {
 			expect(
-				screen.getAllByRole("link", { name: "Features" }).length,
+				screen.getAllByRole("link", { name: "Features Ranking" }).length,
 			).toBeGreaterThan(0);
 		});
 	});
@@ -77,7 +110,7 @@ describe("Header — the way in to the Features view", () => {
 
 		await waitFor(() => {
 			expect(
-				screen.getAllByRole("link", { name: "Features" }).length,
+				screen.getAllByRole("link", { name: "Features Ranking" }).length,
 			).toBeGreaterThan(0);
 		});
 
@@ -85,7 +118,11 @@ describe("Header — the way in to the Features view", () => {
 			.getAllByRole("link")
 			.map((link) => link.textContent);
 
-		expect(navigationLabels).toEqual(["Overview", "Features", "Reports"]);
+		expect(navigationLabels).toEqual([
+			"Overview",
+			"Features Ranking",
+			"Reports",
+		]);
 	});
 
 	it("leads to the Features view", async () => {
@@ -93,19 +130,20 @@ describe("Header — the way in to the Features view", () => {
 
 		await waitFor(() => {
 			expect(
-				screen.getAllByRole("link", { name: "Features" })[0],
+				screen.getAllByRole("link", { name: "Features Ranking" })[0],
 			).toHaveAttribute("href", "/features");
 		});
 	});
 
-	it("wears the word this instance uses for its features", async () => {
-		renderHeaderWhereFeaturesAreCalled("Deliverables");
+	it("reads as the ranking of the items right above the Teams in this instance's words", async () => {
+		renderHeaderWhereFeaturesAreCalled("Epics");
 
 		await waitFor(() => {
 			expect(
-				screen.getAllByRole("link", { name: "Deliverables" }).length,
+				screen.getAllByRole("link", { name: "Epics Ranking" }).length,
 			).toBeGreaterThan(0);
 		});
-		expect(screen.queryByRole("link", { name: "Features" })).toBeNull();
+		expect(screen.queryByRole("link", { name: "Epics" })).toBeNull();
+		expect(screen.queryByRole("link", { name: /Initiatives/ })).toBeNull();
 	});
 });
