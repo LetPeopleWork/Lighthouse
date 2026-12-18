@@ -1389,6 +1389,11 @@ on main, CI green, their Stories Closed. Feature C has not started.
 - DL57 (maintainer, 2026-12-18): each slice moves down the host-starting tests whose subject it touches. S2 moves the 15
   `API.Integration.Reports.*` scenario classes and `Slice03FeaturesListReadsScenarios` to the service port, in their own test
   commits. No separate improvement item for the rest: the maintainer drives that; every slice applies it to what it touches.
+- DL58 (maintainer, 2026-12-18, trial): from S2's remaining craft on, one crafter dispatch = one step that ends in a
+  commit, instead of one dispatch per slice. Logged per dispatch in `docs/feature/epic-6455-c-everything-a-unit-has/dispatch-trial.md`
+  (step, turns used, committed or not, resumes needed, wall clock). At the end of feature C the log decides whether this
+  becomes the standard in afk.md / CLAUDE.md. Baseline before the trial (S2 so far): 4 crafter dispatches, each with 3-5
+  steps, all hit the 40-turn limit, 2 of them before any commit; 1 lost uncommitted edit from two writers in one lane.
 
 **Next session, in this order:**
 
