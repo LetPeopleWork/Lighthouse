@@ -229,7 +229,7 @@
 				"src/pages/Common/Reports/print/printPageState.test.ts",
 				"src/pages/Overview/OverviewDashboard.tsx",
 				"src/pages/Portfolios/Detail/Components/DeliveryGrid/timeline/DeliveryTimelineTab.tsx",
-				"src/pages/Portfolios/Detail/UpperUnitDetail.tsx",
+				"src/pages/Portfolios/Detail/UpperUnitOnItsLevel.tsx",
 				"src/pages/Settings/DatabaseManagement/DatabaseManagementSettings.tsx",
 				"src/pages/Settings/SystemInfo/RefreshHistorySection.tsx",
 				"src/pages/Teams/Detail/BacktestForecaster.tsx",
