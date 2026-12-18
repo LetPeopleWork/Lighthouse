@@ -21,3 +21,6 @@ Decided at the end of feature C from the rows below.
 | S2 | step 3: group-rule wire + OpenAPI | 16 | 1 (8bfbd1704) | no | 0 | ~7 min | open point: ApiKeyScopeDto.level now "required" in v1.json |
 | S2 | step 4: optional level for old clients (answer type split) | ~15 | 1 (6db8b1063) | no | 0 | ~10 min | note for finalize: the answer schema is now ApiKeyScopeInfo — check Lighthouse-Clients |
 | S2 | step 5: oracle reflection to compile-time + 2 deliberate breaks | ~17 | 1 (88eb29daa) | no | 0 | ~10 min | |
+| S2 | step 6: 4 Reports host classes down (did 2) | ~30 | 2 (fccab7d66, 998a720b6) | no (stopped itself) | 0 | ~25 min | brief too big: 2 classes per dispatch fits |
+| S2 | step 7: 2 Reports classes down (did 1) | ~29 | 1 (6e58a67cf) | no (stopped itself) | 0 | ~20 min | one big host class per dispatch is the real size |
+| S2 | step 8: CreateForSeveralTeams down | ~30+resume | 1 (5a85e95db) | 1 (turn limit before commit) | 0 | ~25 min | |
