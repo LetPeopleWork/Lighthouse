@@ -986,7 +986,7 @@ getProgressHolders\(leafUnits\: IEntityReference\[\]\)\: ProgressHolder\[\]
 ###### L2
 
 ```text
-For any forest of items, each holder of an upper item has done at most total, total at least 1, equals the number of directly-below children listing it among their holders, and Overall equals the distinct directly-below children, never above the sum of holder totals
+For any forest of items, each holder of an upper item has done at most total, total at least 1, and equals the number of directly-below children listing it among their holders; Overall equals the distinct directly-below children, whether or not each child has a holder
 ```
 
 Invariant
@@ -1034,7 +1034,7 @@ Brute-force count over every child and every unit, written separately from the g
 ```
 
 ```text
-A mutant that counts grandchildren, or ignores Done, or builds a holder with zero children, fails the property
+A mutant that counts grandchildren, or ignores Done, or builds a holder with zero children, or counts a multi-holder child twice in Overall, fails the property
 ```
 
 ###### Evidence
@@ -1082,7 +1082,7 @@ None.
 ###### L5
 
 ```text
-The component follows level 2 rule: a single holder replaces Overall only when it has work and its total equals the item total, else Overall plus one linked row per readable holder (Overall only when none is readable); the icon is on Overall or the single holder only, never on rows, and lists all children; the same for a Team holder and a holder on any upper level
+The component follows level 2 rule: a single holder replaces Overall only when it has work and its total equals the item total, else Overall plus one linked row per readable holder (Overall only when none is readable or the only holder has no work); the icon is on Overall or the single holder only, never on rows, and lists all children; the same for a Team holder and a holder on any upper level
 ```
 
 Invariant
@@ -1102,11 +1102,15 @@ zero readable holders: Overall only
 ```
 
 ```text
-one holder with total equal to item total: holder replaces Overall
+one holder with work and total equal to item total: holder replaces Overall
 ```
 
 ```text
 one holder with total below item total: Overall plus its row
+```
+
+```text
+one holder without work: Overall only
 ```
 
 ```text
@@ -1118,7 +1122,7 @@ level 2 Team and level 10 unit rows render identically
 ```
 
 ```text
-Five closed shapes; examples cover them
+Six closed shapes; examples cover them
 ```
 
 ###### Evidence

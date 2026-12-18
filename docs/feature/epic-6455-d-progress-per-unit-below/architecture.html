@@ -1027,7 +1027,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <h6>L2</h6>
 
-<pre><code>For any forest of items, each holder of an upper item has done at most total, total at least 1, equals the number of directly-below children listing it among their holders, and Overall equals the distinct directly-below children, never above the sum of holder totals
+<pre><code>For any forest of items, each holder of an upper item has done at most total, total at least 1, and equals the number of directly-below children listing it among their holders; Overall equals the distinct directly-below children, whether or not each child has a holder
 </code></pre>
 
 <p>Invariant</p>
@@ -1068,7 +1068,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>Brute-force count over every child and every unit, written separately from the grouping code
 </code></pre>
 
-<pre><code>A mutant that counts grandchildren, or ignores Done, or builds a holder with zero children, fails the property
+<pre><code>A mutant that counts grandchildren, or ignores Done, or builds a holder with zero children, or counts a multi-holder child twice in Overall, fails the property
 </code></pre>
 
 <h6>Evidence</h6>
@@ -1110,7 +1110,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <h6>L5</h6>
 
-<pre><code>The component follows level 2 rule: a single holder replaces Overall only when it has work and its total equals the item total, else Overall plus one linked row per readable holder (Overall only when none is readable); the icon is on Overall or the single holder only, never on rows, and lists all children; the same for a Team holder and a holder on any upper level
+<pre><code>The component follows level 2 rule: a single holder replaces Overall only when it has work and its total equals the item total, else Overall plus one linked row per readable holder (Overall only when none is readable or the only holder has no work); the icon is on Overall or the single holder only, never on rows, and lists all children; the same for a Team holder and a holder on any upper level
 </code></pre>
 
 <p>Invariant</p>
@@ -1128,10 +1128,13 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>zero readable holders: Overall only
 </code></pre>
 
-<pre><code>one holder with total equal to item total: holder replaces Overall
+<pre><code>one holder with work and total equal to item total: holder replaces Overall
 </code></pre>
 
 <pre><code>one holder with total below item total: Overall plus its row
+</code></pre>
+
+<pre><code>one holder without work: Overall only
 </code></pre>
 
 <pre><code>two holders: Overall plus two rows, icon on Overall only
@@ -1140,7 +1143,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>level 2 Team and level 10 unit rows render identically
 </code></pre>
 
-<pre><code>Five closed shapes; examples cover them
+<pre><code>Six closed shapes; examples cover them
 </code></pre>
 
 <h6>Evidence</h6>
