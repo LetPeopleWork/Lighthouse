@@ -209,3 +209,25 @@ None.
   their unit) and `OwnersThroughTheUnitTest` and `RolesAndReportsOnAnyLevelTest` (reports on upper units of any level round-trip).
 - `Modules/Reports/ReportsModule.cs`: a rename only, no behaviour; the registrations are pinned by the port scenarios that resolve the services.
 - `IReportMetric`, `IReportOwnerLookup`, `IReportTemplate`: interfaces, no mutants.
+
+## S2 — Frontend (the unit Access tab, the role model, the API-key scope picker, Everyone signed in)
+Config `stryker.S2.frontend.json` with `vitest.stryker.S2.ts` (specs: ScopedMembershipManager, ScopedGroupMappingManager, useScopedAccess,
+useUnitLists, the Team and Portfolio Access tabs, `Settings/ApiKeys`, `Settings/Rbac`). `mutate` = the S2-changed line ranges of the 11
+production files (`git diff -U0 $(git merge-base HEAD origin/main) HEAD`; `UnitAccessTab.tsx` whole). StrykerJS 10.1, `perTest`,
+concurrency 2, `inPlace` (git status clean after the run), run 2026-12-18 on the lane @ `dcbc7fd06`, wall clock 8 m 38 s, 176 mutants.
+
+| file | killed | survived | no coverage | score |
+| --- | --- | --- | --- | --- |
+| ScopedMembershipManager.tsx | 0 | 11 | 1 | 0 % |
+| UnitAccessTab.tsx | 5 | 0 | 0 | 100 % |
+| useScopedAccess.ts | 1 | 0 | 0 | 100 % |
+| useUnitLists.ts | 13 | 9 | 3 | 52 % |
+| RbacModels.ts | 4 | 8 | 0 | 33.3 % |
+| UpperUnitDetail.tsx | 8 | 0 | 0 | 100 % |
+| ApiKeysSettings.tsx | 15 | 9 | 2 | 57.7 % |
+| ScopeRowList.tsx | 39 | 32 | 6 | 50.6 % |
+| EveryoneSignedInSection.tsx | 2 | 0 | 0 | 100 % |
+| LeafUnitDetail.tsx | 8 | 0 | 0 | 100 % |
+| **First run, S2 lines** | **95** | **69** | **12** | **53.98 %** |
+
+Below the gate; the kill round follows.
