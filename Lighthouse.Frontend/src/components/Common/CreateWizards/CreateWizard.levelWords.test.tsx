@@ -18,7 +18,9 @@ import { getWizardsForSystem } from "../../DataRetrievalWizards";
 import CreateLeafUnitWizard from "./CreateLeafUnitWizard";
 import CreateUpperUnitWizard from "./CreateUpperUnitWizard";
 
-/** The licence check answers that the free limit is reached, so the last step says why Create is off. */
+/** The license check answers that the free limit is reached, so the last step says why Create is off. */
+const freeLimits = vi.hoisted(() => ({ portfolios: 1 }));
+
 vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 	useLicenseRestrictions: () => ({
 		status: "ready",
@@ -28,7 +30,7 @@ vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 		canUpdatePortfolioData: true,
 		licenseStatus: null,
 		maxTeamsWithoutPremium: 3,
-		maxPortfoliosWithoutPremium: 1,
+		maxPortfoliosWithoutPremium: freeLimits.portfolios,
 	}),
 }));
 
@@ -87,7 +89,7 @@ const seededLevels = [
 	aLevel(2, "Portfolio", "Portfolios"),
 ];
 
-/** The levels as the organisation named them, answered only when the test lets them arrive. */
+/** The levels as the organization named them, answered only when the test lets them arrive. */
 const levelsArrivingLater = () => {
 	let arrive: (levels: ILevel[]) => void = () => {};
 	const answer = new Promise<ILevel[]>((resolve) => {
@@ -215,6 +217,7 @@ const thenTheFreeLimitSentenceSays = async (sentence: string) => {
 describe("The create wizard names a unit with the word of its level", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
+		freeLimits.portfolios = 1;
 	});
 
 	it("shows a level named Strategy as a strategy in every sentence and field", async () => {
@@ -230,6 +233,20 @@ describe("The create wizard names a unit with the word of its level", () => {
 		await thenTheNameStepOffers("Strategy Name", "New Strategy");
 		await thenTheFreeLimitSentenceSays(
 			"Free users can only create up to 1 strategy",
+		);
+	});
+
+	it("words the free limit of level three in the plural when it allows several", async () => {
+		freeLimits.portfolios = 3;
+		whenThePersonOpensTheWizard(
+			"upper",
+			Promise.resolve([...seededLevels, aLevel(3, "Strategy", "Strategies")]),
+		);
+
+		await andThePersonMovesToTheDataStep();
+		await andThePersonLoadsTheBoardAndReachesTheNameStep();
+		await thenTheFreeLimitSentenceSays(
+			"Free users can only create up to 3 strategies",
 		);
 	});
 
