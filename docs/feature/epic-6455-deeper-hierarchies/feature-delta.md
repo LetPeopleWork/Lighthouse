@@ -1339,9 +1339,9 @@ on main, CI green, their Stories Closed. Feature C has not started.
   levels."). The headers "Name" and "Item name" each get the settings pages' info-icon tooltip:
   Name: "What you call one of these in your organization, for example a Portfolio or a Strategy. Lighthouse shows this
   word on every page of the level."
-  Item name: "What you call the main thing these hold, in your own words. It is only a name: which types are pulled in
-  from your tracker is set per unit under its Work Item Types, and they can be several and named differently, for
-  example Epic and Feature."
+  Item name (maintainer's wording, 2026-12-18): "What you call the main thing these hold, in your own words. It is only
+  a name and may differ from the types in your work tracking system: if you say "Feature" but track it as an Epic,
+  enter Feature."
   The add/edit dialog shows the same two texts as helper text under its fields.
 
 **Next session, in this order:**
