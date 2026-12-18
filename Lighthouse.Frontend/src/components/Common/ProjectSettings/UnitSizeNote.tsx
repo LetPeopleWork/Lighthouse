@@ -3,19 +3,20 @@ import Grid from "@mui/material/Grid";
 import { useQuery } from "@tanstack/react-query";
 import type React from "react";
 import { useContext } from "react";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
+import { useLevelItemWords } from "../../../hooks/useLevelItemWords";
+import { useLevelWords } from "../../../hooks/useLevelWords";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import { useTerminology } from "../../../services/TerminologyContext";
 
 interface UnitSizeNoteProps {
 	readonly level: number;
 	readonly unitId: number;
 }
 
-/** Says when the unit holds more Features than its pages handle quickly, or that its size could not be read. Never blocks anything. */
+/** Says when the unit holds more items than its pages handle quickly, or that its size could not be read. Never blocks anything. */
 const UnitSizeNote: React.FC<UnitSizeNoteProps> = ({ level, unitId }) => {
 	const { unitService } = useContext(ApiServiceContext);
-	const { getTerm } = useTerminology();
+	const unitWords = useLevelWords()(level);
+	const itemWords = useLevelItemWords()(level);
 	const size = useQuery({
 		queryKey: ["unitSize", level, unitId],
 		queryFn: () => unitService.getUnitSize(level, unitId),
@@ -24,8 +25,8 @@ const UnitSizeNote: React.FC<UnitSizeNoteProps> = ({ level, unitId }) => {
 		staleTime: 0,
 	});
 
-	const unit = getTerm(TERMINOLOGY_KEYS.PORTFOLIO);
-	const features = getTerm(TERMINOLOGY_KEYS.FEATURES);
+	const unit = unitWords.unitSingular;
+	const features = itemWords.itemPlural;
 
 	let message: string | null = null;
 	if (size.isError) {

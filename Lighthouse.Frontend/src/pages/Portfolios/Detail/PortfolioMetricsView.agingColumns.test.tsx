@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LEVEL_ABOVE_THE_LEAF_UNITS } from "../../../models/Mapping/UnitLevel";
@@ -54,14 +55,16 @@ describe("PortfolioMetricsView aging columns", () => {
 		const portfolioService = createMockPortfolioService();
 		portfolioService.getPortfolioSettings = getPortfolioSettings;
 		return (
-			<ApiServiceContext.Provider
-				value={createMockApiServiceContext({ portfolioService })}
-			>
-				<PortfolioMetricsView
-					portfolio={aPortfolio()}
-					level={LEVEL_ABOVE_THE_LEAF_UNITS}
-				/>
-			</ApiServiceContext.Provider>
+			<QueryClientProvider client={new QueryClient()}>
+				<ApiServiceContext.Provider
+					value={createMockApiServiceContext({ portfolioService })}
+				>
+					<PortfolioMetricsView
+						portfolio={aPortfolio()}
+						level={LEVEL_ABOVE_THE_LEAF_UNITS}
+					/>
+				</ApiServiceContext.Provider>
+			</QueryClientProvider>
 		);
 	};
 

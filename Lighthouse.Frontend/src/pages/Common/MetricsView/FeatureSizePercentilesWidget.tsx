@@ -13,6 +13,7 @@ import { ForecastLevel } from "../../../components/Common/Forecasts/ForecastLeve
 import type { IFeatureSizePercentilesInfo } from "../../../models/Metrics/InfoWidgetData";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { useTerminology } from "../../../services/TerminologyContext";
+import { useSizeTitle } from "./ItemSizeWord";
 import type { TrendPayload } from "./trendTypes";
 
 interface FeatureSizePercentilesWidgetProps {
@@ -28,6 +29,7 @@ const FeatureSizePercentilesWidget: React.FC<FeatureSizePercentilesWidgetProps> 
 	const workItemTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEM);
 	const workItemsTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
 	const featuresTerm = getTerm(TERMINOLOGY_KEYS.FEATURES);
+	const sizeTitle = useSizeTitle();
 
 	const formatItems = (value: number): string =>
 		value === 1 ? `${value} ${workItemTerm}` : `${value} ${workItemsTerm}`;
@@ -63,7 +65,7 @@ const FeatureSizePercentilesWidget: React.FC<FeatureSizePercentilesWidgetProps> 
 						noWrap
 						style={{ fontSize: "clamp(0.9rem, 1.8vw, 1rem)" }}
 					>
-						{featuresTerm} Size Percentiles
+						{sizeTitle(featuresTerm)} Percentiles
 					</Typography>
 				</Box>
 

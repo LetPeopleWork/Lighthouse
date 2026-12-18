@@ -10,8 +10,6 @@ import {
 	useTheme,
 } from "@mui/material";
 import { useCallback, useEffect, useId, useState } from "react";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import { useTerminology } from "../../../services/TerminologyContext";
 
 interface FilterBarProps {
 	filterText: string;
@@ -28,10 +26,6 @@ const FilterBar: React.FC<FilterBarProps> = ({
 	const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 	const [isFocused, setIsFocused] = useState(false);
 	const [localFilterText, setLocalFilterText] = useState(filterText);
-
-	const { getTerm } = useTerminology();
-	const teamTerm = getTerm(TERMINOLOGY_KEYS.TEAM);
-	const portfolioTerm = getTerm(TERMINOLOGY_KEYS.PORTFOLIO);
 
 	const searchFilterBarId = useId();
 
@@ -99,11 +93,7 @@ const FilterBar: React.FC<FilterBarProps> = ({
 				<TextField
 					id={searchFilterBarId}
 					data-testid={dataTestId}
-					placeholder={
-						isMobile
-							? "Search"
-							: `Search by ${portfolioTerm} or ${teamTerm} name (Ctrl+F)`
-					}
+					placeholder="Search"
 					variant="standard"
 					value={localFilterText}
 					onChange={handleFilterChange}

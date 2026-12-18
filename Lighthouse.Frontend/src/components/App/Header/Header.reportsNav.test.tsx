@@ -70,7 +70,7 @@ describe("Header — the way in to every report", () => {
 		await waitFor(() =>
 			expect(theNavigationLabels()).toEqual([
 				"Overview",
-				"Features",
+				"Features Ranking",
 				"Reports",
 			]),
 		);

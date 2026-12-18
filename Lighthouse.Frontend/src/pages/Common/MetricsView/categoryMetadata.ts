@@ -44,7 +44,8 @@ const categories: readonly CategoryDefinition[] = [
 	},
 	{
 		key: "portfolio",
-		displayName: "Portfolio & Features",
+		// Shown as the unit's items in its own words; this name stands in where no words are at hand.
+		displayName: "Features",
 		icon: "AccountTree",
 		hoverText: "How are features and portfolio items tracking?",
 	},

@@ -107,6 +107,8 @@ type PbcNodesCtx = {
 	workItemAgeTerm: string;
 	workInProgressTerm: string;
 	featureTerm: string;
+	/** The title of the size of the unit's items, "Epics Size" or "Size (Epics)". */
+	sizeTitle: string;
 	getTerm: (key: string) => string;
 	isPremium: boolean;
 	hasForecastFilter: boolean;
@@ -157,7 +159,7 @@ function buildPbcNodes(ctx: PbcNodesCtx): Record<string, ReactNode | null> {
 		{
 			id: "featureSizePbc",
 			data: ctx.featureSizePbcData,
-			titleSuffix: `${ctx.featureTerm} Size`,
+			titleSuffix: ctx.sizeTitle,
 			type: ProcessBehaviourChartType.FeatureSize,
 			filterToggle: undefined,
 		},
@@ -236,6 +238,7 @@ export function buildWidgetNodes(ctx: {
 	featuresInProgress: IWorkItem[] | undefined;
 	featureWip: number | undefined;
 	featureTerm: string;
+	sizeTitle: string;
 	featuresTerm: string;
 	predictabilityData: IForecastPredictabilityScore | null;
 	percentileValues: IPercentileValue[];

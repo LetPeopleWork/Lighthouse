@@ -65,7 +65,12 @@ const Header: React.FC<HeaderProps> = ({
 	const navigationLinks = [
 		{ path: "/", text: "Overview" },
 		...(hasLevelAbove
-			? [{ path: "/features", text: getTerm(TERMINOLOGY_KEYS.FEATURES) }]
+			? [
+					{
+						path: "/features",
+						text: `${getTerm(TERMINOLOGY_KEYS.FEATURES)} Ranking`,
+					},
+				]
 			: []),
 		{ path: "/reports", text: "Reports" },
 	];

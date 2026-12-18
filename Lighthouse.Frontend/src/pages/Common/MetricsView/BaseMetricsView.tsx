@@ -35,6 +35,7 @@ import {
 	isPlaced,
 } from "./dashboardFrame";
 import FeatureSizePercentilesWidget from "./FeatureSizePercentilesWidget";
+import { useSizeTitle } from "./ItemSizeWord";
 import { deriveLoadBalanceMatrixData } from "./loadBalanceMatrix";
 import type { RagTerms } from "./ragTypes";
 import TotalArrivalsWidget from "./TotalArrivalsWidget";
@@ -286,6 +287,7 @@ export const BaseMetricsView = <
 	const workItemAgeTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEM_AGE);
 	const featureTerm = getTerm(TERMINOLOGY_KEYS.FEATURE);
 	const featuresTerm = getTerm(TERMINOLOGY_KEYS.FEATURES);
+	const sizeTitle = useSizeTitle();
 	const workInProgressTerm = getTerm(TERMINOLOGY_KEYS.WORK_IN_PROGRESS);
 	const blockedTerm = getTerm(TERMINOLOGY_KEYS.BLOCKED);
 
@@ -396,6 +398,7 @@ export const BaseMetricsView = <
 		featuresInProgress,
 		featureWip,
 		featureTerm,
+		sizeTitle: sizeTitle(featureTerm),
 		featuresTerm,
 		predictabilityData,
 		percentileValues,

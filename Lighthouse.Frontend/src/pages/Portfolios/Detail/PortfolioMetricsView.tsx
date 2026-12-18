@@ -1,10 +1,12 @@
 import type React from "react";
-import { useCallback, useContext } from "react";
+import { useCallback, useContext, useMemo } from "react";
+import { useLevelItemWords } from "../../../hooks/useLevelItemWords";
 import type { IUpperUnit } from "../../../models/Portfolio/Portfolio";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import { useTerminology } from "../../../services/TerminologyContext";
+import { TerminologyOverride } from "../../../services/TerminologyContext";
 import { BaseMetricsView } from "../../Common/MetricsView/BaseMetricsView";
+import { ItemSizeWord } from "../../Common/MetricsView/ItemSizeWord";
 import { useOwnerMetricsSettings } from "../../Common/MetricsView/useOwnerMetricsSettings";
 
 interface PortfolioMetricsViewProps {
@@ -34,24 +36,34 @@ const PortfolioMetricsView: React.FC<PortfolioMetricsViewProps> = ({
 		blockedStalenessThresholdDays,
 	} = useOwnerMetricsSettings(portfolio.id, getSettingsOfUnit, "portfolio");
 
-	const { getTerm } = useTerminology();
-	const featuresTerm = getTerm(TERMINOLOGY_KEYS.FEATURES);
+	const words = useLevelItemWords()(level);
+	const itemTerms = useMemo(
+		() => ({
+			[TERMINOLOGY_KEYS.FEATURE]: words.itemSingular,
+			[TERMINOLOGY_KEYS.FEATURES]: words.itemPlural,
+		}),
+		[words.itemSingular, words.itemPlural],
+	);
 
 	return (
-		<BaseMetricsView
-			entity={portfolio}
-			metricsService={portfolioMetricsService}
-			title={featuresTerm}
-			defaultDateRange={90}
-			hasBlockedConfig={hasBlockedConfig}
-			doingStates={doingStates}
-			doingStatesStatus={doingStatesStatus}
-			waitStates={waitStates}
-			stateMappings={stateMappings}
-			cycleTimeDefinitions={cycleTimeDefinitions}
-			stalenessThresholdDays={stalenessThresholdDays}
-			blockedStalenessThresholdDays={blockedStalenessThresholdDays}
-		/>
+		<TerminologyOverride terms={itemTerms}>
+			<ItemSizeWord.Provider value={words.sizedBy}>
+				<BaseMetricsView
+					entity={portfolio}
+					metricsService={portfolioMetricsService}
+					title={words.itemPlural}
+					defaultDateRange={90}
+					hasBlockedConfig={hasBlockedConfig}
+					doingStates={doingStates}
+					doingStatesStatus={doingStatesStatus}
+					waitStates={waitStates}
+					stateMappings={stateMappings}
+					cycleTimeDefinitions={cycleTimeDefinitions}
+					stalenessThresholdDays={stalenessThresholdDays}
+					blockedStalenessThresholdDays={blockedStalenessThresholdDays}
+				/>
+			</ItemSizeWord.Provider>
+		</TerminologyOverride>
 	);
 };
 

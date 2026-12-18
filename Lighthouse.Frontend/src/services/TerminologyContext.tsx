@@ -113,6 +113,30 @@ export function TerminologyProvider({
 	);
 }
 
+/**
+ * Names some terms differently for everything inside it, for example the items of a unit above the level right above
+ * the Teams, which a screen shared by every level calls by the level's own words.
+ */
+export function TerminologyOverride({
+	terms,
+	children,
+}: Readonly<{
+	terms: Readonly<Record<string, string>>;
+	children: React.ReactNode;
+}>) {
+	const outer = useTerminology();
+	const getTerm = useCallback(
+		(key: string) => terms[key] ?? outer.getTerm(key),
+		[terms, outer.getTerm],
+	);
+	const contextValue = useMemo(() => ({ ...outer, getTerm }), [outer, getTerm]);
+	return (
+		<TerminologyContext.Provider value={contextValue}>
+			{children}
+		</TerminologyContext.Provider>
+	);
+}
+
 export function useTerminology(): ITerminologyContext {
 	const context = useContext(TerminologyContext);
 	if (context === null || context === undefined) {

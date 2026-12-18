@@ -24,10 +24,7 @@ describe("FilterBar", () => {
 
 		const inputElement = screen.getByRole("textbox");
 		expect(inputElement).toBeInTheDocument();
-		expect(inputElement).toHaveAttribute(
-			"placeholder",
-			expect.stringContaining("Search by Portfolio or Team name"),
-		);
+		expect(inputElement).toHaveAttribute("placeholder", "Search");
 		expect(inputElement).toHaveValue(filterText);
 	});
 

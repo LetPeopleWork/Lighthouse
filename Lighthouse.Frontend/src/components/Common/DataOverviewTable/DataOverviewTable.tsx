@@ -36,6 +36,9 @@ import RowActionsCell from "./RowActionsCell";
 interface DataOverviewTableProps<IFeatureOwner> {
 	data: IFeatureOwner[];
 	api: "teams" | "portfolios";
+	/** The words of the units' items; without them, the items right above the Teams in the instance's words. */
+	itemSingular?: string;
+	itemPlural?: string;
 	/** The level the units sit on; without it, the level of the list the api names. */
 	level?: number;
 	title: string;
@@ -58,6 +61,8 @@ const DataOverviewTable: React.FC<DataOverviewTableProps<IFeatureOwner>> = ({
 	data,
 	api,
 	level: unitLevel,
+	itemSingular,
+	itemPlural,
 	title,
 	addButton,
 	isLoading = false,
@@ -73,8 +78,8 @@ const DataOverviewTable: React.FC<DataOverviewTableProps<IFeatureOwner>> = ({
 	const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 	const isTablet = useMediaQuery(theme.breakpoints.down("md"));
 	const { getTerm } = useTerminology();
-	const featureTerm = getTerm(TERMINOLOGY_KEYS.FEATURE);
-	const featuresTerm = getTerm(TERMINOLOGY_KEYS.FEATURES);
+	const featureTerm = itemSingular ?? getTerm(TERMINOLOGY_KEYS.FEATURE);
+	const featuresTerm = itemPlural ?? getTerm(TERMINOLOGY_KEYS.FEATURES);
 	const level = unitLevel ?? levelOfCollection(api);
 
 	const filteredData = data

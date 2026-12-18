@@ -51,7 +51,7 @@ describe("categoryMetadata", () => {
 			"Flow Overview",
 			"Flow Metrics",
 			"Predictability",
-			"Portfolio & Features",
+			"Features",
 		]);
 	});
 

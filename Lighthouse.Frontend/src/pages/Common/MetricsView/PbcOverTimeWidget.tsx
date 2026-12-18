@@ -23,6 +23,7 @@ import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { useTerminology } from "../../../services/TerminologyContext";
+import { useSizeTitle } from "./ItemSizeWord";
 import { OVER_TIME_EMPTY_COPY } from "./overTimeEmptyState";
 import { usePbcOverTime } from "./usePbcOverTime";
 import { useReportWidgetStatus } from "./widgetStatus";
@@ -97,27 +98,32 @@ export function processBehaviorMetricTestId(
  */
 const METRIC_TYPE_LABELS: Record<
 	ProcessBehaviorMetricType,
-	(getTerm: (key: string) => string) => string
+	(
+		getTerm: (key: string) => string,
+		sizeTitle: (itemsTerm: string) => string,
+	) => string
 > = {
 	Throughput: (getTerm) => getTerm(TERMINOLOGY_KEYS.THROUGHPUT),
 	WorkItemAge: (getTerm) => getTerm(TERMINOLOGY_KEYS.WORK_ITEM_AGE),
 	Wip: (getTerm) => getTerm(TERMINOLOGY_KEYS.WORK_IN_PROGRESS),
 	CycleTime: (getTerm) => getTerm(TERMINOLOGY_KEYS.CYCLE_TIME),
 	Arrivals: () => "Arrivals",
-	FeatureSize: (getTerm) => `${getTerm(TERMINOLOGY_KEYS.FEATURE)} Size`,
+	FeatureSize: (getTerm, sizeTitle) =>
+		sizeTitle(getTerm(TERMINOLOGY_KEYS.FEATURE)),
 };
 
 /** Toggle-row copy for one metric family — one tooltip shape, never six. */
 function describeMetricType(
 	metricType: ProcessBehaviorMetricType,
 	getTerm: (key: string) => string,
+	sizeTitle: (itemsTerm: string) => string,
 ): {
 	metricType: ProcessBehaviorMetricType;
 	label: string;
 	tooltip: string;
 	testId: string;
 } {
-	const label = METRIC_TYPE_LABELS[metricType](getTerm);
+	const label = METRIC_TYPE_LABELS[metricType](getTerm, sizeTitle);
 	return {
 		metricType,
 		label,
@@ -143,6 +149,7 @@ const PbcOverTimeWidget: React.FC<PbcOverTimeWidgetProps> = ({
 }) => {
 	const theme = useTheme();
 	const { getTerm } = useTerminology();
+	const sizeTitle = useSizeTitle();
 	const { metricType, setMetricType, series, status } = usePbcOverTime(
 		owner,
 		metricsService,
@@ -152,7 +159,7 @@ const PbcOverTimeWidget: React.FC<PbcOverTimeWidgetProps> = ({
 	useReportWidgetStatus(status);
 
 	const tabs = processBehaviorMetricTypesFor(ownerType).map((type) =>
-		describeMetricType(type, getTerm),
+		describeMetricType(type, getTerm, sizeTitle),
 	);
 
 	// Colour is the only channel separating the three limits here — they render

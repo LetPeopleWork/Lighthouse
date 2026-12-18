@@ -4,6 +4,7 @@ import { useNavigate } from "react-router";
 import { LicenseTooltip } from "../../components/App/License/LicenseToolTip";
 import ActionButton from "../../components/Common/ActionButton/ActionButton";
 import DataOverviewTable from "../../components/Common/DataOverviewTable/DataOverviewTable";
+import { useLevelItemWords } from "../../hooks/useLevelItemWords";
 import { useLicenseRestrictions } from "../../hooks/useLicenseRestrictions";
 import {
 	listCouldNotBeLoaded,
@@ -46,6 +47,7 @@ const UnitsOfLevelTable: React.FC<UnitsOfLevelTableProps> = ({
 	const navigate = useNavigate();
 	const unitsRead = useUnitsOfLevelQuery(upperLevel);
 	const units = listOf(unitsRead);
+	const itemWords = useLevelItemWords()(upperLevel);
 	const hasError = listCouldNotBeLoaded(unitsRead);
 	const {
 		status: licenseCheckStatus,
@@ -62,6 +64,8 @@ const UnitsOfLevelTable: React.FC<UnitsOfLevelTableProps> = ({
 		<DataOverviewTable
 			data={units ?? []}
 			title={unitPlural}
+			itemSingular={itemWords.itemSingular}
+			itemPlural={itemWords.itemPlural}
 			api="portfolios"
 			level={upperLevel}
 			isLoading={units === undefined && !hasError}
