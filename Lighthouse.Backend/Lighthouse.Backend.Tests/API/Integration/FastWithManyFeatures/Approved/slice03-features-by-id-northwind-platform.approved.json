@@ -13,6 +13,7 @@
         "name": "Northwind Platform"
       }
     ],
+    "unitsBelow": [],
     "lastUpdated": "2026-10-24T09:00:00Z",
     "remainingWork": {
       "1": 5,
@@ -254,6 +255,7 @@
         "name": "Northwind Platform"
       }
     ],
+    "unitsBelow": [],
     "lastUpdated": "2026-10-24T09:00:00Z",
     "remainingWork": {
       "2": 5
@@ -412,6 +414,7 @@
         "name": "Northwind Platform"
       }
     ],
+    "unitsBelow": [],
     "lastUpdated": "0001-01-01T00:00:00Z",
     "remainingWork": {
       "1": 0
