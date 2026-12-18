@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using System.Text.Json.Nodes;
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Reports.Application.Metrics;
@@ -15,15 +16,15 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
     {
         private const string SecretName = "Then & Now — the board's private name";
 
-        private static readonly ReportOwner Lightspeed = ReportOwner.Team(42);
+        private static readonly ReportOwner Lightspeed = new ReportOwner(UnitId.ForTeam(42));
 
-        private static readonly string[] LoggedRefusalFields = ["Reason", "OwnerKind", "OwnerId", "TemplateKey"];
+        private static readonly string[] LoggedRefusalFields = ["Reason", "OwnerLevel", "OwnerId", "TemplateKey"];
 
-        private static readonly string[] LoggedDeletionFields = ["ReportId", "OwnerKind", "OwnerId", "TemplateKey"];
+        private static readonly string[] LoggedDeletionFields = ["ReportId", "OwnerLevel", "OwnerId", "TemplateKey"];
 
-        private static readonly string[] LoggedEditFields = ["ReportId", "OwnerKind", "OwnerId"];
+        private static readonly string[] LoggedEditFields = ["ReportId", "OwnerLevel", "OwnerId"];
 
-        private static readonly string[] LoggedRefusedEditFields = ["ReportId", "OwnerKind", "OwnerId", "Reason"];
+        private static readonly string[] LoggedRefusedEditFields = ["ReportId", "OwnerLevel", "OwnerId", "Reason"];
 
         private const string OwnerName = "Lightspeed Crew";
 
@@ -55,7 +56,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             {
                 Assert.That(line.Level, Is.EqualTo(LogLevel.Information));
                 Assert.That(line.Fields["ReportId"], Is.EqualTo(created.Id));
-                Assert.That(line.Fields["OwnerKind"], Is.EqualTo(ReportOwnerKind.Team));
+                Assert.That(line.Fields["OwnerLevel"], Is.EqualTo(LevelId.Team.ToNumber()));
                 Assert.That(line.Fields["OwnerId"], Is.EqualTo(42));
                 Assert.That(line.Fields["TemplateKey"], Is.EqualTo(ThenAndNowTemplate.TemplateKey));
                 Assert.That(line.Fields["ThenLengthDays"], Is.EqualTo(90));
@@ -117,7 +118,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
                 Assert.That(line.Level, Is.EqualTo(LogLevel.Information));
                 Assert.That(line.Fields.Keys.Where(key => key != "{OriginalFormat}"), Is.EquivalentTo(LoggedRefusalFields));
                 Assert.That(line.Fields["Reason"], Is.EqualTo("then-too-short"));
-                Assert.That(line.Fields["OwnerKind"], Is.EqualTo(ReportOwnerKind.Team));
+                Assert.That(line.Fields["OwnerLevel"], Is.EqualTo(LevelId.Team.ToNumber()));
                 Assert.That(line.Fields["OwnerId"], Is.EqualTo(42));
                 Assert.That(line.Fields["TemplateKey"], Is.EqualTo(ThenAndNowTemplate.TemplateKey));
                 Assert.That(line.Message, Does.Not.Contain(SecretName));
@@ -156,7 +157,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
                 Assert.That(line.Level, Is.EqualTo(LogLevel.Warning));
                 Assert.That(line.Message, Does.StartWith("report-read-slow"));
                 Assert.That(line.Fields["ReportId"], Is.EqualTo(17));
-                Assert.That(line.Fields["OwnerKind"], Is.EqualTo(ReportOwnerKind.Team));
+                Assert.That(line.Fields["OwnerLevel"], Is.EqualTo(LevelId.Team.ToNumber()));
                 Assert.That(line.Fields["OwnerId"], Is.EqualTo(42));
                 Assert.That(line.Fields["TemplateKey"], Is.EqualTo(ThenAndNowTemplate.TemplateKey));
                 Assert.That(line.Fields["ElapsedMs"], Is.EqualTo(2001d));
@@ -194,7 +195,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
                 Assert.That(line.Level, Is.EqualTo(LogLevel.Warning));
                 Assert.That(line.Fields["MetricKey"], Is.EqualTo(NotInTheCatalog));
                 Assert.That(line.Fields["ReportId"], Is.EqualTo(17));
-                Assert.That(line.Fields["OwnerKind"], Is.EqualTo(ReportOwnerKind.Team));
+                Assert.That(line.Fields["OwnerLevel"], Is.EqualTo(LevelId.Team.ToNumber()));
                 Assert.That(line.Fields["OwnerId"], Is.EqualTo(42));
                 Assert.That(line.Message, Does.Not.Contain(SecretName));
             }
@@ -215,7 +216,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
                 Assert.That(line.Level, Is.EqualTo(LogLevel.Information));
                 Assert.That(line.Fields.Keys.Where(key => key != "{OriginalFormat}"), Is.EquivalentTo(LoggedDeletionFields));
                 Assert.That(line.Fields["ReportId"], Is.EqualTo(17));
-                Assert.That(line.Fields["OwnerKind"], Is.EqualTo(ReportOwnerKind.Team));
+                Assert.That(line.Fields["OwnerLevel"], Is.EqualTo(LevelId.Team.ToNumber()));
                 Assert.That(line.Fields["OwnerId"], Is.EqualTo(42));
                 Assert.That(line.Fields["TemplateKey"], Is.EqualTo(ThenAndNowTemplate.TemplateKey));
                 Assert.That(line.Message, Does.Not.Contain(SecretName));
@@ -237,7 +238,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
                 Assert.That(line.Level, Is.EqualTo(LogLevel.Debug));
                 Assert.That(line.Fields.Keys.Where(key => key != "{OriginalFormat}"), Is.EquivalentTo(LoggedEditFields));
                 Assert.That(line.Fields["ReportId"], Is.EqualTo(17));
-                Assert.That(line.Fields["OwnerKind"], Is.EqualTo(ReportOwnerKind.Team));
+                Assert.That(line.Fields["OwnerLevel"], Is.EqualTo(LevelId.Team.ToNumber()));
                 Assert.That(line.Fields["OwnerId"], Is.EqualTo(42));
                 Assert.That(line.Message, Does.Not.Contain(SecretName));
                 Assert.That(line.Message, Does.Not.Contain(CycleTimeReportMetric.MetricKey));
@@ -281,7 +282,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
                 Assert.That(line.Fields.Keys.Where(key => key != "{OriginalFormat}"), Is.EquivalentTo(LoggedRefusedEditFields));
                 Assert.That(line.Fields["Reason"], Is.EqualTo(ReportRefusalCodes.NowLengthDiffersFromThen));
                 Assert.That(line.Fields["ReportId"], Is.EqualTo(17));
-                Assert.That(line.Fields["OwnerKind"], Is.EqualTo(ReportOwnerKind.Team));
+                Assert.That(line.Fields["OwnerLevel"], Is.EqualTo(LevelId.Team.ToNumber()));
                 Assert.That(line.Fields["OwnerId"], Is.EqualTo(42));
                 Assert.That(line.Message, Does.Not.Contain(SecretName));
             }
@@ -348,7 +349,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             var owners = new Mock<IReportOwnerLookup>();
             owners.Setup(o => o.All())
                 .Callback(() => timeProvider.Advance(TimeSpan.FromMilliseconds(milliseconds)))
-                .Returns([new ReportOwnerRow(Lightspeed, OwnerName, 365), new ReportOwnerRow(ReportOwner.Team(43), "Not readable", 365)]);
+                .Returns([new ReportOwnerRow(Lightspeed, OwnerName, 365), new ReportOwnerRow(new ReportOwner(UnitId.ForTeam(43)), "Not readable", 365)]);
             var clock = new FakeLighthouseClock(timeProvider.GetUtcNow(), InstanceZone);
             var queries = new ReportQueries(Mock.Of<IReportReader>(), owners.Object, [Template(clock)], Mock.Of<ILicenseService>(), clock, timeProvider, logger);
 

@@ -60,19 +60,21 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
 
         public IReadOnlyList<Report> ListForOwners(IReadOnlyCollection<ReportOwner> owners)
         {
-            var teamIds = owners.Where(owner => owner.Kind == ReportOwnerKind.Team).Select(owner => (int?)owner.Id).ToList();
-            var upperUnitIds = owners.Where(owner => owner.Kind == ReportOwnerKind.Portfolio).Select(owner => (int?)owner.Id).ToList();
+            var unitNumbers = owners.Select(owner => owner.Unit.Number).Distinct().ToList();
+            var wanted = owners.ToHashSet();
 
             return [.. context.Reports.AsNoTracking()
-                .Where(report => teamIds.Contains(report.TeamId) || upperUnitIds.Contains(report.PortfolioId))
-                .OrderBy(report => report.Id)];
+                .Where(report => unitNumbers.Contains(report.OwnerUnitId))
+                .OrderBy(report => report.Id)
+                .AsEnumerable()
+                .Where(report => wanted.Contains(report.OwnedBy()))];
         }
 
         public ReportOwner? OwnerOf(int reportId)
         {
             var owner = context.Reports.AsNoTracking()
                 .Where(report => report.Id == reportId)
-                .Select(report => new Report { TeamId = report.TeamId, PortfolioId = report.PortfolioId })
+                .Select(report => new Report { OwnerLevelId = report.OwnerLevelId, OwnerUnitId = report.OwnerUnitId })
                 .SingleOrDefault();
 
             return owner?.OwnedBy();
@@ -81,7 +83,15 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
         public int CountOfTemplate(ReportOwner owner, string templateKey)
             => OwnedBy(owner).Count(report => report.TemplateKey == templateKey);
 
-        public void Add(Report report) => context.Reports.Add(report);
+        public void Add(Report report)
+        {
+            var entry = context.Reports.Add(report);
+            if (report.PortfolioId is not null)
+            {
+                // The old Portfolio column keeps its unit's level in a column of its own, which otherwise defaults to the level above the Teams.
+                entry.Property(UnitLevelColumn.LevelColumnOf(nameof(Report.PortfolioId))).CurrentValue = report.OwnerLevelId;
+            }
+        }
 
         public Report? FindForEdit(ReportOwner owner, int reportId) => Tracked(owner, reportId);
 
@@ -119,8 +129,6 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
             => OwnedBy(owner).SingleOrDefault(report => report.Id == reportId);
 
         private IQueryable<Report> OwnedBy(ReportOwner owner)
-            => owner.Kind == ReportOwnerKind.Team
-                ? context.Reports.Where(report => report.TeamId == owner.Id)
-                : context.Reports.Where(report => report.PortfolioId == owner.Id);
+            => context.Reports.Where(report => report.OwnerLevelId == owner.Unit.Level.Id && report.OwnerUnitId == owner.Unit.Number);
     }
 }

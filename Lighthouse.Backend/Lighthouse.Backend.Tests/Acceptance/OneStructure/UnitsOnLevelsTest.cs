@@ -221,6 +221,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             {
                 dbContext.Set<Report>().Add(new Report
                 {
+                    OwnerLevelId = unit.Level.Id,
+                    OwnerUnitId = unit.Number,
                     TeamId = unit.Level == TeamLevel ? unit.Number : null,
                     PortfolioId = unit.Level == PortfolioLevel ? unit.Number : null,
                     TemplateKey = "flow-overview",

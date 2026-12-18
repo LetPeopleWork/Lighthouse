@@ -106,7 +106,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             public string Key => "a-stray-metric";
 
-            public bool AppliesTo(ReportOwnerKind ownerKind) => false;
+            public bool AppliesTo(LevelRole ownerRole) => false;
 
             public JsonObject CaptureThen(ReportOwner owner, ReportWindow thenWindow) => throw new NotSupportedException();
 

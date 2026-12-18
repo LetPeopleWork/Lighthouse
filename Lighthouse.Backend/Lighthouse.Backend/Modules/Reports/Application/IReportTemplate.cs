@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Reports;
 
 namespace Lighthouse.Backend.Modules.Reports.Application
@@ -9,7 +10,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application
     {
         string Key { get; }
 
-        IReadOnlyList<string> MetricKeysFor(ReportOwnerKind ownerKind);
+        IReadOnlyList<string> MetricKeysFor(LevelRole ownerRole);
 
         ReportOutcome<string> Freeze(ReportOwner owner, NewReport request, ReportCalendar calendar);
 

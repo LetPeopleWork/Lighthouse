@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using System.Security.Claims;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.Models.Reports;
@@ -25,7 +26,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task A_Team_is_answered_by_the_callers_right_to_write_that_Team()
         {
-            var mayWrite = await new ReportOwnerWriteAccess(rbac.Object, caller).MayWriteAsync(ReportOwner.Team(7));
+            var mayWrite = await new ReportOwnerWriteAccess(rbac.Object, caller).MayWriteAsync(new ReportOwner(UnitId.ForTeam(7)));
 
             using (Assert.EnterMultipleScope())
             {
@@ -38,7 +39,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task A_Portfolio_is_answered_by_the_callers_right_to_write_that_Portfolio()
         {
-            var mayWrite = await new ReportOwnerWriteAccess(rbac.Object, caller).MayWriteAsync(ReportOwner.UpperUnit(7));
+            var mayWrite = await new ReportOwnerWriteAccess(rbac.Object, caller).MayWriteAsync(new ReportOwner(UnitId.ForPortfolio(7)));
 
             using (Assert.EnterMultipleScope())
             {
@@ -49,13 +50,13 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void An_owner_of_no_known_kind_is_never_answered_as_a_Portfolio()
+        public void An_owner_on_no_level_is_never_answered_as_an_upper_unit()
         {
             var access = new ReportOwnerWriteAccess(rbac.Object, caller);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(() => access.MayWriteAsync(new ReportOwner((ReportOwnerKind)99, 7)), Throws.InstanceOf<ArgumentOutOfRangeException>());
+                Assert.That(() => access.MayWriteAsync(new ReportOwner(new UnitId(new LevelId(0), 7))), Throws.InstanceOf<InvalidOperationException>());
                 rbac.VerifyNoOtherCalls();
             }
         }

@@ -43,9 +43,9 @@ namespace Lighthouse.Backend.Modules.Reports.Application
 
         private Portfolio UpperUnitOf(ReportOwner owner)
         {
-            if (owner.Kind != ReportOwnerKind.Portfolio)
+            if (!owner.Unit.IsUpper)
             {
-                throw new ArgumentException($"Only a Portfolio's series can be read here, not a {owner.Kind}'s", nameof(owner));
+                throw new ArgumentException($"Only an upper unit's series can be read here, not the series of the leaf {owner}", nameof(owner));
             }
 
             return units.FindUpperUnit(owner.Id) ?? throw new ReportOwnerGoneException(owner);

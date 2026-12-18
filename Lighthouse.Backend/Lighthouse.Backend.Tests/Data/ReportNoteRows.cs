@@ -32,6 +32,8 @@ namespace Lighthouse.Backend.Tests
         {
             var report = new Report
             {
+                OwnerLevelId = LevelId.Team.Id,
+                OwnerUnitId = teamId,
                 TeamId = teamId,
                 TemplateKey = "then-and-now",
                 Name = "Before the coaching started",

@@ -19,21 +19,22 @@ namespace Lighthouse.Backend.API
         IReportNoteCommands commands,
         ICurrentUserProfileService profiles,
         IAuthModeResolver authModes,
-        ILighthouseClock clock) : ReportNotesControllerBase(queries, commands, profiles, authModes, clock)
+        ILighthouseClock clock,
+        IReportOwnerLookup owners) : ReportNotesControllerBase(queries, commands, profiles, authModes, clock)
     {
         [HttpGet]
-        public Task<ActionResult<IReadOnlyList<ReportNoteDto>>> GetNotes(int portfolioId, int reportId) => NotesOf(ReportOwner.UpperUnit(portfolioId), reportId);
+        public Task<ActionResult<IReadOnlyList<ReportNoteDto>>> GetNotes(int portfolioId, int reportId) => NotesOf(owners.UpperUnitNumbered(portfolioId), reportId);
 
         [HttpPost]
         [RbacGuard(RbacGuardRequirement.PortfolioWrite, ScopeIdRouteKey = "portfolioId")]
-        public Task<ActionResult<ReportNoteDto>> AddReportNote(int portfolioId, int reportId, [FromBody] ReportNoteRequest request) => AddNote(ReportOwner.UpperUnit(portfolioId), reportId, request);
+        public Task<ActionResult<ReportNoteDto>> AddReportNote(int portfolioId, int reportId, [FromBody] ReportNoteRequest request) => AddNote(owners.UpperUnitNumbered(portfolioId), reportId, request);
 
         [HttpPut("{noteId:int}")]
         [RbacGuard(RbacGuardRequirement.PortfolioWrite, ScopeIdRouteKey = "portfolioId")]
-        public Task<ActionResult<ReportNoteDto>> ChangeReportNote(int portfolioId, int reportId, int noteId, [FromBody] ReportNoteRequest request) => EditNote(ReportOwner.UpperUnit(portfolioId), reportId, noteId, request);
+        public Task<ActionResult<ReportNoteDto>> ChangeReportNote(int portfolioId, int reportId, int noteId, [FromBody] ReportNoteRequest request) => EditNote(owners.UpperUnitNumbered(portfolioId), reportId, noteId, request);
 
         [HttpDelete("{noteId:int}")]
         [RbacGuard(RbacGuardRequirement.PortfolioWrite, ScopeIdRouteKey = "portfolioId")]
-        public Task<IActionResult> DeleteReportNote(int portfolioId, int reportId, int noteId) => DeleteNote(ReportOwner.UpperUnit(portfolioId), reportId, noteId);
+        public Task<IActionResult> DeleteReportNote(int portfolioId, int reportId, int noteId) => DeleteNote(owners.UpperUnitNumbered(portfolioId), reportId, noteId);
     }
 }

@@ -192,14 +192,14 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
                 var team = new Team { Name = "Lightspeed", StoredOn = connection, DataRetrievalValue = "project = LIGHTSPEED" };
                 context.Teams.Add(team);
                 context.SaveChanges();
-                owner = ReportOwner.Team(team.Id);
+                owner = new ReportOwner(UnitId.ForTeam(team.Id));
             }
             else
             {
                 var portfolio = new Portfolio { Name = "Apollo", StoredOn = connection, DataRetrievalValue = "project = APOLLO" };
                 context.Portfolios.Add(portfolio);
                 context.SaveChanges();
-                owner = ReportOwner.UpperUnit(portfolio.Id);
+                owner = new ReportOwner(UnitId.ForPortfolio(portfolio.Id));
             }
 
             var created = await scope.ServiceProvider.GetRequiredService<IReportCommands>().Create(owner, new NewReport(

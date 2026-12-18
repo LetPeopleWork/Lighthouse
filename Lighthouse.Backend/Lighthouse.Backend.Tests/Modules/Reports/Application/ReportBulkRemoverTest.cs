@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Reports.Application;
 using Lighthouse.Backend.Tests.TestHelpers;
@@ -10,11 +11,11 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
 {
     public class ReportBulkRemoverTest
     {
-        private static readonly ReportOwner Zenith = ReportOwner.Team(7);
+        private static readonly ReportOwner Zenith = new ReportOwner(UnitId.ForTeam(7));
 
-        private static readonly ReportOwner Gravity = ReportOwner.Team(3);
+        private static readonly ReportOwner Gravity = new ReportOwner(UnitId.ForTeam(3));
 
-        private static readonly ReportOwner OceanExplorer = ReportOwner.UpperUnit(5);
+        private static readonly ReportOwner OceanExplorer = new ReportOwner(UnitId.ForPortfolio(5));
 
         private static readonly string[] RemovalRunFields = ["Action", "Asked", "Done", "NotDone", "RefusedByCode", "ElapsedMs"];
 

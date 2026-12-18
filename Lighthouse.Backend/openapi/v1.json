@@ -11855,6 +11855,24 @@
         },
         "additionalProperties": false
       },
+      "AdminUnit": {
+        "required": [
+          "level",
+          "number"
+        ],
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "AgeInStatePercentilesDto": {
         "required": [
           "percentiles",
@@ -18308,6 +18326,7 @@
           "earliestStart",
           "ownerId",
           "ownerKind",
+          "ownerLevel",
           "ownerName"
         ],
         "type": "object",
@@ -18326,7 +18345,12 @@
               {
                 "$ref": "#/components/schemas/ReportOwnerKind"
               }
-            ]
+            ],
+            "deprecated": true
+          },
+          "ownerLevel": {
+            "type": "integer",
+            "format": "int32"
           },
           "ownerName": {
             "type": "string"
@@ -18508,6 +18532,7 @@
           "earliestStart",
           "ownerId",
           "ownerKind",
+          "ownerLevel",
           "ownerName",
           "reportId",
           "status"
@@ -18532,7 +18557,12 @@
               {
                 "$ref": "#/components/schemas/ReportOwnerKind"
               }
-            ]
+            ],
+            "deprecated": true
+          },
+          "ownerLevel": {
+            "type": "integer",
+            "format": "int32"
           },
           "ownerName": {
             "type": "string",
@@ -18567,6 +18597,12 @@
                 "$ref": "#/components/schemas/ReportOwnerKind"
               }
             ],
+            "nullable": true,
+            "deprecated": true
+          },
+          "ownerLevel": {
+            "type": "integer",
+            "format": "int32",
             "nullable": true
           }
         },
@@ -18580,6 +18616,7 @@
           "name",
           "ownerId",
           "ownerKind",
+          "ownerLevel",
           "shownMetricKeys",
           "templateKey",
           "thenAndNow"
@@ -18610,7 +18647,12 @@
               {
                 "$ref": "#/components/schemas/ReportOwnerKind"
               }
-            ]
+            ],
+            "deprecated": true
+          },
+          "ownerLevel": {
+            "type": "integer",
+            "format": "int32"
           },
           "shownMetricKeys": {
             "type": "array",
@@ -18686,6 +18728,7 @@
           "name",
           "ownerId",
           "ownerKind",
+          "ownerLevel",
           "templateKey"
         ],
         "type": "object",
@@ -18710,7 +18753,12 @@
               {
                 "$ref": "#/components/schemas/ReportOwnerKind"
               }
-            ]
+            ],
+            "deprecated": true
+          },
+          "ownerLevel": {
+            "type": "integer",
+            "format": "int32"
           },
           "ownerName": {
             "type": "string",
@@ -20851,6 +20899,7 @@
         "required": [
           "adminPortfolioIds",
           "adminTeamIds",
+          "adminUnits",
           "canCreatePortfolio",
           "canCreateTeam",
           "isRbacEnabled",
@@ -20864,13 +20913,23 @@
             "items": {
               "type": "integer",
               "format": "int32"
-            }
+            },
+            "readOnly": true,
+            "deprecated": true
           },
           "adminTeamIds": {
             "type": "array",
             "items": {
               "type": "integer",
               "format": "int32"
+            },
+            "readOnly": true,
+            "deprecated": true
+          },
+          "adminUnits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminUnit"
             }
           },
           "canCreatePortfolio": {

@@ -22,7 +22,8 @@ namespace Lighthouse.Backend.Models
         /// <summary>The stored owner kind of a unit: every upper unit, on any level, is stored with the kind of the level above the Teams.</summary>
         public static OwnerType OwnerTypeOf(UnitId unit) => unit.Level.IsUpper ? OwnerType.Portfolio : OwnerType.Team;
 
-        public static ReportOwnerKind ReportOwnerKindOf(UnitId unit) => KindNamedBy<ReportOwnerKind>(unit);
+        /// <summary>The stored report owner kind of a unit: every upper unit, on any level, is stored with the kind of the level above the Teams.</summary>
+        public static ReportOwnerKind ReportOwnerKindOf(UnitId unit) => unit.Level.IsUpper ? ReportOwnerKind.Portfolio : ReportOwnerKind.Team;
 
         public static PermissionScopeType PermissionScopeTypeOf(UnitId unit) => KindNamedBy<PermissionScopeType>(unit);
 

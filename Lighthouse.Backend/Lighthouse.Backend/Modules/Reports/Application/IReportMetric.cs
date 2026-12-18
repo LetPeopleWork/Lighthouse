@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Reports;
 
 namespace Lighthouse.Backend.Modules.Reports.Application
@@ -8,7 +9,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application
     {
         string Key { get; }
 
-        bool AppliesTo(ReportOwnerKind ownerKind);
+        bool AppliesTo(LevelRole ownerRole);
 
         JsonObject CaptureThen(ReportOwner owner, ReportWindow thenWindow);
 

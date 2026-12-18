@@ -918,8 +918,15 @@ namespace Lighthouse.Backend.Data
             {
                 entity.HasKey(report => report.Id);
 
-                // A report belongs to exactly one Team or one Portfolio. The database holds that rule itself, so a
-                // row written by any other path, or by an older release, still cannot break it.
+                // A report belongs to one unit on any level, named by level and number.
+                entity.HasOne<Unit>()
+                      .WithMany()
+                      .HasForeignKey(report => new { report.OwnerLevelId, report.OwnerUnitId })
+                      .OnDelete(DeleteBehavior.Cascade);
+                entity.HasIndex(report => new { report.OwnerLevelId, report.OwnerUnitId });
+
+                // The old owner columns are still written, so the release before still reads every report after a
+                // rollback; it expects exactly one of them set.
                 entity.ToTable(table => table.HasCheckConstraint(
                     "CK_Reports_ExactlyOneOwner",
                     """("TeamId" IS NOT NULL AND "PortfolioId" IS NULL) OR ("TeamId" IS NULL AND "PortfolioId" IS NOT NULL)"""));
@@ -931,7 +938,7 @@ namespace Lighthouse.Backend.Data
 
                 entity.HasOne<Portfolio>()
                       .WithMany()
-                      .HasForeignKey(UnitLevelColumn.For(entity, nameof(Report.PortfolioId), LevelId.Portfolio))
+                      .HasForeignKey(UnitLevelColumn.ForUpperUnit(entity, nameof(Report.PortfolioId)))
                       .OnDelete(DeleteBehavior.Cascade);
 
                 entity.Property(report => report.TemplateKey).IsRequired().HasMaxLength(Report.LongestTemplateKey);

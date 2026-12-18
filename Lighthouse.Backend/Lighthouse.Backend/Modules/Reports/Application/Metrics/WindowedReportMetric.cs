@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Reports.Application;
 
@@ -16,7 +17,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application.Metrics
 
         public abstract string Key { get; }
 
-        public virtual bool AppliesTo(ReportOwnerKind ownerKind) => true;
+        public virtual bool AppliesTo(LevelRole ownerRole) => true;
 
         public JsonObject CaptureThen(ReportOwner owner, ReportWindow thenWindow)
             => new(ValuesOver(owner, thenWindow).Select(value => KeyValuePair.Create(value.Key, JsonSerializer.SerializeToNode(value.Value, ThenAndNowPayload.JsonOptions))));

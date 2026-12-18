@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO.Reports;
 using Lighthouse.Backend.Models.Reports;
@@ -33,10 +34,10 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task A_run_naming_one_Team_twice_counts_it_once_against_the_ceiling_and_keeps_its_first_place()
         {
-            var distinct = Enumerable.Range(1, ReportBulkRun.MostPerRun).Select(ReportOwner.Team).ToList();
+            var distinct = Enumerable.Range(1, ReportBulkRun.MostPerRun).Select((id => new ReportOwner(UnitId.ForTeam(id)))).ToList();
             var named = new List<ReportOwner>([.. distinct, distinct[0]]);
 
-            var answer = await Subject().CreateForEach(ARunFor(named.Select(owner => (ReportOwnerKind?)owner.Kind), named.Select(owner => owner.Id)));
+            var answer = await Subject().CreateForEach(ARunFor(named.Select(owner => (ReportOwnerKind?)StoredUnitKind.ReportOwnerKindOf(owner.Unit)), named.Select(owner => owner.Id)));
 
             using (Assert.EnterMultipleScope())
             {
@@ -139,7 +140,9 @@ namespace Lighthouse.Backend.Tests.API
                 Name = "The quarter",
                 ShownMetricKeys = ["cycle-time"],
                 ThenAndNow = new NewThenAndNowRequest { ThenEndDate = new DateOnly(2026, 6, 30), ThenLengthDays = 90 },
+#pragma warning disable CS0618 // These runs come from older clients, which name each owner by its kind.
                 Owners = [.. kinds.Zip(ids, (kind, id) => new ReportOwnerRequest { OwnerKind = kind, OwnerId = id })],
+#pragma warning restore CS0618
             };
 
         private ReportsController Subject()

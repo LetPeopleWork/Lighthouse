@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using System.Text.Json.Nodes;
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Reports.Application.Metrics;
@@ -15,7 +16,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
 
         private const int StoredByAnOlderVersion = 45;
 
-        private static readonly ReportOwner Lightspeed = ReportOwner.Team(42);
+        private static readonly ReportOwner Lightspeed = new ReportOwner(UnitId.ForTeam(42));
 
         private static readonly DateOnly Today = new(2026, 10, 2);
 

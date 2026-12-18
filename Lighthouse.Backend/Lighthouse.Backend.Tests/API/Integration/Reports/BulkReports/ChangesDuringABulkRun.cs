@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using System.Collections.Concurrent;
 using System.Reflection;
 using System.Runtime.ExceptionServices;
@@ -126,7 +127,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
 
             if (targetMethod.Name == nameof(IReportOwnerLookup.Find) && answer is not null && args?[0] is ReportOwner owner)
             {
-                changes.LookedUp(owner.Kind, owner.Id);
+                changes.LookedUp(StoredUnitKind.ReportOwnerKindOf(owner.Unit), owner.Id);
             }
 
             return answer;

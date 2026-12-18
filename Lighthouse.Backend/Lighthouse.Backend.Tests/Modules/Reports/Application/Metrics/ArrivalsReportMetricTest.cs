@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Reports.Application.Metrics;
 using Lighthouse.Backend.Modules.Reports.Application;
@@ -54,7 +55,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application.Metrics
         [Test]
         public void A_portfolio_reads_its_arrivals_the_same_way()
         {
-            var portfolio = ReportOwner.UpperUnit(3);
+            var portfolio = new ReportOwner(UnitId.ForPortfolio(3));
             var window = WindowOf(new DateOnly(2026, 10, 2), 30);
             var subject = new ArrivalsReportMetric(SeriesAnswering(portfolio, (window, SpreadOver(30, 6), SpreadOver(30, 3))));
 
@@ -109,12 +110,12 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application.Metrics
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(subject.Key, Is.EqualTo("arrivals"), "the wire key a client reads must be arrivals");
-                Assert.That(subject.AppliesTo(ReportOwnerKind.Team), Is.True, "a Team report must be able to show Arrivals");
-                Assert.That(subject.AppliesTo(ReportOwnerKind.Portfolio), Is.True, "a Portfolio report must be able to show Arrivals");
+                Assert.That(subject.AppliesTo(LevelRole.Leaf), Is.True, "a leaf unit's report must be able to show Arrivals");
+                Assert.That(subject.AppliesTo(LevelRole.FeatureLevel), Is.True, "an upper unit's report must be able to show Arrivals");
             }
         }
 
-        private static readonly ReportOwner Owner = ReportOwner.Team(7);
+        private static readonly ReportOwner Owner = new ReportOwner(UnitId.ForTeam(7));
 
         private static ReportWindow WindowOf(DateOnly end, int lengthDays) => ReportWindow.EndingOn(end, lengthDays)!;
 

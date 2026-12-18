@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using System.Text.Json.Nodes;
 using System.Text.Json;
 using Lighthouse.Backend.Models.Reports;
@@ -18,9 +19,9 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
     {
         private const int KeepsAYear = 365;
 
-        private static readonly ReportOwner Lightspeed = ReportOwner.Team(42);
+        private static readonly ReportOwner Lightspeed = new ReportOwner(UnitId.ForTeam(42));
 
-        private static readonly ReportOwner Apollo = ReportOwner.UpperUnit(42);
+        private static readonly ReportOwner Apollo = new ReportOwner(UnitId.ForPortfolio(42));
 
         private static readonly DateTimeOffset Now = new(2026, 10, 2, 7, 0, 0, TimeSpan.Zero);
 
@@ -81,7 +82,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(summary, Is.EqualTo(new ReportSummary(unreadable.Id, unreadable.Name, ThenAndNowTemplate.TemplateKey, ReportOwnerKind.Team, 42, new DateOnly(2026, 10, 2))));
+                Assert.That(summary, Is.EqualTo(new ReportSummary(unreadable.Id, unreadable.Name, ThenAndNowTemplate.TemplateKey, ReportOwnerKind.Team, 1, 42, new DateOnly(2026, 10, 2))));
                 logger.Verify(log => log.Log(
                     LogLevel.Warning,
                     It.IsAny<EventId>(),
@@ -131,14 +132,14 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         {
             var ofApollo = Stored(PayloadOf(ThenInsideTheKeptYear), Apollo);
             var ofLightspeed = Stored(PayloadOf(ThenInsideTheKeptYear));
-            var unreadable = Stored(PayloadOf(ThenInsideTheKeptYear), ReportOwner.Team(99));
+            var unreadable = Stored(PayloadOf(ThenInsideTheKeptYear), new ReportOwner(UnitId.ForTeam(99)));
 
             var listed = Subject().ListAcross([Apollo, Lightspeed]).Value!.Reports;
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(listed.Select(summary => (summary.Id, summary.OwnerKind, summary.OwnerName)),
-                    Is.EqualTo(new[] { (ofLightspeed.Id, ReportOwnerKind.Team, "Lightspeed"), (ofApollo.Id, ReportOwnerKind.Portfolio, "Apollo") }));
+                Assert.That(listed.Select(summary => (summary.Id, summary.OwnerLevel, summary.OwnerName)),
+                    Is.EqualTo(new[] { (ofLightspeed.Id, 1, "Lightspeed"), (ofApollo.Id, 2, "Apollo") }));
                 Assert.That(listed.Select(summary => summary.Id), Does.Not.Contain(unreadable.Id));
             }
         }
@@ -156,7 +157,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         {
             Stored(PayloadOf(ThenInsideTheKeptYear));
 
-            Subject().ListAcross([ReportOwner.Team(99)]);
+            Subject().ListAcross([new ReportOwner(UnitId.ForTeam(99))]);
 
             reader.Verify(r => r.ListForOwners(It.IsAny<IReadOnlyCollection<ReportOwner>>()), Times.Never);
         }
@@ -164,12 +165,12 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         [Test]
         public void Reports_across_Teams_come_by_owner_name_ignoring_case_and_a_Teams_reports_oldest_first()
         {
-            var ofBravo = Stored(PayloadOf(ThenInsideTheKeptYear), ReportOwner.Team(1));
-            var firstOfAlpha = Stored(PayloadOf(ThenInsideTheKeptYear), ReportOwner.Team(2));
-            var secondOfAlpha = Stored(PayloadOf(ThenInsideTheKeptYear), ReportOwner.Team(2));
-            var rows = new[] { new ReportOwnerRow(ReportOwner.Team(1), "Bravo", KeepsAYear), new ReportOwnerRow(ReportOwner.Team(2), "alpha", KeepsAYear) };
+            var ofBravo = Stored(PayloadOf(ThenInsideTheKeptYear), new ReportOwner(UnitId.ForTeam(1)));
+            var firstOfAlpha = Stored(PayloadOf(ThenInsideTheKeptYear), new ReportOwner(UnitId.ForTeam(2)));
+            var secondOfAlpha = Stored(PayloadOf(ThenInsideTheKeptYear), new ReportOwner(UnitId.ForTeam(2)));
+            var rows = new[] { new ReportOwnerRow(new ReportOwner(UnitId.ForTeam(1)), "Bravo", KeepsAYear), new ReportOwnerRow(new ReportOwner(UnitId.ForTeam(2)), "alpha", KeepsAYear) };
 
-            var listed = Subject(rows).ListAcross([ReportOwner.Team(1), ReportOwner.Team(2)]).Value!.Reports;
+            var listed = Subject(rows).ListAcross([new ReportOwner(UnitId.ForTeam(1)), new ReportOwner(UnitId.ForTeam(2))]).Value!.Reports;
 
             Assert.That(listed.Select(summary => summary.Id), Is.EqualTo(new[] { firstOfAlpha.Id, secondOfAlpha.Id, ofBravo.Id }));
         }
@@ -196,18 +197,18 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             var rows = new[]
             {
                 new ReportOwnerRow(Apollo, "Apollo", KeepsAYear),
-                new ReportOwnerRow(ReportOwner.Team(7), "nebula", 0),
-                new ReportOwnerRow(ReportOwner.Team(9), "Not readable", KeepsAYear),
+                new ReportOwnerRow(new ReportOwner(UnitId.ForTeam(7)), "nebula", 0),
+                new ReportOwnerRow(new ReportOwner(UnitId.ForTeam(9)), "Not readable", KeepsAYear),
                 new ReportOwnerRow(Lightspeed, "Lightspeed", KeepsAYear),
             };
 
-            var owners = Subject(rows).CreationOptions([Apollo, ReportOwner.Team(7), Lightspeed]).Value!.Owners;
+            var owners = Subject(rows).CreationOptions([Apollo, new ReportOwner(UnitId.ForTeam(7)), Lightspeed]).Value!.Owners;
 
             Assert.That(owners, Is.EqualTo(new[]
             {
-                new ReportCreationOwner(ReportOwnerKind.Team, 42, "Lightspeed", new DateOnly(2025, 10, 2)),
-                new ReportCreationOwner(ReportOwnerKind.Team, 7, "nebula", null),
-                new ReportCreationOwner(ReportOwnerKind.Portfolio, 42, "Apollo", new DateOnly(2025, 10, 2)),
+                new ReportCreationOwner(ReportOwnerKind.Team, 1, 42, "Lightspeed", new DateOnly(2025, 10, 2)),
+                new ReportCreationOwner(ReportOwnerKind.Team, 1, 7, "nebula", null),
+                new ReportCreationOwner(ReportOwnerKind.Portfolio, 2, 42, "Apollo", new DateOnly(2025, 10, 2)),
             }));
         }
 

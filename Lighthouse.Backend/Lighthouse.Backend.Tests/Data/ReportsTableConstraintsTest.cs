@@ -49,6 +49,8 @@ namespace Lighthouse.Backend.Tests
 
             var report = new Report
             {
+                OwnerLevelId = team.LevelId,
+                OwnerUnitId = team.Id,
                 TeamId = team.Id,
                 TemplateKey = "then-and-now",
                 Name = "Before the coaching started",
@@ -60,8 +62,8 @@ namespace Lighthouse.Backend.Tests
             context.Reports.Add(report);
             await context.SaveChangesAsync();
 
-            var noOwner = await Assert.ThrowsAsync<SqliteException>(() => InsertReportRow(context, teamId: null, portfolioId: null));
-            var twoOwners = await Assert.ThrowsAsync<SqliteException>(() => InsertReportRow(context, team.Id, portfolio.Id));
+            var noOwner = await Assert.ThrowsAsync<SqliteException>(() => InsertReportRow(context, team, teamId: null, portfolioId: null));
+            var twoOwners = await Assert.ThrowsAsync<SqliteException>(() => InsertReportRow(context, team, team.Id, portfolio.Id));
 
             await context.Database.ExecuteSqlAsync($"DELETE FROM \"Units\" WHERE \"LevelId\" = 1 AND \"Id\" = {team.Id}");
             var reportsLeft = await context.Reports.AsNoTracking().CountAsync();
@@ -79,12 +81,12 @@ namespace Lighthouse.Backend.Tests
             return new LighthouseAppContext(options, Mock.Of<ICryptoService>(), Mock.Of<ILogger<LighthouseAppContext>>());
         }
 
-        private static Task<int> InsertReportRow(LighthouseAppContext context, int? teamId, int? portfolioId)
+        private static Task<int> InsertReportRow(LighthouseAppContext context, Team owner, int? teamId, int? portfolioId)
         {
             return context.Database.ExecuteSqlAsync($$"""
-                INSERT INTO "Reports" ("TeamId", "PortfolioId", "TemplateKey", "Name", "CreatedAt",
+                INSERT INTO "Reports" ("OwnerLevelId", "OwnerUnitId", "TeamId", "PortfolioId", "TemplateKey", "Name", "CreatedAt",
                                        "ShownMetricKeysJson", "TemplatePayloadJson", "PayloadSchemaVersion", "ConcurrencyToken")
-                VALUES ({{teamId}}, {{portfolioId}}, 'then-and-now', 'Refused', '2026-10-13 09:00:00', '[]', '{}', 1, {{Guid.NewGuid()}})
+                VALUES ({{owner.LevelId}}, {{owner.Id}}, {{teamId}}, {{portfolioId}}, 'then-and-now', 'Refused', '2026-10-13 09:00:00', '[]', '{}', 1, {{Guid.NewGuid()}})
                 """);
         }
 

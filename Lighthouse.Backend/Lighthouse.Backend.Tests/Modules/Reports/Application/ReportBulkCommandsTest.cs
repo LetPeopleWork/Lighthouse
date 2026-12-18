@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Reports.Application;
 using Lighthouse.Backend.Tests.TestHelpers;
@@ -14,11 +15,11 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
     {
         private const string SecretName = "Then & Now — the board's private name";
 
-        private static readonly ReportOwner Zenith = ReportOwner.Team(7);
+        private static readonly ReportOwner Zenith = new ReportOwner(UnitId.ForTeam(7));
 
-        private static readonly ReportOwner Gravity = ReportOwner.Team(3);
+        private static readonly ReportOwner Gravity = new ReportOwner(UnitId.ForTeam(3));
 
-        private static readonly ReportOwner OceanExplorer = ReportOwner.UpperUnit(5);
+        private static readonly ReportOwner OceanExplorer = new ReportOwner(UnitId.ForPortfolio(5));
 
         private static readonly NewReport TheQuarter = new(ThenAndNowTemplate.TemplateKey, SecretName, ["cycleTime"], new NewThenAndNow(new DateOnly(2026, 7, 29), 90, 30));
 
@@ -48,7 +49,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
                 .ReturnsAsync((ReportOwner owner, NewReport request) =>
                 {
                     timeProvider.Advance(eachCreateTakes);
-                    return ReportOutcome<ReportRead>.Done(new ReportRead(nextId++, request.Name, request.TemplateKey, owner.Kind, owner.Id, new DateOnly(2026, 10, 27)));
+                    return ReportOutcome<ReportRead>.Done(new ReportRead(nextId++, request.Name, request.TemplateKey, StoredUnitKind.ReportOwnerKindOf(owner.Unit), owner.Level, owner.Id, new DateOnly(2026, 10, 27)));
                 });
             writer = new Mock<IReportWriter>();
             owners = new Mock<IReportOwnerLookup>();
@@ -142,7 +143,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             var warning = logger.Everything.Single(line => line.Level == LogLevel.Warning);
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(warning.Properties["OwnerKind"], Is.EqualTo(ReportOwnerKind.Team));
+                Assert.That(warning.Properties["OwnerLevel"], Is.EqualTo(LevelId.Team.ToNumber()));
                 Assert.That(warning.Properties["OwnerId"], Is.EqualTo(Zenith.Id));
                 Assert.That(warning.Properties["Reason"], Is.EqualTo(ReportRefusalCodes.NotSaved));
                 Assert.That(warning.Properties["ExceptionType"], Is.EqualTo(nameof(DbUpdateException)));
@@ -182,7 +183,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             var zenithCreated = false;
             commands.Setup(port => port.Create(Zenith, It.IsAny<NewReport>()))
                 .Callback(() => zenithCreated = true)
-                .ReturnsAsync(ReportOutcome<ReportRead>.Done(new ReportRead(100, SecretName, ThenAndNowTemplate.TemplateKey, Zenith.Kind, Zenith.Id, Today)));
+                .ReturnsAsync(ReportOutcome<ReportRead>.Done(new ReportRead(100, SecretName, ThenAndNowTemplate.TemplateKey, StoredUnitKind.ReportOwnerKindOf(Zenith.Unit), Zenith.Level, Zenith.Id, Today)));
             writeAccess.Setup(access => access.MayWriteAsync(Gravity)).ReturnsAsync(() => !zenithCreated);
 
             var outcomes = await Subject().CreateForEach([Zenith, Gravity], TheQuarter, writeAccess.Object);

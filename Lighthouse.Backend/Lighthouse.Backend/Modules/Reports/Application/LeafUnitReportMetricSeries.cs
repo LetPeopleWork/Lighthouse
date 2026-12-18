@@ -42,9 +42,9 @@ namespace Lighthouse.Backend.Modules.Reports.Application
 
         private Team TeamOf(ReportOwner owner)
         {
-            if (owner.Kind != ReportOwnerKind.Team)
+            if (owner.Unit.IsUpper)
             {
-                throw new ArgumentException($"Only a Team's series can be read here, not a {owner.Kind}'s", nameof(owner));
+                throw new ArgumentException($"Only a leaf unit's series can be read here, not the series of the upper {owner}", nameof(owner));
             }
 
             return units.FindTeam(owner.Id) ?? throw new ReportOwnerGoneException(owner);

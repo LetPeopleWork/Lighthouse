@@ -1,11 +1,15 @@
 namespace Lighthouse.Backend.Models.Reports
 {
-    public sealed record ReportOwner(ReportOwnerKind Kind, int Id)
+    /// <summary>The unit a report belongs to, on any level.</summary>
+    public sealed record ReportOwner(UnitId Unit)
     {
-        public static ReportOwner Team(int teamId) => new(ReportOwnerKind.Team, teamId);
+        public int Id => Unit.Number;
 
-        public static ReportOwner UpperUnit(int upperUnitId) => new(ReportOwnerKind.Portfolio, upperUnitId);
+        /// <summary>The number of the level the owner sits on, as the wire names it.</summary>
+        public int Level => Unit.Level.ToNumber();
 
-        public UnitId Unit => StoredUnitKind.UnitOf(Kind, Id);
+        public LevelRole Role => Unit.Role;
+
+        public override string ToString() => $"unit {Id} on level {Level}";
     }
 }

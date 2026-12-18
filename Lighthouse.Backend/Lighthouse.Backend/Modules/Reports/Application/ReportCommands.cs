@@ -86,7 +86,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application
             report.TemplatePayloadJson = edited.Value;
             await writer.Save();
 
-            logger.LogDebug("Report {ReportId} of {OwnerKind} {OwnerId} was edited", report.Id, owner.Kind, owner.Id);
+            logger.LogDebug("Report {ReportId} of level {OwnerLevel} unit {OwnerId} was edited", report.Id, owner.Level, owner.Id);
             return ReportOutcome<ReportRead>.Done(template.Read(report, calendar));
         }
 
@@ -99,8 +99,8 @@ namespace Lighthouse.Backend.Modules.Reports.Application
 
             await writer.Save();
 
-            logger.LogInformation("Report {ReportId} of {OwnerKind} {OwnerId} with template {TemplateKey} was deleted",
-                removed.Id, owner.Kind, owner.Id, removed.TemplateKey);
+            logger.LogInformation("Report {ReportId} of level {OwnerLevel} unit {OwnerId} with template {TemplateKey} was deleted",
+                removed.Id, owner.Level, owner.Id, removed.TemplateKey);
             return ReportOutcomeStatus.Done;
         }
 
@@ -109,16 +109,16 @@ namespace Lighthouse.Backend.Modules.Reports.Application
         // An unknown template key is what the caller typed, so only a key this version offers is ever logged.
         private ReportOutcome<ReportRead> Refuse(ReportOwner owner, string? templateKey, string reason)
         {
-            logger.LogInformation("Report creation refused with {Reason} for {OwnerKind} {OwnerId} with template {TemplateKey}",
-                reason, owner.Kind, owner.Id, templateKey);
+            logger.LogInformation("Report creation refused with {Reason} for level {OwnerLevel} unit {OwnerId} with template {TemplateKey}",
+                reason, owner.Level, owner.Id, templateKey);
             return ReportOutcome<ReportRead>.Refused(reason);
         }
 
         private ReportOutcome<ReportRead> RefuseEdit(Report report, string reason)
         {
             var owner = report.OwnedBy();
-            logger.LogInformation("Edit of report {ReportId} of {OwnerKind} {OwnerId} refused with {Reason}",
-                report.Id, owner.Kind, owner.Id, reason);
+            logger.LogInformation("Edit of report {ReportId} of level {OwnerLevel} unit {OwnerId} refused with {Reason}",
+                report.Id, owner.Level, owner.Id, reason);
             return ReportOutcome<ReportRead>.Refused(reason);
         }
 
@@ -140,13 +140,13 @@ namespace Lighthouse.Backend.Modules.Reports.Application
 
             if (elapsedMs > SlowCreationMilliseconds)
             {
-                logger.LogWarning("report-creation-slow: report {ReportId} of {OwnerKind} {OwnerId} with template {TemplateKey}, Then {ThenLengthDays} days and Now {NowLengthDays} days, took {ElapsedMs} ms to create",
-                    report.Id, owner.Kind, owner.Id, report.TemplateKey, thenLengthDays, nowLengthDays, elapsedMs);
+                logger.LogWarning("report-creation-slow: report {ReportId} of level {OwnerLevel} unit {OwnerId} with template {TemplateKey}, Then {ThenLengthDays} days and Now {NowLengthDays} days, took {ElapsedMs} ms to create",
+                    report.Id, owner.Level, owner.Id, report.TemplateKey, thenLengthDays, nowLengthDays, elapsedMs);
                 return;
             }
 
-            logger.LogInformation("Report {ReportId} of {OwnerKind} {OwnerId} with template {TemplateKey}, Then {ThenLengthDays} days and Now {NowLengthDays} days, was created in {ElapsedMs} ms",
-                report.Id, owner.Kind, owner.Id, report.TemplateKey, thenLengthDays, nowLengthDays, elapsedMs);
+            logger.LogInformation("Report {ReportId} of level {OwnerLevel} unit {OwnerId} with template {TemplateKey}, Then {ThenLengthDays} days and Now {NowLengthDays} days, was created in {ElapsedMs} ms",
+                report.Id, owner.Level, owner.Id, report.TemplateKey, thenLengthDays, nowLengthDays, elapsedMs);
         }
     }
 }

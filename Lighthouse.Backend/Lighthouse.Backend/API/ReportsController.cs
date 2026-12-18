@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.DTO.Reports;
 using Lighthouse.Backend.Models.Reports;
@@ -27,13 +28,15 @@ namespace Lighthouse.Backend.API
         private async Task<IReadOnlyCollection<ReportOwner>> ReadableOwners()
         {
             var everyOwner = owners.All();
-            var teamIds = everyOwner.Where(row => row.Owner.Kind == ReportOwnerKind.Team).Select(row => row.Owner.Id).ToArray();
-            var upperUnitIds = everyOwner.Where(row => row.Owner.Kind == ReportOwnerKind.Portfolio).Select(row => row.Owner.Id).ToArray();
+            var leafUnitIds = everyOwner.Where(row => !row.Owner.Unit.IsUpper).Select(row => row.Owner.Id).ToArray();
+            var upperUnitIds = everyOwner.Where(row => row.Owner.Unit.IsUpper).Select(row => row.Owner.Id).ToArray();
 
-            var readableTeamIds = await rbacAdministrationService.GetReadableTeamIdsAsync(User, teamIds, HttpContext.RequestAborted);
-            var readableUpperUnitIds = await rbacAdministrationService.GetReadableUpperUnitIdsAsync(User, upperUnitIds, HttpContext.RequestAborted);
+            var readableLeafUnitIds = (await rbacAdministrationService.GetReadableTeamIdsAsync(User, leafUnitIds, HttpContext.RequestAborted)).ToHashSet();
+            var readableUpperUnitIds = (await rbacAdministrationService.GetReadableUpperUnitIdsAsync(User, upperUnitIds, HttpContext.RequestAborted)).ToHashSet();
 
-            return [.. readableTeamIds.Select(ReportOwner.Team), .. readableUpperUnitIds.Select(ReportOwner.UpperUnit)];
+            return [.. everyOwner
+                .Select(row => row.Owner)
+                .Where(owner => owner.Unit.IsUpper ? readableUpperUnitIds.Contains(owner.Id) : readableLeafUnitIds.Contains(owner.Id))];
         }
 
         [CheckedInHandler("Write access is checked for each Team or Portfolio named, and one the caller may not change is refused.")]
@@ -80,22 +83,37 @@ namespace Lighthouse.Backend.API
 
         /// <summary>
         /// The owners asked for, each once at the place it was first named, so the ceiling counts distinct owners;
-        /// null when one lacks its id or names a kind that is neither Team nor Portfolio.
+        /// null when one lacks its id, or names neither its level nor a kind that is Team or Portfolio.
         /// </summary>
-        private static List<ReportOwner>? OwnersOf(NewReportsForOwnersRequest request)
+        private List<ReportOwner>? OwnersOf(NewReportsForOwnersRequest request)
         {
             var asked = new List<ReportOwner>();
             foreach (var owner in request.Owners ?? [])
             {
-                if (owner is not { OwnerKind: ReportOwnerKind kind, OwnerId: int id } || !Enum.IsDefined(kind))
+                if (OwnerNamedBy(owner) is not { } named)
                 {
                     return null;
                 }
 
-                asked.Add(new ReportOwner(kind, id));
+                asked.Add(named);
             }
 
             return [.. asked.Distinct()];
+        }
+
+        // An older client names the owner by its kind alone: Team is the leaf unit, Portfolio the upper unit with that number.
+        private ReportOwner? OwnerNamedBy(ReportOwnerRequest owner)
+        {
+#pragma warning disable CS0618 // Older clients still name the owner by its kind, so the request still reads it.
+            return owner switch
+            {
+                { OwnerId: not int } => null,
+                { OwnerLevel: int level, OwnerId: int id } => new ReportOwner(new UnitId(LevelId.FromNumber(level), id)),
+                { OwnerKind: ReportOwnerKind.Team, OwnerId: int id } => new ReportOwner(UnitId.ForTeam(id)),
+                { OwnerKind: ReportOwnerKind.Portfolio, OwnerId: int id } => owners.UpperUnitNumbered(id),
+                _ => null,
+            };
+#pragma warning restore CS0618
         }
     }
 }
