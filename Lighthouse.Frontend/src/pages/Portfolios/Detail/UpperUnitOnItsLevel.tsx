@@ -18,6 +18,7 @@ import QuickSettingsBar from "../../../components/Common/QuickSettingsBar/QuickS
 import RefreshStatusIcon from "../../../components/Common/RefreshStatusIcon/RefreshStatusIcon";
 import SnackbarErrorHandler from "../../../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
 import { useRefreshFeatureList } from "../../../hooks/useFeatureList";
+import { useLevelItemWords } from "../../../hooks/useLevelItemWords";
 import { useLevelWords } from "../../../hooks/useLevelWords";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { useRbac } from "../../../hooks/useRbac";
@@ -140,7 +141,7 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 
 	const { getTerm } = useTerminology();
 	const { unitSingular } = useLevelWords()(unitLevel);
-	const featuresTerm = getTerm(TERMINOLOGY_KEYS.FEATURES);
+	const featuresTerm = useLevelItemWords()(unitLevel).itemPlural;
 	const deliveriesTerm = getTerm(TERMINOLOGY_KEYS.DELIVERIES);
 	const { canUpdatePortfolioData, maxPortfoliosWithoutPremium } =
 		useLicenseRestrictions();

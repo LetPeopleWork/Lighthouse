@@ -14,11 +14,15 @@ import FeatureProgressIndicator from "../../../components/Common/FeatureListData
 import { useFeatureChildItems } from "../../../components/Common/FeatureListDataGrid/useFeatureChildItems";
 import WorkItemsDialog from "../../../components/Common/WorkItemsDialog/WorkItemsDialog";
 import { useFeatureList } from "../../../hooks/useFeatureList";
+import { useLevelItemWords } from "../../../hooks/useLevelItemWords";
 import { useLevels } from "../../../hooks/useLevels";
 import type { IFeature } from "../../../models/Feature";
 import type { IUpperUnit } from "../../../models/Portfolio/Portfolio";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import { useTerminology } from "../../../services/TerminologyContext";
+import {
+	TerminologyOverride,
+	useTerminology,
+} from "../../../services/TerminologyContext";
 import { getWorkItemName } from "../../../utils/featureName";
 import { fireAndForget } from "../../../utils/fireAndForget";
 import ItemsHeldElsewhereNote from "./ItemsHeldElsewhereNote";
@@ -47,8 +51,14 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 
 	const { getTerm } = useTerminology();
 	const workItemsTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
-	const featureTerm = getTerm(TERMINOLOGY_KEYS.FEATURE);
-	const featuresTerm = getTerm(TERMINOLOGY_KEYS.FEATURES);
+	const itemWords = useLevelItemWords()(unitLevel);
+	const featureTerm = itemWords.itemSingular;
+	const featuresTerm = itemWords.itemPlural;
+	// Only the plural: the grid prints it in its search box, while the sentences of a row's warnings keep the tenant's own Feature term.
+	const itemTerms = useMemo(
+		() => ({ [TERMINOLOGY_KEYS.FEATURES]: featuresTerm }),
+		[featuresTerm],
+	);
 	const upperUnitTerm = getTerm(TERMINOLOGY_KEYS.PORTFOLIO);
 	const levels = useLevels();
 	const noteWords = noteWordsOf(levels.answer, unitLevel, {
@@ -109,7 +119,7 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 	);
 
 	return (
-		<>
+		<TerminologyOverride terms={itemTerms}>
 			<ItemsHeldElsewhereNote
 				words={noteWords}
 				items={featureList.data?.heldElsewhere}
@@ -157,7 +167,7 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 					onClose={handleCloseWorkItemsDialog}
 				/>
 			)}
-		</>
+		</TerminologyOverride>
 	);
 };
 
