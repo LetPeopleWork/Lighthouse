@@ -54,10 +54,12 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 	const itemWords = useLevelItemWords()(unitLevel);
 	const featureTerm = itemWords.itemSingular;
 	const featuresTerm = itemWords.itemPlural;
-	// Only the plural: the grid prints it in its search box, while the sentences of a row's warnings keep the tenant's own Feature term.
 	const itemTerms = useMemo(
-		() => ({ [TERMINOLOGY_KEYS.FEATURES]: featuresTerm }),
-		[featuresTerm],
+		() => ({
+			[TERMINOLOGY_KEYS.FEATURE]: featureTerm,
+			[TERMINOLOGY_KEYS.FEATURES]: featuresTerm,
+		}),
+		[featureTerm, featuresTerm],
 	);
 	const upperUnitTerm = getTerm(TERMINOLOGY_KEYS.PORTFOLIO);
 	const levels = useLevels();
