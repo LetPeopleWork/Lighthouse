@@ -49,7 +49,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
             var report = TheReport(lightspeed, reportId);
             var metricsTab = TheMetricsTabCycleTime(lightspeed, ThenStartsOn, TheDayBeforeTheEngagement);
 
-            Assert.That(ThenValueIn(report, CycleTime, P85), Is.EqualTo(Shown(metricsTab.Percentile85, metricsTab.FinishedItems)));
+            Assert.That(ThenValueIn(report, CycleTime, P85), Is.EqualTo(Shown(metricsTab.Percentile, metricsTab.FinishedItems)));
         }
 
         [Test]

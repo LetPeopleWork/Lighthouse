@@ -1,4 +1,6 @@
-namespace Lighthouse.Backend.Tests.API.Integration.Reports
+using Lighthouse.Backend.Models.Reports;
+
+namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
 {
     /// <summary>
     /// The {Cycle Time} panel adds the 95th percentile, the one forecasts at the highest certainty lean on. Then
@@ -11,16 +13,13 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
     /// 2026 (5 Jul - 2 Oct). Twenty Work Items finished in May belong to Then alone, twenty finished in August to
     /// Now alone. A percentile is the Metrics tab's: the item at position floor(p% of the count), counted from 1
     /// in ascending order, so the 95th of twenty is the 19th.
-    ///
-    /// Driving ports: POST/GET /teams/{id}/reports, and the Metrics tab's cycleTimePercentiles and cycleTimeData
-    /// for the parity check.
     /// </summary>
     [TestFixture]
-    [Category("acceptance")]
-    [Category("epic-5878-baseline")]
-    [Category("slice-05b")]
-    public class Slice05bCycleTime95thScenarios : ReportsAcceptanceTest
+    public class CycleTime95thScenarios : ThenAndNowReportsAtThePortTest
     {
+        private const string P95 = "p95";
+        private const string NoFinishedItems = "no-finished-items";
+
         private static readonly DateOnly ThenStarts = new(2026, 5, 3);
 
         private static readonly DateOnly ThenEnds = new(2026, 7, 31);
@@ -38,7 +37,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
 
             var reportId = await GivenTheAdminCreated(lightspeed, NinetyDaysToTheEndOfJuly());
 
-            var report = await TheReport(lightspeed, reportId);
+            var report = TheReport(lightspeed, reportId);
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(ThenValueIn(report, CycleTime, P95), Is.EqualTo(Shown(34, 20)));
@@ -55,12 +54,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             var lightspeed = GivenLightspeedFinishedSlowerInMayThanInAugust();
             var reportId = await GivenTheAdminCreated(lightspeed, NinetyDaysToTheEndOfJuly());
 
-            var report = await TheReport(lightspeed, reportId);
-            var percentiles = await TheMetricsTabCycleTimePercentiles(lightspeed, ThenStarts, ThenEnds);
-            var finished = await TheMetricsTabFinishedItems(lightspeed, ThenStarts, ThenEnds);
+            var report = TheReport(lightspeed, reportId);
+            var metricsTab = TheMetricsTabCycleTime(lightspeed, ThenStarts, ThenEnds, percentile: 95);
 
-            var metricsTab95th = percentiles.EnumerateArray().Single(entry => entry.GetProperty("percentile").GetInt32() == 95).GetProperty("value").GetDouble();
-            Assert.That(ThenValueIn(report, CycleTime, P95), Is.EqualTo(Shown(metricsTab95th, finished.GetArrayLength())));
+            Assert.That(ThenValueIn(report, CycleTime, P95), Is.EqualTo(Shown(metricsTab.Percentile, metricsTab.FinishedItems)));
         }
 
         // Reports created before the 95th was captured froze the 85th, 70th and 50th only. Nothing is added to them on
@@ -72,10 +69,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             var reportId = await GivenTheAdminCreated(lightspeed, NinetyDaysToTheEndOfJuly());
             TheStoredPayloadIsReshaped(reportId, payload => WithoutTheCaptureOf(payload, CycleTime, P95));
 
-            var report = await TheReport(lightspeed, reportId);
+            var report = TheReport(lightspeed, reportId);
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(ThenValueIn(report, CycleTime, P95), Is.EqualTo(CapturedValue.Missing), "never captured is neither a value nor a dash");
+                Assert.That(ThenValueIn(report, CycleTime, P95), Is.Null, "never captured is neither a value nor a dash");
                 Assert.That(ThenValueIn(report, CycleTime, P85), Is.EqualTo(Shown(24, 20)));
                 Assert.That(ThenValueIn(report, CycleTime, P70), Is.EqualTo(Shown(16, 20)));
                 Assert.That(ThenValueIn(report, CycleTime, P50), Is.EqualTo(Shown(11, 20)));
@@ -96,10 +93,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
                 WithoutTheCaptureOf(payload, CycleTime, P50);
             });
 
-            var report = await TheReport(lightspeed, reportId);
+            var report = TheReport(lightspeed, reportId);
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(ThenValueIn(report, CycleTime, P95), Is.EqualTo(CapturedValue.Missing), "never captured is neither a value nor a dash");
+                Assert.That(ThenValueIn(report, CycleTime, P95), Is.Null, "never captured is neither a value nor a dash");
                 Assert.That(ThenValueIn(report, CycleTime, P85), Is.EqualTo(Shown(24, 20)));
                 Assert.That(NowValueIn(report, CycleTime, P95), Is.EqualTo(Shown(19, 20)));
                 Assert.That(NowValueIn(report, CycleTime, P50), Is.EqualTo(Shown(8, 20)));
@@ -113,9 +110,9 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             var pulsar = ATeam("Team Pulsar");
             TheTeamFinished(pulsar, new Finished(new DateOnly(2026, 8, 20), 12));
 
-            var reportId = await GivenTheAdminCreated(pulsar, new NewReport());
+            var reportId = await GivenTheAdminCreated(pulsar, AReport());
 
-            var report = await TheReport(pulsar, reportId);
+            var report = TheReport(pulsar, reportId);
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(ThenValueIn(report, CycleTime, P95), Is.EqualTo(Shown(12, 1)));
@@ -128,27 +125,22 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
         {
             var nova = ATeam("Team Nova");
 
-            var reportId = await GivenTheAdminCreated(nova, new NewReport());
+            var reportId = await GivenTheAdminCreated(nova, AReport());
 
-            var report = await TheReport(nova, reportId);
+            var report = TheReport(nova, reportId);
             using (Assert.EnterMultipleScope())
             {
-                ThenItIsADashFor(ThenValueIn(report, CycleTime, P95), Reason.NoFinishedItems);
-                ThenItIsADashFor(NowValueIn(report, CycleTime, P95), Reason.NoFinishedItems);
+                Assert.That(ThenValueIn(report, CycleTime, P95), Is.EqualTo(Dash(NoFinishedItems)));
+                Assert.That(NowValueIn(report, CycleTime, P95), Is.EqualTo(Dash(NoFinishedItems)));
             }
         }
 
         // --- Steps ---
 
-        private static NewReport NinetyDaysToTheEndOfJuly() => new()
-        {
-            ThenEnd = ThenEnds,
-            ThenLengthDays = 90,
-            NowLengthDays = 90,
-        };
+        private static NewReport NinetyDaysToTheEndOfJuly() => AReport(thenEnd: ThenEnds, thenLengthDays: 90, nowLengthDays: 90);
 
         /// <summary>Twenty Work Items finished one a day from 10 May, and twenty quicker ones one a day from 3 Aug 2026.</summary>
-        private OwnerUnderTest GivenLightspeedFinishedSlowerInMayThanInAugust()
+        private ReportOwner GivenLightspeedFinishedSlowerInMayThanInAugust()
         {
             var lightspeed = ATeam(Lightspeed);
             var firstInMay = new DateOnly(2026, 5, 10);

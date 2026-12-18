@@ -289,8 +289,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
             portfolios.Save().GetAwaiter().GetResult();
         }
 
-        /// <summary>The Metrics tab's own view of the Team for the same inclusive days, read from the service it calls.</summary>
-        protected (double Percentile85, int FinishedItems) TheMetricsTabCycleTime(ReportOwner team, DateOnly start, DateOnly end)
+        /// <summary>The Metrics tab's own view of the Team for the same inclusive days, read from the service it calls: one Cycle Time percentile and the finished Work Items it rests on.</summary>
+        protected (double Percentile, int FinishedItems) TheMetricsTabCycleTime(ReportOwner team, DateOnly start, DateOnly end, int percentile = 85)
         {
             using var scope = harness.NewScope();
             var owner = TheTeam(scope, team);
@@ -298,8 +298,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
             var from = start.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
             var to = end.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
 
-            var percentile85 = metrics.GetCycleTimePercentilesForTeam(owner, from, to).Single(entry => entry.Percentile == 85).Value;
-            return (percentile85, metrics.GetCycleTimeDataForTeam(owner, from, to).Count);
+            var shown = metrics.GetCycleTimePercentilesForTeam(owner, from, to).Single(entry => entry.Percentile == percentile).Value;
+            return (shown, metrics.GetCycleTimeDataForTeam(owner, from, to).Count);
         }
 
         /// <summary>The Metrics tab's total age of the Team's work in progress on a day, read from the service it calls with the day the route binds.</summary>
