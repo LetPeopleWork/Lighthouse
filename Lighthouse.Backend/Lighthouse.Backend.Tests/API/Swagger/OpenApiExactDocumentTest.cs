@@ -40,7 +40,7 @@ namespace Lighthouse.Backend.Tests.API.Swagger
                 "isUsingDefaultFeatureSize", "lastUpdated", "moveBlockReason", "name", "namedCycleTimes", "owningTeam",
                 "parentWorkItemReference", "position", "projects", "referenceId", "remainingWork", "size", "startForecast",
                 "startedDate", "state", "stateCategory", "teamForecasts", "teamsWithoutForecast", "totalWork", "type", "url",
-                "workItemAge", "outlookReasons", "progressDone", "progressTotal"
+                "workItemAge", "outlookReasons", "progressDone", "progressTotal", "unitsBelow"
             ];
 
             var actual = fixture.RequiredPropertiesOf(nameof(FeatureDto));

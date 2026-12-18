@@ -45,7 +45,8 @@ namespace Lighthouse.Backend.Services.Implementation
 
             var withoutParent = upperUnitId is { } unitId ? await ItemsWithoutParent(unitId, readable, cancellationToken) : null;
 
-            return new FeatureListRead(readable, readableUpperUnitIds, positions, verdicts, dependencies, parents, leafUnitsAtWork, heldElsewhere, withoutParent);
+            return new FeatureListRead(readable, readableUpperUnitIds, positions, verdicts, dependencies, parents, leafUnitsAtWork, heldElsewhere, withoutParent,
+                unitIds => ReadableUpperUnitIds(user, unitIds, cancellationToken));
         }
 
         /// <summary>How many of the items have no parent held on the next level up, or nothing when the unit has no level above or is not held.</summary>

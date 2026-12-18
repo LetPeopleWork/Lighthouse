@@ -41,21 +41,22 @@ namespace Lighthouse.Backend.API
 
             // An item above the Teams holds no work of a Team: its date, progress and size come from the items below it.
             var upperFacts = await UpperItemFacts.OfTheUpperItemsAmong(read.Features, upperItemOutlooks, structureQuery, CancellationToken.None);
+            var readableUnitsBelow = read.ReadableAmong is null ? null : await read.ReadableAmong(UpperItemFacts.UnitIdsBelowIn(upperFacts.Values));
             var leafUnitIds = Feature.LeafUnitIdsOf(read.Features)
                 .Concat(upperFacts.Values.SelectMany(facts => ItemOutlook.LeafUnitsWithoutForecastIn(facts.Outlook)))
                 .Distinct()
                 .ToList();
             var unitNames = unitReader.NamesOf(leafUnitIds);
 
-            return [.. read.Features.Select(feature => ARow(feature, forecasts[feature.Id], blackoutPeriods, unitNames, read, upperFacts.GetValueOrDefault(feature.Id)))];
+            return [.. read.Features.Select(feature => ARow(feature, forecasts[feature.Id], blackoutPeriods, unitNames, read, upperFacts.GetValueOrDefault(feature.Id), readableUnitsBelow))];
         }
 
-        private FeatureListRowDto ARow(Feature feature, ItemForecast forecast, IReadOnlyList<BlackoutPeriod> blackoutPeriods, UnitNames unitNames, FeatureListRead read, UpperItemFacts? upperItem)
+        private FeatureListRowDto ARow(Feature feature, ItemForecast forecast, IReadOnlyList<BlackoutPeriod> blackoutPeriods, UnitNames unitNames, FeatureListRead read, UpperItemFacts? upperItem, ISet<int>? readableUnitsBelow)
         {
             var isBlocked = feature.UpperUnits.Any(upperUnit => blockedItemService.IsBlocked(feature, upperUnit));
             var verdict = read.Verdicts[feature.Id];
 
-            var row = new FeatureListRowDto(feature, forecast, clock, blackoutPeriods, isBlocked, unitNames, read.ReadableUpperUnitIds, upperItem)
+            var row = new FeatureListRowDto(feature, forecast, clock, blackoutPeriods, isBlocked, unitNames, read.ReadableUpperUnitIds, upperItem, readableUnitsBelow)
             {
                 // Null only if the Feature was deleted between the row read and the position read.
                 Position = read.Positions.TryGetValue(feature.Id, out var position) ? position : null,

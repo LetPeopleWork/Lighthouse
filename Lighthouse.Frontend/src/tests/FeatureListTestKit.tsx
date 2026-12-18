@@ -172,6 +172,28 @@ const theTermsAnswer = (terms: Record<string, string>) =>
 		value,
 	}));
 
+/** The levels of a fresh install, with the items of level 2 named in the tenant's words. */
+const theLevelsSpeaking = (itemSingular: string, itemPlural: string) => [
+	{
+		level: 1,
+		ordinal: 1,
+		unitSingular: "Team",
+		unitPlural: "Teams",
+		itemSingular: "Work Item",
+		itemPlural: "Work Items",
+		unitCount: 0,
+	},
+	{
+		level: 2,
+		ordinal: 2,
+		unitSingular: "Portfolio",
+		unitPlural: "Portfolios",
+		itemSingular,
+		itemPlural,
+		unitCount: 0,
+	},
+];
+
 export interface RenderedFeatureList extends Omit<RenderResult, "rerender"> {
 	rerender: (next: ReactElement) => void;
 	queryClient: QueryClient;
@@ -187,10 +209,13 @@ export const renderAFeatureList = async (
 		featureService,
 		teamMetricsService = aTeamMetricsService(),
 		terms = DefaultTerms,
+		levels = theLevelsSpeaking(terms.feature, terms.features),
 	}: {
 		featureService: IFeatureService;
 		teamMetricsService?: ITeamMetricsService;
 		terms?: Record<string, string>;
+		/** The levels the instance answers with; a fresh install's two when left out. */
+		levels?: ReturnType<typeof theLevelsSpeaking>;
 	},
 ): Promise<RenderedFeatureList> => {
 	const queryClient = new QueryClient({
@@ -202,6 +227,9 @@ export const renderAFeatureList = async (
 		terminologyService: {
 			...createMockTerminologyService(),
 			getAllTerminology: vi.fn().mockResolvedValue(theTermsAnswer(terms)),
+		},
+		levelService: {
+			getLevels: vi.fn().mockResolvedValue(levels),
 		},
 	});
 	const wrap = (element: ReactElement) => (

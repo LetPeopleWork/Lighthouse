@@ -10,5 +10,6 @@ namespace Lighthouse.Backend.API
         UnitNames UnitNames,
         HashSet<int> ReadableUpperUnitIds,
         IReadOnlyDictionary<int, int> Positions,
-        DependenciesAsRead Dependencies);
+        DependenciesAsRead Dependencies,
+        HashSet<int>? ReadableUnitsBelowIds = null);
 }

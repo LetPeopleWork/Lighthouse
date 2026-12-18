@@ -1,0 +1,19 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": ["Lighthouse.Backend.Tests.csproj"],
+    "mutate": [
+      "**/API/DTO/FeatureDto.cs",
+      "**/API/DTO/UpperItemFacts.cs",
+      "**/Modules/TrackerIntegration/Adapters/Connectors/AzureDevOps/WorkItemExtensions.cs"
+    ],
+    "thresholds": { "high": 80, "low": 70, "break": 0 },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "FullyQualifiedName~.FeatureDtoTest|FullyQualifiedName~.UpperItemRowTest|FullyQualifiedName~.AzureDevOpsParentFieldReadTest",
+    "reporters": ["progress", "json", "cleartext"],
+    "concurrency": 3,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

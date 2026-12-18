@@ -5,7 +5,7 @@ import type { Team } from "../../../models/Team/Team";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
-import TeamFeaturesView from "./TeamFeaturesView";
+import LeafUnitFeaturesView from "./LeafUnitFeaturesView";
 
 // Mock the useTerminology hook
 vi.mock("../../../services/TerminologyContext", () => ({
@@ -22,14 +22,16 @@ vi.mock("../../../services/TerminologyContext", () => ({
 	}),
 }));
 
-// Mock TeamFeatureList component
-vi.mock("./TeamFeatureList", () => ({
-	default: ({ team }: { team: Team }) => (
-		<div data-testid="team-feature-list">TeamFeatureList for {team.name}</div>
+// Mock LeafUnitFeatureList component
+vi.mock("./LeafUnitFeatureList", () => ({
+	default: ({ leafUnit }: { leafUnit: Team }) => (
+		<div data-testid="leaf-unit-feature-list">
+			LeafUnitFeatureList for {leafUnit.name}
+		</div>
 	),
 }));
 
-describe("TeamFeaturesView component", () => {
+describe("LeafUnitFeaturesView component", () => {
 	const mockTeam: Team = {
 		id: 1,
 		name: "Test Team",
@@ -63,18 +65,18 @@ describe("TeamFeaturesView component", () => {
 		);
 	};
 
-	it("should render TeamFeatureList component", () => {
-		renderWithProviders(<TeamFeaturesView team={mockTeam} />);
+	it("should render LeafUnitFeatureList component", () => {
+		renderWithProviders(<LeafUnitFeaturesView leafUnit={mockTeam} />);
 
-		expect(screen.getByTestId("team-feature-list")).toBeInTheDocument();
+		expect(screen.getByTestId("leaf-unit-feature-list")).toBeInTheDocument();
 		expect(
-			screen.getByText("TeamFeatureList for Test Team"),
+			screen.getByText("LeafUnitFeatureList for Test Team"),
 		).toBeInTheDocument();
 	});
 
-	it("should pass team prop to TeamFeatureList", () => {
-		renderWithProviders(<TeamFeaturesView team={mockTeam} />);
+	it("should pass the leaf unit to LeafUnitFeatureList", () => {
+		renderWithProviders(<LeafUnitFeaturesView leafUnit={mockTeam} />);
 
-		expect(screen.getByTestId("team-feature-list")).toBeInTheDocument();
+		expect(screen.getByTestId("leaf-unit-feature-list")).toBeInTheDocument();
 	});
 });

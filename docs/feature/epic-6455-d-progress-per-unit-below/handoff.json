@@ -1,0 +1,1786 @@
+{
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F233",
+"L5/F189"
+],
+"still_passes_if": "F239",
+"test": "shows Overall and a named link per unit below that the reader may open",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.unitsBelow.test.tsx"
+},
+"expected": "F237",
+"stimulus": "F236",
+"user_result": "F238"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F279"
+],
+"still_passes_if": "F284",
+"test": "shows only the unit, with the details icon, when it holds every item of the Initiative",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.unitsBelow.test.tsx"
+},
+"expected": "F282",
+"stimulus": "F240",
+"user_result": "F283"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F234"
+],
+"still_passes_if": "F247",
+"test": "shows Overall and one row per unit below, with the icon on Overall only, when several hold items",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.unitsBelow.test.tsx"
+},
+"expected": "F245",
+"stimulus": "F244",
+"user_result": "F246"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F231"
+],
+"still_passes_if": "F251",
+"test": "shows Overall alone with its icon when the reader may open none of the units below",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.unitsBelow.test.tsx"
+},
+"expected": "F249",
+"stimulus": "F248",
+"user_result": "F250"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F255",
+"test": "opens all the items of the Initiative from Overall, not only those one unit holds",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.unitsBelow.test.tsx"
+},
+"expected": "F253",
+"stimulus": "F252",
+"user_result": "F254"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F181"
+],
+"still_passes_if": "F259",
+"test": "A_unit_the_reader_may_not_open_gets_no_row_and_no_name_while_its_items_still_count_for_the_whole_item",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListRowsUnitsBelowTest.cs"
+},
+"expected": "F257",
+"stimulus": "F256",
+"user_result": "F258"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F182"
+],
+"still_passes_if": "F263",
+"test": "An_item_whose_holders_are_all_closed_to_the_reader_lists_none_and_keeps_its_progress",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListRowsUnitsBelowTest.cs"
+},
+"expected": "F261",
+"stimulus": "F260",
+"user_result": "F262"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F183"
+],
+"still_passes_if": "F267",
+"test": "An_item_whose_holders_are_all_open_to_the_reader_lists_every_one_by_name",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListRowsUnitsBelowTest.cs"
+},
+"expected": "F265",
+"stimulus": "F264",
+"user_result": "F266"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2",
+"L2/F174",
+"L2/F175",
+"L2/F176"
+],
+"still_passes_if": "F271",
+"test": "Each_unit_holding_items_directly_below_an_item_counts_its_items_and_how_many_are_done_whatever_lies_deeper",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/UpperItemOutlooksUnitsBelowTest.cs"
+},
+"expected": "F269",
+"stimulus": "F268",
+"user_result": "F270"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F275",
+"test": "An_item_with_no_item_below_it_has_no_holders",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/UpperItemOutlooksUnitsBelowTest.cs"
+},
+"expected": "F273",
+"stimulus": "F272",
+"user_result": "F274"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F181"
+],
+"still_passes_if": "F288",
+"test": "The_other_reads_of_an_item_also_leave_out_a_unit_the_reader_may_not_open_and_keep_its_items_in_the_progress",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListRowsUnitsBelowTest.cs"
+},
+"expected": "F286",
+"stimulus": "F285",
+"user_result": "F287"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F280"
+],
+"still_passes_if": "F292",
+"test": "shows Overall alone when the only unit below holds no work",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.unitsBelow.test.tsx"
+},
+"expected": "F290",
+"stimulus": "F289",
+"user_result": "F291"
+}
+],
+"S2": [
+{
+"covers": [
+"P2",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F100"
+],
+"still_passes_if": "F204",
+"test": "speaks the items word of a level 3 unit in its tab, search box, name column and refresh button",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.itemsWord.test.tsx"
+},
+"expected": "F202",
+"stimulus": "F201",
+"user_result": "F203"
+},
+{
+"covers": [
+"P2",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F101"
+],
+"still_passes_if": "F208",
+"test": "speaks the items word of a unit on a higher level the same way",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.itemsWord.test.tsx"
+},
+"expected": "F206",
+"stimulus": "F205",
+"user_result": "F207"
+},
+{
+"covers": [
+"P2",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F102"
+],
+"still_passes_if": "F212",
+"test": "keeps the Feature words while the levels are not yet read",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.itemsWord.test.tsx"
+},
+"expected": "F210",
+"stimulus": "F209",
+"user_result": "F211"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F216",
+"test": "keeps the Feature words when the levels could not be read",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.itemsWord.test.tsx"
+},
+"expected": "F214",
+"stimulus": "F213",
+"user_result": "F215"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F100",
+"L1/F101"
+],
+"still_passes_if": "F296",
+"test": "says the items word of a level %i unit in the warnings of its rows",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.itemsWord.test.tsx"
+},
+"expected": "F294",
+"stimulus": "F293",
+"user_result": "F295"
+}
+],
+"S3": [
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F305",
+"test": "A_Change_names_the_Initiative_unit_that_holds_its_Epics_with_how_many_are_done",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs"
+},
+"expected": "F303",
+"stimulus": "F302",
+"user_result": "F304"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F309",
+"test": "A_Capability_names_the_Program_unit_that_holds_its_Changes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs"
+},
+"expected": "F307",
+"stimulus": "F306",
+"user_result": "F308"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F313",
+"test": "A_unit_the_reader_may_not_open_is_not_named_on_the_Change_while_its_Epics_still_count_in_the_whole",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs"
+},
+"expected": "F311",
+"stimulus": "F310",
+"user_result": "F312"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F317",
+"test": "The_details_of_a_Change_list_the_Epics_below_it",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs"
+},
+"expected": "F315",
+"stimulus": "F314",
+"user_result": "F316"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F321",
+"test": "The_details_of_an_Epic_list_the_Work_Items_below_it_as_before",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs"
+},
+"expected": "F319",
+"stimulus": "F318",
+"user_result": "F320"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F325",
+"test": "The_details_of_a_Change_with_nothing_below_it_list_no_children",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs"
+},
+"expected": "F323",
+"stimulus": "F322",
+"user_result": "F324"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F329",
+"test": "A_Feature_whose_parent_link_was_added_from_its_parents_side_is_read_again_and_gets_its_parent",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs"
+},
+"expected": "F327",
+"stimulus": "F326",
+"user_result": "F328"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F333",
+"test": "A_Feature_that_did_not_change_at_all_is_not_read_again",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs"
+},
+"expected": "F331",
+"stimulus": "F330",
+"user_result": "F332"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F337",
+"test": "A_Feature_whose_parent_was_added_from_its_parents_side_is_not_read_again_on_the_update_after",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs"
+},
+"expected": "F335",
+"stimulus": "F334",
+"user_result": "F336"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F341",
+"test": "The_parent_the_sweep_names_for_a_Feature_is_the_parent_the_update_stores_for_it",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs"
+},
+"expected": "F339",
+"stimulus": "F338",
+"user_result": "F340"
+}
+]
+},
+"counters": {
+"B": 2,
+"C": 2,
+"D": 10,
+"E": 5,
+"F": 341,
+"K": 4,
+"L": 5,
+"P": 5,
+"S": 3,
+"Y": 4
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"boundaries": {
+"dependency_direction": "F45",
+"driven_ports": [
+"F43",
+"F44"
+],
+"driving_port": "F42"
+},
+"constraints": [
+{
+"id": "K1",
+"text": "F39"
+},
+{
+"id": "K2",
+"text": "F40"
+},
+{
+"id": "K3",
+"text": "F41"
+},
+{
+"id": "K4",
+"text": "F14"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"text": "F29"
+},
+{
+"id": "D2",
+"text": "F217"
+},
+{
+"id": "D3",
+"text": "F31"
+},
+{
+"id": "D4",
+"text": "F32"
+},
+{
+"id": "D5",
+"text": "F33"
+},
+{
+"id": "D6",
+"text": "F34"
+},
+{
+"id": "D7",
+"text": "F35"
+},
+{
+"id": "D8",
+"text": "F218"
+},
+{
+"id": "D9",
+"text": "F37"
+},
+{
+"id": "D10",
+"text": "F219"
+}
+],
+"risks": [
+{
+"allowed": "F51",
+"forbidden": "F52",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "FeatureListRowDto",
+"preserved": "F50",
+"residue": "F53",
+"source": "F49"
+},
+{
+"allowed": "F56",
+"forbidden": "F57",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "UpperItemOutlooks",
+"preserved": "F55",
+"residue": "F58",
+"source": "F54"
+},
+{
+"allowed": "F61",
+"forbidden": "F62",
+"id": "Y3",
+"kind": "Bypass",
+"owner": "Feature",
+"preserved": "F60",
+"residue": "F63",
+"source": "F59"
+},
+{
+"allowed": "F66",
+"forbidden": "F67",
+"id": "Y4",
+"kind": "SinglePointOfFailure",
+"owner": "UpperUnitFeatureList",
+"preserved": "F65",
+"residue": "F68",
+"source": "F64"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"owner": "UpperItemOutlooks",
+"state": "F46"
+},
+{
+"kind": "Excluded",
+"owner": "FeatureListRowDto",
+"state": "F47"
+},
+{
+"kind": "Unknown",
+"owner": "UpperItemOutlooks",
+"state": "F48"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.unitsBelow.test.tsx",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.test.tsx",
+"move": "F225",
+"preserved": "F128",
+"verification": [
+"pnpm --dir Lighthouse.Frontend exec vitest run src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.test.tsx src/pages/Units/Detail/UpperUnitFeatureList.test.tsx src/pages/Teams/Detail/TeamFeatureList.test.tsx"
+]
+},
+"public_oracle": {
+"expected": "F223",
+"falsifier": "F224",
+"promises": [
+"P1",
+"P3"
+],
+"stimulus": "F124"
+},
+"records": {
+"agreement": [
+{
+"contract": "unitsBelow in the item list JSON",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs:14",
+"party": "Producer",
+"reason": "F157"
+},
+{
+"contract": "unitsBelow in the item list JSON",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs:10",
+"party": "Producer",
+"reason": "F158"
+},
+{
+"contract": "unitsBelow in the item list JSON",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/models/Feature.ts:117",
+"party": "Consumer",
+"reason": "F159"
+},
+{
+"contract": "unitsBelow in the item list JSON",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.tsx:61",
+"party": "Consumer",
+"reason": "F160"
+},
+{
+"contract": "unitsBelow in the item list JSON",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeaturesControllerTest.cs:710",
+"party": "Consumer",
+"reason": "F161"
+}
+],
+"boundaries": {
+"dependency_direction": "F166",
+"driven_ports": [
+"F165"
+],
+"driving_port": "F164",
+"failures": [
+{
+"condition": "F167",
+"id": "B2",
+"observation": "F168",
+"outcome": "Retry"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F193",
+"bypass": "F195",
+"constructor": "FeatureListRowDto.UnitsBelow filter",
+"consumer": "FeatureProgressIndicator",
+"harm": "F192",
+"id": "C2",
+"owner": "FeatureListRowDto",
+"proposition": "F191",
+"public_observation": "F194"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F197",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F196"
+},
+{
+"axis": "Inhabitation",
+"basis": "F198",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F196"
+},
+{
+"axis": "PublicReachability",
+"basis": "F199",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F196"
+},
+{
+"axis": "Liveness",
+"basis": "F200",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F196"
+}
+],
+"constructors": [
+{
+"name": "ItemsHeldByUnit.Of",
+"signature": "ItemsHeldByUnit.Of(Unit unit, int total, int done)"
+},
+{
+"name": "Feature.getProgressHolders",
+"signature": "getProgressHolders(leafUnits: IEntityReference[]): ProgressHolder[]"
+}
+],
+"equality": [
+{
+"definition": "F171",
+"under": "unit holders"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "api-json-contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs:14",
+"reason": "F142"
+},
+{
+"decision": "Changed",
+"kind": "api-json-contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs:10",
+"reason": "F143"
+},
+{
+"decision": "Changed",
+"kind": "frontend-schema",
+"locator": "Lighthouse.Frontend/src/models/Feature.ts:117",
+"reason": "F144"
+},
+{
+"decision": "Changed",
+"kind": "frontend-component",
+"locator": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.tsx:61",
+"reason": "F145"
+},
+{
+"decision": "Migrated",
+"kind": "frontend-consumer",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryFeatureRow.tsx:1",
+"reason": "F146"
+},
+{
+"decision": "Migrated",
+"kind": "frontend-consumer",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamFeatureList.tsx:1",
+"reason": "F147"
+},
+{
+"decision": "Migrated",
+"kind": "frontend-consumer",
+"locator": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx:78",
+"reason": "F148"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test-support",
+"locator": "Lighthouse.Frontend/src/tests/FeatureListTestKit.tsx:55",
+"reason": "F149"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.itemsBelow.test.tsx:1",
+"reason": "F150"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "build-metadata",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Lighthouse.Backend.csproj:1",
+"reason": "F151"
+},
+{
+"decision": "Changed",
+"kind": "backend-contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ItemsHeldByUnit.cs:1",
+"reason": "F152"
+},
+{
+"decision": "Changed",
+"kind": "backend-contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/UpperItemOutlook.cs:10",
+"reason": "F153"
+},
+{
+"decision": "Changed",
+"kind": "backend-application",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:15",
+"reason": "F154"
+},
+{
+"decision": "Changed",
+"kind": "backend-dto",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UpperItemFacts.cs:12",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "backend-dto",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UnitBelowProgressDto.cs:1",
+"reason": "F156"
+},
+{
+"decision": "Migrated",
+"kind": "frontend-component",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitFeatureList.tsx:1",
+"reason": "F228"
+},
+{
+"decision": "Changed",
+"kind": "api-description",
+"locator": "Lighthouse.Backend/openapi/v1.json:1",
+"reason": "F229"
+}
+],
+"laws": [
+{
+"id": "L2",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "UpperItemOutlooks",
+"statement": "F276",
+"treatment": {
+"falsifier": "F277",
+"generator": {
+"depth_bound": "depth at most 3",
+"domain": "F173",
+"must_include": [
+"F174",
+"F175",
+"F176"
+],
+"seed_policy": "Seeded System.Random, seed printed on failure and replayable",
+"shrinking": "F177",
+"size_bound": "children at most 8, units at most 4, depth at most 3"
+},
+"independent_observation": "F178",
+"kind": "Broad"
+}
+},
+{
+"id": "L3",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "FeatureListRowDto",
+"statement": "F180",
+"treatment": {
+"cases": [
+"F181",
+"F182",
+"F183"
+],
+"kind": "Finite",
+"reason": "F184"
+}
+},
+{
+"id": "L5",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "Feature",
+"statement": "F278",
+"treatment": {
+"cases": [
+"F231",
+"F279",
+"F233",
+"F280",
+"F234",
+"F189"
+],
+"kind": "Finite",
+"reason": "F281"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F162"
+},
+{
+"analysis": "architectural_tests",
+"reason": "F163"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F170",
+"description": "F169",
+"result_type": "ProgressObservation(overall, holders[])"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.tsx:61",
+"reason": "F129",
+"symbol": "FeatureProgressIndicator"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/models/Feature.ts:164",
+"reason": "F130",
+"symbol": "Feature"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:13",
+"reason": "F131",
+"symbol": "UpperItemOutlooks"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/UpperItemOutlook.cs:10",
+"reason": "F132",
+"symbol": "UpperItemOutlook"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UpperItemFacts.cs:12",
+"reason": "F133",
+"symbol": "UpperItemFacts"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs:14",
+"reason": "F134",
+"symbol": "FeatureListRowDto"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/UpperItemOutlook.cs:10",
+"reason": "F135",
+"symbol": "ItemsHeldByUnit"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/EntityReferenceDto.cs:5",
+"reason": "F136",
+"symbol": "UnitBelowProgressDto"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/components/Common/ProgressIndicator/ProgressIndicator.tsx:1",
+"reason": "F137",
+"symbol": "ProgressIndicator"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/models/Units/unitAddress.ts:8",
+"reason": "F138",
+"symbol": "unitAddress"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ItemsHeldByUnit.cs:1",
+"reason": "F135",
+"symbol": "ItemsHeldByUnit"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UnitBelowProgressDto.cs:1",
+"reason": "F139",
+"symbol": "UnitBelowProgressDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs:10",
+"reason": "F140",
+"symbol": "FeatureDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx:36",
+"reason": "F141",
+"symbol": "UpperUnitFeatureList"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamFeatureList.tsx:1",
+"reason": "F141",
+"symbol": "TeamFeatureList"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryFeatureRow.tsx:199",
+"reason": "F141",
+"symbol": "featureColumns"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitFeatureList.tsx:1",
+"reason": "F226",
+"symbol": "LeafUnitFeatureList"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/openapi/v1.json:14161",
+"reason": "F227",
+"symbol": "FeatureDto"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListRowsUnitsBelowTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/UpperItemOutlooksUnitsBelowTest.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ItemsHeldByUnit.cs",
+"reason": "F114"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/UpperItemOutlook.cs",
+"reason": "F115"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs",
+"reason": "F116"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UpperItemFacts.cs",
+"reason": "F117"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UnitBelowProgressDto.cs",
+"reason": "F118"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs",
+"reason": "F119"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs",
+"reason": "F120"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/Feature.ts",
+"reason": "F121"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.tsx",
+"reason": "F122"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamFeatureList.tsx",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryFeatureRow.tsx",
+"reason": "F123"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitFeatureList.tsx",
+"reason": "F221"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/openapi/v1.json",
+"reason": "F222"
+}
+],
+"verification": [
+"pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Units/Detail/UpperUnitFeatureList.unitsBelow.test.tsx src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.test.tsx",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~UnitsBelowTest"
+]
+},
+"S2": {
+"oracle": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.itemsWord.test.tsx",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.settingsTab.test.tsx",
+"move": "F220",
+"preserved": "F76",
+"verification": [
+"pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail/UpperUnitDetail.settingsTab.test.tsx src/pages/Units/Detail/UnitDetail.anyLevel.test.tsx"
+]
+},
+"public_oracle": {
+"expected": "F73",
+"falsifier": "F74",
+"promises": [
+"P2",
+"P4"
+],
+"stimulus": "F72"
+},
+"records": {
+"boundaries": {
+"dependency_direction": "F93",
+"driven_ports": [
+"F92"
+],
+"driving_port": "F91",
+"failures": [
+{
+"condition": "F94",
+"id": "B1",
+"observation": "F95",
+"outcome": "Indeterminate"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F106",
+"bypass": "F108",
+"constructor": "useLevelItemWords",
+"consumer": "tab label, FeatureListDataGrid placeholder, name column",
+"harm": "F105",
+"id": "C1",
+"owner": "UpperUnitFeatureList",
+"proposition": "F104",
+"public_observation": "F107"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F110",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F109"
+},
+{
+"axis": "Inhabitation",
+"basis": "F111",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F109"
+},
+{
+"axis": "PublicReachability",
+"basis": "F112",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F109"
+},
+{
+"axis": "Liveness",
+"basis": "F113",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F109"
+}
+],
+"equality": [
+{
+"definition": "F98",
+"under": "items words"
+}
+],
+"impact": [
+{
+"decision": "Migrated",
+"kind": "frontend-component",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.tsx:78",
+"reason": "F82"
+},
+{
+"decision": "Changed",
+"kind": "frontend-component",
+"locator": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx:36",
+"reason": "F83"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.settingsTab.test.tsx:1",
+"reason": "F84"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.test.tsx:1",
+"reason": "F85"
+},
+{
+"decision": "Migrated",
+"kind": "frontend-component",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitOnItsLevel.tsx:1",
+"reason": "F86"
+},
+{
+"decision": "Changed",
+"kind": "frontend-component",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.tsx:1",
+"reason": "F87"
+}
+],
+"laws": [
+{
+"id": "L1",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "UpperUnitFeatureList",
+"statement": "F99",
+"treatment": {
+"cases": [
+"F100",
+"F101",
+"F102"
+],
+"kind": "Finite",
+"reason": "F103"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "agreement",
+"reason": "F88"
+},
+{
+"analysis": "contract_tests",
+"reason": "F89"
+},
+{
+"analysis": "architectural_tests",
+"reason": "F90"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F97",
+"description": "F96",
+"result_type": "strings"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/hooks/useLevelItemWords.ts:20",
+"reason": "F77",
+"symbol": "useLevelItemWords"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/services/TerminologyContext.tsx:120",
+"reason": "F78",
+"symbol": "TerminologyOverride"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx:36",
+"reason": "F79",
+"symbol": "UpperUnitFeatureList"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.tsx:78",
+"reason": "F80",
+"symbol": "UpperUnitOnItsLevel"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitOnItsLevel.tsx:1",
+"reason": "F81",
+"symbol": "UpperUnitOnItsLevel"
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitOnItsLevel.tsx",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.tsx",
+"reason": "F70"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx",
+"reason": "F71"
+}
+],
+"verification": [
+"pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail/UpperUnitDetail.itemsWord.test.tsx src/pages/Portfolios/Detail/UpperUnitDetail.settingsTab.test.tsx src/pages/Units/Detail/UpperUnitFeatureList.test.tsx"
+]
+},
+"S3": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs",
+"public_oracle": {
+"expected": "F300",
+"falsifier": "F301",
+"promises": [
+"P5"
+],
+"stimulus": "F299"
+},
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~UpperItemsReadTheirUnitsBelowTest"
+]
+}
+}
+},
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F20",
+"promises": [
+"P1"
+],
+"text": "F19"
+},
+{
+"id": "E2",
+"lacuna": "F22",
+"promises": [
+"P1"
+],
+"text": "F21"
+},
+{
+"id": "E3",
+"lacuna": "F24",
+"promises": [
+"P2"
+],
+"text": "F23"
+},
+{
+"id": "E4",
+"isolated": "yes",
+"lacuna": "F26",
+"promises": [
+"P3"
+],
+"text": "F25"
+},
+{
+"id": "E5",
+"lacuna": "F28",
+"promises": [
+"P4"
+],
+"text": "F27"
+}
+]
+},
+"facts": {
+"F1": "Story 6920: on level 3 and up, an item's Progress shows each unit below that holds its children, the same component and look as level 2's Teams (DL52); and a level-3 unit's items tab uses its own items word (W15).",
+"F10": "a level-3 unit whose items word is set to a custom term",
+"F100": "level 3 with custom word: tab, placeholder, column use it",
+"F101": "level 10 with another word: same",
+"F102": "levels not yet read: Feature terms",
+"F103": "Three closed shapes, a handful of examples cover them",
+"F104": "The three words of the items tab always come from one source, the unit level words",
+"F105": "A tab reads Initiatives while its column reads Feature",
+"F106": "the level number of the page and the levels answer",
+"F107": "All three show the same custom word",
+"F108": "A terminology read outside the override, such as a dialog title, keeps the Feature term; none is in the items list",
+"F109": "Items words of an upper unit tab",
+"F11": "the reader opens that unit's items tab",
+"F110": "One source for the three words by TerminologyOverride scope",
+"F111": "A level with a custom item word is built from the levels answer",
+"F112": "useLevels to useLevelItemWords to UpperUnitOnItsLevel.tsx tab label and UpperUnitFeatureList.tsx override",
+"F113": "No liveness claim: a render of already loaded words; no wait or retry",
+"F114": "Value object: unit id, name, level, how many directly-below items it holds and how many are done",
+"F115": "Carries the holders of the items directly below",
+"F116": "Groups the directly-below children by holding unit",
+"F117": "Passes the holders on to the row",
+"F118": "Wire shape of one readable holder row",
+"F119": "Emits UnitsBelow without unreadable units",
+"F12": "the tab, the search placeholder and the name column use that term, exactly as the same tab does on any other level",
+"F120": "Same emission for the other reads of an item",
+"F121": "unitsBelow in schema and class; getProgressHolders and getOverallProgress",
+"F122": "Drops ItemsBelowProgress; renders the holders and overall on every level; prop teams renamed leafUnits",
+"F123": "Passes leafUnits prop name",
+"F124": "Open the items tab of a level-3 unit whose Initiative has children held by two Portfolios, one the reader may open: render UpperUnitFeatureList with the rows the item list read produces; run the same rows at level 2 and level 10",
+"F128": "Level 2 and delivery rows render exactly as before",
+"F129": "Owns the Overall plus rows look of level 2 Teams; DL52 requires the same component on every level",
+"F13": "Nothing else excluded: no change to level 2 behaviour beyond sharing the same component, no new level-number branches, no change to other tabs or the item-list columns beyond the items word.",
+"F130": "Owns per-unit progress today (getTotalWorkForTeam); extended so it also derives holders and overall for upper items, keeping the decision with the data",
+"F131": "Already walks the children of each upper item and counts done; the per-holder count is the same walk grouped by unit",
+"F132": "Existing carrier of per-item progress facts; an added member beats a parallel reader",
+"F133": "Existing hand-off from the outlook reader to the row DTOs",
+"F134": "Its Projects filter by readableUpperUnitIds is the same rule needed for holders; reuse that set instead of a second readability check, as CreateInvolvedTeamDtos does for Teams",
+"F135": "No candidate holds per-unit counts: EntityReferenceDto has no counts or level, FeatureWork and TotalWork are keyed by Team id, UpperItemOutlook.LeafUnitsBelow lists Teams only",
+"F136": "EntityReferenceDto carries id and name only; the row needs level, done and total, and widening EntityReferenceDto would change every reader of it",
+"F137": "The bar and title look of every row, unchanged",
+"F138": "Link to the page of a unit on any level",
+"F139": "EntityReferenceDto carries id and name only; the row needs level, done and total, and widening it would change every reader of it",
+"F14": "Maintainer decisions DL50, DL52 and W15 bind this feature; sketch approved; no level-number branch (DL13); touched Portfolio/Team names renamed (DL14).",
+"F140": "Other reads of an item use the same facts and readable set; same emission",
+"F141": "Caller of the indicator; only the prop name changes",
+"F142": "Adds unitsBelow to each row; existing fields unchanged",
+"F143": "Adds unitsBelow; other readers (portfolio features, delivery, clients) ignore an added field",
+"F144": "zod schema and class gain unitsBelow with default empty",
+"F145": "Branch removed; prop renamed",
+"F146": "Only the prop name changes; its leaf-unit rows render as before",
+"F147": "Only the prop name changes",
+"F148": "Prop name changes; upper rows now show holders",
+"F149": "Builders default unitsBelow to empty; the old items-below test file is replaced by the new oracle",
+"F15": "On a level-3 or higher unit's item, Progress shows each readable unit below as a named link with a details icon, Overall alone for one holder or Overall plus rows for several, and unreadable holders only in Overall",
+"F150": "Pins the removed branch (done of total label); replaced by unit-holder cases",
+"F151": "New files are picked up by the project glob; no package or lock change",
+"F152": "New value object; no consumer exists yet",
+"F153": "Gains a defaulted UnitsBelow member; constructors with the old arguments keep compiling and tests using them stay valid",
+"F154": "Groups the children by holder; other readers of the same class (LeafUnitsWorkingOn) unchanged",
+"F155": "Carries the holders; Of maps them",
+"F156": "New wire record",
+"F157": "Emits the readable holders of an upper item",
+"F158": "Same holders on the other item reads",
+"F159": "Parses unitsBelow, absent means empty",
+"F16": "A reader sees which units below carry each item and how far each is, and opens them",
+"F160": "Draws the holders",
+"F161": "Reads the old fields; an added member breaks nothing",
+"F162": "Producer and consumer ship in one deployable and change in the same commit; the S1 oracle drives rows through the real components and the backend support test drives FeatureListRows.Of, so no separate contract test",
+"F163": "No new dependency or boundary law is reachable: Forecasting contracts and API DTO direction is unchanged and already held by the existing architecture suite; DL13 parity is falsified by the oracle running level 2 and level 10 rows through the same component",
+"F164": "FeatureListRows.Of (item list read) rendered by UpperUnitFeatureList",
+"F165": "IUpperItemOutlookReader.OutlookOfEach",
+"F166": "DTO to Forecasting contract; component to Feature model",
+"F167": "The item list could not be loaded",
+"F168": "The list status look shows could not load with the existing retry; no Progress cell is drawn from older data",
+"F169": "Per upper item: overall done and total of directly-below children, and for each readable holding unit its id, name, level, done and total",
+"F17": "A level-3 unit's items tab shows the unit's own items word in tab, search placeholder and name column",
+"F170": "Which child belongs to which holder; unreadable holders; children of children",
+"F171": "Two rows are equal when overall done and total match and the readable holders match as a set by unit id with equal done and total; order is by name then id",
+"F173": "Forests of upper items with 0 to 8 directly-below children, each held by 0 to 3 of 4 units, each Done or not, children of children mixed in",
+"F174": "a child held by two units",
+"F175": "a child held by no unit",
+"F176": "a Done child",
+"F177": "Explicit: drop one child, then one holder, then one level, until the failure stops",
+"F178": "Brute-force count over every child and every unit, written separately from the grouping code",
+"F18": "The items tab speaks the unit's own word",
+"F180": "A holder the reader may not open is absent from UnitsBelow while ProgressDone and ProgressTotal stay the same",
+"F181": "two holders, one unreadable: one row, Overall unchanged",
+"F182": "all holders unreadable: no rows, Overall unchanged",
+"F183": "all readable: every holder present",
+"F184": "Closed readable-or-not partition over a handful of holders; examples cover it",
+"F189": "level 2 Team and level 10 unit rows render identically",
+"F19": "On an item of a unit at level 3 or higher, Progress per unit lists the units one level below that hold the item children; each name opens that unit page and the details icon opens the dialog of the children held there, in the same look as the level-2 Teams list.",
+"F191": "A reader never sees the name or link of a unit they may not open in an item Progress",
+"F192": "Leaks an unreadable unit name and a dead link",
+"F193": "readable upper unit ids and holders of the children",
+"F194": "No row and no name for the unreadable unit; Overall still counts its children",
+"F195": "A reader of the raw JSON from another endpoint that does not apply the filter; FeatureDto applies the same filter",
+"F196": "Holders of an upper item progress",
+"F197": "Unreadable and zero-child holders are not built; done at most total by counting; property law on the producer",
+"F198": "Item with two holders, one readable, is buildable from FeatureWorkReader children with UpperUnits",
+"F199": "UpperItemOutlooks.OutlookOfEach to UpperItemFacts.Of to FeatureListRowDto ctor to FeatureListRows.Of to Feature.fromParsed to FeatureProgressIndicator in UpperUnitFeatureList.tsx",
+"F2": "A reader of a Strategy sees which Portfolios carry each Initiative and how far each is, and can open them, as they already can for Epics and Teams; the items tab speaks the unit's own word.",
+"F20": "Does not show whether the rendered look matches level 2 pixel-for-pixel, or whether the dialog lists exactly the children of that holder rather than the whole item.",
+"F200": "No liveness claim: single synchronous read of one snapshot; nothing waits or retries",
+"F201": "Open the items tab of a level 3 unit whose level names its items Initiatives",
+"F202": "The tab, the refresh button, the search box and the name column all use Initiative words",
+"F203": "The reader sees Initiatives in the tab, Search Initiatives, and Initiative Name",
+"F204": "Only one of the four places uses the unit word while the others keep the Feature term",
+"F205": "Open the items tab of a unit on another upper level whose items word is Themes",
+"F206": "Tab, refresh button, search box and name column use Theme words",
+"F207": "The reader sees Themes and Theme Name, the same way as on level 3",
+"F208": "The word is applied only when the level number is 3",
+"F209": "Open the items tab while the levels have not been read",
+"F21": "With exactly one holder one level below, Progress per unit shows only the Overall line; with several holders it shows Overall plus one row per holder.",
+"F210": "Feature words stand in for all four places",
+"F211": "The reader sees Features, Search Features and Feature Name, no invented word",
+"F212": "A blank or invented word is shown before the levels arrive",
+"F213": "Open the items tab when the levels cannot be read",
+"F214": "Feature words stand in for tab, refresh button, search box and name column",
+"F215": "The reader sees Features, Search Features and Feature Name, no blank or invented word",
+"F216": "A blank or invented word is shown after a failed levels read (a break to an invented word fails it)",
+"F217": "One component, one rule, every level (DL52, DL53, DL13): FeatureProgressIndicator loses its separate branch for upper items and renders from Feature.getProgressHolders and Feature.getOverallProgress. The data shape picks the source (Team work for leaf-unit items, unitsBelow for upper items), never a level number. A holder link goes to unitAddress(holder level, holder id); a Team holder carries no level and defaults to the leaf level constant, which is not a branch. The rule is level 2 as it is today: a single holder replaces Overall only when it has work and its total equals the item total; otherwise Overall plus one row per readable holder (no rows when none is readable). The details icon sits only on Overall, or on the single holder when it replaces Overall, and opens the existing dialog listing all children of the item; rows have a name link and no icon.",
+"F218": "Loading and failure looks: same as level 2 today (DL53). The Progress cells draw from rows of the keyed useFeatureList query, so the list status look already covers them; no new loading look, fetch or state. The details dialog keeps its useFeatureChildItems loading and failure look.",
+"F219": "Closed by DL53: same component and same behavior on every level. With several holders the icon stays on Overall and the dialog lists all children of the item; rows carry a name link and no icon. Consequence: loading behavior is the same as level 2 today, so no new loading look is added for the Progress cell.",
+"F22": "Does not show the zero-holder case or the row order when several holders exist.",
+"F220": "Split UpperUnitDetail.tsx: move the component UpperUnitOnItsLevel (and PORTFOLIO_VIEWS renamed UPPER_UNIT_VIEWS, PortfolioViewType renamed UpperUnitViewType) into UpperUnitOnItsLevel.tsx; the file holds a unit-page component and a separate route wrapper, which are not variants of one type. The pages/Portfolios/Detail folder and the Portfolio-named files this slice does not touch (PortfolioMetricsView, PortfolioDeliveryView and others) stay where they are: the folder is a legacy route home, and UpperUnitOnItsLevel.tsx and UpperUnitDetail.tsx are upper-unit names inside it. Follow-up change: the tab and refresh labels read the unit level words. UpperUnitFeatureList.tsx holds one component and is not-applicable for a split.",
+"F221": "Rename of TeamFeatureList (file, component, tests) to a unit-level name, in its own refactor commit",
+"F222": "Additive unitsBelow in the item schemas; checked by the openapi-contract CI step",
+"F223": "Overall plus one row for the readable Portfolio (its total is below the item total); its name links to that Portfolio page, the row has no icon, and the details icon on Overall opens the dialog of all the item children; the unreadable Portfolio has no row and no name and its children still count in Overall; a single holder whose total equals the item total replaces Overall; level 2 and level 10 render the same",
+"F224": "Keeping the separate upper branch (shows N of M only), putting an icon on rows, filtering by a level number, or naming the unreadable unit, fails the oracle",
+"F225": "Two separate commits before the change that removes the upper branch. First: rename the FeatureProgressIndicator prop teams to leafUnits and its callers (UpperUnitFeatureList, TeamFeatureList, deliveryFeatureRow). Second: rename TeamFeatureList (file, component, its oneList, rows and plain test files and importers) to LeafUnitFeatureList. Behaviour unchanged. Per file: FeatureProgressIndicator.tsx holds one exported component plus ItemsBelowProgress, which the change deletes, so no split; Feature.ts holds one class with its schema and interface, one concept, not-applicable; the callers hold one component each; all new backend files hold one type each.",
+"F226": "Same component under its unit-level name; no other file owns a leaf unit item list",
+"F227": "Published API description that lists the item DTOs; kept in step with them",
+"F228": "TeamFeatureList renamed with its three test files and its importers TeamFeaturesView, featureListSearch.everyList.test, featureChildItemsDialog.test, levelNumberPlaces.enforcement.test",
+"F229": "Additive unitsBelow property on the item list row and item schemas; existing clients ignore it; the openapi-contract check sees only an addition",
+"F23": "The items tab of a level-3 unit shows that unit own items word for the tab label, the search placeholder and the name column heading.",
+"F231": "zero readable holders: Overall only",
+"F233": "one holder with total below item total: Overall plus its row",
+"F234": "two holders: Overall plus two rows, icon on Overall only",
+"F236": "Open the items tab of a unit on level 2, 3 or 10 whose Initiative has items held by one unit the reader may open, among four items in all",
+"F237": "Overall with its details icon and the item total, plus one row for the unit with a name link to its page and no icon, shown as bars",
+"F238": "The reader sees Overall and the unit that carries part of the Initiative with how far it is, the same on every level",
+"F239": "The old bare count of items done out of items below, or an icon on the unit row, or a branch on the level number",
+"F24": "Does not show the word on other surfaces of that unit such as empty-state text or the page heading, and does not compare the level-3 tab with a level-4 tab beyond the three named places.",
+"F240": "Open the items tab of a unit whose Initiative has one unit below holding every one of its items",
+"F244": "Open the items tab of a unit whose Initiative has items held by two units below",
+"F245": "Overall plus a named link for each unit in the order given, the details icon on Overall only",
+"F246": "The reader sees each unit carrying the Initiative and opens its page, with one details icon",
+"F247": "An icon on each unit row, or only the first unit shown",
+"F248": "Open the items tab of a unit whose Initiative has items held only by units the reader may not open",
+"F249": "Overall with its icon and the full item total, and no unit name or link",
+"F25": "For an Initiative of a Strategy whose children are held by a readable and an unreadable Portfolio, Progress shows Overall plus one row for the readable Portfolio, linked to its page with a working details icon; the unreadable Portfolio shows no row and no name, and its children still count in Overall.",
+"F250": "The reader sees how far the Initiative is without any unit they may not open being named",
+"F251": "The old bare count of items, or a placeholder unit row",
+"F252": "Click the details icon on Overall of an Initiative held by two units",
+"F253": "A dialog lists all the Initiative items from both units and asks for the Initiative itself",
+"F254": "The reader sees every child item of the Initiative, not only one unit's",
+"F255": "The dialog lists only the items of one unit",
+"F256": "Read the item list rows of an Initiative whose items are held by two units, one the reader may open",
+"F257": "One unit row with its id, name, level, done and total; the other unit is named nowhere in the row; the whole item progress is unchanged",
+"F258": "The reader never receives the name of a unit they may not open, and the Initiative still counts all its items",
+"F259": "The closed unit is listed under another field, or its items stop counting in the whole item",
+"F26": "Does not show whether the unreadable Portfolio name or its children leak through the dialog, tooltips or the Overall figure beyond the stated count, nor the case where every holder is unreadable.",
+"F260": "Read the rows of an Initiative whose holders are all closed to the reader",
+"F261": "No unit is listed and the whole item progress is unchanged",
+"F262": "The reader sees only the whole item progress",
+"F263": "A row listing a blank unit, or a progress that drops the closed units items",
+"F264": "Read the rows of an Initiative whose holders are all open to the reader",
+"F265": "Every holder is listed, ordered by name, with its own done and total",
+"F266": "The reader sees every unit carrying the Initiative and how far each is",
+"F267": "Only the first holder is listed, or the order is by id",
+"F268": "Read the outlook of upper items from many generated forests of directly-below items held by up to four units, with items held by two units, by none, done ones and deeper items",
+"F269": "Each holder counts exactly the directly-below items listing it and how many are done, never grandchildren, and the item total is the number of directly-below items",
+"F27": "On a level-3 unit whose items word is a custom term, the items tab, its search placeholder and its name column show that custom term, as the same tab does on every other level.",
+"F270": "The reader sees true per-unit counts for every Initiative",
+"F271": "Grandchildren counted, Done ignored, or a holder with no items built",
+"F272": "Read the outlook of an upper item with no item below it",
+"F273": "No holders",
+"F274": "The reader sees no unit rows for an Initiative that has no items",
+"F275": "A holder with zero items is built",
+"F276": "For any forest of items, each holder of an upper item has done at most total, total at least 1, and equals the number of directly-below children listing it among their holders; Overall equals the distinct directly-below children, whether or not each child has a holder",
+"F277": "A mutant that counts grandchildren, or ignores Done, or builds a holder with zero children, or counts a multi-holder child twice in Overall, fails the property",
+"F278": "The component follows level 2 rule: a single holder replaces Overall only when it has work and its total equals the item total, else Overall plus one linked row per readable holder (Overall only when none is readable or the only holder has no work); the icon is on Overall or the single holder only, never on rows, and lists all children; the same for a Team holder and a holder on any upper level",
+"F279": "one holder with work and total equal to item total: holder replaces Overall",
+"F28": "Does not show the custom term on other surfaces of the unit, nor the default-term case, which P2 covers only for the stock word.",
+"F280": "one holder without work: Overall only",
+"F281": "Six closed shapes; examples cover them",
+"F282": "Only that unit is shown as a name link, carrying the details icon, and Overall is not shown",
+"F283": "The reader sees the single unit that carries the Initiative and can open its page and its items",
+"F284": "Overall is still drawn above the unit, the unit has no details icon, or its name is not a link",
+"F285": "Read an Initiative in full, outside the item list, whose items are held by two units, one the reader may open",
+"F286": "Only the open unit is listed in unitsBelow, the closed unit is named in no field, and the whole item progress still counts all its items",
+"F287": "The reader never receives the name of a unit they may not open from any read of an item",
+"F288": "The full item read lists every holder without the readable filter",
+"F289": "Open the items tab of a unit whose Initiative has one unit below that holds no work",
+"F29": "Owner chain (OO): ItemsHeldByUnit (new value object in the Forecasting contract) counts, per unit holding any item directly below an upper item, how many of those items it holds and how many are done; UpperItemOutlooks produces it; UpperItemFacts carries it; FeatureListRowDto and FeatureDto drop holders the reader may not open (as Projects already does) and emit UnitBelowProgressDto; the frontend Feature model owns turning either shape into progress holders and an overall; FeatureProgressIndicator only renders them. No decision about one holder lives in an application service or in the component.",
+"F290": "Overall alone with its details icon and the item total, and no row for that unit",
+"F291": "The reader sees how far the Initiative is without an empty unit row",
+"F292": "A row or a replacing bar for the unit with no work",
+"F293": "Open the items tab of a level-3 unit, and of a level-10 unit, whose levels name their items Initiatives and Themes, with one row counted by the default size and one row with no child items yet",
+"F294": "The warning of each of those rows names the unit's own items word, singular, in every sentence, exactly as on every other level",
+"F295": "A reader of a Strategy unit reads Initiative, not Feature, in the warnings beside each row, the same on every level",
+"F296": "Only the plural term is overridden, so the row warning sentences still print the tenant's Feature term (or a rule keyed on the level number 3 only)",
+"F297": "An upper item's Progress and details read the real units below and the item's own children on every level",
+"F298": "An upper item's Progress names the units below that hold its items through the real list service, its details icon lists the item's own children through one read common to every level, and an ADO item whose parent link was added from the parent's side gets its parent on the next update",
+"F299": "List a level-3 unit's items through the feature list service as a reader who can open the level-2 unit; read the children of a level-3 item and of a level-2 item through the common children read; run an ADO incremental update where only an item's parent link changed",
+"F3": "A reader on a unit's item at level 3 or up sees its Progress per unit one level below that holds the item's children, in the same component and look as level 2's Teams: each name links to that unit's page, and the details icon opens the dialog of the item's children in that unit. One holder shows Overall only; several holders show Overall plus one row each.",
+"F300": "The level-3 item's row carries the level-2 unit that holds its child; the children read returns the level-2 items for the level-3 item and the work items for the level-2 item; the item is re-read and gets its parent",
+"F301": "unitsBelow is empty for the level-3 row, the children read is empty for the level-3 item, or the item keeps no parent",
+"F302": "List a level-3 unit's items as a reader who may open the level-2 unit that holds an item's children",
+"F303": "The item's Progress names that level-2 unit with its done and total",
+"F304": "The Progress of a Change shows the Initiative unit below it",
+"F305": "The readable units are taken from the units of the listed items only",
+"F306": "List a level-4 unit's items",
+"F307": "The item names the level-3 unit that holds its children",
+"F308": "The Progress of a Capability shows the Program unit below it",
+"F309": "A fix special-cased to level 3",
+"F31": "Overall for an upper item stays the distinct directly-below children (ProgressDone and ProgressTotal as today). A child held by several units counts once in Overall and once in each holder row, so holder totals can sum to more than Overall. Children held by a unit the reader may not open count in Overall only.",
+"F310": "List a level-3 unit's items as a reader who may not open the level-2 unit",
+"F311": "No row and no name for that unit; its items still count in the whole",
+"F312": "A closed unit is never named and the whole progress stays",
+"F313": "Every unit below is granted to the reader",
+"F314": "Read the children of a level-3 item",
+"F315": "Its level-2 items are listed",
+"F316": "The details of a Change list its Epics",
+"F317": "The Team work items endpoint answers empty for an upper item",
+"F318": "Read the children of a level-2 item",
+"F319": "Its work items are listed as before",
+"F32": "Cross-layer algebra. Domain (Forecasting): state = tree of items with held-by sets; operation = group directly-below children by holding unit; observation = (unit id, name, level, done, total) per holder plus overall done and total. Application (API DTO): operation = drop holders outside the readable upper-unit set; observation = UnitsBelow list, absent holder never named. Adapter (HTTP JSON and zod): unitsBelow missing parses to empty. UI: Feature turns either shape into holders and overall; the component draws them. Infrastructure: no new storage, endpoint, query or recovery path; the children and their holders are already loaded by FeatureWorkReader.ChildrenOf with UpperUnits included.",
+"F320": "The details of an Epic list its Work Items",
+"F321": "A common read that returns only upper children",
+"F322": "Read the children of a level-3 item with nothing below",
+"F323": "No children",
+"F324": "An empty Change lists nothing",
+"F325": "A common read that returns every item",
+"F326": "Run an Azure DevOps update where only a Feature's parent link changed from the parent's side",
+"F327": "The Feature is read again and has its parent",
+"F328": "The parent is loaded on the next update",
+"F329": "The stamp stays the changed date only",
+"F33": "Formal verification mapping: No model for the holder derivation: it is a pure function over one loaded snapshot with no shared mutable state, multi-step protocol, retry, crash window or concurrency. Quint, TLA+ and Agda are not applicable; its laws are checked by a seeded generated property on the pure core in the default suite (Broad law in S1) and finite examples. No liveness claim: nothing is awaited or retried by this change. Quint is installed; TLC is absent and not needed.",
+"F330": "Run an update where nothing changed",
+"F331": "Nothing is read again",
+"F332": "A quiet cycle costs nothing",
+"F333": "Every Feature is re-read each cycle",
+"F334": "Run an Azure DevOps update after a parent link was added from the parent's side, then run the update after it with what the first one stored",
+"F335": "The second update reads no item again",
+"F336": "An item whose parent was added from the parent's side is read once, not on every update",
+"F337": "The stored parent and the parent the sweep reports differ in text but the first update still reads the item",
+"F338": "Sweep an Azure DevOps item whose parent was added from the parent's side, then download it",
+"F339": "The parent the sweep names and the parent stored are the same text",
+"F34": "Type strength: C# records and TypeScript with zod at the parse boundary; the checker proves only the shape. Counts are non-negative and done is at most total by construction (ItemsHeldByUnit is only built by counting; a holder with zero children is never built); zod rejects a negative count. Bypass: any JSON body can be hand-built, so the property law on the producer, not the type, carries the done-at-most-total claim.",
+"F340": "The tracker's parent is compared in the same text it is stored, so the item is not read on every update",
+"F341": "The stored parent is right but the sweep stamps it in another text only when asked twice",
+"F35": "DEVOPS in one line: no platform risk (no new endpoint, storage, job or configuration); usage data N/A because this extends the existing Progress column and the existing items tab, so there is no new feature to count.",
+"F37": "Two slices, as the product fixed them: S1 (units below in Progress, backend and frontend, one vertical path) and S2 (the items word of a level-3 unit, frontend only). They share one code target, UpperUnitFeatureList.tsx, edited in different regions; S2 depends on nothing in S1, so either order works. Not merged, to keep the observation of each promise separate.",
+"F39": "Bounds: no input bound is added. unitsBelow holds at most one entry per distinct unit holding a directly-below child; no cap, and counts are plain non-negative integers. Holders the reader cannot open are never named or linked, and their children still count in Overall. Deviation: none.",
+"F4": "A reader of a level-3 unit's items tab sees the unit's own items word (tab, search placeholder, name column), the same way on every level.",
+"F40": "Binding maintainer decisions: DL13 (no level number branch, level 2 and level 10 behave the same), DL14 (touched Portfolio and Team names renamed in their own refactor commit), DL50, DL52, W15. Terms are written as the configurable words; American spelling; no comments citing ids.",
+"F41": "Test substrate: backend NUnit 4.6 with Moq, driving FeatureListRows.Of and UpperItemOutlooks, no web host and no container; frontend Vitest with React Testing Library and MemoryRouter through the real components. Fast loop: pwsh Lighthouse.Backend/Test-Fast.ps1 and pnpm test --changed. Per-test default budgets apply and no derogation is requested; the property runs on the pure core within the default budget.",
+"F42": "Unit feature-list read (FeatureListRows.Of behind the unit feature-list endpoint) and the UpperUnitFeatureList component",
+"F43": "IUpperItemOutlookReader",
+"F44": "IFeatureWorkReader",
+"F45": "API DTO depends on Forecasting contracts; Forecasting application depends on WorkItems contracts; the frontend component depends on the Feature model; nothing depends back",
+"F46": "An upper item with one or more readable holders, each with total at least 1 and done at most total",
+"F47": "A holder row for a unit the reader may not open, or a holder with zero children",
+"F48": "Unit renamed or moved between the read of children and the read of names; names come from the same loaded snapshot, residue accepted",
+"F49": "Negate: every holder is readable. All holders unreadable.",
+"F5": "Strategy reader sees which Portfolios carry an Initiative and how far each is",
+"F50": "Overall shows the true done and total of the children",
+"F51": "No holder rows",
+"F52": "Naming or linking an unreadable unit",
+"F53": "Reader sees only Overall",
+"F54": "Negate: a child has one holder. A child held by two units, or by none.",
+"F55": "Overall counts the child once",
+"F56": "Holder totals sum above Overall; an item with no holder gets no rows",
+"F57": "Overall counted twice",
+"F58": "Overall vs row sums may differ by design",
+"F59": "Hand-built JSON for unitsBelow with done above total or a negative count",
+"F6": "an Initiative of a Strategy has children held by two Portfolios, one of which the reader may open and one not",
+"F60": "Component does not crash",
+"F61": "Bar shows what was sent",
+"F62": "Crash of the list",
+"F63": "Producer is the only guard; zod checks non-negative integers only",
+"F64": "Second stressor set walked over the finished design: slow connection, stale cached list, unit deleted, level renamed, level 10 unit",
+"F65": "List status look, keyed query; words come from the loaded levels",
+"F66": "Fallback words until levels are read",
+"F67": "Stale answer shown as current; a level number branch",
+"F68": "Walkthrough only, not executed",
+"F69": "Moved out of UpperUnitDetail.tsx by the prefactoring step; then reads the tab and refresh words of its level",
+"F7": "the reader views the Initiative's Progress",
+"F70": "Keeps only the route wrapper after the move",
+"F71": "Names the items of the list, its search placeholder and its name column with the words of the unit level",
+"F72": "Render the page of a level-3 unit whose levels answer names its items Initiatives and open its items tab; repeat on another upper level with another word",
+"F73": "The tab, the search placeholder and the name column header all use that unit own items word",
+"F74": "Reading the Feature term for any of the three, or switching on level number 3, fails the oracle",
+"F76": "Router default export, tabs, refresh and all existing behavior unchanged",
+"F77": "Already answers the items words of any level with stand-ins until levels are read; the metrics tab uses it the same way",
+"F78": "Lets FeatureListDataGrid, createNameColumn and the messages read the unit words without new props, as PortfolioMetricsView does",
+"F79": "Owner of the items list on every upper level",
+"F8": "Overall plus one row for the readable Portfolio appear, its name links to that Portfolio's page, the details icon opens the dialog of the Initiative's children in it, and the unreadable Portfolio has no row and no name while its children still count in Overall",
+"F80": "Owner of the tab label and refresh label on every upper level",
+"F81": "Moved out of UpperUnitDetail.tsx so each file holds one component; no existing file owns it after the move",
+"F82": "Component moves to its own file; default export of UpperUnitDetail.tsx unchanged for the router",
+"F83": "Terms inside the list come from the level words",
+"F84": "Imports the default export, which stays in UpperUnitDetail.tsx",
+"F85": "Level words fall back to the Feature terms until levels are read, so existing expectations stay",
+"F86": "Content of UpperUnitDetail.tsx moved verbatim, then reads the level words",
+"F87": "Reduced to the route wrapper; default export and router unchanged",
+"F88": "No shared contract is touched: no wire, schema or config changes; the words are read from the existing levels answer",
+"F89": "No producer and consumer can change apart: one frontend deployable, one commit",
+"F9": "Level-3 unit's items tab speaks the unit's own word",
+"F90": "No boundary or dependency law is reachable; DL13 parity is falsified by the oracle opening the tab on level 3 and on another upper level",
+"F91": "UpperUnitDetail route rendering the items tab through UpperUnitFeatureList",
+"F92": "useLevels (levels read)",
+"F93": "page to hook to levels service; no change",
+"F94": "The levels could not be read",
+"F95": "The Feature terms stand in, as on level 2 today; no word is invented",
+"F96": "The tab label, the search placeholder and the name column header of an upper unit items tab, and the refresh label",
+"F97": "Which level the unit is on, beyond the word",
+"F98": "Equal when the tab, placeholder and name column use the same plural and singular words of the unit level",
+"F99": "For any upper unit, the tab, search placeholder and name column carry the items word of the unit own level; level 3 and any other upper level behave the same; before the levels are read the Feature terms stand in"
+},
+"product": {
+"decisions": [
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F14"
+}
+],
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"given": "F6",
+"id": "P3",
+"kind": "Scenario",
+"then": "F8",
+"title": "F5",
+"when": "F7"
+},
+{
+"given": "F10",
+"id": "P4",
+"kind": "Scenario",
+"then": "F12",
+"title": "F9",
+"when": "F11"
+},
+{
+"id": "P5",
+"kind": "Outcome",
+"text": "F297"
+}
+],
+"scope_out": [
+"F13"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F15",
+"promises": [
+"P1",
+"P3"
+],
+"work": {
+"size": "M",
+"value": "F16"
+}
+},
+{
+"id": "S2",
+"observation": "F17",
+"promises": [
+"P2",
+"P4"
+],
+"work": {
+"size": "S",
+"value": "F18"
+}
+},
+{
+"id": "S3",
+"observation": "F298",
+"promises": [
+"P5"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "epic-6455-d-progress-per-unit-below",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "M",
+"value": "F2"
+}
+}

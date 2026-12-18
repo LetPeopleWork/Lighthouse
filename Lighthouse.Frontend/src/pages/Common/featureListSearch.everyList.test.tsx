@@ -17,7 +17,7 @@ import {
 } from "../../tests/FeatureListTestKit";
 import { featureColumns } from "../Portfolios/Detail/Components/DeliveryGrid/deliveryFeatureRow";
 import WorkItemsTab from "../Portfolios/Detail/Components/DeliveryGrid/WorkItemsTab";
-import TeamFeatureList from "../Teams/Detail/TeamFeatureList";
+import LeafUnitFeatureList from "../Teams/Detail/LeafUnitFeatureList";
 import UpperUnitFeatureList from "../Units/Detail/UpperUnitFeatureList";
 
 /**
@@ -106,7 +106,10 @@ describe("Feature list search on every full list", () => {
 	});
 
 	it("finds a Feature by its reference ID on the Team Features tab", async () => {
-		await givenTheList(<TeamFeatureList team={TeamBorealis} />, twoFeatures());
+		await givenTheList(
+			<LeafUnitFeatureList leafUnit={TeamBorealis} />,
+			twoFeatures(),
+		);
 
 		await whenTheyType("proj-12");
 
@@ -118,7 +121,7 @@ describe("Feature list search on every full list", () => {
 		inPlatform.projects = [{ id: 2, name: "Northwind Platform" }];
 		const inMobile = aRow(12, "PROJ-20", "Payments");
 		inMobile.projects = [{ id: 5, name: "Northwind Mobile" }];
-		await givenTheList(<TeamFeatureList team={TeamBorealis} />, [
+		await givenTheList(<LeafUnitFeatureList leafUnit={TeamBorealis} />, [
 			inPlatform,
 			inMobile,
 		]);

@@ -705,9 +705,39 @@ namespace Lighthouse.Backend.Tests.API
             };
         }
 
+        [Test]
+        public async Task An_item_above_the_Teams_read_singly_names_the_unit_below_that_the_reader_may_open_and_not_the_one_they_may_not()
+        {
+            const int openUnit = 201;
+            const int closedUnit = 202;
+            var holder = new Portfolio { Id = 400, Name = "Strategy" };
+            holder.PlaceOnUpperLevel(LevelId.FromNumber(4));
+            var initiative = CreateFeatureById(900);
+            initiative.UpperUnits.Add(holder);
+            features.Add(initiative);
+            var outlooks = new Mock<IUpperItemOutlookReader>();
+            outlooks
+                .Setup(reader => reader.OutlookOfEach(It.IsAny<IReadOnlyCollection<int>>()))
+                .ReturnsAsync(new Dictionary<int, UpperItemOutlook>
+                {
+                    [initiative.Id] = new UpperItemOutlook(CompletionOutlook.NothingLeft, null, 3, 1, 0, [])
+                    {
+                        UnitsBelow = [new ItemsHeldByUnit(openUnit, "Northwind", 2, 2, 1), new ItemsHeldByUnit(closedUnit, "Contoso", 2, 1, 0)],
+                    },
+                });
+            rbacAdministrationServiceMock
+                .Setup(x => x.GetReadableUpperUnitIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> ids, CancellationToken _) => ids.Distinct().Where(id => id != closedUnit).ToArray());
+
+            var response = await CreateSubject(new ForecastsArrangedForTheFeatures(), outlooks.Object).GetFeatureDetailsById([initiative.Id]);
+
+            var read = ((List<FeatureDto>)((OkObjectResult)response.Result!).Value!).Single();
+            Assert.That(read.UnitsBelow.Select(unit => unit.Id), Is.EqualTo(new[] { openUnit }), "A unit the reader may not open is not named on an item read singly, and its items still count in the progress.");
+        }
+
         private FeaturesController CreateSubject() => CreateSubject(new ForecastsArrangedForTheFeatures());
 
-        private FeaturesController CreateSubject(IItemForecastReader itemForecasts)
+        private FeaturesController CreateSubject(IItemForecastReader itemForecasts, IUpperItemOutlookReader? upperItemOutlooks = null)
         {
             var featurePositionMapMock = new Mock<IFeaturePositionMap>();
             featurePositionMapMock
@@ -725,7 +755,16 @@ namespace Lighthouse.Backend.Tests.API
                 .ReturnsAsync((ClaimsPrincipal _, IReadOnlyCollection<Feature> requested, ISet<int> _, CancellationToken _) =>
                     requested.ToDictionary(feature => feature.Id, _ => moveVerdict));
 
-            return new FeaturesController(featureRepositoryMock.Object, workItemRepositoryMock.Object, blackoutPeriodServiceMock.Object, rbacAdministrationServiceMock.Object, blockedItemsMock.Object, featurePositionMapMock.Object, featureMoveAuthorizationMock.Object, featureRankingServiceMock.Object, featureOrderingPolicyProviderMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(DateTimeOffset.UtcNow), new Lighthouse.Backend.Modules.WorkItems.Application.Dependencies.DependencyDecision(new Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies.DependencyHonourPolicy(), Mock.Of<Lighthouse.Backend.Modules.Licensing.Contracts.ILicenseService>(licence => licence.CanUsePremiumFeatures())), itemForecasts, UnitsOfTheTeams.Of([]), TestDoubles.ConnectionsOfTheUnitsRead.Of(), Mock.Of<IUpperItemOutlookReader>(), Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>());
+            return new FeaturesController(featureRepositoryMock.Object, workItemRepositoryMock.Object, blackoutPeriodServiceMock.Object, rbacAdministrationServiceMock.Object, blockedItemsMock.Object, featurePositionMapMock.Object, featureMoveAuthorizationMock.Object, featureRankingServiceMock.Object, featureOrderingPolicyProviderMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(DateTimeOffset.UtcNow), new Lighthouse.Backend.Modules.WorkItems.Application.Dependencies.DependencyDecision(new Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies.DependencyHonourPolicy(), Mock.Of<Lighthouse.Backend.Modules.Licensing.Contracts.ILicenseService>(licence => licence.CanUsePremiumFeatures())), itemForecasts, UnitsOfTheTeams.Of([]), TestDoubles.ConnectionsOfTheUnitsRead.Of(), upperItemOutlooks ?? Mock.Of<IUpperItemOutlookReader>(), Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>(), NoChildFeatures());
+        }
+
+        private static Lighthouse.Backend.Modules.WorkItems.Contracts.IFeatureWorkReader NoChildFeatures()
+        {
+            var reader = new Mock<Lighthouse.Backend.Modules.WorkItems.Contracts.IFeatureWorkReader>();
+            reader
+                .Setup(work => work.ChildrenOf(It.IsAny<IReadOnlyCollection<int>>()))
+                .ReturnsAsync((IReadOnlyCollection<int> ids) => ids.ToDictionary(id => id, _ => (IReadOnlyList<Feature>)[]));
+            return reader.Object;
         }
     }
 }

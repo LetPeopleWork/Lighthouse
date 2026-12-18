@@ -1,8 +1,11 @@
-import { Box, Typography } from "@mui/material";
+import { Box } from "@mui/material";
 import type React from "react";
 import type { IEntityReference } from "../../../models/EntityReference";
-import type { IFeature } from "../../../models/Feature";
-import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
+import {
+	type IFeature,
+	overallProgressOf,
+	progressHoldersOf,
+} from "../../../models/Feature";
 import { unitAddress } from "../../../models/Units/unitAddress";
 import ProgressIndicator from "../ProgressIndicator/ProgressIndicator";
 import ProgressTitle from "../ProgressIndicator/ProgressTitle";
@@ -10,7 +13,7 @@ import StyledLink from "../StyledLink/StyledLink";
 
 interface FeatureProgressIndicatorProps {
 	feature: IFeature;
-	teams: IEntityReference[];
+	leafUnits: IEntityReference[];
 	/** Label for the aggregate bar. Defaults to "Overall Progress". */
 	overallTitle?: string | React.ReactNode;
 	/** Called when the overall progress title is clicked. When provided a clickable ProgressTitle is rendered. */
@@ -19,85 +22,47 @@ interface FeatureProgressIndicatorProps {
 	isUsingDefaultFeatureSize?: boolean;
 }
 
-// An item above the Teams holds no Work Items of its own: it shows how many of the items one level below it are done.
-const holdsItemsBelowOnly = (feature: IFeature): boolean =>
-	Object.keys(feature.totalWork ?? {}).length === 0;
-
-const ItemsBelowProgress: React.FC<{
-	feature: IFeature;
-	title: string | React.ReactNode;
-}> = ({ feature, title }) => {
-	const itemsBelow = feature.progressTotal ?? 0;
-	const done = feature.progressDone ?? 0;
-
-	return (
-		<Box sx={{ width: "100%" }}>
-			{itemsBelow === 0 ? (
-				<Typography variant="body2" color="text.secondary">
-					-
-				</Typography>
-			) : (
-				<ProgressIndicator
-					title={title}
-					progressableItem={{
-						remainingWork: itemsBelow - done,
-						totalWork: itemsBelow,
-					}}
-					detailsLabel={`${done} of ${itemsBelow}`}
-				/>
-			)}
-		</Box>
-	);
-};
-
 /**
- * Renders progress bars for a feature across one or more teams.
+ * Renders progress bars for an item across the units that hold its work: the Teams, or the units below.
  *
- * When there is exactly one team and its work equals the feature total,
- * only the team bar is shown (avoiding duplicate information).
- * If onShowDetails is provided in this case, it is attached to the team bar title.
- * Otherwise an aggregate bar is shown followed by per-team bars.
+ * When there is exactly one holder and its work equals the item total,
+ * only the holder bar is shown (avoiding duplicate information).
+ * If onShowDetails is provided in this case, it is attached to the holder bar title.
+ * Otherwise an aggregate bar is shown followed by per-holder bars.
  */
 const FeatureProgressIndicator: React.FC<FeatureProgressIndicatorProps> = ({
 	feature,
-	teams,
+	leafUnits,
 	overallTitle = "Overall Progress",
 	onShowDetails,
 	isUsingDefaultFeatureSize = false,
 }) => {
-	const teamsWithWork = teams.filter(
-		(team) => feature.getTotalWorkForTeam(team.id) > 0,
-	);
+	const holders = progressHoldersOf(feature, leafUnits);
+	const overall = overallProgressOf(feature);
 
-	const totalWork = feature.getTotalWorkForFeature();
-	const remainingWork = feature.getRemainingWorkForFeature();
+	const isSingleHolderEquivalent =
+		holders.length === 1 && holders[0].totalWork === overall.totalWork;
 
-	if (holdsItemsBelowOnly(feature)) {
-		return <ItemsBelowProgress feature={feature} title={overallTitle} />;
-	}
-
-	const isSingleTeamEquivalent =
-		teamsWithWork.length === 1 &&
-		feature.getTotalWorkForTeam(teamsWithWork[0].id) === totalWork;
-
-	if (isSingleTeamEquivalent) {
-		const team = teamsWithWork[0];
+	if (isSingleHolderEquivalent) {
+		const holder = holders[0];
+		const address = unitAddress(holder.level, holder.id);
 		const title = onShowDetails ? (
 			<ProgressTitle
-				title={team.name}
+				title={holder.name}
+				link={address}
 				isUsingDefaultFeatureSize={isUsingDefaultFeatureSize}
 				onShowDetails={onShowDetails}
 			/>
 		) : (
-			<StyledLink to={unitAddress(TEAM_LEVEL, team.id)}>{team.name}</StyledLink>
+			<StyledLink to={address}>{holder.name}</StyledLink>
 		);
 		return (
 			<Box sx={{ width: "100%" }}>
 				<ProgressIndicator
 					title={title}
 					progressableItem={{
-						remainingWork: feature.getRemainingWorkForTeam(team.id),
-						totalWork: feature.getTotalWorkForTeam(team.id),
+						remainingWork: holder.remainingWork,
+						totalWork: holder.totalWork,
 					}}
 				/>
 			</Box>
@@ -122,20 +87,20 @@ const FeatureProgressIndicator: React.FC<FeatureProgressIndicatorProps> = ({
 						overallTitle
 					)
 				}
-				progressableItem={{ remainingWork, totalWork }}
+				progressableItem={overall}
 				isKnownToBeEmpty={feature.hasNoChildWorkItemsYet === true}
 			/>
-			{teamsWithWork.map((team) => (
-				<Box key={team.id}>
+			{holders.map((holder) => (
+				<Box key={`${holder.level}-${holder.id}`}>
 					<ProgressIndicator
 						title={
-							<StyledLink to={unitAddress(TEAM_LEVEL, team.id)}>
-								{team.name}
+							<StyledLink to={unitAddress(holder.level, holder.id)}>
+								{holder.name}
 							</StyledLink>
 						}
 						progressableItem={{
-							remainingWork: feature.getRemainingWorkForTeam(team.id),
-							totalWork: feature.getTotalWorkForTeam(team.id),
+							remainingWork: holder.remainingWork,
+							totalWork: holder.totalWork,
 						}}
 					/>
 				</Box>

@@ -1,0 +1,1718 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>:root{
+  /* The font stack is inlined here because the nwdes renderer injects only
+     this stylesheet; the nwave_ai page builder takes the same stack from
+     manifest.json. Both carriers are pinned by tests. */
+  --nwave-font-stack:"Lato", -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+    --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+    --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+    --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+    --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+  }
+}
+:root[data-theme="light"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+:root[data-theme="dark"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+  --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+  --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--nwave-font-stack);
+  font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem 6rem;
+  display:flex;flex-direction:column;gap:1.1rem}
+.brandbar{background:#131316;border-radius:4px;padding:.7rem 1rem;display:flex;align-items:center}
+.brandbar-logo{height:1.9rem;width:auto;display:block}
+.provenance{
+  display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:baseline;
+  background:var(--accent-soft);border-left:3px solid var(--accent);
+  padding:.7rem .95rem;border-radius:0 4px 4px 0;font-size:.8rem;color:var(--muted);
+}
+.provenance strong{color:var(--ink);font-weight:600}
+.provenance code{background:none;padding:0;color:var(--accent)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.22;margin:0;font-weight:640}
+h1{font-size:1.9rem;letter-spacing:-.018em;margin-top:.6rem}
+h2{font-size:1.28rem;letter-spacing:-.01em;margin-top:2.2rem;
+  padding-bottom:.4rem;border-bottom:1px solid var(--rule)}
+h3{font-size:1.02rem;margin-top:1.5rem;color:var(--accent)}
+h4{font-size:.9rem;margin-top:1.1rem;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted)}
+p{margin:0;max-width:74ch}
+ul,ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem;max-width:74ch}
+hr{border:0;border-top:1px solid var(--rule);margin:1.6rem 0;width:100%}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
+  background:var(--accent-soft);padding:.1em .34em;border-radius:3px}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:5px;
+  padding:1rem 1.1rem;overflow-x:auto;margin:0;font-size:.78rem;line-height:1.5}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:0;padding:.75rem 1rem;background:var(--panel);
+  border-left:3px solid var(--quar);border-radius:0 4px 4px 0;color:var(--muted);max-width:74ch}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:5px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.83rem;
+  font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel);text-align:left;
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);font-weight:620;padding:.6rem .75rem;
+  border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:.55rem .75rem;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:.12em .55em;border-radius:100px;
+  font-size:.7rem;font-weight:650;letter-spacing:.03em;white-space:nowrap;
+  border:1px solid currentColor}
+.s-ready{color:var(--ready)} .s-wip{color:var(--wip)} .s-done{color:var(--done)}
+.s-quar{color:var(--quar)} .s-cont{color:var(--cont)} .s-guard{color:var(--guard)}
+.s-dsn{color:var(--dsn)}
+.v-keep{color:var(--keep)} .v-simp{color:var(--simp)}
+.v-drop{color:var(--drop)} .v-unk{color:var(--unk)}
+/* --- directory tree: connectors drawn with borders, not characters,
+   so the chips stay aligned regardless of name length --- */
+.treewrap{border:1px solid var(--rule);border-radius:5px;background:var(--panel);
+  padding:.9rem 1.1rem;overflow-x:auto}
+ul.tree{list-style:none;margin:0;padding:0;display:block;max-width:none;
+  font-size:.83rem;line-height:1.5}
+ul.tree ul.tree{margin-left:.62rem;padding-left:.95rem;border-left:1px solid var(--rule)}
+ul.tree li{position:relative;padding:.16rem 0 .16rem .95rem;margin:0}
+ul.tree ul.tree>li::before{content:"";position:absolute;left:-.95rem;top:.72rem;
+  width:.82rem;border-top:1px solid var(--rule)}
+ul.tree ul.tree>li:last-child::after{content:"";position:absolute;left:-1.02rem;
+  top:.75rem;bottom:0;width:1px;background:var(--panel)}
+ul.tree summary{cursor:pointer;list-style:none;padding:.16rem 0;margin-left:-.95rem;
+  padding-left:.95rem;border-radius:3px}
+ul.tree summary::-webkit-details-marker{display:none}
+ul.tree summary::before{content:"▾";position:absolute;left:-.15rem;color:var(--muted);
+  font-size:.7rem;transition:transform .12s ease}
+ul.tree details:not([open])>summary::before{content:"▸"}
+ul.tree summary:hover{background:var(--accent-soft)}
+ul.tree summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.t-id{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:650;
+  color:var(--accent);margin-right:.55rem;white-space:nowrap}
+.t-name{color:var(--ink);margin-right:.55rem}
+.t-badge{display:inline-block;font-size:.7rem;color:var(--muted);
+  border:1px solid var(--rule);border-radius:3px;padding:.02em .4em;
+  margin-right:.35rem;white-space:nowrap}
+li.t-branch>details>summary .t-id{font-size:.86rem;letter-spacing:.01em}
+/* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
+li.row-s-done>.t-name,li.row-s-done>details>summary .t-name{color:var(--done);
+  text-decoration:line-through;text-decoration-thickness:1px;opacity:.82}
+li.row-s-done>.t-id,li.row-s-done>details>summary .t-id{color:var(--done)}
+li.row-s-wip>.t-name,li.row-s-wip>details>summary .t-name{color:var(--wip);font-weight:560}
+li.row-s-wip>.t-id,li.row-s-wip>details>summary .t-id{color:var(--wip)}
+li.row-s-wip>details>summary{background:color-mix(in srgb,var(--wip) 9%,transparent);
+  border-left:2px solid var(--wip);margin-left:-1.15rem;padding-left:1.1rem}
+li.row-s-quar>.t-name,li.row-s-quar>details>summary .t-name{color:var(--muted);opacity:.72}
+li.row-s-cont>.t-name,li.row-s-cont>details>summary .t-name{color:var(--cont)}
+li.row-s-dsn>.t-name,li.row-s-dsn>details>summary .t-name{color:var(--dsn)}
+li.row-s-dsn>.t-id,li.row-s-dsn>details>summary .t-id{color:var(--dsn)}
+/* leaf with detail: closed by default, so the tree stays scannable
+   and the full row is a click away instead of a table to search */
+li.t-has-detail>details>summary::before{content:"›";font-size:.85rem}
+li.t-has-detail>details[open]>summary::before{content:"⌄";font-size:.7rem}
+li.t-has-detail>details[open]>summary{background:var(--accent-soft)}
+dl.t-detail{display:grid;grid-template-columns:auto 1fr;gap:.28rem .9rem;
+  margin:.45rem 0 .6rem .3rem;padding:.6rem .8rem;font-size:.78rem;
+  background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+dl.t-detail dt{color:var(--muted);font-size:.7rem;text-transform:uppercase;
+  letter-spacing:.05em;font-weight:620;white-space:nowrap;padding-top:.06rem}
+dl.t-detail dd{margin:0;color:var(--ink)}
+@media (max-width:640px){.wrap{padding:1.5rem 1rem 4rem}h1{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
+  <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
+  <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
+    <path
+      d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
+      fill="#fbcf09" aria-label="n" />
+    <path
+      fill="#ffffff"
+      d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
+      aria-label="Wave" />
+  </g>
+</svg>
+
+<h1>Architecture brief: epic-6455-d-progress-per-unit-below</h1>
+
+<h2>Paradigm</h2>
+
+<p>object_oriented</p>
+
+<h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>Owner chain (OO): ItemsHeldByUnit (new value object in the Forecasting contract) counts, per unit holding any item directly below an upper item, how many of those items it holds and how many are done; UpperItemOutlooks produces it; UpperItemFacts carries it; FeatureListRowDto and FeatureDto drop holders the reader may not open (as Projects already does) and emit UnitBelowProgressDto; the frontend Feature model owns turning either shape into progress holders and an overall; FeatureProgressIndicator only renders them. No decision about one holder lives in an application service or in the component.
+</code></pre>
+
+<h4>D2</h4>
+
+<pre><code>One component, one rule, every level (DL52, DL53, DL13): FeatureProgressIndicator loses its separate branch for upper items and renders from Feature.getProgressHolders and Feature.getOverallProgress. The data shape picks the source (Team work for leaf-unit items, unitsBelow for upper items), never a level number. A holder link goes to unitAddress(holder level, holder id); a Team holder carries no level and defaults to the leaf level constant, which is not a branch. The rule is level 2 as it is today: a single holder replaces Overall only when it has work and its total equals the item total; otherwise Overall plus one row per readable holder (no rows when none is readable). The details icon sits only on Overall, or on the single holder when it replaces Overall, and opens the existing dialog listing all children of the item; rows have a name link and no icon.
+</code></pre>
+
+<h4>D3</h4>
+
+<pre><code>Overall for an upper item stays the distinct directly-below children (ProgressDone and ProgressTotal as today). A child held by several units counts once in Overall and once in each holder row, so holder totals can sum to more than Overall. Children held by a unit the reader may not open count in Overall only.
+</code></pre>
+
+<h4>D4</h4>
+
+<pre><code>Cross-layer algebra. Domain (Forecasting): state = tree of items with held-by sets; operation = group directly-below children by holding unit; observation = (unit id, name, level, done, total) per holder plus overall done and total. Application (API DTO): operation = drop holders outside the readable upper-unit set; observation = UnitsBelow list, absent holder never named. Adapter (HTTP JSON and zod): unitsBelow missing parses to empty. UI: Feature turns either shape into holders and overall; the component draws them. Infrastructure: no new storage, endpoint, query or recovery path; the children and their holders are already loaded by FeatureWorkReader.ChildrenOf with UpperUnits included.
+</code></pre>
+
+<h4>D5</h4>
+
+<pre><code>Formal verification mapping: No model for the holder derivation: it is a pure function over one loaded snapshot with no shared mutable state, multi-step protocol, retry, crash window or concurrency. Quint, TLA+ and Agda are not applicable; its laws are checked by a seeded generated property on the pure core in the default suite (Broad law in S1) and finite examples. No liveness claim: nothing is awaited or retried by this change. Quint is installed; TLC is absent and not needed.
+</code></pre>
+
+<h4>D6</h4>
+
+<pre><code>Type strength: C# records and TypeScript with zod at the parse boundary; the checker proves only the shape. Counts are non-negative and done is at most total by construction (ItemsHeldByUnit is only built by counting; a holder with zero children is never built); zod rejects a negative count. Bypass: any JSON body can be hand-built, so the property law on the producer, not the type, carries the done-at-most-total claim.
+</code></pre>
+
+<h4>D7</h4>
+
+<pre><code>DEVOPS in one line: no platform risk (no new endpoint, storage, job or configuration); usage data N/A because this extends the existing Progress column and the existing items tab, so there is no new feature to count.
+</code></pre>
+
+<h4>D8</h4>
+
+<pre><code>Loading and failure looks: same as level 2 today (DL53). The Progress cells draw from rows of the keyed useFeatureList query, so the list status look already covers them; no new loading look, fetch or state. The details dialog keeps its useFeatureChildItems loading and failure look.
+</code></pre>
+
+<h4>D9</h4>
+
+<pre><code>Two slices, as the product fixed them: S1 (units below in Progress, backend and frontend, one vertical path) and S2 (the items word of a level-3 unit, frontend only). They share one code target, UpperUnitFeatureList.tsx, edited in different regions; S2 depends on nothing in S1, so either order works. Not merged, to keep the observation of each promise separate.
+</code></pre>
+
+<h4>D10</h4>
+
+<pre><code>Closed by DL53: same component and same behavior on every level. With several holders the icon stays on Overall and the dialog lists all children of the item; rows carry a name link and no icon. Consequence: loading behavior is the same as level 2 today, so no new loading look is added for the Progress cell.
+</code></pre>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>Bounds: no input bound is added. unitsBelow holds at most one entry per distinct unit holding a directly-below child; no cap, and counts are plain non-negative integers. Holders the reader cannot open are never named or linked, and their children still count in Overall. Deviation: none.
+</code></pre>
+
+<h4>K2</h4>
+
+<pre><code>Binding maintainer decisions: DL13 (no level number branch, level 2 and level 10 behave the same), DL14 (touched Portfolio and Team names renamed in their own refactor commit), DL50, DL52, W15. Terms are written as the configurable words; American spelling; no comments citing ids.
+</code></pre>
+
+<h4>K3</h4>
+
+<pre><code>Test substrate: backend NUnit 4.6 with Moq, driving FeatureListRows.Of and UpperItemOutlooks, no web host and no container; frontend Vitest with React Testing Library and MemoryRouter through the real components. Fast loop: pwsh Lighthouse.Backend/Test-Fast.ps1 and pnpm test --changed. Per-test default budgets apply and no derogation is requested; the property runs on the pure core within the default budget.
+</code></pre>
+
+<h4>K4</h4>
+
+<pre><code>Maintainer decisions DL50, DL52 and W15 bind this feature; sketch approved; no level-number branch (DL13); touched Portfolio/Team names renamed (DL14).
+</code></pre>
+
+<h3>Reuse</h3>
+
+<p>None.</p>
+
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>None.</p>
+
+<h3>Not applicable</h3>
+
+<p>None.</p>
+
+<h3>Boundaries</h3>
+
+<pre><code>Unit feature-list read (FeatureListRows.Of behind the unit feature-list endpoint) and the UpperUnitFeatureList component
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>IUpperItemOutlookReader
+</code></pre>
+
+<pre><code>IFeatureWorkReader
+</code></pre>
+
+<pre><code>API DTO depends on Forecasting contracts; Forecasting application depends on WorkItems contracts; the frontend component depends on the Feature model; nothing depends back
+</code></pre>
+
+<h4>Failures</h4>
+
+<p>None.</p>
+
+<h3>Observations</h3>
+
+<p>None.</p>
+
+<h3>Equality</h3>
+
+<p>None.</p>
+
+<h3>Constructors</h3>
+
+<p>None.</p>
+
+<h3>Laws</h3>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<p>None.</p>
+
+<h3>Claims</h3>
+
+<p>None.</p>
+
+<h3>States</h3>
+
+<p>Admitted</p>
+
+<pre><code>An upper item with one or more readable holders, each with total at least 1 and done at most total
+</code></pre>
+
+<p>UpperItemOutlooks</p>
+
+<p>Excluded</p>
+
+<pre><code>A holder row for a unit the reader may not open, or a holder with zero children
+</code></pre>
+
+<p>FeatureListRowDto</p>
+
+<p>Unknown</p>
+
+<pre><code>Unit renamed or moved between the read of children and the read of names; names come from the same loaded snapshot, residue accepted
+</code></pre>
+
+<p>UpperItemOutlooks</p>
+
+<h3>Models</h3>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<h4>Y1</h4>
+
+<p>Stressor</p>
+
+<pre><code>Negate: every holder is readable. All holders unreadable.
+</code></pre>
+
+<pre><code>Overall shows the true done and total of the children
+</code></pre>
+
+<pre><code>No holder rows
+</code></pre>
+
+<pre><code>Naming or linking an unreadable unit
+</code></pre>
+
+<pre><code>Reader sees only Overall
+</code></pre>
+
+<p>FeatureListRowDto</p>
+
+<h4>Y2</h4>
+
+<p>Stressor</p>
+
+<pre><code>Negate: a child has one holder. A child held by two units, or by none.
+</code></pre>
+
+<pre><code>Overall counts the child once
+</code></pre>
+
+<pre><code>Holder totals sum above Overall; an item with no holder gets no rows
+</code></pre>
+
+<pre><code>Overall counted twice
+</code></pre>
+
+<pre><code>Overall vs row sums may differ by design
+</code></pre>
+
+<p>UpperItemOutlooks</p>
+
+<h4>Y3</h4>
+
+<p>Bypass</p>
+
+<pre><code>Hand-built JSON for unitsBelow with done above total or a negative count
+</code></pre>
+
+<pre><code>Component does not crash
+</code></pre>
+
+<pre><code>Bar shows what was sent
+</code></pre>
+
+<pre><code>Crash of the list
+</code></pre>
+
+<pre><code>Producer is the only guard; zod checks non-negative integers only
+</code></pre>
+
+<p>Feature</p>
+
+<h4>Y4</h4>
+
+<p>SinglePointOfFailure</p>
+
+<pre><code>Second stressor set walked over the finished design: slow connection, stale cached list, unit deleted, level renamed, level 10 unit
+</code></pre>
+
+<pre><code>List status look, keyed query; words come from the loaded levels
+</code></pre>
+
+<pre><code>Fallback words until levels are read
+</code></pre>
+
+<pre><code>Stale answer shown as current; a level number branch
+</code></pre>
+
+<pre><code>Walkthrough only, not executed
+</code></pre>
+
+<p>UpperUnitFeatureList</p>
+
+<h3>Architectural tests</h3>
+
+<p>None.</p>
+
+<h3>Contract tests</h3>
+
+<p>None.</p>
+
+<h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ItemsHeldByUnit.cs</p>
+
+<p>Create</p>
+
+<pre><code>Value object: unit id, name, level, how many directly-below items it holds and how many are done
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/UpperItemOutlook.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Carries the holders of the items directly below
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Groups the directly-below children by holding unit
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/UpperItemFacts.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Passes the holders on to the row
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/UnitBelowProgressDto.cs</p>
+
+<p>Create</p>
+
+<pre><code>Wire shape of one readable holder row
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Emits UnitsBelow without unreadable units
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Same emission for the other reads of an item
+</code></pre>
+
+<p>Lighthouse.Frontend/src/models/Feature.ts</p>
+
+<p>Extend</p>
+
+<pre><code>unitsBelow in schema and class; getProgressHolders and getOverallProgress
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Drops ItemsBelowProgress; renders the holders and overall on every level; prop teams renamed leafUnits
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Passes leafUnits prop name
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamFeatureList.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Passes leafUnits prop name
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryFeatureRow.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Passes leafUnits prop name
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitFeatureList.tsx</p>
+
+<p>Create</p>
+
+<pre><code>Rename of TeamFeatureList (file, component, tests) to a unit-level name, in its own refactor commit
+</code></pre>
+
+<p>Lighthouse.Backend/openapi/v1.json</p>
+
+<p>Extend</p>
+
+<pre><code>Additive unitsBelow in the item schemas; checked by the openapi-contract CI step
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.unitsBelow.test.tsx</p>
+
+<h4>Verification</h4>
+
+<pre><code>pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Units/Detail/UpperUnitFeatureList.unitsBelow.test.tsx src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.test.tsx
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~UnitsBelowTest
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListRowsUnitsBelowTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/UpperItemOutlooksUnitsBelowTest.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Open the items tab of a level-3 unit whose Initiative has children held by two Portfolios, one the reader may open: render UpperUnitFeatureList with the rows the item list read produces; run the same rows at level 2 and level 10
+</code></pre>
+
+<pre><code>Overall plus one row for the readable Portfolio (its total is below the item total); its name links to that Portfolio page, the row has no icon, and the details icon on Overall opens the dialog of all the item children; the unreadable Portfolio has no row and no name and its children still count in Overall; a single holder whose total equals the item total replaces Overall; level 2 and level 10 render the same
+</code></pre>
+
+<pre><code>Keeping the separate upper branch (shows N of M only), putting an icon on rows, filtering by a level number, or naming the unreadable unit, fails the oracle
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Two separate commits before the change that removes the upper branch. First: rename the FeatureProgressIndicator prop teams to leafUnits and its callers (UpperUnitFeatureList, TeamFeatureList, deliveryFeatureRow). Second: rename TeamFeatureList (file, component, its oneList, rows and plain test files and importers) to LeafUnitFeatureList. Behaviour unchanged. Per file: FeatureProgressIndicator.tsx holds one exported component plus ItemsBelowProgress, which the change deletes, so no split; Feature.ts holds one class with its schema and interface, one concept, not-applicable; the callers hold one component each; all new backend files hold one type each.
+</code></pre>
+
+<pre><code>Level 2 and delivery rows render exactly as before
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.test.tsx</p>
+
+<h5>Verification</h5>
+
+<pre><code>pnpm --dir Lighthouse.Frontend exec vitest run src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.test.tsx src/pages/Units/Detail/UpperUnitFeatureList.test.tsx src/pages/Teams/Detail/TeamFeatureList.test.tsx
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>FeatureProgressIndicator</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.tsx:61</p>
+
+<p>Extend</p>
+
+<pre><code>Owns the Overall plus rows look of level 2 Teams; DL52 requires the same component on every level
+</code></pre>
+
+<p>Feature</p>
+
+<p>Lighthouse.Frontend/src/models/Feature.ts:164</p>
+
+<p>Extend</p>
+
+<pre><code>Owns per-unit progress today (getTotalWorkForTeam); extended so it also derives holders and overall for upper items, keeping the decision with the data
+</code></pre>
+
+<p>UpperItemOutlooks</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:13</p>
+
+<p>Extend</p>
+
+<pre><code>Already walks the children of each upper item and counts done; the per-holder count is the same walk grouped by unit
+</code></pre>
+
+<p>UpperItemOutlook</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/UpperItemOutlook.cs:10</p>
+
+<p>Extend</p>
+
+<pre><code>Existing carrier of per-item progress facts; an added member beats a parallel reader
+</code></pre>
+
+<p>UpperItemFacts</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/UpperItemFacts.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>Existing hand-off from the outlook reader to the row DTOs
+</code></pre>
+
+<p>FeatureListRowDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs:14</p>
+
+<p>Extend</p>
+
+<pre><code>Its Projects filter by readableUpperUnitIds is the same rule needed for holders; reuse that set instead of a second readability check, as CreateInvolvedTeamDtos does for Teams
+</code></pre>
+
+<p>ItemsHeldByUnit</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/UpperItemOutlook.cs:10</p>
+
+<p>CreateNew</p>
+
+<pre><code>No candidate holds per-unit counts: EntityReferenceDto has no counts or level, FeatureWork and TotalWork are keyed by Team id, UpperItemOutlook.LeafUnitsBelow lists Teams only
+</code></pre>
+
+<p>UnitBelowProgressDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/EntityReferenceDto.cs:5</p>
+
+<p>CreateNew</p>
+
+<pre><code>EntityReferenceDto carries id and name only; the row needs level, done and total, and widening EntityReferenceDto would change every reader of it
+</code></pre>
+
+<p>ProgressIndicator</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ProgressIndicator/ProgressIndicator.tsx:1</p>
+
+<p>Reuse</p>
+
+<pre><code>The bar and title look of every row, unchanged
+</code></pre>
+
+<p>unitAddress</p>
+
+<p>Lighthouse.Frontend/src/models/Units/unitAddress.ts:8</p>
+
+<p>Reuse</p>
+
+<pre><code>Link to the page of a unit on any level
+</code></pre>
+
+<p>ItemsHeldByUnit</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ItemsHeldByUnit.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No candidate holds per-unit counts: EntityReferenceDto has no counts or level, FeatureWork and TotalWork are keyed by Team id, UpperItemOutlook.LeafUnitsBelow lists Teams only
+</code></pre>
+
+<p>UnitBelowProgressDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/UnitBelowProgressDto.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>EntityReferenceDto carries id and name only; the row needs level, done and total, and widening it would change every reader of it
+</code></pre>
+
+<p>FeatureDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs:10</p>
+
+<p>Extend</p>
+
+<pre><code>Other reads of an item use the same facts and readable set; same emission
+</code></pre>
+
+<p>UpperUnitFeatureList</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx:36</p>
+
+<p>Extend</p>
+
+<pre><code>Caller of the indicator; only the prop name changes
+</code></pre>
+
+<p>TeamFeatureList</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamFeatureList.tsx:1</p>
+
+<p>Extend</p>
+
+<pre><code>Caller of the indicator; only the prop name changes
+</code></pre>
+
+<p>featureColumns</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryFeatureRow.tsx:199</p>
+
+<p>Extend</p>
+
+<pre><code>Caller of the indicator; only the prop name changes
+</code></pre>
+
+<p>LeafUnitFeatureList</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitFeatureList.tsx:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Same component under its unit-level name; no other file owns a leaf unit item list
+</code></pre>
+
+<p>FeatureDto</p>
+
+<p>Lighthouse.Backend/openapi/v1.json:14161</p>
+
+<p>Extend</p>
+
+<pre><code>Published API description that lists the item DTOs; kept in step with them
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>api-json-contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs:14</p>
+
+<p>Changed</p>
+
+<pre><code>Adds unitsBelow to each row; existing fields unchanged
+</code></pre>
+
+<p>api-json-contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs:10</p>
+
+<p>Changed</p>
+
+<pre><code>Adds unitsBelow; other readers (portfolio features, delivery, clients) ignore an added field
+</code></pre>
+
+<p>frontend-schema</p>
+
+<p>Lighthouse.Frontend/src/models/Feature.ts:117</p>
+
+<p>Changed</p>
+
+<pre><code>zod schema and class gain unitsBelow with default empty
+</code></pre>
+
+<p>frontend-component</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.tsx:61</p>
+
+<p>Changed</p>
+
+<pre><code>Branch removed; prop renamed
+</code></pre>
+
+<p>frontend-consumer</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryFeatureRow.tsx:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Only the prop name changes; its leaf-unit rows render as before
+</code></pre>
+
+<p>frontend-consumer</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamFeatureList.tsx:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Only the prop name changes
+</code></pre>
+
+<p>frontend-consumer</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx:78</p>
+
+<p>Migrated</p>
+
+<pre><code>Prop name changes; upper rows now show holders
+</code></pre>
+
+<p>test-support</p>
+
+<p>Lighthouse.Frontend/src/tests/FeatureListTestKit.tsx:55</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Builders default unitsBelow to empty; the old items-below test file is replaced by the new oracle
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.itemsBelow.test.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>Pins the removed branch (done of total label); replaced by unit-holder cases
+</code></pre>
+
+<p>build-metadata</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Lighthouse.Backend.csproj:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>New files are picked up by the project glob; no package or lock change
+</code></pre>
+
+<p>backend-contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ItemsHeldByUnit.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New value object; no consumer exists yet
+</code></pre>
+
+<p>backend-contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/UpperItemOutlook.cs:10</p>
+
+<p>Changed</p>
+
+<pre><code>Gains a defaulted UnitsBelow member; constructors with the old arguments keep compiling and tests using them stay valid
+</code></pre>
+
+<p>backend-application</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:15</p>
+
+<p>Changed</p>
+
+<pre><code>Groups the children by holder; other readers of the same class (LeafUnitsWorkingOn) unchanged
+</code></pre>
+
+<p>backend-dto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/UpperItemFacts.cs:12</p>
+
+<p>Changed</p>
+
+<pre><code>Carries the holders; Of maps them
+</code></pre>
+
+<p>backend-dto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/UnitBelowProgressDto.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New wire record
+</code></pre>
+
+<p>frontend-component</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitFeatureList.tsx:1</p>
+
+<p>Migrated</p>
+
+<pre><code>TeamFeatureList renamed with its three test files and its importers TeamFeaturesView, featureListSearch.everyList.test, featureChildItemsDialog.test, levelNumberPlaces.enforcement.test
+</code></pre>
+
+<p>api-description</p>
+
+<p>Lighthouse.Backend/openapi/v1.json:1</p>
+
+<p>Changed</p>
+
+<pre><code>Additive unitsBelow property on the item list row and item schemas; existing clients ignore it; the openapi-contract check sees only an addition
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>unitsBelow in the item list JSON</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs:14</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Emits the readable holders of an upper item
+</code></pre>
+
+<p>unitsBelow in the item list JSON</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs:10</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Same holders on the other item reads
+</code></pre>
+
+<p>unitsBelow in the item list JSON</p>
+
+<p>Lighthouse.Frontend/src/models/Feature.ts:117</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Parses unitsBelow, absent means empty
+</code></pre>
+
+<p>unitsBelow in the item list JSON</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.tsx:61</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Draws the holders
+</code></pre>
+
+<p>unitsBelow in the item list JSON</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeaturesControllerTest.cs:710</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Reads the old fields; an added member breaks nothing
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>contract_tests</p>
+
+<pre><code>Producer and consumer ship in one deployable and change in the same commit; the S1 oracle drives rows through the real components and the backend support test drives FeatureListRows.Of, so no separate contract test
+</code></pre>
+
+<p>architectural_tests</p>
+
+<pre><code>No new dependency or boundary law is reachable: Forecasting contracts and API DTO direction is unchanged and already held by the existing architecture suite; DL13 parity is falsified by the oracle running level 2 and level 10 rows through the same component
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<pre><code>FeatureListRows.Of (item list read) rendered by UpperUnitFeatureList
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>IUpperItemOutlookReader.OutlookOfEach
+</code></pre>
+
+<pre><code>DTO to Forecasting contract; component to Feature model
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B2</p>
+
+<pre><code>The item list could not be loaded
+</code></pre>
+
+<p>Retry</p>
+
+<pre><code>The list status look shows could not load with the existing retry; no Progress cell is drawn from older data
+</code></pre>
+
+<h5>Observations</h5>
+
+<pre><code>Per upper item: overall done and total of directly-below children, and for each readable holding unit its id, name, level, done and total
+</code></pre>
+
+<p>ProgressObservation(overall, holders[])</p>
+
+<pre><code>Which child belongs to which holder; unreadable holders; children of children
+</code></pre>
+
+<h5>Equality</h5>
+
+<p>unit holders</p>
+
+<pre><code>Two rows are equal when overall done and total match and the readable holders match as a set by unit id with equal done and total; order is by name then id
+</code></pre>
+
+<h5>Constructors</h5>
+
+<p>ItemsHeldByUnit.Of</p>
+
+<p>ItemsHeldByUnit.Of(Unit unit, int total, int done)</p>
+
+<p>Feature.getProgressHolders</p>
+
+<p>getProgressHolders(leafUnits: IEntityReference[]): ProgressHolder[]</p>
+
+<h5>Laws</h5>
+
+<h6>L2</h6>
+
+<pre><code>For any forest of items, each holder of an upper item has done at most total, total at least 1, and equals the number of directly-below children listing it among their holders; Overall equals the distinct directly-below children, whether or not each child has a holder
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>UpperItemOutlooks</p>
+
+<h6>Treatment</h6>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>Forests of upper items with 0 to 8 directly-below children, each held by 0 to 3 of 4 units, each Done or not, children of children mixed in
+</code></pre>
+
+<p>children at most 8, units at most 4, depth at most 3</p>
+
+<p>Seeded System.Random, seed printed on failure and replayable</p>
+
+<h6>Must include</h6>
+
+<pre><code>a child held by two units
+</code></pre>
+
+<pre><code>a child held by no unit
+</code></pre>
+
+<pre><code>a Done child
+</code></pre>
+
+<p>depth at most 3</p>
+
+<pre><code>Explicit: drop one child, then one holder, then one level, until the failure stops
+</code></pre>
+
+<pre><code>Brute-force count over every child and every unit, written separately from the grouping code
+</code></pre>
+
+<pre><code>A mutant that counts grandchildren, or ignores Done, or builds a holder with zero children, or counts a multi-holder child twice in Overall, fails the property
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L3</h6>
+
+<pre><code>A holder the reader may not open is absent from UnitsBelow while ProgressDone and ProgressTotal stay the same
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>FeatureListRowDto</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>two holders, one unreadable: one row, Overall unchanged
+</code></pre>
+
+<pre><code>all holders unreadable: no rows, Overall unchanged
+</code></pre>
+
+<pre><code>all readable: every holder present
+</code></pre>
+
+<pre><code>Closed readable-or-not partition over a handful of holders; examples cover it
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L5</h6>
+
+<pre><code>The component follows level 2 rule: a single holder replaces Overall only when it has work and its total equals the item total, else Overall plus one linked row per readable holder (Overall only when none is readable or the only holder has no work); the icon is on Overall or the single holder only, never on rows, and lists all children; the same for a Team holder and a holder on any upper level
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>Feature</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>zero readable holders: Overall only
+</code></pre>
+
+<pre><code>one holder with work and total equal to item total: holder replaces Overall
+</code></pre>
+
+<pre><code>one holder with total below item total: Overall plus its row
+</code></pre>
+
+<pre><code>one holder without work: Overall only
+</code></pre>
+
+<pre><code>two holders: Overall plus two rows, icon on Overall only
+</code></pre>
+
+<pre><code>level 2 Team and level 10 unit rows render identically
+</code></pre>
+
+<pre><code>Six closed shapes; examples cover them
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<h6>C2</h6>
+
+<pre><code>A reader never sees the name or link of a unit they may not open in an item Progress
+</code></pre>
+
+<pre><code>Leaks an unreadable unit name and a dead link
+</code></pre>
+
+<p>FeatureListRowDto</p>
+
+<pre><code>readable upper unit ids and holders of the children
+</code></pre>
+
+<p>FeatureListRowDto.UnitsBelow filter</p>
+
+<p>FeatureProgressIndicator</p>
+
+<pre><code>No row and no name for the unreadable unit; Overall still counts its children
+</code></pre>
+
+<pre><code>A reader of the raw JSON from another endpoint that does not apply the filter; FeatureDto applies the same filter
+</code></pre>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>Holders of an upper item progress
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Unreadable and zero-child holders are not built; done at most total by counting; property law on the producer
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Holders of an upper item progress
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Item with two holders, one readable, is buildable from FeatureWorkReader children with UpperUnits
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Holders of an upper item progress
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>UpperItemOutlooks.OutlookOfEach to UpperItemFacts.Of to FeatureListRowDto ctor to FeatureListRows.Of to Feature.fromParsed to FeatureProgressIndicator in UpperUnitFeatureList.tsx
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Holders of an upper item progress
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>No liveness claim: single synchronous read of one snapshot; nothing waits or retries
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitOnItsLevel.tsx</p>
+
+<p>Create</p>
+
+<pre><code>Moved out of UpperUnitDetail.tsx by the prefactoring step; then reads the tab and refresh words of its level
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Keeps only the route wrapper after the move
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Names the items of the list, its search placeholder and its name column with the words of the unit level
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.itemsWord.test.tsx</p>
+
+<h4>Verification</h4>
+
+<pre><code>pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail/UpperUnitDetail.itemsWord.test.tsx src/pages/Portfolios/Detail/UpperUnitDetail.settingsTab.test.tsx src/pages/Units/Detail/UpperUnitFeatureList.test.tsx
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Render the page of a level-3 unit whose levels answer names its items Initiatives and open its items tab; repeat on another upper level with another word
+</code></pre>
+
+<pre><code>The tab, the search placeholder and the name column header all use that unit own items word
+</code></pre>
+
+<pre><code>Reading the Feature term for any of the three, or switching on level number 3, fails the oracle
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<p>P4</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Split UpperUnitDetail.tsx: move the component UpperUnitOnItsLevel (and PORTFOLIO_VIEWS renamed UPPER_UNIT_VIEWS, PortfolioViewType renamed UpperUnitViewType) into UpperUnitOnItsLevel.tsx; the file holds a unit-page component and a separate route wrapper, which are not variants of one type. The pages/Portfolios/Detail folder and the Portfolio-named files this slice does not touch (PortfolioMetricsView, PortfolioDeliveryView and others) stay where they are: the folder is a legacy route home, and UpperUnitOnItsLevel.tsx and UpperUnitDetail.tsx are upper-unit names inside it. Follow-up change: the tab and refresh labels read the unit level words. UpperUnitFeatureList.tsx holds one component and is not-applicable for a split.
+</code></pre>
+
+<pre><code>Router default export, tabs, refresh and all existing behavior unchanged
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.settingsTab.test.tsx</p>
+
+<h5>Verification</h5>
+
+<pre><code>pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail/UpperUnitDetail.settingsTab.test.tsx src/pages/Units/Detail/UnitDetail.anyLevel.test.tsx
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>useLevelItemWords</p>
+
+<p>Lighthouse.Frontend/src/hooks/useLevelItemWords.ts:20</p>
+
+<p>Reuse</p>
+
+<pre><code>Already answers the items words of any level with stand-ins until levels are read; the metrics tab uses it the same way
+</code></pre>
+
+<p>TerminologyOverride</p>
+
+<p>Lighthouse.Frontend/src/services/TerminologyContext.tsx:120</p>
+
+<p>Reuse</p>
+
+<pre><code>Lets FeatureListDataGrid, createNameColumn and the messages read the unit words without new props, as PortfolioMetricsView does
+</code></pre>
+
+<p>UpperUnitFeatureList</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx:36</p>
+
+<p>Extend</p>
+
+<pre><code>Owner of the items list on every upper level
+</code></pre>
+
+<p>UpperUnitOnItsLevel</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.tsx:78</p>
+
+<p>Extend</p>
+
+<pre><code>Owner of the tab label and refresh label on every upper level
+</code></pre>
+
+<p>UpperUnitOnItsLevel</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitOnItsLevel.tsx:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Moved out of UpperUnitDetail.tsx so each file holds one component; no existing file owns it after the move
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>frontend-component</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.tsx:78</p>
+
+<p>Migrated</p>
+
+<pre><code>Component moves to its own file; default export of UpperUnitDetail.tsx unchanged for the router
+</code></pre>
+
+<p>frontend-component</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx:36</p>
+
+<p>Changed</p>
+
+<pre><code>Terms inside the list come from the level words
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.settingsTab.test.tsx:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Imports the default export, which stays in UpperUnitDetail.tsx
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.test.tsx:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Level words fall back to the Feature terms until levels are read, so existing expectations stay
+</code></pre>
+
+<p>frontend-component</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitOnItsLevel.tsx:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Content of UpperUnitDetail.tsx moved verbatim, then reads the level words
+</code></pre>
+
+<p>frontend-component</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>Reduced to the route wrapper; default export and router unchanged
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>agreement</p>
+
+<pre><code>No shared contract is touched: no wire, schema or config changes; the words are read from the existing levels answer
+</code></pre>
+
+<p>contract_tests</p>
+
+<pre><code>No producer and consumer can change apart: one frontend deployable, one commit
+</code></pre>
+
+<p>architectural_tests</p>
+
+<pre><code>No boundary or dependency law is reachable; DL13 parity is falsified by the oracle opening the tab on level 3 and on another upper level
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<pre><code>UpperUnitDetail route rendering the items tab through UpperUnitFeatureList
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>useLevels (levels read)
+</code></pre>
+
+<pre><code>page to hook to levels service; no change
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B1</p>
+
+<pre><code>The levels could not be read
+</code></pre>
+
+<p>Indeterminate</p>
+
+<pre><code>The Feature terms stand in, as on level 2 today; no word is invented
+</code></pre>
+
+<h5>Observations</h5>
+
+<pre><code>The tab label, the search placeholder and the name column header of an upper unit items tab, and the refresh label
+</code></pre>
+
+<p>strings</p>
+
+<pre><code>Which level the unit is on, beyond the word
+</code></pre>
+
+<h5>Equality</h5>
+
+<p>items words</p>
+
+<pre><code>Equal when the tab, placeholder and name column use the same plural and singular words of the unit level
+</code></pre>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L1</h6>
+
+<pre><code>For any upper unit, the tab, search placeholder and name column carry the items word of the unit own level; level 3 and any other upper level behave the same; before the levels are read the Feature terms stand in
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>UpperUnitFeatureList</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>level 3 with custom word: tab, placeholder, column use it
+</code></pre>
+
+<pre><code>level 10 with another word: same
+</code></pre>
+
+<pre><code>levels not yet read: Feature terms
+</code></pre>
+
+<pre><code>Three closed shapes, a handful of examples cover them
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<h6>C1</h6>
+
+<pre><code>The three words of the items tab always come from one source, the unit level words
+</code></pre>
+
+<pre><code>A tab reads Initiatives while its column reads Feature
+</code></pre>
+
+<p>UpperUnitFeatureList</p>
+
+<pre><code>the level number of the page and the levels answer
+</code></pre>
+
+<p>useLevelItemWords</p>
+
+<p>tab label, FeatureListDataGrid placeholder, name column</p>
+
+<pre><code>All three show the same custom word
+</code></pre>
+
+<pre><code>A terminology read outside the override, such as a dialog title, keeps the Feature term; none is in the items list
+</code></pre>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>Items words of an upper unit tab
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>One source for the three words by TerminologyOverride scope
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Items words of an upper unit tab
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>A level with a custom item word is built from the levels answer
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Items words of an upper unit tab
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>useLevels to useLevelItemWords to UpperUnitOnItsLevel.tsx tab label and UpperUnitFeatureList.tsx override
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Items words of an upper unit tab
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>No liveness claim: a render of already loaded words; no wait or retry
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~UpperItemsReadTheirUnitsBelowTest
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>List a level-3 unit&#x27;s items through the feature list service as a reader who can open the level-2 unit; read the children of a level-3 item and of a level-2 item through the common children read; run an ADO incremental update where only an item&#x27;s parent link changed
+</code></pre>
+
+<pre><code>The level-3 item&#x27;s row carries the level-2 unit that holds its child; the children read returns the level-2 items for the level-3 item and the work items for the level-2 item; the item is re-read and gets its parent
+</code></pre>
+
+<pre><code>unitsBelow is empty for the level-3 row, the children read is empty for the level-3 item, or the item keeps no parent
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<p>None.</p>
+
+<h2>ADRs</h2>
+
+<p>None.</p>
+
+</body></html>
