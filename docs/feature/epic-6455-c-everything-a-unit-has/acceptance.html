@@ -156,6 +156,150 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A Program on level 3, an Initiative on level 2 and two Value Streams on level 4 are each refreshed on the same day; their history is then read.
+</code></pre>
+
+<pre><code>Every snapshot a refresh stores carries the unit&#x27;s own level and number, and each unit&#x27;s history shows a point for that day.
+</code></pre>
+
+<pre><code>A unit on any level above the Teams keeps its own metrics history.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperUnitMetricsOnAnyLevelTest.cs</p>
+
+<p>A_Programs_refresh_keeps_its_daily_history_under_the_Program_level; An_Initiatives_refresh_keeps_its_daily_history_under_the_Initiative_level; Two_Value_Streams_refreshed_on_the_same_day_each_keep_their_own_history</p>
+
+<pre><code>The history read ignores the stored level, so a wrong level read by owner kind alone still shows a point; the stored-level assertion catches it.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A Program holds three closed Changes: one with three Epics below it (one done), one with two, one with nothing below; the Epics hold 5, 4, 4, 3 and 4 Work Items. The size percentiles and size scatter of the Program and of the Initiative holding the Epics are read.
+</code></pre>
+
+<pre><code>The Program&#x27;s sizes are 3 and 2 with the empty Change left out, its percentiles all 2; the Initiative keeps the Work Item counts 5, 4, 4, 3, 4 and percentiles 5.
+</code></pre>
+
+<pre><code>On level 3 and up Size counts the items one level below; right above the Teams it still counts Work Items.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperUnitMetricsOnAnyLevelTest.cs</p>
+
+<p>The_size_percentiles_of_a_Program_count_the_Epics_below_its_closed_Changes; The_size_scatter_of_a_Program_shows_each_Change_with_the_number_of_Epics_below_it; The_size_metrics_of_an_Initiative_keep_counting_the_Work_Items_of_its_Epics</p>
+
+<pre><code>Percentiles of 3 and 2 equal those of 2 and 2, so counting only open children passes the percentile row; the scatter row catches it.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The Metrics tab of a level-3 unit opens on its Flow Overview in an organization whose level-2 items are Epics and level-3 items Initiatives.
+</code></pre>
+
+<pre><code>The in-progress title reads &#x27;Initiatives in Progress&#x27;, a Size title names the Epics as &#x27;Size (Epics)&#x27;, and no &#x27;Portfolio &amp; Features&#x27; chip shows.
+</code></pre>
+
+<pre><code>Every metric title and chip names the unit&#x27;s own items in the organization&#x27;s words.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioMetricsView.levelWords.test.tsx</p>
+
+<p>names the unit&#x27;s own items in its titles and chips, and sizes them by the items one level below</p>
+
+<pre><code>Only the Flow Overview category is rendered, so a wrong word on a widget of another category passes.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The top bar is rendered where the items right above the Teams are called Features, and where they are called Epics.
+</code></pre>
+
+<pre><code>The way in reads &#x27;Features Ranking&#x27; or &#x27;Epics Ranking&#x27;, sits between Overview and Reports and leads to the ranking page.
+</code></pre>
+
+<pre><code>The top-bar page reads as the ranking of the items right above the Teams in the organization&#x27;s words.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/App/Header/Header.featuresNav.test.tsx</p>
+
+<p>offers a third way in beside Overview and Reports; sits between Overview and Reports; leads to the Features view; reads as the ranking of the items right above the Teams in this instance&#x27;s words</p>
+
+<pre><code>A word taken from the levels instead of the Terminology passes, since the test supplies both alike.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The Overview of an installation with Teams, Portfolios (items Features) and Programs (items Changes), whose units hold 5, 12 and 3 items.
+</code></pre>
+
+<pre><code>The Programs table reads &#x27;3 Changes&#x27;, the Portfolios table &#x27;12 Features&#x27;, the Teams table &#x27;5 Features&#x27;; the search box placeholder is &#x27;Search&#x27;.
+</code></pre>
+
+<pre><code>Each Overview table counts its own level&#x27;s items in its own words, the Teams in the level-2 word, and the search box says Search.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.everyLevel.test.tsx</p>
+
+<p>counts each level&#x27;s own items in its own words, the Teams in the words of the items right above them; asks for a search with the one word Search</p>
+
+<pre><code>The singular word for a count of 1 is not exercised.
+</code></pre>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
 
 <h2>Expectations</h2>

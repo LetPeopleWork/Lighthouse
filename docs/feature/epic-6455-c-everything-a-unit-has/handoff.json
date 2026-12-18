@@ -1,8 +1,94 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F108",
+"L1/F109",
+"L1/F110"
+],
+"still_passes_if": "F217",
+"test": "A_Programs_refresh_keeps_its_daily_history_under_the_Program_level; An_Initiatives_refresh_keeps_its_daily_history_under_the_Initiative_level; Two_Value_Streams_refreshed_on_the_same_day_each_keep_their_own_history",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperUnitMetricsOnAnyLevelTest.cs"
+},
+"expected": "F215",
+"stimulus": "F214",
+"user_result": "F216"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2",
+"L2/F197",
+"L2/F198",
+"L2/F199"
+],
+"still_passes_if": "F221",
+"test": "The_size_percentiles_of_a_Program_count_the_Epics_below_its_closed_Changes; The_size_scatter_of_a_Program_shows_each_Change_with_the_number_of_Epics_below_it; The_size_metrics_of_an_Initiative_keep_counting_the_Work_Items_of_its_Epics",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperUnitMetricsOnAnyLevelTest.cs"
+},
+"expected": "F219",
+"stimulus": "F218",
+"user_result": "F220"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F225",
+"test": "names the unit's own items in its titles and chips, and sizes them by the items one level below",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioMetricsView.levelWords.test.tsx"
+},
+"expected": "F223",
+"stimulus": "F222",
+"user_result": "F224"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F229",
+"test": "offers a third way in beside Overview and Reports; sits between Overview and Reports; leads to the Features view; reads as the ranking of the items right above the Teams in this instance's words",
+"test_path": "Lighthouse.Frontend/src/components/App/Header/Header.featuresNav.test.tsx"
+},
+"expected": "F227",
+"stimulus": "F226",
+"user_result": "F228"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F233",
+"test": "counts each level's own items in its own words, the Teams in the words of the items right above them; asks for a search with the one word Search",
+"test_path": "Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.everyLevel.test.tsx"
+},
+"expected": "F231",
+"stimulus": "F230",
+"user_result": "F232"
+}
+]
+},
 "counters": {
 "C": 1,
 "D": 7,
-"F": 213,
+"F": 233,
 "K": 21,
 "L": 6,
 "N": 2,
@@ -1665,8 +1751,28 @@
 "F211": "UnitChangeEligibility joins the LicensingApplication list that AccessAndLicensingMembershipArchUnitTest requires",
 "F212": "The membership list owns which types may live in Licensing/Application",
 "F213": "Adds UnitChangeEligibility to LicensingApplication so the membership rule stays green",
+"F214": "A Program on level 3, an Initiative on level 2 and two Value Streams on level 4 are each refreshed on the same day; their history is then read.",
+"F215": "Every snapshot a refresh stores carries the unit's own level and number, and each unit's history shows a point for that day.",
+"F216": "A unit on any level above the Teams keeps its own metrics history.",
+"F217": "The history read ignores the stored level, so a wrong level read by owner kind alone still shows a point; the stored-level assertion catches it.",
+"F218": "A Program holds three closed Changes: one with three Epics below it (one done), one with two, one with nothing below; the Epics hold 5, 4, 4, 3 and 4 Work Items. The size percentiles and size scatter of the Program and of the Initiative holding the Epics are read.",
+"F219": "The Program's sizes are 3 and 2 with the empty Change left out, its percentiles all 2; the Initiative keeps the Work Item counts 5, 4, 4, 3, 4 and percentiles 5.",
 "F22": "DL25: only the top level above the Teams can be removed, and only while it holds no unit.",
+"F220": "On level 3 and up Size counts the items one level below; right above the Teams it still counts Work Items.",
+"F221": "Percentiles of 3 and 2 equal those of 2 and 2, so counting only open children passes the percentile row; the scatter row catches it.",
+"F222": "The Metrics tab of a level-3 unit opens on its Flow Overview in an organization whose level-2 items are Epics and level-3 items Initiatives.",
+"F223": "The in-progress title reads 'Initiatives in Progress', a Size title names the Epics as 'Size (Epics)', and no 'Portfolio & Features' chip shows.",
+"F224": "Every metric title and chip names the unit's own items in the organization's words.",
+"F225": "Only the Flow Overview category is rendered, so a wrong word on a widget of another category passes.",
+"F226": "The top bar is rendered where the items right above the Teams are called Features, and where they are called Epics.",
+"F227": "The way in reads 'Features Ranking' or 'Epics Ranking', sits between Overview and Reports and leads to the ranking page.",
+"F228": "The top-bar page reads as the ranking of the items right above the Teams in the organization's words.",
+"F229": "A word taken from the levels instead of the Terminology passes, since the test supplies both alike.",
 "F23": "DL26: when Premium lapses, level 2 keeps its one free unit; every unit higher up stays readable and deletable but cannot be changed or refreshed; the level stays, is removable when empty, and no level can be added; a frozen unit's date may still move.",
+"F230": "The Overview of an installation with Teams, Portfolios (items Features) and Programs (items Changes), whose units hold 5, 12 and 3 items.",
+"F231": "The Programs table reads '3 Changes', the Portfolios table '12 Features', the Teams table '5 Features'; the search box placeholder is 'Search'.",
+"F232": "Each Overview table counts its own level's items in its own words, the Teams in the level-2 word, and the search box says Search.",
+"F233": "The singular word for a count of 1 is not exercised.",
 "F25": "DL40: the top-bar page named after the level-2 items becomes '{level-2 plural} Ranking', in the organization's words.",
 "F26": "DL41: on the Overview each upper level's table counts its own level's items in its own words; the Teams table keeps the level-2 item word.",
 "F27": "DL42: a unit's Access tab offers the roles 'Viewer' and 'Admin' on every level, the Teams level included, with no unit word in the role name.",
