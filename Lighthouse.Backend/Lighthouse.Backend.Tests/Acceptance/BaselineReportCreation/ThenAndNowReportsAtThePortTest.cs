@@ -181,6 +181,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
             scope.ServiceProvider.GetRequiredService<ITeamMetricsService>().InvalidateTeamMetrics(owner);
         }
 
+        /// <summary>
+        /// One day after another from <paramref name="firstDay"/>, the Team finished as many Work Items as the
+        /// entry for that day says, each started and finished on that day.
+        /// </summary>
+        protected void TheTeamFinishedPerDay(ReportOwner team, DateOnly firstDay, params int[] finishedPerDay)
+            => TheTeamFinished(team, [.. finishedPerDay.SelectMany((count, offset) => Enumerable.Repeat(new Finished(firstDay.AddDays(offset), 1), count))]);
+
         /// <summary>Finished Features of a Portfolio, one per entry, as <see cref="TheTeamFinished"/> does for Work Items.</summary>
         protected void ThePortfolioFinished(ReportOwner portfolio, params Finished[] features)
         {
@@ -301,6 +308,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
                 "UPDATE \"Reports\" SET \"TemplatePayloadJson\" = {0} WHERE \"Id\" = {1}", payload.ToJsonString(), reportId);
         }
 
+        /// <summary>Removes what the report captured for a metric, as if the report was created before that metric was in the catalog.</summary>
+        protected static void WithoutTheCaptureOf(JsonObject payload, string metric)
+        {
+            var captures = payload.FirstOrDefault(entry => entry.Key.Equals("captures", StringComparison.OrdinalIgnoreCase)).Value?.AsObject()
+                ?? throw new InvalidOperationException($"The stored payload holds no captures: {payload}");
+            Assert.That(captures.Remove(metric), Is.True, $"The stored payload holds no capture of {metric}: {payload}");
+        }
+
         /// <summary>
         /// Removes what the report captured for one member of a metric, as if the report was created before that
         /// member was captured. The captures sit under <c>captures</c>, keyed by metric, whatever their casing.
@@ -412,6 +427,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
         /// <summary>A value Now shows, computed over the Now window on the day of reading.</summary>
         protected static CapturedValue? NowValueIn(ReportRead report, string metric, string member)
             => TheThenAndNowOf(report).Metrics[metric].AtNow.GetValueOrDefault(member);
+
+        /// <summary>A metric the report captured, or null when the report never captured it.</summary>
+        protected static MetricRead? MetricIn(ReportRead report, string metric)
+            => TheThenAndNowOf(report).Metrics.GetValueOrDefault(metric);
 
         protected static ReportWindow ThenWindowIn(ReportRead report) => TheThenAndNowOf(report).ThenWindow;
 

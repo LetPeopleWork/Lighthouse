@@ -173,7 +173,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.API.Integration.Reports.RemoveReportsInBulkScenarios",
             "Lighthouse.Backend.Tests.API.Integration.Reports.ReportCreationTimingProbe",
             "Lighthouse.Backend.Tests.API.Integration.Reports.ReportsWithoutSignInScenarios",
-            "Lighthouse.Backend.Tests.API.Integration.Reports.Slice04ThroughputAndShownMetricsScenarios",
             "Lighthouse.Backend.Tests.API.Integration.Reports.Slice05WipAndWorkItemAgeScenarios",
             "Lighthouse.Backend.Tests.API.Integration.Reports.Slice05bCycleTime95thScenarios",
             "Lighthouse.Backend.Tests.API.Integration.Reports.Slice07NowLengthScenarios",
