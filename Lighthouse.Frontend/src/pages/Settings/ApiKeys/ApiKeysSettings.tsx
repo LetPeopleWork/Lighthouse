@@ -26,9 +26,22 @@ import TextField from "@mui/material/TextField";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import type React from "react";
-import { useCallback, useContext, useEffect, useId, useState } from "react";
+import {
+	useCallback,
+	useContext,
+	useEffect,
+	useId,
+	useMemo,
+	useState,
+} from "react";
+import { useLevels } from "../../../hooks/useLevels";
 import { useRbac } from "../../../hooks/useRbac";
-import { usePortfoliosQuery, useTeamsQuery } from "../../../hooks/useUnitLists";
+import {
+	type UnitChoice,
+	usePortfoliosQuery,
+	useTeamsQuery,
+	useUnitsOfLevelsQuery,
+} from "../../../hooks/useUnitLists";
 import type {
 	ApiKeyScopeRole,
 	IApiKeyInfo,
@@ -36,14 +49,11 @@ import type {
 	ICreateApiKeyRequest,
 } from "../../../models/ApiKey/ApiKey";
 import { AuthMode } from "../../../models/Auth/AuthModels";
+import { type ILevel, inOrdinalOrder } from "../../../models/Levels/Level";
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { fireAndForget } from "../../../utils/fireAndForget";
-import ScopeRowList, {
-	type IPortfolioOption,
-	type IScopeRow,
-	type ITeamOption,
-} from "./ScopeRowList";
+import ScopeRowList, { type IScopeRow } from "./ScopeRowList";
 
 interface CreateApiKeyDialogProps {
 	open: boolean;
@@ -62,6 +72,7 @@ const toApiKeyScopes = (rows: IScopeRow[]): IApiKeyScope[] =>
 		role: row.role as IApiKeyScope["role"],
 		scopeType: row.scopeType as IApiKeyScope["scopeType"],
 		scopeId: row.scopeId as number,
+		...(row.level === undefined ? {} : { level: row.level }),
 	}));
 
 const resolveCreateErrorMessage = (error: unknown): string => {
@@ -74,6 +85,7 @@ const resolveCreateErrorMessage = (error: unknown): string => {
 const ROLE_LABELS: Record<ApiKeyScopeRole, string> = {
 	SystemAdmin: "System Admin",
 	TeamAdmin: "Team Admin",
+	UnitAdmin: "Admin",
 	PortfolioAdmin: "Portfolio Admin",
 	Viewer: "Viewer",
 };
@@ -140,12 +152,10 @@ const CreateApiKeyDialog: React.FC<CreateApiKeyDialogProps> = ({
 	const [error, setError] = useState<string | null>(null);
 	const [scopeExpanded, setScopeExpanded] = useState(false);
 	const [scopeRows, setScopeRows] = useState<IScopeRow[]>([]);
-	const [availableTeams, setAvailableTeams] = useState<ITeamOption[] | null>(
-		null,
+	const [scopeLevels, setScopeLevels] = useState<ILevel[]>([]);
+	const [unitsOfLevel, setUnitsOfLevel] = useState<Map<number, UnitChoice[]>>(
+		new Map(),
 	);
-	const [availablePortfolios, setAvailablePortfolios] = useState<
-		IPortfolioOption[] | null
-	>(null);
 	const [scopeDataLoaded, setScopeDataLoaded] = useState(false);
 
 	const { apiKeyService } = useContext(ApiServiceContext);
@@ -153,32 +163,30 @@ const CreateApiKeyDialog: React.FC<CreateApiKeyDialogProps> = ({
 	const titleId = useId();
 
 	const needsScopeOptions = open && scopeExpanded && !scopeDataLoaded;
-	const teamsRead = useTeamsQuery({ enabled: needsScopeOptions });
-	const portfoliosRead = usePortfoliosQuery({ enabled: needsScopeOptions });
+	const levelsRead = useLevels();
+	const levelIds = useMemo(
+		() => levelsRead.answer?.map((level) => level.level),
+		[levelsRead.answer],
+	);
+	const unitsRead = useUnitsOfLevelsQuery(levelIds, {
+		enabled: needsScopeOptions,
+	});
 
 	useEffect(() => {
 		if (!needsScopeOptions) return;
-		if (teamsRead.isLoading || portfoliosRead.isLoading) return;
+		if (levelsRead.isLoading) return;
+		if (levelsRead.answer && unitsRead.isLoading) return;
 
-		// One list that could not be loaded leaves both option lists empty, as a failed load always did.
-		const teams = teamsRead.answer;
-		const portfolios = portfoliosRead.answer;
-		if (teams && portfolios) {
-			setAvailableTeams(
-				teams.map((team) => ({ id: team.id, name: team.name })),
-			);
-			setAvailablePortfolios(
-				portfolios.map((portfolio) => ({
-					id: portfolio.id,
-					name: portfolio.name,
-				})),
-			);
+		// Levels or units that could not be loaded leave the picker without levels, as a failed load always did.
+		if (levelsRead.answer && unitsRead.answer) {
+			setScopeLevels(inOrdinalOrder(levelsRead.answer));
+			setUnitsOfLevel(unitsRead.answer);
 		} else {
-			setAvailableTeams([]);
-			setAvailablePortfolios([]);
+			setScopeLevels([]);
+			setUnitsOfLevel(new Map());
 		}
 		setScopeDataLoaded(true);
-	}, [needsScopeOptions, teamsRead, portfoliosRead]);
+	}, [needsScopeOptions, levelsRead, unitsRead]);
 
 	const hasIncompleteScopeRow = scopeRows.some(
 		(row) => !isScopeRowComplete(row),
@@ -226,8 +234,8 @@ const CreateApiKeyDialog: React.FC<CreateApiKeyDialogProps> = ({
 		setError(null);
 		setScopeExpanded(false);
 		setScopeRows([]);
-		setAvailableTeams(null);
-		setAvailablePortfolios(null);
+		setScopeLevels([]);
+		setUnitsOfLevel(new Map());
 		setScopeDataLoaded(false);
 		onClose();
 	};
@@ -323,8 +331,8 @@ const CreateApiKeyDialog: React.FC<CreateApiKeyDialogProps> = ({
 										<ScopeRowList
 											rows={scopeRows}
 											onChange={setScopeRows}
-											availableTeams={availableTeams ?? []}
-											availablePortfolios={availablePortfolios ?? []}
+											levels={scopeLevels}
+											unitsOfLevel={unitsOfLevel}
 										/>
 									) : (
 										<Box

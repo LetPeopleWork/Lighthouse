@@ -7,63 +7,61 @@ import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Tooltip from "@mui/material/Tooltip";
 import type React from "react";
+import type { UnitChoice } from "../../../hooks/useUnitLists";
 import type {
 	ApiKeyScopeRole,
 	ApiKeyScopeType,
 } from "../../../models/ApiKey/ApiKey";
+import type { ILevel } from "../../../models/Levels/Level";
+import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 
 export interface IScopeRow {
 	role?: ApiKeyScopeRole;
 	scopeType?: ApiKeyScopeType;
+	/** The level of the unit the row names; absent for System. */
+	level?: number;
 	scopeId?: number;
-}
-
-export interface ITeamOption {
-	id: number;
-	name: string;
-}
-
-export interface IPortfolioOption {
-	id: number;
-	name: string;
 }
 
 export interface IScopeRowListProps {
 	rows: IScopeRow[];
 	onChange: (rows: IScopeRow[]) => void;
-	availableTeams: ITeamOption[];
-	availablePortfolios: IPortfolioOption[];
+	/** The levels to offer, from the level where the work is done upward. */
+	levels: ILevel[];
+	unitsOfLevel: Map<number, UnitChoice[]>;
 }
 
 type AccessLabel = "Read access" | "Write access" | "System administrator";
 
-const SCOPE_TYPE_OPTIONS: ApiKeyScopeType[] = ["System", "Team", "Portfolio"];
+const SYSTEM: ApiKeyScopeType = "System";
 
-const accessLabelsFor = (
-	scopeType: ApiKeyScopeType | undefined,
-): AccessLabel[] => {
-	if (scopeType === "Team" || scopeType === "Portfolio") {
-		return ["Read access", "Write access"];
-	}
-	if (scopeType === "System") {
-		return ["System administrator"];
-	}
+// Older servers and clients still read a unit scope by its kind, so the wire keeps naming it beside the level.
+const unitKindOfLevel = (level: number): ApiKeyScopeType =>
+	level === TEAM_LEVEL ? "Team" : "Portfolio";
+
+const isUnitRow = (row: IScopeRow): boolean => row.level !== undefined;
+
+const scopeTypeValueOf = (row: IScopeRow): string => {
+	if (isUnitRow(row)) return String(row.level);
+	return row.scopeType === SYSTEM ? SYSTEM : "";
+};
+
+const accessLabelsFor = (row: IScopeRow): AccessLabel[] => {
+	if (isUnitRow(row)) return ["Read access", "Write access"];
+	if (row.scopeType === SYSTEM) return ["System administrator"];
 	return [];
 };
 
 const accessLabelToWireRole = (
 	label: AccessLabel,
-	scopeType: ApiKeyScopeType | undefined,
+	row: IScopeRow,
 ): ApiKeyScopeRole | undefined => {
-	if (label === "System administrator" && scopeType === "System") {
+	if (label === "System administrator" && row.scopeType === SYSTEM) {
 		return "SystemAdmin";
 	}
-	if (label === "Read access" && scopeType === "Team") return "Viewer";
-	if (label === "Read access" && scopeType === "Portfolio") return "Viewer";
-	if (label === "Write access" && scopeType === "Team") return "TeamAdmin";
-	if (label === "Write access" && scopeType === "Portfolio") {
-		return "PortfolioAdmin";
-	}
+	if (!isUnitRow(row)) return undefined;
+	if (label === "Read access") return "Viewer";
+	if (label === "Write access") return "UnitAdmin";
 	return undefined;
 };
 
@@ -72,8 +70,15 @@ const wireRoleToAccessLabel = (
 ): AccessLabel | "" => {
 	if (role === "SystemAdmin") return "System administrator";
 	if (role === "Viewer") return "Read access";
-	if (role === "TeamAdmin" || role === "PortfolioAdmin") return "Write access";
+	if (role === "UnitAdmin" || role === "TeamAdmin" || role === "PortfolioAdmin")
+		return "Write access";
 	return "";
+};
+
+const scopeTypeChoice = (value: string): Partial<IScopeRow> => {
+	if (value === SYSTEM) return { scopeType: SYSTEM, level: undefined };
+	const level = Number(value);
+	return { scopeType: unitKindOfLevel(level), level };
 };
 
 const updateRow = (
@@ -90,32 +95,22 @@ const removeRowAt = (rows: IScopeRow[], index: number): IScopeRow[] =>
 
 const appendEmptyRow = (rows: IScopeRow[]): IScopeRow[] => [...rows, {}];
 
-const targetOptionsFor = (
-	scopeType: ApiKeyScopeType | undefined,
-	availableTeams: ITeamOption[],
-	availablePortfolios: IPortfolioOption[],
-): { id: number; name: string }[] => {
-	if (scopeType === "Team") return availableTeams;
-	if (scopeType === "Portfolio") return availablePortfolios;
-	return [];
-};
-
 const ScopeRowList: React.FC<IScopeRowListProps> = ({
 	rows,
 	onChange,
-	availableTeams,
-	availablePortfolios,
+	levels,
+	unitsOfLevel,
 }) => {
 	const handleRoleChange = (index: number, value: string) => {
 		const row = rows[index];
-		const role = accessLabelToWireRole(value as AccessLabel, row.scopeType);
+		const role = accessLabelToWireRole(value as AccessLabel, row);
 		onChange(updateRow(rows, index, { role }));
 	};
 
 	const handleScopeTypeChange = (index: number, value: string) => {
 		onChange(
 			updateRow(rows, index, {
-				scopeType: value as ApiKeyScopeType,
+				...scopeTypeChoice(value),
 				role: undefined,
 				scopeId: undefined,
 			}),
@@ -140,14 +135,10 @@ const ScopeRowList: React.FC<IScopeRowListProps> = ({
 			<Stack spacing={2}>
 				{rows.map((row, index) => {
 					const rowKey = `scope-row-${index}`;
-					const targets = targetOptionsFor(
-						row.scopeType,
-						availableTeams,
-						availablePortfolios,
-					);
-					const targetDisabled =
-						row.scopeType !== "Team" && row.scopeType !== "Portfolio";
-					const roleOptions = accessLabelsFor(row.scopeType);
+					const targets =
+						row.level === undefined ? [] : (unitsOfLevel.get(row.level) ?? []);
+					const targetDisabled = !isUnitRow(row);
+					const roleOptions = accessLabelsFor(row);
 					const roleDisabled = roleOptions.length === 0;
 					const roleValue = wireRoleToAccessLabel(row.role);
 
@@ -162,7 +153,7 @@ const ScopeRowList: React.FC<IScopeRowListProps> = ({
 							<TextField
 								select
 								label="Scope type"
-								value={row.scopeType ?? ""}
+								value={scopeTypeValueOf(row)}
 								onChange={(event) =>
 									handleScopeTypeChange(index, event.target.value)
 								}
@@ -172,9 +163,10 @@ const ScopeRowList: React.FC<IScopeRowListProps> = ({
 									htmlInput: { "data-testid": `scope-row-${index}-scope-type` },
 								}}
 							>
-								{SCOPE_TYPE_OPTIONS.map((scopeType) => (
-									<MenuItem key={scopeType} value={scopeType}>
-										{scopeType}
+								<MenuItem value={SYSTEM}>{SYSTEM}</MenuItem>
+								{levels.map((level) => (
+									<MenuItem key={level.level} value={String(level.level)}>
+										{level.unitSingular}
 									</MenuItem>
 								))}
 							</TextField>
