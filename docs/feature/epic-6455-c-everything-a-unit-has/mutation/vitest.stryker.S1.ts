@@ -13,9 +13,11 @@ export default defineConfig({
 		include: [
 			"src/components/App/Header/Header*.test.tsx",
 			"src/components/Common/DataOverviewTable/*.test.tsx",
+			"src/components/Common/Charts/ProcessBehaviourChart*.test.tsx",
 			"src/components/Common/FilterBar/*.test.tsx",
 			"src/components/Common/ProjectSettings/UnitSizeNote*.test.tsx",
 			"src/hooks/useLevelItemWords*.test.tsx",
+			"src/models/Levels/*.test.ts",
 			"src/pages/Common/MetricsView/*.test.ts",
 			"src/pages/Common/MetricsView/*.test.tsx",
 			"src/pages/Overview/*.test.tsx",

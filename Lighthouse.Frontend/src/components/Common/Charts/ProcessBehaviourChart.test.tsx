@@ -199,6 +199,32 @@ describe("ProcessBehaviourChart", () => {
 			expect(screen.getByText(/No Baseline Configured/i)).toBeDefined();
 		});
 
+		it("keeps the service's own reason for a missing baseline even when the chart is given words for an empty range", () => {
+			const data: ProcessBehaviourChartData = {
+				status: "BaselineMissing",
+				statusReason: "No Baseline Configured.",
+				xAxisKind: "Date",
+				average: 0,
+				upperNaturalProcessLimit: 0,
+				lowerNaturalProcessLimit: 0,
+				baselineConfigured: false,
+				dataPoints: [],
+			};
+
+			render(
+				<ProcessBehaviourChart
+					ownerKind="team"
+					data={data}
+					title="Throughput PBC"
+					type={ProcessBehaviourChartType.Throughput}
+					noDataText="No Epics in this range."
+				/>,
+			);
+
+			expect(screen.getByText(/No Baseline Configured/i)).toBeDefined();
+			expect(screen.queryByText(/No Epics in this range/)).toBeNull();
+		});
+
 		it("renders baseline invalid message when status is BaselineInvalid", () => {
 			const data: ProcessBehaviourChartData = {
 				status: "BaselineInvalid",

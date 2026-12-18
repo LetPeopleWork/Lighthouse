@@ -60,3 +60,26 @@ Configs: `stryker.S1.frontend.json`, `vitest.stryker.S1.ts` (copied to `Lighthou
 - useLevelItemWords 13 (`>` to `>=` on ordinals: two levels never share an ordinal; equivalent), 24 (`?? []` fallback while the levels are not read; the `find` finds nothing for either value; equivalent), 28 (the fallback object literal is reached only by an unmapped level; nothing renders it differently).
 - widgetInfoMetadata 31 (empty string for a help sentence the test does not read in this wording).
 - PortfolioMetricsView 41 and 45 (empty object / array literals of a default prop that the view never reads when the data is present).
+
+## S1 re-run after the walkthrough fixes
+
+Backend: N/A. No backend file changed since its run at `98aec1431`.
+
+Frontend (StrykerJS): `git diff 98aec1431 HEAD -- Lighthouse.Frontend/src` changed 9 production files (`ProcessBehaviourChart.tsx`, `useLevelItemWords.ts`, `CountedItems.ts` new, `ItemWords.ts`, `BaseMetricsView.tsx`, `FeatureSizePercentilesWidget.tsx`, `ItemSizeWord.tsx`, `PbcOverTimeWidget.tsx`, `widgetNodes.tsx`). Their ranges in `stryker.S1.frontend.json` now follow the changed lines at HEAD; the other files keep their earlier ranges. `ProcessBehaviourChart*.test.tsx` joined the spec set in `vitest.stryker.S1.ts`. Run with `--incremental` (`perTest`); the five approved oracle files were not edited.
+
+| view | score | tested | killed | survived | no coverage | error | wall clock |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Incremental, before the kill round | **95.07 %** | 143 | 135 | 6 | 1 | 1 | 4 m 14 s |
+| Incremental, after the kill round | **96.48 %** | 143 | 137 | 4 | 1 | 1 | 2 m 55 s |
+| Full `--force` run, same code | **96.48 %** | 143 | 137 | 4 | 1 | 1 | 7 m 06 s |
+
+Gate (80 %) met. `git status` after the runs shows only the edits of this commit.
+
+### Closed by this pass
+- `ProcessBehaviourChart.test.tsx`: a chart given words for an empty range still shows the service's own reason when the baseline is missing (only an insufficient-data status uses the words).
+- `BaseMetricsView.test.tsx`: the info of the size widget tells what the unit's size counts once the page names it (the `sizedBy` wiring into the info owner).
+
+### Accepted survivors
+- useLevelItemWords 13 (`>` to `>=` on ordinals; two levels never share one, equivalent), 24 (`?? []` fallback; `find` on either value finds nothing, equivalent), 28 (fallback object literal for an unmapped level, not rendered differently).
+- useLevelItemWords 27 (`level === TEAM_LEVEL` to `false`): a test added in this pass (`name the Teams' items as Work Items, not Features, before the levels are read`) fails under this mutation when I applied it by hand, but Stryker still reports the mutant as survived in both the incremental and the `--force` run, and the test is not named in its list. Cause not found; not claimed as killed.
+- widgetInfoMetadata 31: empty string for a help sentence no test reads in this wording (unchanged line, as before).

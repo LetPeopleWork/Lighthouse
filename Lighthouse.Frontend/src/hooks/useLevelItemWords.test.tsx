@@ -79,6 +79,18 @@ describe("the item words of a level", () => {
 		);
 	});
 
+	it("name the Teams' items as Work Items, not Features, before the levels are read", async () => {
+		const { result } = itemWordsWith(() => new Promise<ILevel[]>(() => {}));
+
+		await waitFor(() =>
+			expect(result.current(TEAM_LEVEL)).toEqual({
+				itemSingular: "Work Item",
+				itemPlural: "Work Items",
+				sizedBy: null,
+			}),
+		);
+	});
+
 	it("are sized by Work Items right above the Teams and by the items one level below further up", async () => {
 		const { result } = itemWordsWith(() =>
 			Promise.resolve([teams, initiatives, programs]),

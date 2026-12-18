@@ -59,6 +59,7 @@ import { formatLocalDate } from "../../../utils/date/localDate";
 import { fireAndForget } from "../../../utils/fireAndForget";
 import { BaseMetricsView } from "./BaseMetricsView";
 import { type CategoryKey, getWidgetsForCategory } from "./categoryMetadata";
+import { ItemSizeWord } from "./ItemSizeWord";
 
 // Mock the components used in BaseMetricsView
 vi.mock("../../../components/Common/Charts/BarRunChart", () => ({
@@ -4107,6 +4108,31 @@ describe("BaseMetricsView component", () => {
 	});
 
 	describe("Widget Info Metadata Integration", () => {
+		it("tells in the info of a size widget what the unit's size counts, once the page names it", async () => {
+			localStorage.setItem(
+				`lighthouse:metrics:portfolio:${mockProject.id}:category`,
+				"portfolio",
+			);
+
+			renderWithRouter(
+				<ItemSizeWord.Provider value={{ singular: "Epic", plural: "Epics" }}>
+					<BaseMetricsView
+						entity={mockProject}
+						metricsService={mockMetricsService}
+						title="Features"
+						defaultDateRange={30}
+						doingStates={["To Do", "In Progress", "Review"]}
+					/>
+				</ItemSizeWord.Provider>,
+			);
+
+			await waitFor(() => {
+				expect(
+					screen.getByTestId("widget-info-desc-featureSize"),
+				).toHaveTextContent(/is the number of its Epics\./);
+			});
+		});
+
 		it("passes info metadata through the widget shell for rendered widgets", async () => {
 			renderWithRouter(
 				<BaseMetricsView
