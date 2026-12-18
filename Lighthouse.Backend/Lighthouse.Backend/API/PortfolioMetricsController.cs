@@ -36,7 +36,8 @@ namespace Lighthouse.Backend.API
         ILighthouseClock clock,
         ILogger<PortfolioMetricsController> logger,
         IFeatureForecastContext featureForecastContext,
-        IConnectionReader connectionReader)
+        IConnectionReader connectionReader,
+        ItemSizes itemSizes)
         : ControllerBase
 #pragma warning restore S107
 #pragma warning restore S6960
@@ -275,7 +276,8 @@ namespace Lighthouse.Backend.API
                 var portfolio = portfolioOnItsConnection.Portfolio;
                 var features = portfolioMetricsService.GetAllFeaturesForSizeChart(portfolio, startDate, endDate).ToList();
                 var context = await featureForecastContext.OfFeatures(features, ForecastParts.CompletionAndStarts);
-                return features.Select(f => new FeatureDto(f, context.Forecasts[f.Id], clock, context.BlackoutPeriods, blockedItemService.IsBlocked(f, portfolio), null, context.UnitNames) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, f) });
+                var sizes = await itemSizes.Of(features);
+                return features.Select(f => new FeatureDto(f, context.Forecasts[f.Id], clock, context.BlackoutPeriods, blockedItemService.IsBlocked(f, portfolio), null, context.UnitNames) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, f), Size = sizes[f] });
             });
         }
 

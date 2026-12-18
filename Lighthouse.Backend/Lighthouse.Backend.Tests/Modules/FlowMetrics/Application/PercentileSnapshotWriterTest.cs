@@ -63,7 +63,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             var windowsRead = new List<(DateTime Start, DateTime End)>();
 
-            subject.FillDayIfAbsent(OwnerId, OwnerType.Team, MetricType.CycleTime, Day, (start, end) =>
+            subject.FillDayIfAbsent(UnitId.ForTeam(OwnerId), MetricType.CycleTime, Day, (start, end) =>
             {
                 windowsRead.Add((start, end));
                 return Percentiles(1, 2, 3, 4);
@@ -93,7 +93,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             });
             await context.SaveChangesAsync();
 
-            subject.FillDayIfAbsent(OwnerId, OwnerType.Team, MetricType.CycleTime, Day, (_, _) => Percentiles(1, 2, 3, 4));
+            subject.FillDayIfAbsent(UnitId.ForTeam(OwnerId), MetricType.CycleTime, Day, (_, _) => Percentiles(1, 2, 3, 4));
             await repository.Save();
 
             var rows = StoredRows();
@@ -107,7 +107,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [Test]
         public async Task ADayOnWhichNothingFinished_GetsNoRow()
         {
-            subject.FillDayIfAbsent(OwnerId, OwnerType.Team, MetricType.CycleTime, Day, (_, _) => []);
+            subject.FillDayIfAbsent(UnitId.ForTeam(OwnerId), MetricType.CycleTime, Day, (_, _) => []);
             await repository.Save();
 
             Assert.That(StoredRows(), Is.Empty);
@@ -118,7 +118,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             var windowsRead = new List<(DateTime Start, DateTime End)>();
 
-            subject.FillDayIfAbsent(OwnerId, OwnerType.Team, MetricType.WorkItemAge, Day, (start, end) =>
+            subject.FillDayIfAbsent(UnitId.ForTeam(OwnerId), MetricType.WorkItemAge, Day, (start, end) =>
             {
                 windowsRead.Add((start, end));
                 return Percentiles(1, 2, 3, 4);
@@ -140,8 +140,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             var nextDay = Day.AddDays(1);
 
-            subject.FillDayIfAbsent(OwnerId, OwnerType.Team, MetricType.WorkItemAge, Day, (_, _) => Percentiles(0, 0, 0, 0));
-            subject.FillDayIfAbsent(OwnerId, OwnerType.Team, MetricType.WorkItemAge, nextDay, (_, _) => Percentiles(3, 3, 3, 3));
+            subject.FillDayIfAbsent(UnitId.ForTeam(OwnerId), MetricType.WorkItemAge, Day, (_, _) => Percentiles(0, 0, 0, 0));
+            subject.FillDayIfAbsent(UnitId.ForTeam(OwnerId), MetricType.WorkItemAge, nextDay, (_, _) => Percentiles(3, 3, 3, 3));
             await repository.Save();
 
             Assert.That(StoredRows().Select(row => row.RecordedAt), Is.EqualTo(new[] { nextDay }));
@@ -157,13 +157,13 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             static List<PercentileValue> AgesAsOf(DateTime end) => Percentiles(end.Day, end.Day + 1, end.Day + 2, end.Day + 3);
             var recordedOnTheDay = new PercentileSnapshotWriter(repository, new FakeLighthouseClock(new DateTimeOffset(2026, 7, 15, 9, 0, 0, TimeSpan.Zero)));
-            recordedOnTheDay.RecordToday(OwnerId, OwnerType.Team, MetricType.WorkItemAge, (_, end) => AgesAsOf(end));
+            recordedOnTheDay.RecordToday(UnitId.ForTeam(OwnerId), MetricType.WorkItemAge, (_, end) => AgesAsOf(end));
             await repository.Save();
             var asRecorded = StoredRows().Single();
             context.PercentilesOverTimeSnapshots.Remove(context.PercentilesOverTimeSnapshots.Single());
             await context.SaveChangesAsync();
 
-            subject.FillDayIfAbsent(OwnerId, OwnerType.Team, MetricType.WorkItemAge, Day, (_, end) => AgesAsOf(end));
+            subject.FillDayIfAbsent(UnitId.ForTeam(OwnerId), MetricType.WorkItemAge, Day, (_, end) => AgesAsOf(end));
             await repository.Save();
 
             var filledAfterwards = StoredRows().Single();
@@ -184,7 +184,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [Test]
         public async Task ATodayOnWhichNothingFinished_GetsNoRowFromTheDailyRecording()
         {
-            subject.RecordToday(OwnerId, OwnerType.Team, MetricType.CycleTime, (_, _) => []);
+            subject.RecordToday(UnitId.ForTeam(OwnerId), MetricType.CycleTime, (_, _) => []);
             await repository.Save();
 
             Assert.That(StoredRows(), Is.Empty,
@@ -203,13 +203,13 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             List<PercentileValue> ReadingOf(DateTime start, DateTime end)
                 => Percentiles((int)(end - epoch).TotalDays, (int)(start - epoch).TotalDays, (end - start).Days, start.Day + end.Day);
             var recordedOnTheDay = new PercentileSnapshotWriter(repository, new FakeLighthouseClock(new DateTimeOffset(2026, 7, 15, 9, 0, 0, TimeSpan.Zero)));
-            recordedOnTheDay.RecordToday(OwnerId, OwnerType.Team, MetricType.CycleTime, ReadingOf);
+            recordedOnTheDay.RecordToday(UnitId.ForTeam(OwnerId), MetricType.CycleTime, ReadingOf);
             await repository.Save();
             var asRecorded = ReadingsOf(StoredRows());
             context.PercentilesOverTimeSnapshots.RemoveRange(context.PercentilesOverTimeSnapshots);
             await context.SaveChangesAsync();
 
-            subject.FillDayIfAbsent(OwnerId, OwnerType.Team, MetricType.CycleTime, Day, ReadingOf);
+            subject.FillDayIfAbsent(UnitId.ForTeam(OwnerId), MetricType.CycleTime, Day, ReadingOf);
             await repository.Save();
 
             var filledAfterwards = ReadingsOf(StoredRows());
@@ -228,7 +228,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [TestCase(0, 0, 0, 5)]
         public async Task AnyOnePercentileAboveZero_IsAReadingWorthARow(int p50, int p70, int p85, int p95)
         {
-            subject.FillDayIfAbsent(OwnerId, OwnerType.Team, MetricType.CycleTime, Day, (_, _) => Percentiles(p50, p70, p85, p95));
+            subject.FillDayIfAbsent(UnitId.ForTeam(OwnerId), MetricType.CycleTime, Day, (_, _) => Percentiles(p50, p70, p85, p95));
             await repository.Save();
 
             Assert.That(StoredRows(), Has.Count.EqualTo(EveryCycleTimeHorizon.Length));

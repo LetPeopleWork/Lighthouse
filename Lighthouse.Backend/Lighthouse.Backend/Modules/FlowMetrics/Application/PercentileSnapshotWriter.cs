@@ -25,8 +25,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         }
 
         public void RecordToday(
-            int ownerId,
-            OwnerType ownerType,
+            UnitId owner,
             MetricType metricType,
             Func<DateTime, DateTime, IEnumerable<PercentileValue>> readPercentiles)
         {
@@ -37,15 +36,14 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             foreach (var horizon in HorizonsFor(metricType))
             {
                 WriteUnlessThereWasNothingToReport(
-                    ownerId, ownerType, metricType, horizon, day,
+                    owner, metricType, horizon, day,
                     ComputeDay(day, horizon, readPercentiles),
-                    StoredRow(ownerId, ownerType, metricType, horizon, day));
+                    StoredRow(owner, metricType, horizon, day));
             }
         }
 
         public void FillDayIfAbsent(
-            int ownerId,
-            OwnerType ownerType,
+            UnitId owner,
             MetricType metricType,
             DateOnly day,
             Func<DateTime, DateTime, IEnumerable<PercentileValue>> readPercentiles)
@@ -56,13 +54,13 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 // the data as it stood then. Recomputing it now would replace what was observed with a
                 // guess assembled from what the tracker reports today, which is the worse of the two
                 // answers, so a day that already has a value is left exactly as it is.
-                if (StoredRow(ownerId, ownerType, metricType, horizon, day) != null)
+                if (StoredRow(owner, metricType, horizon, day) != null)
                 {
                     continue;
                 }
 
                 WriteUnlessThereWasNothingToReport(
-                    ownerId, ownerType, metricType, horizon, day,
+                    owner, metricType, horizon, day,
                     ComputeDay(day, horizon, readPercentiles),
                     stored: null);
             }
@@ -72,7 +70,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         // must not be able to disagree about what a quiet day is worth: a day that already carries a row
         // is never rewritten, so whichever of them reached it first would settle it permanently.
         private void WriteUnlessThereWasNothingToReport(
-            int ownerId, OwnerType ownerType, MetricType metricType, int horizon, DateOnly day,
+            UnitId owner, MetricType metricType, int horizon, DateOnly day,
             PercentileReadings readings, PercentilesOverTimeSnapshot? stored)
         {
             // A day on which nothing finished has no cycle time to report, and four zeros are not a
@@ -86,7 +84,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             if (stored == null)
             {
-                snapshotRepository.Add(NewRow(ownerId, ownerType, metricType, horizon, day, readings));
+                snapshotRepository.Add(NewRow(owner, metricType, horizon, day, readings));
                 return;
             }
 
@@ -101,7 +99,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         private bool IsAlreadyStored(object refusedEntity)
         {
             return refusedEntity is PercentilesOverTimeSnapshot row &&
-                   StoredRow(row.OwnerId, row.OwnerType, row.MetricType, row.Horizon ?? PercentilesOverTimeSnapshot.NoHorizon, row.RecordedAt) != null;
+                   StoredRow(row.Owner, row.MetricType, row.Horizon ?? PercentilesOverTimeSnapshot.NoHorizon, row.RecordedAt) != null;
         }
 
         private static int[] HorizonsFor(MetricType metricType)
@@ -131,24 +129,23 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         }
 
         private PercentilesOverTimeSnapshot? StoredRow(
-            int ownerId, OwnerType ownerType, MetricType metricType, int horizon, DateOnly day)
+            UnitId owner, MetricType metricType, int horizon, DateOnly day)
         {
-            return snapshotRepository.GetOnDate(ownerId, ownerType, metricType, horizon, day);
+            return snapshotRepository.GetOnDate(owner.Number, StoredUnitKind.OwnerTypeOf(owner), metricType, horizon, day);
         }
 
         private static PercentilesOverTimeSnapshot NewRow(
-            int ownerId, OwnerType ownerType, MetricType metricType, int horizon, DateOnly day,
+            UnitId owner, MetricType metricType, int horizon, DateOnly day,
             PercentileReadings readings)
         {
             var row = new PercentilesOverTimeSnapshot
             {
-                OwnerId = ownerId,
-                OwnerType = ownerType,
                 MetricType = metricType,
                 Horizon = horizon,
                 RecordedAt = day,
             };
 
+            row.StoreUnder(owner);
             Apply(readings, row);
 
             return row;

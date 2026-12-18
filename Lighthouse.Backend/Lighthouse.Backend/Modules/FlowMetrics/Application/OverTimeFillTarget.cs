@@ -20,6 +20,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
     /// past the work the owner still keeps comes back unusable and is left unwritten.
     /// </summary>
     internal sealed record OverTimeFillTarget(
+        UnitId Owner,
         DateOnly LastObservedOn,
         IReadOnlyList<PercentileFamilyReader> PercentileFamilies,
         IReadOnlyList<ProcessBehaviorFamilyReader> ProcessBehaviorFamilies,
@@ -35,7 +36,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             return request.OwnerType switch
             {
                 OwnerType.Team => ForTeam(services, request.OwnerId),
-                OwnerType.Portfolio => ForPortfolio(services, request.OwnerId),
+                OwnerType.Portfolio => ForUpperUnit(services, request.OwnerId),
                 _ => null,
             };
         }
@@ -55,6 +56,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             var retention = RetentionEdge.For(lastObservedOn, team);
 
             return new OverTimeFillTarget(
+                UnitId.Of(team),
                 lastObservedOn,
                 [.. Application.PercentileFamilies.For(team, metrics).Select(retention.Guard)],
                 [.. services.GetRequiredService<IProcessBehaviorSnapshotWriter>().FamiliesFor(team).Select(retention.Guard)],
@@ -65,9 +67,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                     workItems.EarliestClosedDateOfTeam(teamId))));
         }
 
-        private static OverTimeFillTarget? ForPortfolio(IServiceProvider services, int portfolioId)
+        private static OverTimeFillTarget? ForUpperUnit(IServiceProvider services, int upperUnitId)
         {
-            var upperUnit = services.GetRequiredService<IUnitReader>().FindUpperUnit(portfolioId);
+            var upperUnit = services.GetRequiredService<IUnitReader>().FindUpperUnit(upperUnitId);
             if (upperUnit is null)
             {
                 return null;
@@ -80,6 +82,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             var retention = RetentionEdge.For(lastObservedOn, upperUnit);
 
             return new OverTimeFillTarget(
+                UnitId.Of(upperUnit),
                 lastObservedOn,
                 [.. Application.PercentileFamilies.For(upperUnit, metrics).Select(retention.Guard)],
                 [.. services.GetRequiredService<IProcessBehaviorSnapshotWriter>().FamiliesFor(upperUnit).Select(retention.Guard)],
@@ -87,7 +90,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 () => metrics.InvalidatePortfolioMetrics(upperUnit),
                 () => retention.NoEarlierThanTheEdge(EarliestFinishedDay(
                     clock,
-                    deliveries.EarliestClosedDateOfPortfolio(portfolioId))));
+                    deliveries.EarliestClosedDateOfPortfolio(upperUnitId))));
         }
 
         /// <summary>

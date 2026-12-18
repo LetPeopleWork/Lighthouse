@@ -28,6 +28,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics
             serviceCollection.AddScoped<UpperUnitBlockedHistory>();
             serviceCollection.AddScoped<IBlockedHistoryQuery, BlockedHistoryQuery>();
             serviceCollection.AddScoped<ITeamMetricsService, TeamMetricsService>();
+            serviceCollection.AddScoped<ItemSizes>();
             serviceCollection.AddScoped<IPortfolioMetricsService, PortfolioMetricsService>();
             serviceCollection.AddScoped<IWithinSleInfoQuery, WithinSleInfoQuery>();
             serviceCollection.AddScoped<IWithinSleSnapshotRepository, WithinSleSnapshotRepository>();

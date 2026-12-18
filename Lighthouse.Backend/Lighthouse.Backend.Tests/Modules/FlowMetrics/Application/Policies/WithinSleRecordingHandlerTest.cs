@@ -34,7 +34,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             logger = new Mock<ILogger<WithinSleRecordingHandler>>();
 
             writer
-                .Setup(w => w.RecordToday(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<WithinSleFamilyReader>()))
+                .Setup(w => w.RecordToday(It.IsAny<UnitId>(), It.IsAny<WithinSleFamilyReader>()))
                 .ThrowsAsync(writerFailure);
         }
 

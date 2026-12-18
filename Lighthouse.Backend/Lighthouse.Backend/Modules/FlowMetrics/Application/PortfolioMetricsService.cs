@@ -17,7 +17,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         IServiceProvider serviceProvider,
         IFeatureStateTransitionRepository featureStateTransitionRepository,
         ILighthouseClock clock,
-        ICycleTimeOutlierDefinition? outlierDefinition = null)
+        ICycleTimeOutlierDefinition? outlierDefinition = null,
+        ItemSizes? itemSizes = null)
         : BaseMetricsService(appSettingService.GetFeatureRefreshSettings().Interval, serviceProvider, clock),
             IPortfolioMetricsService
     {
@@ -95,20 +96,24 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                      return InvalidBaselineChart(baseline, XAxisKind.DateTime);
                  }
 
-                 var baselineItems = GetFeaturesClosedInDateRange(portfolio, baseline.Start!.Value, baseline.End!.Value)
-                     .Where(f => f.Size > 0)
+                 var closedInTheBaseline = GetFeaturesClosedInDateRange(portfolio, baseline.Start!.Value, baseline.End!.Value).ToList();
+                 var closedInTheWindow = GetFeaturesClosedInDateRange(portfolio, startDate, endDate).ToList();
+                 var sizes = SizesOf([.. closedInTheBaseline, .. closedInTheWindow]);
+
+                 var baselineItems = closedInTheBaseline
+                     .Where(f => sizes[f] > 0)
                      .OrderBy(f => f.ClosedDate)
                      .ThenBy(f => f.Id)
                      .ToList();
 
-                 var displayItems = GetFeaturesClosedInDateRange(portfolio, startDate, endDate)
-                     .Where(f => f.Size > 0)
+                 var displayItems = closedInTheWindow
+                     .Where(f => sizes[f] > 0)
                      .OrderBy(f => f.ClosedDate)
                      .ThenBy(f => f.Id)
                      .ToList();
 
-                 var baselineValues = baselineItems.Select(f => f.Size).ToArray();
-                 var displayValues = displayItems.Select(f => f.Size).ToArray();
+                 var baselineValues = baselineItems.Select(f => sizes[f]).ToArray();
+                 var displayValues = displayItems.Select(f => sizes[f]).ToArray();
 
                  if (displayValues.Length == 0)
                  {
@@ -132,7 +137,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                  {
                      var feature = displayItems[i];
                      var xValue = feature.ClosedDate!.Value.ToString("yyyy-MM-ddTHH:mm:ssZ");
-                     dataPoints[i] = new ProcessBehaviourChartDataPoint(xValue, feature.Size, xmrResult.SpecialCauseClassifications[i], [feature.Id]);
+                     dataPoints[i] = new ProcessBehaviourChartDataPoint(xValue, sizes[feature], xmrResult.SpecialCauseClassifications[i], [feature.Id]);
                  }
 
                  return new ProcessBehaviourChart
@@ -521,8 +526,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             return GetFromCacheIfExists(portfolio, $"SizePercentiles_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
-                var closedFeaturesInDateRange = GetFeaturesClosedInDateRange(portfolio, startDate, endDate);
-                var sizes = closedFeaturesInDateRange.Select(f => f.Size).Where(s => s > 0).ToList();
+                var closedFeaturesInDateRange = GetFeaturesClosedInDateRange(portfolio, startDate, endDate).ToList();
+                var sizeOfEach = SizesOf(closedFeaturesInDateRange);
+                var sizes = closedFeaturesInDateRange.Select(f => sizeOfEach[f]).Where(s => s > 0).ToList();
 
                 if (sizes.Count == 0)
                 {
@@ -538,6 +544,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 ];
             }, logger);
         }
+
+        private IReadOnlyDictionary<Feature, int> SizesOf(IReadOnlyCollection<Feature> items)
+            => (itemSizes ?? new ItemSizes()).OfNow(items);
 
         public IEnumerable<Feature> GetAllFeaturesForSizeChart(Portfolio portfolio, DateTime startDate, DateTime endDate)
         {

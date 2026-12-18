@@ -31,8 +31,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             }
 
             await RecordAsync(
-                team.Id,
-                OwnerType.Team,
+                UnitId.Of(team),
                 WithinSleFamilies.For(team, teamMetricsService, clock),
                 () => teamMetricsService.InvalidateTeamMetrics(team));
         }
@@ -46,25 +45,24 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             }
 
             await RecordAsync(
-                upperUnit.Id,
-                OwnerType.Portfolio,
+                UnitId.Of(upperUnit),
                 WithinSleFamilies.For(upperUnit, portfolioMetricsService, clock),
                 () => portfolioMetricsService.InvalidatePortfolioMetrics(upperUnit));
         }
 
-        private async Task RecordAsync(int ownerId, OwnerType ownerType, WithinSleFamilyReader family, Action invalidateReadCache)
+        private async Task RecordAsync(UnitId owner, WithinSleFamilyReader family, Action invalidateReadCache)
         {
             try
             {
-                await snapshotWriter.RecordToday(ownerId, ownerType, family);
+                await snapshotWriter.RecordToday(owner, family);
             }
             catch (Exception exception)
             {
                 logger.LogError(
                     exception,
                     "Within SLE snapshot recording failed for {OwnerType} {OwnerId} ({MetricFamily})",
-                    ownerType,
-                    ownerId,
+                    StoredUnitKind.OwnerTypeOf(owner),
+                    owner.Number,
                     MetricFamily);
             }
             finally

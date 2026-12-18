@@ -56,8 +56,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.PercentilesOverTime
             using var secondCopy = harness.NewScope();
             var firstWriter = firstCopy.ServiceProvider.GetRequiredService<IPercentileSnapshotWriter>();
             var secondWriter = secondCopy.ServiceProvider.GetRequiredService<IPercentileSnapshotWriter>();
-            firstWriter.FillDayIfAbsent(TeamId, OwnerType.Team, MetricType.CycleTime, Day, (_, _) => Readings(1, 2, 3, 4));
-            secondWriter.FillDayIfAbsent(TeamId, OwnerType.Team, MetricType.CycleTime, Day, (_, _) => Readings(5, 6, 7, 8));
+            firstWriter.FillDayIfAbsent(UnitId.ForTeam(TeamId), MetricType.CycleTime, Day, (_, _) => Readings(1, 2, 3, 4));
+            secondWriter.FillDayIfAbsent(UnitId.ForTeam(TeamId), MetricType.CycleTime, Day, (_, _) => Readings(5, 6, 7, 8));
 
             await firstWriter.SaveFilledDay();
             await Assert.DoesNotThrowAsync(secondWriter.SaveFilledDay,

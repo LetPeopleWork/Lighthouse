@@ -377,7 +377,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WithinSle
             {
                 using var scope = harness.NewScope();
                 var writer = scope.ServiceProvider.GetRequiredService<IWithinSleSnapshotWriter>();
-                writer.FillDayIfAbsent(ownerId, OwnerType, day, FamilyWith(cycleTimesInDays));
+                writer.FillDayIfAbsent(StoredUnitKind.UnitOf(OwnerType, ownerId), day, FamilyWith(cycleTimesInDays));
                 writer.SaveFilledDay().GetAwaiter().GetResult();
             }
 
@@ -388,8 +388,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.WithinSle
                 {
                     var firstWriter = firstCopy.ServiceProvider.GetRequiredService<IWithinSleSnapshotWriter>();
                     var secondWriter = secondCopy.ServiceProvider.GetRequiredService<IWithinSleSnapshotWriter>();
-                    firstWriter.FillDayIfAbsent(ownerId, OwnerType, day, FamilyWith(firstCopysCycleTimes));
-                    secondWriter.FillDayIfAbsent(ownerId, OwnerType, day, FamilyWith(secondCopysCycleTimes));
+                    firstWriter.FillDayIfAbsent(StoredUnitKind.UnitOf(OwnerType, ownerId), day, FamilyWith(firstCopysCycleTimes));
+                    secondWriter.FillDayIfAbsent(StoredUnitKind.UnitOf(OwnerType, ownerId), day, FamilyWith(secondCopysCycleTimes));
 
                     await firstWriter.SaveFilledDay();
                     await Assert.ThatAsync(secondWriter.SaveFilledDay, Throws.Nothing,

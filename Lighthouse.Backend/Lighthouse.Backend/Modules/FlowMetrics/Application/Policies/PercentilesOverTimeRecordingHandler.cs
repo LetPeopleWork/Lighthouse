@@ -50,8 +50,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             }
 
             await RecordAsync(
-                domainEvent.TeamId,
-                OwnerType.Team,
+                UnitId.Of(team),
                 PercentileFamilies.For(team, teamMetricsService),
                 () => teamMetricsService.InvalidateTeamMetrics(team));
         }
@@ -65,15 +64,13 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             }
 
             await RecordAsync(
-                domainEvent.UnitId,
-                OwnerType.Portfolio,
+                UnitId.Of(upperUnit),
                 PercentileFamilies.For(upperUnit, portfolioMetricsService),
                 () => portfolioMetricsService.InvalidatePortfolioMetrics(upperUnit));
         }
 
         private async Task RecordAsync(
-            int ownerId,
-            OwnerType ownerType,
+            UnitId owner,
             IReadOnlyList<PercentileFamilyReader> families,
             Action invalidateReadCache)
         {
@@ -83,14 +80,14 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
                 // cost and drift from the cycle-time rows the others are meant to sit beside.
                 foreach (var family in families)
                 {
-                    RecordFamily(ownerId, ownerType, family);
+                    RecordFamily(owner, family);
                 }
 
                 await snapshotRepository.Save();
             }
             catch (Exception exception)
             {
-                LogRecordingFailure(exception, ownerType, ownerId);
+                LogRecordingFailure(exception, owner);
             }
             finally
             {
@@ -104,27 +101,27 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             }
         }
 
-        private void RecordFamily(int ownerId, OwnerType ownerType, PercentileFamilyReader family)
+        private void RecordFamily(UnitId owner, PercentileFamilyReader family)
         {
             try
             {
-                snapshotWriter.RecordToday(ownerId, ownerType, family.MetricType, family.ReadPercentiles);
+                snapshotWriter.RecordToday(owner, family.MetricType, family.ReadPercentiles);
             }
             catch (Exception exception)
             {
                 // Contained per family so a failing family never discards the rows the other one
                 // already staged — the caller's single Save() still persists them.
-                LogRecordingFailure(exception, ownerType, ownerId);
+                LogRecordingFailure(exception, owner);
             }
         }
 
-        private void LogRecordingFailure(Exception exception, OwnerType ownerType, int ownerId)
+        private void LogRecordingFailure(Exception exception, UnitId owner)
         {
             logger.LogError(
                 exception,
                 "Percentile snapshot recording failed for {OwnerType} {OwnerId} ({MetricFamily})",
-                ownerType,
-                ownerId,
+                StoredUnitKind.OwnerTypeOf(owner),
+                owner.Number,
                 MetricFamily);
         }
     }

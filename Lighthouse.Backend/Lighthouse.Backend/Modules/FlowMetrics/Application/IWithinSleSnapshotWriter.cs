@@ -9,9 +9,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
     /// </summary>
     public interface IWithinSleSnapshotWriter
     {
-        Task RecordToday(int ownerId, OwnerType ownerType, WithinSleFamilyReader family);
+        Task RecordToday(UnitId owner, WithinSleFamilyReader family);
 
-        void FillDayIfAbsent(int ownerId, OwnerType ownerType, DateOnly day, WithinSleFamilyReader family);
+        void FillDayIfAbsent(UnitId owner, DateOnly day, WithinSleFamilyReader family);
 
         Task SaveFilledDay();
     }

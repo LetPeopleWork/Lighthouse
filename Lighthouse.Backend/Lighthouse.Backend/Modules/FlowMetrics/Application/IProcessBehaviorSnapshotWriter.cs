@@ -40,13 +40,13 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         /// Computes today and overwrites whatever is already stored for it. Today's limits legitimately
         /// move as the day goes on, so the last computation of the day is the right one to keep.
         /// </summary>
-        void RecordToday(int ownerId, OwnerType ownerType, ProcessBehaviorFamilyReader family);
+        void RecordToday(UnitId owner, ProcessBehaviorFamilyReader family);
 
         /// <summary>
         /// Computes <paramref name="day"/> only where nothing is stored for it yet, and leaves any day
         /// that already carries limits untouched.
         /// </summary>
-        void FillDayIfAbsent(int ownerId, OwnerType ownerType, ProcessBehaviorFamilyReader family, DateOnly day);
+        void FillDayIfAbsent(UnitId owner, ProcessBehaviorFamilyReader family, DateOnly day);
 
         /// <summary>
         /// Commits the day's staged rows, accepting that another copy of the application may have

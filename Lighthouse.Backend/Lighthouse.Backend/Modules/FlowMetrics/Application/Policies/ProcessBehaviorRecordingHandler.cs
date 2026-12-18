@@ -47,8 +47,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             }
 
             await RecordAsync(
-                domainEvent.TeamId,
-                OwnerType.Team,
+                UnitId.Of(team),
                 snapshotWriter.FamiliesFor(team),
                 () => teamMetricsService.InvalidateTeamMetrics(team));
         }
@@ -62,15 +61,13 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             }
 
             await RecordAsync(
-                domainEvent.UnitId,
-                OwnerType.Portfolio,
+                UnitId.Of(upperUnit),
                 snapshotWriter.FamiliesFor(upperUnit),
                 () => portfolioMetricsService.InvalidatePortfolioMetrics(upperUnit));
         }
 
         private async Task RecordAsync(
-            int ownerId,
-            OwnerType ownerType,
+            UnitId owner,
             IReadOnlyList<ProcessBehaviorFamilyReader> families,
             Action invalidateReadCache)
         {
@@ -78,14 +75,14 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             {
                 foreach (var family in families)
                 {
-                    RecordFamily(ownerId, ownerType, family);
+                    RecordFamily(owner, family);
                 }
 
                 await snapshotRepository.Save();
             }
             catch (Exception exception)
             {
-                LogRecordingFailure(exception, ownerType, ownerId);
+                LogRecordingFailure(exception, owner);
             }
             finally
             {
@@ -97,27 +94,27 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             }
         }
 
-        private void RecordFamily(int ownerId, OwnerType ownerType, ProcessBehaviorFamilyReader family)
+        private void RecordFamily(UnitId owner, ProcessBehaviorFamilyReader family)
         {
             try
             {
-                snapshotWriter.RecordToday(ownerId, ownerType, family);
+                snapshotWriter.RecordToday(owner, family);
             }
             catch (Exception exception)
             {
                 // Contained per family so a failing family never discards the rows its siblings
                 // already staged — the caller's single Save() still persists them.
-                LogRecordingFailure(exception, ownerType, ownerId);
+                LogRecordingFailure(exception, owner);
             }
         }
 
-        private void LogRecordingFailure(Exception exception, OwnerType ownerType, int ownerId)
+        private void LogRecordingFailure(Exception exception, UnitId owner)
         {
             logger.LogError(
                 exception,
                 "Process behaviour snapshot recording failed for {OwnerType} {OwnerId} ({MetricFamily})",
-                ownerType,
-                ownerId,
+                StoredUnitKind.OwnerTypeOf(owner),
+                owner.Number,
                 MetricFamily);
         }
     }

@@ -70,7 +70,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 return Limits;
             });
 
-            subject.FillDayIfAbsent(OwnerId, OwnerType.Team, family, Day);
+            subject.FillDayIfAbsent(UnitId.ForTeam(OwnerId), family, Day);
             await repository.Save();
 
             var rows = StoredRows();
@@ -95,7 +95,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             });
             await context.SaveChangesAsync();
 
-            subject.FillDayIfAbsent(OwnerId, OwnerType.Team, FamilyReading(), Day);
+            subject.FillDayIfAbsent(UnitId.ForTeam(OwnerId), FamilyReading(), Day);
             await repository.Save();
 
             var rows = StoredRows();
@@ -181,7 +181,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 LowerNaturalProcessLimit = 1,
             };
 
-            subject.FillDayIfAbsent(OwnerId, OwnerType.Team, FamilyReading(notReady), Day);
+            subject.FillDayIfAbsent(UnitId.ForTeam(OwnerId), FamilyReading(notReady), Day);
             await repository.Save();
 
             Assert.That(StoredRows(), Is.Empty);
@@ -198,7 +198,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 LowerNaturalProcessLimit = 0,
             };
 
-            subject.FillDayIfAbsent(OwnerId, OwnerType.Team, FamilyReading(flatZero), Day);
+            subject.FillDayIfAbsent(UnitId.ForTeam(OwnerId), FamilyReading(flatZero), Day);
             await repository.Save();
 
             Assert.That(StoredRows(), Is.Empty);
@@ -217,7 +217,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             });
             await context.SaveChangesAsync();
 
-            WriterOver(repository, ClockOn(Day)).RecordToday(OwnerId, OwnerType.Team, FamilyReading());
+            WriterOver(repository, ClockOn(Day)).RecordToday(UnitId.ForTeam(OwnerId), FamilyReading());
             await repository.Save();
 
             var rows = StoredRows();
@@ -240,7 +240,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 LowerNaturalProcessLimit = 0,
             };
 
-            subject.FillDayIfAbsent(OwnerId, OwnerType.Team, FamilyReading(oneSideAtZero), Day);
+            subject.FillDayIfAbsent(UnitId.ForTeam(OwnerId), FamilyReading(oneSideAtZero), Day);
             await repository.Save();
 
             Assert.That(StoredRows(), Has.Count.EqualTo(1));
@@ -269,14 +269,14 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             var laterToday = Day.AddDays(25);
             var watchedOnTheDay = WriterOver(repository, ClockOn(Day));
-            watchedOnTheDay.RecordToday(OwnerId, OwnerType.Team, LimitsAsOf(Day));
+            watchedOnTheDay.RecordToday(UnitId.ForTeam(OwnerId), LimitsAsOf(Day));
             await repository.Save();
             var asWatched = StoredRows().Single();
             context.ProcessBehaviorSnapshots.Remove(context.ProcessBehaviorSnapshots.Single(row => row.OwnerId == OwnerId));
             await context.SaveChangesAsync();
 
             var filledLater = WriterOver(repository, ClockOn(laterToday));
-            filledLater.FillDayIfAbsent(OwnerId, OwnerType.Team, LimitsAsOf(laterToday), Day);
+            filledLater.FillDayIfAbsent(UnitId.ForTeam(OwnerId), LimitsAsOf(laterToday), Day);
             await repository.Save();
             var filled = StoredRows().Single();
 

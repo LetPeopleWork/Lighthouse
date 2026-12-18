@@ -692,22 +692,20 @@ namespace Lighthouse.Backend.Tests.API.Integration.PercentilesOverTime
             }
 
             public void RecordToday(
-                int ownerId,
-                OwnerType ownerType,
+                UnitId owner,
                 MetricType metricType,
                 Func<DateTime, DateTime, IEnumerable<PercentileValue>> readPercentiles)
-                => shipped.RecordToday(ownerId, ownerType, metricType, readPercentiles);
+                => shipped.RecordToday(owner, metricType, readPercentiles);
 
             public void FillDayIfAbsent(
-                int ownerId,
-                OwnerType ownerType,
+                UnitId owner,
                 MetricType metricType,
                 DateOnly day,
                 Func<DateTime, DateTime, IEnumerable<PercentileValue>> readPercentiles)
             {
                 pause.ParkIfClosed(LongEnoughThatSomethingIsWrong);
                 dayLastWorkedOut = day;
-                shipped.FillDayIfAbsent(ownerId, ownerType, metricType, day, readPercentiles);
+                shipped.FillDayIfAbsent(owner, metricType, day, readPercentiles);
             }
 
             public Task SaveFilledDay()

@@ -25,8 +25,19 @@ namespace Lighthouse.Backend.Models
             }
         }
 
-        /// <summary>The number of the level of the owner, 1 for a Team and 2 for the level above. It follows the owner type and is set nowhere else.</summary>
+        /// <summary>The number of the level of the owner. It follows the owner type until the row is stored under its unit.</summary>
         public int LevelId { get; private set; } = StoredUnitKind.LevelNumberOf(default(OwnerType));
+
+        /// <summary>The unit the row belongs to: its own level and number, on any level.</summary>
+        public UnitId Owner => new(Models.LevelId.FromNumber(LevelId), OwnerId);
+
+        /// <summary>Stores the row under its unit: the owner kind the row has always carried, and the unit's own level.</summary>
+        public void StoreUnder(UnitId unit)
+        {
+            OwnerId = unit.Number;
+            OwnerType = StoredUnitKind.OwnerTypeOf(unit);
+            LevelId = unit.Level.ToNumber();
+        }
 
         public DateOnly RecordedAt { get; set; }
 

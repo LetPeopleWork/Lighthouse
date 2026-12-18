@@ -13,7 +13,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         /// </summary>
         public static readonly IReadOnlyList<int> Horizons = [30, 60, 90];
 
-        public async Task RecordToday(int ownerId, OwnerType ownerType, WithinSleFamilyReader family)
+        public async Task RecordToday(UnitId owner, WithinSleFamilyReader family)
         {
             // Without an SLE a day has nothing to be measured against, so nothing is written.
             var sle = family.CurrentSle();
@@ -32,10 +32,10 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                     continue;
                 }
 
-                var row = StoredRow(ownerId, ownerType, horizon, day);
+                var row = StoredRow(owner, horizon, day);
                 if (row is null)
                 {
-                    row = NewRow(ownerId, ownerType, horizon, day);
+                    row = NewRow(owner, horizon, day);
                     snapshots.Add(row);
                 }
 
@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             await snapshots.Save();
         }
 
-        public void FillDayIfAbsent(int ownerId, OwnerType ownerType, DateOnly day, WithinSleFamilyReader family)
+        public void FillDayIfAbsent(UnitId owner, DateOnly day, WithinSleFamilyReader family)
         {
             var sle = family.CurrentSle();
             if (sle is null)
@@ -57,7 +57,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             {
                 // A stored day was measured while it was current, against the SLE then in force; working it out
                 // again now would replace what was observed with a guess, so it is left exactly as it is.
-                if (StoredRow(ownerId, ownerType, horizon, day) is not null)
+                if (StoredRow(owner, horizon, day) is not null)
                 {
                     continue;
                 }
@@ -70,7 +70,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                     continue;
                 }
 
-                var row = NewRow(ownerId, ownerType, horizon, day);
+                var row = NewRow(owner, horizon, day);
                 Measure(row, cycleTimesInDays, sle, WithinSleSnapshotOrigin.FilledIn);
                 snapshots.Add(row);
             }
@@ -81,8 +81,12 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             return LostRaceTolerantSave.SaveAsync(snapshots.Save, IsAlreadyStored);
         }
 
-        private static WithinSleSnapshot NewRow(int ownerId, OwnerType ownerType, int horizon, DateOnly day)
-            => new() { OwnerId = ownerId, OwnerType = ownerType, Horizon = horizon, RecordedAt = day };
+        private static WithinSleSnapshot NewRow(UnitId owner, int horizon, DateOnly day)
+        {
+            var row = new WithinSleSnapshot { Horizon = horizon, RecordedAt = day };
+            row.StoreUnder(owner);
+            return row;
+        }
 
         private static IReadOnlyList<int>? ReadWindow(WithinSleFamilyReader family, int horizon, DateOnly day)
         {
@@ -104,12 +108,12 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         private bool IsAlreadyStored(object refusedEntity)
         {
             return refusedEntity is WithinSleSnapshot row &&
-                   StoredRow(row.OwnerId, row.OwnerType, row.Horizon, row.RecordedAt) is not null;
+                   StoredRow(row.Owner, row.Horizon, row.RecordedAt) is not null;
         }
 
-        private WithinSleSnapshot? StoredRow(int ownerId, OwnerType ownerType, int horizon, DateOnly day)
+        private WithinSleSnapshot? StoredRow(UnitId owner, int horizon, DateOnly day)
         {
-            return snapshots.GetOnDate(ownerId, ownerType, horizon, day);
+            return snapshots.GetOnDate(owner.Number, StoredUnitKind.OwnerTypeOf(owner), horizon, day);
         }
     }
 }

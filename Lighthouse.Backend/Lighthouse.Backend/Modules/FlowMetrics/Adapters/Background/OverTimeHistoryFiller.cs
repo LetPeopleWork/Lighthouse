@@ -345,7 +345,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Adapters.Background
                 {
                     foreach (var family in target.PercentileFamilies)
                     {
-                        writers.Percentiles.FillDayIfAbsent(request.OwnerId, request.OwnerType, family.MetricType, day, family.ReadPercentiles);
+                        writers.Percentiles.FillDayIfAbsent(target.Owner, family.MetricType, day, family.ReadPercentiles);
                     }
                 },
                 writers.Percentiles.SaveFilledDay);
@@ -355,13 +355,13 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Adapters.Background
                 {
                     foreach (var family in target.ProcessBehaviorFamilies)
                     {
-                        writers.ProcessBehavior.FillDayIfAbsent(request.OwnerId, request.OwnerType, family, day);
+                        writers.ProcessBehavior.FillDayIfAbsent(target.Owner, family, day);
                     }
                 },
                 writers.ProcessBehavior.SaveFilledDay);
 
             var withinSleFailure = await TryWriteDayAsync(
-                () => writers.WithinSle.FillDayIfAbsent(request.OwnerId, request.OwnerType, day, target.WithinSleFamily),
+                () => writers.WithinSle.FillDayIfAbsent(target.Owner, day, target.WithinSleFamily),
                 writers.WithinSle.SaveFilledDay);
 
             var failure = percentilesFailure ?? limitsFailure ?? withinSleFailure;

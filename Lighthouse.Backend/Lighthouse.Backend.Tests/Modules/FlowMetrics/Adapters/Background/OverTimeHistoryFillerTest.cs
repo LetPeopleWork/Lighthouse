@@ -379,7 +379,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
             using (Assert.EnterMultipleScope())
             {
                 percentileWriterMock.Verify(writer => writer.FillDayIfAbsent(
-                    It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<MetricType>(), It.IsAny<DateOnly>(),
+                    It.IsAny<UnitId>(), It.IsAny<MetricType>(), It.IsAny<DateOnly>(),
                     It.IsAny<Func<DateTime, DateTime, IEnumerable<PercentileValue>>>()), Times.Never,
                     "A day was worked out for a team that has never finished anything.");
             }
@@ -448,8 +448,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
             subject.AskFor(RequestFor(TeamId, Today.AddDays(-1)));
             await subject.DrainAsync(CancellationToken.None);
 
-            limitWriterMock.Verify(writer => writer.FillDayIfAbsent(
-                TeamId, OwnerType.Team, It.Is<ProcessBehaviorFamilyReader>(f => f.MetricType == ProcessBehaviorMetricType.Throughput), Today.AddDays(-1)),
+            limitWriterMock.Verify(writer => writer.FillDayIfAbsent(UnitId.ForTeam(TeamId), It.Is<ProcessBehaviorFamilyReader>(f => f.MetricType == ProcessBehaviorMetricType.Throughput), Today.AddDays(-1)),
                 Times.Once);
         }
 
@@ -471,7 +470,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
                 foreach (var family in families)
                 {
                     limitWriterMock.Verify(
-                        writer => writer.FillDayIfAbsent(TeamId, OwnerType.Team, It.Is<ProcessBehaviorFamilyReader>(f => f.MetricType == family.MetricType), Today.AddDays(-1)),
+                        writer => writer.FillDayIfAbsent(UnitId.ForTeam(TeamId), It.Is<ProcessBehaviorFamilyReader>(f => f.MetricType == family.MetricType), Today.AddDays(-1)),
                         Times.Once,
                         $"the {family.MetricType} limits of the day were never worked out");
                 }
@@ -645,8 +644,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
         private ReconstructionMemo Memo() => services.GetRequiredService<ReconstructionMemo>();
 
         private void VerifyCycleTimeWorkedOutOn(DateOnly day, Times times)
-            => percentileWriterMock.Verify(writer => writer.FillDayIfAbsent(
-                TeamId, OwnerType.Team, MetricType.CycleTime, day, It.IsAny<Func<DateTime, DateTime, IEnumerable<PercentileValue>>>()), times);
+            => percentileWriterMock.Verify(writer => writer.FillDayIfAbsent(UnitId.ForTeam(TeamId), MetricType.CycleTime, day, It.IsAny<Func<DateTime, DateTime, IEnumerable<PercentileValue>>>()), times);
 
         private static DateOnly[] DaysUpTo(DateOnly lastDay, int count)
             => [.. Enumerable.Range(0, count).Select(offset => lastDay.AddDays(offset + 1 - count))];
@@ -660,7 +658,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
                     foreach (var metricType in new[] { MetricType.CycleTime, MetricType.WorkItemAge })
                     {
                         percentileWriterMock.Verify(
-                            writer => writer.FillDayIfAbsent(ownerId, ownerType, metricType, day, It.IsAny<Func<DateTime, DateTime, IEnumerable<PercentileValue>>>()),
+                            writer => writer.FillDayIfAbsent(StoredUnitKind.UnitOf(ownerType, ownerId), metricType, day, It.IsAny<Func<DateTime, DateTime, IEnumerable<PercentileValue>>>()),
                             Times.Once,
                             $"{metricType} of {day:yyyy-MM-dd} was never worked out for the {ownerType}");
                     }

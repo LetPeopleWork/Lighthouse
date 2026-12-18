@@ -19,7 +19,8 @@ namespace Lighthouse.Backend.Models
 
         public static UnitId UnitOf(PermissionScopeType kind, int id) => UnitNamedBy(kind, id);
 
-        public static OwnerType OwnerTypeOf(UnitId unit) => KindNamedBy<OwnerType>(unit);
+        /// <summary>The stored owner kind of a unit: every upper unit, on any level, is stored with the kind of the level above the Teams.</summary>
+        public static OwnerType OwnerTypeOf(UnitId unit) => unit.Level.IsUpper ? OwnerType.Portfolio : OwnerType.Team;
 
         public static ReportOwnerKind ReportOwnerKindOf(UnitId unit) => KindNamedBy<ReportOwnerKind>(unit);
 

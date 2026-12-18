@@ -31,8 +31,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         /// changes as the day goes on, so the last computation of the day is the right one to keep.
         /// </summary>
         void RecordToday(
-            int ownerId,
-            OwnerType ownerType,
+            UnitId owner,
             MetricType metricType,
             Func<DateTime, DateTime, IEnumerable<PercentileValue>> readPercentiles);
 
@@ -41,8 +40,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         /// that already carries a value untouched.
         /// </summary>
         void FillDayIfAbsent(
-            int ownerId,
-            OwnerType ownerType,
+            UnitId owner,
             MetricType metricType,
             DateOnly day,
             Func<DateTime, DateTime, IEnumerable<PercentileValue>> readPercentiles);

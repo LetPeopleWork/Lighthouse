@@ -57,13 +57,13 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
             var blockedCount = blockedEligibleItems.Count(item => blockedItemService.IsBlocked(item, team));
 
-            await UpsertSnapshotAsync(domainEvent.TeamId, OwnerType.Team, blockedCount);
+            await UpsertSnapshotAsync(UnitId.Of(team), blockedCount);
         }
 
         public async Task HandleAsync(UnitItemsRefreshed domainEvent, CancellationToken cancellationToken)
         {
             // Stryker disable once all: diagnostic log text is not behaviour
-            logger.LogDebug("Recording blocked-item snapshot for Portfolio {PortfolioId}", domainEvent.UnitId);
+            logger.LogDebug("Recording blocked-item snapshot for upper unit {UnitId}", domainEvent.UnitId);
 
             var upperUnit = unitReader.FindUpperUnit(domainEvent.UnitId);
             if (upperUnit == null)
@@ -75,13 +75,13 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
             var blockedCount = blockedEligibleFeatures.Count(item => blockedItemService.IsBlocked(item, upperUnit));
 
-            await UpsertSnapshotAsync(domainEvent.UnitId, OwnerType.Portfolio, blockedCount);
+            await UpsertSnapshotAsync(UnitId.Of(upperUnit), blockedCount);
         }
 
-        private async Task UpsertSnapshotAsync(int ownerId, OwnerType ownerType, int blockedCount)
+        private async Task UpsertSnapshotAsync(UnitId owner, int blockedCount)
         {
             var today = clock.Today;
-            var existing = snapshotRepository.GetOnDate(ownerId, ownerType, today);
+            var existing = snapshotRepository.GetOnDate(owner.Number, StoredUnitKind.OwnerTypeOf(owner), today);
 
             if (existing != null)
             {
@@ -91,11 +91,10 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             {
                 var snapshot = new BlockedCountSnapshot
                 {
-                    OwnerId = ownerId,
-                    OwnerType = ownerType,
                     RecordedAt = today,
                     BlockedCount = blockedCount,
                 };
+                snapshot.StoreUnder(owner);
                 snapshotRepository.Add(snapshot);
             }
 

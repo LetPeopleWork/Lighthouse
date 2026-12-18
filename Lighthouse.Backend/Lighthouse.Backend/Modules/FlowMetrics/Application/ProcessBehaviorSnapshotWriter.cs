@@ -67,29 +67,29 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             ];
         }
 
-        public void RecordToday(int ownerId, OwnerType ownerType, ProcessBehaviorFamilyReader family)
+        public void RecordToday(UnitId owner, ProcessBehaviorFamilyReader family)
         {
             // The day comes from the clock rather than from reducing an instant here: an instant reduced
             // without the instance's time zone lands on the wrong day around midnight.
             var day = clock.Today;
 
             WriteUnlessTheChartHasNoProcessToShow(
-                ownerId, ownerType, family, day, clock.TodayAsUtcMidnight,
-                StoredRow(ownerId, ownerType, family.MetricType, day));
+                owner, family, day, clock.TodayAsUtcMidnight,
+                StoredRow(owner, family.MetricType, day));
         }
 
-        public void FillDayIfAbsent(int ownerId, OwnerType ownerType, ProcessBehaviorFamilyReader family, DateOnly day)
+        public void FillDayIfAbsent(UnitId owner, ProcessBehaviorFamilyReader family, DateOnly day)
         {
             // A day that already carries limits was measured while that day was current, against the
             // data as it stood then. Recomputing it now would replace what was observed with a guess
             // assembled from what the tracker reports today, which is the worse of the two answers.
-            if (StoredRow(ownerId, ownerType, family.MetricType, day) != null)
+            if (StoredRow(owner, family.MetricType, day) != null)
             {
                 return;
             }
 
             WriteUnlessTheChartHasNoProcessToShow(
-                ownerId, ownerType, family, day, InstanceCalendar.AsUtcMidnight(day), stored: null, asOf: day);
+                owner, family, day, InstanceCalendar.AsUtcMidnight(day), stored: null, asOf: day);
         }
 
         public Task SaveFilledDay()
@@ -100,14 +100,13 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         private bool IsAlreadyStored(object refusedEntity)
         {
             return refusedEntity is ProcessBehaviorSnapshot row &&
-                   StoredRow(row.OwnerId, row.OwnerType, row.MetricType, row.RecordedAt) != null;
+                   StoredRow(row.Owner, row.MetricType, row.RecordedAt) != null;
         }
 
         // Both the day written as it happens and a day worked out afterwards pass through here, so the
         // two cannot disagree about which days are worth a row.
         private void WriteUnlessTheChartHasNoProcessToShow(
-            int ownerId,
-            OwnerType ownerType,
+            UnitId owner,
             ProcessBehaviorFamilyReader family,
             DateOnly day,
             DateTime windowEnd,
@@ -137,7 +136,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             if (stored == null)
             {
-                snapshotRepository.Add(NewRow(ownerId, ownerType, family.MetricType, day, chart));
+                snapshotRepository.Add(NewRow(owner, family.MetricType, day, chart));
                 return;
             }
 
@@ -152,23 +151,22 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         }
 
         private ProcessBehaviorSnapshot? StoredRow(
-            int ownerId, OwnerType ownerType, ProcessBehaviorMetricType metricType, DateOnly day)
+            UnitId owner, ProcessBehaviorMetricType metricType, DateOnly day)
         {
-            return snapshotRepository.GetOnDate(ownerId, ownerType, metricType, day);
+            return snapshotRepository.GetOnDate(owner.Number, StoredUnitKind.OwnerTypeOf(owner), metricType, day);
         }
 
         private static ProcessBehaviorSnapshot NewRow(
-            int ownerId, OwnerType ownerType, ProcessBehaviorMetricType metricType, DateOnly day,
+            UnitId owner, ProcessBehaviorMetricType metricType, DateOnly day,
             ProcessBehaviourChart chart)
         {
             var row = new ProcessBehaviorSnapshot
             {
-                OwnerId = ownerId,
-                OwnerType = ownerType,
                 MetricType = metricType,
                 RecordedAt = day,
             };
 
+            row.StoreUnder(owner);
             Apply(chart, row);
 
             return row;
