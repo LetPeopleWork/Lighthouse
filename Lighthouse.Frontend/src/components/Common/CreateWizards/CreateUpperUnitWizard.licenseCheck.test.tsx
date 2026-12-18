@@ -112,8 +112,8 @@ const anAdminReachesTheLastStep = async (): Promise<HTMLElement> => {
 							<CreateUpperUnitWizard
 								level={LEVEL_ABOVE_THE_LEAF_UNITS}
 								getConnections={vi.fn().mockResolvedValue([connection])}
-								validatePortfolioSettings={vi.fn().mockResolvedValue(true)}
-								savePortfolioSettings={vi.fn().mockResolvedValue(undefined)}
+								validateUnitSettings={vi.fn().mockResolvedValue(true)}
+								saveUnitSettings={vi.fn().mockResolvedValue(undefined)}
 								onCancel={vi.fn()}
 							/>
 						</TerminologyProvider>

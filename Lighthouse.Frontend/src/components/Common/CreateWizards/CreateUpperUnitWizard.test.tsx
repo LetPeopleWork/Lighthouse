@@ -211,18 +211,16 @@ const createQueryClient = () =>
 
 interface RenderOptions {
 	connections?: IWorkTrackingSystemConnection[];
-	validatePortfolioSettings?: (
-		settings: IPortfolioSettings,
-	) => Promise<boolean>;
-	savePortfolioSettings?: (settings: IPortfolioSettings) => Promise<void>;
+	validateUnitSettings?: (settings: IPortfolioSettings) => Promise<boolean>;
+	saveUnitSettings?: (settings: IPortfolioSettings) => Promise<void>;
 	onCancel?: () => void;
 }
 
 const renderWizard = (options: RenderOptions = {}) => {
 	const {
 		connections = mockConnections,
-		validatePortfolioSettings = vi.fn().mockResolvedValue(true),
-		savePortfolioSettings = vi.fn().mockResolvedValue(undefined),
+		validateUnitSettings = vi.fn().mockResolvedValue(true),
+		saveUnitSettings = vi.fn().mockResolvedValue(undefined),
 		onCancel = vi.fn(),
 	} = options;
 
@@ -252,8 +250,8 @@ const renderWizard = (options: RenderOptions = {}) => {
 						<CreateUpperUnitWizard
 							level={LEVEL_ABOVE_THE_LEAF_UNITS}
 							getConnections={getConnections}
-							validatePortfolioSettings={validatePortfolioSettings}
-							savePortfolioSettings={savePortfolioSettings}
+							validateUnitSettings={validateUnitSettings}
+							saveUnitSettings={saveUnitSettings}
 							onCancel={onCancel}
 						/>
 					</TerminologyProvider>
@@ -264,8 +262,8 @@ const renderWizard = (options: RenderOptions = {}) => {
 
 	return {
 		getConnections,
-		validatePortfolioSettings,
-		savePortfolioSettings,
+		validateUnitSettings,
+		saveUnitSettings,
 		onCancel,
 	};
 };
@@ -365,9 +363,9 @@ describe("CreateUpperUnitWizard", () => {
 			const user = userEvent.setup();
 			const wizard = createMockWizard("Select Board", fullBoardInfo);
 			mockGetWizardsForSystem.mockReturnValue([wizard]);
-			const validatePortfolioSettings = vi.fn().mockResolvedValue(true);
-			const savePortfolioSettings = vi.fn().mockResolvedValue(undefined);
-			renderWizard({ validatePortfolioSettings, savePortfolioSettings });
+			const validateUnitSettings = vi.fn().mockResolvedValue(true);
+			const saveUnitSettings = vi.fn().mockResolvedValue(undefined);
+			renderWizard({ validateUnitSettings, saveUnitSettings });
 			await waitFor(() => {
 				expect(
 					screen.getByRole("button", { name: /My ADO Connection/i }),
@@ -381,7 +379,7 @@ describe("CreateUpperUnitWizard", () => {
 					screen.getByRole("button", { name: /Select Board/i }),
 				).toBeInTheDocument();
 			});
-			return { user, validatePortfolioSettings, savePortfolioSettings };
+			return { user, validateUnitSettings, saveUnitSettings };
 		};
 
 		it("shows wizard buttons for the selected connection type", async () => {
@@ -417,14 +415,14 @@ describe("CreateUpperUnitWizard", () => {
 		});
 
 		it("wizard complete + validation pass → jumps to Name & Create", async () => {
-			const { user, validatePortfolioSettings } = await goToLoadData();
+			const { user, validateUnitSettings } = await goToLoadData();
 			await user.click(screen.getByRole("button", { name: /Select Board/i }));
 			await waitFor(() => {
 				expect(screen.getByTestId("mock-wizard-dialog")).toBeInTheDocument();
 			});
 			await user.click(screen.getByText("Complete Wizard"));
 			await waitFor(() => {
-				expect(validatePortfolioSettings).toHaveBeenCalledTimes(1);
+				expect(validateUnitSettings).toHaveBeenCalledTimes(1);
 			});
 			await waitFor(() => {
 				expect(screen.getByLabelText("Portfolio Name")).toBeInTheDocument();
@@ -435,8 +433,8 @@ describe("CreateUpperUnitWizard", () => {
 			const user = userEvent.setup();
 			const wizard = createMockWizard("Select Board", fullBoardInfo);
 			mockGetWizardsForSystem.mockReturnValue([wizard]);
-			const validatePortfolioSettings = vi.fn().mockResolvedValue(false);
-			renderWizard({ validatePortfolioSettings });
+			const validateUnitSettings = vi.fn().mockResolvedValue(false);
+			renderWizard({ validateUnitSettings });
 			await waitFor(() => {
 				expect(
 					screen.getByRole("button", { name: /My ADO Connection/i }),
@@ -465,12 +463,12 @@ describe("CreateUpperUnitWizard", () => {
 		it("shows validation details when validation throws ApiError", async () => {
 			const user = userEvent.setup();
 			mockGetWizardsForSystem.mockReturnValue([]);
-			const validatePortfolioSettings = vi
+			const validateUnitSettings = vi
 				.fn()
 				.mockRejectedValue(
 					new ApiError(400, "No features were found.", "Check your query."),
 				);
-			renderWizard({ validatePortfolioSettings });
+			renderWizard({ validateUnitSettings });
 			await waitFor(() => {
 				expect(
 					screen.getByRole("button", { name: /My ADO Connection/i }),
@@ -531,9 +529,9 @@ describe("CreateUpperUnitWizard", () => {
 			const user = userEvent.setup();
 			const wizard = createMockWizard("Select Board", fullBoardInfo);
 			mockGetWizardsForSystem.mockReturnValue([wizard]);
-			const validatePortfolioSettings = vi.fn().mockResolvedValue(true);
-			const savePortfolioSettings = vi.fn().mockResolvedValue(undefined);
-			renderWizard({ validatePortfolioSettings, savePortfolioSettings });
+			const validateUnitSettings = vi.fn().mockResolvedValue(true);
+			const saveUnitSettings = vi.fn().mockResolvedValue(undefined);
+			renderWizard({ validateUnitSettings, saveUnitSettings });
 			await waitFor(() => {
 				expect(
 					screen.getByRole("button", { name: /My ADO Connection/i }),
@@ -553,7 +551,7 @@ describe("CreateUpperUnitWizard", () => {
 			await waitFor(() => {
 				expect(screen.getByText("StatesListComponent")).toBeInTheDocument();
 			});
-			return { user, validatePortfolioSettings, savePortfolioSettings };
+			return { user, validateUnitSettings, saveUnitSettings };
 		};
 
 		it("renders data retrieval field, work item types, and states", async () => {
@@ -577,7 +575,7 @@ describe("CreateUpperUnitWizard", () => {
 		});
 
 		it("validates on Next and advances to Name & Create on success", async () => {
-			const { user, validatePortfolioSettings } = await goToConfigure();
+			const { user, validateUnitSettings } = await goToConfigure();
 
 			const dataRetrievalInput = screen.getByLabelText("WIQL Query");
 			await user.type(dataRetrievalInput, String.raw`MyProject\MyBoard`);
@@ -593,7 +591,7 @@ describe("CreateUpperUnitWizard", () => {
 			await user.click(nextButton);
 
 			await waitFor(() => {
-				expect(validatePortfolioSettings).toHaveBeenCalledTimes(1);
+				expect(validateUnitSettings).toHaveBeenCalledTimes(1);
 			});
 			await waitFor(() => {
 				expect(screen.getByLabelText("Portfolio Name")).toBeInTheDocument();
@@ -603,8 +601,8 @@ describe("CreateUpperUnitWizard", () => {
 		it("shows validation error and stays on Configure when validation fails", async () => {
 			const user = userEvent.setup();
 			mockGetWizardsForSystem.mockReturnValue([]);
-			const validatePortfolioSettings = vi.fn().mockResolvedValue(false);
-			renderWizard({ validatePortfolioSettings });
+			const validateUnitSettings = vi.fn().mockResolvedValue(false);
+			renderWizard({ validateUnitSettings });
 			await waitFor(() => {
 				expect(
 					screen.getByRole("button", { name: /My ADO Connection/i }),
@@ -660,9 +658,9 @@ describe("CreateUpperUnitWizard", () => {
 			const user = userEvent.setup();
 			const wizard = createMockWizard("Select Board", fullBoardInfo);
 			mockGetWizardsForSystem.mockReturnValue([wizard]);
-			const validatePortfolioSettings = vi.fn().mockResolvedValue(true);
-			const savePortfolioSettings = vi.fn().mockResolvedValue(undefined);
-			renderWizard({ validatePortfolioSettings, savePortfolioSettings });
+			const validateUnitSettings = vi.fn().mockResolvedValue(true);
+			const saveUnitSettings = vi.fn().mockResolvedValue(undefined);
+			renderWizard({ validateUnitSettings, saveUnitSettings });
 			await waitFor(() => {
 				expect(
 					screen.getByRole("button", { name: /My ADO Connection/i }),
@@ -684,7 +682,7 @@ describe("CreateUpperUnitWizard", () => {
 			await waitFor(() => {
 				expect(screen.getByLabelText("Portfolio Name")).toBeInTheDocument();
 			});
-			return { user, validatePortfolioSettings, savePortfolioSettings };
+			return { user, validateUnitSettings, saveUnitSettings };
 		};
 
 		it("renders name input with default name", async () => {
@@ -708,13 +706,13 @@ describe("CreateUpperUnitWizard", () => {
 			expect(createButton).toBeEnabled();
 		});
 
-		it("calls savePortfolioSettings with assembled DTO on Create click", async () => {
-			const { user, savePortfolioSettings } = await goToNameCreate();
+		it("calls saveUnitSettings with assembled DTO on Create click", async () => {
+			const { user, saveUnitSettings } = await goToNameCreate();
 			await user.click(screen.getByRole("button", { name: /Create/i }));
 			await waitFor(() => {
-				expect(savePortfolioSettings).toHaveBeenCalledTimes(1);
+				expect(saveUnitSettings).toHaveBeenCalledTimes(1);
 			});
-			const savedSettings = savePortfolioSettings.mock.calls[0][0];
+			const savedSettings = saveUnitSettings.mock.calls[0][0];
 			expect(savedSettings.name).toBe("New Portfolio");
 			expect(savedSettings.workTrackingSystemConnectionId).toBe(1);
 			expect(savedSettings.defaultAmountOfWorkItemsPerFeature).toBe(10);
@@ -726,13 +724,13 @@ describe("CreateUpperUnitWizard", () => {
 		});
 
 		it("saves a newly created Portfolio without naming the default Feature sizing switch", async () => {
-			const { user, savePortfolioSettings } = await goToNameCreate();
+			const { user, saveUnitSettings } = await goToNameCreate();
 			await user.click(screen.getByRole("button", { name: /Create/i }));
 			await waitFor(() => {
-				expect(savePortfolioSettings).toHaveBeenCalledTimes(1);
+				expect(saveUnitSettings).toHaveBeenCalledTimes(1);
 			});
 			expect(
-				savePortfolioSettings.mock.calls[0][0].infersDefaultFeatureSize,
+				saveUnitSettings.mock.calls[0][0].infersDefaultFeatureSize,
 				"A newly created Portfolio must be saved without a value for default Feature sizing, because the backend starts it off, or on when its connection names a Portfolio Size Estimate Field default. Leave infersDefaultFeatureSize out of the wizard's base settings.",
 			).toBeUndefined();
 		});
@@ -764,8 +762,8 @@ describe("CreateUpperUnitWizard", () => {
 		it("does not render a standalone Validate button at any step", async () => {
 			const user = userEvent.setup();
 			mockGetWizardsForSystem.mockReturnValue([]);
-			const validatePortfolioSettings = vi.fn().mockResolvedValue(true);
-			renderWizard({ validatePortfolioSettings });
+			const validateUnitSettings = vi.fn().mockResolvedValue(true);
+			renderWizard({ validateUnitSettings });
 			await waitFor(() => {
 				expect(
 					screen.getByRole("button", { name: /My ADO Connection/i }),
