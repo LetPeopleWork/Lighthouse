@@ -107,7 +107,7 @@ describe("Feature list search on every full list", () => {
 
 	it("finds a Feature by its reference ID on the Team Features tab", async () => {
 		await givenTheList(
-			<LeafUnitFeatureList team={TeamBorealis} />,
+			<LeafUnitFeatureList leafUnit={TeamBorealis} />,
 			twoFeatures(),
 		);
 
@@ -121,7 +121,7 @@ describe("Feature list search on every full list", () => {
 		inPlatform.projects = [{ id: 2, name: "Northwind Platform" }];
 		const inMobile = aRow(12, "PROJ-20", "Payments");
 		inMobile.projects = [{ id: 5, name: "Northwind Mobile" }];
-		await givenTheList(<LeafUnitFeatureList team={TeamBorealis} />, [
+		await givenTheList(<LeafUnitFeatureList leafUnit={TeamBorealis} />, [
 			inPlatform,
 			inMobile,
 		]);

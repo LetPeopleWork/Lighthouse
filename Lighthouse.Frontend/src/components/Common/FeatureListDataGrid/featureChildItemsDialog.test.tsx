@@ -184,7 +184,7 @@ function showWithin(list: ReactElement): void {
 const everyFeatureList: [string, () => void][] = [
 	[
 		"the Team's Feature list",
-		() => showWithin(<LeafUnitFeatureList team={zenith} />),
+		() => showWithin(<LeafUnitFeatureList leafUnit={zenith} />),
 	],
 	[
 		"the Portfolio's Feature list",

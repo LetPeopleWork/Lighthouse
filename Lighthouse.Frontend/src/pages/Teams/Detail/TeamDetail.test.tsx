@@ -18,7 +18,7 @@ import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import LeafUnitDetail from "./LeafUnitDetail";
 
 // Mock components
-vi.mock("./TeamFeaturesView", () => ({
+vi.mock("./LeafUnitFeaturesView", () => ({
 	default: () => <div data-testid="team-features-view">Team Features View</div>,
 }));
 

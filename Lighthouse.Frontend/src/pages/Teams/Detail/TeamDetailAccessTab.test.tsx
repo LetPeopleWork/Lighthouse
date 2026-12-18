@@ -12,7 +12,7 @@ import {
 import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
 import LeafUnitDetail from "./LeafUnitDetail";
 
-vi.mock("./TeamFeaturesView", () => ({ default: () => <div /> }));
+vi.mock("./LeafUnitFeaturesView", () => ({ default: () => <div /> }));
 vi.mock("./TeamForecastView", () => ({ default: () => <div /> }));
 vi.mock("./TeamMetricsView", () => ({ default: () => <div /> }));
 

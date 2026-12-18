@@ -3,18 +3,20 @@ import type React from "react";
 import type { Team } from "../../../models/Team/Team";
 import LeafUnitFeatureList from "./LeafUnitFeatureList";
 
-interface TeamFeaturesViewProps {
-	team: Team;
+interface LeafUnitFeaturesViewProps {
+	leafUnit: Team;
 }
 
-const TeamFeaturesView: React.FC<TeamFeaturesViewProps> = ({ team }) => {
+const LeafUnitFeaturesView: React.FC<LeafUnitFeaturesViewProps> = ({
+	leafUnit,
+}) => {
 	return (
 		<Grid container spacing={3}>
 			<Grid size={{ xs: 12 }}>
-				<LeafUnitFeatureList team={team} />
+				<LeafUnitFeatureList leafUnit={leafUnit} />
 			</Grid>
 		</Grid>
 	);
 };
 
-export default TeamFeaturesView;
+export default LeafUnitFeaturesView;

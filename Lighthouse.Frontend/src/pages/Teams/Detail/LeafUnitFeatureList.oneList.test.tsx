@@ -52,7 +52,7 @@ describe("Story 6408 (slice 04): Aisha opens Team Borealis's Features and one an
 		const teamMetricsService = aTeamMetricsService();
 
 		const { container } = await renderAFeatureList(
-			<LeafUnitFeatureList team={TeamBorealis} />,
+			<LeafUnitFeatureList leafUnit={TeamBorealis} />,
 			{ featureService, teamMetricsService },
 		);
 
@@ -72,7 +72,7 @@ describe("Story 6408 (slice 04): Aisha opens Team Borealis's Features and one an
 
 	it("a Team that works on no Features yet says so, as an answer that has arrived", async () => {
 		const { container } = await renderAFeatureList(
-			<LeafUnitFeatureList team={TeamWithNothingYet} />,
+			<LeafUnitFeatureList leafUnit={TeamWithNothingYet} />,
 			{
 				featureService: aFeatureServiceAnswering(Promise.resolve(aList([]))),
 			},
@@ -88,7 +88,7 @@ describe("Story 6408 (slice 04): Aisha opens Team Borealis's Features and one an
 			Promise.resolve(WhatBorealisWorksOn),
 		);
 		const { container } = await renderAFeatureList(
-			<LeafUnitFeatureList team={TeamBorealis} />,
+			<LeafUnitFeatureList leafUnit={TeamBorealis} />,
 			{ featureService },
 		);
 
@@ -104,7 +104,7 @@ describe("Story 6408 (slice 04): Aisha opens Team Borealis's Features and one an
 
 	it("the messages use the instance's own words for Features and Teams", async () => {
 		await renderAFeatureList(
-			<LeafUnitFeatureList team={TeamWithNothingYet} />,
+			<LeafUnitFeatureList leafUnit={TeamWithNothingYet} />,
 			{
 				featureService: aFeatureServiceAnswering(Promise.resolve(aList([]))),
 				terms: RenamedTerms,
@@ -120,7 +120,7 @@ describe("Story 6408 (slice 04): Aisha opens Team Borealis's Features and one an
 describe("Story 6408 (slice 04): after an update the Team's list never shows an old answer as current", () => {
 	it("a refresh that fails takes the could-not-load look rather than showing the old rows as current", async () => {
 		const { container, queryClient } = await renderAFeatureList(
-			<LeafUnitFeatureList team={TeamBorealis} />,
+			<LeafUnitFeatureList leafUnit={TeamBorealis} />,
 			{
 				featureService: aFeatureServiceAnswering(
 					Promise.resolve(WhatBorealisWorksOn),
@@ -147,7 +147,7 @@ describe("Story 6408 (slice 04): after an update the Team's list never shows an 
 		const borealisAnswer = deferred<IFeatureList>();
 		const nothingYetAnswer = deferred<IFeatureList>();
 		const { rerender } = await renderAFeatureList(
-			<LeafUnitFeatureList team={TeamBorealis} />,
+			<LeafUnitFeatureList leafUnit={TeamBorealis} />,
 			{
 				featureService: aFeatureServiceAnswering(
 					borealisAnswer.promise,
@@ -156,7 +156,7 @@ describe("Story 6408 (slice 04): after an update the Team's list never shows an 
 			},
 		);
 
-		rerender(<LeafUnitFeatureList team={TeamWithNothingYet} />);
+		rerender(<LeafUnitFeatureList leafUnit={TeamWithNothingYet} />);
 		await act(async () => nothingYetAnswer.resolve(aList([])));
 		await act(async () => borealisAnswer.resolve(WhatBorealisWorksOn));
 

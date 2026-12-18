@@ -74,7 +74,7 @@ vi.mock("../../Teams/Edit/EditTeam", () => ({
 vi.mock("../../Portfolios/Edit/EditUpperUnit", () => ({
 	default: () => <div>upper unit create page</div>,
 }));
-vi.mock("../../Teams/Detail/TeamFeaturesView", () => ({
+vi.mock("../../Teams/Detail/LeafUnitFeaturesView", () => ({
 	default: () => <div>leaf unit features tab</div>,
 }));
 vi.mock("../../Teams/Detail/TeamForecastView", () => ({

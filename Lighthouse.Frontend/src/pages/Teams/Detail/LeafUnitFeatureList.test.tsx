@@ -208,7 +208,7 @@ describe("LeafUnitFeatureList component", () => {
 		renderWithQueryClient(
 			<MockApiServiceProvider>
 				<MemoryRouter>
-					<LeafUnitFeatureList team={team} />
+					<LeafUnitFeatureList leafUnit={team} />
 				</MemoryRouter>
 			</MockApiServiceProvider>,
 		);
@@ -237,7 +237,7 @@ describe("LeafUnitFeatureList component", () => {
 		renderWithQueryClient(
 			<MockApiServiceProvider>
 				<MemoryRouter>
-					<LeafUnitFeatureList team={team} />
+					<LeafUnitFeatureList leafUnit={team} />
 				</MemoryRouter>
 			</MockApiServiceProvider>,
 		);
@@ -260,7 +260,7 @@ describe("LeafUnitFeatureList component", () => {
 		renderWithQueryClient(
 			<MockApiServiceProvider>
 				<MemoryRouter>
-					<LeafUnitFeatureList team={team} />
+					<LeafUnitFeatureList leafUnit={team} />
 				</MemoryRouter>
 			</MockApiServiceProvider>,
 		);
@@ -280,7 +280,7 @@ describe("LeafUnitFeatureList component", () => {
 		renderWithQueryClient(
 			<MockApiServiceProvider>
 				<MemoryRouter>
-					<LeafUnitFeatureList team={team} />
+					<LeafUnitFeatureList leafUnit={team} />
 				</MemoryRouter>
 			</MockApiServiceProvider>,
 		);
@@ -297,7 +297,7 @@ describe("LeafUnitFeatureList component", () => {
 		renderWithQueryClient(
 			<MockApiServiceProvider>
 				<MemoryRouter>
-					<LeafUnitFeatureList team={team} />
+					<LeafUnitFeatureList leafUnit={team} />
 				</MemoryRouter>
 			</MockApiServiceProvider>,
 		);
@@ -316,7 +316,7 @@ describe("LeafUnitFeatureList component", () => {
 		renderWithQueryClient(
 			<MockApiServiceProvider>
 				<MemoryRouter>
-					<LeafUnitFeatureList team={team} />
+					<LeafUnitFeatureList leafUnit={team} />
 				</MemoryRouter>
 			</MockApiServiceProvider>,
 		);

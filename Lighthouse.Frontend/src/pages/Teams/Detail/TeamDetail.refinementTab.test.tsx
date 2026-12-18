@@ -57,7 +57,7 @@ vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 	}),
 }));
 
-vi.mock("./TeamFeaturesView", () => ({
+vi.mock("./LeafUnitFeaturesView", () => ({
 	default: () => <div data-testid="team-features-view" />,
 }));
 
