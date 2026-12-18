@@ -734,6 +734,133 @@ The size checks are removed on every level
 
 None.
 
+### S5
+
+##### Covers
+
+P5
+
+```text
+A person opens the create wizard of a level-3 unit whose level is named Strategy, picks the connection, loads the board and reaches the name step, with the free limit reached
+```
+
+```text
+The connection step and data step speak of a strategy, the field is Strategy Name with New Strategy, and the free-limit reason says up to 1 strategy
+```
+
+```text
+Creating a strategy never tells the person to name a Portfolio
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/CreateWizard\.levelWords\.test\.tsx
+
+The create wizard names a unit with the word of its level shows a level named Strategy as a strategy in every sentence and field
+
+```text
+Only the name field is renamed while the two sentences or the free-limit reason still say portfolio
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+A person opens the create wizard of the Teams level renamed Squad and walks it to the name step, with the free limit reached
+```
+
+```text
+Sentences speak of a squad, the field is Squad Name with New Squad, and the free-limit reason says up to 3 squads
+```
+
+```text
+The Teams level shows its own word, not Team
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/CreateWizard\.levelWords\.test\.tsx
+
+The create wizard names a unit with the word of its level shows the Teams level renamed Squad as a squad in every sentence and field
+
+```text
+Only upper units follow their level while the Teams wizard keeps the word Team, or the plural is not used above 1
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+The level names arrive after the wizard is already on its name step with the untouched default
+```
+
+```text
+The Team words show first, then the untouched name and its label change to the level's word
+```
+
+```text
+A slow level read still ends with the right word
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/CreateWizard\.levelWords\.test\.tsx
+
+The create wizard names a unit with the word of its level keeps the Team words until the levels arrive and then renames an untouched name
+
+```text
+The default is stored as a literal on first render and never follows the late words
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P5
+
+```text
+A person types their own name and then the level names arrive
+```
+
+```text
+The typed name stays while the label takes the level's word
+```
+
+```text
+Typing is never overwritten by a late load
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/CreateWizard\.levelWords\.test\.tsx
+
+The create wizard names a unit with the word of its level keeps the name the person typed when the levels arrive afterwards
+
+```text
+The name is reset to the new default whenever words load
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

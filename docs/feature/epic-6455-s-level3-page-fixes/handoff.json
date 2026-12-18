@@ -401,6 +401,77 @@
 "stimulus": "F367",
 "user_result": "F369"
 }
+],
+"S5": [
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F466"
+],
+"still_passes_if": "F496",
+"test": "The create wizard names a unit with the word of its level shows a level named Strategy as a strategy in every sentence and field",
+"test_path": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizard.levelWords.test.tsx"
+},
+"expected": "F494",
+"stimulus": "F493",
+"user_result": "F495"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F465"
+],
+"still_passes_if": "F500",
+"test": "The create wizard names a unit with the word of its level shows the Teams level renamed Squad as a squad in every sentence and field",
+"test_path": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizard.levelWords.test.tsx"
+},
+"expected": "F498",
+"stimulus": "F497",
+"user_result": "F499"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F467",
+"L6/F468"
+],
+"still_passes_if": "F504",
+"test": "The create wizard names a unit with the word of its level keeps the Team words until the levels arrive and then renames an untouched name",
+"test_path": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizard.levelWords.test.tsx"
+},
+"expected": "F502",
+"stimulus": "F501",
+"user_result": "F503"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F469"
+],
+"still_passes_if": "F508",
+"test": "The create wizard names a unit with the word of its level keeps the name the person typed when the levels arrive afterwards",
+"test_path": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizard.levelWords.test.tsx"
+},
+"expected": "F506",
+"stimulus": "F505",
+"user_result": "F507"
+}
 ]
 },
 "counters": {
@@ -408,7 +479,7 @@
 "C": 2,
 "D": 4,
 "E": 4,
-"F": 492,
+"F": 508,
 "K": 5,
 "L": 6,
 "N": 4,
@@ -2789,8 +2860,24 @@
 "F490": "A hard-coded unit word",
 "F491": "Caught by review and the oracle's two levels, not by a type",
 "F492": "Its getSize left with the move of the size read to UnitService.getUnitSize",
+"F493": "A person opens the create wizard of a level-3 unit whose level is named Strategy, picks the connection, loads the board and reaches the name step, with the free limit reached",
+"F494": "The connection step and data step speak of a strategy, the field is Strategy Name with New Strategy, and the free-limit reason says up to 1 strategy",
+"F495": "Creating a strategy never tells the person to name a Portfolio",
+"F496": "Only the name field is renamed while the two sentences or the free-limit reason still say portfolio",
+"F497": "A person opens the create wizard of the Teams level renamed Squad and walks it to the name step, with the free limit reached",
+"F498": "Sentences speak of a squad, the field is Squad Name with New Squad, and the free-limit reason says up to 3 squads",
+"F499": "The Teams level shows its own word, not Team",
 "F5": "A unit above the level right above the Teams finds its Teams, and its items find their size and children, through the items below them",
 "F50": "Assumption negated: parent links form a tree",
+"F500": "Only upper units follow their level while the Teams wizard keeps the word Team, or the plural is not used above 1",
+"F501": "The level names arrive after the wizard is already on its name step with the untouched default",
+"F502": "The Team words show first, then the untouched name and its label change to the level's word",
+"F503": "A slow level read still ends with the right word",
+"F504": "The default is stored as a literal on first render and never follows the late words",
+"F505": "A person types their own name and then the level names arrive",
+"F506": "The typed name stays while the label takes the level's word",
+"F507": "Typing is never overwritten by a late load",
+"F508": "The name is reset to the new default whenever words load",
 "F51": "The walk ends: it visits each item once by its seen set",
 "F52": "An item in a cycle is counted once",
 "F53": "Endless walk or double count",
