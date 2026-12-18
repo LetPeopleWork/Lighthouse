@@ -155,6 +155,22 @@ describe("the items tab of an upper unit", () => {
 			openTheItemsTabOfAUnitOnLevel(level, () => Promise.resolve(LEVELS), [
 				aRow(1, "ST-1", "Guessed size", { usesDefaultSize: true }),
 				aRow(2, "ST-2", "Fresh idea", { hasNoChildWorkItemsYet: true }),
+				Object.assign(aRow(3, "ST-3", "Closed early", { completed: true }), {
+					remainingWork: { 1: 3 },
+				}),
+				Object.assign(aRow(4, "ST-4", "Held up"), {
+					dependsOn: [
+						{
+							referenceId: "ST-9",
+							name: "Prerequisite",
+							url: null,
+							source: "TrackerLink" as const,
+							notHonouredReason: null,
+							blockerPositionedBelow: true,
+							isWithheld: false,
+						},
+					],
+				}),
 			]);
 			await expectTheItemsTabToSpeak(singular, `${singular}s`);
 
@@ -172,6 +188,18 @@ describe("the items tab of an upper unit", () => {
 				`No child Work Items yet for this ${singular}. It counts as 0`,
 			);
 			expect(childlessWarning).toContain(`default ${singular} sizing is off`);
+			expect(
+				await warningsOfTheRowNamed("Closed early"),
+				"The done-with-remaining-work warning must name the unit's own items word, never the Feature term.",
+			).toBe(
+				`This ${singular} is marked as done but still has remaining Work Items. Please verify if all work has been completed.`,
+			);
+			expect(
+				await warningsOfTheRowNamed("Held up"),
+				"A dependency warning must name the unit's own items word, never the Feature term.",
+			).toBe(
+				`This ${singular} depends on Prerequisite, which sits below it in the order.`,
+			);
 		},
 	);
 });
