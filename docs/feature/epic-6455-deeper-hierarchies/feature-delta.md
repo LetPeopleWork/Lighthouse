@@ -1325,6 +1325,9 @@ on main, CI green, their Stories Closed. Feature C has not started.
   (read-only, no delete, refresh going on) was withdrawn by the maintainer in favor of DL26.
 - DL45 (maintainer, 2026-12-18): C1 is `thorough` (opus crafts, sonnet reviews), as DL36 said; this replaces
   DL27's `standard` for C1. C2 and C3 stay thorough, C4 and C5 standard.
+- DL46 (maintainer, 2026-12-18, C1): metrics snapshots that level-3 units recorded before C1 are stored under level 2
+  (their level came from the old owner type); they are kept as they are, no repair migration. From C1 on, snapshots
+  carry the unit's own level.
 
 **Next session, in this order:**
 

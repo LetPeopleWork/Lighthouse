@@ -156,13 +156,2559 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Paradigm</h2>
 
-<p>None.</p>
+<p>object_oriented</p>
 
 <h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>Ports and adapters, object-oriented. Units are (level, number); a unit number is unique across levels (UnitCounter), so the legacy /portfolios/{number} routes and IUnitReader.FindUpperUnit(number) already resolve an upper unit on any level. Feature C keeps those routes as the driving adapters of every upper unit and adds no unit-address controller; design.md section 9 (one controller under the unit address, old class forwards) is stale against today&#x27;s code: the frontend calls /portfolios/{number}/... for every upper unit and a forwarder adds no observable value.
+</code></pre>
+
+<h4>D2</h4>
+
+<pre><code>A stored reference to an upper unit names its level in a shadow column built by UnitLevelColumn.ForUpperUnit (Data/UnitLevelColumn.cs), which defaults to level 2 when a writer sets only the number. Every writer a slice touches sets the level from the unit it names (the ItemHolderStore idiom), never from the default. A reference still built with UnitLevelColumn.For(..., LevelId.Portfolio) (check constraint level = 2) is remapped with ForUpperUnit through the CreateMigration script, expand-only. This is the cause of both 500s: Delivery (W5) is written with the default level 2 for a level-3 number, Report.PortfolioId (W6) is mapped to level 2 only.
+</code></pre>
+
+<h4>D3</h4>
+
+<pre><code>Carriers and owners: UnitId (Models/UnitId.cs) carries (level, number) through every application port C touches; LevelPosition (OrganisationSetup/Contracts) is the only owner of where a level sits; UnitRefreshEligibility (WorkItems/Application/Refresh) owns the free-tier refresh decision; EffectiveAccess (Access/Domain) owns what a role reaches; Delivery (Models) owns its items and owner; the metrics history snapshots own their (owner, level, day) row. Errors stay in today&#x27;s refusal records (RefusedWithCode, UnitSaveOutcome, LicenseGuard); no new exception type.
+</code></pre>
+
+<h4>D4</h4>
+
+<pre><code>Event: PortfolioFeaturesRefreshed is renamed UnitItemsRefreshed and carries the UnitId, in S1&#x27;s refactor commit before behavior, because history recording for a level-3 unit needs its level. Its handlers (BlockedCountSnapshotRecordingHandler, DemoBlockedHistoryBackfillHandler, the percentile, process-behavior and within-SLE recorders, DeliveryMetricSnapshotRecordingHandler) move with it. No new event; no new usage-data event (existing events cover a unit&#x27;s metrics, Delivery and report use; DO5&#x27;s level events cover levels).
+</code></pre>
+
+<h4>D5</h4>
+
+<pre><code>Formal verification: the free-tier-by-position rule and the role-reach rule are checked by the Quint model docs/feature/epic-6455-c-everything-a-unit-has/models/unit_reach_and_freeze.qnt with the Quint simulator (quint run), because Apalache is not installed, so quint verify cannot run; the simulator is bounded evidence, not proof. Liveness is not applicable: every slice is a synchronous request or a timer-driven refresh whose progress the existing refresh scheduler already owns; C adds no waiting state. Size one level below, blended dates and progress below reuse the shipped UpperItemOutlooks and level-3 page-fixes models (models/upper_items_below.qnt) unchanged.
+</code></pre>
+
+<h4>D6</h4>
+
+<pre><code>Feature answers. Context map (ADR-270): C touches Organisation Setup (levels, free tier), Access (roles), Reports, Promises (Deliveries), Flow Metrics (history) and Forecasting (read only); new term &#x27;upper unit&#x27; is already in the glossary; the only event change is the rename to UnitItemsRefreshed, which updates ADR-270&#x27;s event list and ARCHITECTURE.md section 4 in S1. UI surfaces (ADR-271): Metrics, Access, Reports and Deliveries are tabs of the unit&#x27;s page; the Ranking page and the Overview stay where they are; the view-everything switch is Access (Settings, Access); the freeze notice is System (Settings, Structure &amp; terms). Loading and failure looks: today&#x27;s (WidgetShell for metrics, the tabs&#x27; existing LoadingAnimation and error lines); the freeze notice is static from the licence status already loaded and has no loading look of its own. RBAC: all decisions stay in IRbacAdministrationService and EffectiveAccess; the UI gates only through useRbac(). Usage data: N/A, existing events already show metrics, reports and Deliveries in use.
+</code></pre>
+
+<h4>D7</h4>
+
+<pre><code>Open rigor item resolved by DL45: S1, S2, S3 thorough; S4, S5 standard.
+</code></pre>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>DL13: no code, screen or test branches on a level number or id; a rule tied to the place right above the Teams asks LevelPosition.IsRightAboveTheLeaf. The free tier asks the position too.
+</code></pre>
+
+<h4>K2</h4>
+
+<pre><code>DL14: a Portfolio- or Team-named type, file, component, prop or hook a slice touches is renamed to upper unit or leaf unit in its own refactor commit before behavior; legacy /portfolios and /teams routes, stored column names and literal tracker values are exempt.
+</code></pre>
+
+<h4>K3</h4>
+
+<pre><code>User-facing words are the Terminology terms of the unit&#x27;s own level (useLevelWords, the levels read); never a tracker word, never the level-2 word on another level.
+</code></pre>
+
+<h4>K4</h4>
+
+<pre><code>Migrations are expand-only and generated with the CreateMigration script for every provider; the old admin-team and admin-portfolio summary lists and legacy routes stay for clients.
+</code></pre>
+
+<h4>K5</h4>
+
+<pre><code>Tests: backend scenarios drive the application-service port on the in-process ServicePortHarness; screens use Vitest and React Testing Library; no new test starts a web host or container; no nWave scenario tags.
+</code></pre>
+
+<h4>K6</h4>
+
+<pre><code>DL13: there are only leaf units (Teams) and upper units (every other level); nothing branches on a level number or id, except a rule tied to the place right above the Teams, asked by position.
+</code></pre>
+
+<h4>K7</h4>
+
+<pre><code>DL14: Portfolio and Team are old code names; whatever a slice touches is renamed to leaf unit or upper unit in its own refactor commit and checked for a two-level assumption; user-facing words stay the Terminology terms.
+</code></pre>
+
+<h4>K8</h4>
+
+<pre><code>DL22: an upper unit&#x27;s Metrics tab is today&#x27;s Portfolio Metrics tab with the same widgets and states; on level 3 and up Size counts the items one level below, titled with that level&#x27;s word.
+</code></pre>
+
+<h4>K9</h4>
+
+<pre><code>DL23: Access and Reports tabs as today on every upper unit; pickers list units under their level; a role reaches no unit below or above; a page never names a unit the reader cannot open; the admin-team and admin-portfolio summary lists are marked deprecated.
+</code></pre>
+
+<h4>K10</h4>
+
+<pre><code>DL24: a Delivery without a date shows the Cannot-forecast chip with its reasons in the tooltip, in the Deliveries tab too; Deliveries by rule and from the tracker need nothing new, today&#x27;s screens work on any level.
+</code></pre>
+
+<h4>K11</h4>
+
+<pre><code>DL25: only the top level above the Teams can be removed, and only while it holds no unit.
+</code></pre>
+
+<h4>K12</h4>
+
+<pre><code>DL26: when Premium lapses, level 2 keeps its one free unit; every unit higher up stays readable and deletable but cannot be changed or refreshed; the level stays, is removable when empty, and no level can be added; a frozen unit&#x27;s date may still move.
+</code></pre>
+
+<h4>K13</h4>
+
+<pre><code>C1, C2 and C3 thorough (opus crafts, sonnet reviews); C4 and C5 standard (sonnet crafts, haiku reviews) — DL27 as amended by DL45 (maintainer, 2026-12-18)
+</code></pre>
+
+<h4>K14</h4>
+
+<pre><code>DL40: the top-bar page named after the level-2 items becomes &#x27;{level-2 plural} Ranking&#x27;, in the organization&#x27;s words.
+</code></pre>
+
+<h4>K15</h4>
+
+<pre><code>DL41: on the Overview each upper level&#x27;s table counts its own level&#x27;s items in its own words; the Teams table keeps the level-2 item word.
+</code></pre>
+
+<h4>K16</h4>
+
+<pre><code>DL42: a unit&#x27;s Access tab offers the roles &#x27;Viewer&#x27; and &#x27;Admin&#x27; on every level, the Teams level included, with no unit word in the role name.
+</code></pre>
+
+<h4>K17</h4>
+
+<pre><code>DL43: the Settings → Access switch reads &#x27;Everyone signed in can view everything&#x27;.
+</code></pre>
+
+<h4>K18</h4>
+
+<pre><code>DL44: DL26&#x27;s freeze stands unchanged, plus a notice under Settings → Structure &amp; terms saying why the units above level 2 are frozen.
+</code></pre>
+
+<h3>Reuse</h3>
+
+<p>None.</p>
+
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>None.</p>
+
+<h3>Not applicable</h3>
+
+<p>contract_tests</p>
+
+<pre><code>Every producer and consumer C changes ships in this one deployable and the same commit; the separately released clients keep the legacy routes and the deprecated summary lists unchanged, so no party changes apart.
+</code></pre>
+
+<h3>Boundaries</h3>
+
+<pre><code>HTTP controllers (PortfolioMetricsController, PortfolioReportsController, DeliveriesController, LevelsController, RBAC controllers) and the React unit page tabs, Overview, Header and Settings
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>IUnitReader, IPortfolioRepository, IDeliveryRepository, IReportCommands writer, snapshot repositories, ILicenseService, IOrganisationStructureQuery, IRbacAdministrationService
+</code></pre>
+
+<pre><code>Adapters to application services to domain; Access and Licensing decide through their ports; no controller decides a level rule
+</code></pre>
+
+<h4>Failures</h4>
+
+<p>None.</p>
+
+<h3>Observations</h3>
+
+<p>None.</p>
+
+<h3>Equality</h3>
+
+<p>None.</p>
+
+<h3>Constructors</h3>
+
+<p>None.</p>
+
+<h3>Laws</h3>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<p>None.</p>
+
+<h3>Claims</h3>
+
+<h4>C1</h4>
+
+<pre><code>A stored reference to an upper unit names the level of the unit it points at
+</code></pre>
+
+<pre><code>A Delivery or Report of a level-3 unit fails to save (500) or attaches to a missing level-2 row
+</code></pre>
+
+<p>Data/UnitLevelColumn.cs</p>
+
+<pre><code>UnitId of an existing upper unit
+</code></pre>
+
+<p>UnitLevelColumn.ForUpperUnit plus the writer setting the shadow level from the unit</p>
+
+<p>DeliveryRepository, ReportCommands writer</p>
+
+<pre><code>POST /deliveries/portfolio/{n} and POST /portfolios/{n}/reports answer 200/201 for a level-3 unit and read back under it
+</code></pre>
+
+<pre><code>A writer that sets only the number still gets the level-2 default; the database check refuses only a leaf level, and the FK refuses a missing (level, number)
+</code></pre>
+
+<h3>States</h3>
+
+<p>None.</p>
+
+<h3>Models</h3>
+
+<p>Quint</p>
+
+<p>docs/feature/epic-6455-c-everything-a-unit-has/models/unit_reach_and_freeze.qnt</p>
+
+<h5>Properties</h5>
+
+<p>noFrozenWrite</p>
+
+<p>Invariant</p>
+
+<pre><code>Without Premium no unit above place 2 is refreshed or changed
+</code></pre>
+
+<p>UnitRefreshEligibility.For</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/UnitRefreshEligibility.cs</p>
+
+<p>placeTwoKeepsItsFreeUnit</p>
+
+<p>Invariant</p>
+
+<pre><code>Without Premium a lone unit right above the Teams still refreshes and can be changed
+</code></pre>
+
+<p>UnitRefreshEligibility.For</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/UnitRefreshEligibility.cs</p>
+
+<p>noUnitAboveTop</p>
+
+<p>Invariant</p>
+
+<pre><code>Removing the top level never leaves a unit on a level that no longer exists
+</code></pre>
+
+<p>LevelsController.RemoveLevel</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/LevelsController.cs</p>
+
+<p>roleReachesOnlyItsUnit</p>
+
+<p>Invariant</p>
+
+<pre><code>A role on one unit reaches no other unit, below or above
+</code></pre>
+
+<p>EffectiveAccess</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/EffectiveAccess.cs</p>
+
+<h5>Atoms</h5>
+
+<p>Action</p>
+
+<p>refresh</p>
+
+<p>PortfolioUpdater.Update</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs</p>
+
+<p>None.</p>
+
+<p>Action</p>
+
+<p>removeTopLevel</p>
+
+<p>LevelsController.RemoveLevel</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/LevelsController.cs</p>
+
+<p>None.</p>
+
+<p>State</p>
+
+<p>grants</p>
+
+<p>RoleInScope</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/RoleInScope.cs</p>
+
+<p>None.</p>
+
+<p>State</p>
+
+<p>premium</p>
+
+<p>ILicenseService.CanUsePremiumFeatures</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Contracts/ILicenseService.cs</p>
+
+<p>None.</p>
+
+<h5>Assumptions</h5>
+
+<pre><code>Bounded: places 1-4, three unit numbers, two users; simulator with 3000 samples, 12 steps, seed 7
+</code></pre>
+
+<pre><code>Only unit-scoped Admin roles are modelled; System and all-units rules are unchanged
+</code></pre>
+
+<h5>Mutants</h5>
+
+<h6>N1</h6>
+
+<pre><code>Free tier counts every upper unit together with the place-2 limit, as PortfolioUpdater does today with AllPortfolios().Count; a lone level-3 unit refreshes without Premium
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>noFrozenWrite</p>
+
+<p>placeTwoKeepsItsFreeUnit</p>
+
+<h6>N2</h6>
+
+<pre><code>A role on a unit also reaches the units one level below
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>roleReachesOnlyItsUnit</p>
+
+<h3>Closure</h3>
+
+<pre><code>free tier by position and role reach
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Quint simulator: four invariants hold on the design, both mutants killed (runs/quint_run.txt)
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>docs/feature/epic-6455-c-everything-a-unit-has/models/runs/quint_run.txt</p>
+
+<pre><code>every upper unit reaches its tabs
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Legacy /portfolios/{number} routes resolve any upper unit through FindUpperUnit(number); UpperUnitDetail renders every tab for any level
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>level-3 unit data
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>UnitsOnAnyLevel acceptance tests already build a level-3 unit with items on the ServicePortHarness
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>feature C
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Not applicable: synchronous requests and the existing timer-driven refresh; C adds no waiting or retry state
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<h4>Y1</h4>
+
+<p>Bypass</p>
+
+<pre><code>Assumption: every writer sets the upper unit&#x27;s level. Negated: a writer sets only the number
+</code></pre>
+
+<pre><code>The row is refused by the FK, never attached to another unit
+</code></pre>
+
+<pre><code>A 500 on that one write
+</code></pre>
+
+<pre><code>A row naming a level-2 unit that does not own it
+</code></pre>
+
+<pre><code>Writers not touched by C (ForecastFingerprint, FeatureBlockedTransition, Feature-Portfolio join) keep the default; each slice&#x27;s oracle covers its writers
+</code></pre>
+
+<p>nw-solution-architect</p>
+
+<h4>Y2</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption: Premium is on. Negated: the licence lapses with units on level 3
+</code></pre>
+
+<pre><code>Level-3 units stay readable and deletable
+</code></pre>
+
+<pre><code>No refresh, no change, notice shown
+</code></pre>
+
+<pre><code>A level-2 unit frozen while alone on its level; a level-3 unit refreshed
+</code></pre>
+
+<pre><code>A frozen unit&#x27;s date still moves from refreshed items below (accepted, DL26)
+</code></pre>
+
+<p>nw-solution-architect</p>
+
+<h4>Y3</h4>
+
+<p>Stressor</p>
+
+<pre><code>Second set, walkthrough: two refreshes of different levels record history on the same day
+</code></pre>
+
+<pre><code>One snapshot row per (owner, level, day)
+</code></pre>
+
+<pre><code>The later overwrites the earlier
+</code></pre>
+
+<pre><code>A level-3 snapshot stored under level 2
+</code></pre>
+
+<pre><code>Old level-3 rows recorded with level 2 before S1 stay as they are (no data repair)
+</code></pre>
+
+<p>nw-solution-architect</p>
+
+<h3>Architectural tests</h3>
+
+<h4>T1</h4>
+
+<pre><code>Only LevelPosition compares level positions; no code C touches compares level ids or places itself (DL13)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyLevelPositionComparesPositionsArchUnitTest.cs</p>
+
+<pre><code>pwsh Lighthouse.Backend/Test-Fast.ps1
+</code></pre>
+
+<h3>Contract tests</h3>
 
 <p>None.</p>
 
 <h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/PortfolioFeaturesRefreshed.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/StoredUnitKind.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandler.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandler.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PortfolioFeaturesRefreshedMetricsInvalidationHandler.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PortfolioMetricsService.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/categoryMetadata.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetNodes.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetViewData.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/FeatureSizePercentilesWidget.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/FeatureSizeScatterPlotChart.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/LineRunChart.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioMetricsView.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/UnitSizeNote.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/App/Header/Header.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FilterBar/FilterBar.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Overview/UnitsOfLevelTable.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperUnitMetricsOnAnyLevelTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>pwsh Lighthouse.Backend/Test-Fast.ps1
+pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail src/pages/Overview src/components/App/Header src/pages/Common/MetricsView
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioMetricsView.levelWords.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.everyLevel.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/components/App/Header/Header.featuresNav.test.tsx</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>On the ServicePortHarness, a three-level organization with a level-3 unit whose items have level-2 children; refresh the level-3 unit (UnitItemsRefreshed) and read its metrics through the metrics application service (the port behind /portfolios/{number}/metrics), including Size and the over-time series. Screens: render the level-3 unit&#x27;s Metrics tab, the Header and the Overview with a renamed Terminology.
+</code></pre>
+
+<pre><code>Snapshots of the level-3 unit are stored with its own level and read back as its history; Size counts the level-2 items below each level-3 item; every title and chip says the level-3 item word (&#x27;Initiatives in Progress&#x27;, &#x27;Size (Epics)&#x27;), no &#x27;Portfolio &amp; Features&#x27;; the top bar reads &#x27;{level-2 plural} Ranking&#x27;, the search box &#x27;Search&#x27;; each Overview upper table counts its own items in its own word and the Teams table keeps the level-2 word.
+</code></pre>
+
+<pre><code>Today: snapshots of a level-3 unit carry level 2 (StoredUnitKind from OwnerType.Portfolio), Size counts Work Items, widgets say the level-2 word, the menu says the level-2 plural and the search box &#x27;Search by Portfolio or Team name (Ctrl+F)&#x27;.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Own refactor commits before behavior: rename PortfolioFeaturesRefreshed to UnitItemsRefreshed carrying UnitId (and its handler PortfolioFeaturesRefreshedMetricsInvalidationHandler to UnitItemsRefreshedMetricsInvalidationHandler); per touched file: every touched file holds one type (not-applicable for split), except categoryMetadata.ts and widgetViewData.ts which are data modules of one concept (not-applicable). Follow-up made easier: recording the snapshot level from the event&#x27;s UnitId.
+</code></pre>
+
+<pre><code>Every existing metrics, snapshot and widget test stays green unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/PercentilesOverTime</p>
+
+<h5>Verification</h5>
+
+<pre><code>pwsh Lighthouse.Backend/Test-Fast.ps1
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>PortfolioMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:28</p>
+
+<p>Reuse</p>
+
+<pre><code>Its 39 routes already resolve any upper unit by number; no unit-address controller
+</code></pre>
+
+<p>UpperItemOutlooks</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:13</p>
+
+<p>Reuse</p>
+
+<pre><code>Already reads the items one level below by parent link for Size
+</code></pre>
+
+<p>useLevelWords</p>
+
+<p>Lighthouse.Frontend/src/hooks/useLevelWords.ts:1</p>
+
+<p>Reuse</p>
+
+<pre><code>The one owner of a level&#x27;s Terminology words on screens
+</code></pre>
+
+<p>StoredUnitKind</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/StoredUnitKind.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Snapshot level comes from the unit&#x27;s UnitId instead of OwnerType
+</code></pre>
+
+<p>PortfolioFeaturesRefreshed</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/PortfolioFeaturesRefreshed.cs:5</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>BlockedCountSnapshotRecordingHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs:13</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>PercentilesOverTimeRecordingHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandler.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>ProcessBehaviorRecordingHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandler.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>WithinSleRecordingHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>PortfolioFeaturesRefreshedMetricsInvalidationHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PortfolioFeaturesRefreshedMetricsInvalidationHandler.cs:8</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>OverTimeFillTarget</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs:22</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>PortfolioMetricsService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PortfolioMetricsService.cs:13</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>PortfolioUpdater</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:25</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>categoryMetadata</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/categoryMetadata.ts:214</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>buildWidgetNodes</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetNodes.tsx:226</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>buildViewData</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetViewData.ts:68</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>FeatureSizePercentilesWidget</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/FeatureSizePercentilesWidget.tsx:18</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>FeatureSizeScatterPlotChart</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/FeatureSizeScatterPlotChart.tsx:250</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>LineRunChart</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/LineRunChart.tsx:19</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>PortfolioMetricsView</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioMetricsView.tsx:10</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>UnitSizeNote</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/UnitSizeNote.tsx:10</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>Header</p>
+
+<p>Lighthouse.Frontend/src/components/App/Header/Header.tsx:33</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>FilterBar</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FilterBar/FilterBar.tsx:16</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>UnitsOfLevelTable</p>
+
+<p>Lighthouse.Frontend/src/pages/Overview/UnitsOfLevelTable.tsx:19</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>domain-event</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/PortfolioFeaturesRefreshed.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Renamed with UnitId; every handler and the publisher move in one commit
+</code></pre>
+
+<p>http-route</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:22</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Routes and payload shapes unchanged; values now right for level 3
+</code></pre>
+
+<p>screen</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioMetricsView.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>Words come from the unit&#x27;s level
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/StoredUnitKind.cs:7</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs:13</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandler.cs:12</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandler.cs:12</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs:12</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PortfolioFeaturesRefreshedMetricsInvalidationHandler.cs:8</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs:22</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PortfolioMetricsService.cs:13</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:25</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/categoryMetadata.ts:214</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetNodes.tsx:226</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetViewData.ts:68</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/FeatureSizePercentilesWidget.tsx:18</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/FeatureSizeScatterPlotChart.tsx:250</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/LineRunChart.tsx:19</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/UnitSizeNote.tsx:10</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/components/App/Header/Header.tsx:33</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FilterBar/FilterBar.tsx:16</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Overview/UnitsOfLevelTable.tsx:19</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>agreement</p>
+
+<pre><code>The event and snapshot rows have producer and consumers in this deployable and commit; HTTP payloads unchanged
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L1</h6>
+
+<pre><code>A snapshot recorded for a unit is stored under and read back for that unit&#x27;s own (level, number), for any level
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>StoredUnitKind</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>level-2 unit
+</code></pre>
+
+<pre><code>level-3 unit
+</code></pre>
+
+<pre><code>level-4 unit, two units with equal day
+</code></pre>
+
+<pre><code>Levels are a closed small set in a test organization; examples cover leaf-above and higher
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L2</h6>
+
+<pre><code>Size of an upper item on place 3 or higher equals the number of its children on the level one below
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>UpperItemOutlooks</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>item with 0 children
+</code></pre>
+
+<pre><code>item with 3 children of which one is done
+</code></pre>
+
+<pre><code>Reuses the shipped upper_items_below model; examples pin the count
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Reports/Report.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportCommands.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/ReportRepository.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/EffectiveAccess.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/RoleInScope.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/UserAuthorizationSummary.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/models/Authorization/RbacModels.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/hooks/useRbac.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Authorization/ScopedMembershipManager.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Authorization/ScopedGroupMappingManager.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/ApiKeys/ApiKeysSettings.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Rbac/EveryoneSignedInSection.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Reports/BulkReportWizard.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RolesAndReportsOnAnyLevelTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>pwsh Lighthouse.Backend/Test-Fast.ps1
+pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail src/pages/Settings/Rbac src/components/Common/Authorization src/pages/Settings/ApiKeys
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDetailAccessTab.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Rbac/EveryoneSignedInSection.test.tsx</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>On the ServicePortHarness, a three-level organization: create a report on a level-3 unit through the report commands port; grant Admin on one level-3 unit and Admin on one level-2 unit and ask IRbacAdministrationService for access on every unit; read the my-summary. Screens: the level-3 unit&#x27;s Access tab and Settings, Access.
+</code></pre>
+
+<pre><code>The report saves and reads back under the level-3 unit; a role on one unit grants nothing on any unit below or above; the summary lists the unit as (level, number) and keeps the deprecated admin-team and admin-portfolio lists; the role picker offers &#x27;Viewer&#x27; and &#x27;Admin&#x27; on every level, Teams included; the switch reads &#x27;Everyone signed in can view everything&#x27;; the group-rule and API-key pickers list units under their level.
+</code></pre>
+
+<pre><code>Today the report save fails (Report.PortfolioId is mapped to level 2 only, check constraint level = 2), the role reads &#x27;Portfolio Admin&#x27; or &#x27;Team Admin&#x27;, the switch reads &#x27;view all Teams and Portfolios&#x27;.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Own refactor commit before behavior: rename ReportOwnerKind.Portfolio and Report.For&#x27;s Portfolio branch to the upper-unit owner, and the frontend ScopedRbacRole values TeamAdmin and PortfolioAdmin keep their stored wire values but their labels move to one Admin label; per touched file: each holds one type (not-applicable for split). Follow-up made easier: the remapped report owner.
+</code></pre>
+
+<pre><code>Existing Reports and Access tests stay green
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/BaselineReportCreation</p>
+
+<h5>Verification</h5>
+
+<pre><code>pwsh Lighthouse.Backend/Test-Fast.ps1
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>EffectiveAccess</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/EffectiveAccess.cs:118</p>
+
+<p>Extend</p>
+
+<pre><code>AdminRoleOn already chooses the stored role by unit; the choice moves to LevelPosition and stays the one owner
+</code></pre>
+
+<p>ReportCommands</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportCommands.cs:36</p>
+
+<p>Reuse</p>
+
+<pre><code>Cap policy unchanged; the writer sets the owner&#x27;s level
+</code></pre>
+
+<p>ScopedMembershipManager</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Authorization/ScopedMembershipManager.tsx:1</p>
+
+<p>Extend</p>
+
+<pre><code>Today&#x27;s Access tab control; only the role labels change
+</code></pre>
+
+<p>LighthouseAppContext</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:29</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>Report</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Reports/Report.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>ReportRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/ReportRepository.cs:8</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>RoleInScope</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/RoleInScope.cs:11</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>RbacAdministrationService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs:17</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>UserAuthorizationSummary</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/UserAuthorizationSummary.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>RbacStatus</p>
+
+<p>Lighthouse.Frontend/src/models/Authorization/RbacModels.ts:3</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>useRbac</p>
+
+<p>Lighthouse.Frontend/src/hooks/useRbac.ts:51</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>ScopedGroupMappingManager</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Authorization/ScopedGroupMappingManager.tsx:24</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>ApiKeysSettings</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/ApiKeys/ApiKeysSettings.tsx:366</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>EveryoneSignedInSection</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Rbac/EveryoneSignedInSection.tsx:38</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>BulkReportWizard</p>
+
+<p>Lighthouse.Frontend/src/pages/Reports/BulkReportWizard.tsx:313</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>persistence-mapping</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:934</p>
+
+<p>Migrated</p>
+
+<pre><code>Report.PortfolioId remapped with UnitLevelColumn.ForUpperUnit; expand migration via CreateMigration relaxes the check to any upper level
+</code></pre>
+
+<p>http-payload</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/UserAuthorizationSummary.cs:26</p>
+
+<p>Changed</p>
+
+<pre><code>Adds the admin units as (level, number); AdminTeamIds and AdminPortfolioIds marked [Obsolete] and deprecated in the OpenAPI description, values unchanged
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Reports/Report.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportCommands.cs:10</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/ReportRepository.cs:8</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/EffectiveAccess.cs:13</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/RoleInScope.cs:11</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs:17</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/models/Authorization/RbacModels.ts:3</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/hooks/useRbac.ts:51</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Authorization/ScopedMembershipManager.tsx:21</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Authorization/ScopedGroupMappingManager.tsx:24</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/ApiKeys/ApiKeysSettings.tsx:366</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Rbac/EveryoneSignedInSection.tsx:38</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Reports/BulkReportWizard.tsx:313</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>my-summary payload (UserAuthorizationSummary)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs:469</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Adds the unit list; keeps the deprecated lists filled
+</code></pre>
+
+<p>my-summary payload (UserAuthorizationSummary)</p>
+
+<p>Lighthouse.Frontend/src/hooks/useRbac.ts:1</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>useRbac reads the unit list; the only UI consumer
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L3</h6>
+
+<pre><code>No rule on one unit gives anything on another unit, below or above
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>EffectiveAccess</p>
+
+<h6>Treatment</h6>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>Organizations of 2-4 levels, 1-3 units per level, unit-scoped Viewer or Admin grants
+</code></pre>
+
+<p>at most 12 units, 6 grants</p>
+
+<p>fixed seed per run, printed on failure</p>
+
+<h6>Must include</h6>
+
+<pre><code>a grant on a level-3 unit with level-2 children
+</code></pre>
+
+<p>None.</p>
+
+<pre><code>drop grants, then units, then levels
+</code></pre>
+
+<pre><code>Access computed as grant-on-exactly-this-unit or a System or all-units rule
+</code></pre>
+
+<pre><code>A role on a unit reaches the units one level below (model mutant 2)
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>docs/feature/epic-6455-c-everything-a-unit-has/models/runs/quint_run.txt</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandler.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDeliveryView.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/utils/forecast/cannotForecast.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/DeliveriesByHandOnAnyLevelTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>pwsh Lighthouse.Backend/Test-Fast.ps1
+pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail src/utils/forecast
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDeliveryView.test.tsx</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>On the ServicePortHarness, a three-level organization: add a Delivery by hand of two level-3 items on a level-3 unit through the Delivery application path behind POST /deliveries/portfolio/{number}; one item has level-2 children with forecasts, one has none; raise a refresh of a level-2 unit below. Screen: the level-3 unit&#x27;s Deliveries tab.
+</code></pre>
+
+<pre><code>The Delivery saves and reads back under the level-3 unit; with every item forecast it shows the blended date and chance; otherwise no date and the Cannot-forecast chip whose tooltip lists every reason in the organization&#x27;s words; progress, burndown and burnup count the level-2 items below; one metric snapshot per Delivery and day is recorded for the level-3 unit&#x27;s Deliveries when a unit below refreshes.
+</code></pre>
+
+<pre><code>Today the save fails with 500: DeliveryRepository writes PortfolioId only, so PortfolioLevelId defaults to 2 and the (2, number) foreign key is missing.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Own refactor commit before behavior: rename Delivery.PortfolioId&#x27;s accessors and DeliveryRepository.GetByPortfolioAsync/GetRecordableByPortfolio to upper-unit names (stored column and route unchanged); PortfolioDeliveryView to UpperUnitDeliveryView; per touched file: each holds one type (not-applicable for split). Follow-up made easier: the writer sets the owner&#x27;s level.
+</code></pre>
+
+<pre><code>Existing Delivery tests stay green
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDeliveryView.test.tsx</p>
+
+<h5>Verification</h5>
+
+<pre><code>pwsh Lighthouse.Backend/Test-Fast.ps1
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>UpperItemOutlooks</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:13</p>
+
+<p>Reuse</p>
+
+<pre><code>Blends the items&#x27; outlooks and gives the reasons for any level
+</code></pre>
+
+<p>cannotBeForecast</p>
+
+<p>Lighthouse.Frontend/src/utils/forecast/cannotForecast.ts:15</p>
+
+<p>Reuse</p>
+
+<pre><code>Today&#x27;s chip and tooltip for the DL17 reasons
+</code></pre>
+
+<p>DeliveryMetricSnapshotRecordingHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandler.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>Also records for the units above the refreshed unit; one row per Delivery and day
+</code></pre>
+
+<p>DeliveryRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>DeliveriesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:25</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>Delivery</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:2</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>PortfolioDeliveryView</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDeliveryView.tsx:13</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>persistence-write</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Sets the shadow PortfolioLevelId from the unit&#x27;s level
+</code></pre>
+
+<p>http-route</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:138</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Route and payload unchanged; succeeds for level 3
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:2</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandler.cs:12</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDeliveryView.tsx:13</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/utils/forecast/cannotForecast.ts:24</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>agreement</p>
+
+<pre><code>The Delivery payload gains no field; reasons already travel in DeliveryWithLikelihoodDto since B4
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L4</h6>
+
+<pre><code>A Delivery of upper items whose every item has children equals, in date and progress, a Delivery of all their children
+</code></pre>
+
+<p>Algebraic</p>
+
+<p>Domain</p>
+
+<p>UpperItemOutlooks</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>two level-3 items each with forecast children
+</code></pre>
+
+<pre><code>one item without children gives no date and a reason
+</code></pre>
+
+<pre><code>Finite examples on a three-level tree; the blend itself is covered by the shipped blend check
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S4</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryRuleService.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliverySourceResolver.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/DeliveriesByRuleAndSourceOnAnyLevelTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>pwsh Lighthouse.Backend/Test-Fast.ps1
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>On the ServicePortHarness, a three-level organization: a level-3 unit with a Delivery by rule and one from a Release source (fake connector); run the unit&#x27;s refresh step that recomputes rule-based Deliveries and syncs sources.
+</code></pre>
+
+<pre><code>Both Deliveries hold exactly the level-3 unit&#x27;s own matching items, as on level 2; an item leaving the unit leaves them.
+</code></pre>
+
+<pre><code>Matching reads level-2 items or none for a level-3 unit.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Own refactor commit: rename RecomputeRuleBasedDeliveries&#x27; Portfolio parameter and DeliverySourceResolver&#x27;s Portfolio-named members to upper unit; both files hold one type (not-applicable for split). Follow-up: matching on any upper unit.
+</code></pre>
+
+<pre><code>Existing rule and source tests stay green
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UnitOnALevelAboveTest.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>pwsh Lighthouse.Backend/Test-Fast.ps1
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>DeliveryRuleService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryRuleService.cs:10</p>
+
+<p>Reuse</p>
+
+<pre><code>Reads the unit&#x27;s items and connection fields; nothing level-specific (DL24)
+</code></pre>
+
+<p>DeliverySourceResolver</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliverySourceResolver.cs:8</p>
+
+<p>Reuse</p>
+
+<pre><code>Narrows the Release&#x27;s members to the unit&#x27;s items
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>application-service</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryRuleService.cs:10</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Behavior on level 2 unchanged; renames only
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliverySourceResolver.cs:8</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>agreement</p>
+
+<pre><code>No shared contract changes; today&#x27;s screens and payloads
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L5</h6>
+
+<pre><code>A rule or source fills a Delivery only with items held by the Delivery&#x27;s unit
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>DeliveryRuleService</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>level-3 unit, matching item held
+</code></pre>
+
+<pre><code>matching item held by another unit
+</code></pre>
+
+<pre><code>Two examples distinguish own items from others
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S5</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/UnitRefreshEligibility.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Adapters/Http/LicenseGuardAttribute.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/FreeTierByPositionTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>pwsh Lighthouse.Backend/Test-Fast.ps1
+pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Organization
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.frozenNotice.test.tsx</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>On the ServicePortHarness without Premium: an organization with one level-2 unit and one level-3 unit; run the refresh eligibility, try to change the level-3 unit, delete it, remove the empty top level, try to add a level. Screen: Settings, Structure &amp; terms without Premium and a level above 2 holding units.
+</code></pre>
+
+<pre><code>The level-2 unit refreshes; the level-3 unit is skipped and its change refused with the free-tier refusal, its read and delete succeed; the emptied top level is removed; adding a level is refused; the notice says the units above the level right above the Teams are frozen because Premium lapsed.
+</code></pre>
+
+<pre><code>Today a lone level-3 unit is changed through UnitController (LicenseGuard checks level 2 only) and PortfolioUpdater counts every upper unit together, so the level-2 unit freezes when a level-3 unit exists.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Own refactor commit: rename PortfolioUpdater&#x27;s project variables and the LicenseGuard CheckPortfolioConstraint/PortfolioLimitOverride to upper-unit names (attribute arguments on legacy controllers keep working); each touched file holds one type (not-applicable for split). Follow-up: eligibility takes LevelPosition.
+</code></pre>
+
+<pre><code>Existing licensing and refresh tests stay green
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/AddLevelAnywhereTest.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>pwsh Lighthouse.Backend/Test-Fast.ps1
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>UnitRefreshEligibility</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/UnitRefreshEligibility.cs:8</p>
+
+<p>Extend</p>
+
+<pre><code>The one refresh rule; takes LevelPosition and the count of the unit&#x27;s own level
+</code></pre>
+
+<p>RemoveLevel</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/LevelsController.cs:56</p>
+
+<p>Reuse</p>
+
+<pre><code>Already removes only the top level and refuses level-holds-units (DL25 shipped); not premium-gated
+</code></pre>
+
+<p>AddLevelOnTop</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs:81</p>
+
+<p>Reuse</p>
+
+<pre><code>Already refuses a new level without Premium
+</code></pre>
+
+<p>LevelsBox</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.tsx:1</p>
+
+<p>Extend</p>
+
+<pre><code>The Structure &amp; terms table gets the notice above it
+</code></pre>
+
+<p>PortfolioUpdater</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:25</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<p>LicenseGuardAttribute</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Adapters/Http/LicenseGuardAttribute.cs:11</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>policy</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Adapters/Http/LicenseGuardAttribute.cs:62</p>
+
+<p>Changed</p>
+
+<pre><code>Without Premium a write to a unit above place 2 is refused; place 2 keeps its limit
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/UnitRefreshEligibility.cs:8</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:25</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.tsx:211</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>agreement</p>
+
+<pre><code>Refusal shape and licence status payload unchanged
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L6</h6>
+
+<pre><code>Without Premium no unit above place 2 refreshes or changes, and a lone place-2 unit does
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>UnitRefreshEligibility</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>place 2, one unit
+</code></pre>
+
+<pre><code>place 2, two units
+</code></pre>
+
+<pre><code>place 3, one unit
+</code></pre>
+
+<pre><code>place 4, one unit, Premium on
+</code></pre>
+
+<pre><code>Closed set of positions by count; Quint model covers the state space
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>docs/feature/epic-6455-c-everything-a-unit-has/models/runs/quint_run.txt</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
 
 <p>None.</p>
 

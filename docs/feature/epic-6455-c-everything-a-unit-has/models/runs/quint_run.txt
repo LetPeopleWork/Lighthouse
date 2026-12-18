@@ -1,0 +1,39 @@
+== argv: quint run mutant0.qnt --main unit_reach_and_freeze --invariant noFrozenWrite --max-samples 3000 --max-steps 12 --seed 7
+exit=0
+[ok] No violation found (238ms at 12605 traces/second).
+== argv: quint run mutant0.qnt --main unit_reach_and_freeze --invariant placeTwoKeepsItsFreeUnit --max-samples 3000 --max-steps 12 --seed 7
+exit=0
+[ok] No violation found (246ms at 12195 traces/second).
+== argv: quint run mutant0.qnt --main unit_reach_and_freeze --invariant noUnitAboveTop --max-samples 3000 --max-steps 12 --seed 7
+exit=0
+[ok] No violation found (233ms at 12876 traces/second).
+== argv: quint run mutant0.qnt --main unit_reach_and_freeze --invariant roleReachesOnlyItsUnit --max-samples 3000 --max-steps 12 --seed 7
+exit=0
+[ok] No violation found (272ms at 11029 traces/second).
+== argv: quint run mutant1.qnt --main unit_reach_and_freeze --invariant noFrozenWrite --max-samples 3000 --max-steps 12 --seed 7
+exit=1
+[violation] Found an issue (28ms at 6179 traces/second).
+error: Invariant violated
+== argv: quint run mutant1.qnt --main unit_reach_and_freeze --invariant placeTwoKeepsItsFreeUnit --max-samples 3000 --max-steps 12 --seed 7
+exit=1
+[violation] Found an issue (16ms at 938 traces/second).
+error: Invariant violated
+== argv: quint run mutant1.qnt --main unit_reach_and_freeze --invariant noUnitAboveTop --max-samples 3000 --max-steps 12 --seed 7
+exit=0
+[ok] No violation found (229ms at 13100 traces/second).
+== argv: quint run mutant1.qnt --main unit_reach_and_freeze --invariant roleReachesOnlyItsUnit --max-samples 3000 --max-steps 12 --seed 7
+exit=0
+[ok] No violation found (278ms at 10791 traces/second).
+== argv: quint run mutant2.qnt --main unit_reach_and_freeze --invariant noFrozenWrite --max-samples 3000 --max-steps 12 --seed 7
+exit=0
+[ok] No violation found (231ms at 12987 traces/second).
+== argv: quint run mutant2.qnt --main unit_reach_and_freeze --invariant placeTwoKeepsItsFreeUnit --max-samples 3000 --max-steps 12 --seed 7
+exit=0
+[ok] No violation found (237ms at 12658 traces/second).
+== argv: quint run mutant2.qnt --main unit_reach_and_freeze --invariant noUnitAboveTop --max-samples 3000 --max-steps 12 --seed 7
+exit=0
+[ok] No violation found (236ms at 12712 traces/second).
+== argv: quint run mutant2.qnt --main unit_reach_and_freeze --invariant roleReachesOnlyItsUnit --max-samples 3000 --max-steps 12 --seed 7
+exit=1
+[violation] Found an issue (15ms at 200 traces/second).
+error: Invariant violated
