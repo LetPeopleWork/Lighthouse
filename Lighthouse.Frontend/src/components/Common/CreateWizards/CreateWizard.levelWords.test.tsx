@@ -134,7 +134,15 @@ const whenThePersonOpensTheWizard = (kind: Kind, levels: Promise<ILevel[]>) => {
 		workTrackingSystem: "Jira",
 		options: [],
 	});
-	const getConnections = vi.fn().mockResolvedValue([connection]);
+	const otherConnection = new WorkTrackingSystemConnection({
+		id: 2,
+		name: "Contoso Jira",
+		workTrackingSystem: "Jira",
+		options: [],
+	});
+	const getConnections = vi
+		.fn()
+		.mockResolvedValue([connection, otherConnection]);
 
 	render(
 		<QueryClientProvider
