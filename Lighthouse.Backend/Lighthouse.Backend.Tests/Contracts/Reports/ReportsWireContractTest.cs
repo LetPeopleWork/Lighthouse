@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -71,6 +72,27 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
             {
                 Assert.That(list.StatusCode, Is.EqualTo(HttpStatusCode.NotFound), $"WHAT: the list was answered {(int)list.StatusCode} to somebody with no role. WHY: a Team they cannot see has no reports for them. HOW: answer 404.");
                 Assert.That(report.StatusCode, Is.EqualTo(HttpStatusCode.NotFound), $"WHAT: the report was answered {(int)report.StatusCode} to somebody with no role. WHY: a Team they cannot see has no reports for them. HOW: answer 404.");
+            }
+        }
+
+        // Now follows Then's length; a reader cannot change it in the address, not even for one view.
+        [Test]
+        public async Task A_read_report_names_its_Now_and_how_long_ago_Then_ended_and_a_Now_length_in_the_address_changes_nothing()
+        {
+            var team = await ATeam();
+            var thenEnd = DateOnly.Parse(await TodayOf(team), CultureInfo.InvariantCulture).AddDays(-30);
+            using var created = await Send(Client.AsTeamAdmin(team), HttpMethod.Post, ReportsOf(team), AReportEndingOn(thenEnd.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
+            var reportId = JsonElement.Parse(await created.Content.ReadAsStringAsync()).GetProperty("id").GetInt32();
+
+            using var read = await Client.AsTeamViewer(team).GetAsync($"{ReportsOf(team)}/{reportId}?nowLengthDays=7");
+            var body = await read.Content.ReadAsStringAsync();
+            Assert.That(read.StatusCode, Is.EqualTo(HttpStatusCode.OK), $"WHAT: the report was answered {(int)read.StatusCode}: {body}. WHY: a reader of the Team reads its reports. HOW: answer 200.");
+            var thenAndNow = JsonElement.Parse(body).GetProperty("thenAndNow");
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(thenAndNow.GetProperty("nowWindow").GetProperty("lengthDays").GetInt32(), Is.EqualTo(90), $"WHAT: Now is not as long as Then: {body}. WHY: nothing in the address changes Now. HOW: bind no Now length on the read route.");
+                Assert.That(thenAndNow.GetProperty("daysSinceThenEnded").GetInt32(), Is.EqualTo(30), $"WHAT: the report does not say Then ended 30 days ago: {body}. WHY: the page words how far back Then lies from it. HOW: answer daysSinceThenEnded.");
             }
         }
 
