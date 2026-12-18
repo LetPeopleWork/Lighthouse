@@ -1,6 +1,7 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { IFeature } from "../../../models/Feature";
 import type { ILevel } from "../../../models/Levels/Level";
 import { Portfolio } from "../../../models/Portfolio/Portfolio";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
@@ -57,6 +58,7 @@ const termsAnswer = Object.entries(DefaultTerms).map(([key, value], index) => ({
 const openTheItemsTabOfAUnitOnLevel = (
 	level: number,
 	levels: () => Promise<ILevel[]>,
+	rows: IFeature[] = [aRow(1, "ST-1", "Grow")],
 ) => {
 	const portfolioService = createMockPortfolioService();
 	const unit = Object.assign(new Portfolio(), { id: 9, name: "Strategy" });
@@ -70,9 +72,7 @@ const openTheItemsTabOfAUnitOnLevel = (
 			...createMockTerminologyService(),
 			getAllTerminology: vi.fn().mockResolvedValue(termsAnswer),
 		},
-		featureService: aFeatureServiceAnswering(
-			Promise.resolve(aList([aRow(1, "ST-1", "Grow")])),
-		),
+		featureService: aFeatureServiceAnswering(Promise.resolve(aList(rows))),
 		levelService: { getLevels: vi.fn().mockImplementation(levels) },
 	});
 	services.unitService.getUnit = vi.fn().mockResolvedValue(unit);
@@ -109,6 +109,11 @@ const expectTheItemsTabToSpeak = async (singular: string, plural: string) => {
 	).toBeInTheDocument();
 };
 
+const warningsOfTheRowNamed = async (name: string) => {
+	const row = await screen.findByRole("row", { name: new RegExp(name) });
+	return within(row).getByTestId("warnings").getAttribute("aria-label") ?? "";
+};
+
 describe("the items tab of an upper unit", () => {
 	beforeEach(() => {
 		stubTheScreenSizeTheGridAsksFor();
@@ -140,4 +145,33 @@ describe("the items tab of an upper unit", () => {
 
 		await expectTheItemsTabToSpeak("Feature", "Features");
 	});
+
+	it.each([
+		[3, "Initiative"],
+		[10, "Theme"],
+	])(
+		"says the items word of a level %i unit in the warnings of its rows",
+		async (level, singular) => {
+			openTheItemsTabOfAUnitOnLevel(level, () => Promise.resolve(LEVELS), [
+				aRow(1, "ST-1", "Guessed size", { usesDefaultSize: true }),
+				aRow(2, "ST-2", "Fresh idea", { hasNoChildWorkItemsYet: true }),
+			]);
+			await expectTheItemsTabToSpeak(singular, `${singular}s`);
+
+			expect(
+				await warningsOfTheRowNamed("Guessed size"),
+				"The default-size warning of a row must name the unit's own items word, never the Feature term.",
+			).toBe(
+				`No child Work Items were found for this ${singular}. The remaining Work Items displayed are based on the default ${singular} size specified in the advanced project settings.`,
+			);
+			const childlessWarning = await warningsOfTheRowNamed("Fresh idea");
+			expect(
+				childlessWarning,
+				"The childless-row note must name the unit's own items word, never the Feature term.",
+			).toContain(
+				`No child Work Items yet for this ${singular}. It counts as 0`,
+			);
+			expect(childlessWarning).toContain(`default ${singular} sizing is off`);
+		},
+	);
 });

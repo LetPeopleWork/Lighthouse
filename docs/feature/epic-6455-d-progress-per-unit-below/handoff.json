@@ -281,6 +281,25 @@
 "expected": "F214",
 "stimulus": "F213",
 "user_result": "F215"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F100",
+"L1/F101"
+],
+"still_passes_if": "F296",
+"test": "says the items word of a level %i unit in the warnings of its rows",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.itemsWord.test.tsx"
+},
+"expected": "F294",
+"stimulus": "F293",
+"user_result": "F295"
 }
 ]
 },
@@ -289,7 +308,7 @@
 "C": 2,
 "D": 10,
 "E": 5,
-"F": 292,
+"F": 296,
 "K": 4,
 "L": 5,
 "P": 4,
@@ -1395,6 +1414,10 @@
 "F290": "Overall alone with its details icon and the item total, and no row for that unit",
 "F291": "The reader sees how far the Initiative is without an empty unit row",
 "F292": "A row or a replacing bar for the unit with no work",
+"F293": "Open the items tab of a level-3 unit, and of a level-10 unit, whose levels name their items Initiatives and Themes, with one row counted by the default size and one row with no child items yet",
+"F294": "The warning of each of those rows names the unit's own items word, singular, in every sentence, exactly as on every other level",
+"F295": "A reader of a Strategy unit reads Initiative, not Feature, in the warnings beside each row, the same on every level",
+"F296": "Only the plural term is overridden, so the row warning sentences still print the tenant's Feature term (or a rule keyed on the level number 3 only)",
 "F3": "A reader on a unit's item at level 3 or up sees its Progress per unit one level below that holds the item's children, in the same component and look as level 2's Teams: each name links to that unit's page, and the details icon opens the dialog of the item's children in that unit. One holder shows Overall only; several holders show Overall plus one row each.",
 "F31": "Overall for an upper item stays the distinct directly-below children (ProgressDone and ProgressTotal as today). A child held by several units counts once in Overall and once in each holder row, so holder totals can sum to more than Overall. Children held by a unit the reader may not open count in Overall only.",
 "F32": "Cross-layer algebra. Domain (Forecasting): state = tree of items with held-by sets; operation = group directly-below children by holding unit; observation = (unit id, name, level, done, total) per holder plus overall done and total. Application (API DTO): operation = drop holders outside the readable upper-unit set; observation = UnitsBelow list, absent holder never named. Adapter (HTTP JSON and zod): unitsBelow missing parses to empty. UI: Feature turns either shape into holders and overall; the component draws them. Infrastructure: no new storage, endpoint, query or recovery path; the children and their holders are already loaded by FeatureWorkReader.ChildrenOf with UpperUnits included.",

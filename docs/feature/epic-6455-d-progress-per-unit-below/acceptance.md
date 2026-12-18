@@ -512,6 +512,39 @@ A blank or invented word is shown after a failed levels read (a break to an inve
 ###### Obligations
 
 
+##### Covers
+
+P2
+
+```text
+Open the items tab of a level-3 unit, and of a level-10 unit, whose levels name their items Initiatives and Themes, with one row counted by the default size and one row with no child items yet
+```
+
+```text
+The warning of each of those rows names the unit's own items word, singular, in every sentence, exactly as on every other level
+```
+
+```text
+A reader of a Strategy unit reads Initiative, not Feature, in the warnings beside each row, the same on every level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitDetail\.itemsWord\.test\.tsx
+
+says the items word of a level \%i unit in the warnings of its rows
+
+```text
+Only the plural term is overridden, so the row warning sentences still print the tenant's Feature term (or a rule keyed on the level number 3 only)
+```
+
+###### Obligations
+
+
+
+
 ## Expectations
 
 ### Rows

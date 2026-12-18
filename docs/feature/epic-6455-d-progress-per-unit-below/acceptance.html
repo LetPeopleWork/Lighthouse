@@ -602,6 +602,35 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Open the items tab of a level-3 unit, and of a level-10 unit, whose levels name their items Initiatives and Themes, with one row counted by the default size and one row with no child items yet
+</code></pre>
+
+<pre><code>The warning of each of those rows names the unit&#x27;s own items word, singular, in every sentence, exactly as on every other level
+</code></pre>
+
+<pre><code>A reader of a Strategy unit reads Initiative, not Feature, in the warnings beside each row, the same on every level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.itemsWord.test.tsx</p>
+
+<p>says the items word of a level %i unit in the warnings of its rows</p>
+
+<pre><code>Only the plural term is overridden, so the row warning sentences still print the tenant&#x27;s Feature term (or a rule keyed on the level number 3 only)
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
