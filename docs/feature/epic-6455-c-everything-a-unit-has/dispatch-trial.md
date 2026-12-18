@@ -16,3 +16,8 @@ Decided at the end of feature C from the rows below.
 
 | Slice | Step | Turns | Committed | Hit limit | Resumes | Wall clock | Note |
 |---|---|---|---|---|---|---|---|
+| S2 | DL56 step 1 (6 test classes + rulings), resumed from the multi-step brief | 40+40+~35 | 1 (635163ea0) | yes, twice | 2 | ~45 min | last baseline-style dispatch; brief had 5 steps |
+| S2 | step 2: role-scope migration | 15 | 1 (52888d6d8) | no | 0 | ~12 min | single-step brief, one page |
+| S2 | step 3: group-rule wire + OpenAPI | 16 | 1 (8bfbd1704) | no | 0 | ~7 min | open point: ApiKeyScopeDto.level now "required" in v1.json |
+| S2 | step 4: optional level for old clients (answer type split) | ~15 | 1 (6db8b1063) | no | 0 | ~10 min | note for finalize: the answer schema is now ApiKeyScopeInfo — check Lighthouse-Clients |
+| S2 | step 5: oracle reflection to compile-time + 2 deliberate breaks | ~17 | 1 (88eb29daa) | no | 0 | ~10 min | |
