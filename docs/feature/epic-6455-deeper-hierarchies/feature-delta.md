@@ -1323,6 +1323,8 @@ on main, CI green, their Stories Closed. Feature C has not started.
   an empty level removable, level 2 keeps its one free unit, no level added), plus a notice under Settings →
   Structure & terms that says why the units above level 2 are frozen. A first answer given today without DL26 in view
   (read-only, no delete, refresh going on) was withdrawn by the maintainer in favor of DL26.
+- DL45 (maintainer, 2026-12-18): C1 is `thorough` (opus crafts, sonnet reviews), as DL36 said; this replaces
+  DL27's `standard` for C1. C2 and C3 stay thorough, C4 and C5 standard.
 
 **Next session, in this order:**
 
