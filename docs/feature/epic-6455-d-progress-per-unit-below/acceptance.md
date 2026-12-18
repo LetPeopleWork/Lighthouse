@@ -545,6 +545,264 @@ Only the plural term is overridden, so the row warning sentences still print the
 
 
 
+### S3
+
+##### Covers
+
+P5
+
+```text
+List a level-3 unit's items as a reader who may open the level-2 unit that holds an item's children
+```
+
+```text
+The item's Progress names that level-2 unit with its done and total
+```
+
+```text
+The Progress of a Change shows the Initiative unit below it
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UpperItemsReadTheirUnitsBelowTest\.cs
+
+A\_Change\_names\_the\_Initiative\_unit\_that\_holds\_its\_Epics\_with\_how\_many\_are\_done
+
+```text
+The readable units are taken from the units of the listed items only
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+List a level-4 unit's items
+```
+
+```text
+The item names the level-3 unit that holds its children
+```
+
+```text
+The Progress of a Capability shows the Program unit below it
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UpperItemsReadTheirUnitsBelowTest\.cs
+
+A\_Capability\_names\_the\_Program\_unit\_that\_holds\_its\_Changes
+
+```text
+A fix special-cased to level 3
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+List a level-3 unit's items as a reader who may not open the level-2 unit
+```
+
+```text
+No row and no name for that unit; its items still count in the whole
+```
+
+```text
+A closed unit is never named and the whole progress stays
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UpperItemsReadTheirUnitsBelowTest\.cs
+
+A\_unit\_the\_reader\_may\_not\_open\_is\_not\_named\_on\_the\_Change\_while\_its\_Epics\_still\_count\_in\_the\_whole
+
+```text
+Every unit below is granted to the reader
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Read the children of a level-3 item
+```
+
+```text
+Its level-2 items are listed
+```
+
+```text
+The details of a Change list its Epics
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UpperItemsReadTheirUnitsBelowTest\.cs
+
+The\_details\_of\_a\_Change\_list\_the\_Epics\_below\_it
+
+```text
+The Team work items endpoint answers empty for an upper item
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Read the children of a level-2 item
+```
+
+```text
+Its work items are listed as before
+```
+
+```text
+The details of an Epic list its Work Items
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UpperItemsReadTheirUnitsBelowTest\.cs
+
+The\_details\_of\_an\_Epic\_list\_the\_Work\_Items\_below\_it\_as\_before
+
+```text
+A common read that returns only upper children
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Read the children of a level-3 item with nothing below
+```
+
+```text
+No children
+```
+
+```text
+An empty Change lists nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UpperItemsReadTheirUnitsBelowTest\.cs
+
+The\_details\_of\_a\_Change\_with\_nothing\_below\_it\_list\_no\_children
+
+```text
+A common read that returns every item
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Run an Azure DevOps update where only a Feature's parent link changed from the parent's side
+```
+
+```text
+The Feature is read again and has its parent
+```
+
+```text
+The parent is loaded on the next update
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UpperItemsReadTheirUnitsBelowTest\.cs
+
+A\_Feature\_whose\_parent\_link\_was\_added\_from\_its\_parents\_side\_is\_read\_again\_and\_gets\_its\_parent
+
+```text
+The stamp stays the changed date only
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Run an update where nothing changed
+```
+
+```text
+Nothing is read again
+```
+
+```text
+A quiet cycle costs nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UpperItemsReadTheirUnitsBelowTest\.cs
+
+A\_Feature\_that\_did\_not\_change\_at\_all\_is\_not\_read\_again
+
+```text
+Every Feature is re-read each cycle
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

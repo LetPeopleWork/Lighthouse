@@ -301,6 +301,120 @@
 "stimulus": "F293",
 "user_result": "F295"
 }
+],
+"S3": [
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F305",
+"test": "A_Change_names_the_Initiative_unit_that_holds_its_Epics_with_how_many_are_done",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs"
+},
+"expected": "F303",
+"stimulus": "F302",
+"user_result": "F304"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F309",
+"test": "A_Capability_names_the_Program_unit_that_holds_its_Changes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs"
+},
+"expected": "F307",
+"stimulus": "F306",
+"user_result": "F308"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F313",
+"test": "A_unit_the_reader_may_not_open_is_not_named_on_the_Change_while_its_Epics_still_count_in_the_whole",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs"
+},
+"expected": "F311",
+"stimulus": "F310",
+"user_result": "F312"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F317",
+"test": "The_details_of_a_Change_list_the_Epics_below_it",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs"
+},
+"expected": "F315",
+"stimulus": "F314",
+"user_result": "F316"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F321",
+"test": "The_details_of_an_Epic_list_the_Work_Items_below_it_as_before",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs"
+},
+"expected": "F319",
+"stimulus": "F318",
+"user_result": "F320"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F325",
+"test": "The_details_of_a_Change_with_nothing_below_it_list_no_children",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs"
+},
+"expected": "F323",
+"stimulus": "F322",
+"user_result": "F324"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F329",
+"test": "A_Feature_whose_parent_link_was_added_from_its_parents_side_is_read_again_and_gets_its_parent",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs"
+},
+"expected": "F327",
+"stimulus": "F326",
+"user_result": "F328"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F333",
+"test": "A_Feature_that_did_not_change_at_all_is_not_read_again",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs"
+},
+"expected": "F331",
+"stimulus": "F330",
+"user_result": "F332"
+}
 ]
 },
 "counters": {
@@ -308,7 +422,7 @@
 "C": 2,
 "D": 10,
 "E": 5,
-"F": 301,
+"F": 333,
 "K": 4,
 "L": 5,
 "P": 5,
@@ -1438,9 +1552,41 @@
 "F3": "A reader on a unit's item at level 3 or up sees its Progress per unit one level below that holds the item's children, in the same component and look as level 2's Teams: each name links to that unit's page, and the details icon opens the dialog of the item's children in that unit. One holder shows Overall only; several holders show Overall plus one row each.",
 "F300": "The level-3 item's row carries the level-2 unit that holds its child; the children read returns the level-2 items for the level-3 item and the work items for the level-2 item; the item is re-read and gets its parent",
 "F301": "unitsBelow is empty for the level-3 row, the children read is empty for the level-3 item, or the item keeps no parent",
+"F302": "List a level-3 unit's items as a reader who may open the level-2 unit that holds an item's children",
+"F303": "The item's Progress names that level-2 unit with its done and total",
+"F304": "The Progress of a Change shows the Initiative unit below it",
+"F305": "The readable units are taken from the units of the listed items only",
+"F306": "List a level-4 unit's items",
+"F307": "The item names the level-3 unit that holds its children",
+"F308": "The Progress of a Capability shows the Program unit below it",
+"F309": "A fix special-cased to level 3",
 "F31": "Overall for an upper item stays the distinct directly-below children (ProgressDone and ProgressTotal as today). A child held by several units counts once in Overall and once in each holder row, so holder totals can sum to more than Overall. Children held by a unit the reader may not open count in Overall only.",
+"F310": "List a level-3 unit's items as a reader who may not open the level-2 unit",
+"F311": "No row and no name for that unit; its items still count in the whole",
+"F312": "A closed unit is never named and the whole progress stays",
+"F313": "Every unit below is granted to the reader",
+"F314": "Read the children of a level-3 item",
+"F315": "Its level-2 items are listed",
+"F316": "The details of a Change list its Epics",
+"F317": "The Team work items endpoint answers empty for an upper item",
+"F318": "Read the children of a level-2 item",
+"F319": "Its work items are listed as before",
 "F32": "Cross-layer algebra. Domain (Forecasting): state = tree of items with held-by sets; operation = group directly-below children by holding unit; observation = (unit id, name, level, done, total) per holder plus overall done and total. Application (API DTO): operation = drop holders outside the readable upper-unit set; observation = UnitsBelow list, absent holder never named. Adapter (HTTP JSON and zod): unitsBelow missing parses to empty. UI: Feature turns either shape into holders and overall; the component draws them. Infrastructure: no new storage, endpoint, query or recovery path; the children and their holders are already loaded by FeatureWorkReader.ChildrenOf with UpperUnits included.",
+"F320": "The details of an Epic list its Work Items",
+"F321": "A common read that returns only upper children",
+"F322": "Read the children of a level-3 item with nothing below",
+"F323": "No children",
+"F324": "An empty Change lists nothing",
+"F325": "A common read that returns every item",
+"F326": "Run an Azure DevOps update where only a Feature's parent link changed from the parent's side",
+"F327": "The Feature is read again and has its parent",
+"F328": "The parent is loaded on the next update",
+"F329": "The stamp stays the changed date only",
 "F33": "Formal verification mapping: No model for the holder derivation: it is a pure function over one loaded snapshot with no shared mutable state, multi-step protocol, retry, crash window or concurrency. Quint, TLA+ and Agda are not applicable; its laws are checked by a seeded generated property on the pure core in the default suite (Broad law in S1) and finite examples. No liveness claim: nothing is awaited or retried by this change. Quint is installed; TLC is absent and not needed.",
+"F330": "Run an update where nothing changed",
+"F331": "Nothing is read again",
+"F332": "A quiet cycle costs nothing",
+"F333": "Every Feature is re-read each cycle",
 "F34": "Type strength: C# records and TypeScript with zod at the parse boundary; the checker proves only the shape. Counts are non-negative and done is at most total by construction (ItemsHeldByUnit is only built by counting; a holder with zero children is never built); zod rejects a negative count. Bypass: any JSON body can be hand-built, so the property law on the producer, not the type, carries the done-at-most-total claim.",
 "F35": "DEVOPS in one line: no platform risk (no new endpoint, storage, job or configuration); usage data N/A because this extends the existing Progress column and the existing items tab, so there is no new feature to count.",
 "F37": "Two slices, as the product fixed them: S1 (units below in Progress, backend and frontend, one vertical path) and S2 (the items word of a level-3 unit, frontend only). They share one code target, UpperUnitFeatureList.tsx, edited in different regions; S2 depends on nothing in S1, so either order works. Not merged, to keep the observation of each promise separate.",

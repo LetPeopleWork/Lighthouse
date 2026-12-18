@@ -631,6 +631,232 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>List a level-3 unit&#x27;s items as a reader who may open the level-2 unit that holds an item&#x27;s children
+</code></pre>
+
+<pre><code>The item&#x27;s Progress names that level-2 unit with its done and total
+</code></pre>
+
+<pre><code>The Progress of a Change shows the Initiative unit below it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs</p>
+
+<p>A_Change_names_the_Initiative_unit_that_holds_its_Epics_with_how_many_are_done</p>
+
+<pre><code>The readable units are taken from the units of the listed items only
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>List a level-4 unit&#x27;s items
+</code></pre>
+
+<pre><code>The item names the level-3 unit that holds its children
+</code></pre>
+
+<pre><code>The Progress of a Capability shows the Program unit below it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs</p>
+
+<p>A_Capability_names_the_Program_unit_that_holds_its_Changes</p>
+
+<pre><code>A fix special-cased to level 3
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>List a level-3 unit&#x27;s items as a reader who may not open the level-2 unit
+</code></pre>
+
+<pre><code>No row and no name for that unit; its items still count in the whole
+</code></pre>
+
+<pre><code>A closed unit is never named and the whole progress stays
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs</p>
+
+<p>A_unit_the_reader_may_not_open_is_not_named_on_the_Change_while_its_Epics_still_count_in_the_whole</p>
+
+<pre><code>Every unit below is granted to the reader
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Read the children of a level-3 item
+</code></pre>
+
+<pre><code>Its level-2 items are listed
+</code></pre>
+
+<pre><code>The details of a Change list its Epics
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs</p>
+
+<p>The_details_of_a_Change_list_the_Epics_below_it</p>
+
+<pre><code>The Team work items endpoint answers empty for an upper item
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Read the children of a level-2 item
+</code></pre>
+
+<pre><code>Its work items are listed as before
+</code></pre>
+
+<pre><code>The details of an Epic list its Work Items
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs</p>
+
+<p>The_details_of_an_Epic_list_the_Work_Items_below_it_as_before</p>
+
+<pre><code>A common read that returns only upper children
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Read the children of a level-3 item with nothing below
+</code></pre>
+
+<pre><code>No children
+</code></pre>
+
+<pre><code>An empty Change lists nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs</p>
+
+<p>The_details_of_a_Change_with_nothing_below_it_list_no_children</p>
+
+<pre><code>A common read that returns every item
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Run an Azure DevOps update where only a Feature&#x27;s parent link changed from the parent&#x27;s side
+</code></pre>
+
+<pre><code>The Feature is read again and has its parent
+</code></pre>
+
+<pre><code>The parent is loaded on the next update
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs</p>
+
+<p>A_Feature_whose_parent_link_was_added_from_its_parents_side_is_read_again_and_gets_its_parent</p>
+
+<pre><code>The stamp stays the changed date only
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Run an update where nothing changed
+</code></pre>
+
+<pre><code>Nothing is read again
+</code></pre>
+
+<pre><code>A quiet cycle costs nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs</p>
+
+<p>A_Feature_that_did_not_change_at_all_is_not_read_again</p>
+
+<pre><code>Every Feature is re-read each cycle
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
