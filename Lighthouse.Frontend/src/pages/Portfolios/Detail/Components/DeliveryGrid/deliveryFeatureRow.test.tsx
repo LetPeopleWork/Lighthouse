@@ -337,7 +337,7 @@ describe("featureColumns", () => {
 		renderRoutable(
 			<div data-testid="cell">{column?.renderCell?.({ row } as never)}</div>,
 		);
-		fireEvent.click(screen.getByText("Team Alpha"));
+		fireEvent.click(screen.getByRole("button", { name: "Team Alpha" }));
 
 		expect(onShowDetails).toHaveBeenCalledExactlyOnceWith(row);
 	});
