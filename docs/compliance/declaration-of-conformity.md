@@ -105,7 +105,7 @@ Upon signing of this declaration, the CE marking has been applied to:
 
 - [x] Product user interface (About dialog)
 - [x] Product documentation
-- [ ] Product website download page
+- [x] Product website download page ([letpeople.work/lighthouse](https://letpeople.work/lighthouse#downloads), with a link to this declaration)
 
 In accordance with Article 30 of Regulation (EU) 2024/2847.
 
@@ -119,8 +119,8 @@ In accordance with Article 30 of Regulation (EU) 2024/2847.
 | Field | Value |
 |-------|-------|
 | **Name** | Benjamin Huser-Berta |
-| **Position** | Authorized Representative |
-| **Date** | 30 December 2025 |
+| **Position** | Managing Director |
+| **Date** | 18 December 2026 |
 | **Place** | Zürich, Switzerland |
 | **Signature** | ![Signature](Signature.png) |
 
@@ -131,6 +131,7 @@ In accordance with Article 30 of Regulation (EU) 2024/2847.
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
 | 1.0 | 2025-12-30 | Benjamin Huser-Berta | Finalized and signed declaration |
+| 1.1 | 2026-12-18 | Benjamin Huser-Berta | Signatory position corrected to Managing Director ("authorised representative" is a separate role under the CRA); CE marking added to the website download page; re-signed |
 
 **Retention**: This document is retained in perpetuity through version control (Git) and stored on GitHub, exceeding the 10-year requirement of Article 31.
 

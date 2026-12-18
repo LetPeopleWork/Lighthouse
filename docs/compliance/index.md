@@ -17,7 +17,7 @@ This section contains documentation required for regulatory compliance, includin
 - [Security Update Policy](./security-update-policy.html) — Best-effort security update targets and process
 - [PSIRT Process](./psirt-process.html) — Internal vulnerability handling runbook
 - [CRA Self-Assessment](./cra-self-assessment.html) — Self-assessment checklist against CRA Annex I
-- [Declaration of Conformity](./declaration-of-conformity.html) — EU Declaration of Conformity template
+- [Declaration of Conformity](./declaration-of-conformity.html) — Signed EU Declaration of Conformity
 
 ## Quick Links
 
@@ -39,4 +39,5 @@ These compliance documents are maintained by LetPeopleWork GmbH and are updated:
 - When significant product changes occur
 - When regulatory requirements change
 
-**Last Review**: 2025-12-30
+**Last Review**: 2026-12-18  
+**Next Review**: 2027-12-18

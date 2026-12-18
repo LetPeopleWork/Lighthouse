@@ -19,6 +19,9 @@ The PSIRT process covers the complete lifecycle of a security vulnerability:
 4. **Disclosure** — Communicating the fix to users
 5. **Postmortem** — Learning from the incident
 
+Two kinds of events also have legal reporting deadlines under the EU Cyber Resilience Act (CRA, Art. 14):
+actively exploited vulnerabilities and severe incidents. See [CRA Reporting](#cra-reporting-enisa-srp).
+
 ## PSIRT Team
 
 | Role | Assignee | Contact |
@@ -39,6 +42,9 @@ The PSIRT process covers the complete lifecycle of a security vulnerability:
 
 When a report is received:
 
+- [ ] **CRA check first.** Is there credible evidence that the vulnerability is actively exploited,
+      or is this a severe incident? If yes, follow [CRA Reporting](#cra-reporting-enisa-srp) before the
+      rest of this checklist.
 - [ ] Log the report in the vulnerability tracker (private)
 - [ ] Assign a unique tracking ID
 - [ ] Send acknowledgement to reporter within **5 business days**
@@ -95,6 +101,7 @@ Target: **Within 10 business days** of intake
 If there is credible evidence of active exploitation:
 - Set **Actively Exploited = True**
 - Escalate immediately regardless of CVSS
+- Start [CRA Reporting](#cra-reporting-enisa-srp) (24 h from becoming aware), if not already started at intake
 - Consider emergency mitigation / communication
 
 ### Triage Decisions
@@ -212,6 +219,61 @@ Conduct a postmortem for:
 [Key takeaways for future prevention]
 ```
 
+## CRA Reporting (ENISA SRP)
+
+Since 11 September 2026, the CRA (Art. 14) requires us to report two kinds of events through the ENISA
+**Single Reporting Platform (SRP)**: <https://portal.cra-srp.enisa.europa.eu>.
+
+### What triggers a report
+
+| Event | Report to the SRP? |
+|-------|--------------------|
+| A vulnerability report with no evidence of exploitation | **No.** Normal PSIRT process. |
+| An **actively exploited vulnerability** in Lighthouse | **Yes** |
+| A **severe incident** that affects the security of Lighthouse | **Yes** |
+
+The clock starts when we **become aware** of the exploitation or the incident, not when a report arrives.
+
+### Severe incidents
+
+An incident is severe when it affects, or can affect, the ability of Lighthouse to protect the
+availability, authenticity, integrity or confidentiality of data or functions, or when it has brought, or
+can bring, malicious code into Lighthouse or into our users' networks. For us this means mainly the
+supply chain:
+
+- A compromised GitHub account, organization or repository of LetPeopleWork
+- A tampered Docker image on `ghcr.io/letpeoplework/lighthouse` or a tampered GitHub Release
+- Leaked or misused CI secrets, signing keys or publishing tokens
+- A tampered download page or download link on letpeople.work
+
+A security problem on a founder's own device that never reaches the product, its build or its
+distribution is not a severe incident in this sense.
+
+### Deadlines
+
+| Step | Actively exploited vulnerability | Severe incident |
+|------|----------------------------------|-----------------|
+| **Early warning** | Within 24 h of becoming aware | Within 24 h of becoming aware |
+| **Notification** | Within 72 h of becoming aware | Within 72 h of becoming aware |
+| **Final report** | Within 14 days after a fix or mitigation is available | Within 1 month after the notification |
+
+We also **inform affected users** without undue delay: what happened, and what they must do (for example
+upgrade, do not pull a given image, rotate credentials). We use a GitHub Security Advisory and the release
+notes, as in [Phase 4](#phase-4-disclosure).
+
+### Where we report
+
+LetPeopleWork GmbH has no establishment, authorised representative, importer or distributor in the EU.
+The CRA rule for this case is the EU member state with the most users of the product. We do not collect
+the country of our users, so we cannot count them. We chose **Germany** (decided 2026-12-18) as the
+largest German-speaking market. Reports go through the SRP to the CSIRT that Germany designated as
+coordinator. We review this choice if we get data on where our users are.
+
+### Who reports
+
+The PSIRT Contact (Main) submits the reports. When the Main is unavailable, the PSIRT Contact (Backup)
+does. The detailed steps are in an internal runbook.
+
 ## Vulnerability Tracker
 
 Maintain a private vulnerability tracker with:
@@ -223,6 +285,7 @@ Maintain a private vulnerability tracker with:
 - Affected component(s)
 - Fix version
 - Disclosure date
+- CRA: time we became aware, and the dates of the early warning, notification and final report (if reported)
 - Notes
 
 **Location**: Private (not in public repository)
@@ -232,10 +295,11 @@ Maintain a private vulnerability tracker with:
 Review this process annually or after significant incidents:
 - Update timelines if capacity changes
 - Incorporate lessons learned
-- Align with regulatory changes (e.g., CRA reporting obligations starting Sept 2026)
+- Align with regulatory changes (e.g., CRA reporting, in force since 11 Sept 2026, see [CRA Reporting](#cra-reporting-enisa-srp))
+- Check that the reporting member state (Germany) is still the right choice
 
 ---
 
-**Document Version**: 1.0  
-**Last Updated**: 2025-12-30  
-**Next Review**: 2026-12-30
+**Document Version**: 1.1  
+**Last Updated**: 2026-12-18  
+**Next Review**: 2027-12-18

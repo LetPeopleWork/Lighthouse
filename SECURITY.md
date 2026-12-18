@@ -47,7 +47,7 @@ We support coordinated disclosure:
 
 ## Supported Versions
 
-We provide security updates for the **latest released version only**.
+We provide security updates for the **latest released version only**. Upgrading is free for all users. The Lighthouse support period runs until at least **31 December 2032**; see the [Security Update Policy](https://docs.lighthouse.letpeople.work/compliance/security-update-policy.html#support-period).
 
 | Version | Supported |
 |---------|-----------|
@@ -116,4 +116,4 @@ We appreciate the security research community and will acknowledge researchers w
 
 ---
 
-**Last Updated**: 2026-08-17
+**Last Updated**: 2026-12-18

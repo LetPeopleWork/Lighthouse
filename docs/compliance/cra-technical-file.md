@@ -15,9 +15,9 @@ This is the Technical Documentation File for Lighthouse as required by the EU Cy
 |-------|-------|
 | **Product** | Lighthouse |
 | **Manufacturer** | LetPeopleWork GmbH |
-| **Document Version** | 1.1 |
+| **Document Version** | 1.2 |
 | **Created** | 2025-12-30 |
-| **Last Updated** | 2026-11-20 |
+| **Last Updated** | 2026-12-18 |
 | **Retention Period** | 10 years after last distribution |
 
 ---
@@ -67,6 +67,7 @@ Lighthouse is a self-hosted application that provides:
 | Linux x64 | Server ZIP archive; standalone AppImage |
 | macOS (Apple Silicon / arm64, macOS 11+) | Standalone DMG / APP.ZIP (signed and notarized) |
 | Docker | Container image (linux/amd64, linux/arm64), signed with Cosign |
+| Kubernetes | Helm chart deploying the Docker image |
 
 ### 1.4 Editions
 
@@ -165,6 +166,7 @@ Lighthouse is **not** intended for:
 | ServiceNow | Table API (REST over HTTPS) | Work item synchronization (read-only) |
 | CSV | File import | Work item import |
 | GitHub | REST API (HTTPS) | Update checking |
+| PostHog (EU) | HTTPS | Opt-in usage data, off until a user agrees on that instance (see Self-Assessment 1.7) |
 
 ---
 
@@ -314,8 +316,10 @@ Lighthouse includes an update check mechanism:
 
 | Deployment | Update Method |
 |------------|---------------|
-| Desktop (Windows/Linux/macOS) | Download new release, replace files |
+| Server (Windows/Linux ZIP) | Download new release, replace files |
+| Standalone apps (Windows/macOS/Linux) | Built-in updater; installs only updates signed with the key built into the app |
 | Docker | Pull new image tag |
+| Kubernetes | Upgrade the Helm release |
 
 ### 8.3 Security Updates
 
@@ -376,6 +380,18 @@ All changes go through:
 - [PSIRT Process](./psirt-process.html) — Internal handling process
 - [Security Update Policy](./security-update-policy.html) — Response timelines
 
+### 10.4 Reporting Obligations (CRA Art. 14)
+
+Actively exploited vulnerabilities and severe incidents are reported through the ENISA Single Reporting
+Platform (early warning 24 h, notification 72 h, final report), as described in the
+[PSIRT Process](./psirt-process.html#cra-reporting-enisa-srp).
+
+| Field | Value |
+|-------|-------|
+| **Member state (CSIRT coordinator)** | Germany |
+| **Rationale** | No EU establishment, authorised representative, importer or distributor. The rule is the member state with the most users; we do not collect user countries, so we chose Germany as the largest German-speaking market (decided 2026-12-18). |
+| **Submitted by** | PSIRT Contact (Main); PSIRT Contact (Backup) when the Main is unavailable |
+
 ---
 
 ## 11. Conformity Assessment
@@ -423,6 +439,6 @@ See [Declaration of Conformity](./declaration-of-conformity.html) for the EU DoC
 
 **Document Retention**: This technical file and supporting evidence shall be retained for 10 years after the last version of Lighthouse is placed on the market or put into service.
 
-**Document Version**: 1.1  
-**Last Updated**: 2026-11-20  
-**Next Review**: 2026-12-30
+**Document Version**: 1.2  
+**Last Updated**: 2026-12-18  
+**Next Review**: 2027-12-18
