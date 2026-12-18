@@ -182,3 +182,30 @@ by host suites the filter leaves out): 31 (`!row.Owner.Unit.IsUpper` negated) an
 
 Whole-file survivors outside the S2 lines (not S2's, not triaged here): Report 21/23/29 (strings), ReportReadModels 76, ReportMetricCatalog 13,
 ReportCommands 83/87/139 (two), ReportQueries 119/129/167, ThenAndNowTemplate 80/82/95/97/160 (strings), ReportRepository 47/51/123.
+
+### Kill round (Reports)
+Config `stryker.S2-reports.kill.backend.json`: `mutate` narrowed to `ReportsController.cs`, the one file with S2-line survivors; filter =
+`ReportsControllerTest`, the only class of the first run that covers it (read from the first run's report). Config check `OK: 1 include terms`.
+`perTest`, concurrency 3, run 2026-12-18 on the lane @ `02bfe7691` plus the new test, wall clock 2 m 03 s, 16 mutants tested.
+
+| view | score | killed | survived | no coverage |
+| --- | --- | --- | --- | --- |
+| Kill round, raw, `ReportsController.cs` whole | 100 % | 16 | 0 | 0 |
+| Same file in the first run, raw | 81.3 % | 13 | 0 | 3 |
+| **S2 lines, all 23 files, after the kill round** (first run's figures for the other 22 files) | **100 %** | 64 | 0 | 0 |
+
+### Tests added for S2-line survivors (Reports)
+- `ReportsControllerTest.The_reports_list_asks_each_owner_by_its_own_level_so_a_Team_and_a_Portfolio_sharing_a_number_stay_apart`
+  (controller built with mocks, no host): Team 1, Team 2, Portfolio 1 and Portfolio 3, where the caller may read Team 2 and Portfolio 1; the
+  list is asked for exactly Team 2 and Portfolio 1. Kills ReportsController 31 (the leaf-unit filter negated) and 39 (the level conditional
+  forced either way), all three re-measured by the kill round.
+
+### Accepted survivors (S2 lines, Reports)
+None.
+
+### Not mutated (Reports)
+- `Data/LighthouseAppContext.cs` (10 S2 lines of 1221: the report owner's unit key, level column and index): mutating it whole would bury those
+  lines under untouched model configuration. Pinned by the `NameReportOwnersByUnit` migrations, `ReportRepositoryTest` (rows stored and read by
+  their unit) and `OwnersThroughTheUnitTest` and `RolesAndReportsOnAnyLevelTest` (reports on upper units of any level round-trip).
+- `Modules/Reports/ReportsModule.cs`: a rename only, no behaviour; the registrations are pinned by the port scenarios that resolve the services.
+- `IReportMetric`, `IReportOwnerLookup`, `IReportTemplate`: interfaces, no mutants.
