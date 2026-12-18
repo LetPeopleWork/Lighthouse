@@ -1333,6 +1333,16 @@ on main, CI green, their Stories Closed. Feature C has not started.
   "Item name" instead of "Item" (fields: Name singular/plural, Item name singular/plural). Shown words only; code keeps
   unit and item. Not "Item Types", which would read as the tracker's Work Item Types a unit pulls in. Goes into slice
   S5 of feature C, which already touches that box.
+- DL48 (maintainer, 2026-12-18, sketch approved, part of DL47 in S5): the Levels box explains the words. The sentence
+  above the table becomes "Your organization has three levels: Strategies hold Initiatives, Portfolios hold Epics, and
+  Teams hold Work Items." (built from the table's words, follows each rename; replaces "Your organization has three
+  levels."). The headers "Name" and "Item name" each get the settings pages' info-icon tooltip:
+  Name: "What you call one of these in your organization, for example a Portfolio or a Strategy. Lighthouse shows this
+  word on every page of the level."
+  Item name: "What you call the main thing these hold, in your own words. It is only a name: which types are pulled in
+  from your tracker is set per unit under its Work Item Types, and they can be several and named differently, for
+  example Epic and Feature."
+  The add/edit dialog shows the same two texts as helper text under its fields.
 
 **Next session, in this order:**
 
