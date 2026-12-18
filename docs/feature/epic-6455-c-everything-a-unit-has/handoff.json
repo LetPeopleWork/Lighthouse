@@ -52,7 +52,7 @@
 "test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioMetricsView.levelWords.test.tsx"
 },
 "expected": "F223",
-"stimulus": "F222",
+"stimulus": "F279",
 "user_result": "F224"
 },
 {
@@ -116,7 +116,7 @@
 "C": 1,
 "D": 7,
 "E": 13,
-"F": 278,
+"F": 279,
 "K": 21,
 "L": 6,
 "N": 2,
@@ -1931,7 +1931,6 @@
 "F22": "DL25: only the top level above the Teams can be removed, and only while it holds no unit.",
 "F220": "On level 3 and up Size counts the items one level below; right above the Teams it still counts Work Items.",
 "F221": "Percentiles of 3 and 2 equal those of 2 and 2, so counting only open children passes the percentile row; the scatter row catches it.",
-"F222": "The Metrics tab of a level-3 unit opens on its Flow Overview in an organization whose level-2 items are Epics and level-3 items Initiatives.",
 "F223": "The in-progress title reads 'Initiatives in Progress', a Size title names the Epics as 'Size (Epics)', and no 'Portfolio & Features' chip shows.",
 "F224": "Every metric title and chip names the unit's own items in the organization's words.",
 "F225": "Only the Flow Overview category is rendered, so a wrong word on a widget of another category passes.",
@@ -1992,6 +1991,7 @@
 "F276": "Frozen is a set of many actions; the oracle sees a few, and the date move through refresh below is a time effect it may not see.",
 "F277": "Settings > Structure & terms shows a notice that says why the units above level 2 are frozen.",
 "F278": "The exact reason text and its display only when frozen (not when Premium is active) may not be seen.",
+"F279": "The Metrics tab of a level-3 unit opens on its Flow Overview in an organization whose level-2 items are Epics and level-3 items Initiatives; its metrics reads answer as the service usually does, so the widgets show loaded.",
 "F28": "DL43: the Settings → Access switch reads 'Everyone signed in can view everything'.",
 "F29": "DL44: DL26's freeze stands unchanged, plus a notice under Settings → Structure & terms saying why the units above level 2 are frozen.",
 "F3": "A person opens a unit on any level above the Teams and finds today's Metrics tab, with the same widgets and states and its history. On level 3 and up, Size counts the items one level below, titled with that level's word (\"Size (Epics)\"). Every metric, chip and title names the unit's own items in the organization's words (no \"Portfolio & Features\", no level-2 word on a level-3 unit). The top-bar page reads \"{level-2 plural} Ranking\" (for example \"Epics Ranking\") and the search box says \"Search\". On the Overview, each upper level's table counts its own level's items in its own words (\"3 Initiatives\" on Strategies, \"12 Epics\" on Epics); the Teams table keeps the level-2 item word. The size note names the level's own words.\n",

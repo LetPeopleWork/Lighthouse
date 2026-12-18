@@ -77,7 +77,7 @@ Percentiles of 3 and 2 equal those of 2 and 2, so counting only open children pa
 P1
 
 ```text
-The Metrics tab of a level-3 unit opens on its Flow Overview in an organization whose level-2 items are Epics and level-3 items Initiatives.
+The Metrics tab of a level-3 unit opens on its Flow Overview in an organization whose level-2 items are Epics and level-3 items Initiatives; its metrics reads answer as the service usually does, so the widgets show loaded.
 ```
 
 ```text
