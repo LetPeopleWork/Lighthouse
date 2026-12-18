@@ -308,11 +308,11 @@
 "C": 2,
 "D": 10,
 "E": 5,
-"F": 296,
+"F": 301,
 "K": 4,
 "L": 5,
-"P": 4,
-"S": 2,
+"P": 5,
+"S": 3,
 "Y": 4
 },
 "design": {
@@ -1166,6 +1166,20 @@
 "verification": [
 "pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail/UpperUnitDetail.itemsWord.test.tsx src/pages/Portfolios/Detail/UpperUnitDetail.settingsTab.test.tsx src/pages/Units/Detail/UpperUnitFeatureList.test.tsx"
 ]
+},
+"S3": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs",
+"public_oracle": {
+"expected": "F300",
+"falsifier": "F301",
+"promises": [
+"P5"
+],
+"stimulus": "F299"
+},
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~UpperItemsReadTheirUnitsBelowTest"
+]
 }
 }
 },
@@ -1418,7 +1432,12 @@
 "F294": "The warning of each of those rows names the unit's own items word, singular, in every sentence, exactly as on every other level",
 "F295": "A reader of a Strategy unit reads Initiative, not Feature, in the warnings beside each row, the same on every level",
 "F296": "Only the plural term is overridden, so the row warning sentences still print the tenant's Feature term (or a rule keyed on the level number 3 only)",
+"F297": "An upper item's Progress and details read the real units below and the item's own children on every level",
+"F298": "An upper item's Progress names the units below that hold its items through the real list service, its details icon lists the item's own children through one read common to every level, and an ADO item whose parent link was added from the parent's side gets its parent on the next update",
+"F299": "List a level-3 unit's items through the feature list service as a reader who can open the level-2 unit; read the children of a level-3 item and of a level-2 item through the common children read; run an ADO incremental update where only an item's parent link changed",
 "F3": "A reader on a unit's item at level 3 or up sees its Progress per unit one level below that holds the item's children, in the same component and look as level 2's Teams: each name links to that unit's page, and the details icon opens the dialog of the item's children in that unit. One holder shows Overall only; several holders show Overall plus one row each.",
+"F300": "The level-3 item's row carries the level-2 unit that holds its child; the children read returns the level-2 items for the level-3 item and the work items for the level-2 item; the item is re-read and gets its parent",
+"F301": "unitsBelow is empty for the level-3 row, the children read is empty for the level-3 item, or the item keeps no parent",
 "F31": "Overall for an upper item stays the distinct directly-below children (ProgressDone and ProgressTotal as today). A child held by several units counts once in Overall and once in each holder row, so holder totals can sum to more than Overall. Children held by a unit the reader may not open count in Overall only.",
 "F32": "Cross-layer algebra. Domain (Forecasting): state = tree of items with held-by sets; operation = group directly-below children by holding unit; observation = (unit id, name, level, done, total) per holder plus overall done and total. Application (API DTO): operation = drop holders outside the readable upper-unit set; observation = UnitsBelow list, absent holder never named. Adapter (HTTP JSON and zod): unitsBelow missing parses to empty. UI: Feature turns either shape into holders and overall; the component draws them. Infrastructure: no new storage, endpoint, query or recovery path; the children and their holders are already loaded by FeatureWorkReader.ChildrenOf with UpperUnits included.",
 "F33": "Formal verification mapping: No model for the holder derivation: it is a pure function over one loaded snapshot with no shared mutable state, multi-step protocol, retry, crash window or concurrency. Quint, TLA+ and Agda are not applicable; its laws are checked by a seeded generated property on the pure core in the default suite (Broad law in S1) and finite examples. No liveness claim: nothing is awaited or retried by this change. Quint is installed; TLC is absent and not needed.",
@@ -1527,6 +1546,11 @@
 "then": "F12",
 "title": "F9",
 "when": "F11"
+},
+{
+"id": "P5",
+"kind": "Outcome",
+"text": "F297"
 }
 ],
 "scope_out": [
@@ -1556,6 +1580,13 @@
 "size": "S",
 "value": "F18"
 }
+},
+{
+"id": "S3",
+"observation": "F298",
+"promises": [
+"P5"
+]
 }
 ]
 },

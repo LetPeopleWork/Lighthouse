@@ -1709,6 +1709,54 @@ None.
 
 None.
 
+### S3
+
+#### Targets
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UpperItemsReadTheirUnitsBelowTest\.cs
+
+#### Verification
+
+```text
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~UpperItemsReadTheirUnitsBelowTest
+```
+
+#### Supports
+
+None.
+
+None.
+
+None.
+
+#### Public oracle
+
+```text
+List a level-3 unit's items through the feature list service as a reader who can open the level-2 unit; read the children of a level-3 item and of a level-2 item through the common children read; run an ADO incremental update where only an item's parent link changed
+```
+
+```text
+The level-3 item's row carries the level-2 unit that holds its child; the children read returns the level-2 items for the level-3 item and the work items for the level-2 item; the item is re-read and gets its parent
+```
+
+```text
+unitsBelow is empty for the level-3 row, the children read is empty for the level-3 item, or the item keeps no parent
+```
+
+##### Promises
+
+P5
+
+#### Prefactoring
+
+None.
+
+#### Records
+
+None.
+
 ## ADRs
 
 None.

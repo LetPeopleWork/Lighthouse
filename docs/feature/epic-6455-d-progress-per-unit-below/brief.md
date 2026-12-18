@@ -92,6 +92,18 @@ the tab, the search placeholder and the name column use that term, exactly as th
 
 None.
 
+### P5
+
+Outcome
+
+```text
+An upper item's Progress and details read the real units below and the item's own children on every level
+```
+
+#### Amendment
+
+None.
+
 ## Scope
 
 None.
@@ -170,5 +182,23 @@ The items tab speaks the unit's own word
 ```
 
 ##### Rework
+
+None.
+
+### S3
+
+```text
+An upper item's Progress names the units below that hold its items through the real list service, its details icon lists the item's own children through one read common to every level, and an ADO item whose parent link was added from the parent's side gets its parent on the next update
+```
+
+#### Promises
+
+P5
+
+#### Depends on
+
+None.
+
+#### Slice work
 
 None.
