@@ -769,10 +769,10 @@ export const MetricsWidgetNames = {
 	WithinSleOverTime: "Within SLE Over Time",
 	PbcOverTime: "PBC Over Time",
 	WorkDistributionByFeature: "Work Distribution by Feature",
-	FeatureSize: "Feature Size",
+	FeatureSize: "Features Size",
 	EstimationVsCycleTime: "Estimation vs. Cycle Time",
-	FeatureSizeProcessBehaviourChart: "Feature Size Process Behaviour Chart",
-	FeatureSizePercentiles: "Feature Size Percentiles",
+	FeatureSizeProcessBehaviourChart: "Features Size Process Behaviour Chart",
+	FeatureSizePercentiles: "Features Size Percentiles",
 };
 
 /**
@@ -947,7 +947,7 @@ export class MetricsPage {
 			["Work Item Age Percentiles", "workItemAgePercentiles"],
 			["Total Throughput", "totalThroughput"],
 			["Total Arrivals", "totalArrivals"],
-			["Feature Size Percentiles", "featureSizePercentiles"],
+			["Features Size Percentiles", "featureSizePercentiles"],
 		],
 		[MetricsCategories.FlowMetrics]: [
 			["Cycle Time Scatterplot", "cycleScatter"],
@@ -971,11 +971,11 @@ export class MetricsPage {
 			["Work In Progress Process Behaviour Chart", "wipPbc"],
 			["Total Work Item Age Process Behaviour Chart", "totalWorkItemAgePbc"],
 			["Cycle Time Process Behaviour Chart", "cycleTimePbc"],
-			["Feature Size Process Behaviour Chart", "featureSizePbc"],
+			["Features Size Process Behaviour Chart", "featureSizePbc"],
 		],
 		[MetricsCategories.PortfolioAndFeatures]: [
 			["Work Distribution by Feature", "workDistribution"],
-			["Feature Size", "featureSize"],
+			["Features Size", "featureSize"],
 			["Estimation vs. Cycle Time", "estimationVsCycleTime"],
 		],
 	};
@@ -991,7 +991,7 @@ export class MetricsPage {
 				);
 		}
 
-		// A Team has no Feature Size Process Behaviour Chart: that chart tracks whole Features, which only a Portfolio owns
+		// A Team has no Features Size Process Behaviour Chart: that chart tracks whole Features, which only a Portfolio owns
 		if (mode === "team") {
 			this.categoryWidgets[MetricsCategories.Predictability] =
 				this.categoryWidgets[MetricsCategories.Predictability].filter(

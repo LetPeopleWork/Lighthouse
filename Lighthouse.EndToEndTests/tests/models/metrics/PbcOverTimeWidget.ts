@@ -24,7 +24,7 @@ export const PBC_PORTFOLIO_METRIC_TYPES: readonly PbcMetricType[] =
 
 /**
  * The families a TEAM dashboard offers: a team has no feature sizes to chart,
- * so Feature Size is withheld there.
+ * so Features Size is withheld there.
  */
 export const PBC_TEAM_METRIC_TYPES: readonly PbcMetricType[] =
 	PBC_METRIC_TYPES.filter((type) => type !== "FeatureSize");
