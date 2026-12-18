@@ -576,7 +576,7 @@ None.
 
 #### Targets
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Contracts\/PortfolioFeaturesRefreshed\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Contracts\/UnitItemsRefreshed\.cs
 
 Extend
 
@@ -612,7 +612,7 @@ Extend
 
 None.
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/Policies\/PortfolioFeaturesRefreshedMetricsInvalidationHandler\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/Policies\/UnitItemsRefreshedMetricsInvalidationHandler\.cs
 
 Extend
 
@@ -718,6 +718,22 @@ Extend
 Feature.Size stays the Work Item count of an item right above the Teams; the doc says so and the metrics stop reading it for higher items
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioMetricsController\.cs
+
+Extend
+
+```text
+The size-chart route hands the ItemSizes answer to the scatter
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/FeatureDto\.cs
+
+Extend
+
+```text
+Its Size is set from ItemSizes on the size-chart route through the existing init setter
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UpperUnitMetricsOnAnyLevelTest\.cs
 
 #### Verification
@@ -783,6 +799,10 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 Size path: PortfolioMetricsService asks ItemSizes (FlowMetrics/Application, new, one type per file) for the sizes of a unit's items. Position: ItemSizes reads StructureRead once from IOrganisationStructureQuery and asks each item Feature.IsAboveTheItemsOfLeafUnits(StructureRead.IsRightAboveTheLeaf), the predicate UpperItemOutlooks already uses (LevelPosition itself has only IsRightAboveTheLeaf; no member is added and no level id is compared). An item whose children are Work Items keeps Feature.Size; an item above that gets UpperItemOutlook.ItemsBelow from IUpperItemOutlookReader.OutlookOfEach. Async read: the size-reading metrics (size percentiles, size scatter, baseline filter) pre-read the sizes with one await of ItemSizes before calling GetFromCacheIfExists, and the synchronous cache factory receives the already-read sizes; the cache key is unchanged because the sizes are a function of the unit's items and their children, which the existing invalidation on UnitItemsRefreshed already clears for the refreshed unit and, through the same event, for the units above it.
 ```
 
+```text
+the size scatter takes each item's size from ItemSizes, Feature.Size unchanged
+```
+
 ##### Constraints
 
 None.
@@ -829,9 +849,9 @@ Extend
 Snapshot level comes from the unit's UnitId instead of OwnerType
 ```
 
-PortfolioFeaturesRefreshed
+UnitItemsRefreshed
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Contracts\/PortfolioFeaturesRefreshed\.cs\:5
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Contracts\/UnitItemsRefreshed\.cs\:5
 
 Extend
 
@@ -879,9 +899,9 @@ Extend
 Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
 ```
 
-PortfolioFeaturesRefreshedMetricsInvalidationHandler
+UnitItemsRefreshedMetricsInvalidationHandler
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/Policies\/PortfolioFeaturesRefreshedMetricsInvalidationHandler\.cs\:8
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/Policies\/UnitItemsRefreshedMetricsInvalidationHandler\.cs\:8
 
 Extend
 
@@ -1069,11 +1089,31 @@ CreateNew
 New owner of the size path; see the CreateNew row against PortfolioMetricsService.cs:525
 ```
 
+GetAllFeaturesForSizeChart
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioMetricsController\.cs\:266
+
+Extend
+
+```text
+Existing size-chart route; it awaits ItemSizes for the chart's items and sets each FeatureDto's Size from the answer
+```
+
+FeatureDto
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/FeatureDto\.cs\:89
+
+Reuse
+
+```text
+Size already has an init setter; no new field
+```
+
 ##### Impact
 
 domain\-event
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Contracts\/PortfolioFeaturesRefreshed\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Contracts\/UnitItemsRefreshed\.cs\:5
 
 Migrated
 
@@ -1153,7 +1193,7 @@ Changed by this slice; its existing tests move with it
 
 source
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/Policies\/PortfolioFeaturesRefreshedMetricsInvalidationHandler\.cs\:8
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/Policies\/UnitItemsRefreshedMetricsInvalidationHandler\.cs\:8
 
 Changed
 
@@ -1319,6 +1359,26 @@ UnchangedCompatible
 
 ```text
 Value unchanged; only higher-level readers stop using it
+```
+
+http\-route
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioMetricsController\.cs\:266
+
+Changed
+
+```text
+The size scatter takes each item's size from ItemSizes; payload shape unchanged
+```
+
+http\-payload
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/FeatureDto\.cs\:89
+
+UnchangedCompatible
+
+```text
+Same field and type; only the value on the size-chart route of an upper unit above the Teams' level changes
 ```
 
 ##### Agreement

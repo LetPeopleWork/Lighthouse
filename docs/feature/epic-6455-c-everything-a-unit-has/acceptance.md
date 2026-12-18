@@ -168,6 +168,38 @@ The singular word for a count of 1 is not exercised.
 
 None.
 
+##### Covers
+
+P1
+
+```text
+The size note of a level-3 unit is shown in an organization whose level-3 units are Strategies and their items Initiatives, while the unit holds 140 items above a limit of 100.
+```
+
+```text
+The note reads 'This Strategy holds 140 Initiatives', and names no Portfolio and no Features.
+```
+
+```text
+The size note names the unit and its items in the words of the unit's own level.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/ProjectSettings\/UnitSizeNote\.levelWords\.test\.tsx
+
+names the unit and its items in the words of the unit\'s own level
+
+```text
+The could-not-load message keeps the level-2 word, since only the over-limit note is rendered.
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 None.

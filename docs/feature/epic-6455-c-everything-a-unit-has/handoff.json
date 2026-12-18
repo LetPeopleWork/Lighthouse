@@ -82,13 +82,27 @@
 "expected": "F231",
 "stimulus": "F230",
 "user_result": "F232"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F237",
+"test": "names the unit and its items in the words of the unit's own level",
+"test_path": "Lighthouse.Frontend/src/components/Common/ProjectSettings/UnitSizeNote.levelWords.test.tsx"
+},
+"expected": "F235",
+"stimulus": "F234",
+"user_result": "F236"
 }
 ]
 },
 "counters": {
 "C": 1,
 "D": 7,
-"F": 233,
+"F": 244,
 "K": 21,
 "L": 6,
 "N": 2,
@@ -416,13 +430,14 @@
 },
 "records": {
 "decisions": [
-"F209"
+"F209",
+"F240"
 ],
 "impact": [
 {
 "decision": "Migrated",
 "kind": "domain-event",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/PortfolioFeaturesRefreshed.cs:1",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/UnitItemsRefreshed.cs:5",
 "reason": "F102"
 },
 {
@@ -470,7 +485,7 @@
 {
 "decision": "Changed",
 "kind": "source",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PortfolioFeaturesRefreshedMetricsInvalidationHandler.cs:8",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitItemsRefreshedMetricsInvalidationHandler.cs:8",
 "reason": "F105"
 },
 {
@@ -568,6 +583,18 @@
 "kind": "source",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:77",
 "reason": "F195"
+},
+{
+"decision": "Changed",
+"kind": "http-route",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:266",
+"reason": "F243"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "http-payload",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs:89",
+"reason": "F244"
 }
 ],
 "laws": [
@@ -637,9 +664,9 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/PortfolioFeaturesRefreshed.cs:5",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/UnitItemsRefreshed.cs:5",
 "reason": "F101",
-"symbol": "PortfolioFeaturesRefreshed"
+"symbol": "UnitItemsRefreshed"
 },
 {
 "decision": "Extend",
@@ -667,9 +694,9 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PortfolioFeaturesRefreshedMetricsInvalidationHandler.cs:8",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitItemsRefreshedMetricsInvalidationHandler.cs:8",
 "reason": "F101",
-"symbol": "PortfolioFeaturesRefreshedMetricsInvalidationHandler"
+"symbol": "UnitItemsRefreshedMetricsInvalidationHandler"
 },
 {
 "decision": "Extend",
@@ -778,6 +805,18 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ItemSizes.cs:1",
 "reason": "F192",
 "symbol": "ItemSizes"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:266",
+"reason": "F241",
+"symbol": "GetAllFeaturesForSizeChart"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs:89",
+"reason": "F242",
+"symbol": "FeatureDto"
 }
 ]
 },
@@ -789,7 +828,7 @@
 "targets": [
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/PortfolioFeaturesRefreshed.cs"
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/UnitItemsRefreshed.cs"
 },
 {
 "change": "Extend",
@@ -813,7 +852,7 @@
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PortfolioFeaturesRefreshedMetricsInvalidationHandler.cs"
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitItemsRefreshedMetricsInvalidationHandler.cs"
 },
 {
 "change": "Extend",
@@ -880,6 +919,16 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs",
 "reason": "F184"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs",
+"reason": "F238"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs",
+"reason": "F239"
 }
 ],
 "verification": [
@@ -1773,6 +1822,17 @@
 "F231": "The Programs table reads '3 Changes', the Portfolios table '12 Features', the Teams table '5 Features'; the search box placeholder is 'Search'.",
 "F232": "Each Overview table counts its own level's items in its own words, the Teams in the level-2 word, and the search box says Search.",
 "F233": "The singular word for a count of 1 is not exercised.",
+"F234": "The size note of a level-3 unit is shown in an organization whose level-3 units are Strategies and their items Initiatives, while the unit holds 140 items above a limit of 100.",
+"F235": "The note reads 'This Strategy holds 140 Initiatives', and names no Portfolio and no Features.",
+"F236": "The size note names the unit and its items in the words of the unit's own level.",
+"F237": "The could-not-load message keeps the level-2 word, since only the over-limit note is rendered.",
+"F238": "The size-chart route hands the ItemSizes answer to the scatter",
+"F239": "Its Size is set from ItemSizes on the size-chart route through the existing init setter",
+"F240": "the size scatter takes each item's size from ItemSizes, Feature.Size unchanged",
+"F241": "Existing size-chart route; it awaits ItemSizes for the chart's items and sets each FeatureDto's Size from the answer",
+"F242": "Size already has an init setter; no new field",
+"F243": "The size scatter takes each item's size from ItemSizes; payload shape unchanged",
+"F244": "Same field and type; only the value on the size-chart route of an upper unit above the Teams' level changes",
 "F25": "DL40: the top-bar page named after the level-2 items becomes '{level-2 plural} Ranking', in the organization's words.",
 "F26": "DL41: on the Overview each upper level's table counts its own level's items in its own words; the Teams table keeps the level-2 item word.",
 "F27": "DL42: a unit's Access tab offers the roles 'Viewer' and 'Admin' on every level, the Teams level included, with no unit word in the role name.",
