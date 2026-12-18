@@ -231,3 +231,49 @@ concurrency 2, `inPlace` (git status clean after the run), run 2026-12-18 on the
 | **First run, S2 lines** | **95** | **69** | **12** | **53.98 %** |
 
 Below the gate; the kill round follows.
+
+### Kill round (frontend)
+Same config, `--force` (a plain re-run of all 176 mutants), with two `.test.ts` globs added to `vitest.stryker.S2.ts` for the new
+function tests. Run 2026-12-18 on the lane @ `a75d10229` plus the kill round, wall clock 6 m 15 s; git status clean after the run.
+The only production change: the scope-row rules in `ScopeRowList.tsx` are exported (`export` on the same lines, so the line ranges hold),
+so they are asserted as functions rather than through the dialog.
+
+| file | killed | survived | no coverage | score |
+| --- | --- | --- | --- | --- |
+| ScopedMembershipManager.tsx | 12 | 0 | 0 | 100 % |
+| UnitAccessTab.tsx | 5 | 0 | 0 | 100 % |
+| useScopedAccess.ts | 1 | 0 | 0 | 100 % |
+| useUnitLists.ts | 21 | 2 | 2 | 84 % |
+| RbacModels.ts | 12 | 0 | 0 | 100 % |
+| UpperUnitDetail.tsx | 8 | 0 | 0 | 100 % |
+| ApiKeysSettings.tsx | 21 | 5 | 0 | 80.8 % |
+| ScopeRowList.tsx | 74 | 2 | 1 | 96.1 % |
+| EveryoneSignedInSection.tsx | 2 | 0 | 0 | 100 % |
+| LeafUnitDetail.tsx | 8 | 0 | 0 | 100 % |
+| **Kill round, S2 lines** | **164** | **9** | **3** | **93.18 %** |
+
+### Tests added (frontend)
+- `ScopeRowList.rules.test.ts` (function, no render): scope-type value, offered access, access to wire role and back (TeamAdmin and
+  PortfolioAdmin from an older server read as write access), choosing System clears the level. Kills ScopeRowList 42–83.
+- `RbacModels.test.ts` (function): `asUnitRole` reads UnitAdmin, TeamAdmin and PortfolioAdmin as the unit's admin and Viewer as a viewer.
+  Kills RbacModels 58–59.
+- `ScopedMembershipManager.test.tsx`, one new test, one render: with `UNIT_ROLES` the buttons read Admin, Viewer; a PortfolioAdmin member
+  shows "Admin" and the Admin button held; a member without a role shows "No access" and nothing held. Kills ScopedMembershipManager
+  33–39 and 131, and RbacModels 49 (the `UnitAdmin` role word).
+- `useUnitLists.ofLevels.test.tsx` (hook): units keyed by level as id and name; another set of levels gets its own answer; nothing asked
+  while the levels are unknown or the caller passes `enabled: false`. Kills useUnitLists 83 (the key) and 85 (`enabled`).
+- `CreateApiKeyDialogScopeOptions.test.tsx` (one dialog render each): units not asked before the scope section opens (171); a loading look
+  while the levels are on their way, then every level (177); only System when the units cannot be loaded (181, 185).
+- `F_FE_2_ApiKeyListScopesColumn.test.tsx`, existing WS test: a UnitAdmin scope added to the same render shows "Admin · Platform"; the two
+  unanchored regex matchers became exact chip texts. Kills ApiKeysSettings 88.
+
+### Accepted survivors (frontend, S2 lines)
+- useUnitLists 73, 76 (no coverage) and 83 `["Stryker was here"]`: the `levels ?? []` fallback runs only while the levels are unknown, and
+  then the read is disabled, so the ask never runs and the key is never used. 83 `""` for `"of-levels"`: the key stays distinct from every
+  single-level key (those end in a number), so nothing collides. Equivalent.
+- ScopeRowList 139 (three): `targets` of a row without a level; `unitsOfLevel.get(undefined) ?? []` is also empty, and a row without a
+  level has its unit select disabled, so a placeholder entry cannot be seen or chosen. Equivalent.
+- ApiKeysSettings 75: a System row sent with `level: undefined` serialises to the same JSON as one without the key. Equivalent.
+- ApiKeysSettings 155 and 237: the picker's levels are shown only once `scopeDataLoaded`, and the effect sets them before that flag every
+  time the section opens, so the initial and reset values are never on screen. 186 and 238: dropping `setUnitsOfLevel(new Map())` leaves the
+  value as an empty map or the previous dialog's map, which the next open replaces before it is shown. Equivalent.
