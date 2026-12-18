@@ -1381,6 +1381,11 @@ on main, CI green, their Stories Closed. Feature C has not started.
 - DL55 (maintainer, 2026-12-18, extends DL43): the whole view-everything switch uses the same words, no level names:
   label "Everyone signed in can view everything", "On: everyone signed in can view everything.", dialog "Let everyone
   signed in view everything?".
+- DL56 (maintainer, 2026-12-18, part of S2, extends DL54 to roles): a role's and an API key's scope is a unit (level,
+  number), not `PermissionScopeType.Team/Portfolio`; a unit admin is `UnitAdmin`, not `TeamAdmin/PortfolioAdmin`. Same
+  shape as DL54: expand-only storage (the scope gains its level, filled from the stored kind; old values kept readable
+  until a contract step), old wire fields kept deprecated so the CLI, MCP and older clients keep working, no level-number
+  branch (DL13). "It is about roles, so it belongs in this Story."
 
 **Next session, in this order:**
 
