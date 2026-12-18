@@ -1709,12 +1709,12 @@ Extend
 Report owner becomes a unit (level, number), or the API-key picker lists units under their level
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/TeamReportMetricSeries\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/LeafUnitReportMetricSeries\.cs
 
 Extend
 
 ```text
-Report owner becomes a unit (level, number), or the API-key picker lists units under their level
+The Teams' report series, renamed from TeamReportMetricSeries; asks the owner unit whether it is upper
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/UpperUnitReportMetricSeries\.cs
@@ -1797,6 +1797,166 @@ Create
 One admin unit on the wire: level number and unit number
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/PermissionScope\.cs
+
+Create
+
+```text
+DL56: No type owns a permission scope as a unit: PermissionScopeType names a kind whose two unit values stand for levels 1 and 2 only; StoredUnitKind translates kinds but owns no scope choice
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/StoredRole\.cs
+
+Create
+
+```text
+DL56: No owner maps a stored TeamAdmin or PortfolioAdmin to UnitAdmin; EffectiveAccess and RoleInScope each decide the admin role by kind today, which DL56 replaces with one reader and writer
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/PermissionRule\.cs
+
+Extend
+
+```text
+DL56: The rule every access decision reads; it carries a PermissionScope instead of kind and number
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/UserPermission\.cs
+
+Extend
+
+```text
+DL56: The stored member role; its LevelId column already exists and becomes written from the unit
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/ApiKeyPermission\.cs
+
+Extend
+
+```text
+DL56: The stored key scope; its LevelId column exists and becomes written from the unit
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/RbacGroupMapping\.cs
+
+Extend
+
+```text
+DL56: The stored group rule; its LevelId column exists and becomes written from the unit
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/AppliesTo\.cs
+
+Extend
+
+```text
+DL56: Owns what a rule for all units reaches; TryFrom reads the rule's PermissionScope
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/RbacGroupMappingSummary\.cs
+
+Extend
+
+```text
+DL56: The group-rule answer; gains Level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/RbacGroupMappingRequest\.cs
+
+Extend
+
+```text
+DL56: The group-rule create body; gains Level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Auth\/ApiKeyScopeDto\.cs
+
+Extend
+
+```text
+DL56: The key scope in and out of the wire; gains Level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Domain\/UserWithPermissions\.cs
+
+Extend
+
+```text
+DL56: Owns a member's rows on a unit; finds them by the unit's level and number
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Domain\/ApiKeyWithPermissions\.cs
+
+Extend
+
+```text
+DL56: Owns a key's rows; builds them from PermissionScope
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/ApiKeyService\.cs
+
+Extend
+
+```text
+DL56: The API-key service port the oracle drives; resolves a scope with or without level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Adapters\/Persistence\/ApiKeyPermissionStore\.cs
+
+Extend
+
+```text
+DL56: Reads key rows into PermissionRule
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/UnitDeletedMembershipCleanupHandler\.cs
+
+Extend
+
+```text
+DL56: Removes a deleted unit's rows; now by UnitId
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Contracts\/IRbacAdministrationService\.cs
+
+Extend
+
+```text
+DL56: The access port; creator grant and unit removal take a UnitId
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/AuthorizationController\.cs
+
+Extend
+
+```text
+DL56: Member and group-rule routes; accept the old roles and kinds and resolve the upper unit's level from its number
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/ApiKeyController\.cs
+
+Extend
+
+```text
+DL56: The key routes; pass the scope with its level
+```
+
+Lighthouse\.Frontend\/src\/services\/Api\/RbacService\.ts
+
+Extend
+
+```text
+DL56: Sends member roles and group rules; sends level and UnitAdmin
+```
+
+Lighthouse\.Frontend\/src\/services\/Api\/ApiKeyService\.ts
+
+Extend
+
+```text
+DL56: Sends key scopes; sends level
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/RolesAndReportsOnAnyLevelTest\.cs
 
 #### Verification
@@ -1835,15 +1995,15 @@ None.
 #### Public oracle
 
 ```text
-On the in-process ServicePortHarness, a three-level organization (Teams, level 2, level 3): create a report on a level-3 unit through the report commands port and read it back through the report queries; grant Admin on one level-3 unit and one level-2 unit and ask IRbacAdministrationService for access on every unit and for the my-summary; upgrade a SQLite database holding one Team report and one Portfolio report from the migration before the owner columns, following RowsSayTheLevelOfTheirUnitTest. Screens (Vitest): the Teams' and an upper unit's Access tab role pickers, Settings Access switch, the API-key scope picker.
+On the in-process ServicePortHarness, a three-level organization (Teams, level 2, level 3): create a report on a level-3 unit through the report commands port and read it back through the report queries; grant Admin on one level-3 unit and one level-2 unit and ask IRbacAdministrationService for access on every unit and for the my-summary; grant UnitAdmin on a level-3 unit through the member port, once as UnitAdmin and once as an old client's PortfolioAdmin, and read the stored row and the member list; create an API key scoped to (level 3, unit n) through the API-key service port and ask its access; upgrade a SQLite database holding one Team report, one Portfolio report, a PortfolioAdmin row on a level-2 unit and a Viewer row on a level-3 unit from the migrations before the owner columns and before NameRoleScopesByUnit, following RowsSayTheLevelOfTheirUnitTest. Screens (Vitest): the Teams' and an upper unit's Access tab role pickers, Settings Access switch, the API-key scope picker.
 ```
 
 ```text
-The report saves and reads back with OwnerLevel 3 and its unit number, and its deprecated OwnerKind reads Portfolio; after the upgrade the Team report reads owner (leaf level, its TeamId) and the Portfolio report (level 2, its PortfolioId); a role on one unit grants nothing on any unit below or above; the summary's AdminUnits lists (3, n) and (2, m), while the deprecated AdminPortfolioIds still lists n and m; the OpenAPI document marks adminTeamIds, adminPortfolioIds and ownerKind deprecated; both Access tabs offer exactly 'Admin' and 'Viewer'; the switch reads 'Everyone signed in can view everything'; the API-key scope picker lists the level-3 unit under the level-3 unit word.
+The report saves and reads back with OwnerLevel 3 and its unit number, and its deprecated OwnerKind reads Portfolio; after the upgrade the Team report reads owner (leaf level, its TeamId) and the Portfolio report (level 2, its PortfolioId), the PortfolioAdmin row reads as UnitAdmin of (2, m) so the person can write it and AdminUnits lists it, and the level-3 Viewer row is stored with LevelId 3; a role on one unit grants nothing on any unit below or above; a UnitAdmin granted on level-3 unit n is stored with LevelId 3 and reads UnitAdmin in the member list, and the old PortfolioAdmin request gives the same row; the API key scoped to (3, n) can write (3, n) and nothing on (2, m) or a Team; the summary's AdminUnits lists (3, n) and (2, m), while the deprecated AdminPortfolioIds still lists n and m; the OpenAPI document marks adminTeamIds, adminPortfolioIds and ownerKind deprecated and lists level on the group-rule and key-scope schemas; both Access tabs offer exactly 'Admin' and 'Viewer' and send UnitAdmin with the tab's level; the switch reads 'Everyone signed in can view everything'; the API-key scope picker lists the level-3 unit under the level-3 unit word and sends level 3.
 ```
 
 ```text
-Today the level-3 report save fails on the check that PortfolioLevelId is 2, ReportOwnerKindOf throws on a level-3 unit, the summary has no AdminUnits, the role picker reads 'Team Admin' or 'Portfolio Admin', the switch reads 'view all Teams and Portfolios', and the scope picker offers only System, Team and Portfolio.
+Today the level-3 report save fails on the check that PortfolioLevelId is 2, ReportOwnerKindOf throws on a level-3 unit, the summary has no AdminUnits, a role on a level-3 unit is stored with LevelId 2 and the member list answers PortfolioAdmin, ApiKeyScopeDto has no level, the role picker reads 'Team Admin' or 'Portfolio Admin', the switch reads 'view all Teams and Portfolios', and the scope picker offers only System, Team and Portfolio.
 ```
 
 ##### Promises
@@ -1853,7 +2013,7 @@ P2
 #### Prefactoring
 
 ```text
-Own refactor commit before behavior: rename ReportOwnerKind.Portfolio and Report.For's Portfolio branch to the upper-unit owner, and the frontend ScopedRbacRole values TeamAdmin and PortfolioAdmin keep their stored wire values but their labels move to one Admin label; per touched file: each holds one type (not-applicable for split). Follow-up made easier: the remapped report owner.
+Own refactor commits before behavior: rename ReportOwnerKind.Portfolio and Report.For's Portfolio branch to the upper-unit owner; rename GrantCreatorTeamAdminAsync and GrantCreatorPortfolioAdminAsync (and their Ensure twins) to one creator-grant pair per unit kind named after leaf and upper units, behavior unchanged, ahead of their merge into GrantCreatorUnitAdminAsync; the frontend role labels move to one Admin label. Per touched file: each holds one type (not-applicable for split); PermissionScope and StoredRole are new files, one type each. Follow-up made easier: the remapped report owner and the unit-scoped role rows.
 ```
 
 ```text
@@ -1893,15 +2053,47 @@ OpenAPI deprecation: the committed document Lighthouse.Backend/openapi/v1.json i
 ```
 
 ```text
-Role words, Teams included: the role picker of ScopedMembershipManager and ScopedGroupMappingManager labels TeamAdmin and PortfolioAdmin both 'Admin' and Viewer 'Viewer' (one label table in RbacModels.ts getRoleLabel; the stored wire values TeamAdmin and PortfolioAdmin stay). The Teams' Access tab is pinned by TeamDetailAccessTab.test.tsx (its expected list ['Team Admin', 'Viewer'] becomes ['Admin', 'Viewer']); the upper unit's by PortfolioDetailAccessTab.test.tsx.
+Role words, Teams included: the role pickers of ScopedMembershipManager and ScopedGroupMappingManager offer 'Admin' and 'Viewer' on every level; the Admin choice sends UnitAdmin (DL56), and getRoleLabel in RbacModels.ts labels UnitAdmin 'Admin', Viewer 'Viewer', and still labels a legacy TeamAdmin or PortfolioAdmin answer 'Admin'. The Teams' Access tab is pinned by TeamDetailAccessTab.test.tsx (expected ['Admin', 'Viewer']); the upper unit's by PortfolioDetailAccessTab.test.tsx.
 ```
 
 ```text
-Pickers under their level: the only unit picker is the API-key scope picker (ScopeRowList in ApiKeysSettings). Its 'Scope type' select lists System, then one option per level, in level order, named by the level's unit word from useLevels (leaf level first); the target select lists that level's units from useUnitsOfLevelQuery. The chosen level maps to the existing wire scopeType by leaf or upper (Team for the leaf level, Portfolio for any upper level) with the unit number; the key scope wire is unchanged, since upper unit numbers are unique. The scopes column names a unit by its own level's word. Group rules have no unit picker: ScopedGroupMappingManager adds a rule for the Access tab's own unit, so the rule carries that unit's level; only its role words change. Pinned by F_FE_1_CreateApiKeyDialogScope.test.tsx (a level-3 unit listed under the level-3 word) and ScopedGroupMappingManager.test.tsx (roles Admin and Viewer).
+Pickers under their level: the only unit picker is the API-key scope picker (ScopeRowList in ApiKeysSettings). Its 'Scope type' select lists System, then one option per level, in level order, named by the level's unit word from useLevels (leaf level first); the target select lists that level's units from useUnitsOfLevelQuery. A unit scope is sent as level plus scopeId (DL56), with the deprecated scopeType filled by leaf or upper (Team for the leaf level, Portfolio for any upper level) for older servers, and its write access sends UnitAdmin. The scopes column names a unit by its own level's word, read from the answer's level. Group rules have no unit picker: ScopedGroupMappingManager adds a rule for the Access tab's own unit and sends that unit's level. Pinned by F_FE_1_CreateApiKeyDialogScope.test.tsx (a level-3 unit listed under the level-3 word and sent with level 3) and ScopedGroupMappingManager.test.tsx (roles Admin and Viewer, the rule sent with the tab's level).
 ```
 
 ```text
 Kept behaviors, GREEN today and listed as regression supports, not RED: a role on one unit grants nothing on another unit (EffectiveAccessTest, RoleInScopeTest, law L3); upper units share one number counter, so a number names one upper unit on any level (RowsSayTheLevelOfTheirUnitTest). The oracle may restate them on a level-3 unit only as part of its RED scenario chain, not as separate rows.
+```
+
+```text
+DL56, domain scope: a new closed choice PermissionScope in Models/Authorization (one file, its variants inside): TheOrganisation, AllUnits, OnUnit(UnitId) and Unreadable. PermissionRule becomes record PermissionRule(PermissionScope Scope, UserRole Role); HasSameScopeAs compares Scope. PermissionScope.FromStored(PermissionScopeType kind, int? levelId, int? scopeId) is the one reader of a stored row: System with no number is TheOrganisation; AllUnits with no number is AllUnits; Team or Portfolio with a number and a level is OnUnit(new UnitId(LevelId.FromNumber(levelId), scopeId)); anything else (System with a number, a unit kind without number or level) is Unreadable and grants nothing, so RoleInScope.TryForApiKeyEntry still refuses a numbered System entry. ToStored(PermissionScope) gives back (kind, level, number), the kind by leaf or upper through StoredUnitKind.PermissionScopeTypeOf (Team for the leaf unit, Portfolio for every upper unit, as OwnerTypeOf does), so no code compares a level number (DL13). PermissionScopeType stays only as the stored and wire kind.
+```
+
+```text
+DL56, unit admin: on a unit the admin role is UserRole.UnitAdmin on every level. StoredRole.Read(UserRole stored, PermissionScope scope), beside PermissionScope, maps a stored TeamAdmin or PortfolioAdmin on an OnUnit scope to UnitAdmin, so every row stored before reads as UnitAdmin of its unit (a PortfolioAdmin row on level-2 unit m reads UnitAdmin on (2, m)); a TeamAdmin or PortfolioAdmin on any other scope stays itself and grants nothing, as today. StoredRole.Write(UserRole, PermissionScope) writes UnitAdmin on a unit as TeamAdmin for the leaf unit and PortfolioAdmin for an upper unit, so the release before reads new rows unchanged on rollback (expand-only, as DL54 kept writing the old owner column). RoleInScope.OnUnit admits Viewer and UnitAdmin; EffectiveAccess.AdminRoleOn answers UnitAdmin on every unit, Priority ranks UnitAdmin with the admin roles, Reach.GivesOn returns the rule's role unchanged, and TeamAdmin and PortfolioAdmin no longer appear in the domain. RequiredToGive keeps its leaf/upper requirement split (TeamRead/TeamWrite on the leaf unit, PortfolioRead/PortfolioWrite above) by UnitId.Role, which is not a level number.
+```
+
+```text
+DL56, storage (expand-only, generated with Lighthouse.Backend/Create-Migration.ps1 for SQLite and Postgres, name NameRoleScopesByUnit): UserPermissions, ApiKeyPermissions and RbacGroupMappings already hold LevelId (int?), today derived in the ScopeType setter from the kind, so a role on a level-3 unit is stored with level 2. The entities drop that derivation: their scope is written only through one method PlaceOn(PermissionScope) per entity that sets ScopeType, LevelId and ScopeId together from PermissionScope.ToStored (LevelId private set, ScopeType and ScopeId lose their public setters where no reader needs them, so no writer can set a kind without its level). No column is added or dropped and the unique indexes (UserProfileId, Role, ScopeType, ScopeId) and (GroupValue, Role, ScopeType, ScopeId) stay valid, since upper units share one number counter. The migration is data only: for each of the three tables, a Team row takes the LevelId of the unit with Kind 'Team' and its number, a Portfolio row the LevelId of the unit whose Kind is not 'Team' with its number, via a correlated UPDATE on Units; a row whose unit no longer exists keeps its LevelId. No level literal. The Down step is empty (it only corrects a derived value the release before overwrites anyway). The model snapshots change only if the generator records the setter change; the crafter keeps whatever the script produces.
+```
+
+```text
+DL56, readers: RbacAdministrationService, UserWithPermissions, UnitDeletedMembershipCleanupHandler and the API-key paths build PermissionRule through PermissionScope.FromStored and StoredRole.Read, and query rows of one unit by (LevelId, ScopeId) with ScopeType in (Team, Portfolio), not by ScopeType alone. The per-unit member and group-rule lists (today filtered by ScopeType Team or Portfolio and the number) filter by the unit's level and number. RemoveUnitAssignmentsAsync and the deletion handler take a UnitId. GrantCreatorTeamAdminAsync and GrantCreatorPortfolioAdminAsync become one GrantCreatorUnitAdminAsync(UnitId) (and one Ensure), renamed per DL14 in the refactor commit, which grants UnitAdmin on that unit.
+```
+
+```text
+DL56, wire per endpoint (old fields kept, deprecated, so the CLI, MCP and older clients keep working): (1) teams/{id}/members and portfolios/{id}/members PUT accept role Viewer, UnitAdmin, and the old TeamAdmin or PortfolioAdmin, which mean UnitAdmin; the portfolios route resolves the upper unit's level from its number, as the legacy report routes do; GET answers an admin as UnitAdmin (UnitAdmin is already a wire value, sent today for rules on all units). (2) group-mappings POST and PUT bodies and RbacGroupMappingSummary gain Level (int?); with Level and ScopeId the scope is that unit; without Level an old client's Team means the leaf unit and Portfolio the upper unit with that number, its level read from the units; answers fill Level for unit rules and keep ScopeType, filled by leaf or upper. (3) POST apikeys: ApiKeyScopeDto gains Level (int?), same rule as (2); the key list answer's scopes gain level. (4) my-summary is unchanged by DL56 (AdminUnits already names (level, number)). The member PUT, group-rule and key-scope ScopeType Team/Portfolio and the roles TeamAdmin/PortfolioAdmin are marked deprecated in their OpenAPI descriptions ([Obsolete] is not applicable to enum values that are still read); the committed v1.json is regenerated with LIGHTHOUSE_WRITE_OPENAPI=1 and pinned by OpenApiExactDocumentTest (level present on the group-rule and key-scope schemas).
+```
+
+```text
+DL56, AdministeredUnits: the crafter's kept rule 'a held unit with no stored row is listed on its stored kind's level' is dropped. A role row now names its unit's own level, so the held unit is a UnitId and HeldUnit goes; AdministeredUnits returns only stored units the person can write. A row whose unit is gone names a unit nobody can open, and DL23 says a page never names such a unit.
+```
+
+```text
+DL56, frontend: RbacModels ScopedRbacRole becomes 'Viewer' | 'UnitAdmin' for what the screens send; reads still accept 'TeamAdmin' and 'PortfolioAdmin' and treat them as UnitAdmin. GroupMappingSummary and its create/update request types and the API-key scope type gain level: number | null. useRbac is unchanged by DL56 (isUnitAdmin(level, number) already reads adminUnits). ScopedMembershipManager and ScopedGroupMappingManager send UnitAdmin and the tab unit's level; ScopeRowList sends level with scopeId.
+```
+
+```text
+DL56, oracle rows (in RolesAndReportsOnAnyLevelTest, driving IRbacAdministrationService and the API-key service port on the in-process ServicePortHarness, plus one SQLite upgrade row): (a) a PortfolioAdmin row on a level-2 unit m and a Portfolio Viewer row on a level-3 unit n, stored by the migration before NameRoleScopesByUnit, after the upgrade: the person can write (2, m) and AdminUnits lists (2, m); the level-3 row's LevelId reads 3; the member list of m answers UnitAdmin. (b) an API key created with scope (level 3, n, UnitAdmin) can write (3, n) and nothing on (2, m) or a Team; its stored row has LevelId 3. (c) UnitAdmin granted on level-3 unit n through the member port is stored with LevelId 3 and role PortfolioAdmin, reads as UnitAdmin, and an old client's PortfolioAdmin on the same unit gives the same result. Falsifier today: the row is stored with LevelId 2, ApiKeyScopeDto has no Level, and the member list answers PortfolioAdmin.
 ```
 
 ##### Constraints
@@ -2230,14 +2422,14 @@ Extend
 Builds the deprecated kind-keyed metric lists from LevelRole
 ```
 
-TeamReportMetricSeries
+LeafUnitReportMetricSeries
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/TeamReportMetricSeries\.cs\:45
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/LeafUnitReportMetricSeries\.cs\:12
 
 Extend
 
 ```text
-Asks owner.Unit.IsUpper; renamed to the leaf unit under DL14
+The Teams' report series, renamed from TeamReportMetricSeries in the refactor commit; asks the owner unit whether it is upper instead of the kind
 ```
 
 UpperUnitReportMetricSeries
@@ -2338,6 +2530,206 @@ CreateNew
 
 ```text
 No model type writes a unit as flat level and number
+```
+
+PermissionScope
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/PermissionScope\.cs\:1
+
+CreateNew
+
+```text
+No type owns a permission scope as a unit: PermissionScopeType names a kind whose two unit values stand for levels 1 and 2 only; StoredUnitKind translates kinds but owns no scope choice
+```
+
+StoredRole
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/StoredRole\.cs\:1
+
+CreateNew
+
+```text
+No owner maps a stored TeamAdmin or PortfolioAdmin to UnitAdmin; EffectiveAccess and RoleInScope each decide the admin role by kind today, which DL56 replaces with one reader and writer
+```
+
+PermissionRule
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/PermissionRule\.cs\:1
+
+Extend
+
+```text
+The rule every access decision reads; it carries a PermissionScope instead of kind and number
+```
+
+UserPermission
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/UserPermission\.cs\:1
+
+Extend
+
+```text
+The stored member role; its LevelId column already exists and becomes written from the unit
+```
+
+ApiKeyPermission
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/ApiKeyPermission\.cs\:1
+
+Extend
+
+```text
+The stored key scope; its LevelId column exists and becomes written from the unit
+```
+
+RbacGroupMapping
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/RbacGroupMapping\.cs\:1
+
+Extend
+
+```text
+The stored group rule; its LevelId column exists and becomes written from the unit
+```
+
+AppliesTo
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/AppliesTo\.cs\:1
+
+Extend
+
+```text
+Owns what a rule for all units reaches; TryFrom reads the rule's PermissionScope
+```
+
+RbacGroupMappingSummary
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/RbacGroupMappingSummary\.cs\:1
+
+Extend
+
+```text
+The group-rule answer; gains Level
+```
+
+RbacGroupMappingRequest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/RbacGroupMappingRequest\.cs\:1
+
+Extend
+
+```text
+The group-rule create body; gains Level
+```
+
+ApiKeyScopeDto
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Auth\/ApiKeyScopeDto\.cs\:1
+
+Extend
+
+```text
+The key scope in and out of the wire; gains Level
+```
+
+UserWithPermissions
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Domain\/UserWithPermissions\.cs\:1
+
+Extend
+
+```text
+Owns a member's rows on a unit; finds them by the unit's level and number
+```
+
+ApiKeyWithPermissions
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Domain\/ApiKeyWithPermissions\.cs\:1
+
+Extend
+
+```text
+Owns a key's rows; builds them from PermissionScope
+```
+
+ApiKeyService
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/ApiKeyService\.cs\:1
+
+Extend
+
+```text
+The API-key service port the oracle drives; resolves a scope with or without level
+```
+
+ApiKeyPermissionStore
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Adapters\/Persistence\/ApiKeyPermissionStore\.cs\:1
+
+Extend
+
+```text
+Reads key rows into PermissionRule
+```
+
+UnitDeletedMembershipCleanupHandler
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/UnitDeletedMembershipCleanupHandler\.cs\:1
+
+Extend
+
+```text
+Removes a deleted unit's rows; now by UnitId
+```
+
+IRbacAdministrationService
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Contracts\/IRbacAdministrationService\.cs\:1
+
+Extend
+
+```text
+The access port; creator grant and unit removal take a UnitId
+```
+
+AuthorizationController
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/AuthorizationController\.cs\:1
+
+Extend
+
+```text
+Member and group-rule routes; accept the old roles and kinds and resolve the upper unit's level from its number
+```
+
+ApiKeyController
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/ApiKeyController\.cs\:1
+
+Extend
+
+```text
+The key routes; pass the scope with its level
+```
+
+RbacService
+
+Lighthouse\.Frontend\/src\/services\/Api\/RbacService\.ts\:1
+
+Extend
+
+```text
+Sends member roles and group rules; sends level and UnitAdmin
+```
+
+ApiKeyService
+
+Lighthouse\.Frontend\/src\/services\/Api\/ApiKeyService\.ts\:14
+
+Extend
+
+```text
+Sends key scopes; sends level
 ```
 
 ##### Impact
@@ -2732,6 +3124,216 @@ Changed
 New wire record of the summary list
 ```
 
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/PermissionScope\.cs\:1
+
+Changed
+
+```text
+New closed choice read from and written to stored rows
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/StoredRole\.cs\:1
+
+Changed
+
+```text
+One reader and writer of the stored role on a scope
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/PermissionRule\.cs\:1
+
+Changed
+
+```text
+Record shape changes; every constructor call site moves to PermissionScope
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/UserPermission\.cs\:1
+
+Changed
+
+```text
+Scope written only through PlaceOn
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/ApiKeyPermission\.cs\:1
+
+Changed
+
+```text
+Scope written only through PlaceOn
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/RbacGroupMapping\.cs\:1
+
+Changed
+
+```text
+Scope written only through PlaceOn
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/AppliesTo\.cs\:1
+
+Changed
+
+```text
+Reads AllUnits from the new scope
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/RbacGroupMappingSummary\.cs\:1
+
+Changed
+
+```text
+Wire answer gains level; ScopeType stays
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/RbacGroupMappingRequest\.cs\:1
+
+Changed
+
+```text
+Optional level; an old body is still accepted
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Auth\/ApiKeyScopeDto\.cs\:1
+
+Changed
+
+```text
+Optional level; an old body is still accepted
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Domain\/UserWithPermissions\.cs\:1
+
+Changed
+
+```text
+Reads and writes through PermissionScope
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Domain\/ApiKeyWithPermissions\.cs\:1
+
+Changed
+
+```text
+Reads and writes through PermissionScope
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/ApiKeyService\.cs\:1
+
+Changed
+
+```text
+Resolves a level-less old scope from the units
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Adapters\/Persistence\/ApiKeyPermissionStore\.cs\:1
+
+Changed
+
+```text
+Builds rules through PermissionScope.FromStored
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/UnitDeletedMembershipCleanupHandler\.cs\:1
+
+Changed
+
+```text
+Passes the unit, not a kind
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Contracts\/IRbacAdministrationService\.cs\:1
+
+Changed
+
+```text
+Two creator grants become one
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/AuthorizationController\.cs\:1
+
+Changed
+
+```text
+The wire accepts old and new values
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/ApiKeyController\.cs\:1
+
+Changed
+
+```text
+Passes level through
+```
+
+source
+
+Lighthouse\.Frontend\/src\/services\/Api\/RbacService\.ts\:1
+
+Changed
+
+```text
+Request body gains level
+```
+
+source
+
+Lighthouse\.Frontend\/src\/services\/Api\/ApiKeyService\.ts\:1
+
+Changed
+
+```text
+Request body gains level
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/LeafUnitReportMetricSeries\.cs\:12
+
+Changed
+
+```text
+Renamed from TeamReportMetricSeries; reads the owner unit's role
+```
+
 ##### Agreement
 
 my\-summary payload \(UserAuthorizationSummary\)
@@ -2818,6 +3420,126 @@ Migrated
 Sends ownerLevel with the owner number
 ```
 
+member role wire \(teams and portfolios members\)
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/AuthorizationController\.cs\:180
+
+Producer
+
+Migrated
+
+```text
+Answers an admin on a unit as UnitAdmin; accepts UnitAdmin and the old TeamAdmin or PortfolioAdmin on input
+```
+
+member role wire \(teams and portfolios members\)
+
+Lighthouse\.Frontend\/src\/services\/Api\/RbacService\.ts\:1
+
+Consumer
+
+Migrated
+
+```text
+Sends UnitAdmin; reads UnitAdmin and still accepts the old values
+```
+
+member role wire \(teams and portfolios members\)
+
+Lighthouse\.Frontend\/src\/models\/Authorization\/RbacModels\.ts\:45
+
+Consumer
+
+Migrated
+
+```text
+ScopedRbacRole sends Viewer or UnitAdmin; labels the old values Admin
+```
+
+group rule wire \(scope with level\)
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/RbacGroupMappingSummary\.cs\:11
+
+Producer
+
+Migrated
+
+```text
+Adds Level for unit rules; ScopeType stays, filled by leaf or upper
+```
+
+group rule wire \(scope with level\)
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/RbacGroupMappingRequest\.cs\:3
+
+Consumer
+
+Migrated
+
+```text
+Optional Level; without it Team means the leaf unit and Portfolio the upper unit with that number, so an older client keeps working
+```
+
+group rule wire \(scope with level\)
+
+Lighthouse\.Frontend\/src\/services\/Api\/RbacService\.ts\:1
+
+Producer
+
+Migrated
+
+```text
+Sends the tab unit's level with the rule
+```
+
+API\-key scope wire
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Auth\/ApiKeyScopeDto\.cs\:12
+
+Producer
+
+Migrated
+
+```text
+Adds Level in and out; ScopeType Team or Portfolio stays accepted without level
+```
+
+API\-key scope wire
+
+Lighthouse\.Frontend\/src\/services\/Api\/ApiKeyService\.ts\:1
+
+Consumer
+
+Migrated
+
+```text
+Sends level with the unit number and reads level in the key list
+```
+
+stored permission rows \(UserPermissions\, ApiKeyPermissions\, RbacGroupMappings\)
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/UserPermission\.cs\:3
+
+Producer
+
+Migrated
+
+```text
+Writes the unit's own level; kind and role keep their old values by leaf or upper, so the release before reads every new row on rollback
+```
+
+stored permission rows \(UserPermissions\, ApiKeyPermissions\, RbacGroupMappings\)
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/PermissionScope\.cs\:1
+
+Consumer
+
+Migrated
+
+```text
+Reads kind, level and number into one scope; old rows get their level from the data migration
+```
+
 ##### Not applicable
 
 None.
@@ -2890,6 +3612,102 @@ A role on a unit reaches the units one level below (model mutant 2)
 
 docs\/feature\/epic\-6455\-c\-everything\-a\-unit\-has\/models\/runs\/quint\_run\.txt
 
+###### L7
+
+```text
+A permission scope survives storage: PermissionScope.FromStored applied to ToStored of any scope (the organisation, all units, or any unit on any level) gives the same scope back, and a stored row on a unit names that unit's own level.
+```
+
+RoundTrip
+
+Domain
+
+PermissionScope
+
+###### Treatment
+
+Finite
+
+###### Cases
+
+```text
+TheOrganisation round-trips to System with no level or number
+```
+
+```text
+AllUnits round-trips to AllUnits with no level or number
+```
+
+```text
+OnUnit of a leaf unit round-trips with kind Team and the leaf level
+```
+
+```text
+OnUnit of a level-2 unit round-trips with kind Portfolio and level 2
+```
+
+```text
+OnUnit of a level-3 unit round-trips with kind Portfolio and level 3, not 2
+```
+
+```text
+A stored System row with a number reads as Unreadable and grants nothing
+```
+
+```text
+The scope has four variants and the unit's level only enters through UnitId, whose own constructor is pinned elsewhere; one case per variant and the level-3 case that falsifies today's derivation suffice.
+```
+
+###### Evidence
+
+None.
+
+###### L8
+
+```text
+A unit admin is one role on every level: StoredRole.Read of StoredRole.Write of UnitAdmin or Viewer on any unit gives the same role, and a stored TeamAdmin on a leaf unit or PortfolioAdmin on an upper unit reads as UnitAdmin; on the organisation or all units an old admin role reads as itself and grants nothing.
+```
+
+RoundTrip
+
+Domain
+
+StoredRole
+
+###### Treatment
+
+Finite
+
+###### Cases
+
+```text
+UnitAdmin on a leaf unit writes TeamAdmin and reads UnitAdmin
+```
+
+```text
+UnitAdmin on a level-3 unit writes PortfolioAdmin and reads UnitAdmin
+```
+
+```text
+Viewer on any unit writes and reads Viewer
+```
+
+```text
+A stored PortfolioAdmin on a level-2 unit reads UnitAdmin
+```
+
+```text
+A stored PortfolioAdmin on all units reads PortfolioAdmin and grants nothing
+```
+
+```text
+Closed domain: two writable roles times leaf or upper, plus the legacy reads.
+```
+
+###### Evidence
+
+None.
+
 ##### Refuted
 
 None.
@@ -2912,7 +3730,57 @@ None.
 
 ##### Risks
 
-None.
+###### Y4
+
+Bypass
+
+```text
+Assumption negated: every writer of a permission row goes through PlaceOn. Demo data, test builders or EF materialization could set ScopeType without a level.
+```
+
+```text
+A row read back names its unit's own level; FromStored reads a unit kind without level as Unreadable, which grants nothing
+```
+
+```text
+A row written without its level grants nothing until rewritten
+```
+
+```text
+A role on a level-3 unit read as a role on a level-2 unit, or a numbered System row read as System Admin
+```
+
+```text
+EF materializes through the private setters by design; the migration fills every existing row whose unit exists. Owner: crafter, pinned by the law on PermissionScope and oracle row (a).
+```
+
+PermissionScope
+
+###### Y5
+
+Stressor
+
+```text
+Assumption negated: no one rolls back to the release before DL56.
+```
+
+```text
+The release before reads every row written after DL56 the same way, since kind and role keep their old values by leaf or upper
+```
+
+```text
+After a rollback a level-3 row's LevelId is overwritten from the kind on the next save of that row
+```
+
+```text
+A rollback that drops an admin's access on a unit they held
+```
+
+```text
+None beyond the release before's own two-level limits.
+```
+
+StoredRole
 
 ##### Architectural tests
 
