@@ -1,6 +1,7 @@
 import type React from "react";
 import { useMappedTypesLoader } from "../../../hooks/useConnectionMapping";
 import { useCreateWizard } from "../../../hooks/useCreateWizard";
+import { useLevelWords } from "../../../hooks/useLevelWords";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { getDefaultTeamSchema } from "../../../models/Common/DataRetrievalSchemaDefaults";
 import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
@@ -26,9 +27,11 @@ const CreateLeafUnitWizard: React.FC<CreateLeafUnitWizardProps> = ({
 	onCancel,
 }) => {
 	const mappedTypesOn = useMappedTypesLoader(TEAM_LEVEL);
+	const { unitSingular, unitPlural } = useLevelWords()(TEAM_LEVEL);
+	const unitWord = unitSingular.toLowerCase();
 	const wizard = useCreateWizard<ITeamSettings>({
 		level: TEAM_LEVEL,
-		defaultName: "New Team",
+		defaultName: `New ${unitSingular}`,
 		getConnections,
 		getSchema: getDefaultTeamSchema,
 		buildDto: (base, name) => ({
@@ -74,10 +77,10 @@ const CreateLeafUnitWizard: React.FC<CreateLeafUnitWizardProps> = ({
 			createLicenseGate={{
 				status,
 				allowed: canCreateTeam,
-				premiumExtraInfo: `Free users can only create up to ${maxTeamsWithoutPremium} teams`,
+				premiumExtraInfo: `Free users can only create up to ${maxTeamsWithoutPremium} ${maxTeamsWithoutPremium === 1 ? unitWord : unitPlural.toLowerCase()}`,
 			}}
-			unitWord="team"
-			nameLabel="Team Name"
+			unitWord={unitWord}
+			nameLabel={`${unitSingular} Name`}
 			level={TEAM_LEVEL}
 			onSelectConnection={wizard.selectConnection}
 			trackerKind={wizard.selectedConnection?.workTrackingSystem}

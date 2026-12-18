@@ -58,8 +58,8 @@ const theCreateFlow = (flow: CreateFlow, authenticationMethodKey: string) => {
 		<CreateUpperUnitWizard
 			level={LEVEL_ABOVE_THE_LEAF_UNITS}
 			getConnections={getConnections}
-			validatePortfolioSettings={vi.fn().mockResolvedValue(true)}
-			savePortfolioSettings={vi.fn().mockResolvedValue(undefined)}
+			validateUnitSettings={vi.fn().mockResolvedValue(true)}
+			saveUnitSettings={vi.fn().mockResolvedValue(undefined)}
 			onCancel={vi.fn()}
 		/>
 	);

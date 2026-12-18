@@ -65,8 +65,8 @@ vi.mock(
 vi.mock(
 	"../../../components/Common/CreateWizards/CreateUpperUnitWizard",
 	() => ({
-		default: (props: { savePortfolioSettings: Save }) => {
-			rendered.upperWizard = props.savePortfolioSettings;
+		default: (props: { saveUnitSettings: Save }) => {
+			rendered.upperWizard = props.saveUnitSettings;
 			return null;
 		},
 	}),

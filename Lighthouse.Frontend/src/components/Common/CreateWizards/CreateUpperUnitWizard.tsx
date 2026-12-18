@@ -1,6 +1,7 @@
 import type React from "react";
 import { useMappedTypesLoader } from "../../../hooks/useConnectionMapping";
 import { useCreateWizard } from "../../../hooks/useCreateWizard";
+import { useLevelWords } from "../../../hooks/useLevelWords";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { getDefaultPortfolioSchema } from "../../../models/Common/DataRetrievalSchemaDefaults";
 import type { UpperLevelOfList } from "../../../models/Mapping/UnitLevel";
@@ -15,22 +16,24 @@ interface CreateUpperUnitWizardProps {
 	/** The level of the unit the wizard creates. */
 	level: UpperLevelOfList;
 	getConnections: () => Promise<IWorkTrackingSystemConnection[]>;
-	validatePortfolioSettings: (settings: IPortfolioSettings) => Promise<boolean>;
-	savePortfolioSettings: (settings: IPortfolioSettings) => Promise<void>;
+	validateUnitSettings: (settings: IPortfolioSettings) => Promise<boolean>;
+	saveUnitSettings: (settings: IPortfolioSettings) => Promise<void>;
 	onCancel: () => void;
 }
 
 const CreateUpperUnitWizard: React.FC<CreateUpperUnitWizardProps> = ({
 	level,
 	getConnections,
-	validatePortfolioSettings,
-	savePortfolioSettings,
+	validateUnitSettings,
+	saveUnitSettings,
 	onCancel,
 }) => {
 	const mappedTypesOn = useMappedTypesLoader(level);
+	const { unitSingular, unitPlural } = useLevelWords()(level);
+	const unitWord = unitSingular.toLowerCase();
 	const wizard = useCreateWizard<IPortfolioSettings>({
 		level,
-		defaultName: "New Portfolio",
+		defaultName: `New ${unitSingular}`,
 		getConnections,
 		getSchema: getDefaultPortfolioSchema,
 		buildDto: (base, name) => ({
@@ -66,8 +69,8 @@ const CreateUpperUnitWizard: React.FC<CreateUpperUnitWizardProps> = ({
 			stalenessThresholdDays: 0,
 			blockedStalenessThresholdDays: 0,
 		}),
-		validateSettings: validatePortfolioSettings,
-		saveSettings: savePortfolioSettings,
+		validateSettings: validateUnitSettings,
+		saveSettings: saveUnitSettings,
 		mappedTypesOn,
 	});
 
@@ -80,10 +83,10 @@ const CreateUpperUnitWizard: React.FC<CreateUpperUnitWizardProps> = ({
 			createLicenseGate={{
 				status,
 				allowed: canCreatePortfolio,
-				premiumExtraInfo: `Free users can only create up to ${maxPortfoliosWithoutPremium} portfolio`,
+				premiumExtraInfo: `Free users can only create up to ${maxPortfoliosWithoutPremium} ${maxPortfoliosWithoutPremium === 1 ? unitWord : unitPlural.toLowerCase()}`,
 			}}
-			unitWord="portfolio"
-			nameLabel="Portfolio Name"
+			unitWord={unitWord}
+			nameLabel={`${unitSingular} Name`}
 			level={level}
 			onSelectConnection={wizard.selectConnection}
 			trackerKind={wizard.selectedConnection?.workTrackingSystem}

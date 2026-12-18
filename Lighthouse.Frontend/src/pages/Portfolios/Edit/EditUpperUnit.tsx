@@ -155,8 +155,8 @@ const EditUpperUnitOnItsLevel: React.FC<{
 					<CreateUpperUnitWizard
 						level={unitLevel}
 						getConnections={getConnections}
-						validatePortfolioSettings={validateProjectSettings}
-						savePortfolioSettings={wizardSavePortfolioSettings}
+						validateUnitSettings={validateProjectSettings}
+						saveUnitSettings={wizardSavePortfolioSettings}
 						onCancel={() => navigate("/")}
 					/>
 				</Container>

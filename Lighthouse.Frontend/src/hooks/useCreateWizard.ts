@@ -35,6 +35,7 @@ const offersAnyWizard = (
 interface UseCreateWizardOptions<TDto> {
 	/** The level of the unit being created; it decides which wizards the connection offers. */
 	level: number;
+	/** What the name is until the person types one; it may change between renders as the level's words arrive. */
 	defaultName: string;
 	getConnections: () => Promise<IWorkTrackingSystemConnection[]>;
 	getSchema: (
@@ -125,7 +126,8 @@ export function useCreateWizard<TDto>({
 	const [toDoStates, setToDoStates] = useState<string[]>([]);
 	const [doingStates, setDoingStates] = useState<string[]>([]);
 	const [doneStates, setDoneStates] = useState<string[]>([]);
-	const [name, setName] = useState(defaultName);
+	const [typedName, setName] = useState<string | null>(null);
+	const name = typedName ?? defaultName;
 
 	const [validating, setValidating] = useState(false);
 	const [validationError, setValidationError] = useState<string | null>(null);
