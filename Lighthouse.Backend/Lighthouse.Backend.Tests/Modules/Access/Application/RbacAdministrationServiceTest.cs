@@ -1810,8 +1810,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(summary.IsSystemAdmin, Is.False);
-                Assert.That(summary.AdminPortfolioIds, Is.EquivalentTo([7, 8]));
-                Assert.That(summary.AdminTeamIds, Is.Empty);
+                Assert.That(summary.AdminUnits, Is.EquivalentTo(new[] { new AdminUnit(2, 7), new AdminUnit(2, 8) }));
             }
         }
 
@@ -1842,8 +1841,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(summary.IsSystemAdmin, Is.False);
-                Assert.That(summary.AdminTeamIds, Is.EquivalentTo([10, 11]));
-                Assert.That(summary.AdminPortfolioIds, Is.Empty);
+                Assert.That(summary.AdminUnits, Is.EquivalentTo(new[] { new AdminUnit(1, 10), new AdminUnit(1, 11) }));
             }
         }
 
@@ -2947,7 +2945,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             var summary = await subject.GetAuthorizationSummaryAsync(principal, CancellationToken.None);
 
             // Only the entry with HasValue=true should appear.
-            Assert.That(summary.AdminTeamIds, Is.EqualTo([11]));
+            Assert.That(summary.AdminUnits, Is.EqualTo(new[] { new AdminUnit(1, 11) }));
         }
 
         [Test]
@@ -2973,7 +2971,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
 
             var summary = await subject.GetAuthorizationSummaryAsync(principal, CancellationToken.None);
 
-            Assert.That(summary.AdminPortfolioIds, Is.EqualTo([8]));
+            Assert.That(summary.AdminUnits, Is.EqualTo(new[] { new AdminUnit(2, 8) }));
         }
 
         [Test]

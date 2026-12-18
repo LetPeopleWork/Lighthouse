@@ -445,17 +445,17 @@ namespace Lighthouse.Backend.Modules.Access.Application
             var canCreatePortfolio = await CanCreatePortfolioAsync(principal, cancellationToken);
             var systemAdminDisplayNames = await GetSystemAdminDisplayNamesAsync(cancellationToken);
 
-            IReadOnlyList<int> adminTeamIds = [];
-            IReadOnlyList<int> adminPortfolioIds = [];
+            IReadOnlyList<AdminUnit> adminUnits = [];
 
             if (!isSystemAdmin
                 && await currentUserProfileService.GetOrCreateFromPrincipalAsync(principal, cancellationToken) is { } currentUser)
             {
                 var effectiveAccess = await GetEffectiveAccessAsync(principal, currentUser, cancellationToken);
-                var storedTeamIds = await context.Teams.Select(team => team.Id).ToListAsync(cancellationToken);
-                var storedPortfolioIds = await context.Portfolios.Select(portfolio => portfolio.Id).ToListAsync(cancellationToken);
-                adminTeamIds = effectiveAccess.AdministeredUnitIds(PermissionScopeType.Team, storedTeamIds);
-                adminPortfolioIds = effectiveAccess.AdministeredUnitIds(PermissionScopeType.Portfolio, storedPortfolioIds);
+                var storedUnits = await context.Set<Unit>()
+                    .OrderBy(unit => unit.LevelId).ThenBy(unit => unit.Id)
+                    .Select(unit => new { unit.LevelId, unit.Id })
+                    .ToListAsync(cancellationToken);
+                adminUnits = [.. effectiveAccess.AdministeredUnits(storedUnits.Select(unit => new UnitId(LevelId.FromNumber(unit.LevelId), unit.Id))).Select(AdminUnit.From)];
             }
 
             return new UserAuthorizationSummary
@@ -465,8 +465,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 CanCreateTeam = canCreateTeam,
                 CanCreatePortfolio = canCreatePortfolio,
                 SystemAdminDisplayNames = systemAdminDisplayNames,
-                AdminTeamIds = adminTeamIds,
-                AdminPortfolioIds = adminPortfolioIds,
+                AdminUnits = adminUnits,
             };
         }
 

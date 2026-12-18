@@ -84,7 +84,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
                 Assert.That(writesPortfolio, Is.False, "WHAT: Viewer on all let the member change a Portfolio. WHY: Viewer reads only. HOW: a Viewer reach never answers a write check.");
                 Assert.That(managesAccess, Is.False, "WHAT: Viewer on all made the member a System Admin. WHY: a rule never changes the System role. HOW: resolve the System role from the System row alone.");
                 Assert.That(summary.IsSystemAdmin, Is.False, "WHAT: the member's summary says System Admin. WHY: the browser would show admin pages. HOW: keep the summary's System role apart from rules.");
-                Assert.That(summary.AdminTeamIds.Concat(summary.AdminPortfolioIds), Is.Empty, "WHAT: the member's summary lists units they administer. WHY: a Viewer reach administers nothing. HOW: fill the admin lists only from admin roles.");
+                Assert.That(summary.AdminUnits, Is.Empty, "WHAT: the member's summary lists units they administer. WHY: a Viewer reach administers nothing. HOW: fill the admin lists only from admin roles.");
             }
         }
 
