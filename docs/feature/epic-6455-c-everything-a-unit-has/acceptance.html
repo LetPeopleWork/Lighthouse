@@ -668,6 +668,62 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A System Admin turns the switch on in Settings, Access.
+</code></pre>
+
+<pre><code>A confirmation dialog titled &#x27;Let everyone signed in view everything?&#x27; asks first; Escape or Cancel leave the switch off.
+</code></pre>
+
+<pre><code>The question names the same reach as the switch.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Rbac/RbacSettingsEveryoneSignedIn.test.tsx</p>
+
+<p>asks first whether everyone signed in may view everything, and Escape or Cancel changes nothing</p>
+
+<pre><code>A dialog body that still names Teams and Portfolios; only the title is checked.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A System Admin turns the switch on and confirms.
+</code></pre>
+
+<pre><code>The switch is on and the line reads &#x27;On: everyone signed in can view everything.&#x27;
+</code></pre>
+
+<pre><code>The on state says the same reach as the switch.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Rbac/RbacSettingsEveryoneSignedIn.test.tsx</p>
+
+<p>turns it on with the token read after Turn on, shows it on and reports that access was granted</p>
+
+<pre><code>Other help text on the page keeping the old unit words; only the On line is checked.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

@@ -586,6 +586,70 @@ The bulk outcome's ownerKind left unmarked; it is not checked.
 
 None.
 
+##### Covers
+
+P2
+
+```text
+A System Admin turns the switch on in Settings, Access.
+```
+
+```text
+A confirmation dialog titled 'Let everyone signed in view everything?' asks first; Escape or Cancel leave the switch off.
+```
+
+```text
+The question names the same reach as the switch.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Rbac\/RbacSettingsEveryoneSignedIn\.test\.tsx
+
+asks first whether everyone signed in may view everything\, and Escape or Cancel changes nothing
+
+```text
+A dialog body that still names Teams and Portfolios; only the title is checked.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+A System Admin turns the switch on and confirms.
+```
+
+```text
+The switch is on and the line reads 'On: everyone signed in can view everything.'
+```
+
+```text
+The on state says the same reach as the switch.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Rbac\/RbacSettingsEveryoneSignedIn\.test\.tsx
+
+turns it on with the token read after Turn on\, shows it on and reports that access was granted
+
+```text
+Other help text on the page keeping the old unit words; only the On line is checked.
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows
