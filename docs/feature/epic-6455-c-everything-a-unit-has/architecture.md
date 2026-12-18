@@ -1982,10 +1982,6 @@ Lighthouse\.Frontend\/src\/hooks\/useRbac\.test\.ts
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/OpenApiExactDocumentTest\.cs
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Domain\/EffectiveAccessTest\.cs
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Domain\/RoleInScopeTest\.cs
-
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RowsSayTheLevelOfTheirUnitTest\.cs
 
 None.
