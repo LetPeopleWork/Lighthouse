@@ -97,4 +97,20 @@ describe("the item words of a level", () => {
 			sizedBy: null,
 		});
 	});
+
+	it("are sized by the nearest level below whatever order the levels come in, and by nothing at the Teams", async () => {
+		const portfolios = aLevel(4, "Bet", "Bets");
+		const { result } = itemWordsWith(() =>
+			Promise.resolve([programs, portfolios, teams, initiatives]),
+		);
+
+		await waitFor(() =>
+			expect(result.current(portfolios.level).sizedBy).toBe("Changes"),
+		);
+		expect(result.current(TEAM_LEVEL)).toEqual({
+			itemSingular: "Work Item",
+			itemPlural: "Work Items",
+			sizedBy: null,
+		});
+	});
 });

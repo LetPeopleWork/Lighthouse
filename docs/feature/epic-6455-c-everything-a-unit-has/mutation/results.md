@@ -39,3 +39,24 @@ Both tests were seen failing against the mutants in the kill-round run, which no
 - StoredUnitKind 52 (`ignoreCase: false` to true) and 42 (exception text): the level names are fixed spellings; equivalent / message text. Line 52 is outside the S1 diff.
 - OverTimeHistoryFiller (12), WithinSleSnapshotWriter 22/32/62, WithinSleRecordingHandler 44, PercentileSnapshotWriter 112: lines S1 did not change (log texts, channel options, pass time limit, early returns); pre-existing, reported not fixed.
 - Controller and service survivors outside the S1 lines: not S1's; covered by host suites the filter leaves out.
+
+## Frontend (StrykerJS)
+
+Configs: `stryker.S1.frontend.json`, `vitest.stryker.S1.ts` (copied to `Lighthouse.Frontend/` for the run, removed afterwards). Scope: the 58 line ranges S1 changed in 17 production files (tests excluded), `perTest` coverage, incremental file `reports/mutation/stryker-incremental-S1.json` (not committed). The five approved oracle files ran as part of the spec set and were not edited.
+
+| view | score | tested | killed | survived | no coverage | wall clock |
+| --- | --- | --- | --- | --- | --- | --- |
+| First run | **85.83 %** | 127 | 109 | 17 | 1 | 9 m 35 s |
+| After the kill round (incremental) | **94.49 %** | | 120 | 6 | 1 | |
+
+`git status` after the runs: clean apart from the new files of this run and the three test files below.
+
+### Closed by this pass
+- `useLevelItemWords.test.tsx`: levels arriving out of order and a level four above the Teams (nearest level below decides `sizedBy`), and the Teams level once the levels are read (`sizedBy` null).
+- `CategorySelector.test.tsx`: the portfolio chip is named with the term for the unit's items, no other chip is.
+- `TerminologyContext.test.tsx`: `TerminologyOverride` names its own terms, leaves the others to the outer list and follows a change of its terms.
+
+### Accepted survivors
+- useLevelItemWords 13 (`>` to `>=` on ordinals: two levels never share an ordinal; equivalent), 24 (`?? []` fallback while the levels are not read; the `find` finds nothing for either value; equivalent), 28 (the fallback object literal is reached only by an unmapped level; nothing renders it differently).
+- widgetInfoMetadata 31 (empty string for a help sentence the test does not read in this wording).
+- PortfolioMetricsView 41 and 45 (empty object / array literals of a default prop that the view never reads when the data is present).

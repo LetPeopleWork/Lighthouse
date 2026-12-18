@@ -1,5 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
+import { TerminologyOverride } from "../../../services/TerminologyContext";
 import CategorySelector from "./CategorySelector";
 
 describe("CategorySelector", () => {
@@ -69,5 +71,22 @@ describe("CategorySelector", () => {
 		// MUI Tooltip doesn't render title text in DOM by default without hover,
 		// but the wrapping span should exist
 		expect(chip).toBeInTheDocument();
+	});
+
+	it("names the portfolio chip with the term for its items and no other chip", () => {
+		render(
+			<TerminologyOverride terms={{ [TERMINOLOGY_KEYS.FEATURES]: "Bets" }}>
+				<CategorySelector
+					selectedCategory="flow-overview"
+					onSelectCategory={vi.fn()}
+				/>
+			</TerminologyOverride>,
+		);
+		expect(screen.getByTestId("category-chip-portfolio")).toHaveTextContent(
+			"Bets",
+		);
+		expect(
+			screen.getByTestId("category-chip-flow-metrics"),
+		).not.toHaveTextContent("Bets");
 	});
 });

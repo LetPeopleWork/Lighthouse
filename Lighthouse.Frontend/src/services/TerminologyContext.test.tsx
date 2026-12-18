@@ -6,7 +6,11 @@ import { TERMINOLOGY_KEYS } from "../models/TerminologyKeys";
 import { createMockApiServiceContext } from "../tests/MockApiServiceProvider";
 import { ApiServiceContext } from "./Api/ApiServiceContext";
 import type { ITerminologyService } from "./Api/TerminologyService";
-import { TerminologyProvider, useTerminology } from "./TerminologyContext";
+import {
+	TerminologyOverride,
+	TerminologyProvider,
+	useTerminology,
+} from "./TerminologyContext";
 
 /**
  * The word a screen prints while the instance's own list is still on its way, and the word it prints
@@ -177,5 +181,25 @@ describe("TerminologyContext", () => {
 		).toEqual(
 			[...Object.values(TERMINOLOGY_KEYS)].sort((a, b) => a.localeCompare(b)),
 		);
+	});
+
+	it("an override names its own terms, leaves the others to the outer list and follows a change of its terms", () => {
+		const view = (terms: Record<string, string>) => (
+			<TerminologyOverride terms={terms}>
+				<EveryWordFor
+					terms={[TERMINOLOGY_KEYS.FEATURES, TERMINOLOGY_KEYS.TEAM]}
+				/>
+			</TerminologyOverride>
+		);
+		const { rerender } = render(view({ [TERMINOLOGY_KEYS.FEATURES]: "Bets" }));
+		const word = (key: string) =>
+			screen.getByTestId(`the-word-for-${key}`).textContent;
+		const outerTeam = word(TERMINOLOGY_KEYS.TEAM);
+		expect(word(TERMINOLOGY_KEYS.FEATURES)).toBe("Bets");
+		expect(outerTeam).not.toBe("");
+
+		rerender(view({ [TERMINOLOGY_KEYS.FEATURES]: "Themes" }));
+		expect(word(TERMINOLOGY_KEYS.FEATURES)).toBe("Themes");
+		expect(word(TERMINOLOGY_KEYS.TEAM)).toBe(outerTeam);
 	});
 });
