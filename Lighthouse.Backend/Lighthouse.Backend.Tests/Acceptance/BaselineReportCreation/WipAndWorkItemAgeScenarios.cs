@@ -1,10 +1,10 @@
-using System.Text.Json;
+using Lighthouse.Backend.Models.Reports;
 
-namespace Lighthouse.Backend.Tests.API.Integration.Reports
+namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
 {
     /// <summary>
-    /// {WIP} and Total {Work Item Age} each summarise one value per day of the window as four lines: Average,
-    /// Median, Min and Max. A day's {WIP} is how many Work Items were in progress that day; its total age is the
+    /// WIP and Total Work Item Age each summarise one value per day of the window as four lines: Average,
+    /// Median, Min and Max. A day's WIP is how many Work Items were in progress that day; its total age is the
     /// sum of their ages. Every day counts, a day with nothing in progress as a real 0, so neither metric is ever
     /// "—". The median is the window's middle day when the days are sorted, and for an even number of days the
     /// lower of the two middle ones - the same rule as the Metrics tab's 50th percentile, so a report's Median and
@@ -13,31 +13,34 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
     /// Then is 2-31 Aug 2026 and Now 3 Sep - 2 Oct 2026, both 30 days, unless a scenario says otherwise. A Work
     /// Item is in progress from the day it started until the day before it finished; it is 1 day old on the day
     /// it started, so one started on 1 Jul is 33 days old on 2 Aug, 62 on 31 Aug, 65 on 3 Sep and 94 on 2 Oct.
-    ///
-    /// Driving ports: GET /teams/{id}/reports/templates, POST/GET /teams/{id}/reports, and the Metrics tab's
-    /// totalWorkItemAge for the parity check.
     /// </summary>
     [TestFixture]
-    [Category("acceptance")]
-    [Category("epic-5878-baseline")]
-    [Category("slice-05")]
-    public class Slice05WipAndWorkItemAgeScenarios : ReportsAcceptanceTest
+    public class WipAndWorkItemAgeScenarios : ThenAndNowReportsAtThePortTest
     {
+        private const string Throughput = "throughput";
+        private const string Wip = "wip";
+        private const string WorkItemAge = "work-item-age";
+        private const string Average = "average";
+        private const string Median = "median";
+        private const string Min = "min";
+        private const string Max = "max";
+
         private static readonly DateOnly FirstOfJuly = new(2026, 7, 1);
 
         private static readonly DateOnly ThenStarts = new(2026, 8, 2);
 
         private static readonly DateOnly ThenEnds = new(2026, 8, 31);
 
+        private static readonly string[] AllFourMetrics = [CycleTime, Throughput, Wip, WorkItemAge];
+
         [Test]
-        public async Task A_Team_can_be_reported_on_every_offered_metric()
+        public void A_Team_can_be_reported_on_every_offered_metric()
         {
             var gravity = ATeam("Team Gravity");
 
-            TheCallerAdministers(gravity);
-            var templates = await TheTypesOfReportFor(gravity);
+            var templates = TheTypesOfReportFor(gravity);
 
-            Assert.That(MetricKeysOfThenAndNowIn(templates), Is.EquivalentTo([.. AllFourMetrics, "arrivals"]));
+            Assert.That(MetricKeysOfThenAndNowIn(templates.Value!), Is.EquivalentTo([.. AllFourMetrics, "arrivals"]));
         }
 
         // Then: 6 in progress on 2-11 Aug, 9 on 12-21 Aug, 12 on 22-31 Aug.
@@ -49,7 +52,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
 
             var reportId = await GivenTheAdminCreated(gravity, ThirtyDaysToTheEndOfAugust());
 
-            var report = await TheReport(gravity, reportId);
+            var report = TheReport(gravity, reportId);
             using (Assert.EnterMultipleScope())
             {
                 ThenTheLinesRead(ThenValueIn, report, Wip, new Lines(Average: 9, Median: 9, Min: 6, Max: 12, Days: 30));
@@ -69,14 +72,9 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             TheTeamWorksOn(vega, 2, FirstOfJuly);
             TheTeamWorksOn(vega, 2, new DateOnly(2026, 8, 24), finishedOn: new DateOnly(2026, 9, 18));
 
-            var reportId = await GivenTheAdminCreated(vega, new NewReport
-            {
-                ThenEnd = ThenEnds,
-                ThenLengthDays = lengthDays,
-                Shown = AllFourMetrics,
-            });
+            var reportId = await GivenTheAdminCreated(vega, AReportShowingAllFour(lengthDays, nowLengthDays: null));
 
-            var report = await TheReport(vega, reportId);
+            var report = TheReport(vega, reportId);
             using (Assert.EnterMultipleScope())
             {
                 ThenTheLinesRead(ThenValueIn, report, Wip, new Lines(Average: thenAverage, Median: 2, Min: 2, Max: 4, Days: lengthDays));
@@ -94,7 +92,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
 
             var reportId = await GivenTheAdminCreated(lightspeed, ThirtyDaysToTheEndOfAugust());
 
-            var report = await TheReport(lightspeed, reportId);
+            var report = TheReport(lightspeed, reportId);
             using (Assert.EnterMultipleScope())
             {
                 ThenTheLinesRead(ThenValueIn, report, WorkItemAge, new Lines(Average: 475, Median: 470, Min: 330, Max: 620, Days: 30));
@@ -113,12 +111,11 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
 
             var reportId = await GivenTheAdminCreated(lightspeed, ThirtyDaysToTheEndOfAugust());
 
-            var report = await TheReport(lightspeed, reportId);
+            var report = TheReport(lightspeed, reportId);
             var metricsTab = new List<double>();
             for (var day = ThenStarts; day <= ThenEnds; day = day.AddDays(1))
             {
-                var totalAge = await TheMetricsTabTotalWorkItemAge(lightspeed, day);
-                metricsTab.Add(totalAge.GetDouble());
+                metricsTab.Add(TheMetricsTabTotalWorkItemAge(lightspeed, day));
             }
 
             var sorted = metricsTab.Order().ToList();
@@ -140,7 +137,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
 
             var reportId = await GivenTheAdminCreated(lightspeed, ThirtyDaysToTheEndOfAugust());
 
-            var report = await TheReport(lightspeed, reportId);
+            var report = TheReport(lightspeed, reportId);
             using (Assert.EnterMultipleScope())
             {
                 ThenTheLinesRead(ThenValueIn, report, Wip, new Lines(Average: 5, Median: 0, Min: 0, Max: 10, Days: 30));
@@ -155,7 +152,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
 
             var reportId = await GivenTheAdminCreated(nova, ThirtyDaysToTheEndOfAugust());
 
-            var report = await TheReport(nova, reportId);
+            var report = TheReport(nova, reportId);
             var nothing = new Lines(Average: 0, Median: 0, Min: 0, Max: 0, Days: 30);
             using (Assert.EnterMultipleScope())
             {
@@ -168,21 +165,16 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
 
         // --- Steps ---
 
-        private static readonly string[] AllFourMetrics = [CycleTime, Throughput, Wip, WorkItemAge];
+        private static NewReport AReportShowingAllFour(int thenLengthDays, int? nowLengthDays)
+            => new(ThenAndNow, EngagementStart, AllFourMetrics, new NewThenAndNow(ThenEnds, thenLengthDays, nowLengthDays));
 
-        private static NewReport ThirtyDaysToTheEndOfAugust() => new()
-        {
-            ThenEnd = ThenEnds,
-            ThenLengthDays = 30,
-            NowLengthDays = 30,
-            Shown = AllFourMetrics,
-        };
+        private static NewReport ThirtyDaysToTheEndOfAugust() => AReportShowingAllFour(30, 30);
 
         /// <summary>
         /// Six Work Items since 1 Jul, three more from 12 Aug and three from 22 Aug. The three of 22 Aug finish on
         /// 1 Sep, two of the first six on 13 Sep and two more on 23 Sep.
         /// </summary>
-        private OwnerUnderTest GivenGravityLoweredItsWipThroughSeptember()
+        private ReportOwner GivenGravityLoweredItsWipThroughSeptember()
         {
             var gravity = ATeam("Team Gravity");
             TheTeamWorksOn(gravity, 2, FirstOfJuly);
@@ -199,7 +191,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
         /// The four lines of one side of a panel. Each is shown - a number, never a "—" - and rests on every day
         /// of the window.
         /// </summary>
-        private static void ThenTheLinesRead(Func<JsonElement, string, string, CapturedValue> side, JsonElement report, string metric, Lines expected)
+        private static void ThenTheLinesRead(Func<ReportRead, string, string, CapturedValue?> side, ReportRead report, string metric, Lines expected)
         {
             (string Member, double Value)[] lines =
             [
@@ -214,10 +206,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
                 foreach (var (member, value) in lines)
                 {
                     var shown = side(report, metric, member);
-                    Assert.That(shown.IsPresent, Is.True, $"{metric} {member} is not in the report");
-                    Assert.That(shown.Value, Is.EqualTo(value).Within(1e-9), $"{metric} {member}");
-                    Assert.That(shown.SampleSize, Is.EqualTo(expected.Days), $"{metric} {member} rests on every day of the window");
-                    Assert.That(shown.AbsentReason, Is.Null, $"{metric} {member} is never a dash");
+                    Assert.That(shown, Is.Not.Null, $"{metric} {member} is not in the report");
+                    Assert.That(shown?.Value, Is.EqualTo(value).Within(1e-9), $"{metric} {member}");
+                    Assert.That(shown?.SampleSize, Is.EqualTo(expected.Days), $"{metric} {member} rests on every day of the window");
+                    Assert.That(shown?.AbsentReason, Is.Null, $"{metric} {member} is never a dash");
                 }
             }
         }

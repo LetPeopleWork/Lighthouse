@@ -188,6 +188,38 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
         protected void TheTeamFinishedPerDay(ReportOwner team, DateOnly firstDay, params int[] finishedPerDay)
             => TheTeamFinished(team, [.. finishedPerDay.SelectMany((count, offset) => Enumerable.Repeat(new Finished(firstDay.AddDays(offset), 1), count))]);
 
+        /// <summary>
+        /// <paramref name="count"/> Work Items started on <paramref name="startedOn"/>; they finish on
+        /// <paramref name="finishedOn"/>, or are still in progress today when it is not given.
+        /// </summary>
+        protected void TheTeamWorksOn(ReportOwner team, int count, DateOnly startedOn, DateOnly? finishedOn = null)
+        {
+            using var scope = harness.NewScope();
+            var owner = TheTeam(scope, team);
+            var workItems = scope.ServiceProvider.GetRequiredService<IWorkItemRepository>();
+
+            for (var i = 0; i < count; i++)
+            {
+                workItems.Add(new WorkItem
+                {
+                    Team = owner,
+                    TeamId = owner.Id,
+                    ReferenceId = $"WIP-{Guid.NewGuid():N}",
+                    Name = "Work Item in progress",
+                    Type = "User Story",
+                    State = finishedOn is null ? "In Progress" : "Done",
+                    StateCategory = finishedOn is null ? StateCategories.Doing : StateCategories.Done,
+                    CreatedDate = During(startedOn.AddDays(-1)),
+                    StartedDate = During(startedOn),
+                    ClosedDate = finishedOn is null ? null : During(finishedOn.Value),
+                    Order = "1",
+                });
+            }
+
+            workItems.Save().GetAwaiter().GetResult();
+            scope.ServiceProvider.GetRequiredService<ITeamMetricsService>().InvalidateTeamMetrics(owner);
+        }
+
         /// <summary>Finished Features of a Portfolio, one per entry, as <see cref="TheTeamFinished"/> does for Work Items.</summary>
         protected void ThePortfolioFinished(ReportOwner portfolio, params Finished[] features)
         {
@@ -268,6 +300,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
 
             var percentile85 = metrics.GetCycleTimePercentilesForTeam(owner, from, to).Single(entry => entry.Percentile == 85).Value;
             return (percentile85, metrics.GetCycleTimeDataForTeam(owner, from, to).Count);
+        }
+
+        /// <summary>The Metrics tab's total age of the Team's work in progress on a day, read from the service it calls with the day the route binds.</summary>
+        protected int TheMetricsTabTotalWorkItemAge(ReportOwner team, DateOnly asOf)
+        {
+            using var scope = harness.NewScope();
+            var owner = TheTeam(scope, team);
+            return scope.ServiceProvider.GetRequiredService<ITeamMetricsService>().GetTotalWorkItemAge(owner, asOf.ToDateTime(TimeOnly.MinValue));
         }
 
         private static Team TheTeam(IServiceScope scope, ReportOwner team)
