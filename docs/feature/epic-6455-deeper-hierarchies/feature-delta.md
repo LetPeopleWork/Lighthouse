@@ -1343,6 +1343,9 @@ on main, CI green, their Stories Closed. Feature C has not started.
   a name and may differ from the types in your work tracking system: if you say "Feature" but track it as an Epic,
   enter Feature."
   The add/edit dialog shows the same two texts as helper text under its fields.
+- For Epic #6349 (maintainer, 2026-12-18; noted as a comment there): a newly added level is mapped on no connection,
+  so its units find no items. The Levels table marks such a level as not set up yet and links to the Connection
+  mapping tab for it. Not part of Epic 6455.
 
 **Next session, in this order:**
 
