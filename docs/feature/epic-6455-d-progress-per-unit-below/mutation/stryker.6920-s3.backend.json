@@ -1,0 +1,26 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": ["Lighthouse.Backend.Tests.csproj"],
+    "mutate": [
+      "**/API/DTO/FeatureDto.cs",
+      "**/API/DTO/FeatureListRowDto.cs",
+      "**/API/DTO/UpperItemFacts.cs",
+      "**/API/FeatureDtoReadings.cs",
+      "**/API/FeatureListRows.cs",
+      "**/Models/RemoteRecordStamp.cs",
+      "**/Modules/TrackerIntegration/Adapters/Connectors/AzureDevOps/WorkItemExtensions.cs",
+      "**/Modules/WorkItems/Application/IncrementalSync.cs",
+      "**/Services/Implementation/FeatureListService.cs",
+      "**/Services/Interfaces/FeatureListRead.cs"
+    ],
+    "thresholds": { "high": 80, "low": 70, "break": 0 },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "FullyQualifiedName~.FeatureDtoTest|FullyQualifiedName~.UpperItemRowTest|FullyQualifiedName~.FeatureListRowsTest|FullyQualifiedName~.FeatureListRowsUnitsBelowTest|FullyQualifiedName~.FeatureListRowsAboveTheTeamsTest|FullyQualifiedName~.FeatureListServiceTest|FullyQualifiedName~.UpperItemsReadTheirUnitsBelowTest|FullyQualifiedName~.AzureDevOpsIncrementalSyncTest|FullyQualifiedName~.RefreshFetchDecisionTest|FullyQualifiedName~.UpperUnitRefreshTest|FullyQualifiedName~.LeafUnitRefreshTest|FullyQualifiedName~.WorkItemExtensionsTest",
+    "reporters": ["progress", "json", "cleartext"],
+    "concurrency": 3,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

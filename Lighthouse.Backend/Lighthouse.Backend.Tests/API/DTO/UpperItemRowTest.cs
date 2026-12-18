@@ -90,5 +90,44 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 Assert.That(item.Forecasts, Is.Empty);
             }
         }
+
+        [Test]
+        public void The_units_below_are_named_by_what_the_reader_may_open_among_them_and_not_by_the_units_the_item_sits_in()
+        {
+            var facts = new UpperItemFacts(CompletionOutlook.NothingLeft, null, 1, 2, 0, null, [new ItemsHeldByUnit(11, "Northwind", 2, 2, 1), new ItemsHeldByUnit(12, "Contoso", 2, 1, 0)]);
+            var change = AFeature(1);
+            var openAmongTheUnitsBelow = new HashSet<int> { 12 };
+            var openAmongTheUnitsItSitsIn = new HashSet<int> { 11 };
+
+            var row = new FeatureListRowDto(change, ItemForecast.None(1), TestToday.Clock, [], false, Teams, openAmongTheUnitsItSitsIn, facts, openAmongTheUnitsBelow);
+            var item = new FeatureDto(change, ItemForecast.None(1), TestToday.Clock, [], false, null, Teams, openAmongTheUnitsItSitsIn, upperItem: facts, readableUnitsBelowIds: openAmongTheUnitsBelow);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(row.UnitsBelow.Select(unit => unit.Id), Is.EqualTo(new List<int> { 12 }));
+                Assert.That(item.UnitsBelow.Select(unit => unit.Id), Is.EqualTo(new List<int> { 12 }));
+            }
+        }
+
+        [Test]
+        public void The_units_below_fall_back_to_the_units_the_item_sits_in_when_nobody_answered_for_them()
+        {
+            var facts = new UpperItemFacts(CompletionOutlook.NothingLeft, null, 1, 2, 0, null, [new ItemsHeldByUnit(11, "Northwind", 2, 2, 1), new ItemsHeldByUnit(12, "Contoso", 2, 1, 0)]);
+            var change = AFeature(1);
+            var openWhereTheItemSits = new HashSet<int> { 11 };
+
+            var item = new FeatureDto(change, ItemForecast.None(1), TestToday.Clock, [], false, null, Teams, openWhereTheItemSits, upperItem: facts);
+
+            Assert.That(item.UnitsBelow.Select(unit => unit.Id), Is.EqualTo(new List<int> { 11 }));
+        }
+
+        [Test]
+        public void The_ids_of_the_units_below_are_every_unit_any_of_the_items_holds_and_an_item_without_any_adds_none()
+        {
+            var withUnits = new UpperItemFacts(CompletionOutlook.NothingLeft, null, 1, 2, 0, null, [new ItemsHeldByUnit(11, "Northwind", 2, 2, 1), new ItemsHeldByUnit(12, "Contoso", 2, 1, 0)]);
+            var withoutUnits = new UpperItemFacts(CompletionOutlook.NothingLeft, null, 0, 0, 0);
+
+            Assert.That(UpperItemFacts.UnitIdsBelowIn([withoutUnits, withUnits]), Is.EqualTo(new List<int> { 11, 12 }));
+        }
     }
 }

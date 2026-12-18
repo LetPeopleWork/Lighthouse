@@ -69,3 +69,56 @@ Changed line ranges only (see `mutate`). `UpperUnitFeatureList.tsx` ranges inclu
 ### Not mutated
 - `UpperUnitOnItsLevel.tsx`: a move out of `UpperUnitDetail.tsx`, no new logic.
 - `ItemsHeldByUnit.cs`, `UpperItemOutlook.cs`: no mutable logic (records), reported 0 mutants.
+
+## S3 (the fixes after the first candidate review)
+
+Run 2026-12-18 against `lane/epic-6455-d-progress-per-unit-below` @ `bc28972f7`. Gate is 80 % kill rate on both stacks.
+Configs: `stryker.6920-s3.backend.json`, `stryker.6920-s3.backend.round2.json` (kill-round narrowing), `stryker.6920-s3.frontend.json`
+(same `vitest.stryker.mutation.ts` as above). `perTest` coverage; filters list unit and port classes only (no host, no `API.Integration`);
+`check-stryker-config.py` said OK for both backend configs.
+
+| stack | score | tested | killed | survived / no coverage | wall clock |
+| --- | --- | --- | --- | --- | --- |
+| Backend, first run, 10 files whole (Stryker.NET) | 67.09 % | 158 | 106 | 52 | 5 m 36 s |
+| Backend, the same without `WorkItemExtensions.cs` | 84.7 % (94 of 111, with the 3 kills below) | 111 | 94 | 17 | |
+| Backend, after kill round, 10 files whole | 69.0 % (109 of 158) | 158 | 109 | 49 | 2 m 18 s for the narrowed round |
+| Frontend (StrykerJS, `:57` and `:164` only) | **100 %** | 3 | 3 | 0 | under 1 min |
+
+Why two backend figures: `WorkItemExtensions.cs` is a whole-file glob (Stryker.NET ignores line ranges) and S3 added one 4-line method,
+`ExtractParentFieldFromWorkItem`, to a file of about 15 extension methods. The other 47 mutants of that file (32 of them survived or
+without coverage) are old code that only the connector's host tests reach, so they drown the S3 lines. Every one of the S3 lines is
+accounted for below. The first-run score of the other nine files is 91 of 111 = 82.0 % before the kill round and 84.7 % after.
+The gate figure is the nine-file one; the whole-file 69.0 % is kept so nobody reads it as hidden.
+
+Test classes in the filter: `FeatureDtoTest`, `UpperItemRowTest`, `FeatureListRowsTest`, `FeatureListRowsUnitsBelowTest`,
+`FeatureListRowsAboveTheTeamsTest`, `FeatureListServiceTest`, `UpperItemsReadTheirUnitsBelowTest` (a port test with no host),
+`AzureDevOpsIncrementalSyncTest`, `RefreshFetchDecisionTest`, `UpperUnitRefreshTest`, `LeafUnitRefreshTest`, `WorkItemExtensionsTest`.
+`FeatureDtoReadings.cs` and `FeatureListRead.cs` are records without logic (0 mutants).
+
+### Closed by this pass
+- `FeatureDto.cs:84` (`readableUnitsBelowIds ?? readableUpperUnitIds`, both coalescing mutants) and `UpperItemFacts.cs:27` (`?? []` on an item
+  with no units below): three new tests in `UpperItemRowTest`: the units below follow the set given for them and not the set of the units
+  the item sits in (row and item); the fall back to the item's own units when no set is given; `UnitIdsBelowIn` over an item with and an
+  item without units below. The first-run mutants are Killed in round 2.
+- `WorkItemExtensions.cs:135` `ExtractParentFieldFromWorkItem`: new class `AzureDevOpsParentFieldReadTest` (parent as text; field absent;
+  field null). Before it, no unit test read this method (its only caller is the connector sweep, reached by host tests).
+
+### Accepted survivors, S3 lines
+- `WorkItemExtensions.cs:135` `&&` to `||`: when the field is absent `parent` is null, so both forms give an empty text; when it is present
+  and null the `Convert.ToString` branch also gives an empty text. Equivalent.
+- `WorkItemExtensions.cs:136` `?? string.Empty` to `"Stryker was here!"` (no coverage): `Convert.ToString` of a non-null object never returns null. Equivalent.
+
+### Accepted survivors, old code (not changed by S3)
+- `FeatureDto.cs:26,30,31,42,54` and `FeatureListRowDto.cs:33,34,43` (`?? ` fallbacks on `upperItem`, `namedCycleTimes`, the team forecast loop),
+  `UpperItemFacts.cs:15`, `FeatureListRows.cs:67` (`DependsOn.AddRange`), `IncrementalSync.cs:20`, `FeatureListService.cs:42,60,63,97`
+  and 32 survivors / no-coverage mutants in the old methods of `WorkItemExtensions.cs`: lines untouched by S3, pinned (if at all) by the
+  acceptance and host suites that the filter leaves out on purpose.
+
+### Not mutated
+- `AzureDevOpsWorkTrackingConnector.cs` (17 changed lines in a very large file): the stamp's parent is pinned by three S3 oracle rows in
+  `UpperItemsReadTheirUnitsBelowTest` (a parent link added from the parent's side is read again and gets its parent; it is not read again
+  on the update after; the parent the sweep names is the one the update stores).
+- `FeaturesController.cs` (16 changed lines in a very large file): the set of units below the reader may open is pinned by the
+  `FeaturesControllerTest` row `An_item_above_the_Teams_read_singly_names_the_unit_below_that_the_reader_may_open_and_not_the_one_they_may_not`
+  (added in S3). The single read of the children through `IFeatureWorkReader` has no mutation evidence; `not measured`.
+- Frontend: `UpperUnitFeatureList.tsx:57` and `:164` only (the `childItemsTerm` line and its use): 3 of 3 killed.
