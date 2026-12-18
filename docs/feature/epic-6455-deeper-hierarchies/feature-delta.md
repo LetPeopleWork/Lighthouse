@@ -1358,6 +1358,12 @@ on main, CI green, their Stories Closed. Feature C has not started.
   "Overall", several show "Overall" plus one row each; the same on every level. Sketch before building.
   ADO Story #6920. DL51 (maintainer, 2026-12-18): planned right after S1 is pushed; it runs as its own nwdes feature
   in its own lane (`nwdes lane open`) beside feature C, which continues with S2 on main. Heavy runs take turns.
+- DL52 (maintainer, 2026-12-18, #6920 sketch approved): the same component on every level, no special case:
+  FeatureProgressIndicator renders the holders one level below (Teams on level 2, the units below on level 3 and up),
+  each name linking to that unit's page, the details icon opening today's dialog of the item's children in that
+  holder; one holder replaces Overall; several show Overall plus one row each. A holder the reader may not open gets no
+  row and no name (as level 2 drops unreadable Teams in CreateInvolvedTeamDtos) and its children count in Overall
+  only. The separate ItemsBelowProgress branch for upper items goes.
 
 **Next session, in this order:**
 
