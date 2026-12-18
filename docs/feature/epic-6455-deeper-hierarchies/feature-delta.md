@@ -1319,10 +1319,10 @@ on main, CI green, their Stories Closed. Feature C has not started.
 - DL42 (maintainer, 2026-12-18, C2, W11): a unit's Access tab offers the roles "Viewer" and "Admin" on every level,
   the Teams level included; no unit word in the role name.
 - DL43 (maintainer, 2026-12-18, C2, W12): the Settings → Access switch reads "Everyone signed in can view everything".
-- DL44 (maintainer, 2026-12-18, C4, answers Q2): when Premium lapses while levels above 2 exist, their units stay
-  visible (pages, metrics and forecasts keep updating) but cannot be created, edited or deleted, and no level can be
-  added, until Premium is back; a notice under Settings → Structure & terms says why. Same spirit as today's
-  over-limit Portfolios.
+- DL44 (maintainer, 2026-12-18, C4): DL26's freeze stands unchanged (readable and deletable, no change, no refresh,
+  an empty level removable, level 2 keeps its one free unit, no level added), plus a notice under Settings →
+  Structure & terms that says why the units above level 2 are frozen. A first answer given today without DL26 in view
+  (read-only, no delete, refresh going on) was withdrawn by the maintainer in favor of DL26.
 
 **Next session, in this order:**
 
