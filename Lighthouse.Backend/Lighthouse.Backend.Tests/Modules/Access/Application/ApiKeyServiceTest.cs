@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models.Auth;
 using Lighthouse.Backend.Models.Authorization;
@@ -52,6 +53,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
                 userProfileReaderMock.Object,
                 apiKeyPermissionStoreMock.Object,
                 context,
+                Mock.Of<IUnitReader>(),
                 loggerMock.Object,
                 time);
         }
@@ -257,11 +259,11 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
                 Assert.That(result, Has.Count.EqualTo(2));
                 Assert.That(key1Info.Scopes, Has.Count.EqualTo(2));
                 Assert.That(key1Info.Scopes.Any(s =>
-                    s.Role == UserRole.PortfolioAdmin
+                    s.Role == UserRole.UnitAdmin
                     && s.ScopeType == PermissionScopeType.Portfolio
                     && s.ScopeId == 7), Is.True);
                 Assert.That(key1Info.Scopes.Any(s =>
-                    s.Role == UserRole.TeamAdmin
+                    s.Role == UserRole.UnitAdmin
                     && s.ScopeType == PermissionScopeType.Team
                     && s.ScopeId == 42), Is.True);
                 Assert.That(key2Info.Scopes, Has.Count.EqualTo(1));

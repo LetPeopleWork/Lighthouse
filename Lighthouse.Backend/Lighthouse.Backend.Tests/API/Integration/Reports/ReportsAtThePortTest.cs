@@ -91,7 +91,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             teams.Add(team);
             teams.Save().GetAwaiter().GetResult();
 
-            return ReportOwner.Team(team.Id);
+            return new ReportOwner(UnitId.ForTeam(team.Id));
         }
 
         /// <summary>A Portfolio is stored that keeps its finished Features for a year.</summary>
@@ -115,7 +115,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             portfolios.Add(portfolio);
             portfolios.Save().GetAwaiter().GetResult();
 
-            return ReportOwner.UpperUnit(portfolio.Id);
+            return new ReportOwner(UnitId.ForPortfolio(portfolio.Id));
         }
 
         /// <summary>
@@ -129,7 +129,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             var stateCategory = done ? StateCategories.Done : StateCategories.Doing;
             static DateTime During(DateOnly day) => day.ToDateTime(new TimeOnly(10, 0), DateTimeKind.Utc);
 
-            if (owner.Kind == ReportOwnerKind.Team)
+            if (!owner.Unit.IsUpper)
             {
                 var team = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(owner.Id)!;
                 var workItems = scope.ServiceProvider.GetRequiredService<IWorkItemRepository>();
@@ -389,7 +389,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             services.AddScoped<IReportOwnerLookup, ReportOwnerLookup>();
             Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery, Lighthouse.Backend.Tests.TestDoubles.StructureNotBuilt>(services);
             services.AddScoped<IUnitReader, UnitReader>();
-            services.AddScoped<TeamReportMetricSeries>();
+            services.AddScoped<LeafUnitReportMetricSeries>();
             services.AddScoped<UpperUnitReportMetricSeries>();
             services.AddScoped<IReportMetricSeries, ReportMetricSeriesByOwner>();
             services.AddScoped<IReportMetric, CycleTimeReportMetric>();

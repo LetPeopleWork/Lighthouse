@@ -33,12 +33,13 @@ export interface ScopedAccess {
 }
 
 /**
- * The members and group mappings of one Team or Portfolio. Who may see or change them stays
+ * The members and group mappings of one unit, named by its kind, id and level. Who may see or change them stays
  * with the page, through `useRbac`; this hook only talks to the service for that scope.
  */
 export const useScopedAccess = (
 	scope: ScopedAccessKind,
 	scopeId: number | undefined,
+	level: number,
 ): ScopedAccess => {
 	const { rbacService } = useContext(ApiServiceContext);
 	const { getTerm } = useTerminology();
@@ -137,10 +138,11 @@ export const useScopedAccess = (
 				role,
 				scopeType: scope,
 				scopeId,
+				level,
 			});
 			await refreshPermissions();
 		},
-		[rbacService, scope, scopeId, refreshPermissions],
+		[rbacService, scope, scopeId, level, refreshPermissions],
 	);
 
 	const removeGroupMapping = useCallback(

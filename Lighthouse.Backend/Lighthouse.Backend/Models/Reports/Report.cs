@@ -10,6 +10,10 @@ namespace Lighthouse.Backend.Models.Reports
 
         public int Id { get; set; }
 
+        public int OwnerLevelId { get; set; }
+
+        public int OwnerUnitId { get; set; }
+
         public int? TeamId { get; set; }
 
         public int? PortfolioId { get; set; }
@@ -28,13 +32,18 @@ namespace Lighthouse.Backend.Models.Reports
 
         public Guid ConcurrencyToken { get; set; }
 
-        /// <summary>A new report of exactly one owner: the owner's kind decides which of the two owner columns is set.</summary>
+        /// <summary>
+        /// A new report of one unit. The old Team or Portfolio column is filled too, so the release before, which reads
+        /// only those, still finds the report after a rollback.
+        /// </summary>
         public static Report For(ReportOwner owner, string templateKey, string name, DateTime createdAt)
         {
             return new Report
             {
-                TeamId = owner.Kind == ReportOwnerKind.Team ? owner.Id : null,
-                PortfolioId = owner.Kind == ReportOwnerKind.Portfolio ? owner.Id : null,
+                OwnerLevelId = owner.Unit.Level.Id,
+                OwnerUnitId = owner.Unit.Number,
+                TeamId = owner.Unit.IsUpper ? null : owner.Unit.Number,
+                PortfolioId = owner.Unit.IsUpper ? owner.Unit.Number : null,
                 TemplateKey = templateKey,
                 Name = name,
                 CreatedAt = createdAt,
@@ -43,6 +52,6 @@ namespace Lighthouse.Backend.Models.Reports
             };
         }
 
-        public ReportOwner OwnedBy() => TeamId is int teamId ? ReportOwner.Team(teamId) : ReportOwner.UpperUnit(PortfolioId ?? 0);
+        public ReportOwner OwnedBy() => new(new UnitId(new LevelId(OwnerLevelId), OwnerUnitId));
     }
 }

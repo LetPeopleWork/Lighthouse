@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Reports.Application.Metrics;
 using Lighthouse.Backend.Modules.Reports.Application;
@@ -7,7 +8,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application.Metrics
 {
     public class CycleTimeReportMetricTest
     {
-        private static readonly ReportOwner Owner = ReportOwner.Team(7);
+        private static readonly ReportOwner Owner = new ReportOwner(UnitId.ForTeam(7));
 
         private static readonly ReportWindow ThenWindow = new(new DateOnly(2026, 7, 5), new DateOnly(2026, 10, 2), 90);
 

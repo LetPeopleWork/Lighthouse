@@ -13,10 +13,13 @@ namespace Lighthouse.Backend.Modules.Reports.Application
             return found is null ? null : new ReportOwnerFacts(found.Name, found.DoneItemsCutoffDays);
         }
 
+        public ReportOwner UpperUnitNumbered(int number)
+            => new(units.FindUpperUnit(number) is { } found ? UnitId.Of(found) : UnitId.ForPortfolio(number));
+
         public IReadOnlyList<ReportOwnerRow> All()
         {
             return [.. units.AllUnitNamesAndCutoffs().Select(unit => new ReportOwnerRow(
-                unit.Unit.IsTeam ? ReportOwner.Team(unit.Unit.Number) : ReportOwner.UpperUnit(unit.Unit.Number),
+                new ReportOwner(unit.Unit),
                 unit.Name,
                 unit.DoneItemsCutoffDays))];
         }

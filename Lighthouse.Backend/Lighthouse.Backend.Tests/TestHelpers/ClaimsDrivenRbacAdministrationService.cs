@@ -199,6 +199,9 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         public Task<RbacOperationResult> CreateGroupMappingAsync(string groupValue, UserRole role, PermissionScopeType scopeType, int? scopeId, CancellationToken cancellationToken = default)
             => Task.FromResult(RbacOperationResult.Success());
 
+        public Task<RbacOperationResult> CreateGroupMappingAsync(string groupValue, UserRole role, PermissionScopeType scopeType, int? level, int? scopeId, CancellationToken cancellationToken = default)
+            => Task.FromResult(RbacOperationResult.Success());
+
         public Task<RbacOperationResult> RemoveGroupMappingAsync(int mappingId, CancellationToken cancellationToken = default)
             => Task.FromResult(RbacOperationResult.Success());
 

@@ -42,9 +42,13 @@ namespace Lighthouse.Backend.Models.Reports
     public sealed record ReportCreationTemplate(string TemplateKey, IReadOnlyDictionary<ReportOwnerKind, IReadOnlyList<string>> MetricKeysByOwnerKind);
 
     /// <summary>One owner a report may be created for, with the first day it still holds finished items for, or null when it keeps them all.</summary>
-    public sealed record ReportCreationOwner(ReportOwnerKind OwnerKind, int OwnerId, string OwnerName, DateOnly? EarliestStart);
+#pragma warning disable S1133 // Older clients read the owner kind; it goes once they read the owner level.
+    public sealed record ReportCreationOwner([property: Obsolete("Read OwnerLevel: the old kind names every upper unit Portfolio, whatever its level.")] ReportOwnerKind OwnerKind, int OwnerLevel, int OwnerId, string OwnerName, DateOnly? EarliestStart);
+#pragma warning restore S1133
 
-    public sealed record ReportSummary(int Id, string Name, string TemplateKey, ReportOwnerKind OwnerKind, int OwnerId, DateOnly CreatedOn)
+#pragma warning disable S1133 // Older clients read the owner kind; it goes once they read the owner level.
+    public sealed record ReportSummary(int Id, string Name, string TemplateKey, [property: Obsolete("Read OwnerLevel: the old kind names every upper unit Portfolio, whatever its level.")] ReportOwnerKind OwnerKind, int OwnerLevel, int OwnerId, DateOnly CreatedOn)
+#pragma warning restore S1133
     {
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? OwnerName { get; init; }
@@ -55,7 +59,9 @@ namespace Lighthouse.Backend.Models.Reports
 
     public sealed record ThenAndNowSummary(bool ThenRebuildable);
 
-    public sealed record ReportRead(int Id, string Name, string TemplateKey, ReportOwnerKind OwnerKind, int OwnerId, DateOnly CreatedOn)
+#pragma warning disable S1133 // Older clients read the owner kind; it goes once they read the owner level.
+    public sealed record ReportRead(int Id, string Name, string TemplateKey, [property: Obsolete("Read OwnerLevel: the old kind names every upper unit Portfolio, whatever its level.")] ReportOwnerKind OwnerKind, int OwnerLevel, int OwnerId, DateOnly CreatedOn)
+#pragma warning restore S1133
     {
         public Guid ConcurrencyToken { get; init; }
 

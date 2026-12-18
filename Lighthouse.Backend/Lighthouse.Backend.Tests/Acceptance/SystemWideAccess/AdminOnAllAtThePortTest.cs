@@ -74,8 +74,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
         private static IEnumerable<TestCaseData> PairsAnAdminOnAllRuleMayNotTake()
         {
             yield return new TestCaseData("UnitAdmin", PermissionScopeType.System, null).SetName("Admin on all on the System is refused");
-            yield return new TestCaseData("UnitAdmin", PermissionScopeType.Team, AdminOnAllScenario.AnyUnitNumber).SetName("Admin on all on one Team is refused");
-            yield return new TestCaseData("UnitAdmin", PermissionScopeType.Portfolio, AdminOnAllScenario.AnyUnitNumber).SetName("Admin on all on one Portfolio is refused");
             yield return new TestCaseData("UnitAdmin", PermissionScopeType.AllUnits, AdminOnAllScenario.AnyUnitNumber).SetName("Admin on all naming a unit is refused");
             yield return new TestCaseData("SystemAdmin", PermissionScopeType.AllUnits, null).SetName("System Admin on all units is refused");
             yield return new TestCaseData("TeamAdmin", PermissionScopeType.AllUnits, null).SetName("Team Admin on all units is refused");
@@ -128,8 +126,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(summary.AdminTeamIds, Is.EquivalentTo(new[] { scenario.TeamZenith, scenario.TeamApollo, meridian }), "WHAT: the summary does not list every stored Team as administered. WHY: the browser shows a Team's Settings and Access tabs from this list, the later Team included. HOW: fill the admin lists from the existing units the Admin-on-all reach covers.");
-                Assert.That(summary.AdminPortfolioIds, Is.EquivalentTo(new[] { scenario.PortfolioOceanExplorer }), "WHAT: the summary does not list the Portfolio as administered. WHY: the browser shows its Settings tab from this list. HOW: as above, for Portfolios.");
+                Assert.That(summary.AdminUnits.Where(unit => !unit.IsUpper).Select(unit => unit.Number), Is.EquivalentTo(new[] { scenario.TeamZenith, scenario.TeamApollo, meridian }), "WHAT: the summary does not list every stored Team as administered. WHY: the browser shows a Team's Settings and Access tabs from this list, the later Team included. HOW: fill the admin lists from the existing units the Admin-on-all reach covers.");
+                Assert.That(summary.AdminUnits.Where(unit => unit.IsUpper).Select(unit => unit.Number), Is.EquivalentTo(new[] { scenario.PortfolioOceanExplorer }), "WHAT: the summary does not list the Portfolio as administered. WHY: the browser shows its Settings tab from this list. HOW: as above, for Portfolios.");
                 Assert.That(summary.IsSystemAdmin, Is.False, "WHAT: the summary says System Admin. WHY: Admin on all never gives the System role. HOW: keep the System role apart from rules.");
                 Assert.That(summary.CanCreateTeam || summary.CanCreatePortfolio, Is.False, "WHAT: the summary offers creating a Team or Portfolio. WHY: creating stays with System Admins. HOW: keep creation on the System role alone.");
             }
@@ -159,7 +157,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(writesZenith, Is.True, "WHAT: a Viewer role held on Team Zenith, or a Viewer rule, took away Admin on all there. WHY: a rule only adds and the higher role wins. HOW: take the higher of the unit role and every reach.");
-                Assert.That(summary.AdminTeamIds, Does.Contain(scenario.TeamZenith), "WHAT: the summary does not list Team Zenith as administered. WHY: the browser would hide its Settings tab although she may change it. HOW: fill the admin lists from the same higher role.");
+                Assert.That(summary.AdminUnits.Where(unit => !unit.IsUpper).Select(unit => unit.Number), Does.Contain(scenario.TeamZenith), "WHAT: the summary does not list Team Zenith as administered. WHY: the browser would hide its Settings tab although she may change it. HOW: fill the admin lists from the same higher role.");
             }
         }
 
@@ -201,7 +199,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
                 Assert.That(writeBeforeRemoval, Is.True, "WHAT: the member could not change Team Zenith while the rule existed. WHY: without the reach first, the removal proves nothing. HOW: make Admin on all reach every Team.");
                 Assert.That(lines, Has.Count.EqualTo(1), "WHAT: a rule stored twice is listed twice. WHY: the System Admin sees one rule and one Remove. HOW: list one line per group, role and scope.");
                 Assert.That(writeAfterRemoval, Is.False, "WHAT: the member still changes Team Zenith after the rule was removed. WHY: removing a rule ends what it gave on the next request, and a twin left behind would keep granting it. HOW: delete every equal row and read rules on every request.");
-                Assert.That(summaryAfterRemoval.AdminTeamIds.Concat(summaryAfterRemoval.AdminPortfolioIds), Is.Empty, "WHAT: the summary still lists administered units after the removal. WHY: the browser would keep showing Settings tabs. HOW: fill the lists from the rules read on this request.");
+                Assert.That(summaryAfterRemoval.AdminUnits, Is.Empty, "WHAT: the summary still lists administered units after the removal. WHY: the browser would keep showing Settings tabs. HOW: fill the lists from the rules read on this request.");
             }
         }
 
@@ -236,7 +234,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(reach, Is.EqualTo(UnitReach.Nothing), $"WHAT: a stored {storedRole} rule for all units gave the member {reach}. WHY: a rule for all units gives Viewer or Admin on all and nothing else, so a row written by hand or by a newer release must grant nothing. HOW: read only Viewer and Admin-on-all rows as a reach.");
-                Assert.That(summary.AdminTeamIds.Concat(summary.AdminPortfolioIds), Is.Empty, $"WHAT: a stored {storedRole} rule for all units lists administered units. WHY: it gives nothing. HOW: as above.");
+                Assert.That(summary.AdminUnits, Is.Empty, $"WHAT: a stored {storedRole} rule for all units lists administered units. WHY: it gives nothing. HOW: as above.");
                 Assert.That(managesAccess || summary.IsSystemAdmin, Is.False, $"WHAT: a stored {storedRole} rule for all units made the member a System Admin. WHY: only a System row gives the System role. HOW: resolve the System role from the System row alone.");
             }
         }
@@ -467,6 +465,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
         {
             using var scope = harness.NewScope();
             var keys = new Mock<IApiKeyService>(MockBehavior.Strict);
+            keys.ReadsEntriesAsTheServiceDoes();
             var controller = new ApiKeyController(keys.Object, scope.ServiceProvider.GetRequiredService<IRbacAdministrationService>())
             {
                 ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { User = person } },
@@ -499,15 +498,15 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
             AdminCheck.ChangeAPortfolioThroughItsRoute => SatisfiesTheRequirement(who, RbacGuardRequirement.PortfolioWrite, PortfolioOceanExplorer),
             AdminCheck.WritablePortfoliosOfAFeatureList => Port(async port => (await port.GetWritableUpperUnitIdsAsync(who, [PortfolioOceanExplorer])).Contains(PortfolioOceanExplorer)),
             AdminCheck.MoveAFeatureOfThePortfolio => MayMoveAFeatureOfThePortfolio(who),
-            AdminCheck.WriteAReportOfATeam => Port(port => new ReportOwnerWriteAccess(port, who).MayWriteAsync(new ReportOwner(ReportOwnerKind.Team, teamCreatedLater))),
-            AdminCheck.WriteAReportOfAPortfolio => Port(port => new ReportOwnerWriteAccess(port, who).MayWriteAsync(new ReportOwner(ReportOwnerKind.Portfolio, PortfolioOceanExplorer))),
+            AdminCheck.WriteAReportOfATeam => Port(port => new ReportOwnerWriteAccess(port, who).MayWriteAsync(new ReportOwner(UnitId.ForTeam(teamCreatedLater)))),
+            AdminCheck.WriteAReportOfAPortfolio => Port(port => new ReportOwnerWriteAccess(port, who).MayWriteAsync(new ReportOwner(UnitId.ForPortfolio(PortfolioOceanExplorer)))),
             AdminCheck.ReadConnectionNamesForSettings => SatisfiesTheRequirement(who, RbacGuardRequirement.AnyScopedAdmin, null),
             AdminCheck.ManageTheMembersOfATeam => MayManageTheMembersOfTeam(who, teamCreatedLater),
             AdminCheck.ManageTheMembersOfAPortfolio => MayManageTheMembersOfPortfolio(who, PortfolioOceanExplorer),
             AdminCheck.AdministeredUnitsInTheSummary => Port(async port =>
             {
                 var summary = await port.GetAuthorizationSummaryAsync(who);
-                return summary.AdminTeamIds.Contains(teamCreatedLater) && summary.AdminPortfolioIds.Contains(PortfolioOceanExplorer);
+                return summary.AdminUnits.Where(unit => !unit.IsUpper).Select(unit => unit.Number).Contains(teamCreatedLater) && summary.AdminUnits.Where(unit => unit.IsUpper).Select(unit => unit.Number).Contains(PortfolioOceanExplorer);
             }),
             _ => throw new ArgumentOutOfRangeException(nameof(check), check, "Every check is asked."),
         };

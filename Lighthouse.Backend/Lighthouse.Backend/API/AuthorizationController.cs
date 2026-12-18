@@ -467,6 +467,7 @@ namespace Lighthouse.Backend.API
                 request.GroupValue,
                 role,
                 scopeType,
+                request.Level,
                 request.ScopeId,
                 cancellationToken);
 

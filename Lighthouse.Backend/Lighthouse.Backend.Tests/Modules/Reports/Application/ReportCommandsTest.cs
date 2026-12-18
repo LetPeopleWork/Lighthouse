@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Reports.Application;
 using Lighthouse.Backend.Modules.Licensing.Application;
@@ -18,7 +19,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
 
         private const string StoredPayload = "{\"stored\":true}";
 
-        private static readonly ReportOwner Lightspeed = ReportOwner.Team(42);
+        private static readonly ReportOwner Lightspeed = new ReportOwner(UnitId.ForTeam(42));
 
         private static readonly ReportOutcome<string> DoneWithoutAPayload = new(ReportOutcomeStatus.Done, null, null);
 

@@ -14,7 +14,11 @@ namespace Lighthouse.Backend.Models.Auth
     {
         public UserRole Role { get; set; }
 
+        /// <summary>Team for a leaf unit and Portfolio for an upper unit of any level; Level says which level.</summary>
         public PermissionScopeType ScopeType { get; set; }
+
+        /// <summary>The number of the level of the unit the entry names; empty for the organisation. An older client sends none.</summary>
+        public int? Level { get; set; }
 
         public int? ScopeId { get; set; }
     }

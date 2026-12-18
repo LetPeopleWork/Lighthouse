@@ -113,6 +113,15 @@ namespace Lighthouse.Backend.Modules.Access.Contracts
             int? scopeId,
             CancellationToken cancellationToken = default);
 
+        /// <summary>Adds a group rule on a scope; with a level, the number names the unit on that level.</summary>
+        Task<RbacOperationResult> CreateGroupMappingAsync(
+            string groupValue,
+            UserRole role,
+            PermissionScopeType scopeType,
+            int? level,
+            int? scopeId,
+            CancellationToken cancellationToken = default);
+
         Task<RbacOperationResult> RemoveGroupMappingAsync(int mappingId, CancellationToken cancellationToken = default);
 
         Task<RbacOperationResult> UpdateGroupMappingRoleAsync(

@@ -139,7 +139,7 @@ describe("The Access tab of a Team", () => {
 		).not.toBeInTheDocument();
 	});
 
-	it("offers a System Admin the form to add a group as Team Admin or Viewer, next to the same notice", async () => {
+	it("offers a System Admin the form to add a group as Admin or Viewer, next to the same notice", async () => {
 		openTheAccessTabAs(true);
 
 		expect(await screen.findByLabelText(/^Group value$/)).toBeInTheDocument();
@@ -153,7 +153,7 @@ describe("The Access tab of a Team", () => {
 		);
 		expect(
 			screen.getAllByRole("option").map((option) => option.textContent),
-		).toEqual(["Team Admin", "Viewer"]);
+		).toEqual(["Admin", "Viewer"]);
 		expect(
 			await screen.findByText(
 				/^Also reachable through access to all Teams and Portfolios$/,
@@ -199,12 +199,12 @@ describe("The Access tab of a Team", () => {
 				rbacService.upsertTeamMember = vi.fn().mockResolvedValue(undefined);
 			});
 
-			fireEvent.click(await screen.findByTestId("assign-TeamAdmin-4"));
+			fireEvent.click(await screen.findByTestId("assign-UnitAdmin-4"));
 
 			await waitFor(() =>
 				expect(rbac?.getTeamMembers).toHaveBeenCalledTimes(2),
 			);
-			expect(rbac?.upsertTeamMember).toHaveBeenCalledWith(1, 4, "TeamAdmin");
+			expect(rbac?.upsertTeamMember).toHaveBeenCalledWith(1, 4, "UnitAdmin");
 		});
 
 		it("removes a member and reads the members again", async () => {
@@ -258,7 +258,7 @@ describe("The Access tab of a Team", () => {
 					.mockRejectedValue(new Error("down"));
 			});
 
-			fireEvent.click(await screen.findByTestId("assign-TeamAdmin-4"));
+			fireEvent.click(await screen.findByTestId("assign-UnitAdmin-4"));
 
 			expect(
 				await screen.findByText("Failed to update team member role."),
@@ -301,9 +301,10 @@ describe("The Access tab of a Team", () => {
 			await waitFor(() =>
 				expect(rbac?.createGroupMapping).toHaveBeenCalledWith({
 					groupValue: "new-group",
-					role: "TeamAdmin",
+					role: "UnitAdmin",
 					scopeType: "Team",
 					scopeId: 1,
+					level: 1,
 				}),
 			);
 

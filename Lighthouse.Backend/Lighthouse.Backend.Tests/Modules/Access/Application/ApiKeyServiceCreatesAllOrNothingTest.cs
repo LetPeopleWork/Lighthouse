@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Moq;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Auth;
@@ -152,6 +154,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             collection.AddSingleton<TimeProvider>(new FakeTimeProvider(Now));
             collection.AddDbContext<LighthouseAppContext>(options => options.UseSqlite(connection).AddInterceptors(permissionRowsFail));
             collection.AddScoped<IApiKeyRepository, ApiKeyRepository>();
+            collection.AddSingleton(Mock.Of<IUnitReader>());
             collection.AddAccess();
             return collection.BuildServiceProvider();
         }

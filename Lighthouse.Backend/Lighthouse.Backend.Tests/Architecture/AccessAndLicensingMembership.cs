@@ -14,6 +14,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             "ApiKeyPrincipalFactory",
             "ApiKeyWithPermissions",
+            "AskedScope",
             "BootstrapPolicy",
             "CurrentUserProfileStatus",
             "EmbedHandshakeOutcome",

@@ -264,6 +264,591 @@ Only the percentiles title is read; the size chart and tab of a level-2 unit are
 
 None.
 
+### S2
+
+##### Covers
+
+P2
+
+```text
+A person creates a report on the Program Digital, a unit on level 3, and reads it back.
+```
+
+```text
+The report is saved and reads back with owner level 3 and Digital's number; its old owner kind says Portfolio; the stored row names owner (3, Digital) and still fills the old Portfolio column with level 3.
+```
+
+```text
+The Reports tab of a level-3 unit creates and shows reports as on level 2.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/RolesAndReportsOnAnyLevelTest\.cs
+
+A\_report\_created\_on\_a\_Program\_saves\_and\_reads\_back\_under\_that\_Program
+
+```text
+A save that writes only the new owner columns and leaves the old Portfolio column empty fails the stored-row check; an old kind of Team for an upper unit fails the kind check.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+An installation of the release before holds one Team report and one Portfolio report and is upgraded.
+```
+
+```text
+After the upgrade the Team report names owner (1, its Team) and the Portfolio report names owner (2, its Portfolio).
+```
+
+```text
+Reports made before the upgrade stay with the unit they were made for.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/RolesAndReportsOnAnyLevelTest\.cs
+
+Reports\_stored\_before\_the\_upgrade\_name\_their\_owner\_by\_level\_and\_unit\_once\_upgraded
+
+```text
+An upgrade that fills the owner level from a literal 2 instead of the stored level column still passes, since the old release only stored level-2 Portfolios.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+With a System Admin already set up, Ines is made Admin of the Program Digital (level 3) and the Initiative Checkout (level 2), then reads her access summary.
+```
+
+```text
+The summary lists admin units (3, Digital) and (2, Checkout); the deprecated Portfolio list still holds both numbers and the Team list is empty; she changes Digital and Checkout and has nothing on Atlas, Payments or Growth (this reach part is kept behavior, already true today).
+```
+
+```text
+An admin of a unit on any level sees that unit's Settings and Access tabs, and nothing on the units below or above.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/RolesAndReportsOnAnyLevelTest\.cs
+
+Admin\_on\_a\_Program\_and\_an\_Initiative\_is\_listed\_by\_level\_and\_number\_and\_reaches\_no\_other\_unit
+
+```text
+A role reaching units below through item parent links is not caught, since the scenario links no items.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+With a System Admin already set up, seeded organizations of 2 to 4 levels with 1 to 3 units each, and up to 6 Viewer or Admin roles of one person on single units, starting with Admin on a level-3 unit with level-2 units below.
+```
+
+```text
+On every unit the person changes it exactly where she holds Admin, reads it exactly where she holds a role, and has nothing elsewhere; a failing case is shrunk and printed with its seed. Kept behavior: this law holds today and guards the change.
+```
+
+```text
+A role given on one unit, on any level, works there and nowhere else.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/RolesAndReportsOnAnyLevelTest\.cs
+
+L3\_a\_role\_on\_one\_unit\_gives\_nothing\_on\_any\_other\_unit\_of\_any\_level
+
+```text
+A role that reaches units below only through item parent links is not generated, since the cases hold no items.
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P2
+
+```text
+A System Admin opens a Team's Access tab and opens the role picker of the group form.
+```
+
+```text
+The picker offers exactly Admin and Viewer.
+```
+
+```text
+The Teams level uses the same role words as every other level.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamDetailAccessTab\.test\.tsx
+
+offers a System Admin the form to add a group as Admin or Viewer\, next to the same notice
+
+```text
+A picker that shows Admin but sends a wrong stored role; the stored value is not observed here.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+A System Admin opens an upper unit's Access tab and opens the role picker of the group form.
+```
+
+```text
+The picker offers exactly Admin and Viewer.
+```
+
+```text
+An upper unit's Access tab names the roles with no unit word.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/PortfolioDetailAccessTab\.test\.tsx
+
+offers a System Admin the form to add a group as Admin or Viewer\, next to the same notice
+
+```text
+A picker that shows Admin but sends a wrong stored role; the stored value is not observed here.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+The Access tab lists a group rule giving Admin on a Team and one giving Admin on an upper unit.
+```
+
+```text
+Each rule row says Admin and neither says Team Admin nor Portfolio Admin.
+```
+
+```text
+Listed group rules use the same role words as the picker.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Authorization\/ScopedGroupMappingManager\.test\.tsx
+
+labels an upper unit\'s admin rule \'Admin\'\, with no unit word in the role
+
+```text
+A row reading some other word plus Admin, such as Unit Admin.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+A System Admin opens Settings, Access.
+```
+
+```text
+The switch reads 'Everyone signed in can view everything'.
+```
+
+```text
+The switch names its reach without the two old unit words.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Rbac\/RbacSettingsEveryoneSignedIn\.test\.tsx
+
+shows the switch off under its own heading\, with what off means\, once it is known
+
+```text
+The confirmation dialog and the On line keeping the old unit words; the design names only the switch label.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+In an organization of Squads, Initiatives and Programs, a person adds a scope row to a new API key, opens the scope type, picks Program and opens the target.
+```
+
+```text
+The scope type lists System, Squad, Initiative, Program in level order; under Program the target lists only Digital.
+```
+
+```text
+A key can be limited to a unit on any level, found under that level's own word.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/ApiKeys\/F\_FE\_1\_CreateApiKeyDialogScope\.test\.tsx
+
+the scope type lists System and then each level by its unit word\, and a Program is offered under Program
+
+```text
+A wrong scope sent for the level-3 unit; the sent scope is not observed in this row.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+The API description is built.
+```
+
+```text
+adminTeamIds, adminPortfolioIds and the report answers' ownerKind are marked deprecated; adminUnits and ownerLevel are present and current.
+```
+
+```text
+Client authors learn which access and report fields go away and which replace them.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/OpenApiExactDocumentTest\.cs
+
+Document\_marks\_the\_old\_admin\_lists\_and\_report\_owner\_kind\_deprecated\_beside\_their\_unit\_replacements
+
+```text
+The bulk outcome's ownerKind left unmarked; it is not checked.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+A System Admin turns the switch on in Settings, Access.
+```
+
+```text
+A confirmation dialog titled 'Let everyone signed in view everything?' asks first; Escape or Cancel leave the switch off.
+```
+
+```text
+The question names the same reach as the switch.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Rbac\/RbacSettingsEveryoneSignedIn\.test\.tsx
+
+asks first whether everyone signed in may view everything\, and Escape or Cancel changes nothing
+
+```text
+A dialog body that still names Teams and Portfolios; only the title is checked.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+A System Admin turns the switch on and confirms.
+```
+
+```text
+The switch is on and the line reads 'On: everyone signed in can view everything.'
+```
+
+```text
+The on state says the same reach as the switch.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Rbac\/RbacSettingsEveryoneSignedIn\.test\.tsx
+
+turns it on with the token read after Turn on\, shows it on and reports that access was granted
+
+```text
+Other help text on the page keeping the old unit words; only the On line is checked.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+An installation upgraded from the release before holds a Portfolio Admin role on an Initiative and a Viewer role on a Program; the person reads her access and the Initiative's member list.
+```
+
+```text
+The Program role is stored on level 3 and the Initiative role on level 2; the person can change the Initiative, her summary lists exactly the Initiative as an administered unit, and the member list shows her as Admin (UnitAdmin).
+```
+
+```text
+After an upgrade every role stays on the unit it was given on, and an old admin role shows as Admin.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/RolesAndReportsOnAnyLevelTest\.cs
+
+Roles\_stored\_before\_the\_upgrade\_name\_their\_unit\_on\_its\_own\_level\_and\_an\_old\_admin\_role\_reads\_as\_Admin
+
+```text
+A migration that writes level 3 to every Portfolio row whatever its unit's level would fail the Initiative row; a member list that answers UnitAdmin only for new rows would fail the stored row.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+On a three-level organization, Ines is given Admin on the Program Digital through the member port, once asked as UnitAdmin and once as an older client's Portfolio Admin.
+```
+
+```text
+The request succeeds; exactly one row is stored, on level 3 for Digital, with the old Portfolio Admin value; Digital's member list shows Ines as UnitAdmin; she can change Digital and nothing on the Team, the Initiatives or the other Program.
+```
+
+```text
+Admin on a unit of any level is accepted, kept on that unit, and shown as Admin, also for older clients.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/RolesAndReportsOnAnyLevelTest\.cs
+
+Portfolio Admin asked by an older client on a Program is stored and listed as Admin on the Programs\' level
+
+```text
+Storing UnitAdmin itself instead of the old Portfolio Admin value would fail the stored-row check, which keeps the release before able to read the row.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+The System Admin Alex issues an API key limited to Admin of the Program Digital, its scope naming level 3 and Digital's number, and the key's access is asked on every unit.
+```
+
+```text
+The key can change Digital and does nothing on the Team, the two Initiatives or the other Program; its scope row is stored once on level 3 for Digital.
+```
+
+```text
+A key limited to a unit on any level reaches that unit and nothing else, even when its owner can do everything.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/RolesAndReportsOnAnyLevelTest\.cs
+
+An\_API\_key\_limited\_to\_a\_Program\_changes\_that\_Program\_and\_nothing\_below\_or\_beside\_it
+
+```text
+A key row stored with level 2 but still matched by number alone would pass the reach and fail the stored-row check.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+On the Teams' and an upper unit's Access tab an admin gives a member Admin and adds a group rule; in the API-key dialog a scope row picks Program by its level word, Write access and the unit Digital, and other rows pick Squad and Initiative.
+```
+
+```text
+The member is sent as UnitAdmin; the group rule is sent as UnitAdmin with the tab's level (1 or 2); the key scopes are sent with level 1, 2 or 3 beside the unit number, write access as UnitAdmin and the old scope kind filled by leaf or upper unit.
+```
+
+```text
+The screens offer Admin and Viewer on every level and name each unit with its level when they save.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/ApiKeys\/F\_FE\_1\_CreateApiKeyDialogScope\.test\.tsx
+
+FE\-1\.3 two scope rows send a scope array of length two with correct wire values
+
+```text
+A picker that sends the level of the first upper level for every upper unit would pass the Initiative row and fail the Program row.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Each stored role scope (the organisation, all units, a Team, a unit on level 2, a unit on level 3) is read from its stored kind, level and number and written back; a System row with a number and unit rows without level or number are read.
+```
+
+```text
+Each well-formed scope writes back the same kind, level and number and reads equal to itself; a level-3 unit is written with level 3, not 2; the malformed rows read as unreadable.
+```
+
+```text
+A role always stays on the unit it was given on, and a damaged role row grants nothing.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/Authorization\/PermissionScopeTest\.cs
+
+A\_stored\_row\_that\_names\_no\_scope\_reads\_as\_unreadable
+
+```text
+A reader that treats a numbered System row as unreadable but a Portfolio row without level as level 2 would pass the System case and fail the unit-without-level case.
+```
+
+###### Obligations
+
+
+
+
+
+
+
+##### Covers
+
+P2
+
+```text
+Admin and Viewer are written on a Team, a level-2 unit and a level-3 unit and read back; stored Team Admin and Portfolio Admin rows are read on a unit, on all units and on the organisation.
+```
+
+```text
+Admin is written as Team Admin on a Team and Portfolio Admin on an upper unit and reads back as Admin (UnitAdmin); Viewer stays Viewer; a stored admin role on a unit reads as Admin, and on all units or the organisation reads as itself.
+```
+
+```text
+Admin and Viewer look the same on every level, and an older release still reads the roles after a rollback.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/Authorization\/StoredRoleTest\.cs
+
+A\_stored\_admin\_role\_reads\_as\_Admin\_only\_on\_a\_unit
+
+```text
+A reader that turns Portfolio Admin into Admin on every scope would pass the unit cases and fail the all-units case.
+```
+
+###### Obligations
+
+
+
+
+
+
 ## Expectations
 
 ### Rows

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.DTO.Reports;
 using Lighthouse.Backend.Models.Authorization;
@@ -14,24 +15,24 @@ namespace Lighthouse.Backend.API
     public class TeamReportsController(IReportQueries queries, IReportCommands commands) : ReportsControllerBase(queries, commands)
     {
         [HttpGet("templates")]
-        public ActionResult<ReportTemplatesRead> GetTemplates(int teamId) => TemplatesOf(ReportOwner.Team(teamId));
+        public ActionResult<ReportTemplatesRead> GetTemplates(int teamId) => TemplatesOf(new ReportOwner(UnitId.ForTeam(teamId)));
 
         [HttpGet]
-        public ActionResult<ReportList> GetReports(int teamId) => ReportsOf(ReportOwner.Team(teamId));
+        public ActionResult<ReportList> GetReports(int teamId) => ReportsOf(new ReportOwner(UnitId.ForTeam(teamId)));
 
         [HttpGet("{reportId:int}")]
-        public ActionResult<ReportRead> GetReport(int teamId, int reportId) => ReportOf(ReportOwner.Team(teamId), reportId);
+        public ActionResult<ReportRead> GetReport(int teamId, int reportId) => ReportOf(new ReportOwner(UnitId.ForTeam(teamId)), reportId);
 
         [HttpPost]
         [RbacGuard(RbacGuardRequirement.TeamWrite, ScopeIdRouteKey = "teamId")]
-        public Task<ActionResult<ReportRead>> CreateReport(int teamId, [FromBody] NewReportRequest request) => Create(ReportOwner.Team(teamId), request);
+        public Task<ActionResult<ReportRead>> CreateReport(int teamId, [FromBody] NewReportRequest request) => Create(new ReportOwner(UnitId.ForTeam(teamId)), request);
 
         [HttpPut("{reportId:int}")]
         [RbacGuard(RbacGuardRequirement.TeamWrite, ScopeIdRouteKey = "teamId")]
-        public Task<ActionResult<ReportRead>> EditReport(int teamId, int reportId, [FromBody] ReportEditRequest request) => Edit(ReportOwner.Team(teamId), reportId, request);
+        public Task<ActionResult<ReportRead>> EditReport(int teamId, int reportId, [FromBody] ReportEditRequest request) => Edit(new ReportOwner(UnitId.ForTeam(teamId)), reportId, request);
 
         [HttpDelete("{reportId:int}")]
         [RbacGuard(RbacGuardRequirement.TeamWrite, ScopeIdRouteKey = "teamId")]
-        public Task<IActionResult> DeleteReport(int teamId, int reportId) => Delete(ReportOwner.Team(teamId), reportId);
+        public Task<IActionResult> DeleteReport(int teamId, int reportId) => Delete(new ReportOwner(UnitId.ForTeam(teamId)), reportId);
     }
 }

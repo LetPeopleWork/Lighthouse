@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         [Test]
         public void A_Portfolio_reads_its_own_series()
         {
-            var percentiles = subject.CycleTimePercentiles(ReportOwner.UpperUnit(SharedId), Window);
+            var percentiles = subject.CycleTimePercentiles(new ReportOwner(UnitId.ForPortfolio(SharedId)), Window);
 
             Assert.That(percentiles, Is.EqualTo(new CycleTimePercentiles(6, 11, 21, 30, 0)));
         }
@@ -53,7 +53,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         [Test]
         public void A_Portfolio_that_no_longer_exists_is_named_gone_by_kind_and_id()
         {
-            var gone = ReportOwner.UpperUnit(SharedId + 1);
+            var gone = new ReportOwner(UnitId.ForPortfolio(SharedId + 1));
 
             Assert.That(() => subject.CycleTimePercentiles(gone, Window),
                 Throws.TypeOf<ReportOwnerGoneException>().With.Property(nameof(ReportOwnerGoneException.Owner)).EqualTo(gone));
@@ -66,16 +66,16 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             var stillOpen = new Feature { StateCategory = StateCategories.Doing, StartedDate = new DateTime(2026, 8, 3, 9, 0, 0, DateTimeKind.Utc) };
             metrics.Setup(service => service.GetCycleTimeDataForPortfolio(portfolio, FirstDay, LastDay)).Returns([finished, stillOpen]);
 
-            var percentiles = subject.CycleTimePercentiles(ReportOwner.UpperUnit(SharedId), Window);
+            var percentiles = subject.CycleTimePercentiles(new ReportOwner(UnitId.ForPortfolio(SharedId)), Window);
 
             Assert.That(percentiles.FinishedItems, Is.EqualTo(1));
         }
 
         [Test]
-        public void A_Team_asking_the_Portfolio_series_is_told_what_it_asked_for_and_what_it_is()
+        public void A_leaf_unit_asking_the_upper_unit_series_is_told_what_it_asked_for_and_what_it_is()
         {
-            Assert.That(() => subject.CycleTimePercentiles(ReportOwner.Team(SharedId), Window),
-                Throws.ArgumentException.With.Message.StartWith("Only a Portfolio's series can be read here, not a Team's"));
+            Assert.That(() => subject.CycleTimePercentiles(new ReportOwner(UnitId.ForTeam(SharedId)), Window),
+                Throws.ArgumentException.With.Message.StartWith("Only an upper unit's series can be read here, not the series of the leaf unit"));
         }
 
         [Test]
@@ -83,7 +83,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         {
             metrics.Setup(service => service.GetCycleTimePercentilesForPortfolio(portfolio, FirstDay, LastDay)).Returns([]);
 
-            var percentiles = subject.CycleTimePercentiles(ReportOwner.UpperUnit(SharedId), Window);
+            var percentiles = subject.CycleTimePercentiles(new ReportOwner(UnitId.ForPortfolio(SharedId)), Window);
 
             Assert.That(percentiles, Is.EqualTo(new CycleTimePercentiles(0, 0, 0, 0, 0)));
         }
@@ -93,7 +93,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         {
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(() => subject.CycleTimePercentiles(ReportOwner.Team(SharedId), Window), Throws.ArgumentException);
+                Assert.That(() => subject.CycleTimePercentiles(new ReportOwner(UnitId.ForTeam(SharedId)), Window), Throws.ArgumentException);
                 units.Verify(repository => repository.FindUpperUnit(It.IsAny<int>()), Times.Never);
             }
         }

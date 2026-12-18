@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO.Reports;
 using Lighthouse.Backend.Models.Reports;
@@ -17,7 +18,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private static readonly DateOnly EarliestStart = new(2025, 10, 2);
 
-        private static readonly ReportOwner Lightspeed = ReportOwner.Team(TeamId);
+        private static readonly ReportOwner Lightspeed = new ReportOwner(UnitId.ForTeam(TeamId));
 
         private Mock<IReportQueries> queries = null!;
         private Mock<IReportCommands> commands = null!;
@@ -31,7 +32,7 @@ namespace Lighthouse.Backend.Tests.API
             queries.Setup(q => q.Templates(Lightspeed)).Returns(ReportOutcome<ReportTemplatesRead>.Done(
                 new ReportTemplatesRead(new DateOnly(2026, 10, 2), EarliestStart, 14, [])));
             commands = new Mock<IReportCommands>();
-            AnswerCreateWith(ReportOutcome<ReportRead>.Done(new ReportRead(17, "Engagement start", "then-and-now", ReportOwnerKind.Team, TeamId, new DateOnly(2026, 10, 2))));
+            AnswerCreateWith(ReportOutcome<ReportRead>.Done(new ReportRead(17, "Engagement start", "then-and-now", ReportOwnerKind.Team, 1, TeamId, new DateOnly(2026, 10, 2))));
         }
 
         [Test]

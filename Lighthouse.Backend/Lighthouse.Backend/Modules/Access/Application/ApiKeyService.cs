@@ -1,7 +1,9 @@
 using Lighthouse.Backend.Data;
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Auth;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Access.Domain;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
@@ -14,12 +16,28 @@ namespace Lighthouse.Backend.Modules.Access.Application
         IUserProfileReader userProfileReader,
         IApiKeyPermissionStore apiKeyPermissionStore,
         LighthouseAppContext context,
+        IUnitReader units,
         ILogger<ApiKeyService> logger,
         TimeProvider timeProvider) : IApiKeyService
     {
         private const int KeyByteLength = 32;
         private const int SaltByteLength = 16;
         private const int Pbkdf2Iterations = 100_000;
+
+        public async Task<PermissionRule> ReadAskedEntryAsync(ApiKeyScopeDto entry, CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(entry);
+            var scope = await AskedScope.ReadAsync(entry.ScopeType, entry.Level, entry.ScopeId, UpperUnitNumbered, cancellationToken);
+            return new PermissionRule(scope, StoredRole.Read(entry.Role, scope));
+        }
+
+        // Upper units of every level share one number counter, so a number names one upper unit; a number no upper unit
+        // has names a unit that holds no role.
+        private Task<UnitId> UpperUnitNumbered(int number, CancellationToken cancellationToken)
+        {
+            _ = cancellationToken;
+            return Task.FromResult(units.FindUpperUnit(number) is { } found ? UnitId.Of(found) : UnitId.ForPortfolio(number));
+        }
 
         public Task<ApiKeyCreationResult> CreateApiKeyAsync(
             string name,
@@ -55,7 +73,12 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 Salt = salt,
             };
 
-            var limits = (scope ?? []).Select(entry => new PermissionRule(entry.ScopeType, entry.ScopeId, entry.Role));
+            var limits = new List<PermissionRule>();
+            foreach (var entry in scope ?? [])
+            {
+                limits.Add(await ReadAskedEntryAsync(entry));
+            }
+
             var permissions = new ApiKeyWithPermissions(limits).RowsToStore(createdAt);
 
             // A limited key stored without its rows would be a full one. Postgres runs with a retrying execution strategy,
@@ -133,21 +156,22 @@ namespace Lighthouse.Backend.Modules.Access.Application
                     LastUsedAt = k.LastUsedAt,
                     Scopes = scopesByKeyId.TryGetValue(k.Id, out var scopes)
                         ? scopes
-                        : Array.Empty<ApiKeyScopeDto>(),
+                        : Array.Empty<ApiKeyScopeInfo>(),
                 });
         }
 
-        private static Dictionary<int, IReadOnlyList<ApiKeyScopeDto>> BuildScopeIndex(IReadOnlyList<ApiKeyPermission> permissions)
+        private static Dictionary<int, IReadOnlyList<ApiKeyScopeInfo>> BuildScopeIndex(IReadOnlyList<ApiKeyPermission> permissions)
         {
             return permissions
                 .GroupBy(permission => permission.ApiKeyId)
                 .ToDictionary(
                     group => group.Key,
-                    group => (IReadOnlyList<ApiKeyScopeDto>)group
-                        .Select(permission => new ApiKeyScopeDto
+                    group => (IReadOnlyList<ApiKeyScopeInfo>)group
+                        .Select(permission => new ApiKeyScopeInfo
                         {
-                            Role = permission.Role,
+                            Role = permission.ReadRule().Role,
                             ScopeType = permission.ScopeType,
+                            Level = permission.LevelId,
                             ScopeId = permission.ScopeId,
                         })
                         .ToList());

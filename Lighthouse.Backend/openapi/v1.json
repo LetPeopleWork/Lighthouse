@@ -11855,6 +11855,24 @@
         },
         "additionalProperties": false
       },
+      "AdminUnit": {
+        "required": [
+          "level",
+          "number"
+        ],
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "AgeInStatePercentilesDto": {
         "required": [
           "percentiles",
@@ -11937,26 +11955,27 @@
           "scopes": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ApiKeyScopeDto"
+              "$ref": "#/components/schemas/ApiKeyScopeInfo"
             }
           }
         },
         "additionalProperties": false
       },
       "ApiKeyScopeDto": {
-        "required": [
-          "role",
-          "scopeId",
-          "scopeType"
-        ],
         "type": "object",
         "properties": {
+          "level": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
           "role": {
             "allOf": [
               {
                 "$ref": "#/components/schemas/UserRole"
               }
-            ]
+            ],
+            "description": "Deprecated values: TeamAdmin and PortfolioAdmin. Send UnitAdmin, which is the admin of a unit on any level."
           },
           "scopeId": {
             "type": "integer",
@@ -11968,7 +11987,46 @@
               {
                 "$ref": "#/components/schemas/PermissionScopeType"
               }
-            ]
+            ],
+            "description": "Deprecated values: Team and Portfolio. Send the unit's Level with its number; Team names only the leaf level and Portfolio only an upper level."
+          }
+        },
+        "additionalProperties": false
+      },
+      "ApiKeyScopeInfo": {
+        "required": [
+          "level",
+          "role",
+          "scopeId",
+          "scopeType"
+        ],
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "role": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserRole"
+              }
+            ],
+            "description": "Deprecated values: TeamAdmin and PortfolioAdmin. Send UnitAdmin, which is the admin of a unit on any level."
+          },
+          "scopeId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "scopeType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PermissionScopeType"
+              }
+            ],
+            "description": "Deprecated values: Team and Portfolio. Send the unit's Level with its number; Team names only the leaf level and Portfolio only an upper level."
           }
         },
         "additionalProperties": false
@@ -16094,7 +16152,8 @@
           "Portfolio",
           "AllUnits"
         ],
-        "type": "string"
+        "type": "string",
+        "description": "Deprecated values: Team and Portfolio. Send the unit's Level with its number; Team names only the leaf level and Portfolio only an upper level."
       },
       "PortfolioDeliveriesDto": {
         "required": [
@@ -16973,6 +17032,11 @@
           "groupValue": {
             "type": "string"
           },
+          "level": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
           "role": {
             "type": "string"
           },
@@ -17005,6 +17069,7 @@
         "required": [
           "groupValue",
           "id",
+          "level",
           "role",
           "scopeId",
           "scopeType"
@@ -17018,12 +17083,18 @@
             "type": "integer",
             "format": "int32"
           },
+          "level": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
           "role": {
             "allOf": [
               {
                 "$ref": "#/components/schemas/UserRole"
               }
-            ]
+            ],
+            "description": "Deprecated values: TeamAdmin and PortfolioAdmin. Send UnitAdmin, which is the admin of a unit on any level."
           },
           "scopeId": {
             "type": "integer",
@@ -17035,7 +17106,8 @@
               {
                 "$ref": "#/components/schemas/PermissionScopeType"
               }
-            ]
+            ],
+            "description": "Deprecated values: Team and Portfolio. Send the unit's Level with its number; Team names only the leaf level and Portfolio only an upper level."
           }
         },
         "additionalProperties": false
@@ -18308,6 +18380,7 @@
           "earliestStart",
           "ownerId",
           "ownerKind",
+          "ownerLevel",
           "ownerName"
         ],
         "type": "object",
@@ -18326,7 +18399,12 @@
               {
                 "$ref": "#/components/schemas/ReportOwnerKind"
               }
-            ]
+            ],
+            "deprecated": true
+          },
+          "ownerLevel": {
+            "type": "integer",
+            "format": "int32"
           },
           "ownerName": {
             "type": "string"
@@ -18508,6 +18586,7 @@
           "earliestStart",
           "ownerId",
           "ownerKind",
+          "ownerLevel",
           "ownerName",
           "reportId",
           "status"
@@ -18532,7 +18611,12 @@
               {
                 "$ref": "#/components/schemas/ReportOwnerKind"
               }
-            ]
+            ],
+            "deprecated": true
+          },
+          "ownerLevel": {
+            "type": "integer",
+            "format": "int32"
           },
           "ownerName": {
             "type": "string",
@@ -18567,6 +18651,12 @@
                 "$ref": "#/components/schemas/ReportOwnerKind"
               }
             ],
+            "nullable": true,
+            "deprecated": true
+          },
+          "ownerLevel": {
+            "type": "integer",
+            "format": "int32",
             "nullable": true
           }
         },
@@ -18580,6 +18670,7 @@
           "name",
           "ownerId",
           "ownerKind",
+          "ownerLevel",
           "shownMetricKeys",
           "templateKey",
           "thenAndNow"
@@ -18610,7 +18701,12 @@
               {
                 "$ref": "#/components/schemas/ReportOwnerKind"
               }
-            ]
+            ],
+            "deprecated": true
+          },
+          "ownerLevel": {
+            "type": "integer",
+            "format": "int32"
           },
           "shownMetricKeys": {
             "type": "array",
@@ -18686,6 +18782,7 @@
           "name",
           "ownerId",
           "ownerKind",
+          "ownerLevel",
           "templateKey"
         ],
         "type": "object",
@@ -18710,7 +18807,12 @@
               {
                 "$ref": "#/components/schemas/ReportOwnerKind"
               }
-            ]
+            ],
+            "deprecated": true
+          },
+          "ownerLevel": {
+            "type": "integer",
+            "format": "int32"
           },
           "ownerName": {
             "type": "string",
@@ -19740,7 +19842,8 @@
               {
                 "$ref": "#/components/schemas/UserRole"
               }
-            ]
+            ],
+            "description": "Deprecated values: TeamAdmin and PortfolioAdmin. Send UnitAdmin, which is the admin of a unit on any level."
           }
         },
         "additionalProperties": false
@@ -20851,6 +20954,7 @@
         "required": [
           "adminPortfolioIds",
           "adminTeamIds",
+          "adminUnits",
           "canCreatePortfolio",
           "canCreateTeam",
           "isRbacEnabled",
@@ -20864,13 +20968,23 @@
             "items": {
               "type": "integer",
               "format": "int32"
-            }
+            },
+            "readOnly": true,
+            "deprecated": true
           },
           "adminTeamIds": {
             "type": "array",
             "items": {
               "type": "integer",
               "format": "int32"
+            },
+            "readOnly": true,
+            "deprecated": true
+          },
+          "adminUnits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminUnit"
             }
           },
           "canCreatePortfolio": {
@@ -20902,7 +21016,8 @@
           "Viewer",
           "UnitAdmin"
         ],
-        "type": "string"
+        "type": "string",
+        "description": "Deprecated values: TeamAdmin and PortfolioAdmin. Send UnitAdmin, which is the admin of a unit on any level."
       },
       "ValidateDeliveryRulesRequest": {
         "type": "object",

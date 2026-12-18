@@ -74,8 +74,8 @@ namespace Lighthouse.Backend.Modules.Reports.Application
             writer.DiscardPendingChanges();
 
             // A database error's message can quote stored values or connection details, so only the type names are logged.
-            logger.LogWarning("Report creation for {OwnerKind} {OwnerId} was not saved with {Reason}: {ExceptionType} ({InnerExceptionType})",
-                owner.Kind, owner.Id, ReportRefusalCodes.NotSaved, failure.GetType().Name, failure.InnerException?.GetType().Name);
+            logger.LogWarning("Report creation for level {OwnerLevel} unit {OwnerId} was not saved with {Reason}: {ExceptionType} ({InnerExceptionType})",
+                owner.Level, owner.Id, ReportRefusalCodes.NotSaved, failure.GetType().Name, failure.InnerException?.GetType().Name);
 
             return ReportOwnerOutcome.NotCreated(owner, ReportRefusalCodes.NotSaved);
         }

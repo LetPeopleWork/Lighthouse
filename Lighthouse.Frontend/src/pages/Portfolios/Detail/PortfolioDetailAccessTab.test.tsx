@@ -176,7 +176,7 @@ describe("The Access tab of a Portfolio", () => {
 		).not.toBeInTheDocument();
 	});
 
-	it("offers a System Admin the form to add a group as Portfolio Admin or Viewer, next to the same notice", async () => {
+	it("offers a System Admin the form to add a group as Admin or Viewer, next to the same notice", async () => {
 		openTheAccessTabAs(true);
 
 		expect(await screen.findByLabelText(/^Group value$/)).toBeInTheDocument();
@@ -190,7 +190,7 @@ describe("The Access tab of a Portfolio", () => {
 		);
 		expect(
 			screen.getAllByRole("option").map((option) => option.textContent),
-		).toEqual(["Portfolio Admin", "Viewer"]);
+		).toEqual(["Admin", "Viewer"]);
 		expect(
 			await screen.findByText(
 				/^Also reachable through access to all Teams and Portfolios$/,
@@ -238,7 +238,7 @@ describe("The Access tab of a Portfolio", () => {
 					.mockResolvedValue(undefined);
 			});
 
-			fireEvent.click(await screen.findByTestId("assign-PortfolioAdmin-4"));
+			fireEvent.click(await screen.findByTestId("assign-UnitAdmin-4"));
 
 			await waitFor(() =>
 				expect(rbac?.getPortfolioMembers).toHaveBeenCalledTimes(2),
@@ -246,7 +246,7 @@ describe("The Access tab of a Portfolio", () => {
 			expect(rbac?.upsertPortfolioMember).toHaveBeenCalledWith(
 				1,
 				4,
-				"PortfolioAdmin",
+				"UnitAdmin",
 			);
 		});
 
@@ -303,7 +303,7 @@ describe("The Access tab of a Portfolio", () => {
 					.mockRejectedValue(new Error("down"));
 			});
 
-			fireEvent.click(await screen.findByTestId("assign-PortfolioAdmin-4"));
+			fireEvent.click(await screen.findByTestId("assign-UnitAdmin-4"));
 
 			expect(
 				await screen.findByText("Failed to update portfolio member role."),
@@ -346,9 +346,10 @@ describe("The Access tab of a Portfolio", () => {
 			await waitFor(() =>
 				expect(rbac?.createGroupMapping).toHaveBeenCalledWith({
 					groupValue: "new-group",
-					role: "PortfolioAdmin",
+					role: "UnitAdmin",
 					scopeType: "Portfolio",
 					scopeId: 1,
+					level: 2,
 				}),
 			);
 

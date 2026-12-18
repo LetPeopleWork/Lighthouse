@@ -2,6 +2,7 @@
 	"outcomes": [
 		{
 			"ownerKind": "Team",
+			"ownerLevel": 1,
 			"ownerId": 1,
 			"status": "created",
 			"reportId": 1,
@@ -11,6 +12,7 @@
 		},
 		{
 			"ownerKind": "Portfolio",
+			"ownerLevel": 2,
 			"ownerId": 1,
 			"status": "notCreated",
 			"reportId": null,

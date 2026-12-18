@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using System.Text.Json;
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Licensing.Application;
@@ -21,7 +22,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application
             }
 
             var offered = templates
-                .Select(template => new ReportTemplateRead(template.Key, [.. template.MetricKeysFor(owner.Kind).Select(key => new ReportTemplateMetricRead(key))]))
+                .Select(template => new ReportTemplateRead(template.Key, [.. template.MetricKeysFor(owner.Role).Select(key => new ReportTemplateMetricRead(key))]))
                 .ToList();
 
             return ReportOutcome<ReportTemplatesRead>.Done(new ReportTemplatesRead(
@@ -60,7 +61,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application
             var summaries = reader.ListForOwners([.. named.Keys])
                 .Where(report => named.ContainsKey(report.OwnedBy()))
                 .Select(report => (Row: named[report.OwnedBy()], Report: report))
-                .OrderBy(pair => pair.Row.Owner.Kind)
+                .OrderBy(pair => pair.Row.Owner.Level)
                 .ThenBy(pair => pair.Row.Name, StringComparer.OrdinalIgnoreCase)
                 .ThenBy(pair => pair.Report.Id)
                 .Select(pair => Summarise(pair.Report, pair.Row.Owner, new ReportCalendar(today, pair.Row.DoneItemsCutoffDays)) with { OwnerName = pair.Row.Name })
@@ -80,13 +81,13 @@ namespace Lighthouse.Backend.Modules.Reports.Application
             var started = timeProvider.GetTimestamp();
             var today = clock.Today;
             var offered = templates
-                .Select(template => new ReportCreationTemplate(template.Key, Enum.GetValues<ReportOwnerKind>().ToDictionary(kind => kind, template.MetricKeysFor)))
+                .Select(template => new ReportCreationTemplate(template.Key, Enum.GetValues<ReportOwnerKind>().ToDictionary(kind => kind, kind => template.MetricKeysFor(StoredUnitKind.UnitOf(kind, 0).Role))))
                 .ToList();
             var readableOwners = owners.All()
                 .Where(row => readable.Contains(row.Owner))
-                .OrderBy(row => row.Owner.Kind)
+                .OrderBy(row => row.Owner.Level)
                 .ThenBy(row => row.Name, StringComparer.OrdinalIgnoreCase)
-                .Select(row => new ReportCreationOwner(row.Owner.Kind, row.Owner.Id, row.Name, ReportWindowPolicy.EarliestStart(today, row.DoneItemsCutoffDays)))
+                .Select(row => new ReportCreationOwner(StoredUnitKind.ReportOwnerKindOf(row.Owner.Unit), row.Owner.Level, row.Owner.Id, row.Name, ReportWindowPolicy.EarliestStart(today, row.DoneItemsCutoffDays)))
                 .ToList();
 
             var elapsedMs = timeProvider.GetElapsedTime(started).TotalMilliseconds;
@@ -144,7 +145,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application
                 }
             }
 
-            return new ReportSummary(report.Id, report.Name, report.TemplateKey, owner.Kind, owner.Id, clock.ToInstanceDay(report.CreatedAt));
+            return new ReportSummary(report.Id, report.Name, report.TemplateKey, StoredUnitKind.ReportOwnerKindOf(owner.Unit), owner.Level, owner.Id, clock.ToInstanceDay(report.CreatedAt));
         }
 
         private ReportCalendar? CalendarOf(ReportOwner owner)
@@ -156,8 +157,8 @@ namespace Lighthouse.Backend.Modules.Reports.Application
         {
             if (elapsedMs > SlowReadMilliseconds)
             {
-                logger.LogWarning("report-read-slow: report {ReportId} of {OwnerKind} {OwnerId} with template {TemplateKey} took {ElapsedMs} ms to read",
-                    report.Id, owner.Kind, owner.Id, report.TemplateKey, elapsedMs);
+                logger.LogWarning("report-read-slow: report {ReportId} of level {OwnerLevel} unit {OwnerId} with template {TemplateKey} took {ElapsedMs} ms to read",
+                    report.Id, owner.Level, owner.Id, report.TemplateKey, elapsedMs);
             }
         }
 

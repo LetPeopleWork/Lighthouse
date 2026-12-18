@@ -16,12 +16,12 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261214111035_RelaxUpperUnitLevelChecks";
+    public override string LastMigrationId => "20261218162641_NameRoleScopesByUnit";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
-        modelBuilder.HasAnnotation("ProductVersion", "11.0.0");
+        modelBuilder.HasAnnotation("ProductVersion", "11.0.1");
 
         modelBuilder.Entity("FeaturePortfolio", b =>
             {
@@ -1284,6 +1284,12 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(200)
                     .HasColumnType("TEXT");
 
+                b.Property<int>("OwnerLevelId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("OwnerUnitId")
+                    .HasColumnType("INTEGER");
+
                 b.Property<int>("PayloadSchemaVersion")
                     .HasColumnType("INTEGER");
 
@@ -1318,6 +1324,8 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
+                b.HasIndex("OwnerLevelId", "OwnerUnitId");
+
                 b.HasIndex("PortfolioLevelId", "PortfolioId");
 
                 b.HasIndex("TeamLevelId", "TeamId");
@@ -1326,7 +1334,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                     {
                         t.HasCheckConstraint("CK_Reports_ExactlyOneOwner", "(\"TeamId\" IS NOT NULL AND \"PortfolioId\" IS NULL) OR (\"TeamId\" IS NULL AND \"PortfolioId\" IS NOT NULL)");
 
-                        t.HasCheckConstraint("CK_Reports_PortfolioLevelId", "\"PortfolioLevelId\" = 2");
+                        t.HasCheckConstraint("CK_Reports_PortfolioLevelId", "\"PortfolioLevelId\" <> 1");
 
                         t.HasCheckConstraint("CK_Reports_TeamLevelId", "\"TeamLevelId\" = 1");
                     });
@@ -2636,6 +2644,12 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Lighthouse.Backend.Models.Reports.Report", b =>
             {
+                b.HasOne("Lighthouse.Backend.Models.Unit", null)
+                    .WithMany()
+                    .HasForeignKey("OwnerLevelId", "OwnerUnitId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
                 b.HasOne("Lighthouse.Backend.Models.Portfolio", null)
                     .WithMany()
                     .HasForeignKey("PortfolioLevelId", "PortfolioId")

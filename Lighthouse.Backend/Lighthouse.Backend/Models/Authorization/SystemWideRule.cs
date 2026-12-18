@@ -12,7 +12,7 @@ namespace Lighthouse.Backend.Models.Authorization
         /// <summary>Reads a stored group mapping as a rule reaching the given unit. A System Admin group, a rule on one unit and a row that grants nothing are none.</summary>
         public static bool TryReading(RbacGroupMapping mapping, UnitId unit, out SystemWideRule rule)
         {
-            var reaches = AppliesTo.TryFrom(new PermissionRule(mapping.ScopeType, mapping.ScopeId, mapping.Role), out var appliesTo)
+            var reaches = AppliesTo.TryFrom(mapping.ReadRule(), out var appliesTo)
                 && appliesTo.Reaches(unit);
             rule = reaches ? new SystemWideRule(mapping.Role, mapping.GroupValue) : null!;
             return reaches;

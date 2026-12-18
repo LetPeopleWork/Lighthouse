@@ -8,16 +8,17 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Domain
     [TestFixture]
     public class GroupRuleUniquenessPolicyTest
     {
-        [TestCase(PermissionScopeType.Portfolio, UserRole.Viewer, TestName = "A group that views a Team can view the Portfolio with the same number")]
-        [TestCase(PermissionScopeType.Team, UserRole.TeamAdmin, TestName = "A group that views a Team can administer it as well")]
-        public void Adding_a_rule_beside_Viewer_on_Team_5(PermissionScopeType scopeType, UserRole role)
+        [TestCase(2, UserRole.Viewer, TestName = "A group that views a Team can view the level 2 unit with the same number")]
+        [TestCase(3, UserRole.Viewer, TestName = "A group that views a Team can view the level 3 unit with the same number")]
+        [TestCase(1, UserRole.UnitAdmin, TestName = "A group that views a Team can administer it as well")]
+        public void Adding_a_rule_beside_Viewer_on_Team_5(int level, UserRole role)
         {
-            var uniqueness = new GroupRuleUniquenessPolicy([new PermissionRule(PermissionScopeType.Team, 5, UserRole.Viewer)]);
+            var uniqueness = new GroupRuleUniquenessPolicy([new PermissionRule(PermissionScope.On(UnitId.ForTeam(5)), UserRole.Viewer)]);
 
-            var adding = uniqueness.Adding(new PermissionRule(scopeType, 5, role));
+            var adding = uniqueness.Adding(new PermissionRule(PermissionScope.On(new UnitId(LevelId.FromNumber(level), 5)), role));
 
             Assert.That(adding.Succeeded, Is.True,
-                "WHAT: a different rule was refused as a duplicate. WHY: a Team and a Portfolio may have the same number, and one group may hold two roles on one unit. HOW: compare the kind of scope, its number and the role together.");
+                "WHAT: a different rule was refused as a duplicate. WHY: units on different levels may have the same number, and one group may hold two roles on one unit. HOW: compare the unit's level, its number and the role together.");
         }
     }
 }

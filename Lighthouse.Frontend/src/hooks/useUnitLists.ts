@@ -53,6 +53,39 @@ export function useUnitsOfLevelQuery(
 	return usePageFreshQuery([...UNITS_OF_LEVEL, level], ask, options);
 }
 
+/** A unit as a picker offers it: its id and its name. */
+export interface UnitChoice {
+	id: number;
+	name: string;
+}
+
+/**
+ * The units of each of the given levels at once, keyed by level, for a picker that offers a unit on any level.
+ * The levels come from the levels read; while they are not known the list is not asked for.
+ */
+export function useUnitsOfLevelsQuery(
+	levels: readonly number[] | undefined,
+	options?: UnitListOptions,
+): PageFreshRead<Map<number, UnitChoice[]>> {
+	const { unitService } = useContext(ApiServiceContext);
+	const ask = useCallback(async () => {
+		const lists = await Promise.all(
+			(levels ?? []).map((level) => unitService.listUnits(level)),
+		);
+		return new Map(
+			(levels ?? []).map((level, index) => [
+				level,
+				lists[index].map((unit) => ({ id: unit.id, name: unit.name })),
+			]),
+		);
+	}, [unitService, levels]);
+	return usePageFreshQuery(
+		[...UNITS_OF_LEVEL, "of-levels", ...(levels ?? [])],
+		ask,
+		{ enabled: (options?.enabled ?? true) && levels !== undefined },
+	);
+}
+
 /** The shared Teams for a caller that needs them as a promise, such as a settings editor's callback. */
 export function useTeamsLoader(): () => Promise<Team[]> {
 	return usePageFreshLoader(TEAMS, useAskTeams());

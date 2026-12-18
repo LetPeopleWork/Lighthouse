@@ -9,7 +9,7 @@ using Lighthouse.Backend.Modules.Reports.Domain;
 namespace Lighthouse.Backend.Modules.Reports.Application
 {
     /// <summary>A Team's series, read through the same service the Team's Metrics tab reads, so a report and the tab never disagree.</summary>
-    public class TeamReportMetricSeries(IUnitReader units, ITeamMetricsService metrics, ILighthouseClock clock) : IReportMetricSeries
+    public class LeafUnitReportMetricSeries(IUnitReader units, ITeamMetricsService metrics, ILighthouseClock clock) : IReportMetricSeries
     {
         public CycleTimePercentiles CycleTimePercentiles(ReportOwner owner, ReportWindow window)
             => OverWindow(owner, window, (team, start, end) =>
@@ -42,9 +42,9 @@ namespace Lighthouse.Backend.Modules.Reports.Application
 
         private Team TeamOf(ReportOwner owner)
         {
-            if (owner.Kind != ReportOwnerKind.Team)
+            if (owner.Unit.IsUpper)
             {
-                throw new ArgumentException($"Only a Team's series can be read here, not a {owner.Kind}'s", nameof(owner));
+                throw new ArgumentException($"Only a leaf unit's series can be read here, not the series of the upper {owner}", nameof(owner));
             }
 
             return units.FindTeam(owner.Id) ?? throw new ReportOwnerGoneException(owner);

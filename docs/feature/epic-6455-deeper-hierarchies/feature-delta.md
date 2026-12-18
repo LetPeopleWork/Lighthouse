@@ -1370,6 +1370,36 @@ on main, CI green, their Stories Closed. Feature C has not started.
 - Host decision (2026-12-18, S2 prefactoring): `ReportOwnerKind.Portfolio` keeps its name. It is the stored and wire
   value of the owner kind (pinned with its number), so DL14's exemption for stored values covers it; the code-side owner
   is `ReportOwner.UpperUnit`.
+- DL54 (maintainer, 2026-12-18, replaces the host decision above): a report's owner is a unit, `UnitId` (level,
+  number), not `ReportOwnerKind {Team, Portfolio}`; the enum leaves the domain. Storage expand-only: a level column
+  filled from the old kind (Team to the leaf level, Portfolio to level 2), the level-2 check constraint goes, the old kind
+  column stays until a later contract step. Wire: the owner gains its level; the old kind field stays, deprecated, so
+  the CLI, MCP and older clients keep working. Part of S2.
+  Host decision (2026-12-18, from the S2 design review): new code still fills the old owner columns too (TeamId for a
+  leaf owner, PortfolioId with its level for an upper owner, no level-number branch), so a rollback to the previous
+  release still reads the reports it knows. The exactly-one-owner check stays until the contract step.
+- DL55 (maintainer, 2026-12-18, extends DL43): the whole view-everything switch uses the same words, no level names:
+  label "Everyone signed in can view everything", "On: everyone signed in can view everything.", dialog "Let everyone
+  signed in view everything?".
+- DL56 (maintainer, 2026-12-18, part of S2, extends DL54 to roles): a role's and an API key's scope is a unit (level,
+  number), not `PermissionScopeType.Team/Portfolio`; a unit admin is `UnitAdmin`, not `TeamAdmin/PortfolioAdmin`. Same
+  shape as DL54: expand-only storage (the scope gains its level, filled from the stored kind; old values kept readable
+  until a contract step), old wire fields kept deprecated so the CLI, MCP and older clients keep working, no level-number
+  branch (DL13). "It is about roles, so it belongs in this Story."
+- DL57 (maintainer, 2026-12-18): each slice moves down the host-starting tests whose subject it touches. S2 moves the 15
+  `API.Integration.Reports.*` scenario classes and `Slice03FeaturesListReadsScenarios` to the service port, in their own test
+  commits. No separate improvement item for the rest: the maintainer drives that; every slice applies it to what it touches.
+- DL58 (maintainer, 2026-12-18, trial): from S2's remaining craft on, one crafter dispatch = one step that ends in a
+  commit, instead of one dispatch per slice. Logged per dispatch in `docs/feature/epic-6455-c-everything-a-unit-has/dispatch-trial.md`
+  (step, turns used, committed or not, resumes needed, wall clock). At the end of feature C the log decides whether this
+  becomes the standard in afk.md / CLAUDE.md. Baseline before the trial (S2 so far): 4 crafter dispatches, each with 3-5
+  steps, all hit the 40-turn limit, 2 of them before any commit; 1 lost uncommitted edit from two writers in one lane.
+- DL61 (maintainer, 2026-12-18, amends DL57): S2 stops moving test classes after Slice06 (5 of the 15 moved:
+  Slice01, Slice02, Slice08, CreateForSeveralTeams, Slice06). Once #6854 and #6920 are pushed, two lanes run side by
+  side: the feature lane (S3, then S4, S5) and a test lane that moves the rest (Slice04, Slice05, Slice05b, Slice07,
+  Slice10, EveryReportInOnePlace, PortfoliosJoinTheSelection, RemoveReportsInBulk, Slice03FeaturesListReads; the
+  sign-in-off and roles-not-enforced classes and the timing probe judged one by one), one class per dispatch, pushed
+  in batches.
 
 **Next session, in this order:**
 

@@ -11,7 +11,7 @@ using Lighthouse.Backend.Modules.Reports.Domain;
 
 namespace Lighthouse.Backend.Tests.Modules.Reports.Application
 {
-    public class TeamReportMetricSeriesTest
+    public class LeafUnitReportMetricSeriesTest
     {
         private const int SharedId = 7;
 
@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         private static readonly PercentileValue[] Percentiles = [new(50, 6), new(70, 11), new(85, 21), new(95, 30)];
 
         private Mock<IUnitReader> units = null!;
-        private TeamReportMetricSeries subject = null!;
+        private LeafUnitReportMetricSeries subject = null!;
 
         [SetUp]
         public void SetUp()
@@ -37,13 +37,13 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             metrics.Setup(service => service.GetCycleTimePercentilesForTeam(team, FirstDay, LastDay)).Returns(Percentiles);
             metrics.Setup(service => service.GetClosedItemsForTeam(team, FirstDay, LastDay)).Returns([]);
 
-            subject = new TeamReportMetricSeries(units.Object, metrics.Object, new FakeLighthouseClock(DateTimeOffset.UtcNow));
+            subject = new LeafUnitReportMetricSeries(units.Object, metrics.Object, new FakeLighthouseClock(DateTimeOffset.UtcNow));
         }
 
         [Test]
         public void A_Team_reads_its_own_series()
         {
-            var percentiles = subject.CycleTimePercentiles(ReportOwner.Team(SharedId), Window);
+            var percentiles = subject.CycleTimePercentiles(new ReportOwner(UnitId.ForTeam(SharedId)), Window);
 
             Assert.That(percentiles, Is.EqualTo(new CycleTimePercentiles(6, 11, 21, 30, 0)));
         }
@@ -58,24 +58,24 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             metrics.Setup(service => service.GetCycleTimePercentilesForTeam(team, FirstDay, LastDay)).Returns(Percentiles);
             metrics.Setup(service => service.GetClosedItemsForTeam(team, FirstDay, LastDay)).Returns([finished, stillOpen]);
             units.Setup(repository => repository.FindTeam(SharedId)).Returns(team);
-            var reading = new TeamReportMetricSeries(units.Object, metrics.Object, new FakeLighthouseClock(DateTimeOffset.UtcNow));
+            var reading = new LeafUnitReportMetricSeries(units.Object, metrics.Object, new FakeLighthouseClock(DateTimeOffset.UtcNow));
 
-            var percentiles = reading.CycleTimePercentiles(ReportOwner.Team(SharedId), Window);
+            var percentiles = reading.CycleTimePercentiles(new ReportOwner(UnitId.ForTeam(SharedId)), Window);
 
             Assert.That(percentiles.FinishedItems, Is.EqualTo(1));
         }
 
         [Test]
-        public void A_Portfolio_asking_the_Team_series_is_told_what_it_asked_for_and_what_it_is()
+        public void An_upper_unit_asking_the_leaf_unit_series_is_told_what_it_asked_for_and_what_it_is()
         {
-            Assert.That(() => subject.CycleTimePercentiles(ReportOwner.UpperUnit(SharedId), Window),
-                Throws.ArgumentException.With.Message.StartWith("Only a Team's series can be read here, not a Portfolio's"));
+            Assert.That(() => subject.CycleTimePercentiles(new ReportOwner(UnitId.ForPortfolio(SharedId)), Window),
+                Throws.ArgumentException.With.Message.StartWith($"Only a leaf unit's series can be read here, not the series of the upper unit {SharedId} on level"));
         }
 
         [Test]
         public void The_95th_is_the_one_the_Metrics_tab_gives_for_the_95th_percentile()
         {
-            var percentiles = subject.CycleTimePercentiles(ReportOwner.Team(SharedId), Window);
+            var percentiles = subject.CycleTimePercentiles(new ReportOwner(UnitId.ForTeam(SharedId)), Window);
 
             Assert.That(percentiles.P95, Is.EqualTo(30));
         }
@@ -83,19 +83,19 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         [Test]
         public void A_Team_that_no_longer_exists_is_named_gone_by_kind_and_id()
         {
-            var gone = ReportOwner.Team(SharedId + 1);
+            var gone = new ReportOwner(UnitId.ForTeam(SharedId + 1));
 
             Assert.That(() => subject.CycleTimePercentiles(gone, Window),
                 Throws.TypeOf<ReportOwnerGoneException>().With.Property(nameof(ReportOwnerGoneException.Owner)).EqualTo(gone));
         }
 
         [Test]
-        public void A_gone_Team_is_described_by_its_kind_and_id_alone()
+        public void A_gone_leaf_unit_is_described_by_its_level_and_number_alone()
         {
-            var gone = ReportOwner.Team(SharedId + 1);
+            var gone = new ReportOwner(UnitId.ForTeam(SharedId + 1));
 
             Assert.That(() => subject.CycleTimePercentiles(gone, Window),
-                Throws.TypeOf<ReportOwnerGoneException>().With.Message.EqualTo($"Team {SharedId + 1} does not exist"));
+                Throws.TypeOf<ReportOwnerGoneException>().With.Message.EqualTo($"The unit {SharedId + 1} on level {LevelId.Team.ToNumber()} does not exist"));
         }
 
         [Test]
@@ -103,7 +103,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         {
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(() => subject.CycleTimePercentiles(ReportOwner.UpperUnit(SharedId), Window), Throws.ArgumentException);
+                Assert.That(() => subject.CycleTimePercentiles(new ReportOwner(UnitId.ForPortfolio(SharedId)), Window), Throws.ArgumentException);
                 units.Verify(repository => repository.FindTeam(It.IsAny<int>()), Times.Never);
             }
         }

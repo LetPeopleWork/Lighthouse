@@ -1796,6 +1796,8 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             context.UserPermissions.Add(new UserPermission { UserProfileId = 2, Role = UserRole.PortfolioAdmin, ScopeType = PermissionScopeType.Portfolio, ScopeId = 8 });
             // Add a Viewer entry on a team to verify it is NOT promoted to AdminTeamIds.
             context.UserPermissions.Add(new UserPermission { UserProfileId = 2, Role = UserRole.Viewer, ScopeType = PermissionScopeType.Team, ScopeId = 99 });
+            context.Portfolios.Add(new Portfolio { Id = 7, Name = "Seven" });
+            context.Portfolios.Add(new Portfolio { Id = 8, Name = "Eight" });
             await context.SaveChangesAsync();
 
             var principal = BuildPrincipal(new Claim("sub", "auth0|portfolio-admin"));
@@ -1810,8 +1812,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(summary.IsSystemAdmin, Is.False);
-                Assert.That(summary.AdminPortfolioIds, Is.EquivalentTo([7, 8]));
-                Assert.That(summary.AdminTeamIds, Is.Empty);
+                Assert.That(summary.AdminUnits, Is.EquivalentTo(new[] { new AdminUnit(2, 7), new AdminUnit(2, 8) }));
             }
         }
 
@@ -1828,6 +1829,8 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             context.UserPermissions.Add(new UserPermission { UserProfileId = 2, Role = UserRole.TeamAdmin, ScopeType = PermissionScopeType.Team, ScopeId = 10 });
             context.UserPermissions.Add(new UserPermission { UserProfileId = 2, Role = UserRole.TeamAdmin, ScopeType = PermissionScopeType.Team, ScopeId = 11 });
             context.UserPermissions.Add(new UserPermission { UserProfileId = 2, Role = UserRole.Viewer, ScopeType = PermissionScopeType.Portfolio, ScopeId = 99 });
+            context.Teams.Add(new Team { Id = 10, Name = "Alpha" });
+            context.Teams.Add(new Team { Id = 11, Name = "Beta" });
             await context.SaveChangesAsync();
 
             var principal = BuildPrincipal(new Claim("sub", "auth0|team-admin"));
@@ -1842,8 +1845,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(summary.IsSystemAdmin, Is.False);
-                Assert.That(summary.AdminTeamIds, Is.EquivalentTo([10, 11]));
-                Assert.That(summary.AdminPortfolioIds, Is.Empty);
+                Assert.That(summary.AdminUnits, Is.EquivalentTo(new[] { new AdminUnit(1, 10), new AdminUnit(1, 11) }));
             }
         }
 
@@ -2935,6 +2937,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             context.UserPermissions.Add(new UserPermission { UserProfileId = 2, Role = UserRole.TeamAdmin, ScopeType = PermissionScopeType.Team, ScopeId = null });
             // Plus a legitimate one to make sure the legitimate entry IS included.
             context.UserPermissions.Add(new UserPermission { UserProfileId = 2, Role = UserRole.TeamAdmin, ScopeType = PermissionScopeType.Team, ScopeId = 11 });
+            context.Teams.Add(new Team { Id = 11, Name = "Beta" });
             await context.SaveChangesAsync();
 
             var principal = BuildPrincipal(new Claim("sub", "auth0|user"));
@@ -2947,7 +2950,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             var summary = await subject.GetAuthorizationSummaryAsync(principal, CancellationToken.None);
 
             // Only the entry with HasValue=true should appear.
-            Assert.That(summary.AdminTeamIds, Is.EqualTo([11]));
+            Assert.That(summary.AdminUnits, Is.EqualTo(new[] { new AdminUnit(1, 11) }));
         }
 
         [Test]
@@ -2962,6 +2965,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             context.UserProfiles.Add(new UserProfile { Id = 2, Subject = "auth0|user", SubjectClaimType = "sub" });
             context.UserPermissions.Add(new UserPermission { UserProfileId = 2, Role = UserRole.PortfolioAdmin, ScopeType = PermissionScopeType.Portfolio, ScopeId = null });
             context.UserPermissions.Add(new UserPermission { UserProfileId = 2, Role = UserRole.PortfolioAdmin, ScopeType = PermissionScopeType.Portfolio, ScopeId = 8 });
+            context.Portfolios.Add(new Portfolio { Id = 8, Name = "Eight" });
             await context.SaveChangesAsync();
 
             var principal = BuildPrincipal(new Claim("sub", "auth0|user"));
@@ -2973,7 +2977,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
 
             var summary = await subject.GetAuthorizationSummaryAsync(principal, CancellationToken.None);
 
-            Assert.That(summary.AdminPortfolioIds, Is.EqualTo([8]));
+            Assert.That(summary.AdminUnits, Is.EqualTo(new[] { new AdminUnit(2, 8) }));
         }
 
         [Test]

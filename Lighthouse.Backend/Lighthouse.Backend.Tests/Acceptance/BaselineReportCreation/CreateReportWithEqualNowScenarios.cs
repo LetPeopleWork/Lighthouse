@@ -224,7 +224,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
             var teams = scope.ServiceProvider.GetRequiredService<IRepository<Team>>();
             teams.Add(team);
             teams.Save().GetAwaiter().GetResult();
-            return ReportOwner.Team(team.Id);
+            return new ReportOwner(UnitId.ForTeam(team.Id));
         }
     }
 }

@@ -18,6 +18,46 @@ const ALPHA_TEAM_NAME = "Team Alpha";
 const BETA_TEAM_ID = 12;
 const BETA_TEAM_NAME = "Team Beta";
 
+const DIGITAL_PROGRAM_ID = 31;
+const DIGITAL_PROGRAM_NAME = "Digital";
+
+// The levels arrive out of order, so a picker that lists them as they come shows the Programs before the Initiatives.
+const THREE_LEVELS = [
+	{
+		level: 3,
+		ordinal: 3,
+		unitSingular: "Program",
+		unitPlural: "Programs",
+		itemSingular: "Change",
+		itemPlural: "Changes",
+	},
+	{
+		level: 1,
+		ordinal: 1,
+		unitSingular: "Squad",
+		unitPlural: "Squads",
+		itemSingular: "Work Item",
+		itemPlural: "Work Items",
+	},
+	{
+		level: 2,
+		ordinal: 2,
+		unitSingular: "Initiative",
+		unitPlural: "Initiatives",
+		itemSingular: "Feature",
+		itemPlural: "Features",
+	},
+];
+
+const UNITS_BY_LEVEL: Record<number, { id: number; name: string }[]> = {
+	1: [
+		{ id: ALPHA_TEAM_ID, name: ALPHA_TEAM_NAME },
+		{ id: BETA_TEAM_ID, name: BETA_TEAM_NAME },
+	],
+	2: [{ id: ROADMAP_PORTFOLIO_ID, name: ROADMAP_PORTFOLIO_NAME }],
+	3: [{ id: DIGITAL_PROGRAM_ID, name: DIGITAL_PROGRAM_NAME }],
+};
+
 const buildContext = (
 	apiKeyServiceOverrides: Partial<
 		ReturnType<typeof createMockApiKeyService>
@@ -56,6 +96,7 @@ const buildContext = (
 	};
 
 	const context = createMockApiServiceContext({
+		levelService: { getLevels: vi.fn().mockResolvedValue(THREE_LEVELS) },
 		apiKeyService,
 		authService: authService as unknown as ReturnType<
 			typeof createMockApiServiceContext
@@ -67,6 +108,13 @@ const buildContext = (
 			typeof createMockApiServiceContext
 		>["portfolioService"],
 	});
+
+	context.unitService = {
+		...context.unitService,
+		listUnits: vi.fn((level: number) =>
+			Promise.resolve(UNITS_BY_LEVEL[level] ?? []),
+		) as unknown as typeof context.unitService.listUnits,
+	};
 
 	const Wrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 		<ApiServiceContext.Provider value={context}>
@@ -125,23 +173,32 @@ const selectRowOption = (
 	});
 };
 
+const pickRowOption = async (
+	rowIndex: number,
+	select: "scope type" | "access" | "unit",
+	option: string,
+) => {
+	const position = { "scope type": 0, access: 1, unit: 2 }[select];
+	const row = within(screen.getByTestId(`scope-row-${rowIndex}`));
+	await waitFor(() => {
+		expect(row.getAllByRole("combobox")[position]).not.toHaveAttribute(
+			"aria-disabled",
+			"true",
+		);
+	});
+	fireEvent.mouseDown(row.getAllByRole("combobox")[position]);
+	fireEvent.click(await screen.findByRole("option", { name: option }));
+};
+
 const fillCompleteScopeRow = async (
 	rowIndex: number,
-	accessLabel: "Read access" | "Write access" | "System administrator",
-	scopeType: "Team" | "Portfolio" | "System",
-	scopeId: number,
+	accessLabel: "Read access" | "Write access",
+	unitWord: string,
+	unitName: string,
 ) => {
-	selectRowOption(rowIndex, "scope-type", scopeType);
-	await waitFor(() => {
-		expect(screen.getByTestId(`scope-row-${rowIndex}-role`)).not.toBeDisabled();
-	});
-	selectRowOption(rowIndex, "role", accessLabel);
-	await waitFor(() => {
-		expect(
-			screen.getByTestId(`scope-row-${rowIndex}-scope-id`),
-		).not.toBeDisabled();
-	});
-	selectRowOption(rowIndex, "scope-id", String(scopeId));
+	await pickRowOption(rowIndex, "scope type", unitWord);
+	await pickRowOption(rowIndex, "access", accessLabel);
+	await pickRowOption(rowIndex, "unit", unitName);
 };
 
 describe("F-FE-1 — CreateApiKeyDialog scope UI", () => {
@@ -176,8 +233,8 @@ describe("F-FE-1 — CreateApiKeyDialog scope UI", () => {
 		await fillCompleteScopeRow(
 			0,
 			"Read access",
-			"Portfolio",
-			ROADMAP_PORTFOLIO_ID,
+			"Initiative",
+			ROADMAP_PORTFOLIO_NAME,
 		);
 
 		fireEvent.click(screen.getByTestId("create-api-key-submit-button"));
@@ -192,6 +249,7 @@ describe("F-FE-1 — CreateApiKeyDialog scope UI", () => {
 					role: "Viewer",
 					scopeType: "Portfolio",
 					scopeId: ROADMAP_PORTFOLIO_ID,
+					level: 2,
 				},
 			],
 		});
@@ -204,13 +262,13 @@ describe("F-FE-1 — CreateApiKeyDialog scope UI", () => {
 		typeName("multi-scope-key");
 		await expandScopeAccordion();
 		addScopeRow();
-		await fillCompleteScopeRow(0, "Read access", "Team", ALPHA_TEAM_ID);
+		await fillCompleteScopeRow(0, "Read access", "Squad", ALPHA_TEAM_NAME);
 		addScopeRow();
 		await fillCompleteScopeRow(
 			1,
 			"Write access",
-			"Portfolio",
-			ROADMAP_PORTFOLIO_ID,
+			"Initiative",
+			ROADMAP_PORTFOLIO_NAME,
 		);
 
 		fireEvent.click(screen.getByTestId("create-api-key-submit-button"));
@@ -221,11 +279,17 @@ describe("F-FE-1 — CreateApiKeyDialog scope UI", () => {
 		expect(apiKeyService.createApiKey).toHaveBeenCalledWith({
 			name: "multi-scope-key",
 			scope: [
-				{ role: "Viewer", scopeType: "Team", scopeId: ALPHA_TEAM_ID },
 				{
-					role: "PortfolioAdmin",
+					role: "Viewer",
+					scopeType: "Team",
+					scopeId: ALPHA_TEAM_ID,
+					level: 1,
+				},
+				{
+					role: "UnitAdmin",
 					scopeType: "Portfolio",
 					scopeId: ROADMAP_PORTFOLIO_ID,
+					level: 2,
 				},
 			],
 		});
@@ -246,8 +310,8 @@ describe("F-FE-1 — CreateApiKeyDialog scope UI", () => {
 		await fillCompleteScopeRow(
 			0,
 			"Read access",
-			"Portfolio",
-			ROADMAP_PORTFOLIO_ID,
+			"Initiative",
+			ROADMAP_PORTFOLIO_NAME,
 		);
 
 		fireEvent.click(screen.getByTestId("create-api-key-submit-button"));
@@ -261,6 +325,57 @@ describe("F-FE-1 — CreateApiKeyDialog scope UI", () => {
 		expect(
 			screen.queryByTestId("created-api-key-value"),
 		).not.toBeInTheDocument();
+	});
+
+	test("the scope type lists System and then each level by its unit word, and a Program is offered under Program and sent with its level", async () => {
+		const { Wrapper, apiKeyService } = buildContext();
+		await openDialog(Wrapper);
+		await expandScopeAccordion();
+		addScopeRow();
+
+		const row = within(screen.getByTestId("scope-row-0"));
+		fireEvent.mouseDown(row.getAllByRole("combobox")[0]);
+		const scopeTypes = await screen.findAllByRole("option");
+		expect(scopeTypes.map((option) => option.textContent)).toEqual([
+			"System",
+			"Squad",
+			"Initiative",
+			"Program",
+		]);
+		fireEvent.click(screen.getByRole("option", { name: "Program" }));
+		await waitFor(() => {
+			expect(screen.getByTestId("scope-row-0-scope-type")).not.toHaveValue("");
+		});
+
+		await pickRowOption(0, "access", "Write access");
+		await waitFor(() => {
+			expect(row.getAllByRole("combobox")[2]).not.toHaveAttribute(
+				"aria-disabled",
+				"true",
+			);
+		});
+		fireEvent.mouseDown(row.getAllByRole("combobox")[2]);
+		const targets = await screen.findAllByRole("option");
+		expect(targets.map((option) => option.textContent)).toEqual([
+			DIGITAL_PROGRAM_NAME,
+		]);
+		fireEvent.click(screen.getByRole("option", { name: DIGITAL_PROGRAM_NAME }));
+		typeName("digital-key");
+		fireEvent.click(screen.getByTestId("create-api-key-submit-button"));
+
+		await waitFor(() => {
+			expect(apiKeyService.createApiKey).toHaveBeenCalledWith({
+				name: "digital-key",
+				scope: [
+					{
+						role: "UnitAdmin",
+						scopeType: "Portfolio",
+						scopeId: DIGITAL_PROGRAM_ID,
+						level: 3,
+					},
+				],
+			});
+		});
 	});
 
 	test("FE-1.5 incomplete scope row prevents submission", async () => {

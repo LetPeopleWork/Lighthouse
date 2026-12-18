@@ -84,7 +84,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
                 Assert.That(writesPortfolio, Is.False, "WHAT: Viewer on all let the member change a Portfolio. WHY: Viewer reads only. HOW: a Viewer reach never answers a write check.");
                 Assert.That(managesAccess, Is.False, "WHAT: Viewer on all made the member a System Admin. WHY: a rule never changes the System role. HOW: resolve the System role from the System row alone.");
                 Assert.That(summary.IsSystemAdmin, Is.False, "WHAT: the member's summary says System Admin. WHY: the browser would show admin pages. HOW: keep the summary's System role apart from rules.");
-                Assert.That(summary.AdminTeamIds.Concat(summary.AdminPortfolioIds), Is.Empty, "WHAT: the member's summary lists units they administer. WHY: a Viewer reach administers nothing. HOW: fill the admin lists only from admin roles.");
+                Assert.That(summary.AdminUnits, Is.Empty, "WHAT: the member's summary lists units they administer. WHY: a Viewer reach administers nothing. HOW: fill the admin lists only from admin roles.");
             }
         }
 
@@ -173,7 +173,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
         {
             await scenario.AlexAddsAMapping(TeamReaders, UserRole.Viewer, PermissionScopeType.Team, TeamZenith);
             await scenario.AlexAddsAMapping(TeamReaders, UserRole.TeamAdmin, PermissionScopeType.Team, TeamZenith);
-            var adminLine = (await scenario.TheRulesList()).Single(line => line.Role == UserRole.TeamAdmin);
+            var adminLine = (await scenario.TheRulesList()).Single(line => line.Role == UserRole.UnitAdmin);
 
             var changed = await scenario.AlexChangesTheRole(adminLine.Id, UserRole.Viewer);
 
@@ -184,7 +184,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
                 Assert.That(changed.Message, Is.EqualTo(DuplicateMessage), "WHAT: the refusal does not say the group already has the role. WHY: this is the message the page shows. HOW: answer the duplicate message.");
                 Assert.That(
                     linesAfter.Select(line => line.Role),
-                    Is.EquivalentTo(new[] { UserRole.Viewer, UserRole.TeamAdmin }),
+                    Is.EquivalentTo(new[] { UserRole.Viewer, UserRole.UnitAdmin }),
                     "WHAT: a refused change still altered the stored lines. WHY: a refusal writes nothing. HOW: check for the equal line before saving.");
             }
         }
@@ -220,7 +220,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
                 Is.EqualTo(new[]
                 {
                     ("agile-coaches", UserRole.Viewer, AllUnits, (int?)null),
-                    ("delivery-leads", UserRole.TeamAdmin, PermissionScopeType.Team, (int?)TeamZenith),
+                    ("delivery-leads", UserRole.UnitAdmin, PermissionScopeType.Team, (int?)TeamZenith),
                     ("delivery-leads", UserRole.Viewer, PermissionScopeType.Team, (int?)TeamZenith),
                     ("delivery-leads", UserRole.Viewer, PermissionScopeType.Team, (int?)TeamApollo),
                     ("delivery-leads", UserRole.Viewer, AllUnits, (int?)null),
@@ -274,6 +274,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
                 (UserRole.SystemAdmin, PermissionScopeType.System, false) => true,
                 (UserRole.TeamAdmin, PermissionScopeType.Team, true) => true,
                 (UserRole.PortfolioAdmin, PermissionScopeType.Portfolio, true) => true,
+                (UserRole.UnitAdmin, PermissionScopeType.Team, true) => true,
+                (UserRole.UnitAdmin, PermissionScopeType.Portfolio, true) => true,
                 (UserRole.Viewer, PermissionScopeType.Team, true) => true,
                 (UserRole.Viewer, PermissionScopeType.Portfolio, true) => true,
                 (UserRole.Viewer, PermissionScopeType.AllUnits, false) => true,

@@ -134,11 +134,12 @@ describe("ScopedGroupMappingManager", () => {
 	});
 
 	describe("role label rendering", () => {
-		it("renders the exact 'Team Admin' label for TeamAdmin mappings", async () => {
+		it("labels a Team's admin rule 'Admin', with no unit word in the role", async () => {
 			renderManager();
 
 			const row = await screen.findByTestId("scoped-group-row-11");
-			expect(row).toHaveTextContent("Team Admin");
+			expect(row).toHaveTextContent("Admin");
+			expect(row).not.toHaveTextContent("Team Admin");
 		});
 
 		it("renders the exact 'Viewer' label for Viewer mappings", async () => {
@@ -148,11 +149,12 @@ describe("ScopedGroupMappingManager", () => {
 			expect(row).toHaveTextContent("Viewer");
 		});
 
-		it("renders the exact 'Portfolio Admin' label for PortfolioAdmin mappings", async () => {
+		it("labels an upper unit's admin rule 'Admin', with no unit word in the role", async () => {
 			renderManager({ mappings: portfolioMappings });
 
 			const row = await screen.findByTestId("scoped-group-row-21");
-			expect(row).toHaveTextContent("Portfolio Admin");
+			expect(row).toHaveTextContent("Admin");
+			expect(row).not.toHaveTextContent("Portfolio Admin");
 		});
 
 		it("renders 'System Admin' for SystemAdmin role mappings", async () => {

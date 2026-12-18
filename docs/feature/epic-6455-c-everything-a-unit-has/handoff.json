@@ -125,6 +125,279 @@
 "stimulus": "F288",
 "user_result": "F290"
 }
+],
+"S2": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F362",
+"test": "A_report_created_on_a_Program_saves_and_reads_back_under_that_Program",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RolesAndReportsOnAnyLevelTest.cs"
+},
+"expected": "F360",
+"stimulus": "F359",
+"user_result": "F361"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F366",
+"test": "Reports_stored_before_the_upgrade_name_their_owner_by_level_and_unit_once_upgraded",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RolesAndReportsOnAnyLevelTest.cs"
+},
+"expected": "F364",
+"stimulus": "F363",
+"user_result": "F365"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F370",
+"test": "Admin_on_a_Program_and_an_Initiative_is_listed_by_level_and_number_and_reaches_no_other_unit",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RolesAndReportsOnAnyLevelTest.cs"
+},
+"expected": "F406",
+"stimulus": "F405",
+"user_result": "F369"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3",
+"L3/F130"
+],
+"still_passes_if": "F374",
+"test": "L3_a_role_on_one_unit_gives_nothing_on_any_other_unit_of_any_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RolesAndReportsOnAnyLevelTest.cs"
+},
+"expected": "F408",
+"stimulus": "F407",
+"user_result": "F373"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F378",
+"test": "offers a System Admin the form to add a group as Admin or Viewer, next to the same notice",
+"test_path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamDetailAccessTab.test.tsx"
+},
+"expected": "F376",
+"stimulus": "F375",
+"user_result": "F377"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F378",
+"test": "offers a System Admin the form to add a group as Admin or Viewer, next to the same notice",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDetailAccessTab.test.tsx"
+},
+"expected": "F376",
+"stimulus": "F379",
+"user_result": "F380"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F384",
+"test": "labels an upper unit's admin rule 'Admin', with no unit word in the role",
+"test_path": "Lighthouse.Frontend/src/components/Common/Authorization/ScopedGroupMappingManager.test.tsx"
+},
+"expected": "F382",
+"stimulus": "F381",
+"user_result": "F383"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F388",
+"test": "shows the switch off under its own heading, with what off means, once it is known",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Rbac/RbacSettingsEveryoneSignedIn.test.tsx"
+},
+"expected": "F386",
+"stimulus": "F385",
+"user_result": "F387"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F392",
+"test": "the scope type lists System and then each level by its unit word, and a Program is offered under Program",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/ApiKeys/F_FE_1_CreateApiKeyDialogScope.test.tsx"
+},
+"expected": "F390",
+"stimulus": "F389",
+"user_result": "F391"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F396",
+"test": "Document_marks_the_old_admin_lists_and_report_owner_kind_deprecated_beside_their_unit_replacements",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiExactDocumentTest.cs"
+},
+"expected": "F394",
+"stimulus": "F393",
+"user_result": "F395"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F400",
+"test": "asks first whether everyone signed in may view everything, and Escape or Cancel changes nothing",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Rbac/RbacSettingsEveryoneSignedIn.test.tsx"
+},
+"expected": "F398",
+"stimulus": "F397",
+"user_result": "F399"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F404",
+"test": "turns it on with the token read after Turn on, shows it on and reports that access was granted",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Rbac/RbacSettingsEveryoneSignedIn.test.tsx"
+},
+"expected": "F402",
+"stimulus": "F401",
+"user_result": "F403"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F519",
+"test": "Roles_stored_before_the_upgrade_name_their_unit_on_its_own_level_and_an_old_admin_role_reads_as_Admin",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RolesAndReportsOnAnyLevelTest.cs"
+},
+"expected": "F517",
+"stimulus": "F516",
+"user_result": "F518"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F523",
+"test": "Portfolio Admin asked by an older client on a Program is stored and listed as Admin on the Programs' level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RolesAndReportsOnAnyLevelTest.cs"
+},
+"expected": "F521",
+"stimulus": "F520",
+"user_result": "F522"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F527",
+"test": "An_API_key_limited_to_a_Program_changes_that_Program_and_nothing_below_or_beside_it",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RolesAndReportsOnAnyLevelTest.cs"
+},
+"expected": "F525",
+"stimulus": "F524",
+"user_result": "F526"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F531",
+"test": "FE-1.3 two scope rows send a scope array of length two with correct wire values",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/ApiKeys/F_FE_1_CreateApiKeyDialogScope.test.tsx"
+},
+"expected": "F529",
+"stimulus": "F528",
+"user_result": "F530"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F492",
+"L7/F493",
+"L7/F494",
+"L7/F495",
+"L7/F496",
+"L7/F497"
+],
+"still_passes_if": "F535",
+"test": "A_stored_row_that_names_no_scope_reads_as_unreadable",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Authorization/PermissionScopeTest.cs"
+},
+"expected": "F533",
+"stimulus": "F532",
+"user_result": "F534"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F500",
+"L8/F501",
+"L8/F502",
+"L8/F503",
+"L8/F504"
+],
+"still_passes_if": "F539",
+"test": "A_stored_admin_role_reads_as_Admin_only_on_a_unit",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Authorization/StoredRoleTest.cs"
+},
+"expected": "F537",
+"stimulus": "F536",
+"user_result": "F538"
+}
 ]
 },
 "charter": {
@@ -144,14 +417,14 @@
 "C": 1,
 "D": 7,
 "E": 13,
-"F": 291,
+"F": 539,
 "K": 21,
-"L": 6,
+"L": 8,
 "N": 2,
 "P": 5,
 "S": 5,
 "T": 1,
-"Y": 3
+"Y": 5
 },
 "design": {
 "paradigm": "object_oriented",
@@ -539,13 +812,13 @@
 {
 "decision": "Changed",
 "kind": "source",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PortfolioMetricsService.cs:13",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitMetricsService.cs:13",
 "reason": "F105"
 },
 {
 "decision": "Changed",
 "kind": "source",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:25",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpperUnitUpdater.cs:25",
 "reason": "F105"
 },
 {
@@ -611,8 +884,8 @@
 {
 "decision": "Changed",
 "kind": "source",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PortfolioMetricsService.cs:525",
-"reason": "F193"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitMetricsService.cs:20",
+"reason": "F105"
 },
 {
 "decision": "Changed",
@@ -748,15 +1021,15 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PortfolioMetricsService.cs:13",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitMetricsService.cs:13",
 "reason": "F101",
-"symbol": "PortfolioMetricsService"
+"symbol": "UpperUnitMetricsService"
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:25",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpperUnitUpdater.cs:25",
 "reason": "F101",
-"symbol": "PortfolioUpdater"
+"symbol": "UpperUnitUpdater"
 },
 {
 "decision": "Extend",
@@ -826,8 +1099,8 @@
 },
 {
 "decision": "CreateNew",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PortfolioMetricsService.cs:525",
-"reason": "F210",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitMetricsService.cs:20",
+"reason": "F358",
 "symbol": "ItemSizes"
 },
 {
@@ -902,11 +1175,11 @@
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PortfolioMetricsService.cs"
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitMetricsService.cs"
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs"
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpperUnitUpdater.cs"
 },
 {
 "change": "Extend",
@@ -982,19 +1255,19 @@
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RolesAndReportsOnAnyLevelTest.cs",
 "prefactoring": {
 "existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/BaselineReportCreation",
-"move": "F119",
+"move": "F433",
 "preserved": "F120",
 "verification": [
 "pwsh Lighthouse.Backend/Test-Fast.ps1"
 ]
 },
 "public_oracle": {
-"expected": "F117",
-"falsifier": "F118",
+"expected": "F431",
+"falsifier": "F432",
 "promises": [
 "P2"
 ],
-"stimulus": "F116"
+"stimulus": "F430"
 },
 "records": {
 "agreement": [
@@ -1011,7 +1284,130 @@
 "locator": "Lighthouse.Frontend/src/hooks/useRbac.ts:1",
 "party": "Consumer",
 "reason": "F127"
+},
+{
+"contract": "report answers (owner)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportReadModels.cs:47",
+"party": "Producer",
+"reason": "F354"
+},
+{
+"contract": "report answers (owner)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportBulkOutcomes.cs:26",
+"party": "Producer",
+"reason": "F354"
+},
+{
+"contract": "report answers (owner)",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/models/Reports/Report.ts:1",
+"party": "Consumer",
+"reason": "F355"
+},
+{
+"contract": "new reports request (owner)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/Reports/NewReportsForOwnersRequest.cs:11",
+"party": "Consumer",
+"reason": "F356"
+},
+{
+"contract": "new reports request (owner)",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/pages/Reports/useBulkCreation.tsx:1",
+"party": "Producer",
+"reason": "F357"
+},
+{
+"contract": "member role wire (teams and portfolios members)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/AuthorizationController.cs:180",
+"party": "Producer",
+"reason": "F481"
+},
+{
+"contract": "member role wire (teams and portfolios members)",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/services/Api/RbacService.ts:1",
+"party": "Consumer",
+"reason": "F482"
+},
+{
+"contract": "member role wire (teams and portfolios members)",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/models/Authorization/RbacModels.ts:45",
+"party": "Consumer",
+"reason": "F483"
+},
+{
+"contract": "group rule wire (scope with level)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/RbacGroupMappingSummary.cs:11",
+"party": "Producer",
+"reason": "F484"
+},
+{
+"contract": "group rule wire (scope with level)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/RbacGroupMappingRequest.cs:3",
+"party": "Consumer",
+"reason": "F485"
+},
+{
+"contract": "group rule wire (scope with level)",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/services/Api/RbacService.ts:1",
+"party": "Producer",
+"reason": "F486"
+},
+{
+"contract": "API-key scope wire",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Auth/ApiKeyScopeDto.cs:12",
+"party": "Producer",
+"reason": "F487"
+},
+{
+"contract": "API-key scope wire",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/services/Api/ApiKeyService.ts:1",
+"party": "Consumer",
+"reason": "F488"
+},
+{
+"contract": "stored permission rows (UserPermissions, ApiKeyPermissions, RbacGroupMappings)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/UserPermission.cs:3",
+"party": "Producer",
+"reason": "F489"
+},
+{
+"contract": "stored permission rows (UserPermissions, ApiKeyPermissions, RbacGroupMappings)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/PermissionScope.cs:1",
+"party": "Consumer",
+"reason": "F490"
 }
+],
+"decisions": [
+"F297",
+"F298",
+"F299",
+"F300",
+"F301",
+"F434",
+"F435",
+"F304",
+"F436",
+"F437",
+"F438",
+"F439",
+"F440",
+"F441",
+"F442",
+"F443"
 ],
 "impact": [
 {
@@ -1103,6 +1499,276 @@
 "kind": "source",
 "locator": "Lighthouse.Frontend/src/pages/Reports/BulkReportWizard.tsx:313",
 "reason": "F105"
+},
+{
+"decision": "Migrated",
+"kind": "persistence-migration",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F331"
+},
+{
+"decision": "Migrated",
+"kind": "persistence-migration",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F332"
+},
+{
+"decision": "Changed",
+"kind": "http-payload",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportReadModels.cs:47",
+"reason": "F333"
+},
+{
+"decision": "Changed",
+"kind": "http-payload",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/Reports/NewReportsForOwnersRequest.cs:11",
+"reason": "F334"
+},
+{
+"decision": "Changed",
+"kind": "api-description",
+"locator": "Lighthouse.Backend/openapi/v1.json:20850",
+"reason": "F335"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/pages/Settings/ApiKeys/ScopeRowList.tsx:40",
+"reason": "F336"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/pages/Reports/useBulkCreation.tsx:1",
+"reason": "F337"
+},
+{
+"decision": "Migrated",
+"kind": "tests",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/RbacAdministrationServiceTest.cs:1",
+"reason": "F338"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportOwner.cs:3",
+"reason": "F339"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportBulkOutcomes.cs:26",
+"reason": "F340"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/StoredUnitKind.cs:25",
+"reason": "F341"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ReportsController.cs:30",
+"reason": "F342"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportMetric.cs:11",
+"reason": "F343"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/Metrics/ReportMetricCatalog.cs:11",
+"reason": "F344"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/Metrics/WindowedReportMetric.cs:19",
+"reason": "F345"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportTemplate.cs:12",
+"reason": "F346"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ThenAndNowTemplate.cs:20",
+"reason": "F346"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportQueries.cs:83",
+"reason": "F347"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/TeamReportMetricSeries.cs:45",
+"reason": "F348"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/UpperUnitReportMetricSeries.cs:46",
+"reason": "F349"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportOwnerLookup.cs:7",
+"reason": "F350"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/models/Reports/Report.ts:1",
+"reason": "F351"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/models/Reports/ReportsAcrossOwners.ts:1",
+"reason": "F352"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/AdminUnit.cs:1",
+"reason": "F353"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/PermissionScope.cs:1",
+"reason": "F465"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/StoredRole.cs:1",
+"reason": "F466"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/PermissionRule.cs:1",
+"reason": "F467"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/UserPermission.cs:1",
+"reason": "F468"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/ApiKeyPermission.cs:1",
+"reason": "F468"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/RbacGroupMapping.cs:1",
+"reason": "F468"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/AppliesTo.cs:1",
+"reason": "F469"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/RbacGroupMappingSummary.cs:1",
+"reason": "F470"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/RbacGroupMappingRequest.cs:1",
+"reason": "F471"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Auth/ApiKeyScopeDto.cs:1",
+"reason": "F471"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/UserWithPermissions.cs:1",
+"reason": "F472"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/ApiKeyWithPermissions.cs:1",
+"reason": "F472"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:1",
+"reason": "F473"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Persistence/ApiKeyPermissionStore.cs:1",
+"reason": "F474"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/UnitDeletedMembershipCleanupHandler.cs:1",
+"reason": "F475"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/IRbacAdministrationService.cs:1",
+"reason": "F476"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/AuthorizationController.cs:1",
+"reason": "F477"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ApiKeyController.cs:1",
+"reason": "F478"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/services/Api/RbacService.ts:1",
+"reason": "F479"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/services/Api/ApiKeyService.ts:1",
+"reason": "F479"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/LeafUnitReportMetricSeries.cs:12",
+"reason": "F480"
 }
 ],
 "laws": [
@@ -1128,6 +1794,43 @@
 },
 "independent_observation": "F132",
 "kind": "Broad"
+}
+},
+{
+"id": "L7",
+"kind": "RoundTrip",
+"layer": "Domain",
+"owner": "PermissionScope",
+"statement": "F491",
+"treatment": {
+"cases": [
+"F492",
+"F493",
+"F494",
+"F495",
+"F496",
+"F497"
+],
+"kind": "Finite",
+"reason": "F498"
+}
+},
+{
+"id": "L8",
+"kind": "RoundTrip",
+"layer": "Domain",
+"owner": "StoredRole",
+"statement": "F499",
+"treatment": {
+"cases": [
+"F500",
+"F501",
+"F502",
+"F503",
+"F504"
+],
+"kind": "Finite",
+"reason": "F505"
 }
 }
 ],
@@ -1221,12 +1924,328 @@
 "locator": "Lighthouse.Frontend/src/pages/Reports/BulkReportWizard.tsx:313",
 "reason": "F101",
 "symbol": "BulkReportWizard"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportOwner.cs:3",
+"reason": "F305",
+"symbol": "ReportOwner"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UnitKeyDto.cs:6",
+"reason": "F306",
+"symbol": "UnitKeyDto"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/UserAuthorizationSummary.cs:3",
+"reason": "F307",
+"symbol": "AdminUnit"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Settings/ApiKeys/ScopeRowList.tsx:101",
+"reason": "F308",
+"symbol": "ScopeRowList"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/hooks/useUnitLists.ts:44",
+"reason": "F309",
+"symbol": "useUnitsOfLevelQuery"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/UnitLevelColumn.cs:12",
+"reason": "F310",
+"symbol": "UnitLevelColumn"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/StoredUnitKind.cs:25",
+"reason": "F311",
+"symbol": "ReportOwnerKindOf"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportReadModels.cs:47",
+"reason": "F312",
+"symbol": "ReportSummary"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportBulkOutcomes.cs:26",
+"reason": "F313",
+"symbol": "ReportOwnerOutcome"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/Reports/NewReportsForOwnersRequest.cs:11",
+"reason": "F314",
+"symbol": "ReportOwnerRequest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ReportsController.cs:30",
+"reason": "F315",
+"symbol": "ReportsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportMetric.cs:11",
+"reason": "F316",
+"symbol": "IReportMetric"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/Metrics/ReportMetricCatalog.cs:11",
+"reason": "F317",
+"symbol": "ReportMetricCatalog"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/Metrics/WindowedReportMetric.cs:19",
+"reason": "F318",
+"symbol": "WindowedReportMetric"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportTemplate.cs:12",
+"reason": "F319",
+"symbol": "IReportTemplate"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ThenAndNowTemplate.cs:20",
+"reason": "F319",
+"symbol": "ThenAndNowTemplate"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportQueries.cs:83",
+"reason": "F320",
+"symbol": "ReportCreationTemplate"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/LeafUnitReportMetricSeries.cs:12",
+"reason": "F444",
+"symbol": "LeafUnitReportMetricSeries"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/UpperUnitReportMetricSeries.cs:46",
+"reason": "F322",
+"symbol": "UpperUnitReportMetricSeries"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportOwnerLookup.cs:7",
+"reason": "F323",
+"symbol": "ReportOwnerLookup"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F324",
+"symbol": "LighthouseAppContextModelSnapshot"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F324",
+"symbol": "LighthouseAppContextModelSnapshot"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/openapi/v1.json:20850",
+"reason": "F325",
+"symbol": "UserAuthorizationSummary"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Reports/useBulkCreation.tsx:1",
+"reason": "F326",
+"symbol": "useBulkCreation"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/models/Reports/Report.ts:1",
+"reason": "F327",
+"symbol": "ownerKind"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/models/Reports/ReportsAcrossOwners.ts:1",
+"reason": "F328",
+"symbol": "ownerKind"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/UserAuthorizationSummary.cs:3",
+"reason": "F329",
+"symbol": "UserAuthorizationSummary"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/AdminUnit.cs:1",
+"reason": "F330",
+"symbol": "AdminUnit"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/PermissionScope.cs:1",
+"reason": "F445",
+"symbol": "PermissionScope"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/StoredRole.cs:1",
+"reason": "F446",
+"symbol": "StoredRole"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/PermissionRule.cs:1",
+"reason": "F447",
+"symbol": "PermissionRule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/UserPermission.cs:1",
+"reason": "F448",
+"symbol": "UserPermission"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/ApiKeyPermission.cs:1",
+"reason": "F449",
+"symbol": "ApiKeyPermission"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/RbacGroupMapping.cs:1",
+"reason": "F450",
+"symbol": "RbacGroupMapping"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/AppliesTo.cs:1",
+"reason": "F451",
+"symbol": "AppliesTo"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/RbacGroupMappingSummary.cs:1",
+"reason": "F452",
+"symbol": "RbacGroupMappingSummary"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/RbacGroupMappingRequest.cs:1",
+"reason": "F453",
+"symbol": "RbacGroupMappingRequest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Auth/ApiKeyScopeDto.cs:1",
+"reason": "F454",
+"symbol": "ApiKeyScopeDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/UserWithPermissions.cs:1",
+"reason": "F455",
+"symbol": "UserWithPermissions"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/ApiKeyWithPermissions.cs:1",
+"reason": "F456",
+"symbol": "ApiKeyWithPermissions"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:1",
+"reason": "F457",
+"symbol": "ApiKeyService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Persistence/ApiKeyPermissionStore.cs:1",
+"reason": "F458",
+"symbol": "ApiKeyPermissionStore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/UnitDeletedMembershipCleanupHandler.cs:1",
+"reason": "F459",
+"symbol": "UnitDeletedMembershipCleanupHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/IRbacAdministrationService.cs:1",
+"reason": "F460",
+"symbol": "IRbacAdministrationService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/AuthorizationController.cs:1",
+"reason": "F461",
+"symbol": "AuthorizationController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ApiKeyController.cs:1",
+"reason": "F462",
+"symbol": "ApiKeyController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/services/Api/RbacService.ts:1",
+"reason": "F463",
+"symbol": "RbacService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/services/Api/ApiKeyService.ts:14",
+"reason": "F464",
+"symbol": "ApiKeyService"
+}
+],
+"risks": [
+{
+"allowed": "F508",
+"forbidden": "F509",
+"id": "Y4",
+"kind": "Bypass",
+"owner": "PermissionScope",
+"preserved": "F507",
+"residue": "F510",
+"source": "F506"
+},
+{
+"allowed": "F513",
+"forbidden": "F514",
+"id": "Y5",
+"kind": "Stressor",
+"owner": "StoredRole",
+"preserved": "F512",
+"residue": "F515",
+"source": "F511"
 }
 ]
 },
 "supports": [
+"Lighthouse.Frontend/src/pages/Teams/Detail/TeamDetailAccessTab.test.tsx",
 "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDetailAccessTab.test.tsx",
-"Lighthouse.Frontend/src/pages/Settings/Rbac/EveryoneSignedInSection.test.tsx"
+"Lighthouse.Frontend/src/pages/Settings/Rbac/RbacSettingsEveryoneSignedIn.test.tsx",
+"Lighthouse.Frontend/src/pages/Settings/ApiKeys/F_FE_1_CreateApiKeyDialogScope.test.tsx",
+"Lighthouse.Frontend/src/components/Common/Authorization/ScopedGroupMappingManager.test.tsx",
+"Lighthouse.Frontend/src/hooks/useRbac.test.ts",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiExactDocumentTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RowsSayTheLevelOfTheirUnitTest.cs"
 ],
 "targets": [
 {
@@ -1288,6 +2307,221 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/pages/Reports/BulkReportWizard.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportOwner.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportReadModels.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportBulkOutcomes.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/StoredUnitKind.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/Reports/NewReportsForOwnersRequest.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/ReportsController.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportMetric.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/Metrics/ReportMetricCatalog.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/Metrics/WindowedReportMetric.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportTemplate.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ThenAndNowTemplate.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportQueries.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/LeafUnitReportMetricSeries.cs",
+"reason": "F409"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/UpperUnitReportMetricSeries.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportOwnerLookup.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/openapi/v1.json",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/ApiKeys/ScopeRowList.tsx",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Reports/useBulkCreation.tsx",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/Reports/Report.ts",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/Reports/ReportsAcrossOwners.ts",
+"reason": "F292"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/AdminUnit.cs",
+"reason": "F293"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/PermissionScope.cs",
+"reason": "F410"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/StoredRole.cs",
+"reason": "F411"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/PermissionRule.cs",
+"reason": "F412"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/UserPermission.cs",
+"reason": "F413"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/ApiKeyPermission.cs",
+"reason": "F414"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/RbacGroupMapping.cs",
+"reason": "F415"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/AppliesTo.cs",
+"reason": "F416"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/RbacGroupMappingSummary.cs",
+"reason": "F417"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/RbacGroupMappingRequest.cs",
+"reason": "F418"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Auth/ApiKeyScopeDto.cs",
+"reason": "F419"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/UserWithPermissions.cs",
+"reason": "F420"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/ApiKeyWithPermissions.cs",
+"reason": "F421"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs",
+"reason": "F422"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Persistence/ApiKeyPermissionStore.cs",
+"reason": "F423"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/UnitDeletedMembershipCleanupHandler.cs",
+"reason": "F424"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/IRbacAdministrationService.cs",
+"reason": "F425"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/AuthorizationController.cs",
+"reason": "F426"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/ApiKeyController.cs",
+"reason": "F427"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/RbacService.ts",
+"reason": "F428"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/ApiKeyService.ts",
+"reason": "F429"
 }
 ],
 "verification": [
@@ -1577,7 +2811,7 @@
 {
 "decision": "Changed",
 "kind": "source",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:25",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpperUnitUpdater.cs:25",
 "reason": "F105"
 },
 {
@@ -1654,9 +2888,9 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:25",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpperUnitUpdater.cs:25",
 "reason": "F101",
-"symbol": "PortfolioUpdater"
+"symbol": "UpperUnitUpdater"
 },
 {
 "decision": "Extend",
@@ -1695,7 +2929,7 @@
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs"
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpperUnitUpdater.cs"
 },
 {
 "change": "Extend",
@@ -1847,10 +3081,6 @@
 "F11": "P4: Deliveries by rule and from the tracker on every level (Story 6856)",
 "F110": "level-4 unit, two units with equal day",
 "F111": "Levels are a closed small set in a test organization; examples cover leaf-above and higher",
-"F116": "On the ServicePortHarness, a three-level organization: create a report on a level-3 unit through the report commands port; grant Admin on one level-3 unit and Admin on one level-2 unit and ask IRbacAdministrationService for access on every unit; read the my-summary. Screens: the level-3 unit's Access tab and Settings, Access.",
-"F117": "The report saves and reads back under the level-3 unit; a role on one unit grants nothing on any unit below or above; the summary lists the unit as (level, number) and keeps the deprecated admin-team and admin-portfolio lists; the role picker offers 'Viewer' and 'Admin' on every level, Teams included; the switch reads 'Everyone signed in can view everything'; the group-rule and API-key pickers list units under their level.",
-"F118": "Today the report save fails (Report.PortfolioId is mapped to level 2 only, check constraint level = 2), the role reads 'Portfolio Admin' or 'Team Admin', the switch reads 'view all Teams and Portfolios'.",
-"F119": "Own refactor commit before behavior: rename ReportOwnerKind.Portfolio and Report.For's Portfolio branch to the upper-unit owner, and the frontend ScopedRbacRole values TeamAdmin and PortfolioAdmin keep their stored wire values but their labels move to one Admin label; per touched file: each holds one type (not-applicable for split). Follow-up made easier: the remapped report owner.",
 "F12": "P5: remove the empty top level; lapsed Premium freezes units above level 2, with a notice (Story 6857)",
 "F120": "Existing Reports and Access tests stay green",
 "F121": "AdminRoleOn already chooses the stored role by unit; the choice moves to LevelPosition and stays the one owner",
@@ -1926,7 +3156,6 @@
 "F190": "OutlookOfEach already counts the children one level below (UpperItemOutlook.ItemsBelow)",
 "F191": "Unchanged count for items right above the Teams",
 "F192": "New owner of the size path; see the CreateNew row against PortfolioMetricsService.cs:525",
-"F193": "Size percentiles, size scatter and the baseline filter (lines 99 and 525) read sizes through ItemSizes instead of f.Size",
 "F194": "New owner of the size path",
 "F195": "Value unchanged; only higher-level readers stop using it",
 "F196": "Size percentiles and the size scatter of a unit on place 3 or higher, read through the metrics port, use for each closed item the number of its children on the level one below; on place 2 they use the Work Item count",
@@ -1946,7 +3175,6 @@
 "F208": "New application owner the attribute and the unit save path call",
 "F209": "Size path: PortfolioMetricsService asks ItemSizes (FlowMetrics/Application, new, one type per file) for the sizes of a unit's items. Position: ItemSizes reads StructureRead once from IOrganisationStructureQuery and asks each item Feature.IsAboveTheItemsOfLeafUnits(StructureRead.IsRightAboveTheLeaf), the predicate UpperItemOutlooks already uses (LevelPosition itself has only IsRightAboveTheLeaf; no member is added and no level id is compared). An item whose children are Work Items keeps Feature.Size; an item above that gets UpperItemOutlook.ItemsBelow from IUpperItemOutlookReader.OutlookOfEach. Async read: the size-reading metrics (size percentiles, size scatter, baseline filter) pre-read the sizes with one await of ItemSizes before calling GetFromCacheIfExists, and the synchronous cache factory receives the already-read sizes; the cache key is unchanged because the sizes are a function of the unit's items and their children, which the existing invalidation on UnitItemsRefreshed already clears for the refreshed unit and, through the same event, for the units above it.",
 "F21": "DL24: a Delivery without a date shows the Cannot-forecast chip with its reasons in the tooltip, in the Deliveries tab too; Deliveries by rule and from the tracker need nothing new, today's screens work on any level.",
-"F210": "Feature.Size sums FeatureWork and cannot know children; IUpperItemOutlookReader knows children but not metrics; no existing owner decides per item which count is its size. ItemSizes decides by the item's level position through the existing Feature.IsAboveTheItemsOfLeafUnits(StructureRead.IsRightAboveTheLeaf), no level id, and reads UpperItemOutlook.ItemsBelow for items above that",
 "F211": "UnitChangeEligibility joins the LicensingApplication list that AccessAndLicensingMembershipArchUnitTest requires",
 "F212": "The membership list owns which types may live in Licensing/Application",
 "F213": "Adds UnitChangeEligibility to LicensingApplication so the membership rule stays green",
@@ -2030,32 +3258,270 @@
 "F29": "DL44: DL26's freeze stands unchanged, plus a notice under Settings → Structure & terms saying why the units above level 2 are frozen.",
 "F290": "A unit right above the Teams keeps naming its own items in its size title.",
 "F291": "Only the percentiles title is read; the size chart and tab of a level-2 unit are not.",
+"F292": "Report owner becomes a unit (level, number), or the API-key picker lists units under their level",
+"F293": "One admin unit on the wire: level number and unit number",
+"F297": "DL54, report owner: ReportOwner is record ReportOwner(UnitId Unit); the factories Team(int) and UpperUnit(int) go, every caller passes a UnitId. ReportOwnerKind leaves the domain: IReportMetric.AppliesTo, IReportTemplate.MetricKeysFor and ReportMetricCatalog.For take the owner's LevelRole (UnitId.Role, Leaf or upper); TeamReportMetricSeries and UpperUnitReportMetricSeries ask owner.Unit.IsUpper instead of the kind. No code compares a level number (DL13). Touched Team-named types are renamed in the refactor commit (TeamReportMetricSeries to LeafUnitReportMetricSeries) per DL14.",
+"F298": "DL54, storage (expand-only, generated with Lighthouse.Backend/Create-Migration.ps1 for SQLite and Postgres): Reports gains OwnerLevelId (int, not null) and OwnerUnitId (int, not null) with one composite foreign key (OwnerLevelId, OwnerUnitId) to the units table, cascade delete, and no level check, so any level holds a report. The migration fills them from the old columns: OwnerUnitId = COALESCE(TeamId, PortfolioId); OwnerLevelId = TeamLevelId where TeamId is set, else PortfolioLevelId (Team gives the leaf level, Portfolio gives level 2, read from the stored level columns, not a literal). It drops CK_Reports_ExactlyOneOwner and the level-2 check on PortfolioLevelId. TeamId, PortfolioId and their level columns and foreign keys stay as nullable shadow columns that new code no longer writes, for a later contract step. Report's CLR type exposes OwnerLevelId and OwnerUnitId; Report.For writes them from owner.Unit, OwnedBy reads them; ReportRepository filters by the (level, number) pairs.",
+"F299": "DL54, wire: ReportSummary, ReportRead, ReportCreationOwner and ReportOwnerOutcome gain OwnerLevel (int, the level number). Their OwnerKind stays as a positional record parameter marked [property: Obsolete], filled by StoredUnitKind.ReportOwnerKindOf, which now answers by leaf or upper (Team for the leaf unit, Portfolio for every upper unit, as OwnerTypeOf does) and no longer throws on level 3. NewReportsForOwnersRequest.ReportOwnerRequest gains OwnerLevel (int?); with it the owner is (OwnerLevel, OwnerId); without it an old client's OwnerKind Team means the leaf unit and Portfolio means the upper unit with that number, whose level is read from the units (upper units share one number counter). ReportCreationTemplate.MetricKeysByOwnerKind keeps its Team and Portfolio keys, built from LevelRole at the read model, so the CLI, MCP and the wizard keep working. Frontend Report models read ownerLevel; useBulkCreation reads adminUnits.",
 "F3": "A person opens a unit on any level above the Teams and finds today's Metrics tab, with the same widgets and states and its history. On level 3 and up, Size counts the items one level below, titled with that level's word (\"Size (Epics)\"). Every metric, chip and title names the unit's own items in the organization's words (no \"Portfolio & Features\", no level-2 word on a level-3 unit). The top-bar page reads \"{level-2 plural} Ranking\" (for example \"Epics Ranking\") and the search box says \"Search\". On the Overview, each upper level's table counts its own level's items in its own words (\"3 Initiatives\" on Strategies, \"12 Epics\" on Epics); the Teams table keeps the level-2 item word. The size note names the level's own words.\n",
+"F300": "Summary list: UserAuthorizationSummary gains AdminUnits, IReadOnlyList<AdminUnit>, where AdminUnit is a new record in Models/Authorization: AdminUnit(int Level, int Number) with From(UnitId). JSON: adminUnits: [{level, number}]. RbacAdministrationService writes only AdminUnits. AdminTeamIds and AdminPortfolioIds stay, marked [Obsolete] with a message naming AdminUnits, as get-only properties derived from AdminUnits (leaf units, and upper units of every level, asked through LevelId.IsUpper), so production needs no pragma and the old lists cannot disagree with the new one. Tests that read the old lists wrap that read in #pragma warning disable CS0618 with a one-line reason (the deprecated list is still served to clients). Frontend: UserAuthorizationSummary gets adminUnits: { level: number; number: number }[]; the old fields stay optional with @deprecated; useRbac answers isUnitAdmin(level, number) from adminUnits.",
+"F301": "OpenAPI deprecation: the committed document Lighthouse.Backend/openapi/v1.json is pinned by OpenApiCommittedDocumentTest (fast, no web host). Swashbuckle marks a property with [Obsolete] as deprecated: true in its schema; the oracle adds one row to OpenApiExactDocumentTest asserting adminTeamIds and adminPortfolioIds of UserAuthorizationSummary, and ownerKind of the report answers, carry deprecated: true, and that adminUnits is listed. Open point for the crafter: if the built document lacks deprecated on those properties, add a schema filter beside ReplacedRoutesAreDeprecatedFilter in API/Swagger that sets Deprecated for [Obsolete] members, then regenerate v1.json with LIGHTHOUSE_WRITE_OPENAPI=1.",
+"F304": "Kept behaviors, GREEN today and listed as regression supports, not RED: a role on one unit grants nothing on another unit (EffectiveAccessTest, RoleInScopeTest, law L3); upper units share one number counter, so a number names one upper unit on any level (RowsSayTheLevelOfTheirUnitTest). The oracle may restate them on a level-3 unit only as part of its RED scenario chain, not as separate rows.",
+"F305": "The one owner value; it carries a UnitId instead of a kind",
+"F306": "Considered for the summary list; not used because Models must not depend on API/DTO, so AdminUnit is its model twin",
+"F307": "No model type writes a unit as plain level and number on the wire; UnitId serializes its LevelId as a nested object",
+"F308": "Today's two-select scope picker; the scope type select lists levels",
+"F309": "Units of one level for the picker's target list",
 "F31": "A person whose organization has a third level opens a unit above the Teams and finds metrics, access, reports and Deliveries as on level 2, each named in that level's own words.",
+"F310": "Not used for the new owner pair: it fixes or checks a level; the owner holds any level, guarded by the foreign key alone",
+"F311": "Answers the deprecated wire kind by leaf or upper",
+"F312": "Report answers gain OwnerLevel; OwnerKind deprecated",
+"F313": "Bulk outcome gains OwnerLevel; OwnerKind deprecated",
+"F314": "Request gains OwnerLevel; OwnerKind alone still resolves",
+"F315": "Groups owners by unit instead of by kind",
+"F316": "AppliesTo takes the owner's LevelRole",
+"F317": "Filters by LevelRole",
+"F318": "AppliesTo signature follows IReportMetric",
+"F319": "MetricKeysFor takes LevelRole",
 "F32": "Not supplied.",
+"F320": "Builds the deprecated kind-keyed metric lists from LevelRole",
+"F322": "Asks owner.Unit.IsUpper",
+"F323": "Rows carry the owner's UnitId",
+"F324": "Generated by Create-Migration.ps1",
+"F325": "Committed API description, regenerated",
+"F326": "Reads adminUnits; sends ownerLevel",
+"F327": "Frontend report model gains ownerLevel",
+"F328": "Groups owners by level",
+"F329": "AdminUnit.cs is new: no model type writes a unit as flat level and number; UnitKeyDto lives in API/DTO, which Models must not depend on",
 "F33": "Upper unit's metrics in its own words: a level-3 unit's Metrics tab shows today's widgets with its history, Size counts the items one level below titled with that level's word, every title and chip names its own items, the top bar reads '{level-2 plural} Ranking', the search box says 'Search', and each Overview table counts its own level's items.",
+"F330": "No model type writes a unit as flat level and number",
+"F331": "Owner columns added and filled; two checks dropped; old columns kept",
+"F332": "Same migration for Postgres",
+"F333": "OwnerLevel added; OwnerKind deprecated, still filled",
+"F334": "OwnerLevel accepted; OwnerKind alone still works",
+"F335": "Regenerated: adminUnits, ownerLevel; deprecated marks",
+"F336": "Scope type options per level",
+"F337": "Reads adminUnits and sends ownerLevel",
+"F338": "Reads of the old lists get the narrow CS0618 pragma or move to AdminUnits",
+"F339": "Carries a UnitId; kind factories removed, callers pass a UnitId",
 "F34": "Roles and reports on every level: on a level-3 unit the Access tab offers 'Viewer' and 'Admin', a report can be created, the pickers list units under their level, a role on one unit gives nothing on units below or above, and the Settings switch reads 'Everyone signed in can view everything'.",
+"F340": "OwnerLevel added; OwnerKind deprecated",
+"F341": "ReportOwnerKindOf answers by leaf or upper",
+"F342": "Owners grouped by unit; request resolves OwnerLevel or the old kind",
+"F343": "AppliesTo(LevelRole); every implementation follows",
+"F344": "For(LevelRole)",
+"F345": "AppliesTo(LevelRole)",
+"F346": "MetricKeysFor(LevelRole)",
+"F347": "Kind-keyed wire lists built from LevelRole",
+"F348": "Leaf test via owner.Unit; renamed under DL14",
+"F349": "Upper test via owner.Unit",
 "F35": "Deliveries by hand on every level: a Delivery of level-3 items saves, shows a blended date and chance or the 'Cannot forecast' chip with its reasons, counts progress on the items one level below, and records a daily history.",
+"F350": "Rows carry UnitId",
+"F351": "ownerLevel added; ownerKind kept",
+"F352": "Owners keyed by level and number",
+"F353": "New wire record of the summary list",
+"F354": "Adds OwnerLevel; OwnerKind stays, deprecated, filled by leaf or upper",
+"F355": "Reads ownerLevel; the CLI and MCP keep reading ownerKind, still filled",
+"F356": "Accepts OwnerLevel; without it the old OwnerKind still resolves the unit",
+"F357": "Sends ownerLevel with the owner number",
+"F358": "New sizing owner split out of the upper unit metrics service",
+"F359": "A person creates a report on the Program Digital, a unit on level 3, and reads it back.",
 "F36": "Deliveries chosen by hand work on any level above the Teams, with a date or the reasons why there is none",
+"F360": "The report is saved and reads back with owner level 3 and Digital's number; its old owner kind says Portfolio; the stored row names owner (3, Digital) and still fills the old Portfolio column with level 3.",
+"F361": "The Reports tab of a level-3 unit creates and shows reports as on level 2.",
+"F362": "A save that writes only the new owner columns and leaves the old Portfolio column empty fails the stored-row check; an old kind of Team for an upper unit fails the kind check.",
+"F363": "An installation of the release before holds one Team report and one Portfolio report and is upgraded.",
+"F364": "After the upgrade the Team report names owner (1, its Team) and the Portfolio report names owner (2, its Portfolio).",
+"F365": "Reports made before the upgrade stay with the unit they were made for.",
+"F366": "An upgrade that fills the owner level from a literal 2 instead of the stored level column still passes, since the old release only stored level-2 Portfolios.",
+"F369": "An admin of a unit on any level sees that unit's Settings and Access tabs, and nothing on the units below or above.",
 "F37": "Deliveries by rule and from the tracker on every level: on a level-3 unit a Delivery rule and a Release source fill the Delivery with the unit's own matching items through today's screens.",
+"F370": "A role reaching units below through item parent links is not caught, since the scenario links no items.",
+"F373": "A role given on one unit, on any level, works there and nowhere else.",
+"F374": "A role that reaches units below only through item parent links is not generated, since the cases hold no items.",
+"F375": "A System Admin opens a Team's Access tab and opens the role picker of the group form.",
+"F376": "The picker offers exactly Admin and Viewer.",
+"F377": "The Teams level uses the same role words as every other level.",
+"F378": "A picker that shows Admin but sends a wrong stored role; the stored value is not observed here.",
+"F379": "A System Admin opens an upper unit's Access tab and opens the role picker of the group form.",
 "F38": "Remove the empty top level, and a lapsed Premium freezes the units above level 2: the empty top level is removed; without Premium a level-3 unit can be read and deleted but not changed or refreshed, no level can be added, and Settings → Structure & terms says why.",
+"F380": "An upper unit's Access tab names the roles with no unit word.",
+"F381": "The Access tab lists a group rule giving Admin on a Team and one giving Admin on an upper unit.",
+"F382": "Each rule row says Admin and neither says Team Admin nor Portfolio Admin.",
+"F383": "Listed group rules use the same role words as the picker.",
+"F384": "A row reading some other word plus Admin, such as Unit Admin.",
+"F385": "A System Admin opens Settings, Access.",
+"F386": "The switch reads 'Everyone signed in can view everything'.",
+"F387": "The switch names its reach without the two old unit words.",
+"F388": "The confirmation dialog and the On line keeping the old unit words; the design names only the switch label.",
+"F389": "In an organization of Squads, Initiatives and Programs, a person adds a scope row to a new API key, opens the scope type, picks Program and opens the target.",
 "F39": "Ports and adapters, object-oriented. Units are (level, number); a unit number is unique across levels (UnitCounter), so the legacy /portfolios/{number} routes and IUnitReader.FindUpperUnit(number) already resolve an upper unit on any level. Feature C keeps those routes as the driving adapters of every upper unit and adds no unit-address controller; design.md section 9 (one controller under the unit address, old class forwards) is stale against today's code: the frontend calls /portfolios/{number}/... for every upper unit and a forwarder adds no observable value.",
+"F390": "The scope type lists System, Squad, Initiative, Program in level order; under Program the target lists only Digital.",
+"F391": "A key can be limited to a unit on any level, found under that level's own word.",
+"F392": "A wrong scope sent for the level-3 unit; the sent scope is not observed in this row.",
+"F393": "The API description is built.",
+"F394": "adminTeamIds, adminPortfolioIds and the report answers' ownerKind are marked deprecated; adminUnits and ownerLevel are present and current.",
+"F395": "Client authors learn which access and report fields go away and which replace them.",
+"F396": "The bulk outcome's ownerKind left unmarked; it is not checked.",
+"F397": "A System Admin turns the switch on in Settings, Access.",
+"F398": "A confirmation dialog titled 'Let everyone signed in view everything?' asks first; Escape or Cancel leave the switch off.",
+"F399": "The question names the same reach as the switch.",
 "F4": "A person opens the Access and Reports tabs of a unit on any level above the Teams and they work as today: creating a report on a level-3 unit succeeds instead of failing. The group-rule and API-key pickers list units under their level. A role on a unit reaches neither the units below nor the units above, and a page never names a unit the reader cannot open. The Access tab offers the roles \"Viewer\" and \"Admin\" on every level, the Teams level included, with no unit word in the role name. The Settings → Access switch reads \"Everyone signed in can view everything\". The admin-team and admin-portfolio lists of the access summary are marked deprecated in the API description and the code, and stay for clients until the deprecated routes go.\n",
 "F40": "A stored reference to an upper unit names its level in a shadow column built by UnitLevelColumn.ForUpperUnit (Data/UnitLevelColumn.cs), which defaults to level 2 when a writer sets only the number. Every writer a slice touches sets the level from the unit it names (the ItemHolderStore idiom), never from the default. A reference still built with UnitLevelColumn.For(..., LevelId.Portfolio) (check constraint level = 2) is remapped with ForUpperUnit through the CreateMigration script, expand-only. This is the cause of both 500s: Delivery (W5) is written with the default level 2 for a level-3 number, Report.PortfolioId (W6) is mapped to level 2 only.",
+"F400": "A dialog body that still names Teams and Portfolios; only the title is checked.",
+"F401": "A System Admin turns the switch on and confirms.",
+"F402": "The switch is on and the line reads 'On: everyone signed in can view everything.'",
+"F403": "The on state says the same reach as the switch.",
+"F404": "Other help text on the page keeping the old unit words; only the On line is checked.",
+"F405": "With a System Admin already set up, Ines is made Admin of the Program Digital (level 3) and the Initiative Checkout (level 2), then reads her access summary.",
+"F406": "The summary lists admin units (3, Digital) and (2, Checkout); the deprecated Portfolio list still holds both numbers and the Team list is empty; she changes Digital and Checkout and has nothing on Atlas, Payments or Growth (this reach part is kept behavior, already true today).",
+"F407": "With a System Admin already set up, seeded organizations of 2 to 4 levels with 1 to 3 units each, and up to 6 Viewer or Admin roles of one person on single units, starting with Admin on a level-3 unit with level-2 units below.",
+"F408": "On every unit the person changes it exactly where she holds Admin, reads it exactly where she holds a role, and has nothing elsewhere; a failing case is shrunk and printed with its seed. Kept behavior: this law holds today and guards the change.",
+"F409": "The Teams' report series, renamed from TeamReportMetricSeries; asks the owner unit whether it is upper",
 "F41": "Carriers and owners: UnitId (Models/UnitId.cs) carries (level, number) through every application port C touches; LevelPosition (OrganisationSetup/Contracts) is the only owner of where a level sits; UnitRefreshEligibility (WorkItems/Application/Refresh) owns the free-tier refresh decision; EffectiveAccess (Access/Domain) owns what a role reaches; Delivery (Models) owns its items and owner; the metrics history snapshots own their (owner, level, day) row. Errors stay in today's refusal records (RefusedWithCode, UnitSaveOutcome, LicenseGuard); no new exception type.",
+"F410": "DL56: No type owns a permission scope as a unit: PermissionScopeType names a kind whose two unit values stand for levels 1 and 2 only; StoredUnitKind translates kinds but owns no scope choice",
+"F411": "DL56: No owner maps a stored TeamAdmin or PortfolioAdmin to UnitAdmin; EffectiveAccess and RoleInScope each decide the admin role by kind today, which DL56 replaces with one reader and writer",
+"F412": "DL56: The rule every access decision reads; it carries a PermissionScope instead of kind and number",
+"F413": "DL56: The stored member role; its LevelId column already exists and becomes written from the unit",
+"F414": "DL56: The stored key scope; its LevelId column exists and becomes written from the unit",
+"F415": "DL56: The stored group rule; its LevelId column exists and becomes written from the unit",
+"F416": "DL56: Owns what a rule for all units reaches; TryFrom reads the rule's PermissionScope",
+"F417": "DL56: The group-rule answer; gains Level",
+"F418": "DL56: The group-rule create body; gains Level",
+"F419": "DL56: The key scope in and out of the wire; gains Level",
 "F42": "Event: PortfolioFeaturesRefreshed is renamed UnitItemsRefreshed and carries the UnitId, in S1's refactor commit before behavior, because history recording for a level-3 unit needs its level. Its handlers (BlockedCountSnapshotRecordingHandler, DemoBlockedHistoryBackfillHandler, the percentile, process-behavior and within-SLE recorders, DeliveryMetricSnapshotRecordingHandler) move with it. No new event; no new usage-data event (existing events cover a unit's metrics, Delivery and report use; DO5's level events cover levels).",
+"F420": "DL56: Owns a member's rows on a unit; finds them by the unit's level and number",
+"F421": "DL56: Owns a key's rows; builds them from PermissionScope",
+"F422": "DL56: The API-key service port the oracle drives; resolves a scope with or without level",
+"F423": "DL56: Reads key rows into PermissionRule",
+"F424": "DL56: Removes a deleted unit's rows; now by UnitId",
+"F425": "DL56: The access port; creator grant and unit removal take a UnitId",
+"F426": "DL56: Member and group-rule routes; accept the old roles and kinds and resolve the upper unit's level from its number",
+"F427": "DL56: The key routes; pass the scope with its level",
+"F428": "DL56: Sends member roles and group rules; sends level and UnitAdmin",
+"F429": "DL56: Sends key scopes; sends level",
 "F43": "Formal verification: the free-tier-by-position rule and the role-reach rule are checked by the Quint model docs/feature/epic-6455-c-everything-a-unit-has/models/unit_reach_and_freeze.qnt with the Quint simulator (quint run), because Apalache is not installed, so quint verify cannot run; the simulator is bounded evidence, not proof. Liveness is not applicable: every slice is a synchronous request or a timer-driven refresh whose progress the existing refresh scheduler already owns; C adds no waiting state. Size one level below, blended dates and progress below reuse the shipped UpperItemOutlooks and level-3 page-fixes models (models/upper_items_below.qnt) unchanged.",
+"F430": "On the in-process ServicePortHarness, a three-level organization (Teams, level 2, level 3): create a report on a level-3 unit through the report commands port and read it back through the report queries; grant Admin on one level-3 unit and one level-2 unit and ask IRbacAdministrationService for access on every unit and for the my-summary; grant UnitAdmin on a level-3 unit through the member port, once as UnitAdmin and once as an old client's PortfolioAdmin, and read the stored row and the member list; create an API key scoped to (level 3, unit n) through the API-key service port and ask its access; upgrade a SQLite database holding one Team report, one Portfolio report, a PortfolioAdmin row on a level-2 unit and a Viewer row on a level-3 unit from the migrations before the owner columns and before NameRoleScopesByUnit, following RowsSayTheLevelOfTheirUnitTest. Screens (Vitest): the Teams' and an upper unit's Access tab role pickers, Settings Access switch, the API-key scope picker.\n",
+"F431": "The report saves and reads back with OwnerLevel 3 and its unit number, and its deprecated OwnerKind reads Portfolio; after the upgrade the Team report reads owner (leaf level, its TeamId) and the Portfolio report (level 2, its PortfolioId), the PortfolioAdmin row reads as UnitAdmin of (2, m) so the person can write it and AdminUnits lists it, and the level-3 Viewer row is stored with LevelId 3; a role on one unit grants nothing on any unit below or above; a UnitAdmin granted on level-3 unit n is stored with LevelId 3 and reads UnitAdmin in the member list, and the old PortfolioAdmin request gives the same row; the API key scoped to (3, n) can write (3, n) and nothing on (2, m) or a Team; the summary's AdminUnits lists (3, n) and (2, m), while the deprecated AdminPortfolioIds still lists n and m; the OpenAPI document marks adminTeamIds, adminPortfolioIds and ownerKind deprecated and lists level on the group-rule and key-scope schemas; both Access tabs offer exactly 'Admin' and 'Viewer' and send UnitAdmin with the tab's level; the switch reads 'Everyone signed in can view everything'; the API-key scope picker lists the level-3 unit under the level-3 unit word and sends level 3.\n",
+"F432": "Today the level-3 report save fails on the check that PortfolioLevelId is 2, ReportOwnerKindOf throws on a level-3 unit, the summary has no AdminUnits, a role on a level-3 unit is stored with LevelId 2 and the member list answers PortfolioAdmin, ApiKeyScopeDto has no level, the role picker reads 'Team Admin' or 'Portfolio Admin', the switch reads 'view all Teams and Portfolios', and the scope picker offers only System, Team and Portfolio.\n",
+"F433": "Own refactor commits before behavior: rename ReportOwnerKind.Portfolio and Report.For's Portfolio branch to the upper-unit owner; rename GrantCreatorTeamAdminAsync and GrantCreatorPortfolioAdminAsync (and their Ensure twins) to one creator-grant pair per unit kind named after leaf and upper units, behavior unchanged, ahead of their merge into GrantCreatorUnitAdminAsync; the frontend role labels move to one Admin label. Per touched file: each holds one type (not-applicable for split); PermissionScope and StoredRole are new files, one type each. Follow-up made easier: the remapped report owner and the unit-scoped role rows.",
+"F434": "Role words, Teams included: the role pickers of ScopedMembershipManager and ScopedGroupMappingManager offer 'Admin' and 'Viewer' on every level; the Admin choice sends UnitAdmin (DL56), and getRoleLabel in RbacModels.ts labels UnitAdmin 'Admin', Viewer 'Viewer', and still labels a legacy TeamAdmin or PortfolioAdmin answer 'Admin'. The Teams' Access tab is pinned by TeamDetailAccessTab.test.tsx (expected ['Admin', 'Viewer']); the upper unit's by PortfolioDetailAccessTab.test.tsx.\n",
+"F435": "Pickers under their level: the only unit picker is the API-key scope picker (ScopeRowList in ApiKeysSettings). Its 'Scope type' select lists System, then one option per level, in level order, named by the level's unit word from useLevels (leaf level first); the target select lists that level's units from useUnitsOfLevelQuery. A unit scope is sent as level plus scopeId (DL56), with the deprecated scopeType filled by leaf or upper (Team for the leaf level, Portfolio for any upper level) for older servers, and its write access sends UnitAdmin. The scopes column names a unit by its own level's word, read from the answer's level. Group rules have no unit picker: ScopedGroupMappingManager adds a rule for the Access tab's own unit and sends that unit's level. Pinned by F_FE_1_CreateApiKeyDialogScope.test.tsx (a level-3 unit listed under the level-3 word and sent with level 3) and ScopedGroupMappingManager.test.tsx (roles Admin and Viewer, the rule sent with the tab's level).\n",
+"F436": "DL56, domain scope: a new closed choice PermissionScope in Models/Authorization (one file, its variants inside): TheOrganisation, AllUnits, OnUnit(UnitId) and Unreadable. PermissionRule becomes record PermissionRule(PermissionScope Scope, UserRole Role); HasSameScopeAs compares Scope. PermissionScope.FromStored(PermissionScopeType kind, int? levelId, int? scopeId) is the one reader of a stored row: System with no number is TheOrganisation; AllUnits with no number is AllUnits; Team or Portfolio with a number and a level is OnUnit(new UnitId(LevelId.FromNumber(levelId), scopeId)); anything else (System with a number, a unit kind without number or level) is Unreadable and grants nothing, so RoleInScope.TryForApiKeyEntry still refuses a numbered System entry. ToStored(PermissionScope) gives back (kind, level, number), the kind by leaf or upper through StoredUnitKind.PermissionScopeTypeOf (Team for the leaf unit, Portfolio for every upper unit, as OwnerTypeOf does), so no code compares a level number (DL13). PermissionScopeType stays only as the stored and wire kind.\n",
+"F437": "DL56, unit admin: on a unit the admin role is UserRole.UnitAdmin on every level. StoredRole.Read(UserRole stored, PermissionScope scope), beside PermissionScope, maps a stored TeamAdmin or PortfolioAdmin on an OnUnit scope to UnitAdmin, so every row stored before reads as UnitAdmin of its unit (a PortfolioAdmin row on level-2 unit m reads UnitAdmin on (2, m)); a TeamAdmin or PortfolioAdmin on any other scope stays itself and grants nothing, as today. StoredRole.Write(UserRole, PermissionScope) writes UnitAdmin on a unit as TeamAdmin for the leaf unit and PortfolioAdmin for an upper unit, so the release before reads new rows unchanged on rollback (expand-only, as DL54 kept writing the old owner column). RoleInScope.OnUnit admits Viewer and UnitAdmin; EffectiveAccess.AdminRoleOn answers UnitAdmin on every unit, Priority ranks UnitAdmin with the admin roles, Reach.GivesOn returns the rule's role unchanged, and TeamAdmin and PortfolioAdmin no longer appear in the domain. RequiredToGive keeps its leaf/upper requirement split (TeamRead/TeamWrite on the leaf unit, PortfolioRead/PortfolioWrite above) by UnitId.Role, which is not a level number.\n",
+"F438": "DL56, storage (expand-only, generated with Lighthouse.Backend/Create-Migration.ps1 for SQLite and Postgres, name NameRoleScopesByUnit): UserPermissions, ApiKeyPermissions and RbacGroupMappings already hold LevelId (int?), today derived in the ScopeType setter from the kind, so a role on a level-3 unit is stored with level 2. The entities drop that derivation: their scope is written only through one method PlaceOn(PermissionScope) per entity that sets ScopeType, LevelId and ScopeId together from PermissionScope.ToStored (LevelId private set, ScopeType and ScopeId lose their public setters where no reader needs them, so no writer can set a kind without its level). No column is added or dropped and the unique indexes (UserProfileId, Role, ScopeType, ScopeId) and (GroupValue, Role, ScopeType, ScopeId) stay valid, since upper units share one number counter. The migration is data only: for each of the three tables, a Team row takes the LevelId of the unit with Kind 'Team' and its number, a Portfolio row the LevelId of the unit whose Kind is not 'Team' with its number, via a correlated UPDATE on Units; a row whose unit no longer exists keeps its LevelId. No level literal. The Down step is empty (it only corrects a derived value the release before overwrites anyway). The model snapshots change only if the generator records the setter change; the crafter keeps whatever the script produces.\n",
+"F439": "DL56, readers: RbacAdministrationService, UserWithPermissions, UnitDeletedMembershipCleanupHandler and the API-key paths build PermissionRule through PermissionScope.FromStored and StoredRole.Read, and query rows of one unit by (LevelId, ScopeId) with ScopeType in (Team, Portfolio), not by ScopeType alone. The per-unit member and group-rule lists (today filtered by ScopeType Team or Portfolio and the number) filter by the unit's level and number. RemoveUnitAssignmentsAsync and the deletion handler take a UnitId. GrantCreatorTeamAdminAsync and GrantCreatorPortfolioAdminAsync become one GrantCreatorUnitAdminAsync(UnitId) (and one Ensure), renamed per DL14 in the refactor commit, which grants UnitAdmin on that unit.\n",
 "F44": "Feature answers. Context map (ADR-270): C touches Organisation Setup (levels, free tier), Access (roles), Reports, Promises (Deliveries), Flow Metrics (history) and Forecasting (read only); new term 'upper unit' is already in the glossary; the only event change is the rename to UnitItemsRefreshed, which updates ADR-270's event list and ARCHITECTURE.md section 4 in S1. UI surfaces (ADR-271): Metrics, Access, Reports and Deliveries are tabs of the unit's page; the Ranking page and the Overview stay where they are; the view-everything switch is Access (Settings, Access); the freeze notice is System (Settings, Structure & terms). Loading and failure looks: today's (WidgetShell for metrics, the tabs' existing LoadingAnimation and error lines); the freeze notice is static from the licence status already loaded and has no loading look of its own. RBAC: all decisions stay in IRbacAdministrationService and EffectiveAccess; the UI gates only through useRbac(). Usage data: N/A, existing events already show metrics, reports and Deliveries in use.",
+"F440": "DL56, wire per endpoint (old fields kept, deprecated, so the CLI, MCP and older clients keep working): (1) teams/{id}/members and portfolios/{id}/members PUT accept role Viewer, UnitAdmin, and the old TeamAdmin or PortfolioAdmin, which mean UnitAdmin; the portfolios route resolves the upper unit's level from its number, as the legacy report routes do; GET answers an admin as UnitAdmin (UnitAdmin is already a wire value, sent today for rules on all units). (2) group-mappings POST and PUT bodies and RbacGroupMappingSummary gain Level (int?); with Level and ScopeId the scope is that unit; without Level an old client's Team means the leaf unit and Portfolio the upper unit with that number, its level read from the units; answers fill Level for unit rules and keep ScopeType, filled by leaf or upper. (3) POST apikeys: ApiKeyScopeDto gains Level (int?), same rule as (2); the key list answer's scopes gain level. (4) my-summary is unchanged by DL56 (AdminUnits already names (level, number)). The member PUT, group-rule and key-scope ScopeType Team/Portfolio and the roles TeamAdmin/PortfolioAdmin are marked deprecated in their OpenAPI descriptions ([Obsolete] is not applicable to enum values that are still read); the committed v1.json is regenerated with LIGHTHOUSE_WRITE_OPENAPI=1 and pinned by OpenApiExactDocumentTest (level present on the group-rule and key-scope schemas).\n",
+"F441": "DL56, AdministeredUnits: the crafter's kept rule 'a held unit with no stored row is listed on its stored kind's level' is dropped. A role row now names its unit's own level, so the held unit is a UnitId and HeldUnit goes; AdministeredUnits returns only stored units the person can write. A row whose unit is gone names a unit nobody can open, and DL23 says a page never names such a unit.\n",
+"F442": "DL56, frontend: RbacModels ScopedRbacRole becomes 'Viewer' | 'UnitAdmin' for what the screens send; reads still accept 'TeamAdmin' and 'PortfolioAdmin' and treat them as UnitAdmin. GroupMappingSummary and its create/update request types and the API-key scope type gain level: number | null. useRbac is unchanged by DL56 (isUnitAdmin(level, number) already reads adminUnits). ScopedMembershipManager and ScopedGroupMappingManager send UnitAdmin and the tab unit's level; ScopeRowList sends level with scopeId.\n",
+"F443": "DL56, oracle rows (in RolesAndReportsOnAnyLevelTest, driving IRbacAdministrationService and the API-key service port on the in-process ServicePortHarness, plus one SQLite upgrade row): (a) a PortfolioAdmin row on a level-2 unit m and a Portfolio Viewer row on a level-3 unit n, stored by the migration before NameRoleScopesByUnit, after the upgrade: the person can write (2, m) and AdminUnits lists (2, m); the level-3 row's LevelId reads 3; the member list of m answers UnitAdmin. (b) an API key created with scope (level 3, n, UnitAdmin) can write (3, n) and nothing on (2, m) or a Team; its stored row has LevelId 3. (c) UnitAdmin granted on level-3 unit n through the member port is stored with LevelId 3 and role PortfolioAdmin, reads as UnitAdmin, and an old client's PortfolioAdmin on the same unit gives the same result. Falsifier today: the row is stored with LevelId 2, ApiKeyScopeDto has no Level, and the member list answers PortfolioAdmin.\n",
+"F444": "The Teams' report series, renamed from TeamReportMetricSeries in the refactor commit; asks the owner unit whether it is upper instead of the kind",
+"F445": "No type owns a permission scope as a unit: PermissionScopeType names a kind whose two unit values stand for levels 1 and 2 only; StoredUnitKind translates kinds but owns no scope choice",
+"F446": "No owner maps a stored TeamAdmin or PortfolioAdmin to UnitAdmin; EffectiveAccess and RoleInScope each decide the admin role by kind today, which DL56 replaces with one reader and writer",
+"F447": "The rule every access decision reads; it carries a PermissionScope instead of kind and number",
+"F448": "The stored member role; its LevelId column already exists and becomes written from the unit",
+"F449": "The stored key scope; its LevelId column exists and becomes written from the unit",
 "F45": "Open rigor item resolved by DL45: S1, S2, S3 thorough; S4, S5 standard.",
+"F450": "The stored group rule; its LevelId column exists and becomes written from the unit",
+"F451": "Owns what a rule for all units reaches; TryFrom reads the rule's PermissionScope",
+"F452": "The group-rule answer; gains Level",
+"F453": "The group-rule create body; gains Level",
+"F454": "The key scope in and out of the wire; gains Level",
+"F455": "Owns a member's rows on a unit; finds them by the unit's level and number",
+"F456": "Owns a key's rows; builds them from PermissionScope",
+"F457": "The API-key service port the oracle drives; resolves a scope with or without level",
+"F458": "Reads key rows into PermissionRule",
+"F459": "Removes a deleted unit's rows; now by UnitId",
 "F46": "DL13: no code, screen or test branches on a level number or id; a rule tied to the place right above the Teams asks LevelPosition.IsRightAboveTheLeaf. The free tier asks the position too.",
+"F460": "The access port; creator grant and unit removal take a UnitId",
+"F461": "Member and group-rule routes; accept the old roles and kinds and resolve the upper unit's level from its number",
+"F462": "The key routes; pass the scope with its level",
+"F463": "Sends member roles and group rules; sends level and UnitAdmin",
+"F464": "Sends key scopes; sends level",
+"F465": "New closed choice read from and written to stored rows",
+"F466": "One reader and writer of the stored role on a scope",
+"F467": "Record shape changes; every constructor call site moves to PermissionScope",
+"F468": "Scope written only through PlaceOn",
+"F469": "Reads AllUnits from the new scope",
 "F47": "DL14: a Portfolio- or Team-named type, file, component, prop or hook a slice touches is renamed to upper unit or leaf unit in its own refactor commit before behavior; legacy /portfolios and /teams routes, stored column names and literal tracker values are exempt.",
+"F470": "Wire answer gains level; ScopeType stays",
+"F471": "Optional level; an old body is still accepted",
+"F472": "Reads and writes through PermissionScope",
+"F473": "Resolves a level-less old scope from the units",
+"F474": "Builds rules through PermissionScope.FromStored",
+"F475": "Passes the unit, not a kind",
+"F476": "Two creator grants become one",
+"F477": "The wire accepts old and new values",
+"F478": "Passes level through",
+"F479": "Request body gains level",
 "F48": "User-facing words are the Terminology terms of the unit's own level (useLevelWords, the levels read); never a tracker word, never the level-2 word on another level.",
+"F480": "Renamed from TeamReportMetricSeries; reads the owner unit's role",
+"F481": "Answers an admin on a unit as UnitAdmin; accepts UnitAdmin and the old TeamAdmin or PortfolioAdmin on input",
+"F482": "Sends UnitAdmin; reads UnitAdmin and still accepts the old values",
+"F483": "ScopedRbacRole sends Viewer or UnitAdmin; labels the old values Admin",
+"F484": "Adds Level for unit rules; ScopeType stays, filled by leaf or upper",
+"F485": "Optional Level; without it Team means the leaf unit and Portfolio the upper unit with that number, so an older client keeps working",
+"F486": "Sends the tab unit's level with the rule",
+"F487": "Adds Level in and out; ScopeType Team or Portfolio stays accepted without level",
+"F488": "Sends level with the unit number and reads level in the key list",
+"F489": "Writes the unit's own level; kind and role keep their old values by leaf or upper, so the release before reads every new row on rollback",
 "F49": "Migrations are expand-only and generated with the CreateMigration script for every provider; the old admin-team and admin-portfolio summary lists and legacy routes stay for clients.",
+"F490": "Reads kind, level and number into one scope; old rows get their level from the data migration",
+"F491": "A permission scope survives storage: PermissionScope.FromStored applied to ToStored of any scope (the organisation, all units, or any unit on any level) gives the same scope back, and a stored row on a unit names that unit's own level.",
+"F492": "TheOrganisation round-trips to System with no level or number",
+"F493": "AllUnits round-trips to AllUnits with no level or number",
+"F494": "OnUnit of a leaf unit round-trips with kind Team and the leaf level",
+"F495": "OnUnit of a level-2 unit round-trips with kind Portfolio and level 2",
+"F496": "OnUnit of a level-3 unit round-trips with kind Portfolio and level 3, not 2",
+"F497": "A stored System row with a number reads as Unreadable and grants nothing",
+"F498": "The scope has four variants and the unit's level only enters through UnitId, whose own constructor is pinned elsewhere; one case per variant and the level-3 case that falsifies today's derivation suffice.",
+"F499": "A unit admin is one role on every level: StoredRole.Read of StoredRole.Write of UnitAdmin or Viewer on any unit gives the same role, and a stored TeamAdmin on a leaf unit or PortfolioAdmin on an upper unit reads as UnitAdmin; on the organisation or all units an old admin role reads as itself and grants nothing.",
 "F5": "A person adds a Delivery chosen by hand on a unit on any level above the Teams and saving it succeeds (today it fails on a level-3 unit). The Delivery shows a date and a chance blended from its items' forecasts; a Delivery without a date shows the \"Cannot forecast\" chip with every reason in its tooltip, in the organization's words, in the Deliveries tab too. Progress, burndown and burnup count the items one level below. A daily history of the Delivery is recorded, also for units higher up when their dates move.\n",
 "F50": "Tests: backend scenarios drive the application-service port on the in-process ServicePortHarness; screens use Vitest and React Testing Library; no new test starts a web host or container; no nWave scenario tags.",
+"F500": "UnitAdmin on a leaf unit writes TeamAdmin and reads UnitAdmin",
+"F501": "UnitAdmin on a level-3 unit writes PortfolioAdmin and reads UnitAdmin",
+"F502": "Viewer on any unit writes and reads Viewer",
+"F503": "A stored PortfolioAdmin on a level-2 unit reads UnitAdmin",
+"F504": "A stored PortfolioAdmin on all units reads PortfolioAdmin and grants nothing",
+"F505": "Closed domain: two writable roles times leaf or upper, plus the legacy reads.",
+"F506": "Assumption negated: every writer of a permission row goes through PlaceOn. Demo data, test builders or EF materialization could set ScopeType without a level.",
+"F507": "A row read back names its unit's own level; FromStored reads a unit kind without level as Unreadable, which grants nothing",
+"F508": "A row written without its level grants nothing until rewritten",
+"F509": "A role on a level-3 unit read as a role on a level-2 unit, or a numbered System row read as System Admin",
 "F51": "Every producer and consumer C changes ships in this one deployable and the same commit; the separately released clients keep the legacy routes and the deprecated summary lists unchanged, so no party changes apart.",
+"F510": "EF materializes through the private setters by design; the migration fills every existing row whose unit exists. Owner: crafter, pinned by the law on PermissionScope and oracle row (a).",
+"F511": "Assumption negated: no one rolls back to the release before DL56.",
+"F512": "The release before reads every row written after DL56 the same way, since kind and role keep their old values by leaf or upper",
+"F513": "After a rollback a level-3 row's LevelId is overwritten from the kind on the next save of that row",
+"F514": "A rollback that drops an admin's access on a unit they held",
+"F515": "None beyond the release before's own two-level limits.",
+"F516": "An installation upgraded from the release before holds a Portfolio Admin role on an Initiative and a Viewer role on a Program; the person reads her access and the Initiative's member list.",
+"F517": "The Program role is stored on level 3 and the Initiative role on level 2; the person can change the Initiative, her summary lists exactly the Initiative as an administered unit, and the member list shows her as Admin (UnitAdmin).",
+"F518": "After an upgrade every role stays on the unit it was given on, and an old admin role shows as Admin.",
+"F519": "A migration that writes level 3 to every Portfolio row whatever its unit's level would fail the Initiative row; a member list that answers UnitAdmin only for new rows would fail the stored row.",
 "F52": "HTTP controllers (PortfolioMetricsController, PortfolioReportsController, DeliveriesController, LevelsController, RBAC controllers) and the React unit page tabs, Overview, Header and Settings",
+"F520": "On a three-level organization, Ines is given Admin on the Program Digital through the member port, once asked as UnitAdmin and once as an older client's Portfolio Admin.",
+"F521": "The request succeeds; exactly one row is stored, on level 3 for Digital, with the old Portfolio Admin value; Digital's member list shows Ines as UnitAdmin; she can change Digital and nothing on the Team, the Initiatives or the other Program.",
+"F522": "Admin on a unit of any level is accepted, kept on that unit, and shown as Admin, also for older clients.",
+"F523": "Storing UnitAdmin itself instead of the old Portfolio Admin value would fail the stored-row check, which keeps the release before able to read the row.",
+"F524": "The System Admin Alex issues an API key limited to Admin of the Program Digital, its scope naming level 3 and Digital's number, and the key's access is asked on every unit.",
+"F525": "The key can change Digital and does nothing on the Team, the two Initiatives or the other Program; its scope row is stored once on level 3 for Digital.",
+"F526": "A key limited to a unit on any level reaches that unit and nothing else, even when its owner can do everything.",
+"F527": "A key row stored with level 2 but still matched by number alone would pass the reach and fail the stored-row check.",
+"F528": "On the Teams' and an upper unit's Access tab an admin gives a member Admin and adds a group rule; in the API-key dialog a scope row picks Program by its level word, Write access and the unit Digital, and other rows pick Squad and Initiative.",
+"F529": "The member is sent as UnitAdmin; the group rule is sent as UnitAdmin with the tab's level (1 or 2); the key scopes are sent with level 1, 2 or 3 beside the unit number, write access as UnitAdmin and the old scope kind filled by leaf or upper unit.",
 "F53": "IUnitReader, IPortfolioRepository, IDeliveryRepository, IReportCommands writer, snapshot repositories, ILicenseService, IOrganisationStructureQuery, IRbacAdministrationService",
+"F530": "The screens offer Admin and Viewer on every level and name each unit with its level when they save.",
+"F531": "A picker that sends the level of the first upper level for every upper unit would pass the Initiative row and fail the Program row.",
+"F532": "Each stored role scope (the organisation, all units, a Team, a unit on level 2, a unit on level 3) is read from its stored kind, level and number and written back; a System row with a number and unit rows without level or number are read.",
+"F533": "Each well-formed scope writes back the same kind, level and number and reads equal to itself; a level-3 unit is written with level 3, not 2; the malformed rows read as unreadable.",
+"F534": "A role always stays on the unit it was given on, and a damaged role row grants nothing.",
+"F535": "A reader that treats a numbered System row as unreadable but a Portfolio row without level as level 2 would pass the System case and fail the unit-without-level case.",
+"F536": "Admin and Viewer are written on a Team, a level-2 unit and a level-3 unit and read back; stored Team Admin and Portfolio Admin rows are read on a unit, on all units and on the organisation.",
+"F537": "Admin is written as Team Admin on a Team and Portfolio Admin on an upper unit and reads back as Admin (UnitAdmin); Viewer stays Viewer; a stored admin role on a unit reads as Admin, and on all units or the organisation reads as itself.",
+"F538": "Admin and Viewer look the same on every level, and an older release still reads the roles after a rollback.",
+"F539": "A reader that turns Portfolio Admin into Admin on every scope would pass the unit cases and fail the all-units case.",
 "F54": "Adapters to application services to domain; Access and Licensing decide through their ports; no controller decides a level rule",
 "F55": "A stored reference to an upper unit names the level of the unit it points at",
 "F56": "A Delivery or Report of a level-3 unit fails to save (500) or attaches to a missing level-2 row",

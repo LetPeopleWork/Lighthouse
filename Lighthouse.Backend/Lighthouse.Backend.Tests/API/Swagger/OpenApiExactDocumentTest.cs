@@ -14,6 +14,12 @@ namespace Lighthouse.Backend.Tests.API.Swagger
 
         private static readonly string[] ApplicationJsonConverters = ["JsonStringEnumConverter", "UtcDateTimeConverter"];
 
+        private static readonly string[] MarksOfTheOldFieldsAndTheirReplacements =
+        [
+            "UserAuthorizationSummary.adminTeamIds: deprecated", "UserAuthorizationSummary.adminPortfolioIds: deprecated", "UserAuthorizationSummary.adminUnits: current",
+            "ReportSummary.ownerKind: deprecated", "ReportSummary.ownerLevel: current", "ReportRead.ownerKind: deprecated", "ReportRead.ownerLevel: current",
+        ];
+
         private OpenApiDocumentFixture fixture = null!;
 
         [OneTimeSetUp]
@@ -59,6 +65,31 @@ namespace Lighthouse.Backend.Tests.API.Swagger
         }
 
         [Test]
+        public void Document_marks_the_old_admin_lists_and_report_owner_kind_deprecated_beside_their_unit_replacements()
+        {
+            (string Schema, string Property)[] properties =
+            [
+                ("UserAuthorizationSummary", "adminTeamIds"), ("UserAuthorizationSummary", "adminPortfolioIds"), ("UserAuthorizationSummary", "adminUnits"),
+                ("ReportSummary", "ownerKind"), ("ReportSummary", "ownerLevel"), ("ReportRead", "ownerKind"), ("ReportRead", "ownerLevel"),
+            ];
+
+            var marks = properties.Select(property => $"{property.Schema}.{property.Property}: {MarkOf(property.Schema, property.Property)}");
+
+            Assert.That(marks, Is.EqualTo(MarksOfTheOldFieldsAndTheirReplacements), "WHAT: the document does not mark the old admin lists and the report owner kind deprecated, or lacks the admin units or the owner level. WHY: a client generated from the document must learn which fields go away and which replace them, since a Team or Portfolio word cannot name a unit above level 2. HOW: mark the old members [Obsolete], have the document carry deprecated for them, and describe adminUnits and ownerLevel.");
+        }
+
+        private string MarkOf(string schema, string property)
+        {
+            var described = fixture.Schema(schema)?["properties"]?[property];
+            if (described is null)
+            {
+                return "absent";
+            }
+
+            return described["deprecated"]?.GetValue<bool>() == true ? "deprecated" : "current";
+        }
+
+        [Test]
         public void Document_does_not_let_a_feature_name_be_null()
         {
             Assert.That(fixture.PropertyIsMarkedNullable(nameof(FeatureDto), "name"), Is.False,
@@ -94,6 +125,10 @@ namespace Lighthouse.Backend.Tests.API.Swagger
                 Assert.That(fixture.Schema(nameof(CreateApiKeyRequest)), Is.Not.Null, "The request body must be described.");
                 Assert.That(fixture.RequiredPropertiesOf(nameof(CreateApiKeyRequest)), Is.Empty,
                     "WHAT: a request-only body lists required properties. WHY: required is decided by what an answer always writes, and this type is never an answer. HOW: visit response types only.");
+                Assert.That(fixture.RequiredPropertiesOf(nameof(ApiKeyScopeDto)), Is.Empty,
+                    "WHAT: the scope entry of the key request lists required properties. WHY: a client older than the entry's level sends none, and a required level refuses its request. HOW: keep the answer's scope entry in its own type, ApiKeyScopeInfo, so the request's entry is never an answer.");
+                Assert.That(fixture.RequiredPropertiesOf(nameof(ApiKeyScopeInfo)), Does.Contain("level"),
+                    "WHAT: the scope entry of the key answer does not list level as required. WHY: the answer always writes it. HOW: answer the key's scopes as ApiKeyScopeInfo.");
             }
         }
 

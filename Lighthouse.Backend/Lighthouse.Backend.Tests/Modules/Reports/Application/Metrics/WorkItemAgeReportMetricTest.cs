@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Reports.Application.Metrics;
 using Lighthouse.Backend.Modules.Reports.Application;
@@ -7,7 +8,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application.Metrics
 {
     public class WorkItemAgeReportMetricTest
     {
-        private static readonly ReportOwner Owner = ReportOwner.Team(7);
+        private static readonly ReportOwner Owner = new ReportOwner(UnitId.ForTeam(7));
 
         private static readonly string[] Members = ["average", "median", "min", "max"];
 

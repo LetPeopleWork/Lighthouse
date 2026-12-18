@@ -42,7 +42,7 @@ const theirWords: Record<string, string> = {
 	[TERMINOLOGY_KEYS.REFINEMENT]: "Refinement",
 };
 
-const theSwitchLabel = /^Everyone signed in can view all Squads and Programs$/;
+const theSwitchLabel = /^Everyone signed in can view everything$/;
 
 const offWithItsToken = { everyoneCanView: false, concurrencyToken: "token-1" };
 const onWithANewToken = { everyoneCanView: true, concurrencyToken: "token-2" };
@@ -103,10 +103,10 @@ const theSwitchOnceKnown = async () => {
 
 const theConfirmation = () =>
 	screen.findByRole("dialog", {
-		name: /^Let everyone signed in view all Squads and Programs\?$/,
+		name: /^Let everyone signed in view everything\?$/,
 	});
 
-describe("Settings > Access, everyone signed in can view all Teams and Portfolios", () => {
+describe("Settings > Access, everyone signed in can view everything", () => {
 	beforeEach(() => {
 		vi.resetAllMocks();
 		getTerm.mockImplementation((key: string) => theirWords[key] ?? key);
@@ -170,7 +170,7 @@ describe("Settings > Access, everyone signed in can view all Teams and Portfolio
 		expect(screen.queryByLabelText(theSwitchLabel)).not.toBeInTheDocument();
 	});
 
-	it("asks first, naming the reach in the organisation's words, and Escape or Cancel changes nothing", async () => {
+	it("asks first whether everyone signed in may view everything, and Escape or Cancel changes nothing", async () => {
 		openAccessSettings();
 
 		fireEvent.click(await theSwitchOnceKnown());
@@ -216,9 +216,7 @@ describe("Settings > Access, everyone signed in can view all Teams and Portfolio
 			expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
 		);
 		expect(
-			screen.getByText(
-				/^On: everyone signed in can view all Squads and Programs\.$/,
-			),
+			screen.getByText(/^On: everyone signed in can view everything\.$/),
 		).toBeInTheDocument();
 		expect(reportUsage.mock.calls).toEqual([
 			[{ name: "SystemWideAccessGranted" }],

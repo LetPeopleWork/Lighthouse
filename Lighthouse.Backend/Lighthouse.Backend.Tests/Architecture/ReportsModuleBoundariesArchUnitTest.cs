@@ -124,7 +124,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "ReportOwnerLookup",
                 "ReportOwnerRow",
                 "ReportQueries",
-                "TeamReportMetricSeries",
+                "LeafUnitReportMetricSeries",
                 "ThenAndNowTemplate",
             ],
             [ReportsMetricsNamespace] =
@@ -171,7 +171,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Modules.Reports.Application.ReportBulkCommands -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
             "Lighthouse.Backend.Modules.Reports.Application.ReportCommands -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
             "Lighthouse.Backend.Modules.Reports.Application.ReportQueries -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
-            "Lighthouse.Backend.Modules.Reports.Application.TeamReportMetricSeries -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
+            "Lighthouse.Backend.Modules.Reports.Application.LeafUnitReportMetricSeries -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
             "Lighthouse.Backend.Modules.Reports.Application.ThenAndNowTemplate -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
         ];
 

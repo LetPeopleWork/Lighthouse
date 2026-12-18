@@ -31,10 +31,12 @@ const SWITCH_CONFLICT_COPY =
 const SWITCH_SAVE_FAILED_COPY =
 	"Could not save this setting. Reload the page to try again.";
 
+const SWITCH_LABEL = "Everyone signed in can view everything";
+
 const isConflict = (error: unknown): boolean =>
 	error instanceof ApiError && error.code === CONFLICT_STATUS;
 
-/** The switch that lets everyone signed in view all Teams and Portfolios. Turning it on asks first; turning it off does not. */
+/** The switch that lets everyone signed in view everything. Turning it on asks first; turning it off does not. */
 const EveryoneSignedInSection: React.FC = () => {
 	const { rbacService } = useContext(ApiServiceContext);
 	const { getTerm } = useTerminology();
@@ -49,10 +51,6 @@ const EveryoneSignedInSection: React.FC = () => {
 		retry: false,
 		staleTime: 0,
 	});
-
-	const teams = getTerm(TERMINOLOGY_KEYS.TEAMS);
-	const portfolios = getTerm(TERMINOLOGY_KEYS.PORTFOLIOS);
-	const switchLabel = `Everyone signed in can view all ${teams} and ${portfolios}`;
 
 	const save = async (current: EveryoneSignedIn, everyoneCanView: boolean) => {
 		setSaving(true);
@@ -90,7 +88,7 @@ const EveryoneSignedInSection: React.FC = () => {
 				<Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
 					<CircularProgress size={16} />
 					<Typography variant="body2" color="text.disabled">
-						{switchLabel}
+						{SWITCH_LABEL}
 					</Typography>
 				</Box>
 			);
@@ -100,7 +98,7 @@ const EveryoneSignedInSection: React.FC = () => {
 		return (
 			<>
 				<FormControlLabel
-					label={switchLabel}
+					label={SWITCH_LABEL}
 					control={
 						<Switch
 							checked={current.everyoneCanView}
@@ -115,7 +113,7 @@ const EveryoneSignedInSection: React.FC = () => {
 				/>
 				<Typography variant="body2" color="text.secondary">
 					{current.everyoneCanView
-						? `On: everyone signed in can view all ${teams} and ${portfolios}.`
+						? "On: everyone signed in can view everything."
 						: "Off: people see only what they are given."}
 				</Typography>
 				<Dialog
@@ -124,7 +122,7 @@ const EveryoneSignedInSection: React.FC = () => {
 					aria-labelledby="everyone-signed-in-confirm-title"
 				>
 					<DialogTitle id="everyone-signed-in-confirm-title">
-						{`Let everyone signed in view all ${teams} and ${portfolios}?`}
+						Let everyone signed in view everything?
 					</DialogTitle>
 					<DialogContent>
 						<DialogContentText>

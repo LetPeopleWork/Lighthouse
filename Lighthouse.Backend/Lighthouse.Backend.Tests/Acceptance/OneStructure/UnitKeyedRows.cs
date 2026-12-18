@@ -79,6 +79,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 dbContext.RbacGroupMappings.Add(new RbacGroupMapping { GroupValue = $"admins of {Named(unit)}", Role = AdminOf(unit), ScopeType = ScopeOf(unit), ScopeId = unit.Number });
                 dbContext.Set<Report>().Add(new Report
                 {
+                    OwnerLevelId = unit.Level.Id,
+                    OwnerUnitId = unit.Number,
                     TeamId = onTeam ? unit.Number : null,
                     PortfolioId = onTeam ? null : unit.Number,
                     TemplateKey = "flow-overview",

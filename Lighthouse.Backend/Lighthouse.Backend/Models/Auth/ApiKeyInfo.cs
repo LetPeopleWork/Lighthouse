@@ -12,6 +12,6 @@ namespace Lighthouse.Backend.Models.Auth
 
         public DateTime? LastUsedAt { get; set; }
 
-        public IReadOnlyList<ApiKeyScopeDto> Scopes { get; set; } = Array.Empty<ApiKeyScopeDto>();
+        public IReadOnlyList<ApiKeyScopeInfo> Scopes { get; set; } = Array.Empty<ApiKeyScopeInfo>();
     }
 }

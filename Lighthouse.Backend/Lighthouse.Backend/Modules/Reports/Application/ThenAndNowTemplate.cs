@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Reports.Application.Metrics;
 using Lighthouse.Backend.Modules.Reports.Domain;
@@ -17,13 +18,13 @@ namespace Lighthouse.Backend.Modules.Reports.Application
 
         public string Key => TemplateKey;
 
-        public IReadOnlyList<string> MetricKeysFor(ReportOwnerKind ownerKind) => [.. catalog.For(ownerKind).Select(metric => metric.Key)];
+        public IReadOnlyList<string> MetricKeysFor(LevelRole ownerRole) => [.. catalog.For(ownerRole).Select(metric => metric.Key)];
 
-        private HashSet<string> KnownMetricKeys(ReportOwnerKind ownerKind) => [.. MetricKeysFor(ownerKind)];
+        private HashSet<string> KnownMetricKeys(LevelRole ownerRole) => [.. MetricKeysFor(ownerRole)];
 
         public ReportOutcome<string> Freeze(ReportOwner owner, NewReport request, ReportCalendar calendar)
         {
-            if (ShownMetricsRefusal(request.ShownMetricKeys, owner.Kind) is string shownRefusal)
+            if (ShownMetricsRefusal(request.ShownMetricKeys, owner.Role) is string shownRefusal)
             {
                 return ReportOutcome<string>.Refused(shownRefusal);
             }
@@ -48,7 +49,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application
                 return ReportOutcome<string>.Refused(nowRefusal);
             }
 
-            var captures = catalog.For(owner.Kind).ToDictionary(metric => metric.Key, metric => metric.CaptureThen(owner, thenWindow));
+            var captures = catalog.For(owner.Role).ToDictionary(metric => metric.Key, metric => metric.CaptureThen(owner, thenWindow));
 
             var payload = new ThenAndNowPayload
             {
@@ -63,7 +64,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application
         // version wrote, which this one cannot name, survive the edit untouched.
         public ReportOutcome<string> Edit(Report report, ReportEdit edit, ReportCalendar calendar)
         {
-            if (ShownMetricsRefusal(edit.ShownMetricKeys, report.OwnedBy().Kind) is string shownRefusal)
+            if (ShownMetricsRefusal(edit.ShownMetricKeys, report.OwnedBy().Role) is string shownRefusal)
             {
                 return ReportOutcome<string>.Refused(shownRefusal);
             }
@@ -95,12 +96,12 @@ namespace Lighthouse.Backend.Modules.Reports.Application
             var nowWindow = thenWindow.NowEndingOn(calendar.Today)
                 ?? throw new JsonException($"Report {report.Id} holds a Then of {thenWindow.LengthDays} days, longer than the calendar reaches");
 
-            var known = KnownMetricKeys(owner.Kind);
+            var known = KnownMetricKeys(owner.Role);
             var storedShown = ShownMetricKeysOf(report);
             LogKeysNotInTheCatalog(report, owner, known, [.. storedShown, .. payload.Captures?.Keys.ToList() ?? []]);
 
             var metrics = new Dictionary<string, MetricRead>();
-            foreach (var metric in catalog.For(owner.Kind))
+            foreach (var metric in catalog.For(owner.Role))
             {
                 if (CaptureOf(payload, metric.Key) is JsonObject capture)
                 {
@@ -108,7 +109,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application
                 }
             }
 
-            return new ReportRead(report.Id, report.Name, report.TemplateKey, owner.Kind, owner.Id, clock.ToInstanceDay(report.CreatedAt))
+            return new ReportRead(report.Id, report.Name, report.TemplateKey, StoredUnitKind.ReportOwnerKindOf(owner.Unit), owner.Level, owner.Id, clock.ToInstanceDay(report.CreatedAt))
             {
                 ConcurrencyToken = report.ConcurrencyToken,
                 ShownMetricKeys = [.. storedShown.Where(known.Contains).Distinct()],
@@ -121,20 +122,20 @@ namespace Lighthouse.Backend.Modules.Reports.Application
             var owner = report.OwnedBy();
             var thenWindow = PayloadOf(report).ThenWindow;
 
-            return new ReportSummary(report.Id, report.Name, report.TemplateKey, owner.Kind, owner.Id, clock.ToInstanceDay(report.CreatedAt))
+            return new ReportSummary(report.Id, report.Name, report.TemplateKey, StoredUnitKind.ReportOwnerKindOf(owner.Unit), owner.Level, owner.Id, clock.ToInstanceDay(report.CreatedAt))
             {
                 ThenAndNow = thenWindow is null ? null : new ThenAndNowSummary(IsRebuildable(thenWindow, calendar)),
             };
         }
 
-        private string? ShownMetricsRefusal(IReadOnlyList<string>? shown, ReportOwnerKind ownerKind)
+        private string? ShownMetricsRefusal(IReadOnlyList<string>? shown, LevelRole ownerRole)
         {
             if (shown is not { Count: > 0 })
             {
                 return ReportRefusalCodes.NoMetricShown;
             }
 
-            if (!shown.All(KnownMetricKeys(ownerKind).Contains))
+            if (!shown.All(KnownMetricKeys(ownerRole).Contains))
             {
                 return ReportRefusalCodes.UnknownMetric;
             }
@@ -147,8 +148,8 @@ namespace Lighthouse.Backend.Modules.Reports.Application
         {
             foreach (var key in stored.Distinct().Where(key => !known.Contains(key)))
             {
-                logger.LogWarning("Stored report {ReportId} of {OwnerKind} {OwnerId} holds metric {MetricKey}, which this version does not know; it is skipped",
-                    report.Id, owner.Kind, owner.Id, key);
+                logger.LogWarning("Stored report {ReportId} of level {OwnerLevel} unit {OwnerId} holds metric {MetricKey}, which this version does not know; it is skipped",
+                    report.Id, owner.Level, owner.Id, key);
             }
         }
 

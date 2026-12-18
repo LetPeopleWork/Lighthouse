@@ -42,7 +42,21 @@ export const UserAuthorizationSummarySchema = z.object({
 	adminPortfolioIds: z.array(z.number()).optional(),
 });
 
-export type ScopedRbacRole = "Viewer" | "TeamAdmin" | "PortfolioAdmin";
+/** A role on one unit, on any level: its admin or a viewer. */
+export type UnitRole = "UnitAdmin" | "Viewer";
+
+/** The roles a unit's admin can give on that unit, in the order they are offered. */
+export const UNIT_ROLES: readonly UnitRole[] = ["UnitAdmin", "Viewer"];
+
+/**
+ * A unit role as the server may still send it: older servers and stored rules name a unit's admin
+ * by the unit's kind (TeamAdmin, PortfolioAdmin). Read only; new requests send a UnitRole.
+ */
+export type ScopedRbacRole = UnitRole | "TeamAdmin" | "PortfolioAdmin";
+
+/** Reads a role an older server named by the unit's kind as the admin of a unit. */
+export const asUnitRole = (role: ScopedRbacRole): UnitRole =>
+	role === "Viewer" ? "Viewer" : "UnitAdmin";
 
 export interface RbacScopedMemberSummary {
 	userProfileId: number;
@@ -58,8 +72,8 @@ export type GroupMappingScopeType =
 	| "Portfolio"
 	| "AllUnits";
 
-/** UnitAdmin is Admin on all: a group rule only, admin on every Team and Portfolio, never a member role. */
-export type GroupMappingRole = "SystemAdmin" | ScopedRbacRole | "UnitAdmin";
+/** UnitAdmin with the AllUnits scope is Admin on all: admin on every unit of every level. */
+export type GroupMappingRole = "SystemAdmin" | ScopedRbacRole;
 
 export interface SystemWideRule {
 	role: GroupMappingRole;
@@ -84,8 +98,8 @@ export interface EveryoneSignedIn {
 const ROLE_LABELS: Record<GroupMappingRole, string> = {
 	SystemAdmin: "System Admin",
 	Viewer: "Viewer",
-	TeamAdmin: "Team Admin",
-	PortfolioAdmin: "Portfolio Admin",
+	TeamAdmin: "Admin",
+	PortfolioAdmin: "Admin",
 	UnitAdmin: "Admin",
 };
 
@@ -98,6 +112,8 @@ export interface RbacGroupMapping {
 	role: GroupMappingRole;
 	scopeType: GroupMappingScopeType;
 	scopeId?: number | null;
+	/** The level of the unit the rule is scoped to; absent for a rule not scoped to one unit. */
+	level?: number | null;
 }
 
 export interface CreateRbacGroupMappingRequest {
@@ -105,4 +121,6 @@ export interface CreateRbacGroupMappingRequest {
 	role: GroupMappingRole;
 	scopeType: GroupMappingScopeType;
 	scopeId?: number | null;
+	/** The level of the unit the rule is scoped to; absent for a rule not scoped to one unit. */
+	level?: number | null;
 }

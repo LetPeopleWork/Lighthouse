@@ -149,8 +149,9 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
             var effectiveAccess = await GetEffectiveAccessAsync(principal, currentUser, cancellationToken);
 
+            var upperUnits = await UpperUnitsNumberedAsync(distinctUpperUnitIds, cancellationToken);
             return distinctUpperUnitIds
-                .Where(upperUnitId => effectiveAccess.CanRead(UnitId.ForPortfolio(upperUnitId)))
+                .Where(upperUnitId => effectiveAccess.CanRead(upperUnits[upperUnitId]))
                 .ToList();
         }
 
@@ -188,8 +189,9 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
             var effectiveAccess = await GetEffectiveAccessAsync(principal, currentUser, cancellationToken);
 
+            var upperUnits = await UpperUnitsNumberedAsync(distinctUpperUnitIds, cancellationToken);
             return distinctUpperUnitIds
-                .Where(upperUnitId => effectiveAccess.CanWrite(UnitId.ForPortfolio(upperUnitId)))
+                .Where(upperUnitId => effectiveAccess.CanWrite(upperUnits[upperUnitId]))
                 .ToList();
         }
 
@@ -272,7 +274,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
             }
 
             var effectiveAccess = await GetEffectiveAccessAsync(principal, currentUser, cancellationToken);
-            return effectiveAccess.CanRead(UnitId.ForPortfolio(portfolioId));
+            return effectiveAccess.CanRead(await UpperUnitNumberedAsync(portfolioId, cancellationToken));
         }
 
         public async Task<bool> CanWritePortfolioAsync(ClaimsPrincipal principal, int portfolioId, CancellationToken cancellationToken = default)
@@ -299,7 +301,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
             }
 
             var effectiveAccess = await GetEffectiveAccessAsync(principal, currentUser, cancellationToken);
-            return effectiveAccess.CanWrite(UnitId.ForPortfolio(portfolioId));
+            return effectiveAccess.CanWrite(await UpperUnitNumberedAsync(portfolioId, cancellationToken));
         }
 
         public async Task<bool> CanCreateTeamAsync(ClaimsPrincipal principal, CancellationToken cancellationToken = default)
@@ -445,17 +447,17 @@ namespace Lighthouse.Backend.Modules.Access.Application
             var canCreatePortfolio = await CanCreatePortfolioAsync(principal, cancellationToken);
             var systemAdminDisplayNames = await GetSystemAdminDisplayNamesAsync(cancellationToken);
 
-            IReadOnlyList<int> adminTeamIds = [];
-            IReadOnlyList<int> adminPortfolioIds = [];
+            IReadOnlyList<AdminUnit> adminUnits = [];
 
             if (!isSystemAdmin
                 && await currentUserProfileService.GetOrCreateFromPrincipalAsync(principal, cancellationToken) is { } currentUser)
             {
                 var effectiveAccess = await GetEffectiveAccessAsync(principal, currentUser, cancellationToken);
-                var storedTeamIds = await context.Teams.Select(team => team.Id).ToListAsync(cancellationToken);
-                var storedPortfolioIds = await context.Portfolios.Select(portfolio => portfolio.Id).ToListAsync(cancellationToken);
-                adminTeamIds = effectiveAccess.AdministeredUnitIds(PermissionScopeType.Team, storedTeamIds);
-                adminPortfolioIds = effectiveAccess.AdministeredUnitIds(PermissionScopeType.Portfolio, storedPortfolioIds);
+                var storedUnits = await context.Set<Unit>()
+                    .OrderBy(unit => unit.LevelId).ThenBy(unit => unit.Id)
+                    .Select(unit => new { unit.LevelId, unit.Id })
+                    .ToListAsync(cancellationToken);
+                adminUnits = [.. effectiveAccess.AdministeredUnits(storedUnits.Select(unit => new UnitId(LevelId.FromNumber(unit.LevelId), unit.Id))).Select(AdminUnit.From)];
             }
 
             return new UserAuthorizationSummary
@@ -465,8 +467,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 CanCreateTeam = canCreateTeam,
                 CanCreatePortfolio = canCreatePortfolio,
                 SystemAdminDisplayNames = systemAdminDisplayNames,
-                AdminTeamIds = adminTeamIds,
-                AdminPortfolioIds = adminPortfolioIds,
+                AdminUnits = adminUnits,
             };
         }
 
@@ -605,54 +606,33 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
             var effectiveAccess = await GetEffectiveAccessAsync(principal, currentUser, cancellationToken);
 
-            return effectiveAccess.CanWrite(UnitId.ForPortfolio(portfolioId));
+            return effectiveAccess.CanWrite(await UpperUnitNumberedAsync(portfolioId, cancellationToken));
         }
 
-        public async Task<IReadOnlyList<RbacScopedMemberSummary>> GetTeamMembersAsync(int teamId, CancellationToken cancellationToken = default)
+        public Task<IReadOnlyList<RbacScopedMemberSummary>> GetTeamMembersAsync(int teamId, CancellationToken cancellationToken = default)
         {
-            var roleLookup = await context.UserPermissions
-                .Where(p => p.ScopeType == PermissionScopeType.Team
-                    && p.ScopeId == teamId
-                    && (p.Role == UserRole.TeamAdmin || p.Role == UserRole.Viewer))
-                .ToListAsync(cancellationToken);
-
-            var roleByUser = roleLookup
-                .GroupBy(x => x.UserProfileId)
-                .ToDictionary(
-                    x => x.Key,
-                    x => x.Any(p => p.Role == UserRole.TeamAdmin) ? UserRole.TeamAdmin : UserRole.Viewer);
-
-            var users = await context.UserProfiles
-                .OrderBy(x => x.DisplayName)
-                .ThenBy(x => x.Email)
-                .Select(x => new RbacScopedMemberSummary
-                {
-                    UserProfileId = x.Id,
-                    Subject = x.Subject,
-                    DisplayName = x.DisplayName,
-                    Email = x.Email,
-                    Role = roleByUser.ContainsKey(x.Id) ? roleByUser[x.Id] : null,
-                })
-                .ToListAsync(cancellationToken);
-
-            return users;
+            return GetMembersAsync(UnitId.ForTeam(teamId), cancellationToken);
         }
 
         public async Task<IReadOnlyList<RbacScopedMemberSummary>> GetPortfolioMembersAsync(int portfolioId, CancellationToken cancellationToken = default)
         {
-            var roleLookup = await context.UserPermissions
-                .Where(p => p.ScopeType == PermissionScopeType.Portfolio
-                    && p.ScopeId == portfolioId
-                    && (p.Role == UserRole.PortfolioAdmin || p.Role == UserRole.Viewer))
-                .ToListAsync(cancellationToken);
+            return await GetMembersAsync(await UpperUnitNumberedAsync(portfolioId, cancellationToken), cancellationToken);
+        }
 
-            var roleByUser = roleLookup
-                .GroupBy(x => x.UserProfileId)
+        // On every level a member is Admin or Viewer of the unit, whichever kind of admin role an earlier release stored.
+        private async Task<IReadOnlyList<RbacScopedMemberSummary>> GetMembersAsync(UnitId unit, CancellationToken cancellationToken)
+        {
+            var onTheUnit = PermissionScope.On(unit);
+            var rowsOnTheUnit = await RowsOn(context.UserPermissions, unit).ToListAsync(cancellationToken);
+            var roleByUser = rowsOnTheUnit
+                .Select(row => (row.UserProfileId, Rule: row.ReadRule()))
+                .Where(row => row.Rule.Scope == onTheUnit && RoleInScope.TryForMember(unit, row.Rule.Role, out _))
+                .GroupBy(row => row.UserProfileId)
                 .ToDictionary(
-                    x => x.Key,
-                    x => x.Any(p => p.Role == UserRole.PortfolioAdmin) ? UserRole.PortfolioAdmin : UserRole.Viewer);
+                    rows => rows.Key,
+                    rows => rows.Any(row => row.Rule.Role == UserRole.UnitAdmin) ? UserRole.UnitAdmin : UserRole.Viewer);
 
-            var users = await context.UserProfiles
+            return await context.UserProfiles
                 .OrderBy(x => x.DisplayName)
                 .ThenBy(x => x.Email)
                 .Select(x => new RbacScopedMemberSummary
@@ -664,8 +644,6 @@ namespace Lighthouse.Backend.Modules.Access.Application
                     Role = roleByUser.ContainsKey(x.Id) ? roleByUser[x.Id] : null,
                 })
                 .ToListAsync(cancellationToken);
-
-            return users;
         }
 
         public Task<RbacOperationResult> SetTeamMemberRoleAsync(int userProfileId, int teamId, UserRole role, CancellationToken cancellationToken = default)
@@ -673,9 +651,9 @@ namespace Lighthouse.Backend.Modules.Access.Application
             return SetMemberRoleAsync(userProfileId, UnitId.ForTeam(teamId), role, "Role is invalid for team scope.", cancellationToken);
         }
 
-        public Task<RbacOperationResult> SetPortfolioMemberRoleAsync(int userProfileId, int portfolioId, UserRole role, CancellationToken cancellationToken = default)
+        public async Task<RbacOperationResult> SetPortfolioMemberRoleAsync(int userProfileId, int portfolioId, UserRole role, CancellationToken cancellationToken = default)
         {
-            return SetMemberRoleAsync(userProfileId, UnitId.ForPortfolio(portfolioId), role, "Role is invalid for portfolio scope.", cancellationToken);
+            return await SetMemberRoleAsync(userProfileId, await UpperUnitNumberedAsync(portfolioId, cancellationToken), role, "Role is invalid for portfolio scope.", cancellationToken);
         }
 
         public Task<RbacOperationResult> RemoveTeamMemberAsync(int userProfileId, int teamId, CancellationToken cancellationToken = default)
@@ -683,9 +661,9 @@ namespace Lighthouse.Backend.Modules.Access.Application
             return RemoveMemberAsync(userProfileId, UnitId.ForTeam(teamId), cancellationToken);
         }
 
-        public Task<RbacOperationResult> RemovePortfolioMemberAsync(int userProfileId, int portfolioId, CancellationToken cancellationToken = default)
+        public async Task<RbacOperationResult> RemovePortfolioMemberAsync(int userProfileId, int portfolioId, CancellationToken cancellationToken = default)
         {
-            return RemoveMemberAsync(userProfileId, UnitId.ForPortfolio(portfolioId), cancellationToken);
+            return await RemoveMemberAsync(userProfileId, await UpperUnitNumberedAsync(portfolioId, cancellationToken), cancellationToken);
         }
 
         public async Task<RbacOperationResult> RemoveUnitAssignmentsAsync(PermissionScopeType scopeType, int scopeId, CancellationToken cancellationToken = default)
@@ -770,56 +748,70 @@ namespace Lighthouse.Backend.Modules.Access.Application
             var storedRows = await context.RbacGroupMappings
                 .OrderBy(x => x.GroupValue)
                 .ThenBy(x => x.ScopeType)
+                .ThenBy(x => x.LevelId)
                 .ThenBy(x => x.ScopeId)
                 .ThenBy(x => x.Role)
                 .ThenBy(x => x.Id)
-                .Select(x => new RbacGroupMappingSummary
-                {
-                    Id = x.Id,
-                    GroupValue = x.GroupValue,
-                    Role = x.Role,
-                    ScopeType = x.ScopeType,
-                    ScopeId = x.ScopeId,
-                })
                 .ToListAsync(cancellationToken);
 
             return storedRows
-                .DistinctBy(x => (x.GroupValue, x.Role, x.ScopeType, x.ScopeId))
+                .Select(RbacGroupMappingSummary.Of)
+                .DistinctBy(x => (x.GroupValue, x.Role, x.ScopeType, x.Level, x.ScopeId))
                 .ToList();
         }
 
-        public async Task<IReadOnlyList<RbacGroupMappingSummary>> GetTeamGroupMappingsAsync(int teamId, CancellationToken cancellationToken = default)
+        public Task<IReadOnlyList<RbacGroupMappingSummary>> GetTeamGroupMappingsAsync(int teamId, CancellationToken cancellationToken = default)
         {
-            return await context.RbacGroupMappings
-                .Where(x => x.ScopeType == PermissionScopeType.Team && x.ScopeId == teamId)
-                .OrderBy(x => x.GroupValue)
-                .ThenBy(x => x.Role)
-                .Select(x => new RbacGroupMappingSummary
-                {
-                    Id = x.Id,
-                    GroupValue = x.GroupValue,
-                    Role = x.Role,
-                    ScopeType = x.ScopeType,
-                    ScopeId = x.ScopeId,
-                })
-                .ToListAsync(cancellationToken);
+            return GetGroupMappingsOnAsync(UnitId.ForTeam(teamId), cancellationToken);
         }
 
         public async Task<IReadOnlyList<RbacGroupMappingSummary>> GetPortfolioGroupMappingsAsync(int portfolioId, CancellationToken cancellationToken = default)
         {
-            return await context.RbacGroupMappings
-                .Where(x => x.ScopeType == PermissionScopeType.Portfolio && x.ScopeId == portfolioId)
+            return await GetGroupMappingsOnAsync(await UpperUnitNumberedAsync(portfolioId, cancellationToken), cancellationToken);
+        }
+
+        private async Task<IReadOnlyList<RbacGroupMappingSummary>> GetGroupMappingsOnAsync(UnitId unit, CancellationToken cancellationToken)
+        {
+            var rows = await RowsOn(context.RbacGroupMappings, unit)
                 .OrderBy(x => x.GroupValue)
                 .ThenBy(x => x.Role)
-                .Select(x => new RbacGroupMappingSummary
-                {
-                    Id = x.Id,
-                    GroupValue = x.GroupValue,
-                    Role = x.Role,
-                    ScopeType = x.ScopeType,
-                    ScopeId = x.ScopeId,
-                })
                 .ToListAsync(cancellationToken);
+            return [.. rows.Select(RbacGroupMappingSummary.Of)];
+        }
+
+        // The rows on one unit, found by the unit's own level and number.
+        private static IQueryable<TRow> RowsOn<TRow>(IQueryable<TRow> rows, UnitId unit)
+            where TRow : class, IScopedRow
+        {
+            var levelId = unit.Level.Id;
+            return rows.Where(row => (row.ScopeType == PermissionScopeType.Team || row.ScopeType == PermissionScopeType.Portfolio)
+                && row.LevelId == levelId
+                && row.ScopeId == unit.Number);
+        }
+
+        /// <summary>
+        /// The unit an upper unit's number names, on whichever level it sits; upper units of every level share one number
+        /// counter. A number no upper unit has names a unit that holds no role.
+        /// </summary>
+        private async Task<UnitId> UpperUnitNumberedAsync(int number, CancellationToken cancellationToken)
+        {
+            return (await UpperUnitsNumberedAsync([number], cancellationToken))[number];
+        }
+
+        /// <summary>The upper units these numbers name, each on its own level. A number no upper unit has names a unit that holds no role.</summary>
+        private async Task<IReadOnlyDictionary<int, UnitId>> UpperUnitsNumberedAsync(IReadOnlyCollection<int> numbers, CancellationToken cancellationToken)
+        {
+            var stored = await context.Portfolios
+                .Where(unit => numbers.Contains(unit.Id))
+                .Select(unit => new { unit.LevelId, unit.Id })
+                .ToListAsync(cancellationToken);
+            var found = stored.ToDictionary(unit => unit.Id, unit => new UnitId(LevelId.FromNumber(unit.LevelId), unit.Id));
+            return numbers.Distinct().ToDictionary(number => number, number => found.TryGetValue(number, out var unit) ? unit : UnitId.ForPortfolio(number));
+        }
+
+        private Task<PermissionScope> ScopeAskedAsync(PermissionScopeType kind, int? level, int? number, CancellationToken cancellationToken)
+        {
+            return AskedScope.ReadAsync(kind, level, number, UpperUnitNumberedAsync, cancellationToken);
         }
 
         public Task<bool> TeamExistsAsync(int teamId, CancellationToken cancellationToken = default)
@@ -920,6 +912,17 @@ namespace Lighthouse.Backend.Modules.Access.Application
             int? scopeId,
             CancellationToken cancellationToken = default)
         {
+            return await CreateGroupMappingAsync(groupValue, role, scopeType, level: null, scopeId, cancellationToken);
+        }
+
+        public async Task<RbacOperationResult> CreateGroupMappingAsync(
+            string groupValue,
+            UserRole role,
+            PermissionScopeType scopeType,
+            int? level,
+            int? scopeId,
+            CancellationToken cancellationToken = default)
+        {
             var normalizedGroupValue = groupValue.Trim();
             if (string.IsNullOrWhiteSpace(normalizedGroupValue))
             {
@@ -928,7 +931,8 @@ namespace Lighthouse.Backend.Modules.Access.Application
                     "Group value is required.");
             }
 
-            var rule = new PermissionRule(scopeType, scopeId, role);
+            var scope = await ScopeAskedAsync(scopeType, level, scopeId, cancellationToken);
+            var rule = new PermissionRule(scope, StoredRole.Read(role, scope));
             if (!RoleInScope.TryForGroupRule(rule, out _))
             {
                 return RbacOperationResult.Failure(
@@ -942,13 +946,13 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 return adding;
             }
 
-            context.RbacGroupMappings.Add(new RbacGroupMapping
+            var mapping = new RbacGroupMapping
             {
                 GroupValue = normalizedGroupValue,
-                Role = role,
-                ScopeType = scopeType,
-                ScopeId = scopeId,
-            });
+                Role = StoredRole.Write(rule.Role, scope),
+            };
+            mapping.PlaceOn(scope);
+            context.RbacGroupMappings.Add(mapping);
 
             await context.SaveChangesAsync(cancellationToken);
 
@@ -973,6 +977,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 .Where(x => x.GroupValue == mapping.GroupValue
                     && x.Role == mapping.Role
                     && x.ScopeType == mapping.ScopeType
+                    && x.LevelId == mapping.LevelId
                     && x.ScopeId == mapping.ScopeId)
                 .ToListAsync(cancellationToken);
 
@@ -998,21 +1003,22 @@ namespace Lighthouse.Backend.Modules.Access.Application
                     "Group mapping was not found.");
             }
 
-            var storedRule = new PermissionRule(mapping.ScopeType, mapping.ScopeId, mapping.Role);
-            if (!RoleInScope.TryForGroupRule(storedRule with { Role = role }, out _))
+            var storedRule = mapping.ReadRule();
+            var newRole = StoredRole.Read(role, storedRule.Scope);
+            if (!RoleInScope.TryForGroupRule(storedRule with { Role = newRole }, out _))
             {
                 return RbacOperationResult.Failure(
                     RbacOperationErrorCodes.InvalidScopeForRole,
                     "Role is invalid for the provided scope.");
             }
 
-            var changing = (await GetGroupRuleUniquenessPolicyAsync(mapping.GroupValue, cancellationToken)).Changing(storedRule, role);
+            var changing = (await GetGroupRuleUniquenessPolicyAsync(mapping.GroupValue, cancellationToken)).Changing(storedRule, newRole);
             if (!changing.Succeeded)
             {
                 return changing;
             }
 
-            mapping.Role = role;
+            mapping.Role = StoredRole.Write(newRole, storedRule.Scope);
 
             if (concurrencyToken.HasValue)
             {
@@ -1054,10 +1060,12 @@ namespace Lighthouse.Backend.Modules.Access.Application
             UserProfile currentUser,
             CancellationToken cancellationToken)
         {
-            var explicitPermissions = await context.UserPermissions
+            var explicitPermissions = (await context.UserPermissions
+                .AsNoTracking()
                 .Where(permission => permission.UserProfileId == currentUser.Id)
-                .Select(permission => new PermissionRule(permission.ScopeType, permission.ScopeId, permission.Role))
-                .ToListAsync(cancellationToken);
+                .ToListAsync(cancellationToken))
+                .Select(permission => permission.ReadRule())
+                .ToList();
 
             var groupRows = (await GetVirtualPermissionsAsync(principal, cancellationToken))
                 .ToLookup(row => AppliesTo.TryFrom(row, out _));
@@ -1142,10 +1150,11 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 return [];
             }
 
-            return await context.RbacGroupMappings
+            return [.. (await context.RbacGroupMappings
+                .AsNoTracking()
                 .Where(mapping => groupValues.Contains(mapping.GroupValue))
-                .Select(mapping => new PermissionRule(mapping.ScopeType, mapping.ScopeId, mapping.Role))
-                .ToListAsync(cancellationToken);
+                .ToListAsync(cancellationToken))
+                .Select(mapping => mapping.ReadRule())];
         }
 
         private async Task<HashSet<string>> LoadOwnerGroupSnapshotAsync(
@@ -1193,10 +1202,11 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
         private async Task<GroupRuleUniquenessPolicy> GetGroupRuleUniquenessPolicyAsync(string groupValue, CancellationToken cancellationToken)
         {
-            var rulesOfTheGroup = await context.RbacGroupMappings
+            var rulesOfTheGroup = (await context.RbacGroupMappings
+                .AsNoTracking()
                 .Where(mapping => mapping.GroupValue == groupValue)
-                .Select(mapping => new PermissionRule(mapping.ScopeType, mapping.ScopeId, mapping.Role))
-                .ToListAsync(cancellationToken);
+                .ToListAsync(cancellationToken))
+                .Select(mapping => mapping.ReadRule());
 
             return new GroupRuleUniquenessPolicy(rulesOfTheGroup);
         }
@@ -1220,6 +1230,8 @@ namespace Lighthouse.Backend.Modules.Access.Application
             string refusalOfTheRole,
             CancellationToken cancellationToken)
         {
+            // An older client asks for the old admin role of the unit's kind, which is Admin of that unit.
+            role = StoredRole.Read(role, PermissionScope.On(unit));
             if (!RoleInScope.TryForMember(unit, role, out _))
             {
                 return RbacOperationResult.Failure(RbacOperationErrorCodes.InvalidRoleForScope, refusalOfTheRole);
@@ -1259,10 +1271,11 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
         private async Task<ApiKeyWithPermissions> GetApiKeyWithPermissionsAsync(int apiKeyId, CancellationToken cancellationToken)
         {
-            var rowsOfTheKey = await context.ApiKeyPermissions
+            var rowsOfTheKey = (await context.ApiKeyPermissions
+                .AsNoTracking()
                 .Where(permission => permission.ApiKeyId == apiKeyId)
-                .Select(permission => new PermissionRule(permission.ScopeType, permission.ScopeId, permission.Role))
-                .ToListAsync(cancellationToken);
+                .ToListAsync(cancellationToken))
+                .Select(permission => permission.ReadRule());
 
             return new ApiKeyWithPermissions(rowsOfTheKey);
         }
@@ -1341,12 +1354,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
             int teamId,
             CancellationToken cancellationToken = default)
         {
-            return await GrantScopedAdminAsync(
-                userProfileId,
-                PermissionScopeType.Team,
-                teamId,
-                UserRole.TeamAdmin,
-                cancellationToken);
+            return await GrantScopedAdminAsync(userProfileId, UnitId.ForTeam(teamId), cancellationToken);
         }
 
         public async Task<RbacOperationResult> GrantCreatorPortfolioAdminAsync(
@@ -1354,12 +1362,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
             int portfolioId,
             CancellationToken cancellationToken = default)
         {
-            return await GrantScopedAdminAsync(
-                userProfileId,
-                PermissionScopeType.Portfolio,
-                portfolioId,
-                UserRole.PortfolioAdmin,
-                cancellationToken);
+            return await GrantScopedAdminAsync(userProfileId, await UpperUnitNumberedAsync(portfolioId, cancellationToken), cancellationToken);
         }
 
         public Task EnsureCreatorTeamAdminAsync(
@@ -1406,37 +1409,10 @@ namespace Lighthouse.Backend.Modules.Access.Application
             await grant(currentUser.Id, scopeId, cancellationToken);
         }
 
-        private async Task<RbacOperationResult> GrantScopedAdminAsync(
-            int userProfileId,
-            PermissionScopeType scopeType,
-            int scopeId,
-            UserRole role,
-            CancellationToken cancellationToken)
+        private async Task<RbacOperationResult> GrantScopedAdminAsync(int userProfileId, UnitId unit, CancellationToken cancellationToken)
         {
-            var existingPermission = await context.UserPermissions
-                .AnyAsync(
-                    p => p.UserProfileId == userProfileId
-                        && p.ScopeType == scopeType
-                        && p.ScopeId == scopeId
-                        && p.Role == role,
-                    cancellationToken);
-
-            if (existingPermission)
-            {
-                return RbacOperationResult.Success();
-            }
-
-            context.UserPermissions.Add(new UserPermission
-            {
-                UserProfileId = userProfileId,
-                ScopeType = scopeType,
-                ScopeId = scopeId,
-                Role = role,
-                GrantedAt = timeProvider.GetUtcNow().UtcDateTime,
-            });
-
-            await context.SaveChangesAsync(cancellationToken);
-            return RbacOperationResult.Success();
+            var user = await GetUserWithPermissionsAsync(userProfileId, cancellationToken);
+            return await StoreAsync(user.SetRoleOn(unit, UserRole.UnitAdmin, timeProvider.GetUtcNow().UtcDateTime), cancellationToken);
         }
     }
 }

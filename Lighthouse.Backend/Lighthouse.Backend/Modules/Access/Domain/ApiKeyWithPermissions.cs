@@ -28,12 +28,11 @@ namespace Lighthouse.Backend.Modules.Access.Domain
         {
             return
             [
-                .. rows.Select(row => new ApiKeyPermission
+                .. rows.Select(row =>
                 {
-                    Role = row.Role,
-                    ScopeType = row.ScopeType,
-                    ScopeId = row.ScopeId,
-                    GrantedAt = grantedAt,
+                    var stored = new ApiKeyPermission { Role = StoredRole.Write(row.Role, row.Scope), GrantedAt = grantedAt };
+                    stored.PlaceOn(row.Scope);
+                    return stored;
                 }),
             ];
         }

@@ -40,14 +40,14 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             portfolioMetrics.Setup(service => service.GetCycleTimeDataForPortfolio(portfolio, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns([]);
 
             subject = new ReportMetricSeriesByOwner(
-                new TeamReportMetricSeries(teams.Object, teamMetrics.Object, clock),
+                new LeafUnitReportMetricSeries(teams.Object, teamMetrics.Object, clock),
                 new UpperUnitReportMetricSeries(portfolios.Object, portfolioMetrics.Object, clock));
         }
 
         [Test]
         public void A_Team_owner_reads_the_Team_series()
         {
-            var percentiles = subject.CycleTimePercentiles(ReportOwner.Team(SharedId), Window);
+            var percentiles = subject.CycleTimePercentiles(new ReportOwner(UnitId.ForTeam(SharedId)), Window);
 
             Assert.That(percentiles, Is.EqualTo(new CycleTimePercentiles(1, 2, 3, 4, 0)));
         }
@@ -55,7 +55,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         [Test]
         public void A_Portfolio_owner_reads_the_Portfolio_series()
         {
-            var percentiles = subject.CycleTimePercentiles(ReportOwner.UpperUnit(SharedId), Window);
+            var percentiles = subject.CycleTimePercentiles(new ReportOwner(UnitId.ForPortfolio(SharedId)), Window);
 
             Assert.That(percentiles, Is.EqualTo(new CycleTimePercentiles(10, 20, 30, 40, 0)));
         }
