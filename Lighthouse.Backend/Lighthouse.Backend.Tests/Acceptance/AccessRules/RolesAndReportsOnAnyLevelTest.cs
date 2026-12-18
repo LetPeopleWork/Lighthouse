@@ -40,6 +40,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
     {
         private const string LastMigrationBeforeReportOwnersByUnit = "20261214111035_RelaxUpperUnitLevelChecks";
 
+        private const string Alex = "oidc|alex-chen";
+
         private const string Ines = "oidc|ines-moreau";
 
         private static readonly DateOnly Today = new(2026, 10, 2);
@@ -154,7 +156,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
 
             using var scope = harness.NewScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            context.UserProfiles.Add(new UserProfile { Subject = Ines, SubjectClaimType = "sub", DisplayName = "Ines Moreau" });
+            var alex = new UserProfile { Subject = Alex, SubjectClaimType = "sub", DisplayName = "Alex Chen" };
+            context.UserProfiles.AddRange(alex, new UserProfile { Subject = Ines, SubjectClaimType = "sub", DisplayName = "Ines Moreau" });
+            context.SaveChanges();
+
+            // Until a System Admin exists, every signed-in person may set the installation up, so no role on a unit would matter.
+            context.UserPermissions.Add(new UserPermission { UserProfileId = alex.Id, Role = UserRole.SystemAdmin, ScopeType = PermissionScopeType.System, ScopeId = null });
             context.SaveChanges();
         }
 
