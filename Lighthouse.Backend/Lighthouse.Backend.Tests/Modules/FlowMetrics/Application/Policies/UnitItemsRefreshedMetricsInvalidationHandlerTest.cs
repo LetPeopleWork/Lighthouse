@@ -8,7 +8,7 @@ using Moq;
 
 namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 {
-    public class PortfolioFeaturesRefreshedMetricsInvalidationHandlerTest
+    public class UnitItemsRefreshedMetricsInvalidationHandlerTest
     {
         private Mock<IUnitReader> unitReaderMock;
         private Mock<IPortfolioMetricsService> portfolioMetricsServiceMock;
@@ -27,7 +27,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
 
             var subject = CreateSubject();
-            await subject.HandleAsync(new PortfolioFeaturesRefreshed(portfolio.Id), CancellationToken.None);
+            await subject.HandleAsync(new UnitItemsRefreshed(portfolio.Id), CancellationToken.None);
 
             portfolioMetricsServiceMock.Verify(x => x.InvalidatePortfolioMetrics(portfolio), Times.Once);
         }
@@ -38,14 +38,14 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             unitReaderMock.Setup(x => x.FindUpperUnit(It.IsAny<int>())).Returns((Portfolio?)null);
 
             var subject = CreateSubject();
-            await subject.HandleAsync(new PortfolioFeaturesRefreshed(99), CancellationToken.None);
+            await subject.HandleAsync(new UnitItemsRefreshed(99), CancellationToken.None);
 
             portfolioMetricsServiceMock.Verify(x => x.InvalidatePortfolioMetrics(It.IsAny<Portfolio>()), Times.Never);
         }
 
-        private PortfolioFeaturesRefreshedMetricsInvalidationHandler CreateSubject()
+        private UnitItemsRefreshedMetricsInvalidationHandler CreateSubject()
         {
-            return new PortfolioFeaturesRefreshedMetricsInvalidationHandler(unitReaderMock.Object, portfolioMetricsServiceMock.Object);
+            return new UnitItemsRefreshedMetricsInvalidationHandler(unitReaderMock.Object, portfolioMetricsServiceMock.Object);
         }
     }
 }

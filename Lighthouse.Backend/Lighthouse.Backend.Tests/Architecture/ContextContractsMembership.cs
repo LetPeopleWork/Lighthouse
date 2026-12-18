@@ -78,7 +78,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Event("FeatureBlocked", "WorkItems"),
             Event("FeatureUnblocked", "WorkItems"),
             Event("ItemLeftUpperUnit", "WorkItems"),
-            Event("PortfolioFeaturesRefreshed", "WorkItems"),
+            Event("UnitItemsRefreshed", "WorkItems"),
             Event("TeamDataRefreshed", "WorkItems"),
             Event("WorkItemBecameStale", "WorkItems"),
             Event("WorkItemBlocked", "WorkItems"),

@@ -5,7 +5,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
     /// <summary>
     /// DISTILL acceptance scenarios (portfolio-blocked-history, ADO #5524) — Slice 01 / US-01:
     /// stop demo blocked history from corrupting team blocked reads. Job: job-delivery-lead-see-blocked-trend.
-    /// Persona: flow-coach on a demo/evaluation instance. Driving ports: PortfolioFeaturesRefreshed
+    /// Persona: flow-coach on a demo/evaluation instance. Driving ports: UnitItemsRefreshed
     /// domain-event dispatch (runs the real DemoBlockedHistoryBackfillHandler on real SQLite) and the
     /// team metrics wip / blockedItemsAtDate / portfolio blockedCountHistory read ports.
     /// </summary>

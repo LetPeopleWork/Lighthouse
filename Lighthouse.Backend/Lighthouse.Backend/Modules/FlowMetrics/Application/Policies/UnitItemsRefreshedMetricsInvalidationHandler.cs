@@ -5,13 +5,13 @@ using Lighthouse.Backend.Platform.DomainEvents;
 
 namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 {
-    public class PortfolioFeaturesRefreshedMetricsInvalidationHandler(
+    public class UnitItemsRefreshedMetricsInvalidationHandler(
         IUnitReader unitReader,
-        IPortfolioMetricsService portfolioMetricsService) : IDomainEventHandler<PortfolioFeaturesRefreshed>
+        IPortfolioMetricsService portfolioMetricsService) : IDomainEventHandler<UnitItemsRefreshed>
     {
-        public Task HandleAsync(PortfolioFeaturesRefreshed domainEvent, CancellationToken cancellationToken)
+        public Task HandleAsync(UnitItemsRefreshed domainEvent, CancellationToken cancellationToken)
         {
-            var upperUnit = unitReader.FindUpperUnit(domainEvent.PortfolioId);
+            var upperUnit = unitReader.FindUpperUnit(domainEvent.UnitId);
             if (upperUnit == null)
             {
                 return Task.CompletedTask;

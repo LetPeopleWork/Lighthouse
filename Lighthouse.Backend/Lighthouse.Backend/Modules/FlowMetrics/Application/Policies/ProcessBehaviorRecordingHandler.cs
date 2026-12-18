@@ -11,7 +11,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 {
     public class ProcessBehaviorRecordingHandler
         : IDomainEventHandler<TeamDataRefreshed>,
-          IDomainEventHandler<PortfolioFeaturesRefreshed>
+          IDomainEventHandler<UnitItemsRefreshed>
     {
         private const string MetricFamily = "ProcessBehavior";
 
@@ -53,16 +53,16 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
                 () => teamMetricsService.InvalidateTeamMetrics(team));
         }
 
-        public async Task HandleAsync(PortfolioFeaturesRefreshed domainEvent, CancellationToken cancellationToken)
+        public async Task HandleAsync(UnitItemsRefreshed domainEvent, CancellationToken cancellationToken)
         {
-            var upperUnit = unitReader.FindUpperUnit(domainEvent.PortfolioId);
+            var upperUnit = unitReader.FindUpperUnit(domainEvent.UnitId);
             if (upperUnit == null)
             {
                 return;
             }
 
             await RecordAsync(
-                domainEvent.PortfolioId,
+                domainEvent.UnitId,
                 OwnerType.Portfolio,
                 snapshotWriter.FamiliesFor(upperUnit),
                 () => portfolioMetricsService.InvalidatePortfolioMetrics(upperUnit));

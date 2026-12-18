@@ -146,7 +146,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             using var context = CreateContext();
             var subject = CreateSubject(context);
 
-            await subject.HandleAsync(new PortfolioFeaturesRefreshed(portfolioId), CancellationToken.None);
+            await subject.HandleAsync(new UnitItemsRefreshed(portfolioId), CancellationToken.None);
 
             var ownerRows = context.PercentilesOverTimeSnapshots
                 .Where(s => s.OwnerId == portfolioId && s.OwnerType == OwnerType.Portfolio)
@@ -189,7 +189,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             using var context = CreateContext();
             var subject = CreateSubject(context);
 
-            await subject.HandleAsync(new PortfolioFeaturesRefreshed(portfolioId), CancellationToken.None);
+            await subject.HandleAsync(new UnitItemsRefreshed(portfolioId), CancellationToken.None);
 
             Assert.That(context.PercentilesOverTimeSnapshots.ToList(), Is.Empty, "real portfolios stay forward-only and are never backdated");
         }
@@ -202,7 +202,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             using var context = CreateContext();
             var subject = CreateSubject(context);
 
-            await subject.HandleAsync(new PortfolioFeaturesRefreshed(404), CancellationToken.None);
+            await subject.HandleAsync(new UnitItemsRefreshed(404), CancellationToken.None);
 
             Assert.That(context.PercentilesOverTimeSnapshots.ToList(), Is.Empty, "a missing portfolio must not trigger a backfill or throw");
         }
@@ -428,7 +428,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             using var context = CreateContext();
             var subject = CreateSubject(context);
 
-            await subject.HandleAsync(new PortfolioFeaturesRefreshed(portfolioId), CancellationToken.None);
+            await subject.HandleAsync(new UnitItemsRefreshed(portfolioId), CancellationToken.None);
 
             var throughputRows = context.ProcessBehaviorSnapshots
                 .Where(s => s.OwnerId == portfolioId && s.OwnerType == OwnerType.Portfolio)

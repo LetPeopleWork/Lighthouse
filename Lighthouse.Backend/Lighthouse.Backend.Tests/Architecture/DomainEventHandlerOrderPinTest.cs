@@ -33,10 +33,10 @@ namespace Lighthouse.Backend.Tests.Architecture
             "DemoPercentilesBackfillHandler",
         ];
 
-        private static readonly string[] PortfolioFeaturesRefreshedOrder =
+        private static readonly string[] UnitItemsRefreshedOrder =
         [
             "ReconstructionMemo",
-            "PortfolioFeaturesRefreshedMetricsInvalidationHandler",
+            "UnitItemsRefreshedMetricsInvalidationHandler",
             "BlockedCountSnapshotRecordingHandler",
             "PercentilesOverTimeRecordingHandler",
             "ProcessBehaviorRecordingHandler",
@@ -94,7 +94,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             handlers = StartUpDomainEventHandlers.Read(
                 typeof(TeamDataRefreshed),
-                typeof(PortfolioFeaturesRefreshed),
+                typeof(UnitItemsRefreshed),
                 typeof(FeatureOrderingPolicyChanged),
                 typeof(FeatureRankChanged),
                 typeof(UnitRefreshRequested),
@@ -119,9 +119,9 @@ namespace Lighthouse.Backend.Tests.Architecture
         [Test]
         public void HandlersOfAPortfolioRefresh_DropTheMetricsCacheBeforeTheRecordersRead()
         {
-            var handedOut = HandlersInTheOrderTheContainerHandsThemOut<PortfolioFeaturesRefreshed>();
+            var handedOut = HandlersInTheOrderTheContainerHandsThemOut<UnitItemsRefreshed>();
 
-            Assert.That(handedOut, Is.EqualTo(PortfolioFeaturesRefreshedOrder),
+            Assert.That(handedOut, Is.EqualTo(UnitItemsRefreshedOrder),
                 "The handlers of a portfolio refresh no longer come in the order the start-up code registers them today. " +
                 "The metrics cache must be dropped before the three recorders read the metrics, or they record what the previous refresh knew. " +
                 "Put the registrations back in their old order, or, if the new order is intended, change the list in this test in the same commit and say why.");

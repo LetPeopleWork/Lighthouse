@@ -107,7 +107,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
                 .ReturnsAsync(SyncOutcome.None);
             domainEventDispatcherMock = new Mock<IDomainEventDispatcher>();
             domainEventDispatcherMock
-                .Setup(x => x.PublishAsync(It.IsAny<PortfolioFeaturesRefreshed>(), It.IsAny<CancellationToken>()))
+                .Setup(x => x.PublishAsync(It.IsAny<UnitItemsRefreshed>(), It.IsAny<CancellationToken>()))
                 .Returns(Task.CompletedTask);
             domainEventDispatcherMock
                 .Setup(x => x.PublishAsync(It.IsAny<PortfolioForecastsUpdated>(), It.IsAny<CancellationToken>()))
@@ -212,7 +212,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
                     Times.Never,
                     "Announcing here as well as at the end of the forecast run gives one round two announcements, and everything listening - the delivery snapshot above all - records that round twice.");
                 domainEventDispatcherMock.Verify(
-                    x => x.PublishAsync(It.Is<PortfolioFeaturesRefreshed>(e => e.PortfolioId == project.Id), It.IsAny<CancellationToken>()),
+                    x => x.PublishAsync(It.Is<UnitItemsRefreshed>(e => e.UnitId == project.Id), It.IsAny<CancellationToken>()),
                     Times.Once,
                     "The features pass still has its own announcement; only the forecast one moved.");
             }
@@ -233,7 +233,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
         }
 
         [Test]
-        public async Task ExecuteAsync_PublishesPortfolioFeaturesRefreshedAfterUpdate()
+        public async Task ExecuteAsync_PublishesUnitItemsRefreshedAfterUpdate()
         {
             var project = CreateProject(Now.AddDays(-1));
             SetupProjects(project);
@@ -242,7 +242,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             await subject.StartAsync(CancellationToken.None);
 
             await WaitUntilVerified(() => domainEventDispatcherMock.Verify(
-                x => x.PublishAsync(It.Is<PortfolioFeaturesRefreshed>(e => e.PortfolioId == project.Id), It.IsAny<CancellationToken>()),
+                x => x.PublishAsync(It.Is<UnitItemsRefreshed>(e => e.UnitId == project.Id), It.IsAny<CancellationToken>()),
                 Times.AtLeastOnce));
         }
 
@@ -711,7 +711,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
                 Assert.That(recordedRefresh?.Findings, Is.Null);
                 Assert.That(ReadReason(loggerMock), Is.EqualTo("needs item types"));
                 domainEventDispatcherMock.Verify(
-                    x => x.PublishAsync(It.IsAny<PortfolioFeaturesRefreshed>(), It.IsAny<CancellationToken>()), Times.Never);
+                    x => x.PublishAsync(It.IsAny<UnitItemsRefreshed>(), It.IsAny<CancellationToken>()), Times.Never);
             }
         }
 

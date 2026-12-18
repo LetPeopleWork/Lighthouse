@@ -767,7 +767,7 @@ a word changes meaning.
 |---|---|---|---|
 | Organisation set up / level introduced | Structure, names and mapping exist; everything downstream reads them | Organisation set-up | **Exists.** `UnitCreated` and `UnitDeleted` since Epic 6474 slice 03 (2026-11-29), beside `BlackoutConfigurationChanged` and `FeatureOrderingPolicyChanged`; `LevelRenamed` and `LevelRemoved` since Epic 6474 feature C (2026-12-01); `LevelIntroduced` (the added level and the level right above the leaf) since Epic 6455 feature B (2026-12-15), to which Work Items and Forecasting react by clearing what upper items no longer right above the leaf held per Team |
 | Items fetched (the connection works) | Tracker records become Lighthouse items (translation) | Tracker integration | **Target.** Today implicit; `ConnectionFetchShapeChanged` exists for one case |
-| Unit data refreshed | Items become flow history | Work Items | **Exists** as `TeamDataRefreshed` and `PortfolioFeaturesRefreshed` |
+| Unit data refreshed | Items become flow history | Work Items | **Exists** as `TeamDataRefreshed` and `UnitItemsRefreshed` |
 | Forecasts updated | Throughput becomes dates | Forecasting | **Exists** as `PortfolioForecastsUpdated` |
 | Promise made, kept, missed, renegotiated (target moved, scope cut) | A date becomes a commitment | Promises | **Target.** Today only the archive's frozen closure pin exists |
 | Signal changed | State becomes attention | Signals | **Target** |
@@ -802,7 +802,7 @@ or an updater that is not yet in a module.
 
 | Events | Contracts of |
 |---|---|
-| `WorkItemTransitioned`, `WorkItemBlocked`, `WorkItemUnblocked`, `WorkItemBecameStale`, `FeatureBlocked`, `FeatureUnblocked`, `TeamDataRefreshed`, `PortfolioFeaturesRefreshed` | Work Items |
+| `WorkItemTransitioned`, `WorkItemBlocked`, `WorkItemUnblocked`, `WorkItemBecameStale`, `FeatureBlocked`, `FeatureUnblocked`, `TeamDataRefreshed`, `UnitItemsRefreshed` | Work Items |
 | `PortfolioForecastsUpdated`, `ForecastRoundFinished` | Forecasting |
 | `UnitCreated`, `UnitDeleted`, `UnitRefreshRequested`, `BlackoutConfigurationChanged`, `FeatureOrderingPolicyChanged`, `FeatureRankChanged`, `LevelFreshnessChanged`, `LevelRenamed`, `LevelRemoved` | Organisation set-up (Work Items reacts to `LevelFreshnessChanged` by waking its refresh loop through its own port `IRefreshLoopWakeUp`; `TeamDeleted` and `PortfolioDeleted` were replaced by `UnitDeleted` in Epic 6474 slice 03; `LevelRenamed` and `LevelRemoved` carry the stored level key and are published by `LevelAdministrationService` once the compare-and-set save has committed; no context reacts to them yet, the usage-data counts for them are sent by the Structure & terms page) |
 | `ConnectionFetchShapeChanged` | Organisation set-up, because its publisher is the connection save there (this decision first named Tracker integration) |

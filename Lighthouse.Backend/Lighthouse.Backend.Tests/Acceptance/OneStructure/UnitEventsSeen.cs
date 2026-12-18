@@ -14,7 +14,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         IDomainEventHandler<UnitCreated>,
         IDomainEventHandler<UnitDeleted>,
         IDomainEventHandler<TeamDataRefreshed>,
-        IDomainEventHandler<PortfolioFeaturesRefreshed>,
+        IDomainEventHandler<UnitItemsRefreshed>,
         IDomainEventHandler<PortfolioForecastsUpdated>
     {
         private readonly List<string> announcements = [];
@@ -84,10 +84,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             return Task.CompletedTask;
         }
 
-        public Task HandleAsync(PortfolioFeaturesRefreshed domainEvent, CancellationToken cancellationToken)
+        public Task HandleAsync(UnitItemsRefreshed domainEvent, CancellationToken cancellationToken)
         {
             ArgumentNullException.ThrowIfNull(domainEvent);
-            Note($"Portfolio {domainEvent.PortfolioId} Features refreshed");
+            Note($"Portfolio {domainEvent.UnitId} Features refreshed");
             return Task.CompletedTask;
         }
 

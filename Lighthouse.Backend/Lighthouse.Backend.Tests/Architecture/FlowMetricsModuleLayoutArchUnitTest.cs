@@ -156,7 +156,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "PercentilesOverTimeRecordingHandler",
             "ProcessBehaviorRecordingHandler",
             "WithinSleRecordingHandler",
-            "PortfolioFeaturesRefreshedMetricsInvalidationHandler",
+            "UnitItemsRefreshedMetricsInvalidationHandler",
             "BlackoutConfigurationChangedMetricsInvalidationHandler",
             "DemoBlockedHistoryBackfillHandler",
             "DemoPercentilesBackfillHandler",

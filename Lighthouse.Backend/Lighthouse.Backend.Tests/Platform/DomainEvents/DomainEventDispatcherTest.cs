@@ -15,7 +15,7 @@ namespace Lighthouse.Backend.Tests.Platform.DomainEvents
             var secondHandler = new RecordingHandler();
             var subject = CreateSubject(firstHandler, secondHandler);
 
-            var domainEvent = new PortfolioFeaturesRefreshed(42);
+            var domainEvent = new UnitItemsRefreshed(42);
             await subject.PublishAsync(domainEvent);
 
             using (Assert.EnterMultipleScope())
@@ -32,7 +32,7 @@ namespace Lighthouse.Backend.Tests.Platform.DomainEvents
             var survivingHandler = new RecordingHandler();
             var subject = CreateSubject(throwingHandler, survivingHandler);
 
-            await subject.PublishAsync(new PortfolioFeaturesRefreshed(7));
+            await subject.PublishAsync(new UnitItemsRefreshed(7));
 
             Assert.That(survivingHandler.HandledEvents, Has.Count.EqualTo(1));
         }
@@ -43,7 +43,7 @@ namespace Lighthouse.Backend.Tests.Platform.DomainEvents
             var loggerMock = new Mock<ILogger<DomainEventDispatcher>>();
             var subject = CreateSubject(loggerMock.Object, new ThrowingHandler());
 
-            await subject.PublishAsync(new PortfolioFeaturesRefreshed(7));
+            await subject.PublishAsync(new UnitItemsRefreshed(7));
 
             loggerMock.Verify(
                 x => x.Log(
@@ -55,12 +55,12 @@ namespace Lighthouse.Backend.Tests.Platform.DomainEvents
                 Times.Once);
         }
 
-        private static DomainEventDispatcher CreateSubject(params IDomainEventHandler<PortfolioFeaturesRefreshed>[] handlers)
+        private static DomainEventDispatcher CreateSubject(params IDomainEventHandler<UnitItemsRefreshed>[] handlers)
         {
             return CreateSubject(Mock.Of<ILogger<DomainEventDispatcher>>(), handlers);
         }
 
-        private static DomainEventDispatcher CreateSubject(ILogger<DomainEventDispatcher> logger, params IDomainEventHandler<PortfolioFeaturesRefreshed>[] handlers)
+        private static DomainEventDispatcher CreateSubject(ILogger<DomainEventDispatcher> logger, params IDomainEventHandler<UnitItemsRefreshed>[] handlers)
         {
             var services = new ServiceCollection();
             foreach (var handler in handlers)
@@ -72,22 +72,22 @@ namespace Lighthouse.Backend.Tests.Platform.DomainEvents
             return new DomainEventDispatcher(scopeFactory, logger);
         }
 
-        private sealed class RecordingHandler : IDomainEventHandler<PortfolioFeaturesRefreshed>
+        private sealed class RecordingHandler : IDomainEventHandler<UnitItemsRefreshed>
         {
-            private readonly List<PortfolioFeaturesRefreshed> handledEvents = [];
+            private readonly List<UnitItemsRefreshed> handledEvents = [];
 
-            public IReadOnlyList<PortfolioFeaturesRefreshed> HandledEvents => handledEvents;
+            public IReadOnlyList<UnitItemsRefreshed> HandledEvents => handledEvents;
 
-            public Task HandleAsync(PortfolioFeaturesRefreshed domainEvent, CancellationToken cancellationToken)
+            public Task HandleAsync(UnitItemsRefreshed domainEvent, CancellationToken cancellationToken)
             {
                 handledEvents.Add(domainEvent);
                 return Task.CompletedTask;
             }
         }
 
-        private sealed class ThrowingHandler : IDomainEventHandler<PortfolioFeaturesRefreshed>
+        private sealed class ThrowingHandler : IDomainEventHandler<UnitItemsRefreshed>
         {
-            public Task HandleAsync(PortfolioFeaturesRefreshed domainEvent, CancellationToken cancellationToken)
+            public Task HandleAsync(UnitItemsRefreshed domainEvent, CancellationToken cancellationToken)
             {
                 throw new InvalidOperationException("handler boom");
             }

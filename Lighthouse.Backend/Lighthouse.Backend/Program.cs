@@ -1434,9 +1434,9 @@ namespace Lighthouse.Backend
             serviceCollection.AddSingleton<ReconstructionMemo>();
             serviceCollection.AddScoped<IDomainEventHandler<TeamDataRefreshed>, TeamDataRefreshedTeamMetricsUpdateHandler>();
             serviceCollection.AddScoped<IDomainEventHandler<TeamDataRefreshed>>(services => services.GetRequiredService<ReconstructionMemo>());
-            serviceCollection.AddScoped<IDomainEventHandler<PortfolioFeaturesRefreshed>>(services => services.GetRequiredService<ReconstructionMemo>());
+            serviceCollection.AddScoped<IDomainEventHandler<UnitItemsRefreshed>>(services => services.GetRequiredService<ReconstructionMemo>());
 
-            serviceCollection.AddScoped<IDomainEventHandler<PortfolioFeaturesRefreshed>, PortfolioFeaturesRefreshedMetricsInvalidationHandler>();
+            serviceCollection.AddScoped<IDomainEventHandler<UnitItemsRefreshed>, UnitItemsRefreshedMetricsInvalidationHandler>();
             serviceCollection.AddScoped<IDomainEventHandler<BlackoutConfigurationChanged>, BlackoutConfigurationChangedMetricsInvalidationHandler>();
             serviceCollection.AddScoped<IDomainEventHandler<PortfolioForecastsUpdated>, DeliveryMetricSnapshotRecordingHandler>();
             serviceCollection.AddScoped<IDomainEventHandler<ItemLeftUpperUnit>, ItemLeftUpperUnitDeliveryHandler>();
@@ -1448,17 +1448,17 @@ namespace Lighthouse.Backend
             serviceCollection.AddScoped<IDomainEventHandler<UnitRefreshRequested>, UnitRefreshRequestedForecastInputsInvalidationHandler>();
             serviceCollection.AddScoped<IDomainEventHandler<LevelFreshnessChanged>, LevelFreshnessChangedWakeUpHandler>();
              serviceCollection.AddScoped<IDomainEventHandler<TeamDataRefreshed>, BlockedCountSnapshotRecordingHandler>();
-             serviceCollection.AddScoped<IDomainEventHandler<PortfolioFeaturesRefreshed>, BlockedCountSnapshotRecordingHandler>();
+             serviceCollection.AddScoped<IDomainEventHandler<UnitItemsRefreshed>, BlockedCountSnapshotRecordingHandler>();
              serviceCollection.AddScoped<IDomainEventHandler<TeamDataRefreshed>, PercentilesOverTimeRecordingHandler>();
-             serviceCollection.AddScoped<IDomainEventHandler<PortfolioFeaturesRefreshed>, PercentilesOverTimeRecordingHandler>();
+             serviceCollection.AddScoped<IDomainEventHandler<UnitItemsRefreshed>, PercentilesOverTimeRecordingHandler>();
              serviceCollection.AddScoped<IDomainEventHandler<TeamDataRefreshed>, ProcessBehaviorRecordingHandler>();
-             serviceCollection.AddScoped<IDomainEventHandler<PortfolioFeaturesRefreshed>, ProcessBehaviorRecordingHandler>();
+             serviceCollection.AddScoped<IDomainEventHandler<UnitItemsRefreshed>, ProcessBehaviorRecordingHandler>();
              serviceCollection.AddScoped<IDomainEventHandler<TeamDataRefreshed>, WithinSleRecordingHandler>();
-             serviceCollection.AddScoped<IDomainEventHandler<PortfolioFeaturesRefreshed>, WithinSleRecordingHandler>();
+             serviceCollection.AddScoped<IDomainEventHandler<UnitItemsRefreshed>, WithinSleRecordingHandler>();
              serviceCollection.AddScoped<IDomainEventHandler<TeamDataRefreshed>, DemoBlockedHistoryBackfillHandler>();
-             serviceCollection.AddScoped<IDomainEventHandler<PortfolioFeaturesRefreshed>, DemoBlockedHistoryBackfillHandler>();
+             serviceCollection.AddScoped<IDomainEventHandler<UnitItemsRefreshed>, DemoBlockedHistoryBackfillHandler>();
              serviceCollection.AddScoped<IDomainEventHandler<TeamDataRefreshed>, DemoPercentilesBackfillHandler>();
-             serviceCollection.AddScoped<IDomainEventHandler<PortfolioFeaturesRefreshed>, DemoPercentilesBackfillHandler>();
+             serviceCollection.AddScoped<IDomainEventHandler<UnitItemsRefreshed>, DemoPercentilesBackfillHandler>();
             serviceCollection.AddScoped<IDomainEventHandler<UnitDeleted>, TeamDeletedRefreshLogCleanupHandler>();
             serviceCollection.AddScoped<IDomainEventHandler<UnitDeleted>, TeamDeletedForecastRetriggerHandler>();
             serviceCollection.AddScoped<IDomainEventHandler<UnitDeleted>, PortfolioDeletedOrphanedFeatureCleanupHandler>();

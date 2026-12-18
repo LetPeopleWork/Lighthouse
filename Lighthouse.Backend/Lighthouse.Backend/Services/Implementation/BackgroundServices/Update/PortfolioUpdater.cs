@@ -126,7 +126,7 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
                     var deliveryRuleService = serviceProvider.GetRequiredService<IDeliveryRuleService>();
 
                     outcome = await upperUnitRefresh.UpdateFeaturesForPortfolio(new PortfolioOnItsConnection(project, connection));
-                    await domainEventDispatcher.PublishAsync(new PortfolioFeaturesRefreshed(project.Id));
+                    await domainEventDispatcher.PublishAsync(new UnitItemsRefreshed(project.Id));
 
                     var deliverySourceSyncService = serviceProvider.GetRequiredService<IDeliverySourceSyncService>();
 

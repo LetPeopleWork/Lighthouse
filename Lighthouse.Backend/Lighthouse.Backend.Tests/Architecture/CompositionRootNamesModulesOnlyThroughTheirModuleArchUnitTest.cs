@@ -68,7 +68,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 $"{TheModulesRoot}.FlowMetrics.Application.Policies.DemoBlockedHistoryBackfillHandler",
                 $"{TheModulesRoot}.FlowMetrics.Application.Policies.DemoPercentilesBackfillHandler",
                 $"{TheModulesRoot}.FlowMetrics.Application.Policies.PercentilesOverTimeRecordingHandler",
-                $"{TheModulesRoot}.FlowMetrics.Application.Policies.PortfolioFeaturesRefreshedMetricsInvalidationHandler",
+                $"{TheModulesRoot}.FlowMetrics.Application.Policies.UnitItemsRefreshedMetricsInvalidationHandler",
                 $"{TheModulesRoot}.FlowMetrics.Application.Policies.ProcessBehaviorRecordingHandler",
                 $"{TheModulesRoot}.FlowMetrics.Application.Policies.TeamDataRefreshedTeamMetricsUpdateHandler",
                 $"{TheModulesRoot}.FlowMetrics.Application.Policies.UnitDeletedSnapshotCleanupHandler",

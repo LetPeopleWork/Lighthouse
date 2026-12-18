@@ -238,7 +238,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         }
 
         [Test]
-        public async Task PortfolioFeaturesRefreshed_RecordsOneRowPerHorizon_WithHorizonScopedPercentiles()
+        public async Task UnitItemsRefreshed_RecordsOneRowPerHorizon_WithHorizonScopedPercentiles()
         {
             var portfolio = CreatePortfolio(7);
             unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
@@ -257,7 +257,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             using var context = CreateContext();
             var subject = CreateSubject(context);
 
-            await subject.HandleAsync(new PortfolioFeaturesRefreshed(portfolio.Id), CancellationToken.None);
+            await subject.HandleAsync(new UnitItemsRefreshed(portfolio.Id), CancellationToken.None);
 
             var total = await CountSnapshots(context, MetricType.CycleTime);
             Assert.That(total, Is.EqualTo(3));
@@ -349,7 +349,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         }
 
         [Test]
-        public async Task PortfolioFeaturesRefreshed_RepositoryThrows_DoesNotRethrow_AndLogsStructuredError()
+        public async Task UnitItemsRefreshed_RepositoryThrows_DoesNotRethrow_AndLogsStructuredError()
         {
             var portfolio = CreatePortfolio(7);
             unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
@@ -366,7 +366,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var subject = CreateSubject(context, throwingRepo.Object);
 
             await Assert.DoesNotThrowAsync(
-                async () => await subject.HandleAsync(new PortfolioFeaturesRefreshed(portfolio.Id), CancellationToken.None));
+                async () => await subject.HandleAsync(new UnitItemsRefreshed(portfolio.Id), CancellationToken.None));
 
             VerifyRecordingFailureLoggedWithPercentilesFamily(
                 "a repository failure is reported under the Percentiles family too");
@@ -391,14 +391,14 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         }
 
         [Test]
-        public async Task PortfolioFeaturesRefreshed_NullPortfolio_ReturnsWithoutRecording()
+        public async Task UnitItemsRefreshed_NullPortfolio_ReturnsWithoutRecording()
         {
             unitReaderMock.Setup(x => x.FindUpperUnit(999)).Returns((Portfolio?)null);
 
             using var context = CreateContext();
             var subject = CreateSubject(context);
 
-            await subject.HandleAsync(new PortfolioFeaturesRefreshed(999), CancellationToken.None);
+            await subject.HandleAsync(new UnitItemsRefreshed(999), CancellationToken.None);
 
             var count = await context.PercentilesOverTimeSnapshots.CountAsync();
             Assert.That(count, Is.Zero);
@@ -418,14 +418,14 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         }
 
         [Test]
-        public async Task PortfolioFeaturesRefreshed_NullPortfolio_ReadsNoMetrics_AndLeavesTheCacheAlone()
+        public async Task UnitItemsRefreshed_NullPortfolio_ReadsNoMetrics_AndLeavesTheCacheAlone()
         {
             unitReaderMock.Setup(x => x.FindUpperUnit(999)).Returns((Portfolio?)null);
 
             using var context = CreateContext();
             var subject = CreateSubject(context);
 
-            await subject.HandleAsync(new PortfolioFeaturesRefreshed(999), CancellationToken.None);
+            await subject.HandleAsync(new UnitItemsRefreshed(999), CancellationToken.None);
 
             portfolioMetricsServiceMock.VerifyNoOtherCalls();
         }
@@ -586,7 +586,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         }
 
         [Test]
-        public async Task PortfolioFeaturesRefreshed_AfterRecording_InvalidatesPortfolioMetricsCache()
+        public async Task UnitItemsRefreshed_AfterRecording_InvalidatesPortfolioMetricsCache()
         {
             var portfolio = CreatePortfolio(7);
             unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
@@ -597,7 +597,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             using var context = CreateContext();
             var subject = CreateSubject(context);
 
-            await subject.HandleAsync(new PortfolioFeaturesRefreshed(portfolio.Id), CancellationToken.None);
+            await subject.HandleAsync(new UnitItemsRefreshed(portfolio.Id), CancellationToken.None);
 
             portfolioMetricsServiceMock.Verify(
                 x => x.InvalidatePortfolioMetrics(portfolio),
@@ -644,7 +644,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         }
 
         [Test]
-        public async Task PortfolioFeaturesRefreshed_RecordsTodaysWorkItemAgePercentiles_AsASingleHorizonlessRow()
+        public async Task UnitItemsRefreshed_RecordsTodaysWorkItemAgePercentiles_AsASingleHorizonlessRow()
         {
             var portfolio = CreatePortfolio(7);
             unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
@@ -658,7 +658,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             using var context = CreateContext();
             var subject = CreateSubject(context);
 
-            await subject.HandleAsync(new PortfolioFeaturesRefreshed(portfolio.Id), CancellationToken.None);
+            await subject.HandleAsync(new UnitItemsRefreshed(portfolio.Id), CancellationToken.None);
 
             var ageRows = await CountSnapshots(context, MetricType.WorkItemAge);
             var wia = await FindSnapshot(

@@ -37,7 +37,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "PortfolioDeletedOrphanedFeatureCleanupHandler", "LevelIntroducedUpperItemWorkCleanupHandler", "ForecastRoundFinishedRefreshLogHandler",
             "RefreshLogService", "IRefreshLogService", "RefreshLogStore", "IRefreshLogStore",
             "WorkItemTransitioned", "WorkItemBlocked", "WorkItemUnblocked", "WorkItemBecameStale",
-            "FeatureBlocked", "FeatureUnblocked", "TeamDataRefreshed", "PortfolioFeaturesRefreshed", "ItemLeftUpperUnit",
+            "FeatureBlocked", "FeatureUnblocked", "TeamDataRefreshed", "UnitItemsRefreshed", "ItemLeftUpperUnit",
             "IItemHolders", "ItemHolderStore", "UpperUnitHolding", "IUpperUnitStartsOver", "UpperUnitStartsOver",
             "DefaultSizeGuessValues", "GuessedSizeUpdate", "IDefaultSizeGuessStore", "DefaultSizeGuessStore",
             "DefaultSizeGuess", "DefaultSizeGuessSettings", "DefaultSizeGuessConfiguration", "ITrackedWorkItemCount", "TrackedWorkItemCount",

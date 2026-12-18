@@ -11,7 +11,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 {
     public class PercentilesOverTimeRecordingHandler
         : IDomainEventHandler<TeamDataRefreshed>,
-          IDomainEventHandler<PortfolioFeaturesRefreshed>
+          IDomainEventHandler<UnitItemsRefreshed>
     {
         // Operator alerting groups failures by metric FAMILY, not by metric type: cycle time and work
         // item age are both percentile readings, so every failure this handler reports carries
@@ -56,16 +56,16 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
                 () => teamMetricsService.InvalidateTeamMetrics(team));
         }
 
-        public async Task HandleAsync(PortfolioFeaturesRefreshed domainEvent, CancellationToken cancellationToken)
+        public async Task HandleAsync(UnitItemsRefreshed domainEvent, CancellationToken cancellationToken)
         {
-            var upperUnit = unitReader.FindUpperUnit(domainEvent.PortfolioId);
+            var upperUnit = unitReader.FindUpperUnit(domainEvent.UnitId);
             if (upperUnit == null)
             {
                 return;
             }
 
             await RecordAsync(
-                domainEvent.PortfolioId,
+                domainEvent.UnitId,
                 OwnerType.Portfolio,
                 PercentileFamilies.For(upperUnit, portfolioMetricsService),
                 () => portfolioMetricsService.InvalidatePortfolioMetrics(upperUnit));

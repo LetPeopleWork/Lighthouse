@@ -12,7 +12,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 {
     public class BlockedCountSnapshotRecordingHandler
         : IDomainEventHandler<TeamDataRefreshed>,
-          IDomainEventHandler<PortfolioFeaturesRefreshed>
+          IDomainEventHandler<UnitItemsRefreshed>
     {
         private readonly ITeamMetricsService teamMetricsService;
         private readonly IPortfolioMetricsService portfolioMetricsService;
@@ -60,12 +60,12 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             await UpsertSnapshotAsync(domainEvent.TeamId, OwnerType.Team, blockedCount);
         }
 
-        public async Task HandleAsync(PortfolioFeaturesRefreshed domainEvent, CancellationToken cancellationToken)
+        public async Task HandleAsync(UnitItemsRefreshed domainEvent, CancellationToken cancellationToken)
         {
             // Stryker disable once all: diagnostic log text is not behaviour
-            logger.LogDebug("Recording blocked-item snapshot for Portfolio {PortfolioId}", domainEvent.PortfolioId);
+            logger.LogDebug("Recording blocked-item snapshot for Portfolio {PortfolioId}", domainEvent.UnitId);
 
-            var upperUnit = unitReader.FindUpperUnit(domainEvent.PortfolioId);
+            var upperUnit = unitReader.FindUpperUnit(domainEvent.UnitId);
             if (upperUnit == null)
             {
                 return;
@@ -75,7 +75,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
             var blockedCount = blockedEligibleFeatures.Count(item => blockedItemService.IsBlocked(item, upperUnit));
 
-            await UpsertSnapshotAsync(domainEvent.PortfolioId, OwnerType.Portfolio, blockedCount);
+            await UpsertSnapshotAsync(domainEvent.UnitId, OwnerType.Portfolio, blockedCount);
         }
 
         private async Task UpsertSnapshotAsync(int ownerId, OwnerType ownerType, int blockedCount)

@@ -129,7 +129,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
                     // sweep closes a spell for every Feature missing from the refreshed list, so a delta
                     // cycle that hands it only the Features that moved closes the rest silently.
                     services.AddScoped<IDomainEventHandler<FeatureUnblocked>>(_ => new CapturingDomainEventHandler<FeatureUnblocked>(CapturedEvents));
-                    services.AddScoped<IDomainEventHandler<PortfolioFeaturesRefreshed>>(_ => new CapturingDomainEventHandler<PortfolioFeaturesRefreshed>(CapturedEvents));
+                    services.AddScoped<IDomainEventHandler<UnitItemsRefreshed>>(_ => new CapturingDomainEventHandler<UnitItemsRefreshed>(CapturedEvents));
                     services.AddScoped<IDomainEventHandler<PortfolioForecastsUpdated>>(_ => new CapturingDomainEventHandler<PortfolioForecastsUpdated>(CapturedEvents));
 
                     // Wraps the real repository rather than replacing it: the adapter under test is still

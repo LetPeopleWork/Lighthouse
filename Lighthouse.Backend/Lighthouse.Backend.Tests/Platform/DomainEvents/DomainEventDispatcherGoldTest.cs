@@ -24,13 +24,13 @@ namespace Lighthouse.Backend.Tests.Platform.DomainEvents
         }
 
         [Test]
-        public async Task PublishPortfolioFeaturesRefreshed_RunsAllHandlers_SurvivesThrowingHandler_AndReDrivesOnRepublish()
+        public async Task PublishUnitItemsRefreshed_RunsAllHandlers_SurvivesThrowingHandler_AndReDrivesOnRepublish()
         {
             await SeedDatabase();
             var portfolio = await SeedPortfolio();
             var dispatcher = ServiceProvider.GetRequiredService<IDomainEventDispatcher>();
 
-            await dispatcher.PublishAsync(new PortfolioFeaturesRefreshed(portfolio.Id));
+            await dispatcher.PublishAsync(new UnitItemsRefreshed(portfolio.Id));
 
             var portfolioAfterFirstPublish = ReloadPortfolio(portfolio.Id);
             using (Assert.EnterMultipleScope())
@@ -39,7 +39,7 @@ namespace Lighthouse.Backend.Tests.Platform.DomainEvents
                 Assert.That(portfolioAfterFirstPublish, Is.Not.Null, "the committed portfolio fact survives a throwing handler");
             }
 
-            await dispatcher.PublishAsync(new PortfolioFeaturesRefreshed(portfolio.Id));
+            await dispatcher.PublishAsync(new UnitItemsRefreshed(portfolio.Id));
 
             Assert.That(ProbeState.HandledPortfolioIds, Is.EqualTo(new[] { portfolio.Id, portfolio.Id }), "the next re-sync re-drives the reaction");
         }
@@ -94,18 +94,18 @@ namespace Lighthouse.Backend.Tests.Platform.DomainEvents
             }
         }
 
-        private sealed class ProbeHandler(ProbeHandlerState state) : IDomainEventHandler<PortfolioFeaturesRefreshed>
+        private sealed class ProbeHandler(ProbeHandlerState state) : IDomainEventHandler<UnitItemsRefreshed>
         {
-            public Task HandleAsync(PortfolioFeaturesRefreshed domainEvent, CancellationToken cancellationToken)
+            public Task HandleAsync(UnitItemsRefreshed domainEvent, CancellationToken cancellationToken)
             {
-                state.Record(domainEvent.PortfolioId);
+                state.Record(domainEvent.UnitId);
                 return Task.CompletedTask;
             }
         }
 
-        private sealed class ThrowingProbeHandler : IDomainEventHandler<PortfolioFeaturesRefreshed>
+        private sealed class ThrowingProbeHandler : IDomainEventHandler<UnitItemsRefreshed>
         {
-            public Task HandleAsync(PortfolioFeaturesRefreshed domainEvent, CancellationToken cancellationToken)
+            public Task HandleAsync(UnitItemsRefreshed domainEvent, CancellationToken cancellationToken)
             {
                 throw new InvalidOperationException("gold-test handler boom");
             }
@@ -119,8 +119,8 @@ namespace Lighthouse.Backend.Tests.Platform.DomainEvents
                 builder.ConfigureServices(services =>
                 {
                     services.AddSingleton(ProbeState);
-                    services.AddScoped<IDomainEventHandler<PortfolioFeaturesRefreshed>, ThrowingProbeHandler>();
-                    services.AddScoped<IDomainEventHandler<PortfolioFeaturesRefreshed>, ProbeHandler>();
+                    services.AddScoped<IDomainEventHandler<UnitItemsRefreshed>, ThrowingProbeHandler>();
+                    services.AddScoped<IDomainEventHandler<UnitItemsRefreshed>, ProbeHandler>();
                 });
             }
         }

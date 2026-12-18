@@ -103,7 +103,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var teamRepoMock = UnitRepositoryDoubles.Teams();
             teamRepoMock.Setup(x => x.GetAll()).Returns([]);
             var dispatcherMock = new Mock<IDomainEventDispatcher>();
-            dispatcherMock.Setup(x => x.PublishAsync(It.IsAny<PortfolioFeaturesRefreshed>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+            dispatcherMock.Setup(x => x.PublishAsync(It.IsAny<UnitItemsRefreshed>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
             dispatcherMock.Setup(x => x.PublishAsync(It.IsAny<PortfolioForecastsUpdated>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
             var appSettingServiceMock = new Mock<IAppSettingService>();
             appSettingServiceMock.Setup(x => x.GetFeatureRefreshSettings()).Returns(new RefreshSettings { Interval = 10, RefreshAfter = 10, StartDelay = 0 });

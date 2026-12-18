@@ -467,7 +467,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
                 FeatureBlocked blocked => $"{Feature(blocked.FeatureId)} blocked in {Portfolio(blocked.PortfolioId)}: {blocked.Reason}",
                 FeatureUnblocked unblocked => $"{Feature(unblocked.FeatureId)} unblocked in {Portfolio(unblocked.PortfolioId)}",
                 TeamDataRefreshed refreshed => $"Team {Team(refreshed.TeamId)} refreshed",
-                PortfolioFeaturesRefreshed refreshed => $"Portfolio refreshed: {refreshed}",
+                UnitItemsRefreshed refreshed => $"Portfolio refreshed: {refreshed}",
                 _ => $"{published.GetType().Name}: {published}",
             };
         }
@@ -558,7 +558,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             RecordEveryAnnouncementOf<FeatureBlocked>(services);
             RecordEveryAnnouncementOf<FeatureUnblocked>(services);
             RecordEveryAnnouncementOf<TeamDataRefreshed>(services);
-            RecordEveryAnnouncementOf<PortfolioFeaturesRefreshed>(services);
+            RecordEveryAnnouncementOf<UnitItemsRefreshed>(services);
         }
 
         /// <summary>

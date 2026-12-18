@@ -147,7 +147,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
                     services.AddScoped(_ => leafUnitRefreshMock.Object);
 
                     services.AddScoped<IDomainEventHandler<PortfolioForecastsUpdated>>(_ => new CapturingDomainEventHandler<PortfolioForecastsUpdated>(signalsForThisTest));
-                    services.AddScoped<IDomainEventHandler<PortfolioFeaturesRefreshed>>(_ => new CapturingDomainEventHandler<PortfolioFeaturesRefreshed>(signalsForThisTest));
+                    services.AddScoped<IDomainEventHandler<UnitItemsRefreshed>>(_ => new CapturingDomainEventHandler<UnitItemsRefreshed>(signalsForThisTest));
                 });
             });
 
@@ -645,7 +645,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
 
         private void ThenTheRefreshedFeaturesWereAnnouncedFor(int portfolioId)
             => Assert.That(
-                raisedSignals.Of<PortfolioFeaturesRefreshed>().ConvertAll(raised => raised.PortfolioId),
+                raisedSignals.Of<UnitItemsRefreshed>().ConvertAll(raised => raised.UnitId),
                 Has.Member(portfolioId),
                 "Moving the forecast out of the portfolio refresh must not have taken this announcement with it.");
 

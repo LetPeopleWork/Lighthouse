@@ -98,7 +98,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             subject.TheWalkHasAlreadyWorkedOut(OwnerId, OwnerType.Portfolio, FirstFinished);
 
-            await subject.HandleAsync(new PortfolioFeaturesRefreshed(OwnerId), CancellationToken.None);
+            await subject.HandleAsync(new UnitItemsRefreshed(OwnerId), CancellationToken.None);
 
             Assert.That(subject.NoPassCanWrite(OwnerId, OwnerType.Portfolio, FirstFinished), Is.False);
         }

@@ -62,7 +62,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Of("FlowMetrics", HandlerCategory, "Application.Policies.DemoBlockedHistoryBackfillHandler"),
             Of("FlowMetrics", HandlerCategory, "Application.Policies.DemoPercentilesBackfillHandler"),
             Of("FlowMetrics", HandlerCategory, "Application.Policies.PercentilesOverTimeRecordingHandler"),
-            Of("FlowMetrics", HandlerCategory, "Application.Policies.PortfolioFeaturesRefreshedMetricsInvalidationHandler"),
+            Of("FlowMetrics", HandlerCategory, "Application.Policies.UnitItemsRefreshedMetricsInvalidationHandler"),
             Of("FlowMetrics", HandlerCategory, "Application.Policies.ProcessBehaviorRecordingHandler"),
             Of("FlowMetrics", HandlerCategory, "Application.Policies.TeamDataRefreshedTeamMetricsUpdateHandler"),
             Of("FlowMetrics", HandlerCategory, "Application.Policies.UnitDeletedSnapshotCleanupHandler"),

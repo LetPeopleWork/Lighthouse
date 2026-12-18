@@ -19,7 +19,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             ],
             ["WorkItems"] =
             [
-                "FeatureBlocked", "FeatureUnblocked", "ItemLeftUpperUnit", "PortfolioFeaturesRefreshed", "TeamDataRefreshed",
+                "FeatureBlocked", "FeatureUnblocked", "ItemLeftUpperUnit", "UnitItemsRefreshed", "TeamDataRefreshed",
                 "WorkItemBlocked", "WorkItemUnblocked",
             ],
         };

@@ -384,7 +384,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         }
 
         [Test]
-        public async Task PortfolioFeaturesRefreshed_ReadyBaseline_RecordsTodaysThroughputLimits()
+        public async Task UnitItemsRefreshed_ReadyBaseline_RecordsTodaysThroughputLimits()
         {
             var portfolio = CreatePortfolio(7);
             unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
@@ -393,7 +393,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             using var context = CreateContext();
             var subject = CreateSubject(context);
 
-            await subject.HandleAsync(new PortfolioFeaturesRefreshed(portfolio.Id), CancellationToken.None);
+            await subject.HandleAsync(new UnitItemsRefreshed(portfolio.Id), CancellationToken.None);
 
             var snapshot = await FindSnapshot(context, portfolio.Id, OwnerType.Portfolio, ProcessBehaviorMetricType.Throughput, Today);
             using (Assert.EnterMultipleScope())
@@ -432,7 +432,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         [TestCase(BaselineStatus.BaselineMissing)]
         [TestCase(BaselineStatus.BaselineInvalid)]
         [TestCase(BaselineStatus.InsufficientData)]
-        public async Task PortfolioFeaturesRefreshed_BaselineNotReady_WritesNoRow(BaselineStatus status)
+        public async Task UnitItemsRefreshed_BaselineNotReady_WritesNoRow(BaselineStatus status)
         {
             var portfolio = CreatePortfolio(7);
             unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
@@ -441,7 +441,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             using var context = CreateContext();
             var subject = CreateSubject(context);
 
-            await subject.HandleAsync(new PortfolioFeaturesRefreshed(portfolio.Id), CancellationToken.None);
+            await subject.HandleAsync(new UnitItemsRefreshed(portfolio.Id), CancellationToken.None);
 
             var rows = await context.ProcessBehaviorSnapshots.CountAsync();
             Assert.That(rows, Is.Zero, $"a {status} chart carries zeroed limits — recording them would fabricate a process");
@@ -500,7 +500,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         }
 
         [Test]
-        public async Task PortfolioFeaturesRefreshed_ReadyChartWithFullyCollapsedBand_WritesNoRow()
+        public async Task UnitItemsRefreshed_ReadyChartWithFullyCollapsedBand_WritesNoRow()
         {
             var portfolio = CreatePortfolio(7);
             unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
@@ -509,7 +509,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             using var context = CreateContext();
             var subject = CreateSubject(context);
 
-            await subject.HandleAsync(new PortfolioFeaturesRefreshed(portfolio.Id), CancellationToken.None);
+            await subject.HandleAsync(new UnitItemsRefreshed(portfolio.Id), CancellationToken.None);
 
             var rows = await context.ProcessBehaviorSnapshots.CountAsync();
             Assert.That(rows, Is.Zero, "the gate lives in the shared per-metric-type recording step, so both owner types inherit it");
@@ -666,7 +666,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         }
 
         [Test]
-        public async Task PortfolioFeaturesRefreshed_RepositoryThrows_DoesNotRethrow_AndLogsProcessBehaviorFamily()
+        public async Task UnitItemsRefreshed_RepositoryThrows_DoesNotRethrow_AndLogsProcessBehaviorFamily()
         {
             var portfolio = CreatePortfolio(7);
             unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
@@ -681,7 +681,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var subject = CreateSubject(context, throwingRepo.Object);
 
             await Assert.DoesNotThrowAsync(
-                async () => await subject.HandleAsync(new PortfolioFeaturesRefreshed(portfolio.Id), CancellationToken.None));
+                async () => await subject.HandleAsync(new UnitItemsRefreshed(portfolio.Id), CancellationToken.None));
 
             VerifyRecordingFailureLoggedWithProcessBehaviorFamily(
                 "a repository failure is reported under the ProcessBehavior family too");
@@ -755,9 +755,9 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
                 "cache cleanup runs in a finally — both the success and the failure path must leave the warmed cache invalidated");
         }
 
-        [TestCase(true, TestName = "PortfolioFeaturesRefreshed_ChartReadThrows_StillInvalidatesPortfolioMetricsCache")]
-        [TestCase(false, TestName = "PortfolioFeaturesRefreshed_AfterRecording_InvalidatesPortfolioMetricsCache")]
-        public async Task PortfolioFeaturesRefreshed_InvalidatesPortfolioMetricsCache(bool chartReadThrows)
+        [TestCase(true, TestName = "UnitItemsRefreshed_ChartReadThrows_StillInvalidatesPortfolioMetricsCache")]
+        [TestCase(false, TestName = "UnitItemsRefreshed_AfterRecording_InvalidatesPortfolioMetricsCache")]
+        public async Task UnitItemsRefreshed_InvalidatesPortfolioMetricsCache(bool chartReadThrows)
         {
             var portfolio = CreatePortfolio(7);
             unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
@@ -777,7 +777,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             using var context = CreateContext();
             var subject = CreateSubject(context);
 
-            await subject.HandleAsync(new PortfolioFeaturesRefreshed(portfolio.Id), CancellationToken.None);
+            await subject.HandleAsync(new UnitItemsRefreshed(portfolio.Id), CancellationToken.None);
 
             portfolioMetricsServiceMock.Verify(
                 x => x.InvalidatePortfolioMetrics(portfolio),
@@ -803,14 +803,14 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         }
 
         [Test]
-        public async Task PortfolioFeaturesRefreshed_NullPortfolio_ReturnsWithoutRecording()
+        public async Task UnitItemsRefreshed_NullPortfolio_ReturnsWithoutRecording()
         {
             unitReaderMock.Setup(x => x.FindUpperUnit(999)).Returns((Portfolio?)null);
 
             using var context = CreateContext();
             var subject = CreateSubject(context);
 
-            await subject.HandleAsync(new PortfolioFeaturesRefreshed(999), CancellationToken.None);
+            await subject.HandleAsync(new UnitItemsRefreshed(999), CancellationToken.None);
 
             var rows = await context.ProcessBehaviorSnapshots.CountAsync();
             using (Assert.EnterMultipleScope())
@@ -853,7 +853,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         }
 
         [Test]
-        public async Task PortfolioFeaturesRefreshed_ReadsTheSameAsOfTodayWindowTheWidgetUses()
+        public async Task UnitItemsRefreshed_ReadsTheSameAsOfTodayWindowTheWidgetUses()
         {
             var portfolio = CreatePortfolio(4);
             unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
@@ -862,7 +862,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             using var context = CreateContext();
             var subject = CreateSubject(context);
 
-            await subject.HandleAsync(new PortfolioFeaturesRefreshed(portfolio.Id), CancellationToken.None);
+            await subject.HandleAsync(new UnitItemsRefreshed(portfolio.Id), CancellationToken.None);
 
             portfolioMetricsServiceMock.Verify(
                 x => x.GetThroughputProcessBehaviourChart(
@@ -975,7 +975,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         }
 
         [Test]
-        public async Task PortfolioFeaturesRefreshed_ReadyBaselines_RecordsOneDistinguishableRowPerPortfolioFamily()
+        public async Task UnitItemsRefreshed_ReadyBaselines_RecordsOneDistinguishableRowPerPortfolioFamily()
         {
             var portfolio = CreatePortfolio(7);
             unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
@@ -984,7 +984,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             using var context = CreateContext();
             var subject = CreateSubject(context);
 
-            await subject.HandleAsync(new PortfolioFeaturesRefreshed(portfolio.Id), CancellationToken.None);
+            await subject.HandleAsync(new UnitItemsRefreshed(portfolio.Id), CancellationToken.None);
 
             var rows = await RowsFor(context, portfolio.Id, OwnerType.Portfolio);
             using (Assert.EnterMultipleScope())

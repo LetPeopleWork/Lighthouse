@@ -20,7 +20,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
     /// </summary>
     public sealed class ReconstructionMemo :
         IDomainEventHandler<TeamDataRefreshed>,
-        IDomainEventHandler<PortfolioFeaturesRefreshed>
+        IDomainEventHandler<UnitItemsRefreshed>
     {
         /// <summary>
         /// How much is kept. Past either bound what is held is dropped rather than grown, because an
@@ -77,9 +77,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             return Task.CompletedTask;
         }
 
-        public Task HandleAsync(PortfolioFeaturesRefreshed domainEvent, CancellationToken cancellationToken)
+        public Task HandleAsync(UnitItemsRefreshed domainEvent, CancellationToken cancellationToken)
         {
-            Forget(domainEvent.PortfolioId, OwnerType.Portfolio);
+            Forget(domainEvent.UnitId, OwnerType.Portfolio);
             return Task.CompletedTask;
         }
 

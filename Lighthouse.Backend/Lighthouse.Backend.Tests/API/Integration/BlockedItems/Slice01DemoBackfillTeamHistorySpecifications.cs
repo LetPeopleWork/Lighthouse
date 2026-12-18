@@ -51,7 +51,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
         // --- When ---
 
         private async Task WhenTheDemoPortfolioRefreshes(SeededPortfolio portfolio)
-            => await DispatchPortfolioFeaturesRefreshed(portfolio.PortfolioId);
+            => await DispatchUnitItemsRefreshed(portfolio.PortfolioId);
 
         // --- Then ---
 

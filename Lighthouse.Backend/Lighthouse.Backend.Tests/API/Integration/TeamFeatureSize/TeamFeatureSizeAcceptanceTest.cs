@@ -287,7 +287,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.TeamFeatureSize
         {
             using var scope = Factory.Services.CreateScope();
             scope.ServiceProvider.GetRequiredService<IDomainEventDispatcher>()
-                .PublishAsync(new PortfolioFeaturesRefreshed(portfolioId))
+                .PublishAsync(new UnitItemsRefreshed(portfolioId))
                 .GetAwaiter().GetResult();
         }
 

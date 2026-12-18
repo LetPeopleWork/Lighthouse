@@ -17,7 +17,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
         ILighthouseClock clock,
         ILogger<WithinSleRecordingHandler> logger)
         : IDomainEventHandler<TeamDataRefreshed>,
-          IDomainEventHandler<PortfolioFeaturesRefreshed>
+          IDomainEventHandler<UnitItemsRefreshed>
     {
         // Operator alerting groups recording failures by metric family; this record is a family of its own.
         private const string MetricFamily = "WithinSle";
@@ -37,9 +37,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
                 () => teamMetricsService.InvalidateTeamMetrics(team));
         }
 
-        public async Task HandleAsync(PortfolioFeaturesRefreshed domainEvent, CancellationToken cancellationToken)
+        public async Task HandleAsync(UnitItemsRefreshed domainEvent, CancellationToken cancellationToken)
         {
-            var upperUnit = unitReader.FindUpperUnit(domainEvent.PortfolioId);
+            var upperUnit = unitReader.FindUpperUnit(domainEvent.UnitId);
             if (upperUnit == null)
             {
                 return;

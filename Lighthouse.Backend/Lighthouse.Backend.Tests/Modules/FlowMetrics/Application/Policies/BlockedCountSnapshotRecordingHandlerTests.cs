@@ -309,10 +309,10 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         }
 
         // -----------------------------------------------------------------
-        // PortfolioFeaturesRefreshed -> portfolio snapshot
+        // UnitItemsRefreshed -> portfolio snapshot
         // -----------------------------------------------------------------
         [Test]
-        public async Task PortfolioFeaturesRefreshed_RecordsPortfolioSnapshot()
+        public async Task UnitItemsRefreshed_RecordsPortfolioSnapshot()
         {
             // Arrange
             var portfolio = CreatePortfolio(7);
@@ -332,7 +332,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var subject = CreateSubject(context);
 
             // Act
-            await subject.HandleAsync(new PortfolioFeaturesRefreshed(portfolio.Id), CancellationToken.None);
+            await subject.HandleAsync(new UnitItemsRefreshed(portfolio.Id), CancellationToken.None);
 
             // Assert
             var snapshot = await FindSnapshot(context, portfolio.Id, OwnerType.Portfolio, Today);
@@ -361,14 +361,14 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         }
 
         [Test]
-        public async Task PortfolioFeaturesRefreshed_NullPortfolio_ReturnsWithoutRecording()
+        public async Task UnitItemsRefreshed_NullPortfolio_ReturnsWithoutRecording()
         {
             unitReaderMock.Setup(x => x.FindUpperUnit(999)).Returns((Portfolio?)null);
 
             using var context = CreateContext();
             var subject = CreateSubject(context);
 
-            await subject.HandleAsync(new PortfolioFeaturesRefreshed(999), CancellationToken.None);
+            await subject.HandleAsync(new UnitItemsRefreshed(999), CancellationToken.None);
 
             var count = await context.BlockedCountSnapshots.CountAsync();
             Assert.That(count, Is.Zero, "no snapshot should be recorded when portfolio is null");
@@ -448,7 +448,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         }
 
         [Test]
-        public async Task PortfolioFeaturesRefreshed_NoFeatures_RecordsZeroCount()
+        public async Task UnitItemsRefreshed_NoFeatures_RecordsZeroCount()
         {
             var portfolio = CreatePortfolio(7);
             var features = new List<Feature>();
@@ -461,7 +461,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             using var context = CreateContext();
             var subject = CreateSubject(context);
 
-            await subject.HandleAsync(new PortfolioFeaturesRefreshed(portfolio.Id), CancellationToken.None);
+            await subject.HandleAsync(new UnitItemsRefreshed(portfolio.Id), CancellationToken.None);
 
             var snapshot = await FindSnapshot(context, portfolio.Id, OwnerType.Portfolio, Today);
             Assert.That(snapshot, Is.Not.Null, "a zero-count snapshot must be recorded for empty portfolio");
@@ -586,7 +586,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         }
 
         [Test]
-        public async Task PortfolioFeaturesRefreshed_CountsBlockedOverInProgressFeaturesOnly()
+        public async Task UnitItemsRefreshed_CountsBlockedOverInProgressFeaturesOnly()
         {
             var portfolio = CreatePortfolio(7);
             var inProgressBlocked = CreateFeature(100, portfolios: [portfolio]);
@@ -603,7 +603,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             using var context = CreateContext();
             var subject = CreateSubject(context);
 
-            await subject.HandleAsync(new PortfolioFeaturesRefreshed(portfolio.Id), CancellationToken.None);
+            await subject.HandleAsync(new UnitItemsRefreshed(portfolio.Id), CancellationToken.None);
 
             var snapshot = await FindSnapshot(context, portfolio.Id, OwnerType.Portfolio, Today);
             Assert.That(snapshot!.BlockedCount, Is.EqualTo(1),

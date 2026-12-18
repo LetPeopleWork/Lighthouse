@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
     /// </summary>
     public class DemoBlockedHistoryBackfillHandler
         : IDomainEventHandler<TeamDataRefreshed>,
-          IDomainEventHandler<PortfolioFeaturesRefreshed>
+          IDomainEventHandler<UnitItemsRefreshed>
     {
         private const int HistoryWindowDays = 14;
 
@@ -79,9 +79,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             await BackfillAsync(UnitId.Of(team), OwnerType.Team, blockedItems);
         }
 
-        public async Task HandleAsync(PortfolioFeaturesRefreshed domainEvent, CancellationToken cancellationToken)
+        public async Task HandleAsync(UnitItemsRefreshed domainEvent, CancellationToken cancellationToken)
         {
-            var upperUnit = unitReader.FindUpperUnit(domainEvent.PortfolioId);
+            var upperUnit = unitReader.FindUpperUnit(domainEvent.UnitId);
             if (upperUnit == null || !IsDemoOwner(upperUnit))
             {
                 return;

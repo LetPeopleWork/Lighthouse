@@ -87,7 +87,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 }
                 else
                 {
-                    await memo.HandleAsync(new PortfolioFeaturesRefreshed(ownerId), CancellationToken.None);
+                    await memo.HandleAsync(new UnitItemsRefreshed(ownerId), CancellationToken.None);
                 }
             }
         }

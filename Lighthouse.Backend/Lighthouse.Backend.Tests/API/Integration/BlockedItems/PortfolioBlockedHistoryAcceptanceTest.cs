@@ -441,10 +441,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
             await upperUnitRefresh.UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
         }
 
-        protected async Task DispatchPortfolioFeaturesRefreshed(int portfolioId)
+        protected async Task DispatchUnitItemsRefreshed(int portfolioId)
         {
             var dispatcher = Factory.Services.GetRequiredService<IDomainEventDispatcher>();
-            await dispatcher.PublishAsync(new PortfolioFeaturesRefreshed(portfolioId));
+            await dispatcher.PublishAsync(new UnitItemsRefreshed(portfolioId));
         }
 
         protected static Feature ConnectorFeature(string referenceId, string state, StateCategories stateCategory = StateCategories.Doing, DateTime? startedDate = null)

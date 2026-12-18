@@ -343,9 +343,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.WithinSle
                     return;
                 }
 
-                foreach (var handler in scope.ServiceProvider.GetServices<IDomainEventHandler<PortfolioFeaturesRefreshed>>())
+                foreach (var handler in scope.ServiceProvider.GetServices<IDomainEventHandler<UnitItemsRefreshed>>())
                 {
-                    handler.HandleAsync(new PortfolioFeaturesRefreshed(ownerId), CancellationToken.None).GetAwaiter().GetResult();
+                    handler.HandleAsync(new UnitItemsRefreshed(ownerId), CancellationToken.None).GetAwaiter().GetResult();
                 }
             }
 
@@ -649,7 +649,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WithinSle
                 services.AddScoped<IWithinSleSnapshotWriter, WithinSleSnapshotWriter>();
                 services.AddScoped<IWithinSleOverTimeSeriesQuery, WithinSleOverTimeSeriesQuery>();
                 services.AddScoped<IDomainEventHandler<TeamDataRefreshed>, WithinSleRecordingHandler>();
-                services.AddScoped<IDomainEventHandler<PortfolioFeaturesRefreshed>, WithinSleRecordingHandler>();
+                services.AddScoped<IDomainEventHandler<UnitItemsRefreshed>, WithinSleRecordingHandler>();
             }
 
             private static IAppSettingService RefreshSettingsOfTeamsAndPortfolios()

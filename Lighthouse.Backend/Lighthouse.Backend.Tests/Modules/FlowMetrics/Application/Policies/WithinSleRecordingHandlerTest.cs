@@ -59,7 +59,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var portfolio = new Portfolio { Id = 9, Name = "Portfolio" };
             units.Setup(reader => reader.FindUpperUnit(9)).Returns(portfolio);
 
-            await HandlingIsQuiet(() => CreateSubject().HandleAsync(new PortfolioFeaturesRefreshed(9), CancellationToken.None));
+            await HandlingIsQuiet(() => CreateSubject().HandleAsync(new UnitItemsRefreshed(9), CancellationToken.None));
 
             using (Assert.EnterMultipleScope())
             {

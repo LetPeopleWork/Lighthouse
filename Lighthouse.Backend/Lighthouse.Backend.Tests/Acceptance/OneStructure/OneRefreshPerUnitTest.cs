@@ -370,7 +370,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
                 services.AddSingleton<IDomainEventDispatcher, DomainEventDispatcher>();
                 services.AddSingleton<IDomainEventHandler<TeamDataRefreshed>>(seen);
-                services.AddSingleton<IDomainEventHandler<PortfolioFeaturesRefreshed>>(seen);
+                services.AddSingleton<IDomainEventHandler<UnitItemsRefreshed>>(seen);
                 services.AddSingleton<IDomainEventHandler<PortfolioForecastsUpdated>>(seen);
 
                 services.AddSingleton<IUpdateQueueService>(queue);
