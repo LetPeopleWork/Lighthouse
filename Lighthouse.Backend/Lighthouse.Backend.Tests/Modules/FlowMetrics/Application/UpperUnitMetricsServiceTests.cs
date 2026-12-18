@@ -1167,6 +1167,49 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             Assert.That(result.BaselineConfigured, Is.True);
         }
 
+        [Test]
+        public void GetFeatureSizeProcessBehaviourChart_SizedItemsOnly_InClosedOrderThenById_BaselineAndDisplay()
+        {
+            var baselineStart = TestToday.FrozenNow.UtcDateTime.AddDays(-60).Date;
+            portfolio.ProcessBehaviourChartBaselineStartDate = baselineStart;
+            portfolio.ProcessBehaviourChartBaselineEndDate = TestToday.FrozenNow.UtcDateTime.AddDays(-16).Date;
+            var displayEnd = TestToday.FrozenNow.UtcDateTime.Date;
+            var displayStart = displayEnd.AddDays(-7);
+            var team = new Team();
+
+            void ClosedOn(int id, DateTime closed, int size)
+            {
+                var item = new Feature { Id = id, Name = $"Item {id}", ReferenceId = $"S{id}", StartedDate = closed.AddDays(-2), ClosedDate = closed, StateCategory = StateCategories.Done };
+                if (size > 0)
+                {
+                    item.AddOrUpdateWorkForTeam(team, 1, size);
+                }
+
+                item.UpperUnits.Add(portfolio);
+                features.Add(item);
+            }
+
+            // Added in the reverse of the order they closed in, so only the sort puts them right.
+            ClosedOn(13, baselineStart.AddDays(10), 9);
+            ClosedOn(12, baselineStart.AddDays(10), 3);
+            ClosedOn(14, baselineStart.AddDays(6), 0);
+            ClosedOn(11, baselineStart.AddDays(5), 8);
+            ClosedOn(10, baselineStart.AddDays(2), 2);
+            ClosedOn(71, displayEnd.AddDays(-3), 7);
+            ClosedOn(70, displayEnd.AddDays(-3), 5);
+            ClosedOn(72, displayEnd.AddDays(-5), 4);
+            ClosedOn(73, displayEnd.AddDays(-4), 0);
+
+            var result = subject.GetFeatureSizeProcessBehaviourChart(portfolio, displayStart, displayEnd);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result.DataPoints.Select(point => point.YValue), Is.EqualTo((int[])[4, 5, 7]));
+                Assert.That(result.Average, Is.EqualTo(6));
+                Assert.That(result.UpperNaturalProcessLimit, Is.EqualTo(21));
+            }
+        }
+
         #region GetFeatureSizeEstimationData
 
         [Test]

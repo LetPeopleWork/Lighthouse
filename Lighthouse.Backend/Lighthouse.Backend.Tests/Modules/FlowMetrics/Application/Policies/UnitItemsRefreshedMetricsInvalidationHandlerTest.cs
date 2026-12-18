@@ -58,6 +58,22 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         }
 
         [Test]
+        public async Task HandleAsync_ItemsWithoutAParent_AreNotLookedUpAsParents()
+        {
+            var program = new Portfolio { Id = 30, Name = "Payments" };
+            unitReaderMock.Setup(x => x.FindUpperUnit(program.Id)).Returns(program);
+            itemsMock.Setup(x => x.FeaturesOfUpperUnitWithoutTheirUpperUnits(program.Id)).Returns(
+            [
+                new Feature { ReferenceId = "P-1", ParentReferenceId = string.Empty },
+                new Feature { ReferenceId = "P-2", ParentReferenceId = "I-1" },
+            ]);
+
+            await CreateSubject().HandleAsync(new UnitItemsRefreshed(program.Id), CancellationToken.None);
+
+            itemsMock.Verify(x => x.ParentsOf(It.Is<IReadOnlyCollection<string>>(references => references.Count == 1 && references.Contains("I-1"))), Times.Once);
+        }
+
+        [Test]
         public async Task HandleAsync_PortfolioNoLongerExists_DoesNotInvalidate()
         {
             unitReaderMock.Setup(x => x.FindUpperUnit(It.IsAny<int>())).Returns((Portfolio?)null);

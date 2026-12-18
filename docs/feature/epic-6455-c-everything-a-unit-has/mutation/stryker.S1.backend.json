@@ -1,0 +1,44 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/PortfolioMetricsController.cs",
+      "**/Models/BlockedCountSnapshot.cs",
+      "**/Models/PercentilesOverTimeSnapshot.cs",
+      "**/Models/ProcessBehaviorSnapshot.cs",
+      "**/Models/StoredUnitKind.cs",
+      "**/Models/WithinSleSnapshot.cs",
+      "**/Modules/FlowMetrics/Adapters/Background/OverTimeHistoryFiller.cs",
+      "**/Modules/FlowMetrics/Application/ItemSizes.cs",
+      "**/Modules/FlowMetrics/Application/OverTimeFillTarget.cs",
+      "**/Modules/FlowMetrics/Application/PercentileSnapshotWriter.cs",
+      "**/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriter.cs",
+      "**/Modules/FlowMetrics/Application/WithinSleSnapshotWriter.cs",
+      "**/Modules/FlowMetrics/Application/UpperUnitMetricsService.cs",
+      "**/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs",
+      "**/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandler.cs",
+      "**/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandler.cs",
+      "**/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs",
+      "**/Modules/FlowMetrics/Application/Policies/UnitItemsRefreshedMetricsInvalidationHandler.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.UpperUnitMetricsServiceTests|FullyQualifiedName~.ClosedInRangeCharacterisationTest|FullyQualifiedName~.InstanceDayItemBucketingTest|FullyQualifiedName~.NamedCycleTimeAnswerTest|FullyQualifiedName~.WorkItemAgeAsOfDateTest|FullyQualifiedName~.MetricsAsOfGroupNameTest|FullyQualifiedName~.ItemSizesTest|FullyQualifiedName~.OverTimeFillTargetTest|FullyQualifiedName~.OverTimeHistoryFillerTest|FullyQualifiedName~.PercentileSnapshotWriterTest|FullyQualifiedName~.ProcessBehaviorSnapshotWriterTest|FullyQualifiedName~.BlockedCountSnapshotRecordingHandlerTests|FullyQualifiedName~.PercentilesOverTimeRecordingHandlerTests|FullyQualifiedName~.ProcessBehaviorRecordingHandlerTests|FullyQualifiedName~.WithinSleRecordingHandlerTest|FullyQualifiedName~.UnitItemsRefreshedMetricsInvalidationHandlerTest|FullyQualifiedName~.StoredUnitKindTest|FullyQualifiedName~.PortfolioMetricsControllerTests|FullyQualifiedName~.UpperUnitMetricsOnAnyLevelTest|FullyQualifiedName~.UnitSizeOnAnyLevelTest|FullyQualifiedName~.WithinSleDailyRecordAtTheServicePortTest|FullyQualifiedName~.WithinSleFillInAtTheServicePortTest|FullyQualifiedName~.TwoCopiesFillingTheSameDayAtThePortTest|FullyQualifiedName~.TeamMetricsFollowTheTeamRefreshTest|FullyQualifiedName~.RowsSayTheLevelOfTheirUnitTest|FullyQualifiedName~.OwnersThroughTheUnitTest|FullyQualifiedName~.WithinSleAnswersCarryTheMinimumTest|FullyQualifiedName~.BlockedHistoryQueryTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
