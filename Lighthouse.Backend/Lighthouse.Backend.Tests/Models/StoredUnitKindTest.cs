@@ -46,6 +46,7 @@ namespace Lighthouse.Backend.Tests.Models
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(StoredUnitKind.OwnerTypeOf(UnitId.ForTeam(4)), Is.EqualTo(OwnerType.Team));
+                Assert.That(StoredUnitKind.ReportOwnerKindOf(UnitId.ForTeam(4)), Is.EqualTo(ReportOwnerKind.Team));
                 Assert.That(StoredUnitKind.ReportOwnerKindOf(UnitId.ForPortfolio(4)), Is.EqualTo(ReportOwnerKind.Portfolio));
                 Assert.That(StoredUnitKind.PermissionScopeTypeOf(UnitId.ForPortfolio(4)), Is.EqualTo(PermissionScopeType.Portfolio));
             }

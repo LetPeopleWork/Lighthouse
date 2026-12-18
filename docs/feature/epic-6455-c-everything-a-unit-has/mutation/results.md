@@ -83,3 +83,57 @@ Gate (80 %) met. `git status` after the runs shows only the edits of this commit
 - useLevelItemWords 13 (`>` to `>=` on ordinals; two levels never share one, equivalent), 24 (`?? []` fallback; `find` on either value finds nothing, equivalent), 28 (fallback object literal for an unmapped level, not rendered differently).
 - useLevelItemWords 27 (`level === TEAM_LEVEL` to `false`): a test added in this pass (`name the Teams' items as Work Items, not Features, before the levels are read`) fails under this mutation when I applied it by hand, but Stryker still reports the mutant as survived in both the incremental and the `--force` run, and the test is not named in its list. Cause not found; not claimed as killed.
 - widgetInfoMetadata 31: empty string for a help sentence no test reads in this wording (unchanged line, as before).
+
+## S2 — Access (Models/Authorization, Models/Auth, Modules/Access, ApiKeyController, the new Swagger filter)
+
+Run 2026-12-18 against the lane @ `ff3e7a503`. Config: `stryker.S2-access.backend.json`. Filter: 29 unit and in-process port
+test classes by name, `perTest`, concurrency 3. `CreateRightsAcceptanceTest` is listed under `allowed-slow-classes`: despite its name
+it builds the service over an in-memory database and starts no host. Wall clock 11 m 36 s. 585 mutants tested out of 26680 created.
+
+| view | score | killed | survived | no coverage |
+| --- | --- | --- | --- | --- |
+| First run, raw, 27 whole files | **84.50 %** | 529 | 56 | 41 |
+| First run, S2-changed lines only (new files whole) | 77.8 % | 98 | 25 | 3 |
+
+The raw number passes the gate. The S2-changed-lines number does not, so this pass added tests for each survivor that is a real gap (below).
+The kill-round Stryker run that confirms them is **not measured** yet: the three test classes pass (`dotnet test` over them, 21 passed,
+build clean), but no mutant run has been made with them.
+
+Whole-file survivors outside the S2 lines (mostly `RbacAdministrationService.cs`, 1418 lines, whose untouched paths are pinned by host suites the
+filter leaves out, and `ApiKeyController.cs` 51/74/137/138) are not S2's and are not triaged here.
+
+### Tests added for S2-line survivors (kill round not yet measured)
+- `UnitMembersAndGroupRulesTest` (new, in-memory service, no host):
+  - a member reads Admin when any row on the unit is an admin row, Viewer otherwise, and no role from the other kind's old admin role
+    (RbacAdministrationService 629 `&&`→`||`, 633 `true` and `Any`→`All`);
+  - members listed by display name then email (635, two ordering mutants);
+  - the access summary lists administered units by level then number (456, two ordering mutants);
+  - removing a group rule removes its twin and leaves every rule that differs in group, role, level or number (977, four logical mutants);
+  - the rules of one group are listed by scope kind (748), and on a unit the admin rule before the viewer rule (775).
+- `ReplacedScopeValuesAreDeprecatedFilterTest` (new, builds the document from the service collection, no host): the deprecation text on the
+  `PermissionScopeType` and `UserRole` schemas (the filter's two strings and its block removal, lines 16, 18, 24).
+- `StoredUnitKindTest`: a Team is stored as the Team report owner kind (StoredUnitKind 26, `true` mutant).
+
+`RbacAdministrationServiceTest`, `OpenApiExactDocumentTest`, `PermissionScopeTest` and `StoredRoleTest` are approved S2 oracle files and were not edited;
+the tests went into new classes instead.
+
+### Accepted survivors (S2 lines)
+- `ArgumentNullException.ThrowIfNull` statement removals: ApiKeyPermission 34, RbacGroupMapping 36, RbacGroupMappingSummary 22, UserPermission 34,
+  AskedScope 16, ApiKeyService 29. Every caller passes a non-null value under nullable annotations; without the guard a null still throws
+  (a `NullReferenceException` on the next line). Defensive guard, not behaviour.
+- RoleInScope 42 and 49 (`??` operands swapped): organisation, all-units and own-unit readings are mutually exclusive for any rule, so the order
+  of the fallbacks cannot change the answer. Equivalent.
+- EffectiveAccess 98 (`ownerGives > 0` to `>= 0`): with 0 the key row's own role must also give 0 on a unit, so it grants nothing either way.
+  Equivalent.
+- EffectiveAccess 175 (`>` to `>=`): equal priority on a unit means the same role, or two roles that both give nothing there; the private
+  answer differs only between roles that read and write nothing. Equivalent.
+- PermissionScope 52 (exception text of a scope that is never written) and 54 (`ToString` of the unreadable scope, read by no answer): message text,
+  no coverage.
+
+### Not mutated (Access)
+- `AuthorizationController.cs` (575 lines, one S2 line: `request.Level` passed to the group-rule creation); pinned by `AuthorizationControllerTest`
+  and the group-rule rows of `SystemAdminAndGroupRulePoliciesTest`.
+- `Data/LighthouseAppContext.cs` (1221 lines, the report owner's unit key and index): a Reports change; pinned by the migration and model checks, left to the
+  Reports run.
+- `IApiKeyService`, `IRbacAdministrationService`, `IScopedRow`: interfaces, no mutants. `ApiDocumentConfiguration.cs`: one registration line, pinned by
+  `ReplacedScopeValuesAreDeprecatedFilterTest` (the descriptions are absent without it).

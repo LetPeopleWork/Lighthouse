@@ -1,0 +1,54 @@
+{
+  "allowed-slow-classes": [
+    "CreateRightsAcceptanceTest"
+  ],
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/ApiKeyController.cs",
+      "**/API/Swagger/ReplacedScopeValuesAreDeprecatedFilter.cs",
+      "**/Models/Auth/ApiKeyInfo.cs",
+      "**/Models/Auth/ApiKeyScopeDto.cs",
+      "**/Models/Auth/ApiKeyScopeInfo.cs",
+      "**/Models/Authorization/AdminUnit.cs",
+      "**/Models/Authorization/ApiKeyPermission.cs",
+      "**/Models/Authorization/AppliesTo.cs",
+      "**/Models/Authorization/PermissionRule.cs",
+      "**/Models/Authorization/PermissionScope.cs",
+      "**/Models/Authorization/RbacGroupMapping.cs",
+      "**/Models/Authorization/RbacGroupMappingRequest.cs",
+      "**/Models/Authorization/RbacGroupMappingSummary.cs",
+      "**/Models/Authorization/StoredRole.cs",
+      "**/Models/Authorization/SystemWideRule.cs",
+      "**/Models/Authorization/UserAuthorizationSummary.cs",
+      "**/Models/Authorization/UserPermission.cs",
+      "**/Models/StoredUnitKind.cs",
+      "**/Modules/Access/Application/ApiKeyService.cs",
+      "**/Modules/Access/Application/RbacAdministrationService.cs",
+      "**/Modules/Access/Domain/ApiKeyWithPermissions.cs",
+      "**/Modules/Access/Domain/AskedScope.cs",
+      "**/Modules/Access/Domain/EffectiveAccess.cs",
+      "**/Modules/Access/Domain/RoleInScope.cs",
+      "**/Modules/Access/Domain/UserWithPermissions.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.RbacAdministrationServiceTest|FullyQualifiedName~.ApiKeyServiceTest|FullyQualifiedName~.ApiKeyServiceCreatesAllOrNothingTest|FullyQualifiedName~.CreateRightsAcceptanceTest|FullyQualifiedName~.EmergencyAdminsCloseBootstrapTest|FullyQualifiedName~.PermissionRuleTest|FullyQualifiedName~.PermissionScopeTest|FullyQualifiedName~.StoredRoleTest|FullyQualifiedName~.SystemWideRuleTest|FullyQualifiedName~.EffectiveAccessTest|FullyQualifiedName~.EffectiveAccessAdministersTest|FullyQualifiedName~.RoleInScopeTest|FullyQualifiedName~.UserWithPermissionsTest|FullyQualifiedName~.GroupRuleUniquenessPolicyTest|FullyQualifiedName~.ApiKeyControllerTest|FullyQualifiedName~.AuthorizationControllerTest|FullyQualifiedName~.OpenApiExactDocumentTest|FullyQualifiedName~.StoredUnitKindTest|FullyQualifiedName~.AdminOnAllAtThePortTest|FullyQualifiedName~.AdminOnAllSystemOnlyRefusalsTest|FullyQualifiedName~.UnitSystemWideRulesAtThePortTest|FullyQualifiedName~.EveryoneSignedInAtThePortTest|FullyQualifiedName~.ViewerOnAllAtThePortTest|FullyQualifiedName~.LimitedKeyUnderRuleAtThePortTest|FullyQualifiedName~.PermissionRowsHaveOneHomeTest|FullyQualifiedName~.RoleInScopeHasOneHomeTest|FullyQualifiedName~.RolesAndReportsOnAnyLevelTest|FullyQualifiedName~.SystemAdminAndGroupRulePoliciesTest|FullyQualifiedName~.RowsSayTheLevelOfTheirUnitTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 3,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
