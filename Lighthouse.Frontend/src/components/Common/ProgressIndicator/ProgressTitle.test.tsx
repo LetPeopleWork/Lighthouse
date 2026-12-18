@@ -62,20 +62,16 @@ describe("ProgressTitle", () => {
 		const onShowDetails = vi.fn().mockResolvedValue(undefined);
 		const onRowClick = vi.fn();
 
+		// A click that is not stopped bubbles past the rendered tree to the page, where the row would see it.
+		document.body.addEventListener("click", onRowClick);
 		render(
 			<MemoryRouter>
-				<div
-					role="presentation"
-					onClick={onRowClick}
-					onKeyDown={onRowClick}
-				>
-					<ProgressTitle
-						title="Contoso"
-						link="/units/7"
-						isUsingDefaultFeatureSize={false}
-						onShowDetails={onShowDetails}
-					/>
-				</div>
+				<ProgressTitle
+					title="Contoso"
+					link="/units/7"
+					isUsingDefaultFeatureSize={false}
+					onShowDetails={onShowDetails}
+				/>
 			</MemoryRouter>,
 		);
 
@@ -89,5 +85,6 @@ describe("ProgressTitle", () => {
 
 		expect(onShowDetails).toHaveBeenCalledTimes(1);
 		expect(onRowClick).not.toHaveBeenCalled();
+		document.body.removeEventListener("click", onRowClick);
 	});
 });
