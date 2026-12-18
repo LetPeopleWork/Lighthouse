@@ -242,6 +242,7 @@ namespace Lighthouse.Backend.Tests.API
                     "team-12-viewers",
                     UserRole.Viewer,
                     PermissionScopeType.Team,
+                    3,
                     12,
                     It.IsAny<CancellationToken>()))
                 .ReturnsAsync(RbacOperationResult.Success());
@@ -254,6 +255,7 @@ namespace Lighthouse.Backend.Tests.API
                     GroupValue = "team-12-viewers",
                     Role = "Viewer",
                     ScopeType = "Team",
+                    Level = 3,
                     ScopeId = 12,
                 },
                 CancellationToken.None);
@@ -483,7 +485,7 @@ namespace Lighthouse.Backend.Tests.API
                 .Setup(s => s.CanManageRbacAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(true);
             rbacAdministrationService
-                .Setup(s => s.CreateGroupMappingAsync(" delivery-leads ", UserRole.Viewer, PermissionScopeType.AllUnits, null, It.IsAny<CancellationToken>()))
+                .Setup(s => s.CreateGroupMappingAsync(" delivery-leads ", UserRole.Viewer, PermissionScopeType.AllUnits, null, null, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(RbacOperationResult.Success());
 
             var subject = CreateSubjectWithUser("auth0|system-admin");

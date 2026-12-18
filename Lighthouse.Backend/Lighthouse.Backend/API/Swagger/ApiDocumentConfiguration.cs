@@ -19,6 +19,7 @@ namespace Lighthouse.Backend.API.Swagger
                 c.UseAllOfToExtendReferenceSchemas();
                 c.OperationFilter<DateOnlyQueryParameterFilter>();
                 c.OperationFilter<ReplacedRoutesAreDeprecatedFilter>();
+                c.SchemaFilter<ReplacedScopeValuesAreDeprecatedFilter>();
                 c.DocumentFilter<LatestRouteFilter>();
                 c.DocumentFilter<AlwaysWrittenIsRequiredFilter>();
                 c.DocumentFilter<JsonOnlyAnswersFilter>();

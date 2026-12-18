@@ -11963,18 +11963,25 @@
       },
       "ApiKeyScopeDto": {
         "required": [
+          "level",
           "role",
           "scopeId",
           "scopeType"
         ],
         "type": "object",
         "properties": {
+          "level": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
           "role": {
             "allOf": [
               {
                 "$ref": "#/components/schemas/UserRole"
               }
-            ]
+            ],
+            "description": "Deprecated values: TeamAdmin and PortfolioAdmin. Send UnitAdmin, which is the admin of a unit on any level."
           },
           "scopeId": {
             "type": "integer",
@@ -11986,7 +11993,8 @@
               {
                 "$ref": "#/components/schemas/PermissionScopeType"
               }
-            ]
+            ],
+            "description": "Deprecated values: Team and Portfolio. Send the unit's Level with its number; Team names only the leaf level and Portfolio only an upper level."
           }
         },
         "additionalProperties": false
@@ -16112,7 +16120,8 @@
           "Portfolio",
           "AllUnits"
         ],
-        "type": "string"
+        "type": "string",
+        "description": "Deprecated values: Team and Portfolio. Send the unit's Level with its number; Team names only the leaf level and Portfolio only an upper level."
       },
       "PortfolioDeliveriesDto": {
         "required": [
@@ -16991,6 +17000,11 @@
           "groupValue": {
             "type": "string"
           },
+          "level": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
           "role": {
             "type": "string"
           },
@@ -17023,6 +17037,7 @@
         "required": [
           "groupValue",
           "id",
+          "level",
           "role",
           "scopeId",
           "scopeType"
@@ -17036,12 +17051,18 @@
             "type": "integer",
             "format": "int32"
           },
+          "level": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
           "role": {
             "allOf": [
               {
                 "$ref": "#/components/schemas/UserRole"
               }
-            ]
+            ],
+            "description": "Deprecated values: TeamAdmin and PortfolioAdmin. Send UnitAdmin, which is the admin of a unit on any level."
           },
           "scopeId": {
             "type": "integer",
@@ -17053,7 +17074,8 @@
               {
                 "$ref": "#/components/schemas/PermissionScopeType"
               }
-            ]
+            ],
+            "description": "Deprecated values: Team and Portfolio. Send the unit's Level with its number; Team names only the leaf level and Portfolio only an upper level."
           }
         },
         "additionalProperties": false
@@ -19788,7 +19810,8 @@
               {
                 "$ref": "#/components/schemas/UserRole"
               }
-            ]
+            ],
+            "description": "Deprecated values: TeamAdmin and PortfolioAdmin. Send UnitAdmin, which is the admin of a unit on any level."
           }
         },
         "additionalProperties": false
@@ -20961,7 +20984,8 @@
           "Viewer",
           "UnitAdmin"
         ],
-        "type": "string"
+        "type": "string",
+        "description": "Deprecated values: TeamAdmin and PortfolioAdmin. Send UnitAdmin, which is the admin of a unit on any level."
       },
       "ValidateDeliveryRulesRequest": {
         "type": "object",
