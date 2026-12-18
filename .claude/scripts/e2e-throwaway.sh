@@ -54,6 +54,12 @@ fi
 echo "== browser"
 (cd "$repo/Lighthouse.EndToEndTests" && pnpm exec playwright install chromium) || fail "playwright install chromium failed"
 
+# A worktree's first build can run before the migration DLLs exist (they are HintPath references), and the
+# incremental build then never rewrites the deps file without them, so the app cannot find its migrations.
+for deps in "$repo"/Lighthouse.Backend/Lighthouse.Backend/bin/Debug/net11.0/*/Lighthouse.deps.json; do
+  [ -f "$deps" ] && ! grep -q Lighthouse.Migrations.Sqlite "$deps" && rm -f "$deps"
+done
+
 echo "== backend on :$port (data in $work)"
 (
   cd "$repo/Lighthouse.Backend/Lighthouse.Backend" || exit 1

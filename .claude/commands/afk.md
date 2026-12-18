@@ -91,7 +91,10 @@ are reviewed is complete.
    dispatch), move its Story to Active (`/ado-sync`) and check the state took. Stop after the last slice; the
    whole-candidate review and EXAMINE belong to step 6. **Do not** push outside the push rules below.
    **At the end of every slice** (its GREEN commit is in), before the next slice starts:
-   1. **Refactor** the slice's code (L1–L6, `nw-refactor`), scoped to what the slice touched. End it
+   1. **Refactor** the slice's code (L1–L6, `nw-refactor`), scoped to what the slice touched. This includes
+      moving down the host-starting tests whose subject the slice changed (`HostUsersStillToMove`; cost per class
+      from the last green CI run's `test-timings-backend` artifact). Say so in every crafter brief: the general
+      CLAUDE.md rule alone was not applied. Do it without being asked. End it
       with the static checks (`pnpm build` for the frontend and E2E projects, `dotnet build` for the
       backend) and fix what they report before the review.
    2. **Adversarial review** of the slice, with the same rules as the final review below (the rigor
@@ -103,6 +106,9 @@ are reviewed is complete.
       survivors recorded), scoped to the files the slice changed, on the slice's now-frozen code.
       Record each run under the feature's `mutation/` folder named after the slice.
    4. **Push the slice** — only when `push` is `"per-slice"`:
+      0. **Any commit after the gates re-runs the static checks.** A mutation round, a review fix or a test
+         added after the full gates ran gets `pnpm build` and `dotnet build` again before the push; running only
+         the new tests misses Biome and Roslyn rules (Story 6920 went red on main this way).
       1. Run the full local gates first (the filtered `dotnet test`, `pnpm test`, `pnpm build`,
          `dotnet build`); never push red. When the slice changes what an API returns or what a page
          shows, also run the E2E specs for that page on a throwaway instance with the premium licence.
@@ -267,6 +273,9 @@ answer arrives, record it and resume from `position` — still in AFK mode.
 - Commit every GREEN slice with a plain `git commit` (hooks on, never `--no-verify`), conventional
   commits, the project's trailers. Write multi-line commit messages to a file and use
   `git commit -F` — inline `-m` can be rewritten by hooks.
+- **One writer per worktree.** Two agents never write in the same checkout at once, not even on different
+  files: one `git checkout --` by either of them discards the other's uncommitted work. Reviewers that only read
+  are fine; they record only once the tree is clean.
 - **Wait for each agent's completion notification** before dispatching the next agent that touches
   the same files or runs the same build — a hand-back message is not completion. Run in parallel only
   when the work is on separate stacks and builds cannot collide.
