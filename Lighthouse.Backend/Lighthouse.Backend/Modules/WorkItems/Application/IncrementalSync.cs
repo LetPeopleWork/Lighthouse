@@ -26,7 +26,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         {
             var stored = storedRecords.Find(candidate => candidate.ReferenceId == record.ReferenceId);
 
-            return stored?.LastChangedRemote != record.ChangedAt;
+            return record.HasMovedSince(stored);
         }
     }
 }

@@ -127,6 +127,15 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
                 : DateTime.SpecifyKind(changed, DateTimeKind.Utc);
         }
 
+        /// <summary>
+        /// The parent the tracker names in the System.Parent field, empty when the field is absent. Read only by
+        /// the identity sweep, which cannot expand relations without downloading what it exists to skip.
+        /// </summary>
+        public static string ExtractParentFieldFromWorkItem(this WorkItem workItem)
+            => workItem.Fields.TryGetValue(AzureDevOpsFieldNames.Parent, out var parent) && parent is not null
+                ? Convert.ToString(parent, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty
+                : string.Empty;
+
         public static List<string> ExtractTagsFromWorkItem(this WorkItem workItem)
         {
             if (workItem.Fields.TryGetValue(AzureDevOpsFieldNames.Tags, out var tagsField) && tagsField is string tags)
