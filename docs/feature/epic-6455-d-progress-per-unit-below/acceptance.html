@@ -857,6 +857,62 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Run an Azure DevOps update after a parent link was added from the parent&#x27;s side, then run the update after it with what the first one stored
+</code></pre>
+
+<pre><code>The second update reads no item again
+</code></pre>
+
+<pre><code>An item whose parent was added from the parent&#x27;s side is read once, not on every update
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs</p>
+
+<p>A_Feature_whose_parent_was_added_from_its_parents_side_is_not_read_again_on_the_update_after</p>
+
+<pre><code>The stored parent and the parent the sweep reports differ in text but the first update still reads the item
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Sweep an Azure DevOps item whose parent was added from the parent&#x27;s side, then download it
+</code></pre>
+
+<pre><code>The parent the sweep names and the parent stored are the same text
+</code></pre>
+
+<pre><code>The tracker&#x27;s parent is compared in the same text it is stored, so the item is not read on every update
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs</p>
+
+<p>The_parent_the_sweep_names_for_a_Feature_is_the_parent_the_update_stores_for_it</p>
+
+<pre><code>The stored parent is right but the sweep stamps it in another text only when asked twice
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

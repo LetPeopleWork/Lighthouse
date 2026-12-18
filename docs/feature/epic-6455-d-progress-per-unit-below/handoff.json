@@ -414,6 +414,34 @@
 "expected": "F331",
 "stimulus": "F330",
 "user_result": "F332"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F337",
+"test": "A_Feature_whose_parent_was_added_from_its_parents_side_is_not_read_again_on_the_update_after",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs"
+},
+"expected": "F335",
+"stimulus": "F334",
+"user_result": "F336"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F341",
+"test": "The_parent_the_sweep_names_for_a_Feature_is_the_parent_the_update_stores_for_it",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs"
+},
+"expected": "F339",
+"stimulus": "F338",
+"user_result": "F340"
 }
 ]
 },
@@ -422,7 +450,7 @@
 "C": 2,
 "D": 10,
 "E": 5,
-"F": 333,
+"F": 341,
 "K": 4,
 "L": 5,
 "P": 5,
@@ -1587,7 +1615,15 @@
 "F331": "Nothing is read again",
 "F332": "A quiet cycle costs nothing",
 "F333": "Every Feature is re-read each cycle",
+"F334": "Run an Azure DevOps update after a parent link was added from the parent's side, then run the update after it with what the first one stored",
+"F335": "The second update reads no item again",
+"F336": "An item whose parent was added from the parent's side is read once, not on every update",
+"F337": "The stored parent and the parent the sweep reports differ in text but the first update still reads the item",
+"F338": "Sweep an Azure DevOps item whose parent was added from the parent's side, then download it",
+"F339": "The parent the sweep names and the parent stored are the same text",
 "F34": "Type strength: C# records and TypeScript with zod at the parse boundary; the checker proves only the shape. Counts are non-negative and done is at most total by construction (ItemsHeldByUnit is only built by counting; a holder with zero children is never built); zod rejects a negative count. Bypass: any JSON body can be hand-built, so the property law on the producer, not the type, carries the done-at-most-total claim.",
+"F340": "The tracker's parent is compared in the same text it is stored, so the item is not read on every update",
+"F341": "The stored parent is right but the sweep stamps it in another text only when asked twice",
 "F35": "DEVOPS in one line: no platform risk (no new endpoint, storage, job or configuration); usage data N/A because this extends the existing Progress column and the existing items tab, so there is no new feature to count.",
 "F37": "Two slices, as the product fixed them: S1 (units below in Progress, backend and frontend, one vertical path) and S2 (the items word of a level-3 unit, frontend only). They share one code target, UpperUnitFeatureList.tsx, edited in different regions; S2 depends on nothing in S1, so either order works. Not merged, to keep the observation of each promise separate.",
 "F39": "Bounds: no input bound is added. unitsBelow holds at most one entry per distinct unit holding a directly-below child; no cap, and counts are plain non-negative integers. Holders the reader cannot open are never named or linked, and their children still count in Overall. Deviation: none.",

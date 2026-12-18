@@ -803,6 +803,70 @@ Every Feature is re-read each cycle
 
 None.
 
+##### Covers
+
+P5
+
+```text
+Run an Azure DevOps update after a parent link was added from the parent's side, then run the update after it with what the first one stored
+```
+
+```text
+The second update reads no item again
+```
+
+```text
+An item whose parent was added from the parent's side is read once, not on every update
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UpperItemsReadTheirUnitsBelowTest\.cs
+
+A\_Feature\_whose\_parent\_was\_added\_from\_its\_parents\_side\_is\_not\_read\_again\_on\_the\_update\_after
+
+```text
+The stored parent and the parent the sweep reports differ in text but the first update still reads the item
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Sweep an Azure DevOps item whose parent was added from the parent's side, then download it
+```
+
+```text
+The parent the sweep names and the parent stored are the same text
+```
+
+```text
+The tracker's parent is compared in the same text it is stored, so the item is not read on every update
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UpperItemsReadTheirUnitsBelowTest\.cs
+
+The\_parent\_the\_sweep\_names\_for\_a\_Feature\_is\_the\_parent\_the\_update\_stores\_for\_it
+
+```text
+The stored parent is right but the sweep stamps it in another text only when asked twice
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows
