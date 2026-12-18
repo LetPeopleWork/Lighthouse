@@ -1181,6 +1181,10 @@ types `ITeamSettings` / `IPortfolioSettings`, the license hook's `canCreateTeam`
 the board-wizard registry's `"team" | "portfolio"` settings context (`applicableSettingsContexts`), and
 `portfolioAutoSaveBlockers(.test).ts` (its rename was reverted because the file is an approved S4 support). For C1's
 words: `UnitSizeNote` still says "This Portfolio holds N Features" with the level-2 terms on every level.
+After the read-scope fix e6585ab11 (2026-12-18): `IUpperItemOutlookReader.LeafUnitsWorkingOn` has no production caller
+left, only the approved S3 oracle `UpperItemOutlooksTest`; retire it together with that oracle row. And
+`UpperUnitTeamsReadScopeTest` pins 4 Portfolio rows on level 3 where each holder is materialised twice; find out why
+(possibly a real double read in `FeatureWorkReader.ChildrenOf`) and pin the explained number.
 
 ## Wave: DELIVER / [REF] Maintainer decisions before feature B (2026-12-13)
 
