@@ -861,6 +861,38 @@ The name is reset to the new default whenever words load
 ###### Obligations
 
 
+##### Covers
+
+P5
+
+```text
+A person opens the create wizard of a level-3 unit whose level is named Strategy, walks it to the name step, with the free limit set to 3 and reached
+```
+
+```text
+The free-limit reason says up to 3 strategies, the plural word of the level
+```
+
+```text
+A person creating a strategy is told the free limit in the plural word of their level, not in portfolios
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/CreateWizard\.levelWords\.test\.tsx
+
+The create wizard names a unit with the word of its level words the free limit of level three in the plural when it allows several
+
+```text
+The plural of the free-limit sentence stays a fixed Portfolios, or the singular is used above 1
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows
