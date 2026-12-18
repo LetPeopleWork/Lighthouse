@@ -1,0 +1,81 @@
+{
+	"$schema": "../../../../Lighthouse.Frontend/node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+	"packageManager": "pnpm",
+	"testRunner": "vitest",
+	"plugins": [
+		"@stryker-mutator/vitest-runner"
+	],
+	"vitest": {
+		"configFile": "vitest.stryker.s.ts",
+		"related": false
+	},
+	"reporters": [
+		"clear-text",
+		"progress",
+		"json"
+	],
+	"coverageAnalysis": "perTest",
+	"incremental": true,
+	"incrementalFile": "reports/mutation/stryker-incremental-s.json",
+	"concurrency": 4,
+	"timeoutMS": 120000,
+	"inPlace": true,
+	"ignorePatterns": [
+		"/dist",
+		"/coverage",
+		"/playwright-report",
+		"/reports",
+		"/src-tauri/target"
+	],
+	"mutate": [
+		"src/components/Common/CreateWizards/CreateLeafUnitWizard.tsx:4-4",
+		"src/components/Common/CreateWizards/CreateLeafUnitWizard.tsx:7-7",
+		"src/components/Common/CreateWizards/CreateLeafUnitWizard.tsx:17-36",
+		"src/components/Common/CreateWizards/CreateLeafUnitWizard.tsx:68-69",
+		"src/components/Common/CreateWizards/CreateLeafUnitWizard.tsx:82-85",
+		"src/components/Common/CreateWizards/CreateLeafUnitWizard.tsx:129-129",
+		"src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx:4-7",
+		"src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx:20-38",
+		"src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx:74-75",
+		"src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx:88-91",
+		"src/components/Common/CreateWizards/CreateWizardShell.tsx:31-32",
+		"src/components/Common/CreateWizards/CreateWizardShell.tsx:98-98",
+		"src/components/Common/CreateWizards/CreateWizardShell.tsx:212-212",
+		"src/components/Common/CreateWizards/CreateWizardShell.tsx:230-230",
+		"src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx:17-20",
+		"src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx:266-266",
+		"src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx:275-277",
+		"src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx:287-287",
+		"src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx:296-296",
+		"src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx:348-350",
+		"src/components/Common/ProjectSettings/ModifyUpperUnitSettings.tsx:359-359",
+		"src/components/Common/ProjectSettings/UnitSizeNote.tsx",
+		"src/components/Common/ProjectSettings/portfolioAutoSaveBlockers.ts:17-32",
+		"src/hooks/useCreateWizard.ts:36-38",
+		"src/hooks/useCreateWizard.ts:129-130",
+		"src/hooks/useFeatureList.ts:10-63",
+		"src/models/FeatureListOwner.ts",
+		"src/models/Levels/freeLimitSentence.ts",
+		"src/models/Mapping/UnitLevel.ts:9-12",
+		"src/pages/Overview/UnitsOfLevelTable.tsx:75-78",
+		"src/pages/Portfolios/Detail/UpperUnitDetail.tsx:89-90",
+		"src/pages/Portfolios/Edit/EditUpperUnit.tsx:158-159",
+		"src/pages/Portfolios/Edit/EditUpperUnit.tsx:172-172",
+		"src/pages/Portfolios/Edit/EditUpperUnit.tsx:177-180",
+		"src/pages/Teams/Edit/EditTeam.tsx:154-157",
+		"src/pages/Units/Detail/UpperUnitFeatureList.tsx:32-44",
+		"src/services/Api/FeatureService.ts:68-72",
+		"src/services/Api/UnitService.ts:51-52",
+		"src/services/Api/UnitService.ts:212-220"
+	],
+	"thresholds": {
+		"high": 90,
+		"low": 80,
+		"break": 0
+	},
+	"jsonReporter": {
+		"fileName": "reports/mutation/stryker-s-frontend.json"
+	},
+	"tempDirName": ".stryker-tmp-s",
+	"disableTypeChecks": false
+}

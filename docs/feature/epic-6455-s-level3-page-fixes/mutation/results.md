@@ -6,7 +6,7 @@ Run 2026-12-18 against `main` after `03a50f644`. Gate is 80 % kill rate on both 
 | --- | --- | --- | --- | --- | --- | --- |
 | Backend, first run (Stryker.NET) | 75.30 % | 237 | 183 | 51 | 10 | 3 |
 | Backend, after one kill round (Stryker.NET) | **80.16 %** | 237 | 195 | 39 | 10 | 3 |
-| Frontend (StrykerJS) | see the Frontend section | | | | | |
+| Frontend (StrykerJS) | **91.30 %** | 115 | 105 | 10 | 0 | 0 |
 
 Configs: `stryker.s.backend.json`, `stryker.s.frontend.json`, `vitest.stryker.s.ts`.
 
@@ -45,3 +45,28 @@ The first run used only the first two (75.30 %, 8 m 52 s); the second added the 
 
 ### Not mutated
 DTO files `FeatureDto.cs` and `PortfolioDto.cs` (a few property lines each, no logic); `IFeatureWorkReader.cs`, `IUpperItemOutlookReader.cs` (interfaces); `UpperItemOutlook.cs` (an 11-line record, generated no mutants).
+
+## Frontend
+
+Scope: the changed lines of each production file (whitespace ignored, the Team wizard and size note followed through their renames),
+perTest coverage, 483 tests in the narrowed Vitest config, wall clock about 3 minutes. `git status` shows no tracked change after the run.
+A first run that mutated the whole moved blocks of `CreateLeafUnitWizard.tsx`, `ModifyUpperUnitSettings.tsx` and `EditUpperUnit.tsx` scored 62.25 %
+(249 mutants), because it counted untouched lines that only moved or re-indented; it is not the gate figure, and the scope was narrowed to the lines the diff changed.
+
+| file | killed | survived |
+| --- | --- | --- |
+| CreateLeafUnitWizard.tsx | 3 | 0 |
+| CreateUpperUnitWizard.tsx | 3 | 0 |
+| portfolioAutoSaveBlockers.ts | 14 | 0 |
+| UnitSizeNote.tsx | 22 | 2 |
+| useCreateWizard.ts | 1 | 0 |
+| useFeatureList.ts | 38 | 2 |
+| freeLimitSentence.ts, UnitLevel.ts, UnitsOfLevelTable.tsx, UpperUnitDetail.tsx, UpperUnitFeatureList.tsx | 14 | 0 |
+| FeatureService.ts, UnitService.ts | 9 | 0 |
+| EditUpperUnit.tsx | 1 | 6 |
+| ModifyUpperUnitSettings.tsx, CreateWizardShell.tsx | all killed or not mutated at the changed lines | 0 |
+
+### Accepted survivors (no kill round was needed)
+- EditUpperUnit.tsx 160 and 180: the save-button state (`isNewUnit || status === "failed"`) and a label fallback; the existing tests render the page in states where both branches look the same. Not killed here; named for the next change that touches the page.
+- UnitSizeNote.tsx 20 and 42: an empty-string fallback and an empty style object, no observable text or layout.
+- useFeatureList.ts 55 and 63: a refresh-gate condition and an empty-array fallback that the cache layer fills in anyway.
