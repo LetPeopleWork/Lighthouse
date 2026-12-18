@@ -24,7 +24,8 @@ namespace Lighthouse.Backend.API.DTO
             bool isBlocked,
             UnitNames unitNames,
             ISet<int> readableUpperUnitIds,
-            UpperItemFacts? upperItem = null)
+            UpperItemFacts? upperItem = null,
+            ISet<int>? readableUnitsBelowIds = null)
             : base(feature, clock, isBlocked, [], null)
         {
             LastUpdated = DateTime.SpecifyKind(forecast.Completion().CreationTime, DateTimeKind.Utc);
@@ -63,7 +64,7 @@ namespace Lighthouse.Backend.API.DTO
             Projects.AddRange(feature.UpperUnits
                 .Where(upperUnit => readableUpperUnitIds.Contains(upperUnit.Id))
                 .Select(upperUnit => new EntityReferenceDto(upperUnit.Id, upperUnit.Name)));
-            UnitsBelow.AddRange(UpperItemFacts.UnitsBelowOpenTo(upperItem, readableUpperUnitIds));
+            UnitsBelow.AddRange(UpperItemFacts.UnitsBelowOpenTo(upperItem, readableUnitsBelowIds ?? readableUpperUnitIds));
         }
 
         public bool IsUsingDefaultFeatureSize { get; }

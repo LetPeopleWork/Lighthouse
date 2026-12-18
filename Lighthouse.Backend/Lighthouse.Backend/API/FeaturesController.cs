@@ -287,7 +287,8 @@ namespace Lighthouse.Backend.API
 
             var upperFacts = await UpperItemFacts.OfTheUpperItemsAmong(readable, upperItemOutlooks, structureQuery, RequestAborted);
 
-            var readings = new FeatureDtoReadings(blackoutPeriods, unitNames, readableUpperUnitIdSet, positions, dependencies);
+            var readableUnitsBelow = await GetReadableUpperUnitIds(UpperItemFacts.UnitIdsBelowIn(upperFacts.Values));
+            var readings = new FeatureDtoReadings(blackoutPeriods, unitNames, readableUpperUnitIdSet, positions, dependencies, readableUnitsBelow);
 
             return readable
                 .Select(f => BuildFeatureDto(f, forecasts[f.Id], verdicts[f.Id], readings, upperFacts.GetValueOrDefault(f.Id)))
@@ -303,7 +304,7 @@ namespace Lighthouse.Backend.API
         {
             var isBlocked = feature.UpperUnits.Any(p => blockedItemService.IsBlocked(feature, p));
 
-            var dto = new FeatureDto(feature, forecast, clock, readings.BlackoutPeriods, isBlocked, null, readings.UnitNames, readings.ReadableUpperUnitIds, upperItem: upperItem)
+            var dto = new FeatureDto(feature, forecast, clock, readings.BlackoutPeriods, isBlocked, null, readings.UnitNames, readings.ReadableUpperUnitIds, upperItem: upperItem, readableUnitsBelowIds: readings.ReadableUnitsBelowIds)
             {
                 // Null only if the Feature was deleted between the row read and the position read.
                 Position = readings.Positions.TryGetValue(feature.Id, out var position) ? position : null,

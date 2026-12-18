@@ -4,7 +4,11 @@ using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Services.Interfaces
 {
-    /// <summary>What one read of a list worked out. Turning it into the rows of an answer is the caller's.</summary>
+    /// <summary>
+    /// What one read of a list worked out. Turning it into the rows of an answer is the caller's. ReadableAmong answers, for the
+    /// units a caller finds only while building the rows (the units below an item), which of them the reader may open; without
+    /// it, the units the listed items sit in are the ones that count.
+    /// </summary>
     public sealed record FeatureListRead(
         IReadOnlyList<Feature> Features,
         HashSet<int> ReadableUpperUnitIds,
@@ -14,5 +18,6 @@ namespace Lighthouse.Backend.Services.Interfaces
         IReadOnlyList<FeatureParent> Parents,
         IReadOnlyList<LeafUnitAtWork> ActiveWork,
         IReadOnlyList<ItemHeldElsewhere> HeldElsewhere,
-        int? WithoutParent = null);
+        int? WithoutParent = null,
+        Func<IEnumerable<int>, Task<HashSet<int>>>? ReadableAmong = null);
 }

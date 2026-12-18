@@ -22,6 +22,10 @@ namespace Lighthouse.Backend.API.DTO
                 .Where(held => readableUpperUnitIds is null || readableUpperUnitIds.Contains(held.Id))
                 .Select(UnitBelowProgressDto.Of)];
 
+        /// <summary>The ids of every unit below that holds children of these items.</summary>
+        public static IEnumerable<int> UnitIdsBelowIn(IEnumerable<UpperItemFacts> facts)
+            => facts.SelectMany(fact => fact.UnitsBelow ?? []).Select(held => held.Id);
+
         /// <summary>The facts of each of these items that sits above the Teams, by its id; an item that holds Team work has none.</summary>
         public static async Task<IReadOnlyDictionary<int, UpperItemFacts>> OfTheUpperItemsAmong(IReadOnlyCollection<Feature> features, IUpperItemOutlookReader? upperItemOutlooks, IOrganisationStructureQuery? structureQuery, CancellationToken cancellationToken)
         {
