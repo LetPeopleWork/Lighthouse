@@ -22,10 +22,12 @@ vi.mock("../../../services/TerminologyContext", () => ({
 	}),
 }));
 
-// Mock TeamFeatureList component
-vi.mock("./TeamFeatureList", () => ({
+// Mock LeafUnitFeatureList component
+vi.mock("./LeafUnitFeatureList", () => ({
 	default: ({ team }: { team: Team }) => (
-		<div data-testid="team-feature-list">TeamFeatureList for {team.name}</div>
+		<div data-testid="team-feature-list">
+			LeafUnitFeatureList for {team.name}
+		</div>
 	),
 }));
 
@@ -63,16 +65,16 @@ describe("TeamFeaturesView component", () => {
 		);
 	};
 
-	it("should render TeamFeatureList component", () => {
+	it("should render LeafUnitFeatureList component", () => {
 		renderWithProviders(<TeamFeaturesView team={mockTeam} />);
 
 		expect(screen.getByTestId("team-feature-list")).toBeInTheDocument();
 		expect(
-			screen.getByText("TeamFeatureList for Test Team"),
+			screen.getByText("LeafUnitFeatureList for Test Team"),
 		).toBeInTheDocument();
 	});
 
-	it("should pass team prop to TeamFeatureList", () => {
+	it("should pass team prop to LeafUnitFeatureList", () => {
 		renderWithProviders(<TeamFeaturesView team={mockTeam} />);
 
 		expect(screen.getByTestId("team-feature-list")).toBeInTheDocument();

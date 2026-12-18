@@ -85,7 +85,7 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 				renderCell: ({ row }) => (
 					<FeatureProgressIndicator
 						feature={row}
-						teams={upperUnit.involvedTeams}
+						leafUnits={upperUnit.involvedTeams}
 						isUsingDefaultFeatureSize={row.isUsingDefaultFeatureSize}
 						onShowDetails={() => Promise.resolve(handleShowFeatureDetails(row))}
 					/>

@@ -14,7 +14,7 @@ import { Portfolio } from "../../../models/Portfolio/Portfolio";
 import { Team } from "../../../models/Team/Team";
 import type { IWorkItem } from "../../../models/WorkItem";
 import DeliverySection from "../../../pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection";
-import TeamFeatureList from "../../../pages/Teams/Detail/TeamFeatureList";
+import LeafUnitFeatureList from "../../../pages/Teams/Detail/LeafUnitFeatureList";
 import UpperUnitFeatureList from "../../../pages/Units/Detail/UpperUnitFeatureList";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { deferred } from "../../../tests/HeldMetricsService";
@@ -184,7 +184,7 @@ function showWithin(list: ReactElement): void {
 const everyFeatureList: [string, () => void][] = [
 	[
 		"the Team's Feature list",
-		() => showWithin(<TeamFeatureList team={zenith} />),
+		() => showWithin(<LeafUnitFeatureList team={zenith} />),
 	],
 	[
 		"the Portfolio's Feature list",

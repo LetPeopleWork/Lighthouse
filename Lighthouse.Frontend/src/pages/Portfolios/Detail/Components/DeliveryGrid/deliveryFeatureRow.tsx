@@ -232,7 +232,7 @@ export function featureColumns({
 			renderCell: ({ row }) => (
 				<FeatureProgressIndicator
 					feature={row}
-					teams={teams}
+					leafUnits={teams}
 					onShowDetails={() => Promise.resolve(onShowDetails(row))}
 				/>
 			),

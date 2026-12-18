@@ -32,7 +32,7 @@ interface FeatureListProps {
 	team: Team;
 }
 
-const TeamFeatureList: React.FC<FeatureListProps> = ({ team }) => {
+const LeafUnitFeatureList: React.FC<FeatureListProps> = ({ team }) => {
 	const featureList = useFeatureList({ kind: "team", id: team.id });
 	const features = featureList.data?.features ?? NO_FEATURES;
 	const { parentsByReferenceId } = featureList;
@@ -66,7 +66,7 @@ const TeamFeatureList: React.FC<FeatureListProps> = ({ team }) => {
 				renderCell: ({ row }) => (
 					<FeatureProgressIndicator
 						feature={row}
-						teams={teams}
+						leafUnits={teams}
 						overallTitle="Total"
 						isUsingDefaultFeatureSize={row.isUsingDefaultFeatureSize}
 						onShowDetails={() => Promise.resolve(handleShowFeatureDetails(row))}
@@ -155,4 +155,4 @@ const TeamFeatureList: React.FC<FeatureListProps> = ({ team }) => {
 	);
 };
 
-export default TeamFeatureList;
+export default LeafUnitFeatureList;

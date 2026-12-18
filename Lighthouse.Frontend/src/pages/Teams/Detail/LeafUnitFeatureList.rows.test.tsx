@@ -12,7 +12,7 @@ import {
 	stubTheScreenSizeTheGridAsksFor,
 	TeamBorealis,
 } from "../../../tests/FeatureListTestKit";
-import TeamFeatureList from "./TeamFeatureList";
+import LeafUnitFeatureList from "./LeafUnitFeatureList";
 
 const PAYMENT_PROVIDER_SWITCH = /Payment provider switch/;
 const SEARCH_REVAMP = /Search revamp/;
@@ -40,7 +40,7 @@ describe("Story 6408 (slice 04): a Team's Features list draws each row from the 
 	);
 
 	it("a row names the Team only when this Team has it in progress, not when another Team does or nobody does", async () => {
-		await renderAFeatureList(<TeamFeatureList team={TeamBorealis} />, {
+		await renderAFeatureList(<LeafUnitFeatureList team={TeamBorealis} />, {
 			featureService: aFeatureServiceAnswering(Promise.resolve(borealisWorks)),
 		});
 
@@ -67,7 +67,7 @@ describe("Story 6408 (slice 04): a Team's Features list draws each row from the 
 	});
 
 	it("a row names its parent from the same answer", async () => {
-		await renderAFeatureList(<TeamFeatureList team={TeamBorealis} />, {
+		await renderAFeatureList(<LeafUnitFeatureList team={TeamBorealis} />, {
 			featureService: aFeatureServiceAnswering(Promise.resolve(borealisWorks)),
 		});
 
@@ -79,7 +79,7 @@ describe("Story 6408 (slice 04): a Team's Features list draws each row from the 
 	});
 
 	it("when Hide Completed hides every Feature the list says how many there are and how to see them", async () => {
-		await renderAFeatureList(<TeamFeatureList team={TeamBorealis} />, {
+		await renderAFeatureList(<LeafUnitFeatureList team={TeamBorealis} />, {
 			featureService: aFeatureServiceAnswering(
 				Promise.resolve(
 					aList([
