@@ -206,7 +206,46 @@ None.
 
 ## Charter
 
-None.
+### Intent
+
+```text
+Every unit, on any level above the Teams, has everything a unit has today: the Metrics tab with its history, the Access and Reports tabs, and Deliveries by hand, by rule and from the tracker, each named in that level's own words. An admin can remove the empty top level, and when Premium lapses the units above level 2 are frozen with a notice that says why. Journey: a person whose organization has a third level opens a unit above the Teams and finds metrics, access, reports and Deliveries as on level 2, each named in that level's own words (emotion not supplied).
+```
+### Charter
+
+```text
+Start from an organization with three levels in the organization's words, for example Teams, then Portfolios holding Features, then a third level named Programs holding Epics, with a renamed Terminology. On the service port harness: a level-3 unit whose closed Epics have Feature children (one with 3, one with 2) and Work Items under them; refresh it and read its metrics history, size percentiles and size scatter. Create a report on the level-3 unit; grant Admin on one level-3 unit and one level-2 unit and ask for access on every unit; read the access summary. Add a Delivery by hand of two Epics on the level-3 unit (one with forecast Features, one with none) and refresh a level-2 unit below. Give the level-3 unit a Delivery by rule and a Release source (fake connector) and run its refresh. Without Premium, with one level-2 and one level-3 unit: ask whether each can be refreshed and changed, read and delete the level-3 unit, try to add a level, and remove the empty top level. On screen: the level-3 unit's Metrics, Access, Reports and Deliveries tabs, the top bar, the Overview, Settings → Access and Settings → Structure & terms with and without Premium.
+```
+### Expected observations (oracle)
+
+- Positive:
+```text
+E1 (P1, blocking): On a unit of a third level named Programs with Epics as items and Features one level below, the Metrics tab shows today's widgets and states with its history, says 'Epics in Progress' and 'Size (Features)', and no title or chip says 'Portfolio & Features' or names Features where Epics are meant; the top-bar menu says 'Features Ranking', the search box says 'Search', each upper level's Overview table counts its own items in its own word ('3 Initiatives' on Strategies, '12 Epics' on Programs) while the Teams table keeps the Features word, and the size note names the level's own words. Lacuna: the level-3 Metrics tab is missing, empty or without history, a title says 'Features in Progress' or 'Portfolio & Features', Size counts the wrong level, the menu keeps the old page name, or an Overview table counts Features on every level.
+```
+- Positive:
+```text
+E2 (P2, blocking): On a level-3 unit the Access and Reports tabs work as on level 2: creating a report succeeds; the Access tab offers the roles 'Viewer' and 'Admin' (no unit word in the role name, on every level, the Teams level included); the group-rule and API-key pickers list units under their level; Admin on one level-3 unit opens neither the units below nor the units above it; no page names a unit the reader cannot open; Settings → Access shows the switch 'Everyone signed in can view everything'. Lacuna: creating a report on a level-3 unit fails, a role reads 'Portfolio Admin' or 'Team Viewer', a picker lists units without their level, a person with a role on one unit sees units above or below it or sees the name of a unit they cannot open, or the switch keeps its old words.
+```
+- Positive:
+```text
+E3 (P3, blocking): On a level-3 unit a Delivery chosen by hand of two Epics saves; it shows a date and a chance blended from its Epics' forecasts, or, without a date, the 'Cannot forecast' chip whose tooltip lists every reason in the organization's words (for example '1 Epic has no Features'), in the Deliveries tab too; its progress, burndown and burnup count the Features one level below; a daily history of the Delivery is recorded, also when a refresh of a level-2 unit below moves its date. Lacuna: saving the Delivery fails, it shows no date and no chip or a chip without reasons, progress counts the Epics themselves or Work Items, or the Delivery has no history.
+```
+- Positive:
+```text
+E4 (P4, blocking): On a level-3 unit a Delivery by rule and a Delivery from a Release source, set up with today's screens, fill on the unit's refresh with only that unit's own matching Epics, as they do on level 2. Lacuna: the rule or source screens are missing or fail on a level-3 unit, the Delivery stays empty after the refresh, or it holds items of another unit or another level.
+```
+- Positive:
+```text
+E5 (P5, blocking): An admin removes the top level above the Teams while it holds no unit; a level that holds units is refused as today. Without Premium, level 2 keeps its one free unit, and a level-3 unit can be read and deleted but its change and refresh are refused (its date may still move as the units below refresh); no level can be added; the empty top level stays removable; Settings → Structure & terms shows a notice that says why the units above level 2 are frozen. Lacuna: the empty top level cannot be removed or a level holding units is removed, without Premium a level-3 unit can still be changed or refreshed, cannot be read or cannot be deleted, a level can be added, or Settings → Structure & terms gives no reason.
+```
+- Negative:
+```text
+A unit above level 2 behaves like a second-class or level-2 copy: a Metrics, Access, Reports or Deliveries action fails or is missing on it (a report or a Delivery by hand cannot be saved, a rule or Release source stays empty or pulls in another unit's items), a title, chip, role or menu still names the level-2 items or "Portfolio" on a level-3 unit, a role reaches units below or above, a page names a unit the reader cannot open, or without Premium a unit above level 2 can still be changed or refreshed, cannot be read or deleted, a level can be added, the empty top level cannot be removed, or Settings → Structure & terms gives no reason.
+```
+### Session log (append-only)
+
+| Observation | Result |
+| --- | --- |
 
 ## Examination
 
