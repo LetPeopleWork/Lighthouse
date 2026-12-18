@@ -28,10 +28,15 @@ vi.mock("../../../hooks/useRbacGate", () => ({
 	useRbacGate: () => mockRbacGate,
 }));
 
-// Mock CreateTeamWizard
-vi.mock("../../../components/Common/CreateWizards/CreateTeamWizard", () => ({
-	default: () => <div data-testid="create-team-wizard">CreateTeamWizard</div>,
-}));
+// Mock CreateLeafUnitWizard
+vi.mock(
+	"../../../components/Common/CreateWizards/CreateLeafUnitWizard",
+	() => ({
+		default: () => (
+			<div data-testid="create-leaf-unit-wizard">CreateLeafUnitWizard</div>
+		),
+	}),
+);
 
 const { renderedForm, reportUsage } = vi.hoisted(() => ({
 	renderedForm: {
@@ -198,10 +203,10 @@ describe("EditTeam", () => {
 		mockSuggestionService.getStatesForTeams.mockResolvedValue([]);
 	});
 
-	it("renders CreateTeamWizard for new team without cloneFrom", async () => {
+	it("renders CreateLeafUnitWizard for new team without cloneFrom", async () => {
 		renderEditTeamWithContext();
 		await waitFor(() => {
-			expect(screen.getByTestId("create-team-wizard")).toBeInTheDocument();
+			expect(screen.getByTestId("create-leaf-unit-wizard")).toBeInTheDocument();
 		});
 		expect(
 			screen.queryByTestId("modify-team-settings"),
@@ -214,15 +219,17 @@ describe("EditTeam", () => {
 		await waitFor(() => {
 			expect(screen.getByTestId("modify-team-settings")).toBeInTheDocument();
 		});
-		expect(screen.queryByTestId("create-team-wizard")).not.toBeInTheDocument();
+		expect(
+			screen.queryByTestId("create-leaf-unit-wizard"),
+		).not.toBeInTheDocument();
 	});
 
-	it("renders CreateTeamWizard when cloneFrom is not a number", async () => {
+	it("renders CreateLeafUnitWizard when cloneFrom is not a number", async () => {
 		globalThis.location.search = "?cloneFrom=abc";
 		mockGet.mockReturnValue("abc");
 		renderEditTeamWithContext();
 		await waitFor(() => {
-			expect(screen.getByTestId("create-team-wizard")).toBeInTheDocument();
+			expect(screen.getByTestId("create-leaf-unit-wizard")).toBeInTheDocument();
 		});
 		expect(
 			screen.queryByTestId("modify-team-settings"),
@@ -236,7 +243,9 @@ describe("EditTeam", () => {
 		await waitFor(() => {
 			expect(screen.getByTestId("modify-team-settings")).toBeInTheDocument();
 		});
-		expect(screen.queryByTestId("create-team-wizard")).not.toBeInTheDocument();
+		expect(
+			screen.queryByTestId("create-leaf-unit-wizard"),
+		).not.toBeInTheDocument();
 	});
 
 	describe("settings loaded into the form", () => {
@@ -362,7 +371,7 @@ describe("EditTeam", () => {
 				).toBeInTheDocument();
 			});
 			expect(
-				screen.queryByTestId("create-team-wizard"),
+				screen.queryByTestId("create-leaf-unit-wizard"),
 			).not.toBeInTheDocument();
 			expect(
 				screen.queryByTestId("modify-team-settings"),
@@ -375,7 +384,9 @@ describe("EditTeam", () => {
 			mockRbacGate = { allowed: true, isLoading: false };
 			renderEditTeamWithContext();
 			await waitFor(() => {
-				expect(screen.getByTestId("create-team-wizard")).toBeInTheDocument();
+				expect(
+					screen.getByTestId("create-leaf-unit-wizard"),
+				).toBeInTheDocument();
 			});
 			expect(
 				screen.queryByTestId("team-edit-no-access-alert"),
@@ -389,7 +400,7 @@ describe("EditTeam", () => {
 				screen.queryByTestId("team-edit-no-access-alert"),
 			).not.toBeInTheDocument();
 			expect(
-				screen.queryByTestId("create-team-wizard"),
+				screen.queryByTestId("create-leaf-unit-wizard"),
 			).not.toBeInTheDocument();
 			expect(
 				screen.queryByTestId("modify-team-settings"),
@@ -400,7 +411,9 @@ describe("EditTeam", () => {
 			mockRbacGate = { allowed: true, isLoading: false };
 			renderEditTeamWithContext();
 			await waitFor(() => {
-				expect(screen.getByTestId("create-team-wizard")).toBeInTheDocument();
+				expect(
+					screen.getByTestId("create-leaf-unit-wizard"),
+				).toBeInTheDocument();
 			});
 			expect(
 				screen.queryByTestId("team-edit-no-access-alert"),

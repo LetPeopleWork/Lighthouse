@@ -12,22 +12,22 @@ import {
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import CreateWizardShell from "./CreateWizardShell";
 
-interface CreateTeamWizardProps {
+interface CreateLeafUnitWizardProps {
 	getConnections: () => Promise<IWorkTrackingSystemConnection[]>;
-	validateTeamSettings: (settings: ITeamSettings) => Promise<boolean>;
-	saveTeamSettings: (settings: ITeamSettings) => Promise<void>;
+	validateUnitSettings: (settings: ITeamSettings) => Promise<boolean>;
+	saveUnitSettings: (settings: ITeamSettings) => Promise<void>;
 	onCancel: () => void;
 }
 
-const CreateTeamWizard: React.FC<CreateTeamWizardProps> = ({
+const CreateLeafUnitWizard: React.FC<CreateLeafUnitWizardProps> = ({
 	getConnections,
-	validateTeamSettings,
-	saveTeamSettings,
+	validateUnitSettings,
+	saveUnitSettings,
 	onCancel,
 }) => {
 	const mappedTypesOn = useMappedTypesLoader(TEAM_LEVEL);
 	const wizard = useCreateWizard<ITeamSettings>({
-		entityType: "team",
+		level: TEAM_LEVEL,
 		defaultName: "New Team",
 		getConnections,
 		getSchema: getDefaultTeamSchema,
@@ -60,8 +60,8 @@ const CreateTeamWizard: React.FC<CreateTeamWizardProps> = ({
 			stalenessThresholdDays: 0,
 			blockedStalenessThresholdDays: 0,
 		}),
-		validateSettings: validateTeamSettings,
-		saveSettings: saveTeamSettings,
+		validateSettings: validateUnitSettings,
+		saveSettings: saveUnitSettings,
 		mappedTypesOn,
 	});
 
@@ -76,7 +76,7 @@ const CreateTeamWizard: React.FC<CreateTeamWizardProps> = ({
 				allowed: canCreateTeam,
 				premiumExtraInfo: `Free users can only create up to ${maxTeamsWithoutPremium} teams`,
 			}}
-			entityLabel="team"
+			unitWord="team"
 			nameLabel="Team Name"
 			level={TEAM_LEVEL}
 			onSelectConnection={wizard.selectConnection}
@@ -121,4 +121,4 @@ const CreateTeamWizard: React.FC<CreateTeamWizardProps> = ({
 	);
 };
 
-export default CreateTeamWizard;
+export default CreateLeafUnitWizard;

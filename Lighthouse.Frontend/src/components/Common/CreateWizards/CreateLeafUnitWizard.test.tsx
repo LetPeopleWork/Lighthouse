@@ -23,7 +23,7 @@ import {
 } from "../../../tests/MockApiServiceProvider";
 // ---------- mock wizard registry ----------
 import { getWizardsForSystem } from "../../DataRetrievalWizards";
-import CreateTeamWizard from "./CreateTeamWizard";
+import CreateLeafUnitWizard from "./CreateLeafUnitWizard";
 
 vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 	useLicenseRestrictions: () => ({ status: "ready", canCreateTeam: true }),
@@ -212,16 +212,16 @@ const createQueryClient = () =>
 
 interface RenderOptions {
 	connections?: IWorkTrackingSystemConnection[];
-	validateTeamSettings?: (settings: ITeamSettings) => Promise<boolean>;
-	saveTeamSettings?: (settings: ITeamSettings) => Promise<void>;
+	validateUnitSettings?: (settings: ITeamSettings) => Promise<boolean>;
+	saveUnitSettings?: (settings: ITeamSettings) => Promise<void>;
 	onCancel?: () => void;
 }
 
 const renderWizard = (options: RenderOptions = {}) => {
 	const {
 		connections = mockConnections,
-		validateTeamSettings = vi.fn().mockResolvedValue(true),
-		saveTeamSettings = vi.fn().mockResolvedValue(undefined),
+		validateUnitSettings = vi.fn().mockResolvedValue(true),
+		saveUnitSettings = vi.fn().mockResolvedValue(undefined),
 		onCancel = vi.fn(),
 	} = options;
 
@@ -248,10 +248,10 @@ const renderWizard = (options: RenderOptions = {}) => {
 			<MemoryRouter>
 				<ApiServiceContext.Provider value={mockApiServiceContext}>
 					<TerminologyProvider>
-						<CreateTeamWizard
+						<CreateLeafUnitWizard
 							getConnections={getConnections}
-							validateTeamSettings={validateTeamSettings}
-							saveTeamSettings={saveTeamSettings}
+							validateUnitSettings={validateUnitSettings}
+							saveUnitSettings={saveUnitSettings}
 							onCancel={onCancel}
 						/>
 					</TerminologyProvider>
@@ -262,14 +262,14 @@ const renderWizard = (options: RenderOptions = {}) => {
 
 	return {
 		getConnections,
-		validateTeamSettings,
-		saveTeamSettings,
+		validateUnitSettings,
+		saveUnitSettings,
 		onCancel,
 	};
 };
 
 // ---------- tests ----------
-describe("CreateTeamWizard", () => {
+describe("CreateLeafUnitWizard", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		mockGetWizardsForSystem.mockReturnValue([]);
@@ -365,9 +365,9 @@ describe("CreateTeamWizard", () => {
 			const user = userEvent.setup();
 			const wizard = createMockWizard("Select Board", fullBoardInfo);
 			mockGetWizardsForSystem.mockReturnValue([wizard]);
-			const validateTeamSettings = vi.fn().mockResolvedValue(true);
-			const saveTeamSettings = vi.fn().mockResolvedValue(undefined);
-			renderWizard({ validateTeamSettings, saveTeamSettings });
+			const validateUnitSettings = vi.fn().mockResolvedValue(true);
+			const saveUnitSettings = vi.fn().mockResolvedValue(undefined);
+			renderWizard({ validateUnitSettings, saveUnitSettings });
 			await waitFor(() => {
 				expect(
 					screen.getByRole("button", { name: /My ADO Connection/i }),
@@ -381,7 +381,7 @@ describe("CreateTeamWizard", () => {
 					screen.getByRole("button", { name: /Select Board/i }),
 				).toBeInTheDocument();
 			});
-			return { user, validateTeamSettings, saveTeamSettings };
+			return { user, validateUnitSettings, saveUnitSettings };
 		};
 
 		it("shows wizard buttons for the selected connection type", async () => {
@@ -417,7 +417,7 @@ describe("CreateTeamWizard", () => {
 		});
 
 		it("wizard complete + validation pass → jumps to Name & Create", async () => {
-			const { user, validateTeamSettings } = await goToLoadData();
+			const { user, validateUnitSettings } = await goToLoadData();
 			await user.click(screen.getByRole("button", { name: /Select Board/i }));
 			await waitFor(() => {
 				expect(screen.getByTestId("mock-wizard-dialog")).toBeInTheDocument();
@@ -425,7 +425,7 @@ describe("CreateTeamWizard", () => {
 			await user.click(screen.getByText("Complete Wizard"));
 			// Should auto-validate and jump to Name & Create
 			await waitFor(() => {
-				expect(validateTeamSettings).toHaveBeenCalledTimes(1);
+				expect(validateUnitSettings).toHaveBeenCalledTimes(1);
 			});
 			await waitFor(() => {
 				expect(screen.getByLabelText("Team Name")).toBeInTheDocument();
@@ -436,8 +436,8 @@ describe("CreateTeamWizard", () => {
 			const user = userEvent.setup();
 			const wizard = createMockWizard("Select Board", fullBoardInfo);
 			mockGetWizardsForSystem.mockReturnValue([wizard]);
-			const validateTeamSettings = vi.fn().mockResolvedValue(false);
-			renderWizard({ validateTeamSettings });
+			const validateUnitSettings = vi.fn().mockResolvedValue(false);
+			renderWizard({ validateUnitSettings });
 			await waitFor(() => {
 				expect(
 					screen.getByRole("button", { name: /My ADO Connection/i }),
@@ -499,9 +499,9 @@ describe("CreateTeamWizard", () => {
 			const user = userEvent.setup();
 			const wizard = createMockWizard("Select Board", fullBoardInfo);
 			mockGetWizardsForSystem.mockReturnValue([wizard]);
-			const validateTeamSettings = vi.fn().mockResolvedValue(true);
-			const saveTeamSettings = vi.fn().mockResolvedValue(undefined);
-			renderWizard({ validateTeamSettings, saveTeamSettings });
+			const validateUnitSettings = vi.fn().mockResolvedValue(true);
+			const saveUnitSettings = vi.fn().mockResolvedValue(undefined);
+			renderWizard({ validateUnitSettings, saveUnitSettings });
 			await waitFor(() => {
 				expect(
 					screen.getByRole("button", { name: /My ADO Connection/i }),
@@ -521,7 +521,7 @@ describe("CreateTeamWizard", () => {
 			await waitFor(() => {
 				expect(screen.getByText("StatesListComponent")).toBeInTheDocument();
 			});
-			return { user, validateTeamSettings, saveTeamSettings };
+			return { user, validateUnitSettings, saveUnitSettings };
 		};
 
 		it("renders data retrieval field, work item types, and states", async () => {
@@ -545,7 +545,7 @@ describe("CreateTeamWizard", () => {
 		});
 
 		it("validates on Next and advances to Name & Create on success", async () => {
-			const { user, validateTeamSettings } = await goToConfigure();
+			const { user, validateUnitSettings } = await goToConfigure();
 
 			const dataRetrievalInput = screen.getByLabelText("WIQL Query");
 			await user.type(dataRetrievalInput, String.raw`MyProject\MyBoard`);
@@ -561,7 +561,7 @@ describe("CreateTeamWizard", () => {
 			await user.click(nextButton);
 
 			await waitFor(() => {
-				expect(validateTeamSettings).toHaveBeenCalledTimes(1);
+				expect(validateUnitSettings).toHaveBeenCalledTimes(1);
 			});
 			await waitFor(() => {
 				expect(screen.getByLabelText("Team Name")).toBeInTheDocument();
@@ -571,8 +571,8 @@ describe("CreateTeamWizard", () => {
 		it("shows validation error and stays on Configure when validation fails", async () => {
 			const user = userEvent.setup();
 			mockGetWizardsForSystem.mockReturnValue([]);
-			const validateTeamSettings = vi.fn().mockResolvedValue(false);
-			renderWizard({ validateTeamSettings });
+			const validateUnitSettings = vi.fn().mockResolvedValue(false);
+			renderWizard({ validateUnitSettings });
 			await waitFor(() => {
 				expect(
 					screen.getByRole("button", { name: /My ADO Connection/i }),
@@ -607,12 +607,12 @@ describe("CreateTeamWizard", () => {
 		it("shows validation details when validation throws ApiError", async () => {
 			const user = userEvent.setup();
 			mockGetWizardsForSystem.mockReturnValue([]);
-			const validateTeamSettings = vi
+			const validateUnitSettings = vi
 				.fn()
 				.mockRejectedValue(
 					new ApiError(400, "No work items were found.", "Check your query."),
 				);
-			renderWizard({ validateTeamSettings });
+			renderWizard({ validateUnitSettings });
 			await waitFor(() => {
 				expect(
 					screen.getByRole("button", { name: /My ADO Connection/i }),
@@ -666,9 +666,9 @@ describe("CreateTeamWizard", () => {
 			const user = userEvent.setup();
 			const wizard = createMockWizard("Select Board", fullBoardInfo);
 			mockGetWizardsForSystem.mockReturnValue([wizard]);
-			const validateTeamSettings = vi.fn().mockResolvedValue(true);
-			const saveTeamSettings = vi.fn().mockResolvedValue(undefined);
-			renderWizard({ validateTeamSettings, saveTeamSettings });
+			const validateUnitSettings = vi.fn().mockResolvedValue(true);
+			const saveUnitSettings = vi.fn().mockResolvedValue(undefined);
+			renderWizard({ validateUnitSettings, saveUnitSettings });
 			await waitFor(() => {
 				expect(
 					screen.getByRole("button", { name: /My ADO Connection/i }),
@@ -693,7 +693,7 @@ describe("CreateTeamWizard", () => {
 			await waitFor(() => {
 				expect(screen.getByLabelText("Team Name")).toBeInTheDocument();
 			});
-			return { user, validateTeamSettings, saveTeamSettings };
+			return { user, validateUnitSettings, saveUnitSettings };
 		};
 
 		it("renders name input with default name", async () => {
@@ -716,13 +716,13 @@ describe("CreateTeamWizard", () => {
 			expect(createButton).toBeEnabled();
 		});
 
-		it("calls saveTeamSettings with assembled DTO on Create click", async () => {
-			const { user, saveTeamSettings } = await goToNameCreate();
+		it("calls saveUnitSettings with assembled DTO on Create click", async () => {
+			const { user, saveUnitSettings } = await goToNameCreate();
 			await user.click(screen.getByRole("button", { name: /Create/i }));
 			await waitFor(() => {
-				expect(saveTeamSettings).toHaveBeenCalledTimes(1);
+				expect(saveUnitSettings).toHaveBeenCalledTimes(1);
 			});
-			const savedSettings = saveTeamSettings.mock.calls[0][0];
+			const savedSettings = saveUnitSettings.mock.calls[0][0];
 			expect(savedSettings.name).toBe("New Team");
 			expect(savedSettings.workTrackingSystemConnectionId).toBe(1);
 			expect(savedSettings.throughputHistory).toBe(
@@ -815,8 +815,8 @@ describe("CreateTeamWizard", () => {
 		it("does not render a standalone Validate button at any step", async () => {
 			const user = userEvent.setup();
 			mockGetWizardsForSystem.mockReturnValue([]);
-			const validateTeamSettings = vi.fn().mockResolvedValue(true);
-			renderWizard({ validateTeamSettings });
+			const validateUnitSettings = vi.fn().mockResolvedValue(true);
+			renderWizard({ validateUnitSettings });
 			await waitFor(() => {
 				expect(
 					screen.getByRole("button", { name: /My ADO Connection/i }),

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getWizardsForSystem } from "../components/DataRetrievalWizards";
 import type { IBoardInformation } from "../models/Boards/BoardInformation";
 import type { IDataRetrievalSchema } from "../models/Common/DataRetrievalSchema";
+import { TEAM_LEVEL } from "../models/Mapping/UnitLevel";
 import type { WizardDtoBase } from "../models/Wizard/WizardDtoBase";
 import type {
 	IWorkTrackingSystemConnection,
@@ -97,7 +98,7 @@ const buildDto = (base: WizardDtoBase, name: string): SimpleDto => ({
 const makeHookArgs = (
 	overrides: Partial<Parameters<typeof useCreateWizard<SimpleDto>>[0]> = {},
 ) => ({
-	entityType: "team" as const,
+	level: TEAM_LEVEL,
 	defaultName: "New Team",
 	getConnections: vi
 		.fn()

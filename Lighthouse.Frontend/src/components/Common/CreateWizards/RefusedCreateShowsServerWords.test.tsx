@@ -32,7 +32,7 @@ import {
 	createMockTeamSettings,
 } from "../../../tests/TestDataProvider";
 import ModifyTeamSettings from "../Team/ModifyTeamSettings";
-import CreateTeamWizard from "./CreateTeamWizard";
+import CreateLeafUnitWizard from "./CreateLeafUnitWizard";
 
 const mockedAxios = vi.hoisted(() => {
 	const client = {
@@ -202,12 +202,12 @@ describe("A refused create of a Team", () => {
 					<MemoryRouter>
 						<ApiServiceContext.Provider value={context}>
 							<TerminologyProvider>
-								<CreateTeamWizard
+								<CreateLeafUnitWizard
 									getConnections={vi
 										.fn()
 										.mockResolvedValue([aConnection(1, "My Jira")])}
-									validateTeamSettings={vi.fn().mockResolvedValue(true)}
-									saveTeamSettings={async (settings: ITeamSettings) => {
+									validateUnitSettings={vi.fn().mockResolvedValue(true)}
+									saveUnitSettings={async (settings: ITeamSettings) => {
 										await teamService.createTeam(settings);
 									}}
 									onCancel={vi.fn()}
@@ -437,7 +437,7 @@ describe("A refused create of a Team", () => {
 			const saveSettings = vi.fn().mockRejectedValue(new Error("offline"));
 			const { result } = renderHook(() =>
 				useCreateWizard({
-					entityType: "team",
+					level: TEAM_LEVEL,
 					defaultName: "New Team",
 					getConnections: vi.fn().mockResolvedValue([]),
 					getSchema: vi.fn().mockReturnValue(null),

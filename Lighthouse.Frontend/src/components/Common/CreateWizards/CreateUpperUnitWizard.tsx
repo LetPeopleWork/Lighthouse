@@ -29,7 +29,7 @@ const CreateUpperUnitWizard: React.FC<CreateUpperUnitWizardProps> = ({
 }) => {
 	const mappedTypesOn = useMappedTypesLoader(level);
 	const wizard = useCreateWizard<IPortfolioSettings>({
-		entityType: "portfolio",
+		level,
 		defaultName: "New Portfolio",
 		getConnections,
 		getSchema: getDefaultPortfolioSchema,
@@ -82,7 +82,7 @@ const CreateUpperUnitWizard: React.FC<CreateUpperUnitWizardProps> = ({
 				allowed: canCreatePortfolio,
 				premiumExtraInfo: `Free users can only create up to ${maxPortfoliosWithoutPremium} portfolio`,
 			}}
-			entityLabel="portfolio"
+			unitWord="portfolio"
 			nameLabel="Portfolio Name"
 			level={level}
 			onSelectConnection={wizard.selectConnection}

@@ -11,7 +11,7 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
 import { getWizardsForSystem } from "../../DataRetrievalWizards";
-import CreateTeamWizard from "./CreateTeamWizard";
+import CreateLeafUnitWizard from "./CreateLeafUnitWizard";
 
 const COULD_NOT_CHECK =
 	"Couldn't check your license. Reload the page to try again.";
@@ -108,10 +108,10 @@ const anAdminReachesTheLastStep = async (): Promise<HTMLElement> => {
 						})}
 					>
 						<TerminologyProvider>
-							<CreateTeamWizard
+							<CreateLeafUnitWizard
 								getConnections={vi.fn().mockResolvedValue([connection])}
-								validateTeamSettings={vi.fn().mockResolvedValue(true)}
-								saveTeamSettings={vi.fn().mockResolvedValue(undefined)}
+								validateUnitSettings={vi.fn().mockResolvedValue(true)}
+								saveUnitSettings={vi.fn().mockResolvedValue(undefined)}
 								onCancel={vi.fn()}
 							/>
 						</TerminologyProvider>

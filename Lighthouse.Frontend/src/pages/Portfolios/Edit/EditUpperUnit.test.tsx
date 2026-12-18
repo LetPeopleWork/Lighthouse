@@ -39,7 +39,7 @@ vi.mock(
 	"../../../components/Common/CreateWizards/CreateUpperUnitWizard",
 	() => ({
 		default: () => (
-			<div data-testid="create-portfolio-wizard">CreateUpperUnitWizard</div>
+			<div data-testid="create-upper-unit-wizard">CreateUpperUnitWizard</div>
 		),
 	}),
 );
@@ -262,7 +262,9 @@ describe("EditUpperUnit", () => {
 	it("renders CreateUpperUnitWizard for new portfolio without cloneFrom", async () => {
 		renderEditUpperUnitWithContext();
 		await waitFor(() => {
-			expect(screen.getByTestId("create-portfolio-wizard")).toBeInTheDocument();
+			expect(
+				screen.getByTestId("create-upper-unit-wizard"),
+			).toBeInTheDocument();
 		});
 		expect(
 			screen.queryByTestId("modify-project-settings"),
@@ -304,7 +306,7 @@ describe("EditUpperUnit", () => {
 			expect(screen.getByTestId("modify-project-settings")).toBeInTheDocument();
 		});
 		expect(
-			screen.queryByTestId("create-portfolio-wizard"),
+			screen.queryByTestId("create-upper-unit-wizard"),
 		).not.toBeInTheDocument();
 	});
 
@@ -313,7 +315,9 @@ describe("EditUpperUnit", () => {
 		mockGet.mockReturnValue("abc");
 		renderEditUpperUnitWithContext();
 		await waitFor(() => {
-			expect(screen.getByTestId("create-portfolio-wizard")).toBeInTheDocument();
+			expect(
+				screen.getByTestId("create-upper-unit-wizard"),
+			).toBeInTheDocument();
 		});
 		expect(
 			screen.queryByTestId("modify-project-settings"),
@@ -328,7 +332,7 @@ describe("EditUpperUnit", () => {
 			expect(screen.getByTestId("modify-project-settings")).toBeInTheDocument();
 		});
 		expect(
-			screen.queryByTestId("create-portfolio-wizard"),
+			screen.queryByTestId("create-upper-unit-wizard"),
 		).not.toBeInTheDocument();
 	});
 
@@ -387,7 +391,7 @@ describe("EditUpperUnit", () => {
 				).toBeInTheDocument();
 			});
 			expect(
-				screen.queryByTestId("create-portfolio-wizard"),
+				screen.queryByTestId("create-upper-unit-wizard"),
 			).not.toBeInTheDocument();
 			expect(
 				screen.queryByTestId("modify-project-settings"),
@@ -401,7 +405,7 @@ describe("EditUpperUnit", () => {
 			renderEditUpperUnitWithContext();
 			await waitFor(() => {
 				expect(
-					screen.getByTestId("create-portfolio-wizard"),
+					screen.getByTestId("create-upper-unit-wizard"),
 				).toBeInTheDocument();
 			});
 			expect(
@@ -416,7 +420,7 @@ describe("EditUpperUnit", () => {
 				screen.queryByTestId("portfolio-edit-no-access-alert"),
 			).not.toBeInTheDocument();
 			expect(
-				screen.queryByTestId("create-portfolio-wizard"),
+				screen.queryByTestId("create-upper-unit-wizard"),
 			).not.toBeInTheDocument();
 			expect(
 				screen.queryByTestId("modify-project-settings"),
@@ -428,7 +432,7 @@ describe("EditUpperUnit", () => {
 			renderEditUpperUnitWithContext();
 			await waitFor(() => {
 				expect(
-					screen.getByTestId("create-portfolio-wizard"),
+					screen.getByTestId("create-upper-unit-wizard"),
 				).toBeInTheDocument();
 			});
 			expect(

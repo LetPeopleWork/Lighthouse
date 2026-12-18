@@ -35,7 +35,7 @@ import {
 	createMockTeamSettings,
 } from "../../../tests/TestDataProvider";
 import GeneralSettingsComponent from "../BaseSettings/GeneralSettingsComponent";
-import CreateTeamWizard from "../CreateWizards/CreateTeamWizard";
+import CreateLeafUnitWizard from "../CreateWizards/CreateLeafUnitWizard";
 import ModifyUpperUnitSettings from "../ProjectSettings/ModifyUpperUnitSettings";
 import ModifyTeamSettings from "../Team/ModifyTeamSettings";
 import WorkItemTypesComponent from "./WorkItemTypesComponent";
@@ -434,10 +434,10 @@ const creatingASquad = (
 ) => {
 	renderInTheApp(
 		{ board, boards },
-		<CreateTeamWizard
+		<CreateLeafUnitWizard
 			getConnections={vi.fn().mockResolvedValue(connections)}
-			validateTeamSettings={vi.fn().mockResolvedValue(true)}
-			saveTeamSettings={vi.fn().mockResolvedValue(undefined)}
+			validateUnitSettings={vi.fn().mockResolvedValue(true)}
+			saveUnitSettings={vi.fn().mockResolvedValue(undefined)}
 			onCancel={vi.fn()}
 		/>,
 	);

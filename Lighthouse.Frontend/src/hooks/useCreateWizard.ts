@@ -8,8 +8,8 @@ import {
 	isWizardUsable,
 } from "../models/DataRetrievalWizard/DataRetrievalWizard";
 import { partitionBoardTypes } from "../models/Mapping/mappedTypes";
+import { isUpperLevel } from "../models/Units/unitAddress";
 import type { WizardDtoBase } from "../models/Wizard/WizardDtoBase";
-import type { WizardEntityType } from "../models/Wizard/WizardEntityType";
 import type { IWorkTrackingSystemConnection } from "../models/WorkTracking/WorkTrackingSystemConnection";
 import { ApiError } from "../services/Api/ApiError";
 import { useMappedTypesOnConnectionChange } from "./useMappedTypesOnConnectionChange";
@@ -33,7 +33,8 @@ const offersAnyWizard = (
 	);
 
 interface UseCreateWizardOptions<TDto> {
-	entityType: WizardEntityType;
+	/** The level of the unit being created; it decides which wizards the connection offers. */
+	level: number;
 	defaultName: string;
 	getConnections: () => Promise<IWorkTrackingSystemConnection[]>;
 	getSchema: (
@@ -92,7 +93,7 @@ const mergedWith = (
 });
 
 export function useCreateWizard<TDto>({
-	entityType,
+	level,
 	defaultName,
 	getConnections,
 	getSchema,
@@ -179,7 +180,7 @@ export function useCreateWizard<TDto>({
 
 		const wizards = getWizardsForSystem(
 			connection.workTrackingSystem,
-			entityType,
+			isUpperLevel(level) ? "portfolio" : "team",
 		);
 		setAvailableWizards(wizards);
 		setActiveStep(

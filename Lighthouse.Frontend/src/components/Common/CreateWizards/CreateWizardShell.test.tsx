@@ -131,7 +131,7 @@ const baseProps = (): CreateWizardShellProps => ({
 		makeConnection(2, "Jira Connection"),
 	],
 	onSelectConnection: vi.fn(),
-	entityLabel: "team",
+	unitWord: "team",
 	availableWizards: [],
 	activeWizard: null,
 	onSetActiveWizard: vi.fn(),
@@ -261,8 +261,8 @@ describe("CreateWizardShell", () => {
 			expect(onCancel).toHaveBeenCalledTimes(1);
 		});
 
-		it("uses entityLabel in prompt text", () => {
-			render(<CreateWizardShell {...baseProps()} entityLabel="portfolio" />);
+		it("uses unitWord in prompt text", () => {
+			render(<CreateWizardShell {...baseProps()} unitWord="portfolio" />);
 			expect(screen.getByText(/for this portfolio/i)).toBeInTheDocument();
 		});
 	});

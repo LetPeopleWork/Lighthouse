@@ -10,7 +10,7 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IWizardService } from "../../../services/Api/WizardService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
-import CreateTeamWizard from "./CreateTeamWizard";
+import CreateLeafUnitWizard from "./CreateLeafUnitWizard";
 import CreateUpperUnitWizard from "./CreateUpperUnitWizard";
 
 const NO_BOARDS_FOR_THIS_SIGN_IN =
@@ -48,10 +48,10 @@ const theCreateFlow = (flow: CreateFlow, authenticationMethodKey: string) => {
 		.mockResolvedValue([theConnection(authenticationMethodKey)]);
 
 	return flow === "Team" ? (
-		<CreateTeamWizard
+		<CreateLeafUnitWizard
 			getConnections={getConnections}
-			validateTeamSettings={vi.fn().mockResolvedValue(true)}
-			saveTeamSettings={vi.fn().mockResolvedValue(undefined)}
+			validateUnitSettings={vi.fn().mockResolvedValue(true)}
+			saveUnitSettings={vi.fn().mockResolvedValue(undefined)}
 			onCancel={vi.fn()}
 		/>
 	) : (

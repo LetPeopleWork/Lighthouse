@@ -47,9 +47,9 @@ vi.mock("../components/Common/Team/ModifyTeamSettings", () => ({
 	},
 }));
 
-vi.mock("../components/Common/CreateWizards/CreateTeamWizard", () => ({
-	default: (props: { saveTeamSettings: SaveSettings<unknown> }) => {
-		held.saveTeam = props.saveTeamSettings;
+vi.mock("../components/Common/CreateWizards/CreateLeafUnitWizard", () => ({
+	default: (props: { saveUnitSettings: SaveSettings<unknown> }) => {
+		held.saveTeam = props.saveUnitSettings;
 		return <div>Create Team wizard</div>;
 	},
 }));

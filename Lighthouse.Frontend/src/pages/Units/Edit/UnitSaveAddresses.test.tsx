@@ -53,12 +53,15 @@ const rendered = vi.hoisted(() => ({
 	upperForm: undefined as undefined | Save,
 }));
 
-vi.mock("../../../components/Common/CreateWizards/CreateTeamWizard", () => ({
-	default: (props: { saveTeamSettings: Save }) => {
-		rendered.leafWizard = props.saveTeamSettings;
-		return null;
-	},
-}));
+vi.mock(
+	"../../../components/Common/CreateWizards/CreateLeafUnitWizard",
+	() => ({
+		default: (props: { saveUnitSettings: Save }) => {
+			rendered.leafWizard = props.saveUnitSettings;
+			return null;
+		},
+	}),
+);
 vi.mock(
 	"../../../components/Common/CreateWizards/CreateUpperUnitWizard",
 	() => ({

@@ -28,7 +28,8 @@ export interface CreateWizardShellProps {
 	loading: boolean;
 	connections: IWorkTrackingSystemConnection[];
 	onSelectConnection: (c: IWorkTrackingSystemConnection) => void;
-	entityLabel: string; // "team" | "portfolio"
+	/** The lower-case word of the unit being created, used in the step sentences. */
+	unitWord: string;
 	// load data step
 	availableWizards: IDataRetrievalWizard[];
 	activeWizard: IDataRetrievalWizard | null;
@@ -94,7 +95,7 @@ const CreateWizardShell: React.FC<CreateWizardShellProps> = ({
 	loading,
 	connections,
 	onSelectConnection,
-	entityLabel,
+	unitWord,
 	availableWizards,
 	activeWizard,
 	onSetActiveWizard,
@@ -208,7 +209,7 @@ const CreateWizardShell: React.FC<CreateWizardShellProps> = ({
 			{activeStep === STEP_CHOOSE_CONNECTION && (
 				<Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 2 }}>
 					<Typography variant="body1">
-						Select the connection to use for this {entityLabel}:
+						Select the connection to use for this {unitWord}:
 					</Typography>
 					{connections.map((connection) => (
 						<Button
@@ -226,7 +227,7 @@ const CreateWizardShell: React.FC<CreateWizardShellProps> = ({
 			{activeStep === STEP_LOAD_DATA && (
 				<Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 2 }}>
 					<Typography variant="body1">
-						Use a wizard to quickly load your {entityLabel} data, or configure
+						Use a wizard to quickly load your {unitWord} data, or configure
 						manually:
 					</Typography>
 					<Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>

@@ -3,7 +3,7 @@ import type React from "react";
 import { useContext } from "react";
 import { Link as RouterLink, useNavigate, useParams } from "react-router";
 import { LICENSE_CHECK_FAILED_MESSAGE } from "../../../components/App/License/licenseCheckCopy";
-import CreateTeamWizard from "../../../components/Common/CreateWizards/CreateTeamWizard";
+import CreateLeafUnitWizard from "../../../components/Common/CreateWizards/CreateLeafUnitWizard";
 import SnackbarErrorHandler from "../../../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
 import ModifyTeamSettings from "../../../components/Common/Team/ModifyTeamSettings";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
@@ -151,10 +151,10 @@ const EditTeamPage: React.FC = () => {
 					<Typography variant="h4" sx={{ mb: 2 }}>
 						{pageTitle}
 					</Typography>
-					<CreateTeamWizard
+					<CreateLeafUnitWizard
 						getConnections={getConnections}
-						validateTeamSettings={validateTeamSettings}
-						saveTeamSettings={wizardSaveTeamSettings}
+						validateUnitSettings={validateTeamSettings}
+						saveUnitSettings={wizardSaveTeamSettings}
 						onCancel={() => navigate("/")}
 					/>
 				</Container>
