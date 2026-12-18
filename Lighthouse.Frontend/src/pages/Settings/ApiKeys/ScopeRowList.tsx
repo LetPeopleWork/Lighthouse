@@ -41,18 +41,18 @@ const unitKindOfLevel = (level: number): ApiKeyScopeType =>
 
 const isUnitRow = (row: IScopeRow): boolean => row.level !== undefined;
 
-const scopeTypeValueOf = (row: IScopeRow): string => {
+export const scopeTypeValueOf = (row: IScopeRow): string => {
 	if (isUnitRow(row)) return String(row.level);
 	return row.scopeType === SYSTEM ? SYSTEM : "";
 };
 
-const accessLabelsFor = (row: IScopeRow): AccessLabel[] => {
+export const accessLabelsFor = (row: IScopeRow): AccessLabel[] => {
 	if (isUnitRow(row)) return ["Read access", "Write access"];
 	if (row.scopeType === SYSTEM) return ["System administrator"];
 	return [];
 };
 
-const accessLabelToWireRole = (
+export const accessLabelToWireRole = (
 	label: AccessLabel,
 	row: IScopeRow,
 ): ApiKeyScopeRole | undefined => {
@@ -65,7 +65,7 @@ const accessLabelToWireRole = (
 	return undefined;
 };
 
-const wireRoleToAccessLabel = (
+export const wireRoleToAccessLabel = (
 	role: ApiKeyScopeRole | undefined,
 ): AccessLabel | "" => {
 	if (role === "SystemAdmin") return "System administrator";
@@ -75,7 +75,7 @@ const wireRoleToAccessLabel = (
 	return "";
 };
 
-const scopeTypeChoice = (value: string): Partial<IScopeRow> => {
+export const scopeTypeChoice = (value: string): Partial<IScopeRow> => {
 	if (value === SYSTEM) return { scopeType: SYSTEM, level: undefined };
 	const level = Number(value);
 	return { scopeType: unitKindOfLevel(level), level };
