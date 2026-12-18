@@ -77,7 +77,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures.Slice01ForecastRoundsRunOnTheirOwnThreadsScenarios",
             "Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures.Slice01WalkingSkeletonScenarios",
             "Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures.Slice02OverviewReadsNamesAndCountsScenarios",
-            "Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures.Slice03FeaturesListReadsScenarios",
             "Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures.Slice04OneListPerOwnerScenarios",
             "Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures.Slice05LighterRoundsScenarios",
             "Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures.Slice06PortfolioSizeScenarios",
