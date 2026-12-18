@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Data.Common;
 using System.Globalization;
 using System.Security.Claims;
@@ -326,7 +325,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
 
         private async Task<ReportOutcome<ReportRead>> WhenAReportIsCreatedFor(UnitId unit, string name)
         {
-            var owner = TheOwnerOf(unit);
+            var owner = new ReportOwner(unit);
             using var scope = TheHarness.NewScope();
             return await scope.ServiceProvider.GetRequiredService<IReportCommands>().Create(
                 owner, new NewReport(ThenAndNowTemplate.TemplateKey, name, CycleTimeShown, new NewThenAndNow(Today.AddDays(-30), 30, null)));
@@ -364,7 +363,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(read.Name, Is.EqualTo(name), "WHAT: the report read back has another name. WHY: it is the report just created. HOW: read the report the create stored.");
-                Assert.That(ValueOf(read, "OwnerLevel"), Is.EqualTo(3), "WHAT: the report read back does not say its owner sits on level 3. WHY: clients tell a Program's report from an Initiative's by the owner's level, since both kinds are upper units. HOW: answer OwnerLevel, the owner's level number.");
+                Assert.That(read.OwnerLevel, Is.EqualTo(3), "WHAT: the report read back does not say its owner sits on level 3. WHY: clients tell a Program's report from an Initiative's by the owner's level, since both kinds are upper units. HOW: answer OwnerLevel, the owner's level number.");
                 Assert.That(read.OwnerId, Is.EqualTo(unit.Number), "WHAT: the report read back names another unit number. WHY: the report belongs to the Program it was created on. HOW: answer the owner's unit number.");
 #pragma warning disable CS0618 // The old owner kind is still served to clients that do not read the owner's level yet.
                 Assert.That(read.OwnerKind, Is.EqualTo(ReportOwnerKind.Portfolio), "WHAT: the old owner kind of a Program's report is not Portfolio. WHY: clients that read only the old kind take every upper unit for a Portfolio. HOW: fill the old kind by leaf or upper unit.");
@@ -600,19 +599,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
         private static string TheRoleOfInesIn(IReadOnlyList<RbacScopedMemberSummary> members)
             => members.SingleOrDefault(member => member.Subject == Ines)?.Role?.ToString() ?? "Ines is not listed";
 
-        /// <summary>An Admin key scope on a unit named by its level, so a scope that cannot carry a level yet is a failed expectation, not a build error.</summary>
         private static ApiKeyScopeDto AnAdminKeyScopeOn(UnitId unit)
-        {
-            var limit = new ApiKeyScopeDto { Role = UserRole.UnitAdmin, ScopeType = unit.IsTeam ? PermissionScopeType.Team : PermissionScopeType.Portfolio, ScopeId = unit.Number };
-            var level = typeof(ApiKeyScopeDto).GetProperty("Level");
-            Assert.That(level, Is.Not.Null, $"WHAT: an API key scope cannot name the level of the unit {unit}. WHY: a number alone names a unit only together with its level, and a key may be limited to a unit on any level. HOW: let the key scope carry Level beside ScopeId.");
-            level!.SetValue(limit, unit.Level.ToNumber());
-            return limit;
-        }
+            => new() { Role = UserRole.UnitAdmin, ScopeType = unit.IsTeam ? PermissionScopeType.Team : PermissionScopeType.Portfolio, ScopeId = unit.Number, Level = unit.Level.ToNumber() };
 
         private ReportRead TheReport(UnitId unit, int reportId)
         {
-            var owner = TheOwnerOf(unit);
+            var owner = new ReportOwner(unit);
             using var scope = TheHarness.NewScope();
             var read = scope.ServiceProvider.GetRequiredService<IReportQueries>().Get(owner, reportId);
             Assert.That(read.Status, Is.EqualTo(ReportOutcomeStatus.Done), $"WHAT: the report just created on {unit} could not be read back ({read.Status} {read.Code}). WHY: a report is read under the unit that owns it. HOW: find reports by their owner's level and number.");
@@ -638,26 +630,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
             return $"owner ({Number(0)}, {Number(1)}), old Team {Number(2)}, old Portfolio {Number(3)} on level {Number(4)}";
         }
 
-        /// <summary>The report owner named by its unit, so an owner type that cannot name a unit yet is a failed expectation, not a build error.</summary>
-        private static ReportOwner TheOwnerOf(UnitId unit)
-        {
-            var byUnit = typeof(ReportOwner).GetConstructor([typeof(UnitId)]);
-            Assert.That(byUnit, Is.Not.Null, $"WHAT: a report owner cannot be named by its unit {unit}. WHY: a report belongs to a unit on any level, and a Team or Portfolio kind cannot name a unit above level 2. HOW: let the report owner carry the unit's level and number.");
-            return (ReportOwner)byUnit!.Invoke([unit]);
-        }
-
-        /// <summary>A field of an answer by its wire name, so a field the answer does not have yet is a failed expectation, not a build error.</summary>
-        private static object? ValueOf(object answer, string field) => answer.GetType().GetProperty(field)?.GetValue(answer);
-
         private static IReadOnlyList<string> AdminUnitsOf(UserAuthorizationSummary summary)
-        {
-            if (ValueOf(summary, "AdminUnits") is not IEnumerable units)
-            {
-                return ["the summary has no admin units"];
-            }
-
-            return [.. units.Cast<object>().Select(unit => $"({ValueOf(unit, "Level")}, {ValueOf(unit, "Number")})")];
-        }
+            => [.. summary.AdminUnits.Select(unit => $"({unit.Level}, {unit.Number})")];
 
         private int InesProfileId()
         {
