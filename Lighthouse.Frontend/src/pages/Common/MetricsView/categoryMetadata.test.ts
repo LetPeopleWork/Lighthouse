@@ -3,6 +3,7 @@ import type { MetricsFetchKey } from "../../../hooks/metricsFetchKeys";
 import {
 	type CategoryDefinition,
 	type CategoryKey,
+	categoryHoverText,
 	getCategories,
 	getDefaultCategoryKey,
 	getFetchKeysForCategories,
@@ -573,6 +574,14 @@ describe("Feature Size on a Team", () => {
 		);
 		expect(widgetKeysOf("predictability", "portfolio")).toContain(
 			"featureSizePbc",
+		);
+	});
+
+	it("asks after the unit's own items in the hover of the items category", () => {
+		const items = getCategories().find((cat) => cat.key === "portfolio");
+
+		expect(items && categoryHoverText(items, "Bets")).toBe(
+			"How are the Bets tracking?",
 		);
 	});
 });

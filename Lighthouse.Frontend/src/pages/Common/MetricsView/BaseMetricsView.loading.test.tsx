@@ -1787,7 +1787,7 @@ describe("Feature Size Percentiles on a Team's Flow Overview", () => {
 		).toBeInTheDocument();
 	});
 
-	it("on a Portfolio explains itself as before", () => {
+	it("on an upper unit explains itself in its own item words", () => {
 		openTheDashboard("portfolio", "flow-overview");
 
 		fireEvent.click(
@@ -1798,7 +1798,7 @@ describe("Feature Size Percentiles on a Team's Flow Overview", () => {
 
 		expect(
 			screen.getByText(
-				/^Size distribution percentiles for completed features with trend comparison to the previous period\.$/,
+				/^Size distribution percentiles for completed Features with trend comparison to the previous period\.$/,
 			),
 		).toBeInTheDocument();
 	});

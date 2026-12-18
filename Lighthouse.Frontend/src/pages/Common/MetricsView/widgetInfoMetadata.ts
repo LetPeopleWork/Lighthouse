@@ -22,6 +22,67 @@ export interface WidgetInfoEntry {
 	readonly statusGuidance?: WidgetStatusGuidance;
 }
 
+// What a reader sees when no owner supplies their own terms.
+type Wording = Pick<WidgetInfoEntry, "description" | "statusGuidance">;
+
+const seededTerms: WidgetInfoTerms = {
+	feature: "Feature",
+	features: "Features",
+	team: "Team",
+	workItem: "Work Item",
+	workItems: "Work Items",
+	cycleTime: "Cycle Time",
+};
+
+const whatTheSizeCounts = ({ feature, sizedBy }: WidgetInfoTerms): string =>
+	sizedBy ? ` The size of a ${feature} is the number of its ${sizedBy}.` : "";
+
+const itemSizeGuidance = ({
+	feature,
+	features,
+}: WidgetInfoTerms): WidgetStatusGuidance => ({
+	sustain: `All active ${features} are within the expected size range. No action needed.`,
+	observe: `One or more active ${features} exceed the 70th percentile size. Consider splitting to deliver in smaller slices.`,
+	act: `At least one active ${feature} exceeds the 85th percentile size. Look to split or close it as soon as possible.`,
+});
+
+// The widgets that speak of the owner's items, worded from the owner's terms so a renamed or deeper level reads in its own words.
+const itemWordings: Record<string, (terms: WidgetInfoTerms) => Wording> = {
+	featuresWorkedOnOverview: ({ feature, features }) => ({
+		description: `How many ${features} your team is actively working on compared to the ${feature} WIP limit.`,
+		statusGuidance: {
+			sustain: `${feature} count exactly matches the ${feature} WIP limit.`,
+			observe: `Fewer ${features} are being worked on than the ${feature} WIP limit.`,
+			act: `No ${feature} WIP is configured, or the active ${feature} count exceeds the limit.`,
+		},
+	}),
+	workDistribution: ({ feature, workItems }) => ({
+		description: `Breakdown of ${workItems} by their parent ${feature} to see where effort is concentrated.`,
+		statusGuidance: {
+			sustain: `Work is spread within the ${feature} WIP limit and fewer than 20% of items are unlinked.`,
+			observe: `Work is spread slightly above the ${feature} WIP limit (up to 120%), or unlinked items are below 20%.`,
+			act: `20% or more items are unlinked, ${feature} WIP is not configured, or work is spread across more than 120% of the ${feature} WIP limit.`,
+		},
+	}),
+	featureSize: (terms) => ({
+		description: `${terms.feature} sizes on a scatter plot, filterable by state, to spot size/cycle-time correlations.${whatTheSizeCounts(terms)}`,
+		statusGuidance: itemSizeGuidance(terms),
+	}),
+	featureSizePbc: (terms) => ({
+		description: `Process Behaviour Chart for ${terms.feature} size, highlighting special-cause variation in ${terms.feature} scope.${whatTheSizeCounts(terms)}`,
+		statusGuidance: {
+			sustain:
+				"A baseline is configured and no special-cause signals are detected.",
+			observe: "A Moderate Change signal is detected (without Large Change).",
+			act: "No baseline is configured, or a Large Change signal is detected.",
+		},
+	}),
+	featureSizePercentiles: (terms) => ({
+		description: `Size distribution percentiles for completed ${terms.features} with trend comparison to the previous period.${whatTheSizeCounts(terms)}`,
+		statusGuidance: itemSizeGuidance(terms),
+	}),
+};
+
 export const widgetInfoMetadata: Record<string, WidgetInfoEntry> = {
 	wipOverview: {
 		description:
@@ -82,14 +143,8 @@ export const widgetInfoMetadata: Record<string, WidgetInfoEntry> = {
 		},
 	},
 	featuresWorkedOnOverview: {
-		description:
-			"How many features your team is actively working on compared to the Feature WIP limit.",
+		...itemWordings.featuresWorkedOnOverview(seededTerms),
 		learnMoreUrl: `${FLOW_OVERVIEW}#features-worked-on-overview`,
-		statusGuidance: {
-			sustain: "Feature count exactly matches the Feature WIP limit.",
-			observe: "Fewer features are being worked on than the Feature WIP limit.",
-			act: "No Feature WIP is configured, or active feature count exceeds the limit.",
-		},
 	},
 	predictabilityScore: {
 		description:
@@ -173,16 +228,8 @@ export const widgetInfoMetadata: Record<string, WidgetInfoEntry> = {
 		},
 	},
 	workDistribution: {
-		description:
-			"Breakdown of work items by their parent feature or epic to see where effort is concentrated.",
+		...itemWordings.workDistribution(seededTerms),
 		learnMoreUrl: `${PORTFOLIO_FEATURES}#work-distribution`,
-		statusGuidance: {
-			sustain:
-				"Work is spread within the Feature WIP limit and fewer than 20% of items are unlinked.",
-			observe:
-				"Work is spread slightly above the Feature WIP limit (up to 120%), or unlinked items are below 20%.",
-			act: "20% or more items are unlinked, Feature WIP is not configured, or work is spread across more than 120% of the Feature WIP limit.",
-		},
 	},
 	aging: {
 		description:
@@ -254,16 +301,8 @@ export const widgetInfoMetadata: Record<string, WidgetInfoEntry> = {
 		},
 	},
 	featureSize: {
-		description:
-			"Feature sizes on a scatter plot, filterable by state, to spot size/cycle-time correlations.",
+		...itemWordings.featureSize(seededTerms),
 		learnMoreUrl: `${PORTFOLIO_FEATURES}#feature-size`,
-		statusGuidance: {
-			sustain:
-				"All active features are within the expected size range. No action needed.",
-			observe:
-				"One or more active features exceed the 70th percentile size. Consider splitting to deliver in smaller slices.",
-			act: "At least one active feature exceeds the 85th percentile size. Look to split or close it as soon as possible.",
-		},
 	},
 	throughputPbc: {
 		description:
@@ -310,15 +349,8 @@ export const widgetInfoMetadata: Record<string, WidgetInfoEntry> = {
 		},
 	},
 	featureSizePbc: {
-		description:
-			"Process Behaviour Chart for feature size — highlights special-cause variation in feature scope.",
+		...itemWordings.featureSizePbc(seededTerms),
 		learnMoreUrl: `${PREDICTABILITY}#feature-size-process-behaviour-chart`,
-		statusGuidance: {
-			sustain:
-				"A baseline is configured and no special-cause signals are detected.",
-			observe: "A Moderate Change signal is detected (without Large Change).",
-			act: "No baseline is configured, or a Large Change signal is detected.",
-		},
 	},
 	arrivals: {
 		description:
@@ -367,16 +399,8 @@ export const widgetInfoMetadata: Record<string, WidgetInfoEntry> = {
 		},
 	},
 	featureSizePercentiles: {
-		description:
-			"Size distribution percentiles for completed features with trend comparison to the previous period.",
+		...itemWordings.featureSizePercentiles(seededTerms),
 		learnMoreUrl: `${FLOW_OVERVIEW}#feature-size-percentiles`,
-		statusGuidance: {
-			sustain:
-				"All active features are within the expected size range. No action needed.",
-			observe:
-				"One or more active features exceed the 70th percentile size. Consider splitting to deliver in smaller slices.",
-			act: "At least one active feature exceeds the 85th percentile size. Look to split or close it as soon as possible.",
-		},
 	},
 	stateTimeCumulative: {
 		description:
@@ -417,14 +441,14 @@ export interface WidgetInfoTerms {
 	readonly workItems: string;
 	readonly cycleTime: string;
 	readonly workItem?: string;
+	/** The items one level below the owner's items, which their size counts, where it is not the Work Items. */
+	readonly sizedBy?: string | null;
 }
 
 export interface WidgetInfoOwner {
 	readonly kind: "team" | "portfolio";
 	readonly terms: WidgetInfoTerms;
 }
-
-type TeamWording = Pick<WidgetInfoEntry, "description" | "statusGuidance">;
 
 const featureSizeGuidanceForTeam = ({
 	feature,
@@ -438,7 +462,7 @@ const featureSizeGuidanceForTeam = ({
 });
 
 // A Team sees each Feature only through its own Work Items, so these widgets say so on a Team.
-const teamWordings: Record<string, (terms: WidgetInfoTerms) => TeamWording> = {
+const teamWordings: Record<string, (terms: WidgetInfoTerms) => Wording> = {
 	featureSize: (terms) => ({
 		description: `${terms.feature} sizes, counting only this ${terms.team}'s ${terms.workItems}, on a scatter plot filterable by state, to spot size/cycle-time correlations.`,
 		statusGuidance: featureSizeGuidanceForTeam(terms),
@@ -455,37 +479,23 @@ const alwaysWorded: Record<string, (terms: WidgetInfoTerms) => string> = {
 		`Scatter plot of completed ${workItems} showing ${cycleTime} trends and outliers over time. ${outlierRuleSentence({ workItem: workItem ?? "item", workItems, cycleTime })}`,
 };
 
-// What a reader sees when no owner supplies their own terms.
-const seededTerms: WidgetInfoTerms = {
-	feature: "Feature",
-	features: "Features",
-	team: "Team",
-	workItem: "Work Item",
-	workItems: "Work Items",
-	cycleTime: "Cycle Time",
-};
-
 export function getWidgetInfo(
 	widgetKey: string,
 	owner?: WidgetInfoOwner,
 ): WidgetInfoEntry | undefined {
 	const entry = widgetInfoMetadata[widgetKey];
+	if (!entry) {
+		return undefined;
+	}
+	const terms = owner?.terms ?? seededTerms;
 	const describeAlways = alwaysWorded[widgetKey];
-	if (entry && describeAlways) {
-		const reworded = {
-			...entry,
-			description: describeAlways(owner?.terms ?? seededTerms),
-		};
-		return owner?.kind === "team" && teamWordings[widgetKey]
-			? { ...reworded, ...teamWordings[widgetKey](owner.terms) }
-			: reworded;
-	}
-	if (owner?.kind !== "team") {
-		return entry;
-	}
-	const wordForTeam = teamWordings[widgetKey];
-	if (!entry || !wordForTeam) {
-		return entry;
-	}
-	return { ...entry, ...wordForTeam(owner.terms) };
+	const wordItems = itemWordings[widgetKey];
+	const wordForTeam =
+		owner?.kind === "team" ? teamWordings[widgetKey] : undefined;
+	return {
+		...entry,
+		...(describeAlways ? { description: describeAlways(terms) } : {}),
+		...(wordItems ? wordItems(terms) : {}),
+		...(wordForTeam ? wordForTeam(terms) : {}),
+	};
 }

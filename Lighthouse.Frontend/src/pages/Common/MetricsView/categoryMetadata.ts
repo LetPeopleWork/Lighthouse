@@ -47,7 +47,7 @@ const categories: readonly CategoryDefinition[] = [
 		// Shown as the unit's items in its own words; this name stands in where no words are at hand.
 		displayName: "Features",
 		icon: "AccountTree",
-		hoverText: "How are features and portfolio items tracking?",
+		hoverText: "How are the {items} tracking?",
 	},
 ];
 
@@ -337,4 +337,12 @@ export function getFetchKeysForCategories(
 		}
 	}
 	return fetchKeys;
+}
+
+/** The hover of a category, naming the unit's items in its own words where it speaks of them. */
+export function categoryHoverText(
+	category: CategoryDefinition,
+	items: string,
+): string {
+	return category.hoverText.replace("{items}", items);
 }

@@ -120,7 +120,7 @@ describe("widgetInfoMetadata", () => {
 				});
 			});
 
-			it("on a Portfolio reads as before", () => {
+			it("on an upper unit speaks of its own items in its own words", () => {
 				const info = getWidgetInfo(widgetKey, {
 					kind: "portfolio",
 					terms: renamedTerms,
@@ -128,14 +128,55 @@ describe("widgetInfoMetadata", () => {
 
 				expect(info?.statusGuidance).toEqual({
 					sustain:
-						"All active features are within the expected size range. No action needed.",
+						"All active Bets are within the expected size range. No action needed.",
 					observe:
-						"One or more active features exceed the 70th percentile size. Consider splitting to deliver in smaller slices.",
-					act: "At least one active feature exceeds the 85th percentile size. Look to split or close it as soon as possible.",
+						"One or more active Bets exceed the 70th percentile size. Consider splitting to deliver in smaller slices.",
+					act: "At least one active Bet exceeds the 85th percentile size. Look to split or close it as soon as possible.",
 				});
 			});
 		},
 	);
+
+	describe("on a unit whose items are sized by the items one level below", () => {
+		const upperTerms = {
+			feature: "Bet",
+			features: "Bets",
+			team: "Squad",
+			workItems: "Tasks",
+			cycleTime: "Lead Time",
+			sizedBy: "Epics",
+		};
+		const upper = { kind: "portfolio" as const, terms: upperTerms };
+
+		it("names its items and what their size counts in every size text", () => {
+			expect(getWidgetInfo("featureSize", upper)?.description).toBe(
+				"Bet sizes on a scatter plot, filterable by state, to spot size/cycle-time correlations. The size of a Bet is the number of its Epics.",
+			);
+			expect(getWidgetInfo("featureSizePercentiles", upper)?.description).toBe(
+				"Size distribution percentiles for completed Bets with trend comparison to the previous period. The size of a Bet is the number of its Epics.",
+			);
+			expect(getWidgetInfo("featureSizePbc", upper)?.description).toBe(
+				"Process Behaviour Chart for Bet size, highlighting special-cause variation in Bet scope. The size of a Bet is the number of its Epics.",
+			);
+		});
+
+		it("speaks of the WIP limit of its own items", () => {
+			const info = getWidgetInfo("workDistribution", upper);
+
+			expect(info?.description).toBe(
+				"Breakdown of Tasks by their parent Bet to see where effort is concentrated.",
+			);
+			expect(info?.statusGuidance?.sustain).toBe(
+				"Work is spread within the Bet WIP limit and fewer than 20% of items are unlinked.",
+			);
+		});
+	});
+
+	it("words the items with the seeded terms when no owner is given", () => {
+		expect(getWidgetInfo("featuresWorkedOnOverview")?.description).toBe(
+			"How many Features your team is actively working on compared to the Feature WIP limit.",
+		);
+	});
 
 	it("words the scatterplot with the seeded terms and the outlier rule when no owner is given", () => {
 		const description = getWidgetInfo("cycleScatter")?.description;

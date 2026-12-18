@@ -1,5 +1,5 @@
 import { Grid } from "@mui/material";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useContext, useMemo, useState } from "react";
 import type { EvaluatorCondition } from "../../../components/Common/Charts/ThroughputChart/evaluateCondition";
 import WorkItemsDialog from "../../../components/Common/WorkItemsDialog/WorkItemsDialog";
 import { metricsOwnerKeyOf } from "../../../hooks/metricsOwnerKey";
@@ -35,7 +35,7 @@ import {
 	isPlaced,
 } from "./dashboardFrame";
 import FeatureSizePercentilesWidget from "./FeatureSizePercentilesWidget";
-import { useSizeTitle } from "./ItemSizeWord";
+import { ItemSizeWord, useSizeTitle } from "./ItemSizeWord";
 import { deriveLoadBalanceMatrixData } from "./loadBalanceMatrix";
 import type { RagTerms } from "./ragTypes";
 import TotalArrivalsWidget from "./TotalArrivalsWidget";
@@ -282,6 +282,7 @@ export const BaseMetricsView = <
 	);
 
 	const { getTerm } = useTerminology();
+	const sizedBy = useContext(ItemSizeWord);
 	const reportUsage = useUsageDataReporter();
 	const throughputTerm = getTerm(TERMINOLOGY_KEYS.THROUGHPUT);
 	const workItemAgeTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEM_AGE);
@@ -654,6 +655,7 @@ export const BaseMetricsView = <
 			workItems: getTerm(TERMINOLOGY_KEYS.WORK_ITEMS),
 			workItem: getTerm(TERMINOLOGY_KEYS.WORK_ITEM),
 			cycleTime: getTerm(TERMINOLOGY_KEYS.CYCLE_TIME),
+			sizedBy,
 		},
 	};
 	const activeWidgets = getWidgetsForCategory(selectedCategory, ownerType);
