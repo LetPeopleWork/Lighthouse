@@ -1,13 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 
-/**
- * Scoped role label as it appears in the UI.
- *
- * Matches the `ScopedRbacRole` type on the backend / frontend (Viewer is the
- * scoped read-only role; TeamAdmin and PortfolioAdmin are the scoped admin
- * roles).
- */
-export type ScopedRoleLabel = "Viewer" | "TeamAdmin" | "PortfolioAdmin";
+/** A role on one unit, as the frontend's `UnitRole` names it. */
+export type ScopedRoleLabel = "Viewer" | "UnitAdmin";
 
 /**
  * Page Object Model for the "Access" tab inside a Team or Portfolio detail page.
@@ -94,15 +88,11 @@ export class ScopedAccessPage {
 	}
 
 	private roleButtonLabel(role: ScopedRoleLabel): string {
-		// The UI renders human-readable role names ("Team Admin", "Portfolio Admin")
-		// but the underlying enum values are the camel-case forms.
 		switch (role) {
 			case "Viewer":
 				return "Viewer";
-			case "TeamAdmin":
-				return "Team Admin";
-			case "PortfolioAdmin":
-				return "Portfolio Admin";
+			case "UnitAdmin":
+				return "Admin";
 		}
 	}
 
