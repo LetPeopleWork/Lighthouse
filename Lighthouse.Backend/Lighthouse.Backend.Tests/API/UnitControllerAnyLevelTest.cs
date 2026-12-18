@@ -89,6 +89,15 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
+        public void The_size_of_a_leaf_unit_is_not_found_because_only_upper_units_have_one()
+        {
+            // The upper endpoints are absent: a leaf unit that reached them would fail instead of answering not found.
+            var answer = subject.Size(1, Number);
+
+            Assert.That(answer.Result, Is.InstanceOf<NotFoundResult>());
+        }
+
+        [Test]
         public async Task A_create_with_no_body_read_is_not_found()
         {
             var collection = new UnitsController(null!, null!, null!);

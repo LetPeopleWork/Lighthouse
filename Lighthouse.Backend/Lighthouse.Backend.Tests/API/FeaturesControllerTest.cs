@@ -32,8 +32,11 @@ namespace Lighthouse.Backend.Tests.API
 
         private const string TheBlockerBehindTheWall = "F-HIDDEN";
 
+        private static readonly string[] OnlyPlatform = ["Platform"];
+
         private static readonly string[] OnlyTheFeatureThatWaits = [TheFeatureThatWaits];
 
+        private Mock<Lighthouse.Backend.Modules.WorkItems.Contracts.IBlockedItemService> blockedItemsMock;
         private Mock<IFeatureRepository> featureRepositoryMock;
         private Mock<IWorkItemRepository> workItemRepositoryMock;
         private Mock<IBlackoutPeriodService> blackoutPeriodServiceMock;
@@ -45,6 +48,7 @@ namespace Lighthouse.Backend.Tests.API
         [SetUp]
         public void Setup()
         {
+            blockedItemsMock = new Mock<Lighthouse.Backend.Modules.WorkItems.Contracts.IBlockedItemService>();
             featureRepositoryMock = new Mock<IFeatureRepository>();
             workItemRepositoryMock = new Mock<IWorkItemRepository>();
             blackoutPeriodServiceMock = new Mock<IBlackoutPeriodService>();
@@ -297,6 +301,59 @@ namespace Lighthouse.Backend.Tests.API
             var result = okResult!.Value as List<FeatureDto>;
 
             Assert.That(result![0].Projects.Select(x => x.Id), Is.EqualTo(new[] { visiblePortfolio.Id }));
+        }
+
+        [Test]
+        public async Task GetFeatureDetails_AFeatureIsBlockedWhenOnlyOneOfItsPortfoliosBlocksIt()
+        {
+            var platform = new Portfolio { Id = 1, Name = "Platform" };
+            var strategy = new Portfolio { Id = 2, Name = "Strategy" };
+            var feature = CreateFeatureById(1886);
+            feature.UpperUnits.Add(platform);
+            feature.UpperUnits.Add(strategy);
+            features.Add(feature);
+            blockedItemsMock.Setup(blocked => blocked.IsBlocked(feature, strategy)).Returns(true);
+
+            var response = await CreateSubject().GetFeatureDetailsById([1886]);
+
+            var result = (response.Result as OkObjectResult)!.Value as List<FeatureDto>;
+            Assert.That(result![0].IsBlocked, Is.True);
+        }
+
+        [Test]
+        public async Task GetFeatureWorkItems_OnlyAnItemOfATeamCanBeBlocked()
+        {
+            var feature = CreateFeatureById(1886);
+            feature.ReferenceId = "FTR-1886";
+            features.Add(feature);
+            var ofATeam = new WorkItem(new WorkItemBase { ReferenceId = "STORY-1", Name = "Story 1", State = "Doing", StateCategory = StateCategories.Doing }, new Team { Id = 7 }) { Id = 1, ParentReferenceId = "FTR-1886" };
+            workItems.Add(ofATeam);
+            workItems.Add(CreateWorkItem(2, "FTR-1886", "STORY-2", "Story 2"));
+            blockedItemsMock.Setup(blocked => blocked.IsBlocked(It.IsAny<WorkItem>(), It.IsAny<Team>())).Returns(true);
+
+            var response = await CreateSubject().GetFeatureWorkItems(1886);
+
+            var items = ((response.Result as OkObjectResult)!.Value as IEnumerable<WorkItemDto>)!.ToDictionary(item => item.ReferenceId);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(items["STORY-1"].IsBlocked, Is.True);
+                Assert.That(items["STORY-2"].IsBlocked, Is.False);
+            }
+        }
+
+        [Test]
+        public async Task GetFeatureDetails_NamesThePortfoliosThatStandInTheWayOfMovingTheFeature()
+        {
+            var portfolio = new Portfolio { Id = 1, Name = "Platform" };
+            var feature = CreateFeatureById(1886);
+            feature.UpperUnits.Add(portfolio);
+            features.Add(feature);
+            moveVerdict = new FeatureMoveVerdict(false, FeatureMoveVerdict.NoWriteOnEveryPortfolio, [portfolio]);
+
+            var response = await CreateSubject().GetFeatureDetailsById([1886]);
+
+            var result = (response.Result as OkObjectResult)!.Value as List<FeatureDto>;
+            Assert.That(result![0].BlockingPortfolios.Select(blocking => blocking.Name), Is.EqualTo(OnlyPlatform));
         }
 
         /// <summary>
@@ -668,7 +725,7 @@ namespace Lighthouse.Backend.Tests.API
                 .ReturnsAsync((ClaimsPrincipal _, IReadOnlyCollection<Feature> requested, ISet<int> _, CancellationToken _) =>
                     requested.ToDictionary(feature => feature.Id, _ => moveVerdict));
 
-            return new FeaturesController(featureRepositoryMock.Object, workItemRepositoryMock.Object, blackoutPeriodServiceMock.Object, rbacAdministrationServiceMock.Object, Mock.Of<Lighthouse.Backend.Modules.WorkItems.Contracts.IBlockedItemService>(), featurePositionMapMock.Object, featureMoveAuthorizationMock.Object, featureRankingServiceMock.Object, featureOrderingPolicyProviderMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(DateTimeOffset.UtcNow), new Lighthouse.Backend.Modules.WorkItems.Application.Dependencies.DependencyDecision(new Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies.DependencyHonourPolicy(), Mock.Of<Lighthouse.Backend.Modules.Licensing.Contracts.ILicenseService>(licence => licence.CanUsePremiumFeatures())), itemForecasts, UnitsOfTheTeams.Of([]), TestDoubles.ConnectionsOfTheUnitsRead.Of(), Mock.Of<IUpperItemOutlookReader>(), Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>());
+            return new FeaturesController(featureRepositoryMock.Object, workItemRepositoryMock.Object, blackoutPeriodServiceMock.Object, rbacAdministrationServiceMock.Object, blockedItemsMock.Object, featurePositionMapMock.Object, featureMoveAuthorizationMock.Object, featureRankingServiceMock.Object, featureOrderingPolicyProviderMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(DateTimeOffset.UtcNow), new Lighthouse.Backend.Modules.WorkItems.Application.Dependencies.DependencyDecision(new Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies.DependencyHonourPolicy(), Mock.Of<Lighthouse.Backend.Modules.Licensing.Contracts.ILicenseService>(licence => licence.CanUsePremiumFeatures())), itemForecasts, UnitsOfTheTeams.Of([]), TestDoubles.ConnectionsOfTheUnitsRead.Of(), Mock.Of<IUpperItemOutlookReader>(), Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>());
         }
     }
 }
