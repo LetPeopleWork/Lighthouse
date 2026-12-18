@@ -1367,6 +1367,9 @@ on main, CI green, their Stories Closed. Feature C has not started.
 - W15 (maintainer, 2026-12-18, S1 walkthrough): a level-3 unit's items tab still uses the level-2 word: tab "FEATURES",
   "Search Features", column "Feature Name" (should be Initiatives). Fix with the next Story: #6920, which reworks the
   same item list, not in S1.
+- Host decision (2026-12-18, S2 prefactoring): `ReportOwnerKind.Portfolio` keeps its name. It is the stored and wire
+  value of the owner kind (pinned with its number), so DL14's exemption for stored values covers it; the code-side owner
+  is `ReportOwner.UpperUnit`.
 
 **Next session, in this order:**
 
