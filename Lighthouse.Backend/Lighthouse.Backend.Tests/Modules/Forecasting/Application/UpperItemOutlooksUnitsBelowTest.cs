@@ -19,6 +19,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
         private static readonly int[] LevelThreeUnits = [301, 302];
 
+        private static readonly int[] SameNamedUnitsByTheirId = [201, 202];
+
         private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
 
         private sealed record Child(bool IsUpper, bool Done, int[] Holders, Child[] Grandchildren);
@@ -53,6 +55,14 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var outlook = await OutlookOfTheRootOver([]);
 
             Assert.That(HoldersOf(outlook), Is.Empty);
+        }
+
+        [Test]
+        public async Task Units_sharing_a_name_are_listed_by_their_id()
+        {
+            var outlook = await OutlookOfTheRootOver([new Child(false, false, [202, 201], [])], unitName: _ => "Same name");
+
+            Assert.That(HoldersOf(outlook).Select(holder => holder.UnitId), Is.EqualTo(SameNamedUnitsByTheirId));
         }
 
         private static Child[] AForestOfChildren(Random random)
@@ -91,7 +101,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 .Where(unit => unit.Held.Count > 0)
                 .Select(unit => new Holder(unit.UnitId, $"Unit {unit.UnitId}", unit.UnitId / 100, unit.Held.Count, unit.Held.Count(child => child.Done)))];
 
-        private static async Task<UpperItemOutlook> OutlookOfTheRootOver(Child[] children)
+        private static async Task<UpperItemOutlook> OutlookOfTheRootOver(Child[] children, Func<int, string>? unitName = null)
         {
             var items = new Dictionary<int, Feature>();
             var units = new Dictionary<int, Portfolio>();
@@ -100,7 +110,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             {
                 if (!units.TryGetValue(unitId, out var unit))
                 {
-                    unit = new Portfolio { Id = unitId, Name = $"Unit {unitId}" };
+                    unit = new Portfolio { Id = unitId, Name = unitName?.Invoke(unitId) ?? $"Unit {unitId}" };
                     unit.PlaceOnUpperLevel(LevelId.FromNumber(unitId / 100));
                     units[unitId] = unit;
                 }
