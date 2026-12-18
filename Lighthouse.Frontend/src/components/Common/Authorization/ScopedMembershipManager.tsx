@@ -13,9 +13,11 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import type React from "react";
 import { useState } from "react";
-import type {
-	RbacScopedMemberSummary,
-	ScopedRbacRole,
+import {
+	asUnitRole,
+	getRoleLabel,
+	type RbacScopedMemberSummary,
+	type ScopedRbacRole,
 } from "../../../models/Authorization/RbacModels";
 
 interface ScopedMembershipManagerProps {
@@ -28,19 +30,13 @@ interface ScopedMembershipManagerProps {
 	onRemoveRole: (userProfileId: number) => Promise<void>;
 }
 
-const roleLabels: Record<ScopedRbacRole, string> = {
-	Viewer: "Viewer",
-	TeamAdmin: "Team Admin",
-	PortfolioAdmin: "Portfolio Admin",
-};
+const getMemberRoleLabel = (role: ScopedRbacRole | null | undefined): string =>
+	role ? getRoleLabel(role) : "No access";
 
-const getRoleLabel = (role: ScopedRbacRole | null | undefined): string => {
-	if (!role) {
-		return "No access";
-	}
-
-	return roleLabels[role] ?? role;
-};
+const holdsRole = (
+	member: RbacScopedMemberSummary,
+	role: ScopedRbacRole,
+): boolean => !!member.role && asUnitRole(member.role) === asUnitRole(role);
 
 const getMemberName = (member: RbacScopedMemberSummary): string => {
 	if (member.displayName && member.displayName.trim().length > 0) {
@@ -120,7 +116,7 @@ const ScopedMembershipManager: React.FC<ScopedMembershipManagerProps> = ({
 								>
 									<TableCell>{getMemberName(member)}</TableCell>
 									<TableCell>{member.email || "-"}</TableCell>
-									<TableCell>{getRoleLabel(member.role)}</TableCell>
+									<TableCell>{getMemberRoleLabel(member.role)}</TableCell>
 									<TableCell align="right">
 										<Stack
 											direction="row"
@@ -132,7 +128,7 @@ const ScopedMembershipManager: React.FC<ScopedMembershipManagerProps> = ({
 													key={role}
 													size="small"
 													variant={
-														member.role === role ? "contained" : "outlined"
+														holdsRole(member, role) ? "contained" : "outlined"
 													}
 													onClick={() =>
 														onAssignRole(member.userProfileId, role)

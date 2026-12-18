@@ -12,9 +12,7 @@ import type React from "react";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { LicenseTooltip } from "../../../components/App/License/LicenseToolTip";
-import ScopedGroupMappingManager from "../../../components/Common/Authorization/ScopedGroupMappingManager";
-import ScopedMembershipManager from "../../../components/Common/Authorization/ScopedMembershipManager";
-import SystemWideRulesNotice from "../../../components/Common/Authorization/SystemWideRulesNotice";
+import UnitAccessTab from "../../../components/Common/Authorization/UnitAccessTab";
 import DetailHeader from "../../../components/Common/DetailHeader/DetailHeader";
 import FeatureOwnerHeader from "../../../components/Common/FeatureOwnerHeader/FeatureOwnerHeader";
 import LoadingAnimation from "../../../components/Common/LoadingAnimation/LoadingAnimation";
@@ -120,8 +118,8 @@ const LeafUnitDetail: React.FC = () => {
 		initialViewFor(tab),
 	);
 	const [pendingTeamRefresh, setPendingTeamRefresh] = useState(false);
-	const access = useScopedAccess("Team", team?.id);
-	const { loadMembers, createGroupMapping, removeGroupMapping } = access;
+	const access = useScopedAccess("Team", team?.id, TEAM_LEVEL);
+	const { loadMembers } = access;
 
 	// Always reflect the latest activeView inside async subscription callbacks
 	const activeViewRef = useRef(activeView);
@@ -581,28 +579,15 @@ const LeafUnitDetail: React.FC = () => {
 								)}
 
 								{activeView === "access" && team && (
-									<Stack spacing={2}>
-										<ScopedMembershipManager
-											title="Team Access"
-											members={access.members}
-											allowedRoles={["TeamAdmin", "Viewer"]}
-											loading={access.membersLoading}
-											error={access.membersError}
-											onAssignRole={access.assignRole}
-											onRemoveRole={access.removeMember}
-										/>
-										<SystemWideRulesNotice unitKind="Team" unitId={team.id} />
-										<ScopedGroupMappingManager
-											title="Team Group Access"
-											allowedRoles={["TeamAdmin", "Viewer"]}
-											groupMappingsFetcher={access.loadGroupMappings}
-											onCreateMapping={createGroupMapping}
-											onRemoveMapping={removeGroupMapping}
-											readOnly={
-												!rbac.isSystemAdmin || rbac.isLoading || rbac.loadFailed
-											}
-										/>
-									</Stack>
+									<UnitAccessTab
+										unitKind="Team"
+										unitId={team.id}
+										unitWord={teamTerm}
+										access={access}
+										groupsReadOnly={
+											!rbac.isSystemAdmin || rbac.isLoading || rbac.loadFailed
+										}
+									/>
 								)}
 							</Grid>
 						</Grid>

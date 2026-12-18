@@ -11,7 +11,7 @@ const zenithRules: RbacGroupMapping[] = [
 	{
 		id: 5,
 		groupValue: "zenith-leads",
-		role: "TeamAdmin",
+		role: "UnitAdmin",
 		scopeType: "Team",
 		scopeId: 11,
 	},
@@ -28,7 +28,7 @@ const showTheGroupsOfZenithReadOnly = () =>
 	render(
 		<ScopedGroupMappingManager
 			title="Team Group Access"
-			allowedRoles={["TeamAdmin", "Viewer"]}
+			allowedRoles={["UnitAdmin", "Viewer"]}
 			groupMappingsFetcher={() => Promise.resolve(zenithRules)}
 			onCreateMapping={vi.fn()}
 			onRemoveMapping={vi.fn()}
@@ -56,7 +56,7 @@ describe("A Team Admin looking at the groups of their Team", () => {
 						.map((cell) => cell.textContent),
 				),
 		).toEqual([
-			["zenith-leads", "Team Admin"],
+			["zenith-leads", "Admin"],
 			["zenith-readers", "Viewer"],
 		]);
 		expect(screen.queryByLabelText(/^Group value$/)).not.toBeInTheDocument();

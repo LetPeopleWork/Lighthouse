@@ -41,9 +41,10 @@ const scopes = [
 	{
 		kind: "Team",
 		id: 7,
+		level: 1,
 		defaultWord: "team",
 		renamedWord: "squad",
-		adminRole: "TeamAdmin",
+		adminRole: "UnitAdmin",
 		getMembers: "getTeamMembers",
 		upsert: "upsertTeamMember",
 		remove: "removeTeamMember",
@@ -58,9 +59,10 @@ const scopes = [
 	{
 		kind: "Portfolio",
 		id: 9,
+		level: 3,
 		defaultWord: "portfolio",
 		renamedWord: "program",
-		adminRole: "PortfolioAdmin",
+		adminRole: "UnitAdmin",
 		getMembers: "getPortfolioMembers",
 		upsert: "upsertPortfolioMember",
 		remove: "removePortfolioMember",
@@ -75,6 +77,7 @@ const scopes = [
 ] as const satisfies readonly {
 	kind: ScopedAccessKind;
 	id: number;
+	level: number;
 	defaultWord: string;
 	renamedWord: string;
 	adminRole: ScopedRbacRole;
@@ -147,7 +150,8 @@ const renderScopedAccess = async (
 		);
 
 	const rendered = renderHook(
-		({ id }: { id: number | undefined }) => useScopedAccess(scope.kind, id),
+		({ id }: { id: number | undefined }) =>
+			useScopedAccess(scope.kind, id, scope.level),
 		{
 			wrapper,
 			initialProps: {
@@ -276,12 +280,13 @@ describe("The members and group mappings of a Team or a Portfolio", () => {
 			);
 			expect(
 				rbacService.createGroupMapping,
-				`A group mapping created from a ${scope.kind} must be scoped to that ${scope.kind}.`,
+				`A group mapping created from a ${scope.kind} must be scoped to that ${scope.kind} on its level.`,
 			).toHaveBeenCalledWith({
 				groupValue: "leads",
 				role: scope.adminRole,
 				scopeType: scope.kind,
 				scopeId: scope.id,
+				level: scope.level,
 			});
 			expect(rbacService.removeGroupMapping).toHaveBeenCalledWith(5);
 		});
@@ -532,6 +537,7 @@ describe("The members and group mappings of a Team or a Portfolio", () => {
 				role: scope.adminRole,
 				scopeType: scope.kind,
 				scopeId: scope.id,
+				level: scope.level,
 			});
 			expect(rbacService.removeGroupMapping).toHaveBeenCalledWith(5);
 		});

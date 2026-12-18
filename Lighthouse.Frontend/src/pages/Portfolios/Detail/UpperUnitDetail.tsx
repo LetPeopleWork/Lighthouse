@@ -4,9 +4,7 @@ import type React from "react";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { LicenseTooltip } from "../../../components/App/License/LicenseToolTip";
-import ScopedGroupMappingManager from "../../../components/Common/Authorization/ScopedGroupMappingManager";
-import ScopedMembershipManager from "../../../components/Common/Authorization/ScopedMembershipManager";
-import SystemWideRulesNotice from "../../../components/Common/Authorization/SystemWideRulesNotice";
+import UnitAccessTab from "../../../components/Common/Authorization/UnitAccessTab";
 import DetailHeader from "../../../components/Common/DetailHeader/DetailHeader";
 import FeatureOwnerHeader from "../../../components/Common/FeatureOwnerHeader/FeatureOwnerHeader";
 import LoadingAnimation from "../../../components/Common/LoadingAnimation/LoadingAnimation";
@@ -105,8 +103,8 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 		initialViewFor(tab),
 	);
 	const [pendingPortfolioRefresh, setPendingPortfolioRefresh] = useState(false);
-	const access = useScopedAccess("Portfolio", portfolio?.id);
-	const { loadMembers, createGroupMapping, removeGroupMapping } = access;
+	const access = useScopedAccess("Portfolio", portfolio?.id, unitLevel);
+	const { loadMembers } = access;
 
 	// Always reflect the latest activeView inside async subscription callbacks
 	const activeViewRef = useRef(activeView);
@@ -532,31 +530,15 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 								)}
 
 								{activeView === "access" && portfolio && (
-									<Stack spacing={2}>
-										<ScopedMembershipManager
-											title={`${unitSingular} Access`}
-											members={access.members}
-											allowedRoles={["PortfolioAdmin", "Viewer"]}
-											loading={access.membersLoading}
-											error={access.membersError}
-											onAssignRole={access.assignRole}
-											onRemoveRole={access.removeMember}
-										/>
-										<SystemWideRulesNotice
-											unitKind="Portfolio"
-											unitId={portfolio.id}
-										/>
-										<ScopedGroupMappingManager
-											title={`${unitSingular} Group Access`}
-											allowedRoles={["PortfolioAdmin", "Viewer"]}
-											groupMappingsFetcher={access.loadGroupMappings}
-											onCreateMapping={createGroupMapping}
-											onRemoveMapping={removeGroupMapping}
-											readOnly={
-												!rbac.isSystemAdmin || rbac.isLoading || rbac.loadFailed
-											}
-										/>
-									</Stack>
+									<UnitAccessTab
+										unitKind="Portfolio"
+										unitId={portfolio.id}
+										unitWord={unitSingular}
+										access={access}
+										groupsReadOnly={
+											!rbac.isSystemAdmin || rbac.isLoading || rbac.loadFailed
+										}
+									/>
 								)}
 							</Grid>
 						</Grid>
