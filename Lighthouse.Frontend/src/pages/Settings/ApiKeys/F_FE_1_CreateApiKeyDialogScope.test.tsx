@@ -173,23 +173,32 @@ const selectRowOption = (
 	});
 };
 
+const pickRowOption = async (
+	rowIndex: number,
+	select: "scope type" | "access" | "unit",
+	option: string,
+) => {
+	const position = { "scope type": 0, access: 1, unit: 2 }[select];
+	const row = within(screen.getByTestId(`scope-row-${rowIndex}`));
+	await waitFor(() => {
+		expect(row.getAllByRole("combobox")[position]).not.toHaveAttribute(
+			"aria-disabled",
+			"true",
+		);
+	});
+	fireEvent.mouseDown(row.getAllByRole("combobox")[position]);
+	fireEvent.click(await screen.findByRole("option", { name: option }));
+};
+
 const fillCompleteScopeRow = async (
 	rowIndex: number,
-	accessLabel: "Read access" | "Write access" | "System administrator",
-	scopeType: "Team" | "Portfolio" | "System",
-	scopeId: number,
+	accessLabel: "Read access" | "Write access",
+	unitWord: string,
+	unitName: string,
 ) => {
-	selectRowOption(rowIndex, "scope-type", scopeType);
-	await waitFor(() => {
-		expect(screen.getByTestId(`scope-row-${rowIndex}-role`)).not.toBeDisabled();
-	});
-	selectRowOption(rowIndex, "role", accessLabel);
-	await waitFor(() => {
-		expect(
-			screen.getByTestId(`scope-row-${rowIndex}-scope-id`),
-		).not.toBeDisabled();
-	});
-	selectRowOption(rowIndex, "scope-id", String(scopeId));
+	await pickRowOption(rowIndex, "scope type", unitWord);
+	await pickRowOption(rowIndex, "access", accessLabel);
+	await pickRowOption(rowIndex, "unit", unitName);
 };
 
 describe("F-FE-1 — CreateApiKeyDialog scope UI", () => {
@@ -224,8 +233,8 @@ describe("F-FE-1 — CreateApiKeyDialog scope UI", () => {
 		await fillCompleteScopeRow(
 			0,
 			"Read access",
-			"Portfolio",
-			ROADMAP_PORTFOLIO_ID,
+			"Initiative",
+			ROADMAP_PORTFOLIO_NAME,
 		);
 
 		fireEvent.click(screen.getByTestId("create-api-key-submit-button"));
@@ -240,6 +249,7 @@ describe("F-FE-1 — CreateApiKeyDialog scope UI", () => {
 					role: "Viewer",
 					scopeType: "Portfolio",
 					scopeId: ROADMAP_PORTFOLIO_ID,
+					level: 2,
 				},
 			],
 		});
@@ -252,13 +262,13 @@ describe("F-FE-1 — CreateApiKeyDialog scope UI", () => {
 		typeName("multi-scope-key");
 		await expandScopeAccordion();
 		addScopeRow();
-		await fillCompleteScopeRow(0, "Read access", "Team", ALPHA_TEAM_ID);
+		await fillCompleteScopeRow(0, "Read access", "Squad", ALPHA_TEAM_NAME);
 		addScopeRow();
 		await fillCompleteScopeRow(
 			1,
 			"Write access",
-			"Portfolio",
-			ROADMAP_PORTFOLIO_ID,
+			"Initiative",
+			ROADMAP_PORTFOLIO_NAME,
 		);
 
 		fireEvent.click(screen.getByTestId("create-api-key-submit-button"));
@@ -269,11 +279,17 @@ describe("F-FE-1 — CreateApiKeyDialog scope UI", () => {
 		expect(apiKeyService.createApiKey).toHaveBeenCalledWith({
 			name: "multi-scope-key",
 			scope: [
-				{ role: "Viewer", scopeType: "Team", scopeId: ALPHA_TEAM_ID },
 				{
-					role: "PortfolioAdmin",
+					role: "Viewer",
+					scopeType: "Team",
+					scopeId: ALPHA_TEAM_ID,
+					level: 1,
+				},
+				{
+					role: "UnitAdmin",
 					scopeType: "Portfolio",
 					scopeId: ROADMAP_PORTFOLIO_ID,
+					level: 2,
 				},
 			],
 		});
@@ -294,8 +310,8 @@ describe("F-FE-1 — CreateApiKeyDialog scope UI", () => {
 		await fillCompleteScopeRow(
 			0,
 			"Read access",
-			"Portfolio",
-			ROADMAP_PORTFOLIO_ID,
+			"Initiative",
+			ROADMAP_PORTFOLIO_NAME,
 		);
 
 		fireEvent.click(screen.getByTestId("create-api-key-submit-button"));
@@ -311,8 +327,8 @@ describe("F-FE-1 — CreateApiKeyDialog scope UI", () => {
 		).not.toBeInTheDocument();
 	});
 
-	test("the scope type lists System and then each level by its unit word, and a Program is offered under Program", async () => {
-		const { Wrapper } = buildContext();
+	test("the scope type lists System and then each level by its unit word, and a Program is offered under Program and sent with its level", async () => {
+		const { Wrapper, apiKeyService } = buildContext();
 		await openDialog(Wrapper);
 		await expandScopeAccordion();
 		addScopeRow();
@@ -331,11 +347,35 @@ describe("F-FE-1 — CreateApiKeyDialog scope UI", () => {
 			expect(screen.getByTestId("scope-row-0-scope-type")).not.toHaveValue("");
 		});
 
+		await pickRowOption(0, "access", "Write access");
+		await waitFor(() => {
+			expect(row.getAllByRole("combobox")[2]).not.toHaveAttribute(
+				"aria-disabled",
+				"true",
+			);
+		});
 		fireEvent.mouseDown(row.getAllByRole("combobox")[2]);
 		const targets = await screen.findAllByRole("option");
 		expect(targets.map((option) => option.textContent)).toEqual([
 			DIGITAL_PROGRAM_NAME,
 		]);
+		fireEvent.click(screen.getByRole("option", { name: DIGITAL_PROGRAM_NAME }));
+		typeName("digital-key");
+		fireEvent.click(screen.getByTestId("create-api-key-submit-button"));
+
+		await waitFor(() => {
+			expect(apiKeyService.createApiKey).toHaveBeenCalledWith({
+				name: "digital-key",
+				scope: [
+					{
+						role: "UnitAdmin",
+						scopeType: "Portfolio",
+						scopeId: DIGITAL_PROGRAM_ID,
+						level: 3,
+					},
+				],
+			});
+		});
 	});
 
 	test("FE-1.5 incomplete scope row prevents submission", async () => {

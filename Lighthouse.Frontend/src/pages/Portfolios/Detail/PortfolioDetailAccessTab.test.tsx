@@ -238,7 +238,7 @@ describe("The Access tab of a Portfolio", () => {
 					.mockResolvedValue(undefined);
 			});
 
-			fireEvent.click(await screen.findByTestId("assign-PortfolioAdmin-4"));
+			fireEvent.click(await screen.findByTestId("assign-UnitAdmin-4"));
 
 			await waitFor(() =>
 				expect(rbac?.getPortfolioMembers).toHaveBeenCalledTimes(2),
@@ -246,7 +246,7 @@ describe("The Access tab of a Portfolio", () => {
 			expect(rbac?.upsertPortfolioMember).toHaveBeenCalledWith(
 				1,
 				4,
-				"PortfolioAdmin",
+				"UnitAdmin",
 			);
 		});
 
@@ -303,7 +303,7 @@ describe("The Access tab of a Portfolio", () => {
 					.mockRejectedValue(new Error("down"));
 			});
 
-			fireEvent.click(await screen.findByTestId("assign-PortfolioAdmin-4"));
+			fireEvent.click(await screen.findByTestId("assign-UnitAdmin-4"));
 
 			expect(
 				await screen.findByText("Failed to update portfolio member role."),
@@ -346,9 +346,10 @@ describe("The Access tab of a Portfolio", () => {
 			await waitFor(() =>
 				expect(rbac?.createGroupMapping).toHaveBeenCalledWith({
 					groupValue: "new-group",
-					role: "PortfolioAdmin",
+					role: "UnitAdmin",
 					scopeType: "Portfolio",
 					scopeId: 1,
+					level: 2,
 				}),
 			);
 
