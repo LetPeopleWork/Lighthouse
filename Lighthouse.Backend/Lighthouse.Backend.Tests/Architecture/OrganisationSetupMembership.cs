@@ -160,7 +160,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "the update pipelines",
                 "the Team and Portfolio update pipelines move when the structure of units is reshaped",
                 "Services/Implementation/BackgroundServices/Update/TeamUpdater.cs",
-                "Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs"),
+                "Services/Implementation/BackgroundServices/Update/UpperUnitUpdater.cs"),
             .. Staying(
                 "the write-back round",
                 "the write-back round lives in Forecasting and is not part of Organisation set-up",

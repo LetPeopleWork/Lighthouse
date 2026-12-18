@@ -296,7 +296,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "ItemHeldElsewhere",
                 "LeafUnitAtWork"),
             .. Stays("The update pipelines", "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update",
-                "PortfolioUpdater",
+                "UpperUnitUpdater",
                 "TeamUpdater",
                 "UpdateServiceBase`1"),
             .. Stays("The update pipelines", "Lighthouse.Backend.Services.Interfaces.Update",

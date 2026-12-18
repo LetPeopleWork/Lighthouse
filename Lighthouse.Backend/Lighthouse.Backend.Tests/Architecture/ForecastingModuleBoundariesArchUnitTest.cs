@@ -115,7 +115,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Modules.Promises.Domain.DeliveryMetrics",
             "Lighthouse.Backend.Platform.UpdateQueue.UpdateQueueService",
             "Lighthouse.Backend.Platform.UpdateQueue.UpdateQueueService+HeldUpdate",
-            "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.PortfolioUpdater",
+            "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.UpperUnitUpdater",
             "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.TeamUpdater",
             "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.UpdateServiceBase`1",
         ];

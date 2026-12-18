@@ -1337,7 +1337,7 @@ namespace Lighthouse.Backend
             // Background Services
             builder.Services.AddSingleton<TeamUpdater>();
 
-            builder.Services.AddSingleton<PortfolioUpdater>();
+            builder.Services.AddSingleton<UpperUnitUpdater>();
 
             builder.Services.AddSingleton<IOrphanedFeatureCleanupService, OrphanedFeatureCleanupService>();
 

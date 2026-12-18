@@ -598,7 +598,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
 
         private Task WhenTheTeamIsRefreshed(int teamId) => WhenItRuns<TeamUpdater>(updater => updater.TriggerUpdate(teamId));
 
-        private Task WhenThePortfolioIsRefreshed(int portfolioId) => WhenItRuns<PortfolioUpdater>(updater => updater.TriggerUpdate(portfolioId));
+        private Task WhenThePortfolioIsRefreshed(int portfolioId) => WhenItRuns<UpperUnitUpdater>(updater => updater.TriggerUpdate(portfolioId));
 
         private Task WhenThePortfolioIsForecast(int portfolioId) => WhenItRuns<ForecastUpdater>(updater => updater.TriggerImmediateUpdate(portfolioId));
 

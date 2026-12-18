@@ -94,7 +94,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             const string aNewcomer = $"{FolderTheForecastingTestsLeft}/ANewcomerForecastTest.cs";
             const string aNewcomerInASubfolder = $"{FolderTheForecastingTestsLeft}/Simulation/ANewcomerSimulationTest.cs";
             const string aFolderWithASimilarName = "Services/Implementation/ForecastingNeighbour/ANeighbourTest.cs";
-            const string aSharedUpdateTest = "Services/Implementation/BackgroundServices/Update/PortfolioUpdaterTest.cs";
+            const string aSharedUpdateTest = "Services/Implementation/BackgroundServices/Update/UpperUnitUpdaterTest.cs";
             const string aModuleTest = $"{ModuleTestFolder}/Application/ANewcomerForecastTest.cs";
 
             yield return new TestCaseData(new[] { aNewcomer, aModuleTest }, new[] { aNewcomer }).SetArgDisplayNames("a newcomer in the folder the tests left");

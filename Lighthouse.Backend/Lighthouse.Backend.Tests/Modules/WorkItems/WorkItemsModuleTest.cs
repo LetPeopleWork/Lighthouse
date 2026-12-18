@@ -22,8 +22,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems
         {
             var queue = new Mock<IUpdateQueueService>();
             var teamUpdater = new TeamUpdater(NullLogger<TeamUpdater>.Instance, Mock.Of<IServiceScopeFactory>(), queue.Object, TimeProvider.System);
-            var portfolioUpdater = new PortfolioUpdater(
-                NullLogger<PortfolioUpdater>.Instance,
+            var upperUnitUpdater = new UpperUnitUpdater(
+                NullLogger<UpperUnitUpdater>.Instance,
                 Mock.Of<IServiceScopeFactory>(),
                 queue.Object,
                 Mock.Of<IOrphanedFeatureCleanupService>(),
@@ -35,7 +35,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems
             services.AddLogging();
             services.AddSingleton(TimeProvider.System);
             services.AddSingleton(teamUpdater);
-            services.AddSingleton(portfolioUpdater);
+            services.AddSingleton(upperUnitUpdater);
             services.AddWorkItems();
             using var provider = services.BuildServiceProvider();
 
@@ -44,7 +44,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(provider.GetServices<IUnitRefreshSteps>(), Is.EqualTo(new object[] { teamUpdater, portfolioUpdater }));
+                Assert.That(provider.GetServices<IUnitRefreshSteps>(), Is.EqualTo(new object[] { teamUpdater, upperUnitUpdater }));
                 Assert.That(provider.GetRequiredService<IUnitRefresh>(), Is.SameAs(unitUpdater));
                 Assert.That(provider.GetServices<IHostedService>(), Has.Member(unitUpdater));
                 queue.Verify(x => x.EnqueueUpdate(UpdateType.Features, 6, It.IsAny<Func<IServiceProvider, Task>>()), Times.Once);

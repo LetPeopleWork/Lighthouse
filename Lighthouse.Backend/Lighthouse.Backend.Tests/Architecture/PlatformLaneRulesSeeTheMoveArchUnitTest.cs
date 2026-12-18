@@ -231,7 +231,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "@\"^Lighthouse\\.Backend\\.Services\\.Implementation\\.UsageData(\\.|$)\" + \"|x\"",
                 renamedConnectionSecrets,
                 "\"Services/Implementation/DomainEvents/DeliveryForecastPublishingHandlerTest.cs\"",
-                "\"Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.PortfolioUpdater\"",
+                "\"Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.UpperUnitUpdater\"",
                 "\"Lighthouse.Backend.Tests.Services.Implementation.DomainEvents.TeamDataRefreshedGoldTest\"",
                 $"@\"{KernelRules.TheUpdateQueue}\"");
 

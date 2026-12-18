@@ -147,7 +147,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         // Application, that reach Work Items' Application. The list only shrinks.
         private static readonly string[] OtherOutsideTypesReachingTheApplication =
         [
-            "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.PortfolioUpdater",
+            "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.UpperUnitUpdater",
             "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.TeamUpdater",
             "Lighthouse.Backend.Services.Implementation.FeatureListService",
             "Lighthouse.Backend.Services.Interfaces.FeatureListRead",

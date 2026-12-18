@@ -106,7 +106,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Modules.Forecasting.Adapters.Background.ForecastUpdater",
             "Lighthouse.Backend.Modules.Forecasting.Application.ForecastFilterRuleService",
             "Lighthouse.Backend.Modules.WorkItems.Application.Dependencies.DependencyDecision",
-            "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.PortfolioUpdater",
+            "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.UpperUnitUpdater",
             "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.TeamUpdater",
             "Lighthouse.Backend.Platform.UsageData.UsageDataConsentPruningService",
             "Lighthouse.Backend.Modules.Reports.Application.ReportCommands",

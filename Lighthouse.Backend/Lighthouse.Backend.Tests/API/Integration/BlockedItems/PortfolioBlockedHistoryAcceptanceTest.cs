@@ -429,7 +429,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
             using var scope = Factory.Services.CreateScope();
             var sp = scope.ServiceProvider;
 
-            // Load the portfolio through the SAME repository path production uses (PortfolioUpdater ->
+            // Load the portfolio through the SAME repository path production uses (UpperUnitUpdater ->
             // IRepository<Portfolio>.GetById), so EF tracks the whole graph the refresh then writes over.
             // Loading only the connection left most of that graph untracked, and the second refresh tried
             // to insert rows that were already there.

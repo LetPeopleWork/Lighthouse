@@ -33,7 +33,7 @@ namespace Lighthouse.Backend.Modules.WorkItems
             serviceCollection.AddScoped<IRuleFieldProvider<WorkItem>, WorkItemFieldProvider>();
             serviceCollection.AddScoped<IBlockedItemService, BlockedItemService>();
             serviceCollection.AddSingleton<IUnitRefreshSteps>(services => services.GetRequiredService<TeamUpdater>());
-            serviceCollection.AddSingleton<IUnitRefreshSteps>(services => services.GetRequiredService<PortfolioUpdater>());
+            serviceCollection.AddSingleton<IUnitRefreshSteps>(services => services.GetRequiredService<UpperUnitUpdater>());
             serviceCollection.AddSingleton<RefreshLoopWakeUp>();
             serviceCollection.AddSingleton<IRefreshLoopWakeUp>(services => services.GetRequiredService<RefreshLoopWakeUp>());
             serviceCollection.AddSingleton(services => RefreshStartDelay.From(services.GetService<IConfiguration>()));

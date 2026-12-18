@@ -126,7 +126,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             const string aNewcomerNamedAfterDeliveries = "Services/Implementation/DomainEvents/AMadeUpDeliveryHandler.cs";
             const string aModuleFile = $"{ModuleFolder}/Application/DeliveryRuleService.cs";
             const string aKernelModel = "Models/Delivery.cs";
-            const string anUpdater = "Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs";
+            const string anUpdater = "Services/Implementation/BackgroundServices/Update/UpperUnitUpdater.cs";
             const string aFolderWithASimilarName = "Services/Implementation/DeliverySourcesNeighbour/AThing.cs";
 
             yield return new TestCaseData(everyException.Append(aMovedTypeLeftBehind).ToArray(), new[] { aMovedTypeLeftBehind }).SetArgDisplayNames("a moved type left under Services");

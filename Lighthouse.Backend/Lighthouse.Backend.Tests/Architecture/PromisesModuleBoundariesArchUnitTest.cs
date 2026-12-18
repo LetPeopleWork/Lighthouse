@@ -128,7 +128,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         // refresh calls the rule and sync services until it reacts to an event instead. The list only shrinks.
         private static readonly string[] OtherOutsideTypesReachingTheApplication =
         [
-            "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.PortfolioUpdater",
+            "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.UpperUnitUpdater",
         ];
 
         // The outside types, besides the composition root, that reach Promises' Policies. The list only shrinks.
@@ -274,7 +274,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         public void AnInboundListNamingAPromisesType_IsNamed_AndAListOfOtherTypesIsNot()
         {
             const string aPromisesCaller = "Lighthouse.Backend.Modules.Promises.Application.AMadeUpPromisesCaller";
-            const string anUpdater = "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.PortfolioUpdater";
+            const string anUpdater = "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.UpperUnitUpdater";
 
             var failure = Assert.Throws<AssertionException>(
                 () => ThenTheListNamesNoPromisesType("a made-up module", [anUpdater, aPromisesCaller]),

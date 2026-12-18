@@ -168,7 +168,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                     "ILeafUnitRefresh into the Team data service.");
                 Assert.That(
                     portfolioCallers,
-                    Does.Contain("Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.PortfolioUpdater"),
+                    Does.Contain("Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.UpperUnitUpdater"),
                     "Expected the Portfolio updater to ask IUpperUnitRefresh for a Portfolio's refresh. Why it matters: the port is the " +
                     "one way in to the Portfolio refresh, and a port nobody asks leaves the Portfolio refresh without a caller. How to fix: " +
                     "resolve IUpperUnitRefresh in the Portfolio updater.");

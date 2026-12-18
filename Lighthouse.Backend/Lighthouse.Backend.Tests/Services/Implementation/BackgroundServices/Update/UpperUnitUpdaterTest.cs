@@ -31,7 +31,7 @@ using Lighthouse.Backend.Modules.Forecasting.Application.WriteBack;
 
 namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Update
 {
-    public class PortfolioUpdaterTest : UpdateServiceTestBase
+    public class UpperUnitUpdaterTest : UpdateServiceTestBase
     {
         private readonly List<Feature> arrangedFeatures = [];
 
@@ -81,7 +81,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
         private Mock<IOrphanedFeatureCleanupService> cleanupServiceMock;
         private Mock<IForecastUpdater> forecastUpdaterMock;
         private Mock<ICryptoService> cryptoServiceMock;
-        private Mock<ILogger<PortfolioUpdater>> loggerMock;
+        private Mock<ILogger<UpperUnitUpdater>> loggerMock;
 
         private Mock<TeamRepository> teamRepoMock;
         private Mock<ITeamDataService> teamDataServiceMock;
@@ -120,7 +120,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             refreshLogServiceMock = new Mock<IRefreshLogService>();
             cleanupServiceMock = new Mock<IOrphanedFeatureCleanupService>();
             forecastUpdaterMock = new Mock<IForecastUpdater>();
-            loggerMock = new Mock<ILogger<PortfolioUpdater>>();
+            loggerMock = new Mock<ILogger<UpperUnitUpdater>>();
             teamLoggerMock = new Mock<ILogger<TeamUpdater>>();
             teamRepoMock = UnitRepositoryDoubles.Teams();
             teamDataServiceMock = new Mock<ITeamDataService>();
@@ -1240,9 +1240,9 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             return portfolio;
         }
 
-        private PortfolioUpdater CreateSubject()
+        private UpperUnitUpdater CreateSubject()
         {
-            return new PortfolioUpdater(loggerMock.Object, ServiceScopeFactory, UpdateQueueService, cleanupServiceMock.Object, domainEventDispatcherMock.Object, forecastUpdaterMock.Object, Time);
+            return new UpperUnitUpdater(loggerMock.Object, ServiceScopeFactory, UpdateQueueService, cleanupServiceMock.Object, domainEventDispatcherMock.Object, forecastUpdaterMock.Object, Time);
         }
     }
 }

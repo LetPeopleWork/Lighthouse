@@ -129,7 +129,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly string[] OtherOutsideTypesReachingTheApplication =
         [
             "Lighthouse.Backend.Factories.DemoDataFactory",
-            "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.PortfolioUpdater",
+            "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.UpperUnitUpdater",
             "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.TeamUpdater",
             "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.UpdateServiceBase`1",
             "Lighthouse.Backend.Modules.Forecasting.Application.WriteBack.WriteBackService",

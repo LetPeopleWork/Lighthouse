@@ -33,7 +33,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "RefreshRoundSummaryLineSkippedForecastTest",
         ];
 
-        private static readonly string[] ThePipelineTypes = ["PortfolioUpdater", "TeamUpdater", "UpdateServiceBase`1", "IUpdateService"];
+        private static readonly string[] ThePipelineTypes = ["UpperUnitUpdater", "TeamUpdater", "UpdateServiceBase`1", "IUpdateService"];
 
         private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(Feature).Assembly));
 
@@ -70,7 +70,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 Is.Empty,
                 $"These update pipelines are not where they belong:{Environment.NewLine}{string.Join(Environment.NewLine, misplaced)}{Environment.NewLine}" +
                 "Why it matters: the Team and Portfolio updaters and their shared base are the refresh pipelines of the work-item and forecasting contexts; only the queue that runs them is platform mechanics, so moving a pipeline into the platform hands a context's refresh rules to the platform. " +
-                "How to fix: leave TeamUpdater, PortfolioUpdater, UpdateServiceBase<T> and their three interfaces in the namespaces the line above names; move only the queue's mechanics.");
+                "How to fix: leave TeamUpdater, UpperUnitUpdater, UpdateServiceBase<T> and their three interfaces in the namespaces the line above names; move only the queue's mechanics.");
         }
 
         [Test]
@@ -141,7 +141,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Assert.That(
                 pipelines.Select(type => type.Name),
                 Is.EquivalentTo(ThePipelineTypes),
-                "The membership map does not keep exactly TeamUpdater, PortfolioUpdater, UpdateServiceBase`1 and IUpdateService in place as the update pipelines. " +
+                "The membership map does not keep exactly TeamUpdater, UpperUnitUpdater, UpdateServiceBase`1 and IUpdateService in place as the update pipelines. " +
                 "Why it matters: the check that the pipelines stay would pass over a list that misses one of them. How to fix: list the four pipeline types on the map's types that stay, owned by the update pipelines.");
             return pipelines;
         }

@@ -128,7 +128,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var problems = new List<RecentProblem>
             {
-                new(DateTimeOffset.UtcNow, "Error", "PortfolioUpdater", "Something went wrong", "HttpRequestException"),
+                new(DateTimeOffset.UtcNow, "Error", "UpperUnitUpdater", "Something went wrong", "HttpRequestException"),
             };
             recentProblemsMock.Setup(x => x.MostRecentFirst()).Returns(problems);
 

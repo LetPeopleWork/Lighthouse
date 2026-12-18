@@ -22,8 +22,8 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 
 namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
 {
-    public class PortfolioUpdater(
-        ILogger<PortfolioUpdater> logger,
+    public class UpperUnitUpdater(
+        ILogger<UpperUnitUpdater> logger,
         IServiceScopeFactory serviceScopeFactory,
         IUpdateQueueService updateQueueService,
         IOrphanedFeatureCleanupService cleanupService,

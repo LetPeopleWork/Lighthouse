@@ -39,7 +39,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         // Every production file left in Services/Interfaces and Services/Implementation, each with the owner that keeps it.
         private static readonly (string Path, string Owner)[] ProductionFilesThatStay =
         [
-            ("Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs", "The update pipelines"),
+            ("Services/Implementation/BackgroundServices/Update/UpperUnitUpdater.cs", "The update pipelines"),
             ("Services/Implementation/BackgroundServices/Update/TeamUpdater.cs", "The update pipelines"),
             ("Services/Implementation/BackgroundServices/Update/UpdateServiceBase.cs", "The update pipelines"),
             ("Services/Implementation/EstimateNormalizer.cs", "Work Items"),

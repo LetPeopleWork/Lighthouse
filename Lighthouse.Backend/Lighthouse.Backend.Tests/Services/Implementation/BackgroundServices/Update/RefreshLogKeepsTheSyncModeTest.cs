@@ -123,8 +123,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             portfolioRepositoryMock.Setup(x => x.FeatureCountOf(It.IsAny<int>())).Returns(0);
             SetupServiceProviderMock(portfolioRepositoryMock.Object);
 
-            new PortfolioUpdater(
-                new Mock<ILogger<PortfolioUpdater>>().Object, ServiceScopeFactory, UpdateQueueService,
+            new UpperUnitUpdater(
+                new Mock<ILogger<UpperUnitUpdater>>().Object, ServiceScopeFactory, UpdateQueueService,
                 new Mock<IOrphanedFeatureCleanupService>().Object, dispatcherMock.Object, new Mock<IForecastUpdater>().Object, Time)
                 .TriggerUpdate(portfolio.Id);
 

@@ -377,7 +377,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 services.AddSingleton<IUpdateStatusStore>(provider => new InProcessUpdateStatusStore(new ConcurrentDictionary<UpdateKey, UpdateStatus>(), provider.GetRequiredService<ILighthouseClock>()));
                 services.AddSingleton<IOrphanedFeatureCleanupService, OrphanedFeatureCleanupService>();
                 services.AddSingleton<TeamUpdater>();
-                services.AddSingleton<PortfolioUpdater>();
+                services.AddSingleton<UpperUnitUpdater>();
             }
         }
 

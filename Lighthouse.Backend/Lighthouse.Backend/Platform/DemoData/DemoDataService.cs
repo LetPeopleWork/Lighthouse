@@ -514,7 +514,7 @@ namespace Lighthouse.Backend.Platform.DemoData
 
             // Both CSVs carry the same ORI-101 Feature, so this is the only seeded Feature belonging to two
             // Portfolios at once - the case ADR-136's move rule needs. Premium is forced, not chosen:
-            // PortfolioUpdater refuses to refresh a second Portfolio unlicensed, so a free variant would seed empty.
+            // UpperUnitUpdater refuses to refresh a second Portfolio unlicensed, so a free variant would seed empty.
             var sharedFeature = CreatesScenario(15, "Shared Features", "Two portfolios that both work on the same Feature. Where does shared work sit in the order?");
             sharedFeature.IsPremium = true;
 

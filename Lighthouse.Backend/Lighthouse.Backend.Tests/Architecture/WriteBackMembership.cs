@@ -43,7 +43,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             new("Lighthouse.Backend.API.Helpers.WriteBackMappingsHelper", "connection settings", "maps saved mappings for the API; a driving adapter"),
             new("Lighthouse.Backend.Platform.UpdateQueue.UpdateQueueService", "the platform lane", "creates, hands over and flushes the round; it calls the round and is not part of it"),
             new("Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.TeamUpdater", "the update code", "stages its writes into the round; it calls the round and is not part of it"),
-            new("Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.PortfolioUpdater", "the update code", "stages its writes into the round; it calls the round and is not part of it"),
+            new("Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.UpperUnitUpdater", "the update code", "stages its writes into the round; it calls the round and is not part of it"),
             new("Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.UpdateServiceBase`1", "the update code", "resolves the round for the updaters; it calls the round and is not part of it"),
             new("Lighthouse.Backend.Modules.Forecasting.Adapters.Background.ForecastUpdater", "Forecasting", "triggers the round after a forecast; an adapter of Forecasting, not its Application"),
         ];

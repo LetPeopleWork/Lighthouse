@@ -44,7 +44,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             typeof(UnitUpdater),
             typeof(TeamUpdater),
-            typeof(PortfolioUpdater),
+            typeof(UpperUnitUpdater),
             typeof(WorkItemsModule),
         ];
 
