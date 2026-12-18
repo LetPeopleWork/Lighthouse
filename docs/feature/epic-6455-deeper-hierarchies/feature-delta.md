@@ -1309,6 +1309,16 @@ on main, CI green, their Stories Closed. Feature C has not started.
 - DL40 (maintainer, 2026-12-18, answers DL34): the top-bar page named after the level-2 items becomes
   "{level-2 plural} Ranking" (e.g. "Epics Ranking"), in the organization's words. The other open C sketches (the
   Overview count column, the C2 access words, C4's Q2) are walked through later with the maintainer.
+- DL41 (maintainer, 2026-12-18, C1/C5 sketch): on the Overview each upper level's table counts the items of its own
+  level in its own words ("3 Initiatives" on Strategies, "12 Epics" on Epics); the Teams table keeps the level-2 item
+  word, because it counts the level-2 items its Teams work on.
+- DL42 (maintainer, 2026-12-18, C2, W11): a unit's Access tab offers the roles "Viewer" and "Admin" on every level,
+  the Teams level included; no unit word in the role name.
+- DL43 (maintainer, 2026-12-18, C2, W12): the Settings → Access switch reads "Everyone signed in can view everything".
+- DL44 (maintainer, 2026-12-18, C4, answers Q2): when Premium lapses while levels above 2 exist, their units stay
+  visible (pages, metrics and forecasts keep updating) but cannot be created, edited or deleted, and no level can be
+  added, until Premium is back; a notice under Settings → Structure & terms says why. Same spirit as today's
+  over-limit Portfolios.
 
 **Next session, in this order:**
 
