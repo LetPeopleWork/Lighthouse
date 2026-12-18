@@ -4,6 +4,7 @@ using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
+using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.Reports.Application;
 using Lighthouse.Backend.Platform.Host;
@@ -13,14 +14,16 @@ using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Moq;
 
 namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
 {
     /// <summary>
     /// Makes and reads a Team's Then &amp; Now reports by calling the Reports services, with no web host: each
     /// scenario gets a database of its own and a clock that believes it is nine in the morning of Friday 2 Oct 2026
-    /// in Europe/Zurich, which a scenario may move. Who may make or read a report is the route's rule and is pinned
-    /// on the wire, not here.
+    /// in Europe/Zurich, which a scenario may move. The instance has no Premium licence until a scenario gives it one,
+    /// and the licence may lapse while the scenario runs. Who may make or read a report is the route's rule and is
+    /// pinned on the wire, not here.
     /// </summary>
     public abstract class ThenAndNowReportsAtThePortTest
     {
@@ -31,6 +34,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
         protected const string P50 = "p50";
         protected const string Lightspeed = "Team Lightspeed";
         protected const string Zenith = "Team Zenith";
+        protected const string Apollo = "Portfolio Apollo";
         protected const string EngagementStart = "Then & Now — engagement start";
 
         protected static readonly TimeZoneInfo InstanceZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Zurich");
@@ -41,6 +45,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
 
         private ServicePortHarness harness = null!;
 
+        private bool premium;
+
         protected FakeLighthouseClock Clock { get; private set; } = null!;
 
         [SetUp]
@@ -50,6 +56,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
 
             var clock = new FakeLighthouseClock(MorningOf(TodayOnTheInstance), InstanceZone);
             Clock = clock;
+            premium = false;
+            var licence = new Mock<ILicenseService>();
+            licence.Setup(service => service.CanUsePremiumFeatures()).Returns(() => premium);
             harness = new ServicePortHarness(services =>
             {
                 foreach (var registration in ReportsAtThePortTest.WhatItRegisters)
@@ -58,6 +67,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
                 }
 
                 services.AddSingleton<ILighthouseClock>(clock);
+                services.AddScoped(_ => licence.Object);
             });
         }
 
@@ -76,6 +86,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
         protected static DateTime During(DateOnly day) => day.ToDateTime(new TimeOnly(10, 0), DateTimeKind.Utc);
 
         protected void TodayIs(DateOnly day) => Clock.SetInstant(MorningOf(day));
+
+        protected void TheInstanceHasAPremiumLicence() => premium = true;
+
+        protected void TheInstanceHasNoPremiumLicence() => premium = false;
+
+        protected void ThePremiumLicenceLapses() => premium = false;
 
         // --- Owners and what the tracker holds ---
 
@@ -100,6 +116,26 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
             teams.Save().GetAwaiter().GetResult();
 
             return new ReportOwner(UnitId.ForTeam(team.Id));
+        }
+
+        /// <summary>A Portfolio is stored that keeps its finished Features for a year.</summary>
+        protected ReportOwner APortfolio(string name)
+        {
+            using var scope = harness.NewScope();
+
+            var portfolio = new Portfolio
+            {
+                Name = name,
+                StoredOn = new WorkTrackingSystemConnection { Name = $"Connection {Guid.NewGuid():N}", WorkTrackingSystem = WorkTrackingSystems.Jira },
+                DataRetrievalValue = "project = APOLLO",
+                DoneItemsCutoffDays = 365,
+            };
+
+            var portfolios = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
+            portfolios.Add(portfolio);
+            portfolios.Save().GetAwaiter().GetResult();
+
+            return new ReportOwner(UnitId.ForPortfolio(portfolio.Id));
         }
 
         /// <summary>
@@ -240,6 +276,22 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
         {
             using var scope = harness.NewScope();
             return await scope.ServiceProvider.GetRequiredService<IReportCommands>().Create(owner, request);
+        }
+
+        /// <summary>The list of the owner's reports, which must be readable.</summary>
+        protected ReportList TheListOf(ReportOwner owner)
+        {
+            var list = TheReportsListOf(owner);
+            Assert.That(list.Status, Is.EqualTo(ReportOutcomeStatus.Done), $"The reports of {owner.Id} could not be listed: {list.Status} {list.Code}");
+            return list.Value!;
+        }
+
+        protected static IReadOnlyList<string> ReportNamesIn(ReportList list) => [.. list.Reports.Select(report => report.Name)];
+
+        protected async Task<ReportOutcomeStatus> DeleteTheReport(ReportOwner owner, int reportId)
+        {
+            using var scope = harness.NewScope();
+            return await scope.ServiceProvider.GetRequiredService<IReportCommands>().Delete(owner, reportId);
         }
 
         protected ReportOutcome<ReportRead> AskForTheReport(ReportOwner owner, int reportId)

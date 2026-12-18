@@ -145,7 +145,78 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
             }
         }
 
+        // Deleting takes write access on the owner named in the route; the service only says done or no such report.
+        [Test]
+        public async Task A_reader_of_the_Team_is_forbidden_to_delete_its_report_and_an_admins_delete_is_204_then_404()
+        {
+            var team = await ATeam();
+            var reportId = await AReportOf(team);
+            var address = $"{ReportsOf(team)}/{reportId}";
+
+            using var refused = await Client.AsTeamViewer(team).DeleteAsync(address);
+            using var kept = await Client.AsTeamViewer(team).GetAsync(address);
+            using var deleted = await Client.AsTeamAdmin(team).DeleteAsync(address);
+            using var again = await Client.AsTeamAdmin(team).DeleteAsync(address);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(refused.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden), $"WHAT: a reader's delete was answered {(int)refused.StatusCode}. WHY: deleting a report takes write access on the Team. HOW: guard the DELETE with write access on the Team named in the route.");
+                Assert.That(kept.StatusCode, Is.EqualTo(HttpStatusCode.OK), "WHAT: the report is gone after a refused delete. WHY: a refused request changes nothing. HOW: refuse before deleting.");
+                Assert.That(deleted.StatusCode, Is.EqualTo(HttpStatusCode.NoContent), $"WHAT: the admin's delete was answered {(int)deleted.StatusCode}. WHY: a delete answers nothing back. HOW: answer 204 when the service deleted it.");
+                Assert.That(again.StatusCode, Is.EqualTo(HttpStatusCode.NotFound), $"WHAT: a second delete was answered {(int)again.StatusCode}. WHY: the report is no longer there. HOW: answer 404 when the service finds no such report.");
+            }
+        }
+
+        [Test]
+        public async Task A_reader_of_the_Portfolio_is_forbidden_to_delete_its_report()
+        {
+            var portfolio = await APortfolio();
+            var address = $"{ReportsOfPortfolio(portfolio)}/{await AReportOfPortfolio(portfolio)}";
+
+            using var refused = await Client.AsPortfolioViewer(portfolio).DeleteAsync(address);
+            using var kept = await Client.AsPortfolioViewer(portfolio).GetAsync(address);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(refused.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden), $"WHAT: a reader's delete was answered {(int)refused.StatusCode}. WHY: deleting a report takes write access on the Portfolio. HOW: guard the DELETE with write access on the Portfolio named in the route.");
+                Assert.That(kept.StatusCode, Is.EqualTo(HttpStatusCode.OK), "WHAT: the report is gone after a refused delete. WHY: a refused request changes nothing. HOW: refuse before deleting.");
+            }
+        }
+
         private static string ReportsOf(int team) => $"/api/latest/teams/{team}/reports";
+
+        private static string ReportsOfPortfolio(int portfolio) => $"/api/latest/portfolios/{portfolio}/reports";
+
+        private async Task<int> APortfolio()
+        {
+            using var scope = NewScope();
+            foreach (var seeder in scope.ServiceProvider.GetServices<ISeeder>())
+            {
+                await seeder.Seed();
+            }
+
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            var portfolio = new Portfolio
+            {
+                Name = "Apollo",
+                StoredOn = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira },
+                DataRetrievalValue = "project = APOLLO",
+                DoneItemsCutoffDays = 365,
+            };
+            context.Portfolios.Add(portfolio);
+            await context.SaveChangesAsync();
+            return portfolio.Id;
+        }
+
+        private async Task<int> AReportOfPortfolio(int portfolio)
+        {
+            using var templates = await Client.AsPortfolioAdmin(portfolio).GetAsync($"{ReportsOfPortfolio(portfolio)}/templates");
+            var today = JsonElement.Parse(await templates.Content.ReadAsStringAsync()).GetProperty("today").GetString()!;
+            using var created = await Send(Client.AsPortfolioAdmin(portfolio), HttpMethod.Post, ReportsOfPortfolio(portfolio), AReportEndingOn(today));
+            var body = await created.Content.ReadAsStringAsync();
+            Assert.That(created.StatusCode, Is.EqualTo(HttpStatusCode.Created), $"the report was not created: {body}");
+            return JsonElement.Parse(body).GetProperty("id").GetInt32();
+        }
 
         private async Task<int> ATeam()
         {
