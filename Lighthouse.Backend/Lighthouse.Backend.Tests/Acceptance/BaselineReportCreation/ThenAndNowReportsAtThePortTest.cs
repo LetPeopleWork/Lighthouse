@@ -68,7 +68,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
 
                 services.AddSingleton<ILighthouseClock>(clock);
                 services.AddScoped(_ => licence.Object);
+                WithTheScenariosStandIns(services);
             });
+        }
+
+        /// <summary>Registered last, so a scenario can stand in for one service, such as to change something while a run is under way.</summary>
+        protected virtual void WithTheScenariosStandIns(IServiceCollection services)
+        {
         }
 
         [TearDown]
@@ -264,6 +270,22 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
         {
             using var scope = harness.NewScope();
             return scope.ServiceProvider.GetRequiredService<IReportQueries>().Templates(owner);
+        }
+
+        /// <summary>What the bulk wizard offers a caller who may read <paramref name="readable"/>; who may read what is the route's rule.</summary>
+        protected ReportCreationOptions TheCreationOptionsFor(params ReportOwner[] readable)
+        {
+            using var scope = harness.NewScope();
+            var options = scope.ServiceProvider.GetRequiredService<IReportQueries>().CreationOptions(readable);
+            Assert.That(options.Status, Is.EqualTo(ReportOutcomeStatus.Done), $"The creation options could not be read: {options.Status} {options.Code}");
+            return options.Value!;
+        }
+
+        /// <summary>One report made for each owner in one run, asking <paramref name="writeAccess"/> when the run reaches each.</summary>
+        protected async Task<IReadOnlyList<ReportOwnerOutcome>> CreateForEach(NewReport request, IReportOwnerWriteAccess writeAccess, params ReportOwner[] owners)
+        {
+            using var scope = harness.NewScope();
+            return await scope.ServiceProvider.GetRequiredService<IReportBulkCommands>().CreateForEach(owners, request, writeAccess);
         }
 
         protected ReportOutcome<ReportList> TheReportsListOf(ReportOwner owner)

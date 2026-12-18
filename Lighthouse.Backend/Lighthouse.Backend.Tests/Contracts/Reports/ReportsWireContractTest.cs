@@ -22,6 +22,10 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
 
         private const string EngagementStart = "Then & Now — engagement start";
 
+        private const string BulkCreation = "/api/latest/reports/bulk";
+
+        private static readonly string[] OnlyOceanExplorer = ["Ocean Explorer"];
+
         private DateTimeOffset scenarioStartedAt;
 
         protected override WebApplicationFactory<Program> AdjustTheHost(TestWebApplicationFactory<Program> unchanged)
@@ -183,11 +187,48 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
             }
         }
 
+        // Creating for several owners at once is a Premium feature: a Community instance is refused the whole run before any owner is reached.
+        [Test]
+        public async Task A_bulk_run_on_a_Community_instance_is_answered_403_and_stores_nothing()
+        {
+            var team = await ATeam();
+            var run = AReportEndingOn(await TodayOf(team));
+            run["owners"] = new JsonArray(new JsonObject { ["ownerKind"] = "Team", ["ownerId"] = team });
+
+            using var refused = await Send(Client.AsTeamAdmin(team), HttpMethod.Post, BulkCreation, run);
+            var answer = await refused.Content.ReadAsStringAsync();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(refused.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden), $"WHAT: a bulk run without a Premium licence was answered {(int)refused.StatusCode}: {answer}. WHY: creating for several owners at once is a Premium feature. HOW: guard the bulk route with the Premium licence.");
+                Assert.That(await StoredReports(), Is.Zero, "WHAT: a refused run stored a report. WHY: a refused request changes nothing. HOW: refuse before the run starts.");
+            }
+        }
+
+        // Which owners a caller may read is decided in the route; the creation options must not offer the others.
+        [Test]
+        public async Task The_creation_options_leave_out_an_owner_the_caller_cannot_read()
+        {
+            var oceanExplorer = await APortfolio("Ocean Explorer");
+            await APortfolio("Apollo");
+
+            using var response = await Client.AsPortfolioViewer(oceanExplorer).GetAsync("/api/latest/reports/creation-options");
+            var body = await response.Content.ReadAsStringAsync();
+            var offered = JsonElement.Parse(body).GetProperty("owners").EnumerateArray()
+                .Select(owner => owner.GetProperty("ownerName").GetString()).ToList();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), $"WHAT: the creation options were answered {(int)response.StatusCode}: {body}. WHY: every signed-in reader may start the bulk wizard. HOW: answer 200.");
+                Assert.That(offered, Is.EqualTo(OnlyOceanExplorer), "WHAT: the options offer an owner the caller cannot read, or miss one it can. WHY: a reader only sees owners it may read. HOW: offer only the owners the caller's read access allows.");
+            }
+        }
+
         private static string ReportsOf(int team) => $"/api/latest/teams/{team}/reports";
 
         private static string ReportsOfPortfolio(int portfolio) => $"/api/latest/portfolios/{portfolio}/reports";
 
-        private async Task<int> APortfolio()
+        private async Task<int> APortfolio(string name = "Apollo")
         {
             using var scope = NewScope();
             foreach (var seeder in scope.ServiceProvider.GetServices<ISeeder>())
@@ -198,7 +239,7 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
             var portfolio = new Portfolio
             {
-                Name = "Apollo",
+                Name = name,
                 StoredOn = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira },
                 DataRetrievalValue = "project = APOLLO",
                 DoneItemsCutoffDays = 365,

@@ -168,7 +168,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.API.Integration.Refinement.Slice17ClientVotesWithAnApiKeyTest",
             "Lighthouse.Backend.Tests.API.Integration.Reports.BulkReportsWithRolesNotEnforcedScenarios",
             "Lighthouse.Backend.Tests.API.Integration.Reports.BulkReportsWithoutSignInScenarios",
-            "Lighthouse.Backend.Tests.API.Integration.Reports.CreateForSeveralTeamsScenarios",
             "Lighthouse.Backend.Tests.API.Integration.Reports.EveryReportInOnePlaceScenarios",
             "Lighthouse.Backend.Tests.API.Integration.Reports.PortfoliosJoinTheSelectionScenarios",
             "Lighthouse.Backend.Tests.API.Integration.Reports.RemoveReportsInBulkScenarios",

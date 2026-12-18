@@ -88,6 +88,21 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
+        public async Task A_Then_and_Now_run_without_its_Then_is_refused_saying_what_a_report_needs()
+        {
+            var run = ARunFor([ReportOwnerKind.Team], [1]);
+            run.ThenAndNow = new NewThenAndNowRequest { NowLengthDays = 90 };
+
+            var answer = await Subject().CreateForEach(run);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(DetailOf(answer), Is.EqualTo(NewReportRequest.ThenAndNowIncomplete));
+                bulkCommands.VerifyNoOtherCalls();
+            }
+        }
+
+        [Test]
         public async Task A_removal_naming_no_report_is_refused_saying_a_removal_needs_one()
         {
             var answer = await Subject().RemoveEach(new ReportRemovalRequest { ReportIds = [] });
