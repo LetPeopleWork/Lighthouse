@@ -10,8 +10,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
     /// counted in the item's work (Feature.Size, which also leaves an item sized by the default at 0); higher up they are
     /// the items that name it as their parent.
     /// </summary>
-    /// <remarks>Without a reader of parent links, as in a composition that leaves the work items out, the children of an item above the Teams cannot be read, so it has no size and is left out of the size metrics.</remarks>
-    public sealed class ItemSizes(IFeatureWorkReader? featureWork = null, IOrganisationStructureQuery? structureQuery = null)
+    public sealed class ItemSizes(IFeatureWorkReader featureWork, IOrganisationStructureQuery structureQuery)
     {
         /// <summary>The size of each given item, keyed by the item itself.</summary>
         public async Task<IReadOnlyDictionary<Feature, int>> Of(IReadOnlyCollection<Feature> items)
@@ -44,7 +43,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         private async Task<IReadOnlyDictionary<int, IReadOnlyList<Feature>>> ChildItemsOf(IEnumerable<Feature> parents)
         {
             var parentIds = parents.Select(parent => parent.Id).Distinct().ToList();
-            return parentIds.Count == 0 || featureWork is null
+            return parentIds.Count == 0
                 ? new Dictionary<int, IReadOnlyList<Feature>>()
                 : await featureWork.ChildrenOf(parentIds);
         }

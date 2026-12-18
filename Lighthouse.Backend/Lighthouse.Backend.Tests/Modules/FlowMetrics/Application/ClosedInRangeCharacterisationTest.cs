@@ -132,7 +132,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 appSettings.Object,
                 AFreshCache(),
                 featureTransitionRepository.Object,
-                ClockIn(zone));
+                ClockIn(zone), TestDoubles.ItemSizesWithoutLevels.Read());
         }
 
         private TeamMetricsService TeamMetrics(string zone)

@@ -98,7 +98,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 appSettings.Object,
                 ACacheOnly(Mock.Of<IHowManyForecaster>()),
                 transitionRepository.Object,
-                TestToday.Clock);
+                TestToday.Clock, TestDoubles.ItemSizesWithoutLevels.Read());
 
             var states = subject.GetFeatureStatesAsOf(portfolio, [feature], Day19);
 

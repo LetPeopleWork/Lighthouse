@@ -260,7 +260,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 appSettingService.Object,
                 serviceProvider.Object,
                 featureTransitionRepository.Object,
-                TestToday.Clock);
+                TestToday.Clock, TestDoubles.ItemSizesWithoutLevels.Read());
 
             features = new List<Feature>();
             featureRepository.AnswersPortfolioReadsFrom(() => features);

@@ -249,7 +249,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 appSettings.Setup(service => service.GetFeatureRefreshSettings()).Returns(new RefreshSettings { Interval = 1 });
 
                 subject = new PortfolioMetricsService(Mock.Of<ILogger<PortfolioMetricsService>>(), featureRepository.Object, appSettings.Object,
-                    ServiceProviderWithACache().Object, transitionRepository.Object, FifthOfDecember);
+                    ServiceProviderWithACache().Object, transitionRepository.Object, FifthOfDecember, TestDoubles.ItemSizesWithoutLevels.Read());
             }
 
             public void AFeatureWent(int id, params (string State, DateTime On)[] journey)

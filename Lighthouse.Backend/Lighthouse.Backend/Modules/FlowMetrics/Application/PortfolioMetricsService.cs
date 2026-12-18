@@ -17,8 +17,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         IServiceProvider serviceProvider,
         IFeatureStateTransitionRepository featureStateTransitionRepository,
         ILighthouseClock clock,
-        ICycleTimeOutlierDefinition? outlierDefinition = null,
-        ItemSizes? itemSizes = null)
+        ItemSizes itemSizes,
+        ICycleTimeOutlierDefinition? outlierDefinition = null)
         : BaseMetricsService(appSettingService.GetFeatureRefreshSettings().Interval, serviceProvider, clock),
             IPortfolioMetricsService
     {
@@ -546,7 +546,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         }
 
         private IReadOnlyDictionary<Feature, int> SizesOf(IReadOnlyCollection<Feature> items)
-            => (itemSizes ?? new ItemSizes()).OfNow(items);
+            => itemSizes.OfNow(items);
 
         public IEnumerable<Feature> GetAllFeaturesForSizeChart(Portfolio portfolio, DateTime startDate, DateTime endDate)
         {

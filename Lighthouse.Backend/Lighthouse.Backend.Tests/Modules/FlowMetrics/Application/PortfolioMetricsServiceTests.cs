@@ -56,7 +56,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             featureStateTransitionRepository = new Mock<IFeatureStateTransitionRepository>();
             featureStateTransitionRepository.AnswersTransitionReadsFrom([]);
 
-            subject = new PortfolioMetricsService(logger.Object, featureRepository.Object, appSettingService.Object, serviceProvider.Object, featureStateTransitionRepository.Object, TestToday.Clock);
+            subject = new PortfolioMetricsService(logger.Object, featureRepository.Object, appSettingService.Object, serviceProvider.Object, featureStateTransitionRepository.Object, TestToday.Clock, TestDoubles.ItemSizesWithoutLevels.Read());
 
             featureRepository.AnswersPortfolioReadsFrom(() => features);
 

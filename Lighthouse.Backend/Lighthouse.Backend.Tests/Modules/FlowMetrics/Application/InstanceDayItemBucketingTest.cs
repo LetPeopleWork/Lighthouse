@@ -267,7 +267,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 appSettingService.Object,
                 BuildServiceProvider(),
                 featureTransitionRepository.Object,
-                clock);
+                clock, TestDoubles.ItemSizesWithoutLevels.Read());
         }
 
         private static IServiceProvider BuildServiceProvider()
