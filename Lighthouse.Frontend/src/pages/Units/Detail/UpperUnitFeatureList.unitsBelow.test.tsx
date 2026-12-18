@@ -77,6 +77,7 @@ const showTheItemsOf = async (
 	item: IFeature,
 	unitLevel = 3,
 	children: IWorkItem[] = [],
+	levels?: Parameters<typeof renderAFeatureList>[1]["levels"],
 ) => {
 	const featureService = aFeatureServiceAnswering(
 		Promise.resolve(aList([item])),
@@ -87,7 +88,7 @@ const showTheItemsOf = async (
 			upperUnit={NorthwindPlatform}
 			unitLevel={unitLevel}
 		/>,
-		{ featureService },
+		{ featureService, levels },
 	);
 	const row = await screen.findByRole("row", { name: /Search/ });
 	const progress = row.querySelector<HTMLElement>('[data-field="progress"]');
@@ -220,5 +221,37 @@ describe("The progress of an item above the Teams, unit by unit", () => {
 			featureService.getFeatureWorkItems,
 			"The dialog must ask for the children of the Initiative itself.",
 		).toHaveBeenCalledWith(5);
+	});
+
+	it("names the items below in the title of the details, in the words of the level below", async () => {
+		const aLevel = (level: number, singular: string, plural: string) => ({
+			level,
+			ordinal: level,
+			unitSingular: "Unit",
+			unitPlural: "Units",
+			itemSingular: singular,
+			itemPlural: plural,
+			unitCount: 0,
+		});
+		const { progress } = await showTheItemsOf(
+			searchInitiative([Contoso, Northwind]),
+			3,
+			[aWorkItem({ referenceId: "EP-1", name: "Synonyms" })],
+			[
+				aLevel(1, "Work Item", "Work Items"),
+				aLevel(2, "Epic", "Epics"),
+				aLevel(3, "Change", "Changes"),
+			],
+		);
+
+		await userEvent.click(
+			within(progress).getByRole("button", { name: "Overall Progress" }),
+		);
+
+		const dialog = await screen.findByRole("dialog");
+		expect(
+			await within(dialog).findByText(/Search Epics$/),
+			"The title of an upper item's details names the level below, not Work Items.",
+		).toBeVisible();
 	});
 });

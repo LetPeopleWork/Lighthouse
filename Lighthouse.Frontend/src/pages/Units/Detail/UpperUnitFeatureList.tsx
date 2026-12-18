@@ -54,6 +54,7 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 	const itemWords = useLevelItemWords()(unitLevel);
 	const featureTerm = itemWords.itemSingular;
 	const featuresTerm = itemWords.itemPlural;
+	const childItemsTerm = itemWords.sizedBy?.plural ?? workItemsTerm;
 	const itemTerms = useMemo(
 		() => ({
 			[TERMINOLOGY_KEYS.FEATURE]: featureTerm,
@@ -160,7 +161,7 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 			/>
 			{selectedFeature && (
 				<WorkItemsDialog
-					title={`${getWorkItemName(selectedFeature.name, selectedFeature.referenceId)} ${workItemsTerm}`}
+					title={`${getWorkItemName(selectedFeature.name, selectedFeature.referenceId)} ${childItemsTerm}`}
 					items={featureWorkItems}
 					open
 					context="featureChildren"

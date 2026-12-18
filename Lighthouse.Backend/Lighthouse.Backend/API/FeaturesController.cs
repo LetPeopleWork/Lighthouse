@@ -43,6 +43,7 @@ namespace Lighthouse.Backend.API
         private readonly IConnectionReader connectionReader;
         private readonly IUpperItemOutlookReader upperItemOutlooks;
         private readonly IOrganisationStructureQuery structureQuery;
+        private readonly IFeatureWorkReader featureWork;
 
 #pragma warning disable S107 // Every parameter is a distinct port this controller drives; bundling them into a parameter object would only hide the arity, not the coupling.
         public FeaturesController(
@@ -61,13 +62,15 @@ namespace Lighthouse.Backend.API
             IUnitReader unitReader,
             IConnectionReader connectionReader,
             IUpperItemOutlookReader upperItemOutlooks,
-            IOrganisationStructureQuery structureQuery)
+            IOrganisationStructureQuery structureQuery,
+            IFeatureWorkReader featureWork)
 #pragma warning restore S107
         {
             this.unitReader = unitReader;
             this.connectionReader = connectionReader;
             this.upperItemOutlooks = upperItemOutlooks;
             this.structureQuery = structureQuery;
+            this.featureWork = featureWork;
             this.featureRepository = featureRepository;
             this.workItemRepository = workItemRepository;
             this.blackoutPeriodService = blackoutPeriodService;
@@ -136,6 +139,12 @@ namespace Lighthouse.Backend.API
             if (!await TheCallerMayRead(feature))
             {
                 return NotFound();
+            }
+
+            var childFeatures = (await featureWork.ChildrenOf([feature.Id]))[feature.Id];
+            if (childFeatures.Count > 0)
+            {
+                return Ok(childFeatures.Select(child => new WorkItemDto(child, clock, false)).ToList());
             }
 
             var children = workItemRepository.ItemsWithParent(feature.ReferenceId).ToList();

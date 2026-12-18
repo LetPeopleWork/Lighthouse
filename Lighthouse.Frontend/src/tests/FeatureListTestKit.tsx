@@ -209,10 +209,13 @@ export const renderAFeatureList = async (
 		featureService,
 		teamMetricsService = aTeamMetricsService(),
 		terms = DefaultTerms,
+		levels = theLevelsSpeaking(terms.feature, terms.features),
 	}: {
 		featureService: IFeatureService;
 		teamMetricsService?: ITeamMetricsService;
 		terms?: Record<string, string>;
+		/** The levels the instance answers with; a fresh install's two when left out. */
+		levels?: ReturnType<typeof theLevelsSpeaking>;
 	},
 ): Promise<RenderedFeatureList> => {
 	const queryClient = new QueryClient({
@@ -226,9 +229,7 @@ export const renderAFeatureList = async (
 			getAllTerminology: vi.fn().mockResolvedValue(theTermsAnswer(terms)),
 		},
 		levelService: {
-			getLevels: vi
-				.fn()
-				.mockResolvedValue(theLevelsSpeaking(terms.feature, terms.features)),
+			getLevels: vi.fn().mockResolvedValue(levels),
 		},
 	});
 	const wrap = (element: ReactElement) => (
