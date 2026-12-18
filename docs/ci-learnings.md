@@ -16,7 +16,7 @@ What already runs, so you know what you can leave to it:
 - **Frontend**: `pnpm build` runs `biome check --write ./src` (prebuild), then `tsc -b`.
   `Lighthouse.Frontend/biome.json` turns on, at `error`, every Biome rule that matches a rule in the
   Sonar TS profile, and its GritQL plugins in `biome-plugins/` cover Sonar rules Biome lacks (S7761,
-  S7770, S7727 for reducers, S4624, S3358 in templates, S6754 setter prefix, S6564 type aliases that only rename a primitive (in the E2E project too), MUI `Select` labels, UTC
+  S7770, S7727 for reducers, S4624, S3358 in templates, S6754 setter named after its value, S6564 type aliases that only rename a primitive (in the E2E project too), MUI `Select` labels, UTC
   day keys from `toISOString()` and day counts made by dividing milliseconds by 24 hours, both in tests
   too, and `new Date("YYYY-MM-DD")` in production code). Vitest pins the zone and checks `NULLABLE_FIELDS` and the E2E test ids.
   `Lighthouse.EndToEndTests/` has its own `biome.json` and plugins (`pnpm run lint`, `pnpm run
@@ -87,10 +87,6 @@ pnpm:settings-in-package-json ::: json ::: ^\s*"pnpm"\s*:\s*\{ ::: pnpm settings
   optional parts or an alternation. Fix: start at the first literal word, or anchor with `^`. Use
   `(?:…)` when nothing reads the capture. Not automated because: Biome does not analyse regex
   complexity.
-- **S6754 (`useState` pair naming)**: the pair must be `[thing, setThing]`, even when a hook exports
-  a wrapped setter. Give the wrapper its own verb (`chooseBackground`). The `use-state-pair-naming`
-  plugin checks the `set` prefix. Not automated because: GritQL cannot capitalise, so it cannot check
-  that the setter matches the state's name.
 - **Promise handling that Biome cannot see (S9383, S6544)**: Biome does not recognise react-router's
   `navigate(...)` as a promise, and it misses a promise-returning function assigned to a `void`-typed
   slot. Fix: send every `navigate(...)` through `reportFailedNavigation` (or await it), and declare

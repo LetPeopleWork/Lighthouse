@@ -126,7 +126,7 @@ export function useCreateWizard<TDto>({
 	const [toDoStates, setToDoStates] = useState<string[]>([]);
 	const [doingStates, setDoingStates] = useState<string[]>([]);
 	const [doneStates, setDoneStates] = useState<string[]>([]);
-	const [typedName, setName] = useState<string | null>(null);
+	const [typedName, setTypedName] = useState<string | null>(null);
 	const name = typedName ?? defaultName;
 
 	const [validating, setValidating] = useState(false);
@@ -377,7 +377,7 @@ export function useCreateWizard<TDto>({
 		doneStates,
 		setDoneStates,
 		name,
-		setName,
+		setName: setTypedName,
 		validating,
 		validationError,
 		validationTechnicalDetails,

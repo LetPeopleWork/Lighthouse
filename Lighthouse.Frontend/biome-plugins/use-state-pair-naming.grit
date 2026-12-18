@@ -1,5 +1,6 @@
 `const [$state, $setter] = $call` where {
     $call <: r"(?:React\.)?useState\b[\s\S]*",
-    $setter <: not r"set[A-Z][A-Za-z0-9]*",
-    register_diagnostic(span=$setter, message="Name the useState pair [thing, setThing]. If a hook hands you a wrapped setter, give the wrapper its own verb instead of a set- name.", severity="error")
+    $expected = join(list=["set", capitalize(string=$state)], separator=""),
+    not $setter <: $expected,
+    register_diagnostic(span=$setter, message="Name the useState pair [thing, setThing], the setter after the value. If a hook hands you a wrapped setter, give the wrapper its own verb instead of a set- name.", severity="error")
 }
