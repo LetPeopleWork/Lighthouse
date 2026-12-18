@@ -1,0 +1,198 @@
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Lighthouse.Backend.Data;
+using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Platform.Seeding;
+using Lighthouse.Backend.Tests.TestHelpers;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Lighthouse.Backend.Tests.Contracts.Reports
+{
+    /// <summary>
+    /// What a caller is told on the wire about a Team's reports: who may make or see one, how a request the route
+    /// cannot read is answered, and what status a refusal carries. What a report is made of is asserted at the port.
+    /// </summary>
+    public class ReportsWireContractTest : WireContractTest
+    {
+        private const string LaterTemplate = "signal";
+
+        private const string EngagementStart = "Then & Now — engagement start";
+
+        private DateTimeOffset scenarioStartedAt;
+
+        protected override WebApplicationFactory<Program> AdjustTheHost(TestWebApplicationFactory<Program> unchanged)
+            => TestWebApplicationFactory<Program>.WithTestAuthentication(unchanged);
+
+        [SetUp]
+        public void NoteWhenTheScenarioStarted() => scenarioStartedAt = DateTimeOffset.UtcNow;
+
+        [Test]
+        public async Task A_Team_admin_creates_a_report_and_a_reader_of_the_Team_reads_it_but_is_forbidden_to_create_one()
+        {
+            var team = await ATeam();
+            var request = AReportEndingOn(await TodayOf(team));
+
+            using var created = await Send(Client.AsTeamAdmin(team), HttpMethod.Post, ReportsOf(team), request);
+            var createdBody = await created.Content.ReadAsStringAsync();
+            using var refused = await Send(Client.AsTeamViewer(team), HttpMethod.Post, ReportsOf(team), request);
+            using var listed = await Client.AsTeamViewer(team).GetAsync(ReportsOf(team));
+            var names = JsonElement.Parse(await listed.Content.ReadAsStringAsync()).GetProperty("reports").EnumerateArray()
+                .Select(report => report.GetProperty("name").GetString()).ToList();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(created.StatusCode, Is.EqualTo(HttpStatusCode.Created), $"WHAT: the Team admin's create was answered {(int)created.StatusCode}: {createdBody}. WHY: an admin of the Team makes its reports. HOW: answer 201.");
+                Assert.That(created.Headers.Location?.ToString(), Does.EndWith($"{ReportsOf(team)}/{JsonElement.Parse(createdBody).GetProperty("id").GetInt32()}"), "WHAT: the created report names no place. WHY: a created resource says where it lives. HOW: answer the report's address as the location.");
+                Assert.That(refused.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden), $"WHAT: a reader's create was answered {(int)refused.StatusCode}. WHY: making a report takes write access on the Team. HOW: guard the POST with write access on the Team named in the route.");
+                Assert.That(listed.StatusCode, Is.EqualTo(HttpStatusCode.OK), "WHAT: the reader could not read the list. WHY: every reader of the Team sees its reports, so the refusal above is about writing. HOW: guard the GET with read access only.");
+                Assert.That(names, Is.EqualTo(new[] { EngagementStart }), "WHAT: the refused create left a report behind, or the made one is missing. WHY: a refused request changes nothing. HOW: refuse before writing.");
+            }
+        }
+
+        // Without a role on the Team, its reports are not there at all, the way the Team itself is not.
+        [Test]
+        public async Task Somebody_with_no_role_on_the_Team_cannot_see_that_it_has_reports()
+        {
+            var team = await ATeam();
+            var reportId = await AReportOf(team);
+
+            using var list = await Client.AsViewer().GetAsync(ReportsOf(team));
+            using var report = await Client.AsViewer().GetAsync($"{ReportsOf(team)}/{reportId}");
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(list.StatusCode, Is.EqualTo(HttpStatusCode.NotFound), $"WHAT: the list was answered {(int)list.StatusCode} to somebody with no role. WHY: a Team they cannot see has no reports for them. HOW: answer 404.");
+                Assert.That(report.StatusCode, Is.EqualTo(HttpStatusCode.NotFound), $"WHAT: the report was answered {(int)report.StatusCode} to somebody with no role. WHY: a Team they cannot see has no reports for them. HOW: answer 404.");
+            }
+        }
+
+        // The operator learns why a report will not open; the name a coach gave it never reaches the log.
+        [Test]
+        public async Task A_stored_report_of_a_type_this_version_does_not_know_is_answered_422_and_the_operator_is_warned_without_its_name()
+        {
+            var team = await ATeam();
+            var reportId = await AReportOf(team);
+            using (var scope = NewScope())
+            {
+                await scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Database
+                    .ExecuteSqlRawAsync("UPDATE \"Reports\" SET \"TemplateKey\" = {0} WHERE \"Id\" = {1}", LaterTemplate, reportId);
+            }
+
+            using var opened = await Client.AsTeamAdmin(team).GetAsync($"{ReportsOf(team)}/{reportId}");
+            var openedBody = await opened.Content.ReadAsStringAsync();
+            var problems = (await TheProblemsRaisedHere())
+                .Where(problem => problem.GetProperty("level").GetString() == "Warning" && (problem.GetProperty("message").GetString() ?? string.Empty).Contains(LaterTemplate))
+                .Select(problem => problem.GetProperty("message").GetString())
+                .ToList();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(opened.StatusCode, Is.EqualTo(HttpStatusCode.UnprocessableEntity), $"WHAT: a report this version cannot read was answered {(int)opened.StatusCode}: {openedBody}. WHY: it is refused, not crashed on. HOW: answer 422 for an unsupported type.");
+                Assert.That(JsonElement.Parse(openedBody).GetProperty("code").GetString(), Is.EqualTo("template-not-supported"), "WHAT: the refusal does not name why. WHY: the client matches on the code. HOW: answer the problem code.");
+                Assert.That(problems, Is.Not.Empty, "WHAT: nothing tells the operator why the report will not open. WHY: the operator must learn of a row this version cannot read. HOW: log a warning naming the type.");
+                Assert.That(problems, Has.None.Contains(EngagementStart), "WHAT: the warning names the report. WHY: the name a coach gave it never reaches the log. HOW: log the id and type only.");
+            }
+        }
+
+        // A create that cannot even name its Then window is a 400 that stores nothing, never a 500.
+        [TestCase("thenEndDate", null)]
+        [TestCase("thenLengthDays", null)]
+        [TestCase("thenEndDate", "2026-02-30")]
+        [TestCase("thenLengthDays", "ninety")]
+        public async Task A_create_without_a_readable_Then_window_is_answered_400_and_stores_nothing(string member, string? sent)
+        {
+            var team = await ATeam();
+            var request = AReportEndingOn(await TodayOf(team));
+            var thenAndNow = request["thenAndNow"]!.AsObject();
+            thenAndNow.Remove(member);
+            if (sent is not null)
+            {
+                thenAndNow[member] = sent;
+            }
+
+            using var refused = await Send(Client.AsTeamAdmin(team), HttpMethod.Post, ReportsOf(team), request);
+            var answer = await refused.Content.ReadAsStringAsync();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(refused.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest), $"WHAT: a create whose {member} reads {sent ?? "nothing"} was answered {(int)refused.StatusCode}: {answer}. WHY: a Then window the route cannot read is the caller's mistake. HOW: answer 400.");
+                Assert.That(await StoredReports(), Is.Zero, "WHAT: a refused create stored a report. WHY: a refused request changes nothing. HOW: refuse before writing.");
+            }
+        }
+
+        private static string ReportsOf(int team) => $"/api/latest/teams/{team}/reports";
+
+        private async Task<int> ATeam()
+        {
+            using var scope = NewScope();
+            foreach (var seeder in scope.ServiceProvider.GetServices<ISeeder>())
+            {
+                await seeder.Seed();
+            }
+
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            var team = new Team
+            {
+                Name = "Lightspeed",
+                StoredOn = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira },
+                DataRetrievalValue = "project = LIGHTSPEED",
+                DoneItemsCutoffDays = 365,
+            };
+            context.Teams.Add(team);
+            await context.SaveChangesAsync();
+            return team.Id;
+        }
+
+        private async Task<string> TodayOf(int team)
+        {
+            using var templates = await Client.AsTeamAdmin(team).GetAsync($"{ReportsOf(team)}/templates");
+            return JsonElement.Parse(await templates.Content.ReadAsStringAsync()).GetProperty("today").GetString()!;
+        }
+
+        private static JsonObject AReportEndingOn(string thenEndDate) => new()
+        {
+            ["templateKey"] = "then-and-now",
+            ["name"] = EngagementStart,
+            ["shownMetricKeys"] = new JsonArray("cycle-time"),
+            ["thenAndNow"] = new JsonObject { ["thenEndDate"] = thenEndDate, ["thenLengthDays"] = 90 },
+        };
+
+        private async Task<int> AReportOf(int team)
+        {
+            using var created = await Send(Client.AsTeamAdmin(team), HttpMethod.Post, ReportsOf(team), AReportEndingOn(await TodayOf(team)));
+            var body = await created.Content.ReadAsStringAsync();
+            Assert.That(created.StatusCode, Is.EqualTo(HttpStatusCode.Created), $"the report was not created: {body}");
+            return JsonElement.Parse(body).GetProperty("id").GetInt32();
+        }
+
+        private async Task<int> StoredReports()
+        {
+            using var scope = NewScope();
+            return await scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Reports.CountAsync();
+        }
+
+        /// <summary>
+        /// The problems the operator reads, as far as this scenario raised them: the host keeps every problem any
+        /// scenario of the fixture raised, and report ids start from one again in every scenario.
+        /// </summary>
+        private async Task<List<JsonElement>> TheProblemsRaisedHere()
+        {
+            using var response = await Client.AsSystemAdmin().GetAsync("/api/latest/logs/problems");
+            return [.. JsonElement.Parse(await response.Content.ReadAsStringAsync()).EnumerateArray()
+                .Where(problem => problem.GetProperty("recordedAt").GetDateTimeOffset() >= scenarioStartedAt)];
+        }
+
+        private static async Task<HttpResponseMessage> Send(HttpClient client, HttpMethod method, string address, JsonObject body)
+        {
+            using var request = new HttpRequestMessage(method, address)
+            {
+                Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json"),
+            };
+            return await client.SendAsync(request);
+        }
+    }
+}

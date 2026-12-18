@@ -1,0 +1,316 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+using Lighthouse.Backend.Data;
+using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.Reports;
+using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.Reports.Application;
+using Lighthouse.Backend.Platform.Host;
+using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Tests.API.Integration.Reports;
+using Lighthouse.Backend.Tests.TestDoubles;
+using Lighthouse.Backend.Tests.TestHelpers;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
+{
+    /// <summary>
+    /// Makes and reads a Team's Then &amp; Now reports by calling the Reports services, with no web host: each
+    /// scenario gets a database of its own and a clock that believes it is nine in the morning of Friday 2 Oct 2026
+    /// in Europe/Zurich, which a scenario may move. Who may make or read a report is the route's rule and is pinned
+    /// on the wire, not here.
+    /// </summary>
+    public abstract class ThenAndNowReportsAtThePortTest
+    {
+        protected const string ThenAndNow = "then-and-now";
+        protected const string CycleTime = "cycle-time";
+        protected const string P85 = "p85";
+        protected const string P70 = "p70";
+        protected const string P50 = "p50";
+        protected const string Lightspeed = "Team Lightspeed";
+        protected const string Zenith = "Team Zenith";
+        protected const string EngagementStart = "Then & Now — engagement start";
+
+        protected static readonly TimeZoneInfo InstanceZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Zurich");
+
+        protected static readonly DateOnly TodayOnTheInstance = new(2026, 10, 2);
+
+        protected static readonly ReportWindow NinetyDaysToToday = new(new DateOnly(2026, 7, 5), TodayOnTheInstance, 90);
+
+        private ServicePortHarness harness = null!;
+
+        protected FakeLighthouseClock Clock { get; private set; } = null!;
+
+        [SetUp]
+        public void GiveTheScenarioItsOwnDatabaseAndClock()
+        {
+            using var _ = FixtureSetupTimer.Measure(GetType().Name, FixtureSetupTimer.MeasurementKind.SetUp);
+
+            var clock = new FakeLighthouseClock(MorningOf(TodayOnTheInstance), InstanceZone);
+            Clock = clock;
+            harness = new ServicePortHarness(services =>
+            {
+                foreach (var registration in ReportsAtThePortTest.WhatItRegisters)
+                {
+                    services.Add(registration);
+                }
+
+                services.AddSingleton<ILighthouseClock>(clock);
+            });
+        }
+
+        [TearDown]
+        public void RemoveTheScenariosDatabase()
+        {
+            using var _ = FixtureSetupTimer.Measure(GetType().Name, FixtureSetupTimer.MeasurementKind.TearDown);
+
+            harness.Dispose();
+        }
+
+        protected static DateTimeOffset MorningOf(DateOnly day)
+            => new(day.ToDateTime(new TimeOnly(9, 0)), InstanceZone.GetUtcOffset(day.ToDateTime(new TimeOnly(9, 0))));
+
+        /// <summary>Mid-morning UTC, which is the same calendar day in the instance's zone all year round.</summary>
+        protected static DateTime During(DateOnly day) => day.ToDateTime(new TimeOnly(10, 0), DateTimeKind.Utc);
+
+        protected void TodayIs(DateOnly day) => Clock.SetInstant(MorningOf(day));
+
+        // --- Owners and what the tracker holds ---
+
+        protected ReportOwner ATeam(string name, int keepsFinishedItemsForDays = 365)
+        {
+            using var scope = harness.NewScope();
+
+            var team = new Team
+            {
+                Name = name,
+                StoredOn = new WorkTrackingSystemConnection { Name = $"Connection {Guid.NewGuid():N}", WorkTrackingSystem = WorkTrackingSystems.Jira },
+                DataRetrievalValue = "project = LIGHTSPEED",
+                WorkItemTypes = ["User Story", "Bug"],
+                ToDoStates = ["Backlog"],
+                DoingStates = ["In Progress"],
+                DoneStates = ["Done"],
+                DoneItemsCutoffDays = keepsFinishedItemsForDays,
+            };
+
+            var teams = scope.ServiceProvider.GetRequiredService<IRepository<Team>>();
+            teams.Add(team);
+            teams.Save().GetAwaiter().GetResult();
+
+            return new ReportOwner(UnitId.ForTeam(team.Id));
+        }
+
+        /// <summary>
+        /// Finished Work Items, one per entry: it finished on <c>FinishedOn</c> and its Cycle Time is <c>TookDays</c>,
+        /// started that many calendar days before, counting both ends.
+        /// </summary>
+        protected void TheTeamFinished(ReportOwner team, params Finished[] items)
+        {
+            using var scope = harness.NewScope();
+            var owner = TheTeam(scope, team);
+            var workItems = scope.ServiceProvider.GetRequiredService<IWorkItemRepository>();
+
+            foreach (var item in items)
+            {
+                var started = item.FinishedOn.AddDays(-(item.TookDays - 1));
+                workItems.Add(new WorkItem
+                {
+                    Team = owner,
+                    TeamId = owner.Id,
+                    ReferenceId = item.ReferenceId ?? $"WI-{Guid.NewGuid():N}",
+                    Name = "Finished Work Item",
+                    Type = "User Story",
+                    State = "Done",
+                    StateCategory = StateCategories.Done,
+                    CreatedDate = During(started.AddDays(-1)),
+                    StartedDate = During(started),
+                    ClosedDate = During(item.FinishedOn),
+                    Order = "1",
+                });
+            }
+
+            workItems.Save().GetAwaiter().GetResult();
+            scope.ServiceProvider.GetRequiredService<ITeamMetricsService>().InvalidateTeamMetrics(owner);
+        }
+
+        /// <summary>The tracker stops returning a Work Item, the way a changed query or a deleted item does.</summary>
+        protected void TheTrackerNoLongerHolds(string referenceId)
+        {
+            using var scope = harness.NewScope();
+            var workItems = scope.ServiceProvider.GetRequiredService<IWorkItemRepository>();
+            var item = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().WorkItems.SingleOrDefault(candidate => candidate.ReferenceId == referenceId)
+                ?? throw new InvalidOperationException($"{referenceId} was not seeded");
+
+            workItems.Remove(item.Id);
+            workItems.Save().GetAwaiter().GetResult();
+        }
+
+        /// <summary>The Team is deleted, as the Teams page deletes one.</summary>
+        protected void DeleteTheTeam(ReportOwner team)
+        {
+            using var scope = harness.NewScope();
+            var teams = scope.ServiceProvider.GetRequiredService<IRepository<Team>>();
+            teams.Remove(team.Id);
+            teams.Save().GetAwaiter().GetResult();
+        }
+
+        /// <summary>The Metrics tab's own view of the Team for the same inclusive days, read from the service it calls.</summary>
+        protected (double Percentile85, int FinishedItems) TheMetricsTabCycleTime(ReportOwner team, DateOnly start, DateOnly end)
+        {
+            using var scope = harness.NewScope();
+            var owner = TheTeam(scope, team);
+            var metrics = scope.ServiceProvider.GetRequiredService<ITeamMetricsService>();
+            var from = start.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+            var to = end.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+
+            var percentile85 = metrics.GetCycleTimePercentilesForTeam(owner, from, to).Single(entry => entry.Percentile == 85).Value;
+            return (percentile85, metrics.GetCycleTimeDataForTeam(owner, from, to).Count);
+        }
+
+        private static Team TheTeam(IServiceScope scope, ReportOwner team)
+            => scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(team.Id)
+                ?? throw new InvalidOperationException($"Team {team.Id} was not seeded");
+
+        // --- Rows another version of Lighthouse wrote ---
+
+        protected int StoredReports()
+        {
+            using var scope = harness.NewScope();
+            return scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Reports.Count();
+        }
+
+        /// <summary>The stored report becomes one of a type a later version adds, the way a rollback leaves it.</summary>
+        protected void TheStoredReportBecomesOfType(int reportId, string templateKey)
+        {
+            using var scope = harness.NewScope();
+            scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Database
+                .ExecuteSqlRaw("UPDATE \"Reports\" SET \"TemplateKey\" = {0} WHERE \"Id\" = {1}", templateKey, reportId);
+        }
+
+        /// <summary>The stored report's frozen values are reshaped, the way an older or a later version left them.</summary>
+        protected void TheStoredPayloadIsReshaped(int reportId, Action<JsonObject> reshape)
+        {
+            using var scope = harness.NewScope();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            var stored = context.Database
+                .SqlQueryRaw<string>("SELECT \"TemplatePayloadJson\" AS \"Value\" FROM \"Reports\" WHERE \"Id\" = {0}", reportId)
+                .AsEnumerable()
+                .Single();
+
+            var payload = JsonNode.Parse(stored)?.AsObject()
+                ?? throw new InvalidOperationException($"Report {reportId}'s payload is not an object");
+            reshape(payload);
+
+            context.Database.ExecuteSqlRaw(
+                "UPDATE \"Reports\" SET \"TemplatePayloadJson\" = {0} WHERE \"Id\" = {1}", payload.ToJsonString(), reportId);
+        }
+
+        /// <summary>
+        /// Removes what the report captured for one member of a metric, as if the report was created before that
+        /// member was captured. The captures sit under <c>captures</c>, keyed by metric, whatever their casing.
+        /// </summary>
+        protected static void WithoutTheCaptureOf(JsonObject payload, string metric, string member)
+        {
+            var captures = payload.FirstOrDefault(entry => entry.Key.Equals("captures", StringComparison.OrdinalIgnoreCase)).Value?.AsObject()
+                ?? throw new InvalidOperationException($"The stored payload holds no captures: {payload}");
+            var capture = captures[metric]?.AsObject()
+                ?? throw new InvalidOperationException($"The stored payload holds no capture of {metric}: {payload}");
+            var key = capture.FirstOrDefault(entry => entry.Key.Equals(member, StringComparison.OrdinalIgnoreCase)).Key
+                ?? throw new InvalidOperationException($"The capture of {metric} holds no {member}: {capture}");
+            capture.Remove(key);
+        }
+
+        // --- The Reports ports, as the routes call them ---
+
+        protected ReportOutcome<ReportTemplatesRead> TheTypesOfReportFor(ReportOwner owner)
+        {
+            using var scope = harness.NewScope();
+            return scope.ServiceProvider.GetRequiredService<IReportQueries>().Templates(owner);
+        }
+
+        protected ReportOutcome<ReportList> TheReportsListOf(ReportOwner owner)
+        {
+            using var scope = harness.NewScope();
+            return scope.ServiceProvider.GetRequiredService<IReportQueries>().List(owner);
+        }
+
+        protected async Task<ReportOutcome<ReportRead>> CreateAReport(ReportOwner owner, NewReport request)
+        {
+            using var scope = harness.NewScope();
+            return await scope.ServiceProvider.GetRequiredService<IReportCommands>().Create(owner, request);
+        }
+
+        protected ReportOutcome<ReportRead> AskForTheReport(ReportOwner owner, int reportId)
+        {
+            using var scope = harness.NewScope();
+            return scope.ServiceProvider.GetRequiredService<IReportQueries>().Get(owner, reportId);
+        }
+
+        protected ReportRead TheReport(ReportOwner owner, int reportId)
+        {
+            var read = AskForTheReport(owner, reportId);
+            Assert.That(read.Status, Is.EqualTo(ReportOutcomeStatus.Done), $"Report {reportId} could not be read: {read.Status} {read.Code}");
+            return read.Value!;
+        }
+
+        /// <summary>A report the owner's admin created; the scenario starts from it existing.</summary>
+        protected async Task<int> GivenTheAdminCreated(ReportOwner owner, NewReport request)
+            => ThenItWasCreated(await CreateAReport(owner, request));
+
+        protected static int ThenItWasCreated(ReportOutcome<ReportRead> created)
+        {
+            Assert.That(created.Status, Is.EqualTo(ReportOutcomeStatus.Done), $"The report was not created: {created.Status} {created.Code}");
+            return created.Value!.Id;
+        }
+
+        protected static void ThenItIsRefusedFor<T>(ReportOutcome<T> outcome, string reason)
+        {
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(outcome.Status, Is.EqualTo(ReportOutcomeStatus.Refused), $"WHAT: the request was answered {outcome.Status}. WHY: it breaks a rule of what a report may be. HOW: refuse it with {reason}.");
+                Assert.That(outcome.Code, Is.EqualTo(reason), "the refusal must name its reason from the closed list");
+            }
+        }
+
+        protected void ThenTheOwnerHoldsNoReport(ReportOwner owner)
+            => Assert.That(TheReportsListOf(owner).Value!.Reports, Is.Empty, "a refused report must leave nothing behind");
+
+        // --- Reading the answers ---
+
+        /// <summary>A value Then froze, or null when the report holds none for that member.</summary>
+        protected static CapturedValue? ThenValueIn(ReportRead report, string metric, string member)
+            => TheThenAndNowOf(report).Metrics[metric].AtThen.GetValueOrDefault(member);
+
+        /// <summary>A value Now shows, computed over the Now window on the day of reading.</summary>
+        protected static CapturedValue? NowValueIn(ReportRead report, string metric, string member)
+            => TheThenAndNowOf(report).Metrics[metric].AtNow.GetValueOrDefault(member);
+
+        protected static ReportWindow ThenWindowIn(ReportRead report) => TheThenAndNowOf(report).ThenWindow;
+
+        protected static ReportWindow NowWindowIn(ReportRead report) => TheThenAndNowOf(report).NowWindow;
+
+        protected static CapturedValue Shown(double value, int sampleSize) => CapturedValue.Shown(value, sampleSize);
+
+        /// <summary>A value with nothing to compute is stated as absent with its reason, never a number, least of all 0.</summary>
+        protected static CapturedValue Dash(string reason) => CapturedValue.Absent(reason);
+
+        protected static IReadOnlyList<string> MetricKeysOfThenAndNowIn(ReportTemplatesRead templates)
+            => [.. templates.Templates.Single(template => template.TemplateKey == ThenAndNow).Metrics.Select(metric => metric.Key)];
+
+        private static ThenAndNowRead TheThenAndNowOf(ReportRead report)
+        {
+            Assert.That(report.ThenAndNow, Is.Not.Null, $"Report {report.Id} carries no Then & Now part");
+            return report.ThenAndNow!;
+        }
+
+        /// <summary>What the create step of the wizard sends: by default a Then of 90 days ending today, Now as long as Then, Cycle Time shown.</summary>
+        protected static NewReport AReport(string name = EngagementStart, DateOnly? thenEnd = null, int thenLengthDays = 90, int? nowLengthDays = null, string templateKey = ThenAndNow)
+            => new(templateKey, name, [CycleTime], new NewThenAndNow(thenEnd ?? TodayOnTheInstance, thenLengthDays, nowLengthDays));
+
+        protected static string Day(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+        protected sealed record Finished(DateOnly FinishedOn, int TookDays, string? ReferenceId = null);
+    }
+}
