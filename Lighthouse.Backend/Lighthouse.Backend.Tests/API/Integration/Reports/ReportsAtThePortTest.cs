@@ -389,7 +389,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             services.AddScoped<IReportOwnerLookup, ReportOwnerLookup>();
             Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery, Lighthouse.Backend.Tests.TestDoubles.StructureNotBuilt>(services);
             services.AddScoped<IUnitReader, UnitReader>();
-            services.AddScoped<TeamReportMetricSeries>();
+            services.AddScoped<LeafUnitReportMetricSeries>();
             services.AddScoped<UpperUnitReportMetricSeries>();
             services.AddScoped<IReportMetricSeries, ReportMetricSeriesByOwner>();
             services.AddScoped<IReportMetric, CycleTimeReportMetric>();

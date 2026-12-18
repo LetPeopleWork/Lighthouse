@@ -43,7 +43,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "ReportMetricSeriesByOwnerTest",
             "ReportOwnerLookupTest",
             "ReportQueriesTest",
-            "TeamReportMetricSeriesTest",
+            "LeafUnitReportMetricSeriesTest",
             "ThenAndNowTemplateEditTest",
             "ThenAndNowTemplateTest",
         ];

@@ -93,7 +93,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             .. File("Lighthouse.Backend.Models.Reports", ReportsLayer.Domain, "ReportOwnerGoneException.cs", "ReportOwnerGoneException"),
             .. File(ImplementationNamespace, ReportsLayer.Application, "ReportOwnerLookup.cs", "ReportOwnerLookup"),
             .. File(ImplementationNamespace, ReportsLayer.Application, "ReportQueries.cs", "ReportQueries"),
-            .. File(ImplementationNamespace, ReportsLayer.Application, "TeamReportMetricSeries.cs", "TeamReportMetricSeries"),
+            .. File(ImplementationNamespace, ReportsLayer.Application, "LeafUnitReportMetricSeries.cs", "LeafUnitReportMetricSeries"),
             .. File(ImplementationNamespace, ReportsLayer.Application, "ThenAndNowTemplate.cs", "ThenAndNowTemplate"),
             .. File(MetricsNamespace, ReportsLayer.ApplicationMetrics, "ArrivalsReportMetric.cs", "ArrivalsReportMetric"),
             .. File(MetricsNamespace, ReportsLayer.ApplicationMetrics, "CycleTimeReportMetric.cs", "CycleTimeReportMetric"),

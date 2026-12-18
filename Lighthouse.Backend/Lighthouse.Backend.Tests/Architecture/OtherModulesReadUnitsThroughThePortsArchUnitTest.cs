@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly Type[] TypesThatReadUnits =
         [
             typeof(ReportOwnerLookup),
-            typeof(TeamReportMetricSeries),
+            typeof(LeafUnitReportMetricSeries),
             typeof(UpperUnitReportMetricSeries),
             typeof(RefinementViewQuery),
             typeof(SizingLogCommands),

@@ -40,7 +40,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             portfolioMetrics.Setup(service => service.GetCycleTimeDataForPortfolio(portfolio, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns([]);
 
             subject = new ReportMetricSeriesByOwner(
-                new TeamReportMetricSeries(teams.Object, teamMetrics.Object, clock),
+                new LeafUnitReportMetricSeries(teams.Object, teamMetrics.Object, clock),
                 new UpperUnitReportMetricSeries(portfolios.Object, portfolioMetrics.Object, clock));
         }
 

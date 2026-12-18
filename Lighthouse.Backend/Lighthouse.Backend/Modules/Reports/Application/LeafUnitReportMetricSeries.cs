@@ -9,7 +9,7 @@ using Lighthouse.Backend.Modules.Reports.Domain;
 namespace Lighthouse.Backend.Modules.Reports.Application
 {
     /// <summary>A Team's series, read through the same service the Team's Metrics tab reads, so a report and the tab never disagree.</summary>
-    public class TeamReportMetricSeries(IUnitReader units, ITeamMetricsService metrics, ILighthouseClock clock) : IReportMetricSeries
+    public class LeafUnitReportMetricSeries(IUnitReader units, ITeamMetricsService metrics, ILighthouseClock clock) : IReportMetricSeries
     {
         public CycleTimePercentiles CycleTimePercentiles(ReportOwner owner, ReportWindow window)
             => OverWindow(owner, window, (team, start, end) =>

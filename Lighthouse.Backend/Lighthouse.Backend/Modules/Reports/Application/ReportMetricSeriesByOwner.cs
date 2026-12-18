@@ -4,7 +4,7 @@ using Lighthouse.Backend.Models.Reports;
 namespace Lighthouse.Backend.Modules.Reports.Application
 {
     /// <summary>Reads each owner's series from the series of its level: a Team's over its Work Items, a Portfolio's over its Features.</summary>
-    public class ReportMetricSeriesByOwner(TeamReportMetricSeries teamSeries, UpperUnitReportMetricSeries portfolioSeries) : IReportMetricSeries
+    public class ReportMetricSeriesByOwner(LeafUnitReportMetricSeries teamSeries, UpperUnitReportMetricSeries portfolioSeries) : IReportMetricSeries
     {
         public CycleTimePercentiles CycleTimePercentiles(ReportOwner owner, ReportWindow window) => SeriesOf(owner).CycleTimePercentiles(owner, window);
 
