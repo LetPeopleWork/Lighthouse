@@ -3,6 +3,7 @@ import { type RenderResult, render, waitFor } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router";
 import { expect, vi } from "vitest";
+import { pageFreshQueryKey } from "../hooks/pageFreshQueryKey";
 import { Feature, type IFeature } from "../models/Feature";
 import type { IFeatureList, IFeatureListParent } from "../models/FeatureList";
 import { Portfolio } from "../models/Portfolio/Portfolio";
@@ -172,6 +173,28 @@ const theTermsAnswer = (terms: Record<string, string>) =>
 		value,
 	}));
 
+/** The levels of a fresh install, with the items of level 2 named in the tenant's words. */
+const theLevelsSpeaking = (itemSingular: string, itemPlural: string) => [
+	{
+		level: 1,
+		ordinal: 1,
+		unitSingular: "Team",
+		unitPlural: "Teams",
+		itemSingular: "Work Item",
+		itemPlural: "Work Items",
+		unitCount: 0,
+	},
+	{
+		level: 2,
+		ordinal: 2,
+		unitSingular: "Portfolio",
+		unitPlural: "Portfolios",
+		itemSingular,
+		itemPlural,
+		unitCount: 0,
+	},
+];
+
 export interface RenderedFeatureList extends Omit<RenderResult, "rerender"> {
 	rerender: (next: ReactElement) => void;
 	queryClient: QueryClient;
@@ -203,6 +226,11 @@ export const renderAFeatureList = async (
 			...createMockTerminologyService(),
 			getAllTerminology: vi.fn().mockResolvedValue(theTermsAnswer(terms)),
 		},
+		levelService: {
+			getLevels: vi
+				.fn()
+				.mockResolvedValue(theLevelsSpeaking(terms.feature, terms.features)),
+		},
 	});
 	const wrap = (element: ReactElement) => (
 		<QueryClientProvider client={queryClient}>
@@ -217,6 +245,11 @@ export const renderAFeatureList = async (
 	const result = render(wrap(ui));
 	await waitFor(() =>
 		expect(queryClient.getQueryData(["terminology-database"])).toBeDefined(),
+	);
+	await waitFor(() =>
+		expect(
+			queryClient.getQueryData(pageFreshQueryKey(["levels"])),
+		).toBeDefined(),
 	);
 
 	return {
