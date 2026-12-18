@@ -16,7 +16,7 @@ namespace Lighthouse.Backend.Modules.Reports
             serviceCollection.AddScoped<IReportNoteCommands, ReportNoteCommands>();
             serviceCollection.AddScoped<IReportOwnerLookup, ReportOwnerLookup>();
             serviceCollection.AddScoped<TeamReportMetricSeries>();
-            serviceCollection.AddScoped<PortfolioReportMetricSeries>();
+            serviceCollection.AddScoped<UpperUnitReportMetricSeries>();
             serviceCollection.AddScoped<IReportMetricSeries, ReportMetricSeriesByOwner>();
             serviceCollection.AddScoped<IReportMetric, CycleTimeReportMetric>();
             serviceCollection.AddScoped<IReportMetric, ThroughputReportMetric>();

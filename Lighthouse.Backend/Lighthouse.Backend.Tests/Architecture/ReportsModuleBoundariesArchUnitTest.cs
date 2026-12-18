@@ -111,7 +111,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "IReportReader",
                 "IReportTemplate",
                 "IReportWriter",
-                "PortfolioReportMetricSeries",
+                "UpperUnitReportMetricSeries",
                 "ReportBulkCommands",
                 "ReportBulkRemover",
                 "ReportCalendar",
@@ -167,7 +167,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         // reports may be used, and six types read the clock. The list only shrinks.
         private static readonly string[] EdgesOfTheApplicationIntoFlowMetricsLicensingSetUpAndPlatform =
         [
-            "Lighthouse.Backend.Modules.Reports.Application.PortfolioReportMetricSeries -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
+            "Lighthouse.Backend.Modules.Reports.Application.UpperUnitReportMetricSeries -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
             "Lighthouse.Backend.Modules.Reports.Application.ReportBulkCommands -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
             "Lighthouse.Backend.Modules.Reports.Application.ReportCommands -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
             "Lighthouse.Backend.Modules.Reports.Application.ReportQueries -> Lighthouse.Backend.Platform.Host.ILighthouseClock",

@@ -98,7 +98,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             using (Assert.EnterMultipleScope())
             {
                 ThenTheUnitIs(ReportOwner.Team(5).Unit, UnitId.ForTeam(5), "the report owner Team 5");
-                ThenTheUnitIs(ReportOwner.Portfolio(5).Unit, UnitId.ForPortfolio(5), "the report owner Portfolio 5");
+                ThenTheUnitIs(ReportOwner.UpperUnit(5).Unit, UnitId.ForPortfolio(5), "the report owner Portfolio 5");
             }
         }
 
@@ -220,7 +220,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             CheckoutRevampAndPaymentsCrewShareTheNumber(harness, SharedNumber, firstDay);
 
             using var scope = harness.NewScope();
-            var report = scope.ServiceProvider.GetRequiredService<IReportOwnerLookup>().Find(ReportOwner.Portfolio(SharedNumber));
+            var report = scope.ServiceProvider.GetRequiredService<IReportOwnerLookup>().Find(ReportOwner.UpperUnit(SharedNumber));
             var history = BlockedCountSeriesBuilder.BuildDailySeries(scope.ServiceProvider.GetRequiredService<IBlockedCountSnapshotRepository>(), SharedNumber, OwnerType.Portfolio, firstDay, today);
 
             using (Assert.EnterMultipleScope())

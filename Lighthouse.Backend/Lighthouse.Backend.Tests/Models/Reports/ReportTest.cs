@@ -25,13 +25,13 @@ namespace Lighthouse.Backend.Tests.Models.Reports
         [Test]
         public void A_Portfolio_report_sets_the_Portfolio_column_alone_and_reads_back_as_that_Portfolio()
         {
-            var report = Report.For(ReportOwner.Portfolio(SharedId), "then-and-now", "Engagement start", CreatedAt);
+            var report = Report.For(ReportOwner.UpperUnit(SharedId), "then-and-now", "Engagement start", CreatedAt);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(report.TeamId, Is.Null);
                 Assert.That(report.PortfolioId, Is.EqualTo(SharedId));
-                Assert.That(report.OwnedBy(), Is.EqualTo(ReportOwner.Portfolio(SharedId)));
+                Assert.That(report.OwnedBy(), Is.EqualTo(ReportOwner.UpperUnit(SharedId)));
             }
         }
     }

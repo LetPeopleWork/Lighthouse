@@ -81,7 +81,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             .. File(ImplementationNamespace, ReportsLayer.Domain, "ReportCapPolicy.cs", "ReportCapPolicy"),
             .. File(ImplementationNamespace, ReportsLayer.Domain, "ReportSeriesReading.cs", "ReportSeriesReading"),
             .. File(ImplementationNamespace, ReportsLayer.Domain, "ReportWindowPolicy.cs", "ReportWindowPolicy"),
-            .. File(ImplementationNamespace, ReportsLayer.Application, "PortfolioReportMetricSeries.cs", "PortfolioReportMetricSeries"),
+            .. File(ImplementationNamespace, ReportsLayer.Application, "UpperUnitReportMetricSeries.cs", "UpperUnitReportMetricSeries"),
             .. File(ImplementationNamespace, ReportsLayer.Application, "ReportBulkCommands.cs", "ReportBulkCommands"),
             .. File(ImplementationNamespace, ReportsLayer.Application, "ReportBulkRemover.cs", "ReportBulkRemover"),
             .. File(ImplementationNamespace, ReportsLayer.Application, "ReportCommands.cs", "ReportCommands"),

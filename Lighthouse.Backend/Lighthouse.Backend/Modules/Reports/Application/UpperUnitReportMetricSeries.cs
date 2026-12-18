@@ -9,39 +9,39 @@ using Lighthouse.Backend.Modules.Reports.Domain;
 namespace Lighthouse.Backend.Modules.Reports.Application
 {
     /// <summary>A Portfolio's series over its Features, read through the same service the Portfolio's Metrics tab reads, so a report and the tab never disagree.</summary>
-    public class PortfolioReportMetricSeries(IUnitReader units, IUpperUnitMetricsService metrics, ILighthouseClock clock) : IReportMetricSeries
+    public class UpperUnitReportMetricSeries(IUnitReader units, IUpperUnitMetricsService metrics, ILighthouseClock clock) : IReportMetricSeries
     {
         public CycleTimePercentiles CycleTimePercentiles(ReportOwner owner, ReportWindow window)
-            => OverWindow(owner, window, (portfolio, start, end) =>
+            => OverWindow(owner, window, (upperUnit, start, end) =>
             {
-                var percentiles = metrics.GetCycleTimePercentilesForPortfolio(portfolio, start, end).ToDictionary(percentile => percentile.Percentile, percentile => percentile.Value);
-                var finishedFeatures = metrics.GetCycleTimeDataForPortfolio(portfolio, start, end).Count(feature => feature.CycleTime(clock.Zone) > 0);
+                var percentiles = metrics.GetCycleTimePercentilesForPortfolio(upperUnit, start, end).ToDictionary(percentile => percentile.Percentile, percentile => percentile.Value);
+                var finishedFeatures = metrics.GetCycleTimeDataForPortfolio(upperUnit, start, end).Count(feature => feature.CycleTime(clock.Zone) > 0);
 
                 return new CycleTimePercentiles(
                     percentiles.GetValueOrDefault(50), percentiles.GetValueOrDefault(70), percentiles.GetValueOrDefault(85), percentiles.GetValueOrDefault(95), finishedFeatures);
             });
 
         public IReadOnlyList<int> DailyThroughput(ReportOwner owner, ReportWindow window)
-            => OverWindow(owner, window, (portfolio, start, end) => metrics.GetThroughputForPortfolio(portfolio, start, end).CountPerDay.ToArray());
+            => OverWindow(owner, window, (upperUnit, start, end) => metrics.GetThroughputForPortfolio(upperUnit, start, end).CountPerDay.ToArray());
 
         public IReadOnlyList<int> DailyArrivals(ReportOwner owner, ReportWindow window)
-            => OverWindow(owner, window, (portfolio, start, end) => metrics.GetArrivalsForPortfolio(portfolio, start, end).CountPerDay.ToArray());
+            => OverWindow(owner, window, (upperUnit, start, end) => metrics.GetArrivalsForPortfolio(upperUnit, start, end).CountPerDay.ToArray());
 
         public IReadOnlyList<int> DailyWorkInProgress(ReportOwner owner, ReportWindow window)
-            => OverWindow(owner, window, (portfolio, start, end) => metrics.GetFeaturesInProgressOverTimeForPortfolio(portfolio, start, end).CountPerDay.ToArray());
+            => OverWindow(owner, window, (upperUnit, start, end) => metrics.GetFeaturesInProgressOverTimeForPortfolio(upperUnit, start, end).CountPerDay.ToArray());
 
         public IReadOnlyList<int> DailyTotalWorkItemAge(ReportOwner owner, ReportWindow window)
             => OverWindow(owner, window, metrics.GetDailyTotalWorkItemAgeForPortfolio);
 
         private T OverWindow<T>(ReportOwner owner, ReportWindow window, Func<Portfolio, DateTime, DateTime, T> read)
         {
-            var portfolio = PortfolioOf(owner);
+            var upperUnit = UpperUnitOf(owner);
             var (start, end) = DaysOf(window);
 
-            return read(portfolio, start, end);
+            return read(upperUnit, start, end);
         }
 
-        private Portfolio PortfolioOf(ReportOwner owner)
+        private Portfolio UpperUnitOf(ReportOwner owner)
         {
             if (owner.Kind != ReportOwnerKind.Portfolio)
             {

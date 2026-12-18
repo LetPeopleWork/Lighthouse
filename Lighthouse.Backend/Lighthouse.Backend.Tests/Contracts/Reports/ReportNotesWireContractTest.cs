@@ -199,7 +199,7 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
                 var portfolio = new Portfolio { Name = "Apollo", StoredOn = connection, DataRetrievalValue = "project = APOLLO" };
                 context.Portfolios.Add(portfolio);
                 context.SaveChanges();
-                owner = ReportOwner.Portfolio(portfolio.Id);
+                owner = ReportOwner.UpperUnit(portfolio.Id);
             }
 
             var created = await scope.ServiceProvider.GetRequiredService<IReportCommands>().Create(owner, new NewReport(

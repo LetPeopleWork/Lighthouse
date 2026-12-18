@@ -16,7 +16,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application
         public IReadOnlyList<ReportOwnerRow> All()
         {
             return [.. units.AllUnitNamesAndCutoffs().Select(unit => new ReportOwnerRow(
-                unit.Unit.IsTeam ? ReportOwner.Team(unit.Unit.Number) : ReportOwner.Portfolio(unit.Unit.Number),
+                unit.Unit.IsTeam ? ReportOwner.Team(unit.Unit.Number) : ReportOwner.UpperUnit(unit.Unit.Number),
                 unit.Name,
                 unit.DoneItemsCutoffDays))];
         }

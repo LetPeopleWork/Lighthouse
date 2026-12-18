@@ -61,10 +61,10 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
         public IReadOnlyList<Report> ListForOwners(IReadOnlyCollection<ReportOwner> owners)
         {
             var teamIds = owners.Where(owner => owner.Kind == ReportOwnerKind.Team).Select(owner => (int?)owner.Id).ToList();
-            var portfolioIds = owners.Where(owner => owner.Kind == ReportOwnerKind.Portfolio).Select(owner => (int?)owner.Id).ToList();
+            var upperUnitIds = owners.Where(owner => owner.Kind == ReportOwnerKind.Portfolio).Select(owner => (int?)owner.Id).ToList();
 
             return [.. context.Reports.AsNoTracking()
-                .Where(report => teamIds.Contains(report.TeamId) || portfolioIds.Contains(report.PortfolioId))
+                .Where(report => teamIds.Contains(report.TeamId) || upperUnitIds.Contains(report.PortfolioId))
                 .OrderBy(report => report.Id)];
         }
 

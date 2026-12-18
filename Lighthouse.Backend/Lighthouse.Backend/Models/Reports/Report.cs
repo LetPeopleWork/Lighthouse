@@ -43,6 +43,6 @@ namespace Lighthouse.Backend.Models.Reports
             };
         }
 
-        public ReportOwner OwnedBy() => TeamId is int teamId ? ReportOwner.Team(teamId) : ReportOwner.Portfolio(PortfolioId ?? 0);
+        public ReportOwner OwnedBy() => TeamId is int teamId ? ReportOwner.Team(teamId) : ReportOwner.UpperUnit(PortfolioId ?? 0);
     }
 }

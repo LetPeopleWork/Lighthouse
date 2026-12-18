@@ -11,7 +11,7 @@ using Lighthouse.Backend.Modules.Reports.Domain;
 
 namespace Lighthouse.Backend.Tests.Modules.Reports.Application
 {
-    public class PortfolioReportMetricSeriesTest
+    public class UpperUnitReportMetricSeriesTest
     {
         private const int SharedId = 7;
 
@@ -26,7 +26,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         private Mock<IUnitReader> units = null!;
         private Mock<IUpperUnitMetricsService> metrics = null!;
         private Portfolio portfolio = null!;
-        private PortfolioReportMetricSeries subject = null!;
+        private UpperUnitReportMetricSeries subject = null!;
 
         [SetUp]
         public void SetUp()
@@ -39,13 +39,13 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             metrics.Setup(service => service.GetCycleTimePercentilesForPortfolio(portfolio, FirstDay, LastDay)).Returns(Percentiles);
             metrics.Setup(service => service.GetCycleTimeDataForPortfolio(portfolio, FirstDay, LastDay)).Returns([]);
 
-            subject = new PortfolioReportMetricSeries(units.Object, metrics.Object, new FakeLighthouseClock(DateTimeOffset.UtcNow));
+            subject = new UpperUnitReportMetricSeries(units.Object, metrics.Object, new FakeLighthouseClock(DateTimeOffset.UtcNow));
         }
 
         [Test]
         public void A_Portfolio_reads_its_own_series()
         {
-            var percentiles = subject.CycleTimePercentiles(ReportOwner.Portfolio(SharedId), Window);
+            var percentiles = subject.CycleTimePercentiles(ReportOwner.UpperUnit(SharedId), Window);
 
             Assert.That(percentiles, Is.EqualTo(new CycleTimePercentiles(6, 11, 21, 30, 0)));
         }
@@ -53,7 +53,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         [Test]
         public void A_Portfolio_that_no_longer_exists_is_named_gone_by_kind_and_id()
         {
-            var gone = ReportOwner.Portfolio(SharedId + 1);
+            var gone = ReportOwner.UpperUnit(SharedId + 1);
 
             Assert.That(() => subject.CycleTimePercentiles(gone, Window),
                 Throws.TypeOf<ReportOwnerGoneException>().With.Property(nameof(ReportOwnerGoneException.Owner)).EqualTo(gone));
@@ -66,7 +66,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             var stillOpen = new Feature { StateCategory = StateCategories.Doing, StartedDate = new DateTime(2026, 8, 3, 9, 0, 0, DateTimeKind.Utc) };
             metrics.Setup(service => service.GetCycleTimeDataForPortfolio(portfolio, FirstDay, LastDay)).Returns([finished, stillOpen]);
 
-            var percentiles = subject.CycleTimePercentiles(ReportOwner.Portfolio(SharedId), Window);
+            var percentiles = subject.CycleTimePercentiles(ReportOwner.UpperUnit(SharedId), Window);
 
             Assert.That(percentiles.FinishedItems, Is.EqualTo(1));
         }
@@ -83,7 +83,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         {
             metrics.Setup(service => service.GetCycleTimePercentilesForPortfolio(portfolio, FirstDay, LastDay)).Returns([]);
 
-            var percentiles = subject.CycleTimePercentiles(ReportOwner.Portfolio(SharedId), Window);
+            var percentiles = subject.CycleTimePercentiles(ReportOwner.UpperUnit(SharedId), Window);
 
             Assert.That(percentiles, Is.EqualTo(new CycleTimePercentiles(0, 0, 0, 0, 0)));
         }

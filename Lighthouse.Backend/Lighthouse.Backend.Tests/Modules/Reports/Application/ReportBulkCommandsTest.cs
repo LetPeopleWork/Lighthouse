@@ -18,7 +18,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
 
         private static readonly ReportOwner Gravity = ReportOwner.Team(3);
 
-        private static readonly ReportOwner OceanExplorer = ReportOwner.Portfolio(5);
+        private static readonly ReportOwner OceanExplorer = ReportOwner.UpperUnit(5);
 
         private static readonly NewReport TheQuarter = new(ThenAndNowTemplate.TemplateKey, SecretName, ["cycleTime"], new NewThenAndNow(new DateOnly(2026, 7, 29), 90, 30));
 

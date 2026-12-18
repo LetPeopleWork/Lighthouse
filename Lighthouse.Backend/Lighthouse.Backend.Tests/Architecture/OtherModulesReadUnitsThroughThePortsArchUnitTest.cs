@@ -25,7 +25,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             typeof(ReportOwnerLookup),
             typeof(TeamReportMetricSeries),
-            typeof(PortfolioReportMetricSeries),
+            typeof(UpperUnitReportMetricSeries),
             typeof(RefinementViewQuery),
             typeof(SizingLogCommands),
             typeof(DeliveryForecastPublishingHandler),

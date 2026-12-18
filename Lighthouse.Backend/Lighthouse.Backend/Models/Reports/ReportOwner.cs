@@ -4,7 +4,7 @@ namespace Lighthouse.Backend.Models.Reports
     {
         public static ReportOwner Team(int teamId) => new(ReportOwnerKind.Team, teamId);
 
-        public static ReportOwner Portfolio(int portfolioId) => new(ReportOwnerKind.Portfolio, portfolioId);
+        public static ReportOwner UpperUnit(int upperUnitId) => new(ReportOwnerKind.Portfolio, upperUnitId);
 
         public UnitId Unit => StoredUnitKind.UnitOf(Kind, Id);
     }

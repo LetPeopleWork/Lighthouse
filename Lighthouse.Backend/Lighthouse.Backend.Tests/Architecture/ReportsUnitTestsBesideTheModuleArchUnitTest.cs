@@ -35,7 +35,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly string[] ApplicationTests =
         [
-            "PortfolioReportMetricSeriesTest",
+            "UpperUnitReportMetricSeriesTest",
             "ReportBulkCommandsTest",
             "ReportBulkRemoverTest",
             "ReportCommandsTest",

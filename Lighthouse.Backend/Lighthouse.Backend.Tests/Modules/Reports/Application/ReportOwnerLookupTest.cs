@@ -39,7 +39,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         [Test]
         public void A_Portfolio_is_found_among_the_Portfolios_never_as_the_Team_sharing_its_id()
         {
-            Assert.That(subject.Find(ReportOwner.Portfolio(SharedId)), Is.EqualTo(new ReportOwnerFacts("Project Apollo", 365)));
+            Assert.That(subject.Find(ReportOwner.UpperUnit(SharedId)), Is.EqualTo(new ReportOwnerFacts("Project Apollo", 365)));
         }
 
         [Test]
@@ -48,7 +48,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             Assert.That(subject.All(), Is.EqualTo(new[]
             {
                 new ReportOwnerRow(ReportOwner.Team(SharedId), "Team Lightspeed", 180),
-                new ReportOwnerRow(ReportOwner.Portfolio(SharedId), "Project Apollo", 365),
+                new ReportOwnerRow(ReportOwner.UpperUnit(SharedId), "Project Apollo", 365),
             }));
         }
 
@@ -58,7 +58,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(subject.Find(ReportOwner.Team(SharedId + 1)), Is.Null);
-                Assert.That(subject.Find(ReportOwner.Portfolio(SharedId + 1)), Is.Null);
+                Assert.That(subject.Find(ReportOwner.UpperUnit(SharedId + 1)), Is.Null);
             }
         }
     }

@@ -68,7 +68,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         [Test]
         public void A_Portfolio_asking_the_Team_series_is_told_what_it_asked_for_and_what_it_is()
         {
-            Assert.That(() => subject.CycleTimePercentiles(ReportOwner.Portfolio(SharedId), Window),
+            Assert.That(() => subject.CycleTimePercentiles(ReportOwner.UpperUnit(SharedId), Window),
                 Throws.ArgumentException.With.Message.StartWith("Only a Team's series can be read here, not a Portfolio's"));
         }
 
@@ -103,7 +103,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         {
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(() => subject.CycleTimePercentiles(ReportOwner.Portfolio(SharedId), Window), Throws.ArgumentException);
+                Assert.That(() => subject.CycleTimePercentiles(ReportOwner.UpperUnit(SharedId), Window), Throws.ArgumentException);
                 units.Verify(repository => repository.FindTeam(It.IsAny<int>()), Times.Never);
             }
         }

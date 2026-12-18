@@ -75,14 +75,14 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         public async Task A_Portfolio_lists_and_opens_its_own_reports_never_those_of_the_Team_sharing_its_id()
         {
             var teamReport = await Stored(ReportOwner.Team(SharedId), "The Team's");
-            var portfolioReport = await Stored(ReportOwner.Portfolio(SharedId), "The Portfolio's");
+            var portfolioReport = await Stored(ReportOwner.UpperUnit(SharedId), "The Portfolio's");
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(subject.ListForOwner(ReportOwner.Portfolio(SharedId)).Select(report => report.Id), Is.EqualTo((int[])[portfolioReport.Id]));
+                Assert.That(subject.ListForOwner(ReportOwner.UpperUnit(SharedId)).Select(report => report.Id), Is.EqualTo((int[])[portfolioReport.Id]));
                 Assert.That(subject.ListForOwner(ReportOwner.Team(SharedId)).Select(report => report.Id), Is.EqualTo((int[])[teamReport.Id]));
-                Assert.That(subject.GetForOwner(ReportOwner.Portfolio(SharedId), portfolioReport.Id)?.Name, Is.EqualTo("The Portfolio's"));
-                Assert.That(subject.GetForOwner(ReportOwner.Portfolio(SharedId), teamReport.Id), Is.Null);
+                Assert.That(subject.GetForOwner(ReportOwner.UpperUnit(SharedId), portfolioReport.Id)?.Name, Is.EqualTo("The Portfolio's"));
+                Assert.That(subject.GetForOwner(ReportOwner.UpperUnit(SharedId), teamReport.Id), Is.Null);
             }
         }
 
@@ -90,11 +90,11 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         public async Task Several_owners_of_both_kinds_list_their_reports_in_one_read_leaving_other_owners_out()
         {
             var team = await Stored(ReportOwner.Team(SharedId), "The Team's");
-            var portfolio = await Stored(ReportOwner.Portfolio(SharedId + 1), "The Portfolio's");
+            var portfolio = await Stored(ReportOwner.UpperUnit(SharedId + 1), "The Portfolio's");
             await Stored(ReportOwner.Team(SharedId + 1), "Another Team's");
-            await Stored(ReportOwner.Portfolio(SharedId), "Another Portfolio's");
+            await Stored(ReportOwner.UpperUnit(SharedId), "Another Portfolio's");
 
-            var listed = subject.ListForOwners([ReportOwner.Team(SharedId), ReportOwner.Portfolio(SharedId + 1)]);
+            var listed = subject.ListForOwners([ReportOwner.Team(SharedId), ReportOwner.UpperUnit(SharedId + 1)]);
 
             Assert.That(listed.Select(report => report.Id), Is.EqualTo((int[])[team.Id, portfolio.Id]));
         }
@@ -111,12 +111,12 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         public async Task A_report_names_its_own_owner_and_an_unknown_report_names_none()
         {
             var teamReport = await Stored(ReportOwner.Team(SharedId), "The Team's");
-            var portfolioReport = await Stored(ReportOwner.Portfolio(SharedId), "The Portfolio's");
+            var portfolioReport = await Stored(ReportOwner.UpperUnit(SharedId), "The Portfolio's");
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(subject.OwnerOf(teamReport.Id), Is.EqualTo(ReportOwner.Team(SharedId)));
-                Assert.That(subject.OwnerOf(portfolioReport.Id), Is.EqualTo(ReportOwner.Portfolio(SharedId)));
+                Assert.That(subject.OwnerOf(portfolioReport.Id), Is.EqualTo(ReportOwner.UpperUnit(SharedId)));
                 Assert.That(subject.OwnerOf(portfolioReport.Id + 1), Is.Null);
             }
         }

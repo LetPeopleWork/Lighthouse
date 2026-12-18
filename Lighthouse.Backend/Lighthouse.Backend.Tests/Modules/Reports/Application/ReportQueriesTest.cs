@@ -20,7 +20,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
 
         private static readonly ReportOwner Lightspeed = ReportOwner.Team(42);
 
-        private static readonly ReportOwner Apollo = ReportOwner.Portfolio(42);
+        private static readonly ReportOwner Apollo = ReportOwner.UpperUnit(42);
 
         private static readonly DateTimeOffset Now = new(2026, 10, 2, 7, 0, 0, TimeSpan.Zero);
 

@@ -115,7 +115,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             portfolios.Add(portfolio);
             portfolios.Save().GetAwaiter().GetResult();
 
-            return ReportOwner.Portfolio(portfolio.Id);
+            return ReportOwner.UpperUnit(portfolio.Id);
         }
 
         /// <summary>
@@ -390,7 +390,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery, Lighthouse.Backend.Tests.TestDoubles.StructureNotBuilt>(services);
             services.AddScoped<IUnitReader, UnitReader>();
             services.AddScoped<TeamReportMetricSeries>();
-            services.AddScoped<PortfolioReportMetricSeries>();
+            services.AddScoped<UpperUnitReportMetricSeries>();
             services.AddScoped<IReportMetricSeries, ReportMetricSeriesByOwner>();
             services.AddScoped<IReportMetric, CycleTimeReportMetric>();
             services.AddScoped<IReportMetric, ThroughputReportMetric>();

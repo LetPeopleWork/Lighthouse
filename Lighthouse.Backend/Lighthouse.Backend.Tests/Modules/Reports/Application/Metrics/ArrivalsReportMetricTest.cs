@@ -54,7 +54,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application.Metrics
         [Test]
         public void A_portfolio_reads_its_arrivals_the_same_way()
         {
-            var portfolio = ReportOwner.Portfolio(3);
+            var portfolio = ReportOwner.UpperUnit(3);
             var window = WindowOf(new DateOnly(2026, 10, 2), 30);
             var subject = new ArrivalsReportMetric(SeriesAnswering(portfolio, (window, SpreadOver(30, 6), SpreadOver(30, 3))));
 

@@ -14,24 +14,24 @@ namespace Lighthouse.Backend.API
     public class PortfolioReportsController(IReportQueries queries, IReportCommands commands) : ReportsControllerBase(queries, commands)
     {
         [HttpGet("templates")]
-        public ActionResult<ReportTemplatesRead> GetTemplates(int portfolioId) => TemplatesOf(ReportOwner.Portfolio(portfolioId));
+        public ActionResult<ReportTemplatesRead> GetTemplates(int portfolioId) => TemplatesOf(ReportOwner.UpperUnit(portfolioId));
 
         [HttpGet]
-        public ActionResult<ReportList> GetReports(int portfolioId) => ReportsOf(ReportOwner.Portfolio(portfolioId));
+        public ActionResult<ReportList> GetReports(int portfolioId) => ReportsOf(ReportOwner.UpperUnit(portfolioId));
 
         [HttpGet("{reportId:int}")]
-        public ActionResult<ReportRead> GetReport(int portfolioId, int reportId) => ReportOf(ReportOwner.Portfolio(portfolioId), reportId);
+        public ActionResult<ReportRead> GetReport(int portfolioId, int reportId) => ReportOf(ReportOwner.UpperUnit(portfolioId), reportId);
 
         [HttpPost]
         [RbacGuard(RbacGuardRequirement.PortfolioWrite, ScopeIdRouteKey = "portfolioId")]
-        public Task<ActionResult<ReportRead>> CreateReport(int portfolioId, [FromBody] NewReportRequest request) => Create(ReportOwner.Portfolio(portfolioId), request);
+        public Task<ActionResult<ReportRead>> CreateReport(int portfolioId, [FromBody] NewReportRequest request) => Create(ReportOwner.UpperUnit(portfolioId), request);
 
         [HttpPut("{reportId:int}")]
         [RbacGuard(RbacGuardRequirement.PortfolioWrite, ScopeIdRouteKey = "portfolioId")]
-        public Task<ActionResult<ReportRead>> EditReport(int portfolioId, int reportId, [FromBody] ReportEditRequest request) => Edit(ReportOwner.Portfolio(portfolioId), reportId, request);
+        public Task<ActionResult<ReportRead>> EditReport(int portfolioId, int reportId, [FromBody] ReportEditRequest request) => Edit(ReportOwner.UpperUnit(portfolioId), reportId, request);
 
         [HttpDelete("{reportId:int}")]
         [RbacGuard(RbacGuardRequirement.PortfolioWrite, ScopeIdRouteKey = "portfolioId")]
-        public Task<IActionResult> DeleteReport(int portfolioId, int reportId) => Delete(ReportOwner.Portfolio(portfolioId), reportId);
+        public Task<IActionResult> DeleteReport(int portfolioId, int reportId) => Delete(ReportOwner.UpperUnit(portfolioId), reportId);
     }
 }

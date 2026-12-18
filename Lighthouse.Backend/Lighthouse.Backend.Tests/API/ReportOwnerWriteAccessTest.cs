@@ -38,7 +38,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task A_Portfolio_is_answered_by_the_callers_right_to_write_that_Portfolio()
         {
-            var mayWrite = await new ReportOwnerWriteAccess(rbac.Object, caller).MayWriteAsync(ReportOwner.Portfolio(7));
+            var mayWrite = await new ReportOwnerWriteAccess(rbac.Object, caller).MayWriteAsync(ReportOwner.UpperUnit(7));
 
             using (Assert.EnterMultipleScope())
             {
