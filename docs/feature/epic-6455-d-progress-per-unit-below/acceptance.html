@@ -156,7 +156,121 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
-<p>None.</p>
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P4</p>
+
+<pre><code>Open the items tab of a level 3 unit whose level names its items Initiatives
+</code></pre>
+
+<pre><code>The tab, the refresh button, the search box and the name column all use Initiative words
+</code></pre>
+
+<pre><code>The reader sees Initiatives in the tab, Search Initiatives, and Initiative Name
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.itemsWord.test.tsx</p>
+
+<p>speaks the items word of a level 3 unit in its tab, search box, name column and refresh button</p>
+
+<pre><code>Only one of the four places uses the unit word while the others keep the Feature term
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P4</p>
+
+<pre><code>Open the items tab of a unit on another upper level whose items word is Themes
+</code></pre>
+
+<pre><code>Tab, refresh button, search box and name column use Theme words
+</code></pre>
+
+<pre><code>The reader sees Themes and Theme Name, the same way as on level 3
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.itemsWord.test.tsx</p>
+
+<p>speaks the items word of a unit on a higher level the same way</p>
+
+<pre><code>The word is applied only when the level number is 3
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P4</p>
+
+<pre><code>Open the items tab while the levels have not been read
+</code></pre>
+
+<pre><code>Feature words stand in for all four places
+</code></pre>
+
+<pre><code>The reader sees Features, Search Features and Feature Name, no invented word
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.itemsWord.test.tsx</p>
+
+<p>keeps the Feature words while the levels are not yet read</p>
+
+<pre><code>A blank or invented word is shown before the levels arrive
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Open the items tab when the levels cannot be read
+</code></pre>
+
+<pre><code>Feature words stand in for tab, refresh button, search box and name column
+</code></pre>
+
+<pre><code>The reader sees Features, Search Features and Feature Name, no blank or invented word
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.itemsWord.test.tsx</p>
+
+<p>keeps the Feature words when the levels could not be read</p>
+
+<pre><code>A blank or invented word is shown after a failed levels read (a break to an invented word fails it)
+</code></pre>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 

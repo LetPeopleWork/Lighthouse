@@ -1,10 +1,85 @@
 {
+"acceptance": {
+"S2": [
+{
+"covers": [
+"P2",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F100"
+],
+"still_passes_if": "F204",
+"test": "speaks the items word of a level 3 unit in its tab, search box, name column and refresh button",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.itemsWord.test.tsx"
+},
+"expected": "F202",
+"stimulus": "F201",
+"user_result": "F203"
+},
+{
+"covers": [
+"P2",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F101"
+],
+"still_passes_if": "F208",
+"test": "speaks the items word of a unit on a higher level the same way",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.itemsWord.test.tsx"
+},
+"expected": "F206",
+"stimulus": "F205",
+"user_result": "F207"
+},
+{
+"covers": [
+"P2",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F102"
+],
+"still_passes_if": "F212",
+"test": "keeps the Feature words while the levels are not yet read",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.itemsWord.test.tsx"
+},
+"expected": "F210",
+"stimulus": "F209",
+"user_result": "F211"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F216",
+"test": "keeps the Feature words when the levels could not be read",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.itemsWord.test.tsx"
+},
+"expected": "F214",
+"stimulus": "F213",
+"user_result": "F215"
+}
+]
+},
 "counters": {
 "B": 2,
 "C": 2,
 "D": 10,
 "E": 5,
-"F": 200,
+"F": 216,
 "K": 4,
 "L": 4,
 "P": 4,
@@ -989,7 +1064,23 @@
 "F2": "A reader of a Strategy sees which Portfolios carry each Initiative and how far each is, and can open them, as they already can for Epics and Teams; the items tab speaks the unit's own word.",
 "F20": "Does not show whether the rendered look matches level 2 pixel-for-pixel, or whether the dialog lists exactly the children of that holder rather than the whole item.",
 "F200": "No liveness claim: single synchronous read of one snapshot; nothing waits or retries",
+"F201": "Open the items tab of a level 3 unit whose level names its items Initiatives",
+"F202": "The tab, the refresh button, the search box and the name column all use Initiative words",
+"F203": "The reader sees Initiatives in the tab, Search Initiatives, and Initiative Name",
+"F204": "Only one of the four places uses the unit word while the others keep the Feature term",
+"F205": "Open the items tab of a unit on another upper level whose items word is Themes",
+"F206": "Tab, refresh button, search box and name column use Theme words",
+"F207": "The reader sees Themes and Theme Name, the same way as on level 3",
+"F208": "The word is applied only when the level number is 3",
+"F209": "Open the items tab while the levels have not been read",
 "F21": "With exactly one holder one level below, Progress per unit shows only the Overall line; with several holders it shows Overall plus one row per holder.",
+"F210": "Feature words stand in for all four places",
+"F211": "The reader sees Features, Search Features and Feature Name, no invented word",
+"F212": "A blank or invented word is shown before the levels arrive",
+"F213": "Open the items tab when the levels cannot be read",
+"F214": "Feature words stand in for tab, refresh button, search box and name column",
+"F215": "The reader sees Features, Search Features and Feature Name, no blank or invented word",
+"F216": "A blank or invented word is shown after a failed levels read (a break to an invented word fails it)",
 "F22": "Does not show the zero-holder case or the row order when several holders exist.",
 "F23": "The items tab of a level-3 unit shows that unit own items word for the tab label, the search placeholder and the name column heading.",
 "F24": "Does not show the word on other surfaces of that unit such as empty-state text or the page heading, and does not compare the level-3 tab with a level-4 tab beyond the three named places.",

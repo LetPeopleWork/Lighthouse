@@ -1367,6 +1367,7 @@ on main, CI green, their Stories Closed. Feature C has not started.
 - W15 (maintainer, 2026-12-18, S1 walkthrough): a level-3 unit's items tab still uses the level-2 word: tab "FEATURES",
   "Search Features", column "Feature Name" (should be Initiatives). Fix with the next Story: #6920, which reworks the
   same item list, not in S1.
+- DL53 (maintainer, 2026-12-18, #6920): the same component, the same behaviour on every level, nothing special for upper levels: the details icon sits only on Overall or on the single holder and lists all of the item's children; holder rows have a name link and no icon. Any per-level difference in FeatureProgressIndicator is a review finding.
 
 **Next session, in this order:**
 

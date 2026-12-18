@@ -2,7 +2,137 @@
 
 ## Slices
 
-None.
+### S2
+
+##### Covers
+
+P2
+
+P4
+
+```text
+Open the items tab of a level 3 unit whose level names its items Initiatives
+```
+
+```text
+The tab, the refresh button, the search box and the name column all use Initiative words
+```
+
+```text
+The reader sees Initiatives in the tab, Search Initiatives, and Initiative Name
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitDetail\.itemsWord\.test\.tsx
+
+speaks the items word of a level 3 unit in its tab\, search box\, name column and refresh button
+
+```text
+Only one of the four places uses the unit word while the others keep the Feature term
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+P4
+
+```text
+Open the items tab of a unit on another upper level whose items word is Themes
+```
+
+```text
+Tab, refresh button, search box and name column use Theme words
+```
+
+```text
+The reader sees Themes and Theme Name, the same way as on level 3
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitDetail\.itemsWord\.test\.tsx
+
+speaks the items word of a unit on a higher level the same way
+
+```text
+The word is applied only when the level number is 3
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+P4
+
+```text
+Open the items tab while the levels have not been read
+```
+
+```text
+Feature words stand in for all four places
+```
+
+```text
+The reader sees Features, Search Features and Feature Name, no invented word
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitDetail\.itemsWord\.test\.tsx
+
+keeps the Feature words while the levels are not yet read
+
+```text
+A blank or invented word is shown before the levels arrive
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Open the items tab when the levels cannot be read
+```
+
+```text
+Feature words stand in for tab, refresh button, search box and name column
+```
+
+```text
+The reader sees Features, Search Features and Feature Name, no blank or invented word
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitDetail\.itemsWord\.test\.tsx
+
+keeps the Feature words when the levels could not be read
+
+```text
+A blank or invented word is shown after a failed levels read (a break to an invented word fails it)
+```
+
+###### Obligations
+
 
 ## Expectations
 
