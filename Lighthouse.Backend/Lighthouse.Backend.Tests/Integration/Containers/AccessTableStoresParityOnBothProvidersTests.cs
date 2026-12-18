@@ -4,6 +4,7 @@ using Lighthouse.Backend.Models.Auth;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Access;
 using Lighthouse.Backend.Modules.Access.Application;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -12,6 +13,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
+using Moq;
 using NUnit.Framework;
 
 namespace Lighthouse.Backend.Tests.Integration.Containers
@@ -268,6 +270,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 options.AddInterceptors(refusal);
             });
             services.AddScoped<IApiKeyRepository, ApiKeyRepository>();
+            services.AddSingleton(Mock.Of<IUnitReader>());
             services.AddAccess();
 
             return services.BuildServiceProvider();

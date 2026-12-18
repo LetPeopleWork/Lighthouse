@@ -119,7 +119,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 Assert.That(scopesProperty.GetArrayLength(), Is.EqualTo(1));
 
                 var scopeElement = scopesProperty[0];
-                Assert.That(scopeElement.GetProperty("role").GetString(), Is.EqualTo(nameof(UserRole.PortfolioAdmin)));
+                Assert.That(scopeElement.GetProperty("role").GetString(), Is.EqualTo(nameof(UserRole.UnitAdmin)));
                 Assert.That(scopeElement.GetProperty("scopeType").GetString(), Is.EqualTo(nameof(PermissionScopeType.Portfolio)));
                 Assert.That(scopeElement.GetProperty("scopeId").GetInt32(), Is.EqualTo(portfolioScopeId));
             }
