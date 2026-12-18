@@ -4,7 +4,7 @@ import type { IPortfolioSettings } from "../../../models/Portfolio/PortfolioSett
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { createMockProjectSettings } from "../../../tests/TestDataProvider";
 import { storedStateSettingsOf } from "../../../utils/stateMappingValidation";
-import { portfolioAutoSaveBlockers } from "./portfolioAutoSaveBlockers";
+import { upperUnitAutoSaveBlockers } from "./upperUnitAutoSaveBlockers";
 
 const words: Record<string, string> = {
 	feature: "Deliverable",
@@ -26,7 +26,7 @@ const blockersOf = (
 		stored?: ReturnType<typeof storedStateSettingsOf>;
 	} = {},
 ) =>
-	portfolioAutoSaveBlockers(
+	upperUnitAutoSaveBlockers(
 		{ ...createMockProjectSettings(), ...change },
 		options.system === undefined ? jira : options.system,
 		options.isDefault ?? false,

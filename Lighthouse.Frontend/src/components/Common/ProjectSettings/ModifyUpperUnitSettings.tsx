@@ -45,7 +45,7 @@ import WorkItemTypesComponent from "../WorkItemTypes/WorkItemTypesComponent";
 import DependenciesComponent from "./Advanced/DependenciesComponent";
 import FeatureSizeComponent from "./Advanced/FeatureSizeComponent";
 import OwnershipComponent from "./Advanced/OwnershipComponent";
-import { portfolioAutoSaveBlockers } from "./portfolioAutoSaveBlockers";
+import { upperUnitAutoSaveBlockers } from "./upperUnitAutoSaveBlockers";
 import UnitSizeNote from "./UnitSizeNote";
 import { useDefaultFeatureSizingSavedReporter } from "./useDefaultFeatureSizingSavedReporter";
 
@@ -153,7 +153,7 @@ const ModifyUpperUnitSettings: React.FC<ModifyUpperUnitSettingsProps> = ({
 		},
 		showsRefusedSave: isNew,
 		validateForm: (s, system, isDefault, stored) =>
-			portfolioAutoSaveBlockers(
+			upperUnitAutoSaveBlockers(
 				s,
 				system,
 				isDefault,
