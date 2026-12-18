@@ -1300,6 +1300,9 @@ on main, CI green, their Stories Closed. Feature C has not started.
   maintainer: these must not be a "Portfolio wizard" and a "Team wizard"; touching them renames them (DL14):
   `CreateTeamWizard` becomes `CreateLeafUnitWizard`, `entityType` / `entityLabel` give way to the level, and the
   Portfolio-named props and settings of the wizards to unit names.
+- DL40 (maintainer, 2026-12-18, answers DL34): the top-bar page named after the level-2 items becomes
+  "{level-2 plural} Ranking" (e.g. "Epics Ranking"), in the organization's words. The other open C sketches (the
+  Overview count column, the C2 access words, C4's Q2) are walked through later with the maintainer.
 
 **Next session, in this order:**
 
