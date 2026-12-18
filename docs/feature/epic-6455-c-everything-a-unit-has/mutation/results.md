@@ -96,20 +96,42 @@ it builds the service over an in-memory database and starts no host. Wall clock 
 | First run, S2-changed lines only (new files whole) | 77.8 % | 98 | 25 | 3 |
 
 The raw number passes the gate. The S2-changed-lines number does not, so this pass added tests for each survivor that is a real gap (below).
-The kill-round Stryker run that confirms them is **not measured** yet: the three test classes pass (`dotnet test` over them, 21 passed,
-build clean), but no mutant run has been made with them.
+
+### Kill round
+Config `stryker.S2-access.kill.backend.json`: `mutate` narrowed to the three files with S2-line survivors (`RbacAdministrationService.cs`,
+`ReplacedScopeValuesAreDeprecatedFilter.cs`, `StoredUnitKind.cs`); filter = the three new or changed classes plus the 17 classes of the first
+run whose tests cover those files (read from the first run's report). Config check `OK: 20 include terms`. `perTest`, concurrency 3,
+run 2026-12-18 on the lane @ `66c7ed6d2`, wall clock 9 m 52 s, 335 mutants tested.
+
+| view | score | killed | survived | no coverage |
+| --- | --- | --- | --- | --- |
+| Kill round, raw, the 3 whole files | 87.13 % | 325 | 10 | 38 |
+| Kill round, S2 lines of the 3 files | 98.0 % | 50 | 1 | 0 |
+| Same 3 files' S2 lines in the first run | 72.9 % | 35 | 15 | 1 |
+| **S2 lines, all 27 files, after the kill round** (first run's figures for the other 24 files) | **89.7 %** | 113 | 11 | 2 |
+
+Per file, S2 lines, first run → kill round: `ReplacedScopeValuesAreDeprecatedFilter` 0/3 → 3/3; `StoredUnitKind` 3/4 → 4/4;
+`RbacAdministrationService` 32/44 → 43/44 (613, a no-coverage block removal in the first run, is now killed too).
+
+The one survivor left, RbacAdministrationService 751 (`ThenBy(LevelId)` to `ThenByDescending`; the first run reported it at 748, the start
+of the chain, and this pass had wrongly taken it for the scope-kind order, which `The_rules_of_one_group_are_listed_by_scope_kind` kills):
+closed after the round by `UnitMembersAndGroupRulesTest.The_rules_of_one_group_on_upper_units_are_listed_by_the_level_of_their_unit`.
+Seen failing with the mutation applied by hand (`Expected: 2 But was: 3`), then restored; no further Stryker run, so the 98.0 % above is the
+measured figure. The kill round's 10 whole-file survivors (RbacAdministrationService 43, 100, 139, 538, 836, 931, 1050, 1105, 1149) are on
+lines S2 did not change.
 
 Whole-file survivors outside the S2 lines (mostly `RbacAdministrationService.cs`, 1418 lines, whose untouched paths are pinned by host suites the
 filter leaves out, and `ApiKeyController.cs` 51/74/137/138) are not S2's and are not triaged here.
 
-### Tests added for S2-line survivors (kill round not yet measured)
+### Tests added for S2-line survivors
 - `UnitMembersAndGroupRulesTest` (new, in-memory service, no host):
   - a member reads Admin when any row on the unit is an admin row, Viewer otherwise, and no role from the other kind's old admin role
     (RbacAdministrationService 629 `&&`→`||`, 633 `true` and `Any`→`All`);
   - members listed by display name then email (635, two ordering mutants);
   - the access summary lists administered units by level then number (456, two ordering mutants);
   - removing a group rule removes its twin and leaves every rule that differs in group, role, level or number (977, four logical mutants);
-  - the rules of one group are listed by scope kind (748), and on a unit the admin rule before the viewer rule (775).
+  - the rules of one group are listed by scope kind (750), by the level of their unit (751, added after the kill round), and on a unit the
+    admin rule before the viewer rule (775).
 - `ReplacedScopeValuesAreDeprecatedFilterTest` (new, builds the document from the service collection, no host): the deprecation text on the
   `PermissionScopeType` and `UserRole` schemas (the filter's two strings and its block removal, lines 16, 18, 24).
 - `StoredUnitKindTest`: a Team is stored as the Team report owner kind (StoredUnitKind 26, `true` mutant).

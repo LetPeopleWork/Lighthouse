@@ -143,6 +143,22 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
         }
 
         [Test]
+        public async Task The_rules_of_one_group_on_upper_units_are_listed_by_the_level_of_their_unit()
+        {
+            using var context = NewContext();
+            var onLevelThree = new RbacGroupMapping { GroupValue = "readers", Role = UserRole.Viewer };
+            onLevelThree.PlaceOn(PermissionScope.On(new UnitId(LevelId.FromNumber(3), 1)));
+            var onLevelTwo = new RbacGroupMapping { GroupValue = "readers", Role = UserRole.Viewer };
+            onLevelTwo.PlaceOn(PermissionScope.On(new UnitId(LevelId.FromNumber(2), 9)));
+            context.RbacGroupMappings.AddRange(onLevelThree, onLevelTwo);
+            await context.SaveChangesAsync();
+
+            var rules = await CreateSubject(context).GetGroupMappingsAsync();
+
+            Assert.That(rules.Select(rule => rule.Level), Is.EqualTo(new int?[] { 2, 3 }));
+        }
+
+        [Test]
         public async Task The_rules_of_one_group_on_a_unit_list_the_admin_rule_before_the_viewer_rule()
         {
             using var context = NewContext();
