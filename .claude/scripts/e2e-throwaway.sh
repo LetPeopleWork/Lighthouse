@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Run a few Playwright specs against a throwaway Lighthouse: its own port, its own SQLite file and key store,
+# the premium licence imported, and the instance stopped again at the end. Never touches a dev server or its data.
+#
+# Usage: .claude/scripts/e2e-throwaway.sh <log> <spec> [<spec> ...]   (extra Playwright arguments may follow the specs)
+#   Run it as a background job and wait on <log> with wait-round.sh: it appends "exit=N" when it ends.
+#   Pick only the specs that read what the change touched; this is a sanity check, not the suite.
+# Env: E2E_PORT (default 5291).
+#
+# The frontend it serves is whatever `pnpm build` last wrote into the backend's wwwroot: build first if the
+# frontend changed. It builds the backend into the checkout's own bin, so run it when no other dotnet build or
+# test run is going in the same checkout.
+set -uo pipefail
+
+log="$1"; shift
+: > "$log"
+exec >>"$log" 2>&1
+
+repo=$(git rev-parse --show-toplevel)
+main_checkout=$(git worktree list --porcelain | awk '/^worktree /{print $2; exit}')
+port="${E2E_PORT:-5291}"
+work=$(mktemp -d "${TMPDIR:-/tmp}/lighthouse-e2e.XXXXXX")
+backend_pid=""
+
+finish() {
+  local code=$1
+  if [ -n "$backend_pid" ]; then
+    kill "$backend_pid" 2>/dev/null
+    wait "$backend_pid" 2>/dev/null
+    # dotnet run starts the app as a child of its own, which outlives it: stop whatever still holds our port,
+    # which was free when we started.
+    fuser -k "$port/tcp" 2>/dev/null
+  fi
+  rm -rf "$work"
+  echo "exit=$code"
+  exit "$code"
+}
+fail() { echo "e2e-throwaway: $1"; finish 2; }
+
+# The premium licence fixture is gitignored, so a worktree has none: take the main checkout's copy.
+licence_rel="Lighthouse.EndToEndTests/tests/fixtures/valid_premium_license.json"
+licence="$repo/$licence_rel"
+if [ ! -f "$licence" ] && [ -f "$main_checkout/$licence_rel" ]; then
+  cp "$main_checkout/$licence_rel" "$licence"
+  echo "copied the premium licence fixture from $main_checkout"
+fi
+[ -f "$licence" ] || fail "no premium licence at $licence_rel (nor in $main_checkout); put it there and run again"
+
+if curl -s -o /dev/null -m 2 "http://localhost:$port/"; then
+  fail "something already answers on port $port; set E2E_PORT to a free port"
+fi
+
+# A Playwright bump needs its own browser build; installing an installed one takes a second.
+echo "== browser"
+(cd "$repo/Lighthouse.EndToEndTests" && pnpm exec playwright install chromium) || fail "playwright install chromium failed"
+
+echo "== backend on :$port (data in $work)"
+(
+  cd "$repo/Lighthouse.Backend/Lighthouse.Backend" || exit 1
+  export Database__Provider=sqlite
+  export Database__ConnectionString="Data Source=$work/lighthouse.db"
+  export Kestrel__Endpoints__Http__Url="http://localhost:$port"
+  export Encryption__KeyStorePath="$work/keys"
+  exec dotnet run --launch-profile http
+) > "$work/backend.log" 2>&1 &
+backend_pid=$!
+
+for _ in $(seq 1 90); do
+  curl -s -o /dev/null -m 2 "http://localhost:$port/api/latest/license" && break
+  kill -0 "$backend_pid" 2>/dev/null || { tail -20 "$work/backend.log"; fail "backend exited before it answered"; }
+  sleep 2
+done
+curl -s -o /dev/null -m 2 "http://localhost:$port/api/latest/license" || { tail -20 "$work/backend.log"; fail "backend did not answer within 3 minutes"; }
+
+echo "== licence"
+curl -s -m 30 -X POST -F "file=@$licence" "http://localhost:$port/api/latest/license/import" | grep -q '"isValid":true' \
+  || fail "the licence import was refused"
+
+echo "== specs: $*"
+cd "$repo/Lighthouse.EndToEndTests" || fail "no Lighthouse.EndToEndTests"
+LIGHTHOUSEURL="http://localhost:$port/" pnpm exec playwright test "$@" --grep-invert @screenshot --reporter=line
+finish $?

@@ -108,6 +108,15 @@ are reviewed is complete.
          shows, also run the E2E specs for that page on a throwaway instance with the premium licence.
          A changed rule can turn demo data that E2E reads into a case the rule now refuses; the unit
          and acceptance gates cannot see that, and CI then goes red on main.
+         **The host runs this itself, never a subagent**, with one command:
+         `.claude/scripts/e2e-throwaway.sh <log> <spec> ...` as a background job, waited on with
+         `wait-round.sh`. The script installs the browser a Playwright bump needs, starts the instance on
+         its own port and data, takes the licence fixture from the main checkout when a worktree has none,
+         and stops the instance at the end. Pick only the specs that read what the slice changed (search
+         `Lighthouse.EndToEndTests/tests` for the changed words and routes), usually under a dozen
+         tests. Page objects that read a changed word are updated first, then run. On 2026-12-18 a
+         subagent handed this job spent 16 minutes without starting one test (a missing browser after a
+         Renovate bump), and the heartbeat reported "agent running" all along.
       2. `git fetch` and check `origin/main`. If it moved and the push would need a rebase or merge,
          that is a stop ("Trunk moved"), unless it is the second of this run's own lanes (see "Hard rules").
       3. Push, move the slice's Story to Resolved (`/ado-sync`), and start watching the CI run in the
@@ -288,6 +297,13 @@ message and the hold summary carry the same time stamp in their first line.
 
 Add one `Done:` line only when a step just finished (its commit and key numbers). A stop or the hold
 replaces the update with its own message.
+
+**The `Now:` line names something observed, not just who is busy.** "agent running" or "gate running"
+alone says nothing: add what you saw since the last update (tests done out of total, the last commit, the
+log's last step, the agent's last report). When a long job shows no change for 5 minutes, look at it right
+away (its log, its processes, `git log`) instead of waiting for its notice. When checking processes, never
+`pgrep -f` a pattern that also matches the checking command's own line: it counts itself and reports a job
+that is not there.
 
 ## At the hold — what the summary contains
 
