@@ -19,7 +19,7 @@ This skill is invocable (`/ado-sync ...`) but the rules also apply **proactively
     pass is over). **The maintainer moves Epics, and this skill never changes an Epic's state.** That holds when
     DISCUSS starts, when the last Story closes, at finalize and after a release. Epic state is the maintainer's
     planning signal; an automatic move reports a decision they have not made.
-  - **User Story / Bug**: `New` → `Active` (work in progress) → `Resolved` → `Closed`.
+  - **User Story / Bug**: `New` (or `Next`, the board's "planned next" column) → `Active` (work in progress) → `Resolved` → `Closed`.
   - **⚠️ The two triggers — do not conflate them (a recurring mistake):**
     - **Push to `origin main` is the trigger for `Resolved`.** The act of pushing resolves the item — you do NOT wait for CI to resolve it.
     - **CI green on `main` is the trigger for `Closed`.** Once the pushed commits pass CI, the Story/Bug goes `Closed`.
@@ -171,7 +171,7 @@ Steps:
    az boards work-item show --id <story-id> --fields "System.State" -o tsv --query "fields.\"System.State\""
    ```
    If already `Active`, do nothing and report. If `Resolved`/`Done`, ask the user whether to reopen (don't silently reopen — it usually means the slice has been duplicated by mistake).
-3. Transition `New` → `Active`:
+3. Transition `New` or `Next` → `Active` (both reach `Active` directly):
    ```bash
    az boards work-item update --id <story-id> --state Active
    ```
