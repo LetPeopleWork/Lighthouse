@@ -11,8 +11,6 @@ import {
 import type React from "react";
 import { ForecastLevel } from "../../../components/Common/Forecasts/ForecastLevel";
 import type { IFeatureSizePercentilesInfo } from "../../../models/Metrics/InfoWidgetData";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import { useTerminology } from "../../../services/TerminologyContext";
 import { useSizeWords } from "./ItemSizeWord";
 import type { TrendPayload } from "./trendTypes";
 
@@ -25,13 +23,7 @@ const FeatureSizePercentilesWidget: React.FC<FeatureSizePercentilesWidgetProps> 
 		trendPayload: TrendPayload;
 	};
 } = ({ data }) => {
-	const { getTerm } = useTerminology();
-	const workItemTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEM);
-	const workItemsTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
 	const sizeWords = useSizeWords();
-
-	const formatItems = (value: number): string =>
-		value === 1 ? `${value} ${workItemTerm}` : `${value} ${workItemsTerm}`;
 
 	const getForecastLevel = (percentile: number) =>
 		new ForecastLevel(percentile);
@@ -124,7 +116,7 @@ const FeatureSizePercentilesWidget: React.FC<FeatureSizePercentilesWidgetProps> 
 															fontSize: "clamp(0.85rem, 1.8vw, 0.95rem)",
 														}}
 													>
-														{formatItems(p.value)}
+														{sizeWords.sizeOf(p.value)}
 													</Typography>
 												</TableCell>
 											</TableRow>

@@ -656,7 +656,7 @@ export const BaseMetricsView = <
 			workItems: getTerm(TERMINOLOGY_KEYS.WORK_ITEMS),
 			workItem: getTerm(TERMINOLOGY_KEYS.WORK_ITEM),
 			cycleTime: getTerm(TERMINOLOGY_KEYS.CYCLE_TIME),
-			sizedBy,
+			sizedBy: sizedBy?.plural ?? null,
 		},
 	};
 	const activeWidgets = getWidgetsForCategory(selectedCategory, ownerType);

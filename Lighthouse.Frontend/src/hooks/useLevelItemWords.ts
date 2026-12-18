@@ -43,7 +43,7 @@ export const useLevelItemWords = (): ((level: number) => ItemWords) => {
 			sizedBy:
 				below === undefined || below.level === TEAM_LEVEL
 					? null
-					: below.itemPlural,
+					: { singular: below.itemSingular, plural: below.itemPlural },
 		};
 	};
 };

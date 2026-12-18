@@ -88,7 +88,7 @@ describe("the item words of a level", () => {
 			expect(result.current(programs.level)).toEqual({
 				itemSingular: "Change",
 				itemPlural: "Changes",
-				sizedBy: "Epics",
+				sizedBy: { singular: "Epic", plural: "Epics" },
 			}),
 		);
 		expect(result.current(initiatives.level)).toEqual({
@@ -105,7 +105,10 @@ describe("the item words of a level", () => {
 		);
 
 		await waitFor(() =>
-			expect(result.current(portfolios.level).sizedBy).toBe("Changes"),
+			expect(result.current(portfolios.level).sizedBy).toEqual({
+				singular: "Change",
+				plural: "Changes",
+			}),
 		);
 		expect(result.current(TEAM_LEVEL)).toEqual({
 			itemSingular: "Work Item",

@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { IFeatureSizePercentilesInfo } from "../../../models/Metrics/InfoWidgetData";
 import FeatureSizePercentilesWidget from "./FeatureSizePercentilesWidget";
+import { ItemSizeWord } from "./ItemSizeWord";
 
 vi.mock("../../../services/TerminologyContext", () => ({
 	useTerminology: () => ({
@@ -82,6 +83,30 @@ describe("FeatureSizePercentilesWidget", () => {
 	it("renders title text with custom terminology", () => {
 		render(<FeatureSizePercentilesWidget data={defaultData} />);
 		expect(screen.getByText("Epics Size Percentiles")).toBeInTheDocument();
+	});
+
+	it("counts each size in the items one level below once those are not the Work Items", () => {
+		render(
+			<ItemSizeWord.Provider
+				value={{ singular: "Feature", plural: "Features" }}
+			>
+				<FeatureSizePercentilesWidget
+					data={{
+						...defaultData,
+						percentiles: [
+							{ percentile: 50, value: 1 },
+							{ percentile: 85, value: 5 },
+						],
+					}}
+				/>
+			</ItemSizeWord.Provider>,
+		);
+		expect(screen.getByTestId("percentile-row-50")).toHaveTextContent(
+			/^1 Feature$/,
+		);
+		expect(screen.getByTestId("percentile-row-85")).toHaveTextContent(
+			/^5 Features$/,
+		);
 	});
 
 	it("exposes comparison payload via getTrendPayload", () => {
