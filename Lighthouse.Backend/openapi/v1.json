@@ -11955,13 +11955,45 @@
           "scopes": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ApiKeyScopeDto"
+              "$ref": "#/components/schemas/ApiKeyScopeInfo"
             }
           }
         },
         "additionalProperties": false
       },
       "ApiKeyScopeDto": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "role": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserRole"
+              }
+            ],
+            "description": "Deprecated values: TeamAdmin and PortfolioAdmin. Send UnitAdmin, which is the admin of a unit on any level."
+          },
+          "scopeId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "scopeType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PermissionScopeType"
+              }
+            ],
+            "description": "Deprecated values: Team and Portfolio. Send the unit's Level with its number; Team names only the leaf level and Portfolio only an upper level."
+          }
+        },
+        "additionalProperties": false
+      },
+      "ApiKeyScopeInfo": {
         "required": [
           "level",
           "role",

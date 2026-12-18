@@ -110,6 +110,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             CatalogueRow.Owned("Auth.ApiKeyCreationResult", "Access", Wire, KernelBlocker.Wire),
             CatalogueRow.Owned("Auth.ApiKeyInfo", "Access", Wire, KernelBlocker.Wire),
             CatalogueRow.Owned("Auth.ApiKeyScopeDto", "Access", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy),
+            CatalogueRow.Owned("Auth.ApiKeyScopeInfo", "Access", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy),
             CatalogueRow.Owned("Auth.AuthMode", "Access", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy, KernelBlocker.Shared),
             CatalogueRow.Owned("Auth.AuthSessionStatus", "Access", Wire, KernelBlocker.Wire),
             CatalogueRow.Owned("Auth.AuthenticationConfiguration", "Access", Infra, KernelBlocker.InfraReached),

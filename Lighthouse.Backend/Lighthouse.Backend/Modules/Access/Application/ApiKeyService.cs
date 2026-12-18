@@ -156,18 +156,18 @@ namespace Lighthouse.Backend.Modules.Access.Application
                     LastUsedAt = k.LastUsedAt,
                     Scopes = scopesByKeyId.TryGetValue(k.Id, out var scopes)
                         ? scopes
-                        : Array.Empty<ApiKeyScopeDto>(),
+                        : Array.Empty<ApiKeyScopeInfo>(),
                 });
         }
 
-        private static Dictionary<int, IReadOnlyList<ApiKeyScopeDto>> BuildScopeIndex(IReadOnlyList<ApiKeyPermission> permissions)
+        private static Dictionary<int, IReadOnlyList<ApiKeyScopeInfo>> BuildScopeIndex(IReadOnlyList<ApiKeyPermission> permissions)
         {
             return permissions
                 .GroupBy(permission => permission.ApiKeyId)
                 .ToDictionary(
                     group => group.Key,
-                    group => (IReadOnlyList<ApiKeyScopeDto>)group
-                        .Select(permission => new ApiKeyScopeDto
+                    group => (IReadOnlyList<ApiKeyScopeInfo>)group
+                        .Select(permission => new ApiKeyScopeInfo
                         {
                             Role = permission.ReadRule().Role,
                             ScopeType = permission.ScopeType,

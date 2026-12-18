@@ -125,6 +125,10 @@ namespace Lighthouse.Backend.Tests.API.Swagger
                 Assert.That(fixture.Schema(nameof(CreateApiKeyRequest)), Is.Not.Null, "The request body must be described.");
                 Assert.That(fixture.RequiredPropertiesOf(nameof(CreateApiKeyRequest)), Is.Empty,
                     "WHAT: a request-only body lists required properties. WHY: required is decided by what an answer always writes, and this type is never an answer. HOW: visit response types only.");
+                Assert.That(fixture.RequiredPropertiesOf(nameof(ApiKeyScopeDto)), Is.Empty,
+                    "WHAT: the scope entry of the key request lists required properties. WHY: a client older than the entry's level sends none, and a required level refuses its request. HOW: keep the answer's scope entry in its own type, ApiKeyScopeInfo, so the request's entry is never an answer.");
+                Assert.That(fixture.RequiredPropertiesOf(nameof(ApiKeyScopeInfo)), Does.Contain("level"),
+                    "WHAT: the scope entry of the key answer does not list level as required. WHY: the answer always writes it. HOW: answer the key's scopes as ApiKeyScopeInfo.");
             }
         }
 
