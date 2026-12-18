@@ -144,7 +144,7 @@
 "C": 1,
 "D": 7,
 "E": 13,
-"F": 291,
+"F": 358,
 "K": 21,
 "L": 6,
 "N": 2,
@@ -539,13 +539,13 @@
 {
 "decision": "Changed",
 "kind": "source",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PortfolioMetricsService.cs:13",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitMetricsService.cs:13",
 "reason": "F105"
 },
 {
 "decision": "Changed",
 "kind": "source",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:25",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpperUnitUpdater.cs:25",
 "reason": "F105"
 },
 {
@@ -611,8 +611,8 @@
 {
 "decision": "Changed",
 "kind": "source",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PortfolioMetricsService.cs:525",
-"reason": "F193"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitMetricsService.cs:20",
+"reason": "F105"
 },
 {
 "decision": "Changed",
@@ -748,15 +748,15 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PortfolioMetricsService.cs:13",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitMetricsService.cs:13",
 "reason": "F101",
-"symbol": "PortfolioMetricsService"
+"symbol": "UpperUnitMetricsService"
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:25",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpperUnitUpdater.cs:25",
 "reason": "F101",
-"symbol": "PortfolioUpdater"
+"symbol": "UpperUnitUpdater"
 },
 {
 "decision": "Extend",
@@ -826,8 +826,8 @@
 },
 {
 "decision": "CreateNew",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PortfolioMetricsService.cs:525",
-"reason": "F210",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitMetricsService.cs:20",
+"reason": "F358",
 "symbol": "ItemSizes"
 },
 {
@@ -902,11 +902,11 @@
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PortfolioMetricsService.cs"
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitMetricsService.cs"
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs"
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpperUnitUpdater.cs"
 },
 {
 "change": "Extend",
@@ -989,12 +989,12 @@
 ]
 },
 "public_oracle": {
-"expected": "F117",
-"falsifier": "F118",
+"expected": "F295",
+"falsifier": "F296",
 "promises": [
 "P2"
 ],
-"stimulus": "F116"
+"stimulus": "F294"
 },
 "records": {
 "agreement": [
@@ -1011,7 +1011,52 @@
 "locator": "Lighthouse.Frontend/src/hooks/useRbac.ts:1",
 "party": "Consumer",
 "reason": "F127"
+},
+{
+"contract": "report answers (owner)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportReadModels.cs:47",
+"party": "Producer",
+"reason": "F354"
+},
+{
+"contract": "report answers (owner)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportBulkOutcomes.cs:26",
+"party": "Producer",
+"reason": "F354"
+},
+{
+"contract": "report answers (owner)",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/models/Reports/Report.ts:1",
+"party": "Consumer",
+"reason": "F355"
+},
+{
+"contract": "new reports request (owner)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/Reports/NewReportsForOwnersRequest.cs:11",
+"party": "Consumer",
+"reason": "F356"
+},
+{
+"contract": "new reports request (owner)",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/pages/Reports/useBulkCreation.tsx:1",
+"party": "Producer",
+"reason": "F357"
 }
+],
+"decisions": [
+"F297",
+"F298",
+"F299",
+"F300",
+"F301",
+"F302",
+"F303",
+"F304"
 ],
 "impact": [
 {
@@ -1103,6 +1148,150 @@
 "kind": "source",
 "locator": "Lighthouse.Frontend/src/pages/Reports/BulkReportWizard.tsx:313",
 "reason": "F105"
+},
+{
+"decision": "Migrated",
+"kind": "persistence-migration",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F331"
+},
+{
+"decision": "Migrated",
+"kind": "persistence-migration",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F332"
+},
+{
+"decision": "Changed",
+"kind": "http-payload",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportReadModels.cs:47",
+"reason": "F333"
+},
+{
+"decision": "Changed",
+"kind": "http-payload",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/Reports/NewReportsForOwnersRequest.cs:11",
+"reason": "F334"
+},
+{
+"decision": "Changed",
+"kind": "api-description",
+"locator": "Lighthouse.Backend/openapi/v1.json:20850",
+"reason": "F335"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/pages/Settings/ApiKeys/ScopeRowList.tsx:40",
+"reason": "F336"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/pages/Reports/useBulkCreation.tsx:1",
+"reason": "F337"
+},
+{
+"decision": "Migrated",
+"kind": "tests",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/RbacAdministrationServiceTest.cs:1",
+"reason": "F338"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportOwner.cs:3",
+"reason": "F339"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportBulkOutcomes.cs:26",
+"reason": "F340"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/StoredUnitKind.cs:25",
+"reason": "F341"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ReportsController.cs:30",
+"reason": "F342"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportMetric.cs:11",
+"reason": "F343"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/Metrics/ReportMetricCatalog.cs:11",
+"reason": "F344"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/Metrics/WindowedReportMetric.cs:19",
+"reason": "F345"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportTemplate.cs:12",
+"reason": "F346"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ThenAndNowTemplate.cs:20",
+"reason": "F346"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportQueries.cs:83",
+"reason": "F347"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/TeamReportMetricSeries.cs:45",
+"reason": "F348"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/UpperUnitReportMetricSeries.cs:46",
+"reason": "F349"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportOwnerLookup.cs:7",
+"reason": "F350"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/models/Reports/Report.ts:1",
+"reason": "F351"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/models/Reports/ReportsAcrossOwners.ts:1",
+"reason": "F352"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/AdminUnit.cs:1",
+"reason": "F353"
 }
 ],
 "laws": [
@@ -1221,12 +1410,188 @@
 "locator": "Lighthouse.Frontend/src/pages/Reports/BulkReportWizard.tsx:313",
 "reason": "F101",
 "symbol": "BulkReportWizard"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportOwner.cs:3",
+"reason": "F305",
+"symbol": "ReportOwner"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UnitKeyDto.cs:6",
+"reason": "F306",
+"symbol": "UnitKeyDto"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/UserAuthorizationSummary.cs:3",
+"reason": "F307",
+"symbol": "AdminUnit"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Settings/ApiKeys/ScopeRowList.tsx:101",
+"reason": "F308",
+"symbol": "ScopeRowList"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/hooks/useUnitLists.ts:44",
+"reason": "F309",
+"symbol": "useUnitsOfLevelQuery"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/UnitLevelColumn.cs:12",
+"reason": "F310",
+"symbol": "UnitLevelColumn"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/StoredUnitKind.cs:25",
+"reason": "F311",
+"symbol": "ReportOwnerKindOf"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportReadModels.cs:47",
+"reason": "F312",
+"symbol": "ReportSummary"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportBulkOutcomes.cs:26",
+"reason": "F313",
+"symbol": "ReportOwnerOutcome"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/Reports/NewReportsForOwnersRequest.cs:11",
+"reason": "F314",
+"symbol": "ReportOwnerRequest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ReportsController.cs:30",
+"reason": "F315",
+"symbol": "ReportsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportMetric.cs:11",
+"reason": "F316",
+"symbol": "IReportMetric"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/Metrics/ReportMetricCatalog.cs:11",
+"reason": "F317",
+"symbol": "ReportMetricCatalog"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/Metrics/WindowedReportMetric.cs:19",
+"reason": "F318",
+"symbol": "WindowedReportMetric"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportTemplate.cs:12",
+"reason": "F319",
+"symbol": "IReportTemplate"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ThenAndNowTemplate.cs:20",
+"reason": "F319",
+"symbol": "ThenAndNowTemplate"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportQueries.cs:83",
+"reason": "F320",
+"symbol": "ReportCreationTemplate"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/TeamReportMetricSeries.cs:45",
+"reason": "F321",
+"symbol": "TeamReportMetricSeries"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/UpperUnitReportMetricSeries.cs:46",
+"reason": "F322",
+"symbol": "UpperUnitReportMetricSeries"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportOwnerLookup.cs:7",
+"reason": "F323",
+"symbol": "ReportOwnerLookup"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F324",
+"symbol": "LighthouseAppContextModelSnapshot"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F324",
+"symbol": "LighthouseAppContextModelSnapshot"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/openapi/v1.json:20850",
+"reason": "F325",
+"symbol": "UserAuthorizationSummary"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Reports/useBulkCreation.tsx:1",
+"reason": "F326",
+"symbol": "useBulkCreation"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/models/Reports/Report.ts:1",
+"reason": "F327",
+"symbol": "ownerKind"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/models/Reports/ReportsAcrossOwners.ts:1",
+"reason": "F328",
+"symbol": "ownerKind"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/UserAuthorizationSummary.cs:3",
+"reason": "F329",
+"symbol": "UserAuthorizationSummary"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/AdminUnit.cs:1",
+"reason": "F330",
+"symbol": "AdminUnit"
 }
 ]
 },
 "supports": [
+"Lighthouse.Frontend/src/pages/Teams/Detail/TeamDetailAccessTab.test.tsx",
 "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDetailAccessTab.test.tsx",
-"Lighthouse.Frontend/src/pages/Settings/Rbac/EveryoneSignedInSection.test.tsx"
+"Lighthouse.Frontend/src/pages/Settings/Rbac/RbacSettingsEveryoneSignedIn.test.tsx",
+"Lighthouse.Frontend/src/pages/Settings/ApiKeys/F_FE_1_CreateApiKeyDialogScope.test.tsx",
+"Lighthouse.Frontend/src/components/Common/Authorization/ScopedGroupMappingManager.test.tsx",
+"Lighthouse.Frontend/src/hooks/useRbac.test.ts",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiExactDocumentTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/EffectiveAccessTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/RoleInScopeTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RowsSayTheLevelOfTheirUnitTest.cs"
 ],
 "targets": [
 {
@@ -1288,6 +1653,121 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/pages/Reports/BulkReportWizard.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportOwner.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportReadModels.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportBulkOutcomes.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/StoredUnitKind.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/Reports/NewReportsForOwnersRequest.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/ReportsController.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportMetric.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/Metrics/ReportMetricCatalog.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/Metrics/WindowedReportMetric.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportTemplate.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ThenAndNowTemplate.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportQueries.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/TeamReportMetricSeries.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/UpperUnitReportMetricSeries.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportOwnerLookup.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/openapi/v1.json",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/ApiKeys/ScopeRowList.tsx",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Reports/useBulkCreation.tsx",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/Reports/Report.ts",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/Reports/ReportsAcrossOwners.ts",
+"reason": "F292"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/AdminUnit.cs",
+"reason": "F293"
 }
 ],
 "verification": [
@@ -1577,7 +2057,7 @@
 {
 "decision": "Changed",
 "kind": "source",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:25",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpperUnitUpdater.cs:25",
 "reason": "F105"
 },
 {
@@ -1654,9 +2134,9 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:25",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpperUnitUpdater.cs:25",
 "reason": "F101",
-"symbol": "PortfolioUpdater"
+"symbol": "UpperUnitUpdater"
 },
 {
 "decision": "Extend",
@@ -1695,7 +2175,7 @@
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs"
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpperUnitUpdater.cs"
 },
 {
 "change": "Extend",
@@ -1847,9 +2327,6 @@
 "F11": "P4: Deliveries by rule and from the tracker on every level (Story 6856)",
 "F110": "level-4 unit, two units with equal day",
 "F111": "Levels are a closed small set in a test organization; examples cover leaf-above and higher",
-"F116": "On the ServicePortHarness, a three-level organization: create a report on a level-3 unit through the report commands port; grant Admin on one level-3 unit and Admin on one level-2 unit and ask IRbacAdministrationService for access on every unit; read the my-summary. Screens: the level-3 unit's Access tab and Settings, Access.",
-"F117": "The report saves and reads back under the level-3 unit; a role on one unit grants nothing on any unit below or above; the summary lists the unit as (level, number) and keeps the deprecated admin-team and admin-portfolio lists; the role picker offers 'Viewer' and 'Admin' on every level, Teams included; the switch reads 'Everyone signed in can view everything'; the group-rule and API-key pickers list units under their level.",
-"F118": "Today the report save fails (Report.PortfolioId is mapped to level 2 only, check constraint level = 2), the role reads 'Portfolio Admin' or 'Team Admin', the switch reads 'view all Teams and Portfolios'.",
 "F119": "Own refactor commit before behavior: rename ReportOwnerKind.Portfolio and Report.For's Portfolio branch to the upper-unit owner, and the frontend ScopedRbacRole values TeamAdmin and PortfolioAdmin keep their stored wire values but their labels move to one Admin label; per touched file: each holds one type (not-applicable for split). Follow-up made easier: the remapped report owner.",
 "F12": "P5: remove the empty top level; lapsed Premium freezes units above level 2, with a notice (Story 6857)",
 "F120": "Existing Reports and Access tests stay green",
@@ -1926,7 +2403,6 @@
 "F190": "OutlookOfEach already counts the children one level below (UpperItemOutlook.ItemsBelow)",
 "F191": "Unchanged count for items right above the Teams",
 "F192": "New owner of the size path; see the CreateNew row against PortfolioMetricsService.cs:525",
-"F193": "Size percentiles, size scatter and the baseline filter (lines 99 and 525) read sizes through ItemSizes instead of f.Size",
 "F194": "New owner of the size path",
 "F195": "Value unchanged; only higher-level readers stop using it",
 "F196": "Size percentiles and the size scatter of a unit on place 3 or higher, read through the metrics port, use for each closed item the number of its children on the level one below; on place 2 they use the Work Item count",
@@ -1946,7 +2422,6 @@
 "F208": "New application owner the attribute and the unit save path call",
 "F209": "Size path: PortfolioMetricsService asks ItemSizes (FlowMetrics/Application, new, one type per file) for the sizes of a unit's items. Position: ItemSizes reads StructureRead once from IOrganisationStructureQuery and asks each item Feature.IsAboveTheItemsOfLeafUnits(StructureRead.IsRightAboveTheLeaf), the predicate UpperItemOutlooks already uses (LevelPosition itself has only IsRightAboveTheLeaf; no member is added and no level id is compared). An item whose children are Work Items keeps Feature.Size; an item above that gets UpperItemOutlook.ItemsBelow from IUpperItemOutlookReader.OutlookOfEach. Async read: the size-reading metrics (size percentiles, size scatter, baseline filter) pre-read the sizes with one await of ItemSizes before calling GetFromCacheIfExists, and the synchronous cache factory receives the already-read sizes; the cache key is unchanged because the sizes are a function of the unit's items and their children, which the existing invalidation on UnitItemsRefreshed already clears for the refreshed unit and, through the same event, for the units above it.",
 "F21": "DL24: a Delivery without a date shows the Cannot-forecast chip with its reasons in the tooltip, in the Deliveries tab too; Deliveries by rule and from the tracker need nothing new, today's screens work on any level.",
-"F210": "Feature.Size sums FeatureWork and cannot know children; IUpperItemOutlookReader knows children but not metrics; no existing owner decides per item which count is its size. ItemSizes decides by the item's level position through the existing Feature.IsAboveTheItemsOfLeafUnits(StructureRead.IsRightAboveTheLeaf), no level id, and reads UpperItemOutlook.ItemsBelow for items above that",
 "F211": "UnitChangeEligibility joins the LicensingApplication list that AccessAndLicensingMembershipArchUnitTest requires",
 "F212": "The membership list owns which types may live in Licensing/Application",
 "F213": "Adds UnitChangeEligibility to LicensingApplication so the membership rule stays green",
@@ -2030,12 +2505,79 @@
 "F29": "DL44: DL26's freeze stands unchanged, plus a notice under Settings → Structure & terms saying why the units above level 2 are frozen.",
 "F290": "A unit right above the Teams keeps naming its own items in its size title.",
 "F291": "Only the percentiles title is read; the size chart and tab of a level-2 unit are not.",
+"F292": "Report owner becomes a unit (level, number), or the API-key picker lists units under their level",
+"F293": "One admin unit on the wire: level number and unit number",
+"F294": "On the in-process ServicePortHarness, a three-level organization (Teams, level 2, level 3): create a report on a level-3 unit through the report commands port and read it back through the report queries; grant Admin on one level-3 unit and one level-2 unit and ask IRbacAdministrationService for access on every unit and for the my-summary; upgrade a SQLite database holding one Team report and one Portfolio report from the migration before the owner columns, following RowsSayTheLevelOfTheirUnitTest. Screens (Vitest): the Teams' and an upper unit's Access tab role pickers, Settings Access switch, the API-key scope picker.",
+"F295": "The report saves and reads back with OwnerLevel 3 and its unit number, and its deprecated OwnerKind reads Portfolio; after the upgrade the Team report reads owner (leaf level, its TeamId) and the Portfolio report (level 2, its PortfolioId); a role on one unit grants nothing on any unit below or above; the summary's AdminUnits lists (3, n) and (2, m), while the deprecated AdminPortfolioIds still lists n and m; the OpenAPI document marks adminTeamIds, adminPortfolioIds and ownerKind deprecated; both Access tabs offer exactly 'Admin' and 'Viewer'; the switch reads 'Everyone signed in can view everything'; the API-key scope picker lists the level-3 unit under the level-3 unit word.",
+"F296": "Today the level-3 report save fails on the check that PortfolioLevelId is 2, ReportOwnerKindOf throws on a level-3 unit, the summary has no AdminUnits, the role picker reads 'Team Admin' or 'Portfolio Admin', the switch reads 'view all Teams and Portfolios', and the scope picker offers only System, Team and Portfolio.",
+"F297": "DL54, report owner: ReportOwner is record ReportOwner(UnitId Unit); the factories Team(int) and UpperUnit(int) go, every caller passes a UnitId. ReportOwnerKind leaves the domain: IReportMetric.AppliesTo, IReportTemplate.MetricKeysFor and ReportMetricCatalog.For take the owner's LevelRole (UnitId.Role, Leaf or upper); TeamReportMetricSeries and UpperUnitReportMetricSeries ask owner.Unit.IsUpper instead of the kind. No code compares a level number (DL13). Touched Team-named types are renamed in the refactor commit (TeamReportMetricSeries to LeafUnitReportMetricSeries) per DL14.",
+"F298": "DL54, storage (expand-only, generated with Lighthouse.Backend/Create-Migration.ps1 for SQLite and Postgres): Reports gains OwnerLevelId (int, not null) and OwnerUnitId (int, not null) with one composite foreign key (OwnerLevelId, OwnerUnitId) to the units table, cascade delete, and no level check, so any level holds a report. The migration fills them from the old columns: OwnerUnitId = COALESCE(TeamId, PortfolioId); OwnerLevelId = TeamLevelId where TeamId is set, else PortfolioLevelId (Team gives the leaf level, Portfolio gives level 2, read from the stored level columns, not a literal). It drops CK_Reports_ExactlyOneOwner and the level-2 check on PortfolioLevelId. TeamId, PortfolioId and their level columns and foreign keys stay as nullable shadow columns that new code no longer writes, for a later contract step. Report's CLR type exposes OwnerLevelId and OwnerUnitId; Report.For writes them from owner.Unit, OwnedBy reads them; ReportRepository filters by the (level, number) pairs.",
+"F299": "DL54, wire: ReportSummary, ReportRead, ReportCreationOwner and ReportOwnerOutcome gain OwnerLevel (int, the level number). Their OwnerKind stays as a positional record parameter marked [property: Obsolete], filled by StoredUnitKind.ReportOwnerKindOf, which now answers by leaf or upper (Team for the leaf unit, Portfolio for every upper unit, as OwnerTypeOf does) and no longer throws on level 3. NewReportsForOwnersRequest.ReportOwnerRequest gains OwnerLevel (int?); with it the owner is (OwnerLevel, OwnerId); without it an old client's OwnerKind Team means the leaf unit and Portfolio means the upper unit with that number, whose level is read from the units (upper units share one number counter). ReportCreationTemplate.MetricKeysByOwnerKind keeps its Team and Portfolio keys, built from LevelRole at the read model, so the CLI, MCP and the wizard keep working. Frontend Report models read ownerLevel; useBulkCreation reads adminUnits.",
 "F3": "A person opens a unit on any level above the Teams and finds today's Metrics tab, with the same widgets and states and its history. On level 3 and up, Size counts the items one level below, titled with that level's word (\"Size (Epics)\"). Every metric, chip and title names the unit's own items in the organization's words (no \"Portfolio & Features\", no level-2 word on a level-3 unit). The top-bar page reads \"{level-2 plural} Ranking\" (for example \"Epics Ranking\") and the search box says \"Search\". On the Overview, each upper level's table counts its own level's items in its own words (\"3 Initiatives\" on Strategies, \"12 Epics\" on Epics); the Teams table keeps the level-2 item word. The size note names the level's own words.\n",
+"F300": "Summary list: UserAuthorizationSummary gains AdminUnits, IReadOnlyList<AdminUnit>, where AdminUnit is a new record in Models/Authorization: AdminUnit(int Level, int Number) with From(UnitId). JSON: adminUnits: [{level, number}]. RbacAdministrationService writes only AdminUnits. AdminTeamIds and AdminPortfolioIds stay, marked [Obsolete] with a message naming AdminUnits, as get-only properties derived from AdminUnits (leaf units, and upper units of every level, asked through LevelId.IsUpper), so production needs no pragma and the old lists cannot disagree with the new one. Tests that read the old lists wrap that read in #pragma warning disable CS0618 with a one-line reason (the deprecated list is still served to clients). Frontend: UserAuthorizationSummary gets adminUnits: { level: number; number: number }[]; the old fields stay optional with @deprecated; useRbac answers isUnitAdmin(level, number) from adminUnits.",
+"F301": "OpenAPI deprecation: the committed document Lighthouse.Backend/openapi/v1.json is pinned by OpenApiCommittedDocumentTest (fast, no web host). Swashbuckle marks a property with [Obsolete] as deprecated: true in its schema; the oracle adds one row to OpenApiExactDocumentTest asserting adminTeamIds and adminPortfolioIds of UserAuthorizationSummary, and ownerKind of the report answers, carry deprecated: true, and that adminUnits is listed. Open point for the crafter: if the built document lacks deprecated on those properties, add a schema filter beside ReplacedRoutesAreDeprecatedFilter in API/Swagger that sets Deprecated for [Obsolete] members, then regenerate v1.json with LIGHTHOUSE_WRITE_OPENAPI=1.",
+"F302": "Role words, Teams included: the role picker of ScopedMembershipManager and ScopedGroupMappingManager labels TeamAdmin and PortfolioAdmin both 'Admin' and Viewer 'Viewer' (one label table in RbacModels.ts getRoleLabel; the stored wire values TeamAdmin and PortfolioAdmin stay). The Teams' Access tab is pinned by TeamDetailAccessTab.test.tsx (its expected list ['Team Admin', 'Viewer'] becomes ['Admin', 'Viewer']); the upper unit's by PortfolioDetailAccessTab.test.tsx.",
+"F303": "Pickers under their level: the only unit picker is the API-key scope picker (ScopeRowList in ApiKeysSettings). Its 'Scope type' select lists System, then one option per level, in level order, named by the level's unit word from useLevels (leaf level first); the target select lists that level's units from useUnitsOfLevelQuery. The chosen level maps to the existing wire scopeType by leaf or upper (Team for the leaf level, Portfolio for any upper level) with the unit number; the key scope wire is unchanged, since upper unit numbers are unique. The scopes column names a unit by its own level's word. Group rules have no unit picker: ScopedGroupMappingManager adds a rule for the Access tab's own unit, so the rule carries that unit's level; only its role words change. Pinned by F_FE_1_CreateApiKeyDialogScope.test.tsx (a level-3 unit listed under the level-3 word) and ScopedGroupMappingManager.test.tsx (roles Admin and Viewer).",
+"F304": "Kept behaviors, GREEN today and listed as regression supports, not RED: a role on one unit grants nothing on another unit (EffectiveAccessTest, RoleInScopeTest, law L3); upper units share one number counter, so a number names one upper unit on any level (RowsSayTheLevelOfTheirUnitTest). The oracle may restate them on a level-3 unit only as part of its RED scenario chain, not as separate rows.",
+"F305": "The one owner value; it carries a UnitId instead of a kind",
+"F306": "Considered for the summary list; not used because Models must not depend on API/DTO, so AdminUnit is its model twin",
+"F307": "No model type writes a unit as plain level and number on the wire; UnitId serializes its LevelId as a nested object",
+"F308": "Today's two-select scope picker; the scope type select lists levels",
+"F309": "Units of one level for the picker's target list",
 "F31": "A person whose organization has a third level opens a unit above the Teams and finds metrics, access, reports and Deliveries as on level 2, each named in that level's own words.",
+"F310": "Not used for the new owner pair: it fixes or checks a level; the owner holds any level, guarded by the foreign key alone",
+"F311": "Answers the deprecated wire kind by leaf or upper",
+"F312": "Report answers gain OwnerLevel; OwnerKind deprecated",
+"F313": "Bulk outcome gains OwnerLevel; OwnerKind deprecated",
+"F314": "Request gains OwnerLevel; OwnerKind alone still resolves",
+"F315": "Groups owners by unit instead of by kind",
+"F316": "AppliesTo takes the owner's LevelRole",
+"F317": "Filters by LevelRole",
+"F318": "AppliesTo signature follows IReportMetric",
+"F319": "MetricKeysFor takes LevelRole",
 "F32": "Not supplied.",
+"F320": "Builds the deprecated kind-keyed metric lists from LevelRole",
+"F321": "Asks owner.Unit.IsUpper; renamed to the leaf unit under DL14",
+"F322": "Asks owner.Unit.IsUpper",
+"F323": "Rows carry the owner's UnitId",
+"F324": "Generated by Create-Migration.ps1",
+"F325": "Committed API description, regenerated",
+"F326": "Reads adminUnits; sends ownerLevel",
+"F327": "Frontend report model gains ownerLevel",
+"F328": "Groups owners by level",
+"F329": "AdminUnit.cs is new: no model type writes a unit as flat level and number; UnitKeyDto lives in API/DTO, which Models must not depend on",
 "F33": "Upper unit's metrics in its own words: a level-3 unit's Metrics tab shows today's widgets with its history, Size counts the items one level below titled with that level's word, every title and chip names its own items, the top bar reads '{level-2 plural} Ranking', the search box says 'Search', and each Overview table counts its own level's items.",
+"F330": "No model type writes a unit as flat level and number",
+"F331": "Owner columns added and filled; two checks dropped; old columns kept",
+"F332": "Same migration for Postgres",
+"F333": "OwnerLevel added; OwnerKind deprecated, still filled",
+"F334": "OwnerLevel accepted; OwnerKind alone still works",
+"F335": "Regenerated: adminUnits, ownerLevel; deprecated marks",
+"F336": "Scope type options per level",
+"F337": "Reads adminUnits and sends ownerLevel",
+"F338": "Reads of the old lists get the narrow CS0618 pragma or move to AdminUnits",
+"F339": "Carries a UnitId; kind factories removed, callers pass a UnitId",
 "F34": "Roles and reports on every level: on a level-3 unit the Access tab offers 'Viewer' and 'Admin', a report can be created, the pickers list units under their level, a role on one unit gives nothing on units below or above, and the Settings switch reads 'Everyone signed in can view everything'.",
+"F340": "OwnerLevel added; OwnerKind deprecated",
+"F341": "ReportOwnerKindOf answers by leaf or upper",
+"F342": "Owners grouped by unit; request resolves OwnerLevel or the old kind",
+"F343": "AppliesTo(LevelRole); every implementation follows",
+"F344": "For(LevelRole)",
+"F345": "AppliesTo(LevelRole)",
+"F346": "MetricKeysFor(LevelRole)",
+"F347": "Kind-keyed wire lists built from LevelRole",
+"F348": "Leaf test via owner.Unit; renamed under DL14",
+"F349": "Upper test via owner.Unit",
 "F35": "Deliveries by hand on every level: a Delivery of level-3 items saves, shows a blended date and chance or the 'Cannot forecast' chip with its reasons, counts progress on the items one level below, and records a daily history.",
+"F350": "Rows carry UnitId",
+"F351": "ownerLevel added; ownerKind kept",
+"F352": "Owners keyed by level and number",
+"F353": "New wire record of the summary list",
+"F354": "Adds OwnerLevel; OwnerKind stays, deprecated, filled by leaf or upper",
+"F355": "Reads ownerLevel; the CLI and MCP keep reading ownerKind, still filled",
+"F356": "Accepts OwnerLevel; without it the old OwnerKind still resolves the unit",
+"F357": "Sends ownerLevel with the owner number",
+"F358": "New sizing owner split out of the upper unit metrics service",
 "F36": "Deliveries chosen by hand work on any level above the Teams, with a date or the reasons why there is none",
 "F37": "Deliveries by rule and from the tracker on every level: on a level-3 unit a Delivery rule and a Release source fill the Delivery with the unit's own matching items through today's screens.",
 "F38": "Remove the empty top level, and a lapsed Premium freezes the units above level 2: the empty top level is removed; without Premium a level-3 unit can be read and deleted but not changed or refreshed, no level can be added, and Settings → Structure & terms says why.",

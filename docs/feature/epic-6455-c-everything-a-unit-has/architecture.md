@@ -624,13 +624,13 @@ Extend
 
 None.
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/PortfolioMetricsService\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/UpperUnitMetricsService\.cs
 
 Extend
 
 None.
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundServices\/Update\/PortfolioUpdater\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundServices\/Update\/UpperUnitUpdater\.cs
 
 Extend
 
@@ -919,9 +919,9 @@ Extend
 Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
 ```
 
-PortfolioMetricsService
+UpperUnitMetricsService
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/PortfolioMetricsService\.cs\:13
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/UpperUnitMetricsService\.cs\:13
 
 Extend
 
@@ -929,9 +929,9 @@ Extend
 Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
 ```
 
-PortfolioUpdater
+UpperUnitUpdater
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundServices\/Update\/PortfolioUpdater\.cs\:25
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundServices\/Update\/UpperUnitUpdater\.cs\:25
 
 Extend
 
@@ -1051,12 +1051,12 @@ Existing owner of this responsibility; extended in place for any upper level (re
 
 ItemSizes
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/PortfolioMetricsService\.cs\:525
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/UpperUnitMetricsService\.cs\:20
 
 CreateNew
 
 ```text
-Feature.Size sums FeatureWork and cannot know children; IUpperItemOutlookReader knows children but not metrics; no existing owner decides per item which count is its size. ItemSizes decides by the item's level position through the existing Feature.IsAboveTheItemsOfLeafUnits(StructureRead.IsRightAboveTheLeaf), no level id, and reads UpperItemOutlook.ItemsBelow for items above that
+New sizing owner split out of the upper unit metrics service
 ```
 
 IUpperItemOutlookReader
@@ -1213,7 +1213,7 @@ Changed by this slice; its existing tests move with it
 
 source
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/PortfolioMetricsService\.cs\:13
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/UpperUnitMetricsService\.cs\:13
 
 Changed
 
@@ -1223,7 +1223,7 @@ Changed by this slice; its existing tests move with it
 
 source
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundServices\/Update\/PortfolioUpdater\.cs\:25
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundServices\/Update\/UpperUnitUpdater\.cs\:25
 
 Changed
 
@@ -1333,12 +1333,12 @@ Changed by this slice; its existing tests move with it
 
 source
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/PortfolioMetricsService\.cs\:525
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/UpperUnitMetricsService\.cs\:20
 
 Changed
 
 ```text
-Size percentiles, size scatter and the baseline filter (lines 99 and 525) read sizes through ItemSizes instead of f.Size
+Changed by this slice; its existing tests move with it
 ```
 
 source
@@ -1613,6 +1613,190 @@ Extend
 
 None.
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Reports\/ReportOwner\.cs
+
+Extend
+
+```text
+Report owner becomes a unit (level, number), or the API-key picker lists units under their level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Reports\/ReportReadModels\.cs
+
+Extend
+
+```text
+Report owner becomes a unit (level, number), or the API-key picker lists units under their level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Reports\/ReportBulkOutcomes\.cs
+
+Extend
+
+```text
+Report owner becomes a unit (level, number), or the API-key picker lists units under their level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/StoredUnitKind\.cs
+
+Extend
+
+```text
+Report owner becomes a unit (level, number), or the API-key picker lists units under their level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/Reports\/NewReportsForOwnersRequest\.cs
+
+Extend
+
+```text
+Report owner becomes a unit (level, number), or the API-key picker lists units under their level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/ReportsController\.cs
+
+Extend
+
+```text
+Report owner becomes a unit (level, number), or the API-key picker lists units under their level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/IReportMetric\.cs
+
+Extend
+
+```text
+Report owner becomes a unit (level, number), or the API-key picker lists units under their level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/Metrics\/ReportMetricCatalog\.cs
+
+Extend
+
+```text
+Report owner becomes a unit (level, number), or the API-key picker lists units under their level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/Metrics\/WindowedReportMetric\.cs
+
+Extend
+
+```text
+Report owner becomes a unit (level, number), or the API-key picker lists units under their level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/IReportTemplate\.cs
+
+Extend
+
+```text
+Report owner becomes a unit (level, number), or the API-key picker lists units under their level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/ThenAndNowTemplate\.cs
+
+Extend
+
+```text
+Report owner becomes a unit (level, number), or the API-key picker lists units under their level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/ReportQueries\.cs
+
+Extend
+
+```text
+Report owner becomes a unit (level, number), or the API-key picker lists units under their level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/TeamReportMetricSeries\.cs
+
+Extend
+
+```text
+Report owner becomes a unit (level, number), or the API-key picker lists units under their level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/UpperUnitReportMetricSeries\.cs
+
+Extend
+
+```text
+Report owner becomes a unit (level, number), or the API-key picker lists units under their level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/ReportOwnerLookup\.cs
+
+Extend
+
+```text
+Report owner becomes a unit (level, number), or the API-key picker lists units under their level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/Migrations\/LighthouseAppContextModelSnapshot\.cs
+
+Extend
+
+```text
+Report owner becomes a unit (level, number), or the API-key picker lists units under their level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Postgres\/Migrations\/LighthouseAppContextModelSnapshot\.cs
+
+Extend
+
+```text
+Report owner becomes a unit (level, number), or the API-key picker lists units under their level
+```
+
+Lighthouse\.Backend\/openapi\/v1\.json
+
+Extend
+
+```text
+Report owner becomes a unit (level, number), or the API-key picker lists units under their level
+```
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/ApiKeys\/ScopeRowList\.tsx
+
+Extend
+
+```text
+Report owner becomes a unit (level, number), or the API-key picker lists units under their level
+```
+
+Lighthouse\.Frontend\/src\/pages\/Reports\/useBulkCreation\.tsx
+
+Extend
+
+```text
+Report owner becomes a unit (level, number), or the API-key picker lists units under their level
+```
+
+Lighthouse\.Frontend\/src\/models\/Reports\/Report\.ts
+
+Extend
+
+```text
+Report owner becomes a unit (level, number), or the API-key picker lists units under their level
+```
+
+Lighthouse\.Frontend\/src\/models\/Reports\/ReportsAcrossOwners\.ts
+
+Extend
+
+```text
+Report owner becomes a unit (level, number), or the API-key picker lists units under their level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/AdminUnit\.cs
+
+Create
+
+```text
+One admin unit on the wire: level number and unit number
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/RolesAndReportsOnAnyLevelTest\.cs
 
 #### Verification
@@ -1624,9 +1808,25 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail src/p
 
 #### Supports
 
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamDetailAccessTab\.test\.tsx
+
 Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/PortfolioDetailAccessTab\.test\.tsx
 
-Lighthouse\.Frontend\/src\/pages\/Settings\/Rbac\/EveryoneSignedInSection\.test\.tsx
+Lighthouse\.Frontend\/src\/pages\/Settings\/Rbac\/RbacSettingsEveryoneSignedIn\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/ApiKeys\/F\_FE\_1\_CreateApiKeyDialogScope\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/Common\/Authorization\/ScopedGroupMappingManager\.test\.tsx
+
+Lighthouse\.Frontend\/src\/hooks\/useRbac\.test\.ts
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/OpenApiExactDocumentTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Domain\/EffectiveAccessTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Domain\/RoleInScopeTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RowsSayTheLevelOfTheirUnitTest\.cs
 
 None.
 
@@ -1635,15 +1835,15 @@ None.
 #### Public oracle
 
 ```text
-On the ServicePortHarness, a three-level organization: create a report on a level-3 unit through the report commands port; grant Admin on one level-3 unit and Admin on one level-2 unit and ask IRbacAdministrationService for access on every unit; read the my-summary. Screens: the level-3 unit's Access tab and Settings, Access.
+On the in-process ServicePortHarness, a three-level organization (Teams, level 2, level 3): create a report on a level-3 unit through the report commands port and read it back through the report queries; grant Admin on one level-3 unit and one level-2 unit and ask IRbacAdministrationService for access on every unit and for the my-summary; upgrade a SQLite database holding one Team report and one Portfolio report from the migration before the owner columns, following RowsSayTheLevelOfTheirUnitTest. Screens (Vitest): the Teams' and an upper unit's Access tab role pickers, Settings Access switch, the API-key scope picker.
 ```
 
 ```text
-The report saves and reads back under the level-3 unit; a role on one unit grants nothing on any unit below or above; the summary lists the unit as (level, number) and keeps the deprecated admin-team and admin-portfolio lists; the role picker offers 'Viewer' and 'Admin' on every level, Teams included; the switch reads 'Everyone signed in can view everything'; the group-rule and API-key pickers list units under their level.
+The report saves and reads back with OwnerLevel 3 and its unit number, and its deprecated OwnerKind reads Portfolio; after the upgrade the Team report reads owner (leaf level, its TeamId) and the Portfolio report (level 2, its PortfolioId); a role on one unit grants nothing on any unit below or above; the summary's AdminUnits lists (3, n) and (2, m), while the deprecated AdminPortfolioIds still lists n and m; the OpenAPI document marks adminTeamIds, adminPortfolioIds and ownerKind deprecated; both Access tabs offer exactly 'Admin' and 'Viewer'; the switch reads 'Everyone signed in can view everything'; the API-key scope picker lists the level-3 unit under the level-3 unit word.
 ```
 
 ```text
-Today the report save fails (Report.PortfolioId is mapped to level 2 only, check constraint level = 2), the role reads 'Portfolio Admin' or 'Team Admin', the switch reads 'view all Teams and Portfolios'.
+Today the level-3 report save fails on the check that PortfolioLevelId is 2, ReportOwnerKindOf throws on a level-3 unit, the summary has no AdminUnits, the role picker reads 'Team Admin' or 'Portfolio Admin', the switch reads 'view all Teams and Portfolios', and the scope picker offers only System, Team and Portfolio.
 ```
 
 ##### Promises
@@ -1672,7 +1872,37 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 
 ##### Decisions
 
-None.
+```text
+DL54, report owner: ReportOwner is record ReportOwner(UnitId Unit); the factories Team(int) and UpperUnit(int) go, every caller passes a UnitId. ReportOwnerKind leaves the domain: IReportMetric.AppliesTo, IReportTemplate.MetricKeysFor and ReportMetricCatalog.For take the owner's LevelRole (UnitId.Role, Leaf or upper); TeamReportMetricSeries and UpperUnitReportMetricSeries ask owner.Unit.IsUpper instead of the kind. No code compares a level number (DL13). Touched Team-named types are renamed in the refactor commit (TeamReportMetricSeries to LeafUnitReportMetricSeries) per DL14.
+```
+
+```text
+DL54, storage (expand-only, generated with Lighthouse.Backend/Create-Migration.ps1 for SQLite and Postgres): Reports gains OwnerLevelId (int, not null) and OwnerUnitId (int, not null) with one composite foreign key (OwnerLevelId, OwnerUnitId) to the units table, cascade delete, and no level check, so any level holds a report. The migration fills them from the old columns: OwnerUnitId = COALESCE(TeamId, PortfolioId); OwnerLevelId = TeamLevelId where TeamId is set, else PortfolioLevelId (Team gives the leaf level, Portfolio gives level 2, read from the stored level columns, not a literal). It drops CK_Reports_ExactlyOneOwner and the level-2 check on PortfolioLevelId. TeamId, PortfolioId and their level columns and foreign keys stay as nullable shadow columns that new code no longer writes, for a later contract step. Report's CLR type exposes OwnerLevelId and OwnerUnitId; Report.For writes them from owner.Unit, OwnedBy reads them; ReportRepository filters by the (level, number) pairs.
+```
+
+```text
+DL54, wire: ReportSummary, ReportRead, ReportCreationOwner and ReportOwnerOutcome gain OwnerLevel (int, the level number). Their OwnerKind stays as a positional record parameter marked [property: Obsolete], filled by StoredUnitKind.ReportOwnerKindOf, which now answers by leaf or upper (Team for the leaf unit, Portfolio for every upper unit, as OwnerTypeOf does) and no longer throws on level 3. NewReportsForOwnersRequest.ReportOwnerRequest gains OwnerLevel (int?); with it the owner is (OwnerLevel, OwnerId); without it an old client's OwnerKind Team means the leaf unit and Portfolio means the upper unit with that number, whose level is read from the units (upper units share one number counter). ReportCreationTemplate.MetricKeysByOwnerKind keeps its Team and Portfolio keys, built from LevelRole at the read model, so the CLI, MCP and the wizard keep working. Frontend Report models read ownerLevel; useBulkCreation reads adminUnits.
+```
+
+```text
+Summary list: UserAuthorizationSummary gains AdminUnits, IReadOnlyList<AdminUnit>, where AdminUnit is a new record in Models/Authorization: AdminUnit(int Level, int Number) with From(UnitId). JSON: adminUnits: [{level, number}]. RbacAdministrationService writes only AdminUnits. AdminTeamIds and AdminPortfolioIds stay, marked [Obsolete] with a message naming AdminUnits, as get-only properties derived from AdminUnits (leaf units, and upper units of every level, asked through LevelId.IsUpper), so production needs no pragma and the old lists cannot disagree with the new one. Tests that read the old lists wrap that read in #pragma warning disable CS0618 with a one-line reason (the deprecated list is still served to clients). Frontend: UserAuthorizationSummary gets adminUnits: { level: number; number: number }[]; the old fields stay optional with @deprecated; useRbac answers isUnitAdmin(level, number) from adminUnits.
+```
+
+```text
+OpenAPI deprecation: the committed document Lighthouse.Backend/openapi/v1.json is pinned by OpenApiCommittedDocumentTest (fast, no web host). Swashbuckle marks a property with [Obsolete] as deprecated: true in its schema; the oracle adds one row to OpenApiExactDocumentTest asserting adminTeamIds and adminPortfolioIds of UserAuthorizationSummary, and ownerKind of the report answers, carry deprecated: true, and that adminUnits is listed. Open point for the crafter: if the built document lacks deprecated on those properties, add a schema filter beside ReplacedRoutesAreDeprecatedFilter in API/Swagger that sets Deprecated for [Obsolete] members, then regenerate v1.json with LIGHTHOUSE_WRITE_OPENAPI=1.
+```
+
+```text
+Role words, Teams included: the role picker of ScopedMembershipManager and ScopedGroupMappingManager labels TeamAdmin and PortfolioAdmin both 'Admin' and Viewer 'Viewer' (one label table in RbacModels.ts getRoleLabel; the stored wire values TeamAdmin and PortfolioAdmin stay). The Teams' Access tab is pinned by TeamDetailAccessTab.test.tsx (its expected list ['Team Admin', 'Viewer'] becomes ['Admin', 'Viewer']); the upper unit's by PortfolioDetailAccessTab.test.tsx.
+```
+
+```text
+Pickers under their level: the only unit picker is the API-key scope picker (ScopeRowList in ApiKeysSettings). Its 'Scope type' select lists System, then one option per level, in level order, named by the level's unit word from useLevels (leaf level first); the target select lists that level's units from useUnitsOfLevelQuery. The chosen level maps to the existing wire scopeType by leaf or upper (Team for the leaf level, Portfolio for any upper level) with the unit number; the key scope wire is unchanged, since upper unit numbers are unique. The scopes column names a unit by its own level's word. Group rules have no unit picker: ScopedGroupMappingManager adds a rule for the Access tab's own unit, so the rule carries that unit's level; only its role words change. Pinned by F_FE_1_CreateApiKeyDialogScope.test.tsx (a level-3 unit listed under the level-3 word) and ScopedGroupMappingManager.test.tsx (roles Admin and Viewer).
+```
+
+```text
+Kept behaviors, GREEN today and listed as regression supports, not RED: a role on one unit grants nothing on another unit (EffectiveAccessTest, RoleInScopeTest, law L3); upper units share one number counter, so a number names one upper unit on any level (RowsSayTheLevelOfTheirUnitTest). The oracle may restate them on a level-3 unit only as part of its RED scenario chain, not as separate rows.
+```
 
 ##### Constraints
 
@@ -1830,6 +2060,286 @@ Extend
 Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
 ```
 
+ReportOwner
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Reports\/ReportOwner\.cs\:3
+
+Extend
+
+```text
+The one owner value; it carries a UnitId instead of a kind
+```
+
+UnitKeyDto
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/UnitKeyDto\.cs\:6
+
+Reuse
+
+```text
+Considered for the summary list; not used because Models must not depend on API/DTO, so AdminUnit is its model twin
+```
+
+AdminUnit
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/UserAuthorizationSummary\.cs\:3
+
+CreateNew
+
+```text
+No model type writes a unit as plain level and number on the wire; UnitId serializes its LevelId as a nested object
+```
+
+ScopeRowList
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/ApiKeys\/ScopeRowList\.tsx\:101
+
+Extend
+
+```text
+Today's two-select scope picker; the scope type select lists levels
+```
+
+useUnitsOfLevelQuery
+
+Lighthouse\.Frontend\/src\/hooks\/useUnitLists\.ts\:44
+
+Reuse
+
+```text
+Units of one level for the picker's target list
+```
+
+UnitLevelColumn
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Data\/UnitLevelColumn\.cs\:12
+
+Reuse
+
+```text
+Not used for the new owner pair: it fixes or checks a level; the owner holds any level, guarded by the foreign key alone
+```
+
+ReportOwnerKindOf
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/StoredUnitKind\.cs\:25
+
+Extend
+
+```text
+Answers the deprecated wire kind by leaf or upper
+```
+
+ReportSummary
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Reports\/ReportReadModels\.cs\:47
+
+Extend
+
+```text
+Report answers gain OwnerLevel; OwnerKind deprecated
+```
+
+ReportOwnerOutcome
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Reports\/ReportBulkOutcomes\.cs\:26
+
+Extend
+
+```text
+Bulk outcome gains OwnerLevel; OwnerKind deprecated
+```
+
+ReportOwnerRequest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/Reports\/NewReportsForOwnersRequest\.cs\:11
+
+Extend
+
+```text
+Request gains OwnerLevel; OwnerKind alone still resolves
+```
+
+ReportsController
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/ReportsController\.cs\:30
+
+Extend
+
+```text
+Groups owners by unit instead of by kind
+```
+
+IReportMetric
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/IReportMetric\.cs\:11
+
+Extend
+
+```text
+AppliesTo takes the owner's LevelRole
+```
+
+ReportMetricCatalog
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/Metrics\/ReportMetricCatalog\.cs\:11
+
+Extend
+
+```text
+Filters by LevelRole
+```
+
+WindowedReportMetric
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/Metrics\/WindowedReportMetric\.cs\:19
+
+Extend
+
+```text
+AppliesTo signature follows IReportMetric
+```
+
+IReportTemplate
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/IReportTemplate\.cs\:12
+
+Extend
+
+```text
+MetricKeysFor takes LevelRole
+```
+
+ThenAndNowTemplate
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/ThenAndNowTemplate\.cs\:20
+
+Extend
+
+```text
+MetricKeysFor takes LevelRole
+```
+
+ReportCreationTemplate
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/ReportQueries\.cs\:83
+
+Extend
+
+```text
+Builds the deprecated kind-keyed metric lists from LevelRole
+```
+
+TeamReportMetricSeries
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/TeamReportMetricSeries\.cs\:45
+
+Extend
+
+```text
+Asks owner.Unit.IsUpper; renamed to the leaf unit under DL14
+```
+
+UpperUnitReportMetricSeries
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/UpperUnitReportMetricSeries\.cs\:46
+
+Extend
+
+```text
+Asks owner.Unit.IsUpper
+```
+
+ReportOwnerLookup
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/ReportOwnerLookup\.cs\:7
+
+Extend
+
+```text
+Rows carry the owner's UnitId
+```
+
+LighthouseAppContextModelSnapshot
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/Migrations\/LighthouseAppContextModelSnapshot\.cs\:1
+
+Extend
+
+```text
+Generated by Create-Migration.ps1
+```
+
+LighthouseAppContextModelSnapshot
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Postgres\/Migrations\/LighthouseAppContextModelSnapshot\.cs\:1
+
+Extend
+
+```text
+Generated by Create-Migration.ps1
+```
+
+UserAuthorizationSummary
+
+Lighthouse\.Backend\/openapi\/v1\.json\:20850
+
+Extend
+
+```text
+Committed API description, regenerated
+```
+
+useBulkCreation
+
+Lighthouse\.Frontend\/src\/pages\/Reports\/useBulkCreation\.tsx\:1
+
+Extend
+
+```text
+Reads adminUnits; sends ownerLevel
+```
+
+ownerKind
+
+Lighthouse\.Frontend\/src\/models\/Reports\/Report\.ts\:1
+
+Extend
+
+```text
+Frontend report model gains ownerLevel
+```
+
+ownerKind
+
+Lighthouse\.Frontend\/src\/models\/Reports\/ReportsAcrossOwners\.ts\:1
+
+Extend
+
+```text
+Groups owners by level
+```
+
+UserAuthorizationSummary
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/UserAuthorizationSummary\.cs\:3
+
+CreateNew
+
+```text
+AdminUnit.cs is new: no model type writes a unit as flat level and number; UnitKeyDto lives in API/DTO, which Models must not depend on
+```
+
+AdminUnit
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/AdminUnit\.cs\:1
+
+CreateNew
+
+```text
+No model type writes a unit as flat level and number
+```
+
 ##### Impact
 
 persistence\-mapping
@@ -1982,6 +2492,246 @@ Changed
 Changed by this slice; its existing tests move with it
 ```
 
+persistence\-migration
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/Migrations\/LighthouseAppContextModelSnapshot\.cs\:1
+
+Migrated
+
+```text
+Owner columns added and filled; two checks dropped; old columns kept
+```
+
+persistence\-migration
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Postgres\/Migrations\/LighthouseAppContextModelSnapshot\.cs\:1
+
+Migrated
+
+```text
+Same migration for Postgres
+```
+
+http\-payload
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Reports\/ReportReadModels\.cs\:47
+
+Changed
+
+```text
+OwnerLevel added; OwnerKind deprecated, still filled
+```
+
+http\-payload
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/Reports\/NewReportsForOwnersRequest\.cs\:11
+
+Changed
+
+```text
+OwnerLevel accepted; OwnerKind alone still works
+```
+
+api\-description
+
+Lighthouse\.Backend\/openapi\/v1\.json\:20850
+
+Changed
+
+```text
+Regenerated: adminUnits, ownerLevel; deprecated marks
+```
+
+source
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/ApiKeys\/ScopeRowList\.tsx\:40
+
+Changed
+
+```text
+Scope type options per level
+```
+
+source
+
+Lighthouse\.Frontend\/src\/pages\/Reports\/useBulkCreation\.tsx\:1
+
+Changed
+
+```text
+Reads adminUnits and sends ownerLevel
+```
+
+tests
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/RbacAdministrationServiceTest\.cs\:1
+
+Migrated
+
+```text
+Reads of the old lists get the narrow CS0618 pragma or move to AdminUnits
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Reports\/ReportOwner\.cs\:3
+
+Changed
+
+```text
+Carries a UnitId; kind factories removed, callers pass a UnitId
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Reports\/ReportBulkOutcomes\.cs\:26
+
+Changed
+
+```text
+OwnerLevel added; OwnerKind deprecated
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/StoredUnitKind\.cs\:25
+
+Changed
+
+```text
+ReportOwnerKindOf answers by leaf or upper
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/ReportsController\.cs\:30
+
+Changed
+
+```text
+Owners grouped by unit; request resolves OwnerLevel or the old kind
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/IReportMetric\.cs\:11
+
+Changed
+
+```text
+AppliesTo(LevelRole); every implementation follows
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/Metrics\/ReportMetricCatalog\.cs\:11
+
+Changed
+
+```text
+For(LevelRole)
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/Metrics\/WindowedReportMetric\.cs\:19
+
+Changed
+
+```text
+AppliesTo(LevelRole)
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/IReportTemplate\.cs\:12
+
+Changed
+
+```text
+MetricKeysFor(LevelRole)
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/ThenAndNowTemplate\.cs\:20
+
+Changed
+
+```text
+MetricKeysFor(LevelRole)
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/ReportQueries\.cs\:83
+
+Changed
+
+```text
+Kind-keyed wire lists built from LevelRole
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/TeamReportMetricSeries\.cs\:45
+
+Changed
+
+```text
+Leaf test via owner.Unit; renamed under DL14
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/UpperUnitReportMetricSeries\.cs\:46
+
+Changed
+
+```text
+Upper test via owner.Unit
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/ReportOwnerLookup\.cs\:7
+
+Changed
+
+```text
+Rows carry UnitId
+```
+
+source
+
+Lighthouse\.Frontend\/src\/models\/Reports\/Report\.ts\:1
+
+Changed
+
+```text
+ownerLevel added; ownerKind kept
+```
+
+source
+
+Lighthouse\.Frontend\/src\/models\/Reports\/ReportsAcrossOwners\.ts\:1
+
+Changed
+
+```text
+Owners keyed by level and number
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/AdminUnit\.cs\:1
+
+Changed
+
+```text
+New wire record of the summary list
+```
+
 ##### Agreement
 
 my\-summary payload \(UserAuthorizationSummary\)
@@ -2006,6 +2756,66 @@ Migrated
 
 ```text
 useRbac reads the unit list; the only UI consumer
+```
+
+report answers \(owner\)
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Reports\/ReportReadModels\.cs\:47
+
+Producer
+
+Migrated
+
+```text
+Adds OwnerLevel; OwnerKind stays, deprecated, filled by leaf or upper
+```
+
+report answers \(owner\)
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Reports\/ReportBulkOutcomes\.cs\:26
+
+Producer
+
+Migrated
+
+```text
+Adds OwnerLevel; OwnerKind stays, deprecated, filled by leaf or upper
+```
+
+report answers \(owner\)
+
+Lighthouse\.Frontend\/src\/models\/Reports\/Report\.ts\:1
+
+Consumer
+
+Migrated
+
+```text
+Reads ownerLevel; the CLI and MCP keep reading ownerKind, still filled
+```
+
+new reports request \(owner\)
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/Reports\/NewReportsForOwnersRequest\.cs\:11
+
+Consumer
+
+Migrated
+
+```text
+Accepts OwnerLevel; without it the old OwnerKind still resolves the unit
+```
+
+new reports request \(owner\)
+
+Lighthouse\.Frontend\/src\/pages\/Reports\/useBulkCreation\.tsx\:1
+
+Producer
+
+Migrated
+
+```text
+Sends ownerLevel with the owner number
 ```
 
 ##### Not applicable
@@ -2673,7 +3483,7 @@ Extend
 
 None.
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundServices\/Update\/PortfolioUpdater\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundServices\/Update\/UpperUnitUpdater\.cs
 
 Extend
 
@@ -2816,9 +3626,9 @@ Extend
 The Structure & terms table gets the notice above it
 ```
 
-PortfolioUpdater
+UpperUnitUpdater
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundServices\/Update\/PortfolioUpdater\.cs\:25
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundServices\/Update\/UpperUnitUpdater\.cs\:25
 
 Extend
 
@@ -2890,7 +3700,7 @@ Changed by this slice; its existing tests move with it
 
 source
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundServices\/Update\/PortfolioUpdater\.cs\:25
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundServices\/Update\/UpperUnitUpdater\.cs\:25
 
 Changed
 
