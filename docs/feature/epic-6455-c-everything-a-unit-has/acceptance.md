@@ -335,11 +335,11 @@ None.
 P2
 
 ```text
-Ines is made Admin of the Program Digital (level 3) and the Initiative Checkout (level 2), then reads her access summary.
+With a System Admin already set up, Ines is made Admin of the Program Digital (level 3) and the Initiative Checkout (level 2), then reads her access summary.
 ```
 
 ```text
-The summary lists admin units (3, Digital) and (2, Checkout); the deprecated Portfolio list still holds both numbers and the Team list is empty; she changes Digital and Checkout and has nothing on Atlas, Payments or Growth.
+The summary lists admin units (3, Digital) and (2, Checkout); the deprecated Portfolio list still holds both numbers and the Team list is empty; she changes Digital and Checkout and has nothing on Atlas, Payments or Growth (this reach part is kept behavior, already true today).
 ```
 
 ```text
@@ -367,11 +367,11 @@ None.
 P2
 
 ```text
-Seeded organizations of 2 to 4 levels with 1 to 3 units each, and up to 6 Viewer or Admin roles of one person on single units, starting with Admin on a level-3 unit with level-2 units below.
+With a System Admin already set up, seeded organizations of 2 to 4 levels with 1 to 3 units each, and up to 6 Viewer or Admin roles of one person on single units, starting with Admin on a level-3 unit with level-2 units below.
 ```
 
 ```text
-On every unit the person changes it exactly where she holds Admin, reads it exactly where she holds a role, and has nothing elsewhere; a failing case is shrunk and printed with its seed.
+On every unit the person changes it exactly where she holds Admin, reads it exactly where she holds a role, and has nothing elsewhere; a failing case is shrunk and printed with its seed. Kept behavior: this law holds today and guards the change.
 ```
 
 ```text

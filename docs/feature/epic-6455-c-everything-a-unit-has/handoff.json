@@ -165,8 +165,8 @@
 "test": "Admin_on_a_Program_and_an_Initiative_is_listed_by_level_and_number_and_reaches_no_other_unit",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RolesAndReportsOnAnyLevelTest.cs"
 },
-"expected": "F368",
-"stimulus": "F367",
+"expected": "F406",
+"stimulus": "F405",
 "user_result": "F369"
 },
 {
@@ -183,8 +183,8 @@
 "test": "L3_a_role_on_one_unit_gives_nothing_on_any_other_unit_of_any_level",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RolesAndReportsOnAnyLevelTest.cs"
 },
-"expected": "F372",
-"stimulus": "F371",
+"expected": "F408",
+"stimulus": "F407",
 "user_result": "F373"
 },
 {
@@ -318,7 +318,7 @@
 "C": 1,
 "D": 7,
 "E": 13,
-"F": 404,
+"F": 408,
 "K": 21,
 "L": 6,
 "N": 2,
@@ -2761,13 +2761,9 @@
 "F364": "After the upgrade the Team report names owner (1, its Team) and the Portfolio report names owner (2, its Portfolio).",
 "F365": "Reports made before the upgrade stay with the unit they were made for.",
 "F366": "An upgrade that fills the owner level from a literal 2 instead of the stored level column still passes, since the old release only stored level-2 Portfolios.",
-"F367": "Ines is made Admin of the Program Digital (level 3) and the Initiative Checkout (level 2), then reads her access summary.",
-"F368": "The summary lists admin units (3, Digital) and (2, Checkout); the deprecated Portfolio list still holds both numbers and the Team list is empty; she changes Digital and Checkout and has nothing on Atlas, Payments or Growth.",
 "F369": "An admin of a unit on any level sees that unit's Settings and Access tabs, and nothing on the units below or above.",
 "F37": "Deliveries by rule and from the tracker on every level: on a level-3 unit a Delivery rule and a Release source fill the Delivery with the unit's own matching items through today's screens.",
 "F370": "A role reaching units below through item parent links is not caught, since the scenario links no items.",
-"F371": "Seeded organizations of 2 to 4 levels with 1 to 3 units each, and up to 6 Viewer or Admin roles of one person on single units, starting with Admin on a level-3 unit with level-2 units below.",
-"F372": "On every unit the person changes it exactly where she holds Admin, reads it exactly where she holds a role, and has nothing elsewhere; a failing case is shrunk and printed with its seed.",
 "F373": "A role given on one unit, on any level, works there and nowhere else.",
 "F374": "A role that reaches units below only through item parent links is not generated, since the cases hold no items.",
 "F375": "A System Admin opens a Team's Access tab and opens the role picker of the group form.",
@@ -2804,6 +2800,10 @@
 "F402": "The switch is on and the line reads 'On: everyone signed in can view everything.'",
 "F403": "The on state says the same reach as the switch.",
 "F404": "Other help text on the page keeping the old unit words; only the On line is checked.",
+"F405": "With a System Admin already set up, Ines is made Admin of the Program Digital (level 3) and the Initiative Checkout (level 2), then reads her access summary.",
+"F406": "The summary lists admin units (3, Digital) and (2, Checkout); the deprecated Portfolio list still holds both numbers and the Team list is empty; she changes Digital and Checkout and has nothing on Atlas, Payments or Growth (this reach part is kept behavior, already true today).",
+"F407": "With a System Admin already set up, seeded organizations of 2 to 4 levels with 1 to 3 units each, and up to 6 Viewer or Admin roles of one person on single units, starting with Admin on a level-3 unit with level-2 units below.",
+"F408": "On every unit the person changes it exactly where she holds Admin, reads it exactly where she holds a role, and has nothing elsewhere; a failing case is shrunk and printed with its seed. Kept behavior: this law holds today and guards the change.",
 "F41": "Carriers and owners: UnitId (Models/UnitId.cs) carries (level, number) through every application port C touches; LevelPosition (OrganisationSetup/Contracts) is the only owner of where a level sits; UnitRefreshEligibility (WorkItems/Application/Refresh) owns the free-tier refresh decision; EffectiveAccess (Access/Domain) owns what a role reaches; Delivery (Models) owns its items and owner; the metrics history snapshots own their (owner, level, day) row. Errors stay in today's refusal records (RefusedWithCode, UnitSaveOutcome, LicenseGuard); no new exception type.",
 "F42": "Event: PortfolioFeaturesRefreshed is renamed UnitItemsRefreshed and carries the UnitId, in S1's refactor commit before behavior, because history recording for a level-3 unit needs its level. Its handlers (BlockedCountSnapshotRecordingHandler, DemoBlockedHistoryBackfillHandler, the percentile, process-behavior and within-SLE recorders, DeliveryMetricSnapshotRecordingHandler) move with it. No new event; no new usage-data event (existing events cover a unit's metrics, Delivery and report use; DO5's level events cover levels).",
 "F43": "Formal verification: the free-tier-by-position rule and the role-reach rule are checked by the Quint model docs/feature/epic-6455-c-everything-a-unit-has/models/unit_reach_and_freeze.qnt with the Quint simulator (quint run), because Apalache is not installed, so quint verify cannot run; the simulator is bounded evidence, not proof. Liveness is not applicable: every slice is a synchronous request or a timer-driven refresh whose progress the existing refresh scheduler already owns; C adds no waiting state. Size one level below, blended dates and progress below reuse the shipped UpperItemOutlooks and level-3 page-fixes models (models/upper_items_below.qnt) unchanged.",
