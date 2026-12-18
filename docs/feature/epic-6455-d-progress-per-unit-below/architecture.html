@@ -169,7 +169,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>D2</h4>
 
-<pre><code>One component on every level (DL52, DL13): FeatureProgressIndicator loses its separate branch for upper items and renders Overall plus holder rows from Feature.getProgressHolders and Feature.getOverallProgress. The data shape picks the source (Team work for leaf-unit items, unitsBelow for upper items), never a level number. A holder link goes to unitAddress(holder level, holder id); a Team holder carries no level and defaults to the leaf level constant, which is not a branch. Zero readable holders shows Overall only; one holder whose total equals the overall replaces Overall; otherwise Overall plus one row per readable holder. Details icon placement is unchanged: it sits on the title that carries it today (Overall, or the single holder) and opens the existing dialog of the item children.
+<pre><code>One component, one rule, every level (DL52, DL53, DL13): FeatureProgressIndicator loses its separate branch for upper items and renders from Feature.getProgressHolders and Feature.getOverallProgress. The data shape picks the source (Team work for leaf-unit items, unitsBelow for upper items), never a level number. A holder link goes to unitAddress(holder level, holder id); a Team holder carries no level and defaults to the leaf level constant, which is not a branch. The rule is level 2 as it is today: a single holder replaces Overall only when it has work and its total equals the item total; otherwise Overall plus one row per readable holder (no rows when none is readable). The details icon sits only on Overall, or on the single holder when it replaces Overall, and opens the existing dialog listing all children of the item; rows have a name link and no icon.
 </code></pre>
 
 <h4>D3</h4>
@@ -199,7 +199,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>D8</h4>
 
-<pre><code>Loading and failure looks: reuse what exists. The Progress cells draw from rows of the keyed useFeatureList query, so the list status look (loading, ready, could not load, with retry) already covers them; no new fetch and no new state is added. The details dialog keeps its useFeatureChildItems loading and failure look.
+<pre><code>Loading and failure looks: same as level 2 today (DL53). The Progress cells draw from rows of the keyed useFeatureList query, so the list status look already covers them; no new loading look, fetch or state. The details dialog keeps its useFeatureChildItems loading and failure look.
 </code></pre>
 
 <h4>D9</h4>
@@ -209,7 +209,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>D10</h4>
 
-<pre><code>REQUEST TO OWNER (non-blocking): P1 says the details icon opens the dialog of the children in that unit, but level 2 puts the icon only on Overall or the single holder. The design keeps level-2 behavior (DL52: same component, no level 2 change), so with several holders the dialog lists all children of the item, not only those of one holder. A per-row icon needs a decision on the existing component for every level.
+<pre><code>Closed by DL53: same component and same behavior on every level. With several holders the icon stays on Overall and the dialog lists all children of the item; rows carry a name link and no icon. Consequence: loading behavior is the same as level 2 today, so no new loading look is added for the Progress cell.
 </code></pre>
 
 <h3>Constraints</h3>
@@ -509,6 +509,20 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Passes leafUnits prop name
 </code></pre>
 
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitFeatureList.tsx</p>
+
+<p>Create</p>
+
+<pre><code>Rename of TeamFeatureList (file, component, tests) to a unit-level name, in its own refactor commit
+</code></pre>
+
+<p>Lighthouse.Backend/openapi/v1.json</p>
+
+<p>Extend</p>
+
+<pre><code>Additive unitsBelow in the item schemas; checked by the openapi-contract CI step
+</code></pre>
+
 <p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.unitsBelow.test.tsx</p>
 
 <h4>Verification</h4>
@@ -532,10 +546,10 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>Open the items tab of a level-3 unit whose Initiative has children held by two Portfolios, one the reader may open: render UpperUnitFeatureList with the rows the item list read produces; run the same rows at level 2 and level 10
 </code></pre>
 
-<pre><code>Overall plus one row for the readable Portfolio; its name links to that Portfolio page and the details icon opens the dialog of the item children; the unreadable Portfolio has no row and no name and its children still count in Overall; one holder alone replaces Overall
+<pre><code>Overall plus one row for the readable Portfolio (its total is below the item total); its name links to that Portfolio page, the row has no icon, and the details icon on Overall opens the dialog of all the item children; the unreadable Portfolio has no row and no name and its children still count in Overall; a single holder whose total equals the item total replaces Overall; level 2 and level 10 render the same
 </code></pre>
 
-<pre><code>Keeping the separate upper branch (shows N of M only), or filtering by a level number, or naming the unreadable unit, fails the oracle
+<pre><code>Keeping the separate upper branch (shows N of M only), putting an icon on rows, filtering by a level number, or naming the unreadable unit, fails the oracle
 </code></pre>
 
 <h5>Promises</h5>
@@ -546,7 +560,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <h4>Prefactoring</h4>
 
-<pre><code>Rename the FeatureProgressIndicator prop teams to leafUnits and its callers (UpperUnitFeatureList, TeamFeatureList, deliveryFeatureRow); behaviour unchanged, separate commit before the change that removes the upper branch. Per file: FeatureProgressIndicator.tsx holds one exported component plus ItemsBelowProgress, which the change deletes, so no split; Feature.ts holds one class with its schema and interface, one concept, not-applicable; the three callers hold one component each; all new backend files hold one type each.
+<pre><code>Two separate commits before the change that removes the upper branch. First: rename the FeatureProgressIndicator prop teams to leafUnits and its callers (UpperUnitFeatureList, TeamFeatureList, deliveryFeatureRow). Second: rename TeamFeatureList (file, component, its oneList, rows and plain test files and importers) to LeafUnitFeatureList. Behaviour unchanged. Per file: FeatureProgressIndicator.tsx holds one exported component plus ItemsBelowProgress, which the change deletes, so no split; Feature.ts holds one class with its schema and interface, one concept, not-applicable; the callers hold one component each; all new backend files hold one type each.
 </code></pre>
 
 <pre><code>Level 2 and delivery rows render exactly as before
@@ -556,7 +570,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <h5>Verification</h5>
 
-<pre><code>pnpm --dir Lighthouse.Frontend exec vitest run src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.test.tsx src/pages/Units/Detail/UpperUnitFeatureList.test.tsx
+<pre><code>pnpm --dir Lighthouse.Frontend exec vitest run src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.test.tsx src/pages/Units/Detail/UpperUnitFeatureList.test.tsx src/pages/Teams/Detail/TeamFeatureList.test.tsx
 </code></pre>
 
 <h4>Records</h4>
@@ -715,6 +729,24 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>Caller of the indicator; only the prop name changes
 </code></pre>
 
+<p>LeafUnitFeatureList</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitFeatureList.tsx:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Same component under its unit-level name; no other file owns a leaf unit item list
+</code></pre>
+
+<p>FeatureDto</p>
+
+<p>Lighthouse.Backend/openapi/v1.json:14161</p>
+
+<p>Extend</p>
+
+<pre><code>Published API description that lists the item DTOs; kept in step with them
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>api-json-contract</p>
@@ -850,6 +882,24 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <p>Changed</p>
 
 <pre><code>New wire record
+</code></pre>
+
+<p>frontend-component</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitFeatureList.tsx:1</p>
+
+<p>Migrated</p>
+
+<pre><code>TeamFeatureList renamed with its three test files and its importers TeamFeaturesView, featureListSearch.everyList.test, featureChildItemsDialog.test, levelNumberPlaces.enforcement.test
+</code></pre>
+
+<p>api-description</p>
+
+<p>Lighthouse.Backend/openapi/v1.json:1</p>
+
+<p>Changed</p>
+
+<pre><code>Additive unitsBelow property on the item list row and item schemas; existing clients ignore it; the openapi-contract check sees only an addition
 </code></pre>
 
 <h5>Agreement</h5>
@@ -1058,9 +1108,9 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>None.</p>
 
-<h6>L4</h6>
+<h6>L5</h6>
 
-<pre><code>The component shows Overall only for zero readable holders, the holder alone when its total equals the overall, otherwise Overall plus one linked row per readable holder, the same for a Team holder and a holder on any upper level
+<pre><code>The component follows level 2 rule: a single holder replaces Overall only when it has work and its total equals the item total, else Overall plus one linked row per readable holder (Overall only when none is readable); the icon is on Overall or the single holder only, never on rows, and lists all children; the same for a Team holder and a holder on any upper level
 </code></pre>
 
 <p>Invariant</p>
@@ -1075,19 +1125,22 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <h6>Cases</h6>
 
-<pre><code>zero holders: Overall only
+<pre><code>zero readable holders: Overall only
 </code></pre>
 
-<pre><code>one holder equal to overall: holder replaces Overall
+<pre><code>one holder with total equal to item total: holder replaces Overall
 </code></pre>
 
-<pre><code>two holders: Overall and two rows
+<pre><code>one holder with total below item total: Overall plus its row
+</code></pre>
+
+<pre><code>two holders: Overall plus two rows, icon on Overall only
 </code></pre>
 
 <pre><code>level 2 Team and level 10 unit rows render identically
 </code></pre>
 
-<pre><code>Four closed shapes; examples cover them
+<pre><code>Five closed shapes; examples cover them
 </code></pre>
 
 <h6>Evidence</h6>
@@ -1268,7 +1321,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <h4>Prefactoring</h4>
 
-<pre><code>Split UpperUnitDetail.tsx: move the component UpperUnitOnItsLevel (and PORTFOLIO_VIEWS renamed UPPER_UNIT_VIEWS, PortfolioViewType renamed UpperUnitViewType) into UpperUnitOnItsLevel.tsx; the file holds a unit-page component and a separate route wrapper, which are not variants of one type. Follow-up change: the tab and refresh labels read the unit level words. UpperUnitFeatureList.tsx holds one component and is not-applicable for a split.
+<pre><code>Split UpperUnitDetail.tsx: move the component UpperUnitOnItsLevel (and PORTFOLIO_VIEWS renamed UPPER_UNIT_VIEWS, PortfolioViewType renamed UpperUnitViewType) into UpperUnitOnItsLevel.tsx; the file holds a unit-page component and a separate route wrapper, which are not variants of one type. The pages/Portfolios/Detail folder and the Portfolio-named files this slice does not touch (PortfolioMetricsView, PortfolioDeliveryView and others) stay where they are: the folder is a legacy route home, and UpperUnitOnItsLevel.tsx and UpperUnitDetail.tsx are upper-unit names inside it. Follow-up change: the tab and refresh labels read the unit level words. UpperUnitFeatureList.tsx holds one component and is not-applicable for a split.
 </code></pre>
 
 <pre><code>Router default export, tabs, refresh and all existing behavior unchanged

@@ -17,7 +17,7 @@ Owner chain (OO): ItemsHeldByUnit (new value object in the Forecasting contract)
 #### D2
 
 ```text
-One component on every level (DL52, DL13): FeatureProgressIndicator loses its separate branch for upper items and renders Overall plus holder rows from Feature.getProgressHolders and Feature.getOverallProgress. The data shape picks the source (Team work for leaf-unit items, unitsBelow for upper items), never a level number. A holder link goes to unitAddress(holder level, holder id); a Team holder carries no level and defaults to the leaf level constant, which is not a branch. Zero readable holders shows Overall only; one holder whose total equals the overall replaces Overall; otherwise Overall plus one row per readable holder. Details icon placement is unchanged: it sits on the title that carries it today (Overall, or the single holder) and opens the existing dialog of the item children.
+One component, one rule, every level (DL52, DL53, DL13): FeatureProgressIndicator loses its separate branch for upper items and renders from Feature.getProgressHolders and Feature.getOverallProgress. The data shape picks the source (Team work for leaf-unit items, unitsBelow for upper items), never a level number. A holder link goes to unitAddress(holder level, holder id); a Team holder carries no level and defaults to the leaf level constant, which is not a branch. The rule is level 2 as it is today: a single holder replaces Overall only when it has work and its total equals the item total; otherwise Overall plus one row per readable holder (no rows when none is readable). The details icon sits only on Overall, or on the single holder when it replaces Overall, and opens the existing dialog listing all children of the item; rows have a name link and no icon.
 ```
 
 #### D3
@@ -53,7 +53,7 @@ DEVOPS in one line: no platform risk (no new endpoint, storage, job or configura
 #### D8
 
 ```text
-Loading and failure looks: reuse what exists. The Progress cells draw from rows of the keyed useFeatureList query, so the list status look (loading, ready, could not load, with retry) already covers them; no new fetch and no new state is added. The details dialog keeps its useFeatureChildItems loading and failure look.
+Loading and failure looks: same as level 2 today (DL53). The Progress cells draw from rows of the keyed useFeatureList query, so the list status look already covers them; no new loading look, fetch or state. The details dialog keeps its useFeatureChildItems loading and failure look.
 ```
 
 #### D9
@@ -65,7 +65,7 @@ Two slices, as the product fixed them: S1 (units below in Progress, backend and 
 #### D10
 
 ```text
-REQUEST TO OWNER (non-blocking): P1 says the details icon opens the dialog of the children in that unit, but level 2 puts the icon only on Overall or the single holder. The design keeps level-2 behavior (DL52: same component, no level 2 change), so with several holders the dialog lists all children of the item, not only those of one holder. A per-row icon needs a decision on the existing component for every level.
+Closed by DL53: same component and same behavior on every level. With several holders the icon stays on Overall and the dialog lists all children of the item; rows carry a name link and no icon. Consequence: loading behavior is the same as level 2 today, so no new loading look is added for the Progress cell.
 ```
 
 ### Constraints
@@ -408,6 +408,22 @@ Extend
 Passes leafUnits prop name
 ```
 
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/LeafUnitFeatureList\.tsx
+
+Create
+
+```text
+Rename of TeamFeatureList (file, component, tests) to a unit-level name, in its own refactor commit
+```
+
+Lighthouse\.Backend\/openapi\/v1\.json
+
+Extend
+
+```text
+Additive unitsBelow in the item schemas; checked by the openapi-contract CI step
+```
+
 Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitFeatureList\.unitsBelow\.test\.tsx
 
 #### Verification
@@ -434,11 +450,11 @@ Open the items tab of a level-3 unit whose Initiative has children held by two P
 ```
 
 ```text
-Overall plus one row for the readable Portfolio; its name links to that Portfolio page and the details icon opens the dialog of the item children; the unreadable Portfolio has no row and no name and its children still count in Overall; one holder alone replaces Overall
+Overall plus one row for the readable Portfolio (its total is below the item total); its name links to that Portfolio page, the row has no icon, and the details icon on Overall opens the dialog of all the item children; the unreadable Portfolio has no row and no name and its children still count in Overall; a single holder whose total equals the item total replaces Overall; level 2 and level 10 render the same
 ```
 
 ```text
-Keeping the separate upper branch (shows N of M only), or filtering by a level number, or naming the unreadable unit, fails the oracle
+Keeping the separate upper branch (shows N of M only), putting an icon on rows, filtering by a level number, or naming the unreadable unit, fails the oracle
 ```
 
 ##### Promises
@@ -450,7 +466,7 @@ P3
 #### Prefactoring
 
 ```text
-Rename the FeatureProgressIndicator prop teams to leafUnits and its callers (UpperUnitFeatureList, TeamFeatureList, deliveryFeatureRow); behaviour unchanged, separate commit before the change that removes the upper branch. Per file: FeatureProgressIndicator.tsx holds one exported component plus ItemsBelowProgress, which the change deletes, so no split; Feature.ts holds one class with its schema and interface, one concept, not-applicable; the three callers hold one component each; all new backend files hold one type each.
+Two separate commits before the change that removes the upper branch. First: rename the FeatureProgressIndicator prop teams to leafUnits and its callers (UpperUnitFeatureList, TeamFeatureList, deliveryFeatureRow). Second: rename TeamFeatureList (file, component, its oneList, rows and plain test files and importers) to LeafUnitFeatureList. Behaviour unchanged. Per file: FeatureProgressIndicator.tsx holds one exported component plus ItemsBelowProgress, which the change deletes, so no split; Feature.ts holds one class with its schema and interface, one concept, not-applicable; the callers hold one component each; all new backend files hold one type each.
 ```
 
 ```text
@@ -462,7 +478,7 @@ Lighthouse\.Frontend\/src\/components\/Common\/FeatureListDataGrid\/FeatureProgr
 ##### Verification
 
 ```text
-pnpm --dir Lighthouse.Frontend exec vitest run src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.test.tsx src/pages/Units/Detail/UpperUnitFeatureList.test.tsx
+pnpm --dir Lighthouse.Frontend exec vitest run src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.test.tsx src/pages/Units/Detail/UpperUnitFeatureList.test.tsx src/pages/Teams/Detail/TeamFeatureList.test.tsx
 ```
 
 #### Records
@@ -637,6 +653,26 @@ Extend
 Caller of the indicator; only the prop name changes
 ```
 
+LeafUnitFeatureList
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/LeafUnitFeatureList\.tsx\:1
+
+CreateNew
+
+```text
+Same component under its unit-level name; no other file owns a leaf unit item list
+```
+
+FeatureDto
+
+Lighthouse\.Backend\/openapi\/v1\.json\:14161
+
+Extend
+
+```text
+Published API description that lists the item DTOs; kept in step with them
+```
+
 ##### Impact
 
 api\-json\-contract
@@ -787,6 +823,26 @@ Changed
 
 ```text
 New wire record
+```
+
+frontend\-component
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/LeafUnitFeatureList\.tsx\:1
+
+Migrated
+
+```text
+TeamFeatureList renamed with its three test files and its importers TeamFeaturesView, featureListSearch.everyList.test, featureChildItemsDialog.test, levelNumberPlaces.enforcement.test
+```
+
+api\-description
+
+Lighthouse\.Backend\/openapi\/v1\.json\:1
+
+Changed
+
+```text
+Additive unitsBelow property on the item list row and item schemas; existing clients ignore it; the openapi-contract check sees only an addition
 ```
 
 ##### Agreement
@@ -1023,10 +1079,10 @@ Closed readable-or-not partition over a handful of holders; examples cover it
 
 None.
 
-###### L4
+###### L5
 
 ```text
-The component shows Overall only for zero readable holders, the holder alone when its total equals the overall, otherwise Overall plus one linked row per readable holder, the same for a Team holder and a holder on any upper level
+The component follows level 2 rule: a single holder replaces Overall only when it has work and its total equals the item total, else Overall plus one linked row per readable holder (Overall only when none is readable); the icon is on Overall or the single holder only, never on rows, and lists all children; the same for a Team holder and a holder on any upper level
 ```
 
 Invariant
@@ -1042,15 +1098,19 @@ Finite
 ###### Cases
 
 ```text
-zero holders: Overall only
+zero readable holders: Overall only
 ```
 
 ```text
-one holder equal to overall: holder replaces Overall
+one holder with total equal to item total: holder replaces Overall
 ```
 
 ```text
-two holders: Overall and two rows
+one holder with total below item total: Overall plus its row
+```
+
+```text
+two holders: Overall plus two rows, icon on Overall only
 ```
 
 ```text
@@ -1058,7 +1118,7 @@ level 2 Team and level 10 unit rows render identically
 ```
 
 ```text
-Four closed shapes; examples cover them
+Five closed shapes; examples cover them
 ```
 
 ###### Evidence
@@ -1260,7 +1320,7 @@ P4
 #### Prefactoring
 
 ```text
-Split UpperUnitDetail.tsx: move the component UpperUnitOnItsLevel (and PORTFOLIO_VIEWS renamed UPPER_UNIT_VIEWS, PortfolioViewType renamed UpperUnitViewType) into UpperUnitOnItsLevel.tsx; the file holds a unit-page component and a separate route wrapper, which are not variants of one type. Follow-up change: the tab and refresh labels read the unit level words. UpperUnitFeatureList.tsx holds one component and is not-applicable for a split.
+Split UpperUnitDetail.tsx: move the component UpperUnitOnItsLevel (and PORTFOLIO_VIEWS renamed UPPER_UNIT_VIEWS, PortfolioViewType renamed UpperUnitViewType) into UpperUnitOnItsLevel.tsx; the file holds a unit-page component and a separate route wrapper, which are not variants of one type. The pages/Portfolios/Detail folder and the Portfolio-named files this slice does not touch (PortfolioMetricsView, PortfolioDeliveryView and others) stay where they are: the folder is a legacy route home, and UpperUnitOnItsLevel.tsx and UpperUnitDetail.tsx are upper-unit names inside it. Follow-up change: the tab and refresh labels read the unit level words. UpperUnitFeatureList.tsx holds one component and is not-applicable for a split.
 ```
 
 ```text
