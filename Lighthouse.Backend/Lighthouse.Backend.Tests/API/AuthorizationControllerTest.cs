@@ -231,6 +231,24 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
+        public async Task UpdateGroupMappingRole_WhenCallerCannotManageRbac_ReturnsForbidAndChangesNothing()
+        {
+            rbacAdministrationService
+                .Setup(s => s.CanManageRbacAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(false);
+
+            var subject = CreateSubjectWithUser("auth0|viewer");
+
+            var result = await subject.UpdateGroupMappingRole(7, new RbacGroupMappingRoleUpdateRequest { Role = nameof(UserRole.Viewer), ConcurrencyToken = Guid.NewGuid() }, CancellationToken.None);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result, Is.InstanceOf<ForbidResult>());
+                rbacAdministrationService.Verify(s => s.UpdateGroupMappingRoleAsync(It.IsAny<int>(), It.IsAny<UserRole>(), It.IsAny<Guid?>(), It.IsAny<CancellationToken>()), Times.Never);
+            }
+        }
+
+        [Test]
         public async Task CreateGroupMapping_WhenRequestIsValid_ReturnsNoContent()
         {
             rbacAdministrationService

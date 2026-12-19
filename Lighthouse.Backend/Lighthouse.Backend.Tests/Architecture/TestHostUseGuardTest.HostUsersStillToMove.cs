@@ -139,7 +139,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.API.Integration.QuietWriteBack.Slice01WriteBackCollectionTest",
             "Lighthouse.Backend.Tests.API.Integration.QuietWriteBack.Slice04QuietWriteBackTest",
             "Lighthouse.Backend.Tests.API.Integration.RbacExceptionEndpointsAuthorizationTests",
-            "Lighthouse.Backend.Tests.API.Integration.RbacGroupMappingConcurrencyTokenIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.RecurringBlackoutRulesAuthorizationTests",
             "Lighthouse.Backend.Tests.API.Integration.RecurringBlackoutRulesByDateForecastIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.RecurringBlackoutRulesChartOverlayIntegrationTest",
