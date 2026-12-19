@@ -55,19 +55,19 @@ namespace Lighthouse.Backend.Tests.Modules.Licensing.Adapters.Http
         }
 
         [Test]
-        public async Task A_structure_without_the_counted_level_names_the_unit_by_its_level_key()
+        public async Task A_structure_without_the_counted_level_is_refused_with_a_server_error()
         {
             var services = FreeLicence();
             services.AddSingleton(TeamsCounted(10));
             services.AddSingleton(StructureOf(new StructureRead.Migrated(new OrganisationStructureView(
             [
-                new LevelView(LevelId.Portfolio, 1, "Initiative", "Initiatives", "Feature", "Features"),
+                new LevelView(LevelId.Portfolio, 2, "Initiative", "Initiatives", "Feature", "Features"),
             ]))));
             var context = ContextWith(services);
 
             await new LicenseGuardAttribute { CheckTeamConstraint = true }.OnAuthorizationAsync(context);
 
-            Assert.That((context.Result as ObjectResult)?.Value, Is.EqualTo("Free users can use up to 3 Teams."), "WHAT: the refusal failed when the structure had no Team level. WHY: the level key still names the unit. HOW: fall back to the level key when no level matches.");
+            Assert.That((context.Result as StatusCodeResult)?.StatusCode, Is.EqualTo(StatusCodes.Status500InternalServerError), "WHAT: the guard guessed a level when the structure had no Team level. WHY: with no level there is no place and no count to judge. HOW: answer 500 and log it.");
         }
 
         private static ServiceCollection FreeLicence()

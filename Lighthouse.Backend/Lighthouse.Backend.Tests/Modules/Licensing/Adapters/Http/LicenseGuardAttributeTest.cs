@@ -169,7 +169,7 @@ public class LicenseGuardAttributeTest
     }
 
     [Test]
-    public async Task LicenseGuard_BeforeTheLevelsAreBuilt_NamesTheUnitsByTheLevelKey()
+    public async Task LicenseGuard_BeforeTheLevelsAreBuilt_RefusesWithAServerErrorInsteadOfGuessing()
     {
         licenseServiceMock.Setup(s => s.CanUsePremiumFeatures()).Returns(false);
         unitReaderMock.Setup(r => r.TeamCount()).Returns(4);
@@ -183,7 +183,7 @@ public class LicenseGuardAttributeTest
 
         await new LicenseGuardAttribute { CheckTeamConstraint = true }.OnAuthorizationAsync(context);
 
-        Assert.That(((ObjectResult)context.Result!).Value, Is.EqualTo("Free users can use up to 3 Teams."), "WHAT: before the levels are built the refusal does not name the Teams by the level key. WHY: there is no configured word to read yet, and the refusal must still name what was counted. HOW: fall back to the level key and its plural.");
+        Assert.That((context.Result as StatusCodeResult)?.StatusCode, Is.EqualTo(StatusCodes.Status500InternalServerError), "WHAT: before the levels are built the guard still counted the units. WHY: only the structure says which level a route changes and how many units it holds, and a guess can let a change through. HOW: answer 500 when the structure cannot say.");
     }
 
     [Test]

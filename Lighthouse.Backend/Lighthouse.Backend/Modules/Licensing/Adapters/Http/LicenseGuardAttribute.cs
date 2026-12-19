@@ -5,6 +5,7 @@ using Lighthouse.Backend.Modules.Licensing.Domain;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.Extensions.Logging;
 
 namespace Lighthouse.Backend.Modules.Licensing.Adapters.Http
 {
@@ -82,7 +83,8 @@ namespace Lighthouse.Backend.Modules.Licensing.Adapters.Http
             }
 
             var read = await StructureRead.Of(structure, context.HttpContext.RequestAborted);
-            if (routed is null && UnitIdRouteKey is not null && context.RouteData.Values.TryGetValue(UnitIdRouteKey, out var unitNumber) && int.TryParse(unitNumber?.ToString(), out var upperUnitId))
+            var levelOfTheStoredUnit = false;
+            if (routed is null && RoutedUpperUnitId(context) is { } upperUnitId)
             {
                 // A unit nobody stored is left to the controller to answer as not found.
                 if (units.FindUpperUnit(upperUnitId) is not { } storedUnit)
@@ -91,34 +93,55 @@ namespace Lighthouse.Backend.Modules.Licensing.Adapters.Http
                 }
 
                 routed = LevelId.Of(storedUnit);
+                levelOfTheStoredUnit = true;
             }
 
-            var level = routed ?? (CheckTeamConstraint ? LevelId.Team : read.LevelRightAboveTheLeafUnits ?? LevelId.Portfolio);
-            var position = read.PositionOf(level) ?? (routed is null ? LegacyRoutePosition() : null);
-            if (position is null)
+            var level = routed ?? read.LevelAt(LegacyRoutePosition());
+            var position = level is { } named ? read.PositionOf(named) : null;
+            if (position is null && routed is not null && !levelOfTheStoredUnit)
             {
+                return;
+            }
+
+            if (level is not { } theLevel || position is null || read.UnitCountOf(theLevel) is not { } stored)
+            {
+                TheStructureCannotAnswer(context, level);
                 return;
             }
 
             var role = position.IsLeaf ? LevelRole.Leaf : LevelRole.FeatureLevel;
             var routeLimit = position.IsLeaf ? TeamLimitOverride : UpperUnitLimitOverride;
-            var stored = read.UnitCountOf(level) ?? (position.IsLeaf ? units.TeamCount() : units.PortfolioCount());
 
             // A route that counts before its create holds one less than the level, so the unit being created is counted in.
             var counted = stored + FreeTierLimits.DefaultFor(role) - routeLimit;
-            if (UnitChangeEligibility.For(position, false, counted) is ChangeEligibility.May)
+            if (UnitChangeEligibility.For(position, false, counted) is not ChangeEligibility.May)
             {
-                return;
+                context.Result = Refusal(read, theLevel, position, role);
             }
+        }
 
-            var singular = read.UnitSingularOf(level);
+        private static ObjectResult Refusal(StructureRead read, LevelId level, LevelPosition position, LevelRole role)
+        {
             var plural = read.UnitPluralOf(level);
-            context.Result = new ObjectResult(position.IsLeaf || position.IsRightAboveTheLeaf
-                ? FreeTierLimits.For(role, FreeTierLimits.DefaultFor(role)).Message(singular, plural)
+            return new ObjectResult(position.IsLeaf || position.IsRightAboveTheLeaf
+                ? FreeTierLimits.For(role, FreeTierLimits.DefaultFor(role)).Message(read.UnitSingularOf(level), plural)
                 : $"Free users cannot add or change {plural}.")
             {
                 StatusCode = StatusCodes.Status403Forbidden,
             };
+        }
+
+        private int? RoutedUpperUnitId(AuthorizationFilterContext context)
+            => UnitIdRouteKey is not null && context.RouteData.Values.TryGetValue(UnitIdRouteKey, out var value) && int.TryParse(value?.ToString(), out var number)
+                ? number
+                : null;
+
+        private static void TheStructureCannotAnswer(AuthorizationFilterContext context, LevelId? level)
+        {
+            context.HttpContext.RequestServices.GetService<ILoggerFactory>()?.CreateLogger<LicenseGuardAttribute>().LogError(
+                "The free-tier check could not find the level {Level} or how many units it holds in the organisation structure. Build the levels (migrate the structure) so the check can read them; the request was refused.",
+                level?.ToNumber());
+            context.Result = new StatusCodeResult(500);
         }
     }
 }

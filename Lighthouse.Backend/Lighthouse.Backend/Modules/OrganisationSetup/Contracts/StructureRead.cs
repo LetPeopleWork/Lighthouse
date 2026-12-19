@@ -25,6 +25,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
         /// <summary>The level on the place right above the leaf units, or none while the leaf level is the only one.</summary>
         public abstract LevelId? LevelRightAboveTheLeafUnits { get; }
 
+        /// <summary>The level that sits on this place, or none when the organisation holds no level there.</summary>
+        public abstract LevelId? LevelAt(LevelPosition position);
+
         /// <summary>Where this level sits, or none when the organisation holds no such level.</summary>
         public abstract LevelPosition? PositionOf(LevelId level);
 
@@ -58,6 +61,16 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
 
             public override int? UnitCountOf(LevelId level) => null;
 
+            public override LevelId? LevelAt(LevelPosition position)
+            {
+                if (position.IsLeaf)
+                {
+                    return LevelId.Team;
+                }
+
+                return position.IsRightAboveTheLeaf ? LevelId.Portfolio : null;
+            }
+
             public override string UnitSingularOf(LevelId level) => level == LevelId.Team ? "Team" : "Portfolio";
 
             public override string UnitPluralOf(LevelId level) => level == LevelId.Team ? "Teams" : "Portfolios";
@@ -73,6 +86,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
                     : null;
 
             public override LevelPosition? PositionOf(LevelId level) => Held(level)?.Position;
+
+            public override LevelId? LevelAt(LevelPosition position) => Structure.Levels.FirstOrDefault(held => held.Position == position)?.Level;
 
             public override int? UnitCountOf(LevelId level) => Held(level)?.UnitCount;
 
