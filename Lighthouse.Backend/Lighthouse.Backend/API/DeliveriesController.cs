@@ -158,7 +158,7 @@ namespace Lighthouse.Backend.API
             var upperUnit = units.FindUpperUnit(portfolioId);
             if (upperUnit == null)
             {
-                return NotFound($"Unit with ID {portfolioId} not found");
+                return NotFound(DeliveryUnitWords.UnitNotFound(portfolioId));
             }
 
             var (sourceError, sourcePreview) = await ResolveBoundSource(upperUnit, request);
@@ -577,20 +577,20 @@ namespace Lighthouse.Backend.API
         /// asking the remote about it either throws or comes back looking exactly like an outage.
         /// </summary>
         private async Task<(IActionResult? Error, PortfolioSourcePreview? Preview)> ResolveBoundSource(
-            Portfolio portfolio, UpdateDeliveryRequest request)
+            Portfolio upperUnit, UpdateDeliveryRequest request)
         {
             if (request.SelectionMode != DeliverySelectionMode.SourceBound)
             {
                 return (null, null);
             }
 
-            if (connections.Find(portfolio.WorkTrackingSystemConnectionId) is not { } connection || !deliverySourceResolver.OffersSource(connection, request.SourceKey!))
+            if (connections.Find(upperUnit.WorkTrackingSystemConnectionId) is not { } connection || !deliverySourceResolver.OffersSource(connection, request.SourceKey!))
             {
-                return (NotFound(DeliveryUnitWords.SourceNotOffered(portfolio.Id, request.SourceKey!)), null);
+                return (NotFound(DeliveryUnitWords.SourceNotOffered(upperUnit.Id, request.SourceKey!)), null);
             }
 
             var previews = await deliverySourceResolver.ResolveForUpperUnit(
-                portfolio, connection, request.SourceKey!, [request.SourceReference!], DeliverySourceSweepPurpose.Save);
+                upperUnit, connection, request.SourceKey!, [request.SourceReference!], DeliverySourceSweepPurpose.Save);
 
             if (!previews.TryGetValue(request.SourceReference!, out var preview))
             {
@@ -679,7 +679,7 @@ namespace Lighthouse.Backend.API
             return upperUnit == null ? [] : [.. featureRepository.EveryFeatureOfPortfolio(upperUnit.Id)];
         }
 
-        private async Task<ObjectResult?> VerifyDeliveryRequest(int portfolioId, UpdateDeliveryRequest request)
+        private async Task<ObjectResult?> VerifyDeliveryRequest(int upperUnitId, UpdateDeliveryRequest request)
         {
             if (request.SelectionMode == DeliverySelectionMode.RuleBased)
             {
@@ -696,10 +696,10 @@ namespace Lighthouse.Backend.API
                 return null;
             }
 
-            var existingDeliveries = deliveryRepository.GetByUpperUnit(portfolioId);
+            var existingDeliveries = deliveryRepository.GetByUpperUnit(upperUnitId);
             if (existingDeliveries.Any())
             {
-                return StatusCode(StatusCodes.Status403Forbidden, $"Free users can only have 1 delivery per {await UnitWordOf(portfolioId)}");
+                return StatusCode(StatusCodes.Status403Forbidden, $"Free users can only have 1 delivery per {await UnitWordOf(upperUnitId)}");
             }
 
             return null;
@@ -771,14 +771,14 @@ namespace Lighthouse.Backend.API
         /// either: with no comparison there is no difference to refuse, which is what keeps a browser
         /// rendering the day one off from ever looking like somebody trying to edit the date.
         /// </summary>
-        private static Delivery NewDelivery(UpdateDeliveryRequest request, int portfolioId, PortfolioSourcePreview? sourcePreview)
+        private static Delivery NewDelivery(UpdateDeliveryRequest request, int upperUnitId, PortfolioSourcePreview? sourcePreview)
         {
             if (sourcePreview?.Resolution is DeliverySourceResolution.Resolved resolved)
             {
-                return new Delivery(resolved.Snapshot.Name, resolved.Snapshot.Date, portfolioId);
+                return new Delivery(resolved.Snapshot.Name, resolved.Snapshot.Date, upperUnitId);
             }
 
-            return new Delivery(request.Name, UtcDateOf(request), portfolioId);
+            return new Delivery(request.Name, UtcDateOf(request), upperUnitId);
         }
 
         /// <summary>

@@ -38,13 +38,13 @@ namespace Lighthouse.Backend.API
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public IActionResult GetSchema(int portfolioId)
         {
-            var portfolio = units.PortfolioOnItsConnection(connections, portfolioId);
-            if (portfolio == null)
+            var unitOnItsConnection = units.PortfolioOnItsConnection(connections, portfolioId);
+            if (unitOnItsConnection == null)
             {
                 return NotFound(DeliveryUnitWords.UnitNotFound(portfolioId));
             }
 
-            var schema = deliveryRuleService.GetRuleSchema(portfolio.Connection);
+            var schema = deliveryRuleService.GetRuleSchema(unitOnItsConnection.Connection);
             return Ok(schema);
         }
 
