@@ -85,12 +85,12 @@ describe("the print address of a report at its level and number", () => {
 		["/print/levels/1/units/7/reports/3", "team"],
 		["/print/levels/2/units/7/reports/3", "portfolio"],
 		["/print/levels/3/units/7/reports/3", "portfolio"],
-	])("opens %s as the report of a %s", async (address, kind) => {
+	])("opens %s as the report of a %s", async (address, ownerRole) => {
 		handed.length = 0;
 		renderAt(address);
 
 		await screen.findByText("the print page");
-		expect(handed.at(-1)).toMatchObject({ kind });
+		expect(handed.at(-1)).toMatchObject({ ownerRole });
 	});
 
 	it("opens no print page for a level that does not exist", async () => {

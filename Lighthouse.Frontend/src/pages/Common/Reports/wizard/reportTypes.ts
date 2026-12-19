@@ -122,8 +122,8 @@ export const templatesForOwnersOf = (
 		templateKey: template.templateKey,
 		metrics: [
 			...new Set([
-				...template.metricKeysByOwnerKind.team,
-				...template.metricKeysByOwnerKind.portfolio,
+				...template.metricKeysByRole.leaf,
+				...template.metricKeysByRole.upper,
 			]),
 		].map((key) => ({ key })),
 	})),

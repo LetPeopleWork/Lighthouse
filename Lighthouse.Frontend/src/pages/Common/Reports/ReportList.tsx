@@ -26,9 +26,14 @@ import type { IReportAcrossOwners } from "../../../models/Reports/ReportsAcrossO
 import { useTerminology } from "../../../services/TerminologyContext";
 import { parseLocalDate } from "../../../utils/date/localDate";
 import { isTauriOnMac } from "../../../utils/tauri";
-import { OwnerKindIcon } from "./OwnerKindIcon";
+import { OwnerRoleIcon } from "./OwnerRoleIcon";
 import { PDF_EXPORT_UNAVAILABLE_ON_MAC } from "./pdfExportCopy";
-import { ownerOfReport, ownerTermKeyOf, reportPathOf } from "./reportOwner";
+import {
+	ownerOfReport,
+	ownerTermKeyOf,
+	reportPathOf,
+	roleOfOwner,
+} from "./reportOwner";
 import { CANNOT_BE_REBUILT } from "./thenRebuildCopy";
 import { isShownByThisVersion, reportTypeTitleOf } from "./wizard/reportTypes";
 
@@ -182,7 +187,7 @@ const OwnerLink: React.FC<{ readonly report: IReportAcrossOwners }> = ({
 	const owner = ownerOfReport(report);
 	return (
 		<Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-			<OwnerKindIcon kind={owner.kind} />
+			<OwnerRoleIcon role={roleOfOwner(owner)} />
 			<StyledLink
 				to={`/${owner.kind}s/${owner.id}`}
 				aria-label={`${report.ownerName}, ${getTerm(ownerTermKeyOf(owner))}`}
@@ -227,14 +232,14 @@ const FILTER_LABEL = "Filter: name / owner / type";
 const matchesFilter = (
 	report: IReportListItem,
 	needle: string,
-	ownerKindWord: (owner: IReportOwner) => string,
+	ownerWordOf: (owner: IReportOwner) => string,
 ): boolean => {
 	const owner = ownerOfReport(report);
 	const { ownerName = "" } = report as Partial<IReportAcrossOwners>;
 	return [
 		report.name,
 		ownerName,
-		ownerKindWord(owner),
+		ownerWordOf(owner),
 		reportTypeTitleOf(report.templateKey) ?? "",
 	].some((text) => text.toLowerCase().includes(needle));
 };

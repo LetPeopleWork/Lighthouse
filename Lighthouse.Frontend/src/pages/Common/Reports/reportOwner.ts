@@ -1,6 +1,7 @@
 import type {
 	IReportListItem,
 	IReportOwner,
+	ReportOwnerRole,
 } from "../../../models/Reports/Report";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 
@@ -11,6 +12,9 @@ export const ownerOfReport = (
 	kind: report.ownerKind,
 	id: report.ownerId,
 });
+
+export const roleOfOwner = (owner: IReportOwner): ReportOwnerRole =>
+	owner.kind === "team" ? "leaf" : "upper";
 
 /** Where an owner's own pages live; its Reports tab and its settings sit beneath it. */
 export const ownerPathOf = (owner: IReportOwner): string =>

@@ -28,7 +28,7 @@ export interface PrintPageStandIns {
 }
 
 interface PrintRouteProps {
-	readonly kind: IReportOwner["kind"];
+	readonly ownerRole: IReportOwner["kind"];
 	readonly standIns: PrintPageStandIns;
 }
 
@@ -82,14 +82,14 @@ const usePageEffects = ({
 		};
 	}, [loadFonts, loadPicture]);
 
-const PrintRoute: React.FC<PrintRouteProps> = ({ kind, standIns }) => {
+const PrintRoute: React.FC<PrintRouteProps> = ({ ownerRole, standIns }) => {
 	const { reads, terms } = usePrintPagePorts();
 	const effects = usePageEffects(standIns);
 
 	return (
 		<Suspense fallback={<WhileThePageLoads />}>
 			<ReportPrintPage
-				kind={kind}
+				ownerRole={ownerRole}
 				reads={reads}
 				terms={terms}
 				effects={effects}
@@ -106,10 +106,10 @@ const PrintRouteOfLevel: React.FC<{ readonly standIns: PrintPageStandIns }> = ({
 
 	const levelInAddress = levelOfAddress(level);
 	if (levelInAddress === TEAM_LEVEL) {
-		return <PrintRoute kind="team" standIns={standIns} />;
+		return <PrintRoute ownerRole="team" standIns={standIns} />;
 	}
 	if (levelInAddress !== undefined && isUpperLevel(levelInAddress)) {
-		return <PrintRoute kind="portfolio" standIns={standIns} />;
+		return <PrintRoute ownerRole="portfolio" standIns={standIns} />;
 	}
 	return <Navigate to="/" replace />;
 };
@@ -143,11 +143,11 @@ export const reportPrintRoutes = (
 		/>
 		<Route
 			path="/print/teams/:id/reports/:reportId"
-			element={<PrintRoute kind="team" standIns={standIns} />}
+			element={<PrintRoute ownerRole="team" standIns={standIns} />}
 		/>
 		<Route
 			path="/print/portfolios/:id/reports/:reportId"
-			element={<PrintRoute kind="portfolio" standIns={standIns} />}
+			element={<PrintRoute ownerRole="portfolio" standIns={standIns} />}
 		/>
 		<Route
 			path="/print/reports"

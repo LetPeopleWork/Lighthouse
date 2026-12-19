@@ -254,9 +254,9 @@ export const creationOptionsFor = (
 	templates: [
 		{
 			templateKey: "then-and-now",
-			metricKeysByOwnerKind: {
-				team: ["cycle-time", "throughput", "wip", "work-item-age"],
-				portfolio: ["cycle-time", "throughput", "wip", "work-item-age"],
+			metricKeysByRole: {
+				leaf: ["cycle-time", "throughput", "wip", "work-item-age"],
+				upper: ["cycle-time", "throughput", "wip", "work-item-age"],
 			},
 		},
 	],

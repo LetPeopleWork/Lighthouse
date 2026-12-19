@@ -11,7 +11,7 @@ import ReportPrintContent, {
 } from "./ReportPrintContent";
 
 interface ReportPrintPageProps {
-	readonly kind: IReportOwner["kind"];
+	readonly ownerRole: IReportOwner["kind"];
 	readonly reads: PrintReadPort;
 	readonly terms: PrintTerms;
 	readonly effects: PrintContentEffects;
@@ -23,13 +23,13 @@ interface ReportPrintPageProps {
  * and nothing sends a reader here.
  */
 const ReportPrintPage: React.FC<ReportPrintPageProps> = ({
-	kind,
+	ownerRole,
 	reads,
 	terms,
 	effects,
 }) => {
 	const params = useParams();
-	const owner: IReportOwner = { kind, id: Number(params.id) };
+	const owner: IReportOwner = { kind: ownerRole, id: Number(params.id) };
 	const reportsPath = reportsPathOf(owner);
 
 	return (

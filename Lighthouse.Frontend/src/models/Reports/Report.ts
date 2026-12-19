@@ -2,6 +2,9 @@ import { z } from "zod";
 
 export type ReportOwnerKind = "team" | "portfolio";
 
+/** A leaf unit sits on the Teams level; an upper unit on any level above it. */
+export type ReportOwnerRole = "leaf" | "upper";
+
 /** Whose report it is. A report belongs to exactly one Team or one Portfolio and is deleted with it. */
 export interface IReportOwner {
 	readonly kind: ReportOwnerKind;

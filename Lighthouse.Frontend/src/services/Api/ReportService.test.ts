@@ -277,9 +277,9 @@ describe("ReportService", () => {
 			templates: [
 				{
 					templateKey: "then-and-now",
-					metricKeysByOwnerKind: {
-						team: ["cycle-time", "throughput"],
-						portfolio: ["wip"],
+					metricKeysByRole: {
+						leaf: ["cycle-time", "throughput"],
+						upper: ["wip"],
 					},
 				},
 			],
@@ -313,9 +313,9 @@ describe("ReportService", () => {
 		[
 			"Portfolios",
 			{ Team: ["cycle-time"] },
-			{ team: ["cycle-time"], portfolio: [] },
+			{ leaf: ["cycle-time"], upper: [] },
 		],
-		["Teams", { Portfolio: ["wip"] }, { team: [], portfolio: ["wip"] }],
+		["Teams", { Portfolio: ["wip"] }, { leaf: [], upper: ["wip"] }],
 	])(
 		"offers no metric to %s when the server names none for them",
 		async (_, offered, expected) => {
@@ -323,7 +323,7 @@ describe("ReportService", () => {
 
 			const options = await subject.getCreationOptions();
 
-			expect(options.templates[0].metricKeysByOwnerKind).toEqual(expected);
+			expect(options.templates[0].metricKeysByRole).toEqual(expected);
 		},
 	);
 

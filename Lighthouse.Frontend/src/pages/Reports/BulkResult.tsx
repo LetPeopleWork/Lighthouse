@@ -15,11 +15,12 @@ import type { IReportCreationOutcome } from "../../models/Reports/ReportsAcrossO
 import { TERMINOLOGY_KEYS } from "../../models/TerminologyKeys";
 import { useTerminology } from "../../services/TerminologyContext";
 import { isTauriEnv } from "../../utils/tauri";
-import { OwnerKindIcon } from "../Common/Reports/OwnerKindIcon";
+import { OwnerRoleIcon } from "../Common/Reports/OwnerRoleIcon";
 import {
 	ownerOfReport,
 	ownerTermKeyOf,
 	reportPathOf,
+	roleOfOwner,
 } from "../Common/Reports/reportOwner";
 import { notCreatedLineFor } from "../Common/Reports/wizard/reportRefusalCopy";
 import { ownerKeyOf } from "./OwnerStep";
@@ -130,7 +131,10 @@ const OutcomeLine: React.FC<
 	return (
 		<ListItem disableGutters sx={{ gap: 2 }}>
 			<Stack direction="row" spacing={1} sx={{ flex: 1, alignItems: "center" }}>
-				<OwnerKindIcon kind={ownerOfReport(outcome).kind} title={ownerTerm} />
+				<OwnerRoleIcon
+					role={roleOfOwner(ownerOfReport(outcome))}
+					title={ownerTerm}
+				/>
 				<Typography>{outcome.ownerName ?? ""}</Typography>
 			</Stack>
 			{outcome.status === "created" && outcome.reportId !== undefined ? (

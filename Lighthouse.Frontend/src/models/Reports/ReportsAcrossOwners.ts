@@ -6,6 +6,7 @@ import {
 	ReportListItemSchema,
 	type ReportMetricKey,
 	type ReportOwnerKind,
+	type ReportOwnerRole,
 	type ReportTemplateKey,
 } from "./Report";
 
@@ -37,7 +38,7 @@ export interface IReportCreationOptions {
 	minimumLengthDays: number;
 	templates: {
 		templateKey: ReportTemplateKey;
-		metricKeysByOwnerKind: Record<ReportOwnerKind, ReportMetricKey[]>;
+		metricKeysByRole: Record<ReportOwnerRole, ReportMetricKey[]>;
 	}[];
 	owners: IReportCreationOwner[];
 }
@@ -68,8 +69,8 @@ export interface IReportRemovalOutcome {
 const optionalOnTheWire = <T extends z.ZodType>(schema: T) =>
 	schema.nullish().transform((value) => value ?? undefined);
 
-/** The server keys the metrics by the owner kind's capitalised name; a kind it leaves out offers none. */
-const metricKeysByOwnerKind = z
+/** The server keys the metrics by the owner kind's capitalised name, Team or Portfolio; a kind it leaves out offers none. */
+const metricKeysByRoleOnTheWire = z
 	.record(
 		z.string(),
 		z.array(z.custom<ReportMetricKey>((key) => typeof key === "string")),
@@ -79,8 +80,8 @@ const metricKeysByOwnerKind = z
 			Object.entries(byKind).map(([kind, keys]) => [kind.toLowerCase(), keys]),
 		);
 		return {
-			team: lowerCased.get("team") ?? [],
-			portfolio: lowerCased.get("portfolio") ?? [],
+			leaf: lowerCased.get("team") ?? [],
+			upper: lowerCased.get("portfolio") ?? [],
 		};
 	});
 
@@ -89,10 +90,15 @@ export const ReportCreationOptionsSchema: z.ZodType<IReportCreationOptions> =
 		today: z.string(),
 		minimumLengthDays: z.number(),
 		templates: z.array(
-			z.object({
-				templateKey: z.literal("then-and-now"),
-				metricKeysByOwnerKind,
-			}),
+			z
+				.object({
+					templateKey: z.literal("then-and-now"),
+					metricKeysByOwnerKind: metricKeysByRoleOnTheWire,
+				})
+				.transform(({ templateKey, metricKeysByOwnerKind }) => ({
+					templateKey,
+					metricKeysByRole: metricKeysByOwnerKind,
+				})),
 		),
 		owners: z.array(
 			z.object({
