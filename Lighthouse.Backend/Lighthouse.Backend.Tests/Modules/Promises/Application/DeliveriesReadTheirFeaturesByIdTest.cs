@@ -69,8 +69,8 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
 
         private static readonly TestCaseData[] EveryWayToReadDeliveries =
         [
-            AWayToRead("of a Portfolio", deliveries => deliveries.GetByPortfolioAsync(Payments)),
-            AWayToRead("to record or publish", deliveries => deliveries.GetRecordableByPortfolio(Payments)),
+            AWayToRead("of a Portfolio", deliveries => deliveries.GetByUpperUnit(Payments)),
+            AWayToRead("to record or publish", deliveries => deliveries.GetRecordableByUpperUnit(Payments)),
             AWayToRead("one by its id", deliveries => [deliveries.GetById(SpringLaunch)]),
         ];
 

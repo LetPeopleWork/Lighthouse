@@ -322,7 +322,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             SetupProjects(project);
 
             var expectedDeliveries = new RecordableDeliveries([]);
-            deliveryRepositoryMock.Setup(x => x.GetRecordableByPortfolio(project.Id)).Returns(expectedDeliveries);
+            deliveryRepositoryMock.Setup(x => x.GetRecordableByUpperUnit(project.Id)).Returns(expectedDeliveries);
 
             var subject = CreateSubject();
             subject.TriggerUpdate(project.Id);
@@ -338,7 +338,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             SetupProjects(project);
 
             var theDeliveriesTheRefreshMayWriteTo = new RecordableDeliveries([]);
-            deliveryRepositoryMock.Setup(x => x.GetRecordableByPortfolio(project.Id)).Returns(theDeliveriesTheRefreshMayWriteTo);
+            deliveryRepositoryMock.Setup(x => x.GetRecordableByUpperUnit(project.Id)).Returns(theDeliveriesTheRefreshMayWriteTo);
 
             CreateSubject().TriggerUpdate(project.Id);
 
@@ -364,7 +364,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var project = CreateProject(team);
             SetupProjects(project);
 
-            deliveryRepositoryMock.Setup(x => x.GetRecordableByPortfolio(project.Id)).Returns(new RecordableDeliveries([]));
+            deliveryRepositoryMock.Setup(x => x.GetRecordableByUpperUnit(project.Id)).Returns(new RecordableDeliveries([]));
 
             var whatHappenedInWhatOrder = new List<string>();
             upperUnitRefreshMock
@@ -395,7 +395,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var project = CreateProject(team);
             SetupProjects(project);
 
-            deliveryRepositoryMock.Setup(x => x.GetRecordableByPortfolio(project.Id)).Returns(new RecordableDeliveries([]));
+            deliveryRepositoryMock.Setup(x => x.GetRecordableByUpperUnit(project.Id)).Returns(new RecordableDeliveries([]));
 
             var subject = CreateSubject();
             subject.TriggerUpdate(project.Id);
@@ -410,7 +410,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var project = CreateProject(team);
             SetupProjects(project);
 
-            deliveryRepositoryMock.Setup(x => x.GetRecordableByPortfolio(project.Id)).Returns(new RecordableDeliveries([]));
+            deliveryRepositoryMock.Setup(x => x.GetRecordableByUpperUnit(project.Id)).Returns(new RecordableDeliveries([]));
             deliveryRepositoryMock.Setup(x => x.TrySaveRecomputedDeliveries()).ReturnsAsync(false);
 
             CreateSubject().TriggerUpdate(project.Id);

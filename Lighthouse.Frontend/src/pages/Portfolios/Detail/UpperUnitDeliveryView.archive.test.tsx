@@ -19,7 +19,7 @@ import {
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import { PREMIUM_UPGRADE_TOOLTIP } from "../../../utils/premiumUpgradeTooltip";
-import PortfolioDeliveryView from "./PortfolioDeliveryView";
+import UpperUnitDeliveryView from "./UpperUnitDeliveryView";
 
 vi.mock("../../../services/TerminologyContext", () => ({
 	useTerminology: () => ({
@@ -108,7 +108,7 @@ const renderView = (options?: {
 		<ApiServiceContext.Provider value={context}>
 			<MemoryRouter>
 				<SnackbarErrorHandler>
-					<PortfolioDeliveryView portfolio={buildPortfolio()} canEdit={true} />
+					<UpperUnitDeliveryView portfolio={buildPortfolio()} canEdit={true} />
 				</SnackbarErrorHandler>
 			</MemoryRouter>
 		</ApiServiceContext.Provider>,
@@ -117,7 +117,7 @@ const renderView = (options?: {
 	return { deliveryService, featureService };
 };
 
-describe("PortfolioDeliveryView - retiring a Delivery", () => {
+describe("UpperUnitDeliveryView - retiring a Delivery", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 	});

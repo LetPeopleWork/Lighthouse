@@ -48,7 +48,7 @@ namespace Lighthouse.Backend.Tests.API
             context.Database.EnsureCreated();
 
             deliveryRepository = new Mock<IDeliveryRepository>();
-            deliveryRepository.Setup(x => x.GetPortfolioId(DeliveryId)).Returns(PortfolioId);
+            deliveryRepository.Setup(x => x.GetUpperUnitId(DeliveryId)).Returns(PortfolioId);
 
             rbacAdministrationService = new Mock<IRbacAdministrationService>();
             rbacAdministrationService
@@ -150,7 +150,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task GetNotes_ReturnsOnlyTheNotesOfTheDeliveryAskedFor()
         {
             const int otherDeliveryId = 99;
-            deliveryRepository.Setup(x => x.GetPortfolioId(otherDeliveryId)).Returns(PortfolioId);
+            deliveryRepository.Setup(x => x.GetUpperUnitId(otherDeliveryId)).Returns(PortfolioId);
 
             var subject = CreateSubject();
             await subject.AddNote(DeliveryId, new DeliveryNoteRequest { Text = "belongs here" });
@@ -203,7 +203,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task GetNotes_ForADeliveryThatDoesNotExist_IsNotFound()
         {
-            deliveryRepository.Setup(x => x.GetPortfolioId(It.IsAny<int>())).Returns((int?)null);
+            deliveryRepository.Setup(x => x.GetUpperUnitId(It.IsAny<int>())).Returns((int?)null);
             var subject = CreateSubject();
 
             var response = await subject.GetNotes(DeliveryId);

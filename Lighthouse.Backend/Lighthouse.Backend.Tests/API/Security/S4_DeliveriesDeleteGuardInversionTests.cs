@@ -71,7 +71,7 @@ namespace Lighthouse.Backend.Tests.API.Security
         [Test]
         public async Task S4_DeleteNonExistentDelivery_Returns404AndRemoveNeverCalled()
         {
-            deliveryRepository.Setup(r => r.GetPortfolioId(NonExistentDeliveryId)).Returns((int?)null);
+            deliveryRepository.Setup(r => r.GetUpperUnitId(NonExistentDeliveryId)).Returns((int?)null);
             AlwaysAllowRbac();
 
             var response = await client.DeleteAsync($"/api/latest/deliveries/{NonExistentDeliveryId}");
@@ -84,7 +84,7 @@ namespace Lighthouse.Backend.Tests.API.Security
         [Test]
         public async Task S4_DeleteDeliveryOutsideWriteScope_Returns403AndRemoveNeverCalled()
         {
-            deliveryRepository.Setup(r => r.GetPortfolioId(DeliveryIdOutOfScope)).Returns(DeliveryPortfolioId);
+            deliveryRepository.Setup(r => r.GetUpperUnitId(DeliveryIdOutOfScope)).Returns(DeliveryPortfolioId);
 
             rbacAdministration
                 .Setup(s => s.CanSatisfyRequirementAsync(
@@ -111,7 +111,7 @@ namespace Lighthouse.Backend.Tests.API.Security
         [Test]
         public async Task S4_DeleteDeliveryInWriteScope_Returns204()
         {
-            deliveryRepository.Setup(r => r.GetPortfolioId(DeliveryIdInScope)).Returns(DeliveryPortfolioId);
+            deliveryRepository.Setup(r => r.GetUpperUnitId(DeliveryIdInScope)).Returns(DeliveryPortfolioId);
 
             rbacAdministration
                 .Setup(s => s.CanSatisfyRequirementAsync(

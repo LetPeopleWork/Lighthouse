@@ -54,7 +54,7 @@ namespace Lighthouse.Backend.Tests.API
 
             licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
 
-            deliveryRepositoryMock.Setup(x => x.GetPortfolioId(DeliveryId)).Returns(PortfolioId);
+            deliveryRepositoryMock.Setup(x => x.GetUpperUnitId(DeliveryId)).Returns(PortfolioId);
 
             rbacAdministrationServiceMock
                 .Setup(x => x.CanSatisfyRequirementAsync(
@@ -154,7 +154,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task ArchiveDelivery_ForAnUnknownDelivery_ReturnsNotFound()
         {
-            deliveryRepositoryMock.Setup(x => x.GetPortfolioId(DeliveryId)).Returns((int?)null);
+            deliveryRepositoryMock.Setup(x => x.GetUpperUnitId(DeliveryId)).Returns((int?)null);
 
             var result = await CreateSubject().ArchiveDelivery(DeliveryId, null);
 
@@ -258,7 +258,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task UnarchiveDelivery_ForAnUnknownDelivery_ReturnsNotFound()
         {
-            deliveryRepositoryMock.Setup(x => x.GetPortfolioId(DeliveryId)).Returns((int?)null);
+            deliveryRepositoryMock.Setup(x => x.GetUpperUnitId(DeliveryId)).Returns((int?)null);
 
             var result = await CreateSubject().UnarchiveDelivery(DeliveryId, null);
 
@@ -280,7 +280,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task GetByPortfolio_ArchivedDelivery_IsListedAmongTheArchivedAndNotAmongTheActive()
         {
             var delivery = GivenArchivedDelivery();
-            deliveryRepositoryMock.Setup(x => x.GetByPortfolioAsync(PortfolioId)).Returns([delivery]);
+            deliveryRepositoryMock.Setup(x => x.GetByUpperUnit(PortfolioId)).Returns([delivery]);
             deliveryRepositoryMock.Setup(x => x.GetClosureRecordsByDelivery(It.IsAny<IEnumerable<int>>()))
                 .Returns(new Dictionary<int, DeliveryClosureRecord> { [DeliveryId] = new() { DeliveryId = DeliveryId, ArchivedOn = TestToday.AmbientAsUtcMidnight } });
             deliveryMetricSnapshotRepositoryMock.Setup(x => x.GetSnapshotCountsByDelivery(It.IsAny<IEnumerable<int>>())).Returns(new Dictionary<int, int>());

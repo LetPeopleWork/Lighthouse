@@ -612,11 +612,17 @@ namespace Lighthouse.Backend.Data
                 .HasConversion(dictionaryConverter)
                 .Metadata.SetValueComparer(dictionaryComparer);
 
-            modelBuilder.Entity<Delivery>(delivery => delivery
-                .HasOne<Portfolio>()
-                .WithMany()
-                .HasForeignKey(UnitLevelColumn.ForUpperUnit(delivery, nameof(Delivery.PortfolioId)))
-                .OnDelete(DeleteBehavior.Cascade));
+            modelBuilder.Entity<Delivery>(delivery =>
+            {
+                delivery.Property(d => d.UpperUnitId).HasColumnName("PortfolioId");
+                // Resolved before HasOne: otherwise EF first gives the relationship shadow keys named after
+                // Portfolio, and the stored PortfolioId column would be claimed twice.
+                var upperUnit = UnitLevelColumn.ForUpperUnit(delivery, nameof(Delivery.UpperUnitId), "PortfolioLevelId");
+                delivery.HasOne<Portfolio>()
+                    .WithMany()
+                    .HasForeignKey(upperUnit)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
 
             modelBuilder.Entity<Delivery>().Ignore(d => d.FeatureIds);
 

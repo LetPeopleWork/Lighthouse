@@ -20,7 +20,7 @@ namespace Lighthouse.Backend.Models
         private DateTime? sourceLastSyncedOn;
         private DeliverySourceUnavailableReason? sourceUnavailableReason;
 
-        public Delivery(string name, DateTime date, int portfolioId)
+        public Delivery(string name, DateTime date, int upperUnitId)
         {
             if (string.IsNullOrEmpty(name))
             {
@@ -29,7 +29,7 @@ namespace Lighthouse.Backend.Models
 
             Name = name;
             Date = date;
-            PortfolioId = portfolioId;
+            UpperUnitId = upperUnitId;
         }
 
         public Delivery()
@@ -50,10 +50,10 @@ namespace Lighthouse.Backend.Models
         public DateTime Date { get => date; init => date = value; }
 #pragma warning restore S2292
 
-        // Which Portfolio a Delivery belongs to is settled when it is created. Left assignable, it
+        // Which upper unit a Delivery belongs to is settled when it is created. Left assignable, it
         // would be the one way to move an archived Delivery somewhere else, and moving it would not
         // touch the version either, so nobody editing it at the time would be told.
-        public int PortfolioId { get; init; }
+        public int UpperUnitId { get; init; }
 
         /// <summary>The Features of this Delivery by ascending id, each once.</summary>
         // Handed out read-only so that archiving a Delivery is the end of its Feature set, not merely

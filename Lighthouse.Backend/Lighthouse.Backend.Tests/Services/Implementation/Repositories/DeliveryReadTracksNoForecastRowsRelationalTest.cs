@@ -65,7 +65,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             using var scope = harness.NewScope();
             var deliveries = scope.ServiceProvider.GetRequiredService<DeliveryRepository>();
 
-            var read = deliveries.GetByPortfolioAsync(portfolioId).ToList();
+            var read = deliveries.GetByUpperUnit(portfolioId).ToList();
 
             Assert.That(read.Single().FeatureIds, Has.Count.EqualTo(2), "the Delivery was read without its Features, so this check proves nothing");
             AssertNoForecastRowIsTracked(scope);

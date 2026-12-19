@@ -118,7 +118,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
 
             await subject.HandleAsync(new PortfolioForecastsUpdated(ThePortfolio), CancellationToken.None);
 
-            deliveryRepositoryMock.Verify(repository => repository.GetRecordableByPortfolio(ThePortfolio), Times.Once);
+            deliveryRepositoryMock.Verify(repository => repository.GetRecordableByUpperUnit(ThePortfolio), Times.Once);
         }
 
         /// <summary>
@@ -130,7 +130,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
         {
             GivenAPortfolio();
             deliveryRepositoryMock
-                .Setup(repository => repository.GetRecordableByPortfolio(ThePortfolio))
+                .Setup(repository => repository.GetRecordableByUpperUnit(ThePortfolio))
                 .Returns(new RecordableDeliveries([]));
 
             await subject.HandleAsync(new PortfolioForecastsUpdated(ThePortfolio), CancellationToken.None);
@@ -188,7 +188,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
         private RecordableDeliveries GivenTheRecordableDeliveries()
         {
             var deliveries = new RecordableDeliveries([new Delivery("Launch", DateTime.UtcNow.AddDays(30), ThePortfolio)]);
-            deliveryRepositoryMock.Setup(repository => repository.GetRecordableByPortfolio(ThePortfolio)).Returns(deliveries);
+            deliveryRepositoryMock.Setup(repository => repository.GetRecordableByUpperUnit(ThePortfolio)).Returns(deliveries);
 
             return deliveries;
         }

@@ -146,7 +146,7 @@ namespace Lighthouse.Backend.Tests.API
             };
             delivery.Hold([feature]);
 
-            deliveryRepositoryMock.Setup(x => x.GetByPortfolioAsync(portfolioId))
+            deliveryRepositoryMock.Setup(x => x.GetByUpperUnit(portfolioId))
                 .Returns(Shown([delivery]));
 
             var controller = CreateSubject();
@@ -240,7 +240,7 @@ namespace Lighthouse.Backend.Tests.API
             var featureIds = new List<int>();
 
             licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(false);
-            deliveryRepositoryMock.Setup(x => x.GetByPortfolioAsync(portfolioId))
+            deliveryRepositoryMock.Setup(x => x.GetByUpperUnit(portfolioId))
                 .Returns(new List<Delivery> { GetTestDelivery() });
 
             var controller = CreateSubject();
@@ -274,7 +274,7 @@ namespace Lighthouse.Backend.Tests.API
             var featureIds = new List<int>();
 
             licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(false);
-            deliveryRepositoryMock.Setup(x => x.GetByPortfolioAsync(portfolioId))
+            deliveryRepositoryMock.Setup(x => x.GetByUpperUnit(portfolioId))
                 .Returns(new List<Delivery>());
 
             var controller = CreateSubject();
@@ -301,8 +301,8 @@ namespace Lighthouse.Backend.Tests.API
             const int deliveryId = 1;
             var existingDelivery = GetTestDelivery();
 
-            deliveryRepositoryMock.Setup(x => x.GetPortfolioId(deliveryId))
-                .Returns(existingDelivery.PortfolioId);
+            deliveryRepositoryMock.Setup(x => x.GetUpperUnitId(deliveryId))
+                .Returns(existingDelivery.UpperUnitId);
 
             var controller = CreateSubject();
 
@@ -468,7 +468,7 @@ namespace Lighthouse.Backend.Tests.API
             const int deliveryId = 42;
             const int portfolioId = 7;
 
-            deliveryRepositoryMock.Setup(x => x.GetPortfolioId(deliveryId)).Returns(portfolioId);
+            deliveryRepositoryMock.Setup(x => x.GetUpperUnitId(deliveryId)).Returns(portfolioId);
             rbacAdministrationServiceMock
                 .Setup(x => x.CanSatisfyRequirementAsync(
                     It.IsAny<ClaimsPrincipal>(),
@@ -539,7 +539,7 @@ namespace Lighthouse.Backend.Tests.API
             };
             delivery.Hold([feature]);
 
-            deliveryRepositoryMock.Setup(x => x.GetByPortfolioAsync(portfolioId))
+            deliveryRepositoryMock.Setup(x => x.GetByUpperUnit(portfolioId))
                 .Returns(Shown([delivery]));
 
             var controller = CreateSubject();
@@ -580,7 +580,7 @@ namespace Lighthouse.Backend.Tests.API
             var deliveryWithout = new Delivery("No Snapshots", TestToday.FrozenNow.UtcDateTime.AddDays(30), portfolioId) { Id = 10 };
             var deliveryWith = new Delivery("Four Snapshots", TestToday.FrozenNow.UtcDateTime.AddDays(60), portfolioId) { Id = 20 };
 
-            deliveryRepositoryMock.Setup(x => x.GetByPortfolioAsync(portfolioId))
+            deliveryRepositoryMock.Setup(x => x.GetByUpperUnit(portfolioId))
                 .Returns(Shown([deliveryWithout, deliveryWith]));
             deliveryMetricSnapshotRepositoryMock
                 .Setup(x => x.GetSnapshotCountsByDelivery(It.IsAny<IEnumerable<int>>()))
@@ -611,7 +611,7 @@ namespace Lighthouse.Backend.Tests.API
                 new("Q2 Release", TestToday.FrozenNow.UtcDateTime.AddDays(90), portfolioId)
             };
 
-            deliveryRepositoryMock.Setup(x => x.GetByPortfolioAsync(portfolioId))
+            deliveryRepositoryMock.Setup(x => x.GetByUpperUnit(portfolioId))
                 .Returns(Shown(expectedDeliveries));
 
             var controller = CreateSubject();
@@ -643,7 +643,7 @@ namespace Lighthouse.Backend.Tests.API
                 new("Hotfix Release", TestToday.FrozenNow.UtcDateTime.AddDays(10), portfolioId)
             };
 
-            deliveryRepositoryMock.Setup(x => x.GetByPortfolioAsync(portfolioId))
+            deliveryRepositoryMock.Setup(x => x.GetByUpperUnit(portfolioId))
                 .Returns(Shown(expectedDeliveries));
 
             var controller = CreateSubject();
@@ -670,7 +670,7 @@ namespace Lighthouse.Backend.Tests.API
             // Arrange
             const int deliveryId = 1;
             var existingDelivery = new Delivery("Original Name", TestToday.FrozenNow.UtcDateTime.AddDays(10), 1);
-            var portfolio = new Portfolio { Id = existingDelivery.PortfolioId };
+            var portfolio = new Portfolio { Id = existingDelivery.UpperUnitId };
             var feature1 = new Feature { Id = 1, Name = "Feature 1", UpperUnits = { portfolio } };
             var feature2 = new Feature { Id = 2, Name = "Feature 2", UpperUnits = { portfolio } };
 
@@ -1140,7 +1140,7 @@ namespace Lighthouse.Backend.Tests.API
             deliveryRepositoryMock.Setup(x => x.GetByIdForUpdate(deliveryId)).Returns(existingDelivery);
 
             var featureIds = new List<int> { 1 };
-            var features = GetTestFeatures(featureIds, existingDelivery.PortfolioId);
+            var features = GetTestFeatures(featureIds, existingDelivery.UpperUnitId);
             featureRepositoryMock.Setup(x => x.FeaturesWithIds(It.IsAny<IReadOnlyCollection<int>>())).Returns(features);
 
             var request = new UpdateDeliveryRequest
@@ -1405,7 +1405,7 @@ namespace Lighthouse.Backend.Tests.API
             bool hasPremiumLicense, int deliveriesAlreadyInThePortfolio, int expectedStatusCode, string? expectedMessage)
         {
             licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(hasPremiumLicense);
-            deliveryRepositoryMock.Setup(x => x.GetByPortfolioAsync(1))
+            deliveryRepositoryMock.Setup(x => x.GetByUpperUnit(1))
                 .Returns(Enumerable.Range(0, deliveriesAlreadyInThePortfolio).Select(_ => GetTestDelivery()).ToList());
             GivenTheReleaseResolvesTo(AResolvedRelease(), AFeature(1));
 

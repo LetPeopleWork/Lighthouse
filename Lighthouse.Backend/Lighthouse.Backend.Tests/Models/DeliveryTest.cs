@@ -32,7 +32,7 @@ namespace Lighthouse.Backend.Tests.Models
                 // Assert
                 Assert.That(delivery.Name, Is.EqualTo(name));
                 Assert.That(delivery.Date, Is.EqualTo(date));
-                Assert.That(delivery.PortfolioId, Is.EqualTo(portfolioId));
+                Assert.That(delivery.UpperUnitId, Is.EqualTo(portfolioId));
                 Assert.That(delivery.FeatureIds, Is.Not.Null);
                 
                 Assert.That(delivery.FeatureIds, Has.Count.EqualTo(0));

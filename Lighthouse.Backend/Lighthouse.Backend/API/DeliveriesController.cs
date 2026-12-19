@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.API
         [ProducesResponseType<PortfolioDeliveriesDto>(StatusCodes.Status200OK)]
         public async Task<IActionResult> GetByPortfolio(int portfolioId)
         {
-            var deliveries = deliveryRepository.GetByPortfolioAsync(portfolioId).ToList();
+            var deliveries = deliveryRepository.GetByUpperUnit(portfolioId).ToList();
             var active = deliveries.Where(delivery => delivery.ArchivedOn == null).ToList();
             var archived = deliveries.Where(delivery => delivery.ArchivedOn != null).ToList();
 
@@ -108,7 +108,7 @@ namespace Lighthouse.Backend.API
         private static ArchivedDeliveryIdentity IdentityOf(Delivery delivery, int metricSnapshotCount)
         {
             return new ArchivedDeliveryIdentity(
-                delivery.Id, delivery.Name, delivery.Date, delivery.PortfolioId, delivery.ConcurrencyToken, metricSnapshotCount);
+                delivery.Id, delivery.Name, delivery.Date, delivery.UpperUnitId, delivery.ConcurrencyToken, metricSnapshotCount);
         }
 
         [CheckedInHandler("Looks up the Portfolio of the Delivery and requires read access to it, because the route carries no Portfolio id.")]
@@ -125,7 +125,7 @@ namespace Lighthouse.Backend.API
             if (!await rbacAdministrationService.CanSatisfyRequirementAsync(
                     User,
                     RbacGuardRequirement.PortfolioRead,
-                    delivery.PortfolioId,
+                    delivery.UpperUnitId,
                     HttpContext?.RequestAborted ?? default))
             {
                 return Forbid();
@@ -194,7 +194,7 @@ namespace Lighthouse.Backend.API
             if (!await rbacAdministrationService.CanSatisfyRequirementAsync(
                     User,
                     RbacGuardRequirement.PortfolioWrite,
-                    existingDelivery.PortfolioId,
+                    existingDelivery.UpperUnitId,
                     HttpContext?.RequestAborted ?? default))
             {
                 return Forbid();
@@ -307,10 +307,10 @@ namespace Lighthouse.Backend.API
                 return (null, null);
             }
 
-            var upperUnit = units.FindUpperUnit(existingDelivery.PortfolioId);
+            var upperUnit = units.FindUpperUnit(existingDelivery.UpperUnitId);
             if (upperUnit == null)
             {
-                return (NotFound($"Portfolio with ID {existingDelivery.PortfolioId} not found"), null);
+                return (NotFound($"Portfolio with ID {existingDelivery.UpperUnitId} not found"), null);
             }
 
             return await ResolveBoundSource(upperUnit, request);
@@ -431,7 +431,7 @@ namespace Lighthouse.Backend.API
         /// </summary>
         private async Task<ActionResult?> CheckScopeAsync(int deliveryId, RbacGuardRequirement requirement)
         {
-            var portfolioId = deliveryRepository.GetPortfolioId(deliveryId);
+            var portfolioId = deliveryRepository.GetUpperUnitId(deliveryId);
             if (!portfolioId.HasValue)
             {
                 return NotFound();
@@ -640,7 +640,7 @@ namespace Lighthouse.Backend.API
 
             var selectableIds = featureRepository.FeaturesWithIds(request.FeatureIds)
                 .Where(feature => featuresAlreadyHeld.Contains(feature.Id)
-                    || feature.UpperUnits.Exists(portfolio => portfolio.Id == delivery.PortfolioId))
+                    || feature.UpperUnits.Exists(portfolio => portfolio.Id == delivery.UpperUnitId))
                 .Select(feature => feature.Id)
                 .ToList();
 
@@ -664,7 +664,7 @@ namespace Lighthouse.Backend.API
             var ruleSet = rules.ToWorkItemRuleSet();
             delivery.SelectFeaturesByRule(rules);
 
-            var portfolioFeatures = GetFeaturesForPortfolio(delivery.PortfolioId);
+            var portfolioFeatures = GetFeaturesForPortfolio(delivery.UpperUnitId);
             var matchingFeatures = deliveryRuleService.GetMatchingFeaturesForRuleset(ruleSet, portfolioFeatures);
             delivery.ReplaceFeatures(matchingFeatures.Select(feature => feature.Id));
             return null;
@@ -694,7 +694,7 @@ namespace Lighthouse.Backend.API
                 return null;
             }
 
-            var existingDeliveries = deliveryRepository.GetByPortfolioAsync(portfolioId);
+            var existingDeliveries = deliveryRepository.GetByUpperUnit(portfolioId);
             if (existingDeliveries.Any())
             {
                 return StatusCode(StatusCodes.Status403Forbidden, "Free users can only have 1 delivery per portfolio");

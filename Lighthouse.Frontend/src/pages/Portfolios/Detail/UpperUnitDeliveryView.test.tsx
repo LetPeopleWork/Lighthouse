@@ -11,7 +11,7 @@ import {
 	createMockFeatureService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
-import PortfolioDeliveryView from "./PortfolioDeliveryView";
+import UpperUnitDeliveryView from "./UpperUnitDeliveryView";
 
 vi.mock("../../../services/TerminologyContext", () => ({
 	useTerminology: () => ({
@@ -71,14 +71,14 @@ const renderView = (canEdit: boolean | undefined, deliveries: Delivery[]) => {
 		<ApiServiceContext.Provider value={context}>
 			<MemoryRouter>
 				<SnackbarErrorHandler>
-					<PortfolioDeliveryView {...props} />
+					<UpperUnitDeliveryView {...props} />
 				</SnackbarErrorHandler>
 			</MemoryRouter>
 		</ApiServiceContext.Provider>,
 	);
 };
 
-describe("PortfolioDeliveryView - RBAC action gating", () => {
+describe("UpperUnitDeliveryView - RBAC action gating", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 	});

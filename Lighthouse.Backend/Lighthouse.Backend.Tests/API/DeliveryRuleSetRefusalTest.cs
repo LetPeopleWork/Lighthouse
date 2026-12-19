@@ -328,7 +328,7 @@ namespace Lighthouse.Backend.Tests.API
                 RuleDefinitionJson = "{\"Version\":1,\"Conditions\":[]}",
                 RuleSchemaVersion = 1,
             };
-            deliveryRepository.Setup(x => x.GetByPortfolioAsync(PortfolioId)).Returns([stored]);
+            deliveryRepository.Setup(x => x.GetByUpperUnit(PortfolioId)).Returns([stored]);
 
             var answer = await CreateSubject().GetByPortfolio(PortfolioId);
 

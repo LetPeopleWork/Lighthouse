@@ -334,7 +334,7 @@ namespace Lighthouse.Backend.Tests.StoredData
         {
             private readonly IDeliveryRepository deliveries = Deliveries(scope);
 
-            private readonly RecordableDeliveries read = Deliveries(scope).GetRecordableByPortfolio(Payments);
+            private readonly RecordableDeliveries read = Deliveries(scope).GetRecordableByUpperUnit(Payments);
 
             private readonly Portfolio portfolio = scope.ServiceProvider.GetRequiredService<IUnitReader>().FindUpperUnit(Payments)!;
 

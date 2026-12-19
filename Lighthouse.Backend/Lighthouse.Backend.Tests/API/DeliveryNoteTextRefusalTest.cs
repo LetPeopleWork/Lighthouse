@@ -56,7 +56,7 @@ namespace Lighthouse.Backend.Tests.API
             context.Database.EnsureCreated();
 
             deliveryRepository = new Mock<IDeliveryRepository>();
-            deliveryRepository.Setup(x => x.GetPortfolioId(DeliveryId)).Returns(PortfolioId);
+            deliveryRepository.Setup(x => x.GetUpperUnitId(DeliveryId)).Returns(PortfolioId);
 
             rbacAdministrationService = new Mock<IRbacAdministrationService>();
             rbacAdministrationService

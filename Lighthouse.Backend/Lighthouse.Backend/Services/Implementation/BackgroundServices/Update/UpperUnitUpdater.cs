@@ -130,7 +130,7 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
 
                     var deliverySourceSyncService = serviceProvider.GetRequiredService<IDeliverySourceSyncService>();
 
-                    var deliveries = deliveryRepository.GetRecordableByPortfolio(project.Id);
+                    var deliveries = deliveryRepository.GetRecordableByUpperUnit(project.Id);
                     deliveryRuleService.RecomputeRuleBasedDeliveries(project, connection, deliveries);
 
                     // Both passes decide what a Delivery holds, and both run before the one save, so a

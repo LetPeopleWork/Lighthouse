@@ -14,15 +14,15 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
 
         Task Save();
 
-        IEnumerable<Delivery> GetByPortfolioAsync(int portfolioId);
+        IEnumerable<Delivery> GetByUpperUnit(int upperUnitId);
 
-        RecordableDeliveries GetRecordableByPortfolio(int portfolioId);
+        RecordableDeliveries GetRecordableByUpperUnit(int upperUnitId);
 
         Task<bool> TrySaveRecomputedDeliveries();
 
         Delivery? GetByIdForUpdate(int id);
 
-        int? GetPortfolioId(int deliveryId);
+        int? GetUpperUnitId(int deliveryId);
 
         bool IsArchived(int deliveryId);
 

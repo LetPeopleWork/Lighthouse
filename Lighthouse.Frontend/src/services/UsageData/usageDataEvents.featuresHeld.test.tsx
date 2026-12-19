@@ -38,7 +38,7 @@ vi.mock("../../pages/Portfolios/Detail/UpperUnitForecastView", () => ({
 vi.mock("../../pages/Portfolios/Detail/PortfolioMetricsView", () => ({
 	default: () => null,
 }));
-vi.mock("../../pages/Portfolios/Detail/PortfolioDeliveryView", () => ({
+vi.mock("../../pages/Portfolios/Detail/UpperUnitDeliveryView", () => ({
 	default: () => null,
 }));
 vi.mock("../../pages/Teams/Detail/LeafUnitFeaturesView", () => ({

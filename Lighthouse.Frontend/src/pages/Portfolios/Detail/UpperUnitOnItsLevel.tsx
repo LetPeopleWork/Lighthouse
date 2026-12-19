@@ -48,8 +48,8 @@ import { fireAndForget } from "../../../utils/fireAndForget";
 import { reportFailedNavigation } from "../../../utils/navigation";
 import ReportsTab from "../../Common/Reports/ReportsTab";
 import ReportView from "../../Common/Reports/ReportView";
-import PortfolioDeliveryView from "./PortfolioDeliveryView";
 import PortfolioMetricsView from "./PortfolioMetricsView";
+import UpperUnitDeliveryView from "./UpperUnitDeliveryView";
 import UpperUnitForecastView from "./UpperUnitForecastView";
 import UpperUnitUnavailable from "./UpperUnitUnavailable";
 
@@ -476,7 +476,7 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 								)}
 
 								{activeView === "deliveries" && portfolio && (
-									<PortfolioDeliveryView
+									<UpperUnitDeliveryView
 										portfolio={portfolio}
 										canEdit={canEditDeliveries}
 									/>

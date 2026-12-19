@@ -61,7 +61,7 @@ namespace Lighthouse.Backend.Tests.Repository
 
             using var afterwards = harness.NewScope();
 
-            Assert.That(Deliveries(afterwards).GetByPortfolioAsync(Payments).Select(delivery => delivery.Id), Is.EqualTo(new[] { kept }));
+            Assert.That(Deliveries(afterwards).GetByUpperUnit(Payments).Select(delivery => delivery.Id), Is.EqualTo(new[] { kept }));
         }
 
         [Test]
@@ -79,8 +79,8 @@ namespace Lighthouse.Backend.Tests.Repository
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(Deliveries(afterwards).GetRecordableByPortfolio(Payments), Is.Empty);
-                Assert.That(Deliveries(afterwards).GetByPortfolioAsync(Payments).Select(delivery => delivery.Id), Is.EqualTo(new[] { archived }),
+                Assert.That(Deliveries(afterwards).GetRecordableByUpperUnit(Payments), Is.Empty);
+                Assert.That(Deliveries(afterwards).GetByUpperUnit(Payments).Select(delivery => delivery.Id), Is.EqualTo(new[] { archived }),
                     "The Portfolio screen still has to be able to list an archived Delivery, so the plain read must keep returning it.");
             }
         }

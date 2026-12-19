@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application.Policies
 
             try
             {
-                var deliveries = deliveryRepository.GetRecordableByPortfolio(domainEvent.PortfolioId);
+                var deliveries = deliveryRepository.GetRecordableByUpperUnit(domainEvent.PortfolioId);
                 var contentsOfEach = await contentsReader.ContentsOf(deliveries);
 
                 // Bug #5567: the recorded day, the forecast window start and the snapshot key are

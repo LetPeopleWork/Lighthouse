@@ -506,7 +506,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
 
         private static Delivery DeliveryOfAFeatureOfUnit(int unitId)
         {
-            var delivery = new Delivery($"Release {unitId}", DateTime.UtcNow.AddDays(10), portfolioId: 1);
+            var delivery = new Delivery($"Release {unitId}", DateTime.UtcNow.AddDays(10), upperUnitId: 1);
             delivery.Hold([new Feature([(new Team { Id = unitId, Name = $"Team {unitId}" }, 1, 2)]) { Id = unitId, Name = $"Feature {unitId}", Order = "1" }]);
             return delivery;
         }
@@ -531,7 +531,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
             var deliveries = daysFromToday
                 .Select((offset, index) =>
                 {
-                    var delivery = new Delivery($"Release {index}", DateTime.UtcNow.AddDays(1), portfolioId: 1);
+                    var delivery = new Delivery($"Release {index}", DateTime.UtcNow.AddDays(1), upperUnitId: 1);
                     delivery.Reschedule(clock.TodayAsUtcMidnight.AddDays(offset));
                     return delivery;
                 })
@@ -549,7 +549,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
 
             var deliveryRepository = new Mock<IDeliveryRepository>();
             deliveryRepository
-                .Setup(repository => repository.GetRecordableByPortfolio(It.IsAny<int>()))
+                .Setup(repository => repository.GetRecordableByUpperUnit(It.IsAny<int>()))
                 .Returns(new RecordableDeliveries(deliveries));
 
             var snapshotRepository = new Mock<IDeliveryMetricSnapshotRepository>();

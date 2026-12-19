@@ -33,7 +33,7 @@ vi.mock("../../Portfolios/Detail/UpperUnitForecastView", () => ({
 		</ul>
 	),
 }));
-vi.mock("../../Portfolios/Detail/PortfolioDeliveryView", () => ({
+vi.mock("../../Portfolios/Detail/UpperUnitDeliveryView", () => ({
 	default: () => <div>deliveries tab</div>,
 }));
 vi.mock("../../Portfolios/Detail/PortfolioMetricsView", () => ({

@@ -410,7 +410,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
             return await context.Deliveries
                 .Where(delivery => delivery.Id == deliveryId)
-                .Select(delivery => delivery.PortfolioId)
+                .Select(delivery => delivery.UpperUnitId)
                 .SingleAsync();
         }
 

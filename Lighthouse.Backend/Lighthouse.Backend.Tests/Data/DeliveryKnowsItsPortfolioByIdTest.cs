@@ -118,7 +118,7 @@ namespace Lighthouse.Backend.Tests.StoredData
         private List<(string, int)> DeliveriesReadFor(int portfolioId)
         {
             using var scope = harness.NewScope();
-            return [.. Deliveries(scope).GetByPortfolioAsync(portfolioId).Select(NameAndPortfolio)];
+            return [.. Deliveries(scope).GetByUpperUnit(portfolioId).Select(NameAndPortfolio)];
         }
 
         private (string, int)? DeliveryReadById(int deliveryId)
@@ -133,7 +133,7 @@ namespace Lighthouse.Backend.Tests.StoredData
             return Database(scope).Deliveries.Where(stored => stored.Name == delivery.Name).Select(stored => stored.Id).Single();
         }
 
-        private static (string, int) NameAndPortfolio(Delivery delivery) => (delivery.Name, delivery.PortfolioId);
+        private static (string, int) NameAndPortfolio(Delivery delivery) => (delivery.Name, delivery.UpperUnitId);
 
         private static LighthouseAppContext Database(IServiceScope scope) => scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
 

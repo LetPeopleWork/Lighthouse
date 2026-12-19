@@ -76,7 +76,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
             var deliveries = scope.ServiceProvider.GetRequiredService<IDeliveryRepository>();
 
             materialised.StartListening();
-            var shown = deliveries.GetByPortfolioAsync(portfolioId).ToList();
+            var shown = deliveries.GetByUpperUnit(portfolioId).ToList();
             await ReadTheContentsOf(scope, shown);
             materialised.StopListening();
 

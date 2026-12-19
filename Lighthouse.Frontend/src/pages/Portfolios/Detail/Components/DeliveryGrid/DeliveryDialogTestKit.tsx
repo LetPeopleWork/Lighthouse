@@ -36,7 +36,7 @@ import {
 	createMockFeatureService,
 } from "../../../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../../../tests/renderWithQueryClient";
-import PortfolioDeliveryView from "../../PortfolioDeliveryView";
+import UpperUnitDeliveryView from "../../UpperUnitDeliveryView";
 import { DeliveryCreateModal } from "./DeliveryCreateModal";
 import {
 	datedInProject,
@@ -310,7 +310,7 @@ export const visitTheDeliveriesPage = ({
 		<ApiServiceContext.Provider value={context}>
 			<MemoryRouter>
 				<SnackbarErrorHandler>
-					<PortfolioDeliveryView portfolio={portfolio} canEdit={editing} />
+					<UpperUnitDeliveryView portfolio={portfolio} canEdit={editing} />
 				</SnackbarErrorHandler>
 			</MemoryRouter>
 		</ApiServiceContext.Provider>

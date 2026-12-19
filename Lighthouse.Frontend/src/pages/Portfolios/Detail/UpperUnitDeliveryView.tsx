@@ -10,12 +10,12 @@ import {
 } from "./Components/DeliveryGrid";
 import DeliverySection from "./Components/DeliveryGrid/DeliverySection";
 
-interface PortfolioDeliveryViewProps {
+interface UpperUnitDeliveryViewProps {
 	portfolio: Portfolio;
 	canEdit?: boolean;
 }
 
-const PortfolioDeliveryView: React.FC<PortfolioDeliveryViewProps> = ({
+const UpperUnitDeliveryView: React.FC<UpperUnitDeliveryViewProps> = ({
 	portfolio,
 	canEdit = true,
 }) => {
@@ -112,4 +112,4 @@ const PortfolioDeliveryView: React.FC<PortfolioDeliveryViewProps> = ({
 	);
 };
 
-export default PortfolioDeliveryView;
+export default UpperUnitDeliveryView;

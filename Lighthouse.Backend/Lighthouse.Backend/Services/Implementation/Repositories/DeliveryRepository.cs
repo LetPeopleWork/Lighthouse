@@ -23,23 +23,23 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
                     .ToList();
         }
 
-        public IEnumerable<Delivery> GetByPortfolioAsync(int portfolioId)
+        public IEnumerable<Delivery> GetByUpperUnit(int upperUnitId)
         {
             return DeliveriesWithTheirFeatureLinks()
-                    .Where(x => x.PortfolioId == portfolioId)
+                    .Where(x => x.UpperUnitId == upperUnitId)
                     .ToList();
         }
 
         /// <summary>
         /// The one place a retired Delivery is filtered out for the background writers. There is
-        /// deliberately no global query filter doing this instead: the Portfolio screen has to keep
+        /// deliberately no global query filter doing this instead: the upper unit's screen has to keep
         /// listing retired Deliveries in a section of their own, and a filter that hid them
         /// everywhere would empty that section without anyone asking it to.
         /// </summary>
-        public RecordableDeliveries GetRecordableByPortfolio(int portfolioId)
+        public RecordableDeliveries GetRecordableByUpperUnit(int upperUnitId)
         {
             return new RecordableDeliveries(
-                [.. DeliveriesWithTheirFeatureLinks().Where(x => x.PortfolioId == portfolioId && x.ArchivedOn == null)]);
+                [.. DeliveriesWithTheirFeatureLinks().Where(x => x.UpperUnitId == upperUnitId && x.ArchivedOn == null)]);
         }
 
         /// <summary>
@@ -99,11 +99,11 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
 
         public Delivery? GetByIdForUpdate(int id) => GetById(id);
 
-        public int? GetPortfolioId(int deliveryId)
+        public int? GetUpperUnitId(int deliveryId)
         {
             return Context.Deliveries
                 .Where(d => d.Id == deliveryId)
-                .Select(d => (int?)d.PortfolioId)
+                .Select(d => (int?)d.UpperUnitId)
                 .FirstOrDefault();
         }
 
@@ -149,7 +149,7 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
         public Task<int> RemoveItemFromActiveDeliveriesOf(int itemId, int upperUnitId, CancellationToken cancellationToken)
             => Context.Set<DeliveryFeature>()
                 .Where(link => link.FeatureId == itemId
-                    && Context.Deliveries.Any(delivery => delivery.Id == link.DeliveryId && delivery.PortfolioId == upperUnitId && delivery.ArchivedOn == null))
+                    && Context.Deliveries.Any(delivery => delivery.Id == link.DeliveryId && delivery.UpperUnitId == upperUnitId && delivery.ArchivedOn == null))
                 .ExecuteDeleteAsync(cancellationToken);
     }
 }

@@ -78,7 +78,7 @@ namespace Lighthouse.Backend.API.DTO
                 Id = delivery.Id,
                 Name = delivery.Name,
                 Date = delivery.Date,
-                PortfolioId = delivery.PortfolioId,
+                PortfolioId = delivery.UpperUnitId,
                 LikelihoodPercentage = metrics.LikelihoodPercentage,
                 CompletionDates = completionDates,
                 Progress = progress,

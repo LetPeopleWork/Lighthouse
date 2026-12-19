@@ -174,7 +174,7 @@ namespace Lighthouse.Backend.API
 
         private async Task<ActionResult?> CheckScopeAsync(int deliveryId, RbacGuardRequirement requirement)
         {
-            var portfolioId = deliveryRepository.GetPortfolioId(deliveryId);
+            var portfolioId = deliveryRepository.GetUpperUnitId(deliveryId);
             if (!portfolioId.HasValue)
             {
                 return NotFound();

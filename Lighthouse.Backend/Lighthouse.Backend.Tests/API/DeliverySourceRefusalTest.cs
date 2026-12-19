@@ -267,7 +267,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task ASourceBoundDeliveryStoredWithAnEmptyKey_StillLoadsAndIsListedWithItsEmptyKey()
         {
             var stored = AStoredDelivery(DeliverySelectionMode.SourceBound, string.Empty, AutumnRelease);
-            deliveryRepository.Setup(x => x.GetByPortfolioAsync(PortfolioId)).Returns([stored]);
+            deliveryRepository.Setup(x => x.GetByUpperUnit(PortfolioId)).Returns([stored]);
 
             var answer = await CreateSubject().GetByPortfolio(PortfolioId);
 

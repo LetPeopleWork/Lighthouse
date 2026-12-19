@@ -89,7 +89,7 @@ vi.mock("../../../components/Common/Team/ModifyTeamSettings", () => ({
 vi.mock("../../Portfolios/Detail/UpperUnitForecastView", () => ({
 	default: () => <div>upper unit features tab</div>,
 }));
-vi.mock("../../Portfolios/Detail/PortfolioDeliveryView", () => ({
+vi.mock("../../Portfolios/Detail/UpperUnitDeliveryView", () => ({
 	default: () => <div>upper unit deliveries tab</div>,
 }));
 vi.mock("../../Portfolios/Detail/PortfolioMetricsView", () => ({
