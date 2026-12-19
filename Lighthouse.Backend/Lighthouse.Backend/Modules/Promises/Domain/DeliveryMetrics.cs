@@ -4,10 +4,44 @@ using Lighthouse.Backend.Modules.Forecasting.Contracts;
 
 namespace Lighthouse.Backend.Modules.Promises.Domain
 {
-    /// <summary>The numbers of a Delivery, worked out from its Features, their work and their forecasts.</summary>
-    internal sealed class DeliveryMetrics(Delivery delivery, List<Feature> features, IReadOnlyDictionary<int, ItemForecast> forecasts, IReadOnlyDictionary<int, CompletionOutlook> outlooksOfUpperItems)
+    /// <summary>
+    /// The numbers of a Delivery, worked out from its items, their forecasts and, for an item above the Teams, the outlook of
+    /// its child items one level below.
+    /// </summary>
+    internal sealed class DeliveryMetrics(Delivery delivery, List<Feature> features, IReadOnlyDictionary<int, ItemForecast> forecasts, IReadOnlyDictionary<int, UpperItemOutlook> upperItemOutlooks)
     {
+        private readonly Dictionary<int, CompletionOutlook> outlooksOfUpperItems = upperItemOutlooks.ToDictionary(upper => upper.Key, upper => upper.Value.Outlook);
+
         public CompletionOutlook Outlook => ItemOutlook.OfAll(features, forecasts, outlooksOfUpperItems);
+
+        /// <summary>The work the Delivery holds and how much of it is still open, each item counted by its child items.</summary>
+        public (int Total, int Remaining) Work()
+        {
+            var children = features.Select(ChildItemsOf).ToList();
+
+            return (children.Sum(child => child.Total), children.Sum(child => child.Total - child.Done));
+        }
+
+        /// <summary>
+        /// The chance one item is done by the Delivery date. An item above the Teams has no work of its own, so its chance
+        /// follows the blend of its child items, the same blend its dates are read from.
+        /// </summary>
+        public double? ItemLikelihood(Feature feature, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
+        {
+            if (!upperItemOutlooks.TryGetValue(feature.Id, out var upper))
+            {
+                return ItemOutlook.LikelihoodOn(feature, ItemForecast.Of(forecasts, feature.Id), delivery.Date, today, blackoutPeriods);
+            }
+
+            if (upper.Outlook is CompletionOutlook.NothingLeftOutlook)
+            {
+                return 100;
+            }
+
+            var dates = OutlookDates.Build(upper.Outlook, forecasts);
+
+            return dates == null ? null : LikelihoodOf(dates, today, blackoutPeriods);
+        }
 
         /// <summary>Why the Delivery has no date: each Team and each item that stops it, named once.</summary>
         public IReadOnlyList<NoForecastReason> ReasonsWithoutForecast()
@@ -88,24 +122,39 @@ namespace Lighthouse.Backend.Modules.Promises.Domain
         private List<DeliveryFeatureMetric> CalculateFeatureBreakdown(DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
         {
             return features
-                .Where(feature => feature.FeatureWork.Sum(work => work.TotalWorkItems) > 0)
-                .Select(feature => ToFeatureMetric(feature, ItemForecast.Of(forecasts, feature.Id), today, blackoutPeriods))
+                .Select(feature => (Feature: feature, Children: ChildItemsOf(feature)))
+                .Where(item => item.Children.Total > 0)
+                .Select(item => ToFeatureMetric(item.Feature, item.Children, today, blackoutPeriods))
                 .ToList();
         }
 
-        private DeliveryFeatureMetric ToFeatureMetric(Feature feature, ItemForecast forecast, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
+        private DeliveryFeatureMetric ToFeatureMetric(Feature feature, ChildItems children, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
         {
-            var totalItems = feature.FeatureWork.Sum(work => work.TotalWorkItems);
-            var remainingItems = feature.FeatureWork.Sum(work => work.RemainingWorkItems);
-            var completion = Math.Clamp((double)(totalItems - remainingItems) / totalItems * 100.0, 0.0, 100.0);
+            var completion = Math.Clamp((double)children.Done / children.Total * 100.0, 0.0, 100.0);
 
-            return new DeliveryFeatureMetric(feature.ReferenceId, feature.Name, completion, forecast.LikelihoodOn(delivery.Date, today, blackoutPeriods, feature.FeatureWork))
+            return new DeliveryFeatureMetric(feature.ReferenceId, feature.Name, completion, ItemLikelihood(feature, today, blackoutPeriods))
             {
-                TotalItems = totalItems,
+                TotalItems = children.Total,
                 IsUsingDefaultSize = feature.IsUsingDefaultFeatureSize,
                 Url = feature.Url,
             };
         }
+
+        // An item's child items are its Work Items, or for an item above the Teams, which has none of its own, the items
+        // directly below it.
+        private ChildItems ChildItemsOf(Feature feature)
+        {
+            if (upperItemOutlooks.TryGetValue(feature.Id, out var upper))
+            {
+                return new ChildItems(upper.ItemsBelow, upper.ItemsBelowDone);
+            }
+
+            var total = feature.FeatureWork.Sum(work => work.TotalWorkItems);
+
+            return new ChildItems(total, total - feature.FeatureWork.Sum(work => work.RemainingWorkItems));
+        }
+
+        private readonly record struct ChildItems(int Total, int Done);
 
         private static DeliveryWhenPercentile ToWhenPercentile(WhenForecast forecast, int percentile, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
         {

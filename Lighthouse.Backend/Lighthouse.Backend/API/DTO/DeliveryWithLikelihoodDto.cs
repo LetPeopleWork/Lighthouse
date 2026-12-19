@@ -151,7 +151,7 @@ namespace Lighthouse.Backend.API.DTO
                 featureLikelihoods.Add(new FeatureLikelihoodDto
                 {
                     FeatureId = feature.Id,
-                    LikelihoodPercentage = ItemOutlook.LikelihoodOn(feature, forecast, contents.Delivery.Date, today, blackoutPeriods),
+                    LikelihoodPercentage = contents.LikelihoodOf(feature, today, blackoutPeriods),
                     TeamsWithoutForecast = unitNames.NamesOf(teamsWithoutForecast),
                     CompletionDates = completionDates,
                     HasSufficientData = forecast.Completion().HasSufficientData,

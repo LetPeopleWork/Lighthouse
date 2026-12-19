@@ -14,15 +14,12 @@ namespace Lighthouse.Backend.Modules.Promises.Application
 
         private readonly DeliveryMetrics metrics;
 
-        private readonly IReadOnlyDictionary<int, UpperItemOutlook> upperItemOutlooks;
-
         public DeliveryContents(Delivery delivery, IEnumerable<Feature> features, IReadOnlyDictionary<int, ItemForecast> forecasts, IReadOnlyDictionary<int, UpperItemOutlook>? upperItemOutlooks = null)
         {
             Delivery = delivery;
             this.features = [.. features];
             this.forecasts = forecasts;
-            this.upperItemOutlooks = upperItemOutlooks ?? new Dictionary<int, UpperItemOutlook>();
-            metrics = new DeliveryMetrics(delivery, this.features, forecasts, this.upperItemOutlooks.ToDictionary(upper => upper.Key, upper => upper.Value.Outlook));
+            metrics = new DeliveryMetrics(delivery, this.features, forecasts, upperItemOutlooks ?? new Dictionary<int, UpperItemOutlook>());
         }
 
         public Delivery Delivery { get; }
@@ -42,29 +39,11 @@ namespace Lighthouse.Backend.Modules.Promises.Application
         /// <summary>When every Team is done with the Delivery, or nothing when that cannot be forecast.</summary>
         public WhenForecast? Completion() => OutlookDates.Build(metrics.Outlook, forecasts);
 
-        /// <summary>
-        /// The work the Delivery holds and how much of it is still open, counted one level below each item: its Work Items,
-        /// or for an item above the Teams, which has no Work Items of its own, the items directly below it.
-        /// </summary>
-        public (int Total, int Remaining) Work()
-        {
-            var total = 0;
-            var remaining = 0;
+        /// <summary>The work the Delivery holds and how much of it is still open, each item counted by its child items one level below.</summary>
+        public (int Total, int Remaining) Work() => metrics.Work();
 
-            foreach (var feature in features)
-            {
-                if (upperItemOutlooks.TryGetValue(feature.Id, out var upper))
-                {
-                    total += upper.ItemsBelow;
-                    remaining += upper.ItemsBelow - upper.ItemsBelowDone;
-                    continue;
-                }
-
-                total += feature.WorkItemsTotal;
-                remaining += feature.WorkItemsTotal - feature.WorkItemsDone;
-            }
-
-            return (total, remaining);
-        }
+        /// <summary>The chance one item of the Delivery is done by its date; the stored per-item list reads the same chance.</summary>
+        public double? LikelihoodOf(Feature feature, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
+            => metrics.ItemLikelihood(feature, today, blackoutPeriods);
     }
 }

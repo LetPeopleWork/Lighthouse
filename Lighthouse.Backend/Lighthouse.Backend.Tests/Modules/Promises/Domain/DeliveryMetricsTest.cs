@@ -2,6 +2,8 @@ using Lighthouse.Backend.Tests.TestHelpers;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
+using Lighthouse.Backend.Modules.Promises.Application;
 using Lighthouse.Backend.Tests.Modules.Promises.Application;
 using Lighthouse.Backend.Tests.TestDoubles;
 
@@ -79,6 +81,27 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
                     Is.EqualTo(ADeliveryAboveTheItemsRightAboveTheTeams.EvenChance),
                     $"The stored item had a {stored.Likelihood} % chance, but half the runs of its child item finish after the Delivery date; its chance must come from its child items.");
                 Assert.That(stored.Likelihood, Is.EqualTo(shownInTheGrid), "The stored list and the grid must show the same chance for the same item.");
+            }
+        }
+
+        [Test]
+        public void An_item_above_the_Teams_is_stored_with_its_size_and_progress_counted_from_its_child_items()
+        {
+            var item = new Feature { Id = 30, ReferenceId = "INI-1", Name = "Checkout" };
+            var delivery = new Delivery("Release", new DateTime(2026, 11, 2, 0, 0, 0, DateTimeKind.Utc), 1);
+            delivery.Hold([item]);
+            var outlooks = new Dictionary<int, UpperItemOutlook>
+            {
+                [item.Id] = new(CompletionOutlook.NothingLeft, null, ItemsBelow: 4, ItemsBelowDone: 1, SizeBelow: 0, LeafUnitsBelow: [Payments.Id]),
+            };
+
+            var stored = new DeliveryContents(delivery, [item], new Dictionary<int, ItemForecast>(), outlooks)
+                .Metrics(Today, NoBlackoutPeriods, 50, 95).FeatureBreakdown.Single();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(stored.TotalItems, Is.EqualTo(4), "An item above the Teams is as big as the number of its child items one level below.");
+                Assert.That(stored.Completion, Is.EqualTo(25.0), "One of its four child items is done, so a quarter of the item is.");
             }
         }
 
