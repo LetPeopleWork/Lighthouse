@@ -2,6 +2,7 @@ using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Models.WorkItemRules;
 using Lighthouse.Backend.Tests.Modules.Promises.Application;
 using Lighthouse.Backend.Tests.TestHelpers;
@@ -91,6 +92,38 @@ namespace Lighthouse.Backend.Tests.API.DTO
                     "The Delivery holds only this item, so the item's chance and the Delivery's chance read the same blended dates and must agree.");
             }
         }
+
+        [Test]
+        public void An_item_above_the_Teams_whose_blended_dates_end_before_the_Delivery_date_is_certain()
+        {
+            var item = ChanceOfTheItemAboveTheTeams(ADeliveryAboveTheItemsRightAboveTheTeams.WhoseBlendedDatesEndBeforeTheDeliveryDate());
+
+            Assert.That(item, Is.EqualTo(100.0), "Every run of the item below finishes before the Delivery date, so the item is certain to be done by then.");
+        }
+
+        [Test]
+        public void An_item_above_the_Teams_with_an_item_below_that_has_no_forecast_has_no_chance()
+        {
+            var item = ChanceOfTheItemAboveTheTeams(ADeliveryAboveTheItemsRightAboveTheTeams.WhoseItemHasTheOutlook(
+                CompletionOutlook.NoForecast([new NoForecastReason.TeamHasNoForecast(ADeliveryAboveTheItemsRightAboveTheTeams.Payments.Id)])));
+
+            Assert.That(
+                item,
+                Is.Null,
+                $"The item showed a {item} % chance, but a Team below it has no forecast; its blended dates are unknown, so its chance must be unknown too, never 100 %.");
+        }
+
+        [Test]
+        public void An_item_above_the_Teams_with_nothing_left_below_it_is_certain()
+        {
+            var item = ChanceOfTheItemAboveTheTeams(ADeliveryAboveTheItemsRightAboveTheTeams.WhoseItemHasTheOutlook(CompletionOutlook.NothingLeft));
+
+            Assert.That(item, Is.EqualTo(100.0), "Nothing is left below the item, so it is done by any Delivery date.");
+        }
+
+        private static double? ChanceOfTheItemAboveTheTeams(Lighthouse.Backend.Modules.Promises.Application.DeliveryContents contents)
+            => DeliveryWithLikelihoodDto.FromDelivery(contents, ADeliveryAboveTheItemsRightAboveTheTeams.Today, NoBlackoutPeriods, NamesOfTheTeams.Of([ADeliveryAboveTheItemsRightAboveTheTeams.Payments]))
+                .FeatureLikelihoods.Single(feature => feature.FeatureId == ADeliveryAboveTheItemsRightAboveTheTeams.ItemAboveTheTeamsId).LikelihoodPercentage;
 
         [Test]
         public void Should_Return_Hundred_Likelihood_When_Its_Only_Feature_Is_Finished_Without_Work_Items()

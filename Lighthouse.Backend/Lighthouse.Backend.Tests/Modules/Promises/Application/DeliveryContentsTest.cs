@@ -60,9 +60,31 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             return ContentsHolding(item);
         }
 
-        private static DeliveryContents ContentsHolding(Feature itemAboveTheTeams)
+        /// <summary>Every run of the item below finishes on day 5, well before the Delivery date.</summary>
+        public static DeliveryContents WhoseBlendedDatesEndBeforeTheDeliveryDate()
+            => ContentsHolding(AnItemWithoutWorkItems(), new Dictionary<int, int> { [5] = 100 });
+
+        /// <summary>The item's outlook is given rather than blended from a forecast row: no forecast, or nothing left.</summary>
+        public static DeliveryContents WhoseItemHasTheOutlook(CompletionOutlook outlook)
         {
-            var rowOfTheItemBelow = new WhenForecast(HalfOnDayFiveHalfOnDayFifty)
+            var item = AnItemWithoutWorkItems();
+            var outlooks = new Dictionary<int, UpperItemOutlook>
+            {
+                [item.Id] = new(outlook, null, ItemsBelow: 2, ItemsBelowDone: 0, SizeBelow: 0, LeafUnitsBelow: [Payments.Id]),
+            };
+            var delivery = new Delivery("Release", new DateTime(2026, 11, 2, 0, 0, 0, DateTimeKind.Utc), 1);
+            delivery.Hold([item]);
+
+            return new DeliveryContents(delivery, [item], new Dictionary<int, ItemForecast>(), outlooks);
+        }
+
+        private static Feature AnItemWithoutWorkItems() => new() { Id = ItemAboveTheTeamsId, ReferenceId = "INI-1", Name = "Checkout" };
+
+        private static DeliveryContents ContentsHolding(Feature itemAboveTheTeams) => ContentsHolding(itemAboveTheTeams, HalfOnDayFiveHalfOnDayFifty);
+
+        private static DeliveryContents ContentsHolding(Feature itemAboveTheTeams, Dictionary<int, int> runsOfTheItemBelow)
+        {
+            var rowOfTheItemBelow = new WhenForecast(runsOfTheItemBelow)
             {
                 TeamId = Payments.Id,
                 NumberOfItems = 3,
@@ -76,7 +98,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var outlooks = new Dictionary<int, UpperItemOutlook>
             {
                 [itemAboveTheTeams.Id] = new(
-                    CompletionOutlook.Forecast([new ForecastRow(ItemBelowId, Payments.Id, HalfOnDayFiveHalfOnDayFifty)]),
+                    CompletionOutlook.Forecast([new ForecastRow(ItemBelowId, Payments.Id, runsOfTheItemBelow)]),
                     rowOfTheItemBelow,
                     ItemsBelow: 2,
                     ItemsBelowDone: 0,
