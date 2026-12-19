@@ -357,3 +357,21 @@ feature B). Recommendation first.
 - Usage-data event: **N/A**, because the feature narrows choices a user already has (which levels and connections are offered) and adds no new action; a count of "connection offered on a level" would measure the rule, not use. CSV on any level is used through the existing connection and refresh events.
 
 - DE6 (maintainer 2026-12-19): no CI test-timings costs for the section 5 classes; skip that step.
+
+## E4 (#6860) result, 2026-12-19: the clients still answer on levels 1 and 2
+
+Checked read-only against origin/main 79f03df0d (features A-C S1-S4 and fixes F1-F4), on a throwaway instance with three
+levels (demo Teams and one Portfolio, plus a level-3 unit with its own report), with lighthouse-clients at 5e9ee93:
+
+- CLI (`lh`): every route family in the D3 table answered with exit 0 and the expected facts: Teams (incl. all 13 metrics
+  and sleRisk), refinement, Portfolios (list shows level 2 only) and their metrics, reports (team, portfolio, `/reports`,
+  incl. the level-3 report), Deliveries (+ metrics), features (+ references, work items), forecast manual and backtest,
+  connections, blackout rules (create, list, delete), usage data, version and auth mode.
+- MCP stdio: 51 `tools/call` runs over every tool family, none with `isError`.
+- New wire fields (`ownerLevel`, `unitsBelow`) are additive and ignored by the parsers. Nothing the clients read was
+  removed or renamed: no client change, no major version (DD29 holds).
+- As decided (Q2, until #6749): a level-3 report shows under the "Portfolio" word, and `/portfolios/{n}` answers a
+  level-3 unit by its number while the list never offers it.
+- Not covered: the clients' Docker smoke script (needs an image), refinement votes and comments (no refinement states in
+  the demo Team), a Feature with a level-3 parent.
+- Outcome: E4 needs no code. Story #6860 is closed with this note.
