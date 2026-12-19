@@ -1266,3 +1266,17 @@ Usage-data event: answered at DEVOPS, not here.
 **Q11. Is "N follow · M own" data that needs the visualization skill?**
 - **A (recommended): no, it is a settings summary, not a metric; no axis or chart.**
 - B: yes; DESIGN applies the skill's checklist to it.
+
+## Wave: DISCUSS / [REF] Maintainer answers (2026-12-19, DISCUSS questions)
+
+- M13 (Q1): Story order **S1, S2, S3, S4, S5** as proposed.
+- M14 (Q2): **S1 stays one Story** (one nwdes feature, up to 5 slices).
+- M15 (Q3): upgrade tie: the **oldest unit's value** (lowest number) becomes the level default.
+- M16 (Q4): a level with no units yet gets a Closed Items Cutoff default of **365 days**.
+- M17 (Q5): the wizard (#6750) proposes a **fixed list of default types per tracker** (level 1: ServiceNow Incident, Jira Story + Bug, ADO User Story + Bug; level 2: Jira Epic, ADO Feature; higher levels empty).
+- M18 (Q6): parent sources on levels 3 and higher are **their own Story (S3)**. S3 covers every follow/own setting the catalogue (M7) allows on levels 3 and higher, which today is parent sources only.
+- M19 (Q7): an **OAuth connection needs a new sign-in when its URL changes**; other edits save without one.
+- M20 (Q8): unit pages and docs say **"Level default"** instead of "Connection default".
+- M21 (Q9): the tracker's own error text in the browser: **not now**.
+- M22 (Q10): a tracker host allowlist (HTTPS only): **later**, as a Story under the security work, configured by the operator, not in the UI; not in this Epic.
+- M23 (Q11 and follow-up): **no "N follow · M own" count on Connection mapping** ("if needed we add it later, but not planned"). This replaces the count part of M8; who differs shows on each unit's own Settings tab. The visualization question falls away.
