@@ -62,11 +62,11 @@ vi.mock("../../Common/Reports/ReportsTab", () => ({
 		owner,
 		ownerName,
 	}: {
-		owner: { kind: string; id: number };
+		owner: { level: number; id: number };
 		ownerName?: string;
 	}) => (
 		<div data-testid="reports-tab">
-			{owner.kind} {owner.id} named {ownerName ?? "nobody"}
+			level {owner.level} unit {owner.id} named {ownerName ?? "nobody"}
 		</div>
 	),
 }));
@@ -76,11 +76,11 @@ vi.mock("../../Common/Reports/ReportView", () => ({
 		owner,
 		reportId,
 	}: {
-		owner: { kind: string; id: number };
+		owner: { level: number; id: number };
 		reportId: number;
 	}) => (
 		<div data-testid="report-view">
-			{owner.kind} {owner.id} report {reportId}
+			level {owner.level} unit {owner.id} report {reportId}
 		</div>
 	),
 }));
@@ -195,7 +195,7 @@ describe("The Reports tab on a Team page", () => {
 		await userEvent.click(await theReportsTab());
 
 		expect(await screen.findByTestId("reports-tab")).toHaveTextContent(
-			"team 1 named Team Lightspeed",
+			"level 1 unit 1 named Team Lightspeed",
 		);
 		expect(mockNavigate).toHaveBeenCalledWith("/levels/1/units/1/reports", {
 			replace: true,
@@ -215,7 +215,7 @@ describe("The Reports tab on a Team page", () => {
 		renderTheTeamPage("reader");
 
 		expect(await screen.findByTestId("report-view")).toHaveTextContent(
-			"team 1 report 42",
+			"level 1 unit 1 report 42",
 		);
 		expect(screen.queryByTestId("reports-tab")).toBeNull();
 		expect(await theReportsTab()).toHaveAttribute("aria-selected", "true");

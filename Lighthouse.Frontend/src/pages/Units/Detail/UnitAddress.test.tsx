@@ -106,19 +106,18 @@ vi.mock("../../Common/Reports/ReportView", () => ({
 		owner,
 		reportId,
 	}: {
-		owner: { kind: string; id: number };
+		owner: { level: number; id: number };
 		reportId: number;
 	}) => (
 		<div>
-			report {reportId} of {owner.kind === "team" ? "leaf" : "upper"} unit{" "}
-			{owner.id}
+			report {reportId} of unit {owner.id} on level {owner.level}
 		</div>
 	),
 }));
 vi.mock("../../Common/Reports/ReportsTab", () => ({
-	default: ({ owner }: { owner: { kind: string; id: number } }) => (
+	default: ({ owner }: { owner: { level: number; id: number } }) => (
 		<div>
-			reports list of {owner.kind === "team" ? "leaf" : "upper"} unit {owner.id}
+			reports list of unit {owner.id} on level {owner.level}
 		</div>
 	),
 }));
@@ -286,7 +285,9 @@ describe("UnitAddress", () => {
 	it("opens report 3 of a unit at its level and number", async () => {
 		openAppAt("/levels/1/units/7/reports/3");
 
-		expect(await screen.findByText("report 3 of leaf unit 7")).toBeVisible();
+		expect(
+			await screen.findByText("report 3 of unit 7 on level 1"),
+		).toBeVisible();
 		expect(theAddress()).toBe("/levels/1/units/7/reports/3");
 	});
 
@@ -344,7 +345,9 @@ describe("UnitAddress", () => {
 		await waitFor(() =>
 			expect(theAddress()).toBe("/levels/2/units/7/reports/3"),
 		);
-		expect(await screen.findByText("report 3 of upper unit 7")).toBeVisible();
+		expect(
+			await screen.findByText("report 3 of unit 7 on level 2"),
+		).toBeVisible();
 		expect(screen.getByText(UPPER_UNIT_NAME)).toBeVisible();
 		expect(screen.queryByText(LEAF_UNIT_NAME)).not.toBeInTheDocument();
 	});
