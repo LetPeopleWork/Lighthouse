@@ -549,12 +549,12 @@ const LeafUnitDetail: React.FC = () => {
 								{activeView === "reports" &&
 									(reportId ? (
 										<ReportView
-											owner={{ kind: "team", id: team.id }}
+											owner={{ level: TEAM_LEVEL, id: team.id }}
 											reportId={Number(reportId)}
 										/>
 									) : (
 										<ReportsTab
-											owner={{ kind: "team", id: team.id }}
+											owner={{ level: TEAM_LEVEL, id: team.id }}
 											ownerName={team.name}
 										/>
 									))}

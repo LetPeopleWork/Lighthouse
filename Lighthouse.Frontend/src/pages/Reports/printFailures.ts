@@ -6,7 +6,7 @@ export const isTheSameReport = (
 	{ owner, reportId }: PrintedReport,
 ): boolean =>
 	report.id === reportId &&
-	report.ownerKind === owner.kind &&
+	report.ownerLevel === owner.level &&
 	report.ownerId === owner.id;
 
 export const failedAmong = (

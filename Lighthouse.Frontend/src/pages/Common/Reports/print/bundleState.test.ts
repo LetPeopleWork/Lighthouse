@@ -10,7 +10,7 @@ import { type BundlePartState, bundleStateOf } from "./bundleState";
 
 // Every report shares one id, as reports of different owners can, so a report is told apart by its owner too.
 const reportOn = (team: number) => ({
-	owner: { kind: "team" as const, id: team },
+	owner: { level: 1 as const, id: team },
 	reportId: 7,
 });
 

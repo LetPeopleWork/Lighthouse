@@ -9,6 +9,10 @@ import {
 import type React from "react";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
+import {
+	LEVEL_ABOVE_THE_LEAF_UNITS,
+	TEAM_LEVEL,
+} from "../../models/Mapping/UnitLevel";
 import type { IReportList } from "../../models/Reports/Report";
 import { TERMINOLOGY_KEYS } from "../../models/TerminologyKeys";
 import { WorkTrackingSystemConnection } from "../../models/WorkTracking/WorkTrackingSystemConnection";
@@ -1104,7 +1108,8 @@ describe("OverviewDashboard", () => {
 					),
 				);
 				expect(reportService.getReports).toHaveBeenCalledWith({
-					kind: section === "portfolios" ? "portfolio" : "team",
+					level:
+						section === "portfolios" ? LEVEL_ABOVE_THE_LEAF_UNITS : TEAM_LEVEL,
 					id: 1,
 				});
 			},
@@ -1118,7 +1123,7 @@ describe("OverviewDashboard", () => {
 
 			await waitFor(() =>
 				expect(reportService.getReports).toHaveBeenCalledWith({
-					kind: "team",
+					level: TEAM_LEVEL,
 					id: 1,
 				}),
 			);
@@ -1157,8 +1162,10 @@ describe("OverviewDashboard", () => {
 					);
 				},
 			);
-			queryClient.setQueryData(["report", "team", 1, 1], { name: "Report 1" });
-			queryClient.setQueryData(["report", "team", 2, 1], { name: "Kept" });
+			queryClient.setQueryData(["report", TEAM_LEVEL, 1, 1], {
+				name: "Report 1",
+			});
+			queryClient.setQueryData(["report", TEAM_LEVEL, 2, 1], { name: "Kept" });
 			await waitFor(() => expect(dialog).toHaveTextContent("and its report?"));
 
 			fireEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
@@ -1168,13 +1175,13 @@ describe("OverviewDashboard", () => {
 			);
 			await waitFor(() =>
 				expect(
-					queryClient.getQueryData(["reports", "team", 1]),
+					queryClient.getQueryData(["reports", TEAM_LEVEL, 1]),
 				).toBeUndefined(),
 			);
 			expect(
-				queryClient.getQueryData(["report", "team", 1, 1]),
+				queryClient.getQueryData(["report", TEAM_LEVEL, 1, 1]),
 			).toBeUndefined();
-			expect(queryClient.getQueryData(["report", "team", 2, 1])).toEqual({
+			expect(queryClient.getQueryData(["report", TEAM_LEVEL, 2, 1])).toEqual({
 				name: "Kept",
 			});
 		});
@@ -1189,7 +1196,9 @@ describe("OverviewDashboard", () => {
 			vi.mocked(apiContext.unitService.deleteUnit).mockRejectedValue(
 				new Error("the network dropped"),
 			);
-			queryClient.setQueryData(["report", "team", 1, 1], { name: "Report 1" });
+			queryClient.setQueryData(["report", TEAM_LEVEL, 1, 1], {
+				name: "Report 1",
+			});
 			await waitFor(() => expect(dialog).toHaveTextContent("and its report?"));
 
 			fireEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
@@ -1197,7 +1206,7 @@ describe("OverviewDashboard", () => {
 			expect(
 				await screen.findByTestId("loading-animation-error-message"),
 			).toBeVisible();
-			expect(queryClient.getQueryData(["report", "team", 1, 1])).toEqual({
+			expect(queryClient.getQueryData(["report", TEAM_LEVEL, 1, 1])).toEqual({
 				name: "Report 1",
 			});
 			expect(reportUsage).not.toHaveBeenCalledWith({ name: "TeamDeleted" });
@@ -1241,7 +1250,7 @@ describe("OverviewDashboard", () => {
 					beforeAsking: async (queryClient) => {
 						await waitFor(() =>
 							expect(
-								queryClient.getQueryState(["reports", "team", 1])?.status,
+								queryClient.getQueryState(["reports", TEAM_LEVEL, 1])?.status,
 							).toBe("success"),
 						);
 						getReports.mockReturnValue(recount.promise);

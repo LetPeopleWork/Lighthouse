@@ -21,7 +21,7 @@ const ownerKeeping = (
 	id: number,
 	earliestStart: string | null,
 ): IReportCreationOwner => ({
-	ownerKind: "team",
+	ownerLevel: 1,
 	ownerId: id,
 	ownerName: `Team ${id}`,
 	earliestStart,

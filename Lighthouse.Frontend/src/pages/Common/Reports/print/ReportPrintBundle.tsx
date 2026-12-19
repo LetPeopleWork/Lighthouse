@@ -33,7 +33,7 @@ const partStateOf = (state: PrintPageState): BundlePartState => {
 };
 
 const keyOf = ({ owner, reportId }: PrintedReport) =>
-	`${owner.kind}-${owner.id}-${reportId}`;
+	`${owner.level}-${owner.id}-${reportId}`;
 
 interface PartProps {
 	readonly partKey: string;

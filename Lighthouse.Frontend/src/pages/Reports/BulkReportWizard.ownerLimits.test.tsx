@@ -92,7 +92,10 @@ describe("Owners that cannot hold the window", () => {
 		const settings = screen.getByRole("link", {
 			name: openSettingsOf(EQUINOX.name),
 		});
-		expect(settings).toHaveAttribute("href", `/teams/${EQUINOX.id}/settings`);
+		expect(settings).toHaveAttribute(
+			"href",
+			`/levels/1/units/${EQUINOX.id}/settings`,
+		);
 		expect(settings).toHaveAttribute("target", "_blank");
 		expect(settings).toHaveAttribute("rel", "noopener noreferrer");
 		expect(screen.getByText(OWNER_STEP)).toBeInTheDocument();
@@ -111,7 +114,10 @@ describe("Owners that cannot hold the window", () => {
 			const settings = screen.getByRole("link", {
 				name: openSettingsOf(EQUINOX.name),
 			});
-			expect(settings).toHaveAttribute("href", `/teams/${EQUINOX.id}/settings`);
+			expect(settings).toHaveAttribute(
+				"href",
+				`/levels/1/units/${EQUINOX.id}/settings`,
+			);
 			expect(settings).not.toHaveAttribute("target");
 		} finally {
 			delete desktop.__TAURI_INTERNALS__;
@@ -199,7 +205,7 @@ describe("Owners that cannot hold the window", () => {
 		await waitFor(() =>
 			expect(createReportsInBulk).toHaveBeenCalledWith(
 				expect.objectContaining({
-					owners: [{ ownerKind: "team", ownerId: ZENITH.id }],
+					owners: [{ ownerLevel: 1, ownerId: ZENITH.id }],
 				}),
 			),
 		);
@@ -272,7 +278,7 @@ describe("Owners that cannot hold the window", () => {
 		).toBeInTheDocument();
 		expect(
 			screen.getByRole("link", { name: openSettingsOf(OCEAN_EXPLORER.name) }),
-		).toHaveAttribute("href", `/portfolios/${OCEAN_EXPLORER.id}/settings`);
+		).toHaveAttribute("href", `/levels/2/units/${OCEAN_EXPLORER.id}/settings`);
 
 		await user.click(
 			within(screen.getByRole("group", { name: PORTFOLIOS_GROUP })).getByRole(

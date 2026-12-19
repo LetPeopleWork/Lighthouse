@@ -18,7 +18,7 @@ interface ReportsPrintPageProps {
 }
 
 /**
- * Several reports as one PDF would print them, opened by its address, such as `/print/reports?reports=team-3-12`. Like
+ * Several reports as one PDF would print them, opened by its address, such as `/print/reports?reports=1-3-12`. Like
  * the print page of one report, it never asks for the print dialog.
  */
 const ReportsPrintPage: React.FC<ReportsPrintPageProps> = ({

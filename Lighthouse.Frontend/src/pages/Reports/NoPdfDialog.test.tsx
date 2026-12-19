@@ -1,7 +1,10 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type React from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { IReportAcrossOwners } from "../../models/Reports/ReportsAcrossOwners";
+import { ApiServiceContext } from "../../services/Api/ApiServiceContext";
 import {
 	aReportOn,
 	CANCEL,
@@ -16,6 +19,10 @@ import {
 	VOYAGER,
 	ZENITH,
 } from "../../tests/BulkReportsTestKit";
+import {
+	createMockApiServiceContext,
+	levelsFollowingTheTerms,
+} from "../../tests/MockApiServiceProvider";
 import NoPdfDialog from "./NoPdfDialog";
 
 /**
@@ -33,6 +40,21 @@ const handlersOf = () => ({
 	onRetry: vi.fn(),
 });
 
+/** The owner's word comes from its level's words, which are read; this structure names none, so the instance's terms stand in. */
+const WithTheLevelWords: React.FC<{ readonly children: React.ReactNode }> = ({
+	children,
+}) => (
+	<QueryClientProvider client={new QueryClient()}>
+		<ApiServiceContext.Provider
+			value={createMockApiServiceContext({
+				levelService: levelsFollowingTheTerms(),
+			})}
+		>
+			{children}
+		</ApiServiceContext.Provider>
+	</QueryClientProvider>
+);
+
 const renderTheDialog = (
 	failedReports: readonly IReportAcrossOwners[],
 	handlers: ReturnType<typeof handlersOf> = handlersOf(),
@@ -45,6 +67,7 @@ const renderTheDialog = (
 			onRetry={handlers.onRetry}
 			onCancel={handlers.onCancel}
 		/>,
+		{ wrapper: WithTheLevelWords },
 	);
 	return { user: userEvent.setup(), handlers };
 };

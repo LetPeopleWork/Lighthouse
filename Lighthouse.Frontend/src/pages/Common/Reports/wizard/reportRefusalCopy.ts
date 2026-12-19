@@ -1,10 +1,10 @@
 import { format } from "date-fns";
+import { useLevelWords } from "../../../../hooks/useLevelWords";
 import type { IReportOwner } from "../../../../models/Reports/Report";
 import { TERMINOLOGY_KEYS } from "../../../../models/TerminologyKeys";
 import { ApiError } from "../../../../services/Api/ApiError";
 import { useTerminology } from "../../../../services/TerminologyContext";
 import { parseLocalDate } from "../../../../utils/date/localDate";
-import { ownerTermKeyOf } from "../reportOwner";
 import { LONG_DAY } from "./longDay";
 import type {
 	ReportWindowBounds,
@@ -48,10 +48,11 @@ export const useRefusalWords = (
 	thenLengthDays: number | null,
 ) => RefusalWords) => {
 	const { getTerm } = useTerminology();
+	const wordsOf = useLevelWords();
 	return (bounds, thenLengthDays) => ({
 		minimumLengthDays: bounds.minimumLengthDays,
 		earliestStart: bounds.earliestStart,
-		ownerTerm: getTerm(ownerTermKeyOf(owner)),
+		ownerTerm: wordsOf(owner.level).unitSingular,
 		workItemsTerm: getTerm(TERMINOLOGY_KEYS.WORK_ITEMS),
 		ownerName,
 		thenLengthDays: thenLengthDays ?? undefined,

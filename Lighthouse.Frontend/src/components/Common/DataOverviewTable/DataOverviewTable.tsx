@@ -212,12 +212,7 @@ const DataOverviewTable: React.FC<DataOverviewTableProps<IFeatureOwner>> = ({
 					sortable: false,
 					filterable: false,
 					renderCell: ({ row }) => (
-						<ReportsChips
-							owner={{
-								kind: api === "teams" ? "team" : "portfolio",
-								id: row.id,
-							}}
-						/>
+						<ReportsChips owner={{ level, id: row.id }} />
 					),
 				},
 				{

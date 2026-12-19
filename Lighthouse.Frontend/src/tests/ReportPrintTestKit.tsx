@@ -34,6 +34,10 @@ import {
 } from "../pages/Common/Reports/print/reportPrintRoutes";
 import ReportsTab from "../pages/Common/Reports/ReportsTab";
 import ReportView from "../pages/Common/Reports/ReportView";
+import {
+	reportPathOf,
+	reportsPathOf,
+} from "../pages/Common/Reports/reportOwner";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
 import type { IPortfolioService } from "../services/Api/PortfolioService";
 import type { IReportService } from "../services/Api/ReportService";
@@ -49,6 +53,7 @@ import {
 	createMockRbacService,
 	createMockTeamService,
 	createMockTerminologyService,
+	levelsFollowingTheTerms,
 } from "./MockApiServiceProvider";
 import {
 	APOLLO,
@@ -109,13 +114,12 @@ const LIGHTSPEEDS_NAME = "Lightspeed";
 const APOLLOS_NAME = "Apollo";
 
 export const reportPathFor = (owner: IReportOwner, reportId: number) =>
-	`/${owner.kind}s/${owner.id}/reports/${reportId}`;
+	reportPathOf(owner, reportId);
 
-export const reportsPathFor = (owner: IReportOwner) =>
-	`/${owner.kind}s/${owner.id}/reports`;
+export const reportsPathFor = (owner: IReportOwner) => reportsPathOf(owner);
 
 export const printPathFor = (owner: IReportOwner, reportId: number) =>
-	`/print/${owner.kind}s/${owner.id}/reports/${reportId}`;
+	`/print${reportPathOf(owner, reportId)}`;
 
 /** The instance's terms as the backend answers its Terminology read. */
 export const theTermsAnswer = (
@@ -242,19 +246,18 @@ export const thisBrowsersUsageDataAnswer = (): string =>
 	screen.getByLabelText("this browser's usage data answer").dataset.state ??
 	"none";
 
-const OwnersReports: React.FC<{ readonly kind: IReportOwner["kind"] }> = ({
-	kind,
-}) => {
-	const { id } = useParams();
-	return <ReportsTab owner={{ kind, id: Number(id) }} />;
+const OwnersReports: React.FC = () => {
+	const { level, id } = useParams();
+	return <ReportsTab owner={{ level: Number(level), id: Number(id) }} />;
 };
 
-const OwnersReport: React.FC<{ readonly kind: IReportOwner["kind"] }> = ({
-	kind,
-}) => {
-	const { id, reportId } = useParams();
+const OwnersReport: React.FC = () => {
+	const { level, id, reportId } = useParams();
 	return (
-		<ReportView owner={{ kind, id: Number(id) }} reportId={Number(reportId)} />
+		<ReportView
+			owner={{ level: Number(level), id: Number(id) }}
+			reportId={Number(reportId)}
+		/>
 	);
 };
 
@@ -301,13 +304,16 @@ export const renderTheExportScene = (
 	queryClient: QueryClient;
 	user: ReturnType<typeof userEvent.setup>;
 } => {
-	const owner = scene.startAt.includes("/portfolios/") ? APOLLO : LIGHTSPEED;
+	const owner = scene.startAt.includes(`/levels/${APOLLO.level}/`)
+		? APOLLO
+		: LIGHTSPEED;
 	const rbacService = createMockRbacService();
 	rbacService.getAuthorizationSummary = vi
 		.fn()
 		.mockResolvedValue(summaryFor(scene.viewer ?? "admin", owner));
 	const queryClient = scene.queryClient ?? aQueryClient();
 	const services = createMockApiServiceContext({
+		levelService: levelsFollowingTheTerms(),
 		reportService: scene.reportService,
 		rbacService,
 		teamService:
@@ -328,20 +334,12 @@ export const renderTheExportScene = (
 	const routes = (
 		<Routes>
 			<Route
-				path="/teams/:id/reports"
-				element={<OwnersReports kind="team" />}
+				path="/levels/:level/units/:id/reports"
+				element={<OwnersReports />}
 			/>
 			<Route
-				path="/teams/:id/reports/:reportId"
-				element={<OwnersReport kind="team" />}
-			/>
-			<Route
-				path="/portfolios/:id/reports"
-				element={<OwnersReports kind="portfolio" />}
-			/>
-			<Route
-				path="/portfolios/:id/reports/:reportId"
-				element={<OwnersReport kind="portfolio" />}
+				path="/levels/:level/units/:id/reports/:reportId"
+				element={<OwnersReport />}
 			/>
 			{withPrintPages && reportPrintRoutes(theBrowsersStandIns())}
 		</Routes>

@@ -2,6 +2,7 @@ import { Box, Divider, Stack, Typography } from "@mui/material";
 import { format } from "date-fns";
 import type React from "react";
 import { memo } from "react";
+import type { LevelWords } from "../../../../models/Levels/LevelWords";
 import type {
 	IReport,
 	IReportOwner,
@@ -9,7 +10,6 @@ import type {
 } from "../../../../models/Reports/Report";
 import ReportPanels from "../panels/ReportPanels";
 import { DASH } from "../panels/thenNowComparison";
-import { ownerTermKeyOf } from "../reportOwner";
 import ThenAndNowSummary from "../ThenAndNowSummary";
 import { windowDaysOf } from "../wizard/thenAndNow/thenAndNowDraft";
 import { FOOTER_HEIGHT, GAP_TO_THE_FOOTER } from "./CreditFooter";
@@ -79,12 +79,12 @@ const THE_ROOM_FOR_THE_CREDIT = {
 	...repeatedAs("table-footer-group"),
 };
 
-/** The owner as the header names it, in the instance's own word for its kind: "Team Lightspeed". */
+/** The owner as the header names it, in the organization's own word for its level: "Team Lightspeed". */
 export const ownerLineOf = (
 	owner: IReportOwner,
 	name: string,
-	getTerm: (key: string) => string,
-): string => `${getTerm(ownerTermKeyOf(owner))} ${name}`;
+	wordsOf: (level: number) => LevelWords,
+): string => `${wordsOf(owner.level).unitSingular} ${name}`;
 
 /** The browser offers the page's title as the PDF's file name. */
 export const printTitleOf = (reportName: string, ownerLine: string): string =>

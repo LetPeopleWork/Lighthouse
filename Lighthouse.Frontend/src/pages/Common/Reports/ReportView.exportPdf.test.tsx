@@ -298,7 +298,7 @@ describe("Export PDF prints the report without leaving it", () => {
 				reportService: aReportService({
 					getReport: vi.fn().mockResolvedValue(
 						theEngagementStartReport({
-							ownerKind: "portfolio",
+							ownerLevel: 2,
 							ownerId: APOLLO.id,
 						}),
 					),

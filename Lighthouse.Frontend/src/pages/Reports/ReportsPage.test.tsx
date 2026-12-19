@@ -81,7 +81,7 @@ describe("Every report in one place", () => {
 		);
 
 		expect(whereTheReaderIs()).toBe(
-			`/portfolios/${OCEAN_EXPLORER.id}/reports/${oceanExplorersMonth.id}`,
+			`/levels/2/units/${OCEAN_EXPLORER.id}/reports/${oceanExplorersMonth.id}`,
 		);
 	});
 
@@ -103,7 +103,7 @@ describe("Every report in one place", () => {
 
 		await user.click(zenith);
 
-		expect(whereTheReaderIs()).toBe(`/teams/${ZENITH.id}`);
+		expect(whereTheReaderIs()).toBe(`/levels/1/units/${ZENITH.id}`);
 	});
 
 	it(`the owner's kind is announced in the instance's own word`, async () => {
@@ -319,7 +319,7 @@ describe("The icons on each row", () => {
 
 		await waitFor(() =>
 			expect(deleteReport).toHaveBeenCalledWith(
-				{ kind: "team", id: ZENITH.id },
+				{ level: 1, id: ZENITH.id },
 				zenithsQuarter.id,
 			),
 		);

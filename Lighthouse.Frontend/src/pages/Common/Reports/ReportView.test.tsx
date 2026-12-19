@@ -228,7 +228,7 @@ describe("The report header", () => {
 		).toMatch(new RegExp(`^Reports ?/ ?${ENGAGEMENT_START}$`));
 		expect(screen.getByRole("link", { name: "Reports" })).toHaveAttribute(
 			"href",
-			`/teams/${LIGHTSPEED.id}/reports`,
+			`/levels/1/units/${LIGHTSPEED.id}/reports`,
 		);
 		expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
 	});
@@ -1465,7 +1465,7 @@ describe("A report on a slow or failing connection", () => {
 		expect(await screen.findByText(NO_LONGER_EXISTS)).toBeVisible();
 		expect(
 			screen.getByRole("link", { name: "Back to Reports" }),
-		).toHaveAttribute("href", `/teams/${LIGHTSPEED.id}/reports`);
+		).toHaveAttribute("href", `/levels/1/units/${LIGHTSPEED.id}/reports`);
 		expect(screen.queryByText(COULD_NOT_LOAD)).toBeNull();
 	});
 
@@ -1485,7 +1485,7 @@ describe("A report on a slow or failing connection", () => {
 		expect(await screen.findByText(MADE_BY_A_NEWER_VERSION)).toBeVisible();
 		expect(
 			screen.getByRole("link", { name: "Back to Reports" }),
-		).toHaveAttribute("href", `/teams/${LIGHTSPEED.id}/reports`);
+		).toHaveAttribute("href", `/levels/1/units/${LIGHTSPEED.id}/reports`);
 		expect(screen.queryByText(COULD_NOT_LOAD)).toBeNull();
 		expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
 	});
@@ -1722,7 +1722,7 @@ describe("Who may change a report from its page", () => {
 
 		await waitFor(() =>
 			expect(mockNavigate).toHaveBeenCalledWith(
-				`/teams/${LIGHTSPEED.id}/reports`,
+				`/levels/1/units/${LIGHTSPEED.id}/reports`,
 			),
 		);
 		expect(reportService.deleteReport).toHaveBeenCalledWith(
@@ -1785,7 +1785,7 @@ describe("Who may change a report from its page", () => {
 
 		await waitFor(() =>
 			expect(mockNavigate).toHaveBeenCalledWith(
-				`/teams/${LIGHTSPEED.id}/reports`,
+				`/levels/1/units/${LIGHTSPEED.id}/reports`,
 			),
 		);
 		expect(screen.queryByRole("dialog")).toBeNull();

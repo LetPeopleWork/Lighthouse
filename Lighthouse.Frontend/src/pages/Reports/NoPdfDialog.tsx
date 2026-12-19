@@ -9,10 +9,9 @@ import {
 	Typography,
 } from "@mui/material";
 import type React from "react";
+import { useLevelWords } from "../../hooks/useLevelWords";
 import type { IReportAcrossOwners } from "../../models/Reports/ReportsAcrossOwners";
-import { useTerminology } from "../../services/TerminologyContext";
 import { PART_OF_THE_PAGE_COULD_NOT_BE_LOADED } from "../Common/Reports/print/usePrintOnce";
-import { ownerOfReport, ownerTermKeyOf } from "../Common/Reports/reportOwner";
 
 const TITLE_ID = "no-pdf-was-made-title";
 const DESCRIPTION_ID = "no-pdf-was-made-description";
@@ -33,9 +32,9 @@ const NoPdfDialog: React.FC<NoPdfDialogProps> = ({
 	onRetry,
 	onCancel,
 }) => {
-	const { getTerm } = useTerminology();
+	const wordsOf = useLevelWords();
 	const lineOf = (report: IReportAcrossOwners) =>
-		`${getTerm(ownerTermKeyOf(ownerOfReport(report)))} ${report.ownerName}'s report "${report.name}" couldn't be loaded.`;
+		`${wordsOf(report.ownerLevel).unitSingular} ${report.ownerName}'s report "${report.name}" couldn't be loaded.`;
 	return (
 		<Dialog
 			open
@@ -53,7 +52,7 @@ const NoPdfDialog: React.FC<NoPdfDialogProps> = ({
 					<List dense>
 						{failedReports.map((report) => (
 							<ListItem
-								key={`${report.ownerKind}-${report.ownerId}-${report.id}`}
+								key={`${report.ownerLevel}-${report.ownerId}-${report.id}`}
 								disableGutters
 							>
 								{lineOf(report)}

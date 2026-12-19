@@ -90,7 +90,7 @@ describe("The Reports tab lists a Team's reports", () => {
 
 		expect(link).toHaveAttribute(
 			"href",
-			`/teams/${LIGHTSPEED.id}/reports/${ENGAGEMENT_START_ID}`,
+			`/levels/1/units/${LIGHTSPEED.id}/reports/${ENGAGEMENT_START_ID}`,
 		);
 		expect(
 			screen.getAllByRole("columnheader").map((header) => header.textContent),
@@ -190,9 +190,7 @@ describe("The Reports tab lists a Team's reports", () => {
 				getReports: vi
 					.fn()
 					.mockResolvedValue(
-						aReportList([
-							aListedReport({ ownerKind: "portfolio", ownerId: APOLLO.id }),
-						]),
+						aReportList([aListedReport({ ownerLevel: 2, ownerId: APOLLO.id })]),
 					),
 			}),
 			owner: APOLLO,
@@ -202,7 +200,7 @@ describe("The Reports tab lists a Team's reports", () => {
 			await screen.findByRole("link", { name: ENGAGEMENT_START }),
 		).toHaveAttribute(
 			"href",
-			`/portfolios/${APOLLO.id}/reports/${ENGAGEMENT_START_ID}`,
+			`/levels/2/units/${APOLLO.id}/reports/${ENGAGEMENT_START_ID}`,
 		);
 	});
 

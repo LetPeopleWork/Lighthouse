@@ -22,12 +22,14 @@ import type {
 	ReportMetricKey,
 } from "../models/Reports/Report";
 import { TERMINOLOGY_KEYS } from "../models/TerminologyKeys";
+import { roleOfOwner } from "../pages/Common/Reports/reportOwner";
 import { ApiError } from "../services/Api/ApiError";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
 import type { IReportService } from "../services/Api/ReportService";
 import {
 	createMockApiServiceContext,
 	createMockRbacService,
+	levelsFollowingTheTerms,
 } from "./MockApiServiceProvider";
 
 /**
@@ -40,8 +42,8 @@ import {
  * the page reads, never by a flag handed to the component.
  */
 
-export const LIGHTSPEED: IReportOwner = { kind: "team", id: 1 };
-export const APOLLO: IReportOwner = { kind: "portfolio", id: 3 };
+export const LIGHTSPEED: IReportOwner = { level: 1, id: 1 };
+export const APOLLO: IReportOwner = { level: 2, id: 3 };
 /** The names the detail pages hand to the Reports tab for these owners. */
 export const LIGHTSPEED_NAME = "Lightspeed";
 export const APOLLO_NAME = "Apollo";
@@ -134,7 +136,7 @@ export const aListedReport = (
 	id: ENGAGEMENT_START_ID,
 	name: ENGAGEMENT_START,
 	templateKey: "then-and-now",
-	ownerKind: "team",
+	ownerLevel: 1,
 	ownerId: LIGHTSPEED.id,
 	createdOn: "2026-08-01",
 	thenAndNow: { thenRebuildable: true },
@@ -146,7 +148,7 @@ export const aListedReportOfALaterType = (): IReportListItem => ({
 	id: 44,
 	name: "Signals — flow alerts",
 	templateKey: A_LATER_TYPE,
-	ownerKind: "team",
+	ownerLevel: 1,
 	ownerId: LIGHTSPEED.id,
 	createdOn: "2026-09-20",
 });
@@ -180,7 +182,7 @@ export const theEngagementStartReport = (
 	id: ENGAGEMENT_START_ID,
 	name: ENGAGEMENT_START,
 	templateKey: "then-and-now",
-	ownerKind: "team",
+	ownerLevel: 1,
 	ownerId: LIGHTSPEED.id,
 	createdOn: "2026-08-01",
 	concurrencyToken: "token-1",
@@ -291,9 +293,10 @@ export const summaryFor = (viewer: Viewer, owner: IReportOwner) => ({
 	isSystemAdmin: false,
 	canCreateTeam: false,
 	canCreatePortfolio: false,
-	adminTeamIds: viewer === "admin" && owner.kind === "team" ? [owner.id] : [],
+	adminTeamIds:
+		viewer === "admin" && roleOfOwner(owner) === "leaf" ? [owner.id] : [],
 	adminPortfolioIds:
-		viewer === "admin" && owner.kind === "portfolio" ? [owner.id] : [],
+		viewer === "admin" && roleOfOwner(owner) === "upper" ? [owner.id] : [],
 });
 
 export const renderWithReports = (
@@ -326,7 +329,11 @@ export const renderWithReports = (
 		<QueryClientProvider client={queryClient}>
 			<MemoryRouter>
 				<ApiServiceContext.Provider
-					value={createMockApiServiceContext({ reportService, rbacService })}
+					value={createMockApiServiceContext({
+						reportService,
+						rbacService,
+						levelService: levelsFollowingTheTerms(),
+					})}
 				>
 					<SnackbarErrorHandler>{element}</SnackbarErrorHandler>
 				</ApiServiceContext.Provider>

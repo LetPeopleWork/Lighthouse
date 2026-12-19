@@ -40,7 +40,7 @@ const thePrintedReportOf = async (owner: IReportOwner) => {
 		reportService: aReportService({
 			getReport: vi.fn().mockResolvedValue(
 				theEngagementStartReport({
-					ownerKind: owner.kind,
+					ownerLevel: owner.level,
 					ownerId: owner.id,
 				}),
 			),

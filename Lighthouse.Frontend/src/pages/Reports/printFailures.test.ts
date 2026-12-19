@@ -31,7 +31,7 @@ const failedReportOf = (
 	reportId: number,
 ): PrintedReport => ({ owner, reportId });
 
-const teamOwner = (id: number): IReportOwner => ({ kind: "team", id });
+const teamOwner = (id: number): IReportOwner => ({ level: 1, id });
 
 describe("which of the picked reports failed", () => {
 	it("names only the failed reports, in the order the reports are listed", () => {
@@ -82,9 +82,9 @@ describe("which of the picked reports failed", () => {
 		expect(
 			isTheSameReport(aReportOn(GRAVITY, QUARTER, { id: 901 }), failed),
 		).toBe(false);
-		expect(
-			isTheSameReport({ ...zenithsQuarter, ownerKind: "portfolio" }, failed),
-		).toBe(false);
+		expect(isTheSameReport({ ...zenithsQuarter, ownerLevel: 2 }, failed)).toBe(
+			false,
+		);
 	});
 });
 

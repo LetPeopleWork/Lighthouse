@@ -15,6 +15,7 @@ import {
 	useUsageDataConsentIfKnown,
 } from "../hooks/useUsageDataConsent";
 import type { ILicenseStatus } from "../models/ILicenseStatus";
+import { TEAM_LEVEL } from "../models/Mapping/UnitLevel";
 import { Portfolio, PortfolioSchema } from "../models/Portfolio/Portfolio";
 import type {
 	IReportAcrossOwners,
@@ -36,6 +37,7 @@ import {
 	createMockPortfolioService,
 	createMockRbacService,
 	createMockTeamService,
+	levelsFollowingTheTerms,
 } from "./MockApiServiceProvider";
 import {
 	aTerminologyServiceAnswering,
@@ -54,43 +56,43 @@ import { aReportService, defaultTerms } from "./ReportsTestKit";
 export const TODAY = "2026-10-27";
 
 export interface Owner {
-	readonly kind: "team" | "portfolio";
+	readonly level: number;
 	readonly id: number;
 	readonly name: string;
 }
 
-export const ZENITH: Owner = { kind: "team", id: 21, name: "Zenith" };
-export const GRAVITY: Owner = { kind: "team", id: 22, name: "Gravity" };
-export const EQUINOX: Owner = { kind: "team", id: 23, name: "Equinox" };
-export const VOYAGER: Owner = { kind: "team", id: 24, name: "Voyager" };
-export const PULSAR: Owner = { kind: "team", id: 25, name: "Pulsar" };
+export const ZENITH: Owner = { level: 1, id: 21, name: "Zenith" };
+export const GRAVITY: Owner = { level: 1, id: 22, name: "Gravity" };
+export const EQUINOX: Owner = { level: 1, id: 23, name: "Equinox" };
+export const VOYAGER: Owner = { level: 1, id: 24, name: "Voyager" };
+export const PULSAR: Owner = { level: 1, id: 25, name: "Pulsar" };
 export const LIGHTSPEED_TEAM: Owner = {
-	kind: "team",
+	level: 1,
 	id: 26,
 	name: "Lightspeed",
 };
 export const OCEAN_EXPLORER: Owner = {
-	kind: "portfolio",
+	level: 2,
 	id: 31,
 	name: "Ocean Explorer",
 };
 export const APOLLO_PORTFOLIO: Owner = {
-	kind: "portfolio",
+	level: 2,
 	id: 32,
 	name: "Apollo",
 };
 export const NEUROLINK_CITY: Owner = {
-	kind: "portfolio",
+	level: 2,
 	id: 33,
 	name: "NeuroLink City",
 };
 
-/** As many owners of one kind as asked for, named Crew 01.. for Teams and Fleet 01.. for Portfolios. */
-export const manyOwners = (kind: Owner["kind"], count: number): Owner[] =>
+/** As many owners of one level as asked for, named Crew 01.. for Teams and Fleet 01.. for units above them. */
+export const manyOwners = (level: number, count: number): Owner[] =>
 	Array.from({ length: count }, (_, index) => ({
-		kind,
-		id: (kind === "team" ? 300 : 500) + index,
-		name: `${kind === "team" ? "Crew" : "Fleet"} ${String(index + 1).padStart(2, "0")}`,
+		level,
+		id: (level === TEAM_LEVEL ? 300 : 500) + index,
+		name: `${level === TEAM_LEVEL ? "Crew" : "Fleet"} ${String(index + 1).padStart(2, "0")}`,
 	}));
 
 const NAMED_OWNERS: readonly Owner[] = [
@@ -106,9 +108,10 @@ const NAMED_OWNERS: readonly Owner[] = [
 ];
 
 /** The name an owner is read under, such as when its report is printed; one no scenario names reads as its id. */
-const nameOf = (kind: Owner["kind"], id: number): string =>
-	NAMED_OWNERS.find((owner) => owner.kind === kind && owner.id === id)?.name ??
-	`${kind} ${id}`;
+const nameOf = (isLeaf: boolean, id: number): string =>
+	NAMED_OWNERS.find(
+		(owner) => (owner.level === TEAM_LEVEL) === isLeaf && owner.id === id,
+	)?.name ?? `unit ${id}`;
 
 export const QUARTER = "Quarter vs qtr";
 export const MONTH = "Month vs month";
@@ -191,7 +194,7 @@ export const notRemovedBecause = {
 };
 
 const kindWordOf = (owner: Owner) =>
-	owner.kind === "team" ? defaultTerms.team : defaultTerms.portfolio;
+	owner.level === TEAM_LEVEL ? defaultTerms.team : defaultTerms.portfolio;
 
 /** What the Owner cell shows: the name alone, as the link to the owner, behind a Team or Portfolio icon. */
 export const ownerCellOf = (owner: Owner) => owner.name;
@@ -216,7 +219,7 @@ export const aReportOn = (
 	id: nextReportId++,
 	name,
 	templateKey: "then-and-now",
-	ownerKind: owner.kind,
+	ownerLevel: owner.level,
 	ownerId: owner.id,
 	ownerName: owner.name,
 	createdOn: `${TODAY}T09:00:00Z`,
@@ -240,7 +243,7 @@ export const anOwnerToCreateOn = (
 	owner: Owner,
 	earliestStart: string | null = null,
 ): IReportCreationOwner => ({
-	ownerKind: owner.kind,
+	ownerLevel: owner.level,
 	ownerId: owner.id,
 	ownerName: owner.name,
 	earliestStart,
@@ -267,7 +270,7 @@ export const created = (
 	owner: Owner,
 	reportId: number,
 ): IReportCreationOutcome => ({
-	ownerKind: owner.kind,
+	ownerLevel: owner.level,
 	ownerId: owner.id,
 	ownerName: owner.name,
 	status: "created",
@@ -279,7 +282,7 @@ export const notCreated = (
 	code: string,
 	earliestStart?: string,
 ): IReportCreationOutcome => ({
-	ownerKind: owner.kind,
+	ownerLevel: owner.level,
 	ownerId: owner.id,
 	ownerName: owner.name,
 	status: "notCreated",
@@ -341,10 +344,10 @@ function summaryOf(
 				canCreateTeam: false,
 				canCreatePortfolio: false,
 				adminTeamIds: permissions.adminOf
-					.filter((owner) => owner.kind === "team")
+					.filter((owner) => owner.level === TEAM_LEVEL)
 					.map((owner) => owner.id),
 				adminPortfolioIds: permissions.adminOf
-					.filter((owner) => owner.kind === "portfolio")
+					.filter((owner) => owner.level !== TEAM_LEVEL)
 					.map((owner) => owner.id),
 			};
 }
@@ -419,6 +422,7 @@ export const renderTheReportsPage = (
 		.fn()
 		.mockResolvedValue(licenceStatusOf(scene.licence ?? "premium"));
 	const services = createMockApiServiceContext({
+		levelService: levelsFollowingTheTerms(),
 		reportService,
 		rbacService,
 		licensingService,
@@ -426,7 +430,7 @@ export const renderTheReportsPage = (
 			...createMockTeamService(),
 			getTeam: vi.fn((id: number) =>
 				Promise.resolve(
-					Team.fromParsed(TeamSchema.parse({ id, name: nameOf("team", id) })),
+					Team.fromParsed(TeamSchema.parse({ id, name: nameOf(true, id) })),
 				),
 			),
 		},
@@ -435,7 +439,7 @@ export const renderTheReportsPage = (
 			getPortfolio: vi.fn((id: number) =>
 				Promise.resolve(
 					Portfolio.fromParsed(
-						PortfolioSchema.parse({ id, name: nameOf("portfolio", id) }),
+						PortfolioSchema.parse({ id, name: nameOf(false, id) }),
 					),
 				),
 			),

@@ -57,9 +57,9 @@ const seededTerms: Record<string, string> = {
 	[TERMINOLOGY_KEYS.DELIVERIES]: "Deliveries",
 };
 
-const LIGHTSPEED: IReportOwner = { kind: "team", id: 1 };
-const ROCKET: IReportOwner = { kind: "team", id: 2 };
-const APOLLO: IReportOwner = { kind: "portfolio", id: 3 };
+const LIGHTSPEED: IReportOwner = { level: 1, id: 1 };
+const ROCKET: IReportOwner = { level: 1, id: 2 };
+const APOLLO: IReportOwner = { level: 2, id: 3 };
 
 const aTeam = (id: number, name: string): IFeatureOwner => ({
 	id,
@@ -92,7 +92,7 @@ const reportsNamed = (
 		aListedReport({
 			id: owner.id * 100 + index + 1,
 			name,
-			ownerKind: owner.kind,
+			ownerLevel: owner.level,
 			ownerId: owner.id,
 		}),
 	);
@@ -324,7 +324,7 @@ describe("Reports on the Overview", () => {
 		);
 
 		expect(screen.getByTestId("landed-on")).toHaveTextContent(
-			/^\/teams\/1\/reports\/101$/,
+			/^\/levels\/1\/units\/1\/reports\/101$/,
 		);
 	});
 
@@ -341,7 +341,7 @@ describe("Reports on the Overview", () => {
 		);
 
 		expect(screen.getByTestId("landed-on")).toHaveTextContent(
-			/^\/portfolios\/3\/reports\/301$/,
+			/^\/levels\/2\/units\/3\/reports\/301$/,
 		);
 	});
 
@@ -392,7 +392,7 @@ describe("Reports on the Overview", () => {
 		await userEvent.click(within(cell).getByRole("link", { name: "+1 more" }));
 
 		expect(screen.getByTestId("landed-on")).toHaveTextContent(
-			/^\/teams\/1\/reports$/,
+			/^\/levels\/1\/units\/1\/reports$/,
 		);
 	});
 
@@ -407,7 +407,7 @@ describe("Reports on the Overview", () => {
 		await userEvent.click(within(cell).getByRole("link", { name: "+2 more" }));
 
 		expect(screen.getByTestId("landed-on")).toHaveTextContent(
-			/^\/portfolios\/3\/reports$/,
+			/^\/levels\/2\/units\/3\/reports$/,
 		);
 	});
 

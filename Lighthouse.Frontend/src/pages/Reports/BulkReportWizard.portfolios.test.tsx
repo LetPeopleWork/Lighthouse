@@ -67,9 +67,9 @@ describe("Teams and Portfolios in one run", () => {
 			expect(createReportsInBulk).toHaveBeenCalledWith(
 				expect.objectContaining({
 					owners: [
-						{ ownerKind: "team", ownerId: GRAVITY.id },
-						{ ownerKind: "team", ownerId: ZENITH.id },
-						{ ownerKind: "portfolio", ownerId: OCEAN_EXPLORER.id },
+						{ ownerLevel: 1, ownerId: GRAVITY.id },
+						{ ownerLevel: 1, ownerId: ZENITH.id },
+						{ ownerLevel: 2, ownerId: OCEAN_EXPLORER.id },
 					],
 				}),
 			),
@@ -120,7 +120,7 @@ describe("Teams and Portfolios in one run", () => {
 		await waitFor(() =>
 			expect(createReportsInBulk).toHaveBeenCalledWith(
 				expect.objectContaining({
-					owners: [{ ownerKind: "portfolio", ownerId: OCEAN_EXPLORER.id }],
+					owners: [{ ownerLevel: 2, ownerId: OCEAN_EXPLORER.id }],
 				}),
 			),
 		);
@@ -197,8 +197,8 @@ describe("Teams and Portfolios in one run", () => {
 			expect(createReportsInBulk).toHaveBeenCalledWith(
 				expect.objectContaining({
 					owners: [
-						{ ownerKind: "portfolio", ownerId: NEUROLINK_CITY.id },
-						{ ownerKind: "portfolio", ownerId: OCEAN_EXPLORER.id },
+						{ ownerLevel: 2, ownerId: NEUROLINK_CITY.id },
+						{ ownerLevel: 2, ownerId: OCEAN_EXPLORER.id },
 					],
 				}),
 			),

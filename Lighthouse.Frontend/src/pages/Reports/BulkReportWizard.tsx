@@ -10,11 +10,16 @@ import {
 import type React from "react";
 import { useMemo, useState } from "react";
 import WizardStepperFrame from "../../components/Common/CreateWizards/WizardStepperFrame";
-import type { IReportTemplates } from "../../models/Reports/Report";
+import { TEAM_LEVEL } from "../../models/Mapping/UnitLevel";
+import type {
+	IReportTemplates,
+	ReportOwnerRole,
+} from "../../models/Reports/Report";
 import type {
 	IReportCreationOptions,
 	IReportCreationOwner,
 } from "../../models/Reports/ReportsAcrossOwners";
+import { ownerOfReport, roleOfOwner } from "../Common/Reports/reportOwner";
 import { templatesForOwnersOf } from "../Common/Reports/wizard/reportTypes";
 import TypeStep from "../Common/Reports/wizard/TypeStep";
 import BulkResult from "./BulkResult";
@@ -50,20 +55,22 @@ const byName = (left: IReportCreationOwner, right: IReportCreationOwner) =>
 
 type IsAdmin = (ownerId: number) => boolean;
 
-/** The owners of one kind the reader may create on, as the owner step lists them. */
+/** The owners of one role, leaf or upper, the reader may create on, as the owner step lists them. */
 const useOwnersToCreateOn = (
 	options: IReportCreationOptions,
-	ownerKind: IReportCreationOwner["ownerKind"],
+	role: ReportOwnerRole,
 	isAdmin: IsAdmin,
 ): IReportCreationOwner[] =>
 	useMemo(
 		() =>
 			options.owners
 				.filter(
-					(owner) => owner.ownerKind === ownerKind && isAdmin(owner.ownerId),
+					(owner) =>
+						roleOfOwner(ownerOfReport(owner)) === role &&
+						isAdmin(owner.ownerId),
 				)
 				.sort(byName),
-		[options.owners, ownerKind, isAdmin],
+		[options.owners, role, isAdmin],
 	);
 
 interface StepContentProps {
@@ -82,7 +89,7 @@ interface StepContentProps {
 }
 
 /** No owner is known while the report is configured; the window steps ask for none of an owner's own. */
-const NO_OWNER_YET = { kind: "team", id: 0 } as const;
+const NO_OWNER_YET = { level: TEAM_LEVEL, id: 0 } as const;
 
 const StepContent: React.FC<Readonly<StepContentProps>> = ({
 	activeStep,
@@ -154,12 +161,8 @@ const ReadyWizard: React.FC<Readonly<ReadyWizardProps>> = ({
 	onClose,
 }) => {
 	const templates = useMemo(() => templatesForOwnersOf(options), [options]);
-	const teams = useOwnersToCreateOn(options, "team", isTeamAdmin);
-	const portfolios = useOwnersToCreateOn(
-		options,
-		"portfolio",
-		isPortfolioAdmin,
-	);
+	const teams = useOwnersToCreateOn(options, "leaf", isTeamAdmin);
+	const portfolios = useOwnersToCreateOn(options, "upper", isPortfolioAdmin);
 	const creation = useBulkReportCreation();
 	const [activeStep, setActiveStep] = useState(TYPE_STEP);
 	const [draft, setDraft] = useState(type.forOwners.newDraft);
@@ -209,8 +212,8 @@ const ReadyWizard: React.FC<Readonly<ReadyWizardProps>> = ({
 	const create = () =>
 		creation.mutate({
 			...type.forOwners.toNewReport(draft, templates),
-			owners: pickedOwners.map(({ ownerKind, ownerId }) => ({
-				ownerKind,
+			owners: pickedOwners.map(({ ownerLevel, ownerId }) => ({
+				ownerLevel,
 				ownerId,
 			})),
 		});

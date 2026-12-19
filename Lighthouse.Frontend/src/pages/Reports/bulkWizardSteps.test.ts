@@ -166,7 +166,7 @@ describe("how a creation run is shown", () => {
 	});
 
 	it("shows the answered outcomes of a run that succeeded", () => {
-		const outcomes = [{ ownerKind: "team", ownerId: 1 }];
+		const outcomes = [{ ownerLevel: 1, ownerId: 1 }];
 
 		expect(
 			runOf(creation({ ...idle, isSuccess: true, data: outcomes })),

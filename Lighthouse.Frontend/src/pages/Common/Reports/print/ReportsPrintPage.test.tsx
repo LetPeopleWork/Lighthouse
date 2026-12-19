@@ -22,6 +22,7 @@ import {
 	theEngagementStartReport,
 } from "../../../../tests/ReportsTestKit";
 import { renderWithQueryClient } from "../../../../tests/renderWithQueryClient";
+import { roleOfOwner } from "../reportOwner";
 import { printedReportsOf } from "./printedReportsQuery";
 import { reportPrintRoutes } from "./reportPrintRoutes";
 
@@ -41,7 +42,7 @@ const openThePrintPageOf = (address: string) => {
 		Promise.resolve(
 			theEngagementStartReport({
 				id: reportId,
-				name: owner.kind === "team" ? TEAMS_REPORT : PORTFOLIOS_REPORT,
+				name: roleOfOwner(owner) === "leaf" ? TEAMS_REPORT : PORTFOLIOS_REPORT,
 			}),
 		),
 	);
@@ -101,7 +102,7 @@ const theTitlesShown = () =>
 describe("the print page of several reports", () => {
 	it("draws every named report, in the order named, under one title, and never prints", async () => {
 		const { print, getReport } = openThePrintPageOf(
-			"/print/reports?reports=portfolio-2-7,team-1-12",
+			"/print/reports?reports=2-2-7,1-1-12",
 		);
 
 		await waitFor(() =>
@@ -110,8 +111,8 @@ describe("the print page of several reports", () => {
 			).not.toBeNull(),
 		);
 		expect(theTitlesShown()).toEqual([PORTFOLIOS_REPORT, TEAMS_REPORT]);
-		expect(getReport).toHaveBeenCalledWith({ kind: "portfolio", id: 2 }, 7);
-		expect(getReport).toHaveBeenCalledWith({ kind: "team", id: 1 }, 12);
+		expect(getReport).toHaveBeenCalledWith({ level: 2, id: 2 }, 7);
+		expect(getReport).toHaveBeenCalledWith({ level: 1, id: 1 }, 12);
 		expect(document.title).toBe("Lighthouse reports");
 		expect(print).not.toHaveBeenCalled();
 		vi.unstubAllGlobals();
@@ -121,7 +122,7 @@ describe("the print page of several reports", () => {
 	// its own pages. The credit is the same for every report, so it is fixed to the page once and prints at the foot of
 	// every sheet; each report keeps an empty footer group as tall as the credit, so no panel runs under it.
 	it("gives each report its own running line and room for the credit, which prints once at the foot of every sheet", async () => {
-		openThePrintPageOf("/print/reports?reports=portfolio-2-7,team-1-12");
+		openThePrintPageOf("/print/reports?reports=2-2-7,1-1-12");
 
 		await waitFor(() =>
 			expect(
@@ -168,7 +169,7 @@ describe("the print page of several reports", () => {
 	it.each([
 		"/print/reports",
 		"/print/reports?reports=",
-		"/print/reports?reports=epic-1-2,team-x-1",
+		"/print/reports?reports=epic-1-2,1-x-1",
 	])("says so when %s names no report it can read", async (address) => {
 		const { print, getReport } = openThePrintPageOf(address);
 
@@ -189,9 +190,7 @@ describe("the print page of several reports", () => {
 	});
 
 	it("starts every report after the first on a page of its own", async () => {
-		openThePrintPageOf(
-			"/print/reports?reports=team-1-12,portfolio-2-7,team-1-13",
-		);
+		openThePrintPageOf("/print/reports?reports=1-1-12,2-2-7,1-1-13");
 
 		await waitFor(() =>
 			expect(
@@ -207,9 +206,7 @@ describe("the print page of several reports", () => {
 	});
 
 	it("draws a report named twice once", async () => {
-		openThePrintPageOf(
-			"/print/reports?reports=team-1-12,portfolio-2-7,team-1-12",
-		);
+		openThePrintPageOf("/print/reports?reports=1-1-12,2-2-7,1-1-12");
 
 		await waitFor(() =>
 			expect(
@@ -222,22 +219,18 @@ describe("the print page of several reports", () => {
 });
 
 describe("the reports a print address names", () => {
-	it("reads each as owner kind, owner id and report id, in order, leaving out what it cannot read", () => {
-		expect(
-			printedReportsOf("team-3-12, portfolio-5-7,epic-1-2,team-x-1,,team-4"),
-		).toEqual([
-			{ owner: { kind: "team", id: 3 }, reportId: 12 },
-			{ owner: { kind: "portfolio", id: 5 }, reportId: 7 },
+	it("reads each as owner level, owner id and report id, in order, leaving out what it cannot read", () => {
+		expect(printedReportsOf("1-3-12, 2-5-7,epic-1-2,1-x-1,,1-4")).toEqual([
+			{ owner: { level: 1, id: 3 }, reportId: 12 },
+			{ owner: { level: 2, id: 5 }, reportId: 7 },
 		]);
 	});
 
 	it("names a report given twice once, where it was first named", () => {
-		expect(
-			printedReportsOf("team-3-12,portfolio-3-12,team-3-12,team-4-12"),
-		).toEqual([
-			{ owner: { kind: "team", id: 3 }, reportId: 12 },
-			{ owner: { kind: "portfolio", id: 3 }, reportId: 12 },
-			{ owner: { kind: "team", id: 4 }, reportId: 12 },
+		expect(printedReportsOf("1-3-12,2-3-12,1-3-12,1-4-12")).toEqual([
+			{ owner: { level: 1, id: 3 }, reportId: 12 },
+			{ owner: { level: 2, id: 3 }, reportId: 12 },
+			{ owner: { level: 1, id: 4 }, reportId: 12 },
 		]);
 	});
 
@@ -246,8 +239,8 @@ describe("the reports a print address names", () => {
 	});
 
 	it("reads ids of several digits, and leaves out a part with anything before or after its report", () => {
-		expect(printedReportsOf("team-34-567,xteam-1-2,team-1-2x")).toEqual([
-			{ owner: { kind: "team", id: 34 }, reportId: 567 },
+		expect(printedReportsOf("1-34-567,x1-1-2,1-1-2x")).toEqual([
+			{ owner: { level: 1, id: 34 }, reportId: 567 },
 		]);
 	});
 });

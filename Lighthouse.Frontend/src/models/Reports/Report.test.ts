@@ -5,13 +5,14 @@ import {
 	ReportTemplatesSchema,
 } from "./Report";
 
-const aListWithOwnerKind = (ownerKind: string) => ({
+const aListWithOwnerLevel = (ownerLevel: unknown) => ({
 	reports: [
 		{
 			id: 42,
 			name: "Then & Now — engagement start",
 			templateKey: "then-and-now",
-			ownerKind,
+			ownerKind: "Portfolio",
+			ownerLevel,
 			ownerId: 3,
 			createdOn: "2026-08-01",
 		},
@@ -25,6 +26,7 @@ const aReportWhoseThenIsADash = (absentReason: string) => ({
 	name: "Then & Now — engagement start",
 	templateKey: "then-and-now",
 	ownerKind: "Team",
+	ownerLevel: 1,
 	ownerId: 1,
 	createdOn: "2026-08-01",
 	concurrencyToken: "token-1",
@@ -43,15 +45,18 @@ const aReportWhoseThenIsADash = (absentReason: string) => ({
 });
 
 describe("the report schemas", () => {
-	it.each([
-		["Team", "team"],
-		["Portfolio", "portfolio"],
-		["team", "team"],
-		["portfolio", "portfolio"],
-	])("read an owner kind of %j as %j", (sent, read) => {
+	it("read the owner by its level and number, and nothing of its kind", () => {
+		const read = ReportListSchema.parse(aListWithOwnerLevel(3)).reports[0];
+
+		expect(read.ownerLevel).toBe(3);
+		expect(read.ownerId).toBe(3);
+		expect(read).not.toHaveProperty("ownerKind");
+	});
+
+	it("refuse a listed report that does not name its owner's level", () => {
 		expect(
-			ReportListSchema.parse(aListWithOwnerKind(sent)).reports[0].ownerKind,
-		).toBe(read);
+			ReportListSchema.safeParse(aListWithOwnerLevel(undefined)).success,
+		).toBe(false);
 	});
 
 	it("read a value absent because nothing finished", () => {

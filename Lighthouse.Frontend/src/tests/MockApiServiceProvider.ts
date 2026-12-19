@@ -247,6 +247,12 @@ export const createMockConnectionMappingService =
 
 // The two levels a fresh install holds, in their seeded words, so a test that forgets to override this
 // gets the structure every installation starts with.
+/** A structure whose levels name no units of their own, so every unit is called by the instance's Team and Portfolio terms. */
+export const levelsFollowingTheTerms = (): ILevelService => ({
+	...createMockLevelService(),
+	getLevels: vi.fn().mockResolvedValue([]),
+});
+
 export const createMockLevelService = (): ILevelService => {
 	return {
 		getLevels: vi.fn().mockResolvedValue([

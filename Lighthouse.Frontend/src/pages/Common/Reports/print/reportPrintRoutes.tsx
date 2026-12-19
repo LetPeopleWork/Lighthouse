@@ -2,12 +2,13 @@ import { Box, CircularProgress } from "@mui/material";
 import type React from "react";
 import { lazy, Suspense, useContext, useMemo } from "react";
 import { Navigate, Route, useParams } from "react-router";
-import { TEAM_LEVEL } from "../../../../models/Mapping/UnitLevel";
-import type { IReportOwner } from "../../../../models/Reports/Report";
+import { useLevelWords } from "../../../../hooks/useLevelWords";
 import {
-	isUpperLevel,
-	levelOfAddress,
-} from "../../../../models/Units/unitAddress";
+	LEVEL_ABOVE_THE_LEAF_UNITS,
+	TEAM_LEVEL,
+} from "../../../../models/Mapping/UnitLevel";
+import type { IReportOwner } from "../../../../models/Reports/Report";
+import { levelOfAddress } from "../../../../models/Units/unitAddress";
 import { ApiServiceContext } from "../../../../services/Api/ApiServiceContext";
 import { useTerminology } from "../../../../services/TerminologyContext";
 import { browserPrintEffects } from "./browserPrintEffects";
@@ -28,7 +29,7 @@ export interface PrintPageStandIns {
 }
 
 interface PrintRouteProps {
-	readonly ownerRole: IReportOwner["kind"];
+	readonly ownerLevel: IReportOwner["level"];
 	readonly standIns: PrintPageStandIns;
 }
 
@@ -52,6 +53,7 @@ export const usePrintPagePorts = (): PrintPagePorts => {
 	const { reportService, teamService, portfolioService } =
 		useContext(ApiServiceContext);
 	const { getTerm, isLoading, error, refetchTerminology } = useTerminology();
+	const wordsOf = useLevelWords();
 
 	const reads: PrintReadPort = useMemo(
 		() => ({
@@ -62,8 +64,14 @@ export const usePrintPagePorts = (): PrintPagePorts => {
 		[reportService, teamService, portfolioService],
 	);
 	const terms = useMemo(
-		() => ({ getTerm, isLoading, error, refetch: refetchTerminology }),
-		[getTerm, isLoading, error, refetchTerminology],
+		() => ({
+			getTerm,
+			wordsOf,
+			isLoading,
+			error,
+			refetch: refetchTerminology,
+		}),
+		[getTerm, wordsOf, isLoading, error, refetchTerminology],
 	);
 	return useMemo(() => ({ reads, terms }), [reads, terms]);
 };
@@ -82,14 +90,14 @@ const usePageEffects = ({
 		};
 	}, [loadFonts, loadPicture]);
 
-const PrintRoute: React.FC<PrintRouteProps> = ({ ownerRole, standIns }) => {
+const PrintRoute: React.FC<PrintRouteProps> = ({ ownerLevel, standIns }) => {
 	const { reads, terms } = usePrintPagePorts();
 	const effects = usePageEffects(standIns);
 
 	return (
 		<Suspense fallback={<WhileThePageLoads />}>
 			<ReportPrintPage
-				ownerRole={ownerRole}
+				ownerLevel={ownerLevel}
 				reads={reads}
 				terms={terms}
 				effects={effects}
@@ -105,11 +113,8 @@ const PrintRouteOfLevel: React.FC<{ readonly standIns: PrintPageStandIns }> = ({
 	const { level } = useParams<{ level: string }>();
 
 	const levelInAddress = levelOfAddress(level);
-	if (levelInAddress === TEAM_LEVEL) {
-		return <PrintRoute ownerRole="team" standIns={standIns} />;
-	}
-	if (levelInAddress !== undefined && isUpperLevel(levelInAddress)) {
-		return <PrintRoute ownerRole="portfolio" standIns={standIns} />;
+	if (levelInAddress !== undefined) {
+		return <PrintRoute ownerLevel={levelInAddress} standIns={standIns} />;
 	}
 	return <Navigate to="/" replace />;
 };
@@ -129,7 +134,7 @@ const PrintBundleRoute: React.FC<{ readonly standIns: PrintPageStandIns }> = ({
 
 /**
  * The print page of a unit's report, `/print/levels/:level/units/:id/reports/:reportId`, and the older
- * `/print/teams/:id/reports/:reportId` and its Portfolio twin, which stay for links already pasted, and of several reports as one PDF, `/print/reports?reports=team-3-12,portfolio-5-7`. The app mounts them
+ * `/print/teams/:id/reports/:reportId` and its Portfolio twin, which stay for links already pasted, and of several reports as one PDF, `/print/reports?reports=1-3-12,3-5-7`. The app mounts them
  * beside its shell rather than inside it, so a printed report carries none of the navigation, footer or prompts
  * around every other page.
  */
@@ -143,11 +148,16 @@ export const reportPrintRoutes = (
 		/>
 		<Route
 			path="/print/teams/:id/reports/:reportId"
-			element={<PrintRoute ownerRole="team" standIns={standIns} />}
+			element={<PrintRoute ownerLevel={TEAM_LEVEL} standIns={standIns} />}
 		/>
 		<Route
 			path="/print/portfolios/:id/reports/:reportId"
-			element={<PrintRoute ownerRole="portfolio" standIns={standIns} />}
+			element={
+				<PrintRoute
+					ownerLevel={LEVEL_ABOVE_THE_LEAF_UNITS}
+					standIns={standIns}
+				/>
+			}
 		/>
 		<Route
 			path="/print/reports"

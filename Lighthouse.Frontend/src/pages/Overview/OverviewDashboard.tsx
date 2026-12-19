@@ -53,6 +53,16 @@ import ConnectFirstHint from "./ConnectFirstHint";
 import OwnerDeleteDialog from "./OwnerDeleteDialog";
 import UnitsOfLevelTable from "./UnitsOfLevelTable";
 
+/** The unit whose reports go with it: a Team on the Teams level, an upper unit on the level its list shows. */
+const ownerOfDeletion = (
+	type: "portfolio" | "team",
+	upperLevel: number | undefined,
+	id: number,
+): IReportOwner | undefined => {
+	if (type === "team") return { level: TEAM_LEVEL, id };
+	return upperLevel === undefined ? undefined : { level: upperLevel, id };
+};
+
 const NO_TEAMS: Team[] = [];
 const NO_PORTFOLIOS: Portfolio[] = [];
 
@@ -175,10 +185,15 @@ const OverviewDashboard: React.FC = () => {
 		queryClient.removeQueries({ queryKey: ownerReportQueryKeysOf(owner) });
 	};
 
+	const deletionOwner =
+		selectedItem && deleteType
+			? ownerOfDeletion(deleteType, deleteLevel, selectedItem.id)
+			: undefined;
+
 	const handleConfirmDelete = async () => {
 		if (!selectedItem || !deleteType) return;
 
-		const owner: IReportOwner = { kind: deleteType, id: selectedItem.id };
+		const owner = ownerOfDeletion(deleteType, deleteLevel, selectedItem.id);
 		try {
 			setIsDeleting(true);
 			if (deleteType === "portfolio" && deleteLevel !== undefined) {
@@ -188,7 +203,7 @@ const OverviewDashboard: React.FC = () => {
 				await unitService.deleteUnit(TEAM_LEVEL, selectedItem.id);
 				reportUsage({ name: UsageDataEventName.TeamDeleted });
 			}
-			forgetReportsOf(owner);
+			if (owner !== undefined) forgetReportsOf(owner);
 			await unitListsChanged();
 		} catch (error) {
 			console.error(`Error deleting ${deleteType}:`, error);
@@ -430,9 +445,9 @@ const OverviewDashboard: React.FC = () => {
 					)}
 				</Box>
 
-				{selectedItem && deleteType && (
+				{selectedItem && deletionOwner !== undefined && (
 					<OwnerDeleteDialog
-						owner={{ kind: deleteType, id: selectedItem.id }}
+						owner={deletionOwner}
 						name={selectedItem.name}
 						open={deleteDialogOpen}
 						onConfirm={handleConfirmDelete}

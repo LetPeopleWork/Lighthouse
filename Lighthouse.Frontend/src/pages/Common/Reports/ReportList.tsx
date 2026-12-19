@@ -18,19 +18,19 @@ import type {
 	RowPicking,
 } from "../../../components/Common/DataGrid/types";
 import StyledLink from "../../../components/Common/StyledLink/StyledLink";
+import { useLevelWords } from "../../../hooks/useLevelWords";
 import type {
 	IReportListItem,
 	IReportOwner,
 } from "../../../models/Reports/Report";
 import type { IReportAcrossOwners } from "../../../models/Reports/ReportsAcrossOwners";
-import { useTerminology } from "../../../services/TerminologyContext";
 import { parseLocalDate } from "../../../utils/date/localDate";
 import { isTauriOnMac } from "../../../utils/tauri";
 import { OwnerRoleIcon } from "./OwnerRoleIcon";
 import { PDF_EXPORT_UNAVAILABLE_ON_MAC } from "./pdfExportCopy";
 import {
 	ownerOfReport,
-	ownerTermKeyOf,
+	ownerPathOf,
 	reportPathOf,
 	roleOfOwner,
 } from "./reportOwner";
@@ -183,14 +183,14 @@ const actionsColumn = (
 const OwnerLink: React.FC<{ readonly report: IReportAcrossOwners }> = ({
 	report,
 }) => {
-	const { getTerm } = useTerminology();
+	const wordsOf = useLevelWords();
 	const owner = ownerOfReport(report);
 	return (
 		<Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
 			<OwnerRoleIcon role={roleOfOwner(owner)} />
 			<StyledLink
-				to={`/${owner.kind}s/${owner.id}`}
-				aria-label={`${report.ownerName}, ${getTerm(ownerTermKeyOf(owner))}`}
+				to={ownerPathOf(owner)}
+				aria-label={`${report.ownerName}, ${wordsOf(owner.level).unitSingular}`}
 			>
 				{report.ownerName}
 			</StyledLink>
@@ -227,6 +227,10 @@ const ownerColumn: DataGridColumn<IReportListItem> = {
 	renderCell: ({ row }) => <OwnerLink report={row as IReportAcrossOwners} />,
 };
 
+// Layouts readers saved before units had levels are stored under these names; renaming them would lose those layouts.
+const savedLayoutKeyOf = (owner: IReportOwner): string =>
+	roleOfOwner(owner) === "leaf" ? "reports-team" : "reports-portfolio";
+
 const FILTER_LABEL = "Filter: name / owner / type";
 
 const matchesFilter = (
@@ -251,7 +255,7 @@ const ReportList: React.FC<Readonly<ReportListProps>> = ({
 	showOwner = false,
 	picking,
 }) => {
-	const { getTerm } = useTerminology();
+	const wordsOf = useLevelWords();
 	const [filter, setFilter] = useState("");
 	const needle = filter.trim().toLowerCase();
 	const shownReports = useMemo(
@@ -259,9 +263,9 @@ const ReportList: React.FC<Readonly<ReportListProps>> = ({
 			needle === ""
 				? reports
 				: reports.filter((report) =>
-						matchesFilter(report, needle, (o) => getTerm(ownerTermKeyOf(o))),
+						matchesFilter(report, needle, (o) => wordsOf(o.level).unitSingular),
 					),
-		[reports, needle, getTerm],
+		[reports, needle, wordsOf],
 	);
 	const columns: DataGridColumn<IReportListItem>[] = useMemo(() => {
 		const shown: DataGridColumn<IReportListItem>[] = [
@@ -313,7 +317,7 @@ const ReportList: React.FC<Readonly<ReportListProps>> = ({
 				rows={shownReports}
 				columns={columns}
 				storageKey={
-					owner === undefined ? "reports-all" : `reports-${owner.kind}`
+					owner === undefined ? "reports-all" : savedLayoutKeyOf(owner)
 				}
 				checkboxSelection={picking}
 			/>

@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import type React from "react";
 import { Link, useHref } from "react-router";
+import { useLevelWords } from "../../hooks/useLevelWords";
 import type { IReportCreationOutcome } from "../../models/Reports/ReportsAcrossOwners";
 import { TERMINOLOGY_KEYS } from "../../models/TerminologyKeys";
 import { useTerminology } from "../../services/TerminologyContext";
@@ -18,7 +19,6 @@ import { isTauriEnv } from "../../utils/tauri";
 import { OwnerRoleIcon } from "../Common/Reports/OwnerRoleIcon";
 import {
 	ownerOfReport,
-	ownerTermKeyOf,
 	reportPathOf,
 	roleOfOwner,
 } from "../Common/Reports/reportOwner";
@@ -126,8 +126,8 @@ const NotCreatedStatus: React.FC<
 const OutcomeLine: React.FC<
 	Readonly<{ outcome: IReportCreationOutcome; minimumLengthDays: number }>
 > = ({ outcome, minimumLengthDays }) => {
-	const { getTerm } = useTerminology();
-	const ownerTerm = getTerm(ownerTermKeyOf(ownerOfReport(outcome)));
+	const wordsOf = useLevelWords();
+	const ownerTerm = wordsOf(outcome.ownerLevel).unitSingular;
 	return (
 		<ListItem disableGutters sx={{ gap: 2 }}>
 			<Stack direction="row" spacing={1} sx={{ flex: 1, alignItems: "center" }}>

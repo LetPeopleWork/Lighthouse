@@ -23,7 +23,7 @@ const aReport: IReportListItem = {
 	id: 7,
 	name: "Since August",
 	templateKey: "then-and-now",
-	ownerKind: "team",
+	ownerLevel: 1,
 	ownerId: 1,
 	createdOn: "2026-10-02T09:00:00Z",
 	thenAndNow: { thenRebuildable: true },
@@ -67,13 +67,37 @@ describe("A report list nobody picks rows on", () => {
 	});
 });
 
+describe("A report of a unit two levels above the Teams", () => {
+	it("links to the report and to its owner on that unit's own level", () => {
+		const digitalsReport = {
+			...aReport,
+			ownerLevel: 3,
+			ownerId: 8,
+			ownerName: "Digital",
+		};
+		renderTheList({
+			reports: [digitalsReport],
+			showOwner: true,
+		});
+
+		expect(screen.getByRole("link", { name: "Since August" })).toHaveAttribute(
+			"href",
+			"/levels/3/units/8/reports/7",
+		);
+		expect(screen.getByRole("link", { name: /^Digital,/ })).toHaveAttribute(
+			"href",
+			"/levels/3/units/8",
+		);
+	});
+});
+
 describe("A report list given no actions", () => {
 	it("lists the reports with their Type and day, and offers no Actions column and no icon", () => {
 		render(
 			<QueryClientProvider client={new QueryClient()}>
 				<ApiServiceContext.Provider value={createMockApiServiceContext({})}>
 					<MemoryRouter>
-						<ReportList owner={{ kind: "team", id: 1 }} reports={[aReport]} />
+						<ReportList owner={{ level: 1, id: 1 }} reports={[aReport]} />
 					</MemoryRouter>
 				</ApiServiceContext.Provider>
 			</QueryClientProvider>,

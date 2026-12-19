@@ -60,7 +60,7 @@ describe("what the print routes hand the print page", () => {
 			Object.keys(theInputHolding("getTerm") ?? {}).sort((a, b) =>
 				a.localeCompare(b),
 			),
-		).toEqual(["error", "getTerm", "isLoading", "refetch"]);
+		).toEqual(["error", "getTerm", "isLoading", "refetch", "wordsOf"]);
 	});
 });
 
@@ -82,16 +82,19 @@ describe("the print address of a report at its level and number", () => {
 		);
 
 	it.each([
-		["/print/levels/1/units/7/reports/3", "team"],
-		["/print/levels/2/units/7/reports/3", "portfolio"],
-		["/print/levels/3/units/7/reports/3", "portfolio"],
-	])("opens %s as the report of a %s", async (address, ownerRole) => {
-		handed.length = 0;
-		renderAt(address);
+		["/print/levels/1/units/7/reports/3", 1],
+		["/print/levels/2/units/7/reports/3", 2],
+		["/print/levels/3/units/7/reports/3", 3],
+	])(
+		"opens %s as the report of a unit on level %s",
+		async (address, ownerLevel) => {
+			handed.length = 0;
+			renderAt(address);
 
-		await screen.findByText("the print page");
-		expect(handed.at(-1)).toMatchObject({ ownerRole });
-	});
+			await screen.findByText("the print page");
+			expect(handed.at(-1)).toMatchObject({ ownerLevel });
+		},
+	);
 
 	it("opens no print page for a level that does not exist", async () => {
 		handed.length = 0;

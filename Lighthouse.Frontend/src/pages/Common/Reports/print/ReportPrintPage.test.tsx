@@ -442,7 +442,7 @@ describe("A report the print page cannot read", () => {
 					reportService: aReportService({
 						getReport: vi.fn().mockResolvedValue(
 							theEngagementStartReport({
-								ownerKind: "portfolio",
+								ownerLevel: 2,
 								ownerId: APOLLO.id,
 							}),
 						),
@@ -545,7 +545,7 @@ describe("What the print page prints", () => {
 			reportService: aReportService({
 				getReport: vi.fn().mockResolvedValue(
 					theEngagementStartReport({
-						ownerKind: "portfolio",
+						ownerLevel: 2,
 						ownerId: APOLLO.id,
 					}),
 				),

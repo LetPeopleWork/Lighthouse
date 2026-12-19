@@ -3,15 +3,14 @@ import { Box, Button, Stack, Typography } from "@mui/material";
 import type React from "react";
 import { useState } from "react";
 import { LicenseTooltip } from "../../../components/App/License/LicenseToolTip";
+import { useLevelWords } from "../../../hooks/useLevelWords";
 import type {
 	IReportListItem,
 	IReportOwner,
 } from "../../../models/Reports/Report";
-import { useTerminology } from "../../../services/TerminologyContext";
 import { WidgetBody } from "../MetricsView/WidgetShell";
 import { queryStatusOf } from "../MetricsView/widgetStatus";
 import ReportList, { type ReportListActions } from "./ReportList";
-import { ownerTermKeyOf } from "./reportOwner";
 import { useMayEditReports } from "./useMayEditReports";
 import { useOwnerReports } from "./useOwnerReports";
 import { useReportDeletion } from "./useReportDeletion";
@@ -46,7 +45,7 @@ const ReportsTab: React.FC<Readonly<ReportsTabProps>> = ({
 	owner,
 	ownerName,
 }) => {
-	const { getTerm } = useTerminology();
+	const wordsOf = useLevelWords();
 	const [isCreating, setIsCreating] = useState(false);
 	const { isEditor, isLoading: rolesAreLoading } = useMayEditReports(owner);
 	const deletion = useReportDeletion(owner);
@@ -57,7 +56,7 @@ const ReportsTab: React.FC<Readonly<ReportsTabProps>> = ({
 
 	const status = queryStatusOf(isFetching, isError);
 	const isAtTheCap = data?.creationBlockedByCap === true;
-	const ownerTerm = getTerm(ownerTermKeyOf(owner));
+	const ownerTerm = wordsOf(owner.level).unitSingular;
 	const emptyMessage =
 		isEditor || rolesAreLoading
 			? NO_REPORTS

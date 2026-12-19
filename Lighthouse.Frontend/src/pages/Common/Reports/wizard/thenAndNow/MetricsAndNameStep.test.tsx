@@ -48,7 +48,7 @@ const renderStep = (
 	};
 	render(
 		<MetricsAndNameStep
-			owner={{ kind: "team", id: 7 }}
+			owner={{ level: 1, id: 7 }}
 			templates={templates}
 			draft={draft}
 			onChange={onChange}

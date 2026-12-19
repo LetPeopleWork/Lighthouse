@@ -2,15 +2,14 @@ import { z } from "zod";
 import {
 	type INewReport,
 	type IReportListItem,
-	ownerKind,
+	ownerLevel,
 	ReportListItemSchema,
 	type ReportMetricKey,
-	type ReportOwnerKind,
 	type ReportOwnerRole,
 	type ReportTemplateKey,
 } from "./Report";
 
-/** A report on the Reports page, which lists every Team's and Portfolio's reports in one place. */
+/** A report on the Reports page, which lists the reports of every unit on every level in one place. */
 export interface IReportAcrossOwners extends IReportListItem {
 	ownerName: string;
 }
@@ -26,7 +25,7 @@ export const ReportsAcrossOwnersSchema: z.ZodType<IReportsAcrossOwners> =
 
 /** An owner the caller is Admin of and so may create a report on; `earliestStart` is null when it keeps every finished item. */
 export interface IReportCreationOwner {
-	ownerKind: ReportOwnerKind;
+	ownerLevel: number;
 	ownerId: number;
 	ownerName: string;
 	earliestStart: string | null;
@@ -47,11 +46,11 @@ export interface IReportCreationOptions {
 export const MOST_PER_BULK_RUN = 50;
 
 export interface INewReportsForOwners extends INewReport {
-	owners: { ownerKind: ReportOwnerKind; ownerId: number }[];
+	owners: { ownerLevel: number; ownerId: number }[];
 }
 
 export interface IReportCreationOutcome {
-	ownerKind: ReportOwnerKind;
+	ownerLevel: number;
 	ownerId: number;
 	ownerName?: string;
 	status: "created" | "notCreated";
@@ -102,7 +101,7 @@ export const ReportCreationOptionsSchema: z.ZodType<IReportCreationOptions> =
 		),
 		owners: z.array(
 			z.object({
-				ownerKind,
+				ownerLevel,
 				ownerId: z.number(),
 				ownerName: z.string(),
 				earliestStart: z.string().nullable(),
@@ -127,7 +126,7 @@ export const ReportCreationOutcomesSchema: z.ZodType<{
 }> = z.object({
 	outcomes: z.array(
 		z.object({
-			ownerKind,
+			ownerLevel,
 			ownerId: z.number(),
 			ownerName: optionalOnTheWire(z.string()),
 			status: z.enum(["created", "notCreated"]),

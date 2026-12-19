@@ -25,6 +25,7 @@ import {
 	ReportRemovalOutcomesSchema,
 	ReportsAcrossOwnersSchema,
 } from "../../models/Reports/ReportsAcrossOwners";
+import { unitAddress } from "../../models/Units/unitAddress";
 import { BaseApiService } from "./BaseApiService";
 
 /** The reports of one Team or one Portfolio. Refusals arrive as an ApiError carrying the reason's code. */
@@ -72,7 +73,7 @@ export interface IReportService {
 }
 
 const reportsOf = (owner: IReportOwner): string =>
-	`/${owner.kind === "team" ? "teams" : "portfolios"}/${owner.id}/reports`;
+	unitAddress(owner.level, owner.id, "reports");
 
 export class ReportService extends BaseApiService implements IReportService {
 	public getTemplates(owner: IReportOwner): Promise<IReportTemplates> {
@@ -155,9 +156,9 @@ export class ReportService extends BaseApiService implements IReportService {
 		return this.withErrorHandling(async () => {
 			const response = await this.apiService.post<unknown>("/reports/bulk", {
 				...request,
-				owners: request.owners.map((owner) => ({
-					ownerKind: owner.ownerKind === "team" ? "Team" : "Portfolio",
-					ownerId: owner.ownerId,
+				owners: request.owners.map(({ ownerLevel, ownerId }) => ({
+					ownerLevel,
+					ownerId,
 				})),
 			});
 			return BaseApiService.parse(ReportCreationOutcomesSchema, response.data)

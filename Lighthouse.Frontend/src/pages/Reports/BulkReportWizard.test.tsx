@@ -6,6 +6,10 @@ import {
 	within,
 } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import {
+	LEVEL_ABOVE_THE_LEAF_UNITS,
+	TEAM_LEVEL,
+} from "../../models/Mapping/UnitLevel";
 import type { IReportCreationOutcome } from "../../models/Reports/ReportsAcrossOwners";
 import type { IReportService } from "../../services/Api/ReportService";
 import {
@@ -92,7 +96,7 @@ const theLineSaying = async (line: string) =>
 const RENDER_HEAVY = 20000;
 
 const sixtyTeams: Owner[] = Array.from({ length: 60 }, (_, index) => ({
-	kind: "team",
+	level: 1,
 	id: 300 + index,
 	name: `Crew ${String(index + 1).padStart(2, "0")}`,
 }));
@@ -157,8 +161,8 @@ describe("Create reports for several Teams", () => {
 				templateKey: "then-and-now",
 				thenAndNow: expect.objectContaining({ thenLengthDays: 90 }),
 				owners: [
-					{ ownerKind: "team", ownerId: GRAVITY.id },
-					{ ownerKind: "team", ownerId: ZENITH.id },
+					{ ownerLevel: 1, ownerId: GRAVITY.id },
+					{ ownerLevel: 1, ownerId: ZENITH.id },
 				],
 			}),
 		);
@@ -254,7 +258,10 @@ describe("Create reports for several Teams", () => {
 		);
 
 		const open = within(result).getAllByRole("link", { name: OPEN })[0];
-		expect(open).toHaveAttribute("href", `/teams/${ZENITH.id}/reports/601`);
+		expect(open).toHaveAttribute(
+			"href",
+			`/levels/1/units/${ZENITH.id}/reports/601`,
+		);
 		expect(open).toHaveAttribute("target", "_blank");
 		expect(open).toHaveAttribute("rel", "noopener noreferrer");
 		expect(within(open).getByTestId("OpenInNewIcon")).toBeInTheDocument();
@@ -283,7 +290,9 @@ describe("Create reports for several Teams", () => {
 			expect(open).not.toHaveAttribute("target");
 			await user.click(open);
 
-			expect(whereTheReaderIs()).toBe(`/teams/${ZENITH.id}/reports/601`);
+			expect(whereTheReaderIs()).toBe(
+				`/levels/1/units/${ZENITH.id}/reports/601`,
+			);
 			expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 		} finally {
 			delete desktop.__TAURI_INTERNALS__;
@@ -463,8 +472,8 @@ describe("At most 50 Teams and Portfolios in one run", () => {
 		portfolioCount: number,
 	): Promise<void> => {
 		const owners = [
-			...manyOwners("team", teamCount),
-			...manyOwners("portfolio", portfolioCount),
+			...manyOwners(TEAM_LEVEL, teamCount),
+			...manyOwners(LEVEL_ABOVE_THE_LEAF_UNITS, portfolioCount),
 		];
 		const { user } = renderTheReportsPage({
 			reportService: offering(...owners),
@@ -843,7 +852,7 @@ describe("Moving through the wizard", () => {
 
 	it(`an owner neither the answer nor the picks name is spoken of as this Team`, async () => {
 		const unnamed = {
-			...notCreated({ kind: "team", id: 999, name: "" }, "owner-not-found"),
+			...notCreated({ level: 1, id: 999, name: "" }, "owner-not-found"),
 			ownerName: undefined,
 		};
 		const { user } = renderTheReportsPage({

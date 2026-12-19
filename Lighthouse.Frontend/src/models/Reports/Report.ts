@@ -1,13 +1,11 @@
 import { z } from "zod";
 
-export type ReportOwnerKind = "team" | "portfolio";
-
 /** A leaf unit sits on the Teams level; an upper unit on any level above it. */
 export type ReportOwnerRole = "leaf" | "upper";
 
-/** Whose report it is. A report belongs to exactly one Team or one Portfolio and is deleted with it. */
+/** Whose report it is: one unit, named by its level and its number on that level. A report is deleted with its unit. */
 export interface IReportOwner {
-	readonly kind: ReportOwnerKind;
+	readonly level: number;
 	readonly id: number;
 }
 
@@ -42,7 +40,7 @@ export interface IReportListItem {
 	id: number;
 	name: string;
 	templateKey: string;
-	ownerKind: ReportOwnerKind;
+	ownerLevel: number;
 	ownerId: number;
 	createdOn: string;
 	/** Missing on a report of a type this version cannot read. */
@@ -115,7 +113,7 @@ export interface IReport {
 	id: number;
 	name: string;
 	templateKey: string;
-	ownerKind: ReportOwnerKind;
+	ownerLevel: number;
 	ownerId: number;
 	createdOn: string;
 	concurrencyToken: string;
@@ -144,10 +142,8 @@ export interface IReportEdit {
 export type ReportChange = Omit<IReportEdit, "concurrencyToken">;
 
 const day = z.string();
-/** The server names the owner kind by its capitalised enum name; the browser reads it lower-case, as its routes do. */
-export const ownerKind = z
-	.enum(["Team", "Portfolio", "team", "portfolio"])
-	.transform((kind) => kind.toLowerCase() as ReportOwnerKind);
+/** The level of a report's owner; with the owner's number it names the unit on any level. */
+export const ownerLevel = z.number();
 
 /** A later version may show a metric this one has no name for; it is passed on so the view can say it cannot show it. */
 const metricKey = z.custom<ReportMetricKey>((key) => typeof key === "string");
@@ -168,7 +164,7 @@ export const ReportListItemSchema = z.object({
 	id: z.number(),
 	name: z.string(),
 	templateKey: z.string(),
-	ownerKind,
+	ownerLevel,
 	ownerId: z.number(),
 	createdOn: day,
 	thenAndNow: z.object({ thenRebuildable: z.boolean() }).optional(),
@@ -215,7 +211,7 @@ export const ReportSchema: z.ZodType<IReport> = z.object({
 	id: z.number(),
 	name: z.string(),
 	templateKey: z.string(),
-	ownerKind,
+	ownerLevel,
 	ownerId: z.number(),
 	createdOn: day,
 	concurrencyToken: z.string(),

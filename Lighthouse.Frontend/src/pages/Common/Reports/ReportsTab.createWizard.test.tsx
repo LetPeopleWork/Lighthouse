@@ -736,7 +736,7 @@ describe("Creating the report", () => {
 
 		await waitFor(() =>
 			expect(mockNavigate).toHaveBeenCalledWith(
-				`/teams/${LIGHTSPEED.id}/reports/${ENGAGEMENT_START_ID}`,
+				`/levels/1/units/${LIGHTSPEED.id}/reports/${ENGAGEMENT_START_ID}`,
 			),
 		);
 		expect(reportService.createReport).toHaveBeenCalledWith(LIGHTSPEED, {

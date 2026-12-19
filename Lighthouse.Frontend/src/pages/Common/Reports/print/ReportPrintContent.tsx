@@ -2,9 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { LIGHTHOUSE_MARK } from "../../../../components/App/LetPeopleWork/LighthouseLogo";
+import type { LevelWords } from "../../../../models/Levels/LevelWords";
 import type { IReport, IReportOwner } from "../../../../models/Reports/Report";
 import { WidgetBody } from "../../MetricsView/WidgetShell";
 import type { WidgetStatus } from "../../MetricsView/widgetStatus";
+import { roleOfOwner } from "../reportOwner";
 import { useReportRead } from "../useReportRead";
 import { finalFailureOf } from "../wizard/reportRefusalCopy";
 import {
@@ -36,6 +38,8 @@ const THE_PRINTED_FACES = [
 /** What the printed report needs of the instance's terms: reading them, and asking for them again, but never changing them. */
 export interface PrintTerms {
 	readonly getTerm: (key: string) => string;
+	/** The organization's words for the units of each level. */
+	readonly wordsOf: (level: number) => LevelWords;
 	readonly isLoading: boolean;
 	readonly error: string | null;
 	readonly refetch: () => void;
@@ -70,15 +74,17 @@ interface ReportPrintContentProps {
 
 const useOwnerName = (owner: IReportOwner, reads: PrintReadPort) =>
 	useQuery({
-		queryKey: ["reportPrintOwner", owner.kind, owner.id],
+		queryKey: ["reportPrintOwner", owner.level, owner.id],
 		queryFn: async () => {
 			const found =
-				owner.kind === "team"
+				roleOfOwner(owner) === "leaf"
 					? await reads.getTeam(owner.id)
 					: await reads.getPortfolio(owner.id);
 			// An owner deleted since the report was opened answers with no one, and its name would never arrive.
 			if (found === null || found === undefined) {
-				throw new Error(`The ${owner.kind} ${owner.id} was not found`);
+				throw new Error(
+					`The unit ${owner.id} on level ${owner.level} was not found`,
+				);
 			}
 			return found.name;
 		},
@@ -133,10 +139,10 @@ const printableOf = (
 	report: IReport | undefined,
 	owner: IReportOwner,
 	ownerName: string | null | undefined,
-	getTerm: PrintTerms["getTerm"],
+	wordsOf: PrintTerms["wordsOf"],
 ): Printable | undefined => {
 	if (report === undefined || typeof ownerName !== "string") return undefined;
-	return { report, ownerLine: ownerLineOf(owner, ownerName, getTerm) };
+	return { report, ownerLine: ownerLineOf(owner, ownerName, wordsOf) };
 };
 
 /** Names the printed document while the report is drawn, and gives the old name back when it goes. */
@@ -221,7 +227,7 @@ const ReportPrintContent: React.FC<ReportPrintContentProps> = ({
 
 	const fetchedAt = report.data === undefined ? null : report.dataUpdatedAt;
 	const fresh = isAFreshAnswer(fetchedAt, mountedAt) ? report.data : undefined;
-	const printable = printableOf(fresh, owner, ownerName.data, terms.getTerm);
+	const printable = printableOf(fresh, owner, ownerName.data, terms.wordsOf);
 	const drawn = printable !== undefined;
 	const fonts = useLoadedOnceDrawn(drawn, effects.loadFonts, THE_PRINTED_FACES);
 	const mark = useLoadedOnceDrawn(drawn, effects.loadPicture, LIGHTHOUSE_MARK);

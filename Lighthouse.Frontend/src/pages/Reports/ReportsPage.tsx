@@ -24,12 +24,11 @@ import { useSelectionExport, useSelectionRemoval } from "./useSelectionActions";
 
 const COULD_NOT_LOAD = "The reports couldn't be loaded.";
 
-/** Portfolios first, then Teams, each by owner name; a sort the reader picks in the table still overrides it. */
+/** The top level first, down to the Teams, each level by owner name; a sort the reader picks in the table still overrides it. */
 const byOwner = (reports: IReportAcrossOwners[]): IReportAcrossOwners[] =>
 	[...reports].sort(
 		(a, b) =>
-			Number(a.ownerKind === "team") - Number(b.ownerKind === "team") ||
-			a.ownerName.localeCompare(b.ownerName),
+			b.ownerLevel - a.ownerLevel || a.ownerName.localeCompare(b.ownerName),
 	);
 const LIST_MIN_HEIGHT = 120;
 

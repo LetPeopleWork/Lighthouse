@@ -21,8 +21,8 @@ import { isTauriEnv } from "../../utils/tauri";
 import { ownerOfReport, ownerPathOf } from "../Common/Reports/reportOwner";
 
 export const ownerKeyOf = (
-	owner: Pick<IReportCreationOwner, "ownerKind" | "ownerId">,
-): string => `${owner.ownerKind}:${owner.ownerId}`;
+	owner: Pick<IReportCreationOwner, "ownerLevel" | "ownerId">,
+): string => `${owner.ownerLevel}:${owner.ownerId}`;
 
 /** Id of the message the disabled Create button points at while too many owners are picked. */
 export const OVER_THE_CEILING_ID = "owners-over-the-ceiling";

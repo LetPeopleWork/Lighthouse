@@ -492,12 +492,12 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 								{activeView === "reports" &&
 									(reportId ? (
 										<ReportView
-											owner={{ kind: "portfolio", id: portfolio.id }}
+											owner={{ level: unitLevel, id: portfolio.id }}
 											reportId={Number(reportId)}
 										/>
 									) : (
 										<ReportsTab
-											owner={{ kind: "portfolio", id: portfolio.id }}
+											owner={{ level: unitLevel, id: portfolio.id }}
 											ownerName={portfolio.name}
 										/>
 									))}

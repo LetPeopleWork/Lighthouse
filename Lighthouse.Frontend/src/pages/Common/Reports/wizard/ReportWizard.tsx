@@ -72,7 +72,7 @@ const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
 
 	// Today and the bounds are the server's; an answer kept from an earlier opening may name yesterday.
 	const { data, isFetching, isError, refetch } = useQuery({
-		queryKey: ["reportTemplates", owner.kind, owner.id],
+		queryKey: ["reportTemplates", owner.level, owner.id],
 		queryFn: () => reportService.getTemplates(owner),
 		staleTime: 0,
 		refetchOnMount: "always",

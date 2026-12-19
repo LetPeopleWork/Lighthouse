@@ -1,5 +1,6 @@
 import { type RbacState, useRbac } from "../../../hooks/useRbac";
 import type { IReportOwner } from "../../../models/Reports/Report";
+import { roleOfOwner } from "./reportOwner";
 
 /** Whether the viewer may create, change and delete each owner's reports; nobody may until the roles are known. */
 export const mayEditReportsOf = (
@@ -9,7 +10,7 @@ export const mayEditReportsOf = (
 	isLoading: boolean;
 } => {
 	const isAdminOf = (owner: IReportOwner) =>
-		owner.kind === "team"
+		roleOfOwner(owner) === "leaf"
 			? rbac.isTeamAdmin(owner.id)
 			: rbac.isPortfolioAdmin(owner.id);
 	return {

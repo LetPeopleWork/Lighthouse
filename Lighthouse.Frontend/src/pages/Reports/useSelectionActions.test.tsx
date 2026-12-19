@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import type React from "react";
 import { describe, expect, it } from "vitest";
 import type { RbacState } from "../../hooks/useRbac";
+import { TEAM_LEVEL } from "../../models/Mapping/UnitLevel";
 import type { IReportAcrossOwners } from "../../models/Reports/ReportsAcrossOwners";
 import { ApiServiceContext } from "../../services/Api/ApiServiceContext";
 import {
@@ -44,9 +45,11 @@ const rbacOf = ({
 	isLoading = false,
 	loadFailed = false,
 }: Permissions): RbacState => {
-	const isAdminOf = (kind: Owner["kind"], id: number) =>
+	const isAdminOf = (isLeaf: boolean, id: number) =>
 		loadFailed ||
-		adminOf.some((owner) => owner.kind === kind && owner.id === id);
+		adminOf.some(
+			(owner) => (owner.level === TEAM_LEVEL) === isLeaf && owner.id === id,
+		);
 	return {
 		isLoading,
 		loadFailed,
@@ -55,8 +58,8 @@ const rbacOf = ({
 		isSystemAdmin: false,
 		canCreateTeam: false,
 		canCreatePortfolio: false,
-		isTeamAdmin: (id) => isAdminOf("team", id),
-		isPortfolioAdmin: (id) => isAdminOf("portfolio", id),
+		isTeamAdmin: (id) => isAdminOf(true, id),
+		isPortfolioAdmin: (id) => isAdminOf(false, id),
 		summary: permissionsOfAdminOf(adminOf),
 	};
 };
