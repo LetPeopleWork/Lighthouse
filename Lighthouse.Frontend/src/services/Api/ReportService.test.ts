@@ -519,14 +519,16 @@ describe("ReportService", () => {
 		expect(result).toEqual(saved);
 	});
 
-	it("reads, edits and deletes a report of a unit two levels above the Teams on that unit's own level", async () => {
-		mockedAxios.get.mockResolvedValueOnce({
-			data: theEngagementStartReport({ ownerId: 8 }),
-		});
+	it("reads a report and its notes and deletes it on that unit's own level, for a unit two levels above the Teams", async () => {
+		mockedAxios.get
+			.mockResolvedValueOnce({
+				data: theEngagementStartReport({ ownerLevel: 3, ownerId: 8 }),
+			})
+			.mockResolvedValueOnce({ data: [] });
 
 		await subject.getReport(DIGITAL, 14);
 		await subject.deleteReport(DIGITAL, 14);
-		await subject.getNotes(DIGITAL, 14).catch(() => undefined);
+		await subject.getNotes(DIGITAL, 14);
 
 		expect(mockedAxios.get).toHaveBeenNthCalledWith(
 			1,

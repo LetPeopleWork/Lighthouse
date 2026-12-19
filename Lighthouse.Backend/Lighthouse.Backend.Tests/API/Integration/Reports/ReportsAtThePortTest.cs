@@ -152,9 +152,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
         {
             using var scope = harness.NewScope();
             var lookup = scope.ServiceProvider.GetRequiredService<IReportOwnerLookup>();
-            var onLevel = typeof(IReportOwnerLookup).GetMethod("OnLevel", [typeof(LevelId), typeof(int)]);
-            Assert.That(onLevel, Is.Not.Null, "WHAT: the report owners cannot be asked for the unit with a number on a given level. WHY: a report route names its owner by level and number, and a unit on a level above the Teams must be found on its own level and nowhere else. HOW: let the report owner lookup resolve a level and a number to the owner on that level, or to none.");
-            return (ReportOwner?)onLevel!.Invoke(lookup, [level, number]);
+            return lookup.OnLevel(level, number);
         }
 
         /// <summary>Every report the caller may read, listed across their owners as the all-reports page lists them.</summary>
