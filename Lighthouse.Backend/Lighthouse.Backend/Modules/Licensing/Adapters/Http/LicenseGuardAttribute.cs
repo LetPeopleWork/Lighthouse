@@ -28,6 +28,12 @@ namespace Lighthouse.Backend.Modules.Licensing.Adapters.Http
         /// </summary>
         public string? LevelRouteKey { get; set; }
 
+        /// <summary>
+        /// The route parameter that names the upper unit a legacy route changes. When it is set, the stored unit's own level
+        /// is judged, whatever level it is on.
+        /// </summary>
+        public string? UnitIdRouteKey { get; set; }
+
         public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
         {
             var licenseService = context.HttpContext.RequestServices.GetService<ILicenseService>();
@@ -76,6 +82,17 @@ namespace Lighthouse.Backend.Modules.Licensing.Adapters.Http
             }
 
             var read = await StructureRead.Of(structure, context.HttpContext.RequestAborted);
+            if (routed is null && UnitIdRouteKey is not null && context.RouteData.Values.TryGetValue(UnitIdRouteKey, out var unitNumber) && int.TryParse(unitNumber?.ToString(), out var upperUnitId))
+            {
+                // A unit nobody stored is left to the controller to answer as not found.
+                if (units.FindUpperUnit(upperUnitId) is not { } storedUnit)
+                {
+                    return;
+                }
+
+                routed = LevelId.Of(storedUnit);
+            }
+
             var level = routed ?? (CheckTeamConstraint ? LevelId.Team : read.LevelRightAboveTheLeafUnits ?? LevelId.Portfolio);
             var position = read.PositionOf(level) ?? (routed is null ? LegacyRoutePosition() : null);
             if (position is null)

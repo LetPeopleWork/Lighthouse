@@ -186,6 +186,53 @@ public class LicenseGuardAttributeTest
         Assert.That(((ObjectResult)context.Result!).Value, Is.EqualTo("Free users can use up to 3 Teams."), "WHAT: before the levels are built the refusal does not name the Teams by the level key. WHY: there is no configured word to read yet, and the refusal must still name what was counted. HOW: fall back to the level key and its plural.");
     }
 
+    [Test]
+    public async Task LicenseGuard_ChangeOfAnUpperUnitOnAHigherLevelThroughTheLegacyRoute_IsJudgedOnThatLevelAndRefused()
+    {
+        TheLegacyRouteNames(upperUnitId: 31, unitsOnLevel: (LevelId.FromNumber(3), 31));
+
+        await new LicenseGuardAttribute { CheckUpperUnitConstraint = true, UnitIdRouteKey = "portfolioId" }.OnAuthorizationAsync(context);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(((ObjectResult)context.Result!).StatusCode, Is.EqualTo(StatusCodes.Status403Forbidden), "WHAT: a change of a level-3 unit through the legacy route was let through. WHY: the guard judged it as a level-2 unit, and level 2 holds one unit. HOW: read the stored unit's own level and judge on its place.");
+            Assert.That(((ObjectResult)context.Result).Value, Is.EqualTo("Free users cannot add or change Programs."));
+        }
+    }
+
+    [Test]
+    public async Task LicenseGuard_ChangeOfAnUpperUnitRightAboveTheTeamsThroughTheLegacyRoute_PassesWhileTheLevelHoldsOneUnit()
+    {
+        TheLegacyRouteNames(upperUnitId: 21, unitsOnLevel: (LevelId.FromNumber(3), 31));
+
+        await new LicenseGuardAttribute { CheckUpperUnitConstraint = true, UnitIdRouteKey = "portfolioId" }.OnAuthorizationAsync(context);
+
+        Assert.That(context.Result, Is.Null);
+    }
+
+    private void TheLegacyRouteNames(int upperUnitId, (LevelId Level, int Id) unitsOnLevel)
+    {
+        licenseServiceMock.Setup(s => s.CanUsePremiumFeatures()).Returns(false);
+        var levelTwo = new Portfolio { Id = 21 };
+        var levelThree = new Portfolio { Id = unitsOnLevel.Id };
+        levelThree.PlaceOnUpperLevel(unitsOnLevel.Level);
+        unitReaderMock.Setup(r => r.FindUpperUnit(21)).Returns(levelTwo);
+        unitReaderMock.Setup(r => r.FindUpperUnit(unitsOnLevel.Id)).Returns(levelThree);
+        var structure = new Mock<IOrganisationStructureQuery>();
+        structure.Setup(query => query.Structure(It.IsAny<CancellationToken>())).ReturnsAsync(new StructureRead.Migrated(new OrganisationStructureView(
+        [
+            new LevelView(LevelId.Team, 1, "Squad", "Squads", "Work Item", "Work Items") { UnitCount = 2 },
+            new LevelView(LevelId.Portfolio, 2, "Initiative", "Initiatives", "Feature", "Features") { UnitCount = 1 },
+            new LevelView(unitsOnLevel.Level, 3, "Program", "Programs", "Initiative", "Initiatives") { UnitCount = 1 },
+        ])));
+        var services = new ServiceCollection();
+        services.AddSingleton(licenseServiceMock.Object);
+        services.AddSingleton(unitReaderMock.Object);
+        services.AddSingleton(structure.Object);
+        context.HttpContext.RequestServices = services.BuildServiceProvider();
+        context.RouteData.Values["portfolioId"] = upperUnitId.ToString();
+    }
+
     private static IOrganisationStructureQuery TheOrganisationCallsItsUnits(IUnitReader units)
     {
         var structure = new Mock<IOrganisationStructureQuery>();
