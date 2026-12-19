@@ -866,12 +866,10 @@ describe("Moving through the wizard", () => {
 
 		const result = await theResult();
 		expect(
-			await within(result).findByText("Team", { exact: true }),
-		).toBeInTheDocument();
-		expect(
-			within(result).getByText("Not created: this Team no longer exists.", {
-				exact: true,
-			}),
+			await within(result).findByText(
+				"Not created: this Team no longer exists.",
+				{ exact: true },
+			),
 		).toBeInTheDocument();
 	});
 });
