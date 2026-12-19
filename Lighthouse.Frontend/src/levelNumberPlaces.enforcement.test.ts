@@ -20,8 +20,6 @@ const PLACES_TIED_TO_THE_LEVEL_ABOVE_THE_TEAMS: Record<string, string> = {
 		"the fallback while the levels are not read yet",
 	"src/pages/Teams/Detail/LeafUnitFeatureList.tsx":
 		"a Team's work is held by items of the level right above the Teams",
-	"src/components/Common/DataOverviewTable/DeliveriesChips.tsx":
-		"deliveries link units of the level right above the Teams",
 };
 
 const NAMES_THE_LEVEL = /\bLEVEL_ABOVE_THE_LEAF_UNITS\b/;
