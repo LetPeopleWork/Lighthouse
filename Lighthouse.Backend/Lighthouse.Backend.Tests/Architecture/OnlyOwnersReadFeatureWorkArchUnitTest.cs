@@ -33,9 +33,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         /// <summary>Readers outside the owners, written "Type.Member uses Owner.Property". It only shrinks: never add an entry.</summary>
         private static readonly string[] ReadersOutsideTheOwners =
         [
-            "Lighthouse.Backend.API.DTO.DeliveryWithLikelihoodDto.CalculateDeliveryWork uses Lighthouse.Backend.Models.Feature.FeatureWork",
-            "Lighthouse.Backend.API.DTO.DeliveryWithLikelihoodDto.CalculateDeliveryWork uses Lighthouse.Backend.Models.FeatureWork.RemainingWorkItems",
-            "Lighthouse.Backend.API.DTO.DeliveryWithLikelihoodDto.CalculateDeliveryWork uses Lighthouse.Backend.Models.FeatureWork.TotalWorkItems",
             "Lighthouse.Backend.API.DTO.FeatureDto..ctor uses Lighthouse.Backend.Models.Feature.FeatureWork",
             "Lighthouse.Backend.API.DTO.FeatureDto..ctor uses Lighthouse.Backend.Models.FeatureWork.RemainingWorkItems",
             "Lighthouse.Backend.API.DTO.FeatureDto..ctor uses Lighthouse.Backend.Models.FeatureWork.TotalWorkItems",
@@ -47,7 +44,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Models.Forecast.ItemForecast.LikelihoodOn uses Lighthouse.Backend.Models.FeatureWork.RemainingWorkItems",
             "Lighthouse.Backend.Models.Forecast.ItemForecast.StartOf uses Lighthouse.Backend.Models.Feature.FeatureWork",
             "Lighthouse.Backend.Modules.Promises.Application.DeliveryMetricValuesProjector.Project uses Lighthouse.Backend.Models.Feature.FeatureWork",
-            "Lighthouse.Backend.Modules.Promises.Application.DeliveryMetricValuesProjector.Project uses Lighthouse.Backend.Models.FeatureWork.RemainingWorkItems",
             "Lighthouse.Backend.Modules.Promises.Application.DeliveryMetricValuesProjector.Project uses Lighthouse.Backend.Models.FeatureWork.TotalWorkItems",
             "Lighthouse.Backend.Modules.Promises.Domain.DeliveryMetrics.CalculateFeatureBreakdown uses Lighthouse.Backend.Models.Feature.FeatureWork",
             "Lighthouse.Backend.Modules.Promises.Domain.DeliveryMetrics.CalculateFeatureBreakdown uses Lighthouse.Backend.Models.FeatureWork.TotalWorkItems",

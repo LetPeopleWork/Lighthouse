@@ -54,7 +54,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application.Policies
 
                 stopwatch.Stop();
                 logger.LogDebug(
-                    "Recorded delivery metric snapshots for Portfolio {PortfolioId}: {SnapshotCount} deliveries in {ElapsedMilliseconds}ms",
+                    "Recorded delivery metric snapshots for upper unit {UpperUnitId}: {SnapshotCount} deliveries in {ElapsedMilliseconds}ms",
                     domainEvent.PortfolioId, deliveries.Length, stopwatch.ElapsedMilliseconds);
             }
             catch (Exception exception)
@@ -62,7 +62,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application.Policies
                 stopwatch.Stop();
                 logger.LogError(
                     exception,
-                    "Failed to record delivery metric snapshots for Portfolio {PortfolioId} after {ElapsedMilliseconds}ms; snapshot recording is best-effort and the next forecast update will retry",
+                    "Failed to record delivery metric snapshots for upper unit {UpperUnitId} after {ElapsedMilliseconds}ms; snapshot recording is best-effort and the next forecast update will retry",
                     domainEvent.PortfolioId, stopwatch.ElapsedMilliseconds);
             }
         }

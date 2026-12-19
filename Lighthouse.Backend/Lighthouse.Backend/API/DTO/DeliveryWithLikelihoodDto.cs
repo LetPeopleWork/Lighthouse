@@ -117,28 +117,9 @@ namespace Lighthouse.Backend.API.DTO
             };
         }
 
-        // Counted one level below each item: its Work Items, or for an item above the Teams the items directly below it.
         private static (double progress, int remainingWork, int totalWork) CalculateDeliveryWork(DeliveryContents contents)
         {
-            var totalWork = 0;
-            var remainingWork = 0;
-
-            foreach (var feature in contents.Features)
-            {
-                if (contents.ItemsBelow(feature) is { } below)
-                {
-                    totalWork += below.Total;
-                    remainingWork += below.Remaining;
-                    continue;
-                }
-
-                foreach (var featureWork in feature.FeatureWork)
-                {
-                    totalWork += featureWork.TotalWorkItems;
-                    remainingWork += featureWork.RemainingWorkItems;
-                }
-            }
-
+            var (totalWork, remainingWork) = contents.Work();
             var progress = totalWork == 0 ? 0.0 : Math.Round((double)(totalWork - remainingWork) / totalWork * 100.0, 2);
 
             return (progress, remainingWork, totalWork);

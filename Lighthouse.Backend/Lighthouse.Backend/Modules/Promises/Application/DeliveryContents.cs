@@ -43,10 +43,28 @@ namespace Lighthouse.Backend.Modules.Promises.Application
         public WhenForecast? Completion() => OutlookDates.Build(metrics.Outlook, forecasts);
 
         /// <summary>
-        /// The items directly below an item above the Teams, and how many of them are still open; nothing for an item the
-        /// Teams work on, whose work is counted in its Work Items.
+        /// The work the Delivery holds and how much of it is still open, counted one level below each item: its Work Items,
+        /// or for an item above the Teams, which has no Work Items of its own, the items directly below it.
         /// </summary>
-        public (int Total, int Remaining)? ItemsBelow(Feature feature)
-            => upperItemOutlooks.TryGetValue(feature.Id, out var upper) ? (upper.ItemsBelow, upper.ItemsBelow - upper.ItemsBelowDone) : null;
+        public (int Total, int Remaining) Work()
+        {
+            var total = 0;
+            var remaining = 0;
+
+            foreach (var feature in features)
+            {
+                if (upperItemOutlooks.TryGetValue(feature.Id, out var upper))
+                {
+                    total += upper.ItemsBelow;
+                    remaining += upper.ItemsBelow - upper.ItemsBelowDone;
+                    continue;
+                }
+
+                total += feature.WorkItemsTotal;
+                remaining += feature.WorkItemsTotal - feature.WorkItemsDone;
+            }
+
+            return (total, remaining);
+        }
     }
 }
