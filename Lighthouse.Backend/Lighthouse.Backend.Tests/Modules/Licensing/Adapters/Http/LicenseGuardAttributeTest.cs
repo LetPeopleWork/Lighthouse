@@ -168,13 +168,13 @@ public class LicenseGuardAttributeTest
         Assert.That(((StatusCodeResult)context.Result!).StatusCode, Is.EqualTo(StatusCodes.Status500InternalServerError));
     }
 
-    [Test]
-    public async Task LicenseGuard_BeforeTheLevelsAreBuilt_RefusesWithAServerErrorInsteadOfGuessing()
+    [TestCase(4, StatusCodes.Status403Forbidden)]
+    [TestCase(1, null)]
+    public async Task LicenseGuard_BeforeTheLevelsAreBuilt_JudgesTheTeamsByTheirCount(int teamsHeld, int? refusedWith)
     {
         licenseServiceMock.Setup(s => s.CanUsePremiumFeatures()).Returns(false);
-        unitReaderMock.Setup(r => r.TeamCount()).Returns(4);
         var structure = new Mock<IOrganisationStructureQuery>();
-        structure.Setup(query => query.Structure(It.IsAny<CancellationToken>())).ReturnsAsync(new StructureRead.NotMigrated());
+        structure.Setup(query => query.Structure(It.IsAny<CancellationToken>())).ReturnsAsync(new StructureRead.NotMigrated(TeamCount: teamsHeld));
         var services = new ServiceCollection();
         services.AddSingleton(licenseServiceMock.Object);
         services.AddSingleton(unitReaderMock.Object);
@@ -183,7 +183,7 @@ public class LicenseGuardAttributeTest
 
         await new LicenseGuardAttribute { CheckTeamConstraint = true }.OnAuthorizationAsync(context);
 
-        Assert.That((context.Result as StatusCodeResult)?.StatusCode, Is.EqualTo(StatusCodes.Status500InternalServerError), "WHAT: before the levels are built the guard still counted the units. WHY: only the structure says which level a route changes and how many units it holds, and a guess can let a change through. HOW: answer 500 when the structure cannot say.");
+        Assert.That((context.Result as ObjectResult)?.StatusCode, Is.EqualTo(refusedWith));
     }
 
     [Test]

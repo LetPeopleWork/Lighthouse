@@ -40,8 +40,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
         /// <summary>The organisation's word for several units of this level, such as Programs; before the levels are built, Teams or Portfolios.</summary>
         public abstract string UnitPluralOf(LevelId level);
 
-        /// <remarks>Before the levels are built there are two levels at most, so the level above the leaf units sits right above them.</remarks>
-        public sealed record NotMigrated : StructureRead
+        /// <remarks>Before the levels are built there are two levels at most, so the level above the leaf units sits right above them, and the Teams and the Portfolios are the units they count.</remarks>
+        public sealed record NotMigrated(int TeamCount = 0, int PortfolioCount = 0) : StructureRead
         {
             public override LevelId? LevelRightAboveTheLeafUnits => LevelId.Portfolio;
 
@@ -59,7 +59,15 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
                 return level == LevelId.Portfolio ? LevelPosition.RightAboveTheLeaf : null;
             }
 
-            public override int? UnitCountOf(LevelId level) => null;
+            public override int? UnitCountOf(LevelId level)
+            {
+                if (level == LevelId.Team)
+                {
+                    return TeamCount;
+                }
+
+                return level == LevelId.Portfolio ? PortfolioCount : null;
+            }
 
             public override LevelId? LevelAt(LevelPosition position)
             {

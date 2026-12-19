@@ -92,7 +92,19 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Contracts
                 Assert.That(read.IsRightAboveTheLeaf(LevelId.Portfolio), Is.True);
                 Assert.That(read.IsRightAboveTheLeaf(LevelId.Team), Is.False);
                 Assert.That(read.LevelAbove(LevelId.Team), Is.Null);
-                Assert.That(read.UnitCountOf(LevelId.Team), Is.Null);
+            }
+        }
+
+        [Test]
+        public void Before_the_levels_are_built_the_Teams_count_on_the_leaf_place_and_the_Portfolios_right_above_it()
+        {
+            var read = new StructureRead.NotMigrated(TeamCount: 4, PortfolioCount: 7);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(read.UnitCountOf(LevelId.Team), Is.EqualTo(4));
+                Assert.That(read.UnitCountOf(LevelId.Portfolio), Is.EqualTo(7));
+                Assert.That(read.UnitCountOf(Programs), Is.Null);
             }
         }
 

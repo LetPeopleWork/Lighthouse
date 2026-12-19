@@ -55,7 +55,7 @@ namespace Lighthouse.Backend.Tests.Modules.Licensing.Adapters.Http
         }
 
         [Test]
-        public async Task A_structure_without_the_counted_level_is_refused_with_a_server_error()
+        public async Task A_built_structure_without_the_level_of_the_route_leaves_the_answer_to_the_controller()
         {
             var services = FreeLicence();
             services.AddSingleton(TeamsCounted(10));
@@ -67,7 +67,7 @@ namespace Lighthouse.Backend.Tests.Modules.Licensing.Adapters.Http
 
             await new LicenseGuardAttribute { CheckTeamConstraint = true }.OnAuthorizationAsync(context);
 
-            Assert.That((context.Result as StatusCodeResult)?.StatusCode, Is.EqualTo(StatusCodes.Status500InternalServerError), "WHAT: the guard guessed a level when the structure had no Team level. WHY: with no level there is no place and no count to judge. HOW: answer 500 and log it.");
+            Assert.That(context.Result, Is.Null, "WHAT: the guard answered for a level the built structure no longer holds. WHY: the controller refuses that create with its own conflict answer. HOW: let the request through when no level sits on the place the route changes.");
         }
 
         private static ServiceCollection FreeLicence()

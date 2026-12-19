@@ -44,10 +44,10 @@ namespace Lighthouse.Backend.Tests.API.Integration
         [Test]
         public async Task UpdateProject_AsNonPremiumUser_AboveLimit_Returns403()
         {
-            await SetupPortfolios(2);
+            var storedId = await SetupPortfolios(2);
 
             var projectSetting = new PortfolioSettingDto();
-            var response = await Client.PutAsJsonAsync("/api/latest/portfolios/123", projectSetting);
+            var response = await Client.PutAsJsonAsync($"/api/latest/portfolios/{storedId}", projectSetting);
 
             var body = await response.Content.ReadAsStringAsync();
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden), $"Response body: {body}");
@@ -68,9 +68,9 @@ namespace Lighthouse.Backend.Tests.API.Integration
         [Test]
         public async Task UpdateFeaturesForProject_AsNonPremiumUser_AboveLimit_Returns403()
         {
-            await SetupPortfolios(2);
+            var storedId = await SetupPortfolios(2);
 
-            var response = await Client.PostAsync("/api/latest/portfolios/123/refresh", null);
+            var response = await Client.PostAsync($"/api/latest/portfolios/{storedId}/refresh", null);
 
             var body = await response.Content.ReadAsStringAsync();
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden), $"Response body: {body}");
@@ -111,7 +111,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
             Assert.That(response.StatusCode, Is.Not.EqualTo(HttpStatusCode.Forbidden), $"Response body: {body}");
         }
 
-        private async Task SetupPortfolios(int numberOfPortfolios)
+        /// <returns>The id of the first Portfolio stored, or 0 when none is, so a test can route to a unit that exists.</returns>
+        private async Task<int> SetupPortfolios(int numberOfPortfolios)
         {
             var portfolioRepo = ServiceProvider.GetService<IRepository<Portfolio>>();
             var teamRepo = ServiceProvider.GetService<IRepository<Team>>();
@@ -140,6 +141,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
             }
 
             await portfolioRepo.Save();
+
+            return portfolioRepo.GetAll().Select(stored => stored.Id).DefaultIfEmpty(0).Min();
         }
     }
 }

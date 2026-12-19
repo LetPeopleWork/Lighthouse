@@ -54,6 +54,23 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
         }
 
         [Test]
+        public async Task Before_the_first_upgrade_the_Teams_and_the_Portfolios_are_counted()
+        {
+            structureStore.Setup(store => store.Load(It.IsAny<CancellationToken>())).ReturnsAsync((OrganisationStructure?)null);
+            var counts = new Mock<ILevelUnitCount>();
+            counts.Setup(count => count.UnitsOn(LevelId.Team, It.IsAny<CancellationToken>())).ReturnsAsync(3);
+            counts.Setup(count => count.UnitsOn(LevelId.Portfolio, It.IsAny<CancellationToken>())).ReturnsAsync(5);
+
+            var read = await new OrganisationStructureQuery(structureStore.Object, mappingStore.Object, noteSources.Object, dismissalStore.Object, counts.Object).Structure(CancellationToken.None);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(read.UnitCountOf(LevelId.Team), Is.EqualTo(3));
+                Assert.That(read.UnitCountOf(LevelId.Portfolio), Is.EqualTo(5));
+            }
+        }
+
+        [Test]
         public async Task The_stored_levels_read_with_all_their_names_from_the_one_where_the_work_is_done()
         {
             structureStore.Setup(store => store.Load(It.IsAny<CancellationToken>()))

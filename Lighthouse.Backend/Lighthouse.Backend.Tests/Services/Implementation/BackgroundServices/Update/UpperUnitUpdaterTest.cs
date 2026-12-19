@@ -1210,6 +1210,12 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
         {
             projectRepoMock.Setup(x => x.GetAll()).Returns(projects);
 
+            // The levels are not built here, so the Portfolios the repository holds are the units the structure counts.
+            var notBuilt = new Mock<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>();
+            notBuilt.Setup(query => query.Structure(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new Lighthouse.Backend.Modules.OrganisationSetup.Contracts.StructureRead.NotMigrated(PortfolioCount: projects.Length));
+            SetupServiceProviderMock(notBuilt.Object);
+
             foreach (var project in projects)
             {
                 projectRepoMock.Setup(x => x.GetById(project.Id)).Returns(project);

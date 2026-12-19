@@ -97,6 +97,12 @@ namespace Lighthouse.Backend.Modules.Licensing.Adapters.Http
             }
 
             var level = routed ?? read.LevelAt(LegacyRoutePosition());
+            if (level is null)
+            {
+                // The built structure holds no level on the place this route changes, so the controller answers that the level is gone.
+                return;
+            }
+
             var position = level is { } named ? read.PositionOf(named) : null;
             if (position is null && routed is not null && !levelOfTheStoredUnit)
             {
