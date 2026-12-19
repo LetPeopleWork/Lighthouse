@@ -1044,9 +1044,9 @@ Extend
 Owner word from the level's words.
 ```
 
-ownerKind
+ownerLevel
 
-Lighthouse\.Frontend\/src\/pages\/Reports\/NoPdfDialog\.tsx\:56
+Lighthouse\.Frontend\/src\/pages\/Reports\/NoPdfDialog\.tsx\:55
 
 Extend
 
@@ -1054,7 +1054,7 @@ Extend
 Key by level and id.
 ```
 
-ownerKind
+ownerLevel
 
 Lighthouse\.Frontend\/src\/pages\/Reports\/printFailures\.ts\:9
 
@@ -1064,7 +1064,7 @@ Extend
 Match owners by level and id.
 ```
 
-ownerKind
+ownerLevel
 
 Lighthouse\.Frontend\/src\/pages\/Reports\/ReportsPage\.tsx\:31
 
@@ -2084,6 +2084,38 @@ Extend
 
 None.
 
+Lighthouse\.Frontend\/src\/pages\/Common\/Reports\/ReportList\.tsx
+
+Extend
+
+```text
+OwnerLink drops the owner icon; the owner name and level word stay.
+```
+
+Lighthouse\.Frontend\/src\/pages\/Reports\/BulkResult\.tsx
+
+Extend
+
+```text
+OutcomeLine drops the owner icon; the owner name stays.
+```
+
+Lighthouse\.Frontend\/src\/pages\/Common\/Reports\/OwnerRoleIcon\.tsx
+
+Extend
+
+```text
+Deleted: no caller is left once the two lists drop the icon. It has no test file of its own.
+```
+
+Lighthouse\.Frontend\/src\/pages\/Reports\/ReportsPage\.reading\.test\.tsx
+
+Extend
+
+```text
+Delete the case that pins a Team icon and a Portfolio icon on report rows; it asserts what the icon removal takes away.
+```
+
 Lighthouse\.Frontend\/src\/pages\/Reports\/OwnerStep\.test\.tsx
 
 #### Verification
@@ -2132,6 +2164,10 @@ None.
 S2 is only the owner step's grouping per level and its copy; the owner schema, level:id keys and the ownerLevel request are S1's. OwnerStep takes the creation owners instead of teams and portfolios props (OwnerStep.tsx:79-81) and BulkReportWizard.useOwnersToCreateOn groups them by ownerLevel: one OwnerGroup per level, top level first by useLevels ordinal, heading useLevelWords(level).unitPlural with its own Select all; footer 'Only the units you are Admin of are listed.'; ceiling 'Pick at most 50.'. Loading and failure: while the levels list or the owners are unread, the step shows its existing spinner and no group heading; when either read fails, its existing could-not-load with Retry, which refetches both; never a heading in a Team or Portfolio word.
 ```
 
+```text
+No owner icon in the report lists: the Reports page list (ReportList OwnerLink) and the bulk result list (BulkResult OutcomeLine) show the owner name with no leaf/upper icon; OwnerRoleIcon is deleted with its imports; the level word says what the owner is. roleOfOwner stays, it has other callers (useMayEditReports, reportWindowPresets, ReportPrintContent, the saved layout key).
+```
+
 ##### Constraints
 
 None.
@@ -2168,6 +2204,46 @@ Extend
 Groups owners by level.
 ```
 
+OwnerLink
+
+Lighthouse\.Frontend\/src\/pages\/Common\/Reports\/ReportList\.tsx\:183
+
+Extend
+
+```text
+Owner cell of the Reports page list; loses its icon only.
+```
+
+OutcomeLine
+
+Lighthouse\.Frontend\/src\/pages\/Reports\/BulkResult\.tsx\:126
+
+Extend
+
+```text
+Owner line of the bulk result list; loses its icon only.
+```
+
+OwnerRoleIcon
+
+Lighthouse\.Frontend\/src\/pages\/Common\/Reports\/OwnerRoleIcon\.tsx\:7
+
+Replace
+
+```text
+Removed with no successor: its only two callers drop the icon, and the level word replaces it.
+```
+
+GroupsIcon
+
+Lighthouse\.Frontend\/src\/pages\/Reports\/ReportsPage\.reading\.test\.tsx\:152
+
+Extend
+
+```text
+The existing reading test keeps every case but the owner-icon case, which is deleted.
+```
+
 ##### Impact
 
 implementation
@@ -2190,6 +2266,46 @@ Changed
 Groups by level; sends ownerLevel.
 ```
 
+implementation
+
+Lighthouse\.Frontend\/src\/pages\/Common\/Reports\/ReportList\.tsx\:190
+
+Changed
+
+```text
+OwnerRoleIcon element and import removed.
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/pages\/Reports\/BulkResult\.tsx\:134
+
+Changed
+
+```text
+OwnerRoleIcon element and import removed.
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/pages\/Common\/Reports\/OwnerRoleIcon\.tsx\:7
+
+Changed
+
+```text
+File deleted; the two imports above were its only consumers (grep of Lighthouse.Frontend/src and Lighthouse.EndToEndTests).
+```
+
+test
+
+Lighthouse\.Frontend\/src\/pages\/Reports\/ReportsPage\.reading\.test\.tsx\:138
+
+Changed
+
+```text
+The icon case asserts GroupsIcon and FolderSpecialIcon on report rows; it contradicts the removal and is deleted. No other test or E2E page object looks for these icons.
+```
+
 ##### Agreement
 
 bulk report owners
@@ -2209,7 +2325,7 @@ Already reads OwnerLevel.
 prefactoring
 
 ```text
-OwnerStep.tsx and BulkReportWizard.tsx each hold one component with private parts; nothing moves.
+Per file: OwnerStep.tsx and BulkReportWizard.tsx each hold one component with private parts; nothing moves. ReportList.tsx holds one exported component, its two props interfaces and private cells; nothing moves. BulkResult.tsx holds the BulkRun sum type (pending, error, success variants stay together) and its render functions; nothing moves. OwnerRoleIcon.tsx is deleted. ReportsPage.reading.test.tsx is a test file losing one case; nothing moves.
 ```
 
 architectural_tests

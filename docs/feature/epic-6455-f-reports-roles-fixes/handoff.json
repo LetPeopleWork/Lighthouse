@@ -308,7 +308,7 @@
 "B": 1,
 "D": 12,
 "E": 12,
-"F": 429,
+"F": 442,
 "K": 5,
 "L": 4,
 "N": 10,
@@ -1083,21 +1083,21 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Frontend/src/pages/Reports/NoPdfDialog.tsx:56",
+"locator": "Lighthouse.Frontend/src/pages/Reports/NoPdfDialog.tsx:55",
 "reason": "F139",
-"symbol": "ownerKind"
+"symbol": "ownerLevel"
 },
 {
 "decision": "Extend",
 "locator": "Lighthouse.Frontend/src/pages/Reports/printFailures.ts:9",
 "reason": "F140",
-"symbol": "ownerKind"
+"symbol": "ownerLevel"
 },
 {
 "decision": "Extend",
 "locator": "Lighthouse.Frontend/src/pages/Reports/ReportsPage.tsx:31",
 "reason": "F141",
-"symbol": "ownerKind"
+"symbol": "ownerLevel"
 },
 {
 "decision": "Extend",
@@ -1488,7 +1488,8 @@
 }
 ],
 "decisions": [
-"F218"
+"F218",
+"F434"
 ],
 "impact": [
 {
@@ -1502,12 +1503,36 @@
 "kind": "implementation",
 "locator": "Lighthouse.Frontend/src/pages/Reports/BulkReportWizard.tsx:54",
 "reason": "F161"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/pages/Common/Reports/ReportList.tsx:190",
+"reason": "F439"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/pages/Reports/BulkResult.tsx:134",
+"reason": "F439"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/pages/Common/Reports/OwnerRoleIcon.tsx:7",
+"reason": "F440"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Reports/ReportsPage.reading.test.tsx:138",
+"reason": "F441"
 }
 ],
 "not_applicable": [
 {
 "analysis": "prefactoring",
-"reason": "F164"
+"reason": "F442"
 },
 {
 "analysis": "architectural_tests",
@@ -1532,6 +1557,30 @@
 "locator": "Lighthouse.Frontend/src/pages/Reports/BulkReportWizard.tsx:54",
 "reason": "F158",
 "symbol": "useOwnersToCreateOn"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Common/Reports/ReportList.tsx:183",
+"reason": "F435",
+"symbol": "OwnerLink"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Reports/BulkResult.tsx:126",
+"reason": "F436",
+"symbol": "OutcomeLine"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Frontend/src/pages/Common/Reports/OwnerRoleIcon.tsx:7",
+"reason": "F437",
+"symbol": "OwnerRoleIcon"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Reports/ReportsPage.reading.test.tsx:152",
+"reason": "F438",
+"symbol": "GroupsIcon"
 }
 ]
 },
@@ -1546,6 +1595,26 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/pages/Reports/BulkReportWizard.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Common/Reports/ReportList.tsx",
+"reason": "F430"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Reports/BulkResult.tsx",
+"reason": "F431"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Common/Reports/OwnerRoleIcon.tsx",
+"reason": "F432"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Reports/ReportsPage.reading.test.tsx",
+"reason": "F433"
 }
 ],
 "verification": [
@@ -2031,7 +2100,6 @@
 "F160": "Props become owners grouped per level.",
 "F161": "Groups by level; sends ownerLevel.",
 "F162": "Already reads OwnerLevel.",
-"F164": "OwnerStep.tsx and BulkReportWizard.tsx each hold one component with private parts; nothing moves.",
 "F165": "No dependency or owner law reachable by a grouping change inside one component.",
 "F166": "Render a level-3 unit's Access tab with the system-wide check pending, answered, then failed.",
 "F167": "'Checking access to everything...', 'Also reachable through access to everything', then the could-not-check text naming the level-3 singular word.",
@@ -2316,7 +2384,20 @@
 "F428": "The result names each owner without a leaf or upper icon.",
 "F429": "an icon is drawn inside the line's Open button",
 "F43": "Reproduce the all-reports root cause first (W18): a level-3 report is missing from the all-reports page. Its root cause is reproduced first, inside F1, before the fix. Lead to check: the report listing's owners did not list a level-3 unit in the service-port harness with the structure-not-built stub; check how readable owners and unit names are read for level-3 units.",
+"F430": "OwnerLink drops the owner icon; the owner name and level word stay.",
+"F431": "OutcomeLine drops the owner icon; the owner name stays.",
+"F432": "Deleted: no caller is left once the two lists drop the icon. It has no test file of its own.",
+"F433": "Delete the case that pins a Team icon and a Portfolio icon on report rows; it asserts what the icon removal takes away.",
+"F434": "No owner icon in the report lists: the Reports page list (ReportList OwnerLink) and the bulk result list (BulkResult OutcomeLine) show the owner name with no leaf/upper icon; OwnerRoleIcon is deleted with its imports; the level word says what the owner is. roleOfOwner stays, it has other callers (useMayEditReports, reportWindowPresets, ReportPrintContent, the saved layout key).",
+"F435": "Owner cell of the Reports page list; loses its icon only.",
+"F436": "Owner line of the bulk result list; loses its icon only.",
+"F437": "Removed with no successor: its only two callers drop the icon, and the level word replaces it.",
+"F438": "The existing reading test keeps every case but the owner-icon case, which is deleted.",
+"F439": "OwnerRoleIcon element and import removed.",
 "F44": "Owner step one group per level (DL62, W19): the bulk Create reports owner step has one group per level, top level first; each heading is the level's plural word with its own Select all; footer 'Only the units you are Admin of are listed.'; ceiling 'Pick at most 50.'",
+"F440": "File deleted; the two imports above were its only consumers (grep of Lighthouse.Frontend/src and Lighthouse.EndToEndTests).",
+"F441": "The icon case asserts GroupsIcon and FolderSpecialIcon on report rows; it contradicts the removal and is deleted. No other test or E2E page object looks for these icons.",
+"F442": "Per file: OwnerStep.tsx and BulkReportWizard.tsx each hold one component with private parts; nothing moves. ReportList.tsx holds one exported component, its two props interfaces and private cells; nothing moves. BulkResult.tsx holds the BulkRun sum type (pending, error, success variants stay together) and its render functions; nothing moves. OwnerRoleIcon.tsx is deleted. ReportsPage.reading.test.tsx is a test file losing one case; nothing moves.",
 "F45": "Access notice says access to everything (DL63, W20): 'Also reachable through access to everything' / 'Checking access to everything...' / 'Could not check access to everything. More people may reach this {unit} than listed below. Reload the page to try again.' where {unit} is the unit's level singular word.",
 "F46": "Delivery grid uses level's items word (W21): a level-3 Delivery's Work Items grid and header use the level's own items word, not 'Epic Name', 'Search Epics', 'Hide Completed Epics', '2 Epics (6 Work Items)', 'All Epics by ...'; the count in brackets counts the items one level below, not Work Items.",
 "F47": "Per-item chance blended from items below (W22): the per-item chance of an item above the Teams is blended from the items below, like its dates; today it reads 100 % from the item's own empty Work Items.",

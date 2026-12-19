@@ -1099,16 +1099,16 @@ pnpm --dir Lighthouse.EndToEndTests exec playwright test tests/specs/units/UnitO
 <pre><code>Owner word from the level&#x27;s words.
 </code></pre>
 
-<p>ownerKind</p>
+<p>ownerLevel</p>
 
-<p>Lighthouse.Frontend/src/pages/Reports/NoPdfDialog.tsx:56</p>
+<p>Lighthouse.Frontend/src/pages/Reports/NoPdfDialog.tsx:55</p>
 
 <p>Extend</p>
 
 <pre><code>Key by level and id.
 </code></pre>
 
-<p>ownerKind</p>
+<p>ownerLevel</p>
 
 <p>Lighthouse.Frontend/src/pages/Reports/printFailures.ts:9</p>
 
@@ -1117,7 +1117,7 @@ pnpm --dir Lighthouse.EndToEndTests exec playwright test tests/specs/units/UnitO
 <pre><code>Match owners by level and id.
 </code></pre>
 
-<p>ownerKind</p>
+<p>ownerLevel</p>
 
 <p>Lighthouse.Frontend/src/pages/Reports/ReportsPage.tsx:31</p>
 
@@ -2038,6 +2038,34 @@ pnpm --dir Lighthouse.EndToEndTests exec playwright test tests/specs/units/UnitO
 
 <p>None.</p>
 
+<p>Lighthouse.Frontend/src/pages/Common/Reports/ReportList.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>OwnerLink drops the owner icon; the owner name and level word stay.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Reports/BulkResult.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>OutcomeLine drops the owner icon; the owner name stays.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/OwnerRoleIcon.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Deleted: no caller is left once the two lists drop the icon. It has no test file of its own.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Reports/ReportsPage.reading.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Delete the case that pins a Team icon and a Portfolio icon on report rows; it asserts what the icon removal takes away.
+</code></pre>
+
 <p>Lighthouse.Frontend/src/pages/Reports/OwnerStep.test.tsx</p>
 
 <h4>Verification</h4>
@@ -2081,6 +2109,9 @@ pnpm --dir Lighthouse.EndToEndTests exec playwright test tests/specs/units/UnitO
 <pre><code>S2 is only the owner step&#x27;s grouping per level and its copy; the owner schema, level:id keys and the ownerLevel request are S1&#x27;s. OwnerStep takes the creation owners instead of teams and portfolios props (OwnerStep.tsx:79-81) and BulkReportWizard.useOwnersToCreateOn groups them by ownerLevel: one OwnerGroup per level, top level first by useLevels ordinal, heading useLevelWords(level).unitPlural with its own Select all; footer &#x27;Only the units you are Admin of are listed.&#x27;; ceiling &#x27;Pick at most 50.&#x27;. Loading and failure: while the levels list or the owners are unread, the step shows its existing spinner and no group heading; when either read fails, its existing could-not-load with Retry, which refetches both; never a heading in a Team or Portfolio word.
 </code></pre>
 
+<pre><code>No owner icon in the report lists: the Reports page list (ReportList OwnerLink) and the bulk result list (BulkResult OutcomeLine) show the owner name with no leaf/upper icon; OwnerRoleIcon is deleted with its imports; the level word says what the owner is. roleOfOwner stays, it has other callers (useMayEditReports, reportWindowPresets, ReportPrintContent, the saved layout key).
+</code></pre>
+
 <h5>Constraints</h5>
 
 <p>None.</p>
@@ -2114,6 +2145,42 @@ pnpm --dir Lighthouse.EndToEndTests exec playwright test tests/specs/units/UnitO
 <pre><code>Groups owners by level.
 </code></pre>
 
+<p>OwnerLink</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/ReportList.tsx:183</p>
+
+<p>Extend</p>
+
+<pre><code>Owner cell of the Reports page list; loses its icon only.
+</code></pre>
+
+<p>OutcomeLine</p>
+
+<p>Lighthouse.Frontend/src/pages/Reports/BulkResult.tsx:126</p>
+
+<p>Extend</p>
+
+<pre><code>Owner line of the bulk result list; loses its icon only.
+</code></pre>
+
+<p>OwnerRoleIcon</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/OwnerRoleIcon.tsx:7</p>
+
+<p>Replace</p>
+
+<pre><code>Removed with no successor: its only two callers drop the icon, and the level word replaces it.
+</code></pre>
+
+<p>GroupsIcon</p>
+
+<p>Lighthouse.Frontend/src/pages/Reports/ReportsPage.reading.test.tsx:152</p>
+
+<p>Extend</p>
+
+<pre><code>The existing reading test keeps every case but the owner-icon case, which is deleted.
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>implementation</p>
@@ -2134,6 +2201,42 @@ pnpm --dir Lighthouse.EndToEndTests exec playwright test tests/specs/units/UnitO
 <pre><code>Groups by level; sends ownerLevel.
 </code></pre>
 
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/ReportList.tsx:190</p>
+
+<p>Changed</p>
+
+<pre><code>OwnerRoleIcon element and import removed.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Reports/BulkResult.tsx:134</p>
+
+<p>Changed</p>
+
+<pre><code>OwnerRoleIcon element and import removed.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/OwnerRoleIcon.tsx:7</p>
+
+<p>Changed</p>
+
+<pre><code>File deleted; the two imports above were its only consumers (grep of Lighthouse.Frontend/src and Lighthouse.EndToEndTests).
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Reports/ReportsPage.reading.test.tsx:138</p>
+
+<p>Changed</p>
+
+<pre><code>The icon case asserts GroupsIcon and FolderSpecialIcon on report rows; it contradicts the removal and is deleted. No other test or E2E page object looks for these icons.
+</code></pre>
+
 <h5>Agreement</h5>
 
 <p>bulk report owners</p>
@@ -2151,7 +2254,7 @@ pnpm --dir Lighthouse.EndToEndTests exec playwright test tests/specs/units/UnitO
 
 <p>prefactoring</p>
 
-<pre><code>OwnerStep.tsx and BulkReportWizard.tsx each hold one component with private parts; nothing moves.
+<pre><code>Per file: OwnerStep.tsx and BulkReportWizard.tsx each hold one component with private parts; nothing moves. ReportList.tsx holds one exported component, its two props interfaces and private cells; nothing moves. BulkResult.tsx holds the BulkRun sum type (pending, error, success variants stay together) and its render functions; nothing moves. OwnerRoleIcon.tsx is deleted. ReportsPage.reading.test.tsx is a test file losing one case; nothing moves.
 </code></pre>
 
 <p>architectural_tests</p>
