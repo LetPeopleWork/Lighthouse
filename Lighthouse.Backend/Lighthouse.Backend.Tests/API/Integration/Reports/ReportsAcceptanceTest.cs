@@ -526,19 +526,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             }
         }
 
-        /// <summary>A second admin of the same owner, signed in as somebody else.</summary>
-        protected void AnotherAdminOf(OwnerUnderTest owner)
-        {
-            if (owner.Kind == OwnerKind.Team)
-            {
-                Client.AsTeamAdmin(owner.Id, "another-team-admin");
-            }
-            else
-            {
-                Client.AsPortfolioAdmin(owner.Id, "another-portfolio-admin");
-            }
-        }
-
         protected void TheCallerHasNoRoleOnIt() => Client.AsViewer();
 
         protected void TheCallerAdministersTheInstance() => Client.AsSystemAdmin();

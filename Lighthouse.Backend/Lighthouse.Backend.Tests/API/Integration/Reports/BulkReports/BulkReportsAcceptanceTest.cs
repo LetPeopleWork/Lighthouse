@@ -34,8 +34,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
     {
         protected const string TheQuarter = "Then & Now — 90 days to 29 Jul 2026";
 
-        protected const string TheMonth = "Then & Now — 30 days to 27 Sep 2026";
-
         protected const int Ceiling = 50;
 
         protected const string Created = "created";
@@ -64,15 +62,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             Shown = [CycleTime, Throughput, Wip, WorkItemAge],
         };
 
-        protected static readonly NewReport TheMonthsComparison = new()
-        {
-            Name = TheMonth,
-            ThenEnd = new DateOnly(2026, 9, 27),
-            ThenLengthDays = 30,
-            NowLengthDays = 30,
-            Shown = [CycleTime, Throughput, Wip, WorkItemAge],
-        };
-
         protected readonly ChangesDuringABulkRun DuringTheRun = new();
 
         private readonly List<string> callersGrants = [];
@@ -95,7 +84,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
         {
             DuringTheRun.Forget();
             callersGrants.Clear();
-            reportsBeforeTheRequest = 0;
             TodayIs(TodayInTheExamples);
             TheCallerAdministersTheInstance();
         }
@@ -145,14 +133,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             SignInWithTheGrants();
         }
 
-        protected void TheCallerOnlyReadsEach(params OwnerUnderTest[] owners)
-        {
-            callersGrants.AddRange(owners.Select(owner => owner.Kind == OwnerKind.Team
-                ? $"{ClaimsDrivenRbacAdministrationService.ViewerTeamGrantPrefix}{owner.Id}"
-                : $"{ClaimsDrivenRbacAdministrationService.ViewerPortfolioGrantPrefix}{owner.Id}"));
-            SignInWithTheGrants();
-        }
-
         private void SignInWithTheGrants()
         {
             Client.DefaultRequestHeaders.Remove(TestAuthHandler.SubjectHeader);
@@ -194,9 +174,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
                 TheOwnerIsDeleted(owner);
                 return null;
             });
-
-        protected void TheCallerStopsBeingAdminWhenTheRunReaches(OwnerUnderTest owner)
-            => WhenTheRunReaches(owner, () => false);
 
         protected void ThePremiumLicenceLapsesWhenTheRunReaches(OwnerUnderTest owner)
             => WhenTheRunReaches(owner, () =>
@@ -269,22 +246,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             }
         }
 
-        protected async Task ThenTheWholeRequestIsRefusedAndNothingIsWritten(HttpResponseMessage response)
-        {
-            var body = await response.Content.ReadAsStringAsync();
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest), body);
-                Assert.That(StoredReports(), Is.EqualTo(reportsBeforeTheRequest), "a refused request writes and removes nothing");
-            }
-        }
-
-        private int reportsBeforeTheRequest;
-
-        /// <summary>How many reports are stored before the scenario's request, so a refusal can be shown to have changed nothing.</summary>
-        protected void CountTheStoredReports() => reportsBeforeTheRequest = StoredReports();
-
         // --- Reading the answers ---
 
         protected sealed record Outcome(string? OwnerKind, int? OwnerId, int? ReportId, string? Status, string? Code, string? EarliestStart, string? OwnerName);
@@ -312,14 +273,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             => [.. ReportsIn(list).Select(report => $"{TextOf(report, "ownerKind")?.ToLowerInvariant()}:{NumberOf(report, "ownerId")}")];
 
         protected static string OwnerKey(OwnerUnderTest owner) => $"{WireKindOf(owner)}:{owner.Id}";
-
-        protected async Task<List<string?>> ReportNamesOn(OwnerUnderTest owner)
-        {
-            TheCallerAdministersTheInstance();
-            var names = ReportNamesIn(await TheReportsListOf(owner));
-            RestoreTheCaller();
-            return names;
-        }
 
         protected async Task<List<JsonElement>> ReportsOn(OwnerUnderTest owner)
         {
