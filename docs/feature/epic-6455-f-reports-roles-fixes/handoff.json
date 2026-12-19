@@ -1,8 +1,138 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1",
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F316",
+"L4/F317",
+"L4/F318",
+"L4/F319",
+"L4/F320"
+],
+"still_passes_if": "F325",
+"test": "UnitOnItsLevelReportsAtThePortTest.A_report_owner_asked_for_by_level_and_number_is_the_unit_with_that_number_on_that_level_or_none",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAtThePortTest.cs"
+},
+"expected": "F323",
+"stimulus": "F322",
+"user_result": "F324"
+},
+{
+"covers": [
+"P1",
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F329",
+"test": "UnitOnItsLevelReportsAtThePortTest.A_report_of_a_unit_two_levels_above_the_Teams_opens_on_its_own_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAtThePortTest.cs"
+},
+"expected": "F327",
+"stimulus": "F326",
+"user_result": "F328"
+},
+{
+"covers": [
+"P2",
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F333",
+"test": "UnitOnItsLevelReportsAtThePortTest.The_all_reports_page_lists_the_report_of_a_unit_two_levels_above_the_Teams_under_its_own_level_beside_the_others",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAtThePortTest.cs"
+},
+"expected": "F331",
+"stimulus": "F330",
+"user_result": "F332"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F337",
+"test": "UnitOnItsLevelReportsAtThePortTest.Refreshing_the_forecasts_of_a_unit_two_levels_above_the_Teams_is_accepted_and_queues_that_unit; UnitOnItsLevelReportsAtThePortTest.Refreshing_the_forecasts_of_a_number_no_upper_unit_has_is_not_found_and_queues_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAtThePortTest.cs"
+},
+"expected": "F335",
+"stimulus": "F334",
+"user_result": "F336"
+},
+{
+"covers": [
+"P1",
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F341",
+"test": "ReportsWireContractTest.A_report_of_a_unit_two_levels_above_the_Teams_is_read_on_its_own_level_and_not_found_on_the_level_below; ReportNotesWireContractTest.The_notes_of_a_report_of_a_unit_two_levels_above_the_Teams_are_read_on_its_own_level_and_not_found_on_the_level_below",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Reports/ReportsWireContractTest.cs"
+},
+"expected": "F339",
+"stimulus": "F338",
+"user_result": "F340"
+},
+{
+"covers": [
+"P1",
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F345",
+"test": "reportOwner.test.ts a report's owner; ReportService.test.ts level paths and owner level rows; PortfolioDetail.reportsTab.test.tsx opens a report of a unit two levels above the Teams on that unit's own level, never on the level below",
+"test_path": "Lighthouse.Frontend/src/pages/Common/Reports/reportOwner.test.ts"
+},
+"expected": "F343",
+"stimulus": "F342",
+"user_result": "F344"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-acceptance-designer",
+"reason": "F349"
+},
+"expected": "F347",
+"stimulus": "F346",
+"user_result": "F348"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F353",
+"test": "ReportsModuleBoundariesArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F351",
+"stimulus": "F350",
+"user_result": "F352"
+}
+]
+},
 "counters": {
 "B": 1,
 "D": 12,
-"F": 321,
+"F": 353,
 "K": 5,
 "L": 4,
 "N": 10,
@@ -1753,9 +1883,41 @@
 "F32": "that item's chance is blended from the items below it and is not 100 %",
 "F320": "a number no unit has: not found",
 "F321": "Finite set of level roles and stored or not; the model checks it over all levels and numbers.",
+"F322": "A Team, a unit on the level right above the Teams and a unit two levels above the Teams are stored; the report owner is asked for by level and number for each of them, for the higher unit on the level below, and for a number no unit has.",
+"F323": "Each unit is found on its own level; the higher unit asked for on the level below is not found; a number no unit has is not found.",
+"F324": "A report link that names a level and a number always opens the unit on that level, never a unit on another level with the same number.",
+"F325": "The lookup answers every level for an upper unit found by number alone; the row asking for the higher unit on the level below kills it.",
+"F326": "A unit two levels above the Teams owns a report; the owner is resolved on its own level and the report is read.",
+"F327": "The owner is found and the report is read, naming its owner's level.",
+"F328": "The user opens a report from the higher unit's reports and sees it.",
+"F329": "The report reads with a level that is wrong for other owners; the listing row checks every owner's level.",
 "F33": "Reports on a unit of any level: opening a report, report links and report calls by the owner's level and number, and the all-reports page listing it (W17, W18), including a sweep of the remaining owner paths built from the owner kind alone and one level-3 report path in the end-to-end tests.",
+"F330": "A Team, a unit right above the Teams and a unit two levels above each own a report, and the caller may read all three; the reports are listed across owners.",
+"F331": "All three reports are listed, each with its owner's own level, number and name.",
+"F332": "The all-reports page lists the higher unit's report beside the others.",
+"F333": "The listing drops the owner name of one level; the name is part of the compared rows.",
+"F334": "The page of a unit two levels above the Teams refreshes its forecasts by the unit's number; a number no upper unit has is also asked.",
+"F335": "The higher unit's refresh is accepted, marks that unit stale on its own level and starts its forecast; the unknown number is not found and queues nothing.",
+"F336": "Refreshing forecasts works on a unit of any level and does nothing for a unit that is not there.",
+"F337": "The unit is marked stale under the level right above the Teams; the stale-unit assertion names the unit's own level.",
+"F338": "On api v1 and latest, a unit two levels above the Teams with a report and a note is asked for that report, its reports list and its notes on its level route, and on the level below.",
+"F339": "Its own level answers 200 with the report, the list holding it and the note; the level below answers 404.",
 "F34": "The owner step of Create reports: one group per level (DL62).",
+"F340": "The app and other callers read a unit's reports and notes by the unit's level and number.",
+"F341": "Create, edit and delete on the level route are not wired; only reads are pinned on the wire.",
+"F342": "A report owner on each of three levels, and a unit two levels above the Teams with the same number as one on the level below.",
+"F343": "Owner pages, report paths and every report, template and notes call use the level route of the owner; cache keys differ by level; the role is leaf on the Teams level and upper above; a level-3 report opens on level 3.",
+"F344": "A link from a higher unit's reports opens that unit's report, never 'This portfolio is unavailable'.",
+"F345": "Another owner path outside these helpers (print, bulk wizard) still builds from the kind; the crafter's sweep and review cover those sites.",
+"F346": "One level-3 report path in the end-to-end tests.",
+"F347": "Not authored in this dispatch.",
+"F348": "The user opens a level-3 unit's report in the running app.",
+"F349": "The end-to-end level-3 report path in UnitOnAnyLevel.spec.ts was not authored within this dispatch's turn budget.",
 "F35": "The wording of the unit Access notice (DL63).",
+"F350": "The Reports module's types and their dependencies on unit storage.",
+"F351": "The Reports module reads units only through the unit reader contract.",
+"F352": "None directly; the level-aware owner lookup stays behind the organisation's unit reader.",
+"F353": "A new owner lookup reads unit storage through a type the rule does not name; the rule governs the whole module.",
 "F36": "The Delivery Work Items grid on any level: the level's own items word and count, the blended per-item chance of an item above the Teams, and no Team column on any level (W21, W22, DL68).",
 "F37": "DL66's contract step (drop the old Team/Portfolio owner columns and the deprecated ownerKind and admin-list wire fields) is post-release, collected at the Epic 6455 finalize.",
 "F38": "Feature D of Epic 6455.",

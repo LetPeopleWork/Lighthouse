@@ -156,7 +156,237 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P8</p>
+
+<pre><code>A Team, a unit on the level right above the Teams and a unit two levels above the Teams are stored; the report owner is asked for by level and number for each of them, for the higher unit on the level below, and for a number no unit has.
+</code></pre>
+
+<pre><code>Each unit is found on its own level; the higher unit asked for on the level below is not found; a number no unit has is not found.
+</code></pre>
+
+<pre><code>A report link that names a level and a number always opens the unit on that level, never a unit on another level with the same number.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAtThePortTest.cs</p>
+
+<p>UnitOnItsLevelReportsAtThePortTest.A_report_owner_asked_for_by_level_and_number_is_the_unit_with_that_number_on_that_level_or_none</p>
+
+<pre><code>The lookup answers every level for an upper unit found by number alone; the row asking for the higher unit on the level below kills it.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P8</p>
+
+<pre><code>A unit two levels above the Teams owns a report; the owner is resolved on its own level and the report is read.
+</code></pre>
+
+<pre><code>The owner is found and the report is read, naming its owner&#x27;s level.
+</code></pre>
+
+<pre><code>The user opens a report from the higher unit&#x27;s reports and sees it.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAtThePortTest.cs</p>
+
+<p>UnitOnItsLevelReportsAtThePortTest.A_report_of_a_unit_two_levels_above_the_Teams_opens_on_its_own_level</p>
+
+<pre><code>The report reads with a level that is wrong for other owners; the listing row checks every owner&#x27;s level.
+</code></pre>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P9</p>
+
+<pre><code>A Team, a unit right above the Teams and a unit two levels above each own a report, and the caller may read all three; the reports are listed across owners.
+</code></pre>
+
+<pre><code>All three reports are listed, each with its owner&#x27;s own level, number and name.
+</code></pre>
+
+<pre><code>The all-reports page lists the higher unit&#x27;s report beside the others.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAtThePortTest.cs</p>
+
+<p>UnitOnItsLevelReportsAtThePortTest.The_all_reports_page_lists_the_report_of_a_unit_two_levels_above_the_Teams_under_its_own_level_beside_the_others</p>
+
+<pre><code>The listing drops the owner name of one level; the name is part of the compared rows.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The page of a unit two levels above the Teams refreshes its forecasts by the unit&#x27;s number; a number no upper unit has is also asked.
+</code></pre>
+
+<pre><code>The higher unit&#x27;s refresh is accepted, marks that unit stale on its own level and starts its forecast; the unknown number is not found and queues nothing.
+</code></pre>
+
+<pre><code>Refreshing forecasts works on a unit of any level and does nothing for a unit that is not there.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAtThePortTest.cs</p>
+
+<p>UnitOnItsLevelReportsAtThePortTest.Refreshing_the_forecasts_of_a_unit_two_levels_above_the_Teams_is_accepted_and_queues_that_unit; UnitOnItsLevelReportsAtThePortTest.Refreshing_the_forecasts_of_a_number_no_upper_unit_has_is_not_found_and_queues_nothing</p>
+
+<pre><code>The unit is marked stale under the level right above the Teams; the stale-unit assertion names the unit&#x27;s own level.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P8</p>
+
+<pre><code>On api v1 and latest, a unit two levels above the Teams with a report and a note is asked for that report, its reports list and its notes on its level route, and on the level below.
+</code></pre>
+
+<pre><code>Its own level answers 200 with the report, the list holding it and the note; the level below answers 404.
+</code></pre>
+
+<pre><code>The app and other callers read a unit&#x27;s reports and notes by the unit&#x27;s level and number.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Reports/ReportsWireContractTest.cs</p>
+
+<p>ReportsWireContractTest.A_report_of_a_unit_two_levels_above_the_Teams_is_read_on_its_own_level_and_not_found_on_the_level_below; ReportNotesWireContractTest.The_notes_of_a_report_of_a_unit_two_levels_above_the_Teams_are_read_on_its_own_level_and_not_found_on_the_level_below</p>
+
+<pre><code>Create, edit and delete on the level route are not wired; only reads are pinned on the wire.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P8</p>
+
+<pre><code>A report owner on each of three levels, and a unit two levels above the Teams with the same number as one on the level below.
+</code></pre>
+
+<pre><code>Owner pages, report paths and every report, template and notes call use the level route of the owner; cache keys differ by level; the role is leaf on the Teams level and upper above; a level-3 report opens on level 3.
+</code></pre>
+
+<pre><code>A link from a higher unit&#x27;s reports opens that unit&#x27;s report, never &#x27;This portfolio is unavailable&#x27;.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/reportOwner.test.ts</p>
+
+<p>reportOwner.test.ts a report&#x27;s owner; ReportService.test.ts level paths and owner level rows; PortfolioDetail.reportsTab.test.tsx opens a report of a unit two levels above the Teams on that unit&#x27;s own level, never on the level below</p>
+
+<pre><code>Another owner path outside these helpers (print, bulk wizard) still builds from the kind; the crafter&#x27;s sweep and review cover those sites.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>One level-3 report path in the end-to-end tests.
+</code></pre>
+
+<pre><code>Not authored in this dispatch.
+</code></pre>
+
+<pre><code>The user opens a level-3 unit&#x27;s report in the running app.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>The end-to-end level-3 report path in UnitOnAnyLevel.spec.ts was not authored within this dispatch&#x27;s turn budget.
+</code></pre>
+
+<p>nw-acceptance-designer</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The Reports module&#x27;s types and their dependencies on unit storage.
+</code></pre>
+
+<pre><code>The Reports module reads units only through the unit reader contract.
+</code></pre>
+
+<pre><code>None directly; the level-aware owner lookup stays behind the organisation&#x27;s unit reader.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<p>ReportsModuleBoundariesArchUnitTest</p>
+
+<pre><code>A new owner lookup reads unit storage through a type the rule does not name; the rule governs the whole module.
+</code></pre>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 
