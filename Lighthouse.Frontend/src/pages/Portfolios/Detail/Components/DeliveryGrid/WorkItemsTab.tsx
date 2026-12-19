@@ -53,6 +53,7 @@ const WorkItemsTab: React.FC<WorkItemsTabProps> = ({
 				storageKey={`delivery-features-${deliveryId}`}
 				hideCompletedStorageKey={`lighthouse_hide_completed_features_delivery_${deliveryId}`}
 				loading={false}
+				itemsTerm={featuresTerm}
 				emptyStateMessage={`No ${featuresTerm} found`}
 				enableExport={true}
 				exportFileName={exportFileName}

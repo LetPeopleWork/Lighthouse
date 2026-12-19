@@ -24,6 +24,10 @@ import type {
 } from "../../../../../models/Delivery/DeliverySource";
 import type { IFeature } from "../../../../../models/Feature";
 import type { ILicenseStatus } from "../../../../../models/ILicenseStatus";
+import {
+	LEVEL_ABOVE_THE_LEAF_UNITS,
+	type UpperUnitLevel,
+} from "../../../../../models/Mapping/UnitLevel";
 import { Portfolio } from "../../../../../models/Portfolio/Portfolio";
 import type { IWorkItemRuleSchema } from "../../../../../models/WorkItemRules";
 import {
@@ -310,7 +314,11 @@ export const visitTheDeliveriesPage = ({
 		<ApiServiceContext.Provider value={context}>
 			<MemoryRouter>
 				<SnackbarErrorHandler>
-					<UpperUnitDeliveryView unit={portfolio} canEdit={editing} />
+					<UpperUnitDeliveryView
+						unit={portfolio}
+						level={LEVEL_ABOVE_THE_LEAF_UNITS as UpperUnitLevel}
+						canEdit={editing}
+					/>
 				</SnackbarErrorHandler>
 			</MemoryRouter>
 		</ApiServiceContext.Provider>

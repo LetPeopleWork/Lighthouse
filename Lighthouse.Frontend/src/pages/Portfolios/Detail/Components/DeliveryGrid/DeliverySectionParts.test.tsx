@@ -1,7 +1,7 @@
 import AutoModeIcon from "@mui/icons-material/AutoMode";
 import LinkIcon from "@mui/icons-material/Link";
 import TouchAppIcon from "@mui/icons-material/TouchApp";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
@@ -12,7 +12,6 @@ import { renderWithQueryClient } from "../../../../../tests/renderWithQueryClien
 import {
 	DeliveryRowActions,
 	featureColumns,
-	OwningTeams,
 	SelectionModeMarker,
 } from "./deliveryFeatureRow";
 import {
@@ -59,7 +58,7 @@ vi.mock(
 				{features.map((row) => (
 					<div key={row.id} data-testid={`row-${row.id}`}>
 						{columns
-							.filter((c) => c.field === "name" || c.field === "owningTeam")
+							.filter((c) => c.field === "name")
 							.map((c) => (
 								<div key={c.field}>{c.renderCell?.({ row })}</div>
 							))}
@@ -203,7 +202,6 @@ describe("the work items tab", () => {
 					features={props.features ?? []}
 					columns={featureColumns({
 						featureTerm: "Feature",
-						leafUnitTerm: "Team",
 						delivery,
 						teams,
 						onShowDetails: vi.fn(),
@@ -234,7 +232,7 @@ describe("the work items tab", () => {
 		expect(screen.queryByText(/Loading/)).not.toBeInTheDocument();
 	});
 
-	it("lists each Feature with the Team carrying its work", () => {
+	it("lists each Feature", () => {
 		renderTab({
 			features: [featureNamed(1, "Checkout", 3), featureNamed(2, "Search", 4)],
 		});
@@ -244,13 +242,6 @@ describe("the work items tab", () => {
 		expect(screen.queryByText("Loading Features...")).not.toBeInTheDocument();
 		expect(screen.queryByText("No Features in this Delivery.")).toBeNull();
 		expect(screen.getByTestId("delivery-features-7")).toBeInTheDocument();
-		for (const id of [1, 2]) {
-			expect(
-				within(screen.getByTestId(`row-${id}`)).getByRole("link", {
-					name: "Team Alpha",
-				}),
-			).toBeInTheDocument();
-		}
 	});
 });
 
@@ -341,34 +332,6 @@ describe("the marker beside a Delivery's name", () => {
 
 		expect(onAskToUnbind).toHaveBeenCalledTimes(1);
 		expect(onRowClick).not.toHaveBeenCalled();
-	});
-});
-
-describe("the teams on a Feature's row", () => {
-	it("links only the teams carrying work", () => {
-		render(
-			<MemoryRouter>
-				<OwningTeams row={featureNamed(1, "Checkout", 3)} teams={teams} />
-			</MemoryRouter>,
-		);
-
-		expect(screen.getByRole("link", { name: "Team Alpha" })).toHaveAttribute(
-			"href",
-			"/levels/1/units/1",
-		);
-		expect(screen.queryByText("Team Beta")).not.toBeInTheDocument();
-		expect(screen.queryByText("Unassigned")).not.toBeInTheDocument();
-	});
-
-	it("says Unassigned when nobody carries work", () => {
-		render(
-			<MemoryRouter>
-				<OwningTeams row={featureNamed(1, "Checkout", 0)} teams={teams} />
-			</MemoryRouter>,
-		);
-
-		expect(screen.getByText("Unassigned")).toBeInTheDocument();
-		expect(screen.queryByRole("link")).not.toBeInTheDocument();
 	});
 });
 

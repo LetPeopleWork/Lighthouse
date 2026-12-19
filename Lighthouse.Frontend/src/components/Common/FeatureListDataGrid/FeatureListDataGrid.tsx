@@ -50,9 +50,10 @@ const FeatureListDataGrid: React.FC<FeatureListDataGridProps> = ({
 	enableExport = false,
 	exportFileName,
 	exportTable,
+	itemsTerm,
 }) => {
 	const { getTerm } = useTerminology();
-	const featuresTerm = getTerm(TERMINOLOGY_KEYS.FEATURES);
+	const featuresTerm = itemsTerm ?? getTerm(TERMINOLOGY_KEYS.FEATURES);
 
 	// The column names whoever owns the order, and the same hook decides whether a row may be moved. The
 	// factories stay policy-ignorant - they take what they are given - so this is the one place the two

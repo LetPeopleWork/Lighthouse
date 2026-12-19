@@ -67,7 +67,6 @@ const givenTheDeliveryWorkItemsTab = async (features: IFeature[]) => {
 			features={features}
 			columns={featureColumns({
 				featureTerm: "Feature",
-				leafUnitTerm: "Team",
 				delivery,
 				teams: [Atlas, Borealis],
 				onShowDetails: vi.fn(),
@@ -135,21 +134,6 @@ describe("Feature list search on every full list", () => {
 		await givenTheDeliveryWorkItemsTab(twoFeatures());
 
 		await whenTheyType("proj-12");
-
-		await thenOnlyTheseAreListed([CHECKOUT]);
-	});
-
-	it("finds the Features a Team works on by typing the Team name on the Delivery Work Items tab", async () => {
-		const atlasWork = aRow(11, "PROJ-12", "Checkout");
-		const borealisWork = aRow(12, "PROJ-20", "Payments");
-		Object.assign(atlasWork, { totalWork: { 1: 8 }, remainingWork: { 1: 5 } });
-		Object.assign(borealisWork, {
-			totalWork: { 2: 8 },
-			remainingWork: { 2: 5 },
-		});
-		await givenTheDeliveryWorkItemsTab([atlasWork, borealisWork]);
-
-		await whenTheyType("atlas");
 
 		await thenOnlyTheseAreListed([CHECKOUT]);
 	});

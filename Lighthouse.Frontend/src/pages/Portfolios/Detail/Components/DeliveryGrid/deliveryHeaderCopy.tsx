@@ -1,14 +1,22 @@
 import AutoModeIcon from "@mui/icons-material/AutoMode";
 import LinkIcon from "@mui/icons-material/Link";
 import TouchAppIcon from "@mui/icons-material/TouchApp";
+import { Chip } from "@mui/material";
 import type React from "react";
+import { CannotForecastTooltip } from "../../../../../components/Common/Forecasts/CannotForecastTooltip";
+import { ForecastLevel } from "../../../../../components/Common/Forecasts/ForecastLevel";
 import type { Delivery } from "../../../../../models/Delivery";
-import { CANNOT_FORECAST_SHORT } from "../../../../../utils/forecast/cannotForecast";
+import {
+	CANNOT_FORECAST_SHORT,
+	cannotBeForecast,
+} from "../../../../../utils/forecast/cannotForecast";
 import { formatLikelihood } from "../../../../../utils/forecast/formatLikelihood";
 import { INSUFFICIENT_FORECAST_DATA_SHORT } from "../../../../../utils/forecast/insufficientForecastData";
+import { isForecastDataInsufficient } from "../../../../../utils/forecast/isForecastDataInsufficient";
 import { jointLikelihoodLabel } from "../../../../../utils/forecast/jointLikelihoodLabel";
 import DeliveryPublishRefusedNotice from "./DeliveryPublishRefusedNotice";
 import DeliverySourceUnavailableNotice from "./DeliverySourceUnavailableNotice";
+import type { DeliveryItemWords } from "./useDeliveryItemWords";
 
 /**
  * The marker beside a Delivery's name, and the sentence a pointer gets for it. Out here rather than
@@ -87,6 +95,23 @@ export const WhatIsWrongWithTheSource: React.FC<{
 );
 
 /**
+ * The count of the Delivery's items in its level's word, with its child items one level below counted in brackets.
+ * Nothing until the level's words are read, so a count never stands beside a word that is not this level's.
+ */
+export function howManyItemsTheDeliveryHolds(
+	delivery: Delivery,
+	words: DeliveryItemWords,
+): string {
+	if (words.status !== "ready") {
+		return "";
+	}
+
+	const count = delivery.getFeatureCount();
+	const itemWord = count === 1 ? words.itemSingular : words.itemPlural;
+	return `${count} ${itemWord} (${delivery.totalWork} ${words.childItemsPlural})`;
+}
+
+/**
  * What the header chip says about the Delivery as a whole. The three answers are mutually exclusive
  * and ordered: no forecast at all beats not enough history, which beats the number itself.
  */
@@ -118,3 +143,52 @@ export function whatTheHeaderChipSays({
 		}),
 	});
 }
+
+/** The header chip of a Delivery: its joint chance coloured by level, with the reasons when it cannot be forecast. */
+export const DeliveryForecastChip: React.FC<{
+	delivery: Delivery;
+	featuresTerm: string;
+}> = ({ delivery, featuresTerm }) => {
+	const forecastLevel = new ForecastLevel(delivery.likelihoodPercentage);
+
+	const teamsWithoutForecast = delivery.teamsWithoutForecast ?? [];
+	const deliveryLikelihood = delivery.likelihoodPercentage;
+	const deliveryCannotBeForecast =
+		cannotBeForecast({
+			teamsWithoutForecast,
+			outlookReasons: delivery.outlookReasons,
+		}) || deliveryLikelihood === null;
+
+	const hasInsufficientData = isForecastDataInsufficient({
+		hasRemainingWork: delivery.remainingWork > 0,
+		hasSufficientData: delivery.hasSufficientData,
+	});
+	const likelihoodLabel = whatTheHeaderChipSays({
+		delivery,
+		featuresTerm,
+		cannotBeForecast: deliveryCannotBeForecast,
+		hasInsufficientData,
+	});
+	const likelihoodChip = (
+		<Chip
+			label={likelihoodLabel}
+			size="small"
+			sx={{
+				bgcolor: forecastLevel.color,
+				color: "#fff",
+				fontWeight: "bold",
+			}}
+		/>
+	);
+	return deliveryCannotBeForecast ? (
+		<CannotForecastTooltip
+			outlookReasons={delivery.outlookReasons}
+			teamsWithoutForecast={teamsWithoutForecast}
+			describeChild
+		>
+			<span>{likelihoodChip}</span>
+		</CannotForecastTooltip>
+	) : (
+		likelihoodChip
+	);
+};

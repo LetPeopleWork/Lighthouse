@@ -1,6 +1,7 @@
 import { Box } from "@mui/material";
 import type React from "react";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
+import type { UpperUnitLevel } from "../../../models/Mapping/UnitLevel";
 import type { Portfolio } from "../../../models/Portfolio/Portfolio";
 import {
 	ArchivedDeliveriesSection,
@@ -12,11 +13,13 @@ import DeliverySection from "./Components/DeliveryGrid/DeliverySection";
 
 interface UpperUnitDeliveryViewProps {
 	unit: Portfolio;
+	level: UpperUnitLevel;
 	canEdit?: boolean;
 }
 
 const UpperUnitDeliveryView: React.FC<UpperUnitDeliveryViewProps> = ({
 	unit,
+	level,
 	canEdit = true,
 }) => {
 	const {
@@ -67,6 +70,7 @@ const UpperUnitDeliveryView: React.FC<UpperUnitDeliveryViewProps> = ({
 						<DeliverySection
 							key={delivery.id}
 							delivery={delivery}
+							level={level}
 							features={features}
 							isExpanded={isExpanded}
 							isLoadingFeatures={isLoadingFeatures}

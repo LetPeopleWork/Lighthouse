@@ -10,7 +10,6 @@ import { PREMIUM_UPGRADE_TOOLTIP } from "../../../../../utils/premiumUpgradeTool
 import {
 	DeliveryRowActions,
 	featureColumns,
-	OwningTeams,
 	SelectionModeMarker,
 } from "./deliveryFeatureRow";
 
@@ -47,7 +46,6 @@ function renderRoutable(ui: ReactNode) {
 function columnNamed(field: string, delivery = deliveryWithLikelihoods([])) {
 	const column = featureColumns({
 		featureTerm: "Feature",
-		leafUnitTerm: "Team",
 		delivery,
 		teams: [alpha, beta],
 		onShowDetails: vi.fn(),
@@ -188,39 +186,10 @@ describe("SelectionModeMarker", () => {
 	});
 });
 
-describe("OwningTeams", () => {
-	it("links only the teams that carry work on the row", () => {
-		const row = featureWith({
-			id: 1,
-			name: "Checkout",
-			totalWork: { 1: 5, 2: 0 },
-		});
-
-		renderRoutable(<OwningTeams row={row} teams={[alpha, beta]} />);
-
-		expect(screen.getByRole("link", { name: "Team Alpha" })).toHaveAttribute(
-			"href",
-			"/levels/1/units/1",
-		);
-		expect(screen.queryByText("Team Beta")).not.toBeInTheDocument();
-		expect(screen.queryByText("Unassigned")).not.toBeInTheDocument();
-	});
-
-	it("says Unassigned when no team carries work", () => {
-		const row = featureWith({ id: 1, name: "Checkout", totalWork: {} });
-
-		renderRoutable(<OwningTeams row={row} teams={[alpha, beta]} />);
-
-		expect(screen.getByText("Unassigned")).toBeInTheDocument();
-		expect(screen.queryByRole("link")).not.toBeInTheDocument();
-	});
-});
-
 describe("featureColumns", () => {
-	it("lists the columns in reading order under the renamed Feature and Team terms", () => {
+	it("lists the columns in reading order under the renamed Feature term, with no Team column", () => {
 		const columns = featureColumns({
 			featureTerm: "Initiative",
-			leafUnitTerm: "Squad",
 			delivery: deliveryWithLikelihoods([]),
 			teams: [alpha],
 			onShowDetails: vi.fn(),
@@ -228,7 +197,6 @@ describe("featureColumns", () => {
 
 		expect(columns.map((column) => column.headerName)).toEqual([
 			"Initiative Name",
-			"Squad",
 			"Progress",
 			"Forecasted Start",
 			"Forecasted Completion",
@@ -237,7 +205,6 @@ describe("featureColumns", () => {
 		]);
 		expect(columns.map((column) => column.field)).toEqual([
 			"name",
-			"owningTeam",
 			"progress",
 			"startForecast",
 			"forecasts",
@@ -249,7 +216,6 @@ describe("featureColumns", () => {
 	it("sizes the forecast columns by flex rather than a fixed width", () => {
 		const columns = featureColumns({
 			featureTerm: "Feature",
-			leafUnitTerm: "Team",
 			delivery: deliveryWithLikelihoods([]),
 			teams: [alpha],
 			onShowDetails: vi.fn(),
@@ -266,7 +232,6 @@ describe("featureColumns", () => {
 	it("keeps the name column always visible and the progress and likelihood columns unsortable", () => {
 		const columns = featureColumns({
 			featureTerm: "Feature",
-			leafUnitTerm: "Team",
 			delivery: deliveryWithLikelihoods([]),
 			teams: [alpha],
 			onShowDetails: vi.fn(),
@@ -328,7 +293,6 @@ describe("featureColumns", () => {
 		});
 		const column = featureColumns({
 			featureTerm: "Feature",
-			leafUnitTerm: "Team",
 			delivery: deliveryWithLikelihoods([]),
 			teams: [alpha],
 			onShowDetails,

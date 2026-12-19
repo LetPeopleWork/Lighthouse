@@ -30,6 +30,8 @@ export interface FeatureListDataGridProps {
 	loading?: boolean;
 	/** The look the list is in, for a page object to wait on. Without it the grid says nothing about its look. */
 	status?: "loading" | "ready" | "error";
+	/** The plural the list names its items by in search and Hide Completed; without it the Features term is used. */
+	itemsTerm?: string;
 	/** Said when there are no Features at all. Without it the grid keeps its own wording. */
 	emptyStateMessage?: string;
 	/** Said when Hide Completed hides every Feature; given how many are held. Without it the empty message is used. */

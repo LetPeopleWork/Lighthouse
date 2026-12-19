@@ -5,6 +5,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import SnackbarErrorHandler from "../../../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
 import { Delivery } from "../../../models/Delivery";
 import type { ArchivedDelivery } from "../../../models/Delivery/ArchivedDelivery";
+import {
+	LEVEL_ABOVE_THE_LEAF_UNITS,
+	type UpperUnitLevel,
+} from "../../../models/Mapping/UnitLevel";
 import { Portfolio } from "../../../models/Portfolio/Portfolio";
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
@@ -108,7 +112,11 @@ const renderView = (options?: {
 		<ApiServiceContext.Provider value={context}>
 			<MemoryRouter>
 				<SnackbarErrorHandler>
-					<UpperUnitDeliveryView unit={buildPortfolio()} canEdit={true} />
+					<UpperUnitDeliveryView
+						unit={buildPortfolio()}
+						level={LEVEL_ABOVE_THE_LEAF_UNITS as UpperUnitLevel}
+						canEdit={true}
+					/>
 				</SnackbarErrorHandler>
 			</MemoryRouter>
 		</ApiServiceContext.Provider>,

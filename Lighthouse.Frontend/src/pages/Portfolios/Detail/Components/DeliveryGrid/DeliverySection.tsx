@@ -19,8 +19,6 @@ import type {
 	DataGridExportTable,
 } from "../../../../../components/Common/DataGrid/types";
 import { useFeatureChildItems } from "../../../../../components/Common/FeatureListDataGrid/useFeatureChildItems";
-import { CannotForecastTooltip } from "../../../../../components/Common/Forecasts/CannotForecastTooltip";
-import { ForecastLevel } from "../../../../../components/Common/Forecasts/ForecastLevel";
 import { percentileDateText } from "../../../../../components/Common/Forecasts/forecastPercentileText";
 import ProgressIndicator from "../../../../../components/Common/ProgressIndicator/ProgressIndicator";
 import WorkItemsDialog from "../../../../../components/Common/WorkItemsDialog/WorkItemsDialog";
@@ -32,8 +30,7 @@ import { TERMINOLOGY_KEYS } from "../../../../../models/TerminologyKeys";
 import { DeliverySelectionMode } from "../../../../../models/WorkItemRules";
 import { useTerminology } from "../../../../../services/TerminologyContext";
 import { getWorkItemName } from "../../../../../utils/featureName";
-import { cannotBeForecast } from "../../../../../utils/forecast/cannotForecast";
-import { isForecastDataInsufficient } from "../../../../../utils/forecast/isForecastDataInsufficient";
+import { DeliveryItemWordsNotRead } from "./DeliveryItemWordsNotRead";
 import DeliveryMetricsTab, {
 	MINIMUM_METRIC_SNAPSHOTS,
 	metricsUnavailableReason,
@@ -47,13 +44,15 @@ import {
 	SelectionModeMarker,
 } from "./deliveryFeatureRow";
 import {
+	DeliveryForecastChip,
+	howManyItemsTheDeliveryHolds,
 	howTheFeaturesWereChosen,
 	WhatIsWrongWithTheSource,
-	whatTheHeaderChipSays,
 } from "./deliveryHeaderCopy";
 import { isStoredAs } from "./deliverySelectionTabs";
 import DeliveryTimelineTab from "./timeline/DeliveryTimelineTab";
 import UnbindConfirmationDialog from "./UnbindConfirmationDialog";
+import { NO_ITEM_WORDS, useDeliveryItemWords } from "./useDeliveryItemWords";
 import WorkItemsTab from "./WorkItemsTab";
 
 type DeliveryDetailTab = "workItems" | "metrics" | "timeline" | "notes";
@@ -62,6 +61,8 @@ const OVERDUE_LABEL = "Overdue";
 
 interface DeliverySectionProps {
 	delivery: Delivery;
+	/** The level of the unit holding the Delivery; its items are named by this level's words. */
+	level?: number;
 	features: IFeature[];
 	isExpanded: boolean;
 	isLoadingFeatures: boolean;
@@ -79,6 +80,7 @@ interface DeliverySectionProps {
 
 const DeliverySection: React.FC<DeliverySectionProps> = ({
 	delivery,
+	level,
 	features,
 	isExpanded,
 	isLoadingFeatures,
@@ -134,9 +136,13 @@ const DeliverySection: React.FC<DeliverySectionProps> = ({
 	} = useFeatureChildItems();
 
 	const { getTerm } = useTerminology();
-	const featureTerm = getTerm(TERMINOLOGY_KEYS.FEATURE);
-	const leafUnitTerm = getTerm(TERMINOLOGY_KEYS.TEAM);
-	const featuresTerm = getTerm(TERMINOLOGY_KEYS.FEATURES);
+	const itemWords = useDeliveryItemWords(level);
+	const wordsAreRead = itemWords.status === "ready";
+	const {
+		itemSingular: featureTerm,
+		itemPlural: featuresTerm,
+		childItemsPlural: childItemsTerm,
+	} = wordsAreRead ? itemWords : NO_ITEM_WORDS;
 	const workItemsTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
 	const deliveryTerm = getTerm(TERMINOLOGY_KEYS.DELIVERY);
 	const portfolioTerm = getTerm(TERMINOLOGY_KEYS.PORTFOLIO);
@@ -196,12 +202,11 @@ const DeliverySection: React.FC<DeliverySectionProps> = ({
 		() =>
 			featureColumns({
 				featureTerm,
-				leafUnitTerm,
 				delivery,
 				teams,
 				onShowDetails: handleShowFeatureDetails,
 			}),
-		[featureTerm, leafUnitTerm, delivery, teams, handleShowFeatureDetails],
+		[featureTerm, delivery, teams, handleShowFeatureDetails],
 	);
 
 	// Everyone sees that this Delivery follows a source; only a reader who may edit it can act on
@@ -223,38 +228,6 @@ const DeliverySection: React.FC<DeliverySectionProps> = ({
 	// Whether it has is the backend's answer, because "today" is the instance's day and this browser
 	// may well be on the other side of midnight from it.
 	const isOverdue = delivery.isOverdue;
-
-	const forecastLevel = new ForecastLevel(delivery.likelihoodPercentage);
-
-	const teamsWithoutForecast = delivery.teamsWithoutForecast ?? [];
-	const deliveryLikelihood = delivery.likelihoodPercentage;
-	const deliveryCannotBeForecast =
-		cannotBeForecast({
-			teamsWithoutForecast,
-			outlookReasons: delivery.outlookReasons,
-		}) || deliveryLikelihood === null;
-
-	const hasInsufficientData = isForecastDataInsufficient({
-		hasRemainingWork: delivery.remainingWork > 0,
-		hasSufficientData: delivery.hasSufficientData,
-	});
-	const likelihoodLabel = whatTheHeaderChipSays({
-		delivery,
-		featuresTerm,
-		cannotBeForecast: deliveryCannotBeForecast,
-		hasInsufficientData,
-	});
-	const likelihoodChip = (
-		<Chip
-			label={likelihoodLabel}
-			size="small"
-			sx={{
-				bgcolor: forecastLevel.color,
-				color: "#fff",
-				fontWeight: "bold",
-			}}
-		/>
-	);
 
 	return (
 		<Paper elevation={1} sx={{ mb: 2, overflow: "hidden" }}>
@@ -369,16 +342,11 @@ const DeliverySection: React.FC<DeliverySectionProps> = ({
 												variant="outlined"
 											/>
 										)}
-										{deliveryCannotBeForecast ? (
-											<CannotForecastTooltip
-												outlookReasons={delivery.outlookReasons}
-												teamsWithoutForecast={teamsWithoutForecast}
-												describeChild
-											>
-												<span>{likelihoodChip}</span>
-											</CannotForecastTooltip>
-										) : (
-											likelihoodChip
+										{wordsAreRead && (
+											<DeliveryForecastChip
+												delivery={delivery}
+												featuresTerm={featuresTerm}
+											/>
 										)}
 									</Box>
 									<Box
@@ -412,7 +380,7 @@ const DeliverySection: React.FC<DeliverySectionProps> = ({
 									}}
 								>
 									<ProgressIndicator
-										title={`${delivery.getFeatureCount()} ${delivery.getFeatureCount() === 1 ? featureTerm : featuresTerm} (${delivery.totalWork} ${workItemsTerm})`}
+										title={howManyItemsTheDeliveryHolds(delivery, itemWords)}
 										progressableItem={{
 											remainingWork: delivery.remainingWork,
 											totalWork: delivery.totalWork,
@@ -424,61 +392,75 @@ const DeliverySection: React.FC<DeliverySectionProps> = ({
 						</Box>
 					</AccordionSummary>
 					<AccordionDetails sx={{ p: 0 }}>
-						<Tabs
-							value={activeTab}
-							onChange={handleTabChange}
-							aria-label="delivery view tabs"
-							sx={{ px: 2, borderBottom: 1, borderColor: "divider" }}
-						>
-							<Tab label={workItemsTerm} value="workItems" />
-							<Tab
-								value="metrics"
-								disabled={isMetricsTabDisabled}
-								label={
-									<Tooltip
-										title={
-											isMetricsTabDisabled
-												? metricsUnavailableReason(delivery.metricSnapshotCount)
-												: ""
+						{wordsAreRead ? (
+							<>
+								<Tabs
+									value={activeTab}
+									onChange={handleTabChange}
+									aria-label="delivery view tabs"
+									sx={{ px: 2, borderBottom: 1, borderColor: "divider" }}
+								>
+									<Tab label={workItemsTerm} value="workItems" />
+									<Tab
+										value="metrics"
+										disabled={isMetricsTabDisabled}
+										label={
+											<Tooltip
+												title={
+													isMetricsTabDisabled
+														? metricsUnavailableReason(
+																delivery.metricSnapshotCount,
+															)
+														: ""
+												}
+											>
+												<span style={{ pointerEvents: "auto" }}>Metrics</span>
+											</Tooltip>
 										}
-									>
-										<span style={{ pointerEvents: "auto" }}>Metrics</span>
-									</Tooltip>
-								}
-							/>
-							<Tab label="Timeline" value="timeline" />
-							{/* Always enabled: unlike Metrics, a note needs no accumulated history. */}
-							<Tab label="Notes" value="notes" />
-						</Tabs>
-						{activeTab === "workItems" && (
-							<WorkItemsTab
-								isLoadingFeatures={isLoadingFeatures}
-								features={features}
-								columns={columns}
-								deliveryId={delivery.id}
-								featuresTerm={featuresTerm}
+									/>
+									<Tab label="Timeline" value="timeline" />
+									{/* Always enabled: unlike Metrics, a note needs no accumulated history. */}
+									<Tab label="Notes" value="notes" />
+								</Tabs>
+								{activeTab === "workItems" && (
+									<WorkItemsTab
+										isLoadingFeatures={isLoadingFeatures}
+										features={features}
+										columns={columns}
+										deliveryId={delivery.id}
+										featuresTerm={featuresTerm}
+										deliveryTerm={deliveryTerm}
+										exportFileName={delivery.name}
+										exportTable={exportTable}
+									/>
+								)}
+								{activeTab === "metrics" && (
+									<DeliveryMetricsTab
+										isLoading={isLoadingMetrics}
+										history={metricsHistory}
+										hasFailed={metricsFailed}
+									/>
+								)}
+								{activeTab === "timeline" && (
+									<DeliveryTimelineTab
+										features={features}
+										targetDate={targetDate}
+										featuresTerm={featuresTerm}
+										teams={teams}
+									/>
+								)}
+								{activeTab === "notes" && (
+									<DeliveryNotesPanel
+										deliveryId={delivery.id}
+										canWrite={canEdit}
+									/>
+								)}
+							</>
+						) : (
+							<DeliveryItemWordsNotRead
+								status={itemWords.status}
 								deliveryTerm={deliveryTerm}
-								exportFileName={delivery.name}
-								exportTable={exportTable}
 							/>
-						)}
-						{activeTab === "metrics" && (
-							<DeliveryMetricsTab
-								isLoading={isLoadingMetrics}
-								history={metricsHistory}
-								hasFailed={metricsFailed}
-							/>
-						)}
-						{activeTab === "timeline" && (
-							<DeliveryTimelineTab
-								features={features}
-								targetDate={targetDate}
-								featuresTerm={featuresTerm}
-								teams={teams}
-							/>
-						)}
-						{activeTab === "notes" && (
-							<DeliveryNotesPanel deliveryId={delivery.id} canWrite={canEdit} />
 						)}
 					</AccordionDetails>
 				</Accordion>
@@ -496,7 +478,7 @@ const DeliverySection: React.FC<DeliverySectionProps> = ({
 			/>
 			{selectedFeature && (
 				<WorkItemsDialog
-					title={`${getWorkItemName(selectedFeature.name, selectedFeature.referenceId)} ${workItemsTerm}`}
+					title={`${getWorkItemName(selectedFeature.name, selectedFeature.referenceId)} ${childItemsTerm}`}
 					items={featureWorkItems}
 					open
 					context="featureChildren"

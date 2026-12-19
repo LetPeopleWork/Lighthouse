@@ -4,6 +4,10 @@ import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import SnackbarErrorHandler from "../../../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
 import { Delivery } from "../../../models/Delivery";
+import {
+	LEVEL_ABOVE_THE_LEAF_UNITS,
+	type UpperUnitLevel,
+} from "../../../models/Mapping/UnitLevel";
 import { Portfolio } from "../../../models/Portfolio/Portfolio";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import {
@@ -100,7 +104,10 @@ const renderView = (canEdit: boolean | undefined, deliveries: Delivery[]) => {
 		<ApiServiceContext.Provider value={context}>
 			<MemoryRouter>
 				<SnackbarErrorHandler>
-					<UpperUnitDeliveryView {...props} />
+					<UpperUnitDeliveryView
+						{...props}
+						level={LEVEL_ABOVE_THE_LEAF_UNITS as UpperUnitLevel}
+					/>
 				</SnackbarErrorHandler>
 			</MemoryRouter>
 		</ApiServiceContext.Provider>,

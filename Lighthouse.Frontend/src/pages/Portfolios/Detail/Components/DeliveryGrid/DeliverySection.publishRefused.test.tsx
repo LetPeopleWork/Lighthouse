@@ -22,7 +22,10 @@ vi.mock("../../../../../services/TerminologyContext", () => ({
 
 vi.mock("../../../../../services/Api/ApiServiceContext", () => ({
 	ApiServiceContext: {
-		_currentValue: { featureService: { getFeatureWorkItems: vi.fn() } },
+		_currentValue: {
+			levelService: { getLevels: vi.fn().mockResolvedValue([]) },
+			featureService: { getFeatureWorkItems: vi.fn() },
+		},
 	},
 }));
 
