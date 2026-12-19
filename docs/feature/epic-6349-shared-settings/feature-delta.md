@@ -259,3 +259,12 @@ Cheapest evidence alongside DIVERGE (no build needed):
   DIVERGE.** The scope is already fixed by D25, D30, D31, DD27 and DL18.
 - B: First gather the checks (value counts, 3–5 admins), then DIVERGE. Better ranking of the "maybe" settings; delays
   the Epic.
+
+## Wave: DISCOVER / [REF] Maintainer answers (2026-12-19)
+
+- M1 (Q1): a shared setting on the level is **followed live** by every unit; a unit that differs holds an explicit override ("own value").
+- M2 (Q2): the first shippable step is **Closed Items Cutoff on the level, per connection, plus re-keying the six existing connection defaults by level** (inventory rows 2-6: parent sources and the five fields of the estimation bundle, Size Estimate, Feature Owner and Dependency), with the migration that needs. Write-back (row 7) is not in the first step.
+- M3 (Q3): the create-connection wizard with default work item types per level (#6750) is a **separate early Story of this Epic**, right after the first step.
+- M4 (Q4): on upgrade, the **most common value per level and connection becomes the default**; units with another value become overrides. No unit's value changes.
+- M5 (Q5): the default is edited **where "Connection Mapping" is today** ("it's where it belongs in my view").
+- M6 (Q6): go on to **DIVERGE** although the gate reads MORE_EVIDENCE (one customer signal), as a maintainer-accepted risk; the two cheap checks (value counts per level and connection, 3-5 admins asked) run beside DIVERGE.
