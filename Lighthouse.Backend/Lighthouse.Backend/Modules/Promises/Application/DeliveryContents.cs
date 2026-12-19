@@ -14,12 +14,15 @@ namespace Lighthouse.Backend.Modules.Promises.Application
 
         private readonly DeliveryMetrics metrics;
 
-        public DeliveryContents(Delivery delivery, IEnumerable<Feature> features, IReadOnlyDictionary<int, ItemForecast> forecasts)
+        private readonly IReadOnlyDictionary<int, UpperItemOutlook> upperItemOutlooks;
+
+        public DeliveryContents(Delivery delivery, IEnumerable<Feature> features, IReadOnlyDictionary<int, ItemForecast> forecasts, IReadOnlyDictionary<int, UpperItemOutlook>? upperItemOutlooks = null)
         {
             Delivery = delivery;
             this.features = [.. features];
             this.forecasts = forecasts;
-            metrics = new DeliveryMetrics(delivery, this.features, forecasts);
+            this.upperItemOutlooks = upperItemOutlooks ?? new Dictionary<int, UpperItemOutlook>();
+            metrics = new DeliveryMetrics(delivery, this.features, forecasts, this.upperItemOutlooks.ToDictionary(upper => upper.Key, upper => upper.Value.Outlook));
         }
 
         public Delivery Delivery { get; }
@@ -37,6 +40,13 @@ namespace Lighthouse.Backend.Modules.Promises.Application
         public IReadOnlyList<NoForecastReason> ReasonsWithoutForecast() => metrics.ReasonsWithoutForecast();
 
         /// <summary>When every Team is done with the Delivery, or nothing when that cannot be forecast.</summary>
-        public WhenForecast? Completion() => OutlookDates.Build(features, forecasts);
+        public WhenForecast? Completion() => OutlookDates.Build(metrics.Outlook, forecasts);
+
+        /// <summary>
+        /// The items directly below an item above the Teams, and how many of them are still open; nothing for an item the
+        /// Teams work on, whose work is counted in its Work Items.
+        /// </summary>
+        public (int Total, int Remaining)? ItemsBelow(Feature feature)
+            => upperItemOutlooks.TryGetValue(feature.Id, out var upper) ? (upper.ItemsBelow, upper.ItemsBelow - upper.ItemsBelowDone) : null;
     }
 }

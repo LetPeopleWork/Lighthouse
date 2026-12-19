@@ -112,6 +112,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly string[] OtherOutsideTypesReachingTheApplication =
         [
             "Lighthouse.Backend.Modules.Promises.Application.DeliveryContents",
+            "Lighthouse.Backend.Modules.Promises.Application.DeliveryContentsReader",
             "Lighthouse.Backend.Modules.Promises.Domain.DeliveryMetrics",
             "Lighthouse.Backend.Platform.UpdateQueue.UpdateQueueService",
             "Lighthouse.Backend.Platform.UpdateQueue.UpdateQueueService+HeldUpdate",

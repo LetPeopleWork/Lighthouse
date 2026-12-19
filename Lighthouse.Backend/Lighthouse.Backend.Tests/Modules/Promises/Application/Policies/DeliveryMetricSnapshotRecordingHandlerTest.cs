@@ -551,6 +551,9 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
             deliveryRepository
                 .Setup(repository => repository.GetRecordableByUpperUnit(It.IsAny<int>()))
                 .Returns(new RecordableDeliveries(deliveries));
+            deliveryRepository
+                .Setup(repository => repository.GetRecordableAboveUpperUnit(It.IsAny<int>()))
+                .Returns(new RecordableDeliveries([]));
 
             var snapshotRepository = new Mock<IDeliveryMetricSnapshotRepository>();
             snapshotRepository

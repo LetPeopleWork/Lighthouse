@@ -71,7 +71,7 @@ namespace Lighthouse.Backend.API.DTO
             var metrics = contents.Metrics(today, blackoutPeriods, 70, 85, 95);
             var completionDates = metrics.WhenDistribution.Select(ToWhenForecastDto).ToList();
 
-            var (progress, remainingWork, totalWork) = CalculateDeliveryWork(contents.Features);
+            var (progress, remainingWork, totalWork) = CalculateDeliveryWork(contents);
 
             return new DeliveryWithLikelihoodDto
             {
@@ -117,23 +117,21 @@ namespace Lighthouse.Backend.API.DTO
             };
         }
 
-        private static WorkItemRuleSet GetRuleSet(string? ruleDefinitionJson)
-        {
-            if (string.IsNullOrEmpty(ruleDefinitionJson))
-            {
-                return new WorkItemRuleSet();
-            }
-
-            return WorkItemRuleSetJson.Deserialize(ruleDefinitionJson) ?? new WorkItemRuleSet();
-        }
-
-        private static (double progress, int remainingWork, int totalWork) CalculateDeliveryWork(IReadOnlyList<Feature> features)
+        // Counted one level below each item: its Work Items, or for an item above the Teams the items directly below it.
+        private static (double progress, int remainingWork, int totalWork) CalculateDeliveryWork(DeliveryContents contents)
         {
             var totalWork = 0;
             var remainingWork = 0;
 
-            foreach (var feature in features)
+            foreach (var feature in contents.Features)
             {
+                if (contents.ItemsBelow(feature) is { } below)
+                {
+                    totalWork += below.Total;
+                    remainingWork += below.Remaining;
+                    continue;
+                }
+
                 foreach (var featureWork in feature.FeatureWork)
                 {
                     totalWork += featureWork.TotalWorkItems;
@@ -144,6 +142,16 @@ namespace Lighthouse.Backend.API.DTO
             var progress = totalWork == 0 ? 0.0 : Math.Round((double)(totalWork - remainingWork) / totalWork * 100.0, 2);
 
             return (progress, remainingWork, totalWork);
+        }
+
+        private static WorkItemRuleSet GetRuleSet(string? ruleDefinitionJson)
+        {
+            if (string.IsNullOrEmpty(ruleDefinitionJson))
+            {
+                return new WorkItemRuleSet();
+            }
+
+            return WorkItemRuleSetJson.Deserialize(ruleDefinitionJson) ?? new WorkItemRuleSet();
         }
 
         private static List<FeatureLikelihoodDto> CalculateFeatureLikelihoods(DeliveryContents contents, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods, UnitNames unitNames)

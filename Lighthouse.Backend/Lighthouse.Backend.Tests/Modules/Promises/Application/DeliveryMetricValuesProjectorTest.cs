@@ -310,6 +310,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
 
             var deliveryRepositoryMock = new Mock<IDeliveryRepository>();
             deliveryRepositoryMock.Setup(repository => repository.GetRecordableByUpperUnit(PortfolioId)).Returns(new RecordableDeliveries([delivery]));
+            deliveryRepositoryMock.Setup(repository => repository.GetRecordableAboveUpperUnit(PortfolioId)).Returns(new RecordableDeliveries([]));
 
             var snapshotRepositoryMock = new Mock<IDeliveryMetricSnapshotRepository>();
             snapshotRepositoryMock.Setup(repository => repository.GetOrCreateForDay(delivery.Id, clock.Today)).Returns(snapshot);

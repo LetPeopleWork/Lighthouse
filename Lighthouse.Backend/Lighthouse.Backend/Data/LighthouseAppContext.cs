@@ -46,6 +46,9 @@ namespace Lighthouse.Backend.Data
 
         public DbSet<Portfolio> Portfolios { get; set; } = null!;
 
+        /// <summary>The level of the upper unit a Delivery belongs to, kept under the column name it had when only one level held Deliveries.</summary>
+        public const string DeliveryUpperUnitLevelColumn = "PortfolioLevelId";
+
         public DbSet<WorkTrackingSystemConnection> WorkTrackingSystemConnections { get; set; } = null!;
 
         public DbSet<AppSetting> AppSettings { get; set; } = null!;
@@ -617,7 +620,7 @@ namespace Lighthouse.Backend.Data
                 delivery.Property(d => d.UpperUnitId).HasColumnName("PortfolioId");
                 // Resolved before HasOne: otherwise EF first gives the relationship shadow keys named after
                 // Portfolio, and the stored PortfolioId column would be claimed twice.
-                var upperUnit = UnitLevelColumn.ForUpperUnit(delivery, nameof(Delivery.UpperUnitId), "PortfolioLevelId");
+                var upperUnit = UnitLevelColumn.ForUpperUnit(delivery, nameof(Delivery.UpperUnitId), DeliveryUpperUnitLevelColumn);
                 delivery.HasOne<Portfolio>()
                     .WithMany()
                     .HasForeignKey(upperUnit)

@@ -23,6 +23,22 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
                     .ToList();
         }
 
+        /// <summary>A Delivery is stored with the level of the upper unit it belongs to, which may be any level above the Teams.</summary>
+        public override void Add(Delivery item)
+        {
+            base.Add(item);
+
+            var levelOfTheUnit = Context.Portfolios
+                .Where(unit => unit.Id == item.UpperUnitId)
+                .Select(unit => (int?)unit.LevelId)
+                .SingleOrDefault();
+
+            if (levelOfTheUnit is { } level)
+            {
+                Context.Entry(item).Property(LighthouseAppContext.DeliveryUpperUnitLevelColumn).CurrentValue = level;
+            }
+        }
+
         public IEnumerable<Delivery> GetByUpperUnit(int upperUnitId)
         {
             return DeliveriesWithTheirFeatureLinks()
@@ -41,6 +57,34 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
             return new RecordableDeliveries(
                 [.. DeliveriesWithTheirFeatureLinks().Where(x => x.UpperUnitId == upperUnitId && x.ArchivedOn == null)]);
         }
+
+        /// <summary>
+        /// The Deliveries not yet retired that hold an item somewhere above the items of this upper unit, on any level,
+        /// found by following each item to its parent. The unit's own Deliveries are not among them.
+        /// </summary>
+        public RecordableDeliveries GetRecordableAboveUpperUnit(int upperUnitId)
+        {
+            var itemsAbove = new HashSet<int>();
+            var seenParents = new HashSet<string>();
+            var parents = ParentReferencesOf(Context.Features.Where(feature => feature.UpperUnits.Any(unit => unit.Id == upperUnitId)), seenParents);
+
+            while (parents.Count > 0)
+            {
+                var found = Context.Features.Where(feature => parents.Contains(feature.ReferenceId)).Where(feature => !itemsAbove.Contains(feature.Id)).ToList();
+                itemsAbove.UnionWith(found.Select(feature => feature.Id));
+                parents = ParentReferencesOf(found.AsQueryable(), seenParents);
+            }
+
+            List<int> heldAbove = [.. itemsAbove];
+
+            return new RecordableDeliveries(
+                [.. DeliveriesWithTheirFeatureLinks().Where(delivery => delivery.UpperUnitId != upperUnitId
+                    && delivery.ArchivedOn == null
+                    && Context.Set<DeliveryFeature>().Any(link => link.DeliveryId == delivery.Id && heldAbove.Contains(link.FeatureId)))]);
+        }
+
+        private static List<string> ParentReferencesOf(IQueryable<Feature> items, HashSet<string> seenParents)
+            => [.. items.Select(item => item.ParentReferenceId).Where(reference => reference != string.Empty).Distinct().AsEnumerable().Where(seenParents.Add)];
 
         /// <summary>
         /// Saves what a background pass worked out, and lets go of any Delivery somebody changed while

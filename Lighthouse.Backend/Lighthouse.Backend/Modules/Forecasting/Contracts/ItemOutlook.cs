@@ -11,7 +11,14 @@ namespace Lighthouse.Backend.Modules.Forecasting.Contracts
     {
         /// <summary>The outlook of every Feature blended into one: any Feature that cannot be forecast stops it.</summary>
         public static CompletionOutlook OfAll(IEnumerable<Feature> features, IReadOnlyDictionary<int, ItemForecast> forecasts)
-            => Blended(features.Select(feature => Of(feature, ItemForecast.Of(forecasts, feature.Id))));
+            => OfAll(features, forecasts, new Dictionary<int, CompletionOutlook>());
+
+        /// <summary>
+        /// The outlook of every Feature blended into one, where an item above the Teams brings the outlook blended from the
+        /// items below it rather than one from its own work, which it has none of.
+        /// </summary>
+        public static CompletionOutlook OfAll(IEnumerable<Feature> features, IReadOnlyDictionary<int, ItemForecast> forecasts, IReadOnlyDictionary<int, CompletionOutlook> outlooksOfUpperItems)
+            => Blended(features.Select(feature => outlooksOfUpperItems.TryGetValue(feature.Id, out var upper) ? upper : Of(feature, ItemForecast.Of(forecasts, feature.Id))));
 
         /// <summary>
         /// When one Feature is likely done, read from its work and never from its rows alone: a Team with remaining Work
@@ -36,6 +43,10 @@ namespace Lighthouse.Backend.Modules.Forecasting.Contracts
                 ? CompletionOutlook.NoForecast([new NoForecastReason.ItemHasNoWorkItems(feature.Id)])
                 : outlook;
         }
+
+        /// <summary>The items whose forecast rows an outlook rests on, each once.</summary>
+        public static IEnumerable<int> ItemsForecastIn(CompletionOutlook outlook)
+            => outlook is CompletionOutlook.ForecastOutlook forecast ? forecast.Rows.Select(row => row.ItemId).Distinct() : [];
 
         /// <summary>The Teams an outlook names as having no forecast, each once, in id order.</summary>
         public static IReadOnlyList<int> LeafUnitsWithoutForecastIn(CompletionOutlook outlook)

@@ -18,6 +18,8 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
 
         RecordableDeliveries GetRecordableByUpperUnit(int upperUnitId);
 
+        RecordableDeliveries GetRecordableAboveUpperUnit(int upperUnitId);
+
         Task<bool> TrySaveRecomputedDeliveries();
 
         Delivery? GetByIdForUpdate(int id);

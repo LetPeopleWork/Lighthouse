@@ -24,7 +24,8 @@ namespace Lighthouse.Backend.Modules.Promises.Application.Policies
 
             try
             {
-                var deliveries = deliveryRepository.GetRecordableByUpperUnit(domainEvent.PortfolioId);
+                // A refresh moves the dates of the Deliveries on the units above too, whose items are blended from these.
+                Delivery[] deliveries = [.. deliveryRepository.GetRecordableByUpperUnit(domainEvent.PortfolioId), .. deliveryRepository.GetRecordableAboveUpperUnit(domainEvent.PortfolioId)];
                 var contentsOfEach = await contentsReader.ContentsOf(deliveries);
 
                 // Bug #5567: the recorded day, the forecast window start and the snapshot key are
@@ -54,7 +55,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application.Policies
                 stopwatch.Stop();
                 logger.LogDebug(
                     "Recorded delivery metric snapshots for Portfolio {PortfolioId}: {SnapshotCount} deliveries in {ElapsedMilliseconds}ms",
-                    domainEvent.PortfolioId, deliveries.Count, stopwatch.ElapsedMilliseconds);
+                    domainEvent.PortfolioId, deliveries.Length, stopwatch.ElapsedMilliseconds);
             }
             catch (Exception exception)
             {

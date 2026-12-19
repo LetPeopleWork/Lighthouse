@@ -37,8 +37,8 @@ namespace Lighthouse.Backend.Modules.Promises.Application
         public DeliveryMetricValues Project(DeliveryContents contents, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods, UnitNames unitNames)
         {
             var delivery = contents.Delivery;
-            var totalWork = contents.Features.SelectMany(feature => feature.FeatureWork).Sum(work => work.TotalWorkItems);
-            var remainingWork = contents.Features.SelectMany(feature => feature.FeatureWork).Sum(work => work.RemainingWorkItems);
+            var totalWork = contents.Features.Select(feature => contents.ItemsBelow(feature) is { } below ? below.Total : feature.FeatureWork.Select(work => work.TotalWorkItems).Sum()).Sum();
+            var remainingWork = contents.Features.Select(feature => contents.ItemsBelow(feature) is { } below ? below.Remaining : feature.FeatureWork.Select(work => work.RemainingWorkItems).Sum()).Sum();
             var estimatedPortion = contents.Features
                 .Where(feature => feature.IsUsingDefaultFeatureSize)
                 .SelectMany(feature => feature.FeatureWork)

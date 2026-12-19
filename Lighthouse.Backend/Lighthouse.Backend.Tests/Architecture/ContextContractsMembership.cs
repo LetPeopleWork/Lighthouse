@@ -137,6 +137,9 @@ namespace Lighthouse.Backend.Tests.Architecture
             InPlace("NoForecastReason", "Forecasting", ContractAdmission.Seed),
             InPlace("CompletionOutlook", "Forecasting", ContractAdmission.Seed),
             InPlace("ForecastRow", "Forecasting", ContractAdmission.Closure),
+            InPlace("IUpperItemOutlookReader", "Forecasting", ContractAdmission.Seed),
+            InPlace("UpperItemOutlook", "Forecasting", ContractAdmission.Seed),
+            InPlace("ItemsHeldByUnit", "Forecasting", ContractAdmission.Closure),
         ];
 
         /// <summary>Types another context reaches that hold behaviour, so they are not published; each such edge is listed by the contracts rule with its owner.</summary>

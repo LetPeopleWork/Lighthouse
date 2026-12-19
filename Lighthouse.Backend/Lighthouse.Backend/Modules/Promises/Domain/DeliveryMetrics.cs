@@ -5,9 +5,9 @@ using Lighthouse.Backend.Modules.Forecasting.Contracts;
 namespace Lighthouse.Backend.Modules.Promises.Domain
 {
     /// <summary>The numbers of a Delivery, worked out from its Features, their work and their forecasts.</summary>
-    internal sealed class DeliveryMetrics(Delivery delivery, List<Feature> features, IReadOnlyDictionary<int, ItemForecast> forecasts)
+    internal sealed class DeliveryMetrics(Delivery delivery, List<Feature> features, IReadOnlyDictionary<int, ItemForecast> forecasts, IReadOnlyDictionary<int, CompletionOutlook> outlooksOfUpperItems)
     {
-        private CompletionOutlook Outlook => ItemOutlook.OfAll(features, forecasts);
+        public CompletionOutlook Outlook => ItemOutlook.OfAll(features, forecasts, outlooksOfUpperItems);
 
         /// <summary>Why the Delivery has no date: each Team and each item that stops it, named once.</summary>
         public IReadOnlyList<NoForecastReason> ReasonsWithoutForecast()
