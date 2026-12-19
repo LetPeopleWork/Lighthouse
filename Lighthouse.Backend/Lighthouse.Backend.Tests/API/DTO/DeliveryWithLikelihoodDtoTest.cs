@@ -72,9 +72,9 @@ namespace Lighthouse.Backend.Tests.API.DTO
         }
 
         [Test]
-        public void An_item_above_the_Teams_shows_the_chance_of_its_blended_dates()
+        public void An_item_shows_the_chance_its_child_items_give_it()
         {
-            var contents = ADeliveryAboveTheItemsRightAboveTheTeams.WhoseItemHoldsNoWorkItemsOfItsOwn();
+            var contents = ADeliveryAboveTheItemsRightAboveTheTeams.WhoseItemFollowsItsChildItems();
 
             var delivery = DeliveryWithLikelihoodDto.FromDelivery(contents, ADeliveryAboveTheItemsRightAboveTheTeams.Today, NoBlackoutPeriods, NamesOfTheTeams.Of([ADeliveryAboveTheItemsRightAboveTheTeams.Payments]));
 
@@ -84,8 +84,8 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 Assert.That(
                     item.LikelihoodPercentage,
                     Is.EqualTo(ADeliveryAboveTheItemsRightAboveTheTeams.EvenChance),
-                    $"The item above the Teams showed a {item.LikelihoodPercentage} % chance, but half the runs of the item below it finish after the Delivery date. " +
-                    "Its chance must be blended from the items below it, as its dates are, not read from Work Items it does not have.");
+                    $"The item above the Teams showed a {item.LikelihoodPercentage} % chance, but half the runs of its child item finish after the Delivery date. " +
+                    "Its chance must come from its child items, as its dates do.");
                 Assert.That(
                     item.LikelihoodPercentage,
                     Is.EqualTo(delivery.LikelihoodPercentage),
@@ -94,15 +94,15 @@ namespace Lighthouse.Backend.Tests.API.DTO
         }
 
         [Test]
-        public void An_item_above_the_Teams_whose_blended_dates_end_before_the_Delivery_date_is_certain()
+        public void An_item_whose_child_items_all_finish_before_the_Delivery_date_is_certain()
         {
             var item = ChanceOfTheItemAboveTheTeams(ADeliveryAboveTheItemsRightAboveTheTeams.WhoseBlendedDatesEndBeforeTheDeliveryDate());
 
-            Assert.That(item, Is.EqualTo(100.0), "Every run of the item below finishes before the Delivery date, so the item is certain to be done by then.");
+            Assert.That(item, Is.EqualTo(100.0), "Every run of its child item finishes before the Delivery date, so the item is certain to be done by then.");
         }
 
         [Test]
-        public void An_item_above_the_Teams_with_an_item_below_that_has_no_forecast_has_no_chance()
+        public void An_item_with_a_child_item_that_has_no_forecast_has_no_chance()
         {
             var item = ChanceOfTheItemAboveTheTeams(ADeliveryAboveTheItemsRightAboveTheTeams.WhoseItemHasTheOutlook(
                 CompletionOutlook.NoForecast([new NoForecastReason.TeamHasNoForecast(ADeliveryAboveTheItemsRightAboveTheTeams.Payments.Id)])));
@@ -110,15 +110,15 @@ namespace Lighthouse.Backend.Tests.API.DTO
             Assert.That(
                 item,
                 Is.Null,
-                $"The item showed a {item} % chance, but a Team below it has no forecast; its blended dates are unknown, so its chance must be unknown too, never 100 %.");
+                $"The item showed a {item} % chance, but a child item has no forecast; its dates are unknown, so its chance must be unknown too, never 100 %.");
         }
 
         [Test]
-        public void An_item_above_the_Teams_with_nothing_left_below_it_is_certain()
+        public void An_item_whose_child_items_are_all_done_is_certain()
         {
             var item = ChanceOfTheItemAboveTheTeams(ADeliveryAboveTheItemsRightAboveTheTeams.WhoseItemHasTheOutlook(CompletionOutlook.NothingLeft));
 
-            Assert.That(item, Is.EqualTo(100.0), "Nothing is left below the item, so it is done by any Delivery date.");
+            Assert.That(item, Is.EqualTo(100.0), "Its child items are all done, so it is done by any Delivery date.");
         }
 
         private static double? ChanceOfTheItemAboveTheTeams(Lighthouse.Backend.Modules.Promises.Application.DeliveryContents contents)

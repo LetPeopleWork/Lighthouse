@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Tests.TestHelpers;
+using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Tests.Modules.Promises.Application;
@@ -55,18 +57,29 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
         }
 
         [Test]
-        public void An_item_above_the_Teams_has_the_chance_blended_from_the_items_below_it()
+        public void Every_item_of_the_Delivery_is_kept_with_the_chance_its_child_items_give_it_in_the_grid()
         {
-            var contents = ADeliveryAboveTheItemsRightAboveTheTeams.WhoseItemStillCarriesDoneWorkItemsOfItsOwn();
+            var contents = ADeliveryAboveTheItemsRightAboveTheTeams.WhoseItemFollowsItsChildItems();
+            var today = ADeliveryAboveTheItemsRightAboveTheTeams.Today;
+            var noBlackoutPeriods = ADeliveryAboveTheItemsRightAboveTheTeams.NoBlackoutPeriods;
 
-            var metrics = contents.Metrics(ADeliveryAboveTheItemsRightAboveTheTeams.Today, ADeliveryAboveTheItemsRightAboveTheTeams.NoBlackoutPeriods, 50, 95);
+            var stored = contents.Metrics(today, noBlackoutPeriods, 50, 95).FeatureBreakdown.SingleOrDefault(feature => feature.ReferenceId == "INI-1");
 
-            var item = metrics.FeatureBreakdown.Single(feature => feature.ReferenceId == "INI-1");
             Assert.That(
-                item.Likelihood,
-                Is.EqualTo(ADeliveryAboveTheItemsRightAboveTheTeams.EvenChance),
-                $"The item above the Teams showed a {item.Likelihood} % chance, but half the runs of the item below it finish after the Delivery date. " +
-                "Its chance must be blended from the items below it, as its dates are, not read from its own done Work Items.");
+                stored,
+                Is.Not.Null,
+                "The stored per-item list left out the Delivery's item. " +
+                "Every item of the Delivery, on any level, must be kept in the daily snapshot and the archive record, with the chance of its child items.");
+            var shownInTheGrid = DeliveryWithLikelihoodDto.FromDelivery(contents, today, noBlackoutPeriods, NamesOfTheTeams.Of([ADeliveryAboveTheItemsRightAboveTheTeams.Payments]))
+                .FeatureLikelihoods.Single(feature => feature.FeatureId == ADeliveryAboveTheItemsRightAboveTheTeams.ItemAboveTheTeamsId).LikelihoodPercentage;
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(
+                    stored!.Likelihood,
+                    Is.EqualTo(ADeliveryAboveTheItemsRightAboveTheTeams.EvenChance),
+                    $"The stored item had a {stored.Likelihood} % chance, but half the runs of its child item finish after the Delivery date; its chance must come from its child items.");
+                Assert.That(stored.Likelihood, Is.EqualTo(shownInTheGrid), "The stored list and the grid must show the same chance for the same item.");
+            }
         }
 
         private static Feature FeatureWithForecast(int id, string referenceId, WhenForecast row)

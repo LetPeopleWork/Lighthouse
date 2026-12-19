@@ -27,7 +27,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
     }
 
     /// <summary>
-    /// A Delivery on the level above the items right above the Teams. It holds one item whose only open item below is
+    /// A Delivery on the level above the items right above the Teams. It holds one item whose only open child item is
     /// forecast for one Team: half of the simulated runs finish on day 5 and half on day 50, so a Delivery dated about
     /// twenty working days out has an even chance.
     /// </summary>
@@ -48,26 +48,17 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
 
         private static readonly Dictionary<int, int> HalfOnDayFiveHalfOnDayFifty = new() { [5] = 50, [50] = 50 };
 
-        /// <summary>The item above the Teams holds no Work Items of its own, as a synced item above the Teams never does.</summary>
-        public static DeliveryContents WhoseItemHoldsNoWorkItemsOfItsOwn() => ContentsHolding(new Feature { Id = ItemAboveTheTeamsId, ReferenceId = "INI-1", Name = "Checkout" });
+        /// <summary>The item takes its chance and dates from its child items on the level below.</summary>
+        public static DeliveryContents WhoseItemFollowsItsChildItems() => ContentsHolding(new Feature { Id = ItemAboveTheTeamsId, ReferenceId = "INI-1", Name = "Checkout" });
 
-        /// <summary>The item above the Teams still carries Work Items of its own, all of them done, so it is listed in the per-item breakdown.</summary>
-        public static DeliveryContents WhoseItemStillCarriesDoneWorkItemsOfItsOwn()
-        {
-            var item = new Feature { Id = ItemAboveTheTeamsId, ReferenceId = "INI-1", Name = "Checkout" };
-            item.FeatureWork.Add(new FeatureWork { TeamId = Payments.Id, TotalWorkItems = 2, RemainingWorkItems = 0 });
-
-            return ContentsHolding(item);
-        }
-
-        /// <summary>Every run of the item below finishes on day 5, well before the Delivery date.</summary>
+        /// <summary>Every run of the child item finishes on day 5, well before the Delivery date.</summary>
         public static DeliveryContents WhoseBlendedDatesEndBeforeTheDeliveryDate()
-            => ContentsHolding(AnItemWithoutWorkItems(), new Dictionary<int, int> { [5] = 100 });
+            => ContentsHolding(AnItemOfChildItems(), new Dictionary<int, int> { [5] = 100 });
 
         /// <summary>The item's outlook is given rather than blended from a forecast row: no forecast, or nothing left.</summary>
         public static DeliveryContents WhoseItemHasTheOutlook(CompletionOutlook outlook)
         {
-            var item = AnItemWithoutWorkItems();
+            var item = AnItemOfChildItems();
             var outlooks = new Dictionary<int, UpperItemOutlook>
             {
                 [item.Id] = new(outlook, null, ItemsBelow: 2, ItemsBelowDone: 0, SizeBelow: 0, LeafUnitsBelow: [Payments.Id]),
@@ -78,7 +69,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             return new DeliveryContents(delivery, [item], new Dictionary<int, ItemForecast>(), outlooks);
         }
 
-        private static Feature AnItemWithoutWorkItems() => new() { Id = ItemAboveTheTeamsId, ReferenceId = "INI-1", Name = "Checkout" };
+        private static Feature AnItemOfChildItems() => new() { Id = ItemAboveTheTeamsId, ReferenceId = "INI-1", Name = "Checkout" };
 
         private static DeliveryContents ContentsHolding(Feature itemAboveTheTeams) => ContentsHolding(itemAboveTheTeams, HalfOnDayFiveHalfOnDayFifty);
 
