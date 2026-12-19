@@ -65,14 +65,13 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
         public RecordableDeliveries GetRecordableAboveUpperUnit(int upperUnitId)
         {
             var itemsAbove = new HashSet<int>();
-            var seenParents = new HashSet<string>();
-            var parents = ParentReferencesOf(Context.Features.Where(feature => feature.UpperUnits.Any(unit => unit.Id == upperUnitId)), seenParents);
+            var parents = ParentReferencesOf(Context.Features.Where(feature => feature.UpperUnits.Any(unit => unit.Id == upperUnitId)));
 
             while (parents.Count > 0)
             {
                 var found = Context.Features.Where(feature => parents.Contains(feature.ReferenceId)).Where(feature => !itemsAbove.Contains(feature.Id)).ToList();
                 itemsAbove.UnionWith(found.Select(feature => feature.Id));
-                parents = ParentReferencesOf(found.AsQueryable(), seenParents);
+                parents = ParentReferencesOf(found.AsQueryable());
             }
 
             List<int> heldAbove = [.. itemsAbove];
@@ -83,8 +82,8 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
                     && Context.Set<DeliveryFeature>().Any(link => link.DeliveryId == delivery.Id && heldAbove.Contains(link.FeatureId)))]);
         }
 
-        private static List<string> ParentReferencesOf(IQueryable<Feature> items, HashSet<string> seenParents)
-            => [.. items.Select(item => item.ParentReferenceId).Where(reference => reference != string.Empty).Distinct().AsEnumerable().Where(seenParents.Add)];
+        private static List<string> ParentReferencesOf(IQueryable<Feature> items)
+            => [.. items.Select(item => item.ParentReferenceId).Where(reference => reference != string.Empty).Distinct()];
 
         /// <summary>
         /// Saves what a background pass worked out, and lets go of any Delivery somebody changed while
