@@ -417,7 +417,7 @@
 "C": 1,
 "D": 7,
 "E": 13,
-"F": 550,
+"F": 554,
 "K": 21,
 "L": 8,
 "N": 2,
@@ -2549,7 +2549,8 @@
 },
 "records": {
 "decisions": [
-"F545"
+"F545",
+"F552"
 ],
 "impact": [
 {
@@ -2625,7 +2626,7 @@
 "kind": "Algebraic",
 "layer": "Domain",
 "owner": "UpperItemOutlooks",
-"statement": "F145",
+"statement": "F554",
 "treatment": {
 "cases": [
 "F146",
@@ -2702,11 +2703,18 @@
 "locator": "Lighthouse.Frontend/src/components/Common/DataOverviewTable/DataOverviewTable.tsx:200",
 "reason": "F546",
 "symbol": "DataOverviewTable"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx:233",
+"reason": "F553",
+"symbol": "DeliverySection"
 }
 ]
 },
 "supports": [
-"Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDeliveryView.test.tsx"
+"Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDeliveryView.test.tsx",
+"Lighthouse.Frontend/src/components/Common/DataOverviewTable/DeliveriesChips.test.tsx"
 ],
 "targets": [
 {
@@ -2747,6 +2755,11 @@
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/components/Common/DataOverviewTable/DataOverviewTable.tsx",
 "reason": "F542"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx",
+"reason": "F551"
 }
 ],
 "verification": [
@@ -3190,7 +3203,6 @@
 "F142": "Sets the shadow PortfolioLevelId from the unit's level",
 "F143": "Route and payload unchanged; succeeds for level 3",
 "F144": "The Delivery payload gains no field; reasons already travel in DeliveryWithLikelihoodDto since B4",
-"F145": "A Delivery of upper items whose every item has children equals, in date and progress, a Delivery of all their children",
 "F146": "two level-3 items each with forecast children",
 "F147": "one item without children gives no date and a reason",
 "F148": "Finite examples on a three-level tree; the blend itself is covered by the shipped blend check",
@@ -3616,6 +3628,10 @@
 "F549": "Rules and sources calls on any upper unit: /portfolios/{number}/delivery-rules/schema and /validate, /portfolios/{number}/delivery-sources, its options and preview",
 "F55": "A stored reference to an upper unit names the level of the unit it points at",
 "F550": "Rules and sources calls at lines 225, 238, 300, 312 and 328 carry only the unit number; S4 checks they resolve a unit on any upper level",
+"F551": "Its Cannot-forecast chip and tooltip must use the Delivery's reasons, not only Teams without a forecast",
+"F552": "The Deliveries tab decides 'Cannot forecast' from the Delivery's reasons (cannotForecast.ts), not only from Teams without a forecast: DeliverySection.tsx today sets deliveryCannotBeForecast from teamsWithoutForecast and the likelihood alone and builds its tooltip from teamsWithoutForecast, so an ItemHasNoChildren reason gives an empty tooltip. The crafter makes the chip and its tooltip use every reason, in the organization's words, as on the Delivery view.",
+"F553": "Existing Delivery row of the Deliveries tab owns the chip; extend its cannot-forecast decision to read the reasons through cannotForecast.ts instead of a second rule",
+"F554": "A Delivery of upper items whose every item has children equals, in its dates and chance, a Delivery of all their children; its progress, burndown and burnup still count the items one level below, not the children",
 "F56": "A Delivery or Report of a level-3 unit fails to save (500) or attaches to a missing level-2 row",
 "F57": "UnitId of an existing upper unit",
 "F58": "POST /deliveries/portfolio/{n} and POST /portfolios/{n}/reports answer 200/201 for a level-3 unit and read back under it",

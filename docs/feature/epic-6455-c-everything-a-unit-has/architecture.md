@@ -3850,6 +3850,14 @@ Extend
 Passes the row's level to the Deliveries chip
 ```
 
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliverySection\.tsx
+
+Extend
+
+```text
+Its Cannot-forecast chip and tooltip must use the Delivery's reasons, not only Teams without a forecast
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/DeliveriesByHandOnAnyLevelTest\.cs
 
 #### Verification
@@ -3862,6 +3870,8 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail src/u
 #### Supports
 
 Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitDeliveryView\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/Common\/DataOverviewTable\/DeliveriesChips\.test\.tsx
 
 None.
 
@@ -3909,6 +3919,10 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 
 ```text
 Frontend Delivery paths that carry only a Portfolio number or kind, on the hand-made Delivery path: the list and save calls (DeliveryService.ts getByPortfolio and the create call to /deliveries/portfolio/{number}) keep the legacy route, which resolves any upper unit by its number through FindUpperUnit, and are renamed to upper-unit names; the Overview Deliveries chip (DeliveriesChips.tsx) links to the unit's own level instead of the level right above the Teams, and its query key names an upper unit, with DataOverviewTable passing the row's level; the WorkItemsDialog ownerKind="portfolio" in DeliverySection.tsx and DeliveryTimelineTab.tsx is only the column-layout storage key, the same for every upper level, so it stays and links are unaffected. UpperUnitOnItsLevel.tsx's {kind:"portfolio"} report owner is on the report path, not the Delivery path: the report fix owns it. Rules and sources calls go to S4.
+```
+
+```text
+The Deliveries tab decides 'Cannot forecast' from the Delivery's reasons (cannotForecast.ts), not only from Teams without a forecast: DeliverySection.tsx today sets deliveryCannotBeForecast from teamsWithoutForecast and the likelihood alone and builds its tooltip from teamsWithoutForecast, so an ItemHasNoChildren reason gives an empty tooltip. The crafter makes the chip and its tooltip use every reason, in the organization's words, as on the Delivery view.
 ```
 
 ##### Constraints
@@ -4015,6 +4029,16 @@ Extend
 
 ```text
 F101
+```
+
+DeliverySection
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliverySection\.tsx\:233
+
+Extend
+
+```text
+Existing Delivery row of the Deliveries tab owns the chip; extend its cannot-forecast decision to read the reasons through cannotForecast.ts instead of a second rule
 ```
 
 ##### Impact
@@ -4162,7 +4186,7 @@ None.
 ###### L4
 
 ```text
-A Delivery of upper items whose every item has children equals, in date and progress, a Delivery of all their children
+A Delivery of upper items whose every item has children equals, in its dates and chance, a Delivery of all their children; its progress, burndown and burnup still count the items one level below, not the children
 ```
 
 Algebraic
