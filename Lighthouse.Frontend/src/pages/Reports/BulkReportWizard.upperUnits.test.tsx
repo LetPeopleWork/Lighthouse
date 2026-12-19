@@ -24,12 +24,12 @@ import {
 import { aReportService, thenNeedsAtLeast } from "../../tests/ReportsTestKit";
 
 /**
- * Portfolios join the selection: one run may create the same comparison for Teams and Portfolios together. The
+ * Units above the Teams join the selection: one run may create the same comparison for Teams and those units. The
  * window is chosen the same way whatever mix is picked: Then of 30, 90 or 180 days or a custom number of days of
  * at least 14, and Now always as long as Then.
  */
 
-const teamsAndPortfolios = creationOptionsFor(
+const teamsAndUpperUnits = creationOptionsFor(
 	anOwnerToCreateOn(ZENITH),
 	anOwnerToCreateOn(GRAVITY),
 	anOwnerToCreateOn(OCEAN_EXPLORER),
@@ -40,11 +40,11 @@ const teamsAndPortfolios = creationOptionsFor(
 const creatingWith = (createReportsInBulk = vi.fn().mockResolvedValue([])) =>
 	aReportService({
 		getAllReports: vi.fn().mockResolvedValue(everyReport()),
-		getCreationOptions: vi.fn().mockResolvedValue(teamsAndPortfolios),
+		getCreationOptions: vi.fn().mockResolvedValue(teamsAndUpperUnits),
 		createReportsInBulk,
 	});
 
-describe("Teams and Portfolios in one run", () => {
+describe("Teams and units above them in one run", () => {
 	it(`a coach creates one comparison for two Teams and Ocean Explorer in one go`, async () => {
 		const createReportsInBulk = vi
 			.fn()
