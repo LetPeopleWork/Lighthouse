@@ -377,11 +377,15 @@ incremental for the kill round. 32 mutants; most changed lines are renames, impo
 - DeliveriesChips 91 (two mutants on the link's `textDecoration` style) and DeliverySection 253, 254 (the chip's colour and text-colour
   strings): styling, not behaviour; no test reads computed colours.
 
-### Open survivors (frontend, S3 lines), not closed in this pass
-- DeliverySection 235 (`|| deliveryLikelihood === null` forced `false`): a Delivery with no likelihood and no reason would not read as
-  "cannot forecast" in its header. Real gap; the test belongs in a `DeliverySection` render with `likelihoodPercentage: null` and no reasons.
-- CannotForecastTooltip 73 (the separator in the term-words tooltip, used when no level words are given): the same defect as 58 on the
-  other path; the test belongs next to the one added above, rendered without level words.
+### Closed by this pass (frontend, S3 lines)
+- CannotForecastTooltip 73 (the separator in the term-words tooltip, used when no reason names a level):
+  `CannotForecastTooltip.levels.test.tsx`: `puts a space between the sentences of several reasons that name no level`. Red with the
+  separator emptied (`join("")`), green restored.
+- DeliverySection 235 (`|| deliveryLikelihood === null` forced `false`): equivalent, no test added. A row rendering a Delivery with
+  `likelihoodPercentage: null` and no `teamsWithoutForecast` or `outlookReasons` stayed green under the mutant. The chip's label comes from
+  `whatTheHeaderChipSays`, which tests `likelihoodPercentage === null` itself, and with no reasons the tooltip's title is `""`, which MUI
+  does not render. The only difference is an extra `<span>` around the chip. The clause is redundant in production code; removing it is a
+  refactor for the slice owner, not a test.
 
 ### Not mutated (S3 frontend)
 - `UpperUnitOnItsLevel.tsx` (2 changed lines, a prop pass-through) and the test kit `DeliveryDialogTestKit.tsx`: not in this slice's list;

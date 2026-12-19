@@ -27,7 +27,7 @@ const level = (
 const hoverTheTooltipOf = async (
 	reasons: {
 		kind: "ItemHasNoChildren" | "ItemHasNoWorkItems";
-		level: number;
+		level?: number;
 	}[],
 ) => {
 	const levelService = {
@@ -88,6 +88,17 @@ describe("CannotForecastTooltip names the items of the level the reason is about
 
 		expect(tooltip).toHaveTextContent(
 			"2 Changes have no Epics. 2 Epics have no Tasks.",
+		);
+	});
+
+	it("puts a space between the sentences of several reasons that name no level", async () => {
+		const tooltip = await hoverTheTooltipOf([
+			{ kind: "ItemHasNoChildren" },
+			{ kind: "ItemHasNoWorkItems" },
+		]);
+
+		expect(tooltip).toHaveTextContent(
+			"2 Features have no items below them. 2 Features have no Work Items.",
 		);
 	});
 });
