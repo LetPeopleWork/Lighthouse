@@ -57,13 +57,13 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
         /// when its write is refused: the next refresh reads the Deliveries again, and a Delivery
         /// that has been retired is by then not among the ones it is handed at all.
         /// </summary>
-        private async Task SaveRecomputedDeliveries(IDeliveryRepository deliveryRepository, Portfolio project)
+        private async Task SaveRecomputedDeliveries(IDeliveryRepository deliveryRepository, Portfolio upperUnit)
         {
             if (!await deliveryRepository.TrySaveRecomputedDeliveries())
             {
                 Logger.LogInformation(
                     "A Delivery of Portfolio {PortfolioName} was changed while its refresh was running; the refresh leaves it as it now stands and will pick it up next time",
-                    project.Name);
+                    upperUnit.Name);
             }
         }
 
@@ -75,28 +75,28 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
             var unitReader = serviceProvider.GetRequiredService<IUnitReader>();
 
             var licenseService = serviceProvider.GetRequiredService<ILicenseService>();
-            var projectCount = unitReader.AllPortfolios().Count;
+            var upperUnitCount = unitReader.AllPortfolios().Count;
 
-            var project = unitReader.FindUpperUnit(id);
-            if (project == null)
+            var upperUnit = unitReader.FindUpperUnit(id);
+            if (upperUnit == null)
             {
                 return;
             }
 
             var eligibility = UnitRefreshEligibility.For(
-                new UnitView(UnitId.ForPortfolio(project.Id), project.Name, project.WorkTrackingSystemConnectionId),
+                new UnitView(UnitId.ForPortfolio(upperUnit.Id), upperUnit.Name, upperUnit.WorkTrackingSystemConnectionId),
                 Role,
                 licenseService.CanUsePremiumFeatures(),
-                projectCount,
-                project.NeedsItemTypes);
+                upperUnitCount,
+                upperUnit.NeedsItemTypes);
 
             if (eligibility is RefreshEligibility.Skip { Reason: SkipReason.FreeTierExceeded })
             {
-                Logger.LogError("Skipped Refreshing project {TeamId} because the no Premium License was found and there are already {TeamCount} projects", project.Id, projectCount);
+                Logger.LogError("Skipped Refreshing upper unit {UnitId} because the no Premium License was found and there are already {UnitCount} upper units", upperUnit.Id, upperUnitCount);
                 return;
             }
 
-            var connection = serviceProvider.GetRequiredService<IConnectionReader>().Find(project.WorkTrackingSystemConnectionId);
+            var connection = serviceProvider.GetRequiredService<IConnectionReader>().Find(upperUnit.WorkTrackingSystemConnectionId);
             if (connection == null)
             {
                 return;
@@ -115,8 +115,8 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
                 {
                     if (eligibility is RefreshEligibility.Skip)
                     {
-                        outcome = KeptBecauseItNeedsItemTypes(project.Name);
-                        itemCount = serviceProvider.GetRequiredService<IPortfolioRepository>().FeatureCountOf(project.Id);
+                        outcome = KeptBecauseItNeedsItemTypes(upperUnit.Name);
+                        itemCount = serviceProvider.GetRequiredService<IPortfolioRepository>().FeatureCountOf(upperUnit.Id);
                         success = true;
                         return;
                     }
@@ -125,20 +125,20 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
                     var deliveryRepository = serviceProvider.GetRequiredService<IDeliveryRepository>();
                     var deliveryRuleService = serviceProvider.GetRequiredService<IDeliveryRuleService>();
 
-                    outcome = await upperUnitRefresh.UpdateFeaturesForPortfolio(new PortfolioOnItsConnection(project, connection));
-                    await domainEventDispatcher.PublishAsync(new UnitItemsRefreshed(project.Id));
+                    outcome = await upperUnitRefresh.UpdateFeaturesForPortfolio(new PortfolioOnItsConnection(upperUnit, connection));
+                    await domainEventDispatcher.PublishAsync(new UnitItemsRefreshed(upperUnit.Id));
 
                     var deliverySourceSyncService = serviceProvider.GetRequiredService<IDeliverySourceSyncService>();
 
-                    var deliveries = deliveryRepository.GetRecordableByUpperUnit(project.Id);
-                    deliveryRuleService.RecomputeRuleBasedDeliveries(project, connection, deliveries);
+                    var deliveries = deliveryRepository.GetRecordableByUpperUnit(upperUnit.Id);
+                    deliveryRuleService.RecomputeRuleBasedDeliveries(upperUnit, connection, deliveries);
 
                     // Both passes decide what a Delivery holds, and both run before the one save, so a
                     // Delivery is written once per refresh however it was chosen. The source pass reads
                     // the Features the fetch above has just brought in, so it cannot move above it.
-                    await deliverySourceSyncService.ResyncSourceBoundDeliveries(project, connection, deliveries);
+                    await deliverySourceSyncService.ResyncSourceBoundDeliveries(upperUnit, connection, deliveries);
 
-                    await SaveRecomputedDeliveries(deliveryRepository, project);
+                    await SaveRecomputedDeliveries(deliveryRepository, upperUnit);
 
                     // What this pass resolves and what the forecast below resolves belong to the same
                     // refresh round, and a round reaches the work tracking system once - at the end of
@@ -148,18 +148,18 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
 
                     writeBackCollector.Stage(
                         connection,
-                        writeBackTriggerService.ResolveFeatureWriteBackForPortfolio(project, connection, serviceProvider.GetRequiredService<IFeatureListReader>().FeaturesOfUpperUnit(project.Id)));
+                        writeBackTriggerService.ResolveFeatureWriteBackForPortfolio(upperUnit, connection, serviceProvider.GetRequiredService<IFeatureListReader>().FeaturesOfUpperUnit(upperUnit.Id)));
 
                     // Forecasting here as well would run the unseeded simulation a second time for the
                     // same portfolio in one bulk refresh, and the operator would watch the delivery date
                     // settle and then move. Handing the intent to the forecast updater lets the queue
                     // collapse every request raised during this refresh into a single run.
-                    forecastUpdater.TriggerUpdate(project.Id);
+                    forecastUpdater.TriggerUpdate(upperUnit.Id);
 
-                    itemCount = serviceProvider.GetRequiredService<IPortfolioRepository>().FeatureCountOf(project.Id);
+                    itemCount = serviceProvider.GetRequiredService<IPortfolioRepository>().FeatureCountOf(upperUnit.Id);
                     success = true;
 
-                    WarnWhenTheUpdateLeavesTheLargePortfolio(project, new PortfolioSize(itemCount));
+                    WarnWhenTheUpdateLeavesTheLargePortfolio(upperUnit, new PortfolioSize(itemCount));
                 }
                 catch (OperationCanceledException)
                 {
@@ -196,8 +196,8 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
                     await refreshLogService.LogRefreshAsync(new RefreshLog
                     {
                         Type = RefreshType.Portfolio,
-                        EntityId = project.Id,
-                        EntityName = project.Name,
+                        EntityId = upperUnit.Id,
+                        EntityName = upperUnit.Name,
                         ItemCount = itemCount,
                         Mode = outcome.Mode,
                         RecordsScanned = outcome.RecordsScanned,
@@ -211,7 +211,7 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
                         Findings = success && outcome.Mode == SyncMode.Full ? [.. outcome.Findings] : null,
                     });
 
-                    ReportUpdateSummary(serviceProvider, project.Name, outcome, stopwatch.ElapsedMilliseconds, success);
+                    ReportUpdateSummary(serviceProvider, upperUnit.Name, outcome, stopwatch.ElapsedMilliseconds, success);
 
                     await RecordConnectionHealth(connection, success, cancelled);
                 }
@@ -222,7 +222,7 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
             }
         }
 
-        private void WarnWhenTheUpdateLeavesTheLargePortfolio(Portfolio project, PortfolioSize size)
+        private void WarnWhenTheUpdateLeavesTheLargePortfolio(Portfolio upperUnit, PortfolioSize size)
         {
             if (!size.IsOverThreshold)
             {
@@ -231,7 +231,7 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
 
             Logger.LogWarning(
                 "Portfolio '{PortfolioName}' ({PortfolioId}) holds {FeatureCount} Features after its update, more than {Threshold}. Its pages and forecasts get slower; narrowing its query keeps them fast.",
-                project.Name, project.Id, size.FeatureCount, PortfolioSize.Threshold);
+                upperUnit.Name, upperUnit.Id, size.FeatureCount, PortfolioSize.Threshold);
         }
 
         private async Task CleanUpOrphanedFeatures()

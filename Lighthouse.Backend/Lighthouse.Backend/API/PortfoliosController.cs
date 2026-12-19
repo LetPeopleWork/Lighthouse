@@ -28,14 +28,14 @@ namespace Lighthouse.Backend.API
 
         [ReplacedByUnitRoute]
         [HttpPost]
-        [LicenseGuard(CheckPortfolioConstraint = true, PortfolioLimitOverride = 0)]
+        [LicenseGuard(CheckUpperUnitConstraint = true, UpperUnitLimitOverride = 0)]
         [RbacGuard(RbacGuardRequirement.CanCreatePortfolio)]
         public async Task<ActionResult<PortfolioSettingDto>> CreatePortfolio(PortfolioSettingDto portfolioSetting, CancellationToken cancellationToken = default)
             => await units.Serving(this).Upper.Create(portfolioSetting, cancellationToken);
 
         [ReplacedByUnitRoute]
         [HttpPost("validate")]
-        [LicenseGuard(CheckPortfolioConstraint = true)]
+        [LicenseGuard(CheckUpperUnitConstraint = true)]
         [RbacGuard(RbacGuardRequirement.AnyScopedAdmin)]
         public async Task<ActionResult<object>> ValidatePortfolioSettings(PortfolioSettingDto portfolioSettingDto, CancellationToken cancellationToken = default)
             => await units.Serving(this).Upper.Validate(portfolioSettingDto, cancellationToken);

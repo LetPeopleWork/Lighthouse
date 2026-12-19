@@ -47,7 +47,7 @@ namespace Lighthouse.Backend.API
         [ProducesResponseType<TeamSettingDto>(StatusCodes.Status200OK)]
         [ProducesResponseType<PortfolioSettingDto>(StatusCodes.Status200OK)]
         [HttpPost]
-        [LicenseGuard(LevelRouteKey = "levelId", TeamLimitOverride = 2, PortfolioLimitOverride = 0)]
+        [LicenseGuard(LevelRouteKey = "levelId", TeamLimitOverride = 2, UpperUnitLimitOverride = 0)]
         [RbacGuard(RbacGuardRequirement.CanCreateTeam, LevelRouteKey = "levelId")]
         public async Task<IActionResult> Create(int levelId, [FromBody, ModelBinder(typeof(UnitSettingBinder))] JsonElement setting, CancellationToken cancellationToken)
         {

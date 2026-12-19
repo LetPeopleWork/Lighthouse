@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.API
 
         [ReplacedByUnitRoute]
         [HttpPost("refresh")]
-        [LicenseGuard(CheckPortfolioConstraint = true)]
+        [LicenseGuard(CheckUpperUnitConstraint = true)]
         [RbacGuard(RbacGuardRequirement.PortfolioWrite, ScopeIdRouteKey = "portfolioId")]
         public async Task<ActionResult> UpdateFeaturesForPortfolio(int portfolioId, CancellationToken cancellationToken)
             => await units.Serving(this).Upper.Refresh(portfolioId, cancellationToken);
@@ -36,7 +36,7 @@ namespace Lighthouse.Backend.API
 
         [ReplacedByUnitRoute]
         [HttpPut]
-        [LicenseGuard(CheckPortfolioConstraint = true)]
+        [LicenseGuard(CheckUpperUnitConstraint = true)]
         [RbacGuard(RbacGuardRequirement.PortfolioWrite, ScopeIdRouteKey = "portfolioId")]
         public async Task<ActionResult<PortfolioSettingDto>> UpdatePortfolio(int portfolioId, PortfolioSettingDto portfolioSetting)
             => await units.Serving(this).Upper.Save(portfolioId, portfolioSetting);

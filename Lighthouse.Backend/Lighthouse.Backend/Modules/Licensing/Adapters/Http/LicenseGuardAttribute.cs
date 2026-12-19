@@ -16,9 +16,9 @@ namespace Lighthouse.Backend.Modules.Licensing.Adapters.Http
 
         public int TeamLimitOverride { get; set; } = FreeTierLimits.DefaultFor(LevelRole.Leaf);
 
-        public int PortfolioLimitOverride { get; set; } = FreeTierLimits.DefaultFor(LevelRole.FeatureLevel);
+        public int UpperUnitLimitOverride { get; set; } = FreeTierLimits.DefaultFor(LevelRole.FeatureLevel);
 
-        public bool CheckPortfolioConstraint { get; set; } = false;
+        public bool CheckUpperUnitConstraint { get; set; } = false;
 
         /// <summary>
         /// The route parameter that names the level of the unit. When it is set, the limit of that level is checked, with the
@@ -59,9 +59,9 @@ namespace Lighthouse.Backend.Modules.Licensing.Adapters.Http
                 await RefuseAboveTheLimit(context, LevelId.Team, TeamLimitOverride, units => units.TeamCount());
             }
 
-            if (CheckPortfolioConstraint || level == LevelId.Portfolio)
+            if (CheckUpperUnitConstraint || level == LevelId.Portfolio)
             {
-                await RefuseAboveTheLimit(context, LevelId.Portfolio, PortfolioLimitOverride, units => units.PortfolioCount());
+                await RefuseAboveTheLimit(context, LevelId.Portfolio, UpperUnitLimitOverride, units => units.PortfolioCount());
             }
         }
 

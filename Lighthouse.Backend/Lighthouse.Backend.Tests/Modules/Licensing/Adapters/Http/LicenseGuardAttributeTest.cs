@@ -109,7 +109,7 @@ public class LicenseGuardAttributeTest
         licenseServiceMock.Setup(s => s.CanUsePremiumFeatures()).Returns(false);
         unitReaderMock.Setup(r => r.PortfolioCount()).Returns(2);
 
-        var attribute = new LicenseGuardAttribute { CheckPortfolioConstraint = true };
+        var attribute = new LicenseGuardAttribute { CheckUpperUnitConstraint = true };
 
         await attribute.OnAuthorizationAsync(context);
 
@@ -150,7 +150,7 @@ public class LicenseGuardAttributeTest
         licenseServiceMock.Setup(s => s.CanUsePremiumFeatures()).Returns(false);
         unitReaderMock.Setup(r => r.PortfolioCount()).Returns(1);
 
-        await new LicenseGuardAttribute { CheckPortfolioConstraint = true }.OnAuthorizationAsync(context);
+        await new LicenseGuardAttribute { CheckUpperUnitConstraint = true }.OnAuthorizationAsync(context);
 
         Assert.That(context.Result, Is.Null);
     }
