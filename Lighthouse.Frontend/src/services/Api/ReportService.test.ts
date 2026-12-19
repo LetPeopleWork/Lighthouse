@@ -9,14 +9,16 @@ import type {
 	IReportTemplates,
 	IReportValue,
 } from "../../models/Reports/Report";
+import { ownerOfReport } from "../../pages/Common/Reports/reportOwner";
 import { ApiError } from "./ApiError";
 import { ReportService } from "./ReportService";
 
 vi.mock("axios");
 const mockedAxios = vi.mocked(axios, true);
 
-const LIGHTSPEED: IReportOwner = { kind: "team", id: 1 };
-const APOLLO: IReportOwner = { kind: "portfolio", id: 3 };
+const LIGHTSPEED: IReportOwner = { level: 1, id: 1 };
+const APOLLO: IReportOwner = { level: 2, id: 3 };
+const DIGITAL: IReportOwner = { level: 3, id: 8 };
 const ENGAGEMENT_START_ID = 42;
 const ENGAGEMENT_START = "Then & Now — engagement start";
 
@@ -37,6 +39,7 @@ const aListedReport = () => ({
 	name: ENGAGEMENT_START,
 	templateKey: "then-and-now",
 	ownerKind: "team" as const,
+	ownerLevel: 1,
 	ownerId: 1,
 	createdOn: "2026-08-01",
 	thenAndNow: { thenRebuildable: true },
@@ -48,6 +51,7 @@ const aListedReportOfALaterType = () => ({
 	name: "Signals — flow alerts",
 	templateKey: "signals",
 	ownerKind: "team" as const,
+	ownerLevel: 1,
 	ownerId: 1,
 	createdOn: "2026-09-20",
 });
@@ -77,6 +81,7 @@ const theEngagementStartReport = (
 	name: ENGAGEMENT_START,
 	templateKey: "then-and-now",
 	ownerKind: "team",
+	ownerLevel: 1,
 	ownerId: 1,
 	createdOn: "2026-08-01",
 	concurrencyToken: "token-1",
@@ -137,8 +142,9 @@ describe("ReportService", () => {
 	});
 
 	it.each([
-		[LIGHTSPEED, "/teams/1/reports"],
-		[APOLLO, "/portfolios/3/reports"],
+		[LIGHTSPEED, "/levels/1/units/1/reports"],
+		[APOLLO, "/levels/2/units/3/reports"],
+		[DIGITAL, "/levels/3/units/8/reports"],
 	])(
 		"lists the reports of %o from %s, a report of a later type included",
 		async (owner, path) => {
@@ -189,7 +195,9 @@ describe("ReportService", () => {
 
 		const result = await subject.getTemplates(LIGHTSPEED);
 
-		expect(mockedAxios.get).toHaveBeenCalledWith("/teams/1/reports/templates");
+		expect(mockedAxios.get).toHaveBeenCalledWith(
+			"/levels/1/units/1/reports/templates",
+		);
 		expect(result).toEqual(templates);
 	});
 
@@ -199,7 +207,9 @@ describe("ReportService", () => {
 
 		const result = await subject.getReport(LIGHTSPEED, ENGAGEMENT_START_ID);
 
-		expect(mockedAxios.get).toHaveBeenCalledWith("/teams/1/reports/42");
+		expect(mockedAxios.get).toHaveBeenCalledWith(
+			"/levels/1/units/1/reports/42",
+		);
 		expect(result).toEqual(report);
 		expect(result.thenAndNow.metrics["cycle-time"]?.atNow.p70).toEqual(
 			aDash("no-finished-items"),
@@ -214,27 +224,30 @@ describe("ReportService", () => {
 
 		const result = await subject.getReport(APOLLO, ENGAGEMENT_START_ID);
 
-		expect(mockedAxios.get).toHaveBeenCalledWith("/portfolios/3/reports/42");
+		expect(mockedAxios.get).toHaveBeenCalledWith(
+			"/levels/2/units/3/reports/42",
+		);
 		expect(result).toEqual(report);
 	});
 
-	it("reads the owner kind as the server sends it, by its capitalised name", async () => {
-		const listed = { ...aListedReport(), ownerKind: "Team" };
-		const portfolioReport = {
-			...theEngagementStartReport({ ownerId: 3 }),
+	it("reads the owner's level as the server sends it, a unit two levels above the Teams included", async () => {
+		const listed = { ...aListedReport(), ownerKind: "Team", ownerLevel: 1 };
+		const higherReport = {
+			...theEngagementStartReport({ ownerId: 8 }),
 			ownerKind: "Portfolio",
+			ownerLevel: 3,
 		};
 		mockedAxios.get
 			.mockResolvedValueOnce({
 				data: { ...aReportList([]), reports: [listed] },
 			})
-			.mockResolvedValueOnce({ data: portfolioReport });
+			.mockResolvedValueOnce({ data: higherReport });
 
 		const list = await subject.getReports(LIGHTSPEED);
-		const report = await subject.getReport(APOLLO, ENGAGEMENT_START_ID);
+		const report = await subject.getReport(DIGITAL, ENGAGEMENT_START_ID);
 
-		expect(list.reports[0].ownerKind).toBe("team");
-		expect(report.ownerKind).toBe("portfolio");
+		expect(ownerOfReport(list.reports[0])).toEqual(LIGHTSPEED);
+		expect(ownerOfReport(report)).toEqual(DIGITAL);
 	});
 
 	it("reads what creating a report needs, owner kinds lower-cased as the browser names them", async () => {
@@ -480,7 +493,7 @@ describe("ReportService", () => {
 		const id = await subject.createReport(LIGHTSPEED, newReport);
 
 		expect(mockedAxios.post).toHaveBeenCalledWith(
-			"/teams/1/reports",
+			"/levels/1/units/1/reports",
 			newReport,
 		);
 		expect(id).toBe(ENGAGEMENT_START_ID);
@@ -498,10 +511,32 @@ describe("ReportService", () => {
 		const result = await subject.editReport(APOLLO, ENGAGEMENT_START_ID, edit);
 
 		expect(mockedAxios.put).toHaveBeenCalledWith(
-			"/portfolios/3/reports/42",
+			"/levels/2/units/3/reports/42",
 			edit,
 		);
 		expect(result).toEqual(saved);
+	});
+
+	it("reads, edits and deletes a report of a unit two levels above the Teams on that unit's own level", async () => {
+		mockedAxios.get.mockResolvedValueOnce({
+			data: theEngagementStartReport({ ownerId: 8 }),
+		});
+
+		await subject.getReport(DIGITAL, 14);
+		await subject.deleteReport(DIGITAL, 14);
+		await subject.getNotes(DIGITAL, 14).catch(() => undefined);
+
+		expect(mockedAxios.get).toHaveBeenNthCalledWith(
+			1,
+			"/levels/3/units/8/reports/14",
+		);
+		expect(mockedAxios.delete).toHaveBeenCalledWith(
+			"/levels/3/units/8/reports/14",
+		);
+		expect(mockedAxios.get).toHaveBeenNthCalledWith(
+			2,
+			"/levels/3/units/8/reports/14/notes",
+		);
 	});
 
 	it("deletes a report", async () => {
@@ -509,7 +544,9 @@ describe("ReportService", () => {
 
 		await subject.deleteReport(LIGHTSPEED, ENGAGEMENT_START_ID);
 
-		expect(mockedAxios.delete).toHaveBeenCalledWith("/teams/1/reports/42");
+		expect(mockedAxios.delete).toHaveBeenCalledWith(
+			"/levels/1/units/1/reports/42",
+		);
 	});
 
 	describe("the notes of a report", () => {
@@ -527,7 +564,9 @@ describe("ReportService", () => {
 
 			const notes = await subject.getNotes(LIGHTSPEED, ENGAGEMENT_START_ID);
 
-			expect(mockedAxios.get).toHaveBeenCalledWith("/teams/1/reports/42/notes");
+			expect(mockedAxios.get).toHaveBeenCalledWith(
+				"/levels/1/units/1/reports/42/notes",
+			);
 			expect(notes).toEqual([aNote]);
 		});
 
@@ -541,7 +580,7 @@ describe("ReportService", () => {
 			);
 
 			expect(mockedAxios.post).toHaveBeenCalledWith(
-				"/portfolios/3/reports/42/notes",
+				"/levels/2/units/3/reports/42/notes",
 				{ text: "  Team grew to 9  " },
 			);
 			expect(saved).toEqual(aNote);
@@ -559,7 +598,7 @@ describe("ReportService", () => {
 			);
 
 			expect(mockedAxios.put).toHaveBeenCalledWith(
-				"/teams/1/reports/42/notes/7",
+				"/levels/1/units/1/reports/42/notes/7",
 				{ text: "Team grew to 12" },
 			);
 			expect(saved).toEqual(changed);
@@ -571,7 +610,7 @@ describe("ReportService", () => {
 			await subject.deleteNote(APOLLO, ENGAGEMENT_START_ID, 7);
 
 			expect(mockedAxios.delete).toHaveBeenCalledWith(
-				"/portfolios/3/reports/42/notes/7",
+				"/levels/2/units/3/reports/42/notes/7",
 			);
 		});
 

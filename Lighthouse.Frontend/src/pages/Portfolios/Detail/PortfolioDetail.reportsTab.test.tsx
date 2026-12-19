@@ -31,11 +31,11 @@ vi.mock("../../Common/Reports/ReportsTab", () => ({
 		owner,
 		ownerName,
 	}: {
-		owner: { kind: string; id: number };
+		owner: { level: number; id: number };
 		ownerName?: string;
 	}) => (
 		<div data-testid="reports-tab">
-			{owner.kind} {owner.id} named {ownerName ?? "nobody"}
+			level {owner.level} unit {owner.id} named {ownerName ?? "nobody"}
 		</div>
 	),
 }));
@@ -45,23 +45,26 @@ vi.mock("../../Common/Reports/ReportView", () => ({
 		owner,
 		reportId,
 	}: {
-		owner: { kind: string; id: number };
+		owner: { level: number; id: number };
 		reportId: number;
 	}) => (
 		<div data-testid="report-view">
-			{owner.kind} {owner.id} report {reportId}
+			level {owner.level} unit {owner.id} report {reportId}
 		</div>
 	),
 }));
 
 const APOLLO_ID = 3;
 
+const DIGITAL_ID = 8;
+
 const renderThePortfolioPage = (
 	address: string,
 	viewer: "portfolioAdmin" | "reader",
+	unitId = APOLLO_ID,
 ) => {
 	const apollo = new Portfolio();
-	apollo.id = APOLLO_ID;
+	apollo.id = unitId;
 	apollo.name = "Project Apollo";
 	apollo.features = [];
 
@@ -144,7 +147,7 @@ describe("The Reports tab on a Portfolio page", () => {
 		await userEvent.click(await theReportsTab());
 
 		expect(await screen.findByTestId("reports-tab")).toHaveTextContent(
-			`portfolio ${APOLLO_ID} named Project Apollo`,
+			`level 2 unit ${APOLLO_ID} named Project Apollo`,
 		);
 	});
 
@@ -152,9 +155,24 @@ describe("The Reports tab on a Portfolio page", () => {
 		renderThePortfolioPage(`/levels/2/units/${APOLLO_ID}/reports/42`, "reader");
 
 		expect(await screen.findByTestId("report-view")).toHaveTextContent(
-			`portfolio ${APOLLO_ID} report 42`,
+			`level 2 unit ${APOLLO_ID} report 42`,
 		);
 		expect(await theReportsTab()).toHaveAttribute("aria-selected", "true");
+	});
+
+	it("opens a report of a unit two levels above the Teams on that unit's own level, never on the level below", async () => {
+		renderThePortfolioPage(
+			`/levels/3/units/${DIGITAL_ID}/reports/14`,
+			"reader",
+			DIGITAL_ID,
+		);
+
+		expect(await screen.findByTestId("report-view")).toHaveTextContent(
+			`level 3 unit ${DIGITAL_ID} report 14`,
+		);
+		expect(
+			screen.queryByText("This portfolio is unavailable"),
+		).not.toBeInTheDocument();
 	});
 
 	it("opens the tab the address names, not a report, when that tab is not Reports", async () => {
