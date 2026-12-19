@@ -11,14 +11,19 @@ import { useId, useState } from "react";
 import type { ILevelNames } from "../../../models/Levels/LevelNames";
 import { fireAndForget } from "../../../utils/fireAndForget";
 import { COULD_NOT_SAVE } from "./couldNotSave";
+import { ITEM_NAME_TIP, NAME_TIP } from "./levelNameTips";
 
 const NEEDS_A_NAME = "Needs a name";
 
-const THE_FOUR_NAMES: readonly { field: keyof ILevelNames; label: string }[] = [
-	{ field: "unitSingular", label: "Unit (singular)" },
-	{ field: "unitPlural", label: "Unit (plural)" },
-	{ field: "itemSingular", label: "Item (singular)" },
-	{ field: "itemPlural", label: "Item (plural)" },
+const THE_FOUR_NAMES: readonly {
+	field: keyof ILevelNames;
+	label: string;
+	tip?: string;
+}[] = [
+	{ field: "unitSingular", label: "Name (singular)", tip: NAME_TIP },
+	{ field: "unitPlural", label: "Name (plural)" },
+	{ field: "itemSingular", label: "Item name (singular)", tip: ITEM_NAME_TIP },
+	{ field: "itemPlural", label: "Item name (plural)" },
 ];
 
 interface LevelNamesDialogProps {
@@ -69,7 +74,7 @@ const LevelNamesDialog: React.FC<LevelNamesDialogProps> = ({
 			<DialogTitle id={titleId}>{title}</DialogTitle>
 			<DialogContent>
 				<Stack spacing={2} sx={{ pt: 1 }}>
-					{THE_FOUR_NAMES.map(({ field, label }) => (
+					{THE_FOUR_NAMES.map(({ field, label, tip }) => (
 						<TextField
 							key={field}
 							label={label}
@@ -78,7 +83,7 @@ const LevelNamesDialog: React.FC<LevelNamesDialogProps> = ({
 								setNames((typed) => ({ ...typed, [field]: event.target.value }))
 							}
 							error={isBlank(names[field])}
-							helperText={isBlank(names[field]) ? NEEDS_A_NAME : undefined}
+							helperText={isBlank(names[field]) ? NEEDS_A_NAME : tip}
 							fullWidth
 						/>
 					))}

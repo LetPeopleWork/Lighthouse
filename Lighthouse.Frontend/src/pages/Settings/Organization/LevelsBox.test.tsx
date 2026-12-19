@@ -52,7 +52,7 @@ const theDefaultTeamWords = [
 }));
 
 const COULD_NOT_LOAD_THE_LEVELS = "Could not load the levels.";
-const TWO_LEVELS = "Your organization has two levels.";
+const TWO_LEVELS = /Your organization has two levels/;
 
 const neverAnswers = <T,>() => new Promise<T>(() => {});
 

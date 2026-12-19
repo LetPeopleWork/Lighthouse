@@ -73,10 +73,10 @@ const solutions: ILevelNames = {
 };
 
 const THE_FOUR_FIELDS = [
-	"Unit (singular)",
-	"Unit (plural)",
-	"Item (singular)",
-	"Item (plural)",
+	"Name (singular)",
+	"Name (plural)",
+	"Item name (singular)",
+	"Item name (plural)",
 ] as const;
 
 const NEEDS_PREMIUM =
@@ -122,10 +122,10 @@ const namesTyped = async (names: ILevelNames) => {
 	const dialog = await screen.findByRole("dialog");
 	const field = (label: (typeof THE_FOUR_FIELDS)[number]) =>
 		within(dialog).getByLabelText(label);
-	await userEvent.type(field("Unit (singular)"), names.unitSingular);
-	await userEvent.type(field("Unit (plural)"), names.unitPlural);
-	await userEvent.type(field("Item (singular)"), names.itemSingular);
-	await userEvent.type(field("Item (plural)"), names.itemPlural);
+	await userEvent.type(field("Name (singular)"), names.unitSingular);
+	await userEvent.type(field("Name (plural)"), names.unitPlural);
+	await userEvent.type(field("Item name (singular)"), names.itemSingular);
+	await userEvent.type(field("Item name (plural)"), names.itemPlural);
 	return dialog;
 };
 

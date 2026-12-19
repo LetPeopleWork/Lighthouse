@@ -68,7 +68,7 @@ describe("LevelsBox renaming", () => {
 			licence: () => Promise.resolve({ canUsePremiumFeatures: true }),
 		});
 
-		await screen.findByText("Your organization has two levels.");
+		await screen.findByText(/Your organization has two levels/);
 
 		expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
 		expect(headerCells()).toHaveLength(cellsOfLevelOne().length);
@@ -80,7 +80,7 @@ describe("LevelsBox renaming", () => {
 			licence: neverAnswered,
 		});
 
-		await screen.findByText("Your organization has two levels.");
+		await screen.findByText(/Your organization has two levels/);
 		const edits = await screen.findAllByRole("button", { name: "Edit" });
 
 		expect(edits[0]).toBeEnabled();
@@ -93,7 +93,7 @@ describe("LevelsBox renaming", () => {
 			licence: () => Promise.resolve({ canUsePremiumFeatures: false }),
 		});
 
-		await screen.findByText("Your organization has two levels.");
+		await screen.findByText(/Your organization has two levels/);
 		const edit = (await screen.findAllByRole("button", { name: "Edit" }))[0];
 		await vi.waitFor(() => expect(edit).toBeDisabled());
 		await userEvent.hover(edit.parentElement ?? edit);

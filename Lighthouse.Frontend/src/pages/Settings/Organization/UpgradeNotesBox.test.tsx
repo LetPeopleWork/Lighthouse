@@ -33,7 +33,7 @@ const COULD_NOT_LOAD_THE_NOTES = "Could not load the upgrade notes.";
 
 const COULD_NOT_SAVE = "Could not save. Try again.";
 
-const TWO_LEVELS = "Your organization has two levels.";
+const TWO_LEVELS = /Your organization has two levels/;
 
 const roadmapCrewNeedsATypeLine = {
 	level: 1,

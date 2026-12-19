@@ -40,7 +40,7 @@ const NEEDS_A_NAME = "Needs a name";
 
 const COULD_NOT_SAVE = "Could not save. Try again.";
 
-const TWO_LEVELS = "Your organization has two levels.";
+const TWO_LEVELS = /Your organization has two levels/;
 
 const levelOne = (names: string[]) => ({
 	level: 1 as const,

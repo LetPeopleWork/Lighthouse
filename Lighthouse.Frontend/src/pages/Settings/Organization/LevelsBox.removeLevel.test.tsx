@@ -189,7 +189,7 @@ describe("LevelsBox removing the top level and adding one on top", () => {
 		);
 
 		expect(
-			await screen.findByText("Your organization has one level."),
+			await screen.findByText(/Your organization has one level/),
 		).toBeInTheDocument();
 		expect(levelService.removeLevelAbove).toHaveBeenCalledTimes(1);
 		expect(reportUsage).toHaveBeenCalledWith({
@@ -264,7 +264,7 @@ describe("LevelsBox removing the top level and adding one on top", () => {
 		openTheLevelsBox(levelService);
 
 		expect(
-			await screen.findByText("Your organization has one level."),
+			await screen.findByText(/Your organization has one level/),
 		).toBeInTheDocument();
 		expect(screen.getByText("Team · Teams")).toBeInTheDocument();
 		await userEvent.click(
@@ -316,7 +316,7 @@ describe("LevelsBox removing the top level and adding one on top", () => {
 			aViewer,
 		);
 
-		await screen.findByText("Your organization has one level.");
+		await screen.findByText(/Your organization has one level/);
 
 		expect(
 			screen.queryByRole("button", { name: /Add a level above/ }),

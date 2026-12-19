@@ -22,17 +22,17 @@ describe("RenameLevelDialog", () => {
 		);
 
 		expect(
-			screen.getByRole("textbox", { name: "Unit (singular)" }),
+			screen.getByRole("textbox", { name: "Name (singular)" }),
 		).toHaveValue("Team");
-		expect(screen.getByRole("textbox", { name: "Unit (plural)" })).toHaveValue(
+		expect(screen.getByRole("textbox", { name: "Name (plural)" })).toHaveValue(
 			"Teams",
 		);
 		expect(
-			screen.getByRole("textbox", { name: "Item (singular)" }),
+			screen.getByRole("textbox", { name: "Item name (singular)" }),
 		).toHaveValue("Work Item");
-		expect(screen.getByRole("textbox", { name: "Item (plural)" })).toHaveValue(
-			"Work Items",
-		);
+		expect(
+			screen.getByRole("textbox", { name: "Item name (plural)" }),
+		).toHaveValue("Work Items");
 		expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
 		expect(screen.queryByText(COULD_NOT_SAVE)).toBeNull();
 	});

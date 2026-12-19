@@ -17,7 +17,7 @@ describe("LevelsBox once the levels have come", () => {
 			</ApiServiceContext.Provider>,
 		);
 
-		await screen.findByText("Your organization has two levels.");
+		await screen.findByText(/Your organization has two levels/);
 
 		expect(document.querySelector("[data-widget-status]")).toHaveAttribute(
 			"data-widget-status",

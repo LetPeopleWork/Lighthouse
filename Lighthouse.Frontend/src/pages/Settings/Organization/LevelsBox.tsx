@@ -1,4 +1,5 @@
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
+import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Table from "@mui/material/Table";
@@ -19,6 +20,7 @@ import {
 	type ILevel,
 	inOrdinalOrder,
 	LEAF_UNITS_PLACE,
+	PLACE_RIGHT_ABOVE_THE_LEAF_UNITS,
 } from "../../../models/Levels/Level";
 import type { ILevelNames } from "../../../models/Levels/LevelNames";
 import { ApiError } from "../../../services/Api/ApiError";
@@ -30,20 +32,44 @@ import { WidgetBody } from "../../Common/MetricsView/WidgetShell";
 import AddLevelOnTopButton from "./AddLevelOnTopButton";
 import { COULD_NOT_SAVE } from "./couldNotSave";
 import LevelNamesDialog from "./LevelNamesDialog";
+import LevelNameTipButton from "./LevelNameTipButton";
+import { ITEM_NAME_TIP, NAME_TIP } from "./levelNameTips";
 import RemoveLevelButton from "./RemoveLevelButton";
 import RemoveLevelDialog from "./RemoveLevelDialog";
 import RenameLevelDialog from "./RenameLevelDialog";
 import { type LevelRemoval, useTopLevelChanges } from "./useTopLevelChanges";
 
 const HOW_MANY_LEVELS: Readonly<Record<number, string>> = {
-	1: "Your organization has one level.",
-	2: "Your organization has two levels.",
-	3: "Your organization has three levels.",
-	4: "Your organization has four levels.",
+	1: "Your organization has one level",
+	2: "Your organization has two levels",
+	3: "Your organization has three levels",
+	4: "Your organization has four levels",
 };
 
 const howManyLevels = (count: number): string =>
-	HOW_MANY_LEVELS[count] ?? `Your organization has ${count} levels.`;
+	HOW_MANY_LEVELS[count] ?? `Your organization has ${count} levels`;
+
+const joinedWithAnd = (words: readonly string[]): string => {
+	if (words.length <= 2) {
+		return words.join(" and ");
+	}
+	return `${words.slice(0, -1).join(", ")}, and ${words.at(-1)}`;
+};
+
+// The sentence reads from the top level down, in the words of the levels.
+const describeTheLevels = (levels: readonly ILevel[]): string => {
+	const holds = inOrdinalOrder(levels)
+		.reverse()
+		.map((level) => `${level.unitPlural} hold ${level.itemPlural}`);
+	const list =
+		holds.length <= 2
+			? holds.join(", and ")
+			: `${holds.slice(0, -1).join(", ")}, and ${holds.at(-1)}`;
+	return `${howManyLevels(levels.length)}: ${list}.`;
+};
+
+const frozenNotice = (frozen: readonly ILevel[]): string =>
+	`Without Premium, ${joinedWithAnd(frozen.map((level) => level.unitPlural))} are frozen: you can open and delete them, but they are not refreshed and cannot be changed. Renew Premium to use them again.`;
 
 const EMPTY_NAMES: ILevelNames = {
 	unitSingular: "",
@@ -119,8 +145,14 @@ const LevelTable: React.FC<{
 		<TableHead>
 			<TableRow>
 				<TableCell>Level</TableCell>
-				<TableCell>Unit</TableCell>
-				<TableCell>Item</TableCell>
+				<TableCell>
+					Name
+					<LevelNameTipButton column="Name" tip={NAME_TIP} />
+				</TableCell>
+				<TableCell>
+					Item name
+					<LevelNameTipButton column="Item name" tip={ITEM_NAME_TIP} />
+				</TableCell>
 				{renaming && <TableCell />}
 			</TableRow>
 		</TableHead>
@@ -223,6 +255,10 @@ const LevelsBox: React.FC = () => {
 		startAddingOnTop,
 		stopAdding,
 	} = useTopLevelChanges(isSystemAdmin, levels.askAgain);
+	const { licenseStatus } = useLicenseRestrictions();
+	const frozenLevels = (levels.answer ?? []).filter(
+		(level) => level.ordinal > PLACE_RIGHT_ABOVE_THE_LEAF_UNITS,
+	);
 	const leaf = levels.answer?.find(isWhereTheWorkIsDone);
 	const topLevel = levels.answer
 		? inOrdinalOrder(levels.answer).at(-1)
@@ -242,9 +278,15 @@ const LevelsBox: React.FC = () => {
 			<WidgetBody widgetKey="levels" status={status} hasContentToDim={true}>
 				{levels.answer !== undefined && (
 					<Typography variant="body1" sx={{ mb: 1 }}>
-						{howManyLevels(levels.answer.length)}
+						{describeTheLevels(levels.answer)}
 					</Typography>
 				)}
+				{licenseStatus?.canUsePremiumFeatures === false &&
+					frozenLevels.length > 0 && (
+						<Alert severity="info" sx={{ mb: 1 }}>
+							{frozenNotice(inOrdinalOrder(frozenLevels))}
+						</Alert>
+					)}
 				{startAddingOnTop && renaming && topLevel && (
 					<AddLevelOnTopButton
 						topLevel={topLevel}
