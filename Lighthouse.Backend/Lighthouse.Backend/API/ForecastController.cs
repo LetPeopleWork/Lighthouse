@@ -69,7 +69,7 @@ namespace Lighthouse.Backend.API
             }
 
             var portfolioIds = featureWork.GetPortfolioIdsForTeam(teamId);
-            await fingerprintStore.Invalidate([.. portfolioIds.Select(UnitId.ForPortfolio)], cancellationToken);
+            await fingerprintStore.Invalidate([.. portfolioIds.Select(unitReader.FindUpperUnit).OfType<Portfolio>().Select(UnitId.Of)], cancellationToken);
 
             foreach (var portfolioId in portfolioIds)
             {

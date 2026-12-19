@@ -148,6 +148,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             unitReaderMock.Setup(x => x.Exists(UnitId.ForTeam(12))).Returns(true);
             featureWorkMock.Setup(x => x.GetPortfolioIdsForTeam(12)).Returns([1, 2, 3]);
+            unitReaderMock.Setup(x => x.FindUpperUnit(It.IsIn(1, 2, 3))).Returns<int>(id => new Portfolio { Id = id });
             var calls = new List<string>();
             fingerprintStoreMock
                 .Setup(x => x.Invalidate(It.IsAny<IReadOnlyCollection<UnitId>>(), It.IsAny<CancellationToken>()))
@@ -170,6 +171,28 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(calls, Is.EqualTo(new List<string> { "forget 1,2,3", "trigger 1", "trigger 2", "trigger 3" }));
                 forecastUpdaterMock.Verify(x => x.TriggerUpdate(It.IsAny<int>()), Times.Never);
             }
+        }
+
+        [Test]
+        public async Task UpdateForecastsForTeamPortfolios_UpperUnitSitsOnAHigherLevel_ForgetsWhatWasConfirmedForThatUnitOnItsOwnLevel()
+        {
+            var upperUnit = new Portfolio { Id = 5 };
+            upperUnit.PlaceOnUpperLevel(LevelId.FromNumber(3));
+            unitReaderMock.Setup(x => x.Exists(UnitId.ForTeam(12))).Returns(true);
+            unitReaderMock.Setup(x => x.FindUpperUnit(5)).Returns(upperUnit);
+            unitReaderMock.Setup(x => x.FindUpperUnit(6)).Returns((Portfolio?)null);
+            featureWorkMock.Setup(x => x.GetPortfolioIdsForTeam(12)).Returns([5, 6]);
+            IReadOnlyCollection<UnitId> forgotten = [];
+            fingerprintStoreMock
+                .Setup(x => x.Invalidate(It.IsAny<IReadOnlyCollection<UnitId>>(), It.IsAny<CancellationToken>()))
+                .Callback<IReadOnlyCollection<UnitId>, CancellationToken>((units, _) => forgotten = units)
+                .Returns(Task.CompletedTask);
+
+            var subject = CreateSubject();
+
+            await subject.UpdateForecastsForTeamPortfolios(12, CancellationToken.None);
+
+            Assert.That(forgotten, Is.EqualTo(new[] { new UnitId(LevelId.FromNumber(3), 5) }));
         }
 
         [Test]
