@@ -688,3 +688,581 @@ first step, assuming a key/value store with per-setting validation in code is ac
 ## Wave: DISCUSS / [REF] Improvement items before this Epic (maintainer 2026-12-19)
 
 - M12: `/continuous-improvement before 6349` ran. **#6540** (reading one connection no longer writes) and **#6869** (move the throughput window and rule set checks out of the Team and Portfolio controllers) run **before** this Epic, each as its own improvement item. **#6387** (S12b, split the wide controllers) and **#6380** (S07d, the S107 suppressions on the connection health and auth services) are decided in DESIGN or DELIVER, only if this Epic changes those classes. 12 other open improvement items are unrelated.
+
+---
+
+## Wave: DISCUSS / [REF] Locked decisions
+
+DISCUSS (2026-12-19), async: the maintainer is away and asked for no questions now. Every open point is a question
+at the end of this wave. The decisions below bind every later wave (CLAUDE.md).
+
+| Id | Decision | Source |
+|---|---|---|
+| M1 | A shared setting on the level is followed live; a unit that differs holds an explicit own value | DISCOVER Q1 |
+| M2 | First step: Closed Items Cutoff on the level per connection, plus the six existing connection defaults re-keyed by level | DISCOVER Q2 |
+| M3 | The create-connection wizard with default item types per level (#6750) is a separate early Story, right after the first step | DISCOVER Q3 |
+| M4 | Upgrade: the most common value per level and connection becomes the default; others become own values; no unit's value changes | DISCOVER Q4 |
+| M5 | Defaults are edited on Organization → Connection mapping | DISCOVER Q5 |
+| M6 | Go on although the problem gate reads MORE_EVIDENCE (accepted risk) | DISCOVER Q6 |
+| M7 | Not every setting applies on every level: no Size Estimate and no estimation on level 3+ (yet); parent sources on all; general additional fields plus per-level ones on top | maintainer 2026-12-19 |
+| M8 | No new mechanism: follow/own per setting, as today (`SettingSource`), keyed by level; Connection mapping shows "N follow · M own" per setting. Direction 1 | DIVERGE Q1 |
+| M9 | The six settings that already have a connection default keep it as the level default on levels 1 and 2; M4 applies to Closed Items Cutoff and to levels 3+ | DIVERGE Q2 |
+| M10 | Per-level additional fields are a Story right after the first step, beside #6750, before write-back per level | DIVERGE Q3 |
+| M11 | The full security step ships in the first step: the secret is asked again on every save and validate. Accepted cost: editing write-back needs the secret until write-back leaves the connection page. Write-back per level and additional fields are both part of this Epic | DIVERGE Q4 |
+| M12 | #6540 and #6869 run before this Epic as their own improvement items; #6387 and #6380 are decided in DESIGN or DELIVER, only if this Epic changes those classes | DISCUSS, 2026-12-19 |
+
+Carried in from earlier Epics, not reopened: write-back per level (6455 DD27; 6455 design §13: `AppliesTo` becomes a
+level, dates from the outlook, size = number of children, start written only once real, Premium, settings not
+editable while being read); parent sources per level (6455 DL18, design §6: kept per connection and level, today's
+Team and Portfolio values fill levels 1 and 2, the top level has none, units can still override).
+
+**Proposal (not decided)**: the level's page (Epic 6455 feature C) is no longer a prerequisite, because M5 puts the
+defaults on Connection mapping, which exists (Epic 6474 D).
+
+---
+
+## Wave: DISCUSS / [REF] Inputs and grounding
+
+| Input | Used for |
+|---|---|
+| This file: DISCOVER inventory (29 rows), DIVERGE catalogue, connection-page end state, M1-M12 | Scope, order, sketches |
+| ADO #6349 description and updates (2026-11-06, -11-29, -12-03, -12-11, -12-15), copied to `.ado-6349.txt` | Security ask, write-back, parent sources |
+| ADO #6750 (`.ado-6750.txt`) | Wizard Story |
+| `docs/feature/epic-6455-deeper-hierarchies/design/design.md` §6, §13 | Parent sources and write-back per level as planned there |
+| ADR-270 (Organisation set-up, Tracker integration, glossary "Connection mapping", "Parent sources"), ADR-271 Decisions 3 and 4, steps U2 and U3 | Context map and UI surface |
+| `docs/product/jobs.yaml` (`job-config-admin-set-a-connection-setting-once`, `job-config-admin-see-which-owners-differ-from-the-connection` (deferred), `job-config-admin-know-which-settings-cost-a-refetch`, `job-config-admin-say-item-types-once`, `job-config-edit-no-silent-lost-update`) | JTBD reuse |
+| Code in this lane (2026-12-19): `ConnectionMappingTab.tsx` (spinner via `WidgetBody`, "Could not load the mapping." + Try again), `ConnectionMappingLevels.tsx`, `CopyMappingDialog.tsx`, `ParentSourcesSetting.tsx` (radio "Override" / "Connection default: …"), `ConnectionDefaultsSection.tsx` ("Defaults for {Teams} and {Portfolios}"), `ModifyConnectionSettings.tsx`, `UpdateQuestion.tsx` (asks "update now or save only"), `CreateConnectionWizard.tsx` (steps "Choose Type", "Configuration", "Name & Create"), `AdvancedInputs.tsx` (Closed Items Cutoff field and help text), `ConnectionMappingsController.cs` (GET open, writes `RbacGuard SystemAdmin`), `WriteBackMappingDefinition.cs` (target is an additional field; `AppliesTo` Team or Portfolio) | Current state, reuse |
+| `lighthouse-clients` (checked out at `/storage/repos/lighthouse-clients`, 2026-12-02) | Client impact |
+
+---
+
+## Wave: DISCUSS / [REF] Jobs (JTBD)
+
+| job_id | Persona | Job story | Status |
+|---|---|---|---|
+| `job-config-admin-set-a-connection-setting-once` | config-admin | When every unit of a level on one connection reads the same value for the same purpose, I want to set it once and have each unit follow it unless I say otherwise, so adding a unit is not a checklist and one forgotten unit does not quietly read the wrong value. | **Reused, revised**: from "per connection, per kind" to "per connection and level"; Closed Items Cutoff added. Revision entry proposed for `jobs.yaml` |
+| `job-config-admin-see-which-owners-differ-from-the-connection` | config-admin | When a number on one unit looks off, I want to see which units follow the level's value and which hold their own, so I find the odd one out without opening each. | **Reused, re-activated** (was deferred since Epic 6303 slice 07). Served by "N follow · M own ›" |
+| `job-config-admin-know-which-settings-cost-a-refetch` | config-admin | (existing) know before saving which edit makes units fetch again | **Reused**: a level default change asks first |
+| `job-config-admin-say-item-types-once` | config-admin | (existing) say once which tracker types each level holds | **Reused** by the wizard Story (#6750) |
+| `job-config-admin-start-a-connection-with-types-that-exist` | config-admin as System Admin | When I create a connection, I want each level to start with types my tracker really has, and to adjust them before saving, so a new user can create a {Team} from a board at once. | **New**, proposed (#6750). Emotion: not supplied |
+| `job-sysadmin-keep-a-stored-secret-on-its-host` | config-admin as System Admin | When I edit a connection, I want the stored secret never to be used for a save or validate unless I enter it again, so a security review passes. | **New**, proposed (#6349 update 2026-12-03, customer review). Emotion: not supplied |
+| `job-config-admin-write-back-on-every-level` | config-admin | When a unit sits on any level, I want to choose per level which forecast values go back to which tracker field, so the tracker shows them on every level we plan with. | **New**, proposed (6455 DD27). Benefit is the maintainer's; no customer evidence recorded |
+
+The three new ids are proposals; merging them into `jobs.yaml` is a precondition of the DESIGN handoff.
+
+---
+
+## Wave: DISCUSS / [REF] Scope Assessment
+
+## Scope Assessment: PASS for the Epic as 5 Stories; each Story is its own nwdes feature — estimated 12–17 days
+
+| Signal | Evidence | Verdict |
+|---|---|---|
+| >10 stories | 5 Stories (S1 split into slices inside its feature) | right-sized |
+| >3 bounded contexts | Organisation set-up (defaults, mapping), Tracker integration (connection, secret, fields), Forecasting (write-back round) | 3, at the limit |
+| >5 integration points | connection save and validate, Connection mapping API, unit settings save, refresh trigger (`ConnectionFetchShapeChanged`), write-back round, EF migrations on 3 providers | 6: over; handled by one Story per nwdes feature |
+| >2 weeks | 12–17 days | over as one feature; fine as five |
+| Independent outcomes | five, one per Story | split along them |
+
+Behaviour that changes for users: the six defaults leave the connection page for Connection mapping; a unit's
+Closed Items Cutoff can follow its level; the secret is asked again on every connection save and validate; levels 3+
+get parent-source defaults, per-level fields and write-back.
+
+**Size per Story** (rough, days of DELIVER): S1 5–7 (largest: one store, upgrade, six re-keyed settings, the
+security step; DESIGN may split it into up to 5 nwdes slices, or into S1a/S1b, see Q2); S2 1–2; S3 1–2 (may fold
+into S1, see Q6); S4 2–3; S5 2–3.
+
+---
+
+## Wave: DISCUSS / [REF] Journey — change a shared value once, see who differs
+
+Persona `config-admin` (often System Admin). Emotion: only #6349's complaint is supplied ("he had to open every Team");
+no other feeling is recorded.
+
+| Step | Today | After | Emotion |
+|---|---|---|---|
+| 1 Decide the value changes (e.g. cutoff 365 → 180 days) | – | – | not supplied |
+| 2 Find where to change it | Each {Team}'s Settings → Advanced Configuration | Organization → Connection mapping → the connection's tab → the {Team} level → Shared settings | Steve: the effort of opening every Team |
+| 3 Change it | Once per {Team} | Once; "This changes what 10 {Teams} fetch …" asks before the save | not supplied |
+| 4 See who did not take it | Not possible (open every unit) | "10 follow · 2 own ›" lists the two with their values and a Follow button | not supplied |
+| 5 Create a new {Team} later | Wizard fixes 365 | The new {Team} follows its level | not supplied |
+| 6 Edit the connection's URL or token | Stored secret reused silently | Secret entered again on every save and validate | not supplied |
+
+---
+
+## Wave: DISCUSS / [REF] UI sketches (DRAFT for the start of DELIVER)
+
+Copy is a draft. `{…}` are configurable terms, shown in seeded words. Every view below that fetches data has its
+loading and failure look. Nothing here shows data as a chart or metric, so the `visualization` skill does not apply;
+the "N follow · M own" count is a settings summary, not a metric (Q11 asks if the maintainer sees it otherwise).
+
+### Sketch U1 (S1): Organization → Connection mapping, one connection's tab, with shared settings
+
+Reuses: the existing tab (`ConnectionMappingTab`, sub-tab per connection, `Copy mapping from…`), the level rows of
+`ConnectionMappingLevels` (types as chips with "+ Add type"), the default editors that move here from
+`ConnectionDefaultsSection` (`ParentSourcesList`, `EstimationDefaultEditor`, `ConnectionDefaultFieldSelect`), and
+`UpdateQuestion` for the refetch ask.
+
+```
+Settings › Organization › Connection mapping
+[ Jira prod ] [ Jira write-back ]                                   Copy mapping from…
+
+ ▾ {Portfolio} level  (level 2)
+   Types            [Epic ×]  + Add type
+   Shared settings
+     Closed Items Cutoff  [ 180 ] days                                4 follow · 0 own
+     Parent sources       Parent                        [Edit]        4 follow · 0 own
+     Estimation           Story Points (points)         [Edit]        3 follow · 1 own ›
+     Size Estimate        Size                          [Edit]        4 follow · 0 own
+     Feature Owner        Owner                         [Edit]        4 follow · 0 own
+     Dependency           Depends on                    [Edit]        2 follow · 2 own ›
+
+ ▾ {Team} level  (level 1)
+   Types            [User Story ×] [Bug ×]  + Add type
+   Shared settings
+     Closed Items Cutoff  [ 365 ] days                               10 follow · 2 own ›
+     Parent sources       Parent, Epic Link             [Edit]       12 follow · 0 own
+     Estimation           Story Points (points)         [Edit]        9 follow · 3 own ›
+
+ "2 own ›" opens below the row:
+     Own value:   Team Alpha    180 days    [Follow]
+                  Team Beta      90 days    [Follow]
+```
+
+Level 3 and higher, after S1 (M7: no estimation, Size Estimate, Feature Owner, Dependency there):
+
+```
+ ▾ {Value stream} level  (level 3)
+   Types            [Initiative ×]  + Add type
+   Shared settings
+     Closed Items Cutoff  [ 365 ] days                                2 follow · 0 own
+     Parent sources       (S3) Parent                   [Edit]        2 follow · 0 own
+```
+
+The top level shows no parent sources (nothing above it to read; DIVERGE inference, DESIGN confirms).
+
+| State | Look |
+|---|---|
+| Loading | The tab's existing lone spinner (`WidgetBody` status loading) until mapping, defaults and counts are all read. Never a default field that reads empty, which would look like "not set" |
+| Failure to load | The existing "Could not load the mapping." with Try again, for the whole tab |
+| Counts fail alone (if DESIGN reads them separately) | The row shows its value and "– follow" with a small warning icon and "Could not count"; never "0 follow" |
+| Saving | The setting's row dims under a small spinner (as `WidgetBody` with content) |
+| Save changes what units fetch (Closed Items Cutoff, parent sources) | `UpdateQuestion`: "You changed Closed Items Cutoff for the {Team} level. 10 {Teams} follow it. What they read changes only once they have been updated." [Update now] [Save only] [Cancel] |
+| Save refused as stale (409) | "Someone changed this meanwhile. Reload to see the current value." The input keeps what was typed |
+| Save refused as invalid (e.g. negative days) | The field's helper text in error colour, as on the unit page today |
+| Follow on one unit | Button busy; the list re-reads; on failure, one line "Could not change {Team} Alpha. Try again." |
+| Non-System Admin | Organization is hidden (unchanged) |
+
+### Sketch U2 (S1): a unit's Settings tab, Closed Items Cutoff
+
+Reuses the `ParentSourcesSetting` follow/own radio (ADR-271 Decision 3: one control for every bucket-2 setting),
+replacing the free number field in `AdvancedInputs`.
+
+```
+{Team} Alpha › Settings › Advanced Configuration
+ Closed Items Cutoff
+   ( ) Level default: 365 days
+   (•) Override  [ 180 ] days
+   Finished {Work Items} older than this many days are not kept. This limits metrics, forecasts and how far
+   back Reports can reach. 0 keeps them all. Raising it brings older ones back with the next update.
+```
+
+Today's radio label says "Connection default: …"; for all seven settings it becomes "Level default: …" (Q8).
+
+| State | Look |
+|---|---|
+| Loading | The settings form's existing loading look; the radio is not shown until the level default is read |
+| Level default cannot be read | "Override" stays selectable; "Level default" is disabled with "Could not read the level default." Never shows "0 days" |
+| Unit on a level without a default yet (no units before, new level) | "Level default: 365 days" (the seeded value, Q4) |
+| Create wizard | The new unit follows; the fixed 365 in `CreateLeafUnitWizard`/`CreateUpperUnitWizard` goes |
+
+### Sketch U3 (S1): the connection page, secret on every save and validate (M11)
+
+Reuses `ModifyConnectionSettings` and `SecretHandlingNotice`. After S1 the six defaults are gone from this page;
+Additional Fields and write-back stay until S4 and S5.
+
+```
+Settings › System › Connections › Jira prod
+ Connection Name  [ Jira prod                    ]
+ Jira (read only)
+ URL              [ https://acme.atlassian.net   ]
+ User             [ svc-lighthouse               ]
+ API token        [                              ]  Enter the token again to validate or save.
+ Secrets you enter here are encrypted before they are saved … How Lighthouse protects your credentials
+ Additional Fields       … (until S4)
+ Write-back mappings     … (until S5; Premium)
+ Mapping and shared settings: Organization › Connection mapping ›
+                                              [Validate] [Save]   (both disabled until the token is entered)
+```
+
+| State | Look |
+|---|---|
+| Validating / saving | The existing busy buttons |
+| Validate fails | Today's "Could not validate the connection. Check your settings and try again." (whether remote error text is shown is Q9) |
+| Save refused because the secret is missing (API caller, e.g. an old client) | 400 with "Enter the secret again to save this connection." shown in the existing error alert |
+| OAuth connection | No secret to type; see Q7 |
+
+### Sketch U4 (S2): create-connection wizard proposes types per level (#6750)
+
+Reuses the wizard's `Stepper` and the type chips of `ConnectionMappingLevels`. A fourth step before "Name & Create".
+
+```
+ Choose Type ─ Configuration ─ Item types per level ─ Name & Create
+
+ Item types per level            (proposed for Jira; change them now or later on Connection mapping)
+   {Value stream}   [Initiative ×]         + Add type
+   {Portfolio}      [Epic ×]               + Add type
+   {Team}           [Story ×] [Bug ×]      + Add type
+                                                   [Back] [Next]
+```
+
+| State | Look |
+|---|---|
+| Loading the levels (and, if Q5 = read from tracker, the tracker's types) | Lone spinner in the step |
+| Levels cannot be read | "Could not read the levels. Try again." with Try again; Next disabled |
+| Tracker types cannot be read (Q5 B only) | Falls back to the fixed list and says "Proposed from Lighthouse's defaults for Jira; could not read your tracker's types." |
+| Tracker without types (Linear, CSV) | Step skipped, as Connection mapping says "does not use types" today |
+
+### Sketch U5 (S3): parent sources on level 3+
+
+Same row as U1 under each level that has a level above; unit page uses the existing `ParentSourcesSetting` with the
+label "Level default: …". Looks as U1 and U2.
+
+### Sketch U6 (S4): additional fields, general and per level
+
+Reuses `AdditionalFieldsEditor` (moves from the connection page) at the top of the tab, and the same editor under each
+level for the fields of that level only.
+
+```
+[ Jira prod ]
+ Additional fields (all levels)   Story Points · Team · Caused by             [+ Add field]
+ ▾ {Portfolio} level
+   Types …
+   Fields on this level only      Target quarter                               [+ Add field]
+   Shared settings …   (a field picker here offers: all-level fields + this level's)
+```
+
+| State | Look |
+|---|---|
+| Loading / failure | As U1 (one tab, one spinner, one "Could not load the mapping.") |
+| Adding a field changes what units fetch | `UpdateQuestion` "fields" wording, naming only the units of that level for a per-level field |
+| Removing a field in use (by a default, a unit or write-back) | Refused; names where it is used (as the item-type removal names the units today) |
+
+### Sketch U7 (S5): write-back per level (Premium)
+
+Reuses `WriteBackMappingsEditor` (moves from the connection page) under each level; `AppliesTo` becomes the level.
+
+```
+ ▾ {Value stream} level
+   Write-back (Premium)
+     Forecast 85%  →  Target date   (date, yyyy-MM-dd)                    [Edit] [×]
+     + Add write-back
+```
+
+| State | Look |
+|---|---|
+| Loading / failure | As U1 |
+| No Premium | The block shows read-only with the existing Premium notice, as today on the connection page |
+| OAuth without write consent | The existing `WriteConsentAlert`, now under the level |
+| While a refresh reads the settings | Not editable, and says so (6455 design §13) |
+
+### Connection page end state (after S5)
+
+As DIVERGE's end state: Name, tracker, URL, credentials, the secret notice, health with Validate, one link to
+Organization › Connection mapping, Save disabled until the secret is entered.
+
+---
+
+## Wave: DISCUSS / [REF] Navigation and URLs
+
+| Where | URL | Change |
+|---|---|---|
+| Connection mapping | `/settings/organization/connection-mapping` (one sub-tab per connection) | Gains shared settings (S1), parent sources on 3+ (S3), fields (S4), write-back (S5). No new route |
+| Connection page | System → Connections → edit | Loses the defaults (S1), fields (S4), write-back (S5); gains one link "Mapping and shared settings: Organization › Connection mapping ›" (opens that connection's sub-tab). Proposal: the link carries the connection, e.g. `?connection=<id>`; DESIGN names it |
+| Unit Settings tab | `/levels/{level}/units/{unit}` Settings | Radio label "Level default" for the seven settings |
+| Create-connection wizard | as today | One more step (S2) |
+| API | `connection-mappings/{connectionId}`, `…/levels/{level}/…` | New sub-resources for shared settings, fields, write-back (DESIGN names them). The connection DTO keeps its default fields for one release (expand-only, C12) |
+
+---
+
+## Wave: DISCUSS / [REF] RBAC impact
+
+| Action | RBAC off | System Admin | Scoped {Team}/{Portfolio} admin | Others |
+|---|---|---|---|---|
+| Read the level defaults (to show "Level default: 365 days" on a unit page) | yes | yes | yes (GET connection mapping is open today) | yes, read only |
+| Edit a level default, "Follow" from the own list, per-level fields, write-back per level | yes | yes | no (Organization hidden; writes `RbacGuard SystemAdmin`, as the mapping writes today) | no |
+| See who follows / who owns (unit names) | yes | yes | no (Organization hidden) | no |
+| Set a unit to follow or own | yes | yes | yes, on units they administer (unchanged unit-settings guard) | no |
+| Save or validate a connection (now with the secret) | yes | yes | no (unchanged) | no |
+
+No new permission. All gating stays in `IRbacAdministrationService` and `useRbac()`. Write-back stays Premium.
+
+---
+
+## Wave: DISCUSS / [REF] Story map
+
+Backbone: **Set up a connection → Say which types each level reads → Set a level's shared values → See who differs →
+Create a unit that follows → Write forecasts back**.
+
+| Activity | S1 (walking skeleton) | S2 | S3 | S4 | S5 |
+|---|---|---|---|---|---|
+| Set up a connection | secret on every save and validate | wizard proposes types per level | | | |
+| Say which types | (exists) | | | | |
+| Set shared values | Closed Items Cutoff + six re-keyed on levels 1–2 | | parent sources on 3+ | general + per-level fields | |
+| See who differs | "N follow · M own ›" + Follow | | same | | |
+| Create a unit | follows its level | starts with real types | | | |
+| Write back | (levels 1–2 as today) | | | | write-back per level |
+
+**Walking skeleton**: S1 is the one skeleton of this Epic (one feature, M2 is its first step). S2–S5 extend it; none
+starts a new skeleton.
+
+### Priority rationale
+
+1. S1: the observed pain (Steve), the store every later Story uses, and the customer's security ask (M11).
+2. S2 (#6750): a separate early Story (M3); independent of S1's store, can run beside it if a second lane is wanted.
+3. S3: smallest step to give levels 3+ what levels 1–2 have (DL18). Uses S1's store.
+4. S4 (M10): before write-back, because a write-back target is an additional field
+   (`WriteBackMappingDefinition.AdditionalFieldDefinitionId`) and a level 3 target may be a per-level field.
+5. S5: write-back per level; once it leaves, the connection page reaches its end state.
+
+Each Story ships alone and adds value alone: S1 (cutoff once, secret asked), S2 (new connections usable at once),
+S3 (level 3 units get a parent default), S4 (a field only one level needs), S5 (forecasts written on level 3+).
+Dependencies run one way only: S3, S4, S5 build on S1; S5 builds on S4.
+
+---
+
+## Wave: DISCUSS / [REF] User stories
+
+### System constraints (every Story)
+
+- Code says level and unit, never Team/Portfolio; a rule about the place right above the leaf asks `LevelPosition`,
+  never a level number (C6). Which settings apply on which level is one catalogue (DIVERGE).
+- Configurable terms in seeded words; "Epic"/"Story" only as a tracker value.
+- Expand-only EF migrations through `CreateMigration`; old columns still written for one release.
+- Saves are compare-and-set; 409 on a stale write (C11).
+- A change to a query input asks first and refreshes only the units it moves (C10, `ConnectionFetchShapeChanged`).
+- Every new view has a loading and a failure look (sketches above).
+- #6540 and #6869 are done before S1 starts (M12).
+
+### S1: Set Closed Items Cutoff once per level, and enter the secret on every connection edit
+
+- **job_id**: `job-config-admin-set-a-connection-setting-once`, `job-config-admin-see-which-owners-differ-from-the-connection`, `job-sysadmin-keep-a-stored-secret-on-its-host`
+- **Elevator pitch** — Before: Steve opens 12 {Teams} to set Closed Items Cutoff to 180. After: he sets 180 once on
+  the {Team} level of Jira prod, sees "10 follow · 2 own ›", and clicks Follow on the two that should not differ.
+  Decision enabled: he changes how far back all {Teams} reach in one move.
+- **EF migration**: yes. New store per (connection, level, setting) (DIVERGE direction 1, DESIGN decides the shape);
+  a `SettingSource` for Closed Items Cutoff on the unit; the six kind columns on the connection stay written for one release.
+- **Acceptance criteria**
+  1. Given the {Team} level of Jira prod holds 365 and 10 {Teams} follow it, when the System Admin sets 180 and
+     chooses Update now, then those 10 {Teams} keep finished {Work Items} for 180 days after their update, and the 2
+     with their own value are unchanged.
+  2. The row shows "10 follow · 2 own ›"; opening it names each own unit with its value and a Follow button; Follow
+     makes that unit take the level value.
+  3. A unit page shows "Level default: 365 days" or "Override [180] days"; switching to Override keeps the level value
+     as the starting number.
+  4. Parent sources, Estimation, Size Estimate, Feature Owner and Dependency are edited on Connection mapping under
+     their level and no longer on the connection page; each is offered only on levels where the catalogue says it
+     applies (M7).
+  5. Upgrade: no unit's effective value changes. The six settings keep today's default on levels 1–2 (M9); Closed
+     Items Cutoff and levels 3+ take the most common unit value, units holding another value own it (M4). Tie rule: Q3.
+  6. A new unit created on a level follows every default of that level.
+  7. Saving or validating a connection without the secret entered again is refused, for every auth method with a
+     typed secret; the stored secret is never filled in (M11).
+  8. A stale save answers "Someone changed this meanwhile …" and loses nothing typed.
+- **Not in S1**: write-back moves (S5), additional fields move (S4), parent sources on 3+ (S3), states (later Epic step).
+
+### S2: A new connection starts with its tracker's types on every level (#6750)
+
+- **job_id**: `job-config-admin-start-a-connection-with-types-that-exist`, `job-config-admin-say-item-types-once`
+- **Elevator pitch** — Before: a new ServiceNow connection starts with "User Story, Bug", so no {Team} can be created
+  from a board until a System Admin maps Incident. After: the wizard proposes Incident on the {Team} level and the
+  admin adjusts each level before saving. Decision enabled: the first {Team} is created right after the connection.
+- **EF migration**: no (the mapping table exists).
+- **Acceptance criteria**
+  1. Creating a ServiceNow connection proposes Incident on level 1; Jira proposes Story and Bug; Azure DevOps User
+     Story and Bug; upper levels per Q5.
+  2. Every level the organisation has gets a row, not only {Teams} and {Portfolios}.
+  3. Types changed in the wizard are what Connection mapping shows after Save.
+  4. Linear and CSV skip the step.
+
+### S3: Every level with a level above has a parent-source default
+
+- **job_id**: `job-config-admin-set-a-connection-setting-once`
+- **Elevator pitch** — Before: a {Value stream} on level 3 reads the tracker's own parent unless each unit sets its
+  own list. After: the System Admin sets one parent-source list for level 3 of Jira prod. Decision enabled: a new
+  level-3 unit is placed under the right items without its own setting.
+- **EF migration**: no if S1's store is one row per setting (direction 1); yes otherwise.
+- **Acceptance criteria**
+  1. Level 3+ (except the top level) shows Parent sources on Connection mapping with follow/own counts.
+  2. Upgrade for level 3+: most common unit list becomes the default (M4); a unit with no own list follows
+     "the tracker's own parent" as today, so nothing changes.
+  3. A changed default asks before saving and refreshes only following units.
+
+### S4: Additional fields for every level, and fields for one level on top
+
+- **job_id**: `job-config-admin-see-a-connection-field-change-take-effect`, `job-config-admin-set-a-connection-setting-once`
+- **Elevator pitch** — Before: every field is defined on the connection page and fetched for every unit. After:
+  general fields sit at the top of Connection mapping; "Target quarter" is added on the {Portfolio} level only.
+  Decision enabled: a field only one level needs costs only that level a fetch.
+- **EF migration**: yes (a level on the field definition, null = all levels).
+- **Acceptance criteria**
+  1. General fields are edited at the top of the connection's tab and no longer on the connection page.
+  2. A per-level field is fetched only for units on its level; a picker on that level offers general + its fields.
+  3. A field in use by a default, a unit or a write-back mapping cannot be removed; the refusal names where it is used.
+  4. Existing fields become general fields on upgrade; nothing a unit reads changes.
+
+### S5: Write back forecasts on every level (Premium)
+
+- **job_id**: `job-config-admin-write-back-on-every-level`
+- **Elevator pitch** — Before: a unit on level 3 gets forecasts but writes nothing back. After: the System Admin adds
+  "Forecast 85% → Target date" on the {Value stream} level of Jira prod. Decision enabled: the tracker's roadmap shows
+  measured dates on every level.
+- **EF migration**: yes (`AppliesTo` becomes a level; old value still written for one release).
+- **Acceptance criteria** (from 6455 design §13)
+  1. Write-back mappings are edited under their level on Connection mapping and leave the connection page.
+  2. Levels 1 and 2 write exactly what they write today after the upgrade.
+  3. A level-3+ unit writes its dates from the outlook, after every level below has forecast; no forecast writes nothing.
+  4. Size is the number of children; start is written only once real.
+  5. Premium as today; without Premium the block is read only.
+  6. While a refresh reads the settings, the block is not editable and says so.
+
+---
+
+## Wave: DISCUSS / [REF] Proposed ADO Stories (NOT created; create after the maintainer's yes)
+
+| # | Title (value, configurable terms) | Size | Depends on | EF migration |
+|---|---|---|---|---|
+| S1 | Set Closed Items Cutoff once per level, and enter the secret on every connection edit | L (5–7 d) | #6540, #6869 | yes |
+| S2 | A new connection starts with its tracker's types on every level (existing Story #6750, re-scoped) | S (1–2 d) | none (beside or after S1) | no |
+| S3 | Every level with a level above has a parent-source default | S (1–2 d) | S1 | no (direction 1) |
+| S4 | Additional fields for every level, and fields for one level on top | M (2–3 d) | S1 | yes |
+| S5 | Write back forecasts on every level (Premium) | M (2–3 d) | S1, S4 | yes |
+
+Each Story is one nwdes feature of at most 5 slices. If DESIGN finds S1 needs more than 5 slices, it splits along
+Q2 (S1a cutoff + six re-keyed + upgrade; S1b secret on every save and validate), not by trimming scope.
+
+---
+
+## Wave: DISCUSS / [REF] Outcome KPIs
+
+| KPI | Who | Does what | Target | Measured by | Baseline |
+|---|---|---|---|---|---|
+| K1 One edit | config-admin | changes Closed Items Cutoff for all units of a level | 1 edit per level and connection instead of 1 per unit | maintainer walkthrough at S1 review on demo data | 1 edit per unit (Steve: every {Team}) |
+| K2 Who differs | config-admin | names the units with their own value | from one screen, no unit page opened | walkthrough | not possible today |
+| K3 No silent change | everyone | sees the same numbers after the upgrade | 0 units whose effective value changes | upgrade test on a copy of a real database (`Restore-DbBackup.ps1`) | – |
+| K4 Secret stays | System Admin | saves or validates a connection | 0 saves or validates that use a stored secret | acceptance test; customer security review | today: stored secret filled in on every save |
+| K5 New connection usable | new user | creates a first {Team} from a board right after the connection | without a visit to Connection mapping, on ServiceNow, Jira, ADO | E2E (the ServiceNow test drops its API work-around) | today: fails for ServiceNow (#6750) |
+| K6 Use (Proposal) | config-admins | follow level defaults | share of units following, per setting | DEVOPS decides whether a usage-data event counts it | – |
+
+Usage-data event: answered at DEVOPS, not here.
+
+---
+
+## Wave: DISCUSS / [REF] Context map placement (ADR-270, ADR-271)
+
+- **Contexts touched**: Organisation set-up (level defaults, catalogue, follow/own, per-level fields' place in the
+  mapping, the wizard's proposed types); Tracker integration (the connection, its secret, the field definitions it
+  fetches, write-back target capability); Forecasting (the write-back round reads mappings per level, S5).
+- **New terms (proposed for the glossary, Organisation set-up)**:
+  - **Level default** — the value a setting has on one level of one connection; units follow it live. Replaces
+    "Connection default" (ADR-241) in UI copy and glossary (Q8).
+  - **Own value** — a unit's value that differs on purpose; today's "Override" / `SettingSource.Own`.
+  - **Shared setting** — a setting that has a level default (ADR-270 bucket 2).
+  - **Setting catalogue** — which shared settings apply on which level, as a rule on the level's place.
+  - **General field / level field** — an additional field fetched for every level, or for one level only (S4).
+  - Glossary "Connection mapping" drift note: parent sources, dependencies and shared defaults move from target to
+    real with S1/S3; "Mapping" row: no longer split over three places once S4/S5 ship.
+- **Domain events**: reacts with the existing `ConnectionFetchShapeChanged` (published by Organisation set-up) for a
+  level default that changes what units fetch, so Work Items refreshes exactly the following units. Proposal: no new
+  event for S1. S5 adds none: the write-back round reads the mapping per level. DESIGN confirms.
+- **UI surface (ADR-271)**: Organization → Connection mapping (Decision 4, step U3 completed by S1, S4, S5); the
+  unit's Settings tab keeps only own values (Decision 2) with the one follow/own control (Decision 3, step U2 extended
+  to Closed Items Cutoff). The connection page in System becomes credentials and health (Decision 4).
+- **ADR-270/ARCHITECTURE.md §4 updates**: due in each Story that ships them (glossary rows above; "target only" mark
+  on per-level defaults removed by S1).
+
+---
+
+## Wave: DISCUSS / [REF] DISCUSS checklist
+
+### DISCUSS checklist
+
+- **RBAC impact**: no new permission; level-default writes are System Admin (as mapping writes today), reads stay open
+  so unit pages can show "Level default", follow/own on a unit keeps today's unit-admin guard. See the RBAC table.
+- **Lighthouse-Clients CLI / MCP**: no client command changes. The clients read only connection name and options
+  (`lh worktracking list/get`) and cycle-time definitions from team settings; they do not read the defaults, the
+  cutoff or write-back. The client library exposes `updateWorkTrackingConnection`/`createWorkTrackingConnection`
+  (no CLI or MCP caller): after S1 an update without the secret is refused, so its doc comment says so in a client
+  patch at S1 finalize. The connection DTO keeps the default fields for one release (expand-only).
+- **Website marketing surface**: worth one line at the Epic end ("Set a value once per level; see who differs"; "your
+  tracker secret never moves to another host"). Assets: Connection mapping and connection-page screenshots under
+  `docs/assets/settings/` change; keep file names (the website hot-links them from `@main`). Checked at finalize.
+- **Context map**: see the section above (contexts, five proposed terms, `ConnectionFetchShapeChanged`, surfaces
+  Organization → Connection mapping and the unit Settings tab; System → Connections shrinks).
+- **Docs (at each Story's finalize)**: `docs/settings/connectionmapping.md`, `worktrackingsystems.md`,
+  `organization.md`, `docs/teams/edit.md`, `docs/portfolios/edit.md`, `docs/concepts/worktrackingsystems/*.md`,
+  `docs/dataprotection.md` (secret on every edit).
+- **Expensive tests in the area**: to be listed at DESIGN from the latest CI `test-timings-backend` artifact (connection
+  save, unit settings save, mapping controller tests).
+
+---
+
+## Questions for the maintainer (DISCUSS)
+
+**Q1. Order of the Stories.**
+- **A (recommended): S1 cutoff + six + security, S2 wizard, S3 parent sources on 3+, S4 fields, S5 write-back.** As
+  M3/M10; S5 last because its target can be a per-level field.
+- B: S2 first (small, fixes a failing first-run on ServiceNow). New users gain sooner; Steve's pain waits.
+- C: S5 before S4. Level-3 write-back sooner; level-3 targets can only be general fields at first.
+
+**Q2. S1 is large (est. 5–7 days). Keep it one Story?**
+- **A (recommended): one Story, one nwdes feature, up to 5 slices** (store + upgrade; cutoff; six re-keyed; who
+  follows; secret). It ships what M2 and M11 put in the first step together.
+- B: split into S1a (cutoff + six + upgrade) and S1b (secret on every save and validate), each shippable alone. Two
+  smaller reviews; the security ask ships a few days later.
+
+**Q3. Upgrade tie: two values equally common on a level (M4).**
+- **A (recommended): the value of the oldest unit wins (lowest number).** Deterministic; nobody's value changes
+  either way, only who "owns".
+- B: Lighthouse's seeded default (365 days) wins if it is one of the tied values, else the oldest unit's.
+- C: no default; every unit owns until a System Admin sets one. Safest; Steve clicks once more.
+
+**Q4. A level with no units yet (or a new level): what is its Closed Items Cutoff default?**
+- **A (recommended): 365 days, today's create value.** New units behave as today.
+- B: copy the level below. Fits organisations with one policy; surprising for levels with other needs.
+
+**Q5. Default types per tracker in the wizard (#6750): fixed list, or read from the tracker?**
+- **A (recommended): fixed list per tracker for level 1 (ServiceNow Incident, Jira Story + Bug, ADO User Story +
+  Bug), level 2 (Jira Epic, ADO Feature, ServiceNow per Q), higher levels empty to fill in.** Small, testable offline.
+- B: read the tracker's types and propose by hierarchy. Closer to each instance; needs a live call in the wizard and
+  a failure look.
+- C: A now, B as a later Story.
+
+**Q6. Parent sources on levels 3+: own Story (S3) or inside S1?**
+- **A (recommended): own small Story right after the wizard.** Keeps S1 smaller; S1's store already allows it.
+- B: inside S1, since re-keying "by level" makes level 3 nearly free. S1 grows by about a day.
+
+**Q7. OAuth connections and "secret on every save and validate" (M11).**
+- **A (recommended): an OAuth connection needs a new sign-in ("Reconnect") when its URL changes; other edits (name)
+  save without one.** OAuth has no typed secret; forcing a sign-in on every rename is heavy.
+- B: every save of an OAuth connection needs a new sign-in. Strictest; matches M11 word for word.
+
+**Q8. Wording: "Connection default" becomes "Level default"?**
+- **A (recommended): "Level default: …" on all unit pages and in docs.** Matches where it is edited now (M5).
+- B: keep "Connection default". Fewer copy changes; less accurate once values differ per level.
+
+**Q9. Security ask: no remote error text to the browser (decide, from the customer review 2026-12-03).**
+- **A (recommended): its own small Story in this Epic, after S1: validate and fetch failures show Lighthouse's own
+  sentence; the tracker's text goes to the log only.** Meets the review; loses a hint admins use to fix a token.
+- B: keep the tracker's text but strip hosts and ids. Helpful; harder to prove safe.
+- C: not now.
+
+**Q10. Security ask: an optional allowlist of tracker hosts, HTTPS only (decide).**
+- **A (recommended): not in this Epic; a Story under the security work, configured by the operator (environment), not
+  in the UI.** Secret on every edit (M11) already closes the reported path.
+- B: in this Epic, as a System setting. Covers a new connection to an unwanted host too; more UI and tests.
+- C: HTTPS only, without an allowlist, in S1. Cheap; may break on-premise trackers over HTTP.
+
+**Q11. Is "N follow · M own" data that needs the visualization skill?**
+- **A (recommended): no, it is a settings summary, not a metric; no axis or chart.**
+- B: yes; DESIGN applies the skill's checklist to it.
