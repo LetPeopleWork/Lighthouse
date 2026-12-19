@@ -23,10 +23,9 @@ import { OverviewCellChips, overviewCellStatusOf } from "./OverviewCellChips";
 
 export interface DeliveriesChipsProps {
 	portfolioId: number;
+	/** The level the unit sits on; without it, the level right above the Teams. */
+	level?: number;
 }
-
-const deliveriesPathOf = (portfolioId: number): string =>
-	unitAddress(LEVEL_ABOVE_THE_LEAF_UNITS, portfolioId, "deliveries");
 
 const forecastSummaryOf = (
 	delivery: Delivery,
@@ -59,7 +58,8 @@ const forecastSummaryOf = (
 const DeliveryChip: React.FC<{
 	readonly delivery: Delivery;
 	readonly featuresTerm: string;
-}> = ({ delivery, featuresTerm }) => {
+	readonly deliveriesPath: string;
+}> = ({ delivery, featuresTerm, deliveriesPath }) => {
 	const forecastLevel = new ForecastLevel(delivery.likelihoodPercentage);
 	const teamsWithoutForecast = delivery.teamsWithoutForecast ?? [];
 	const isUnforecastable = cannotBeForecast({
@@ -89,10 +89,7 @@ const DeliveryChip: React.FC<{
 	);
 
 	return (
-		<Link
-			to={deliveriesPathOf(delivery.portfolioId)}
-			style={{ textDecoration: "none" }}
-		>
+		<Link to={deliveriesPath} style={{ textDecoration: "none" }}>
 			{isUnforecastable ? (
 				<CannotForecastTooltip
 					outlookReasons={delivery.outlookReasons}
@@ -109,15 +106,17 @@ const DeliveryChip: React.FC<{
 
 export const DeliveriesChips: React.FC<DeliveriesChipsProps> = ({
 	portfolioId,
+	level = LEVEL_ABOVE_THE_LEAF_UNITS,
 }) => {
 	const { deliveryService } = useContext(ApiServiceContext);
 	const { getTerm } = useTerminology();
 
 	const featuresTerm = getTerm(TERMINOLOGY_KEYS.FEATURES);
 	const deliveriesTerm = getTerm(TERMINOLOGY_KEYS.DELIVERIES);
+	const deliveriesPath = unitAddress(level, portfolioId, "deliveries");
 
 	const deliveries = useQuery({
-		queryKey: ["deliveries", "portfolio", portfolioId],
+		queryKey: ["deliveries", "upper-unit", portfolioId],
 		queryFn: () => deliveryService.getByPortfolio(portfolioId),
 		select: (byPortfolio) => byPortfolio.active,
 		enabled: portfolioId > 0,
@@ -134,9 +133,10 @@ export const DeliveriesChips: React.FC<DeliveriesChipsProps> = ({
 					key={delivery.id}
 					delivery={delivery}
 					featuresTerm={featuresTerm}
+					deliveriesPath={deliveriesPath}
 				/>
 			)}
-			moreTo={deliveriesPathOf(portfolioId)}
+			moreTo={deliveriesPath}
 			emptyText={`No ${deliveriesTerm}`}
 			failureText={`Couldn't load ${deliveriesTerm}`}
 			loadingLabel={`Loading ${deliveriesTerm}`}

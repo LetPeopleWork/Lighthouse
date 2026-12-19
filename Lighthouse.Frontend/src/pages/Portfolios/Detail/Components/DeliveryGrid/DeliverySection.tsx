@@ -19,6 +19,7 @@ import type {
 	DataGridExportTable,
 } from "../../../../../components/Common/DataGrid/types";
 import { useFeatureChildItems } from "../../../../../components/Common/FeatureListDataGrid/useFeatureChildItems";
+import { CannotForecastTooltip } from "../../../../../components/Common/Forecasts/CannotForecastTooltip";
 import { ForecastLevel } from "../../../../../components/Common/Forecasts/ForecastLevel";
 import { percentileDateText } from "../../../../../components/Common/Forecasts/forecastPercentileText";
 import ProgressIndicator from "../../../../../components/Common/ProgressIndicator/ProgressIndicator";
@@ -31,10 +32,7 @@ import { TERMINOLOGY_KEYS } from "../../../../../models/TerminologyKeys";
 import { DeliverySelectionMode } from "../../../../../models/WorkItemRules";
 import { useTerminology } from "../../../../../services/TerminologyContext";
 import { getWorkItemName } from "../../../../../utils/featureName";
-import {
-	cannotBeForecast,
-	cannotForecastReason,
-} from "../../../../../utils/forecast/cannotForecast";
+import { cannotBeForecast } from "../../../../../utils/forecast/cannotForecast";
 import { isForecastDataInsufficient } from "../../../../../utils/forecast/isForecastDataInsufficient";
 import DeliveryMetricsTab, {
 	MINIMUM_METRIC_SNAPSHOTS,
@@ -231,7 +229,10 @@ const DeliverySection: React.FC<DeliverySectionProps> = ({
 	const teamsWithoutForecast = delivery.teamsWithoutForecast ?? [];
 	const deliveryLikelihood = delivery.likelihoodPercentage;
 	const deliveryCannotBeForecast =
-		cannotBeForecast({ teamsWithoutForecast }) || deliveryLikelihood === null;
+		cannotBeForecast({
+			teamsWithoutForecast,
+			outlookReasons: delivery.outlookReasons,
+		}) || deliveryLikelihood === null;
 
 	const hasInsufficientData = isForecastDataInsufficient({
 		hasRemainingWork: delivery.remainingWork > 0,
@@ -243,6 +244,17 @@ const DeliverySection: React.FC<DeliverySectionProps> = ({
 		cannotBeForecast: deliveryCannotBeForecast,
 		hasInsufficientData,
 	});
+	const likelihoodChip = (
+		<Chip
+			label={likelihoodLabel}
+			size="small"
+			sx={{
+				bgcolor: forecastLevel.color,
+				color: "#fff",
+				fontWeight: "bold",
+			}}
+		/>
+	);
 
 	return (
 		<Paper elevation={1} sx={{ mb: 2, overflow: "hidden" }}>
@@ -357,20 +369,17 @@ const DeliverySection: React.FC<DeliverySectionProps> = ({
 												variant="outlined"
 											/>
 										)}
-										<Chip
-											title={
-												deliveryCannotBeForecast
-													? cannotForecastReason(teamsWithoutForecast)
-													: undefined
-											}
-											label={likelihoodLabel}
-											size="small"
-											sx={{
-												bgcolor: forecastLevel.color,
-												color: "#fff",
-												fontWeight: "bold",
-											}}
-										/>
+										{deliveryCannotBeForecast ? (
+											<CannotForecastTooltip
+												outlookReasons={delivery.outlookReasons}
+												teamsWithoutForecast={teamsWithoutForecast}
+												describeChild
+											>
+												<span>{likelihoodChip}</span>
+											</CannotForecastTooltip>
+										) : (
+											likelihoodChip
+										)}
 									</Box>
 									<Box
 										sx={{

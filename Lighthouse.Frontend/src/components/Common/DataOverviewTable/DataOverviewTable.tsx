@@ -197,7 +197,7 @@ const DataOverviewTable: React.FC<DataOverviewTableProps<IFeatureOwner>> = ({
 					filterable: false,
 					renderCell: ({ row }) => {
 						if (!isUpperUnit(row)) return null;
-						return <DeliveriesChips portfolioId={row.id} />;
+						return <DeliveriesChips portfolioId={row.id} level={level} />;
 					},
 				});
 			}

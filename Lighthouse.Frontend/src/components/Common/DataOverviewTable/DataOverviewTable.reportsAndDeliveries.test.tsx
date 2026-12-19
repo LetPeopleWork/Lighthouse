@@ -729,7 +729,7 @@ describe("Deliveries on the Overview", () => {
 		act(() => {
 			fireAndForget(
 				queryClient.invalidateQueries({
-					queryKey: ["deliveries", "portfolio", APOLLO.id],
+					queryKey: ["deliveries", "upper-unit", APOLLO.id],
 				}),
 			);
 		});
@@ -900,7 +900,7 @@ describe("What the Overview's chip columns offer", () => {
 		act(() => {
 			fireAndForget(
 				queryClient.invalidateQueries({
-					queryKey: ["deliveries", "portfolio", APOLLO.id],
+					queryKey: ["deliveries", "upper-unit", APOLLO.id],
 				}),
 			);
 		});

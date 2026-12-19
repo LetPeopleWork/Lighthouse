@@ -34,12 +34,14 @@ const useReasonLines = (
 
 interface ReasonsTooltipProps {
 	outlookReasons: IOutlookReason[];
+	describeChild: boolean;
 	children: React.ReactElement;
 }
 
 /** Names the items of a reason in the words of their own level, which the levels read supplies. */
 const TooltipInLevelWords: React.FC<ReasonsTooltipProps> = ({
 	outlookReasons,
+	describeChild,
 	children,
 }) => {
 	const levels = useLevels();
@@ -52,7 +54,10 @@ const TooltipInLevelWords: React.FC<ReasonsTooltipProps> = ({
 	};
 
 	return (
-		<Tooltip title={useReasonLines(outlookReasons, levelWords).join(" ")}>
+		<Tooltip
+			title={useReasonLines(outlookReasons, levelWords).join(" ")}
+			describeChild={describeChild}
+		>
 			{children}
 		</Tooltip>
 	);
@@ -61,9 +66,13 @@ const TooltipInLevelWords: React.FC<ReasonsTooltipProps> = ({
 /** Names the items of a reason with the Feature and Work Item words, for a reason that carries no level. */
 const TooltipInTermWords: React.FC<ReasonsTooltipProps> = ({
 	outlookReasons,
+	describeChild,
 	children,
 }) => (
-	<Tooltip title={useReasonLines(outlookReasons, noLevelWords).join(" ")}>
+	<Tooltip
+		title={useReasonLines(outlookReasons, noLevelWords).join(" ")}
+		describeChild={describeChild}
+	>
 		{children}
 	</Tooltip>
 );
@@ -71,6 +80,8 @@ const TooltipInTermWords: React.FC<ReasonsTooltipProps> = ({
 interface CannotForecastTooltipProps {
 	outlookReasons?: IOutlookReason[];
 	teamsWithoutForecast?: string[];
+	/** For a chip whose own label already names it, so the reasons describe it rather than replace its name. */
+	describeChild?: boolean;
 	children: React.ReactElement;
 }
 
@@ -78,22 +89,32 @@ interface CannotForecastTooltipProps {
 export const CannotForecastTooltip: React.FC<CannotForecastTooltipProps> = ({
 	outlookReasons = [],
 	teamsWithoutForecast = [],
+	describeChild = false,
 	children,
 }) => {
 	if (outlookReasons.length === 0) {
 		return (
-			<Tooltip title={cannotForecastReason(teamsWithoutForecast)}>
+			<Tooltip
+				title={cannotForecastReason(teamsWithoutForecast)}
+				describeChild={describeChild}
+			>
 				{children}
 			</Tooltip>
 		);
 	}
 
 	return outlookReasons.some((reason) => reason.level != null) ? (
-		<TooltipInLevelWords outlookReasons={outlookReasons}>
+		<TooltipInLevelWords
+			outlookReasons={outlookReasons}
+			describeChild={describeChild}
+		>
 			{children}
 		</TooltipInLevelWords>
 	) : (
-		<TooltipInTermWords outlookReasons={outlookReasons}>
+		<TooltipInTermWords
+			outlookReasons={outlookReasons}
+			describeChild={describeChild}
+		>
 			{children}
 		</TooltipInTermWords>
 	);
