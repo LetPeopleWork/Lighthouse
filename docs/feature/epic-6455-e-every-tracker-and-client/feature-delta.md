@@ -350,3 +350,8 @@ feature B). Recommendation first.
 - DE4 (Q3): E2 shows the existing wizard error alert "Could not load the connections. Reload the page to try again." when the connection list fails to load.
 - DE5 (rigor): E1 thorough (opus crafts, sonnet reviews); E2, E3 and E4 standard (sonnet crafts, haiku reviews).
 - Still to do before DELIVER: DEVOPS (usage-data question), the CI test-timings cost of the section 5 classes, and E4's wire-field check. DELIVER starts after feature C's close-out.
+
+## Wave: DEVOPS (2026-12-19)
+
+- Platform risk: none. No new external call, no EF migration, no new configuration; the sweep is a start-up step of the existing migrator and is idempotent.
+- Usage-data event: **N/A**, because the feature narrows choices a user already has (which levels and connections are offered) and adds no new action; a count of "connection offered on a level" would measure the rule, not use. CSV on any level is used through the existing connection and refresh events.
