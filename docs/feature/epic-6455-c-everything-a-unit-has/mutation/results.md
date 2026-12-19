@@ -390,3 +390,54 @@ incremental for the kill round. 32 mutants; most changed lines are renames, impo
 ### Not mutated (S3 frontend)
 - `UpperUnitOnItsLevel.tsx` (2 changed lines, a prop pass-through) and the test kit `DeliveryDialogTestKit.tsx`: not in this slice's list;
   the prop is pinned by `UpperUnitDeliveryView.test.tsx`.
+
+## S4 — Backend (Deliveries by rule and from the tracker)
+
+Run 2026-12-19 against the lane @ `7db73abdd`. Config: `stryker.S4.backend.json`. `mutate` = the 9 production files S4 changed with
+behaviour (`git diff a25928316..HEAD`): `DeliveryUnitWords`, `StructureRead`, `LicenseGuardAttribute`, `DeliverySourceResolver`,
+`DeliveryRuleService`, `DeliverySourceSyncService`, `DeliveryRulesController`, `DeliverySourcesController`, and `DeliveriesController`
+whole (reported per file; its S4 lines are the new `structureQuery` parameter, the resolve-once of the upper unit, the not-offered
+refusal, and the free-tier unit word, hunks 38-40, 144-165, 581-593, 683-715, 774-781, and no survivor sits on one of them).
+Filter: 18 unit and in-process port test classes by name (none starts a host; `DeliveriesWireContractTest` left out). Config check
+`OK: 18 include terms`. `perTest`, concurrency 3. Wall clock 5 m 46 s. 294 mutants tested out of 26775 created.
+
+| view | score | killed | survived | no coverage |
+| --- | --- | --- | --- | --- |
+| First run, raw, 9 whole files | **85.03 %** | 267 | 27 | 20 |
+| After the kill round (StructureRead only: 23 killed of 27) | 85.19 % for that file, whole set gate met on the first run | | | |
+
+| file (first run, whole file) | killed | survived | no coverage |
+| --- | --- | --- | --- |
+| `API/DeliveriesController.cs` | 139 | 15 | 14 |
+| `API/DeliveryRulesController.cs` | 8 | 1 | 0 |
+| `API/DeliverySourcesController.cs` | 30 | 0 | 0 |
+| `API/Helpers/DeliveryUnitWords.cs` | 2 | 0 | 0 |
+| `Modules/Licensing/Adapters/Http/LicenseGuardAttribute.cs` | 25 | 0 | 0 |
+| `Modules/OrganisationSetup/Contracts/StructureRead.cs` | 16 | 5 | 6 |
+| `Modules/Promises/Application/DeliveryRuleService.cs` | 15 | 2 | 0 |
+| `Modules/Promises/Application/DeliverySourceResolver.cs` | 9 | 0 | 0 |
+| `Modules/Promises/Application/DeliverySourceSyncService.cs` | 23 | 4 | 0 |
+
+### Closed by this pass
+- `StructureRead` words: the new `UnitSingularOf` and `UnitPluralOf` (Team/Portfolio before the levels are built, the organisation's
+  words once built, a level the structure lacks falling back) had 3 survivors and 3 no-coverage mutants on their lines. New unit test
+  `StructureReadTest` (7 cases, no host) pins them; kill round `stryker.S4.kill.backend.json` (StructureRead only) killed all of
+  them. It also pins `LevelAbove`, `IsRightAboveTheLeaf` and the null query, which the first run left uncovered.
+
+### Accepted survivors
+All remaining survivors sit on lines S4 did not change (the rename-only hunks and the pre-existing code of whole-file runs):
+- `DeliveriesController` 97, 123, 131, 132, 175, 201, 352, 358, 383, 402, 447, 477, 490, 514, 516, 528, 559-562: the archived-delivery
+  and publish-forecast code from earlier slices, outside S4.
+- `DeliveryRulesController` 74 (`Any` to `All` on `f.UpperUnits`): the pre-existing blocked-feature line, untouched by S4.
+- `DeliveryRuleService` 68 and 82: `continue;` statements on the stored-rule path, untouched by S4 (S4 renamed a parameter only).
+- `DeliverySourceSyncService` 15, 16: the `ThrowIfNull` lines, parameter renamed only; 108, 166: catch-block bodies whose text is
+  diagnostic logging (marked `Stryker disable`) and whose behaviour is asserted elsewhere.
+- `StructureRead` 15, 16 (`Of`), 39 (`NotMigrated.IsRightAboveTheLeaf`), 50 (`LevelRightAboveTheLeafUnits`, `FirstOrDefault` to
+  `First`): pre-existing, not S4 lines. After the kill round these four are what remains of that file.
+- `UnitPluralOf` has no production caller yet; its words are pinned by the unit test only.
+
+### Not mutated
+- Rename-only, left out: `APIHelpers.cs`, `UpperUnitEndpoints.cs`, `IDeliveryRuleService.cs`, `IDeliverySourceResolver.cs`,
+  `IDeliverySourceSyncService.cs`.
+- `DeliveriesWireContractTest` (starts a host): excluded; the route and wording are pinned at the port by
+  `DeliveriesByRuleAndSourceOnAnyLevelTest` and `DeliveryBindingAtThePortTest`.

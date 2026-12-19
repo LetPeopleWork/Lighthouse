@@ -1,0 +1,35 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/Helpers/DeliveryUnitWords.cs",
+      "**/Modules/OrganisationSetup/Contracts/StructureRead.cs",
+      "**/Modules/Licensing/Adapters/Http/LicenseGuardAttribute.cs",
+      "**/Modules/Promises/Application/DeliverySourceResolver.cs",
+      "**/Modules/Promises/Application/DeliveryRuleService.cs",
+      "**/Modules/Promises/Application/DeliverySourceSyncService.cs",
+      "**/API/DeliveryRulesController.cs",
+      "**/API/DeliverySourcesController.cs",
+      "**/API/DeliveriesController.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.DeliveriesByRuleAndSourceOnAnyLevelTest|FullyQualifiedName~.DeliveryBindingAtThePortTest|FullyQualifiedName~.DeliverySourcePreviewAtThePortTest|FullyQualifiedName~.DeliveriesControllerTest|FullyQualifiedName~.DeliveryRuleSetRefusalTest|FullyQualifiedName~.DeliverySourceRefusalTest|FullyQualifiedName~.DeliverySourcesControllerTest|FullyQualifiedName~.DeliveryRulesControllerTest|FullyQualifiedName~.DeliverySourceResolverTest|FullyQualifiedName~.DeliverySourceSyncServiceTest|FullyQualifiedName~.DeliveryRuleServiceTest|FullyQualifiedName~.LicenseGuardAttributeTest|FullyQualifiedName~.LicenseGuardAttributeRefusalTest|FullyQualifiedName~.OrganisationStructureQueryTest|FullyQualifiedName~.LevelsShownTest|FullyQualifiedName~.DeliveriesByHandOnAnyLevelTest|FullyQualifiedName~.DeliveriesControllerArchiveTest|FullyQualifiedName~.DeliveriesControllerUtcTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 3,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
