@@ -387,6 +387,15 @@ DL70 (maintainer 2026-12-19): F1 adds level-aware report routes /levels/{level}/
 Confirmed
 
 
+```text
+DL71 (maintainer 2026-12-19): the Reports page list and the bulk result list show no leaf/upper owner icon; OwnerRoleIcon is deleted; the level word says what the owner is.
+```
+
+#### Status
+
+Confirmed
+
+
 ## Journey
 
 ```text

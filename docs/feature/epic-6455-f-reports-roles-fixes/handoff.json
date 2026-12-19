@@ -159,7 +159,7 @@
 "B": 1,
 "D": 12,
 "E": 12,
-"F": 396,
+"F": 397,
 "K": 5,
 "L": 4,
 "N": 10,
@@ -2129,6 +2129,7 @@
 "F394": "The app opens a unit's reports and their notes on /levels/{level}/units/{n}/reports and /levels/{level}/units/{n}/reports/{reportId}/notes, never on a /teams or /portfolios report path; the old /teams and /portfolios report and notes routes still answer for Teams and Portfolios.",
 "F395": "Sees the routes the app calls and that the old routes answer; does not check the CLI or MCP clients themselves.",
 "F396": "A running instance with a Team report, a Portfolio report and a level-3 unit report; the browser address bar, the browser network log and the public API.",
+"F397": "DL71 (maintainer 2026-12-19): the Reports page list and the bulk result list show no leaf/upper owner icon; OwnerRoleIcon is deleted; the level word says what the owner is.",
 "F4": "A user sees a level-3 unit's report listed on the all-reports page, as they see a report of a Team or a Portfolio.",
 "F40": "No usage-data event: N/A, because these are bug fixes and add no new capability.",
 "F41": "No new UI surface: the reports tab, the Create reports dialog, the Access tab and the Delivery grid stay where they are.",
@@ -2257,6 +2258,12 @@
 "kind": "Confirmed"
 },
 "text": "F262"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F397"
 }
 ],
 "journey": [
