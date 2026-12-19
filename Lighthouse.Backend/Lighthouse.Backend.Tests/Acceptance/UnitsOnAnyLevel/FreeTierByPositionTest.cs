@@ -1,4 +1,3 @@
-using System.Reflection;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
@@ -169,6 +168,22 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
                 "WHAT: the levels after the removal are not the Teams and the Initiatives. WHY: the removed level is the top one. HOW: remove only the top level.");
         }
 
+        [Test]
+        public async Task The_top_level_that_still_holds_a_Program_is_not_removed_without_Premium_and_the_levels_stay()
+        {
+            await GivenOneInitiativeAndOneProgram();
+            GivenPremiumHasLapsed();
+            var levelsBefore = await LevelCount();
+
+            var outcome = await WhenTheTopLevelIsRemoved();
+
+            using var _ = Assert.EnterMultipleScope();
+            Assert.That(outcome, Is.InstanceOf<LevelWriteOutcome.StillHoldsUnits>(),
+                $"WHAT: removing the top level that still holds a Program answered {outcome}. WHY: a level is removed only while it holds no unit, with or without Premium. HOW: refuse the removal naming the units it holds.");
+            Assert.That(await LevelCount(), Is.EqualTo(levelsBefore),
+                "WHAT: a refused removal changed the levels. WHY: a refusal changes nothing. HOW: save nothing when the removal is refused.");
+        }
+
         // --- Given ---
 
         private async Task<FrozenUnits> GivenOneInitiativeAndOneProgram()
@@ -302,64 +317,21 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             return scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().WorkTrackingSystemConnections.Single(connection => connection.Name == name).Id;
         }
 
-        /// <summary>
-        /// Asks the refresh rule and the change rule the way the product does: with the unit's position, the licence and the
-        /// count of the unit's own level. An owner that is not there yet answers "missing", so the scenario fails on its
-        /// assertion and not on the build.
-        /// </summary>
         private static AskedOfOneUnit Ask(UnitView unit, LevelPosition position, bool premium, int unitsOnItsLevel)
             => new(
-                Describe(AskByPosition(typeof(UnitRefreshEligibility), unit, position, premium, unitsOnItsLevel)),
-                Describe(AskByPosition(ChangeEligibilityOwner(), unit, position, premium, unitsOnItsLevel)));
+                Describe(UnitRefreshEligibility.For(unit, position, premium, unitsOnItsLevel)),
+                Describe(UnitChangeEligibility.For(position, premium, unitsOnItsLevel)));
 
-        private static Type? ChangeEligibilityOwner()
-            => typeof(ILicenseService).Assembly.GetType("Lighthouse.Backend.Modules.Licensing.Application.UnitChangeEligibility");
-
-        private static object? AskByPosition(Type? owner, UnitView unit, LevelPosition position, bool premium, int unitsOnItsLevel)
+        private static string Describe(RefreshEligibility answer) => answer switch
         {
-            var rule = owner?.GetMethods(BindingFlags.Public | BindingFlags.Static)
-                .FirstOrDefault(method => method.Name == "For" && method.GetParameters().Any(parameter => parameter.ParameterType == typeof(LevelPosition)));
-            if (rule is null)
-            {
-                return null;
-            }
-
-            var licenceAnswered = false;
-            var arguments = rule.GetParameters().Select(parameter =>
-            {
-                if (parameter.ParameterType == typeof(UnitView))
-                {
-                    return unit;
-                }
-
-                if (parameter.ParameterType == typeof(LevelPosition))
-                {
-                    return position;
-                }
-
-                if (parameter.ParameterType == typeof(int))
-                {
-                    return unitsOnItsLevel;
-                }
-
-                if (parameter.ParameterType == typeof(bool) && !licenceAnswered)
-                {
-                    licenceAnswered = true;
-                    return premium;
-                }
-
-                return parameter.HasDefaultValue ? parameter.DefaultValue : Type.Missing;
-            }).ToArray();
-            return rule.Invoke(null, arguments);
-        }
-
-        private static string Describe(object? answer) => answer switch
-        {
-            null => "missing: no rule answers by position",
             RefreshEligibility.Skip skip => $"Skip({skip.Reason})",
-            RefreshEligibility.Refresh => "Refresh",
-            _ when answer.GetType().Name == "May" => "May",
-            _ => $"{answer.GetType().Name}({answer.GetType().GetProperty("Reason")?.GetValue(answer)})",
+            _ => "Refresh",
+        };
+
+        private static string Describe(ChangeEligibility answer) => answer switch
+        {
+            ChangeEligibility.Refused refused => $"Refused({refused.Reason})",
+            _ => "May",
         };
 
         private sealed record FrozenUnits(UnitView Initiative, UnitView Program)

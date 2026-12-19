@@ -28,5 +28,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Refresh
 
             return new RefreshEligibility.Refresh();
         }
+
+        /// <summary>The same rule, asked by the level's position instead of its role.</summary>
+        public static RefreshEligibility For(UnitView unit, LevelPosition position, bool premium, int unitCountOnLevel, bool needsItemTypes = false)
+            => throw new NotImplementedException();
     }
 }

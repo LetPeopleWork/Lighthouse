@@ -80,16 +80,19 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         public static IReadOnlyList<string> LicensingDomain { get; } =
         [
+            "ChangeRefusal",
             "FreeTierLimit",
             "FreeTierLimits",
         ];
 
         public static IReadOnlyList<string> LicensingApplication { get; } =
         [
+            "ChangeEligibility",
             "ILicenseStore",
             "ILicenseVerifier",
             "LicenseService",
             "LicenseVerifier",
+            "UnitChangeEligibility",
         ];
 
         public static IReadOnlyList<string> LicensingContracts { get; } =
