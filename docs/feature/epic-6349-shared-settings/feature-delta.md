@@ -677,3 +677,10 @@ first step, assuming a key/value store with per-setting validation in code is ac
 - B: all of it as its own Story right after the first step. The first step stays smaller; the ask waits one Story.
 - C: "every save and validate" in the first step. Strongest at once; admins retype the token to edit write-back
   mappings until those move.
+
+## Wave: DIVERGE / [REF] Maintainer answers (2026-12-19)
+
+- M8 (Q1): no new mechanism: a unit follows or owns **per setting, as today** (`SettingSource` follow/own, as on parent sources and the Dependency field), now keyed by level; Connection mapping shows "N follow · M own" per setting. Direction 1 is chosen.
+- M9 (Q2): on upgrade, the six settings that already have a connection default **keep today's default** as the level default on levels 1 and 2; units keep follow or own as now. "Most common value" (M4) applies to Closed Items Cutoff and to levels 3 and higher.
+- M10 (Q3): per-level additional fields (general plus per level on top) are **a Story right after the first step**, beside #6750, before write-back per level.
+- M11 (Q4): the **full security step ships in the first step**: the tracker secret is asked again on every save and validate of a connection. Accepted cost: until write-back leaves the connection page, editing a write-back mapping needs the secret again. Write-back per level and the additional fields are both part of this Epic.
