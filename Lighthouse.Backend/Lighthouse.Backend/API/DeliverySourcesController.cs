@@ -116,7 +116,7 @@ namespace Lighthouse.Backend.API
                 return NotFound(SourceNotOffered(portfolioId, sourceKey));
             }
 
-            var previews = await deliverySourceResolver.ResolveForPortfolio(portfolio.Portfolio, portfolio.Connection, sourceKey, [request.SourceReference], DeliverySourceSweepPurpose.Preview);
+            var previews = await deliverySourceResolver.ResolveForUpperUnit(portfolio.Portfolio, portfolio.Connection, sourceKey, [request.SourceReference], DeliverySourceSweepPurpose.Preview);
             if (!previews.TryGetValue(request.SourceReference, out var preview))
             {
                 return CouldNotBeAsked(request.SourceReference);

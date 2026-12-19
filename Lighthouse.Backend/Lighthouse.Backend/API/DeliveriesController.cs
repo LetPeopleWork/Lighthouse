@@ -587,7 +587,7 @@ namespace Lighthouse.Backend.API
                 return (NotFound($"Portfolio with ID {portfolio.Id} offers no delivery source called '{request.SourceKey}'"), null);
             }
 
-            var previews = await deliverySourceResolver.ResolveForPortfolio(
+            var previews = await deliverySourceResolver.ResolveForUpperUnit(
                 portfolio, connection, request.SourceKey!, [request.SourceReference!], DeliverySourceSweepPurpose.Save);
 
             if (!previews.TryGetValue(request.SourceReference!, out var preview))

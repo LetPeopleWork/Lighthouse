@@ -100,7 +100,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
 
             try
             {
-                return await resolver.ResolveForPortfolio(portfolio, connection, sourceKey, references, DeliverySourceSweepPurpose.Refresh);
+                return await resolver.ResolveForUpperUnit(portfolio, connection, sourceKey, references, DeliverySourceSweepPurpose.Refresh);
             }
 #pragma warning disable CA1031 // an unreadable source costs its own Deliveries their refresh and nothing else; the next refresh asks again
             catch (Exception exception)

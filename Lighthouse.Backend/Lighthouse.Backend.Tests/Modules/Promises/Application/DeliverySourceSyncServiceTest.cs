@@ -71,7 +71,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             using (Assert.EnterMultipleScope())
             {
                 resolverMock.Verify(
-                    resolver => resolver.ResolveForPortfolio(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()),
+                    resolver => resolver.ResolveForUpperUnit(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()),
                     Times.Never);
                 Assert.That(delivery.SourceLastSyncedOn, Is.Null);
             }
@@ -174,7 +174,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             await subject.ResyncSourceBoundDeliveries(portfolio, portfolio.StoredOn, new RecordableDeliveries([first, second]));
 
             resolverMock.Verify(
-                resolver => resolver.ResolveForPortfolio(
+                resolver => resolver.ResolveForUpperUnit(
                     portfolio,
                     portfolio.ItsConnection(),
                     ReleaseSourceKey,
@@ -192,7 +192,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
 
             await subject.ResyncSourceBoundDeliveries(portfolio, portfolio.StoredOn, new RecordableDeliveries([ADeliveryFollowing(ReleaseSourceKey, TheRelease)]));
 
-            resolverMock.Verify(resolver => resolver.ResolveForPortfolio(
+            resolverMock.Verify(resolver => resolver.ResolveForUpperUnit(
                 portfolio, portfolio.ItsConnection(), ReleaseSourceKey, It.IsAny<IReadOnlyList<string>>(), DeliverySourceSweepPurpose.Refresh), Times.Once());
         }
 
@@ -208,8 +208,8 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
 
             using (Assert.EnterMultipleScope())
             {
-                resolverMock.Verify(resolver => resolver.ResolveForPortfolio(portfolio, portfolio.ItsConnection(), ReleaseSourceKey, It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()), Times.Once);
-                resolverMock.Verify(resolver => resolver.ResolveForPortfolio(portfolio, portfolio.ItsConnection(), ASecondSourceKey, It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()), Times.Once);
+                resolverMock.Verify(resolver => resolver.ResolveForUpperUnit(portfolio, portfolio.ItsConnection(), ReleaseSourceKey, It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()), Times.Once);
+                resolverMock.Verify(resolver => resolver.ResolveForUpperUnit(portfolio, portfolio.ItsConnection(), ASecondSourceKey, It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()), Times.Once);
             }
         }
 
@@ -221,7 +221,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             await subject.ResyncSourceBoundDeliveries(portfolio, portfolio.StoredOn, new RecordableDeliveries([theirs]));
 
             resolverMock.Verify(
-                resolver => resolver.ResolveForPortfolio(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()),
+                resolver => resolver.ResolveForUpperUnit(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()),
                 Times.Never);
         }
 
@@ -464,7 +464,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             await subject.ResyncSourceBoundDeliveries(portfolio, portfolio.StoredOn, new RecordableDeliveries([halfWritten]));
 
             resolverMock.Verify(
-                resolver => resolver.ResolveForPortfolio(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()),
+                resolver => resolver.ResolveForUpperUnit(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()),
                 Times.Never);
         }
 
@@ -484,7 +484,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             await subject.ResyncSourceBoundDeliveries(portfolio, portfolio.StoredOn, new RecordableDeliveries([]));
 
             resolverMock.Verify(
-                resolver => resolver.ResolveForPortfolio(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()),
+                resolver => resolver.ResolveForUpperUnit(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()),
                 Times.Never);
         }
 
@@ -505,7 +505,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             using (Assert.EnterMultipleScope())
             {
                 resolverMock.Verify(
-                    resolver => resolver.ResolveForPortfolio(
+                    resolver => resolver.ResolveForUpperUnit(
                         portfolio, portfolio.ItsConnection(), ReleaseSourceKey, It.Is<IReadOnlyList<string>>(references => references.Count == 1), It.IsAny<DeliverySourceSweepPurpose>()),
                     Times.Once);
                 Assert.That(first.Name, Is.EqualTo(TheNameItHasNow));
@@ -534,21 +534,21 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         private void GivenTheResolverAnswers(string sourceKey, Dictionary<string, PortfolioSourcePreview> previews)
         {
             resolverMock
-                .Setup(resolver => resolver.ResolveForPortfolio(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), sourceKey, It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()))
+                .Setup(resolver => resolver.ResolveForUpperUnit(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), sourceKey, It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()))
                 .ReturnsAsync(previews);
         }
 
         private void GivenNothingResolves()
         {
             resolverMock
-                .Setup(resolver => resolver.ResolveForPortfolio(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()))
+                .Setup(resolver => resolver.ResolveForUpperUnit(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()))
                 .ReturnsAsync(new Dictionary<string, PortfolioSourcePreview>());
         }
 
         private void GivenTheSourceCannotBeAskedAtAll(string sourceKey, Exception howItFailed)
         {
             resolverMock
-                .Setup(resolver => resolver.ResolveForPortfolio(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), sourceKey, It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()))
+                .Setup(resolver => resolver.ResolveForUpperUnit(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), sourceKey, It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()))
                 .ThrowsAsync(howItFailed);
         }
 

@@ -370,7 +370,7 @@ namespace Lighthouse.Backend.Tests.API
             GivenAPortfolioOn(WorkTrackingSystems.Jira, offersDeliverySources: true);
             GivenTheConnectionOffersJiraReleases();
             deliverySourceResolverMock
-                .Setup(r => r.ResolveForPortfolio(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), JiraReleaseSourceKey, It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()))
+                .Setup(r => r.ResolveForUpperUnit(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), JiraReleaseSourceKey, It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()))
                 .ReturnsAsync(new Dictionary<string, PortfolioSourcePreview>());
 
             var result = await subject.Preview(PortfolioId, JiraReleaseSourceKey, ARequestForTheBoundRelease());
@@ -409,7 +409,7 @@ namespace Lighthouse.Backend.Tests.API
 
             await subject.Preview(PortfolioId, JiraReleaseSourceKey, ARequestForTheBoundRelease());
 
-            deliverySourceResolverMock.Verify(r => r.ResolveForPortfolio(
+            deliverySourceResolverMock.Verify(r => r.ResolveForUpperUnit(
                 It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), JiraReleaseSourceKey, It.IsAny<IReadOnlyList<string>>(), DeliverySourceSweepPurpose.Preview), Times.Once());
         }
 
@@ -463,7 +463,7 @@ namespace Lighthouse.Backend.Tests.API
             {
                 Assert.That(result, Is.TypeOf<NotFoundObjectResult>());
                 deliverySourceResolverMock.Verify(
-                    r => r.ResolveForPortfolio(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()),
+                    r => r.ResolveForUpperUnit(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()),
                     Times.Never,
                     "a key nobody offers is refused before anything is resolved, so a made-up request cannot be reported as the remote being unwell.");
             }
@@ -530,7 +530,7 @@ namespace Lighthouse.Backend.Tests.API
             GivenTheConnectionOffersJiraReleases();
 
             deliverySourceResolverMock
-                .Setup(r => r.ResolveForPortfolio(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), JiraReleaseSourceKey, It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()))
+                .Setup(r => r.ResolveForUpperUnit(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), JiraReleaseSourceKey, It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()))
                 .ReturnsAsync(new Dictionary<string, PortfolioSourcePreview>
                 {
                     [TheBoundRelease] = new PortfolioSourcePreview(resolution, trackedFeatures, taggedItemCount),

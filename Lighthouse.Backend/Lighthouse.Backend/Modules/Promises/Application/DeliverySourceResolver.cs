@@ -8,10 +8,10 @@ namespace Lighthouse.Backend.Modules.Promises.Application
     public class DeliverySourceResolver(IWorkTrackingConnectorFactory workTrackingConnectorFactory,
         IFeatureRepository featureRepository) : IDeliverySourceResolver
     {
-        public async Task<IReadOnlyDictionary<string, PortfolioSourcePreview>> ResolveForPortfolio(
-            Portfolio portfolio, WorkTrackingSystemConnection connection, string sourceKey, IReadOnlyList<string> sourceReferences, DeliverySourceSweepPurpose purpose)
+        public async Task<IReadOnlyDictionary<string, PortfolioSourcePreview>> ResolveForUpperUnit(
+            Portfolio upperUnit, WorkTrackingSystemConnection connection, string sourceKey, IReadOnlyList<string> sourceReferences, DeliverySourceSweepPurpose purpose)
         {
-            ArgumentNullException.ThrowIfNull(portfolio);
+            ArgumentNullException.ThrowIfNull(upperUnit);
             ArgumentNullException.ThrowIfNull(connection);
             ArgumentNullException.ThrowIfNull(sourceReferences);
 
@@ -23,14 +23,14 @@ namespace Lighthouse.Backend.Modules.Promises.Application
             }
 
             var resolutions = await provider.ResolveMany(connection, sourceKey, sourceReferences, purpose);
-            var trackedByReferenceId = featureRepository.EveryFeatureOfPortfolio(portfolio.Id)
+            var trackedByReferenceId = featureRepository.EveryFeatureOfPortfolio(upperUnit.Id)
                 .GroupBy(feature => feature.ReferenceId)
                 .ToDictionary(group => group.Key, group => group.ToList());
 
             var previews = new Dictionary<string, PortfolioSourcePreview>();
             foreach (var sourceReference in sourceReferences.Distinct())
             {
-                previews[sourceReference] = NarrowToPortfolio(ResolutionOf(resolutions, sourceReference), trackedByReferenceId);
+                previews[sourceReference] = NarrowToUpperUnit(ResolutionOf(resolutions, sourceReference), trackedByReferenceId);
             }
 
             return previews;
@@ -60,7 +60,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
                 : new DeliverySourceResolution.Unavailable(DeliverySourceUnavailableReason.SourceReadFailed);
         }
 
-        private static PortfolioSourcePreview NarrowToPortfolio(
+        private static PortfolioSourcePreview NarrowToUpperUnit(
             DeliverySourceResolution resolution, Dictionary<string, List<Feature>> trackedByReferenceId)
         {
             if (resolution is not DeliverySourceResolution.Resolved resolved)

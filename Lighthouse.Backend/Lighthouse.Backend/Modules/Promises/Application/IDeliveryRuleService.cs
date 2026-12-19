@@ -10,6 +10,6 @@ namespace Lighthouse.Backend.Modules.Promises.Application
 
         IEnumerable<Feature> GetMatchingFeaturesForRuleset(WorkItemRuleSet ruleSet, IEnumerable<Feature> features);
 
-        void RecomputeRuleBasedDeliveries(Portfolio portfolio, WorkTrackingSystemConnection connection, RecordableDeliveries deliveries);
+        void RecomputeRuleBasedDeliveries(Portfolio upperUnit, WorkTrackingSystemConnection connection, RecordableDeliveries deliveries);
     }
 }

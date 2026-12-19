@@ -1479,7 +1479,7 @@ namespace Lighthouse.Backend.Tests.API
                     Is.EqualTo($"Portfolio with ID {ThePortfolioItLivesIn} offers no delivery source called '{TheKeyOneLetterOut}'"),
                     "naming the key back is what tells a caller they asked for something that does not exist here, rather than that the Portfolio itself is missing.");
                 deliverySourceResolverMock.Verify(
-                    x => x.ResolveForPortfolio(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()),
+                    x => x.ResolveForUpperUnit(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()),
                     Times.Never,
                     "the Jira connector throws on a key it does not offer, so asking it would turn a typo into a 500.");
                 Assert.That(persistedDelivery, Is.Null);
@@ -1521,7 +1521,7 @@ namespace Lighthouse.Backend.Tests.API
 
             await saveIt(CreateSubject(), ADeliveryFollowingTheRelease());
 
-            deliverySourceResolverMock.Verify(x => x.ResolveForPortfolio(
+            deliverySourceResolverMock.Verify(x => x.ResolveForUpperUnit(
                 It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), JiraReleaseSourceKey, It.IsAny<IReadOnlyList<string>>(), DeliverySourceSweepPurpose.Save), Times.Once());
         }
 
@@ -1595,7 +1595,7 @@ namespace Lighthouse.Backend.Tests.API
                 resolution, trackedFeatures, trackedFeatures.Length);
 
             deliverySourceResolverMock
-                .Setup(x => x.ResolveForPortfolio(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), JiraReleaseSourceKey, It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()))
+                .Setup(x => x.ResolveForUpperUnit(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), JiraReleaseSourceKey, It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()))
                 .ReturnsAsync(releasesTheResolverAnswersFor);
         }
 

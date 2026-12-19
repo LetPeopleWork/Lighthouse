@@ -62,7 +62,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             GivenTheRemoteAnswers(new DeliverySourceResolution.Resolved(
                 new DeliverySourceSnapshot("Release 1.0", TheReleaseDate, BothItemsAreTagged)));
 
-            var previews = await subject.ResolveForPortfolio(portfolio, portfolio.StoredOn, SourceKey, TheBoundReference, DeliverySourceSweepPurpose.Refresh);
+            var previews = await subject.ResolveForUpperUnit(portfolio, portfolio.StoredOn, SourceKey, TheBoundReference, DeliverySourceSweepPurpose.Refresh);
 
             var preview = previews[TheRelease];
             using (Assert.EnterMultipleScope())
@@ -81,7 +81,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             GivenTheRemoteAnswers(new DeliverySourceResolution.Resolved(
                 new DeliverySourceSnapshot("Release 1.0", TheReleaseDate, OnlyTheUntrackedItemIsTagged)));
 
-            var previews = await subject.ResolveForPortfolio(portfolio, portfolio.StoredOn, SourceKey, TheBoundReference, DeliverySourceSweepPurpose.Refresh);
+            var previews = await subject.ResolveForUpperUnit(portfolio, portfolio.StoredOn, SourceKey, TheBoundReference, DeliverySourceSweepPurpose.Refresh);
 
             using (Assert.EnterMultipleScope())
             {
@@ -99,7 +99,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             GivenTheRemoteAnswers(new DeliverySourceResolution.Resolved(
                 new DeliverySourceSnapshot("Release 1.0", TheReleaseDate, BothItemsAreTagged)));
 
-            await subject.ResolveForPortfolio(portfolio, portfolio.StoredOn, SourceKey, TheBoundReference, purpose);
+            await subject.ResolveForUpperUnit(portfolio, portfolio.StoredOn, SourceKey, TheBoundReference, purpose);
 
             using (Assert.EnterMultipleScope())
             {
@@ -116,7 +116,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var portfolio = GivenAPortfolioTracking(TrackedItem);
             GivenTheRemoteAnswers(new DeliverySourceResolution.NotFound());
 
-            var previews = await subject.ResolveForPortfolio(portfolio, portfolio.StoredOn, SourceKey, TheBoundReference, DeliverySourceSweepPurpose.Refresh);
+            var previews = await subject.ResolveForUpperUnit(portfolio, portfolio.StoredOn, SourceKey, TheBoundReference, DeliverySourceSweepPurpose.Refresh);
 
             using (Assert.EnterMultipleScope())
             {
@@ -133,7 +133,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
                 .Setup(f => f.GetWorkTrackingConnector(portfolio.ItsConnection().WorkTrackingSystem))
                 .Returns(Mock.Of<IWorkTrackingConnector>());
 
-            var previews = await subject.ResolveForPortfolio(portfolio, portfolio.StoredOn, SourceKey, TheBoundReference, DeliverySourceSweepPurpose.Refresh);
+            var previews = await subject.ResolveForUpperUnit(portfolio, portfolio.StoredOn, SourceKey, TheBoundReference, DeliverySourceSweepPurpose.Refresh);
 
             Assert.That(previews[TheRelease].Resolution, Is.TypeOf<DeliverySourceResolution.Unavailable>(),
                 "a connector that cannot answer is not the same as a remote that answered 'deleted', and only one of the two may retire a binding.");
@@ -148,7 +148,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
                 .Setup(p => p.ResolveMany(It.IsAny<WorkTrackingSystemConnection>(), SourceKey, It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()))
                 .ReturnsAsync(new Dictionary<string, DeliverySourceResolution>());
 
-            var previews = await subject.ResolveForPortfolio(portfolio, portfolio.StoredOn, SourceKey, TheBoundReference, DeliverySourceSweepPurpose.Refresh);
+            var previews = await subject.ResolveForUpperUnit(portfolio, portfolio.StoredOn, SourceKey, TheBoundReference, DeliverySourceSweepPurpose.Refresh);
 
             Assert.That(previews[TheRelease].Resolution, Is.TypeOf<DeliverySourceResolution.Unavailable>(),
                 "an answer that simply omits a reference says nothing about whether it exists, so it must not read as deleted.");
@@ -158,8 +158,8 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         public void Resolving_for_no_Portfolio_is_refused_naming_the_missing_Portfolio()
         {
             Assert.That(
-                async () => await subject.ResolveForPortfolio(null!, null!, SourceKey, TheBoundReference, DeliverySourceSweepPurpose.Refresh),
-                Throws.ArgumentNullException.With.Property(nameof(ArgumentNullException.ParamName)).EqualTo("portfolio"));
+                async () => await subject.ResolveForUpperUnit(null!, null!, SourceKey, TheBoundReference, DeliverySourceSweepPurpose.Refresh),
+                Throws.ArgumentNullException.With.Property(nameof(ArgumentNullException.ParamName)).EqualTo("upperUnit"));
         }
 
         [Test]
@@ -168,7 +168,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var portfolio = GivenAPortfolioTracking(TrackedItem);
 
             Assert.That(
-                async () => await subject.ResolveForPortfolio(portfolio, null!, SourceKey, TheBoundReference, DeliverySourceSweepPurpose.Refresh),
+                async () => await subject.ResolveForUpperUnit(portfolio, null!, SourceKey, TheBoundReference, DeliverySourceSweepPurpose.Refresh),
                 Throws.ArgumentNullException.With.Property(nameof(ArgumentNullException.ParamName)).EqualTo("connection"));
         }
 
@@ -181,7 +181,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(
-                    async () => await subject.ResolveForPortfolio(portfolio, portfolio.StoredOn, SourceKey, null!, DeliverySourceSweepPurpose.Refresh),
+                    async () => await subject.ResolveForUpperUnit(portfolio, portfolio.StoredOn, SourceKey, null!, DeliverySourceSweepPurpose.Refresh),
                     Throws.ArgumentNullException.With.Property(nameof(ArgumentNullException.ParamName)).EqualTo("sourceReferences"));
                 providerMock.Verify(
                     p => p.ResolveMany(It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()),

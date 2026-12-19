@@ -57,9 +57,9 @@ namespace Lighthouse.Backend.Modules.Promises.Application
         /// Takes the narrowed collection rather than any list of Deliveries, so a Delivery that has
         /// been retired cannot reach the re-match loop by being passed to it.
         /// </summary>
-        public void RecomputeRuleBasedDeliveries(Portfolio portfolio, WorkTrackingSystemConnection connection, RecordableDeliveries deliveries)
+        public void RecomputeRuleBasedDeliveries(Portfolio upperUnit, WorkTrackingSystemConnection connection, RecordableDeliveries deliveries)
         {
-            var features = featureRepository.EveryFeatureOfPortfolio(portfolio.Id);
+            var features = featureRepository.EveryFeatureOfPortfolio(upperUnit.Id);
 
             foreach (var delivery in deliveries.Where(d => d.SelectionMode == DeliverySelectionMode.RuleBased))
             {
@@ -75,7 +75,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
                 }
 
                 // A condition naming a deleted additional field reads every feature's value as
-                // empty, so a negated operator on it would match the whole portfolio.
+                // empty, so a negated operator on it would match the whole upper unit.
                 var ruleSet = AdditionalFieldRuleHealing.WithoutFieldsMissingFrom(stored, GetRuleSchema(connection));
                 if (ruleSet.Conditions.Count == 0)
                 {
