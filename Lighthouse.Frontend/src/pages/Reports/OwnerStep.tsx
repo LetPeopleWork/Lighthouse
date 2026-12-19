@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import type React from "react";
 import { Link as RouterLink } from "react-router";
+import { useLevelWords } from "../../hooks/useLevelWords";
 import {
 	type IReportCreationOwner,
 	MOST_PER_BULK_RUN,
@@ -72,13 +73,17 @@ const SettingsLink: React.FC<Readonly<{ owner: IReportCreationOwner }>> = ({
 /** Whether the owners to pick from are known: still on their way, could not be loaded, or here. */
 export type OwnersStatus = "loading" | "failed" | "ready";
 
+/** The owners on one level that may be picked, in the order they are listed and sent. */
+export interface OwnersOnLevel {
+	level: number;
+	owners: readonly IReportCreationOwner[];
+}
+
 interface OwnerStepProps {
 	ownersStatus: OwnersStatus;
 	onRetry: () => void;
-	/** The owners that may be picked, in the order they are listed and sent. */
-	teams: readonly IReportCreationOwner[];
-	/** Listed after the Teams, in the order they are sent. */
-	portfolios: readonly IReportCreationOwner[];
+	/** One per level that holds an owner to pick, the top level first. */
+	groups: readonly OwnersOnLevel[];
 	picked: ReadonlySet<string>;
 	limitOf: OwnerLimitOf;
 	onToggle: (owner: IReportCreationOwner) => void;
@@ -172,34 +177,26 @@ type OwnerListProps = Omit<
 >;
 
 const OwnerList: React.FC<Readonly<OwnerListProps>> = ({
-	teams,
-	portfolios,
+	groups,
 	...group
 }) => {
-	const { getTerm } = useTerminology();
-	const ownersName = useOwnersName();
-	const pickedCount = [...teams, ...portfolios].filter((owner) =>
-		group.picked.has(ownerKeyOf(owner)),
-	).length;
+	const wordsOf = useLevelWords();
+	const pickedCount = groups
+		.flatMap(({ owners }) => owners)
+		.filter((owner) => group.picked.has(ownerKeyOf(owner))).length;
 
 	return (
 		<>
-			{teams.length > 0 && (
+			{groups.map(({ level, owners }) => (
 				<OwnerGroup
-					heading={getTerm(TERMINOLOGY_KEYS.TEAMS)}
-					owners={teams}
+					key={level}
+					heading={wordsOf(level).unitPlural}
+					owners={owners}
 					{...group}
 				/>
-			)}
-			{portfolios.length > 0 && (
-				<OwnerGroup
-					heading={getTerm(TERMINOLOGY_KEYS.PORTFOLIOS)}
-					owners={portfolios}
-					{...group}
-				/>
-			)}
+			))}
 			<Typography variant="body2" color="text.secondary">
-				{`Only ${ownersName} you are Admin of are listed.`}
+				Only the units you are Admin of are listed.
 			</Typography>
 			{isOverTheCeiling(pickedCount) && (
 				<Typography
@@ -208,7 +205,7 @@ const OwnerList: React.FC<Readonly<OwnerListProps>> = ({
 					color="error"
 					align="right"
 				>
-					{`Pick at most ${MOST_PER_BULK_RUN} ${ownersName}.`}
+					{`Pick at most ${MOST_PER_BULK_RUN}.`}
 				</Typography>
 			)}
 		</>
@@ -223,7 +220,7 @@ const OwnerStep: React.FC<Readonly<OwnerStepProps>> = ({
 	...list
 }) => {
 	const { getTerm } = useTerminology();
-	const noOwners = list.teams.length + list.portfolios.length === 0;
+	const noOwners = list.groups.length === 0;
 	const ownersName = useOwnersName();
 
 	return (

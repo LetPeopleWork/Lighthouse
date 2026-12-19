@@ -8,13 +8,16 @@ import {
 	Typography,
 } from "@mui/material";
 import type React from "react";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import WizardStepperFrame from "../../components/Common/CreateWizards/WizardStepperFrame";
+import { useLevels } from "../../hooks/useLevels";
+import {
+	type ILevel,
+	LEAF_UNITS_PLACE,
+	PLACE_RIGHT_ABOVE_THE_LEAF_UNITS,
+} from "../../models/Levels/Level";
 import { TEAM_LEVEL } from "../../models/Mapping/UnitLevel";
-import type {
-	IReportTemplates,
-	ReportOwnerRole,
-} from "../../models/Reports/Report";
+import type { IReportTemplates } from "../../models/Reports/Report";
 import type {
 	IReportCreationOptions,
 	IReportCreationOwner,
@@ -37,6 +40,7 @@ import {
 } from "./bulkWizardSteps";
 import OwnerStep, {
 	type OwnerLimitOf,
+	type OwnersOnLevel,
 	type OwnersStatus,
 	ownerKeyOf,
 } from "./OwnerStep";
@@ -55,23 +59,44 @@ const byName = (left: IReportCreationOwner, right: IReportCreationOwner) =>
 
 type IsAdmin = (ownerId: number) => boolean;
 
-/** The owners of one role, leaf or upper, the reader may create on, as the owner step lists them. */
+/** A level's place counted from the leaf units; a level the structure does not name sits by its kind, leaf or upper. */
+const placeOf = (levels: readonly ILevel[], level: number): number =>
+	levels.find((each) => each.level === level)?.ordinal ??
+	(level === TEAM_LEVEL ? LEAF_UNITS_PLACE : PLACE_RIGHT_ABOVE_THE_LEAF_UNITS);
+
+/** The owners the reader may create on, one group per level that holds any, the top level first, as the owner step lists them. */
 const useOwnersToCreateOn = (
 	options: IReportCreationOptions,
-	role: ReportOwnerRole,
-	isAdmin: IsAdmin,
-): IReportCreationOwner[] =>
-	useMemo(
-		() =>
-			options.owners
-				.filter(
-					(owner) =>
-						roleOfOwner(ownerOfReport(owner)) === role &&
-						isAdmin(owner.ownerId),
-				)
-				.sort(byName),
-		[options.owners, role, isAdmin],
-	);
+	levels: readonly ILevel[],
+	isAdminOf: (owner: IReportCreationOwner) => boolean,
+): OwnersOnLevel[] =>
+	useMemo(() => {
+		const perLevel = new Map<number, IReportCreationOwner[]>();
+		for (const owner of options.owners.filter(isAdminOf).sort(byName)) {
+			const onLevel = perLevel.get(owner.ownerLevel) ?? [];
+			onLevel.push(owner);
+			perLevel.set(owner.ownerLevel, onLevel);
+		}
+		return [...perLevel]
+			.map(([level, owners]) => ({ level, owners }))
+			.sort(
+				(upper, lower) =>
+					placeOf(levels, lower.level) - placeOf(levels, upper.level),
+			);
+	}, [options.owners, levels, isAdminOf]);
+
+const NO_LEVELS: readonly ILevel[] = [];
+
+/** The owners can only be listed once both the reader's roles and the levels that name the groups are known. */
+const ownersStatusWith = (
+	rolesStatus: OwnersStatus,
+	levels: ReturnType<typeof useLevels>,
+): OwnersStatus => {
+	if (rolesStatus === "failed" || levels.isFailed) return "failed";
+	if (rolesStatus === "loading" || levels.answer === undefined)
+		return "loading";
+	return "ready";
+};
 
 interface StepContentProps {
 	activeStep: number;
@@ -80,8 +105,7 @@ interface StepContentProps {
 	onChange: (draft: Draft) => void;
 	ownersStatus: OwnersStatus;
 	onRetryOwners: () => void;
-	teams: readonly IReportCreationOwner[];
-	portfolios: readonly IReportCreationOwner[];
+	groups: readonly OwnersOnLevel[];
 	picked: ReadonlySet<string>;
 	limitOf: OwnerLimitOf;
 	onToggle: (owner: IReportCreationOwner) => void;
@@ -98,8 +122,7 @@ const StepContent: React.FC<Readonly<StepContentProps>> = ({
 	onChange,
 	ownersStatus,
 	onRetryOwners,
-	teams,
-	portfolios,
+	groups,
 	picked,
 	limitOf,
 	onToggle,
@@ -110,8 +133,7 @@ const StepContent: React.FC<Readonly<StepContentProps>> = ({
 			<OwnerStep
 				ownersStatus={ownersStatus}
 				onRetry={onRetryOwners}
-				teams={teams}
-				portfolios={portfolios}
+				groups={groups}
 				picked={picked}
 				limitOf={limitOf}
 				onToggle={onToggle}
@@ -151,7 +173,7 @@ interface ReadyWizardProps {
 	onClose: () => void;
 }
 
-/** One report, configured once, created for every Team and Portfolio picked; the single wizard's steps, then the owners. */
+/** One report, configured once, created for every unit picked; the single wizard's steps, then the owners. */
 const ReadyWizard: React.FC<Readonly<ReadyWizardProps>> = ({
 	options,
 	isLeafUnitAdmin,
@@ -161,8 +183,24 @@ const ReadyWizard: React.FC<Readonly<ReadyWizardProps>> = ({
 	onClose,
 }) => {
 	const templates = useMemo(() => templatesForOwnersOf(options), [options]);
-	const teams = useOwnersToCreateOn(options, "leaf", isLeafUnitAdmin);
-	const portfolios = useOwnersToCreateOn(options, "upper", isUpperUnitAdmin);
+	const levels = useLevels();
+	const isAdminOf = useCallback(
+		(owner: IReportCreationOwner) =>
+			roleOfOwner(ownerOfReport(owner)) === "leaf"
+				? isLeafUnitAdmin(owner.ownerId)
+				: isUpperUnitAdmin(owner.ownerId),
+		[isLeafUnitAdmin, isUpperUnitAdmin],
+	);
+	const groups = useOwnersToCreateOn(
+		options,
+		levels.answer ?? NO_LEVELS,
+		isAdminOf,
+	);
+	const listStatus = ownersStatusWith(ownersStatus, levels);
+	const retryList = () => {
+		onRetryOwners();
+		levels.askAgain();
+	};
 	const creation = useBulkReportCreation();
 	const [activeStep, setActiveStep] = useState(TYPE_STEP);
 	const [draft, setDraft] = useState(type.forOwners.newDraft);
@@ -176,7 +214,7 @@ const ReadyWizard: React.FC<Readonly<ReadyWizardProps>> = ({
 	};
 
 	const limitOf = limitOfFor(draft, templates);
-	const allOwners = [...teams, ...portfolios];
+	const allOwners = groups.flatMap(({ owners }) => owners);
 
 	// A pick the new window cannot hold is dropped for good, not merely hidden until the window shortens again.
 	const changeDraft = (next: Draft) => {
@@ -246,7 +284,7 @@ const ReadyWizard: React.FC<Readonly<ReadyWizardProps>> = ({
 					primaryAction={createActionOf(
 						activeStep,
 						pickedOwners.length,
-						ownersStatus,
+						listStatus,
 						create,
 					)}
 				>
@@ -255,10 +293,9 @@ const ReadyWizard: React.FC<Readonly<ReadyWizardProps>> = ({
 						templates={templates}
 						draft={draft}
 						onChange={changeDraft}
-						ownersStatus={ownersStatus}
-						onRetryOwners={onRetryOwners}
-						teams={teams}
-						portfolios={portfolios}
+						ownersStatus={listStatus}
+						onRetryOwners={retryList}
+						groups={groups}
 						picked={pickedKeys}
 						limitOf={limitOf}
 						onToggle={toggle}
@@ -316,7 +353,7 @@ const CouldNotLoad: React.FC<Readonly<CouldNotLoadProps>> = ({
 interface BulkReportWizardProps {
 	/** Undefined when it could not be loaded, or while Retry asks again. */
 	options: IReportCreationOptions | undefined;
-	/** The page's own read of the viewer's roles, so the wizard lists only Teams and Portfolios the viewer is Admin of from its first frame. */
+	/** The page's own read of the viewer's roles, so the wizard lists only the units the viewer is Admin of from its first frame. */
 	isLeafUnitAdmin: IsAdmin;
 	isUpperUnitAdmin: IsAdmin;
 	/** Whether the viewer's roles are on their way, could not be loaded, or are known, so the owner step never lists on a guess. */

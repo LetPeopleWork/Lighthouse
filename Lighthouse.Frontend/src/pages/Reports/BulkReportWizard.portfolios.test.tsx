@@ -67,16 +67,16 @@ describe("Teams and Portfolios in one run", () => {
 			expect(createReportsInBulk).toHaveBeenCalledWith(
 				expect.objectContaining({
 					owners: [
+						{ ownerLevel: 2, ownerId: OCEAN_EXPLORER.id },
 						{ ownerLevel: 1, ownerId: GRAVITY.id },
 						{ ownerLevel: 1, ownerId: ZENITH.id },
-						{ ownerLevel: 2, ownerId: OCEAN_EXPLORER.id },
 					],
 				}),
 			),
 		);
 	});
 
-	it(`Portfolios are listed after Teams, alphabetically, with their own Select all`, async () => {
+	it(`Portfolios are listed above Teams, alphabetically, with their own Select all`, async () => {
 		const { user } = renderTheReportsPage({ reportService: creatingWith() });
 
 		await toTheOwnerStep(user);
@@ -84,7 +84,7 @@ describe("Teams and Portfolios in one run", () => {
 		const groups = screen
 			.getAllByRole("group")
 			.map((group) => group.getAttribute("aria-label"));
-		expect(groups).toEqual([TEAMS_GROUP, PORTFOLIOS_GROUP]);
+		expect(groups).toEqual([PORTFOLIOS_GROUP, TEAMS_GROUP]);
 		const portfolios = screen.getByRole("group", { name: PORTFOLIOS_GROUP });
 		await user.click(
 			within(portfolios).getByRole("button", {
