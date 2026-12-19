@@ -251,7 +251,7 @@ describe("DeliveryCreateModal and the one thing it asks for next", () => {
 			>
 				<DeliveryCreateModal
 					open={true}
-					portfolio={mockPortfolio}
+					upperUnit={mockPortfolio}
 					onClose={vi.fn()}
 					onSave={onSave}
 				/>

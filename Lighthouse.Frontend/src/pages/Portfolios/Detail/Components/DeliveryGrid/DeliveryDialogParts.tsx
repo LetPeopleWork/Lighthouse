@@ -55,8 +55,8 @@ export const MatchedFeaturesAlert: React.FC<{ count: number }> = ({
 export const MatchedFeaturesGrid: React.FC<{
 	features: IFeature[];
 	featuresTerm: string;
-	portfolioId: number;
-}> = ({ features, featuresTerm, portfolioId }) => (
+	upperUnitId: number;
+}> = ({ features, featuresTerm, upperUnitId }) => (
 	<Box sx={{ mt: 2 }}>
 		<Typography variant="subtitle2" sx={{ mb: 1 }}>
 			Matched {featuresTerm}:
@@ -65,7 +65,7 @@ export const MatchedFeaturesGrid: React.FC<{
 			<FeatureGrid
 				features={features}
 				selectedFeatureIds={features.map((f) => f.id)}
-				storageKey={`delivery-matched-features-${portfolioId}`}
+				storageKey={`delivery-matched-features-${upperUnitId}`}
 				mode="readonly"
 			/>
 		</Box>

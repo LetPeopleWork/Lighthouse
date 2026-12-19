@@ -11,7 +11,7 @@ import { dialogAnswerOf } from "./dialogQueryStatus";
 import type { PremiumVerdict } from "./premiumVerdict";
 
 interface DeliverySourceOptionsRequest {
-	portfolioId: number;
+	upperUnitId: number;
 	isOpen: boolean;
 	/** Counts the openings of the dialog, so each one asks afresh and a late answer meets nobody. */
 	opening: number;
@@ -31,7 +31,7 @@ const STILL_LOADING: DeliverySourceOptionsState = {
 
 /** The entries every offered source holds, asked for once per opening of the dialog. */
 export function useDeliverySourceOptions({
-	portfolioId,
+	upperUnitId,
 	isOpen,
 	opening,
 	offeredSources,
@@ -48,9 +48,15 @@ export function useDeliverySourceOptions({
 	const results = useQueries({
 		queries: sourceKeys.map((sourceKey) => ({
 			...askedAfreshQueryOptions,
-			queryKey: ["deliverySourceOptions", portfolioId, sourceKey, opening],
+			queryKey: [
+				"deliverySourceOptions",
+				"upper-unit",
+				upperUnitId,
+				sourceKey,
+				opening,
+			],
 			queryFn: () =>
-				deliveryService.getDeliverySourceOptions(portfolioId, sourceKey),
+				deliveryService.getDeliverySourceOptions(upperUnitId, sourceKey),
 			enabled,
 		})),
 	});

@@ -36,7 +36,7 @@ export interface DeliverySourceCurrentSelection {
 }
 
 export interface DeliverySourceTabProps {
-	portfolioId: number;
+	upperUnitId: number;
 	sourceKey: string;
 	sourceName: string;
 	featuresTerm: string;
@@ -220,8 +220,8 @@ const SourcePreview: React.FC<{
 	sourceName: string;
 	featuresTerm: string;
 	portfolioTerm: string;
-	portfolioId: number;
-}> = ({ preview, sourceName, featuresTerm, portfolioTerm, portfolioId }) => (
+	upperUnitId: number;
+}> = ({ preview, sourceName, featuresTerm, portfolioTerm, upperUnitId }) => (
 	<Box sx={{ mt: 3 }} data-testid="delivery-source-preview">
 		<Typography variant="subtitle2" sx={{ mb: 1 }}>
 			{preview.name} would set the date to {trackerDay(preview.date)}
@@ -240,7 +240,7 @@ const SourcePreview: React.FC<{
 				<FeatureGrid
 					features={preview.features}
 					selectedFeatureIds={preview.features.map((feature) => feature.id)}
-					storageKey={`delivery-source-preview-${portfolioId}`}
+					storageKey={`delivery-source-preview-${upperUnitId}`}
 					mode="readonly"
 				/>
 			</Box>
@@ -320,7 +320,7 @@ export const DeliverySourceTabLoading: React.FC<{ sourceName: string }> = ({
  * means for it: the date it would land on and the work that would come along with it.
  */
 export const DeliverySourceTab: React.FC<DeliverySourceTabProps> = ({
-	portfolioId,
+	upperUnitId,
 	sourceKey,
 	sourceName,
 	featuresTerm,
@@ -355,7 +355,7 @@ export const DeliverySourceTab: React.FC<DeliverySourceTabProps> = ({
 		onOptionPicked(option);
 
 		deliveryService
-			.previewDeliverySource(portfolioId, sourceKey, option.id)
+			.previewDeliverySource(upperUnitId, sourceKey, option.id)
 			.then((fetched) => {
 				if (awaitedOptionId.current === option.id) {
 					setPreview(fetched);
@@ -424,7 +424,7 @@ export const DeliverySourceTab: React.FC<DeliverySourceTabProps> = ({
 					sourceName={sourceName}
 					featuresTerm={featuresTerm}
 					portfolioTerm={portfolioTerm}
-					portfolioId={portfolioId}
+					upperUnitId={upperUnitId}
 				/>
 			)}
 		</SourceTabBody>

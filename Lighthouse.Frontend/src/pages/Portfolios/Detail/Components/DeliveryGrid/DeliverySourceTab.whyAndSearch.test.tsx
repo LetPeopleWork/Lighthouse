@@ -66,7 +66,7 @@ const givenDanaOpensTheSourceTab = async (
 	const deliveryService = aBoardListing(options);
 	await renderWithTerms(
 		<DeliverySourceTabAsHosted
-			portfolioId={1}
+			upperUnitId={1}
 			sourceKey={source.key}
 			sourceName={source.displayName}
 			featuresTerm="Bets"
@@ -95,7 +95,7 @@ describe("Story 6355: the Release picker says why and invites searching", () => 
 		await renderWithTerms(
 			<DeliveryCreateModal
 				open={true}
-				portfolio={mockPortfolio}
+				upperUnit={mockPortfolio}
 				onClose={vi.fn()}
 				onSave={vi.fn()}
 			/>,

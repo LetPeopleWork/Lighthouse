@@ -9,7 +9,7 @@ import { type DialogAnswer, dialogAnswerOf } from "./dialogQueryStatus";
 import type { PremiumVerdict } from "./premiumVerdict";
 
 interface DialogFeatureListRequest {
-	portfolio: Portfolio;
+	upperUnit: Portfolio;
 	isOpen: boolean;
 	/** Counts the openings of the dialog, so an answer meant for an earlier one is never shown. */
 	opening: number;
@@ -20,17 +20,17 @@ interface DialogFeatureListRequest {
  * is ready at once with an empty list.
  */
 export function useDialogFeatureList({
-	portfolio,
+	upperUnit,
 	isOpen,
 	opening,
 }: DialogFeatureListRequest): DialogAnswer<IFeature[]> {
 	const { featureService } = useContext(ApiServiceContext);
-	const featureIds = portfolio.features.map((feature) => feature.id);
+	const featureIds = upperUnit.features.map((feature) => feature.id);
 	const hasFeatures = featureIds.length > 0;
 
 	const query = useQuery({
 		...askedAfreshQueryOptions,
-		queryKey: ["deliveryDialogFeatures", portfolio.id, opening],
+		queryKey: ["deliveryDialogFeatures", "upper-unit", upperUnit.id, opening],
 		queryFn: () => featureService.getFeaturesByIds(featureIds),
 		enabled: isOpen && hasFeatures,
 	});
@@ -44,7 +44,7 @@ const NO_FEATURES_TO_ASK_FOR: DialogAnswer<IFeature[]> = {
 };
 
 interface DialogRuleSchemaRequest {
-	portfolioId: number;
+	upperUnitId: number;
 	isOpen: boolean;
 	opening: number;
 	verdict: PremiumVerdict;
@@ -73,7 +73,7 @@ function useOpeningLatch(opening: number, holds: boolean): boolean {
 
 /** The fields a rule may test, asked for at most once per opening and only on a premium licence. */
 export function useDialogRuleSchema({
-	portfolioId,
+	upperUnitId,
 	isOpen,
 	opening,
 	verdict,
@@ -85,8 +85,8 @@ export function useDialogRuleSchema({
 
 	const query = useQuery({
 		...askedAfreshQueryOptions,
-		queryKey: ["deliveryRuleSchema", portfolioId, opening],
-		queryFn: () => deliveryService.getRuleSchema(portfolioId),
+		queryKey: ["deliveryRuleSchema", "upper-unit", upperUnitId, opening],
+		queryFn: () => deliveryService.getRuleSchema(upperUnitId),
 		enabled: mayAsk && latched,
 	});
 

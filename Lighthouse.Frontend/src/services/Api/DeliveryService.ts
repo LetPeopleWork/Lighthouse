@@ -82,9 +82,9 @@ export interface IDeliveryService {
 	delete(deliveryId: number): Promise<void>;
 	archive(deliveryId: number, concurrencyToken?: string): Promise<void>;
 	unarchive(deliveryId: number, concurrencyToken?: string): Promise<void>;
-	getRuleSchema(portfolioId: number): Promise<IWorkItemRuleSchema>;
+	getRuleSchema(upperUnitId: number): Promise<IWorkItemRuleSchema>;
 	validateRules(
-		portfolioId: number,
+		upperUnitId: number,
 		rules: IWorkItemRuleCondition[],
 		mode?: "and" | "or",
 	): Promise<Feature[]>;
@@ -106,13 +106,13 @@ export interface IDeliveryService {
 	 * Collapsing the refusal into the empty list is the tempting one, and it silently tells a user
 	 * their configuration is fine when it is not.
 	 */
-	getDeliverySources(portfolioId: number): Promise<IDeliverySource[]>;
+	getDeliverySources(upperUnitId: number): Promise<IDeliverySource[]>;
 	getDeliverySourceOptions(
-		portfolioId: number,
+		upperUnitId: number,
 		sourceKey: string,
 	): Promise<IDeliverySourceOption[]>;
 	previewDeliverySource(
-		portfolioId: number,
+		upperUnitId: number,
 		sourceKey: string,
 		sourceReference: string,
 	): Promise<IDeliverySourcePreview>;
@@ -219,25 +219,25 @@ export class DeliveryService
 		});
 	}
 
-	getRuleSchema(portfolioId: number): Promise<IWorkItemRuleSchema> {
+	getRuleSchema(upperUnitId: number): Promise<IWorkItemRuleSchema> {
 		return this.withErrorHandling(async () => {
 			const response = await this.apiService.get<IWorkItemRuleSchema>(
-				`/portfolios/${portfolioId}/delivery-rules/schema`,
+				`/portfolios/${upperUnitId}/delivery-rules/schema`,
 			);
 			return response.data;
 		});
 	}
 
 	validateRules(
-		portfolioId: number,
+		upperUnitId: number,
 		rules: IWorkItemRuleCondition[],
 		mode?: "and" | "or",
 	): Promise<Feature[]> {
 		return this.withErrorHandling(async () => {
 			const response = await this.apiService.post<Feature[]>(
-				`/portfolios/${portfolioId}/delivery-rules/validate`,
+				`/portfolios/${upperUnitId}/delivery-rules/validate`,
 				{
-					portfolioId,
+					portfolioId: upperUnitId,
 					rules,
 					mode,
 				},
@@ -294,22 +294,22 @@ export class DeliveryService
 		});
 	}
 
-	getDeliverySources(portfolioId: number): Promise<IDeliverySource[]> {
+	getDeliverySources(upperUnitId: number): Promise<IDeliverySource[]> {
 		return this.withErrorHandling(async () => {
 			const response = await this.apiService.get<unknown>(
-				`/portfolios/${portfolioId}/delivery-sources`,
+				`/portfolios/${upperUnitId}/delivery-sources`,
 			);
 			return BaseApiService.parse(z.array(DeliverySourceSchema), response.data);
 		});
 	}
 
 	getDeliverySourceOptions(
-		portfolioId: number,
+		upperUnitId: number,
 		sourceKey: string,
 	): Promise<IDeliverySourceOption[]> {
 		return this.withErrorHandling(async () => {
 			const response = await this.apiService.get<unknown>(
-				`/portfolios/${portfolioId}/delivery-sources/${sourceKey}/options`,
+				`/portfolios/${upperUnitId}/delivery-sources/${sourceKey}/options`,
 			);
 			return BaseApiService.parse(
 				z.array(DeliverySourceOptionSchema),
@@ -319,13 +319,13 @@ export class DeliveryService
 	}
 
 	previewDeliverySource(
-		portfolioId: number,
+		upperUnitId: number,
 		sourceKey: string,
 		sourceReference: string,
 	): Promise<IDeliverySourcePreview> {
 		return this.withErrorHandling(async () => {
 			const response = await this.apiService.post<unknown>(
-				`/portfolios/${portfolioId}/delivery-sources/${sourceKey}/preview`,
+				`/portfolios/${upperUnitId}/delivery-sources/${sourceKey}/preview`,
 				{ sourceReference },
 			);
 			return BaseApiService.parse(DeliverySourcePreviewSchema, response.data);

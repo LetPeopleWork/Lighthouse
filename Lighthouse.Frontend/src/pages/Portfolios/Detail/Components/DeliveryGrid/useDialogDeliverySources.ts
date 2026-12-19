@@ -56,16 +56,16 @@ interface DialogDeliverySources {
 
 /** The ways to pick a Portfolio's connection offers, and the entries each one holds, per opening. */
 export const useDialogDeliverySources = (
-	portfolioId: number,
+	upperUnitId: number,
 	open: boolean,
 	verdict: PremiumVerdict,
 ): DialogDeliverySources => {
-	const sourcesQuery = useDeliverySources(portfolioId);
+	const sourcesQuery = useDeliverySources(upperUnitId);
 	const sources = useMemo(() => sourcesQuery.data ?? [], [sourcesQuery.data]);
 	const [openingNumber, setOpeningNumber] = useState(0);
 	useSourcesAskedAgainAfterAFailure(sourcesQuery, open, openingNumber);
 	const sourceOptionsOf = useDeliverySourceOptions({
-		portfolioId,
+		upperUnitId,
 		isOpen: open,
 		opening: openingNumber,
 		offeredSources: sourcesQuery.data,

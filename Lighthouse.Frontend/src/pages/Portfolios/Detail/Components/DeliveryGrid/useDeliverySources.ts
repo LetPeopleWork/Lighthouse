@@ -15,13 +15,13 @@ export interface DeliverySourcesQuery {
  * The one answer the Deliveries page and the Delivery dialog both read, so opening the dialog does not
  * ask the server again for what the page already holds.
  */
-export function useDeliverySources(portfolioId: number): DeliverySourcesQuery {
+export function useDeliverySources(upperUnitId: number): DeliverySourcesQuery {
 	const { deliveryService } = useContext(ApiServiceContext);
 
 	const { status, data, refetch } = useQuery({
 		...askedAfreshQueryOptions,
-		queryKey: ["deliverySources", portfolioId] as const,
-		queryFn: () => deliveryService.getDeliverySources(portfolioId),
+		queryKey: ["deliverySources", "upper-unit", upperUnitId] as const,
+		queryFn: () => deliveryService.getDeliverySources(upperUnitId),
 	});
 
 	return { status, data, refetch };

@@ -135,7 +135,7 @@ describe("DeliveryCreateModal - Edit Mode", () => {
 			<ApiServiceContext.Provider value={mockApiContext}>
 				<DeliveryCreateModal
 					open={true}
-					portfolio={mockPortfolio}
+					upperUnit={mockPortfolio}
 					editingDelivery={editingDelivery}
 					onClose={vi.fn()}
 					onSave={onSave}

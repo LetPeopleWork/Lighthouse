@@ -137,7 +137,7 @@ describe("DeliveryCreateModal", () => {
 			<ApiServiceContext.Provider value={mockApiContext}>
 				<DeliveryCreateModal
 					open={open}
-					portfolio={mockPortfolio}
+					upperUnit={mockPortfolio}
 					onClose={mockOnClose}
 					onSave={mockOnSave}
 				/>

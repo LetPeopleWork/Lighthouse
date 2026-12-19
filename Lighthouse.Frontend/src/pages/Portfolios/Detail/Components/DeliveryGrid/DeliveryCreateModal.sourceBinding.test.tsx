@@ -143,7 +143,7 @@ describe("DeliveryCreateModal editing a Launch that follows a Release", () => {
 			<ApiServiceContext.Provider value={context}>
 				<DeliveryCreateModal
 					open={true}
-					portfolio={mockPortfolio}
+					upperUnit={mockPortfolio}
 					editingDelivery={editingDelivery}
 					onClose={vi.fn()}
 					onSave={vi.fn()}

@@ -67,7 +67,7 @@ import { useDialogDeliverySources } from "./useDialogDeliverySources";
 
 interface DeliveryCreateModalProps {
 	open: boolean;
-	portfolio: Portfolio;
+	upperUnit: Portfolio;
 	editingDelivery?: IDelivery | null;
 	onClose: () => void;
 	onSave: (deliveryData: {
@@ -98,7 +98,7 @@ interface DeliveryCreateModalProps {
 
 export const DeliveryCreateModal: React.FC<DeliveryCreateModalProps> = ({
 	open,
-	portfolio,
+	upperUnit,
 	editingDelivery,
 	onClose,
 	onSave,
@@ -121,9 +121,9 @@ export const DeliveryCreateModal: React.FC<DeliveryCreateModalProps> = ({
 		defaultDeliverySelectionTab.key,
 	);
 	const { sources, sourcesStatus, sourceOptionsOf, opening, startNewOpening } =
-		useDialogDeliverySources(portfolio.id, open, verdict);
+		useDialogDeliverySources(upperUnit.id, open, verdict);
 	const featureList = useDialogFeatureList({
-		portfolio,
+		upperUnit,
 		isOpen: open,
 		opening,
 	});
@@ -163,7 +163,7 @@ export const DeliveryCreateModal: React.FC<DeliveryCreateModalProps> = ({
 	// by the next sync.
 	const readsFromSource = activeTab.source !== undefined;
 	const ruleSchema = useDialogRuleSchema({
-		portfolioId: portfolio.id,
+		upperUnitId: upperUnit.id,
 		isOpen: open,
 		opening,
 		verdict,
@@ -230,7 +230,7 @@ export const DeliveryCreateModal: React.FC<DeliveryCreateModalProps> = ({
 
 		try {
 			const matched = await deliveryService.validateRules(
-				portfolio.id,
+				upperUnit.id,
 				rules,
 				mode,
 			);
@@ -456,7 +456,7 @@ export const DeliveryCreateModal: React.FC<DeliveryCreateModalProps> = ({
 						matchedFeatures={matchedFeatures}
 						featuresTerm={featuresTerm}
 						portfolioTerm={portfolioTerm}
-						portfolioId={portfolio.id}
+						upperUnitId={upperUnit.id}
 						currentSelection={boundSourceSelection(editingDelivery, activeTab)}
 						onSelectedFeaturesChange={setSelectedFeatureIds}
 						onRulesChange={handleRulesChange}

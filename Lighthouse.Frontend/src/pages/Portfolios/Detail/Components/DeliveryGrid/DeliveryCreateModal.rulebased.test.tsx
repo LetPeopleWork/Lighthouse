@@ -170,7 +170,7 @@ describe("DeliveryCreateModal - Rule-Based Mode", () => {
 			<ApiServiceContext.Provider value={mockApiContext}>
 				<DeliveryCreateModal
 					open={true}
-					portfolio={mockPortfolio}
+					upperUnit={mockPortfolio}
 					editingDelivery={editingDelivery}
 					onClose={mockOnClose}
 					onSave={mockOnSave}

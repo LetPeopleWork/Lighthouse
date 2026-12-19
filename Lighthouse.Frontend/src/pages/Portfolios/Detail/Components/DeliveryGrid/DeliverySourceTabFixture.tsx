@@ -162,9 +162,9 @@ export interface TabOverrides {
 export const DeliverySourceTabAsHosted = (
 	props: Readonly<Omit<DeliverySourceTabProps, "optionList">>,
 ) => {
-	const { portfolioId, sourceKey, sourceName } = props;
+	const { upperUnitId, sourceKey, sourceName } = props;
 	const optionListOf = useDeliverySourceOptions({
-		portfolioId,
+		upperUnitId,
 		isOpen: true,
 		opening: 0,
 		offeredSources: [{ key: sourceKey, displayName: sourceName }],
@@ -186,7 +186,7 @@ export const renderTab = (
 		<QueryClientProvider client={queryClient}>
 			<ApiServiceContext.Provider value={context}>
 				<DeliverySourceTabAsHosted
-					portfolioId={1}
+					upperUnitId={1}
 					sourceKey={JIRA_RELEASE_SOURCE.key}
 					sourceName={JIRA_RELEASE_SOURCE.displayName}
 					featuresTerm="Deliverables"
@@ -221,7 +221,7 @@ export const renderModal = (
 		<ApiServiceContext.Provider value={context}>
 			<DeliveryCreateModal
 				open={true}
-				portfolio={mockPortfolio}
+				upperUnit={mockPortfolio}
 				onClose={vi.fn()}
 				onSave={vi.fn()}
 			/>

@@ -259,7 +259,7 @@ export const openTheDialog = ({
 		<ApiServiceContext.Provider value={context}>
 			<DeliveryCreateModal
 				open={shown.open}
-				portfolio={shown.portfolio}
+				upperUnit={shown.portfolio}
 				editingDelivery={shown.editingDelivery}
 				onClose={vi.fn()}
 				onSave={vi.fn()}

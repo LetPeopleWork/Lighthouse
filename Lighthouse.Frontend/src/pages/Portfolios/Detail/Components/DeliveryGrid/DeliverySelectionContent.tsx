@@ -40,7 +40,7 @@ import type { DeliverySourceOptionsState } from "./useDeliverySourceOptions";
 interface CommonSelectionContentProps {
 	errors: { features?: string; rules?: string };
 	featuresTerm: string;
-	portfolioId: number;
+	upperUnitId: number;
 }
 
 interface ManualSelectionContentProps extends CommonSelectionContentProps {
@@ -75,7 +75,7 @@ const ManualSelectionContent: React.FC<ManualSelectionContentProps> = ({
 	listIsLoading,
 	selectedFeatureIds,
 	featuresTerm,
-	portfolioId,
+	upperUnitId,
 	onSelectedFeaturesChange,
 }) => (
 	<>
@@ -93,7 +93,7 @@ const ManualSelectionContent: React.FC<ManualSelectionContentProps> = ({
 				loading={listIsLoading}
 				selectedFeatureIds={selectedFeatureIds}
 				onChange={onSelectedFeaturesChange}
-				storageKey={`delivery-create-features-${portfolioId}`}
+				storageKey={`delivery-create-features-${upperUnitId}`}
 			/>
 		</Box>
 	</>
@@ -108,7 +108,7 @@ const RuleBasedContent: React.FC<RuleBasedContentProps> = ({
 	rulesValidated,
 	matchedFeatures,
 	featuresTerm,
-	portfolioId,
+	upperUnitId,
 	onRulesChange,
 	onModeChange,
 	onValidateRules,
@@ -150,7 +150,7 @@ const RuleBasedContent: React.FC<RuleBasedContentProps> = ({
 				<MatchedFeaturesGrid
 					features={matchedFeatures}
 					featuresTerm={featuresTerm}
-					portfolioId={portfolioId}
+					upperUnitId={upperUnitId}
 				/>
 			)}
 		</>
@@ -214,7 +214,7 @@ export const SelectionModeContent: React.FC<
 	if (tab.source) {
 		return (
 			<DeliverySourceTab
-				portfolioId={contentProps.portfolioId}
+				upperUnitId={contentProps.upperUnitId}
 				sourceKey={tab.source.key}
 				sourceName={tab.source.displayName}
 				featuresTerm={contentProps.featuresTerm}
