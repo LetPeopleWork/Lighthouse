@@ -83,11 +83,11 @@ or overrides (`SettingSource` = `ConnectionDefault` | `Own`, `Models/SettingSour
 | 25 | Owning Team | Portfolio (`Portfolio.cs:39-41`) | Unit page | No | Identity of one unit. |
 | 26 | Data retrieval value (query, board, filter) | Per unit (`Unit.cs:24`) | Unit page | No | What makes the unit itself. |
 | 27 | Data freshness (max age, minutes) | Per level, instance-wide (`AppSettingsController.cs:29-41`, `AppSettingStore.cs:10`) | System → Refresh and ordering | **Precedent** | Story #6627: one value per level, no connection key, a seam "which freshness applies to this unit" for a later override (#6349 update 2026-11-29). |
-| 28 | Additional field definitions | Connection (`WorkTrackingSystemConnection.cs:21`) | Connection page | No (stays) | About the tracker, not about how units work. |
+| 28 | Additional field definitions | Connection (`WorkTrackingSystemConnection.cs:21`) | Connection page | **Yes: general (all levels) plus per level on top** | Changed after M7 (2026-12-19), matching the #6349 update 2026-12-11 ("Additional fields per level: probably defined globally once, and then overridden or added per level"). Was "No (stays)" in the first DISCOVER pass. |
 | 29 | URL, credentials, options | Connection (`WorkTrackingSystemConnection.cs:19`) | Connection page | No (stays) | The connection itself; the security ask (O6) applies here. |
 
-**Size**: 29 rows. **Yes**: 7 (1, 2, 3, 4, 5, 6, 7) plus 9 as a later step; **exists/precedent**: 2 (8, 27);
-**maybe**: 13 (10–16, 19, 21–24); **no**: 7 (17, 18, 20, 25, 26, 28, 29).
+**Size**: 29 rows. **Yes**: 8 (1, 2, 3, 4, 5, 6, 7, 28) plus 9 as a later step; **exists/precedent**: 2 (8, 27);
+**maybe**: 13 (10–16, 19, 21–24); **no**: 6 (17, 18, 20, 25, 26, 29). Row 28 moved from "no" to "yes" after M7.
 
 **Key observation**: live inheritance with an explicit override is already built for six settings (rows 2–6, the
 parent list and the five fields): `SettingSource.ConnectionDefault | Own`, with the default stored on the connection
@@ -268,3 +268,412 @@ Cheapest evidence alongside DIVERGE (no build needed):
 - M4 (Q4): on upgrade, the **most common value per level and connection becomes the default**; units with another value become overrides. No unit's value changes.
 - M5 (Q5): the default is edited **where "Connection Mapping" is today** ("it's where it belongs in my view").
 - M6 (Q6): go on to **DIVERGE** although the gate reads MORE_EVIDENCE (one customer signal), as a maintainer-accepted risk; the two cheap checks (value counts per level and connection, 3-5 admins asked) run beside DIVERGE.
+- M7 (maintainer 2026-12-19): not every setting applies on every level. Some are not needed on level 3 and higher (yet): no default Size Estimate and no estimation there. Others apply on all levels (parent sources etc.). The additional fields may be handled there too: 'per level' additional fields on top of the 'general' additional fields.
+
+---
+
+## Wave: DIVERGE / [REF] Scope and bounds
+
+DIVERGE (2026-12-19), async, docs only. It compares **how** to build what M1-M7 decided, not **whether**. Bound by
+M1 (followed live, explicit override), M2 (first step: Closed Items Cutoff plus re-keying rows 2-6 by level, with
+migration), M3 (wizard #6750 is a separate early Story), M4 (most common value becomes the default; no unit's value
+changes), M5 (edited where "Connection Mapping" is today: Organization → Connection mapping, one sub-tab per
+connection), M7 (each setting applies only on some levels; general plus per-level additional fields), the security
+ask (#6349 update 2026-12-03, C5), ADR-271 Decisions 2-4 and steps U2/U3, ADR-270 bucket "Connection default, local
+override", C1-C13.
+
+Departures from the nWave default, stated: the host asked for 3-5 directions, so curation keeps **5**, not 6. There
+is no separate `diverge/` folder and no `request.md`; this file holds all DIVERGE sections, as the host asked, and the
+maintainer's own words are M1-M7 and the #6349 updates quoted above.
+
+---
+
+## Wave: DIVERGE / [REF] Job analysis
+
+**Why chain**
+
+| Level | Statement |
+|---|---|
+| Tactical | "I open every Team to change Closed Items Cutoff" (#6349, second-hand). |
+| Operational | Why open every Team? The value lives on each unit; nothing holds it once for the units that share it. |
+| Strategic | Why hold it once? So how the organisation works is decided in one place, every unit follows it, and a unit that differs is a visible, deliberate choice (O1-O3). |
+| Physical | One value per (connection, level, setting) → resolved per unit as "default unless the unit owns it" → visible who owns. |
+
+A further "why" gives "trust the numbers", a life goal for this product; stop at strategic.
+
+**Job statements**
+
+- Functional: *When the organisation changes how it works on one level of a connection, I want to change the value
+  once and see which units do not take it, so I can trust that every unit's numbers use the rule we agreed.*
+- Emotional: only #6349's complaint (the effort of opening every Team); not inferred further.
+- Social: none evidenced.
+- Second job, same persona as System Admin (O6): *When I edit a connection, I want the stored secret never to be sent
+  to a host I did not confirm, so a security review passes.*
+
+**Disruption check**: if the tracker held these rules, Lighthouse could read them and the setting would vanish. No
+tracker exposes Closed Items Cutoff or parent sources as data; not open now.
+
+**ODI outcome statements**
+
+| # | Statement | Maps to |
+|---|---|---|
+| J1 | Minimise the number of places edited to change one shared value on a level of a connection | O1 |
+| J2 | Minimise the likelihood that a unit keeps an old value after the level's value changed | O2 |
+| J3 | Minimise the time it takes to find which units of a level differ from its default | O3, C4 |
+| J4 | Minimise the likelihood that an admin is offered a setting on a level where it does nothing | M7 |
+| J5 | Minimise the likelihood that an upgrade changes a unit's value | M4, C12 |
+| J6 | Minimise the likelihood that a refetch of many units starts without the admin knowing it | C10 |
+| J7 | Minimise the likelihood that a stored secret is sent to a changed URL or host without the secret being entered again | O6, C5 |
+
+**Under-served (inference, no ratings)**: J1 and J3 (nothing today shows who differs), J4 (today estimation and Size
+Estimate are offered by kind, not by level), J7 (no check today).
+
+---
+
+## Wave: DIVERGE / [REF] Competitive research
+
+Done by the diverger with web search (no separate researcher dispatch; the scope was three behaviours).
+
+| Product | How it serves "change once, see who differs" | Where it fails the job | Assumption it makes |
+|---|---|---|---|
+| **Google Workspace Admin console**, organizational units (non-obvious: IT administration, same job) | A child unit inherits each setting from its parent; per setting it shows **Inherited** or **Overridden**, with **Override** and **Inherit**; for some custom settings Inherit is disabled when the value equals the parent's ([support.google.com/a/answer/4352075](https://support.google.com/a/answer/4352075), [change service settings](https://knowledge.workspace.google.com/admin/users/advanced/change-service-settings-for-different-users)) | The state shows per unit, on the unit; no view of "which units override this setting" in the sources read | The admin works one unit at a time and reads the label |
+| **Azure DevOps inherited process** | One process is shared by many projects; an edit goes into effect immediately on all of them; Microsoft advises copying the process to stage changes ([inheritance process model](https://learn.microsoft.com/en-us/azure/devops/organizations/settings/work/inheritance-process-model), [manage process](https://learn.microsoft.com/en-us/vsts/work/customize/process/manage-process)) | No per-project override of one value: to differ, a project needs its own process | Projects share everything or nothing |
+| **Jira company-managed shared configuration** | Schemes are shared; a change to a scheme affects every project using it ([manage shared schemes](https://community.atlassian.com/t5/Jira-articles/How-to-manage-and-edit-shared-Jira-scheme-settings/ba-p/1514919)) | Community answers report no single view of which project uses which shared configuration ([view shared configurations](https://community.atlassian.com/forums/Jira-questions/How-do-I-view-shared-configurations-in-jira/qaa-p/727272)); team-managed projects cannot share | Sharing is per scheme (a group), set at project creation |
+| **Lighthouse today** (rows 2-6) | `SettingSource` per setting on the unit: follows the connection default or owns its value | Keyed by kind, not level; no view of who follows; default edited on the connection page | One default per kind is enough |
+
+**Take-aways**: per-setting Inherit/Override (Google, Lighthouse) is the common shape; whole-profile sharing (Azure
+DevOps, Jira) is simpler but loses the per-unit override M1 asks for; no product in the sample shows "who differs"
+across units well, which is J3's gap.
+
+---
+
+## Wave: DIVERGE / [REF] Setting catalogue (M7, shared by every direction)
+
+Each setting declares **where it applies** as a rule on the level's place, never a level number (C6). The default
+store and Connection mapping offer a setting only on the levels where it applies; a unit page shows only the settings
+that apply to its level. Widening a setting later (estimation on level 3) changes its rule, not the store.
+
+| Setting | Applies on | Today | Note |
+|---|---|---|---|
+| Closed Items Cutoff | every level | per unit | New in step 1 |
+| Parent sources | every level that has a level above it | default per kind | Gives levels 3+ a default (DL18). Inference: the top level has nothing above to read; DESIGN confirms |
+| Estimation (field, unit, non-numeric, categories) | the leaf and the level right above it | default per kind | M7: not on level 3+ (yet) |
+| Size Estimate field | the level right above the leaf | Portfolio default | M7, DL33 |
+| Feature Owner field | the level right above the leaf | Portfolio default | DL33 |
+| Dependency field | the level right above the leaf | Portfolio default | DL33 |
+| Additional fields, general | every level | per connection (connection page) | Row 28; M7 |
+| Additional fields, per level | the one level they are added on | new | M7: on top of the general ones; a field picker on a level offers general plus that level's |
+
+---
+
+## Wave: DIVERGE / [REF] Connection page end state and the security step (every direction)
+
+Every direction moves the same things off **System → Connections** and so ends with the same connection page. The
+directions differ only in what Organization → Connection mapping looks like.
+
+| Leaves the connection page | When |
+|---|---|
+| The six connection defaults (rows 2-6) | First step (M2) |
+| General additional fields (row 28) | With the per-level additional fields Story (Q4) |
+| Write-back mappings (row 7) | With write-back per level (later step of this Epic) |
+
+```
+System › Connections › Jira prod                                   (end state)
+ Name       [ Jira prod              ]
+ Tracker    Jira (read only)
+ URL        [ https://acme.atlassian.net ]
+ User       [ svc-lighthouse ]
+ API token  [ •••••••• ]  Enter the token again to save or validate.
+ Health     ● Connected, last check 10:42                [Validate]
+ Mapping, shared settings and fields: Organization › Connection mapping ›
+                                                    [Save] (disabled until the token is entered)
+ Failure:   "Could not validate. Check URL and token." (no remote error text, #6349 2026-12-03)
+```
+
+**Security step, two sizes** (C5):
+- *Minimum*: the stored secret is used only while URL and host are unchanged; changing either asks for the secret
+  again. Does not depend on anything moving off the page.
+- *Full*: every save and every validate asks for the secret. Low friction only once the page holds nothing but URL,
+  credentials and health, i.e. after write-back and additional fields have moved too; before that, an admin editing a
+  write-back mapping would retype the token each time.
+
+---
+
+## Wave: DIVERGE / [REF] Options (raw, no evaluation)
+
+**HMW**: How might we let a config-admin decide a value once for a level of a connection, and see at a glance which
+units of that level hold their own?
+
+Stated probabilities are the diverger's estimates, not measurements.
+
+| # | Lens | Candidate | p (within lens) | Kept |
+|---|---|---|---|---|
+| 1 | S Substitute | Replace the kind-keyed connection columns with one row per (connection, level, setting), driven by the catalogue | 0.55 | yes |
+| 2 | S | Same, as one JSON document per (connection, level) on `ConnectionLevelMappings` | 0.45 | merged into 5 (its store) |
+| 3 | C Combine | Combine defaults with the type mapping: typed columns on `ConnectionLevelMappings`, a settings × levels table | 0.7 | yes |
+| 4 | C | Combine with the wizard (#6750) | 0.3 | dropped (M3) |
+| 5 | A Adapt | Adapt shared schemes: settings in groups; a unit follows or owns a whole group; JSON per (connection, level) | 0.15 | yes (tail) |
+| 6 | A | Google OU labels on the unit only, no cross-unit view | 0.85 | merged into 1 |
+| 7 | M Magnify | Magnify "who differs": per level a units × settings grid, the level default as the top row | 0.12 | yes (tail) |
+| 8 | P Put to other use | The same grid shows local-only settings read-only (ADR-271 D3) | 0.88 | merged into 7 |
+| 9 | E Eliminate | Eliminate the per-unit follow flag: a unit stores only a differing value; empty means follows | 0.2 | yes (tail) |
+| 10 | E | Eliminate the connection page edit form: connection becomes create-and-replace only | 0.8 | merged into the shared security step |
+| 11 | R Reverse | The unit pushes "make my value the level default" | 0.6 | dropped: same store as 1, a later affordance |
+| 12 | R | The level asks each unit on save whether to take the value | 0.4 | dropped: a copy, not live (M1) |
+| C8-a | Crazy 8s | Named profiles per connection; a unit picks a profile | 0.5 | dropped: no per-unit override (M1) |
+| C8-b | Crazy 8s | Bulk-apply to selected units | 0.3 | dropped: copy, not live (M1) |
+| C8-c | Crazy 8s | Rule-based defaults ("units whose board matches X") | 0.2 | dropped: new concept, no evidence |
+
+### Option 1: per-setting-rows-in-a-defaults-table
+
+**Core idea**: under each level on Connection mapping, its shared settings, one row each with the value and "10 follow · 2 own ›"; a unit page shows "Follows the level (365)" or "Own value".
+**Key mechanism**: a new table, one row per (connection, level, setting key) holding the value; the catalogue decides which keys a level may hold; the unit keeps today's `SettingSource` per setting.
+**Key assumption**: settings move in one by one, so one row per setting saves a schema migration per new setting.
+**Connection page**: end state above; the six defaults leave in the first step.
+**SCAMPER origin**: S. **Closest competitor**: Google Admin console. **name_origin**: coined. **stated_probability**: 0.35
+
+### Option 2: typed-columns-on-the-level-mapping, matrix
+
+**Core idea**: one table on the connection's sub-tab: settings as rows, levels as columns; "—" where a setting does not apply; a count of owners per cell.
+**Key mechanism**: one typed nullable column per setting on `ConnectionLevelMappings` (already keyed by connection and level, with a concurrency token).
+**Key assumption**: few settings and few levels, so a matrix stays readable; a migration per new setting is acceptable.
+**Connection page**: end state above.
+**SCAMPER origin**: C. **Closest competitor**: none direct. **name_origin**: coined. **stated_probability**: 0.25
+
+### Option 3: per-group-follow, JSON per level
+
+**Core idea**: settings come in groups ("What is fetched": cutoff, parent sources; "Estimation and size": estimation, Size Estimate, Feature Owner, Dependency); a unit follows a whole group or owns it.
+**Key mechanism**: one JSON document of group defaults per (connection, level); one `SettingSource` per group on the unit.
+**Key assumption**: units differ by whole groups, rarely by one value.
+**Connection page**: end state above.
+**SCAMPER origin**: A. **Closest competitor**: Jira shared schemes, Azure DevOps inherited process. **name_origin**: coined. **stated_probability**: 0.15
+
+### Option 4: units-by-settings-grid
+
+**Core idea**: per level a grid: one row per unit, one column per applicable setting; the top row is the level default (editable); a cell in grey follows, in bold owns, "Follow" on hover.
+**Key mechanism**: the surface reads every unit's resolved value on the level; store as Option 1.
+**Key assumption**: the admin's question is "who differs", and a level has tens of units, not thousands.
+**Connection page**: end state above.
+**SCAMPER origin**: M. **Closest competitor**: none in the sample (J3's gap). **name_origin**: coined. **stated_probability**: 0.15
+
+### Option 5: sparse-override-without-flag
+
+**Core idea**: a unit holds a value only when it differs; clearing it, or saving the default's value, makes it follow.
+**Key mechanism**: nullable unit columns are the whole state; the `SettingSource` flag goes; the defaults are one JSON document per (connection, level).
+**Key assumption**: "same value as the default" and "follows the default" mean the same thing to admins.
+**Connection page**: end state above.
+**SCAMPER origin**: E. **Closest competitor**: Google Admin custom settings (Inherit disabled when equal). **name_origin**: coined. **stated_probability**: 0.10
+
+**Curated distribution** (restated over the five, sums to 1): 1: 0.35, 2: 0.25, 3: 0.15, 4: 0.15, 5: 0.10.
+**Head-clustering read**: 1 and 2 (0.60) share the per-setting follow/own mechanism and differ in store and surface;
+3, 4 and 5 are tail candidates whose mechanisms no head candidate uses (group grain, unit-first surface, no flag).
+The set is not one cluster.
+
+**Diversity test**
+
+| Pair | Mechanism | Assumption | Cost |
+|---|---|---|---|
+| 1 vs 2 | rows per key vs typed columns; list vs matrix | settings grow vs stay few | low per new setting vs migration per setting |
+| 1 vs 3 | per setting vs per group | units differ by value vs by group | similar store, coarser control |
+| 1 vs 4 | setting-first vs unit-first surface | "what is the value" vs "who differs" | 4 reads every unit's values |
+| 1 vs 5 | explicit flag vs implicit empty | follow is a choice vs follow is equality | 5 drops a column and rewrites rows 2-6 |
+
+---
+
+## Wave: DIVERGE / [REF] Sketches
+
+All on **Organization → Connection mapping**, one sub-tab per connection (today's tab, M5). With one connection the
+sub-tab bar has one tab (C3 as today). General additional fields show at the top of the sub-tab; per-level ones under
+their level. Words in `{}` are the configured terms. Copy is a draft for DISCUSS.
+
+**Loading and failure (every direction)**: the tab's existing looks. A lone spinner while the mapping and defaults
+load; "Could not load the mapping." with Try again, never an empty default that would read as "not set". The "who
+follows" counts load with the defaults. While a save is on its way the block dims under a small spinner. A save
+refused as stale (C11) reads "Someone changed this meanwhile. Reload to see the current value." and keeps the input.
+A save that changes a query input (C10) asks first: "This changes what 10 {Teams} fetch; they refresh now.
+[Change] [Cancel]".
+
+**Option 1**
+
+```
+Organization › Connection mapping
+[ Jira prod ] [ Jira write-back ]
+ Copy mapping from…
+ Additional fields (all levels)   Story Points · Team · Caused by        [+ Add field]
+
+ ▾ {Team} level
+   Types      [User Story ×] [Bug ×]  + Add type
+   Fields on this level only   Sprint goal                              [+ Add field]
+   Shared settings
+     Closed Items Cutoff   [ 365 ] days                 10 follow · 2 own ›
+     Parent sources        Parent, Epic Link   [Edit]   12 follow · 0 own ›
+     Estimation            Story Points (pts)  [Edit]    9 follow · 3 own ›
+ ▾ {Portfolio} level
+   Types      [Epic ×]  + Add type
+   Shared settings
+     Closed Items Cutoff   [ 180 ] days                  4 follow · 0 own ›
+     Parent sources        Parent              [Edit]    4 follow · 0 own ›
+     Estimation … · Size Estimate … · Feature Owner … · Dependency …
+ ▾ {Value stream} level                       (top level: only what applies)
+   Types      [Initiative ×]  + Add type
+   Shared settings
+     Closed Items Cutoff   [ 365 ] days                  2 follow · 0 own ›
+
+ "2 own ›" opens:  Own value:  Team Alpha  180 days [Follow]
+                               Team Beta    90 days [Follow]
+
+Unit page › Settings:
+ Closed Items Cutoff  (•) Follows the {Team} level: 365 days   ( ) Own value [    ]
+```
+
+**Option 2**
+
+```
+ Additional fields (all levels) … [+ Add field]
+ Shared settings          {Team}         {Portfolio}    {Value stream}
+ Fields on this level     Sprint goal    —              —
+ Closed Items Cutoff      365 (2 own)    180            365
+ Parent sources           Parent, …      Parent         —
+ Estimation               Story Pts (3)  Story Points   —
+ Size Estimate            —              Size           —
+ Feature Owner            —              Owner          —
+ Dependency               —              Depends on     —
+ (click a cell to edit; "—": does not apply on this level)
+```
+
+**Option 3**
+
+```
+ ▾ {Team} level
+   What is fetched       Cutoff 365 d · Parent, Epic Link   [Edit]   10 follow · 2 own ›
+   Estimation and size   Story Points (pts)                  [Edit]    9 follow · 3 own ›
+ Unit page: What is fetched  (•) Follows the level  ( ) Own values for the whole group
+```
+
+**Option 4**
+
+```
+ ▾ {Team} level           Closed Items Cutoff   Parent sources      Estimation
+   Level default  ✎       365                   Parent, Epic Link   Story Points
+   Team Alpha             180 ● own [Follow]    · follows           · follows
+   Team Beta               90 ● own [Follow]    · follows           Hours ● own
+   Team Gamma             · follows             · follows           · follows
+   (DataGridBase; sort "own first")
+```
+
+**Option 5**
+
+```
+ Connection mapping as Option 1.
+ Unit page › Settings:
+   Closed Items Cutoff  [ 365 ]  (level: 365)   Clearing it, or typing 365, follows the level.
+```
+
+**Migration (M4), the same for 1-4; Option 5 rewrites it**: per (connection, level, setting that applies there) the
+most common unit value becomes the default; units holding it follow; the others own. Rows 2-6 on levels 1 and 2
+already have a default per kind (Q3). Ties need a rule in DESIGN (inference: prefer today's kind default, else the
+value of the oldest unit). Expand-only: the kind columns stay written for one release (C12).
+
+---
+
+## Wave: DIVERGE / [REF] Taste evaluation
+
+**DVF filter** (1-5 each; eliminate below 6):
+
+| Option | D | F | V | Total | Note |
+|---|---|---|---|---|---|
+| 1 | 5 | 4 | 4 | 13 | per-setting live follow (M1); catalogue fits M7 |
+| 2 | 4 | 3 | 4 | 11 | each new setting is a migration on three providers |
+| 3 | 3 | 4 | 3 | 10 | Steve's case (one value differs) forces owning the whole group |
+| 4 | 5 | 3 | 4 | 12 | best for J3; reads all units' values; wide at scale |
+| 5 | 3 | 4 | 3 | 10 | owning a value equal to the default silently becomes following; against M1's explicit override |
+
+None eliminated.
+
+**Weights** (locked before scoring): default profile: DVF 30%, T1 Subtraction 20%, T2 Concept count 20%, T3
+Progressive disclosure 15%, T4 Speed-as-trust 15%. Default, not developer-tool: the reader is a config-admin on a
+settings screen.
+
+| Option | name_origin | DVF avg | T1 | T2 | T3 | T4 | Weighted |
+|---|---|---|---|---|---|---|---|
+| 1 per-setting-rows-in-a-defaults-table | coined | 4.33 | 4 | 5 | 4 | 4 | **4.30** |
+| 5 sparse-override-without-flag | coined | 3.33 | 5 | 4 | 4 | 4 | 4.00 |
+| 2 typed-columns-on-the-level-mapping, matrix | coined | 3.67 | 4 | 4 | 3 | 4 | 3.75 |
+| 3 per-group-follow, JSON per level | coined | 3.33 | 3 | 3 | 4 | 4 | 3.40 |
+| 4 units-by-settings-grid | coined | 4.00 | 3 | 4 | 2 | 3 | 3.35 |
+
+**Why these scores**: T2 = 5 for 1 because "follows / own value" exists today (no new concept); 3 adds "group"; 5
+hides a rule. T3 = 2 for 4: the whole grid shows at once. T4 = 3 for 4: it loads every unit's values first. T1 = 5
+for 5 (no flag); 3 for 3 and 4 (extra grouping, extra grid).
+
+---
+
+## Wave: DIVERGE / [REF] Recommendation
+
+**Top 3**
+
+1. **One row per shared setting under each level of Connection mapping, followed live or owned per setting by each
+   unit, stored as one row per connection, level and setting [new]** — 4.30. Why: no new concept (today's follows /
+   own value), only what applies on a level shows (M7), a setting added later is a catalogue entry [new], not a
+   migration. Trade-off: a new table beside `ConnectionLevelMappings`; values validated per setting in code. Risk:
+   per-setting validation must live in one place. Hire when settings keep moving in one by one (C2).
+2. **A unit holds a value only when it differs, with no follow/own choice [new]** — 4.00. Why: smallest model.
+   Trade-off: no way to pin a value equal to the default. Risk: against M1 and today's rows 2-6. Hire only if admins
+   never pin a value.
+3. **Typed columns per setting on the level's mapping, shown as a settings × levels table [new]** — 3.75. Why: all
+   levels side by side. Trade-off: a migration on three providers per setting; the table widens with levels. Hire if
+   the set of settings stays small.
+
+**Recommended**: direction 1. It leads on DVF and concept count; its "10 follow · 2 own ›" link with the list of
+owners answers J3 without the cost of the full grid. The connection page ends as URL, credentials and health in every
+direction; the security minimum ships with the first step (Q4).
+
+**Dissenting case**: the scoring came closest to a unit holding a value only when it differs (4.00): it would drop the
+flag. It loses on desirability: M1 asks for an explicit override, and today's six settings already store the flag;
+dropping it rewrites rows 2-6 for no user gain.
+
+**Decision for DISCUSS**: Proceed with one row per shared setting under each level of Connection mapping, each unit
+following it live or holding its own value, stored as one row per connection, level and setting [new] and offered
+only on the levels a catalogue [new] says it applies to, with the secret asked again when URL or host changes in the
+first step, assuming a key/value store with per-setting validation in code is acceptable to DESIGN.
+
+### For the requester
+
+- Recommended: on Connection mapping, under each level, its shared settings one per row with "10 follow · 2 own";
+  each unit follows the level live or keeps its own value, per setting. A level shows only the settings that apply
+  there (no estimation or Size Estimate on level 3+). General additional fields at the top, per-level ones under
+  their level. Stored as one row per connection, level and setting [new]. The connection page ends as URL,
+  credentials and health; the secret is asked again when URL or host changes, from the first step.
+- Dissent: a unit keeps a value only when it differs, with no follow/own choice [new]. Simpler, but a value equal to
+  the default cannot be pinned, against your M1.
+
+---
+
+## Questions for the maintainer (DIVERGE)
+
+**Q1. How does a unit follow, and how does Connection mapping show who differs?**
+- **A (recommended): per setting; each row shows "10 follow · 2 own ›", opening the units with their own value and a
+  Follow button.** A Team with its own Closed Items Cutoff still follows the parent sources. Same control as today.
+- B: per group ("What is fetched", "Estimation and size"). Fewer switches; a Team that differs in one value owns the
+  whole group.
+- C: per setting, shown as a grid per level (units × settings, own values in bold). Everything at once; wide and
+  slower with many units.
+
+**Q2. On upgrade, the six settings that already have a connection default: keep it or recompute?**
+- **A (recommended): today's default becomes the level's default on levels 1 and 2; units keep follow or own as
+  now.** Nothing flips. "Most common value" (M4) then applies to Closed Items Cutoff and to levels 3+.
+- B: recompute the most common value for these too. M4 word for word; units that follow today's default may become
+  owners.
+
+**Q3. Per-level additional fields: in the first step or after?**
+- **A (recommended): a Story right after the first step (beside #6750), before write-back per level.** The general
+  fields move to Connection mapping in that Story; per-level fields add on top.
+- B: in the first step. Parent sources on level 3+ can use a level's own field at once; the first step grows.
+
+**Q4. When does the security step ship?**
+- **A (recommended): the minimum with the first step (secret asked again when URL or host changes); "every save and
+  validate" once write-back and additional fields have left the connection page.** The customer ask is met early; no
+  retyping while the page still holds write-back.
+- B: all of it as its own Story right after the first step. The first step stays smaller; the ask waits one Story.
+- C: "every save and validate" in the first step. Strongest at once; admins retype the token to edit write-back
+  mappings until those move.
