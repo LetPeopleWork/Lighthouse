@@ -44,6 +44,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "OrganisationSetup:UnitNames",
             "OrganisationSetup:UnitOwnedFields",
             "OrganisationSetup:UnitView",
+            "OrganisationSetup:UnitsHeldOn",
             "OrganisationSetup:UpgradeNotesView",
         ];
 
