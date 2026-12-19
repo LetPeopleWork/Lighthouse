@@ -227,10 +227,12 @@ const DeliverySection: React.FC<DeliverySectionProps> = ({
 	const forecastLevel = new ForecastLevel(delivery.likelihoodPercentage);
 
 	const teamsWithoutForecast = delivery.teamsWithoutForecast ?? [];
-	const deliveryCannotBeForecast = cannotBeForecast({
-		teamsWithoutForecast,
-		outlookReasons: delivery.outlookReasons,
-	});
+	const deliveryLikelihood = delivery.likelihoodPercentage;
+	const deliveryCannotBeForecast =
+		cannotBeForecast({
+			teamsWithoutForecast,
+			outlookReasons: delivery.outlookReasons,
+		}) || deliveryLikelihood === null;
 
 	const hasInsufficientData = isForecastDataInsufficient({
 		hasRemainingWork: delivery.remainingWork > 0,
