@@ -3,27 +3,10 @@ import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SystemWideRule } from "../../../models/Authorization/RbacModels";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IRbacService } from "../../../services/Api/RbacService";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
 import SystemWideRulesNotice from "./SystemWideRulesNotice";
-
-const { getTerm } = vi.hoisted(() => ({ getTerm: vi.fn() }));
-
-vi.mock("../../../services/TerminologyContext", async (importOriginal) => ({
-	...(await importOriginal<
-		typeof import("../../../services/TerminologyContext")
-	>()),
-	useTerminology: () => ({ getTerm }),
-}));
-
-const theirWords: Record<string, string> = {
-	[TERMINOLOGY_KEYS.TEAM]: "Squad",
-	[TERMINOLOGY_KEYS.TEAMS]: "Squads",
-	[TERMINOLOGY_KEYS.PORTFOLIO]: "Program",
-	[TERMINOLOGY_KEYS.PORTFOLIOS]: "Programs",
-};
 
 const rbacService = {
 	getTeamSystemWideRules: vi.fn(),
@@ -53,7 +36,6 @@ const adminOnAllForDeliveryLeads = {
 describe("The Access tab notice for an Admin-on-all rule", () => {
 	beforeEach(() => {
 		vi.resetAllMocks();
-		getTerm.mockImplementation((key: string) => theirWords[key] ?? key);
 	});
 
 	afterEach(() => {
@@ -66,9 +48,12 @@ describe("The Access tab notice for an Admin-on-all rule", () => {
 			adminOnAllForDeliveryLeads,
 		]);
 
-		render(<SystemWideRulesNotice levelRole="leaf" unitId={11} />, {
-			wrapper: withTheServices,
-		});
+		render(
+			<SystemWideRulesNotice levelRole="leaf" unitId={11} unitWord="Squad" />,
+			{
+				wrapper: withTheServices,
+			},
+		);
 
 		expect(
 			await screen.findByText(/^Admin: group delivery-leads$/),
@@ -83,22 +68,27 @@ describe("The Access tab notice for an Admin-on-all rule", () => {
 		).toBeInTheDocument();
 	});
 
-	it("names the group as Admin on a Portfolio too", async () => {
+	it("names the group as Admin on a unit above the Teams too", async () => {
 		rbacService.getPortfolioSystemWideRules.mockResolvedValue([
 			adminOnAllForDeliveryLeads,
 		]);
 
-		render(<SystemWideRulesNotice levelRole="upper" unitId={21} />, {
-			wrapper: withTheServices,
-		});
+		render(
+			<SystemWideRulesNotice
+				levelRole="upper"
+				unitId={21}
+				unitWord="Program"
+			/>,
+			{
+				wrapper: withTheServices,
+			},
+		);
 
 		expect(
 			await screen.findByText(/^Admin: group delivery-leads$/),
 		).toBeInTheDocument();
 		expect(
-			screen.getByText(
-				/^Also reachable through access to all Squads and Programs$/,
-			),
+			screen.getByText(/^Also reachable through access to everything$/),
 		).toBeInTheDocument();
 	});
 });

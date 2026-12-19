@@ -2,27 +2,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IRbacService } from "../../../services/Api/RbacService";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
 import SystemWideRulesNotice from "./SystemWideRulesNotice";
-
-const { getTerm } = vi.hoisted(() => ({ getTerm: vi.fn() }));
-
-vi.mock("../../../services/TerminologyContext", async (importOriginal) => ({
-	...(await importOriginal<
-		typeof import("../../../services/TerminologyContext")
-	>()),
-	useTerminology: () => ({ getTerm }),
-}));
-
-const theirWords: Record<string, string> = {
-	[TERMINOLOGY_KEYS.TEAM]: "Squad",
-	[TERMINOLOGY_KEYS.TEAMS]: "Squads",
-	[TERMINOLOGY_KEYS.PORTFOLIO]: "Program",
-	[TERMINOLOGY_KEYS.PORTFOLIOS]: "Programs",
-};
 
 // The server names the switch's reach as a Viewer rule held by "everyone signed in".
 const everyoneSignedInAsViewer = {
@@ -52,7 +35,6 @@ const withTheServices = ({ children }: { children: ReactNode }) => (
 describe("The Access tab notice while everyone signed in can view", () => {
 	beforeEach(() => {
 		vi.resetAllMocks();
-		getTerm.mockImplementation((key: string) => theirWords[key] ?? key);
 	});
 
 	afterEach(() => {
@@ -65,9 +47,12 @@ describe("The Access tab notice while everyone signed in can view", () => {
 			{ role: "Viewer", holder: "team-readers" },
 		]);
 
-		render(<SystemWideRulesNotice levelRole="leaf" unitId={11} />, {
-			wrapper: withTheServices,
-		});
+		render(
+			<SystemWideRulesNotice levelRole="leaf" unitId={11} unitWord="Squad" />,
+			{
+				wrapper: withTheServices,
+			},
+		);
 
 		expect(
 			await screen.findByText(/^Viewer: everyone signed in$/),
@@ -79,20 +64,25 @@ describe("The Access tab notice while everyone signed in can view", () => {
 			screen.getByText(/^Viewer: group team-readers$/),
 		).toBeInTheDocument();
 		expect(
-			screen.getByText(
-				/^Also reachable through access to all Squads and Programs$/,
-			),
+			screen.getByText(/^Also reachable through access to everything$/),
 		).toBeInTheDocument();
 	});
 
-	it("shows the notice for a Portfolio when everyone signed in is the only rule", async () => {
+	it("shows the notice for a unit above the Teams when everyone signed in is the only rule", async () => {
 		rbacService.getPortfolioSystemWideRules.mockResolvedValue([
 			everyoneSignedInAsViewer,
 		]);
 
-		render(<SystemWideRulesNotice levelRole="upper" unitId={21} />, {
-			wrapper: withTheServices,
-		});
+		render(
+			<SystemWideRulesNotice
+				levelRole="upper"
+				unitId={21}
+				unitWord="Program"
+			/>,
+			{
+				wrapper: withTheServices,
+			},
+		);
 
 		expect(
 			await screen.findByText(/^Viewer: everyone signed in$/),

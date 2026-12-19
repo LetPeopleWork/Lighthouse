@@ -37,10 +37,10 @@ export class ScopedAccessPage {
 	// Member assignments
 	// -------------------------------------------------------------------------
 
-	/** The read-only notice listing the rules for all Teams and Portfolios that also reach this unit. */
+	/** The read-only notice listing the rules for every unit that also reach this unit. */
 	get systemWideRulesNotice(): Locator {
 		return this.page.getByRole("alert").filter({
-			has: this.page.getByText(/^Also reachable through access to all/),
+			has: this.page.getByText(/^Also reachable through access to everything$/),
 		});
 	}
 

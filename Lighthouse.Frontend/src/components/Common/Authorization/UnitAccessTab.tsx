@@ -36,7 +36,11 @@ const UnitAccessTab: React.FC<UnitAccessTabProps> = ({
 				onAssignRole={access.assignRole}
 				onRemoveRole={access.removeMember}
 			/>
-			<SystemWideRulesNotice levelRole={levelRole} unitId={unitId} />
+			<SystemWideRulesNotice
+				levelRole={levelRole}
+				unitId={unitId}
+				unitWord={unitWord}
+			/>
 			<ScopedGroupMappingManager
 				title={`${unitWord} Group Access`}
 				allowedRoles={[...UNIT_ROLES]}

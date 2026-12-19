@@ -158,13 +158,11 @@ describe("The Access tab of a Portfolio", () => {
 		expect(screen.queryByText("Portfolio Group Access")).toBeNull();
 	});
 
-	it("shows a Portfolio Admin which rules for all Teams and Portfolios reach the Portfolio, and offers no form to add a group", async () => {
+	it("shows a Portfolio Admin which rules for every unit reach the Portfolio, and offers no form to add a group", async () => {
 		openTheAccessTabAs(false);
 
 		expect(
-			await screen.findByText(
-				/^Also reachable through access to all Teams and Portfolios$/,
-			),
+			await screen.findByText(/^Also reachable through access to everything$/),
 		).toBeInTheDocument();
 		expect(
 			screen.getByText(/^Viewer: group team-readers$/),
@@ -192,9 +190,7 @@ describe("The Access tab of a Portfolio", () => {
 			screen.getAllByRole("option").map((option) => option.textContent),
 		).toEqual(["Admin", "Viewer"]);
 		expect(
-			await screen.findByText(
-				/^Also reachable through access to all Teams and Portfolios$/,
-			),
+			await screen.findByText(/^Also reachable through access to everything$/),
 		).toBeInTheDocument();
 	});
 

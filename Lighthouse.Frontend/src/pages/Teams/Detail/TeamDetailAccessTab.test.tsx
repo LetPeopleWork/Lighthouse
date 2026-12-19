@@ -121,13 +121,11 @@ describe("The Access tab of a Team", () => {
 		terms.team = "Team";
 	});
 
-	it("shows a Team Admin which rules for all Teams and Portfolios reach the Team, and offers no form to add a group", async () => {
+	it("shows a Team Admin which rules for every unit reach the Team, and offers no form to add a group", async () => {
 		openTheAccessTabAs(false);
 
 		expect(
-			await screen.findByText(
-				/^Also reachable through access to all Teams and Portfolios$/,
-			),
+			await screen.findByText(/^Also reachable through access to everything$/),
 		).toBeInTheDocument();
 		expect(
 			screen.getByText(/^Viewer: group team-readers$/),
@@ -155,9 +153,7 @@ describe("The Access tab of a Team", () => {
 			screen.getAllByRole("option").map((option) => option.textContent),
 		).toEqual(["Admin", "Viewer"]);
 		expect(
-			await screen.findByText(
-				/^Also reachable through access to all Teams and Portfolios$/,
-			),
+			await screen.findByText(/^Also reachable through access to everything$/),
 		).toBeInTheDocument();
 	});
 
