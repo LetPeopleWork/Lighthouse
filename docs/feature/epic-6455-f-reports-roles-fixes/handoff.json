@@ -1,0 +1,324 @@
+{
+"counters": {
+"F": 65,
+"P": 13,
+"S": 4
+},
+"facts": {
+"F1": "Fix the reports, roles and Delivery holes found on a level-3 unit (W17-W23): a report owner carries its level so a level-3 unit's report opens and is listed (W17, W18); the bulk report owner step has one group per level (DL62); the unit Access notice says 'access to everything' (DL63); the Delivery Work Items grid uses the level's own items word, blends the per-item chance from the items below, and has no Team column on any level (W21, W22, DL68).",
+"F10": "A level-3 unit's report opens",
+"F11": "a level-3 unit with number 8 that owns report 14, and a level-2 Portfolio with number 8 that does not own it",
+"F12": "the user opens report 14 from the level-3 unit's reports",
+"F13": "the report of the level-3 unit is shown and the page does not say 'This portfolio is unavailable'",
+"F14": "A level-3 unit's report is on the all-reports page",
+"F15": "a level-3 unit that owns a report the user can read",
+"F16": "the user opens the all-reports page",
+"F17": "that report is listed with its level-3 owner",
+"F18": "Owners are grouped by level when creating reports",
+"F19": "a user who is Admin of units on levels 3, 2 and the Teams level",
+"F2": "A level-3 unit's reports, report creation, Access notice and Delivery grid work and read as they do on levels 1 and 2.",
+"F20": "the user reaches the owner step of Create reports",
+"F21": "the user sees three groups, top level first, each headed by its level's plural word with its own Select all, the footer 'Only the units you are Admin of are listed.' and the ceiling 'Pick at most 50.'",
+"F22": "Access notice speaks of access to everything",
+"F23": "a unit whose system-wide access check has failed",
+"F24": "the user opens the unit's Access tab",
+"F25": "the notice reads 'Could not check access to everything. More people may reach this {unit} than listed below. Reload the page to try again.' with the unit's level singular word for {unit}",
+"F26": "A level-3 Delivery grid speaks its level's word",
+"F27": "a level-3 Delivery with 2 level-2 items that hold 6 Work Items between them",
+"F28": "the user opens the Delivery's Work Items grid",
+"F29": "the grid, its search, its hide-completed switch and its header use the level-3 level's own items word, the count reads 2 items with the items one level below counted in brackets, and no column is named Team",
+"F3": "On a level-3 unit, a user opens a report from the unit's reports and sees that report, not 'This portfolio is unavailable'. Every report link and report call names the unit by its level and number, so it never lands on a level-2 Portfolio with the same number.",
+"F30": "A level-3 item's chance follows the items below it",
+"F31": "a level-3 Delivery whose item above the Teams has blended dates that run past the Delivery date",
+"F32": "that item's chance is blended from the items below it and is not 100 %",
+"F33": "Reports on a unit of any level: opening a report, report links and report calls by the owner's level and number, and the all-reports page listing it (W17, W18), including a sweep of the remaining owner paths built from the owner kind alone and one level-3 report path in the end-to-end tests.",
+"F34": "The owner step of Create reports: one group per level (DL62).",
+"F35": "The wording of the unit Access notice (DL63).",
+"F36": "The Delivery Work Items grid on any level: the level's own items word and count, the blended per-item chance of an item above the Teams, and no Team column on any level (W21, W22, DL68).",
+"F37": "DL66's contract step (drop the old Team/Portfolio owner columns and the deprecated ownerKind and admin-list wire fields) is post-release, collected at the Epic 6455 finalize.",
+"F38": "Feature D of Epic 6455.",
+"F39": "The clients: CLI and MCP stay on Teams and Portfolios (DD29).",
+"F4": "A user sees a level-3 unit's report listed on the all-reports page, as they see a report of a Team or a Portfolio.",
+"F40": "No usage-data event: N/A, because these are bug fixes and add no new capability.",
+"F41": "No new UI surface: the reports tab, the Create reports dialog, the Access tab and the Delivery grid stay where they are.",
+"F42": "Report owner carries its level (W17, DL66): a level-3 unit's report opened /levels/2/units/8/reports/14 and said 'This portfolio is unavailable' because the frontend built report paths and API calls from the owner kind only. Every report path and call uses the owner's (level, number). The frontend stops reading ownerKind now; the wire field stays, deprecated.",
+"F43": "Reproduce the all-reports root cause first (W18): a level-3 report is missing from the all-reports page. Its root cause is reproduced first, inside F1, before the fix. Lead to check: the report listing's owners did not list a level-3 unit in the service-port harness with the structure-not-built stub; check how readable owners and unit names are read for level-3 units.",
+"F44": "Owner step one group per level (DL62, W19): the bulk Create reports owner step has one group per level, top level first; each heading is the level's plural word with its own Select all; footer 'Only the units you are Admin of are listed.'; ceiling 'Pick at most 50.'",
+"F45": "Access notice says access to everything (DL63, W20): 'Also reachable through access to everything' / 'Checking access to everything...' / 'Could not check access to everything. More people may reach this {unit} than listed below. Reload the page to try again.' where {unit} is the unit's level singular word.",
+"F46": "Delivery grid uses level's items word (W21): a level-3 Delivery's Work Items grid and header use the level's own items word, not 'Epic Name', 'Search Epics', 'Hide Completed Epics', '2 Epics (6 Work Items)', 'All Epics by ...'; the count in brackets counts the items one level below, not Work Items.",
+"F47": "Per-item chance blended from items below (W22): the per-item chance of an item above the Teams is blended from the items below, like its dates; today it reads 100 % from the item's own empty Work Items.",
+"F48": "No Team column on any level (DL68, W23): the Team column is removed from the Delivery Work Items grid on every level, level 2 included; the Progress cell already names the units that hold the children.",
+"F49": "Sweep and one level-3 E2E report path (DL64, DL67): a sweep of kind-based owner paths runs first, inside F1; one level-3 report path is added to the end-to-end tests; no release from main until this fix is in (the maintainer's call; noted, not enforced).",
+"F5": "In Create reports, a user picks owners in one group per level, top level first. Each group is headed by the level's plural word and has its own Select all. The footer reads 'Only the units you are Admin of are listed.' and the ceiling reads 'Pick at most 50.'",
+"F50": "Four slices, each shippable alone (DL69): F1 report owner carries its level (W17, W18, the sweep, the E2E path); F2 owner step per level (DL62); F3 Access notice wording (DL63); F4 the Delivery grid on any level (W21, W22, DL68); in this order; rigor thorough.",
+"F51": "No level-number branch (DL13): only leaf units (Teams level) and upper units; level 2 and level 10 look and behave the same; position-tied rules go through the level position, never a level id.",
+"F52": "A user opens a level-3 unit's reports tab and opens one of its reports; the report shows.",
+"F53": "Not supplied.",
+"F54": "The user opens the all-reports page and finds the level-3 unit's report listed.",
+"F55": "An Admin creates reports in bulk and picks owners from one group per level, top level first.",
+"F56": "The user opens a unit's Access tab and reads that the unit is also reachable through access to everything.",
+"F57": "The user opens a level-3 Delivery's Work Items grid and reads its items in the level's own word, with a chance per item that follows the items below and no Team column.",
+"F58": "F1 Report owner carries its level: on a level-3 unit a report opens from the unit's reports (not 'This portfolio is unavailable'), every report link and call names the owner's level and number, and the all-reports page lists it; the all-reports root cause is reproduced first, kind-only owner paths are swept, and one level-3 report path runs end to end.",
+"F59": "A level-3 unit's reports open and are listed, as on levels 1 and 2.",
+"F6": "On a unit's Access tab, the user reads 'Also reachable through access to everything', 'Checking access to everything...' while it checks, and 'Could not check access to everything. More people may reach this {unit} than listed below. Reload the page to try again.' when the check fails, where {unit} is the unit's level singular word.",
+"F60": "F2 Owner step per level: the Create reports owner step shows one group per level, top level first, each headed by the level's plural word with its own Select all, the footer 'Only the units you are Admin of are listed.' and the ceiling 'Pick at most 50.'",
+"F61": "An Admin picks report owners on every level, each under its own level.",
+"F62": "F3 Access notice wording: a unit's Access tab reads 'Also reachable through access to everything', 'Checking access to everything...' while it checks, and the could-not-check message naming the unit's level singular word.",
+"F63": "The Access notice reads right on a unit of any level.",
+"F64": "F4 Delivery grid on any level: a level-3 Delivery's Work Items grid and header use the level's own items word with the items one level below counted in brackets, an item above the Teams shows a chance blended from the items below, and no level has a Team column.",
+"F65": "A level-3 Delivery's grid reads and forecasts as on level 2.",
+"F7": "On a Delivery of any level, the Work Items grid and its header use the level's own items word (no 'Epic Name', 'Search Epics', 'Hide Completed Epics', '2 Epics (6 Work Items)', 'All Epics by ...' on a level-3 Delivery), and the count in brackets counts the items one level below, not Work Items.",
+"F8": "On a Delivery, the per-item chance of an item above the Teams is blended from the items below, like its dates, so an item whose blended dates run past the Delivery date no longer shows 100 %.",
+"F9": "The Delivery Work Items grid has no Team column on any level, level 2 included."
+},
+"product": {
+"decisions": [
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F42"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F43"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F44"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F45"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F46"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F47"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F48"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F49"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F50"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F51"
+}
+],
+"journey": [
+{
+"emotion": "F53",
+"step": "F52"
+},
+{
+"emotion": "F53",
+"step": "F54"
+},
+{
+"emotion": "F53",
+"step": "F55"
+},
+{
+"emotion": "F53",
+"step": "F56"
+},
+{
+"emotion": "F53",
+"step": "F57"
+}
+],
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+},
+{
+"id": "P5",
+"kind": "Outcome",
+"text": "F7"
+},
+{
+"id": "P6",
+"kind": "Outcome",
+"text": "F8"
+},
+{
+"id": "P7",
+"kind": "Outcome",
+"text": "F9"
+},
+{
+"given": "F11",
+"id": "P8",
+"kind": "Scenario",
+"then": "F13",
+"title": "F10",
+"when": "F12"
+},
+{
+"given": "F15",
+"id": "P9",
+"kind": "Scenario",
+"then": "F17",
+"title": "F14",
+"when": "F16"
+},
+{
+"given": "F19",
+"id": "P10",
+"kind": "Scenario",
+"then": "F21",
+"title": "F18",
+"when": "F20"
+},
+{
+"given": "F23",
+"id": "P11",
+"kind": "Scenario",
+"then": "F25",
+"title": "F22",
+"when": "F24"
+},
+{
+"given": "F27",
+"id": "P12",
+"kind": "Scenario",
+"then": "F29",
+"title": "F26",
+"when": "F28"
+},
+{
+"given": "F31",
+"id": "P13",
+"kind": "Scenario",
+"then": "F32",
+"title": "F30",
+"when": "F28"
+}
+],
+"scope_in": [
+"F33",
+"F34",
+"F35",
+"F36"
+],
+"scope_out": [
+"F37",
+"F38",
+"F39",
+"F40",
+"F41"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F58",
+"promises": [
+"P1",
+"P2",
+"P8",
+"P9"
+],
+"work": {
+"size": "M",
+"value": "F59"
+}
+},
+{
+"id": "S2",
+"observation": "F60",
+"promises": [
+"P3",
+"P10"
+],
+"work": {
+"size": "S",
+"value": "F61"
+}
+},
+{
+"id": "S3",
+"observation": "F62",
+"promises": [
+"P4",
+"P11"
+],
+"work": {
+"size": "S",
+"value": "F63"
+}
+},
+{
+"id": "S4",
+"observation": "F64",
+"promises": [
+"P5",
+"P6",
+"P7",
+"P12",
+"P13"
+],
+"work": {
+"size": "M",
+"value": "F65"
+}
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "epic-6455-f-reports-roles-fixes",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "M",
+"value": "F2"
+}
+}
