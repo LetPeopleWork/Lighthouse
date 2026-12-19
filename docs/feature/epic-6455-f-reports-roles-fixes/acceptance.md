@@ -708,74 +708,6 @@ None.
 
 ##### Covers
 
-P6
-
-P13
-
-```text
-A Delivery above the items right above the Teams holds one item; half the runs of the item below it finish after the Delivery date. The grid row is built.
-```
-
-```text
-The item's chance is 50 % and equals the Delivery's own chance from the same blended dates.
-```
-
-```text
-The user sees an even chance for the item, not 100 %.
-```
-
-##### Disposition
-
-Tested
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/DeliveryWithLikelihoodDtoTest\.cs
-
-An\_item\_above\_the\_Teams\_shows\_the\_chance\_of\_its\_blended\_dates
-
-```text
-A single-item Delivery cannot tell a per-item blend from a whole-Delivery blend.
-```
-
-###### Obligations
-
-None.
-
-##### Covers
-
-P6
-
-P13
-
-```text
-The same Delivery, its item still carrying done Work Items of its own; the metrics tab breakdown is read.
-```
-
-```text
-The item's per-item chance is 50 %.
-```
-
-```text
-The metrics tab shows the item's even chance, not 100 %.
-```
-
-##### Disposition
-
-Tested
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Domain\/DeliveryMetricsTest\.cs
-
-An\_item\_above\_the\_Teams\_has\_the\_chance\_blended\_from\_the\_items\_below\_it
-
-```text
-An item above the Teams without any Work Items of its own stayed left out of the breakdown.
-```
-
-###### Obligations
-
-None.
-
-##### Covers
-
 P5
 
 P7
@@ -912,16 +844,18 @@ None.
 
 P6
 
+P13
+
 ```text
-An item above the Teams whose blended dates run past the Delivery date; the grid row is built.
+A level-3 Delivery holds one item; half the runs of its child item finish after the Delivery date. The grid row is built.
 ```
 
 ```text
-Its chance is 50 %, the chance of its blended dates.
+The item's chance is 50 % and equals the Delivery's own chance from the same dates.
 ```
 
 ```text
-The user sees an even chance, not 100 %.
+The user sees an even chance for the item, not 100 %.
 ```
 
 ##### Disposition
@@ -930,10 +864,10 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/DeliveryWithLikelihoodDtoTest\.cs
 
-An\_item\_above\_the\_Teams\_shows\_the\_chance\_of\_its\_blended\_dates
+An\_item\_shows\_the\_chance\_its\_child\_items\_give\_it
 
 ```text
-A single-item Delivery cannot tell a per-item blend from a whole-Delivery blend.
+A single-item Delivery cannot tell a per-item chance from a whole-Delivery chance.
 ```
 
 ###### Obligations
@@ -943,8 +877,42 @@ A single-item Delivery cannot tell a per-item blend from a whole-Delivery blend.
 
 P6
 
+P13
+
 ```text
-An item above the Teams whose every blended run ends before the Delivery date.
+The same level-3 Delivery; the stored per-item list of its daily snapshot and archive record is read.
+```
+
+```text
+The item is in the list, its chance is 50 %, and it equals the grid's chance for that item.
+```
+
+```text
+The Delivery's chance history and archived item list show the item with the same chance as the grid.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Domain\/DeliveryMetricsTest\.cs
+
+Every\_item\_of\_the\_Delivery\_is\_kept\_with\_the\_chance\_its\_child\_items\_give\_it\_in\_the\_grid
+
+```text
+The list kept the item with a chance computed a second, different way that happens to agree on this single-child fixture.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+An item whose child item finishes on every run before the Delivery date.
 ```
 
 ```text
@@ -961,10 +929,10 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/DeliveryWithLikelihoodDtoTest\.cs
 
-An\_item\_above\_the\_Teams\_whose\_blended\_dates\_end\_before\_the\_Delivery\_date\_is\_certain
+An\_item\_whose\_child\_items\_all\_finish\_before\_the\_Delivery\_date\_is\_certain
 
 ```text
-Today's constant 100 also passes; this case only guards the blend from under-reporting.
+Today's constant 100 also passes; this case only guards the child-item chance from under-reporting.
 ```
 
 ###### Obligations
@@ -975,7 +943,7 @@ Today's constant 100 also passes; this case only guards the blend from under-rep
 P6
 
 ```text
-An item above the Teams with a Team below it that has no forecast.
+An item with a child item that has no forecast.
 ```
 
 ```text
@@ -992,7 +960,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/DeliveryWithLikelihoodDtoTest\.cs
 
-An\_item\_above\_the\_Teams\_with\_an\_item\_below\_that\_has\_no\_forecast\_has\_no\_chance
+An\_item\_with\_a\_child\_item\_that\_has\_no\_forecast\_has\_no\_chance
 
 ```text
 Any reason for the missing forecast gives the same unknown chance.
@@ -1006,7 +974,7 @@ Any reason for the missing forecast gives the same unknown chance.
 P6
 
 ```text
-An item above the Teams with nothing left below it.
+An item whose child items are all done.
 ```
 
 ```text
@@ -1023,7 +991,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/DeliveryWithLikelihoodDtoTest\.cs
 
-An\_item\_above\_the\_Teams\_with\_nothing\_left\_below\_it\_is\_certain
+An\_item\_whose\_child\_items\_are\_all\_done\_is\_certain
 
 ```text
 Today's constant 100 also passes.
