@@ -152,7 +152,7 @@ namespace Lighthouse.Backend.Tests.API
             var controller = CreateSubject();
 
             // Act
-            var result = await controller.GetByPortfolio(portfolioId);
+            var result = await controller.GetByUpperUnit(portfolioId);
 
             // Assert
             Assert.That(result, Is.InstanceOf<OkObjectResult>());
@@ -393,7 +393,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetByPortfolio_HasPortfolioReadRbacGuardAttribute()
         {
-            var method = typeof(DeliveriesController).GetMethod(nameof(DeliveriesController.GetByPortfolio));
+            var method = typeof(DeliveriesController).GetMethod(nameof(DeliveriesController.GetByUpperUnit));
             var attribute = method?
                 .GetCustomAttributes(typeof(RbacGuardAttribute), inherit: true)
                 .Cast<RbacGuardAttribute>()
@@ -545,7 +545,7 @@ namespace Lighthouse.Backend.Tests.API
             var controller = CreateSubject();
 
             // Act
-            var result = await controller.GetByPortfolio(portfolioId);
+            var result = await controller.GetByUpperUnit(portfolioId);
 
             // Assert
             Assert.That(result, Is.InstanceOf<OkObjectResult>());
@@ -588,7 +588,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var controller = CreateSubject();
 
-            var result = await controller.GetByPortfolio(portfolioId);
+            var result = await controller.GetByUpperUnit(portfolioId);
 
             var okResult = result as OkObjectResult;
             var deliveries = (okResult!.Value as PortfolioDeliveriesDto)!.Active;
@@ -617,7 +617,7 @@ namespace Lighthouse.Backend.Tests.API
             var controller = CreateSubject();
 
             // Act
-            var result = await controller.GetByPortfolio(portfolioId);
+            var result = await controller.GetByUpperUnit(portfolioId);
 
             // Assert
             Assert.That(result, Is.InstanceOf<OkObjectResult>());
@@ -649,7 +649,7 @@ namespace Lighthouse.Backend.Tests.API
             var controller = CreateSubject();
 
             // Act
-            var result = await controller.GetByPortfolio(portfolioId);
+            var result = await controller.GetByUpperUnit(portfolioId);
 
             // Assert
             Assert.That(result, Is.InstanceOf<OkObjectResult>());

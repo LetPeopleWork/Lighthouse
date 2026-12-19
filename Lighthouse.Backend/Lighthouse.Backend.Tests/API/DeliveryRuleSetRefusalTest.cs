@@ -330,7 +330,7 @@ namespace Lighthouse.Backend.Tests.API
             };
             deliveryRepository.Setup(x => x.GetByUpperUnit(PortfolioId)).Returns([stored]);
 
-            var answer = await CreateSubject().GetByPortfolio(PortfolioId);
+            var answer = await CreateSubject().GetByUpperUnit(PortfolioId);
 
             var listed = ((PortfolioDeliveriesDto)((OkObjectResult)answer).Value!).Active.Single();
             using (Assert.EnterMultipleScope())

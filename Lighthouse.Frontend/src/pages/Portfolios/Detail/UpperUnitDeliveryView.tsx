@@ -11,12 +11,12 @@ import {
 import DeliverySection from "./Components/DeliveryGrid/DeliverySection";
 
 interface UpperUnitDeliveryViewProps {
-	portfolio: Portfolio;
+	unit: Portfolio;
 	canEdit?: boolean;
 }
 
 const UpperUnitDeliveryView: React.FC<UpperUnitDeliveryViewProps> = ({
-	portfolio,
+	unit,
 	canEdit = true,
 }) => {
 	const {
@@ -45,7 +45,7 @@ const UpperUnitDeliveryView: React.FC<UpperUnitDeliveryViewProps> = ({
 		loadedFeatures,
 		loadingFeaturesByDelivery,
 		handleToggleExpanded,
-	} = useDeliveryManagement({ portfolio });
+	} = useDeliveryManagement({ unit });
 
 	// Asked once for the whole list rather than per row: the answer is the same for every Delivery
 	// on the page, and asking per row means a licence lookup for each one.
@@ -75,7 +75,7 @@ const UpperUnitDeliveryView: React.FC<UpperUnitDeliveryViewProps> = ({
 							onEdit={handleEditDelivery}
 							onArchive={handleArchiveDelivery}
 							onUnbind={handleUnbindDelivery}
-							teams={portfolio.involvedTeams}
+							teams={unit.involvedTeams}
 							canEdit={canEdit}
 							canArchive={canArchive}
 							deliverySources={deliverySources}
@@ -93,7 +93,7 @@ const UpperUnitDeliveryView: React.FC<UpperUnitDeliveryViewProps> = ({
 
 			{canEdit && (
 				<DeliveryModals
-					portfolio={portfolio}
+					portfolio={unit}
 					showCreateModal={showCreateModal}
 					selectedDelivery={selectedDelivery}
 					deliveryToDelete={deliveryToDelete}

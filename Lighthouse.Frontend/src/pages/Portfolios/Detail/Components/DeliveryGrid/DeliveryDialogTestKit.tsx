@@ -310,7 +310,7 @@ export const visitTheDeliveriesPage = ({
 		<ApiServiceContext.Provider value={context}>
 			<MemoryRouter>
 				<SnackbarErrorHandler>
-					<UpperUnitDeliveryView portfolio={portfolio} canEdit={editing} />
+					<UpperUnitDeliveryView unit={portfolio} canEdit={editing} />
 				</SnackbarErrorHandler>
 			</MemoryRouter>
 		</ApiServiceContext.Provider>

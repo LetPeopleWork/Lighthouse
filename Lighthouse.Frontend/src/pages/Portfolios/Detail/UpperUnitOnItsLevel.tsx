@@ -477,7 +477,7 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 
 								{activeView === "deliveries" && portfolio && (
 									<UpperUnitDeliveryView
-										portfolio={portfolio}
+										unit={portfolio}
 										canEdit={canEditDeliveries}
 									/>
 								)}

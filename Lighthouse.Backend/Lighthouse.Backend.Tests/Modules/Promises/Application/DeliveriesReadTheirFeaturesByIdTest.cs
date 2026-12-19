@@ -335,7 +335,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         private static async Task<PortfolioDeliveriesDto> TheScreenOf(ServicePortHarness harness)
         {
             using var scope = harness.NewScope();
-            var answer = await ActivatorUtilities.CreateInstance<DeliveriesController>(scope.ServiceProvider).GetByPortfolio(Payments);
+            var answer = await ActivatorUtilities.CreateInstance<DeliveriesController>(scope.ServiceProvider).GetByUpperUnit(Payments);
 
             return (PortfolioDeliveriesDto)((OkObjectResult)answer).Value!;
         }

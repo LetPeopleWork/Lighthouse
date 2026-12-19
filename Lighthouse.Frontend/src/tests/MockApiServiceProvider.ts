@@ -585,7 +585,7 @@ export const createMockRbacService = (): IRbacService => {
 
 export const createMockDeliveryService = (): IDeliveryService => {
 	return {
-		getByPortfolio: vi.fn().mockResolvedValue({ active: [], archived: [] }),
+		getByUpperUnit: vi.fn().mockResolvedValue({ active: [], archived: [] }),
 		create: vi.fn().mockResolvedValue(undefined),
 		update: vi.fn().mockResolvedValue(undefined),
 		delete: vi.fn().mockResolvedValue(undefined),

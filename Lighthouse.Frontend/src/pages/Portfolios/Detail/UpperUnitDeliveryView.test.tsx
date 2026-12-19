@@ -82,7 +82,7 @@ const theThreeLevels = () => ({
 const renderView = (canEdit: boolean | undefined, deliveries: Delivery[]) => {
 	const deliveryService = createMockDeliveryService();
 	(
-		deliveryService.getByPortfolio as ReturnType<typeof vi.fn>
+		deliveryService.getByUpperUnit as ReturnType<typeof vi.fn>
 	).mockResolvedValue({ active: deliveries, archived: [] });
 
 	const context = createMockApiServiceContext({
@@ -93,7 +93,8 @@ const renderView = (canEdit: boolean | undefined, deliveries: Delivery[]) => {
 
 	const portfolio = buildPortfolio();
 
-	const props = canEdit === undefined ? { portfolio } : { portfolio, canEdit };
+	const props =
+		canEdit === undefined ? { unit: portfolio } : { unit: portfolio, canEdit };
 
 	return renderWithQueryClient(
 		<ApiServiceContext.Provider value={context}>

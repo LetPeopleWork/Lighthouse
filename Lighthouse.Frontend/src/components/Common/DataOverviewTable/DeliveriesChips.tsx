@@ -4,7 +4,6 @@ import type React from "react";
 import { useContext } from "react";
 import { Link } from "react-router";
 import type { Delivery } from "../../../models/Delivery";
-import { LEVEL_ABOVE_THE_LEAF_UNITS } from "../../../models/Mapping/UnitLevel";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { unitAddress } from "../../../models/Units/unitAddress";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
@@ -22,9 +21,9 @@ import { ForecastLevel } from "../Forecasts/ForecastLevel";
 import { OverviewCellChips, overviewCellStatusOf } from "./OverviewCellChips";
 
 export interface DeliveriesChipsProps {
-	portfolioId: number;
-	/** The level the unit sits on; without it, the level right above the Teams. */
-	level?: number;
+	upperUnitId: number;
+	/** The level the unit sits on; its links lead to the unit's page on that level. */
+	level: number;
 }
 
 const forecastSummaryOf = (
@@ -105,21 +104,21 @@ const DeliveryChip: React.FC<{
 };
 
 export const DeliveriesChips: React.FC<DeliveriesChipsProps> = ({
-	portfolioId,
-	level = LEVEL_ABOVE_THE_LEAF_UNITS,
+	upperUnitId,
+	level,
 }) => {
 	const { deliveryService } = useContext(ApiServiceContext);
 	const { getTerm } = useTerminology();
 
 	const featuresTerm = getTerm(TERMINOLOGY_KEYS.FEATURES);
 	const deliveriesTerm = getTerm(TERMINOLOGY_KEYS.DELIVERIES);
-	const deliveriesPath = unitAddress(level, portfolioId, "deliveries");
+	const deliveriesPath = unitAddress(level, upperUnitId, "deliveries");
 
 	const deliveries = useQuery({
-		queryKey: ["deliveries", "upper-unit", portfolioId],
-		queryFn: () => deliveryService.getByPortfolio(portfolioId),
-		select: (byPortfolio) => byPortfolio.active,
-		enabled: portfolioId > 0,
+		queryKey: ["deliveries", "upper-unit", upperUnitId],
+		queryFn: () => deliveryService.getByUpperUnit(upperUnitId),
+		select: (byUpperUnit) => byUpperUnit.active,
+		enabled: upperUnitId > 0,
 		// The Deliveries tab changes them without passing through this cache, so every visit reads them again.
 		staleTime: 0,
 	});

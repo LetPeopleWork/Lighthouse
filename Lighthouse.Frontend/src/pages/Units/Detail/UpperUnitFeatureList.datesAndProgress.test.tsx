@@ -7,6 +7,7 @@ import { DeliveriesChips } from "../../../components/Common/DataOverviewTable/De
 import type { Delivery } from "../../../models/Delivery";
 import { FeatureSchema, type IFeature } from "../../../models/Feature";
 import { WhenForecast } from "../../../models/Forecasts/WhenForecast";
+import { LEVEL_ABOVE_THE_LEAF_UNITS } from "../../../models/Mapping/UnitLevel";
 import type { IOutlookReason } from "../../../models/OutlookReason";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
@@ -231,7 +232,7 @@ describe("A Delivery without a date says why in the instance's words", () => {
 	it("shows Cannot forecast with the grouped reasons in the tooltip", async () => {
 		const deliveryService = {
 			...createMockDeliveryService(),
-			getByPortfolio: vi.fn().mockResolvedValue({
+			getByUpperUnit: vi.fn().mockResolvedValue({
 				active: [
 					aDeliveryWithoutADate([
 						{ kind: "ItemHasNoWorkItems", count: 1, names: [] },
@@ -267,7 +268,10 @@ describe("A Delivery without a date says why in the instance's words", () => {
 						})}
 					>
 						<TerminologyProvider>
-							<DeliveriesChips portfolioId={100} />
+							<DeliveriesChips
+								upperUnitId={100}
+								level={LEVEL_ABOVE_THE_LEAF_UNITS}
+							/>
 						</TerminologyProvider>
 					</ApiServiceContext.Provider>
 				</QueryClientProvider>

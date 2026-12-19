@@ -125,8 +125,8 @@ const reportsAnswering = (list: IReportList): IReportService =>
 const noReports = () => reportsAnswering(aReportList([]));
 
 const deliveriesAnswering = (
-	getByPortfolio: IDeliveryService["getByPortfolio"],
-): IDeliveryService => ({ ...createMockDeliveryService(), getByPortfolio });
+	getByUpperUnit: IDeliveryService["getByUpperUnit"],
+): IDeliveryService => ({ ...createMockDeliveryService(), getByUpperUnit });
 
 /** Where a followed link took the reader, so a chip is proven to open its page rather than merely to point at it. */
 const WhereTheReaderLanded = () => (
@@ -748,10 +748,10 @@ describe("Deliveries on the Overview", () => {
 
 	// The Deliveries tab reads them without going through this cell, so nothing else would tell it they changed.
 	it("shows Deliveries changed elsewhere when the Overview is opened again, however soon", async () => {
-		const getByPortfolio = vi
+		const getByUpperUnit = vi
 			.fn()
 			.mockResolvedValue(activeDeliveries(aDelivery(1, "Winter Release")));
-		const deliveryService = deliveriesAnswering(getByPortfolio);
+		const deliveryService = deliveriesAnswering(getByUpperUnit);
 		const { queryClient, unmount } = renderTheTable(
 			"portfolios",
 			[PORTFOLIO_APOLLO],
@@ -760,7 +760,7 @@ describe("Deliveries on the Overview", () => {
 		await whenReady("Apollo", "deliveries");
 		unmount();
 
-		getByPortfolio.mockResolvedValue(
+		getByUpperUnit.mockResolvedValue(
 			activeDeliveries(aDelivery(2, "Spring Release")),
 		);
 		renderTheTable("portfolios", [PORTFOLIO_APOLLO], {

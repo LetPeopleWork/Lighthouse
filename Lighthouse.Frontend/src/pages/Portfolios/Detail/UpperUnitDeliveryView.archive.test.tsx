@@ -72,7 +72,7 @@ const renderView = (options?: {
 	const deliveryService =
 		options?.deliveryService ?? createMockDeliveryService();
 	(
-		deliveryService.getByPortfolio as ReturnType<typeof vi.fn>
+		deliveryService.getByUpperUnit as ReturnType<typeof vi.fn>
 	).mockResolvedValue({
 		active: options?.active ?? [],
 		archived: options?.archived ?? [],
@@ -108,7 +108,7 @@ const renderView = (options?: {
 		<ApiServiceContext.Provider value={context}>
 			<MemoryRouter>
 				<SnackbarErrorHandler>
-					<UpperUnitDeliveryView portfolio={buildPortfolio()} canEdit={true} />
+					<UpperUnitDeliveryView unit={buildPortfolio()} canEdit={true} />
 				</SnackbarErrorHandler>
 			</MemoryRouter>
 		</ApiServiceContext.Provider>,

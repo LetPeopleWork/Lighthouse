@@ -37,7 +37,7 @@ const SEEDED_TERMS: Record<string, string> = {
 
 // Mock the context
 const mockDeliveryService = {
-	getByPortfolio: vi.fn(),
+	getByUpperUnit: vi.fn(),
 	create: vi.fn(),
 	delete: vi.fn(),
 	archive: vi.fn(),
@@ -143,12 +143,12 @@ describe("useDeliveryManagement", () => {
 	describe("Initial State", () => {
 		it("should initialize with correct default state", async () => {
 			const portfolio = getMockPortfolio();
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([]),
 			);
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -176,12 +176,12 @@ describe("useDeliveryManagement", () => {
 				getMockDelivery({ id: 1 }),
 				getMockDelivery({ id: 2 }),
 			];
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries(deliveries),
 			);
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -189,7 +189,7 @@ describe("useDeliveryManagement", () => {
 				expect(result.current.isLoading).toBe(false);
 			});
 
-			expect(mockDeliveryService.getByPortfolio).toHaveBeenCalledWith(
+			expect(mockDeliveryService.getByUpperUnit).toHaveBeenCalledWith(
 				portfolio.id,
 			);
 			expect(result.current.deliveries).toEqual(deliveries);
@@ -197,12 +197,12 @@ describe("useDeliveryManagement", () => {
 
 		it("should handle fetch deliveries error", async () => {
 			const portfolio = getMockPortfolio();
-			mockDeliveryService.getByPortfolio.mockRejectedValue(
+			mockDeliveryService.getByUpperUnit.mockRejectedValue(
 				new Error("Network error"),
 			);
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -218,12 +218,12 @@ describe("useDeliveryManagement", () => {
 	describe("Modal Management", () => {
 		it("should open create modal when handleAddDelivery is called", async () => {
 			const portfolio = getMockPortfolio();
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([]),
 			);
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -240,12 +240,12 @@ describe("useDeliveryManagement", () => {
 
 		it("should close create modal when handleCloseCreateModal is called", async () => {
 			const portfolio = getMockPortfolio();
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([]),
 			);
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -267,12 +267,12 @@ describe("useDeliveryManagement", () => {
 		it("should set selected delivery when handleEditDelivery is called", async () => {
 			const portfolio = getMockPortfolio();
 			const delivery = getMockDelivery();
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([delivery]),
 			);
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -290,12 +290,12 @@ describe("useDeliveryManagement", () => {
 		it("should clear selected delivery when handleCloseEditModal is called", async () => {
 			const portfolio = getMockPortfolio();
 			const delivery = getMockDelivery();
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([delivery]),
 			);
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -319,12 +319,12 @@ describe("useDeliveryManagement", () => {
 		it("should open delete dialog when handleDeleteDelivery is called", async () => {
 			const portfolio = getMockPortfolio();
 			const delivery = getMockDelivery();
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([delivery]),
 			);
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -345,7 +345,7 @@ describe("useDeliveryManagement", () => {
 			const delivery = getMockDelivery({ id: 1 });
 			const remainingDeliveries = [getMockDelivery({ id: 2 })];
 
-			mockDeliveryService.getByPortfolio
+			mockDeliveryService.getByUpperUnit
 				.mockResolvedValueOnce(
 					portfolioDeliveries([delivery, ...remainingDeliveries]),
 				)
@@ -353,7 +353,7 @@ describe("useDeliveryManagement", () => {
 			mockDeliveryService.delete.mockResolvedValue(null);
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -384,14 +384,14 @@ describe("useDeliveryManagement", () => {
 			const delivery = getMockDelivery({ id: 1 });
 			const features = [getMockFeature({ id: 1 }), getMockFeature({ id: 2 })];
 
-			mockDeliveryService.getByPortfolio
+			mockDeliveryService.getByUpperUnit
 				.mockResolvedValueOnce(portfolioDeliveries([delivery]))
 				.mockResolvedValueOnce(portfolioDeliveries([]));
 			mockDeliveryService.delete.mockResolvedValue(null);
 			mockGetFeaturesByIds.mockResolvedValue(features);
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -427,12 +427,12 @@ describe("useDeliveryManagement", () => {
 		it("should not delete delivery when confirmation is rejected", async () => {
 			const portfolio = getMockPortfolio();
 			const delivery = getMockDelivery();
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([delivery]),
 			);
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -456,13 +456,13 @@ describe("useDeliveryManagement", () => {
 		it("should handle delete delivery error", async () => {
 			const portfolio = getMockPortfolio();
 			const delivery = getMockDelivery();
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([delivery]),
 			);
 			mockDeliveryService.delete.mockRejectedValue(new Error("Delete failed"));
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -494,13 +494,13 @@ describe("useDeliveryManagement", () => {
 			};
 			const newDelivery = getMockDelivery(deliveryData);
 
-			mockDeliveryService.getByPortfolio
+			mockDeliveryService.getByUpperUnit
 				.mockResolvedValueOnce(portfolioDeliveries([]))
 				.mockResolvedValueOnce(portfolioDeliveries([newDelivery]));
 			mockDeliveryService.create.mockResolvedValue(null);
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -518,7 +518,7 @@ describe("useDeliveryManagement", () => {
 			});
 
 			expect(mockDeliveryService.create).toHaveBeenCalledWith({
-				portfolioId: portfolio.id,
+				upperUnitId: portfolio.id,
 				name: deliveryData.name,
 				date: new Date(deliveryData.date),
 				featureIds: deliveryData.featureIds,
@@ -541,13 +541,13 @@ describe("useDeliveryManagement", () => {
 				featureIds: [1, 2],
 			};
 
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([]),
 			);
 			mockDeliveryService.create.mockRejectedValue(new Error("Create failed"));
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -573,13 +573,13 @@ describe("useDeliveryManagement", () => {
 				featureIds: [1, 2],
 			};
 
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([]),
 			);
 			const updateSpy = vi.fn().mockResolvedValue(undefined);
 			mockApiServiceContext.deliveryService.update = updateSpy;
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -609,7 +609,7 @@ describe("useDeliveryManagement", () => {
 			});
 
 			expect(result.current.selectedDelivery).toBeNull();
-			expect(mockDeliveryService.getByPortfolio).toHaveBeenCalledTimes(2); // Initial load + refresh
+			expect(mockDeliveryService.getByUpperUnit).toHaveBeenCalledTimes(2); // Initial load + refresh
 		});
 
 		// Which entry of the work tracking system a delivery follows is two fields, and dropping
@@ -617,13 +617,13 @@ describe("useDeliveryManagement", () => {
 		it("carries which source entry the delivery follows through to the server", async () => {
 			const portfolio = getMockPortfolio();
 
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([]),
 			);
 			const updateSpy = vi.fn().mockResolvedValue(undefined);
 			mockApiServiceContext.deliveryService.update = updateSpy;
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -660,11 +660,11 @@ describe("useDeliveryManagement", () => {
 		it("carries the same pair through when the delivery is first created", async () => {
 			const portfolio = getMockPortfolio();
 
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([]),
 			);
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -684,7 +684,7 @@ describe("useDeliveryManagement", () => {
 			});
 
 			expect(mockDeliveryService.create).toHaveBeenCalledWith({
-				portfolioId: portfolio.id,
+				upperUnitId: portfolio.id,
 				name: "Release 44",
 				date: new Date("2025-12-25"),
 				featureIds: [],
@@ -705,13 +705,13 @@ describe("useDeliveryManagement", () => {
 				featureIds: [1],
 			};
 
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([]),
 			);
 			const updateSpy = vi.fn().mockRejectedValue(new Error("Update failed"));
 			mockApiServiceContext.deliveryService.update = updateSpy;
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -734,7 +734,7 @@ describe("useDeliveryManagement", () => {
 		it("says the Delivery is archived rather than telling the reader to refresh", async () => {
 			const portfolio = getMockPortfolio();
 
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([]),
 			);
 			// Both refusals arrive as a conflict; only the reason tells them apart.
@@ -750,7 +750,7 @@ describe("useDeliveryManagement", () => {
 					),
 				);
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -797,16 +797,16 @@ describe("useDeliveryManagement", () => {
 			];
 
 			// Track call counts
-			let getByPortfolioCallCount = 0;
+			let getByUpperUnitCallCount = 0;
 			let getFeaturesByIdsCallCount = 0;
 
 			// Setup delivery service
-			mockDeliveryService.getByPortfolio.mockImplementation(() => {
-				getByPortfolioCallCount++;
+			mockDeliveryService.getByUpperUnit.mockImplementation(() => {
+				getByUpperUnitCallCount++;
 				// First call: initial load
 				// Second call: fetchDeliveries() in handleUpdateDelivery
 				// Third call: direct call in handleUpdateDelivery for feature reload
-				if (getByPortfolioCallCount <= 2) {
+				if (getByUpperUnitCallCount <= 2) {
 					return Promise.resolve(portfolioDeliveries([mockDelivery]));
 				}
 				return Promise.resolve(portfolioDeliveries([updatedMockDelivery]));
@@ -828,7 +828,7 @@ describe("useDeliveryManagement", () => {
 			mockApiServiceContext.deliveryService.update = updateSpy;
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -847,7 +847,7 @@ describe("useDeliveryManagement", () => {
 			});
 
 			expect(getFeaturesByIdsCallCount).toBe(1);
-			expect(getByPortfolioCallCount).toBe(1);
+			expect(getByUpperUnitCallCount).toBe(1);
 
 			// Update the delivery
 			act(() => {
@@ -870,8 +870,8 @@ describe("useDeliveryManagement", () => {
 				concurrencyToken: undefined,
 			});
 
-			// Should have called getByPortfolio twice more (fetchDeliveries + direct call)
-			expect(getByPortfolioCallCount).toBe(3);
+			// Should have called getByUpperUnit twice more (fetchDeliveries + direct call)
+			expect(getByUpperUnitCallCount).toBe(3);
 
 			// Wait for features to be reloaded with updated feature IDs
 			await waitFor(
@@ -893,7 +893,7 @@ describe("useDeliveryManagement", () => {
 			const expanded = getMockDelivery({ id: 1, features: [1, 2] });
 
 			terminology.current = { ...SEEDED_TERMS, features: "Epics" };
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([expanded]),
 			);
 			mockGetFeaturesByIds
@@ -904,7 +904,7 @@ describe("useDeliveryManagement", () => {
 				.mockResolvedValue(undefined);
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio: getMockPortfolio() }),
+				() => useDeliveryManagement({ unit: getMockPortfolio() }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -944,13 +944,13 @@ describe("useDeliveryManagement", () => {
 			const delivery = getMockDelivery({ id: 1, features: [1, 2] });
 			const features = [getMockFeature({ id: 1 }), getMockFeature({ id: 2 })];
 
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([delivery]),
 			);
 			mockGetFeaturesByIds.mockResolvedValue(features);
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -979,13 +979,13 @@ describe("useDeliveryManagement", () => {
 			const delivery = getMockDelivery({ id: 1, features: [1, 2] });
 			const features = [getMockFeature({ id: 1 }), getMockFeature({ id: 2 })];
 
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([delivery]),
 			);
 			mockGetFeaturesByIds.mockResolvedValue(features);
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -1016,13 +1016,13 @@ describe("useDeliveryManagement", () => {
 			const delivery = getMockDelivery({ id: 1, features: [1, 2] });
 			const features = [getMockFeature({ id: 1 }), getMockFeature({ id: 2 })];
 
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([delivery]),
 			);
 			mockGetFeaturesByIds.mockResolvedValue(features);
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -1057,12 +1057,12 @@ describe("useDeliveryManagement", () => {
 			const portfolio = getMockPortfolio();
 			const delivery = getMockDelivery({ id: 1, features: [] });
 
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([delivery]),
 			);
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -1085,13 +1085,13 @@ describe("useDeliveryManagement", () => {
 			const portfolio = getMockPortfolio();
 			const delivery = getMockDelivery({ id: 1, features: [1, 2] });
 
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([delivery]),
 			);
 			mockGetFeaturesByIds.mockRejectedValue(new Error("Feature load failed"));
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -1121,13 +1121,13 @@ describe("useDeliveryManagement", () => {
 				resolveFeatures = resolve;
 			});
 
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([delivery]),
 			);
 			mockGetFeaturesByIds.mockReturnValue(featuresPromise);
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -1170,12 +1170,12 @@ describe("useDeliveryManagement", () => {
 			const live = getMockDelivery({ id: 1 });
 			const retired = archivedRow(9, "Autumn Launch");
 
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([live], [retired]),
 			);
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -1194,12 +1194,12 @@ describe("useDeliveryManagement", () => {
 				concurrencyToken: "11111111-1111-1111-1111-111111111111",
 			});
 
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([delivery]),
 			);
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -1222,13 +1222,13 @@ describe("useDeliveryManagement", () => {
 			});
 			const retired = archivedRow(1, "Test Delivery");
 
-			mockDeliveryService.getByPortfolio
+			mockDeliveryService.getByUpperUnit
 				.mockResolvedValueOnce(portfolioDeliveries([delivery]))
 				.mockResolvedValueOnce(portfolioDeliveries([], [retired]));
 			mockDeliveryService.archive.mockResolvedValue(undefined);
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -1259,12 +1259,12 @@ describe("useDeliveryManagement", () => {
 			const portfolio = getMockPortfolio();
 			const delivery = getMockDelivery({ id: 1 });
 
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([delivery]),
 			);
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -1287,7 +1287,7 @@ describe("useDeliveryManagement", () => {
 			const portfolio = getMockPortfolio();
 			const delivery = getMockDelivery({ id: 1 });
 
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([delivery]),
 			);
 			mockDeliveryService.archive.mockRejectedValue(
@@ -1295,7 +1295,7 @@ describe("useDeliveryManagement", () => {
 			);
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -1318,13 +1318,13 @@ describe("useDeliveryManagement", () => {
 			const portfolio = getMockPortfolio();
 			const retired = archivedRow(9, "Autumn Launch");
 
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([], [retired]),
 			);
 			mockDeliveryService.unarchive.mockResolvedValue(undefined);
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -1340,7 +1340,7 @@ describe("useDeliveryManagement", () => {
 				9,
 				"22222222-2222-2222-2222-222222222222",
 			);
-			expect(mockDeliveryService.getByPortfolio).toHaveBeenCalledTimes(2);
+			expect(mockDeliveryService.getByUpperUnit).toHaveBeenCalledTimes(2);
 		});
 	});
 
@@ -1355,14 +1355,14 @@ describe("useDeliveryManagement", () => {
 				concurrencyToken: "33333333-3333-3333-3333-333333333333",
 			});
 
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([]),
 			);
 			const updateSpy = vi.fn().mockResolvedValue(undefined);
 			mockApiServiceContext.deliveryService.update = updateSpy;
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -1382,7 +1382,7 @@ describe("useDeliveryManagement", () => {
 				selectionMode: DeliverySelectionMode.Manual,
 				concurrencyToken: "33333333-3333-3333-3333-333333333333",
 			});
-			expect(mockDeliveryService.getByPortfolio).toHaveBeenCalledTimes(2);
+			expect(mockDeliveryService.getByUpperUnit).toHaveBeenCalledTimes(2);
 		});
 
 		// The dialog that asks for this promises the Delivery keeps the Features it has right now. An
@@ -1396,7 +1396,7 @@ describe("useDeliveryManagement", () => {
 				getMockFeature({ id: 12 }),
 			];
 
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([bound]),
 			);
 			mockGetFeaturesByIds.mockResolvedValue(rowsOnScreen);
@@ -1405,7 +1405,7 @@ describe("useDeliveryManagement", () => {
 				.mockResolvedValue(undefined);
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -1431,7 +1431,7 @@ describe("useDeliveryManagement", () => {
 		it("says so in the reader's own word for it when the server refuses", async () => {
 			const portfolio = getMockPortfolio();
 
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([]),
 			);
 			mockApiServiceContext.deliveryService.update = vi
@@ -1439,7 +1439,7 @@ describe("useDeliveryManagement", () => {
 				.mockRejectedValue(new Error("nope"));
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -1459,7 +1459,7 @@ describe("useDeliveryManagement", () => {
 		it("offers the sources this Portfolio's connection has, so a binding can be named", async () => {
 			const portfolio = getMockPortfolio();
 
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([]),
 			);
 			mockApiServiceContext.deliveryService.getDeliverySources = vi
@@ -1469,7 +1469,7 @@ describe("useDeliveryManagement", () => {
 				]);
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -1483,7 +1483,7 @@ describe("useDeliveryManagement", () => {
 		it("carries on with no sources at all when the connection cannot be asked", async () => {
 			const portfolio = getMockPortfolio();
 
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([]),
 			);
 			mockApiServiceContext.deliveryService.getDeliverySources = vi
@@ -1491,7 +1491,7 @@ describe("useDeliveryManagement", () => {
 				.mockRejectedValue(new Error("offline"));
 
 			const { result } = renderHook(
-				() => useDeliveryManagement({ portfolio }),
+				() => useDeliveryManagement({ unit: portfolio }),
 				{ wrapper: withQueryClient() },
 			);
 
@@ -1509,7 +1509,7 @@ describe("useDeliveryManagement", () => {
 		it("forgets the names it was given when the connection stops answering, and carries on", async () => {
 			const stillRunning = getMockDelivery({ id: 1, features: [1, 2] });
 
-			mockDeliveryService.getByPortfolio.mockResolvedValue(
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
 				portfolioDeliveries([stillRunning]),
 			);
 			mockGetFeaturesByIds.mockResolvedValue([getMockFeature({ id: 1 })]);
@@ -1522,7 +1522,7 @@ describe("useDeliveryManagement", () => {
 
 			const { result, rerender } = renderHook(
 				({ portfolio }: { portfolio: Portfolio }) =>
-					useDeliveryManagement({ portfolio }),
+					useDeliveryManagement({ unit: portfolio }),
 				{
 					initialProps: { portfolio: getMockPortfolio({ id: 1 }) },
 					wrapper: withQueryClient(),

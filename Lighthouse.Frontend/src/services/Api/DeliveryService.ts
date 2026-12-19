@@ -29,7 +29,7 @@ import {
 import { BaseApiService } from "./BaseApiService";
 
 export interface IDeliveryCreateOptions {
-	portfolioId: number;
+	upperUnitId: number;
 	name: string;
 	date: Date;
 	featureIds: number[];
@@ -60,23 +60,23 @@ export interface IDeliveryUpdateOptions {
 }
 
 /**
- * A Portfolio's Deliveries, with the retired ones kept apart from the ones still running. They
+ * An upper unit's Deliveries, with the retired ones kept apart from the ones still running. They
  * arrive separated rather than flagged because they are worked out from different things - the
  * running ones from the Features as they stand now, the retired ones from what was written down
  * when they closed.
  */
-export interface IPortfolioDeliveries {
+export interface IUpperUnitDeliveries {
 	active: Delivery[];
 	archived: ArchivedDelivery[];
 }
 
-const PortfolioDeliveriesSchema = z.object({
+const UpperUnitDeliveriesSchema = z.object({
 	active: z.array(z.custom<IDelivery>()),
 	archived: z.array(ArchivedDeliverySchema),
 });
 
 export interface IDeliveryService {
-	getByPortfolio(portfolioId: number): Promise<IPortfolioDeliveries>;
+	getByUpperUnit(upperUnitId: number): Promise<IUpperUnitDeliveries>;
 	create(options: IDeliveryCreateOptions): Promise<void>;
 	update(options: IDeliveryUpdateOptions): Promise<void>;
 	delete(deliveryId: number): Promise<void>;
@@ -122,13 +122,13 @@ export class DeliveryService
 	extends BaseApiService
 	implements IDeliveryService
 {
-	getByPortfolio(portfolioId: number): Promise<IPortfolioDeliveries> {
+	getByUpperUnit(upperUnitId: number): Promise<IUpperUnitDeliveries> {
 		return this.withErrorHandling(async () => {
 			const response = await this.apiService.get<unknown>(
-				`/deliveries/portfolio/${portfolioId}`,
+				`/deliveries/portfolio/${upperUnitId}`,
 			);
 			const parsed = BaseApiService.parse(
-				PortfolioDeliveriesSchema,
+				UpperUnitDeliveriesSchema,
 				response.data,
 			);
 
@@ -142,7 +142,7 @@ export class DeliveryService
 	}
 
 	create({
-		portfolioId,
+		upperUnitId,
 		name,
 		date,
 		featureIds,
@@ -154,7 +154,7 @@ export class DeliveryService
 		mode,
 	}: IDeliveryCreateOptions): Promise<void> {
 		return this.withErrorHandling(async () => {
-			await this.apiService.post<void>(`/deliveries/portfolio/${portfolioId}`, {
+			await this.apiService.post<void>(`/deliveries/portfolio/${upperUnitId}`, {
 				name,
 				date: date.toISOString(),
 				featureIds,

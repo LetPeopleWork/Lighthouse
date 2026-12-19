@@ -470,7 +470,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             context.SaveChanges();
 
             var service = TheDeliveryService(scope.ServiceProvider);
-            var answer = (OkObjectResult)await service.GetByPortfolio(organisation.Checkout);
+            var answer = (OkObjectResult)await service.GetByUpperUnit(organisation.Checkout);
 
             return ((PortfolioDeliveriesDto)answer.Value!).Active.Single();
         }

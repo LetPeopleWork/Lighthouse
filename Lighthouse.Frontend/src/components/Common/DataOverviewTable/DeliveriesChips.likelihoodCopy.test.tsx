@@ -2,6 +2,7 @@ import { screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Delivery } from "../../../models/Delivery";
+import { LEVEL_ABOVE_THE_LEAF_UNITS } from "../../../models/Mapping/UnitLevel";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import {
 	createMockApiServiceContext,
@@ -32,7 +33,7 @@ vi.mock("../../../services/TerminologyContext", () => ({
 	}),
 }));
 
-const getByPortfolio = vi.fn();
+const getByUpperUnit = vi.fn();
 
 const PortfolioId = 7;
 
@@ -56,11 +57,14 @@ async function renderChips(): Promise<void> {
 				value={createMockApiServiceContext({
 					deliveryService: {
 						...createMockDeliveryService(),
-						getByPortfolio,
+						getByUpperUnit,
 					},
 				})}
 			>
-				<DeliveriesChips portfolioId={PortfolioId} />
+				<DeliveriesChips
+					upperUnitId={PortfolioId}
+					level={LEVEL_ABOVE_THE_LEAF_UNITS}
+				/>
 			</ApiServiceContext.Provider>
 		</MemoryRouter>,
 	);
@@ -70,7 +74,7 @@ async function renderChips(): Promise<void> {
 
 beforeEach(() => {
 	terminology.current = { features: "Features", deliveries: "Deliveries" };
-	getByPortfolio.mockResolvedValue({
+	getByUpperUnit.mockResolvedValue({
 		active: [deliveryWith(81)],
 		archived: [],
 	});
@@ -111,7 +115,7 @@ describe("DeliveriesChips states the joint wording must leave alone", () => {
 	it("still reports that an unforecastable delivery cannot be forecast", async () => {
 		const delivery = deliveryWith(null);
 		delivery.teamsWithoutForecast = ["Beta"];
-		getByPortfolio.mockResolvedValue({ active: [delivery], archived: [] });
+		getByUpperUnit.mockResolvedValue({ active: [delivery], archived: [] });
 
 		await renderChips();
 
@@ -123,7 +127,7 @@ describe("DeliveriesChips states the joint wording must leave alone", () => {
 	it("still reports insufficient data ahead of any likelihood framing", async () => {
 		const delivery = deliveryWith(81);
 		delivery.hasSufficientData = false;
-		getByPortfolio.mockResolvedValue({ active: [delivery], archived: [] });
+		getByUpperUnit.mockResolvedValue({ active: [delivery], archived: [] });
 
 		await renderChips();
 

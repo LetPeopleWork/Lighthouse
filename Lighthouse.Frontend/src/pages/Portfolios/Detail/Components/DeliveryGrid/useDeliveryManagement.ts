@@ -22,7 +22,7 @@ import {
 import { useDeliverySources } from "./useDeliverySources";
 
 interface UseDeliveryManagementProps {
-	portfolio: Portfolio;
+	unit: Portfolio;
 }
 
 // Deleting needs an id to act on and a name to put in the question, and nothing else - which is why
@@ -64,9 +64,7 @@ function refusalMessage(
 	return isConcurrencyConflict(error) ? STALE_VERSION_MESSAGE : fallback;
 }
 
-export const useDeliveryManagement = ({
-	portfolio,
-}: UseDeliveryManagementProps) => {
+export const useDeliveryManagement = ({ unit }: UseDeliveryManagementProps) => {
 	const { getTerm } = useTerminology();
 	const deliveryTerm = getTerm(TERMINOLOGY_KEYS.DELIVERY);
 	const deliveriesTerm = getTerm(TERMINOLOGY_KEYS.DELIVERIES);
@@ -205,18 +203,16 @@ export const useDeliveryManagement = ({
 	const fetchDeliveries = useCallback(async () => {
 		setIsLoading(true);
 		try {
-			const portfolioDeliveries = await deliveryService.getByPortfolio(
-				portfolio.id,
-			);
-			setDeliveries(portfolioDeliveries.active);
-			setArchivedDeliveries(portfolioDeliveries.archived);
+			const unitDeliveries = await deliveryService.getByUpperUnit(unit.id);
+			setDeliveries(unitDeliveries.active);
+			setArchivedDeliveries(unitDeliveries.archived);
 		} catch (error) {
 			console.error(`Failed to fetch ${deliveriesTerm}:`, error);
 			showError(`Failed to fetch ${deliveriesTerm}`);
 		} finally {
 			setIsLoading(false);
 		}
-	}, [deliveryService, portfolio.id, showError, deliveriesTerm]);
+	}, [deliveryService, unit.id, showError, deliveriesTerm]);
 
 	const handleAddDelivery = () => {
 		setShowCreateModal(true);
@@ -255,7 +251,7 @@ export const useDeliveryManagement = ({
 	}) => {
 		try {
 			await deliveryService.create({
-				portfolioId: portfolio.id,
+				upperUnitId: unit.id,
 				name: deliveryData.name,
 				date: new Date(deliveryData.date),
 				featureIds: deliveryData.featureIds,
@@ -312,9 +308,7 @@ export const useDeliveryManagement = ({
 			await fetchDeliveries();
 
 			if (wasExpanded) {
-				const updatedDeliveries = await deliveryService.getByPortfolio(
-					portfolio.id,
-				);
+				const updatedDeliveries = await deliveryService.getByUpperUnit(unit.id);
 				const updatedDelivery = updatedDeliveries.active.find(
 					(d) => d.id === deliveryData.id,
 				);
@@ -489,7 +483,7 @@ export const useDeliveryManagement = ({
 	// What turns a stored source key into the name a reader recognises. A connection that cannot answer
 	// leaves the rows naming the key itself, which is worse to read but still true, so a failure here is
 	// not worth interrupting anyone over.
-	const deliverySources = useDeliverySources(portfolio.id).data ?? [];
+	const deliverySources = useDeliverySources(unit.id).data ?? [];
 
 	return {
 		deliveries,

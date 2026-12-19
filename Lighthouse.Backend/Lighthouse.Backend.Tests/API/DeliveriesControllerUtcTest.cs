@@ -294,7 +294,7 @@ namespace Lighthouse.Backend.Tests.API
                 .Returns(Shown(deliveries));
 
             // Act
-            var result = await subject.GetByPortfolio(portfolioId) as OkObjectResult;
+            var result = await subject.GetByUpperUnit(portfolioId) as OkObjectResult;
 
             // Assert
             Assert.That(result, Is.Not.Null);

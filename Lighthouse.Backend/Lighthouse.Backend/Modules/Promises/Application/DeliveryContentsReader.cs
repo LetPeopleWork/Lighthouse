@@ -13,8 +13,8 @@ namespace Lighthouse.Backend.Modules.Promises.Application
     public sealed class DeliveryContentsReader(
         IFeatureWorkReader featureWork,
         IItemForecastReader itemForecasts,
-        IUpperItemOutlookReader? upperItemOutlooks = null,
-        IOrganisationStructureQuery? structureQuery = null)
+        IUpperItemOutlookReader upperItemOutlooks,
+        IOrganisationStructureQuery structureQuery)
     {
         public async Task<IReadOnlyList<DeliveryContents>> ContentsOf(IReadOnlyCollection<Delivery> deliveries)
         {
@@ -29,11 +29,6 @@ namespace Lighthouse.Backend.Modules.Promises.Application
 
         private async Task<IReadOnlyDictionary<int, UpperItemOutlook>> OutlooksOfTheUpperItemsAmong(IEnumerable<Feature> features)
         {
-            if (upperItemOutlooks is null)
-            {
-                return new Dictionary<int, UpperItemOutlook>();
-            }
-
             var structure = await StructureRead.Of(structureQuery, CancellationToken.None);
             List<int> upperItemIds = [.. features.Where(feature => feature.IsAboveTheItemsOfLeafUnits(structure.IsRightAboveTheLeaf)).Select(feature => feature.Id)];
 

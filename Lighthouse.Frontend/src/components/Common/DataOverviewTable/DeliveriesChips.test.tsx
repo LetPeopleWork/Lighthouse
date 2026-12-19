@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Delivery } from "../../../models/Delivery";
+import { LEVEL_ABOVE_THE_LEAF_UNITS } from "../../../models/Mapping/UnitLevel";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
@@ -14,7 +15,7 @@ import { DeliveriesChips } from "./DeliveriesChips";
 
 const mockDeliveryService = {
 	...createMockDeliveryService(),
-	getByPortfolio: vi.fn(),
+	getByUpperUnit: vi.fn(),
 };
 
 const mockApiServiceContext = createMockApiServiceContext({
@@ -75,18 +76,20 @@ describe("DeliveriesChips", () => {
 	});
 
 	it("should display no deliveries message when portfolio has no deliveries", async () => {
-		mockDeliveryService.getByPortfolio.mockResolvedValue({
+		mockDeliveryService.getByUpperUnit.mockResolvedValue({
 			active: [],
 			archived: [],
 		});
 
-		renderWithProviders(<DeliveriesChips portfolioId={1} />);
+		renderWithProviders(
+			<DeliveriesChips upperUnitId={1} level={LEVEL_ABOVE_THE_LEAF_UNITS} />,
+		);
 
 		await waitFor(() => {
 			expect(screen.getByText("No Deliveries")).toBeInTheDocument();
 		});
 
-		expect(mockDeliveryService.getByPortfolio).toHaveBeenCalledWith(1);
+		expect(mockDeliveryService.getByUpperUnit).toHaveBeenCalledWith(1);
 	});
 
 	it("should display delivery chips when portfolio has deliveries", async () => {
@@ -105,12 +108,14 @@ describe("DeliveriesChips", () => {
 			}),
 		];
 
-		mockDeliveryService.getByPortfolio.mockResolvedValue({
+		mockDeliveryService.getByUpperUnit.mockResolvedValue({
 			active: mockDeliveries,
 			archived: [],
 		});
 
-		renderWithProviders(<DeliveriesChips portfolioId={100} />);
+		renderWithProviders(
+			<DeliveriesChips upperUnitId={100} level={LEVEL_ABOVE_THE_LEAF_UNITS} />,
+		);
 
 		await waitFor(() => {
 			expect(
@@ -121,7 +126,7 @@ describe("DeliveriesChips", () => {
 			).toBeInTheDocument();
 		});
 
-		expect(mockDeliveryService.getByPortfolio).toHaveBeenCalledWith(100);
+		expect(mockDeliveryService.getByUpperUnit).toHaveBeenCalledWith(100);
 	});
 
 	it("should navigate to portfolio deliveries page when chip is clicked", async () => {
@@ -133,12 +138,12 @@ describe("DeliveriesChips", () => {
 			}),
 		];
 
-		mockDeliveryService.getByPortfolio.mockResolvedValue({
+		mockDeliveryService.getByUpperUnit.mockResolvedValue({
 			active: mockDeliveries,
 			archived: [],
 		});
 
-		renderWithProviders(<DeliveriesChips portfolioId={100} level={2} />);
+		renderWithProviders(<DeliveriesChips upperUnitId={100} level={2} />);
 
 		await waitFor(() => {
 			expect(
@@ -151,7 +156,7 @@ describe("DeliveriesChips", () => {
 	});
 
 	it("takes the reader to the Deliveries of a unit on its own level, from every chip and from the more link", async () => {
-		mockDeliveryService.getByPortfolio.mockResolvedValue({
+		mockDeliveryService.getByUpperUnit.mockResolvedValue({
 			active: [
 				getMockDelivery({ id: 1, name: "Q1 Release", portfolioId: 300 }),
 				getMockDelivery({ id: 2, name: "Q2 Release", portfolioId: 300 }),
@@ -160,7 +165,7 @@ describe("DeliveriesChips", () => {
 			archived: [],
 		});
 
-		renderWithProviders(<DeliveriesChips portfolioId={300} level={3} />);
+		renderWithProviders(<DeliveriesChips upperUnitId={300} level={3} />);
 
 		expect(await screen.findByText("+1 more")).toBeInTheDocument();
 		const links = screen.getAllByRole("link");
@@ -186,12 +191,14 @@ describe("DeliveriesChips", () => {
 			}),
 		];
 
-		mockDeliveryService.getByPortfolio.mockResolvedValue({
+		mockDeliveryService.getByUpperUnit.mockResolvedValue({
 			active: mockDeliveries,
 			archived: [],
 		});
 
-		renderWithProviders(<DeliveriesChips portfolioId={100} />);
+		renderWithProviders(
+			<DeliveriesChips upperUnitId={100} level={LEVEL_ABOVE_THE_LEAF_UNITS} />,
+		);
 
 		const risky = await screen.findByText(/Risky Delivery/);
 		const certain = screen.getByText(/Certain Delivery/);
@@ -214,12 +221,14 @@ describe("DeliveriesChips", () => {
 			}),
 		];
 
-		mockDeliveryService.getByPortfolio.mockResolvedValue({
+		mockDeliveryService.getByUpperUnit.mockResolvedValue({
 			active: mockDeliveries,
 			archived: [],
 		});
 
-		renderWithProviders(<DeliveriesChips portfolioId={1} />);
+		renderWithProviders(
+			<DeliveriesChips upperUnitId={1} level={LEVEL_ABOVE_THE_LEAF_UNITS} />,
+		);
 
 		await waitFor(() => {
 			// Should use the "features" terminology from the terminology service
@@ -241,12 +250,17 @@ describe("DeliveriesChips", () => {
 				}),
 			];
 
-			mockDeliveryService.getByPortfolio.mockResolvedValue({
+			mockDeliveryService.getByUpperUnit.mockResolvedValue({
 				active: mockDeliveries,
 				archived: [],
 			});
 
-			renderWithProviders(<DeliveriesChips portfolioId={100} />);
+			renderWithProviders(
+				<DeliveriesChips
+					upperUnitId={100}
+					level={LEVEL_ABOVE_THE_LEAF_UNITS}
+				/>,
+			);
 
 			await waitFor(() => {
 				expect(
@@ -267,12 +281,17 @@ describe("DeliveriesChips", () => {
 				}),
 			];
 
-			mockDeliveryService.getByPortfolio.mockResolvedValue({
+			mockDeliveryService.getByUpperUnit.mockResolvedValue({
 				active: mockDeliveries,
 				archived: [],
 			});
 
-			renderWithProviders(<DeliveriesChips portfolioId={100} />);
+			renderWithProviders(
+				<DeliveriesChips
+					upperUnitId={100}
+					level={LEVEL_ABOVE_THE_LEAF_UNITS}
+				/>,
+			);
 
 			await waitFor(() => {
 				expect(
@@ -293,12 +312,17 @@ describe("DeliveriesChips", () => {
 				}),
 			];
 
-			mockDeliveryService.getByPortfolio.mockResolvedValue({
+			mockDeliveryService.getByUpperUnit.mockResolvedValue({
 				active: mockDeliveries,
 				archived: [],
 			});
 
-			renderWithProviders(<DeliveriesChips portfolioId={100} />);
+			renderWithProviders(
+				<DeliveriesChips
+					upperUnitId={100}
+					level={LEVEL_ABOVE_THE_LEAF_UNITS}
+				/>,
+			);
 
 			await waitFor(() => {
 				expect(
@@ -322,12 +346,17 @@ describe("DeliveriesChips", () => {
 				}),
 			];
 
-			mockDeliveryService.getByPortfolio.mockResolvedValue({
+			mockDeliveryService.getByUpperUnit.mockResolvedValue({
 				active: mockDeliveries,
 				archived: [],
 			});
 
-			renderWithProviders(<DeliveriesChips portfolioId={100} />);
+			renderWithProviders(
+				<DeliveriesChips
+					upperUnitId={100}
+					level={LEVEL_ABOVE_THE_LEAF_UNITS}
+				/>,
+			);
 
 			await waitFor(() => {
 				expect(screen.getByText(/not enough.*data/i)).toBeInTheDocument();
@@ -348,12 +377,17 @@ describe("DeliveriesChips", () => {
 				}),
 			];
 
-			mockDeliveryService.getByPortfolio.mockResolvedValue({
+			mockDeliveryService.getByUpperUnit.mockResolvedValue({
 				active: mockDeliveries,
 				archived: [],
 			});
 
-			renderWithProviders(<DeliveriesChips portfolioId={100} />);
+			renderWithProviders(
+				<DeliveriesChips
+					upperUnitId={100}
+					level={LEVEL_ABOVE_THE_LEAF_UNITS}
+				/>,
+			);
 
 			await waitFor(() => {
 				expect(
@@ -375,12 +409,17 @@ describe("DeliveriesChips", () => {
 				}),
 			];
 
-			mockDeliveryService.getByPortfolio.mockResolvedValue({
+			mockDeliveryService.getByUpperUnit.mockResolvedValue({
 				active: mockDeliveries,
 				archived: [],
 			});
 
-			renderWithProviders(<DeliveriesChips portfolioId={100} />);
+			renderWithProviders(
+				<DeliveriesChips
+					upperUnitId={100}
+					level={LEVEL_ABOVE_THE_LEAF_UNITS}
+				/>,
+			);
 
 			await waitFor(() => {
 				expect(
@@ -392,21 +431,25 @@ describe("DeliveriesChips", () => {
 	});
 
 	it("should not fetch deliveries when portfolioId is 0 or undefined", () => {
-		renderWithProviders(<DeliveriesChips portfolioId={0} />);
+		renderWithProviders(
+			<DeliveriesChips upperUnitId={0} level={LEVEL_ABOVE_THE_LEAF_UNITS} />,
+		);
 
-		expect(mockDeliveryService.getByPortfolio).not.toHaveBeenCalled();
+		expect(mockDeliveryService.getByUpperUnit).not.toHaveBeenCalled();
 	});
 
 	it("should refetch deliveries when portfolioId changes", () => {
 		const { rerender } = renderWithProviders(
-			<DeliveriesChips portfolioId={1} />,
+			<DeliveriesChips upperUnitId={1} level={LEVEL_ABOVE_THE_LEAF_UNITS} />,
 		);
 
-		expect(mockDeliveryService.getByPortfolio).toHaveBeenCalledWith(1);
+		expect(mockDeliveryService.getByUpperUnit).toHaveBeenCalledWith(1);
 
-		rerender(<DeliveriesChips portfolioId={2} />);
+		rerender(
+			<DeliveriesChips upperUnitId={2} level={LEVEL_ABOVE_THE_LEAF_UNITS} />,
+		);
 
-		expect(mockDeliveryService.getByPortfolio).toHaveBeenCalledWith(2);
-		expect(mockDeliveryService.getByPortfolio).toHaveBeenCalledTimes(2);
+		expect(mockDeliveryService.getByUpperUnit).toHaveBeenCalledWith(2);
+		expect(mockDeliveryService.getByUpperUnit).toHaveBeenCalledTimes(2);
 	});
 });

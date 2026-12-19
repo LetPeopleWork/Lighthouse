@@ -21,7 +21,7 @@ describe("DeliveryService", () => {
 		vi.resetAllMocks();
 	});
 
-	describe("getByPortfolio", () => {
+	describe("getByUpperUnit", () => {
 		it("should return deliveries with likelihood percentage", async () => {
 			// Arrange
 			const portfolioId = 1;
@@ -66,7 +66,7 @@ describe("DeliveryService", () => {
 			});
 
 			// Act
-			const result = await deliveryService.getByPortfolio(portfolioId);
+			const result = await deliveryService.getByUpperUnit(portfolioId);
 
 			// Assert
 			expect(mockedAxios.get).toHaveBeenCalledWith(
@@ -121,7 +121,7 @@ describe("DeliveryService", () => {
 				},
 			});
 
-			const result = await deliveryService.getByPortfolio(1);
+			const result = await deliveryService.getByUpperUnit(1);
 
 			expect(result.active).toEqual([]);
 			expect(result.archived).toHaveLength(1);
@@ -301,7 +301,7 @@ describe("DeliveryService", () => {
 					data: { active: [aWireDelivery(wire)], archived: [] },
 				});
 
-				const result = await deliveryService.getByPortfolio(1);
+				const result = await deliveryService.getByUpperUnit(1);
 
 				expect(bindingOf(result.active[0])).toEqual(expected);
 			},
@@ -311,7 +311,7 @@ describe("DeliveryService", () => {
 			mockedAxios.post.mockResolvedValue({});
 
 			await deliveryService.create({
-				portfolioId: 1,
+				upperUnitId: 1,
 				name: "Autumn Release",
 				date: new Date("2026-09-30T00:00:00Z"),
 				featureIds: [4, 5],
@@ -379,7 +379,7 @@ describe("DeliveryService", () => {
 	describe("create", () => {
 		it("should create a new delivery", async () => {
 			// Arrange
-			const portfolioId = 1;
+			const upperUnitId = 1;
 			const name = "Q1 Release";
 			const date = new Date("2025-03-15T10:00:00Z");
 			const featureIds = [1, 2, 3];
@@ -387,11 +387,11 @@ describe("DeliveryService", () => {
 			mockedAxios.post.mockResolvedValue({});
 
 			// Act
-			await deliveryService.create({ portfolioId, name, date, featureIds });
+			await deliveryService.create({ upperUnitId, name, date, featureIds });
 
 			// Assert
 			expect(mockedAxios.post).toHaveBeenCalledWith(
-				`/deliveries/portfolio/${portfolioId}`,
+				`/deliveries/portfolio/${upperUnitId}`,
 				{
 					name,
 					date: date.toISOString(),

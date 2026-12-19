@@ -282,7 +282,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         private async Task<List<DeliveryWithLikelihoodDto>> TheActiveDeliveriesOf(int unit)
         {
             using var scope = harness.NewScope();
-            var answer = (OkObjectResult)await TheDeliveryService(scope.ServiceProvider).GetByPortfolio(unit);
+            var answer = (OkObjectResult)await TheDeliveryService(scope.ServiceProvider).GetByUpperUnit(unit);
             return ((PortfolioDeliveriesDto)answer.Value!).Active;
         }
 

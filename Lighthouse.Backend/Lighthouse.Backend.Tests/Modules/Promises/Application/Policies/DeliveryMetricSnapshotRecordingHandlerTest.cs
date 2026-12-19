@@ -84,6 +84,8 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
             services.AddScoped(_ => NoBlackoutPeriods().Object);
             services.AddScoped<DeliveryMetricValuesProjector>();
             services.AddScoped<IFeatureWorkReader, FeatureWorkReader>();
+            services.AddScoped(_ => ContentsOfADelivery.NoUpperItemOutlooks());
+            services.AddScoped(_ => new Mock<IOrganisationStructureQuery>().Object);
             services.AddScoped<DeliveryContentsReader>();
             services.AddScoped<DeliveryMetricSnapshotRecordingHandler>();
         }

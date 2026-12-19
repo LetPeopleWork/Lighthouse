@@ -106,9 +106,9 @@ namespace Lighthouse.Backend.Tests.Architecture
         ];
 
         // The outside types, besides the API, the composition root and Refinement, that reach Forecasting's Application.
-        // The list only shrinks, except that DeliveryContents and DeliveryMetrics joined it: they call the item outlook and the
-        // outlook dates, which hold behaviour and so cannot be published types. They leave the list when those two move out of
-        // Forecasting's Contracts or Promises stops computing a Delivery's date itself.
+        // The list only shrinks, except that DeliveryContents, DeliveryContentsReader and DeliveryMetrics joined it: they call the
+        // item outlook and the outlook dates, which hold behaviour and so cannot be published types. They leave the list when
+        // those two move out of Forecasting's Contracts or Promises stops computing a Delivery's date itself.
         private static readonly string[] OtherOutsideTypesReachingTheApplication =
         [
             "Lighthouse.Backend.Modules.Promises.Application.DeliveryContents",

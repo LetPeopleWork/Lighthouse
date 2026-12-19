@@ -285,7 +285,7 @@ namespace Lighthouse.Backend.Tests.API
                 .Returns(new Dictionary<int, DeliveryClosureRecord> { [DeliveryId] = new() { DeliveryId = DeliveryId, ArchivedOn = TestToday.AmbientAsUtcMidnight } });
             deliveryMetricSnapshotRepositoryMock.Setup(x => x.GetSnapshotCountsByDelivery(It.IsAny<IEnumerable<int>>())).Returns(new Dictionary<int, int>());
 
-            var result = await CreateSubject().GetByPortfolio(PortfolioId);
+            var result = await CreateSubject().GetByUpperUnit(PortfolioId);
             var listed = (PortfolioDeliveriesDto)((OkObjectResult)result).Value!;
 
             using (Assert.EnterMultipleScope())

@@ -289,7 +289,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static async Task<List<string>> TheDeliveriesShownOnTheScreen(ServicePortHarness harness)
         {
             using var scope = harness.NewScope();
-            var answer = await ActivatorUtilities.CreateInstance<DeliveriesController>(scope.ServiceProvider).GetByPortfolio(Payments);
+            var answer = await ActivatorUtilities.CreateInstance<DeliveriesController>(scope.ServiceProvider).GetByUpperUnit(Payments);
 
             return [.. ((PortfolioDeliveriesDto)((OkObjectResult)answer).Value!).Active.Select(AsShown)];
         }

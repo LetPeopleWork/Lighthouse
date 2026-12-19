@@ -43,7 +43,7 @@ namespace Lighthouse.Backend.API
         [HttpGet("portfolio/{portfolioId:int}")]
         [RbacGuard(RbacGuardRequirement.PortfolioRead, ScopeIdRouteKey = "portfolioId")]
         [ProducesResponseType<PortfolioDeliveriesDto>(StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetByPortfolio(int portfolioId)
+        public async Task<IActionResult> GetByUpperUnit(int portfolioId)
         {
             var deliveries = deliveryRepository.GetByUpperUnit(portfolioId).ToList();
             var active = deliveries.Where(delivery => delivery.ArchivedOn == null).ToList();
@@ -156,7 +156,7 @@ namespace Lighthouse.Backend.API
             var upperUnit = units.FindUpperUnit(portfolioId);
             if (upperUnit == null)
             {
-                return NotFound($"Portfolio with ID {portfolioId} not found");
+                return NotFound($"Unit with ID {portfolioId} not found");
             }
 
             var (sourceError, sourcePreview) = await ResolveBoundSource(upperUnit, request);
@@ -310,7 +310,7 @@ namespace Lighthouse.Backend.API
             var upperUnit = units.FindUpperUnit(existingDelivery.UpperUnitId);
             if (upperUnit == null)
             {
-                return (NotFound($"Portfolio with ID {existingDelivery.UpperUnitId} not found"), null);
+                return (NotFound($"Unit with ID {existingDelivery.UpperUnitId} not found"), null);
             }
 
             return await ResolveBoundSource(upperUnit, request);
@@ -431,8 +431,8 @@ namespace Lighthouse.Backend.API
         /// </summary>
         private async Task<ActionResult?> CheckScopeAsync(int deliveryId, RbacGuardRequirement requirement)
         {
-            var portfolioId = deliveryRepository.GetUpperUnitId(deliveryId);
-            if (!portfolioId.HasValue)
+            var upperUnitId = deliveryRepository.GetUpperUnitId(deliveryId);
+            if (!upperUnitId.HasValue)
             {
                 return NotFound();
             }
@@ -440,7 +440,7 @@ namespace Lighthouse.Backend.API
             if (!await rbacAdministrationService.CanSatisfyRequirementAsync(
                     User,
                     requirement,
-                    portfolioId.Value,
+                    upperUnitId.Value,
                     HttpContext?.RequestAborted ?? default))
             {
                 return Forbid();
@@ -640,7 +640,7 @@ namespace Lighthouse.Backend.API
 
             var selectableIds = featureRepository.FeaturesWithIds(request.FeatureIds)
                 .Where(feature => featuresAlreadyHeld.Contains(feature.Id)
-                    || feature.UpperUnits.Exists(portfolio => portfolio.Id == delivery.UpperUnitId))
+                    || feature.UpperUnits.Exists(unit => unit.Id == delivery.UpperUnitId))
                 .Select(feature => feature.Id)
                 .ToList();
 
@@ -664,15 +664,15 @@ namespace Lighthouse.Backend.API
             var ruleSet = rules.ToWorkItemRuleSet();
             delivery.SelectFeaturesByRule(rules);
 
-            var portfolioFeatures = GetFeaturesForPortfolio(delivery.UpperUnitId);
-            var matchingFeatures = deliveryRuleService.GetMatchingFeaturesForRuleset(ruleSet, portfolioFeatures);
+            var upperUnitFeatures = GetFeaturesOfUpperUnit(delivery.UpperUnitId);
+            var matchingFeatures = deliveryRuleService.GetMatchingFeaturesForRuleset(ruleSet, upperUnitFeatures);
             delivery.ReplaceFeatures(matchingFeatures.Select(feature => feature.Id));
             return null;
         }
 
-        private List<Feature> GetFeaturesForPortfolio(int portfolioId)
+        private List<Feature> GetFeaturesOfUpperUnit(int upperUnitId)
         {
-            var upperUnit = units.FindUpperUnit(portfolioId);
+            var upperUnit = units.FindUpperUnit(upperUnitId);
 
             return upperUnit == null ? [] : [.. featureRepository.EveryFeatureOfPortfolio(upperUnit.Id)];
         }

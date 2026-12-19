@@ -364,7 +364,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ArchivedDeliveries
         private async Task<Guid> ConcurrencyTokenFor(int deliveryId)
         {
             using var scope = harness.NewScope();
-            var answer = (OkObjectResult)await TheDeliveryService(scope.ServiceProvider).GetByPortfolio(await UnitOf(deliveryId));
+            var answer = (OkObjectResult)await TheDeliveryService(scope.ServiceProvider).GetByUpperUnit(await UnitOf(deliveryId));
             return ((PortfolioDeliveriesDto)answer.Value!).Active.Single(delivery => delivery.Id == deliveryId).ConcurrencyToken;
         }
 

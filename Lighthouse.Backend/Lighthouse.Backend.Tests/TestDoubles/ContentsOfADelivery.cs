@@ -1,6 +1,9 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.Promises.Application;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
+using Moq;
 
 namespace Lighthouse.Backend.Tests.TestDoubles
 {
@@ -21,7 +24,16 @@ namespace Lighthouse.Backend.Tests.TestDoubles
         {
             IEnumerable<Feature> TheirFeatures() => deliveries().SelectMany(delivery => delivery.FeaturesItHolds());
 
-            return new(new FeaturesHeldInMemory(TheirFeatures), ForecastsArrangedForTheFeatures.AnsweringFrom(TheirFeatures));
+            return new(new FeaturesHeldInMemory(TheirFeatures), ForecastsArrangedForTheFeatures.AnsweringFrom(TheirFeatures), NoUpperItemOutlooks(), new Mock<IOrganisationStructureQuery>().Object);
+        }
+
+        /// <summary>An outlook reader for Deliveries that hold items right above the Teams only, so no blended outlook is ever found.</summary>
+        public static IUpperItemOutlookReader NoUpperItemOutlooks()
+        {
+            var outlooks = new Mock<IUpperItemOutlookReader>();
+            outlooks.Setup(reader => reader.OutlookOfEach(It.IsAny<IReadOnlyCollection<int>>()))
+                .ReturnsAsync(new Dictionary<int, UpperItemOutlook>());
+            return outlooks.Object;
         }
 
         private sealed class FeaturesHeldInMemory(Func<IEnumerable<Feature>> source) : IFeatureWorkReader
