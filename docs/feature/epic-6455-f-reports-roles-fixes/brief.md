@@ -378,6 +378,15 @@ No level-number branch (DL13): only leaf units (Teams level) and upper units; le
 Confirmed
 
 
+```text
+DL70 (maintainer 2026-12-19): F1 adds level-aware report routes /levels/{level}/units/{n}/reports and /levels/{level}/units/{n}/reports/{reportId}/notes; the app uses only these. The /teams and /portfolios report and notes routes stay unchanged and deprecated, so the CLI and MCP keep working; they go in the later contract step (DL66).
+```
+
+#### Status
+
+Confirmed
+
+
 ## Journey
 
 ```text

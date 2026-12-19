@@ -1,7 +1,7 @@
 {
 "counters": {
 "D": 12,
-"F": 261,
+"F": 262,
 "K": 5,
 "L": 3,
 "N": 6,
@@ -1411,6 +1411,7 @@
 "F26": "A level-3 Delivery grid speaks its level's word",
 "F260": "Calls ownerOfReport; owner shape changes with it.",
 "F261": "Takes IReportOwner unchanged in use.",
+"F262": "DL70 (maintainer 2026-12-19): F1 adds level-aware report routes /levels/{level}/units/{n}/reports and /levels/{level}/units/{n}/reports/{reportId}/notes; the app uses only these. The /teams and /portfolios report and notes routes stay unchanged and deprecated, so the CLI and MCP keep working; they go in the later contract step (DL66).",
 "F27": "a level-3 Delivery with 2 level-2 items that hold 6 Work Items between them",
 "F28": "the user opens the Delivery's Work Items grid",
 "F29": "the grid, its search, its hide-completed switch and its header use the level-3 level's own items word, the count reads 2 items with the items one level below counted in brackets, and no column is named Team",
@@ -1549,6 +1550,12 @@
 "kind": "Confirmed"
 },
 "text": "F51"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F262"
 }
 ],
 "journey": [
