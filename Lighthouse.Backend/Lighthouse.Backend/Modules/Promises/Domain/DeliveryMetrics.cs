@@ -8,9 +8,9 @@ namespace Lighthouse.Backend.Modules.Promises.Domain
     /// The numbers of a Delivery, worked out from its items, their forecasts and, for an item above the Teams, the outlook of
     /// its child items one level below.
     /// </summary>
-    internal sealed class DeliveryMetrics(Delivery delivery, List<Feature> features, IReadOnlyDictionary<int, ItemForecast> forecasts, IReadOnlyDictionary<int, UpperItemOutlook> upperItemOutlooks)
+    internal sealed class DeliveryMetrics(Delivery delivery, List<Feature> features, IReadOnlyDictionary<int, ItemForecast> forecasts, IReadOnlyDictionary<int, DeliveryMetrics.ItemAboveTheTeams> upperItems)
     {
-        private readonly Dictionary<int, CompletionOutlook> outlooksOfUpperItems = upperItemOutlooks.ToDictionary(upper => upper.Key, upper => upper.Value.Outlook);
+        private readonly Dictionary<int, CompletionOutlook> outlooksOfUpperItems = upperItems.ToDictionary(upper => upper.Key, upper => upper.Value.Outlook);
 
         public CompletionOutlook Outlook => ItemOutlook.OfAll(features, forecasts, outlooksOfUpperItems);
 
@@ -28,7 +28,7 @@ namespace Lighthouse.Backend.Modules.Promises.Domain
         /// </summary>
         public double? ItemLikelihood(Feature feature, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
         {
-            if (!upperItemOutlooks.TryGetValue(feature.Id, out var upper))
+            if (!upperItems.TryGetValue(feature.Id, out var upper))
             {
                 return ItemOutlook.LikelihoodOn(feature, ItemForecast.Of(forecasts, feature.Id), delivery.Date, today, blackoutPeriods);
             }
@@ -144,9 +144,9 @@ namespace Lighthouse.Backend.Modules.Promises.Domain
         // directly below it.
         private ChildItems ChildItemsOf(Feature feature)
         {
-            if (upperItemOutlooks.TryGetValue(feature.Id, out var upper))
+            if (upperItems.TryGetValue(feature.Id, out var upper))
             {
-                return new ChildItems(upper.ItemsBelow, upper.ItemsBelowDone);
+                return upper.Children;
             }
 
             var total = feature.FeatureWork.Sum(work => work.TotalWorkItems);
@@ -154,7 +154,11 @@ namespace Lighthouse.Backend.Modules.Promises.Domain
             return new ChildItems(total, total - feature.FeatureWork.Sum(work => work.RemainingWorkItems));
         }
 
-        private readonly record struct ChildItems(int Total, int Done);
+        /// <summary>How many child items one level below an item holds, and how many of them are done.</summary>
+        internal readonly record struct ChildItems(int Total, int Done);
+
+        /// <summary>An item above the Teams: the blended outlook of its child items, and how many of them are done.</summary>
+        internal sealed record ItemAboveTheTeams(CompletionOutlook Outlook, ChildItems Children);
 
         private static DeliveryWhenPercentile ToWhenPercentile(WhenForecast forecast, int percentile, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
         {

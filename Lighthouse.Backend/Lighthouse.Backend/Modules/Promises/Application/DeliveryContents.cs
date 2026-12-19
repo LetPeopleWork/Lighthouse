@@ -19,10 +19,15 @@ namespace Lighthouse.Backend.Modules.Promises.Application
             Delivery = delivery;
             this.features = [.. features];
             this.forecasts = forecasts;
-            metrics = new DeliveryMetrics(delivery, this.features, forecasts, upperItemOutlooks ?? new Dictionary<int, UpperItemOutlook>());
+            metrics = new DeliveryMetrics(delivery, this.features, forecasts, ItemsAboveTheTeamsOf(upperItemOutlooks));
         }
 
         public Delivery Delivery { get; }
+
+        private static Dictionary<int, DeliveryMetrics.ItemAboveTheTeams> ItemsAboveTheTeamsOf(IReadOnlyDictionary<int, UpperItemOutlook>? upperItemOutlooks)
+            => (upperItemOutlooks ?? new Dictionary<int, UpperItemOutlook>()).ToDictionary(
+                upper => upper.Key,
+                upper => new DeliveryMetrics.ItemAboveTheTeams(upper.Value.Outlook, new DeliveryMetrics.ChildItems(upper.Value.ItemsBelow, upper.Value.ItemsBelowDone)));
 
         public IReadOnlyList<Feature> Features => features;
 
