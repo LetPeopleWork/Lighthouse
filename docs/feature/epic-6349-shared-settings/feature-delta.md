@@ -1311,3 +1311,16 @@ answers.**
   - **S5 (S):** #6750 wizard default types per tracker (M17) plus the "not set up yet" marker (M24).
 - M26: **Follow-up Epic** (to create): additional fields per level, write-back on every level, more settings per level (Closed Items Cutoff, with the upgrade rules M4, M9, M15, M16 kept for it).
 - M27: levels 3 and higher carry the same shared settings as level 1 (Parent sources, Estimation Field); only level 2 has more.
+
+## Wave: DISCUSS / [REF] ADO Stories (created 2026-12-19, all New)
+
+| ADO | Story | Title in ADO |
+|---|---|---|
+| #6923 | S1 | Shared defaults live on Connection mapping, by level |
+| #6924 | S2 | Additional fields live on Connection mapping |
+| #6925 | S3 | Write-back lives on Connection mapping |
+| #6926 | S4 | Enter the tracker secret on every connection save and validate |
+| #6750 | S5 | A new connection starts with its tracker's own default types (DISCUSS addendum: fixed types per tracker, "not set up yet" marker) |
+| #6927 | Follow-up Epic | Per-level shared settings: additional fields, write-back and more settings by level (Related to 6349, no Stories yet) |
+
+Open for DESIGN: the start values of levels 3+ (nothing changes for their units), whether the top level shows Parent sources, ServiceNow's level-2 default type, the S1-S4 order (proposed S1, S2, S3, S4; S5 independent).
