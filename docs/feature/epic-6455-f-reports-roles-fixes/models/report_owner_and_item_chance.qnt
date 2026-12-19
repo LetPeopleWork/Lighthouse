@@ -1,6 +1,6 @@
 // The owner a report names, where its path leads, and the chance of a Delivery item above the Teams.
 // Level 1 is the Teams level; levels 2..4 hold upper units, which share one number counter.
-// Each law has a fixed definition and a mutant definition (suffix _N1, _N2, _N3) that encodes today's defect;
+// Each law has a fixed definition and a mutant definition (suffix _N1, _N2, _N3, _N4) that encodes today's defect;
 // `quint run --invariant=<law>_N<k>` must report a violation, `--invariant=<law>` must not.
 module report_owner_and_item_chance {
   pure val TEAMS_LEVEL = 1
@@ -82,7 +82,23 @@ module report_owner_and_item_chance {
   val upperChanceFollowsBlend = chanceFollowsBlend(itemChance)
   val upperChanceFollowsBlend_N3 = chanceFollowsBlend(itemChanceOwnWork)
 
-  val allLaws = rowsCarryOwnLevel and pathLeadsToOwner and upperChanceFollowsBlend
+  // ---- Law 4: report API owner (ReportOwnerLookup.OnLevel behind /levels/{level}/units/{n}/reports) ----
+  // Fixed: the unit numbered n on the requested level, else NOWHERE (404)
+  def resolveOnLevel(level: int, n: int): (int, int) = landsOn((level, n))
+  // Mutant N4: the upper unit numbered n on whichever level it sits, ignoring the requested level
+  def resolveByNumberOnly(level: int, n: int): (int, int) =
+    if (level == TEAMS_LEVEL) landsOn((level, n))
+    else if (upperLevelOf.keys().contains(n)) (upperLevelOf.get(n), n)
+    else NOWHERE
+
+  def resolvesOnlyOnItsLevel(resolve: (int, int) => (int, int)): bool =
+    LEVELS.forall(l => NUMBERS.forall(n => resolve(l, n) == NOWHERE or resolve(l, n) == (l, n)))
+    and LEVELS.forall(l => NUMBERS.forall(n => landsOn((l, n)) != NOWHERE implies resolve(l, n) == (l, n)))
+
+  val apiOwnerOnItsLevel = resolvesOnlyOnItsLevel(resolveOnLevel)
+  val apiOwnerOnItsLevel_N4 = resolvesOnlyOnItsLevel(resolveByNumberOnly)
+
+  val allLaws = rowsCarryOwnLevel and pathLeadsToOwner and upperChanceFollowsBlend and apiOwnerOnItsLevel
 
   // ---- Behaviour: units are added, a report owner is picked, a Delivery item is read ----
   action init = all {

@@ -516,3 +516,271 @@ Use --verbosity=3 to show executions.
 Use --seed=0x99 --backend=rust to reproduce.
 error: Invariant violated
 exit=1
+=== 2026-12-19T12:33:09Z quint run --max-samples=2000 --max-steps=8 --seed=0x4 --invariant=allLaws report_owner_and_item_chance.qnt
+An example execution:
+
+[State 0]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map()
+}
+
+[State 1]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map(1 -> 4)
+}
+
+[State 2]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(),
+  ownRemaining: 0,
+  owner: { level: 1, number: 2 },
+  upperLevelOf: Map(1 -> 4)
+}
+
+[State 3]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(1),
+  ownRemaining: 0,
+  owner: { level: 1, number: 2 },
+  upperLevelOf: Map(1 -> 4)
+}
+
+[State 4]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(1),
+  ownRemaining: 0,
+  owner: { level: 1, number: 2 },
+  upperLevelOf: Map(1 -> 4, 3 -> 4)
+}
+
+[State 5]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(1),
+  ownRemaining: 0,
+  owner: { level: 1, number: 2 },
+  upperLevelOf: Map(1 -> 4, 2 -> 2, 3 -> 4)
+}
+
+[State 6]
+{
+  blended: NoForecast,
+  daysToDeliveryDate: 0,
+  itemIsUpper: true,
+  leafNumbers: Set(1),
+  ownRemaining: 0,
+  owner: { level: 1, number: 2 },
+  upperLevelOf: Map(1 -> 4, 2 -> 2, 3 -> 4)
+}
+
+[State 7]
+{
+  blended: NoForecast,
+  daysToDeliveryDate: 0,
+  itemIsUpper: true,
+  leafNumbers: Set(1, 2),
+  ownRemaining: 0,
+  owner: { level: 1, number: 2 },
+  upperLevelOf: Map(1 -> 4, 2 -> 2, 3 -> 4)
+}
+
+[State 8]
+{
+  blended: NoForecast,
+  daysToDeliveryDate: 0,
+  itemIsUpper: true,
+  leafNumbers: Set(1, 2),
+  ownRemaining: 0,
+  owner: { level: 2, number: 1 },
+  upperLevelOf: Map(1 -> 4, 2 -> 2, 3 -> 4)
+}
+
+[ok] No violation found (700ms at 2857 traces/second).
+Trace length statistics: max=9, min=9, average=9.00
+You may increase --max-samples and --max-steps.
+Use --verbosity to produce more (or less) output.
+Use --seed=0x199e1 --backend=rust to reproduce.
+exit=0
+=== 2026-12-19T12:33:10Z quint run --max-samples=2000 --max-steps=8 --seed=0x4 --invariant=apiOwnerOnItsLevel report_owner_and_item_chance.qnt
+An example execution:
+
+[State 0]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map()
+}
+
+[State 1]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map(1 -> 4)
+}
+
+[State 2]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(),
+  ownRemaining: 0,
+  owner: { level: 1, number: 2 },
+  upperLevelOf: Map(1 -> 4)
+}
+
+[State 3]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(1),
+  ownRemaining: 0,
+  owner: { level: 1, number: 2 },
+  upperLevelOf: Map(1 -> 4)
+}
+
+[State 4]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(1),
+  ownRemaining: 0,
+  owner: { level: 1, number: 2 },
+  upperLevelOf: Map(1 -> 4, 3 -> 4)
+}
+
+[State 5]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(1),
+  ownRemaining: 0,
+  owner: { level: 1, number: 2 },
+  upperLevelOf: Map(1 -> 4, 2 -> 2, 3 -> 4)
+}
+
+[State 6]
+{
+  blended: NoForecast,
+  daysToDeliveryDate: 0,
+  itemIsUpper: true,
+  leafNumbers: Set(1),
+  ownRemaining: 0,
+  owner: { level: 1, number: 2 },
+  upperLevelOf: Map(1 -> 4, 2 -> 2, 3 -> 4)
+}
+
+[State 7]
+{
+  blended: NoForecast,
+  daysToDeliveryDate: 0,
+  itemIsUpper: true,
+  leafNumbers: Set(1, 2),
+  ownRemaining: 0,
+  owner: { level: 1, number: 2 },
+  upperLevelOf: Map(1 -> 4, 2 -> 2, 3 -> 4)
+}
+
+[State 8]
+{
+  blended: NoForecast,
+  daysToDeliveryDate: 0,
+  itemIsUpper: true,
+  leafNumbers: Set(1, 2),
+  ownRemaining: 0,
+  owner: { level: 2, number: 1 },
+  upperLevelOf: Map(1 -> 4, 2 -> 2, 3 -> 4)
+}
+
+[ok] No violation found (613ms at 3263 traces/second).
+Trace length statistics: max=9, min=9, average=9.00
+You may increase --max-samples and --max-steps.
+Use --verbosity to produce more (or less) output.
+Use --seed=0x199e1 --backend=rust to reproduce.
+exit=0
+=== 2026-12-19T12:33:11Z quint run --max-samples=2000 --max-steps=8 --seed=0x4 --invariant=apiOwnerOnItsLevel_N4 report_owner_and_item_chance.qnt
+An example execution:
+
+[State 0]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map()
+}
+
+[State 1]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(1),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map()
+}
+
+[State 2]
+{
+  blended: Forecast(3),
+  daysToDeliveryDate: 1,
+  itemIsUpper: true,
+  leafNumbers: Set(1),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map()
+}
+
+[State 3]
+{
+  blended: Forecast(3),
+  daysToDeliveryDate: 1,
+  itemIsUpper: true,
+  leafNumbers: Set(1),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map(2 -> 4)
+}
+
+[violation] Found an issue (17ms at 59 traces/second).
+Use --verbosity=3 to show executions.
+Use --seed=0x4 --backend=rust to reproduce.
+error: Invariant violated
+exit=1

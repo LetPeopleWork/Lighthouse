@@ -164,7 +164,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>D1</h4>
 
-<pre><code>Paradigm object_oriented (CLAUDE.md). Backend hexagonal; driving port is the application service (IReportQueries, the deliveries read service holding DeliveryContents) in the in-process ServicePortHarness; frontend components and hooks own view decisions. Each fix extends the owner that already decides the fact; no new production files.
+<pre><code>Paradigm object_oriented (CLAUDE.md). Backend hexagonal; driving port is the application service (IReportQueries with IReportOwnerLookup, the deliveries read service holding DeliveryContents) in the in-process ServicePortHarness; frontend components and hooks own view decisions. Each fix extends the owner that already decides the fact; the only new production files are the two level-aware report controllers of S1, thin driving adapters over the existing report services.
 </code></pre>
 
 <h4>D2</h4>
@@ -231,7 +231,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>K2</h4>
 
-<pre><code>Wire fields ownerKind and OwnerKind stay, deprecated; the frontend stops reading them. Routes /teams/{n}/reports and /portfolios/{n}/reports stay; upper units of every level share one number counter, so /portfolios/{n} reaches an upper unit on any level through IReportOwnerLookup.UpperUnitNumbered.
+<pre><code>Wire fields ownerKind and OwnerKind stay, deprecated; the frontend stops reading them. The /teams/{n}/reports and /portfolios/{n}/reports routes and their /notes routes stay unchanged and deprecated (listed deprecated in the API description) for the CLI and MCP; the app calls only /levels/{level}/units/{n}/reports and its /notes. Removing the old routes is the later contract step.
 </code></pre>
 
 <h4>K3</h4>
@@ -466,6 +466,17 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryMetrics.cs:102</p>
 
+<p>apiOwnerOnItsLevel</p>
+
+<p>Invariant</p>
+
+<pre><code>For every requested (level, n), the report API owner is the unit numbered n on that level when one exists, else not found; never a unit on another level.
+</code></pre>
+
+<p>ReportOwnerLookup.OnLevel</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportOwnerLookup.cs:16</p>
+
 <h5>Atoms</h5>
 
 <p>State</p>
@@ -541,7 +552,16 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h5>Mutants</h5>
 
-<h6>N4</h6>
+<h6>N7</h6>
+
+<pre><code>apiOwnerOnItsLevel_N4: the upper unit numbered n on whichever level it sits, ignoring the requested level (today&#x27;s Find and UpperUnitNumbered).
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>apiOwnerOnItsLevel</p>
+
+<h6>N8</h6>
 
 <pre><code>rowsCarryOwnLevel_N1: owner rows stamp level 2 on every upper unit (today&#x27;s UnitId.ForPortfolio in PortfolioRepository.cs:71).
 </code></pre>
@@ -550,7 +570,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>rowsCarryOwnLevel</p>
 
-<h6>N5</h6>
+<h6>N9</h6>
 
 <pre><code>pathLeadsToOwner_N2: report path built from the kind alone, every upper owner landing on level 2 (today&#x27;s ownerPathOf plus OldUnitLink).
 </code></pre>
@@ -559,7 +579,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>pathLeadsToOwner</p>
 
-<h6>N6</h6>
+<h6>N10</h6>
 
 <pre><code>upperChanceFollowsBlend_N3: every item&#x27;s chance read from its own work (today&#x27;s ItemOutlook.LikelihoodOn).
 </code></pre>
@@ -595,7 +615,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>DesignedNotBuilt</p>
 
-<pre><code>Route /levels/{level}/units/{n}/reports/{id} exists; /portfolios/{n}/reports resolves any upper level.
+<pre><code>Page route /levels/{level}/units/{n}/reports/{id} exists; API routes /levels/{level}/units/{n}/reports and /notes resolve the owner on the requested level through IReportOwnerLookup.OnLevel; checked by the model property apiOwnerOnItsLevel.
 </code></pre>
 
 <h5>Evidence</h5>
@@ -664,16 +684,16 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Assumption negated: upper unit numbers are unique across levels.
 </code></pre>
 
-<pre><code>API calls by /portfolios/{n} reach the right unit.
+<pre><code>Every app report call names (level, n) and reaches only the unit numbered n on that level.
 </code></pre>
 
-<pre><code>None.
+<pre><code>A request naming a level where no unit has that number answers 404.
 </code></pre>
 
 <pre><code>A report call reaching another level&#x27;s unit.
 </code></pre>
 
-<pre><code>If the counter is ever split per level, /levels/{level}/units/{n} report routes are needed (DL66 contract step).
+<pre><code>Only the deprecated /teams and /portfolios report and notes routes, used by the CLI and MCP, still resolve an upper unit by number alone; they go in the contract step.
 </code></pre>
 
 <p>maintainer</p>
@@ -800,11 +820,12 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
-<p>Lighthouse.Frontend/src/pages/Common/Reports/OwnerKindIcon.tsx</p>
+<p>Lighthouse.Frontend/src/pages/Common/Reports/OwnerRoleIcon.tsx</p>
 
 <p>Extend</p>
 
-<p>None.</p>
+<pre><code>Icon by role, role from the level.
+</code></pre>
 
 <p>Lighthouse.Frontend/src/pages/Reports/BulkResult.tsx</p>
 
@@ -854,13 +875,71 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitReportsController.cs</p>
+
+<p>Create</p>
+
+<pre><code>Level-aware report routes; thin adapter over the report services.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitReportNotesController.cs</p>
+
+<p>Create</p>
+
+<pre><code>Level-aware report notes routes; thin adapter over the note services.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportOwnerLookup.cs</p>
+
+<p>Extend</p>
+
+<pre><code>OnLevel(level, n) resolves the owner on the requested level.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportOwnerLookup.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Implements OnLevel through IUnitReader.Exists.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamReportsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Actions marked ReplacedByUnitRoute; routes and answers unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioReportsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Actions marked ReplacedByUnitRoute; routes and answers unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamReportNotesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Actions marked ReplacedByUnitRoute; routes and answers unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioReportNotesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Actions marked ReplacedByUnitRoute; routes and answers unchanged.
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAtThePortTest.cs</p>
 
 <h4>Verification</h4>
 
 <pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ReportsAtThePortTest
-pnpm --dir Lighthouse.Frontend vitest run src/pages/Portfolios/Detail/PortfolioDetail.reportsTab.test.tsx src/pages/Common/Reports/reportOwner.test.ts
+pnpm --dir Lighthouse.Frontend vitest run src/pages/Portfolios/Detail/PortfolioDetail.reportsTab.test.tsx src/pages/Common/Reports/reportOwner.test.ts src/services/Api/ReportService.test.ts
 pnpm --dir Lighthouse.Frontend vitest run src/pages/Common/Reports src/pages/Reports
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ReportsWireContractTest|FullyQualifiedName~ReportNotesWireContractTest
+pnpm --dir Lighthouse.EndToEndTests exec playwright test tests/specs/units/UnitOnAnyLevel.spec.ts
 </code></pre>
 
 <h4>Supports</h4>
@@ -869,19 +948,27 @@ pnpm --dir Lighthouse.Frontend vitest run src/pages/Common/Reports src/pages/Rep
 
 <p>Lighthouse.Frontend/src/pages/Common/Reports/reportOwner.test.ts</p>
 
+<p>Lighthouse.Frontend/src/services/Api/ReportService.test.ts</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Reports/ReportsWireContractTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Reports/ReportNotesWireContractTest.cs</p>
+
+<p>Lighthouse.EndToEndTests/tests/specs/units/UnitOnAnyLevel.spec.ts</p>
+
 <p>None.</p>
 
 <p>None.</p>
 
 <h4>Public oracle</h4>
 
-<pre><code>Port: level-3 unit 8 owns report 14, readable by the caller; list reports across owners. Frontend: on level-3 unit 8&#x27;s reports tab, open report 14.
+<pre><code>Port: a level-3 unit 8 owns report 14 readable by the caller, and a level-2 upper unit numbered differently exists; resolve the owner with IReportOwnerLookup.OnLevel(level 3, 8), get report 14 through IReportQueries, and list reports across owners; also resolve OnLevel(level 2, 8). Frontend: on level-3 unit 8&#x27;s reports tab, open report 14. Wire: GET /api/latest/levels/{level}/units/{n}/reports/{id} and its /notes.
 </code></pre>
 
-<pre><code>The listing holds report 14 with owner level 3, number 8; the page shows report 14 at /levels/3/units/8/reports/14, never &#x27;This portfolio is unavailable&#x27;; the call goes to /portfolios/8/reports/14.
+<pre><code>OnLevel(3, 8) gives the owner and report 14 is read; OnLevel(2, 8) is not found; the listing holds report 14 with owner level 3, number 8; the page shows report 14 at /levels/3/units/8/reports/14, never &#x27;This portfolio is unavailable&#x27;; the API call goes to /levels/3/units/8/reports/14; each new route prefix answers 200 for a stored unit&#x27;s report and 404 for a number not on that level.
 </code></pre>
 
-<pre><code>Today the listing omits it (row says level 2) and the link goes to /portfolios/8/reports/14, redirected to level 2.
+<pre><code>Today no /levels report route exists, the listing omits the report (its row says level 2), the link goes to /portfolios/8/reports/14 and lands on level 2, and resolution by number alone would answer the level-3 unit for a level-2 request.
 </code></pre>
 
 <h5>Promises</h5>
@@ -916,10 +1003,13 @@ pnpm --dir Lighthouse.Frontend vitest run src/pages/Common/Reports src/pages/Rep
 <pre><code>W18 root cause: PortfolioRepository.NamesAndCutoffs (PortfolioRepository.cs:71) stamps UnitId.ForPortfolio(id), level 2, on every upper unit; ReportOwnerLookup.All rows say level 2 for a level-3 unit and ReportQueries.ListAcross (ReportQueries.cs:53-62) never matches its report, whose OwnedBy is level 3. Fix: stamp UnitId.Of(portfolio).
 </code></pre>
 
-<pre><code>W17 root cause and the owner schema S1 owns: IReportOwner is {kind, id} (Report.ts:6) and ownerPathOf builds /{kind}s/{id} (reportOwner.ts:16), which OldUnitLink sends to level 2. Fix: IReportOwner becomes {level, id}; every frontend owner schema reads ownerLevel and none reads ownerKind after S1 alone: ReportListItemSchema and ReportSchema (Report.ts), the all-reports rows, IReportCreationOwner, IReportCreationOutcome and the bulk request&#x27;s owners (ReportsAcrossOwners.ts, ReportService.ts:159 sends ownerLevel, which NewReportsForOwnersRequest already reads first). ownerOfReport reads ownerLevel; ownerPathOf, reportsPathOf and reportPathOf use unitAddress(level, id); reportsQueryKeyOf, ownerReportQueryKeysOf, reportQueryKeyOf, the print keys and the wizard&#x27;s template key carry the level. Leaf versus upper is a role of the level (level === TEAM_LEVEL), never a level-number branch: reportsOf (ReportService.ts:75) picks /teams or /portfolios by that role (K2); ownerTermKeyOf becomes the level&#x27;s singular word from useLevelWords; mayEditReportsOf picks isTeamAdmin or isPortfolioAdmin by the role (upper admin ids are upper-unit numbers on every level); reportWindowPresetsFor and the template metric keys re-key on the role (leaf, upper), the zod transform mapping the wire&#x27;s Team and Portfolio keys; ReportPrintContent reads the owner&#x27;s name by the role (getTeam or getPortfolio, which resolve any upper level by number) and keys its query by level and id; the print page takes the level from PrintRouteOfLevel&#x27;s route instead of a kind. The bulk wizard keeps its two groups in S1 (Teams, and every upper unit), now split by the role of ownerLevel with level:id keys; S2 regroups per level.
+<pre><code>Sweep of kind-only owner sites, each a target with an impact row: ReportList.tsx:187 owner link (unitAddress) and :311 grid id (by role); ReportPrintContent.tsx:73-81; ReportPrintPage.tsx:32 and reportPrintRoutes.tsx:31; ReportPrintBundle.tsx:36 and printedReportsQuery.ts:27 keys; reportWindowPresets.ts:12; useMayEditReports.ts:12; ReportWizard.tsx:75 key; reportTypes.ts:125-126 metric keys; BulkResult.tsx:133 icon; OwnerKindIcon by role; printFailures.ts:9; NoPdfDialog.tsx:56; ReportsPage.tsx:31 sort (top level first by level); OwnerStep.tsx:25 key and :43 settings path; BulkReportWizard.tsx:56-66 and :212; owner constructors LeafUnitDetail.tsx:552/557 (TEAM_LEVEL), UpperUnitOnItsLevel.tsx:495/500 (its unitLevel), DataOverviewTable.tsx:217 (the table&#x27;s own level: its level prop, else levelOfCollection(api), the level every row of that table sits on) and OverviewDashboard.tsx:181/435 (deleteLevel for an upper unit, TEAM_LEVEL for a Team; OwnerDeleteDialog takes the same owner). Stay, other concepts: LeafUnitDetail.tsx:98 and useFeatureList/FeatureListOwner (feature-list owner, already level-aware), the MetricsView and chart ownerKind props, usageDataFeaturesHeld OwnerKind (usage-data names). Backend note decided: ForecastController.cs:46 is reached from a level-3 unit page (UpperUnitOnItsLevel.tsx:222 refreshForecastsForPortfolio posts /forecast/update/{n}); Exists(UnitId.ForPortfolio(n)) asks level 2 and answers 404 for a level-3 unit, the W18 root cause, so S1 resolves the upper unit by number (IUnitReader.FindUpperUnit) and invalidates UnitId.Of(unit). PortfolioController.cs:53 (/portfolios/{n}/size) stays: the frontend reads a unit&#x27;s size through UnitService&#x27;s /levels/{level}/units/{n}/size, so no unit page reaches it.
 </code></pre>
 
-<pre><code>Sweep of kind-only owner sites, each a target with an impact row: ReportList.tsx:187 owner link (unitAddress) and :311 grid id (by role); ReportPrintContent.tsx:73-81; ReportPrintPage.tsx:32 and reportPrintRoutes.tsx:31; ReportPrintBundle.tsx:36 and printedReportsQuery.ts:27 keys; reportWindowPresets.ts:12; useMayEditReports.ts:12; ReportWizard.tsx:75 key; reportTypes.ts:125-126 metric keys; BulkResult.tsx:133 icon; OwnerKindIcon by role; printFailures.ts:9; NoPdfDialog.tsx:56; ReportsPage.tsx:31 sort (top level first by level); OwnerStep.tsx:25 key and :43 settings path; BulkReportWizard.tsx:56-66 and :212; owner constructors LeafUnitDetail.tsx:552/557 (TEAM_LEVEL), UpperUnitOnItsLevel.tsx:495/500 (its unitLevel), DataOverviewTable.tsx:217 (the table&#x27;s own level: its level prop, else levelOfCollection(api), the level every row of that table sits on) and OverviewDashboard.tsx:181/435 (deleteLevel for an upper unit, TEAM_LEVEL for a Team; OwnerDeleteDialog takes the same owner). Stay, other concepts: LeafUnitDetail.tsx:98 and useFeatureList/FeatureListOwner (feature-list owner, already level-aware), the MetricsView and chart ownerKind props, usageDataFeaturesHeld OwnerKind (usage-data names). Backend note decided: ForecastController.cs:46 is reached from a level-3 unit page (UpperUnitOnItsLevel.tsx:222 refreshForecastsForPortfolio posts /forecast/update/{n}); Exists(UnitId.ForPortfolio(n)) asks level 2 and answers 404 for a level-3 unit, the W18 root cause, so S1 resolves the upper unit by number (IUnitReader.FindUpperUnit) and invalidates UnitId.Of(unit). PortfolioController.cs:53 (/portfolios/{n}/size) stays: the frontend reads a unit&#x27;s size through UnitService&#x27;s /levels/{level}/units/{n}/size, so no unit page reaches it.
+<pre><code>W17 root cause and the owner schema S1 owns: IReportOwner is {kind, id} (Report.ts:6) and ownerPathOf builds /{kind}s/{id} (reportOwner.ts:16), which OldUnitLink sends to level 2. Fix: IReportOwner becomes {level, id}; every frontend owner schema reads ownerLevel and none reads ownerKind after S1 alone: ReportListItemSchema and ReportSchema (Report.ts), the all-reports rows, IReportCreationOwner, IReportCreationOutcome and the bulk request&#x27;s owners (ReportsAcrossOwners.ts, ReportService.ts:159 sends ownerLevel, which NewReportsForOwnersRequest already reads first). ownerOfReport reads ownerLevel; ownerPathOf, reportsPathOf and reportPathOf use unitAddress(level, id); reportsQueryKeyOf, ownerReportQueryKeysOf, reportQueryKeyOf, the print keys and the wizard&#x27;s template key carry the level. reportsOf (ReportService.ts:74), the one builder every report, template and notes call goes through, returns /levels/{level}/units/{id}/reports for every owner, as FeatureService builds /levels/{level}/units/{id}/items; the choice of /teams or /portfolios leaves the app. Leaf versus upper stays a role of the level (level === TEAM_LEVEL), never a level-number branch: ownerTermKeyOf becomes the level&#x27;s singular word from useLevelWords; mayEditReportsOf picks isTeamAdmin or isPortfolioAdmin by the role; reportWindowPresetsFor and metricKeysByRole use roleOfOwner, now derived from the level; ReportPrintContent reads the owner&#x27;s name by the role and keys its query by level and id; the print page takes the level from PrintRouteOfLevel&#x27;s route. The bulk wizard keeps its two groups in S1 (Teams, and every upper unit), split by the role of ownerLevel with level:id keys; S2 regroups per level.
+</code></pre>
+
+<pre><code>Level-aware report routes (DL70). New driving adapters UnitReportsController (api/v1 and api/latest /levels/{levelId}/units/{unitId}/reports: templates, list, get, create, edit, delete) and UnitReportNotesController (/levels/{levelId}/units/{unitId}/reports/{reportId}/notes: list, add, change, delete) inherit ReportsControllerBase and ReportNotesControllerBase, so every report and note rule stays in IReportQueries, IReportCommands, IReportNoteQueries and IReportNoteCommands, the services the old controllers call. Each action resolves its owner through IReportOwnerLookup.OnLevel(LevelId.FromNumber(levelId), unitId): ReportOwner? is the owner of the unit numbered unitId on that level (IUnitReader.Exists on UnitId(level, n)), null answers 404 before any service call. The level route resolves leaf or upper by the level&#x27;s role (LevelId == Team or IsUpper), never a level number. RBAC: RbacGuard TeamRead for reads and TeamWrite for writes with LevelRouteKey levelId and ScopeIdRouteKey unitId, as UnitController does, so the guard checks Team or Portfolio scope on the unit&#x27;s number by the level&#x27;s role, the same scope the old routes check. The old TeamReportsController, PortfolioReportsController, TeamReportNotesController and PortfolioReportNotesController keep their routes, answers and guards; each action gets [ReplacedByUnitRoute] so the API description lists it deprecated. The old controllers are not rerouted through OnLevel: they keep UpperUnitNumbered and the CLI and MCP keep their answers.
 </code></pre>
 
 <h5>Constraints</h5>
@@ -1000,9 +1090,9 @@ pnpm --dir Lighthouse.Frontend vitest run src/pages/Common/Reports src/pages/Rep
 <pre><code>Print route names the owner by level.
 </code></pre>
 
-<p>ownerKindWord</p>
+<p>ownerWordOf</p>
 
-<p>Lighthouse.Frontend/src/pages/Common/Reports/ReportList.tsx:230</p>
+<p>Lighthouse.Frontend/src/pages/Common/Reports/ReportList.tsx:235</p>
 
 <p>Extend</p>
 
@@ -1042,7 +1132,7 @@ pnpm --dir Lighthouse.Frontend vitest run src/pages/Common/Reports src/pages/Rep
 
 <p>Extend</p>
 
-<pre><code>Route from the level&#x27;s leaf or upper role.
+<pre><code>Sole builder of every report, template and notes API path; returns /levels/{level}/units/{id}/reports, no role pick.
 </code></pre>
 
 <p>useOwnerName</p>
@@ -1108,22 +1198,22 @@ pnpm --dir Lighthouse.Frontend vitest run src/pages/Common/Reports src/pages/Rep
 <pre><code>Owns this owner read; Template query key by level and id.
 </code></pre>
 
-<p>metricKeysByOwnerKind</p>
+<p>metricKeysByRole</p>
 
 <p>Lighthouse.Frontend/src/pages/Common/Reports/wizard/reportTypes.ts:125</p>
 
 <p>Extend</p>
 
-<pre><code>Owns this owner read; Metric keys by role.
+<pre><code>Owns this owner read; metric keys by role, role from the level.
 </code></pre>
 
-<p>OwnerKindIcon</p>
+<p>OwnerRoleIcon</p>
 
-<p>Lighthouse.Frontend/src/pages/Common/Reports/OwnerKindIcon.tsx:7</p>
+<p>Lighthouse.Frontend/src/pages/Common/Reports/OwnerRoleIcon.tsx:7</p>
 
 <p>Extend</p>
 
-<pre><code>Owns this owner read; Icon by role; renamed OwnerRoleIcon.
+<pre><code>Owns this owner read; icon by role, role from the level.
 </code></pre>
 
 <p>BulkResult</p>
@@ -1207,6 +1297,132 @@ pnpm --dir Lighthouse.Frontend vitest run src/pages/Common/Reports src/pages/Rep
 <pre><code>Owns the refresh-forecast check; finds the upper unit by number on any level.
 </code></pre>
 
+<p>ReportsControllerBase</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ReportsControllerBase.cs:9</p>
+
+<p>Reuse</p>
+
+<pre><code>Answers every report request whichever address it came through; the new controller inherits it, no duplicated rules.
+</code></pre>
+
+<p>ReportNotesControllerBase</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ReportNotesControllerBase.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Answers every notes request; the new notes controller inherits it.
+</code></pre>
+
+<p>IReportOwnerLookup</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportOwnerLookup.cs:11</p>
+
+<p>Extend</p>
+
+<pre><code>Already resolves report owners from unit facts for the Reports module; OnLevel adds resolution on a named level beside UpperUnitNumbered.
+</code></pre>
+
+<p>Exists</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs:23</p>
+
+<p>Reuse</p>
+
+<pre><code>Answers whether UnitId(level, n) is stored; UnitController uses it for the same check.
+</code></pre>
+
+<p>LevelRouteKey</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Http/RbacGuardAttribute.cs:31</p>
+
+<p>Reuse</p>
+
+<pre><code>Maps a Team requirement to the level&#x27;s role; the unit routes guard the same way.
+</code></pre>
+
+<p>ReplacedByUnitRouteAttribute</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Swagger/ReplacedByUnitRouteAttribute.cs:8</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing marker that lists an old Team or Portfolio route as deprecated in the API description.
+</code></pre>
+
+<p>UnitController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitController.cs:22</p>
+
+<p>Reuse</p>
+
+<pre><code>Pattern for the level route and guards; not extended, because it owns the unit&#x27;s own resource and reports belong to the Reports module&#x27;s services.
+</code></pre>
+
+<p>UnitReportsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitReportsController.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No controller serves reports on /levels/{level}/units/{n}; the old ones bind a Team or Portfolio route that must stay for the clients.
+</code></pre>
+
+<p>UnitReportNotesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitReportNotesController.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No controller serves report notes on /levels/{level}/units/{n}; same reason.
+</code></pre>
+
+<p>ReportOwnerLookup</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportOwnerLookup.cs:7</p>
+
+<p>Extend</p>
+
+<pre><code>Implements IReportOwnerLookup over IUnitReader; OnLevel joins Find and UpperUnitNumbered.
+</code></pre>
+
+<p>TeamReportsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamReportsController.cs:15</p>
+
+<p>Extend</p>
+
+<pre><code>Kept for the clients; actions only gain the ReplacedByUnitRoute marker.
+</code></pre>
+
+<p>PortfolioReportsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioReportsController.cs:14</p>
+
+<p>Extend</p>
+
+<pre><code>Kept for the clients; actions only gain the ReplacedByUnitRoute marker.
+</code></pre>
+
+<p>TeamReportNotesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamReportNotesController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Kept for the clients; actions only gain the ReplacedByUnitRoute marker.
+</code></pre>
+
+<p>PortfolioReportNotesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioReportNotesController.cs:17</p>
+
+<p>Extend</p>
+
+<pre><code>Kept for the clients; actions only gain the ReplacedByUnitRoute marker.
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>consumer</p>
@@ -1236,13 +1452,13 @@ pnpm --dir Lighthouse.Frontend vitest run src/pages/Common/Reports src/pages/Rep
 <pre><code>IReportOwner becomes level and id; consumers migrate in the slice.
 </code></pre>
 
-<p>implementation</p>
+<p>api-client</p>
 
-<p>Lighthouse.Frontend/src/services/Api/ReportService.ts:76</p>
+<p>Lighthouse.Frontend/src/services/Api/ReportService.ts:74</p>
 
 <p>Changed</p>
 
-<pre><code>Route picked from the level&#x27;s role.
+<pre><code>Every report, template and notes call goes to /levels/{level}/units/{id}/reports.
 </code></pre>
 
 <p>implementation</p>
@@ -1380,13 +1596,13 @@ pnpm --dir Lighthouse.Frontend vitest run src/pages/Common/Reports src/pages/Rep
 <pre><code>Metric keys by role.
 </code></pre>
 
-<p>implementation</p>
+<p>component</p>
 
-<p>Lighthouse.Frontend/src/pages/Common/Reports/OwnerKindIcon.tsx:7</p>
+<p>Lighthouse.Frontend/src/pages/Common/Reports/OwnerRoleIcon.tsx:7</p>
 
 <p>Changed</p>
 
-<pre><code>Icon by role; renamed OwnerRoleIcon.
+<pre><code>Icon by role, role from the level.
 </code></pre>
 
 <p>implementation</p>
@@ -1506,6 +1722,114 @@ pnpm --dir Lighthouse.Frontend vitest run src/pages/Common/Reports src/pages/Rep
 <pre><code>Takes IReportOwner unchanged in use.
 </code></pre>
 
+<p>http-route</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitReportsController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New level-aware report routes, v1 and latest.
+</code></pre>
+
+<p>http-route</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitReportNotesController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New level-aware notes routes, v1 and latest.
+</code></pre>
+
+<p>application-port</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportOwnerLookup.cs:11</p>
+
+<p>Changed</p>
+
+<pre><code>Adds OnLevel; existing members unchanged.
+</code></pre>
+
+<p>application-service</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportOwnerLookup.cs:7</p>
+
+<p>Changed</p>
+
+<pre><code>Implements OnLevel.
+</code></pre>
+
+<p>http-route</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamReportsController.cs:10</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Same routes and answers for the CLI and MCP; listed deprecated.
+</code></pre>
+
+<p>http-route</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioReportsController.cs:10</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Same routes and answers for the CLI and MCP; listed deprecated.
+</code></pre>
+
+<p>http-route</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamReportNotesController.cs:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Same routes and answers for the CLI and MCP; listed deprecated.
+</code></pre>
+
+<p>http-route</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioReportNotesController.cs:13</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Same routes and answers for the CLI and MCP; listed deprecated.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Reports/ReportsWireContractTest.cs:417</p>
+
+<p>Changed</p>
+
+<pre><code>One row for the /levels report route prefix; old-route rows stay for the clients.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Reports/ReportNotesWireContractTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>One row for the /levels notes route prefix; old-route rows stay.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ReportService.test.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>Path expectations move to /levels/{level}/units/{id}/reports.
+</code></pre>
+
+<p>e2e</p>
+
+<p>Lighthouse.EndToEndTests/tests/specs/units/UnitOnAnyLevel.spec.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>One level-3 report path through the UI on the new routes.
+</code></pre>
+
 <h5>Agreement</h5>
 
 <p>report wire ownerLevel</p>
@@ -1530,13 +1854,78 @@ pnpm --dir Lighthouse.Frontend vitest run src/pages/Common/Reports src/pages/Rep
 <pre><code>Reads ownerLevel, stops reading ownerKind.
 </code></pre>
 
+<p>report routes /levels/{level}/units/{n}/reports and /notes</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitReportsController.cs:1</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Serves the same report bodies as the old routes, owner resolved on its level.
+</code></pre>
+
+<p>report routes /levels/{level}/units/{n}/reports and /notes</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitReportNotesController.cs:1</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Serves the same note bodies as the old routes.
+</code></pre>
+
+<p>report routes /levels/{level}/units/{n}/reports and /notes</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ReportService.ts:74</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>The app calls only the level routes.
+</code></pre>
+
+<p>report routes /teams/{n} and /portfolios/{n} reports and notes</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioReportsController.cs:10</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Kept for the CLI and MCP until the contract step; no app caller remains.
+</code></pre>
+
 <h5>Not applicable</h5>
 
 <p>None.</p>
 
 <h5>Boundaries</h5>
 
-<p>None.</p>
+<pre><code>Application service: IReportOwnerLookup.OnLevel then IReportQueries and IReportCommands (notes: IReportNoteQueries, IReportNoteCommands), in the in-process ServicePortHarness; HTTP adapters UnitReportsController and UnitReportNotesController; frontend ReportService and the report pages.
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>IUnitReader (OrganisationSetup contract) for unit existence and names
+</code></pre>
+
+<pre><code>Frontend ReportService -&gt; /levels/{level}/units/{n}/reports HTTP adapters -&gt; Reports application services and IReportOwnerLookup -&gt; IUnitReader; the Reports module never reads unit storage directly.
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B1</p>
+
+<pre><code>No unit with that number on the requested level
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>404 on every report and notes action, before any report service call.
+</code></pre>
 
 <h5>Observations</h5>
 
@@ -1548,9 +1937,48 @@ pnpm --dir Lighthouse.Frontend vitest run src/pages/Common/Reports src/pages/Rep
 
 <h5>Constructors</h5>
 
-<p>None.</p>
+<p>OnLevel</p>
+
+<p>IReportOwnerLookup.OnLevel(LevelId level, int number) -&gt; ReportOwner?</p>
 
 <h5>Laws</h5>
+
+<h6>L4</h6>
+
+<pre><code>The report API owner for a requested (level, n) is the unit numbered n on that level when it exists, else not found; never a unit on another level.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>ReportOwnerLookup</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>leaf unit on the Teams level
+</code></pre>
+
+<pre><code>upper unit on the level right above the Teams
+</code></pre>
+
+<pre><code>upper unit on a higher level, requested on its own level
+</code></pre>
+
+<pre><code>that upper unit requested on the level right above the Teams: not found
+</code></pre>
+
+<pre><code>a number no unit has: not found
+</code></pre>
+
+<pre><code>Finite set of level roles and stored or not; the model checks it over all levels and numbers.
+</code></pre>
+
+<h6>Evidence</h6>
 
 <p>None.</p>
 
