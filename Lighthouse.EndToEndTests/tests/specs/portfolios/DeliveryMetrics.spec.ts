@@ -43,5 +43,7 @@ test("forecaster opens a delivery's Metrics tab and sees the backlog and done bu
 	await expect(metricsTab.feverRunButton).toBeVisible();
 
 	await metricsTab.openWorkItemsTab();
-	await expect(page.getByText("Feature Name")).toBeVisible();
+	await expect(
+		page.getByRole("columnheader", { name: / Name$/ }),
+	).toBeVisible();
 });

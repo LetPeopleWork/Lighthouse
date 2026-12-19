@@ -128,8 +128,11 @@ export class DeliveryItem {
 	async toggleDetails(): Promise<void> {
 		await this.container.click();
 
-		// biome-ignore lint/plugin: The tabs and grid render in the expanded delivery's details, a sibling of this container, so they are looked up page-wide; only one delivery is expanded at a time.
-		await expect(this.container.page().getByText("Feature Name")).toBeVisible();
+		// The tabs and grid render in the expanded delivery's details, a sibling of this container, so they are looked up
+		// page-wide; only one delivery is expanded at a time. The name column is named after the level's item word.
+		const page = this.container.page();
+		const nameColumn = page.getByRole("columnheader", { name: / Name$/ });
+		await expect(nameColumn).toBeVisible();
 	}
 
 	async getFeatureLikelihoods(): Promise<number[]> {
