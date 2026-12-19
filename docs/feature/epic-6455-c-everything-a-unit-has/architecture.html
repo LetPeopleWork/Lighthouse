@@ -4003,21 +4003,21 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail src/u
 
 <p>Extend</p>
 
-<pre><code>Not-found message and parameter name say upper unit; route resolves by number through FindUpperUnit (Validate) and PortfolioOnItsConnection (schema), both any upper level
+<pre><code>Not-found message reads &#x27;Unit with ID {id} not found&#x27;; parameter name says upper unit; route resolves by number through FindUpperUnit (Validate) and PortfolioOnItsConnection (schema), both any upper level
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs</p>
 
 <p>Extend</p>
 
-<pre><code>Not-found and not-offered messages and parameter name say upper unit; all four actions resolve by number through PortfolioOnItsConnection, which wraps FindUpperUnit
+<pre><code>Not-found and not-offered messages read &#x27;Unit with ID {id} not found&#x27; and &quot;Unit with ID {id} offers no delivery source called &#x27;{key}&#x27;&quot;; parameter name says upper unit; all four actions resolve by number through PortfolioOnItsConnection, which wraps FindUpperUnit
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs</p>
 
 <p>Extend</p>
 
-<pre><code>Free-user refusal reads &#x27;per upper unit&#x27; instead of &#x27;per portfolio&#x27;; hand-made path already resolves by FindUpperUnit (S3)
+<pre><code>Free-user refusal names the unit&#x27;s own level word instead of &#x27;per portfolio&#x27;; the create path&#x27;s source-not-offered message (SourceBound) reads &quot;Unit with ID {id} offers no delivery source called &#x27;{key}&#x27;&quot;; hand-made path already resolves by FindUpperUnit (S3)
 </code></pre>
 
 <p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryModals.tsx</p>
@@ -4145,7 +4145,7 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail src/u
 <pre><code>Every rules and sources route already resolves a level-3 unit by its number, as S3&#x27;s legacy route does: DeliveryRulesController.Validate calls units.FindUpperUnit, and GetSchema plus all DeliverySourcesController actions use PortfolioOnItsConnection, which wraps FindUpperUnit. No route change; the oracle pins that a level-3 number never lands on a level-2 Portfolio.
 </code></pre>
 
-<pre><code>Words: &#x27;Portfolio with ID {id} not found&#x27; (DeliveryRulesController, DeliverySourcesController) reads &#x27;Upper unit with ID {id} not found&#x27;; the source-not-offered text and &#x27;Free users can only have 1 delivery per portfolio&#x27; (DeliveriesController) say upper unit. DeliveryModals and DeliveryCreateModal take upperUnit instead of portfolio; useDeliverySources(unit.id) and its query key, and the options and features query keys, name the upper unit so units never share a cache entry.
+<pre><code>Words: the not-found answers of DeliveryRulesController and DeliverySourcesController read &#x27;Unit with ID {id} not found&#x27;. The not-offered answers read &quot;Unit with ID {id} offers no delivery source called &#x27;{key}&#x27;&quot;, on the sources path (DeliverySourcesController) and on the create path (DeliveriesController, SourceBound): the message names the unit&#x27;s number and the source key and says neither &#x27;Portfolio&#x27; nor &#x27;upper unit&#x27;. The free-user refusal of DeliveriesController names the unit&#x27;s own level word (Terminology term), not &#x27;portfolio&#x27; and not &#x27;per upper unit&#x27;. DeliveryModals and DeliveryCreateModal take upperUnit instead of portfolio; useDeliverySources(unit.id) and its query key, and the options and features query keys, name the upper unit so units never share a cache entry.
 </code></pre>
 
 <pre><code>Stays: PortfolioSourcePreview (pinned by architecture tests) and the Portfolio model type (shared with every other upper-unit path, not touched by a rule or source slice); RbacGuard PortfolioRead/PortfolioWrite requirements and route key portfolioId (access slice owns scope resolution); the &#x27;portfolio&#x27; column-layout key and portfolioTerm user-facing text.
@@ -4339,7 +4339,7 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail src/u
 
 <p>Changed</p>
 
-<pre><code>NotFound text &#x27;Portfolio with ID {id} not found&#x27; (lines 43, 62) reads &#x27;Upper unit with ID {id} not found&#x27;; route, route key portfolioId and RbacGuard unchanged
+<pre><code>NotFound text &#x27;Portfolio with ID {id} not found&#x27; (lines 43, 62) reads &#x27;Unit with ID {id} not found&#x27;; route, route key portfolioId and RbacGuard unchanged
 </code></pre>
 
 <p>controller</p>
@@ -4348,7 +4348,7 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail src/u
 
 <p>Changed</p>
 
-<pre><code>PortfolioNotFound (183) and SourceNotOffered (185) texts say upper unit; route stays
+<pre><code>PortfolioNotFound (183) reads &#x27;Unit with ID {id} not found&#x27; and SourceNotOffered (185) reads &quot;Unit with ID {id} offers no delivery source called &#x27;{key}&#x27;&quot;; route stays
 </code></pre>
 
 <p>controller</p>
@@ -4357,7 +4357,7 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail src/u
 
 <p>Changed</p>
 
-<pre><code>403 text &#x27;Free users can only have 1 delivery per portfolio&#x27; reads &#x27;per upper unit&#x27;; status code unchanged
+<pre><code>403 text &#x27;Free users can only have 1 delivery per portfolio&#x27; names the unit&#x27;s own level word (Terminology term) instead; status code unchanged
 </code></pre>
 
 <p>component</p>
@@ -4448,6 +4448,15 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail src/u
 <p>Changed</p>
 
 <pre><code>portfolio-named prop, parameter or query key renamed to upper unit; behavior unchanged
+</code></pre>
+
+<p>controller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:587</p>
+
+<p>Changed</p>
+
+<pre><code>Create path (SourceBound) answers &quot;Portfolio with ID {id} offers no delivery source called &#x27;{key}&#x27;&quot;; reads &quot;Unit with ID {id} offers no delivery source called &#x27;{key}&#x27;&quot;, naming the unit&#x27;s number and the source key and neither &#x27;Portfolio&#x27; nor &#x27;upper unit&#x27;; status code unchanged
 </code></pre>
 
 <h5>Agreement</h5>

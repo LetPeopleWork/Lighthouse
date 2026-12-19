@@ -4278,7 +4278,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DeliveryRulesController\.cs
 Extend
 
 ```text
-Not-found message and parameter name say upper unit; route resolves by number through FindUpperUnit (Validate) and PortfolioOnItsConnection (schema), both any upper level
+Not-found message reads 'Unit with ID {id} not found'; parameter name says upper unit; route resolves by number through FindUpperUnit (Validate) and PortfolioOnItsConnection (schema), both any upper level
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DeliverySourcesController\.cs
@@ -4286,7 +4286,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DeliverySourcesController\.cs
 Extend
 
 ```text
-Not-found and not-offered messages and parameter name say upper unit; all four actions resolve by number through PortfolioOnItsConnection, which wraps FindUpperUnit
+Not-found and not-offered messages read 'Unit with ID {id} not found' and "Unit with ID {id} offers no delivery source called '{key}'"; parameter name says upper unit; all four actions resolve by number through PortfolioOnItsConnection, which wraps FindUpperUnit
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DeliveriesController\.cs
@@ -4294,7 +4294,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DeliveriesController\.cs
 Extend
 
 ```text
-Free-user refusal reads 'per upper unit' instead of 'per portfolio'; hand-made path already resolves by FindUpperUnit (S3)
+Free-user refusal names the unit's own level word instead of 'per portfolio'; the create path's source-not-offered message (SourceBound) reads "Unit with ID {id} offers no delivery source called '{key}'"; hand-made path already resolves by FindUpperUnit (S3)
 ```
 
 Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliveryModals\.tsx
@@ -4442,7 +4442,7 @@ Every rules and sources route already resolves a level-3 unit by its number, as 
 ```
 
 ```text
-Words: 'Portfolio with ID {id} not found' (DeliveryRulesController, DeliverySourcesController) reads 'Upper unit with ID {id} not found'; the source-not-offered text and 'Free users can only have 1 delivery per portfolio' (DeliveriesController) say upper unit. DeliveryModals and DeliveryCreateModal take upperUnit instead of portfolio; useDeliverySources(unit.id) and its query key, and the options and features query keys, name the upper unit so units never share a cache entry.
+Words: the not-found answers of DeliveryRulesController and DeliverySourcesController read 'Unit with ID {id} not found'. The not-offered answers read "Unit with ID {id} offers no delivery source called '{key}'", on the sources path (DeliverySourcesController) and on the create path (DeliveriesController, SourceBound): the message names the unit's number and the source key and says neither 'Portfolio' nor 'upper unit'. The free-user refusal of DeliveriesController names the unit's own level word (Terminology term), not 'portfolio' and not 'per upper unit'. DeliveryModals and DeliveryCreateModal take upperUnit instead of portfolio; useDeliverySources(unit.id) and its query key, and the options and features query keys, name the upper unit so units never share a cache entry.
 ```
 
 ```text
@@ -4658,7 +4658,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DeliveryRulesController\.cs\:43
 Changed
 
 ```text
-NotFound text 'Portfolio with ID {id} not found' (lines 43, 62) reads 'Upper unit with ID {id} not found'; route, route key portfolioId and RbacGuard unchanged
+NotFound text 'Portfolio with ID {id} not found' (lines 43, 62) reads 'Unit with ID {id} not found'; route, route key portfolioId and RbacGuard unchanged
 ```
 
 controller
@@ -4668,7 +4668,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DeliverySourcesController\.cs\:18
 Changed
 
 ```text
-PortfolioNotFound (183) and SourceNotOffered (185) texts say upper unit; route stays
+PortfolioNotFound (183) reads 'Unit with ID {id} not found' and SourceNotOffered (185) reads "Unit with ID {id} offers no delivery source called '{key}'"; route stays
 ```
 
 controller
@@ -4678,7 +4678,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DeliveriesController\.cs\:700
 Changed
 
 ```text
-403 text 'Free users can only have 1 delivery per portfolio' reads 'per upper unit'; status code unchanged
+403 text 'Free users can only have 1 delivery per portfolio' names the unit's own level word (Terminology term) instead; status code unchanged
 ```
 
 component
@@ -4779,6 +4779,16 @@ Changed
 
 ```text
 portfolio-named prop, parameter or query key renamed to upper unit; behavior unchanged
+```
+
+controller
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DeliveriesController\.cs\:587
+
+Changed
+
+```text
+Create path (SourceBound) answers "Portfolio with ID {id} offers no delivery source called '{key}'"; reads "Unit with ID {id} offers no delivery source called '{key}'", naming the unit's number and the source key and neither 'Portfolio' nor 'upper unit'; status code unchanged
 ```
 
 ##### Agreement

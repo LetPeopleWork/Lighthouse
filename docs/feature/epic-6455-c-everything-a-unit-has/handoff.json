@@ -612,7 +612,7 @@
 "C": 1,
 "D": 7,
 "E": 13,
-"F": 636,
+"F": 644,
 "K": 21,
 "L": 8,
 "N": 2,
@@ -2984,7 +2984,7 @@
 "decisions": [
 "F596",
 "F597",
-"F598",
+"F640",
 "F599",
 "F600"
 ],
@@ -3011,19 +3011,19 @@
 "decision": "Changed",
 "kind": "controller",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs:43",
-"reason": "F611"
+"reason": "F641"
 },
 {
 "decision": "Changed",
 "kind": "controller",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs:183",
-"reason": "F612"
+"reason": "F642"
 },
 {
 "decision": "Changed",
 "kind": "controller",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:700",
-"reason": "F613"
+"reason": "F643"
 },
 {
 "decision": "Changed",
@@ -3084,6 +3084,12 @@
 "kind": "frontend",
 "locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryCreateModal.tsx:70",
 "reason": "F616"
+},
+{
+"decision": "Changed",
+"kind": "controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:587",
+"reason": "F644"
 }
 ],
 "laws": [
@@ -3225,17 +3231,17 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs",
-"reason": "F584"
+"reason": "F637"
 },
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs",
-"reason": "F585"
+"reason": "F638"
 },
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs",
-"reason": "F586"
+"reason": "F639"
 },
 {
 "change": "Extend",
@@ -4081,9 +4087,6 @@
 "F581": "The person lands on the right unit's Deliveries",
 "F582": "The links are right but the cache answers a unit from a previous unit's entry",
 "F583": "Rules schema and validate, delivery-sources, options and preview: portfolioId parameters renamed upperUnitId, interface and implementation. Routes /portfolios/{number}/... stay (legacy route, wire name); backend resolves any upper unit by number",
-"F584": "Not-found message and parameter name say upper unit; route resolves by number through FindUpperUnit (Validate) and PortfolioOnItsConnection (schema), both any upper level",
-"F585": "Not-found and not-offered messages and parameter name say upper unit; all four actions resolve by number through PortfolioOnItsConnection, which wraps FindUpperUnit",
-"F586": "Free-user refusal reads 'per upper unit' instead of 'per portfolio'; hand-made path already resolves by FindUpperUnit (S3)",
 "F587": "portfolio prop renamed upperUnit",
 "F588": "portfolio prop renamed upperUnit; passes upperUnit.id to the dialog sources hook",
 "F589": "Parameter portfolioId renamed upperUnitId; query key names the upper unit so two units never share a cache entry",
@@ -4096,7 +4099,6 @@
 "F595": "Done in its own refactor commit: ResolveForPortfolio is ResolveForUpperUnit (resolver and IDeliverySourceResolver), NarrowToPortfolio is NarrowToUpperUnit, and the portfolio parameter of the resolver and of RecomputeRuleBasedDeliveries (DeliveryRuleService, IDeliveryRuleService) is upperUnit; DeliveryRuleService.cs and DeliverySourceResolver.cs each hold one type. Follow-up: matching on any upper unit, and the kind-only paths below",
 "F596": "Kind-only rules and sources paths are renamed to upper-unit names (DL14); routes, route keys, stored columns and wire names stay. DeliveryService.ts rules schema and validate, delivery-sources, options and preview: portfolioId parameters become upperUnitId, URLs /portfolios/{number}/... stay.",
 "F597": "Every rules and sources route already resolves a level-3 unit by its number, as S3's legacy route does: DeliveryRulesController.Validate calls units.FindUpperUnit, and GetSchema plus all DeliverySourcesController actions use PortfolioOnItsConnection, which wraps FindUpperUnit. No route change; the oracle pins that a level-3 number never lands on a level-2 Portfolio.",
-"F598": "Words: 'Portfolio with ID {id} not found' (DeliveryRulesController, DeliverySourcesController) reads 'Upper unit with ID {id} not found'; the source-not-offered text and 'Free users can only have 1 delivery per portfolio' (DeliveriesController) say upper unit. DeliveryModals and DeliveryCreateModal take upperUnit instead of portfolio; useDeliverySources(unit.id) and its query key, and the options and features query keys, name the upper unit so units never share a cache entry.",
 "F599": "Stays: PortfolioSourcePreview (pinned by architecture tests) and the Portfolio model type (shared with every other upper-unit path, not touched by a rule or source slice); RbacGuard PortfolioRead/PortfolioWrite requirements and route key portfolioId (access slice owns scope resolution); the 'portfolio' column-layout key and portfolioTerm user-facing text.",
 "F6": "A person sets up Deliveries by rule and Deliveries from the tracker (Release sources) on a unit on any level above the Teams, with today's screens, and they match and fill the unit's own items as they do on level 2.\n",
 "F60": "Without Premium no unit above place 2 is refreshed or changed",
@@ -4112,9 +4114,6 @@
 "F609": "Behavior unchanged; members already renamed; callers DeliverySourceSyncService and DeliverySourcesController.Preview use the new names",
 "F61": "Without Premium a lone unit right above the Teams still refreshes and can be changed",
 "F610": "portfolioId parameters at 85, 87, 109, 111, 115, 222, 232, 297, 307, 322 renamed upperUnitId; URLs and request bodies unchanged",
-"F611": "NotFound text 'Portfolio with ID {id} not found' (lines 43, 62) reads 'Upper unit with ID {id} not found'; route, route key portfolioId and RbacGuard unchanged",
-"F612": "PortfolioNotFound (183) and SourceNotOffered (185) texts say upper unit; route stays",
-"F613": "403 text 'Free users can only have 1 delivery per portfolio' reads 'per upper unit'; status code unchanged",
 "F614": "portfolio prop renamed upperUnit; callers DeliverySection and the test kits updated with it",
 "F615": "Query key [deliverySources, id] gets an upper-unit key name; other hooks keyed by the unit (options, form queries) follow",
 "F616": "portfolio-named prop, parameter or query key renamed to upper unit; behavior unchanged",
@@ -4140,7 +4139,15 @@
 "F634": "Not found reads Unit with ID n not found; the free limit names the level's own word Program",
 "F635": "Messages use the unit's words, never Portfolio or upper unit",
 "F636": "the old Portfolio words stay",
+"F637": "Not-found message reads 'Unit with ID {id} not found'; parameter name says upper unit; route resolves by number through FindUpperUnit (Validate) and PortfolioOnItsConnection (schema), both any upper level",
+"F638": "Not-found and not-offered messages read 'Unit with ID {id} not found' and \"Unit with ID {id} offers no delivery source called '{key}'\"; parameter name says upper unit; all four actions resolve by number through PortfolioOnItsConnection, which wraps FindUpperUnit",
+"F639": "Free-user refusal names the unit's own level word instead of 'per portfolio'; the create path's source-not-offered message (SourceBound) reads \"Unit with ID {id} offers no delivery source called '{key}'\"; hand-made path already resolves by FindUpperUnit (S3)",
 "F64": "Bounded: places 1-4, three unit numbers, two users; simulator with 3000 samples, 12 steps, seed 7",
+"F640": "Words: the not-found answers of DeliveryRulesController and DeliverySourcesController read 'Unit with ID {id} not found'. The not-offered answers read \"Unit with ID {id} offers no delivery source called '{key}'\", on the sources path (DeliverySourcesController) and on the create path (DeliveriesController, SourceBound): the message names the unit's number and the source key and says neither 'Portfolio' nor 'upper unit'. The free-user refusal of DeliveriesController names the unit's own level word (Terminology term), not 'portfolio' and not 'per upper unit'. DeliveryModals and DeliveryCreateModal take upperUnit instead of portfolio; useDeliverySources(unit.id) and its query key, and the options and features query keys, name the upper unit so units never share a cache entry.",
+"F641": "NotFound text 'Portfolio with ID {id} not found' (lines 43, 62) reads 'Unit with ID {id} not found'; route, route key portfolioId and RbacGuard unchanged",
+"F642": "PortfolioNotFound (183) reads 'Unit with ID {id} not found' and SourceNotOffered (185) reads \"Unit with ID {id} offers no delivery source called '{key}'\"; route stays",
+"F643": "403 text 'Free users can only have 1 delivery per portfolio' names the unit's own level word (Terminology term) instead; status code unchanged",
+"F644": "Create path (SourceBound) answers \"Portfolio with ID {id} offers no delivery source called '{key}'\"; reads \"Unit with ID {id} offers no delivery source called '{key}'\", naming the unit's number and the source key and neither 'Portfolio' nor 'upper unit'; status code unchanged",
 "F65": "Only unit-scoped Admin roles are modelled; System and all-units rules are unchanged",
 "F66": "Free tier counts every upper unit together with the place-2 limit, as PortfolioUpdater does today with AllPortfolios().Count; a lone level-3 unit refreshes without Premium",
 "F67": "A role on a unit also reaches the units one level below",
