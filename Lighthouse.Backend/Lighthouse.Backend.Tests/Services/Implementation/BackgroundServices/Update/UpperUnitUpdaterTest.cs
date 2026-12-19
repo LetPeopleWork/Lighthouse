@@ -315,6 +315,30 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
         }
 
         [Test]
+        public void UpdateProject_WhenTheStructureLacksTheUnitsLevel_SkipsItWithAWarningInsteadOfCountingItAsRightAboveTheTeams()
+        {
+            var project = CreateProject(Now.AddDays(-1));
+            project.PlaceOnUpperLevel(LevelId.FromNumber(3));
+            SetupProjects(project);
+            var structure = new Mock<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>();
+            structure.Setup(query => query.Structure(It.IsAny<CancellationToken>())).ReturnsAsync(new Lighthouse.Backend.Modules.OrganisationSetup.Contracts.StructureRead.Migrated(
+                new Lighthouse.Backend.Modules.OrganisationSetup.Contracts.OrganisationStructureView(
+                [
+                    new Lighthouse.Backend.Modules.OrganisationSetup.Contracts.LevelView(LevelId.Team, 1, "Team", "Teams", "Work Item", "Work Items"),
+                    new Lighthouse.Backend.Modules.OrganisationSetup.Contracts.LevelView(LevelId.Portfolio, 2, "Portfolio", "Portfolios", "Feature", "Features") { UnitCount = 1 },
+                ])));
+            SetupServiceProviderMock(structure.Object);
+
+            CreateSubject().TriggerUpdate(project.Id);
+
+            using (Assert.EnterMultipleScope())
+            {
+                upperUnitRefreshMock.Verify(x => x.UpdateFeaturesForPortfolio(project.OnItsConnection()), Times.Never);
+                Assert.That(loggerMock.Invocations.Any(i => i.Arguments[0] is LogLevel.Warning), Is.True, "WHAT: an upper unit on a level the structure lacks was refreshed or skipped silently. WHY: counting it as the level right above the Teams judges it by another level's count. HOW: skip it and log a warning.");
+            }
+        }
+
+        [Test]
         public void UpdateProject_TriggersDeliveryRuleRecompute()
         {
             var team = CreateTeam();

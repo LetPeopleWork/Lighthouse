@@ -82,7 +82,11 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
             }
 
             var level = LevelId.Of(upperUnit);
-            var (position, upperUnitCount) = await PlaceAndCountOfItsLevel(serviceProvider, level, unitReader);
+            if (await PlaceAndCountOfItsLevel(serviceProvider, level, unitReader) is not var (position, upperUnitCount))
+            {
+                Logger.LogWarning("Skipped Refreshing upper unit {UnitId} because the organisation structure has no level {Level}, so its place and the size of its level are unknown", upperUnit.Id, level.ToNumber());
+                return;
+            }
 
             var eligibility = UnitRefreshEligibility.For(
                 new UnitView(new UnitId(level, upperUnit.Id), upperUnit.Name, upperUnit.WorkTrackingSystemConnectionId),
@@ -223,14 +227,19 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
             }
         }
 
-        /// <summary>Where the unit's level sits and how many units that one level holds; before the levels are built the only upper level sits right above the leaf units.</summary>
-        private static async Task<(LevelPosition Position, int UnitCount)> PlaceAndCountOfItsLevel(IServiceProvider serviceProvider, LevelId level, IUnitReader unitReader)
+        /// <summary>
+        /// Where the unit's level sits and how many units that one level holds, or none when the structure is built but has no such
+        /// level. Only before the levels are built is the one upper level that exists taken to sit right above the leaf units.
+        /// </summary>
+        private static async Task<(LevelPosition Position, int UnitCount)?> PlaceAndCountOfItsLevel(IServiceProvider serviceProvider, LevelId level, IUnitReader unitReader)
         {
             var read = await StructureRead.Of(serviceProvider.GetService<IOrganisationStructureQuery>(), CancellationToken.None);
-            var held = read is StructureRead.Migrated migrated ? migrated.Structure.Levels.FirstOrDefault(candidate => candidate.Level == level) : null;
-            return held is null
-                ? (LevelPosition.RightAboveTheLeaf, unitReader.AllPortfolios().Count)
-                : (held.Position, held.UnitCount);
+            if (read is StructureRead.NotMigrated)
+            {
+                return (LevelPosition.RightAboveTheLeaf, unitReader.AllPortfolios().Count);
+            }
+
+            return read.PositionOf(level) is { } position && read.UnitCountOf(level) is { } count ? (position, count) : null;
         }
 
         private void WarnWhenTheUpdateLeavesTheLargePortfolio(Portfolio upperUnit, PortfolioSize size)
