@@ -141,7 +141,8 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.PortfolioWrite, ScopeIdRouteKey = "portfolioId")]
         public async Task<IActionResult> CreateDelivery(
             int portfolioId,
-            [FromBody] UpdateDeliveryRequest request)
+            [FromBody] UpdateDeliveryRequest request,
+            CancellationToken cancellationToken = default)
         {
             var clientSuppliedFieldsError = VerifyClientSuppliedFields(request);
             if (clientSuppliedFieldsError != null)
@@ -149,13 +150,13 @@ namespace Lighthouse.Backend.API
                 return clientSuppliedFieldsError;
             }
 
-            var deliveryRequestErrorCode = await VerifyDeliveryRequest(portfolioId, request);
+            var upperUnit = units.FindUpperUnit(portfolioId);
+            var deliveryRequestErrorCode = await VerifyDeliveryRequest(upperUnit, request, cancellationToken);
             if (deliveryRequestErrorCode != null)
             {
                 return deliveryRequestErrorCode;
             }
 
-            var upperUnit = units.FindUpperUnit(portfolioId);
             if (upperUnit == null)
             {
                 return NotFound(DeliveryUnitWords.UnitNotFound(portfolioId));
@@ -628,12 +629,12 @@ namespace Lighthouse.Backend.API
 
         /// <summary>
         /// A Delivery reads back a forecast for every Feature it holds, so one picked from another
-        /// Portfolio would show that Portfolio's forecast to somebody who may only read this one. It is
+        /// upper unit would show that unit's forecast to somebody who may only read this one. It is
         /// answered as an id that does not exist, because any other answer would tell the caller the
         /// Feature is there.
         ///
         /// What the Delivery already holds stays selectable: a refresh can take a Feature out of the
-        /// Portfolio, and the edit dialog sends every held Feature back on each save, so refusing it
+        /// upper unit, and the edit dialog sends every held Feature back on each save, so refusing it
         /// would stop the Delivery being edited at all.
         /// </summary>
         private NotFoundObjectResult? CreateManualFeatureSelectionDelivery(UpdateDeliveryRequest request, Delivery delivery)
@@ -679,7 +680,7 @@ namespace Lighthouse.Backend.API
             return upperUnit == null ? [] : [.. featureRepository.EveryFeatureOfPortfolio(upperUnit.Id)];
         }
 
-        private async Task<ObjectResult?> VerifyDeliveryRequest(int upperUnitId, UpdateDeliveryRequest request)
+        private async Task<ObjectResult?> VerifyDeliveryRequest(Portfolio? upperUnit, UpdateDeliveryRequest request, CancellationToken cancellationToken)
         {
             if (request.SelectionMode == DeliverySelectionMode.RuleBased)
             {
@@ -691,26 +692,25 @@ namespace Lighthouse.Backend.API
                 return CheckSourceBoundDeliveryPrerequisites();
             }
 
-            if (licenseService.CanUsePremiumFeatures())
+            if (licenseService.CanUsePremiumFeatures() || upperUnit == null)
             {
                 return null;
             }
 
-            var existingDeliveries = deliveryRepository.GetByUpperUnit(upperUnitId);
+            var existingDeliveries = deliveryRepository.GetByUpperUnit(upperUnit.Id);
             if (existingDeliveries.Any())
             {
-                return StatusCode(StatusCodes.Status403Forbidden, $"Free users can only have 1 delivery per {await UnitWordOf(upperUnitId)}");
+                return StatusCode(StatusCodes.Status403Forbidden, $"Free users can only have 1 delivery per {await UnitWordOf(upperUnit, cancellationToken)}");
             }
 
             return null;
         }
 
-        private async Task<string> UnitWordOf(int upperUnitId)
+        private async Task<string> UnitWordOf(Portfolio upperUnit, CancellationToken cancellationToken)
         {
-            var structure = await StructureRead.Of(structureQuery, CancellationToken.None);
-            var level = units.FindUpperUnit(upperUnitId) is { } upperUnit ? LevelId.Of(upperUnit) : LevelId.Portfolio;
+            var structure = await StructureRead.Of(structureQuery, cancellationToken);
 
-            return structure.UnitSingularOf(level).ToLowerInvariant();
+            return structure.UnitSingularOf(LevelId.Of(upperUnit)).ToLowerInvariant();
         }
 
         private ObjectResult? CheckSelectionModePrerequisites(UpdateDeliveryRequest request)
@@ -727,7 +727,7 @@ namespace Lighthouse.Backend.API
 
         /// <summary>
         /// Following a Release is premium in its own right rather than by counting Deliveries: the
-        /// free-tier cap counts what a Portfolio already holds, so it only bites on the second one and
+        /// free-tier cap counts what an upper unit already holds, so it only bites on the second one and
         /// would hand every free-tier user their first bound Delivery for nothing. An update creates no
         /// Delivery at all, so on that path the cap would never have been consulted.
         /// </summary>

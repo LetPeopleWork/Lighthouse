@@ -111,7 +111,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(baselineValidation.ErrorMessage);
             }
 
-            var storedUpperUnit = unitReader.PortfolioOnItsConnection(connectionReader, unitId);
+            var storedUpperUnit = unitReader.UpperUnitOnItsConnection(connectionReader, unitId);
             if (PortfolioSettingsChecks.RefusalOf(this, ownerSettingRefusals, blockedItemService,
                     new PortfolioToCheck(storedUpperUnit, storedUpperUnit, storedUpperUnit?.Connection), upperUnitSetting, out var built) is { } refusal)
             {

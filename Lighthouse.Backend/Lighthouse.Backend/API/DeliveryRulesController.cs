@@ -38,7 +38,7 @@ namespace Lighthouse.Backend.API
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public IActionResult GetSchema(int portfolioId)
         {
-            var unitOnItsConnection = units.PortfolioOnItsConnection(connections, portfolioId);
+            var unitOnItsConnection = units.UpperUnitOnItsConnection(connections, portfolioId);
             if (unitOnItsConnection == null)
             {
                 return NotFound(DeliveryUnitWords.UnitNotFound(portfolioId));

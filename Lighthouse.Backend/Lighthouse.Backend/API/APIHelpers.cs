@@ -40,12 +40,12 @@ namespace Lighthouse.Backend.API
 
         public static ActionResult<TResult> GetPortfolioOnItsConnectionAndExecuteAction<TResult>(this ControllerBase controller, IUnitReader units, IConnectionReader connections, int id, Func<PortfolioOnItsConnection, TResult> action)
         {
-            return GetEntityByIdAndExecuteActionInternal(controller, portfolioId => units.PortfolioOnItsConnection(connections, portfolioId), id, portfolio => Task.FromResult(action(portfolio))).Result;
+            return GetEntityByIdAndExecuteActionInternal(controller, portfolioId => units.UpperUnitOnItsConnection(connections, portfolioId), id, portfolio => Task.FromResult(action(portfolio))).Result;
         }
 
         public static async Task<ActionResult<TResult>> GetPortfolioOnItsConnectionAndExecuteAction<TResult>(this ControllerBase controller, IUnitReader units, IConnectionReader connections, int id, Func<PortfolioOnItsConnection, Task<TResult>> action)
         {
-            return await GetEntityByIdAndExecuteActionInternal(controller, portfolioId => units.PortfolioOnItsConnection(connections, portfolioId), id, action);
+            return await GetEntityByIdAndExecuteActionInternal(controller, portfolioId => units.UpperUnitOnItsConnection(connections, portfolioId), id, action);
         }
 
         /// <summary>Null when the Team is gone, or its connection is, which takes the Team with it.</summary>
@@ -55,7 +55,7 @@ namespace Lighthouse.Backend.API
                 : null;
 
         /// <summary>Null when the Portfolio is gone, or its connection is, which takes the Portfolio with it.</summary>
-        public static PortfolioOnItsConnection? PortfolioOnItsConnection(this IUnitReader units, IConnectionReader connections, int portfolioId)
+        public static PortfolioOnItsConnection? UpperUnitOnItsConnection(this IUnitReader units, IConnectionReader connections, int portfolioId)
             => units.FindUpperUnit(portfolioId) is { } portfolio && connections.Find(portfolio.WorkTrackingSystemConnectionId) is { } connection
                 ? new PortfolioOnItsConnection(portfolio, connection)
                 : null;

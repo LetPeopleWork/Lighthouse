@@ -10,9 +10,9 @@ namespace Lighthouse.Backend.Modules.Promises.Application
         ILighthouseClock clock,
         ILogger<DeliverySourceSyncService> logger) : IDeliverySourceSyncService
     {
-        public async Task ResyncSourceBoundDeliveries(Portfolio portfolio, WorkTrackingSystemConnection connection, RecordableDeliveries deliveries)
+        public async Task ResyncSourceBoundDeliveries(Portfolio upperUnit, WorkTrackingSystemConnection connection, RecordableDeliveries deliveries)
         {
-            ArgumentNullException.ThrowIfNull(portfolio);
+            ArgumentNullException.ThrowIfNull(upperUnit);
             ArgumentNullException.ThrowIfNull(deliveries);
 
             var followingASource = deliveries
@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
 
             foreach (var onOneSource in followingASource.GroupBy(delivery => delivery.SourceKey!))
             {
-                await ResyncEverythingOnOneSource(portfolio, connection, onOneSource.Key, [.. onOneSource]);
+                await ResyncEverythingOnOneSource(upperUnit, connection, onOneSource.Key, [.. onOneSource]);
             }
         }
 
@@ -34,7 +34,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
         /// permanent failure that is about the connection would arrive looking exactly like a blip, and
         /// slice 03 could never tell a Delivery whose source is finished from one whose source is down.
         /// </summary>
-        private async Task ResyncEverythingOnOneSource(Portfolio portfolio, WorkTrackingSystemConnection connection, string sourceKey, IReadOnlyList<Delivery> deliveries)
+        private async Task ResyncEverythingOnOneSource(Portfolio upperUnit, WorkTrackingSystemConnection connection, string sourceKey, IReadOnlyList<Delivery> deliveries)
         {
             bool stillOffered;
             try
@@ -49,8 +49,8 @@ namespace Lighthouse.Backend.Modules.Promises.Application
                 // untouched is, and that is asserted.
                 logger.LogWarning(
                     exception,
-                    "Could not establish whether the connection behind Portfolio {PortfolioName} still offers {SourceKey}; the Deliveries following it keep the values they already have",
-                    portfolio.Name,
+                    "Could not establish whether the connection behind upper unit {UpperUnitName} still offers {SourceKey}; the Deliveries following it keep the values they already have",
+                    upperUnit.Name,
                     sourceKey);
 
                 return;
@@ -61,8 +61,8 @@ namespace Lighthouse.Backend.Modules.Promises.Application
                 // Stryker disable once all: diagnostic log text is not behaviour. What this branch does
                 // is flag every Delivery below and ask the remote nothing, and both are asserted.
                 logger.LogWarning(
-                    "The connection behind Portfolio {PortfolioName} no longer offers a source called {SourceKey}; the {DeliveryCount} Deliveries following one keep the values they already have",
-                    portfolio.Name,
+                    "The connection behind upper unit {UpperUnitName} no longer offers a source called {SourceKey}; the {DeliveryCount} Deliveries following one keep the values they already have",
+                    upperUnit.Name,
                     sourceKey,
                     deliveries.Count);
 
@@ -74,7 +74,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
                 return;
             }
 
-            var previews = await AskTheSourceWithoutTakingTheRefreshDown(portfolio, connection, sourceKey, deliveries);
+            var previews = await AskTheSourceWithoutTakingTheRefreshDown(upperUnit, connection, sourceKey, deliveries);
 
             if (previews is null)
             {
@@ -90,17 +90,17 @@ namespace Lighthouse.Backend.Modules.Promises.Application
         /// <summary>
         /// A connection that has stopped offering the source throws rather than answering it, and a
         /// credential that can no longer be read throws before the remote is reached at all. This pass
-        /// runs inside the Portfolio refresh, which carries every other number on the Portfolio, so
+        /// runs inside the upper unit refresh, which carries every other number on the upper unit, so
         /// letting either reach the refresh would lose all of them over one source nobody can read.
         /// </summary>
         private async Task<IReadOnlyDictionary<string, PortfolioSourcePreview>?> AskTheSourceWithoutTakingTheRefreshDown(
-            Portfolio portfolio, WorkTrackingSystemConnection connection, string sourceKey, IReadOnlyList<Delivery> deliveries)
+            Portfolio upperUnit, WorkTrackingSystemConnection connection, string sourceKey, IReadOnlyList<Delivery> deliveries)
         {
             var references = deliveries.Select(delivery => delivery.SourceReference!).Distinct().ToList();
 
             try
             {
-                return await resolver.ResolveForUpperUnit(portfolio, connection, sourceKey, references, DeliverySourceSweepPurpose.Refresh);
+                return await resolver.ResolveForUpperUnit(upperUnit, connection, sourceKey, references, DeliverySourceSweepPurpose.Refresh);
             }
 #pragma warning disable CA1031 // an unreadable source costs its own Deliveries their refresh and nothing else; the next refresh asks again
             catch (Exception exception)
@@ -111,9 +111,9 @@ namespace Lighthouse.Backend.Modules.Promises.Application
                 // an operator reads about it is not something a test should be pinned to.
                 logger.LogWarning(
                     exception,
-                    "Source {SourceKey} of Portfolio {PortfolioName} could not be read; the {DeliveryCount} Deliveries following it keep the values they already have",
+                    "Source {SourceKey} of upper unit {UpperUnitName} could not be read; the {DeliveryCount} Deliveries following it keep the values they already have",
                     sourceKey,
-                    portfolio.Name,
+                    upperUnit.Name,
                     deliveries.Count);
 
                 return null;
@@ -151,7 +151,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
                 // The day rather than the instant, and that is what keeps a refresh that found nothing
                 // new out of the database entirely: writing the same value back is not a change, so the
                 // row joins the save at most once a day instead of on every refresh. It matters because
-                // the save is one transaction over every Delivery of the Portfolio and it is dropped
+                // the save is one transaction over every Delivery of the upper unit and it is dropped
                 // whole if any row's version has moved - a Delivery in the write set for no reason is a
                 // Delivery that can cost every other one its refresh.
                 delivery.SyncFromSource(

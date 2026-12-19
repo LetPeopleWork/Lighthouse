@@ -4,7 +4,7 @@ using Lighthouse.Backend.Services.Interfaces.Repositories;
 namespace Lighthouse.Backend.Modules.Promises.Application
 {
     /// <summary>
-    /// Applies what the remote currently says to every source-bound Delivery of a Portfolio, on the
+    /// Applies what the remote currently says to every source-bound Delivery of an upper unit, on the
     /// refresh that already runs. A sibling of the rule service at the same seam rather than a branch
     /// inside it, because a source is not a rule.
     ///
@@ -15,6 +15,6 @@ namespace Lighthouse.Backend.Modules.Promises.Application
     /// </summary>
     public interface IDeliverySourceSyncService
     {
-        Task ResyncSourceBoundDeliveries(Portfolio portfolio, WorkTrackingSystemConnection connection, RecordableDeliveries deliveries);
+        Task ResyncSourceBoundDeliveries(Portfolio upperUnit, WorkTrackingSystemConnection connection, RecordableDeliveries deliveries);
     }
 }

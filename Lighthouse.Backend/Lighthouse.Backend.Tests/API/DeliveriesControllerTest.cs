@@ -240,6 +240,7 @@ namespace Lighthouse.Backend.Tests.API
             var featureIds = new List<int>();
 
             licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(false);
+            unitReaderMock.Setup(x => x.FindUpperUnit(portfolioId)).Returns(new Portfolio { Id = portfolioId, Name = "Lighthouse" });
             deliveryRepositoryMock.Setup(x => x.GetByUpperUnit(portfolioId))
                 .Returns(new List<Delivery> { GetTestDelivery() });
 

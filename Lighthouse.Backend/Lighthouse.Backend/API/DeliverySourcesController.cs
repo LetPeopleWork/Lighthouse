@@ -38,7 +38,7 @@ namespace Lighthouse.Backend.API
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public IActionResult GetDeliverySources(int portfolioId)
         {
-            var unitOnItsConnection = units.PortfolioOnItsConnection(connections, portfolioId);
+            var unitOnItsConnection = units.UpperUnitOnItsConnection(connections, portfolioId);
             if (unitOnItsConnection == null)
             {
                 return NotFound(DeliveryUnitWords.UnitNotFound(portfolioId));
@@ -62,7 +62,7 @@ namespace Lighthouse.Backend.API
         }
 
         /// <summary>
-        /// Listing what a Portfolio could bind to is the most expensive thing this feature does - a sweep of
+        /// Listing what an upper unit could bind to is the most expensive thing this feature does - a sweep of
         /// every project on the connection - and only a premium licence can act on the answer. The route is
         /// gated so that a request nobody's screen would ever make cannot drive that sweep against a
         /// customer's work tracking system anyway.
@@ -75,7 +75,7 @@ namespace Lighthouse.Backend.API
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetOptions(int portfolioId, string sourceKey)
         {
-            var unitOnItsConnection = units.PortfolioOnItsConnection(connections, portfolioId);
+            var unitOnItsConnection = units.UpperUnitOnItsConnection(connections, portfolioId);
             if (unitOnItsConnection == null)
             {
                 return NotFound(DeliveryUnitWords.UnitNotFound(portfolioId));
@@ -106,7 +106,7 @@ namespace Lighthouse.Backend.API
         [ProducesResponseType(StatusCodes.Status502BadGateway)]
         public async Task<IActionResult> Preview(int portfolioId, string sourceKey, [FromBody] PreviewDeliverySourceRequest request)
         {
-            var unitOnItsConnection = units.PortfolioOnItsConnection(connections, portfolioId);
+            var unitOnItsConnection = units.UpperUnitOnItsConnection(connections, portfolioId);
             if (unitOnItsConnection == null)
             {
                 return NotFound(DeliveryUnitWords.UnitNotFound(portfolioId));
@@ -123,7 +123,7 @@ namespace Lighthouse.Backend.API
                 return CouldNotBeAsked(request.SourceReference);
             }
 
-            // A source this Portfolio matches nothing in is an answer to the question that was asked, not
+            // A source this upper unit matches nothing in is an answer to the question that was asked, not
             // a failed request, and it is answered with the reason the list came back empty. The rules
             // route next door returns 400 for its own empty list; copying that here would turn the state
             // this screen exists to explain into an error the client can only render as a failure.
@@ -190,7 +190,7 @@ namespace Lighthouse.Backend.API
         }
 
         /// <summary>
-        /// The connector behind this Portfolio, but only if it says it offers the source that was asked
+        /// The connector behind this upper unit, but only if it says it offers the source that was asked
         /// for. Checked before the remote is called, so a hand-written request cannot make Lighthouse go
         /// and ask for something that does not exist and then report the resulting failure as if the
         /// remote were unwell.
