@@ -774,6 +774,294 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<p>P13</p>
+
+<pre><code>A Delivery above the items right above the Teams holds one item; half the runs of the item below it finish after the Delivery date. The grid row is built.
+</code></pre>
+
+<pre><code>The item&#x27;s chance is 50 % and equals the Delivery&#x27;s own chance from the same blended dates.
+</code></pre>
+
+<pre><code>The user sees an even chance for the item, not 100 %.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs</p>
+
+<p>An_item_above_the_Teams_shows_the_chance_of_its_blended_dates</p>
+
+<pre><code>A single-item Delivery cannot tell a per-item blend from a whole-Delivery blend.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<p>P13</p>
+
+<pre><code>The same Delivery, its item still carrying done Work Items of its own; the metrics tab breakdown is read.
+</code></pre>
+
+<pre><code>The item&#x27;s per-item chance is 50 %.
+</code></pre>
+
+<pre><code>The metrics tab shows the item&#x27;s even chance, not 100 %.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Domain/DeliveryMetricsTest.cs</p>
+
+<p>An_item_above_the_Teams_has_the_chance_blended_from_the_items_below_it</p>
+
+<pre><code>An item above the Teams without any Work Items of its own stayed left out of the breakdown.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<p>P7</p>
+
+<p>P12</p>
+
+<pre><code>A level-3 Delivery holding 2 level-2 items with 6 Work Items between them; the user opens its Work Items grid.
+</code></pre>
+
+<pre><code>Header reads 2 Goals (6 Capabilities); the name column, search, hide-completed switch and joint chip use Goals; no Feature word; no Team column.
+</code></pre>
+
+<pre><code>The user reads the grid in the level&#x27;s own words with no Team column.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.test.tsx</p>
+
+<p>DeliverySection on any level speaks the level&#x27;s own items word on a level-3 Delivery</p>
+
+<pre><code>A Feature-term word survived only in a tooltip not rendered at rest.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<p>P7</p>
+
+<pre><code>A level-2 Delivery holding 1 item with 3 Work Items; the user opens its grid.
+</code></pre>
+
+<pre><code>Header reads 1 Capability (3 Work Items); name column Capability Name; no Team column.
+</code></pre>
+
+<pre><code>Right above the Teams the user reads Work Items in brackets and no Team column.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.test.tsx</p>
+
+<p>DeliverySection on any level counts Work Items in brackets and shows no Team column on a level-2 Delivery</p>
+
+<pre><code>The bracket word came from the level-1 item word rather than the Work Items term, as both read Work Items here.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A level-3 Delivery opens while the levels are still being read.
+</code></pre>
+
+<pre><code>The grid shows its loading look; no count chip and no Feature, Work Item or level items word.
+</code></pre>
+
+<pre><code>The user sees the grid loading, never Feature words passed off as current.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.test.tsx</p>
+
+<p>DeliverySection on any level shows the grid loading and no items word while the levels are on their way</p>
+
+<pre><code>A spinner elsewhere on the section stood in for the grid&#x27;s own loading overlay.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A level-3 Delivery opens and the levels read fails.
+</code></pre>
+
+<pre><code>A could-not-load message shows; no Feature, Work Item or level items word.
+</code></pre>
+
+<pre><code>The user is told the grid could not load instead of reading an empty or Feature-worded grid.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.test.tsx</p>
+
+<p>DeliverySection on any level shows that the grid could not load when the levels cannot be read</p>
+
+<pre><code>Any could-not-load wording passes; the exact copy of the unit page&#x27;s state is not pinned.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>An item above the Teams whose blended dates run past the Delivery date; the grid row is built.
+</code></pre>
+
+<pre><code>Its chance is 50 %, the chance of its blended dates.
+</code></pre>
+
+<pre><code>The user sees an even chance, not 100 %.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs</p>
+
+<p>An_item_above_the_Teams_shows_the_chance_of_its_blended_dates</p>
+
+<pre><code>A single-item Delivery cannot tell a per-item blend from a whole-Delivery blend.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>An item above the Teams whose every blended run ends before the Delivery date.
+</code></pre>
+
+<pre><code>Its chance is 100 %.
+</code></pre>
+
+<pre><code>The user sees the item is certain to be done by the Delivery date.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs</p>
+
+<p>An_item_above_the_Teams_whose_blended_dates_end_before_the_Delivery_date_is_certain</p>
+
+<pre><code>Today&#x27;s constant 100 also passes; this case only guards the blend from under-reporting.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>An item above the Teams with a Team below it that has no forecast.
+</code></pre>
+
+<pre><code>Its chance is unknown.
+</code></pre>
+
+<pre><code>The user sees no chance rather than a false 100 %.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs</p>
+
+<p>An_item_above_the_Teams_with_an_item_below_that_has_no_forecast_has_no_chance</p>
+
+<pre><code>Any reason for the missing forecast gives the same unknown chance.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>An item above the Teams with nothing left below it.
+</code></pre>
+
+<pre><code>Its chance is 100 %.
+</code></pre>
+
+<pre><code>The user sees the finished item as certain.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs</p>
+
+<p>An_item_above_the_Teams_with_nothing_left_below_it_is_certain</p>
+
+<pre><code>Today&#x27;s constant 100 also passes.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

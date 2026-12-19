@@ -361,13 +361,172 @@
 "stimulus": "F455",
 "user_result": "F457"
 }
+],
+"S4": [
+{
+"covers": [
+"P6",
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F462",
+"test": "An_item_above_the_Teams_shows_the_chance_of_its_blended_dates",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs"
+},
+"expected": "F460",
+"stimulus": "F459",
+"user_result": "F461"
+},
+{
+"covers": [
+"P6",
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F466",
+"test": "An_item_above_the_Teams_has_the_chance_blended_from_the_items_below_it",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Domain/DeliveryMetricsTest.cs"
+},
+"expected": "F464",
+"stimulus": "F463",
+"user_result": "F465"
+},
+{
+"covers": [
+"P5",
+"P7",
+"P12"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F470",
+"test": "DeliverySection on any level speaks the level's own items word on a level-3 Delivery",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.test.tsx"
+},
+"expected": "F468",
+"stimulus": "F467",
+"user_result": "F469"
+},
+{
+"covers": [
+"P5",
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F474",
+"test": "DeliverySection on any level counts Work Items in brackets and shows no Team column on a level-2 Delivery",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.test.tsx"
+},
+"expected": "F472",
+"stimulus": "F471",
+"user_result": "F473"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F478",
+"test": "DeliverySection on any level shows the grid loading and no items word while the levels are on their way",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.test.tsx"
+},
+"expected": "F476",
+"stimulus": "F475",
+"user_result": "F477"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F482",
+"test": "DeliverySection on any level shows that the grid could not load when the levels cannot be read",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.test.tsx"
+},
+"expected": "F480",
+"stimulus": "F479",
+"user_result": "F481"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F92"
+],
+"still_passes_if": "F462",
+"test": "An_item_above_the_Teams_shows_the_chance_of_its_blended_dates",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs"
+},
+"expected": "F484",
+"stimulus": "F483",
+"user_result": "F485"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F93"
+],
+"still_passes_if": "F489",
+"test": "An_item_above_the_Teams_whose_blended_dates_end_before_the_Delivery_date_is_certain",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs"
+},
+"expected": "F487",
+"stimulus": "F486",
+"user_result": "F488"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F94"
+],
+"still_passes_if": "F493",
+"test": "An_item_above_the_Teams_with_an_item_below_that_has_no_forecast_has_no_chance",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs"
+},
+"expected": "F491",
+"stimulus": "F490",
+"user_result": "F492"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F95"
+],
+"still_passes_if": "F496",
+"test": "An_item_above_the_Teams_with_nothing_left_below_it_is_certain",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs"
+},
+"expected": "F487",
+"stimulus": "F494",
+"user_result": "F495"
+}
 ]
 },
 "counters": {
 "B": 1,
 "D": 12,
 "E": 12,
-"F": 458,
+"F": 496,
 "K": 5,
 "L": 4,
 "N": 10,
@@ -2474,10 +2633,48 @@
 "F456": "The Team's rules are asked for, and the warning names 'this Squad'.",
 "F457": "A Team's Access tab warns in the Team's own word.",
 "F458": "a wrong service for an equal id on another level",
+"F459": "A Delivery above the items right above the Teams holds one item; half the runs of the item below it finish after the Delivery date. The grid row is built.",
 "F46": "Delivery grid uses level's items word (W21): a level-3 Delivery's Work Items grid and header use the level's own items word, not 'Epic Name', 'Search Epics', 'Hide Completed Epics', '2 Epics (6 Work Items)', 'All Epics by ...'; the count in brackets counts the items one level below, not Work Items.",
+"F460": "The item's chance is 50 % and equals the Delivery's own chance from the same blended dates.",
+"F461": "The user sees an even chance for the item, not 100 %.",
+"F462": "A single-item Delivery cannot tell a per-item blend from a whole-Delivery blend.",
+"F463": "The same Delivery, its item still carrying done Work Items of its own; the metrics tab breakdown is read.",
+"F464": "The item's per-item chance is 50 %.",
+"F465": "The metrics tab shows the item's even chance, not 100 %.",
+"F466": "An item above the Teams without any Work Items of its own stayed left out of the breakdown.",
+"F467": "A level-3 Delivery holding 2 level-2 items with 6 Work Items between them; the user opens its Work Items grid.",
+"F468": "Header reads 2 Goals (6 Capabilities); the name column, search, hide-completed switch and joint chip use Goals; no Feature word; no Team column.",
+"F469": "The user reads the grid in the level's own words with no Team column.",
 "F47": "Per-item chance blended from items below (W22): the per-item chance of an item above the Teams is blended from the items below, like its dates; today it reads 100 % from the item's own empty Work Items.",
+"F470": "A Feature-term word survived only in a tooltip not rendered at rest.",
+"F471": "A level-2 Delivery holding 1 item with 3 Work Items; the user opens its grid.",
+"F472": "Header reads 1 Capability (3 Work Items); name column Capability Name; no Team column.",
+"F473": "Right above the Teams the user reads Work Items in brackets and no Team column.",
+"F474": "The bracket word came from the level-1 item word rather than the Work Items term, as both read Work Items here.",
+"F475": "A level-3 Delivery opens while the levels are still being read.",
+"F476": "The grid shows its loading look; no count chip and no Feature, Work Item or level items word.",
+"F477": "The user sees the grid loading, never Feature words passed off as current.",
+"F478": "A spinner elsewhere on the section stood in for the grid's own loading overlay.",
+"F479": "A level-3 Delivery opens and the levels read fails.",
 "F48": "No Team column on any level (DL68, W23): the Team column is removed from the Delivery Work Items grid on every level, level 2 included; the Progress cell already names the units that hold the children.",
+"F480": "A could-not-load message shows; no Feature, Work Item or level items word.",
+"F481": "The user is told the grid could not load instead of reading an empty or Feature-worded grid.",
+"F482": "Any could-not-load wording passes; the exact copy of the unit page's state is not pinned.",
+"F483": "An item above the Teams whose blended dates run past the Delivery date; the grid row is built.",
+"F484": "Its chance is 50 %, the chance of its blended dates.",
+"F485": "The user sees an even chance, not 100 %.",
+"F486": "An item above the Teams whose every blended run ends before the Delivery date.",
+"F487": "Its chance is 100 %.",
+"F488": "The user sees the item is certain to be done by the Delivery date.",
+"F489": "Today's constant 100 also passes; this case only guards the blend from under-reporting.",
 "F49": "Sweep and one level-3 E2E report path (DL64, DL67): a sweep of kind-based owner paths runs first, inside F1; one level-3 report path is added to the end-to-end tests; no release from main until this fix is in (the maintainer's call; noted, not enforced).",
+"F490": "An item above the Teams with a Team below it that has no forecast.",
+"F491": "Its chance is unknown.",
+"F492": "The user sees no chance rather than a false 100 %.",
+"F493": "Any reason for the missing forecast gives the same unknown chance.",
+"F494": "An item above the Teams with nothing left below it.",
+"F495": "The user sees the finished item as certain.",
+"F496": "Today's constant 100 also passes.",
 "F5": "In Create reports, a user picks owners in one group per level, top level first. Each group is headed by the level's plural word and has its own Select all. The footer reads 'Only the units you are Admin of are listed.' and the ceiling reads 'Pick at most 50.'",
 "F50": "Four slices, each shippable alone (DL69): F1 report owner carries its level (W17, W18, the sweep, the E2E path); F2 owner step per level (DL62); F3 Access notice wording (DL63); F4 the Delivery grid on any level (W21, W22, DL68); in this order; rigor thorough.",
 "F51": "No level-number branch (DL13): only leaf units (Teams level) and upper units; level 2 and level 10 look and behave the same; position-tied rules go through the level position, never a level id.",
