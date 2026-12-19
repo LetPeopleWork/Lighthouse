@@ -504,6 +504,95 @@
 "stimulus": "F579",
 "user_result": "F581"
 }
+],
+"S4": [
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F159",
+"L5/F160"
+],
+"still_passes_if": "F620",
+"test": "A_Delivery_by_rule_on_a_Program_holds_the_Program_s_own_matching_Changes_and_follows_them_as_they_come_and_go",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/DeliveriesByRuleAndSourceOnAnyLevelTest.cs"
+},
+"expected": "F618",
+"stimulus": "F617",
+"user_result": "F619"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F159",
+"L5/F160"
+],
+"still_passes_if": "F624",
+"test": "A_Delivery_following_a_Release_on_a_Program_holds_only_the_Changes_of_the_Program_the_Release_tags",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/DeliveriesByRuleAndSourceOnAnyLevelTest.cs"
+},
+"expected": "F622",
+"stimulus": "F621",
+"user_result": "F623"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F160"
+],
+"still_passes_if": "F628",
+"test": "The_rule_editor_of_a_Program_tries_a_rule_on_the_Program_s_own_items_and_never_those_of_the_Initiative_below",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/DeliveriesByRuleAndSourceOnAnyLevelTest.cs"
+},
+"expected": "F626",
+"stimulus": "F625",
+"user_result": "F627"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F160"
+],
+"still_passes_if": "F632",
+"test": "The_Release_picker_of_a_Program_previews_the_Release_with_the_Program_s_own_tagged_Changes_only",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/DeliveriesByRuleAndSourceOnAnyLevelTest.cs"
+},
+"expected": "F630",
+"stimulus": "F629",
+"user_result": "F631"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F159"
+],
+"still_passes_if": "F636",
+"test": "The_rule_editor_says_Unit_with_its_number_was_not_found_when_no_unit_has_that_number",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/DeliveriesByRuleAndSourceOnAnyLevelTest.cs"
+},
+"expected": "F634",
+"stimulus": "F633",
+"user_result": "F635"
+}
 ]
 },
 "charter": {
@@ -523,7 +612,7 @@
 "C": 1,
 "D": 7,
 "E": 13,
-"F": 616,
+"F": 636,
 "K": 21,
 "L": 8,
 "N": 2,
@@ -4029,8 +4118,28 @@
 "F614": "portfolio prop renamed upperUnit; callers DeliverySection and the test kits updated with it",
 "F615": "Query key [deliverySources, id] gets an upper-unit key name; other hooks keyed by the unit (options, form queries) follow",
 "F616": "portfolio-named prop, parameter or query key renamed to upper unit; behavior unchanged",
+"F617": "A Program holds Rollout Changes; a Delivery by rule on name contains Rollout exists; one Change joins, one leaves; the Program refreshes",
+"F618": "The Delivery holds exactly the Program's own matching Changes, never the Initiative's Epic",
+"F619": "The rule Delivery on a level-3 unit follows that unit's own items",
 "F62": "Removing the top level never leaves a unit on a level that no longer exists",
+"F620": "matching reads level-2 items or keeps stale ones",
+"F621": "A Delivery follows Release Q4 tagging two Program Changes, an Initiative Epic and an untracked item; one Change leaves; the Program refreshes",
+"F622": "The Delivery holds only the remaining Program Change",
+"F623": "A Release Delivery on a level-3 unit holds only that unit's items",
+"F624": "the Epic of the Initiative is included",
+"F625": "Try rule Rollout on the Program's number",
+"F626": "Only the Program's own items come back",
+"F627": "The rule editor works on a level-3 unit",
+"F628": "a level-2 Portfolio is resolved",
+"F629": "Preview Release Q4 on the Program's number",
 "F63": "A role on one unit reaches no other unit, below or above",
+"F630": "Only the Program's own tagged Changes come back",
+"F631": "The Release picker works on a level-3 unit",
+"F632": "the tagged Epic is shown",
+"F633": "Ask for a unit number nobody has in the rule editor; add a second Delivery as a free user on a Program",
+"F634": "Not found reads Unit with ID n not found; the free limit names the level's own word Program",
+"F635": "Messages use the unit's words, never Portfolio or upper unit",
+"F636": "the old Portfolio words stay",
 "F64": "Bounded: places 1-4, three unit numbers, two users; simulator with 3000 samples, 12 steps, seed 7",
 "F65": "Only unit-scoped Admin roles are modelled; System and all-units rules are unchanged",
 "F66": "Free tier counts every upper unit together with the place-2 limit, as PortfolioUpdater does today with AllPortfolios().Count; a lone level-3 unit refreshes without Premium",

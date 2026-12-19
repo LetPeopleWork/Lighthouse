@@ -1073,6 +1073,165 @@ The links are right but the cache answers a unit from a previous unit's entry
 
 None.
 
+### S4
+
+##### Covers
+
+P4
+
+```text
+A Program holds Rollout Changes; a Delivery by rule on name contains Rollout exists; one Change joins, one leaves; the Program refreshes
+```
+
+```text
+The Delivery holds exactly the Program's own matching Changes, never the Initiative's Epic
+```
+
+```text
+The rule Delivery on a level-3 unit follows that unit's own items
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/DeliveriesByRuleAndSourceOnAnyLevelTest\.cs
+
+A\_Delivery\_by\_rule\_on\_a\_Program\_holds\_the\_Program\_s\_own\_matching\_Changes\_and\_follows\_them\_as\_they\_come\_and\_go
+
+```text
+matching reads level-2 items or keeps stale ones
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P4
+
+```text
+A Delivery follows Release Q4 tagging two Program Changes, an Initiative Epic and an untracked item; one Change leaves; the Program refreshes
+```
+
+```text
+The Delivery holds only the remaining Program Change
+```
+
+```text
+A Release Delivery on a level-3 unit holds only that unit's items
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/DeliveriesByRuleAndSourceOnAnyLevelTest\.cs
+
+A\_Delivery\_following\_a\_Release\_on\_a\_Program\_holds\_only\_the\_Changes\_of\_the\_Program\_the\_Release\_tags
+
+```text
+the Epic of the Initiative is included
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P4
+
+```text
+Try rule Rollout on the Program's number
+```
+
+```text
+Only the Program's own items come back
+```
+
+```text
+The rule editor works on a level-3 unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/DeliveriesByRuleAndSourceOnAnyLevelTest\.cs
+
+The\_rule\_editor\_of\_a\_Program\_tries\_a\_rule\_on\_the\_Program\_s\_own\_items\_and\_never\_those\_of\_the\_Initiative\_below
+
+```text
+a level-2 Portfolio is resolved
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Preview Release Q4 on the Program's number
+```
+
+```text
+Only the Program's own tagged Changes come back
+```
+
+```text
+The Release picker works on a level-3 unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/DeliveriesByRuleAndSourceOnAnyLevelTest\.cs
+
+The\_Release\_picker\_of\_a\_Program\_previews\_the\_Release\_with\_the\_Program\_s\_own\_tagged\_Changes\_only
+
+```text
+the tagged Epic is shown
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Ask for a unit number nobody has in the rule editor; add a second Delivery as a free user on a Program
+```
+
+```text
+Not found reads Unit with ID n not found; the free limit names the level's own word Program
+```
+
+```text
+Messages use the unit's words, never Portfolio or upper unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/DeliveriesByRuleAndSourceOnAnyLevelTest\.cs
+
+The\_rule\_editor\_says\_Unit\_with\_its\_number\_was\_not\_found\_when\_no\_unit\_has\_that\_number
+
+```text
+the old Portfolio words stay
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
