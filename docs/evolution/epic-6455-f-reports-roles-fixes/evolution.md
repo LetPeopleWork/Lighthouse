@@ -2,7 +2,8 @@
 
 Delivered 2026-12-19. A fix feature of Epic 6455 "Levels, as many as needed", run between S4 and S5 of feature C (DL67).
 It repairs what the check of a level-3 unit found in S2 to S4: reports, roles and the Delivery grid assumed two levels.
-The whole-candidate review was accepted at `c7475d012` after the forecast fix `fe6f9d980` (`a47a2d43f`).
+The whole-candidate review was accepted at `c7475d012` after the forecast fix `fe6f9d980` (`a47a2d43f`). EXAMINE accepted 12 of 12 expectations (`b243990c1`), on a second
+run through the declared test commands after the first found no running instance.
 
 ## What was delivered
 
@@ -34,7 +35,6 @@ Mutation: per slice in `docs/feature/epic-6455-f-reports-roles-fixes/mutation/re
 
 ## Knowingly open
 
-- The EXAMINE outcome of this feature: see the run record under `docs/feature/epic-6455-f-reports-roles-fixes/runs/`.
 - The report migration `NameReportOwnersByUnit` has a `Down` that re-adds a level-2 check and would fail on stored level-3 reports. It matters for rollback only (expand-only policy).
 - F1 frontend: 18 accepted survivors, F4 frontend: 18 accepted survivors, listed in the mutation results.
 - The DL14 renames and the question about Deliveries and Reports on a frozen unit are listed in `../epic-6455-c-everything-a-unit-has/evolution.md`.

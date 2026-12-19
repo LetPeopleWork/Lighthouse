@@ -2,7 +2,7 @@
 
 Delivered 2026-12-19 (slices S1 to S5 of Epic 6455 "Levels, as many as needed", Stories 6853, 6854, 6855, 6856 and 6857).
 Feature C makes a unit on any level above the Teams hold everything a Portfolio holds. The whole-candidate review was
-accepted at `53a4ebf60` (`0f93d2427`). The reports and roles fixes found while checking S2 to S4 shipped as their own
+accepted at `53a4ebf60` (`0f93d2427`); EXAMINE accepted 13 of 13 expectations (`b243990c1`). The reports and roles fixes found while checking S2 to S4 shipped as their own
 feature, see `../epic-6455-f-reports-roles-fixes/evolution.md`.
 
 ## What was delivered
