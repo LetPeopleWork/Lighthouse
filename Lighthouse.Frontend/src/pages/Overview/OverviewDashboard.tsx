@@ -179,7 +179,7 @@ const OverviewDashboard: React.FC = () => {
 		setDeleteType(null);
 	}, []);
 
-	/** Reports go with their Team or Portfolio, so nothing may answer for them from memory afterwards. */
+	/** Reports go with their unit, so nothing may answer for them from memory afterwards. */
 	const forgetReportsOf = (owner: IReportOwner) => {
 		queryClient.removeQueries({ queryKey: reportsQueryKeyOf(owner) });
 		queryClient.removeQueries({ queryKey: ownerReportQueryKeysOf(owner) });
@@ -193,7 +193,6 @@ const OverviewDashboard: React.FC = () => {
 	const handleConfirmDelete = async () => {
 		if (!selectedItem || !deleteType) return;
 
-		const owner = ownerOfDeletion(deleteType, deleteLevel, selectedItem.id);
 		try {
 			setIsDeleting(true);
 			if (deleteType === "portfolio" && deleteLevel !== undefined) {
@@ -203,7 +202,7 @@ const OverviewDashboard: React.FC = () => {
 				await unitService.deleteUnit(TEAM_LEVEL, selectedItem.id);
 				reportUsage({ name: UsageDataEventName.TeamDeleted });
 			}
-			if (owner !== undefined) forgetReportsOf(owner);
+			if (deletionOwner !== undefined) forgetReportsOf(deletionOwner);
 			await unitListsChanged();
 		} catch (error) {
 			console.error(`Error deleting ${deleteType}:`, error);
