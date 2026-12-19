@@ -188,3 +188,25 @@ describe("reading when a Feature entered its current state", () => {
 		expect(feature.currentStateEnteredAt ?? null).toBeNull();
 	});
 });
+
+describe("reading the units below that hold an item's directly-below items", () => {
+	it("keeps each unit with its name, level and how far it is", () => {
+		const feature = decode(
+			wireFeature({
+				unitsBelow: [
+					{ id: 7, name: "Contoso", level: 2, done: 1, total: 2 },
+					{ id: 9, name: "Northwind", level: 3, done: 0, total: 3 },
+				],
+			}),
+		);
+
+		expect(feature.unitsBelow).toEqual([
+			{ id: 7, name: "Contoso", level: 2, done: 1, total: 2 },
+			{ id: 9, name: "Northwind", level: 3, done: 0, total: 3 },
+		]);
+	});
+
+	it("is an empty list, never undefined, when the backend sends none", () => {
+		expect(decode(wireFeature()).unitsBelow).toEqual([]);
+	});
+});

@@ -29,11 +29,11 @@ import { fireAndForget } from "../../../utils/fireAndForget";
 const NO_FEATURES: IFeature[] = [];
 
 interface FeatureListProps {
-	team: Team;
+	leafUnit: Team;
 }
 
-const TeamFeatureList: React.FC<FeatureListProps> = ({ team }) => {
-	const featureList = useFeatureList({ kind: "team", id: team.id });
+const LeafUnitFeatureList: React.FC<FeatureListProps> = ({ leafUnit }) => {
+	const featureList = useFeatureList({ kind: "team", id: leafUnit.id });
 	const features = featureList.data?.features ?? NO_FEATURES;
 	const { parentsByReferenceId } = featureList;
 
@@ -45,7 +45,7 @@ const TeamFeatureList: React.FC<FeatureListProps> = ({ team }) => {
 	const teamTerm = getTerm(TERMINOLOGY_KEYS.TEAM);
 
 	// Stable single-element array so useMemo deps don't change on every render
-	const teams = useMemo(() => [team], [team]);
+	const teams = useMemo(() => [leafUnit], [leafUnit]);
 
 	const {
 		selectedFeature,
@@ -66,7 +66,7 @@ const TeamFeatureList: React.FC<FeatureListProps> = ({ team }) => {
 				renderCell: ({ row }) => (
 					<FeatureProgressIndicator
 						feature={row}
-						teams={teams}
+						leafUnits={teams}
 						overallTitle="Total"
 						isUsingDefaultFeatureSize={row.isUsingDefaultFeatureSize}
 						onShowDetails={() => Promise.resolve(handleShowFeatureDetails(row))}
@@ -111,12 +111,12 @@ const TeamFeatureList: React.FC<FeatureListProps> = ({ team }) => {
 		(row: IFeature) =>
 			(featureList.data?.activeWork ?? []).some(
 				(work) =>
-					work.teamId === team.id &&
+					work.teamId === leafUnit.id &&
 					work.featureReferenceIds.includes(row.referenceId),
 			)
-				? [team]
+				? [leafUnit]
 				: [],
-		[featureList.data, team],
+		[featureList.data, leafUnit],
 	);
 
 	return (
@@ -124,8 +124,8 @@ const TeamFeatureList: React.FC<FeatureListProps> = ({ team }) => {
 			<FeatureListDataGrid
 				features={features}
 				columns={columns}
-				storageKey={`team-features-${team.id}`}
-				hideCompletedStorageKey={`lighthouse_hide_completed_features_team_${team.id}`}
+				storageKey={`team-features-${leafUnit.id}`}
+				hideCompletedStorageKey={`lighthouse_hide_completed_features_team_${leafUnit.id}`}
 				status={featureList.look}
 				// Until an answer has arrived the list is not empty, only unanswered, so it must not claim to be.
 				emptyStateMessage={
@@ -155,4 +155,4 @@ const TeamFeatureList: React.FC<FeatureListProps> = ({ team }) => {
 	);
 };
 
-export default TeamFeatureList;
+export default LeafUnitFeatureList;

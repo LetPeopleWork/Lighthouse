@@ -14,11 +14,15 @@ import FeatureProgressIndicator from "../../../components/Common/FeatureListData
 import { useFeatureChildItems } from "../../../components/Common/FeatureListDataGrid/useFeatureChildItems";
 import WorkItemsDialog from "../../../components/Common/WorkItemsDialog/WorkItemsDialog";
 import { useFeatureList } from "../../../hooks/useFeatureList";
+import { useLevelItemWords } from "../../../hooks/useLevelItemWords";
 import { useLevels } from "../../../hooks/useLevels";
 import type { IFeature } from "../../../models/Feature";
 import type { IUpperUnit } from "../../../models/Portfolio/Portfolio";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import { useTerminology } from "../../../services/TerminologyContext";
+import {
+	TerminologyOverride,
+	useTerminology,
+} from "../../../services/TerminologyContext";
 import { getWorkItemName } from "../../../utils/featureName";
 import { fireAndForget } from "../../../utils/fireAndForget";
 import ItemsHeldElsewhereNote from "./ItemsHeldElsewhereNote";
@@ -47,8 +51,17 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 
 	const { getTerm } = useTerminology();
 	const workItemsTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
-	const featureTerm = getTerm(TERMINOLOGY_KEYS.FEATURE);
-	const featuresTerm = getTerm(TERMINOLOGY_KEYS.FEATURES);
+	const itemWords = useLevelItemWords()(unitLevel);
+	const featureTerm = itemWords.itemSingular;
+	const featuresTerm = itemWords.itemPlural;
+	const childItemsTerm = itemWords.sizedBy?.plural ?? workItemsTerm;
+	const itemTerms = useMemo(
+		() => ({
+			[TERMINOLOGY_KEYS.FEATURE]: featureTerm,
+			[TERMINOLOGY_KEYS.FEATURES]: featuresTerm,
+		}),
+		[featureTerm, featuresTerm],
+	);
 	const upperUnitTerm = getTerm(TERMINOLOGY_KEYS.PORTFOLIO);
 	const levels = useLevels();
 	const noteWords = noteWordsOf(levels.answer, unitLevel, {
@@ -75,7 +88,7 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 				renderCell: ({ row }) => (
 					<FeatureProgressIndicator
 						feature={row}
-						teams={upperUnit.involvedTeams}
+						leafUnits={upperUnit.involvedTeams}
 						isUsingDefaultFeatureSize={row.isUsingDefaultFeatureSize}
 						onShowDetails={() => Promise.resolve(handleShowFeatureDetails(row))}
 					/>
@@ -109,7 +122,7 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 	);
 
 	return (
-		<>
+		<TerminologyOverride terms={itemTerms}>
 			<ItemsHeldElsewhereNote
 				words={noteWords}
 				items={featureList.data?.heldElsewhere}
@@ -148,7 +161,7 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 			/>
 			{selectedFeature && (
 				<WorkItemsDialog
-					title={`${getWorkItemName(selectedFeature.name, selectedFeature.referenceId)} ${workItemsTerm}`}
+					title={`${getWorkItemName(selectedFeature.name, selectedFeature.referenceId)} ${childItemsTerm}`}
 					items={featureWorkItems}
 					open
 					context="featureChildren"
@@ -157,7 +170,7 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 					onClose={handleCloseWorkItemsDialog}
 				/>
 			)}
-		</>
+		</TerminologyOverride>
 	);
 };
 

@@ -30,11 +30,21 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
                 var childIds = below.ChildrenOf.GetValueOrDefault(rootId) ?? [];
                 var doneBelow = childIds.Count(id => (below.Upper.GetValueOrDefault(id) ?? below.RightAboveTheTeams[id]).StateCategory == StateCategories.Done);
                 var rightAboveTheTeams = below.RightAboveTheTeamsUnder(rootId);
-                answer[rootId] = new UpperItemOutlook(outlook, OutlookDates.DatesOf(outlook, forecasts), childIds.Count, doneBelow, rightAboveTheTeams.Sum(item => item.Size), Feature.LeafUnitIdsOf(rightAboveTheTeams), levelOfItems);
+                answer[rootId] = new UpperItemOutlook(outlook, OutlookDates.DatesOf(outlook, forecasts), childIds.Count, doneBelow, rightAboveTheTeams.Sum(item => item.Size), Feature.LeafUnitIdsOf(rightAboveTheTeams), levelOfItems)
+                {
+                    UnitsBelow = HoldersOf(childIds.Select(id => below.Upper.GetValueOrDefault(id) ?? below.RightAboveTheTeams[id])),
+                };
             }
 
             return answer;
         }
+
+        private static List<ItemsHeldByUnit> HoldersOf(IEnumerable<Feature> childrenBelow)
+            => [.. childrenBelow
+                .SelectMany(child => child.UpperUnits.DistinctBy(unit => unit.Id).Select(unit => (Unit: unit, Child: child)))
+                .GroupBy(held => held.Unit.Id)
+                .Select(group => ItemsHeldByUnit.Of(group.First().Unit, group.Count(), group.Count(held => held.Child.StateCategory == StateCategories.Done)))
+                .OrderBy(held => held.Name, StringComparer.Ordinal).ThenBy(held => held.Id)];
 
         public async Task<IReadOnlyCollection<int>> LeafUnitsWorkingOn(IReadOnlyCollection<int> itemIds)
             => [.. (await LeafUnitsWorkingOnEach(itemIds)).Values.SelectMany(leafUnitIds => leafUnitIds).Distinct()];

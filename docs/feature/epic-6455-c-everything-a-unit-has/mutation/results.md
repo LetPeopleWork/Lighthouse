@@ -96,20 +96,42 @@ it builds the service over an in-memory database and starts no host. Wall clock 
 | First run, S2-changed lines only (new files whole) | 77.8 % | 98 | 25 | 3 |
 
 The raw number passes the gate. The S2-changed-lines number does not, so this pass added tests for each survivor that is a real gap (below).
-The kill-round Stryker run that confirms them is **not measured** yet: the three test classes pass (`dotnet test` over them, 21 passed,
-build clean), but no mutant run has been made with them.
+
+### Kill round
+Config `stryker.S2-access.kill.backend.json`: `mutate` narrowed to the three files with S2-line survivors (`RbacAdministrationService.cs`,
+`ReplacedScopeValuesAreDeprecatedFilter.cs`, `StoredUnitKind.cs`); filter = the three new or changed classes plus the 17 classes of the first
+run whose tests cover those files (read from the first run's report). Config check `OK: 20 include terms`. `perTest`, concurrency 3,
+run 2026-12-18 on the lane @ `66c7ed6d2`, wall clock 9 m 52 s, 335 mutants tested.
+
+| view | score | killed | survived | no coverage |
+| --- | --- | --- | --- | --- |
+| Kill round, raw, the 3 whole files | 87.13 % | 325 | 10 | 38 |
+| Kill round, S2 lines of the 3 files | 98.0 % | 50 | 1 | 0 |
+| Same 3 files' S2 lines in the first run | 72.9 % | 35 | 15 | 1 |
+| **S2 lines, all 27 files, after the kill round** (first run's figures for the other 24 files) | **89.7 %** | 113 | 11 | 2 |
+
+Per file, S2 lines, first run → kill round: `ReplacedScopeValuesAreDeprecatedFilter` 0/3 → 3/3; `StoredUnitKind` 3/4 → 4/4;
+`RbacAdministrationService` 32/44 → 43/44 (613, a no-coverage block removal in the first run, is now killed too).
+
+The one survivor left, RbacAdministrationService 751 (`ThenBy(LevelId)` to `ThenByDescending`; the first run reported it at 748, the start
+of the chain, and this pass had wrongly taken it for the scope-kind order, which `The_rules_of_one_group_are_listed_by_scope_kind` kills):
+closed after the round by `UnitMembersAndGroupRulesTest.The_rules_of_one_group_on_upper_units_are_listed_by_the_level_of_their_unit`.
+Seen failing with the mutation applied by hand (`Expected: 2 But was: 3`), then restored; no further Stryker run, so the 98.0 % above is the
+measured figure. The kill round's 10 whole-file survivors (RbacAdministrationService 43, 100, 139, 538, 836, 931, 1050, 1105, 1149) are on
+lines S2 did not change.
 
 Whole-file survivors outside the S2 lines (mostly `RbacAdministrationService.cs`, 1418 lines, whose untouched paths are pinned by host suites the
 filter leaves out, and `ApiKeyController.cs` 51/74/137/138) are not S2's and are not triaged here.
 
-### Tests added for S2-line survivors (kill round not yet measured)
+### Tests added for S2-line survivors
 - `UnitMembersAndGroupRulesTest` (new, in-memory service, no host):
   - a member reads Admin when any row on the unit is an admin row, Viewer otherwise, and no role from the other kind's old admin role
     (RbacAdministrationService 629 `&&`→`||`, 633 `true` and `Any`→`All`);
   - members listed by display name then email (635, two ordering mutants);
   - the access summary lists administered units by level then number (456, two ordering mutants);
   - removing a group rule removes its twin and leaves every rule that differs in group, role, level or number (977, four logical mutants);
-  - the rules of one group are listed by scope kind (748), and on a unit the admin rule before the viewer rule (775).
+  - the rules of one group are listed by scope kind (750), by the level of their unit (751, added after the kill round), and on a unit the
+    admin rule before the viewer rule (775).
 - `ReplacedScopeValuesAreDeprecatedFilterTest` (new, builds the document from the service collection, no host): the deprecation text on the
   `PermissionScopeType` and `UserRole` schemas (the filter's two strings and its block removal, lines 16, 18, 24).
 - `StoredUnitKindTest`: a Team is stored as the Team report owner kind (StoredUnitKind 26, `true` mutant).
@@ -137,3 +159,121 @@ the tests went into new classes instead.
   Reports run.
 - `IApiKeyService`, `IRbacAdministrationService`, `IScopedRow`: interfaces, no mutants. `ApiDocumentConfiguration.cs`: one registration line, pinned by
   `ReplacedScopeValuesAreDeprecatedFilterTest` (the descriptions are absent without it).
+
+## S2 — Reports (the report controllers, Models/Reports, Modules/Reports/Application, ReportRepository)
+
+Run 2026-12-18 against the lane @ `d2be10bdf`. Config: `stryker.S2-reports.backend.json`. `mutate` = the 23 Reports files S2 changed
+(`git diff --name-only $(git merge-base HEAD origin/main) HEAD`, interfaces left out). Filter: 34 unit and in-process port test classes by
+name (the Reports unit tests under `Modules/Reports`, `ReportTest`, `ReportRepositoryTest`, `ReportsControllerTest`, `TeamReportsControllerTest`,
+`ReportNotesControllerCallerTest`, the port scenarios of `Acceptance/BaselineReportCreation` and `Acceptance/ReportNotes`,
+`RolesAndReportsOnAnyLevelTest`, `OwnersThroughTheUnitTest`; none starts a host). Config check `OK: 34 include terms`. `perTest`,
+concurrency 3. Wall clock 8 m 44 s. 253 mutants tested out of 26680 created; 385 tests.
+
+| view | score | killed | survived | no coverage |
+| --- | --- | --- | --- | --- |
+| First run, raw, 23 whole files | **91.32 %** | 242 | 11 | 12 |
+| First run, S2-changed lines only (new files whole) | 95.3 % | 61 | 0 | 3 |
+
+Six files have no mutants at all (one-line delegations or plain records): `TeamReportsController`, `PortfolioReportsController`,
+`TeamReportNotesController`, `PortfolioReportNotesController`, `ReportBulkOutcomes`, `NewReportsForOwnersRequest`.
+
+S2-line survivors, all three in `ReportsController.ReadableOwners` (no coverage: the reports list and the creation options are reached only
+by host suites the filter leaves out): 31 (`!row.Owner.Unit.IsUpper` negated) and 39 (the upper/leaf conditional forced `true` and `false`).
+
+Whole-file survivors outside the S2 lines (not S2's, not triaged here): Report 21/23/29 (strings), ReportReadModels 76, ReportMetricCatalog 13,
+ReportCommands 83/87/139 (two), ReportQueries 119/129/167, ThenAndNowTemplate 80/82/95/97/160 (strings), ReportRepository 47/51/123.
+
+### Kill round (Reports)
+Config `stryker.S2-reports.kill.backend.json`: `mutate` narrowed to `ReportsController.cs`, the one file with S2-line survivors; filter =
+`ReportsControllerTest`, the only class of the first run that covers it (read from the first run's report). Config check `OK: 1 include terms`.
+`perTest`, concurrency 3, run 2026-12-18 on the lane @ `02bfe7691` plus the new test, wall clock 2 m 03 s, 16 mutants tested.
+
+| view | score | killed | survived | no coverage |
+| --- | --- | --- | --- | --- |
+| Kill round, raw, `ReportsController.cs` whole | 100 % | 16 | 0 | 0 |
+| Same file in the first run, raw | 81.3 % | 13 | 0 | 3 |
+| **S2 lines, all 23 files, after the kill round** (first run's figures for the other 22 files) | **100 %** | 64 | 0 | 0 |
+
+### Tests added for S2-line survivors (Reports)
+- `ReportsControllerTest.The_reports_list_asks_each_owner_by_its_own_level_so_a_Team_and_a_Portfolio_sharing_a_number_stay_apart`
+  (controller built with mocks, no host): Team 1, Team 2, Portfolio 1 and Portfolio 3, where the caller may read Team 2 and Portfolio 1; the
+  list is asked for exactly Team 2 and Portfolio 1. Kills ReportsController 31 (the leaf-unit filter negated) and 39 (the level conditional
+  forced either way), all three re-measured by the kill round.
+
+### Accepted survivors (S2 lines, Reports)
+None.
+
+### Not mutated (Reports)
+- `Data/LighthouseAppContext.cs` (10 S2 lines of 1221: the report owner's unit key, level column and index): mutating it whole would bury those
+  lines under untouched model configuration. Pinned by the `NameReportOwnersByUnit` migrations, `ReportRepositoryTest` (rows stored and read by
+  their unit) and `OwnersThroughTheUnitTest` and `RolesAndReportsOnAnyLevelTest` (reports on upper units of any level round-trip).
+- `Modules/Reports/ReportsModule.cs`: a rename only, no behaviour; the registrations are pinned by the port scenarios that resolve the services.
+- `IReportMetric`, `IReportOwnerLookup`, `IReportTemplate`: interfaces, no mutants.
+
+## S2 — Frontend (the unit Access tab, the role model, the API-key scope picker, Everyone signed in)
+Config `stryker.S2.frontend.json` with `vitest.stryker.S2.ts` (specs: ScopedMembershipManager, ScopedGroupMappingManager, useScopedAccess,
+useUnitLists, the Team and Portfolio Access tabs, `Settings/ApiKeys`, `Settings/Rbac`). `mutate` = the S2-changed line ranges of the 11
+production files (`git diff -U0 $(git merge-base HEAD origin/main) HEAD`; `UnitAccessTab.tsx` whole). StrykerJS 10.1, `perTest`,
+concurrency 2, `inPlace` (git status clean after the run), run 2026-12-18 on the lane @ `dcbc7fd06`, wall clock 8 m 38 s, 176 mutants.
+
+| file | killed | survived | no coverage | score |
+| --- | --- | --- | --- | --- |
+| ScopedMembershipManager.tsx | 0 | 11 | 1 | 0 % |
+| UnitAccessTab.tsx | 5 | 0 | 0 | 100 % |
+| useScopedAccess.ts | 1 | 0 | 0 | 100 % |
+| useUnitLists.ts | 13 | 9 | 3 | 52 % |
+| RbacModels.ts | 4 | 8 | 0 | 33.3 % |
+| UpperUnitDetail.tsx | 8 | 0 | 0 | 100 % |
+| ApiKeysSettings.tsx | 15 | 9 | 2 | 57.7 % |
+| ScopeRowList.tsx | 39 | 32 | 6 | 50.6 % |
+| EveryoneSignedInSection.tsx | 2 | 0 | 0 | 100 % |
+| LeafUnitDetail.tsx | 8 | 0 | 0 | 100 % |
+| **First run, S2 lines** | **95** | **69** | **12** | **53.98 %** |
+
+Below the gate; the kill round follows.
+
+### Kill round (frontend)
+Same config, `--force` (a plain re-run of all 176 mutants), with two `.test.ts` globs added to `vitest.stryker.S2.ts` for the new
+function tests. Run 2026-12-18 on the lane @ `a75d10229` plus the kill round, wall clock 6 m 15 s; git status clean after the run.
+The only production change: the scope-row rules in `ScopeRowList.tsx` are exported (`export` on the same lines, so the line ranges hold),
+so they are asserted as functions rather than through the dialog.
+
+| file | killed | survived | no coverage | score |
+| --- | --- | --- | --- | --- |
+| ScopedMembershipManager.tsx | 12 | 0 | 0 | 100 % |
+| UnitAccessTab.tsx | 5 | 0 | 0 | 100 % |
+| useScopedAccess.ts | 1 | 0 | 0 | 100 % |
+| useUnitLists.ts | 21 | 2 | 2 | 84 % |
+| RbacModels.ts | 12 | 0 | 0 | 100 % |
+| UpperUnitDetail.tsx | 8 | 0 | 0 | 100 % |
+| ApiKeysSettings.tsx | 21 | 5 | 0 | 80.8 % |
+| ScopeRowList.tsx | 74 | 2 | 1 | 96.1 % |
+| EveryoneSignedInSection.tsx | 2 | 0 | 0 | 100 % |
+| LeafUnitDetail.tsx | 8 | 0 | 0 | 100 % |
+| **Kill round, S2 lines** | **164** | **9** | **3** | **93.18 %** |
+
+### Tests added (frontend)
+- `ScopeRowList.rules.test.ts` (function, no render): scope-type value, offered access, access to wire role and back (TeamAdmin and
+  PortfolioAdmin from an older server read as write access), choosing System clears the level. Kills ScopeRowList 42–83.
+- `RbacModels.test.ts` (function): `asUnitRole` reads UnitAdmin, TeamAdmin and PortfolioAdmin as the unit's admin and Viewer as a viewer.
+  Kills RbacModels 58–59.
+- `ScopedMembershipManager.test.tsx`, one new test, one render: with `UNIT_ROLES` the buttons read Admin, Viewer; a PortfolioAdmin member
+  shows "Admin" and the Admin button held; a member without a role shows "No access" and nothing held. Kills ScopedMembershipManager
+  33–39 and 131, and RbacModels 49 (the `UnitAdmin` role word).
+- `useUnitLists.ofLevels.test.tsx` (hook): units keyed by level as id and name; another set of levels gets its own answer; nothing asked
+  while the levels are unknown or the caller passes `enabled: false`. Kills useUnitLists 83 (the key) and 85 (`enabled`).
+- `CreateApiKeyDialogScopeOptions.test.tsx` (one dialog render each): units not asked before the scope section opens (171); a loading look
+  while the levels are on their way, then every level (177); only System when the units cannot be loaded (181, 185).
+- `F_FE_2_ApiKeyListScopesColumn.test.tsx`, existing WS test: a UnitAdmin scope added to the same render shows "Admin · Platform"; the two
+  unanchored regex matchers became exact chip texts. Kills ApiKeysSettings 88.
+
+### Accepted survivors (frontend, S2 lines)
+- useUnitLists 73, 76 (no coverage) and 83 `["Stryker was here"]`: the `levels ?? []` fallback runs only while the levels are unknown, and
+  then the read is disabled, so the ask never runs and the key is never used. 83 `""` for `"of-levels"`: the key stays distinct from every
+  single-level key (those end in a number), so nothing collides. Equivalent.
+- ScopeRowList 139 (three): `targets` of a row without a level; `unitsOfLevel.get(undefined) ?? []` is also empty, and a row without a
+  level has its unit select disabled, so a placeholder entry cannot be seen or chosen. Equivalent.
+- ApiKeysSettings 75: a System row sent with `level: undefined` serialises to the same JSON as one without the key. Equivalent.
+- ApiKeysSettings 155 and 237: the picker's levels are shown only once `scopeDataLoaded`, and the effect sets them before that flag every
+  time the section opens, so the initial and reset values are never on screen. 186 and 238: dropping `setUnitsOfLevel(new Map())` leaves the
+  value as an empty map or the previous dialog's map, which the next open replaces before it is shown. Equivalent.

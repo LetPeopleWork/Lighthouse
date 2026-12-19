@@ -405,25 +405,24 @@ namespace Lighthouse.Backend.Tests.Platform.UpdateQueue
             var updateStatus = new UpdateStatus { UpdateType = UpdateType.Team, Id = 1, Status = UpdateProgress.Queued };
             var updateKey = new UpdateKey(updateStatus.UpdateType, updateStatus.Id);
 
-            var wasNotified = false;
+            var queuedOrInProgress = new TaskCompletionSource<UpdateStatus>(TaskCreationOptions.RunContinuationsAsynchronously);
 
             clientProxyMock.Setup(client => client.SendCoreAsync(updateKey.ToString(), It.IsAny<object[]>(), default)).Callback((string key, object[] parameters, CancellationToken token) =>
             {
-                updateStatus = (UpdateStatus)parameters[0];
-                wasNotified = updateStatus.Status == UpdateProgress.Queued || updateStatus.Status == UpdateProgress.InProgress;
+                var notified = (UpdateStatus)parameters[0];
+                if (notified.Status is UpdateProgress.Queued or UpdateProgress.InProgress)
+                {
+                    queuedOrInProgress.TrySetResult(notified);
+                }
             });
 
             var subject = CreateSubject();
             subject.EnqueueUpdate(updateKey.UpdateType, updateKey.Id, _ => Task.CompletedTask);
 
-            while (!wasNotified)
-            {
-                await Task.Delay(100);
-            }
+            updateStatus = await queuedOrInProgress.Task.WaitAsync(TimeSpan.FromSeconds(10));
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(wasNotified, Is.True);
                 Assert.That(updateStatus.UpdateType, Is.EqualTo(updateKey.UpdateType),
                     "The notified payload must carry the queued item's own type, not a default, so listeners route it to the right entity.");
                 Assert.That(updateStatus.Id, Is.EqualTo(updateKey.Id),

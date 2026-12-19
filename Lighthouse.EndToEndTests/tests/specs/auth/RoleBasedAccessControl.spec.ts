@@ -254,7 +254,7 @@ test.describe("@rbac E2E", () => {
 				);
 				await teamScopedAccess.assignMemberRole(
 					TestConfig.AUTHZ_TEST_TEAMADMIN_USERNAME,
-					"TeamAdmin",
+					"UnitAdmin",
 				);
 
 				await teamScopedAccess.membersSearch.fill(
@@ -309,7 +309,7 @@ test.describe("@rbac E2E", () => {
 				);
 				await portfolioScopedAccess.assignMemberRole(
 					TestConfig.AUTHZ_TEST_PORTFOLIOADMIN_USERNAME,
-					"PortfolioAdmin",
+					"UnitAdmin",
 				);
 
 				await portfolioScopedAccess.membersSearch.fill(
@@ -629,7 +629,7 @@ test.describe("@rbac E2E", () => {
 				);
 				await teamScopedAccess.addScopedGroupMapping(
 					TestConfig.TEAMADMIN_GROUP_NAME,
-					"TeamAdmin",
+					"UnitAdmin",
 				);
 
 				await expect(
@@ -676,7 +676,7 @@ test.describe("@rbac E2E", () => {
 				);
 				await portfolioScopedAccess.addScopedGroupMapping(
 					TestConfig.PORTFOLIOADMIN_GROUP_NAME,
-					"PortfolioAdmin",
+					"UnitAdmin",
 				);
 
 				await expect(

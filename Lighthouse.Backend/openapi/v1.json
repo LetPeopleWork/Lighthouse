@@ -14254,6 +14254,7 @@
           "teamsWithoutForecast",
           "totalWork",
           "type",
+          "unitsBelow",
           "url",
           "workItemAge"
         ],
@@ -14473,6 +14474,13 @@
             "type": "string",
             "readOnly": true
           },
+          "unitsBelow": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnitBelowProgressDto"
+            },
+            "readOnly": true
+          },
           "url": {
             "type": "string",
             "readOnly": true
@@ -14667,6 +14675,7 @@
           "teamsWithoutForecast",
           "totalWork",
           "type",
+          "unitsBelow",
           "url",
           "workItemAge"
         ],
@@ -14878,6 +14887,13 @@
           },
           "type": {
             "type": "string",
+            "readOnly": true
+          },
+          "unitsBelow": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnitBelowProgressDto"
+            },
             "readOnly": true
           },
           "url": {
@@ -20419,6 +20435,38 @@
           },
           "type": {
             "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UnitBelowProgressDto": {
+        "required": [
+          "done",
+          "id",
+          "level",
+          "name",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "done": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "level": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
           }
         },
         "additionalProperties": false

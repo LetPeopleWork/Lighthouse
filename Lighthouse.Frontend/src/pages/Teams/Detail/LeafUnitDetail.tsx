@@ -45,8 +45,8 @@ import { fireAndForget } from "../../../utils/fireAndForget";
 import { reportFailedNavigation } from "../../../utils/navigation";
 import ReportsTab from "../../Common/Reports/ReportsTab";
 import ReportView from "../../Common/Reports/ReportView";
+import LeafUnitFeaturesView from "./LeafUnitFeaturesView";
 import RefinementView from "./Refinement/RefinementView";
-import TeamFeaturesView from "./TeamFeaturesView";
 import TeamForecastView from "./TeamForecastView";
 import TeamMetricsView from "./TeamMetricsView";
 
@@ -531,7 +531,7 @@ const LeafUnitDetail: React.FC = () => {
 
 							<Grid size={{ xs: 12 }}>
 								{activeView === "features" && team && (
-									<TeamFeaturesView team={team} />
+									<LeafUnitFeaturesView leafUnit={team} />
 								)}
 
 								{activeView === "forecasts" && team && (

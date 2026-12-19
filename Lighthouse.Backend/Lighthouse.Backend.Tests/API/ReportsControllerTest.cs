@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using System.Security.Claims;
 
 namespace Lighthouse.Backend.Tests.API
 {
@@ -145,6 +146,33 @@ namespace Lighthouse.Backend.Tests.API
             }
         }
 
+        [Test]
+        public async Task The_reports_list_asks_each_owner_by_its_own_level_so_a_Team_and_a_Portfolio_sharing_a_number_stay_apart()
+        {
+            var lookup = new Mock<IReportOwnerLookup>();
+            lookup.Setup(owners => owners.All()).Returns(
+            [
+                new ReportOwnerRow(new ReportOwner(UnitId.ForTeam(1)), "Team 1", 90),
+                new ReportOwnerRow(new ReportOwner(UnitId.ForTeam(2)), "Team 2", 90),
+                new ReportOwnerRow(new ReportOwner(UnitId.ForPortfolio(1)), "Portfolio 1", 90),
+                new ReportOwnerRow(new ReportOwner(UnitId.ForPortfolio(3)), "Portfolio 3", 90),
+            ]);
+            var access = new Mock<IRbacAdministrationService>();
+            access.Setup(rbac => rbac.GetReadableTeamIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> asked, CancellationToken _) => [.. asked.Intersect([2])]);
+            access.Setup(rbac => rbac.GetReadableUpperUnitIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> asked, CancellationToken _) => [.. asked.Intersect([1])]);
+            IReadOnlyCollection<ReportOwner>? listedFor = null;
+            var queries = new Mock<IReportQueries>();
+            queries.Setup(query => query.ListAcross(It.IsAny<IReadOnlyCollection<ReportOwner>>()))
+                .Callback<IReadOnlyCollection<ReportOwner>>(readable => listedFor = readable)
+                .Returns(ReportOutcome<ReportsAcrossOwners>.Done(new ReportsAcrossOwners([])));
+
+            await Subject(queries.Object, lookup.Object, access.Object).GetReports();
+
+            Assert.That(listedFor, Is.EqualTo(new[] { new ReportOwner(UnitId.ForTeam(2)), new ReportOwner(UnitId.ForPortfolio(1)) }));
+        }
+
         private static string? DetailOf<T>(ActionResult<T> answer)
             => ((answer.Result as ObjectResult)?.Value as ProblemDetails)?.Detail;
 
@@ -160,8 +188,8 @@ namespace Lighthouse.Backend.Tests.API
 #pragma warning restore CS0618
             };
 
-        private ReportsController Subject()
-            => new(Mock.Of<IReportQueries>(), Mock.Of<IReportOwnerLookup>(), bulkCommands.Object, bulkRemover.Object, Mock.Of<IRbacAdministrationService>())
+        private ReportsController Subject(IReportQueries? queries = null, IReportOwnerLookup? owners = null, IRbacAdministrationService? access = null)
+            => new(queries ?? Mock.Of<IReportQueries>(), owners ?? Mock.Of<IReportOwnerLookup>(), bulkCommands.Object, bulkRemover.Object, access ?? Mock.Of<IRbacAdministrationService>())
             {
                 ControllerContext = new ControllerContext
                 {

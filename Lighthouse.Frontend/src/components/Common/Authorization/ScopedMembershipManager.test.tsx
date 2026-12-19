@@ -1,6 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { UNIT_ROLES } from "../../../models/Authorization/RbacModels";
 import ScopedMembershipManager from "./ScopedMembershipManager";
 
 describe("ScopedMembershipManager", () => {
@@ -61,5 +62,60 @@ describe("ScopedMembershipManager", () => {
 
 		expect(onAssignRole).toHaveBeenCalledWith(9, "Viewer");
 		expect(onRemoveRole).toHaveBeenCalledWith(9);
+	});
+
+	it("marks the role each member holds, reads a Portfolio Admin from an older server as the unit's admin, and shows No access for a member without a role", () => {
+		render(
+			<ScopedMembershipManager
+				title="Squad Access"
+				members={[
+					{
+						userProfileId: 9,
+						subject: "auth0|older-admin",
+						displayName: "Older Admin",
+						email: "older-admin@example.com",
+						role: "PortfolioAdmin",
+					},
+					{
+						userProfileId: 5,
+						subject: "auth0|no-role",
+						displayName: "No Role",
+						email: "no-role@example.com",
+						role: null,
+					},
+				]}
+				allowedRoles={[...UNIT_ROLES]}
+				loading={false}
+				onAssignRole={vi.fn().mockResolvedValue(undefined)}
+				onRemoveRole={vi.fn().mockResolvedValue(undefined)}
+			/>,
+		);
+
+		const admin = screen.getByTestId(
+			"scoped-member-row-9",
+		) as HTMLTableRowElement;
+		expect(admin.cells[2].textContent).toBe("Admin");
+		expect(
+			within(admin)
+				.getAllByRole("button")
+				.map((button) => button.textContent),
+		).toEqual(["Admin", "Viewer", "Remove"]);
+		expect(screen.getByTestId("assign-UnitAdmin-9")).toHaveClass(
+			"MuiButton-contained",
+		);
+		expect(screen.getByTestId("assign-Viewer-9")).toHaveClass(
+			"MuiButton-outlined",
+		);
+
+		const withoutRole = screen.getByTestId(
+			"scoped-member-row-5",
+		) as HTMLTableRowElement;
+		expect(withoutRole.cells[2].textContent).toBe("No access");
+		expect(screen.getByTestId("assign-UnitAdmin-5")).toHaveClass(
+			"MuiButton-outlined",
+		);
+		expect(screen.getByTestId("assign-Viewer-5")).toHaveClass(
+			"MuiButton-outlined",
+		);
 	});
 });

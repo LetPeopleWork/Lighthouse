@@ -166,6 +166,12 @@ describe("F-FE-2 — API Keys listing Scopes column", () => {
 				lastUsedAt: null,
 				scopes: [
 					{ role: "TeamAdmin", scopeType: "Team", scopeId: PLATFORM_TEAM_ID },
+					{
+						role: "UnitAdmin",
+						scopeType: "Team",
+						scopeId: PLATFORM_TEAM_ID,
+						level: 1,
+					},
 				],
 			},
 		];
@@ -186,8 +192,10 @@ describe("F-FE-2 — API Keys listing Scopes column", () => {
 		).not.toBeInTheDocument();
 
 		const row = screen.getByTestId("api-key-row-1");
-		await within(row).findByText(/Team Admin/);
-		await within(row).findByText(new RegExp(PLATFORM_TEAM_NAME));
+		await within(row).findByText(`Team Admin · ${PLATFORM_TEAM_NAME}`);
+		expect(
+			within(row).getByText(`Admin · ${PLATFORM_TEAM_NAME}`),
+		).toBeInTheDocument();
 	});
 
 	test("M1.1 RBAC off omits Created By header", async () => {

@@ -1,0 +1,49 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/DTO/Reports/NewReportsForOwnersRequest.cs",
+      "**/API/PortfolioReportNotesController.cs",
+      "**/API/PortfolioReportsController.cs",
+      "**/API/ReportsController.cs",
+      "**/API/TeamReportNotesController.cs",
+      "**/API/TeamReportsController.cs",
+      "**/Models/Reports/Report.cs",
+      "**/Models/Reports/ReportBulkOutcomes.cs",
+      "**/Models/Reports/ReportOwner.cs",
+      "**/Models/Reports/ReportReadModels.cs",
+      "**/Modules/Reports/Application/LeafUnitReportMetricSeries.cs",
+      "**/Modules/Reports/Application/Metrics/ReportMetricCatalog.cs",
+      "**/Modules/Reports/Application/Metrics/WindowedReportMetric.cs",
+      "**/Modules/Reports/Application/ReportBulkCommands.cs",
+      "**/Modules/Reports/Application/ReportBulkRemover.cs",
+      "**/Modules/Reports/Application/ReportCommands.cs",
+      "**/Modules/Reports/Application/ReportMetricSeriesByOwner.cs",
+      "**/Modules/Reports/Application/ReportOwnerLookup.cs",
+      "**/Modules/Reports/Application/ReportQueries.cs",
+      "**/Modules/Reports/Application/ThenAndNowTemplate.cs",
+      "**/Modules/Reports/Application/UpperUnitReportMetricSeries.cs",
+      "**/Modules/Reports/Domain/ReportOwnerGoneException.cs",
+      "**/Services/Implementation/Repositories/ReportRepository.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.LeafUnitReportMetricSeriesTest|FullyQualifiedName~.ReportBulkCommandsTest|FullyQualifiedName~.ReportBulkRemoverTest|FullyQualifiedName~.ReportCommandsTest|FullyQualifiedName~.ReportLoggingTest|FullyQualifiedName~.ReportMetricSeriesByOwnerTest|FullyQualifiedName~.ReportOwnerLookupTest|FullyQualifiedName~.ReportQueriesTest|FullyQualifiedName~.ThenAndNowTemplateEditTest|FullyQualifiedName~.ThenAndNowTemplateTest|FullyQualifiedName~.UpperUnitReportMetricSeriesTest|FullyQualifiedName~.ArrivalsReportMetricTest|FullyQualifiedName~.CycleTimeReportMetricTest|FullyQualifiedName~.DailySeriesSummaryTest|FullyQualifiedName~.ThroughputReportMetricTest|FullyQualifiedName~.WorkItemAgeReportMetricTest|FullyQualifiedName~.ReportCapPolicyTest|FullyQualifiedName~.ReportWindowPolicyTest|FullyQualifiedName~.ReportTest|FullyQualifiedName~.ReportRepositoryTest|FullyQualifiedName~.ReportsControllerTest|FullyQualifiedName~.TeamReportsControllerTest|FullyQualifiedName~.ReportNotesControllerCallerTest|FullyQualifiedName~.CreateForSeveralTeamsScenarios|FullyQualifiedName~.CreateReportWithEqualNowScenarios|FullyQualifiedName~.DeleteAndCommunityCapScenarios|FullyQualifiedName~.EqualLengthReportsScenarios|FullyQualifiedName~.PortfolioThenAndNowReportScenarios|FullyQualifiedName~.TeamThenAndNowReportScenarios|FullyQualifiedName~.ThenInThePastScenarios|FullyQualifiedName~.ReportNoteChangeScenarios|FullyQualifiedName~.ReportNoteScenarios|FullyQualifiedName~.RolesAndReportsOnAnyLevelTest|FullyQualifiedName~.OwnersThroughTheUnitTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 3,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

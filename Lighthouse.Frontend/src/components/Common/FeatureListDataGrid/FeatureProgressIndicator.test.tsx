@@ -76,7 +76,7 @@ describe("FeatureProgressIndicator", () => {
 
 			render(
 				<MemoryRouter>
-					<FeatureProgressIndicator feature={feature} teams={[team1]} />
+					<FeatureProgressIndicator feature={feature} leafUnits={[team1]} />
 				</MemoryRouter>,
 			);
 
@@ -89,7 +89,7 @@ describe("FeatureProgressIndicator", () => {
 
 			render(
 				<MemoryRouter>
-					<FeatureProgressIndicator feature={feature} teams={[team1]} />
+					<FeatureProgressIndicator feature={feature} leafUnits={[team1]} />
 				</MemoryRouter>,
 			);
 
@@ -101,7 +101,7 @@ describe("FeatureProgressIndicator", () => {
 
 			render(
 				<MemoryRouter>
-					<FeatureProgressIndicator feature={feature} teams={[team1]} />
+					<FeatureProgressIndicator feature={feature} leafUnits={[team1]} />
 				</MemoryRouter>,
 			);
 
@@ -119,7 +119,7 @@ describe("FeatureProgressIndicator", () => {
 				<MemoryRouter>
 					<FeatureProgressIndicator
 						feature={feature}
-						teams={[team1]}
+						leafUnits={[team1]}
 						onShowDetails={onShowDetails}
 					/>
 				</MemoryRouter>,
@@ -139,7 +139,7 @@ describe("FeatureProgressIndicator", () => {
 
 			render(
 				<MemoryRouter>
-					<FeatureProgressIndicator feature={feature} teams={[team1]} />
+					<FeatureProgressIndicator feature={feature} leafUnits={[team1]} />
 				</MemoryRouter>,
 			);
 
@@ -157,7 +157,10 @@ describe("FeatureProgressIndicator", () => {
 
 			render(
 				<MemoryRouter>
-					<FeatureProgressIndicator feature={feature} teams={[team1, team2]} />
+					<FeatureProgressIndicator
+						feature={feature}
+						leafUnits={[team1, team2]}
+					/>
 				</MemoryRouter>,
 			);
 
@@ -172,7 +175,10 @@ describe("FeatureProgressIndicator", () => {
 
 			render(
 				<MemoryRouter>
-					<FeatureProgressIndicator feature={feature} teams={[team1, team2]} />
+					<FeatureProgressIndicator
+						feature={feature}
+						leafUnits={[team1, team2]}
+					/>
 				</MemoryRouter>,
 			);
 
@@ -189,7 +195,7 @@ describe("FeatureProgressIndicator", () => {
 				<MemoryRouter>
 					<FeatureProgressIndicator
 						feature={feature}
-						teams={[team1, team2]}
+						leafUnits={[team1, team2]}
 						overallTitle="Total"
 					/>
 				</MemoryRouter>,
@@ -209,7 +215,7 @@ describe("FeatureProgressIndicator", () => {
 				<MemoryRouter>
 					<FeatureProgressIndicator
 						feature={feature}
-						teams={[team1, team2]}
+						leafUnits={[team1, team2]}
 						onShowDetails={onShowDetails}
 					/>
 				</MemoryRouter>,
@@ -228,7 +234,10 @@ describe("FeatureProgressIndicator", () => {
 
 			render(
 				<MemoryRouter>
-					<FeatureProgressIndicator feature={feature} teams={[team1, team2]} />
+					<FeatureProgressIndicator
+						feature={feature}
+						leafUnits={[team1, team2]}
+					/>
 				</MemoryRouter>,
 			);
 
@@ -248,7 +257,7 @@ describe("FeatureProgressIndicator", () => {
 
 			render(
 				<MemoryRouter>
-					<FeatureProgressIndicator feature={feature} teams={[team1]} />
+					<FeatureProgressIndicator feature={feature} leafUnits={[team1]} />
 				</MemoryRouter>,
 			);
 
@@ -266,7 +275,7 @@ describe("FeatureProgressIndicator", () => {
 
 			render(
 				<MemoryRouter>
-					<FeatureProgressIndicator feature={feature} teams={[team1]} />
+					<FeatureProgressIndicator feature={feature} leafUnits={[team1]} />
 				</MemoryRouter>,
 			);
 

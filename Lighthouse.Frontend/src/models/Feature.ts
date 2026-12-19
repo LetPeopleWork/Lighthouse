@@ -9,8 +9,35 @@ import {
 } from "./FeatureDependency";
 import { WhenForecastSchema } from "./Forecasts/forecastSchemas";
 import { type IWhenForecast, WhenForecast } from "./Forecasts/WhenForecast";
+import { TEAM_LEVEL } from "./Mapping/UnitLevel";
 import { type IOutlookReason, OutlookReasonSchema } from "./OutlookReason";
 import type { IWorkItem, StateCategory } from "./WorkItem";
+
+/** A unit below an item that holds some of the item's directly-below children, and how far it is. */
+export interface IUnitBelow {
+	id: number;
+	name: string;
+	level: number;
+	done: number;
+	total: number;
+}
+
+/** One row of an item's Progress: the unit holding some of its work, and how much of it remains. */
+export interface IProgressHolder {
+	id: number;
+	name: string;
+	level: number;
+	remainingWork: number;
+	totalWork: number;
+}
+
+export const UnitBelowSchema = z.object({
+	id: z.number(),
+	name: z.string(),
+	level: z.number(),
+	done: z.number(),
+	total: z.number(),
+});
 
 export interface IFeature extends IWorkItem {
 	lastUpdated: Date;
@@ -34,6 +61,8 @@ export interface IFeature extends IWorkItem {
 	// Done and total items one level below, from the backend.
 	progressDone?: number;
 	progressTotal?: number;
+	// The readable units below that hold the items directly below an item above the Teams; absent means none.
+	unitsBelow?: IUnitBelow[];
 	// The place in the order across the whole instance, supplied by the backend and never counted here.
 	position?: number;
 	// The move verdict is the SERVER's, never re-derived here. `projects` has already had the Portfolios
@@ -128,6 +157,7 @@ export const FeatureSchema = z.object({
 	outlookReasons: z.array(OutlookReasonSchema).optional().default([]),
 	progressDone: z.number().optional().default(0),
 	progressTotal: z.number().optional().default(0),
+	unitsBelow: z.array(UnitBelowSchema).optional().default([]),
 	position: z.number().nullable().optional(),
 	canMove: z.boolean().nullable().optional(),
 	moveBlockReason: z.string().nullable().optional(),
@@ -153,6 +183,54 @@ const asWhenForecasts = (
 		),
 	);
 
+/**
+ * The units whose own share of this item Progress draws: the Teams that hold work in it, or, for an item
+ * above the Teams, the units below that hold its directly-below items. A holder without work has no row.
+ */
+export const progressHoldersOf = (
+	feature: IFeature,
+	leafUnits: IEntityReference[],
+): IProgressHolder[] => {
+	const teams = leafUnits
+		.filter((team) => feature.getTotalWorkForTeam(team.id) > 0)
+		.map((team) => ({
+			id: team.id,
+			name: team.name,
+			level: TEAM_LEVEL,
+			remainingWork: feature.getRemainingWorkForTeam(team.id),
+			totalWork: feature.getTotalWorkForTeam(team.id),
+		}));
+	const unitsBelow = (feature.unitsBelow ?? [])
+		.filter((unit) => unit.total > 0)
+		.map((unit) => ({
+			id: unit.id,
+			name: unit.name,
+			level: unit.level,
+			remainingWork: unit.total - unit.done,
+			totalWork: unit.total,
+		}));
+
+	return [...teams, ...unitsBelow];
+};
+
+/** The whole item: the work of its Teams, or for an item above the Teams, the items directly below it. */
+export const overallProgressOf = (
+	feature: IFeature,
+): { remainingWork: number; totalWork: number } => {
+	if (Object.keys(feature.totalWork ?? {}).length > 0) {
+		return {
+			remainingWork: feature.getRemainingWorkForFeature(),
+			totalWork: feature.getTotalWorkForFeature(),
+		};
+	}
+
+	const total = feature.progressTotal ?? 0;
+	return {
+		remainingWork: total - (feature.progressDone ?? 0),
+		totalWork: total,
+	};
+};
+
 export class Feature implements IFeature {
 	name!: string;
 	id!: number;
@@ -175,6 +253,7 @@ export class Feature implements IFeature {
 	outlookReasons: IOutlookReason[] = [];
 	progressDone = 0;
 	progressTotal = 0;
+	unitsBelow: IUnitBelow[] = [];
 	position?: number;
 	canMove?: boolean;
 	moveBlockReason?: string;
@@ -291,6 +370,7 @@ export class Feature implements IFeature {
 		feature.outlookReasons = data.outlookReasons;
 		feature.progressDone = data.progressDone;
 		feature.progressTotal = data.progressTotal;
+		feature.unitsBelow = data.unitsBelow;
 		feature.position = data.position ?? undefined;
 		feature.canMove = data.canMove ?? undefined;
 		feature.moveBlockReason = data.moveBlockReason ?? undefined;

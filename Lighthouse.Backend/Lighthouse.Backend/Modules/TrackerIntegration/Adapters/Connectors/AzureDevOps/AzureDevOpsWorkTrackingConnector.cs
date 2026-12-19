@@ -37,6 +37,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
 
         private static readonly string[] TheChangeStampOnly = [AzureDevOpsFieldNames.ChangedDate];
 
+        private static readonly string[] TheChangeStampAndTheParent = [AzureDevOpsFieldNames.ChangedDate, AzureDevOpsFieldNames.Parent];
+
         private static readonly string[] NoFieldsBesideTheRelations = [];
 
         private static readonly HashSet<string> ResourceLinks = new(StringComparer.OrdinalIgnoreCase) { "AttachedFile", "Hyperlink", "ArtifactLink" };
@@ -214,9 +216,17 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
             var swept = answer.WorkItems.Select(reference => reference.Id).ToList();
             var stamps = new List<RemoteRecordStamp>();
 
+            // A parent link added from the parent's side leaves the child's change date alone, so the parent
+            // is part of the stamp when the tracker's own parent is the first place the owner reads it from.
+            // An owner that reads another place first has a stored parent that need not equal it, and a Team's
+            // work items are not held by their parent the way Features are.
+            var stampsTheParent = owner is PortfolioOnItsConnection
+                && owner.TheEffectiveParentSources().Entries[0].Equals(ParentSourceEntry.TrackerParent);
+            var theStampFields = stampsTheParent ? TheChangeStampAndTheParent : TheChangeStampOnly;
+
             foreach (var chunk in swept.Chunk(MaxChunkSize))
             {
-                var answered = await ExecuteWithThrottle(url, () => witClient.GetWorkItemsAsync(chunk, TheChangeStampOnly, expand: null, cancellationToken: cancellationToken), cancellationToken);
+                var answered = await ExecuteWithThrottle(url, () => witClient.GetWorkItemsAsync(chunk, theStampFields, expand: null, cancellationToken: cancellationToken), cancellationToken);
 
                 if (answered.Count != chunk.Length)
                 {
@@ -227,7 +237,10 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
                 // A record the tracker reports no stamp for still belongs in the sweep: leaving it out puts it
                 // in "stored minus swept" and deletes a live record, where an unmatchable stamp re-downloads it.
                 stamps.AddRange(answered.Select(record =>
-                    new RemoteRecordStamp($"{record.Id}", record.ExtractChangedDateFromWorkItem() ?? default)));
+                    new RemoteRecordStamp(
+                        $"{record.Id}",
+                        record.ExtractChangedDateFromWorkItem() ?? default,
+                        stampsTheParent ? record.ExtractParentFieldFromWorkItem() : null)));
             }
 
             return stamps;

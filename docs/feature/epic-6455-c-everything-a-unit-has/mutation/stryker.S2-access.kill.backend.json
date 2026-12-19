@@ -1,0 +1,32 @@
+{
+  "allowed-slow-classes": [
+    "CreateRightsAcceptanceTest"
+  ],
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/Access/Application/RbacAdministrationService.cs",
+      "**/API/Swagger/ReplacedScopeValuesAreDeprecatedFilter.cs",
+      "**/Models/StoredUnitKind.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.UnitMembersAndGroupRulesTest|FullyQualifiedName~.ReplacedScopeValuesAreDeprecatedFilterTest|FullyQualifiedName~.StoredUnitKindTest|FullyQualifiedName~.AdminOnAllAtThePortTest|FullyQualifiedName~.AdminOnAllSystemOnlyRefusalsTest|FullyQualifiedName~.ApiKeyServiceCreatesAllOrNothingTest|FullyQualifiedName~.ApiKeyServiceTest|FullyQualifiedName~.CreateRightsAcceptanceTest|FullyQualifiedName~.EmergencyAdminsCloseBootstrapTest|FullyQualifiedName~.EveryoneSignedInAtThePortTest|FullyQualifiedName~.LimitedKeyUnderRuleAtThePortTest|FullyQualifiedName~.PermissionRowsHaveOneHomeTest|FullyQualifiedName~.PermissionScopeTest|FullyQualifiedName~.RbacAdministrationServiceTest|FullyQualifiedName~.RoleInScopeHasOneHomeTest|FullyQualifiedName~.RolesAndReportsOnAnyLevelTest|FullyQualifiedName~.RowsSayTheLevelOfTheirUnitTest|FullyQualifiedName~.SystemAdminAndGroupRulePoliciesTest|FullyQualifiedName~.UnitSystemWideRulesAtThePortTest|FullyQualifiedName~.ViewerOnAllAtThePortTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 3,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

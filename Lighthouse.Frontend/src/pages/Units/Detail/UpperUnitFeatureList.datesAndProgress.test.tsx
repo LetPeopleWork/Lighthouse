@@ -70,38 +70,6 @@ const hoverTheCannotForecastOf = async (row: HTMLElement) => {
 	return await screen.findByRole("tooltip");
 };
 
-describe("An item above the Teams shows how many items below it are done", () => {
-	it("shows the done and the total of the items one level below, and a dash when it has none", async () => {
-		await renderAFeatureList(
-			<UpperUnitFeatureList upperUnit={NorthwindPlatform} unitLevel={2} />,
-			{
-				featureService: aFeatureServiceAnswering(
-					Promise.resolve(
-						aList([
-							anItemAboveTheTeams(1, "Portal", { done: 3, total: 4 }),
-							anItemAboveTheTeams(2, "Archive", { done: 0, total: 0 }),
-						]),
-					),
-				),
-			},
-		);
-
-		const portal = await theRowOf(/Portal/);
-		const archive = await theRowOf(/Archive/);
-		expect(
-			within(portal).getByText(/3 of 4/),
-			"Portal must show 3 of its 4 items done as its progress, counted one level below and not from Work Items.",
-		).toBeInTheDocument();
-		expect(
-			within(archive).getByText("-"),
-			"Archive has no items below it, so its progress must be a dash and never 0 of 0 or a missing count.",
-		).toBeInTheDocument();
-		expect(
-			within(archive).queryByText(/Could not determine work/),
-		).not.toBeInTheDocument();
-	});
-});
-
 describe("An item above the Teams without a date says why in the instance's words", () => {
 	it("shows Cannot forecast with every reason grouped in the tooltip", async () => {
 		await renderAFeatureList(

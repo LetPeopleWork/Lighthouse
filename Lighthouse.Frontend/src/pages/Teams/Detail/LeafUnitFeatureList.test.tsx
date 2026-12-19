@@ -14,7 +14,7 @@ import {
 	createMockTeamMetricsService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
-import TeamFeatureList from "./TeamFeatureList";
+import LeafUnitFeatureList from "./LeafUnitFeatureList";
 
 vi.mock("../../../services/TerminologyContext", () => ({
 	useTerminology: () => ({
@@ -56,7 +56,7 @@ const MockApiServiceProvider = ({
 	);
 };
 
-describe("TeamFeatureList component", () => {
+describe("LeafUnitFeatureList component", () => {
 	const team: Team = (() => {
 		const team = new Team();
 		team.name = "Team A";
@@ -208,7 +208,7 @@ describe("TeamFeatureList component", () => {
 		renderWithQueryClient(
 			<MockApiServiceProvider>
 				<MemoryRouter>
-					<TeamFeatureList team={team} />
+					<LeafUnitFeatureList leafUnit={team} />
 				</MemoryRouter>
 			</MockApiServiceProvider>,
 		);
@@ -237,7 +237,7 @@ describe("TeamFeatureList component", () => {
 		renderWithQueryClient(
 			<MockApiServiceProvider>
 				<MemoryRouter>
-					<TeamFeatureList team={team} />
+					<LeafUnitFeatureList leafUnit={team} />
 				</MemoryRouter>
 			</MockApiServiceProvider>,
 		);
@@ -260,7 +260,7 @@ describe("TeamFeatureList component", () => {
 		renderWithQueryClient(
 			<MockApiServiceProvider>
 				<MemoryRouter>
-					<TeamFeatureList team={team} />
+					<LeafUnitFeatureList leafUnit={team} />
 				</MemoryRouter>
 			</MockApiServiceProvider>,
 		);
@@ -280,7 +280,7 @@ describe("TeamFeatureList component", () => {
 		renderWithQueryClient(
 			<MockApiServiceProvider>
 				<MemoryRouter>
-					<TeamFeatureList team={team} />
+					<LeafUnitFeatureList leafUnit={team} />
 				</MemoryRouter>
 			</MockApiServiceProvider>,
 		);
@@ -297,7 +297,7 @@ describe("TeamFeatureList component", () => {
 		renderWithQueryClient(
 			<MockApiServiceProvider>
 				<MemoryRouter>
-					<TeamFeatureList team={team} />
+					<LeafUnitFeatureList leafUnit={team} />
 				</MemoryRouter>
 			</MockApiServiceProvider>,
 		);
@@ -316,7 +316,7 @@ describe("TeamFeatureList component", () => {
 		renderWithQueryClient(
 			<MockApiServiceProvider>
 				<MemoryRouter>
-					<TeamFeatureList team={team} />
+					<LeafUnitFeatureList leafUnit={team} />
 				</MemoryRouter>
 			</MockApiServiceProvider>,
 		);
