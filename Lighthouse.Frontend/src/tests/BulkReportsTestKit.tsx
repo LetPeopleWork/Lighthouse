@@ -15,6 +15,7 @@ import {
 	useUsageDataConsentIfKnown,
 } from "../hooks/useUsageDataConsent";
 import type { ILicenseStatus } from "../models/ILicenseStatus";
+import type { ILevel } from "../models/Levels/Level";
 import { TEAM_LEVEL } from "../models/Mapping/UnitLevel";
 import { Portfolio, PortfolioSchema } from "../models/Portfolio/Portfolio";
 import type {
@@ -87,6 +88,33 @@ export const NEUROLINK_CITY: Owner = {
 	name: "NeuroLink City",
 };
 
+/** Units on the level above the level above the Teams. */
+export const ANDROMEDA: Owner = { level: 3, id: 41, name: "Andromeda" };
+export const CASSIOPEIA: Owner = { level: 3, id: 42, name: "Cassiopeia" };
+
+/** A structure of three levels whose units carry their own words, none of them the Team or Portfolio term. */
+export const SQUADS = "Squads";
+export const TRIBES = "Tribes";
+export const DIVISIONS = "Divisions";
+const levelNamed = (
+	level: number,
+	unitSingular: string,
+	unitPlural: string,
+): ILevel => ({
+	level,
+	ordinal: level,
+	unitSingular,
+	unitPlural,
+	itemSingular: "Work Item",
+	itemPlural: "Work Items",
+});
+/** Handed over in no particular order, as the server may send them. */
+export const THREE_LEVELS: readonly ILevel[] = [
+	levelNamed(2, "Tribe", TRIBES),
+	levelNamed(1, "Squad", SQUADS),
+	levelNamed(3, "Division", DIVISIONS),
+];
+
 /** As many owners of one level as asked for, named Crew 01.. for Teams and Fleet 01.. for units above them. */
 export const manyOwners = (level: number, count: number): Owner[] =>
 	Array.from({ length: count }, (_, index) => ({
@@ -139,8 +167,7 @@ export const selectAllOf = (group: string) => `Select all ${group}`;
 export const keptHistoryStarts = (keptSince: string, thenStarts: string) =>
 	`Kept history starts ${keptSince}; Then starts ${thenStarts}.`;
 export const openSettingsOf = (name: string) => `Open ${name} settings`;
-export const ONLY_ADMIN_OWNERS =
-	"Only Teams and Portfolios you are Admin of are listed.";
+export const ONLY_ADMIN_OWNERS = "Only the units you are Admin of are listed.";
 export const createCount = (count: number) =>
 	count === 1 ? "Create 1 report" : `Create ${count} reports`;
 export const OWNERS_COULD_NOT_LOAD =
@@ -172,7 +199,7 @@ export const THEN_PRESETS = ["30 days", "90 days", "180 days", "Custom"];
 /** The existing Premium tooltip (`LicenseTooltip`), word for word up to the link's end. */
 export const PREMIUM_LICENSE_TOOLTIP =
 	/^This feature requires a premium license\./;
-export const OWNERS_AT_MOST_50 = "Pick at most 50 Teams and Portfolios.";
+export const OWNERS_AT_MOST_50 = "Pick at most 50.";
 export const OPTIONS_COULD_NOT_LOAD = "What a report needs couldn't be loaded.";
 export const NOTHING_SELECTED_TO_EXPORT = "Select at least one report.";
 export const DELETE = "Delete";
@@ -196,7 +223,7 @@ export const notRemovedBecause = {
 const kindWordOf = (owner: Owner) =>
 	owner.level === TEAM_LEVEL ? defaultTerms.team : defaultTerms.portfolio;
 
-/** What the Owner cell shows: the name alone, as the link to the owner, behind a Team or Portfolio icon. */
+/** What the Owner cell shows: the name alone, as the link to the owner, with no icon beside it. */
 export const ownerCellOf = (owner: Owner) => owner.name;
 
 /** How the Owner link is announced: its name, then its kind in the instance's words. */
@@ -358,9 +385,29 @@ const licenceStatusOf = (licence: Licence): ILicenseStatus => ({
 	canUsePremiumFeatures: licence === "premium",
 });
 
+// --- The structure ---
+
+const levelServiceAnswering = (levels: StructureLevels | undefined) => {
+	if (levels === undefined) return levelsFollowingTheTerms();
+	const getLevels = vi.fn((): Promise<ILevel[]> => {
+		if (levels === "loading") return neverAnswered();
+		if ("answeredBy" in levels) return levels.answeredBy();
+		return Promise.resolve([...levels]);
+	});
+	return { ...levelsFollowingTheTerms(), getLevels };
+};
+
 // --- The page ---
 
+/** The structure's levels as the page reads them: an answer, never an answer, or answered by the given call each time. */
+export type StructureLevels =
+	| readonly ILevel[]
+	| "loading"
+	| { readonly answeredBy: () => Promise<ILevel[]> };
+
 export interface ReportsPageScene {
+	/** The levels of the structure; by default levels that name no units of their own. */
+	readonly levels?: StructureLevels;
 	readonly reportService?: IReportService;
 	readonly permissions?: Permissions;
 	readonly licence?: Licence;
@@ -422,7 +469,7 @@ export const renderTheReportsPage = (
 		.fn()
 		.mockResolvedValue(licenceStatusOf(scene.licence ?? "premium"));
 	const services = createMockApiServiceContext({
-		levelService: levelsFollowingTheTerms(),
+		levelService: levelServiceAnswering(scene.levels),
 		reportService,
 		rbacService,
 		licensingService,
@@ -574,3 +621,19 @@ export const pickOwner = async (
 	user: ReturnType<typeof userEvent.setup>,
 	owner: Owner,
 ) => user.click(screen.getByRole("checkbox", { name: owner.name }));
+
+/** The headings of the owner step's groups, in the order the step shows them. */
+export const theOwnerGroups = (): (string | null)[] =>
+	screen.getAllByRole("group").map((group) => group.getAttribute("aria-label"));
+
+/** The names of the units a group lists, in its order. */
+export const theUnitsListedUnder = (heading: string): (string | null)[] =>
+	within(screen.getByRole("group", { name: heading }))
+		.getAllByRole("checkbox")
+		.map((box) => box.getAttribute("aria-label"));
+
+/** Icons shown beside an owner's name, leaving out those that only decorate a button or a link. */
+export const iconsBesideTheOwnerIn = (element: HTMLElement): Element[] =>
+	[...element.querySelectorAll("svg")].filter(
+		(icon) => icon.closest("button, a") === null,
+	);
