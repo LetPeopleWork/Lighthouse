@@ -1,0 +1,434 @@
+$ quint verify report_owner_and_item_chance.qnt --invariant=allLaws --max-steps=4 --server-endpoint=127.0.0.1:8822
+# Usage statistics is OFF. We care about your privacy.
+# If you want to help our project, consider enabling statistics with config --enable-stats=true.
+
+Output directory: /storage/repos/Lighthouse/lanes/epic-6455-c-everything-a-unit-has/docs/feature/epic-6455-f-reports-roles-fixes/models/_apalache-out/server/2026-12-19T13-18-40_5122723757181455176
+# APALACHE version: 0.62.4 | build: 7954daf                       I@13:18:40.716
+Starting checker server on port 8822...                           I@13:18:40.719
+The Apalache server is running on port 8822. Press Ctrl-C to stop.
+Dec 19, 2026 1:18:42 PM com.google.protobuf.GeneratedMessage warnPre22Gencode
+WARNING: Vulnerable protobuf generated type in use: io.grpc.reflection.v1alpha.ServerReflectionRequest
+As of 2022/09/29 (release 21.7) makeExtensionsImmutable should not be called from protobuf gencode. If you are seeing this message, your gencode is vulnerable to a denial of service attack. You should regenerate your code using protobuf 25.6 or later. Use the latest version that meets your needs. However, if you understand the risks and wish to continue with vulnerable gencode, you can set the system property `-Dcom.google.protobuf.use_unsafe_pre22_gencode` on the command line to silence this warning. You also can set `-Dcom.google.protobuf.error_on_unsafe_pre22_gencode` to throw an error instead. See security vulnerability: https://github.com/protocolbuffers/protobuf/security/advisories/GHSA-h4h5-3hr4-j3g2
+PASS #0: SanyParser                                               I@13:18:42.755
+PASS #1: TypeCheckerSnowcat                                       I@13:18:43.152
+ > Running Snowcat .::.                                           I@13:18:43.152
+ > Your types are purrfect!                                       I@13:18:43.656
+ > All expressions are typed                                      I@13:18:43.656
+PASS #2: ConfigurationPass                                        I@13:18:43.657
+  > Set the initialization predicate to q::init                   I@13:18:43.659
+  > Set the transition predicate to q::step                       I@13:18:43.660
+  > Set an invariant to q::inv                                    I@13:18:43.660
+PASS #3: DesugarerPass                                            I@13:18:43.663
+  > Desugaring...                                                 I@13:18:43.663
+PASS #4: InlinePass                                               I@13:18:43.671
+Leaving only relevant operators: CInitPrimed, q::init, q::initPrimed, q::inv, q::step I@13:18:43.672
+PASS #5: TemporalPass                                             I@13:18:43.715
+  > Rewriting temporal operators...                               I@13:18:43.715
+  > No temporal property specified, nothing to encode             I@13:18:43.715
+PASS #6: InlinePass                                               I@13:18:43.715
+Leaving only relevant operators: CInitPrimed, q::init, q::initPrimed, q::inv, q::step I@13:18:43.715
+PASS #7: PrimingPass                                              I@13:18:43.722
+  > Introducing q::initPrimed for q::init'                        I@13:18:43.724
+PASS #8: VCGen                                                    I@13:18:43.724
+  > Producing verification conditions from the invariant q::inv   I@13:18:43.725
+  > VCGen produced 3 verification condition(s)                    I@13:18:43.730
+PASS #9: PreprocessingPass                                        I@13:18:43.735
+  > Before preprocessing: unique renaming                         I@13:18:43.735
+ > Applying standard transformations:                             I@13:18:43.740
+  > PrimePropagation                                              I@13:18:43.740
+  > Desugarer                                                     I@13:18:43.742
+  > UniqueRenamer                                                 I@13:18:43.745
+  > Normalizer                                                    I@13:18:43.751
+  > SetMembershipSimplifier                                       I@13:18:43.755
+  > Keramelizer                                                   I@13:18:43.759
+  > After preprocessing: UniqueRenamer                            I@13:18:43.772
+PASS #10: TransitionFinderPass                                    I@13:18:43.778
+  > Found 1 initializing transitions                              I@13:18:43.787
+  > Found 4 transitions                                           I@13:18:43.794
+  > No constant initializer                                       I@13:18:43.794
+  > Applying unique renaming                                      I@13:18:43.795
+PASS #11: OptimizationPass                                        I@13:18:43.798
+ > Applying optimizations:                                        I@13:18:43.802
+  > ConstSimplifier                                               I@13:18:43.802
+  > ExprOptimizer                                                 I@13:18:43.810
+  > SetMembershipSimplifier                                       I@13:18:43.815
+  > ConstSimplifier                                               I@13:18:43.816
+PASS #12: AnalysisPass                                            I@13:18:43.823
+ > Marking skolemizable existentials and sets to be expanded...   I@13:18:43.825
+  > Skolemization                                                 I@13:18:43.825
+  > Expansion                                                     I@13:18:43.826
+  > Remove unused let-in defs                                     I@13:18:43.830
+ > Running analyzers...                                           I@13:18:43.833
+  > Introduced expression grades                                  I@13:18:43.838
+PASS #13: BoundedChecker                                          I@13:18:43.839
+State 0: Checking 3 state invariants                              I@13:18:44.095
+State 0: state invariant 0 holds.                                 I@13:18:44.111
+State 0: state invariant 1 holds.                                 I@13:18:44.134
+State 0: state invariant 2 holds.                                 I@13:18:44.140
+Step 0: picking a transition out of 1 transition(s)               I@13:18:44.141
+State 1: Checking 2 state invariants                              I@13:18:44.152
+State 1: state invariant 0 holds.                                 I@13:18:44.161
+State 1: state invariant 1 holds.                                 I@13:18:44.168
+State 1: Checking 2 state invariants                              I@13:18:44.178
+State 1: state invariant 0 holds.                                 I@13:18:44.186
+State 1: state invariant 1 holds.                                 I@13:18:44.197
+State 1: Checking 1 state invariants                              I@13:18:44.200
+State 1: state invariant 1 holds.                                 I@13:18:44.208
+State 1: Checking 1 state invariants                              I@13:18:44.221
+State 1: state invariant 2 holds.                                 I@13:18:44.225
+Step 1: picking a transition out of 4 transition(s)               I@13:18:44.225
+State 2: Checking 2 state invariants                              I@13:18:44.246
+State 2: state invariant 0 holds.                                 I@13:18:44.254
+State 2: state invariant 1 holds.                                 I@13:18:44.260
+State 2: Checking 2 state invariants                              I@13:18:44.268
+State 2: state invariant 0 holds.                                 I@13:18:44.278
+State 2: state invariant 1 holds.                                 I@13:18:44.286
+State 2: Checking 1 state invariants                              I@13:18:44.288
+State 2: state invariant 1 holds.                                 I@13:18:44.295
+State 2: Checking 1 state invariants                              I@13:18:44.304
+State 2: state invariant 2 holds.                                 I@13:18:44.307
+Step 2: picking a transition out of 4 transition(s)               I@13:18:44.307
+State 3: Checking 2 state invariants                              I@13:18:44.320
+State 3: state invariant 0 holds.                                 I@13:18:44.333
+State 3: state invariant 1 holds.                                 I@13:18:44.340
+State 3: Checking 2 state invariants                              I@13:18:44.352
+State 3: state invariant 0 holds.                                 I@13:18:44.369
+State 3: state invariant 1 holds.                                 I@13:18:44.377
+State 3: Checking 1 state invariants                              I@13:18:44.379
+State 3: state invariant 1 holds.                                 I@13:18:44.386
+State 3: Checking 1 state invariants                              I@13:18:44.394
+State 3: state invariant 2 holds.                                 I@13:18:44.396
+Step 3: picking a transition out of 4 transition(s)               I@13:18:44.397
+State 4: Checking 2 state invariants                              I@13:18:44.413
+State 4: state invariant 0 holds.                                 I@13:18:44.429
+State 4: state invariant 1 holds.                                 I@13:18:44.437
+State 4: Checking 2 state invariants                              I@13:18:44.452
+State 4: state invariant 0 holds.                                 I@13:18:44.476
+State 4: state invariant 1 holds.                                 I@13:18:44.487
+State 4: Checking 1 state invariants                              I@13:18:44.490
+State 4: state invariant 1 holds.                                 I@13:18:44.497
+State 4: Checking 1 state invariants                              I@13:18:44.503
+State 4: state invariant 2 holds.                                 I@13:18:44.505
+Step 4: picking a transition out of 4 transition(s)               I@13:18:44.505
+The outcome is: NoError                                           I@13:18:44.518
+[ok] No violation found (4247ms).
+You may increase --max-steps.
+Use --verbosity to produce more (or less) output.
+exit=0
+$ quint verify report_owner_and_item_chance.qnt --invariant=rowsCarryOwnLevel_N1 --max-steps=4 --server-endpoint=127.0.0.1:8822
+# Usage statistics is OFF. We care about your privacy.
+# If you want to help our project, consider enabling statistics with config --enable-stats=true.
+
+Output directory: /storage/repos/Lighthouse/lanes/epic-6455-c-everything-a-unit-has/docs/feature/epic-6455-f-reports-roles-fixes/models/_apalache-out/server/2026-12-19T13-18-45_14314301609994658910
+# APALACHE version: 0.62.4 | build: 7954daf                       I@13:18:45.575
+Starting checker server on port 8822...                           I@13:18:45.578
+The Apalache server is running on port 8822. Press Ctrl-C to stop.
+Dec 19, 2026 1:18:47 PM com.google.protobuf.GeneratedMessage warnPre22Gencode
+WARNING: Vulnerable protobuf generated type in use: io.grpc.reflection.v1alpha.ServerReflectionRequest
+As of 2022/09/29 (release 21.7) makeExtensionsImmutable should not be called from protobuf gencode. If you are seeing this message, your gencode is vulnerable to a denial of service attack. You should regenerate your code using protobuf 25.6 or later. Use the latest version that meets your needs. However, if you understand the risks and wish to continue with vulnerable gencode, you can set the system property `-Dcom.google.protobuf.use_unsafe_pre22_gencode` on the command line to silence this warning. You also can set `-Dcom.google.protobuf.error_on_unsafe_pre22_gencode` to throw an error instead. See security vulnerability: https://github.com/protocolbuffers/protobuf/security/advisories/GHSA-h4h5-3hr4-j3g2
+PASS #0: SanyParser                                               I@13:18:47.630
+PASS #1: TypeCheckerSnowcat                                       I@13:18:48.061
+ > Running Snowcat .::.                                           I@13:18:48.061
+ > Your types are purrfect!                                       I@13:18:48.546
+ > All expressions are typed                                      I@13:18:48.546
+PASS #2: ConfigurationPass                                        I@13:18:48.546
+  > Set the initialization predicate to q::init                   I@13:18:48.549
+  > Set the transition predicate to q::step                       I@13:18:48.550
+  > Set an invariant to q::inv                                    I@13:18:48.550
+PASS #3: DesugarerPass                                            I@13:18:48.554
+  > Desugaring...                                                 I@13:18:48.554
+PASS #4: InlinePass                                               I@13:18:48.562
+Leaving only relevant operators: CInitPrimed, q::init, q::initPrimed, q::inv, q::step I@13:18:48.562
+PASS #5: TemporalPass                                             I@13:18:48.612
+  > Rewriting temporal operators...                               I@13:18:48.612
+  > No temporal property specified, nothing to encode             I@13:18:48.612
+PASS #6: InlinePass                                               I@13:18:48.612
+Leaving only relevant operators: CInitPrimed, q::init, q::initPrimed, q::inv, q::step I@13:18:48.612
+PASS #7: PrimingPass                                              I@13:18:48.617
+  > Introducing q::initPrimed for q::init'                        I@13:18:48.619
+PASS #8: VCGen                                                    I@13:18:48.619
+  > Producing verification conditions from the invariant q::inv   I@13:18:48.620
+  > VCGen produced 1 verification condition(s)                    I@13:18:48.624
+PASS #9: PreprocessingPass                                        I@13:18:48.627
+  > Before preprocessing: unique renaming                         I@13:18:48.627
+ > Applying standard transformations:                             I@13:18:48.632
+  > PrimePropagation                                              I@13:18:48.633
+  > Desugarer                                                     I@13:18:48.634
+  > UniqueRenamer                                                 I@13:18:48.635
+  > Normalizer                                                    I@13:18:48.641
+  > SetMembershipSimplifier                                       I@13:18:48.644
+  > Keramelizer                                                   I@13:18:48.648
+  > After preprocessing: UniqueRenamer                            I@13:18:48.653
+PASS #10: TransitionFinderPass                                    I@13:18:48.658
+  > Found 1 initializing transitions                              I@13:18:48.669
+  > Found 4 transitions                                           I@13:18:48.675
+  > No constant initializer                                       I@13:18:48.676
+  > Applying unique renaming                                      I@13:18:48.677
+PASS #11: OptimizationPass                                        I@13:18:48.679
+ > Applying optimizations:                                        I@13:18:48.682
+  > ConstSimplifier                                               I@13:18:48.683
+  > ExprOptimizer                                                 I@13:18:48.686
+  > SetMembershipSimplifier                                       I@13:18:48.690
+  > ConstSimplifier                                               I@13:18:48.691
+PASS #12: AnalysisPass                                            I@13:18:48.693
+ > Marking skolemizable existentials and sets to be expanded...   I@13:18:48.696
+  > Skolemization                                                 I@13:18:48.696
+  > Expansion                                                     I@13:18:48.696
+  > Remove unused let-in defs                                     I@13:18:48.698
+ > Running analyzers...                                           I@13:18:48.701
+  > Introduced expression grades                                  I@13:18:48.703
+PASS #13: BoundedChecker                                          I@13:18:48.703
+State 0: Checking 1 state invariants                              I@13:18:48.948
+State 0: state invariant 0 holds.                                 I@13:18:48.963
+Step 0: picking a transition out of 1 transition(s)               I@13:18:48.966
+State 1: Checking 1 state invariants                              I@13:18:48.983
+State 1: state invariant 0 holds.                                 I@13:18:48.994
+State 1: Checking 1 state invariants                              I@13:18:49.005
+Check the trace in: /storage/repos/Lighthouse/lanes/epic-6455-c-everything-a-unit-has/docs/feature/epic-6455-f-reports-roles-fixes/models/_apalache-out/server/2026-12-19T13-18-45_14314301609994658910/violation1.tla, /storage/repos/Lighthouse/lanes/epic-6455-c-everything-a-unit-has/docs/feature/epic-6455-f-reports-roles-fixes/models/_apalache-out/server/2026-12-19T13-18-45_14314301609994658910/MCviolation1.out, /storage/repos/Lighthouse/lanes/epic-6455-c-everything-a-unit-has/docs/feature/epic-6455-f-reports-roles-fixes/models/_apalache-out/server/2026-12-19T13-18-45_14314301609994658910/violation1.json, /storage/repos/Lighthouse/lanes/epic-6455-c-everything-a-unit-has/docs/feature/epic-6455-f-reports-roles-fixes/models/_apalache-out/server/2026-12-19T13-18-45_14314301609994658910/violation1.itf.json I@13:18:49.119
+State 1: state invariant 0 violated.                              I@13:18:49.120
+Found 1 error(s)                                                  I@13:18:49.120
+The outcome is: Error                                             I@13:18:49.122
+An example execution:
+
+[State 0]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map()
+}
+
+[State 1]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map(1 -> 3)
+}
+
+[violation] Found an issue (3961ms).
+error: found a counterexample
+exit=1
+$ quint verify report_owner_and_item_chance.qnt --invariant=pathLeadsToOwner_N2 --max-steps=4 --server-endpoint=127.0.0.1:8822
+# Usage statistics is OFF. We care about your privacy.
+# If you want to help our project, consider enabling statistics with config --enable-stats=true.
+
+Output directory: /storage/repos/Lighthouse/lanes/epic-6455-c-everything-a-unit-has/docs/feature/epic-6455-f-reports-roles-fixes/models/_apalache-out/server/2026-12-19T13-18-50_13337097590105743299
+# APALACHE version: 0.62.4 | build: 7954daf                       I@13:18:50.195
+Starting checker server on port 8822...                           I@13:18:50.198
+The Apalache server is running on port 8822. Press Ctrl-C to stop.
+Dec 19, 2026 1:18:51 PM com.google.protobuf.GeneratedMessage warnPre22Gencode
+WARNING: Vulnerable protobuf generated type in use: io.grpc.reflection.v1alpha.ServerReflectionRequest
+As of 2022/09/29 (release 21.7) makeExtensionsImmutable should not be called from protobuf gencode. If you are seeing this message, your gencode is vulnerable to a denial of service attack. You should regenerate your code using protobuf 25.6 or later. Use the latest version that meets your needs. However, if you understand the risks and wish to continue with vulnerable gencode, you can set the system property `-Dcom.google.protobuf.use_unsafe_pre22_gencode` on the command line to silence this warning. You also can set `-Dcom.google.protobuf.error_on_unsafe_pre22_gencode` to throw an error instead. See security vulnerability: https://github.com/protocolbuffers/protobuf/security/advisories/GHSA-h4h5-3hr4-j3g2
+PASS #0: SanyParser                                               I@13:18:52.243
+PASS #1: TypeCheckerSnowcat                                       I@13:18:52.653
+ > Running Snowcat .::.                                           I@13:18:52.653
+ > Your types are purrfect!                                       I@13:18:53.214
+ > All expressions are typed                                      I@13:18:53.214
+PASS #2: ConfigurationPass                                        I@13:18:53.215
+  > Set the initialization predicate to q::init                   I@13:18:53.217
+  > Set the transition predicate to q::step                       I@13:18:53.218
+  > Set an invariant to q::inv                                    I@13:18:53.218
+PASS #3: DesugarerPass                                            I@13:18:53.221
+  > Desugaring...                                                 I@13:18:53.222
+PASS #4: InlinePass                                               I@13:18:53.231
+Leaving only relevant operators: CInitPrimed, q::init, q::initPrimed, q::inv, q::step I@13:18:53.231
+PASS #5: TemporalPass                                             I@13:18:53.282
+  > Rewriting temporal operators...                               I@13:18:53.282
+  > No temporal property specified, nothing to encode             I@13:18:53.282
+PASS #6: InlinePass                                               I@13:18:53.283
+Leaving only relevant operators: CInitPrimed, q::init, q::initPrimed, q::inv, q::step I@13:18:53.283
+PASS #7: PrimingPass                                              I@13:18:53.287
+  > Introducing q::initPrimed for q::init'                        I@13:18:53.289
+PASS #8: VCGen                                                    I@13:18:53.290
+  > Producing verification conditions from the invariant q::inv   I@13:18:53.290
+  > VCGen produced 1 verification condition(s)                    I@13:18:53.295
+PASS #9: PreprocessingPass                                        I@13:18:53.298
+  > Before preprocessing: unique renaming                         I@13:18:53.298
+ > Applying standard transformations:                             I@13:18:53.303
+  > PrimePropagation                                              I@13:18:53.304
+  > Desugarer                                                     I@13:18:53.307
+  > UniqueRenamer                                                 I@13:18:53.309
+  > Normalizer                                                    I@13:18:53.312
+  > SetMembershipSimplifier                                       I@13:18:53.315
+  > Keramelizer                                                   I@13:18:53.318
+  > After preprocessing: UniqueRenamer                            I@13:18:53.328
+PASS #10: TransitionFinderPass                                    I@13:18:53.332
+  > Found 1 initializing transitions                              I@13:18:53.341
+  > Found 4 transitions                                           I@13:18:53.348
+  > No constant initializer                                       I@13:18:53.349
+  > Applying unique renaming                                      I@13:18:53.350
+PASS #11: OptimizationPass                                        I@13:18:53.352
+ > Applying optimizations:                                        I@13:18:53.356
+  > ConstSimplifier                                               I@13:18:53.356
+  > ExprOptimizer                                                 I@13:18:53.363
+  > SetMembershipSimplifier                                       I@13:18:53.367
+  > ConstSimplifier                                               I@13:18:53.368
+PASS #12: AnalysisPass                                            I@13:18:53.374
+ > Marking skolemizable existentials and sets to be expanded...   I@13:18:53.376
+  > Skolemization                                                 I@13:18:53.376
+  > Expansion                                                     I@13:18:53.376
+  > Remove unused let-in defs                                     I@13:18:53.379
+ > Running analyzers...                                           I@13:18:53.382
+  > Introduced expression grades                                  I@13:18:53.385
+PASS #13: BoundedChecker                                          I@13:18:53.386
+State 0: Checking 1 state invariants                              I@13:18:53.644
+State 0: state invariant 0 holds.                                 I@13:18:53.672
+Step 0: picking a transition out of 1 transition(s)               I@13:18:53.674
+State 1: Checking 1 state invariants                              I@13:18:53.691
+State 1: state invariant 0 holds.                                 I@13:18:53.708
+State 1: Checking 1 state invariants                              I@13:18:53.717
+State 1: state invariant 0 holds.                                 I@13:18:53.733
+State 1: Checking 1 state invariants                              I@13:18:53.737
+State 1: state invariant 0 holds.                                 I@13:18:53.749
+Step 1: picking a transition out of 4 transition(s)               I@13:18:53.764
+State 2: Checking 1 state invariants                              I@13:18:53.784
+State 2: state invariant 0 holds.                                 I@13:18:53.796
+State 2: Checking 1 state invariants                              I@13:18:53.805
+Check the trace in: /storage/repos/Lighthouse/lanes/epic-6455-c-everything-a-unit-has/docs/feature/epic-6455-f-reports-roles-fixes/models/_apalache-out/server/2026-12-19T13-18-50_13337097590105743299/violation1.tla, /storage/repos/Lighthouse/lanes/epic-6455-c-everything-a-unit-has/docs/feature/epic-6455-f-reports-roles-fixes/models/_apalache-out/server/2026-12-19T13-18-50_13337097590105743299/MCviolation1.out, /storage/repos/Lighthouse/lanes/epic-6455-c-everything-a-unit-has/docs/feature/epic-6455-f-reports-roles-fixes/models/_apalache-out/server/2026-12-19T13-18-50_13337097590105743299/violation1.json, /storage/repos/Lighthouse/lanes/epic-6455-c-everything-a-unit-has/docs/feature/epic-6455-f-reports-roles-fixes/models/_apalache-out/server/2026-12-19T13-18-50_13337097590105743299/violation1.itf.json I@13:18:53.944
+State 2: state invariant 0 violated.                              I@13:18:53.944
+Found 1 error(s)                                                  I@13:18:53.945
+The outcome is: Error                                             I@13:18:53.947
+An example execution:
+
+[State 0]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map()
+}
+
+[State 1]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(),
+  ownRemaining: 0,
+  owner: { level: 3, number: 2 },
+  upperLevelOf: Map()
+}
+
+[State 2]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(),
+  ownRemaining: 0,
+  owner: { level: 3, number: 2 },
+  upperLevelOf: Map(2 -> 3)
+}
+
+[violation] Found an issue (4191ms).
+error: found a counterexample
+exit=1
+$ quint verify report_owner_and_item_chance.qnt --invariant=upperChanceFollowsBlend_N3 --max-steps=4 --server-endpoint=127.0.0.1:8822
+# Usage statistics is OFF. We care about your privacy.
+# If you want to help our project, consider enabling statistics with config --enable-stats=true.
+
+Output directory: /storage/repos/Lighthouse/lanes/epic-6455-c-everything-a-unit-has/docs/feature/epic-6455-f-reports-roles-fixes/models/_apalache-out/server/2026-12-19T13-18-55_12990756303901200393
+# APALACHE version: 0.62.4 | build: 7954daf                       I@13:18:55.049
+Starting checker server on port 8822...                           I@13:18:55.052
+The Apalache server is running on port 8822. Press Ctrl-C to stop.
+Dec 19, 2026 1:18:56 PM com.google.protobuf.GeneratedMessage warnPre22Gencode
+WARNING: Vulnerable protobuf generated type in use: io.grpc.reflection.v1alpha.ServerReflectionRequest
+As of 2022/09/29 (release 21.7) makeExtensionsImmutable should not be called from protobuf gencode. If you are seeing this message, your gencode is vulnerable to a denial of service attack. You should regenerate your code using protobuf 25.6 or later. Use the latest version that meets your needs. However, if you understand the risks and wish to continue with vulnerable gencode, you can set the system property `-Dcom.google.protobuf.use_unsafe_pre22_gencode` on the command line to silence this warning. You also can set `-Dcom.google.protobuf.error_on_unsafe_pre22_gencode` to throw an error instead. See security vulnerability: https://github.com/protocolbuffers/protobuf/security/advisories/GHSA-h4h5-3hr4-j3g2
+PASS #0: SanyParser                                               I@13:18:57.084
+PASS #1: TypeCheckerSnowcat                                       I@13:18:57.489
+ > Running Snowcat .::.                                           I@13:18:57.489
+ > Your types are purrfect!                                       I@13:18:58.019
+ > All expressions are typed                                      I@13:18:58.020
+PASS #2: ConfigurationPass                                        I@13:18:58.020
+  > Set the initialization predicate to q::init                   I@13:18:58.022
+  > Set the transition predicate to q::step                       I@13:18:58.023
+  > Set an invariant to q::inv                                    I@13:18:58.023
+PASS #3: DesugarerPass                                            I@13:18:58.026
+  > Desugaring...                                                 I@13:18:58.026
+PASS #4: InlinePass                                               I@13:18:58.035
+Leaving only relevant operators: CInitPrimed, q::init, q::initPrimed, q::inv, q::step I@13:18:58.036
+PASS #5: TemporalPass                                             I@13:18:58.080
+  > Rewriting temporal operators...                               I@13:18:58.080
+  > No temporal property specified, nothing to encode             I@13:18:58.080
+PASS #6: InlinePass                                               I@13:18:58.080
+Leaving only relevant operators: CInitPrimed, q::init, q::initPrimed, q::inv, q::step I@13:18:58.080
+PASS #7: PrimingPass                                              I@13:18:58.085
+  > Introducing q::initPrimed for q::init'                        I@13:18:58.087
+PASS #8: VCGen                                                    I@13:18:58.088
+  > Producing verification conditions from the invariant q::inv   I@13:18:58.088
+  > VCGen produced 1 verification condition(s)                    I@13:18:58.092
+PASS #9: PreprocessingPass                                        I@13:18:58.094
+  > Before preprocessing: unique renaming                         I@13:18:58.095
+ > Applying standard transformations:                             I@13:18:58.099
+  > PrimePropagation                                              I@13:18:58.100
+  > Desugarer                                                     I@13:18:58.101
+  > UniqueRenamer                                                 I@13:18:58.103
+  > Normalizer                                                    I@13:18:58.108
+  > SetMembershipSimplifier                                       I@13:18:58.111
+  > Keramelizer                                                   I@13:18:58.113
+  > After preprocessing: UniqueRenamer                            I@13:18:58.120
+PASS #10: TransitionFinderPass                                    I@13:18:58.124
+  > Found 1 initializing transitions                              I@13:18:58.133
+  > Found 4 transitions                                           I@13:18:58.139
+  > No constant initializer                                       I@13:18:58.140
+  > Applying unique renaming                                      I@13:18:58.141
+PASS #11: OptimizationPass                                        I@13:18:58.143
+ > Applying optimizations:                                        I@13:18:58.147
+  > ConstSimplifier                                               I@13:18:58.147
+  > ExprOptimizer                                                 I@13:18:58.151
+  > SetMembershipSimplifier                                       I@13:18:58.154
+  > ConstSimplifier                                               I@13:18:58.155
+PASS #12: AnalysisPass                                            I@13:18:58.158
+ > Marking skolemizable existentials and sets to be expanded...   I@13:18:58.159
+  > Skolemization                                                 I@13:18:58.160
+  > Expansion                                                     I@13:18:58.160
+  > Remove unused let-in defs                                     I@13:18:58.162
+ > Running analyzers...                                           I@13:18:58.164
+  > Introduced expression grades                                  I@13:18:58.167
+PASS #13: BoundedChecker                                          I@13:18:58.167
+State 0: Checking 1 state invariants                              I@13:18:58.413
+State 0: state invariant 0 holds.                                 I@13:18:58.424
+Step 0: picking a transition out of 1 transition(s)               I@13:18:58.427
+State 1: Checking 1 state invariants                              I@13:18:58.485
+Check the trace in: /storage/repos/Lighthouse/lanes/epic-6455-c-everything-a-unit-has/docs/feature/epic-6455-f-reports-roles-fixes/models/_apalache-out/server/2026-12-19T13-18-55_12990756303901200393/violation1.tla, /storage/repos/Lighthouse/lanes/epic-6455-c-everything-a-unit-has/docs/feature/epic-6455-f-reports-roles-fixes/models/_apalache-out/server/2026-12-19T13-18-55_12990756303901200393/MCviolation1.out, /storage/repos/Lighthouse/lanes/epic-6455-c-everything-a-unit-has/docs/feature/epic-6455-f-reports-roles-fixes/models/_apalache-out/server/2026-12-19T13-18-55_12990756303901200393/violation1.json, /storage/repos/Lighthouse/lanes/epic-6455-c-everything-a-unit-has/docs/feature/epic-6455-f-reports-roles-fixes/models/_apalache-out/server/2026-12-19T13-18-55_12990756303901200393/violation1.itf.json I@13:18:58.593
+State 1: state invariant 0 violated.                              I@13:18:58.594
+Found 1 error(s)                                                  I@13:18:58.595
+The outcome is: Error                                             I@13:18:58.596
+An example execution:
+
+[State 0]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map()
+}
+
+[State 1]
+{
+  blended: NoForecast,
+  daysToDeliveryDate: 0,
+  itemIsUpper: true,
+  leafNumbers: Set(),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map()
+}
+
+[violation] Found an issue (3977ms).
+error: found a counterexample
+exit=1
+exit=0

@@ -169,7 +169,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>D2</h4>
 
-<pre><code>Claim to checker: the three shared laws are pure mappings with no shared mutable state, no multi-step protocol and no concurrency or crash window, so one Quint state model checks them as invariants over nondeterministic stored units, owners and outlooks (quint run sampled, quint verify with Apalache to depth 1), and one mutant per law shows each invariant can fail. No TLA+ or Agda: no temporal or fairness claim and no proof over types. The model abstracts WhenForecast.GetLikelihood to a date step and does not cover HTTP routing, the zod parse or EF; native port and component oracles carry those.
+<pre><code>Claim to checker: the three shared laws are pure mappings over stored units, report owners and Delivery item outlooks, with no multi-step protocol, concurrency or crash window, so one Quint state model checks them as state invariants while a step adds leaf and upper units, picks a report owner (stored or not) and reads a Delivery item. Each law is a fixed definition plus a mutant definition that encodes today&#x27;s defect (_N1 stamps level 2 on every upper row; _N2 builds the path from the kind alone, every upper owner going to level 2; _N3 reads every item&#x27;s chance from its own work); the fixed invariants hold and each mutant is violated under quint run and quint verify. No TLA+ or Agda: no temporal or fairness claim and no proof over types. The model abstracts WhenForecast.GetLikelihood to a date step and does not cover HTTP routing, the zod parse or EF; the port and component oracles carry those.
 </code></pre>
 
 <h4>D3</h4>
@@ -241,7 +241,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>K4</h4>
 
-<pre><code>Changed views keep their loading and failure looks: report page keeps UpperUnitOnItsLevel&#x27;s loading animation and unavailable or could-not-load states; all-reports page and owner step keep their query status with retry; the Access notice keeps checking and could-not-check; the Delivery grid keeps isLoadingFeatures and the header chip&#x27;s cannot-forecast state.
+<pre><code>Changed views keep their loading and failure looks and never show a level-2 word as current: the report page keeps UpperUnitOnItsLevel&#x27;s loading animation and unavailable or could-not-load states; the all-reports page and the owner step keep their query status with Retry, and the owner step treats an unread levels list like unread owners (its spinner, no group heading) and a failed levels read like failed owners (its could-not-load with Retry); the Access notice keeps checking and could-not-check; the Delivery grid and header treat unread levels like isLoadingFeatures (grid loading overlay, no items word, count chip withheld) and a failed levels read as the unit page&#x27;s could-not-load state, never the Feature or Work Item terms.
 </code></pre>
 
 <h4>K5</h4>
@@ -437,7 +437,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Invariant</p>
 
-<pre><code>Every owner row carries the unit&#x27;s own level.
+<pre><code>Every owner row names a unit stored on that level: the stamp of an upper row is the unit&#x27;s own level.
 </code></pre>
 
 <p>PortfolioRepository.NamesAndCutoffs</p>
@@ -448,7 +448,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Invariant</p>
 
-<pre><code>A report path built for a stored owner leads to that owner&#x27;s page.
+<pre><code>A report path built for a stored owner lands on that owner&#x27;s page, on its own level.
 </code></pre>
 
 <p>ownerPathOf</p>
@@ -462,9 +462,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>An item above the Teams takes its chance from its blended outlook, never 100 when that runs past the Delivery date.
 </code></pre>
 
-<p>DeliveryContents.LikelihoodOf</p>
+<p>DeliveryMetrics.ItemLikelihood</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryContents.cs:9</p>
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryMetrics.cs:102</p>
 
 <h5>Atoms</h5>
 
@@ -508,6 +508,26 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<p>Action</p>
+
+<p>pickOwner</p>
+
+<p>ownerOfReport</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/reportOwner.ts:8</p>
+
+<p>None.</p>
+
+<p>Action</p>
+
+<p>addUpper</p>
+
+<p>PortfolioRepository.Add</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:68</p>
+
+<p>None.</p>
+
 <h5>Assumptions</h5>
 
 <pre><code>Upper units of every level share one number counter.
@@ -521,27 +541,27 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h5>Mutants</h5>
 
-<h6>N1</h6>
+<h6>N4</h6>
 
-<pre><code>Owner rows stamp level 2 on every upper unit (today&#x27;s PortfolioRepository.cs:71).
+<pre><code>rowsCarryOwnLevel_N1: owner rows stamp level 2 on every upper unit (today&#x27;s UnitId.ForPortfolio in PortfolioRepository.cs:71).
 </code></pre>
 
 <h6>Kills</h6>
 
 <p>rowsCarryOwnLevel</p>
 
-<h6>N2</h6>
+<h6>N5</h6>
 
-<pre><code>Report path built from the kind alone: every upper owner lands on level 2 (today&#x27;s ownerPathOf plus OldUnitLink).
+<pre><code>pathLeadsToOwner_N2: report path built from the kind alone, every upper owner landing on level 2 (today&#x27;s ownerPathOf plus OldUnitLink).
 </code></pre>
 
 <h6>Kills</h6>
 
 <p>pathLeadsToOwner</p>
 
-<h6>N3</h6>
+<h6>N6</h6>
 
-<pre><code>Item chance always read from its own work (today&#x27;s ItemOutlook.LikelihoodOn for every item).
+<pre><code>upperChanceFollowsBlend_N3: every item&#x27;s chance read from its own work (today&#x27;s ItemOutlook.LikelihoodOn).
 </code></pre>
 
 <h6>Kills</h6>
@@ -607,7 +627,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>DesignedNotBuilt</p>
 
-<pre><code>Quint model checked: quint run 20000 samples and quint verify depth 1 report no violation of the three invariants; each mutant violates its invariant.
+<pre><code>Quint model with a state-exploring step: quint run (3000 samples, 8 steps) and quint verify (Apalache, 4 steps) find no violation of the three fixed invariants; quint run and quint verify each report a violation of the three mutant definitions. Model evidence only; runtime is not built.
 </code></pre>
 
 <h5>Evidence</h5>
@@ -732,12 +752,115 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<p>Lighthouse.Frontend/src/pages/Common/Reports/print/ReportPrintContent.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/print/ReportPrintPage.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/print/ReportPrintBundle.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/print/printedReportsQuery.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/panels/reportWindowPresets.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/useMayEditReports.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/wizard/ReportWizard.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/wizard/reportTypes.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/OwnerKindIcon.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Reports/BulkResult.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Reports/OwnerStep.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Reports/BulkReportWizard.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitDetail.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitOnItsLevel.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/DataOverviewTable.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAtThePortTest.cs</p>
 
 <h4>Verification</h4>
 
 <pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ReportsAtThePortTest
 pnpm --dir Lighthouse.Frontend vitest run src/pages/Portfolios/Detail/PortfolioDetail.reportsTab.test.tsx src/pages/Common/Reports/reportOwner.test.ts
+pnpm --dir Lighthouse.Frontend vitest run src/pages/Common/Reports src/pages/Reports
 </code></pre>
 
 <h4>Supports</h4>
@@ -773,17 +896,17 @@ pnpm --dir Lighthouse.Frontend vitest run src/pages/Portfolios/Detail/PortfolioD
 
 <h4>Prefactoring</h4>
 
-<pre><code>L1 rename in its own refactor commit of the report-owner kind field to a level-based owner (follow-up: the level fix). Per file: Report.ts and ReportsAcrossOwners.ts hold the report schema family, sum-type, stay; reportOwner.ts, ReportService.ts and PortfolioRepository.cs hold one type each, not-applicable.
+<pre><code>L1 renames, one refactor commit before the behaviour change, follow-up: the owner carries its level. OwnerKindIcon -&gt; OwnerRoleIcon (file OwnerKindIcon.tsx -&gt; OwnerRoleIcon.tsx, prop kind -&gt; role); ownerKindWord -&gt; ownerWordOf (ReportList.tsx); REPORT_WINDOW_PRESETS keys team/portfolio -&gt; leaf/upper (reportWindowPresets.ts); IReportCreationOptions.templates[].metricKeysByOwnerKind -&gt; metricKeysByRole with keys leaf/upper, the zod transform mapping the wire&#x27;s Team/Portfolio keys (ReportsAcrossOwners.ts, reportTypes.ts:125-126); PrintRouteProps.kind and ReportPrintPage kind -&gt; role; the support PortfolioDetail.reportsTab.test.tsx -&gt; UpperUnitDetail.reportsTab.test.tsx (acceptance designer&#x27;s path). ReportOwnerKind is then deleted with the behaviour change, not renamed. Per file: OwnerKindIcon.tsx, reportWindowPresets.ts, reportOwner.ts, ReportService.ts, PortfolioRepository.cs, ForecastController.cs hold one type or one function family, not-applicable; Report.ts and ReportsAcrossOwners.ts hold the report schema family, kept together; useRbac&#x27;s isTeamAdmin/isPortfolioAdmin are not touched (only called), not renamed.
 </code></pre>
 
-<pre><code>Paths and calls for leaf and level-2 owners.
+<pre><code>Paths, calls, presets, icons and words for leaf and level-2 owners.
 </code></pre>
 
 <p>Lighthouse.Frontend/src/pages/Common/Reports/reportOwner.test.ts</p>
 
 <h5>Verification</h5>
 
-<pre><code>pnpm --dir Lighthouse.Frontend vitest run src/pages/Common/Reports/reportOwner.test.ts
+<pre><code>pnpm --dir Lighthouse.Frontend vitest run src/pages/Common/Reports src/pages/Reports
 </code></pre>
 
 <h4>Records</h4>
@@ -793,7 +916,10 @@ pnpm --dir Lighthouse.Frontend vitest run src/pages/Portfolios/Detail/PortfolioD
 <pre><code>W18 root cause: PortfolioRepository.NamesAndCutoffs (PortfolioRepository.cs:71) stamps UnitId.ForPortfolio(id), level 2, on every upper unit; ReportOwnerLookup.All rows say level 2 for a level-3 unit and ReportQueries.ListAcross (ReportQueries.cs:53-62) never matches its report, whose OwnedBy is level 3. Fix: stamp UnitId.Of(portfolio).
 </code></pre>
 
-<pre><code>W17 root cause: IReportOwner is {kind, id} (Report.ts:6); ownerPathOf builds /{kind}s/{id} (reportOwner.ts:16), which OldUnitLink (App.tsx:85) sends to level 2, so the report page loads level-2 unit 8 and shows UpperUnitUnavailable. Fix: IReportOwner becomes {level, id}; schemas in Report.ts and ReportsAcrossOwners.ts read ownerLevel; ownerPathOf uses unitAddress(level, id); reportsOf (ReportService.ts:76) picks /teams or /portfolios by the leaf or upper role of the level; query keys and owner words key on level. Sweep: ReportService.ts:159, ReportsPage.tsx:31 (sort by level, top first), printFailures.ts:9, NoPdfDialog.tsx:56, reportPrintRoutes.tsx kind prop, ReportList.tsx ownerKindWord, ReportsTestKit and BulkReportsTestKit. The chart ownerKind (WorkItemsDialogOwnerKind) is another concept and stays. Wizard reads move in S2. One level-3 report path is added to the E2E tests.
+<pre><code>W17 root cause and the owner schema S1 owns: IReportOwner is {kind, id} (Report.ts:6) and ownerPathOf builds /{kind}s/{id} (reportOwner.ts:16), which OldUnitLink sends to level 2. Fix: IReportOwner becomes {level, id}; every frontend owner schema reads ownerLevel and none reads ownerKind after S1 alone: ReportListItemSchema and ReportSchema (Report.ts), the all-reports rows, IReportCreationOwner, IReportCreationOutcome and the bulk request&#x27;s owners (ReportsAcrossOwners.ts, ReportService.ts:159 sends ownerLevel, which NewReportsForOwnersRequest already reads first). ownerOfReport reads ownerLevel; ownerPathOf, reportsPathOf and reportPathOf use unitAddress(level, id); reportsQueryKeyOf, ownerReportQueryKeysOf, reportQueryKeyOf, the print keys and the wizard&#x27;s template key carry the level. Leaf versus upper is a role of the level (level === TEAM_LEVEL), never a level-number branch: reportsOf (ReportService.ts:75) picks /teams or /portfolios by that role (K2); ownerTermKeyOf becomes the level&#x27;s singular word from useLevelWords; mayEditReportsOf picks isTeamAdmin or isPortfolioAdmin by the role (upper admin ids are upper-unit numbers on every level); reportWindowPresetsFor and the template metric keys re-key on the role (leaf, upper), the zod transform mapping the wire&#x27;s Team and Portfolio keys; ReportPrintContent reads the owner&#x27;s name by the role (getTeam or getPortfolio, which resolve any upper level by number) and keys its query by level and id; the print page takes the level from PrintRouteOfLevel&#x27;s route instead of a kind. The bulk wizard keeps its two groups in S1 (Teams, and every upper unit), now split by the role of ownerLevel with level:id keys; S2 regroups per level.
+</code></pre>
+
+<pre><code>Sweep of kind-only owner sites, each a target with an impact row: ReportList.tsx:187 owner link (unitAddress) and :311 grid id (by role); ReportPrintContent.tsx:73-81; ReportPrintPage.tsx:32 and reportPrintRoutes.tsx:31; ReportPrintBundle.tsx:36 and printedReportsQuery.ts:27 keys; reportWindowPresets.ts:12; useMayEditReports.ts:12; ReportWizard.tsx:75 key; reportTypes.ts:125-126 metric keys; BulkResult.tsx:133 icon; OwnerKindIcon by role; printFailures.ts:9; NoPdfDialog.tsx:56; ReportsPage.tsx:31 sort (top level first by level); OwnerStep.tsx:25 key and :43 settings path; BulkReportWizard.tsx:56-66 and :212; owner constructors LeafUnitDetail.tsx:552/557 (TEAM_LEVEL), UpperUnitOnItsLevel.tsx:495/500 (its unitLevel), DataOverviewTable.tsx:217 (the table&#x27;s own level: its level prop, else levelOfCollection(api), the level every row of that table sits on) and OverviewDashboard.tsx:181/435 (deleteLevel for an upper unit, TEAM_LEVEL for a Team; OwnerDeleteDialog takes the same owner). Stay, other concepts: LeafUnitDetail.tsx:98 and useFeatureList/FeatureListOwner (feature-list owner, already level-aware), the MetricsView and chart ownerKind props, usageDataFeaturesHeld OwnerKind (usage-data names). Backend note decided: ForecastController.cs:46 is reached from a level-3 unit page (UpperUnitOnItsLevel.tsx:222 refreshForecastsForPortfolio posts /forecast/update/{n}); Exists(UnitId.ForPortfolio(n)) asks level 2 and answers 404 for a level-3 unit, the W18 root cause, so S1 resolves the upper unit by number (IUnitReader.FindUpperUnit) and invalidates UnitId.Of(unit). PortfolioController.cs:53 (/portfolios/{n}/size) stays: the frontend reads a unit&#x27;s size through UnitService&#x27;s /levels/{level}/units/{n}/size, so no unit page reaches it.
 </code></pre>
 
 <h5>Constraints</h5>
@@ -919,6 +1045,168 @@ pnpm --dir Lighthouse.Frontend vitest run src/pages/Portfolios/Detail/PortfolioD
 <pre><code>Route from the level&#x27;s leaf or upper role.
 </code></pre>
 
+<p>useOwnerName</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/print/ReportPrintContent.tsx:73</p>
+
+<p>Extend</p>
+
+<pre><code>Owns this owner read; Owner name and its query key by role and level.
+</code></pre>
+
+<p>ReportPrintPage</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/print/ReportPrintPage.tsx:32</p>
+
+<p>Extend</p>
+
+<pre><code>Owns this owner read; Owner built from the route level.
+</code></pre>
+
+<p>keyOf</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/print/ReportPrintBundle.tsx:35</p>
+
+<p>Extend</p>
+
+<pre><code>Owns the bundle part key; key by level and id.
+</code></pre>
+
+<p>printedReportsOf</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/print/printedReportsQuery.ts:22</p>
+
+<p>Extend</p>
+
+<pre><code>Owns the bundle query parse; each named report carries its owner&#x27;s level and id instead of a kind, and the key does too.
+</code></pre>
+
+<p>reportWindowPresetsFor</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/panels/reportWindowPresets.ts:12</p>
+
+<p>Extend</p>
+
+<pre><code>Owns this owner read; Presets keyed by leaf or upper role.
+</code></pre>
+
+<p>mayEditReportsOf</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/useMayEditReports.ts:12</p>
+
+<p>Extend</p>
+
+<pre><code>Owns this owner read; Admin check by the level role.
+</code></pre>
+
+<p>ReportWizard</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/wizard/ReportWizard.tsx:75</p>
+
+<p>Extend</p>
+
+<pre><code>Owns this owner read; Template query key by level and id.
+</code></pre>
+
+<p>metricKeysByOwnerKind</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/wizard/reportTypes.ts:125</p>
+
+<p>Extend</p>
+
+<pre><code>Owns this owner read; Metric keys by role.
+</code></pre>
+
+<p>OwnerKindIcon</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/OwnerKindIcon.tsx:7</p>
+
+<p>Extend</p>
+
+<pre><code>Owns this owner read; Icon by role; renamed OwnerRoleIcon.
+</code></pre>
+
+<p>BulkResult</p>
+
+<p>Lighthouse.Frontend/src/pages/Reports/BulkResult.tsx:133</p>
+
+<p>Extend</p>
+
+<pre><code>Owns this owner read; Outcome owner from ownerLevel.
+</code></pre>
+
+<p>ownerKeyOf</p>
+
+<p>Lighthouse.Frontend/src/pages/Reports/OwnerStep.tsx:25</p>
+
+<p>Extend</p>
+
+<pre><code>Owns this owner read; Key level:id; settings path by level.
+</code></pre>
+
+<p>useOwnersToCreateOn</p>
+
+<p>Lighthouse.Frontend/src/pages/Reports/BulkReportWizard.tsx:56</p>
+
+<p>Extend</p>
+
+<pre><code>Owns this owner read; Split by role of ownerLevel; request sends ownerLevel.
+</code></pre>
+
+<p>LeafUnitDetail</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitDetail.tsx:552</p>
+
+<p>Extend</p>
+
+<pre><code>Owns this owner read; Owner on TEAM_LEVEL.
+</code></pre>
+
+<p>UpperUnitOnItsLevel</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitOnItsLevel.tsx:495</p>
+
+<p>Extend</p>
+
+<pre><code>Owns this owner read; Owner on its unitLevel.
+</code></pre>
+
+<p>DataOverviewTable</p>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/DataOverviewTable.tsx:217</p>
+
+<p>Extend</p>
+
+<pre><code>Owns this owner read; Owner on the table level.
+</code></pre>
+
+<p>OverviewDashboard</p>
+
+<p>Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.tsx:181</p>
+
+<p>Extend</p>
+
+<pre><code>Owns this owner read; Owner on deleteLevel or TEAM_LEVEL.
+</code></pre>
+
+<p>FindUpperUnit</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs:10</p>
+
+<p>Reuse</p>
+
+<pre><code>Resolves an upper unit by its shared number on any level.
+</code></pre>
+
+<p>UpdateForecastForProject</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs:44</p>
+
+<p>Extend</p>
+
+<pre><code>Owns the refresh-forecast check; finds the upper unit by number on any level.
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>consumer</p>
@@ -1018,6 +1306,204 @@ pnpm --dir Lighthouse.Frontend vitest run src/pages/Portfolios/Detail/PortfolioD
 <p>Changed</p>
 
 <pre><code>Sort owners top level first by level.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/print/ReportPrintContent.tsx:73</p>
+
+<p>Changed</p>
+
+<pre><code>Owner name and its query key by role and level.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/print/ReportPrintPage.tsx:32</p>
+
+<p>Changed</p>
+
+<pre><code>Owner built from the route level.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/print/ReportPrintBundle.tsx:36</p>
+
+<p>Changed</p>
+
+<pre><code>Key by level and id.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/print/printedReportsQuery.ts:27</p>
+
+<p>Changed</p>
+
+<pre><code>Key by level and id.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/panels/reportWindowPresets.ts:12</p>
+
+<p>Changed</p>
+
+<pre><code>Presets keyed by leaf or upper role.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/useMayEditReports.ts:12</p>
+
+<p>Changed</p>
+
+<pre><code>Admin check by the level role.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/wizard/ReportWizard.tsx:75</p>
+
+<p>Changed</p>
+
+<pre><code>Template query key by level and id.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/wizard/reportTypes.ts:125</p>
+
+<p>Changed</p>
+
+<pre><code>Metric keys by role.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/Reports/OwnerKindIcon.tsx:7</p>
+
+<p>Changed</p>
+
+<pre><code>Icon by role; renamed OwnerRoleIcon.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Reports/BulkResult.tsx:133</p>
+
+<p>Changed</p>
+
+<pre><code>Outcome owner from ownerLevel.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Reports/OwnerStep.tsx:25</p>
+
+<p>Changed</p>
+
+<pre><code>Key level:id; settings path by level.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Reports/BulkReportWizard.tsx:56</p>
+
+<p>Changed</p>
+
+<pre><code>Split by role of ownerLevel; request sends ownerLevel.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitDetail.tsx:552</p>
+
+<p>Changed</p>
+
+<pre><code>Owner on TEAM_LEVEL.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitOnItsLevel.tsx:495</p>
+
+<p>Changed</p>
+
+<pre><code>Owner on its unitLevel.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/DataOverviewTable.tsx:217</p>
+
+<p>Changed</p>
+
+<pre><code>Owner on the table level.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.tsx:181</p>
+
+<p>Changed</p>
+
+<pre><code>Owner on deleteLevel or TEAM_LEVEL.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs:46</p>
+
+<p>Changed</p>
+
+<pre><code>Refresh of a level-3 unit finds it and invalidates its own UnitId.
+</code></pre>
+
+<p>consumer</p>
+
+<p>Lighthouse.Frontend/src/pages/Reports/useBulkReportRemoval.ts:38</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Calls ownerOfReport; owner shape changes with it.
+</code></pre>
+
+<p>consumer</p>
+
+<p>Lighthouse.Frontend/src/pages/Reports/useReportsPdfExport.ts:41</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Calls ownerOfReport; owner shape changes with it.
+</code></pre>
+
+<p>consumer</p>
+
+<p>Lighthouse.Frontend/src/pages/Reports/useSelectionActions.tsx:34</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Calls ownerOfReport; owner shape changes with it.
+</code></pre>
+
+<p>consumer</p>
+
+<p>Lighthouse.Frontend/src/pages/Overview/OwnerDeleteDialog.tsx:33</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Takes IReportOwner unchanged in use.
+</code></pre>
+
+<p>consumer</p>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/ReportsChips.tsx:16</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Takes IReportOwner unchanged in use.
 </code></pre>
 
 <h5>Agreement</h5>
@@ -1124,18 +1610,6 @@ pnpm --dir Lighthouse.Frontend vitest run src/pages/Portfolios/Detail/PortfolioD
 
 <p>None.</p>
 
-<p>Lighthouse.Frontend/src/models/Reports/ReportsAcrossOwners.ts</p>
-
-<p>Extend</p>
-
-<p>None.</p>
-
-<p>Lighthouse.Frontend/src/services/Api/ReportService.ts</p>
-
-<p>Extend</p>
-
-<p>None.</p>
-
 <p>Lighthouse.Frontend/src/pages/Reports/OwnerStep.test.tsx</p>
 
 <h4>Verification</h4>
@@ -1153,13 +1627,13 @@ pnpm --dir Lighthouse.Frontend vitest run src/pages/Portfolios/Detail/PortfolioD
 
 <h4>Public oracle</h4>
 
-<pre><code>Render the Create reports owner step for an Admin of units on level 3, the level above the Teams and the Teams level.
+<pre><code>Render the Create reports owner step for an Admin of units on level 3, the level above the Teams and the Teams level; also with the levels read pending, and with it failed.
 </code></pre>
 
-<pre><code>Three groups top level first, each headed by its level&#x27;s plural word with its own Select all; footer and ceiling as promised; picking a level-3 unit sends ownerLevel 3.
+<pre><code>Three groups top level first, each headed by its level&#x27;s plural word with its own Select all; footer and ceiling as promised; picking a level-3 unit sends ownerLevel 3. Levels pending: the step&#x27;s spinner and no group heading. Levels failed: the step&#x27;s could-not-load with Retry and no group heading.
 </code></pre>
 
-<pre><code>Today: two groups, the level-3 unit under Portfolios.
+<pre><code>Today: two groups, the level-3 unit under Portfolios; with levels unread, headings in the default Team and Portfolio words.
 </code></pre>
 
 <h5>Promises</h5>
@@ -1176,7 +1650,7 @@ pnpm --dir Lighthouse.Frontend vitest run src/pages/Portfolios/Detail/PortfolioD
 
 <h5>Decisions</h5>
 
-<pre><code>OwnerStep takes teams and portfolios props (OwnerStep.tsx:79-81); BulkReportWizard.useOwnersToCreateOn filters by ownerKind (BulkReportWizard.tsx:54-66). Replace with one OwnerGroup per level from ownerLevel, top level first by useLevels ordinal, heading useLevelWords(level).unitPlural with its own Select all; footer &#x27;Only the units you are Admin of are listed.&#x27;; ceiling &#x27;Pick at most 50.&#x27;. Owner keys become level:id; the bulk request sends ownerLevel (already read first by NewReportsForOwnersRequest). Admin check stays per leaf or upper role.
+<pre><code>S2 is only the owner step&#x27;s grouping per level and its copy; the owner schema, level:id keys and the ownerLevel request are S1&#x27;s. OwnerStep takes the creation owners instead of teams and portfolios props (OwnerStep.tsx:79-81) and BulkReportWizard.useOwnersToCreateOn groups them by ownerLevel: one OwnerGroup per level, top level first by useLevels ordinal, heading useLevelWords(level).unitPlural with its own Select all; footer &#x27;Only the units you are Admin of are listed.&#x27;; ceiling &#x27;Pick at most 50.&#x27;. Loading and failure: while the levels list or the owners are unread, the step shows its existing spinner and no group heading; when either read fails, its existing could-not-load with Retry, which refetches both; never a heading in a Team or Portfolio word.
 </code></pre>
 
 <h5>Constraints</h5>
@@ -1203,15 +1677,6 @@ pnpm --dir Lighthouse.Frontend vitest run src/pages/Portfolios/Detail/PortfolioD
 <pre><code>Level order for top-first grouping.
 </code></pre>
 
-<p>IReportCreationOwner</p>
-
-<p>Lighthouse.Frontend/src/models/Reports/ReportsAcrossOwners.ts:27</p>
-
-<p>Extend</p>
-
-<pre><code>Creation owners and outcomes carry ownerLevel.
-</code></pre>
-
 <p>useOwnersToCreateOn</p>
 
 <p>Lighthouse.Frontend/src/pages/Reports/BulkReportWizard.tsx:54</p>
@@ -1219,15 +1684,6 @@ pnpm --dir Lighthouse.Frontend vitest run src/pages/Portfolios/Detail/PortfolioD
 <p>Extend</p>
 
 <pre><code>Groups owners by level.
-</code></pre>
-
-<p>createReportsInBulk</p>
-
-<p>Lighthouse.Frontend/src/services/Api/ReportService.ts:47</p>
-
-<p>Extend</p>
-
-<pre><code>Sends ownerLevel.
 </code></pre>
 
 <h5>Impact</h5>
@@ -1250,24 +1706,6 @@ pnpm --dir Lighthouse.Frontend vitest run src/pages/Portfolios/Detail/PortfolioD
 <pre><code>Groups by level; sends ownerLevel.
 </code></pre>
 
-<p>implementation</p>
-
-<p>Lighthouse.Frontend/src/models/Reports/ReportsAcrossOwners.ts:27</p>
-
-<p>Changed</p>
-
-<pre><code>Creation owners and outcomes carry ownerLevel.
-</code></pre>
-
-<p>implementation</p>
-
-<p>Lighthouse.Frontend/src/services/Api/ReportService.ts:47</p>
-
-<p>Changed</p>
-
-<pre><code>Sends ownerLevel.
-</code></pre>
-
 <h5>Agreement</h5>
 
 <p>bulk report owners</p>
@@ -1279,17 +1717,6 @@ pnpm --dir Lighthouse.Frontend vitest run src/pages/Portfolios/Detail/PortfolioD
 <p>UnchangedCompatible</p>
 
 <pre><code>Already reads OwnerLevel.
-</code></pre>
-
-<p>bulk report owners</p>
-
-<p>Lighthouse.Frontend/src/services/Api/ReportService.ts:159</p>
-
-<p>Producer</p>
-
-<p>Migrated</p>
-
-<pre><code>Sends ownerLevel instead of ownerKind.
 </code></pre>
 
 <h5>Not applicable</h5>
@@ -1589,12 +2016,16 @@ pnpm --dir Lighthouse.Frontend vitest run src/pages/Portfolios/Detail/PortfolioD
 <h4>Verification</h4>
 
 <pre><code>pnpm --dir Lighthouse.Frontend vitest run src/pages/Portfolios/Detail/Components/DeliveryGrid
-dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~DeliveryContents
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &#x27;FullyQualifiedName~DeliveryContentsTest|FullyQualifiedName~DeliveryWithLikelihoodDtoTest|FullyQualifiedName~DeliveryMetricsTest&#x27;
 </code></pre>
 
 <h4>Supports</h4>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryContentsTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Domain/DeliveryMetricsTest.cs</p>
 
 <p>None.</p>
 
@@ -1602,13 +2033,13 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <h4>Public oracle</h4>
 
-<pre><code>Port: a level-3 Delivery dated before the blended completion of its item above the Teams; read the Delivery and its metrics. Frontend: render DeliverySection for a level-3 Delivery with 2 level-2 items holding 6 Work Items, and for a level-2 Delivery.
+<pre><code>Port: a level-3 Delivery dated before the blended completion of its item above the Teams, read through DeliveryContents; the grid&#x27;s row built by DeliveryWithLikelihoodDto.FromDelivery over that DeliveryContents (DeliveryWithLikelihoodDtoTest) and the metrics per-item breakdown from DeliveryContents.Metrics (DeliveryMetricsTest). Frontend: render DeliverySection for a level-3 Delivery with 2 level-2 items holding 6 Work Items, for a level-2 Delivery, and for a level-3 Delivery with the levels read pending and failed.
 </code></pre>
 
-<pre><code>On the grid and in the metrics per-item breakdown the item&#x27;s chance is below 100 and equals the chance of its blended dates; grid, search, hide-completed and header use the level-3 items word, read 2 items with the level-2 items word in brackets; no Team column on either level.
+<pre><code>FromDelivery&#x27;s per-item chance and the metrics per-item chance of that item are below 100 and equal the chance of its blended dates; grid, search, hide-completed and header use the level-3 items word and read 2 items with the level-2 items word in brackets; no Team column on either level. Levels pending: grid loading overlay, no items word, no count chip. Levels failed: the could-not-load state, no Feature or Work Item word.
 </code></pre>
 
-<pre><code>Today: chance 100 on the grid and the metrics tab, &#x27;Epic Name&#x27;, &#x27;2 Epics (6 Work Items)&#x27;, a Team column.
+<pre><code>Today: chance 100 from FromDelivery (ItemOutlook.LikelihoodOn at DeliveryWithLikelihoodDto.cs:154) and on the metrics tab (DeliveryMetrics.cs:102); &#x27;Epic Name&#x27;, &#x27;2 Epics (6 Work Items)&#x27;, a Team column; Feature words while levels are unread.
 </code></pre>
 
 <h5>Promises</h5>
@@ -1649,6 +2080,9 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 </code></pre>
 
 <pre><code>Host decision: the Delivery metrics tab&#x27;s per-item chance (DeliveryMetrics.cs:102, forecast.LikelihoodOn on the item&#x27;s own FeatureWork) is the same defect and is fixed in this slice through the same owner. DeliveryMetrics already holds the forecasts and upper item outlooks DeliveryContents gives it, so it owns the per-item rule as ItemLikelihood(feature, today, blackoutPeriods); DeliveryContents.LikelihoodOf exposes it to the grid DTO, and the per-feature metric at line 102 calls it. One rule, two readers.
+</code></pre>
+
+<pre><code>Loading and failure of the level words: DeliverySection reads useLevelItemWords only once the levels read is ready. While it is pending, the grid shows its isLoadingFeatures loading overlay and the header withholds its count chip and items word; when it fails, the Delivery tab shows the unit page&#x27;s existing could-not-load state. Never the Feature or Work Item terms as current on a Delivery whose level words are unread.
 </code></pre>
 
 <h5>Constraints</h5>

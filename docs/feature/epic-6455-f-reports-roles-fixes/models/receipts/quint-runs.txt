@@ -1,0 +1,518 @@
+$ quint --version
+0.33.1
+exit=0
+$ quint typecheck report_owner_and_item_chance.qnt
+exit=0
+$ quint run report_owner_and_item_chance.qnt --invariant=rowsCarryOwnLevel --max-samples=3000 --max-steps=8 --seed=0x2a
+An example execution:
+
+[State 0]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map()
+}
+
+[State 1]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(2),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map()
+}
+
+[State 2]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(2),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map(3 -> 3)
+}
+
+[State 3]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(2, 3),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map(3 -> 3)
+}
+
+[State 4]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(2, 3),
+  ownRemaining: 0,
+  owner: { level: 4, number: 1 },
+  upperLevelOf: Map(3 -> 3)
+}
+
+[State 5]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(1, 2, 3),
+  ownRemaining: 0,
+  owner: { level: 4, number: 1 },
+  upperLevelOf: Map(3 -> 3)
+}
+
+[State 6]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(1, 2, 3),
+  ownRemaining: 0,
+  owner: { level: 4, number: 1 },
+  upperLevelOf: Map(2 -> 2, 3 -> 3)
+}
+
+[State 7]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(1, 2, 3),
+  ownRemaining: 0,
+  owner: { level: 2, number: 2 },
+  upperLevelOf: Map(2 -> 2, 3 -> 3)
+}
+
+[State 8]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 2,
+  itemIsUpper: true,
+  leafNumbers: Set(1, 2, 3),
+  ownRemaining: 0,
+  owner: { level: 2, number: 2 },
+  upperLevelOf: Map(2 -> 2, 3 -> 3)
+}
+
+[ok] No violation found (238ms at 12605 traces/second).
+Trace length statistics: max=9, min=9, average=9.00
+You may increase --max-samples and --max-steps.
+Use --verbosity to produce more (or less) output.
+Use --seed=0x2665e --backend=rust to reproduce.
+exit=0
+$ quint run report_owner_and_item_chance.qnt --invariant=pathLeadsToOwner --max-samples=3000 --max-steps=8 --seed=0x2a
+An example execution:
+
+[State 0]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map()
+}
+
+[State 1]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(2),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map()
+}
+
+[State 2]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(2),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map(3 -> 3)
+}
+
+[State 3]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(2, 3),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map(3 -> 3)
+}
+
+[State 4]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(2, 3),
+  ownRemaining: 0,
+  owner: { level: 4, number: 1 },
+  upperLevelOf: Map(3 -> 3)
+}
+
+[State 5]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(1, 2, 3),
+  ownRemaining: 0,
+  owner: { level: 4, number: 1 },
+  upperLevelOf: Map(3 -> 3)
+}
+
+[State 6]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(1, 2, 3),
+  ownRemaining: 0,
+  owner: { level: 4, number: 1 },
+  upperLevelOf: Map(2 -> 2, 3 -> 3)
+}
+
+[State 7]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(1, 2, 3),
+  ownRemaining: 0,
+  owner: { level: 2, number: 2 },
+  upperLevelOf: Map(2 -> 2, 3 -> 3)
+}
+
+[State 8]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 2,
+  itemIsUpper: true,
+  leafNumbers: Set(1, 2, 3),
+  ownRemaining: 0,
+  owner: { level: 2, number: 2 },
+  upperLevelOf: Map(2 -> 2, 3 -> 3)
+}
+
+[ok] No violation found (207ms at 14493 traces/second).
+Trace length statistics: max=9, min=9, average=9.00
+You may increase --max-samples and --max-steps.
+Use --verbosity to produce more (or less) output.
+Use --seed=0x2665e --backend=rust to reproduce.
+exit=0
+$ quint run report_owner_and_item_chance.qnt --invariant=upperChanceFollowsBlend --max-samples=3000 --max-steps=8 --seed=0x2a
+An example execution:
+
+[State 0]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map()
+}
+
+[State 1]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(2),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map()
+}
+
+[State 2]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(2),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map(3 -> 3)
+}
+
+[State 3]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(2, 3),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map(3 -> 3)
+}
+
+[State 4]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(2, 3),
+  ownRemaining: 0,
+  owner: { level: 4, number: 1 },
+  upperLevelOf: Map(3 -> 3)
+}
+
+[State 5]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(1, 2, 3),
+  ownRemaining: 0,
+  owner: { level: 4, number: 1 },
+  upperLevelOf: Map(3 -> 3)
+}
+
+[State 6]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(1, 2, 3),
+  ownRemaining: 0,
+  owner: { level: 4, number: 1 },
+  upperLevelOf: Map(2 -> 2, 3 -> 3)
+}
+
+[State 7]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(1, 2, 3),
+  ownRemaining: 0,
+  owner: { level: 2, number: 2 },
+  upperLevelOf: Map(2 -> 2, 3 -> 3)
+}
+
+[State 8]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 2,
+  itemIsUpper: true,
+  leafNumbers: Set(1, 2, 3),
+  ownRemaining: 0,
+  owner: { level: 2, number: 2 },
+  upperLevelOf: Map(2 -> 2, 3 -> 3)
+}
+
+[ok] No violation found (187ms at 16043 traces/second).
+Trace length statistics: max=9, min=9, average=9.00
+You may increase --max-samples and --max-steps.
+Use --verbosity to produce more (or less) output.
+Use --seed=0x2665e --backend=rust to reproduce.
+exit=0
+$ quint run report_owner_and_item_chance.qnt --invariant=rowsCarryOwnLevel_N1 --max-samples=3000 --max-steps=8 --seed=0x2a
+An example execution:
+
+[State 0]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map()
+}
+
+[State 1]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map(1 -> 2)
+}
+
+[State 2]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(),
+  ownRemaining: 0,
+  owner: { level: 2, number: 3 },
+  upperLevelOf: Map(1 -> 2)
+}
+
+[State 3]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(),
+  ownRemaining: 0,
+  owner: { level: 2, number: 3 },
+  upperLevelOf: Map(1 -> 2, 2 -> 4)
+}
+
+[violation] Found an issue (16ms at 63 traces/second).
+Use --verbosity=3 to show executions.
+Use --seed=0x2a --backend=rust to reproduce.
+error: Invariant violated
+exit=1
+$ quint run report_owner_and_item_chance.qnt --invariant=pathLeadsToOwner_N2 --max-samples=3000 --max-steps=8 --seed=0x2a
+An example execution:
+
+[State 0]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map()
+}
+
+[State 1]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(3),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map()
+}
+
+[State 2]
+{
+  blended: Forecast(2),
+  daysToDeliveryDate: 3,
+  itemIsUpper: false,
+  leafNumbers: Set(3),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map()
+}
+
+[State 3]
+{
+  blended: Forecast(2),
+  daysToDeliveryDate: 3,
+  itemIsUpper: false,
+  leafNumbers: Set(1, 3),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map()
+}
+
+[State 4]
+{
+  blended: Forecast(2),
+  daysToDeliveryDate: 3,
+  itemIsUpper: false,
+  leafNumbers: Set(1, 3),
+  ownRemaining: 0,
+  owner: { level: 4, number: 2 },
+  upperLevelOf: Map()
+}
+
+[State 5]
+{
+  blended: Forecast(2),
+  daysToDeliveryDate: 3,
+  itemIsUpper: false,
+  leafNumbers: Set(1, 3),
+  ownRemaining: 0,
+  owner: { level: 4, number: 2 },
+  upperLevelOf: Map(1 -> 4)
+}
+
+[State 6]
+{
+  blended: Forecast(2),
+  daysToDeliveryDate: 3,
+  itemIsUpper: false,
+  leafNumbers: Set(1, 3),
+  ownRemaining: 0,
+  owner: { level: 4, number: 1 },
+  upperLevelOf: Map(1 -> 4)
+}
+
+[violation] Found an issue (17ms at 882 traces/second).
+Use --verbosity=3 to show executions.
+Use --seed=0x320 --backend=rust to reproduce.
+error: Invariant violated
+exit=1
+$ quint run report_owner_and_item_chance.qnt --invariant=upperChanceFollowsBlend_N3 --max-samples=3000 --max-steps=8 --seed=0x2a
+An example execution:
+
+[State 0]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(),
+  ownRemaining: 0,
+  owner: { level: 1, number: 1 },
+  upperLevelOf: Map()
+}
+
+[State 1]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(),
+  ownRemaining: 0,
+  owner: { level: 3, number: 1 },
+  upperLevelOf: Map()
+}
+
+[State 2]
+{
+  blended: NothingLeft,
+  daysToDeliveryDate: 0,
+  itemIsUpper: false,
+  leafNumbers: Set(3),
+  ownRemaining: 0,
+  owner: { level: 3, number: 1 },
+  upperLevelOf: Map()
+}
+
+[State 3]
+{
+  blended: NoForecast,
+  daysToDeliveryDate: 1,
+  itemIsUpper: true,
+  leafNumbers: Set(3),
+  ownRemaining: 0,
+  owner: { level: 3, number: 1 },
+  upperLevelOf: Map()
+}
+
+[violation] Found an issue (15ms at 200 traces/second).
+Use --verbosity=3 to show executions.
+Use --seed=0x99 --backend=rust to reproduce.
+error: Invariant violated
+exit=1
