@@ -138,7 +138,7 @@ describe("DeliveriesChips", () => {
 			archived: [],
 		});
 
-		renderWithProviders(<DeliveriesChips portfolioId={100} />);
+		renderWithProviders(<DeliveriesChips portfolioId={100} level={2} />);
 
 		await waitFor(() => {
 			expect(
@@ -148,6 +148,26 @@ describe("DeliveriesChips", () => {
 
 		const chipLink = screen.getByRole("link");
 		expect(chipLink).toHaveAttribute("href", "/levels/2/units/100/deliveries");
+	});
+
+	it("takes the reader to the Deliveries of a unit on its own level, from every chip and from the more link", async () => {
+		mockDeliveryService.getByPortfolio.mockResolvedValue({
+			active: [
+				getMockDelivery({ id: 1, name: "Q1 Release", portfolioId: 300 }),
+				getMockDelivery({ id: 2, name: "Q2 Release", portfolioId: 300 }),
+				getMockDelivery({ id: 3, name: "Q3 Release", portfolioId: 300 }),
+			],
+			archived: [],
+		});
+
+		renderWithProviders(<DeliveriesChips portfolioId={300} level={3} />);
+
+		expect(await screen.findByText("+1 more")).toBeInTheDocument();
+		const links = screen.getAllByRole("link");
+		expect(links).toHaveLength(3);
+		for (const link of links) {
+			expect(link).toHaveAttribute("href", "/levels/3/units/300/deliveries");
+		}
 	});
 
 	it("colours each chip by how likely its Delivery is", async () => {

@@ -1,4 +1,5 @@
 import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import SnackbarErrorHandler from "../../../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
@@ -9,6 +10,7 @@ import {
 	createMockApiServiceContext,
 	createMockDeliveryService,
 	createMockFeatureService,
+	createMockLevelService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import UpperUnitDeliveryView from "./UpperUnitDeliveryView";
@@ -52,6 +54,31 @@ const buildDelivery = (id: number, name: string): Delivery => {
 	return delivery;
 };
 
+const aLevel = (
+	level: number,
+	ordinal: number,
+	itemSingular: string,
+	itemPlural: string,
+) => ({
+	level,
+	ordinal,
+	unitSingular: "Unit",
+	unitPlural: "Units",
+	itemSingular,
+	itemPlural,
+});
+
+const theThreeLevels = () => ({
+	...createMockLevelService(),
+	getLevels: vi
+		.fn()
+		.mockResolvedValue([
+			aLevel(1, 1, "Task", "Tasks"),
+			aLevel(2, 2, "Epic", "Epics"),
+			aLevel(3, 3, "Change", "Changes"),
+		]),
+});
+
 const renderView = (canEdit: boolean | undefined, deliveries: Delivery[]) => {
 	const deliveryService = createMockDeliveryService();
 	(
@@ -61,6 +88,7 @@ const renderView = (canEdit: boolean | undefined, deliveries: Delivery[]) => {
 	const context = createMockApiServiceContext({
 		deliveryService,
 		featureService: createMockFeatureService(),
+		levelService: theThreeLevels(),
 	});
 
 	const portfolio = buildPortfolio();
@@ -124,5 +152,28 @@ describe("UpperUnitDeliveryView - RBAC action gating", () => {
 			expect(screen.getByText("Phoenix Release")).toBeInTheDocument();
 		});
 		expect(screen.getByText("Atlas Release")).toBeInTheDocument();
+	});
+});
+
+describe("UpperUnitDeliveryView on a unit above the Epics", () => {
+	beforeEach(() => {
+		vi.clearAllMocks();
+	});
+
+	it("says a Delivery holding a Change without Epics cannot be forecast and names that reason in the level's words", async () => {
+		const delivery = buildDelivery(9, "Q4 release");
+		delivery.likelihoodPercentage = 0;
+		delivery.teamsWithoutForecast = [];
+		delivery.outlookReasons = [
+			{ kind: "ItemHasNoChildren", count: 1, names: [], level: 3 },
+		];
+		renderView(true, [delivery]);
+
+		const chip = await screen.findByText("Cannot forecast");
+		await userEvent.hover(chip);
+
+		expect(await screen.findByRole("tooltip")).toHaveTextContent(
+			"1 Change has no Epics.",
+		);
 	});
 });
