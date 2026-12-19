@@ -658,6 +658,122 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Open the Access tab of a unit two levels above the Teams while the check of access to everything is still on its way.
+</code></pre>
+
+<pre><code>A spinner with &#x27;Checking access to everything...&#x27; and nothing else.
+</code></pre>
+
+<pre><code>The user sees the unit&#x27;s access is still being checked.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Authorization/SystemWideRulesNotice.test.tsx</p>
+
+<p>says it is checking access to everything, with a spinner and nothing else, while the answer for a unit above the Teams is on its way</p>
+
+<pre><code>the copy keeps a Teams or Portfolio word after &#x27;everything&#x27; in another element
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Open the Access tab of a unit two levels above the Teams when a Viewer rule for every unit reaches it.
+</code></pre>
+
+<pre><code>&#x27;Also reachable through access to everything&#x27; with the rule &#x27;Viewer: group stream-readers&#x27;, read-only.
+</code></pre>
+
+<pre><code>The user sees who else reaches the unit through access to everything.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Authorization/SystemWideRulesNotice.test.tsx</p>
+
+<p>lists the Viewer rule that reaches a unit above the Teams under access to everything, and says removing someone below does not take it away</p>
+
+<pre><code>the rules are fetched for a unit on another level with the same number
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<p>P11</p>
+
+<pre><code>Open the Access tab of a unit two levels above the Teams, whose level word is Value Stream, when the check of access to everything fails.
+</code></pre>
+
+<pre><code>&#x27;Could not check access to everything. More people may reach this Value Stream than listed below. Reload the page to try again.&#x27;
+</code></pre>
+
+<pre><code>The user is warned in the unit&#x27;s own level word that more people may reach it.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Authorization/SystemWideRulesNotice.test.tsx</p>
+
+<p>warns in the unit&#x27;s own level word, never hides, and says to reload when the answer for a unit above the Teams could not be read</p>
+
+<pre><code>the word comes from a fixed Terminology term that happens to equal the level word
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P11</p>
+
+<pre><code>Open a Team&#x27;s Access tab, whose word is Squad, when the check of access to everything fails.
+</code></pre>
+
+<pre><code>The Team&#x27;s rules are asked for, and the warning names &#x27;this Squad&#x27;.
+</code></pre>
+
+<pre><code>A Team&#x27;s Access tab warns in the Team&#x27;s own word.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Authorization/SystemWideRulesNotice.test.tsx</p>
+
+<p>asks for a Team&#x27;s rules and warns in the Team&#x27;s own word when they could not be read</p>
+
+<pre><code>a wrong service for an equal id on another level
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

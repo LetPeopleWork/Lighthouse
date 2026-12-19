@@ -572,6 +572,138 @@ an icon is drawn inside the line's Open button
 
 
 
+### S3
+
+##### Covers
+
+P4
+
+```text
+Open the Access tab of a unit two levels above the Teams while the check of access to everything is still on its way.
+```
+
+```text
+A spinner with 'Checking access to everything...' and nothing else.
+```
+
+```text
+The user sees the unit's access is still being checked.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Authorization\/SystemWideRulesNotice\.test\.tsx
+
+says it is checking access to everything\, with a spinner and nothing else\, while the answer for a unit above the Teams is on its way
+
+```text
+the copy keeps a Teams or Portfolio word after 'everything' in another element
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+Open the Access tab of a unit two levels above the Teams when a Viewer rule for every unit reaches it.
+```
+
+```text
+'Also reachable through access to everything' with the rule 'Viewer: group stream-readers', read-only.
+```
+
+```text
+The user sees who else reaches the unit through access to everything.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Authorization\/SystemWideRulesNotice\.test\.tsx
+
+lists the Viewer rule that reaches a unit above the Teams under access to everything\, and says removing someone below does not take it away
+
+```text
+the rules are fetched for a unit on another level with the same number
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+P11
+
+```text
+Open the Access tab of a unit two levels above the Teams, whose level word is Value Stream, when the check of access to everything fails.
+```
+
+```text
+'Could not check access to everything. More people may reach this Value Stream than listed below. Reload the page to try again.'
+```
+
+```text
+The user is warned in the unit's own level word that more people may reach it.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Authorization\/SystemWideRulesNotice\.test\.tsx
+
+warns in the unit\'s own level word\, never hides\, and says to reload when the answer for a unit above the Teams could not be read
+
+```text
+the word comes from a fixed Terminology term that happens to equal the level word
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P11
+
+```text
+Open a Team's Access tab, whose word is Squad, when the check of access to everything fails.
+```
+
+```text
+The Team's rules are asked for, and the warning names 'this Squad'.
+```
+
+```text
+A Team's Access tab warns in the Team's own word.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Authorization\/SystemWideRulesNotice\.test\.tsx
+
+asks for a Team\'s rules and warns in the Team\'s own word when they could not be read
+
+```text
+a wrong service for an equal id on another level
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

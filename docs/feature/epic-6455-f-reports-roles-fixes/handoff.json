@@ -302,13 +302,72 @@
 "stimulus": "F426",
 "user_result": "F428"
 }
+],
+"S3": [
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F446",
+"test": "says it is checking access to everything, with a spinner and nothing else, while the answer for a unit above the Teams is on its way",
+"test_path": "Lighthouse.Frontend/src/components/Common/Authorization/SystemWideRulesNotice.test.tsx"
+},
+"expected": "F444",
+"stimulus": "F443",
+"user_result": "F445"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F450",
+"test": "lists the Viewer rule that reaches a unit above the Teams under access to everything, and says removing someone below does not take it away",
+"test_path": "Lighthouse.Frontend/src/components/Common/Authorization/SystemWideRulesNotice.test.tsx"
+},
+"expected": "F448",
+"stimulus": "F447",
+"user_result": "F449"
+},
+{
+"covers": [
+"P4",
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F454",
+"test": "warns in the unit's own level word, never hides, and says to reload when the answer for a unit above the Teams could not be read",
+"test_path": "Lighthouse.Frontend/src/components/Common/Authorization/SystemWideRulesNotice.test.tsx"
+},
+"expected": "F452",
+"stimulus": "F451",
+"user_result": "F453"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F458",
+"test": "asks for a Team's rules and warns in the Team's own word when they could not be read",
+"test_path": "Lighthouse.Frontend/src/components/Common/Authorization/SystemWideRulesNotice.test.tsx"
+},
+"expected": "F456",
+"stimulus": "F455",
+"user_result": "F457"
+}
 ]
 },
 "counters": {
 "B": 1,
 "D": 12,
 "E": 12,
-"F": 442,
+"F": 458,
 "K": 5,
 "L": 4,
 "N": 10,
@@ -2398,7 +2457,23 @@
 "F440": "File deleted; the two imports above were its only consumers (grep of Lighthouse.Frontend/src and Lighthouse.EndToEndTests).",
 "F441": "The icon case asserts GroupsIcon and FolderSpecialIcon on report rows; it contradicts the removal and is deleted. No other test or E2E page object looks for these icons.",
 "F442": "Per file: OwnerStep.tsx and BulkReportWizard.tsx each hold one component with private parts; nothing moves. ReportList.tsx holds one exported component, its two props interfaces and private cells; nothing moves. BulkResult.tsx holds the BulkRun sum type (pending, error, success variants stay together) and its render functions; nothing moves. OwnerRoleIcon.tsx is deleted. ReportsPage.reading.test.tsx is a test file losing one case; nothing moves.",
+"F443": "Open the Access tab of a unit two levels above the Teams while the check of access to everything is still on its way.",
+"F444": "A spinner with 'Checking access to everything...' and nothing else.",
+"F445": "The user sees the unit's access is still being checked.",
+"F446": "the copy keeps a Teams or Portfolio word after 'everything' in another element",
+"F447": "Open the Access tab of a unit two levels above the Teams when a Viewer rule for every unit reaches it.",
+"F448": "'Also reachable through access to everything' with the rule 'Viewer: group stream-readers', read-only.",
+"F449": "The user sees who else reaches the unit through access to everything.",
 "F45": "Access notice says access to everything (DL63, W20): 'Also reachable through access to everything' / 'Checking access to everything...' / 'Could not check access to everything. More people may reach this {unit} than listed below. Reload the page to try again.' where {unit} is the unit's level singular word.",
+"F450": "the rules are fetched for a unit on another level with the same number",
+"F451": "Open the Access tab of a unit two levels above the Teams, whose level word is Value Stream, when the check of access to everything fails.",
+"F452": "'Could not check access to everything. More people may reach this Value Stream than listed below. Reload the page to try again.'",
+"F453": "The user is warned in the unit's own level word that more people may reach it.",
+"F454": "the word comes from a fixed Terminology term that happens to equal the level word",
+"F455": "Open a Team's Access tab, whose word is Squad, when the check of access to everything fails.",
+"F456": "The Team's rules are asked for, and the warning names 'this Squad'.",
+"F457": "A Team's Access tab warns in the Team's own word.",
+"F458": "a wrong service for an equal id on another level",
 "F46": "Delivery grid uses level's items word (W21): a level-3 Delivery's Work Items grid and header use the level's own items word, not 'Epic Name', 'Search Epics', 'Hide Completed Epics', '2 Epics (6 Work Items)', 'All Epics by ...'; the count in brackets counts the items one level below, not Work Items.",
 "F47": "Per-item chance blended from items below (W22): the per-item chance of an item above the Teams is blended from the items below, like its dates; today it reads 100 % from the item's own empty Work Items.",
 "F48": "No Team column on any level (DL68, W23): the Team column is removed from the Delivery Work Items grid on every level, level 2 included; the Progress cell already names the units that hold the children.",
