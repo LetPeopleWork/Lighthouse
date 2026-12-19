@@ -417,7 +417,7 @@
 "C": 1,
 "D": 7,
 "E": 13,
-"F": 539,
+"F": 550,
 "K": 21,
 "L": 8,
 "N": 2,
@@ -2532,9 +2532,9 @@
 "S3": {
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/DeliveriesByHandOnAnyLevelTest.cs",
 "prefactoring": {
-"existing_oracle": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDeliveryView.test.tsx",
-"move": "F137",
-"preserved": "F138",
+"existing_oracle": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDeliveryView.test.tsx",
+"move": "F543",
+"preserved": "F544",
 "verification": [
 "pwsh Lighthouse.Backend/Test-Fast.ps1"
 ]
@@ -2548,6 +2548,9 @@
 "stimulus": "F134"
 },
 "records": {
+"decisions": [
+"F545"
+],
 "impact": [
 {
 "decision": "Changed",
@@ -2564,8 +2567,8 @@
 {
 "decision": "Changed",
 "kind": "source",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:2",
-"reason": "F105"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:7",
+"reason": "F547"
 },
 {
 "decision": "Changed",
@@ -2576,14 +2579,44 @@
 {
 "decision": "Changed",
 "kind": "source",
-"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDeliveryView.tsx:13",
-"reason": "F105"
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDeliveryView.tsx:13",
+"reason": "F547"
 },
 {
 "decision": "Changed",
 "kind": "source",
 "locator": "Lighthouse.Frontend/src/utils/forecast/cannotForecast.ts:24",
 "reason": "F105"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/services/Api/DeliveryService.ts:125",
+"reason": "F547"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/components/Common/DataOverviewTable/DeliveriesChips.tsx:28",
+"reason": "F547"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/components/Common/DataOverviewTable/DataOverviewTable.tsx:200",
+"reason": "F547"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx:494",
+"reason": "F548"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/timeline/DeliveryTimelineTab.tsx:368",
+"reason": "F548"
 }
 ],
 "laws": [
@@ -2642,20 +2675,38 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:2",
-"reason": "F101",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:7",
+"reason": "F546",
 "symbol": "Delivery"
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDeliveryView.tsx:13",
-"reason": "F101",
-"symbol": "PortfolioDeliveryView"
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDeliveryView.tsx:18",
+"reason": "F546",
+"symbol": "UpperUnitDeliveryView"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/services/Api/DeliveryService.ts:120",
+"reason": "F546",
+"symbol": "DeliveryService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/DataOverviewTable/DeliveriesChips.tsx:28",
+"reason": "F546",
+"symbol": "DeliveriesChips"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/DataOverviewTable/DataOverviewTable.tsx:200",
+"reason": "F546",
+"symbol": "DataOverviewTable"
 }
 ]
 },
 "supports": [
-"Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDeliveryView.test.tsx"
+"Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDeliveryView.test.tsx"
 ],
 "targets": [
 {
@@ -2676,16 +2727,31 @@
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDeliveryView.tsx"
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDeliveryView.tsx"
 },
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/utils/forecast/cannotForecast.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/DeliveryService.ts",
+"reason": "F540"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/DataOverviewTable/DeliveriesChips.tsx",
+"reason": "F541"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/DataOverviewTable/DataOverviewTable.tsx",
+"reason": "F542"
 }
 ],
 "verification": [
 "pwsh Lighthouse.Backend/Test-Fast.ps1",
-"pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail src/utils/forecast"
+"pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail src/utils/forecast src/components/Common/DataOverviewTable src/services/Api/DeliveryService"
 ]
 },
 "S4": {
@@ -2719,6 +2785,12 @@
 "kind": "source",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliverySourceResolver.cs:8",
 "reason": "F105"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/services/Api/DeliveryService.ts:225",
+"reason": "F550"
 }
 ],
 "laws": [
@@ -2756,6 +2828,12 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliverySourceResolver.cs:8",
 "reason": "F155",
 "symbol": "DeliverySourceResolver"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/services/Api/DeliveryService.ts:225",
+"reason": "F546",
+"symbol": "DeliveryService"
 }
 ]
 },
@@ -2767,6 +2845,11 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliverySourceResolver.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/DeliveryService.ts",
+"reason": "F549"
 }
 ],
 "verification": [
@@ -3100,8 +3183,6 @@
 "F134": "On the ServicePortHarness, a three-level organization: add a Delivery by hand of two level-3 items on a level-3 unit through the Delivery application path behind POST /deliveries/portfolio/{number}; one item has level-2 children with forecasts, one has none; raise a refresh of a level-2 unit below. Screen: the level-3 unit's Deliveries tab.",
 "F135": "The Delivery saves and reads back under the level-3 unit; with every item forecast it shows the blended date and chance; otherwise no date and the Cannot-forecast chip whose tooltip lists every reason in the organization's words; progress, burndown and burnup count the level-2 items below; one metric snapshot per Delivery and day is recorded for the level-3 unit's Deliveries when a unit below refreshes.",
 "F136": "Today the save fails with 500: DeliveryRepository writes PortfolioId only, so PortfolioLevelId defaults to 2 and the (2, number) foreign key is missing.",
-"F137": "Own refactor commit before behavior: rename Delivery.PortfolioId's accessors and DeliveryRepository.GetByPortfolioAsync/GetRecordableByPortfolio to upper-unit names (stored column and route unchanged); PortfolioDeliveryView to UpperUnitDeliveryView; per touched file: each holds one type (not-applicable for split). Follow-up made easier: the writer sets the owner's level.",
-"F138": "Existing Delivery tests stay green",
 "F139": "Blends the items' outlooks and gives the reasons for any level",
 "F14": "Per-level parent sources on the connection: Epic 6349.",
 "F140": "Today's chip and tooltip for the DL17 reasons",
@@ -3523,7 +3604,18 @@
 "F538": "Admin and Viewer look the same on every level, and an older release still reads the roles after a rollback.",
 "F539": "A reader that turns Portfolio Admin into Admin on every scope would pass the unit cases and fail the all-units case.",
 "F54": "Adapters to application services to domain; Access and Licensing decide through their ports; no controller decides a level rule",
+"F540": "List and save of a hand-made Delivery on any upper unit; renamed to upper-unit names",
+"F541": "Overview Deliveries chip links to the unit's own level, not the level right above the Teams; upper-unit query key",
+"F542": "Passes the row's level to the Deliveries chip",
+"F543": "F137",
+"F544": "F138",
+"F545": "Frontend Delivery paths that carry only a Portfolio number or kind, on the hand-made Delivery path: the list and save calls (DeliveryService.ts getByPortfolio and the create call to /deliveries/portfolio/{number}) keep the legacy route, which resolves any upper unit by its number through FindUpperUnit, and are renamed to upper-unit names; the Overview Deliveries chip (DeliveriesChips.tsx) links to the unit's own level instead of the level right above the Teams, and its query key names an upper unit, with DataOverviewTable passing the row's level; the WorkItemsDialog ownerKind=\"portfolio\" in DeliverySection.tsx and DeliveryTimelineTab.tsx is only the column-layout storage key, the same for every upper level, so it stays and links are unaffected. UpperUnitOnItsLevel.tsx's {kind:\"portfolio\"} report owner is on the report path, not the Delivery path: the report fix owns it. Rules and sources calls go to S4.",
+"F546": "F101",
+"F547": "F105",
+"F548": "ownerKind only keys the work-items dialog's saved column layout, the same for every upper level; no link or call",
+"F549": "Rules and sources calls on any upper unit: /portfolios/{number}/delivery-rules/schema and /validate, /portfolios/{number}/delivery-sources, its options and preview",
 "F55": "A stored reference to an upper unit names the level of the unit it points at",
+"F550": "Rules and sources calls at lines 225, 238, 300, 312 and 328 carry only the unit number; S4 checks they resolve a unit on any upper level",
 "F56": "A Delivery or Report of a level-3 unit fails to save (500) or attaches to a missing level-2 row",
 "F57": "UnitId of an existing upper unit",
 "F58": "POST /deliveries/portfolio/{n} and POST /portfolios/{n}/reports answer 200/201 for a level-3 unit and read back under it",

@@ -3581,7 +3581,7 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail src/p
 
 <p>None.</p>
 
-<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDeliveryView.tsx</p>
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDeliveryView.tsx</p>
 
 <p>Extend</p>
 
@@ -3593,17 +3593,38 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail src/p
 
 <p>None.</p>
 
+<p>Lighthouse.Frontend/src/services/Api/DeliveryService.ts</p>
+
+<p>Extend</p>
+
+<pre><code>List and save of a hand-made Delivery on any upper unit; renamed to upper-unit names
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/DeliveriesChips.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Overview Deliveries chip links to the unit&#x27;s own level, not the level right above the Teams; upper-unit query key
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/DataOverviewTable.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Passes the row&#x27;s level to the Deliveries chip
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/DeliveriesByHandOnAnyLevelTest.cs</p>
 
 <h4>Verification</h4>
 
 <pre><code>pwsh Lighthouse.Backend/Test-Fast.ps1
-pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail src/utils/forecast
+pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail src/utils/forecast src/components/Common/DataOverviewTable src/services/Api/DeliveryService
 </code></pre>
 
 <h4>Supports</h4>
 
-<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDeliveryView.test.tsx</p>
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDeliveryView.test.tsx</p>
 
 <p>None.</p>
 
@@ -3626,13 +3647,13 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail src/u
 
 <h4>Prefactoring</h4>
 
-<pre><code>Own refactor commit before behavior: rename Delivery.PortfolioId&#x27;s accessors and DeliveryRepository.GetByPortfolioAsync/GetRecordableByPortfolio to upper-unit names (stored column and route unchanged); PortfolioDeliveryView to UpperUnitDeliveryView; per touched file: each holds one type (not-applicable for split). Follow-up made easier: the writer sets the owner&#x27;s level.
+<pre><code>F137
 </code></pre>
 
-<pre><code>Existing Delivery tests stay green
+<pre><code>F138
 </code></pre>
 
-<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDeliveryView.test.tsx</p>
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDeliveryView.test.tsx</p>
 
 <h5>Verification</h5>
 
@@ -3643,7 +3664,8 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail src/u
 
 <h5>Decisions</h5>
 
-<p>None.</p>
+<pre><code>Frontend Delivery paths that carry only a Portfolio number or kind, on the hand-made Delivery path: the list and save calls (DeliveryService.ts getByPortfolio and the create call to /deliveries/portfolio/{number}) keep the legacy route, which resolves any upper unit by its number through FindUpperUnit, and are renamed to upper-unit names; the Overview Deliveries chip (DeliveriesChips.tsx) links to the unit&#x27;s own level instead of the level right above the Teams, and its query key names an upper unit, with DataOverviewTable passing the row&#x27;s level; the WorkItemsDialog ownerKind=&quot;portfolio&quot; in DeliverySection.tsx and DeliveryTimelineTab.tsx is only the column-layout storage key, the same for every upper level, so it stays and links are unaffected. UpperUnitOnItsLevel.tsx&#x27;s {kind:&quot;portfolio&quot;} report owner is on the report path, not the Delivery path: the report fix owns it. Rules and sources calls go to S4.
+</code></pre>
 
 <h5>Constraints</h5>
 
@@ -3698,20 +3720,47 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail src/u
 
 <p>Delivery</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:2</p>
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:7</p>
 
 <p>Extend</p>
 
-<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+<pre><code>F101
 </code></pre>
 
-<p>PortfolioDeliveryView</p>
+<p>UpperUnitDeliveryView</p>
 
-<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDeliveryView.tsx:13</p>
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDeliveryView.tsx:18</p>
 
 <p>Extend</p>
 
-<pre><code>Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+<pre><code>F101
+</code></pre>
+
+<p>DeliveryService</p>
+
+<p>Lighthouse.Frontend/src/services/Api/DeliveryService.ts:120</p>
+
+<p>Extend</p>
+
+<pre><code>F101
+</code></pre>
+
+<p>DeliveriesChips</p>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/DeliveriesChips.tsx:28</p>
+
+<p>Extend</p>
+
+<pre><code>F101
+</code></pre>
+
+<p>DataOverviewTable</p>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/DataOverviewTable.tsx:200</p>
+
+<p>Extend</p>
+
+<pre><code>F101
 </code></pre>
 
 <h5>Impact</h5>
@@ -3736,11 +3785,11 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail src/u
 
 <p>source</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:2</p>
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:7</p>
 
 <p>Changed</p>
 
-<pre><code>Changed by this slice; its existing tests move with it
+<pre><code>F105
 </code></pre>
 
 <p>source</p>
@@ -3754,11 +3803,11 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail src/u
 
 <p>source</p>
 
-<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDeliveryView.tsx:13</p>
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDeliveryView.tsx:13</p>
 
 <p>Changed</p>
 
-<pre><code>Changed by this slice; its existing tests move with it
+<pre><code>F105
 </code></pre>
 
 <p>source</p>
@@ -3768,6 +3817,51 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail src/u
 <p>Changed</p>
 
 <pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/services/Api/DeliveryService.ts:125</p>
+
+<p>Changed</p>
+
+<pre><code>F105
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/DeliveriesChips.tsx:28</p>
+
+<p>Changed</p>
+
+<pre><code>F105
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/DataOverviewTable.tsx:200</p>
+
+<p>Changed</p>
+
+<pre><code>F105
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx:494</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>ownerKind only keys the work-items dialog&#x27;s saved column layout, the same for every upper level; no link or call
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/timeline/DeliveryTimelineTab.tsx:368</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>ownerKind only keys the work-items dialog&#x27;s saved column layout, the same for every upper level; no link or call
 </code></pre>
 
 <h5>Agreement</h5>
@@ -3877,6 +3971,13 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail src/u
 
 <p>None.</p>
 
+<p>Lighthouse.Frontend/src/services/Api/DeliveryService.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Rules and sources calls on any upper unit: /portfolios/{number}/delivery-rules/schema and /validate, /portfolios/{number}/delivery-sources, its options and preview
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/DeliveriesByRuleAndSourceOnAnyLevelTest.cs</p>
 
 <h4>Verification</h4>
@@ -3952,6 +4053,15 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail src/u
 <pre><code>Narrows the Release&#x27;s members to the unit&#x27;s items
 </code></pre>
 
+<p>DeliveryService</p>
+
+<p>Lighthouse.Frontend/src/services/Api/DeliveryService.ts:225</p>
+
+<p>Extend</p>
+
+<pre><code>F101
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>application-service</p>
@@ -3970,6 +4080,15 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail src/u
 <p>Changed</p>
 
 <pre><code>Changed by this slice; its existing tests move with it
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/services/Api/DeliveryService.ts:225</p>
+
+<p>Changed</p>
+
+<pre><code>Rules and sources calls at lines 225, 238, 300, 312 and 328 carry only the unit number; S4 checks they resolve a unit on any upper level
 </code></pre>
 
 <h5>Agreement</h5>

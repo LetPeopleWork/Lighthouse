@@ -3814,7 +3814,7 @@ Extend
 
 None.
 
-Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/PortfolioDeliveryView\.tsx
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitDeliveryView\.tsx
 
 Extend
 
@@ -3826,18 +3826,42 @@ Extend
 
 None.
 
+Lighthouse\.Frontend\/src\/services\/Api\/DeliveryService\.ts
+
+Extend
+
+```text
+List and save of a hand-made Delivery on any upper unit; renamed to upper-unit names
+```
+
+Lighthouse\.Frontend\/src\/components\/Common\/DataOverviewTable\/DeliveriesChips\.tsx
+
+Extend
+
+```text
+Overview Deliveries chip links to the unit's own level, not the level right above the Teams; upper-unit query key
+```
+
+Lighthouse\.Frontend\/src\/components\/Common\/DataOverviewTable\/DataOverviewTable\.tsx
+
+Extend
+
+```text
+Passes the row's level to the Deliveries chip
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/DeliveriesByHandOnAnyLevelTest\.cs
 
 #### Verification
 
 ```text
 pwsh Lighthouse.Backend/Test-Fast.ps1
-pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail src/utils/forecast
+pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail src/utils/forecast src/components/Common/DataOverviewTable src/services/Api/DeliveryService
 ```
 
 #### Supports
 
-Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/PortfolioDeliveryView\.test\.tsx
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitDeliveryView\.test\.tsx
 
 None.
 
@@ -3864,14 +3888,14 @@ P3
 #### Prefactoring
 
 ```text
-Own refactor commit before behavior: rename Delivery.PortfolioId's accessors and DeliveryRepository.GetByPortfolioAsync/GetRecordableByPortfolio to upper-unit names (stored column and route unchanged); PortfolioDeliveryView to UpperUnitDeliveryView; per touched file: each holds one type (not-applicable for split). Follow-up made easier: the writer sets the owner's level.
+F137
 ```
 
 ```text
-Existing Delivery tests stay green
+F138
 ```
 
-Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/PortfolioDeliveryView\.test\.tsx
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitDeliveryView\.test\.tsx
 
 ##### Verification
 
@@ -3883,7 +3907,9 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 
 ##### Decisions
 
-None.
+```text
+Frontend Delivery paths that carry only a Portfolio number or kind, on the hand-made Delivery path: the list and save calls (DeliveryService.ts getByPortfolio and the create call to /deliveries/portfolio/{number}) keep the legacy route, which resolves any upper unit by its number through FindUpperUnit, and are renamed to upper-unit names; the Overview Deliveries chip (DeliveriesChips.tsx) links to the unit's own level instead of the level right above the Teams, and its query key names an upper unit, with DataOverviewTable passing the row's level; the WorkItemsDialog ownerKind="portfolio" in DeliverySection.tsx and DeliveryTimelineTab.tsx is only the column-layout storage key, the same for every upper level, so it stays and links are unaffected. UpperUnitOnItsLevel.tsx's {kind:"portfolio"} report owner is on the report path, not the Delivery path: the report fix owns it. Rules and sources calls go to S4.
+```
 
 ##### Constraints
 
@@ -3943,22 +3969,52 @@ Existing owner of this responsibility; extended in place for any upper level (re
 
 Delivery
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Delivery\.cs\:2
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Delivery\.cs\:7
 
 Extend
 
 ```text
-Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+F101
 ```
 
-PortfolioDeliveryView
+UpperUnitDeliveryView
 
-Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/PortfolioDeliveryView\.tsx\:13
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitDeliveryView\.tsx\:18
 
 Extend
 
 ```text
-Existing owner of this responsibility; extended in place for any upper level (renamed under DL14 where Portfolio- or Team-named)
+F101
+```
+
+DeliveryService
+
+Lighthouse\.Frontend\/src\/services\/Api\/DeliveryService\.ts\:120
+
+Extend
+
+```text
+F101
+```
+
+DeliveriesChips
+
+Lighthouse\.Frontend\/src\/components\/Common\/DataOverviewTable\/DeliveriesChips\.tsx\:28
+
+Extend
+
+```text
+F101
+```
+
+DataOverviewTable
+
+Lighthouse\.Frontend\/src\/components\/Common\/DataOverviewTable\/DataOverviewTable\.tsx\:200
+
+Extend
+
+```text
+F101
 ```
 
 ##### Impact
@@ -3985,12 +4041,12 @@ Route and payload unchanged; succeeds for level 3
 
 source
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Delivery\.cs\:2
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Delivery\.cs\:7
 
 Changed
 
 ```text
-Changed by this slice; its existing tests move with it
+F105
 ```
 
 source
@@ -4005,12 +4061,12 @@ Changed by this slice; its existing tests move with it
 
 source
 
-Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/PortfolioDeliveryView\.tsx\:13
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitDeliveryView\.tsx\:13
 
 Changed
 
 ```text
-Changed by this slice; its existing tests move with it
+F105
 ```
 
 source
@@ -4021,6 +4077,56 @@ Changed
 
 ```text
 Changed by this slice; its existing tests move with it
+```
+
+source
+
+Lighthouse\.Frontend\/src\/services\/Api\/DeliveryService\.ts\:125
+
+Changed
+
+```text
+F105
+```
+
+source
+
+Lighthouse\.Frontend\/src\/components\/Common\/DataOverviewTable\/DeliveriesChips\.tsx\:28
+
+Changed
+
+```text
+F105
+```
+
+source
+
+Lighthouse\.Frontend\/src\/components\/Common\/DataOverviewTable\/DataOverviewTable\.tsx\:200
+
+Changed
+
+```text
+F105
+```
+
+source
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliverySection\.tsx\:494
+
+UnchangedCompatible
+
+```text
+ownerKind only keys the work-items dialog's saved column layout, the same for every upper level; no link or call
+```
+
+source
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/timeline\/DeliveryTimelineTab\.tsx\:368
+
+UnchangedCompatible
+
+```text
+ownerKind only keys the work-items dialog's saved column layout, the same for every upper level; no link or call
 ```
 
 ##### Agreement
@@ -4135,6 +4241,14 @@ Extend
 
 None.
 
+Lighthouse\.Frontend\/src\/services\/Api\/DeliveryService\.ts
+
+Extend
+
+```text
+Rules and sources calls on any upper unit: /portfolios/{number}/delivery-rules/schema and /validate, /portfolios/{number}/delivery-sources, its options and preview
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/DeliveriesByRuleAndSourceOnAnyLevelTest\.cs
 
 #### Verification
@@ -4219,6 +4333,16 @@ Reuse
 Narrows the Release's members to the unit's items
 ```
 
+DeliveryService
+
+Lighthouse\.Frontend\/src\/services\/Api\/DeliveryService\.ts\:225
+
+Extend
+
+```text
+F101
+```
+
 ##### Impact
 
 application\-service
@@ -4239,6 +4363,16 @@ Changed
 
 ```text
 Changed by this slice; its existing tests move with it
+```
+
+source
+
+Lighthouse\.Frontend\/src\/services\/Api\/DeliveryService\.ts\:225
+
+Changed
+
+```text
+Rules and sources calls at lines 225, 238, 300, 312 and 328 carry only the unit number; S4 checks they resolve a unit on any upper level
 ```
 
 ##### Agreement
