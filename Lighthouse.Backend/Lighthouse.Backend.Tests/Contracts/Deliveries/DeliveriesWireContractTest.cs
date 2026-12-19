@@ -3,7 +3,10 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.DeliverySources;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
+using Lighthouse.Backend.Modules.TrackerIntegration.Application;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Platform.Seeding;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -21,18 +24,48 @@ namespace Lighthouse.Backend.Tests.Contracts.Deliveries
     {
         private static readonly int[] NoFeatures = [];
 
+        private static readonly string[] OnlyTheJiraRelease = ["jira-release"];
+
         private static readonly string[] OnlyLaunch = ["Launch"];
 
         private static readonly DateTime ADateSomebodyPicked = new(2099, 9, 30, 0, 0, 0, DateTimeKind.Utc);
+
+        private static readonly WorkTrackingSystems[] SystemsThatOfferNoDeliverySources =
+        [
+            WorkTrackingSystems.AzureDevOps,
+            WorkTrackingSystems.Linear,
+            WorkTrackingSystems.ServiceNow,
+            WorkTrackingSystems.Csv,
+        ];
+
+        private bool premium = true;
+
+        [SetUp]
+        public void StartWithAPremiumLicence() => premium = true;
 
         protected override WebApplicationFactory<Program> AdjustTheHost(TestWebApplicationFactory<Program> unchanged)
             => TestWebApplicationFactory<Program>.WithTestAuthentication(unchanged)
             .WithWebHostBuilder(builder => builder.ConfigureServices(services =>
             {
                 var licence = new Mock<ILicenseService>();
-                licence.Setup(service => service.CanUsePremiumFeatures()).Returns(true);
+                licence.Setup(service => service.CanUsePremiumFeatures()).Returns(() => premium);
                 services.RemoveAll<ILicenseService>();
                 services.AddScoped(_ => licence.Object);
+
+                // Only Jira is swapped, so the other trackers answer with their production connectors.
+                var jira = new Mock<IJiraWorkTrackingConnector>();
+                var releases = jira.As<IDeliverySourceProvider>();
+                releases.Setup(provider => provider.AvailableSources(It.IsAny<WorkTrackingSystemConnection>()))
+                    .Returns([new DeliverySourceDescriptor("jira-release", "Jira Release")]);
+                releases.Setup(provider => provider.GetOptions(It.IsAny<WorkTrackingSystemConnection>(), "jira-release"))
+                    .ReturnsAsync([]);
+                releases.Setup(provider => provider.ResolveMany(It.IsAny<WorkTrackingSystemConnection>(), "jira-release", It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()))
+                    .ReturnsAsync((WorkTrackingSystemConnection _, string _, IReadOnlyList<string> references, DeliverySourceSweepPurpose _) =>
+                        (IReadOnlyDictionary<string, DeliverySourceResolution>)references.ToDictionary(
+                            reference => reference,
+                            reference => (DeliverySourceResolution)new DeliverySourceResolution.Resolved(new DeliverySourceSnapshot("Release 3.0", ADateSomebodyPicked, []))));
+                services.RemoveAll<IJiraWorkTrackingConnector>();
+                services.AddScoped(_ => jira.Object);
             }));
 
         [TestCase("api/v1")]
@@ -57,7 +90,75 @@ namespace Lighthouse.Backend.Tests.Contracts.Deliveries
             }
         }
 
-        private async Task<int> AUnit()
+        [TestCase("api/v1")]
+        [TestCase("api/latest")]
+        public async Task A_writer_of_the_unit_reads_its_delivery_sources_picker_and_preview_under_both_prefixes(string prefix)
+        {
+            var unit = await AUnit();
+
+            using var sources = await Client.AsPortfolioAdmin(unit).GetAsync($"/{prefix}/portfolios/{unit}/delivery-sources");
+            using var options = await Client.AsPortfolioAdmin(unit).GetAsync($"/{prefix}/portfolios/{unit}/delivery-sources/jira-release/options");
+            using var preview = await Client.AsPortfolioAdmin(unit).PostAsJsonAsync($"/{prefix}/portfolios/{unit}/delivery-sources/jira-release/preview", new { sourceReference = "10007" });
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(sources.StatusCode, Is.EqualTo(HttpStatusCode.OK), $"WHAT: the sources were answered {(int)sources.StatusCode} under {prefix}. WHY: a writer lists the sources of the unit's connection. HOW: serve the route under both prefixes.");
+                Assert.That(JsonElement.Parse(await sources.Content.ReadAsStringAsync()).EnumerateArray().Select(source => source.GetProperty("key").GetString()), Is.EqualTo(OnlyTheJiraRelease));
+                Assert.That(options.StatusCode, Is.EqualTo(HttpStatusCode.OK), $"WHAT: the picker was answered {(int)options.StatusCode} under {prefix}. WHY: a Premium writer opens the picker. HOW: serve the route under both prefixes.");
+                Assert.That(preview.StatusCode, Is.EqualTo(HttpStatusCode.OK), $"WHAT: the preview was answered {(int)preview.StatusCode} under {prefix}. WHY: a Premium writer previews a Release. HOW: serve the route under both prefixes.");
+            }
+        }
+
+        [TestCaseSource(nameof(SystemsThatOfferNoDeliverySources))]
+        public async Task A_unit_on_a_tracker_that_cannot_read_delivery_objects_is_offered_an_empty_list(WorkTrackingSystems system)
+        {
+            var unit = await AUnit(system);
+
+            using var sources = await Client.AsPortfolioAdmin(unit).GetAsync($"/api/latest/portfolios/{unit}/delivery-sources");
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(sources.StatusCode, Is.EqualTo(HttpStatusCode.OK), $"WHAT: the sources of a {system} unit were answered {(int)sources.StatusCode}. WHY: no production connector but Jira reads delivery objects, and its absence is answered with an empty list. HOW: answer an empty list when the connector offers no source port.");
+                Assert.That(JsonElement.Parse(await sources.Content.ReadAsStringAsync()).GetArrayLength(), Is.Zero);
+            }
+        }
+
+        [Test]
+        public async Task A_reader_may_see_which_sources_exist_but_not_what_binding_one_would_mean()
+        {
+            var unit = await AUnit();
+
+            using var sources = await Client.AsPortfolioViewer(unit).GetAsync($"/api/latest/portfolios/{unit}/delivery-sources");
+            using var options = await Client.AsPortfolioViewer(unit).GetAsync($"/api/latest/portfolios/{unit}/delivery-sources/jira-release/options");
+            using var preview = await Client.AsPortfolioViewer(unit).PostAsJsonAsync($"/api/latest/portfolios/{unit}/delivery-sources/jira-release/preview", new { sourceReference = "10007" });
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(sources.StatusCode, Is.EqualTo(HttpStatusCode.OK), $"WHAT: a reader's source list was answered {(int)sources.StatusCode}. WHY: listing needs read access only. HOW: guard the list with read access.");
+                Assert.That(options.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden), $"WHAT: a reader's picker was answered {(int)options.StatusCode}. WHY: the picker sweeps the connection and needs write access. HOW: guard it with write access on the unit.");
+                Assert.That(preview.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden), $"WHAT: a reader's preview was answered {(int)preview.StatusCode}. WHY: previewing a binding needs write access. HOW: guard it with write access on the unit.");
+            }
+        }
+
+        [Test]
+        public async Task An_instance_without_premium_still_lists_the_sources_and_is_refused_the_picker_and_the_preview()
+        {
+            var unit = await AUnit();
+            premium = false;
+
+            using var sources = await Client.AsPortfolioAdmin(unit).GetAsync($"/api/latest/portfolios/{unit}/delivery-sources");
+            using var options = await Client.AsPortfolioAdmin(unit).GetAsync($"/api/latest/portfolios/{unit}/delivery-sources/jira-release/options");
+            using var preview = await Client.AsPortfolioAdmin(unit).PostAsJsonAsync($"/api/latest/portfolios/{unit}/delivery-sources/jira-release/preview", new { sourceReference = "10007" });
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(sources.StatusCode, Is.EqualTo(HttpStatusCode.OK), $"WHAT: the source list without Premium was answered {(int)sources.StatusCode}. WHY: the tab renders its own locked state, so listing is not gated. HOW: leave the list without the licence guard.");
+                Assert.That(options.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden), $"WHAT: the picker without Premium was answered {(int)options.StatusCode}. WHY: following a Release is Premium. HOW: guard it with the Premium licence.");
+                Assert.That(preview.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden), $"WHAT: the preview without Premium was answered {(int)preview.StatusCode}. WHY: following a Release is Premium. HOW: guard it with the Premium licence.");
+            }
+        }
+
+        private async Task<int> AUnit(WorkTrackingSystems system = WorkTrackingSystems.Jira)
         {
             using var scope = NewScope();
             foreach (var seeder in scope.ServiceProvider.GetServices<ISeeder>())
@@ -69,7 +170,7 @@ namespace Lighthouse.Backend.Tests.Contracts.Deliveries
             var unit = new Portfolio
             {
                 Name = "Apollo",
-                StoredOn = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira },
+                StoredOn = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = system },
                 DataRetrievalValue = "project = APOLLO",
             };
             context.Portfolios.Add(unit);

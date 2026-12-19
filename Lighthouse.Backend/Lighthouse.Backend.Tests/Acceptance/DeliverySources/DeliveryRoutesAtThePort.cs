@@ -51,7 +51,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DeliverySources
         }
 
         /// <summary>A tracker that offers the one Release source and answers a Release reference with what <paramref name="releaseFor"/> says it holds now.</summary>
-        public static IWorkTrackingConnectorFactory ConnectorsOffering(string sourceKey, string displayName, Func<string, DeliverySourceSnapshot> releaseFor)
+        public static IWorkTrackingConnectorFactory ConnectorsOffering(string sourceKey, string displayName, Func<string, DeliverySourceSnapshot> releaseFor, Action<Mock<IDeliverySourceProvider>>? alsoSetUp = null)
         {
             var connector = new Mock<IWorkTrackingConnector>();
             var releases = connector.As<IDeliverySourceProvider>();
@@ -62,6 +62,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.DeliverySources
                     (IReadOnlyDictionary<string, DeliverySourceResolution>)references.ToDictionary(
                         reference => reference,
                         reference => (DeliverySourceResolution)new DeliverySourceResolution.Resolved(releaseFor(reference))));
+
+            alsoSetUp?.Invoke(releases);
 
             var factory = new Mock<IWorkTrackingConnectorFactory>();
             factory.Setup(factoryOfConnectors => factoryOfConnectors.GetWorkTrackingConnector(It.IsAny<WorkTrackingSystems>())).Returns(connector.Object);
