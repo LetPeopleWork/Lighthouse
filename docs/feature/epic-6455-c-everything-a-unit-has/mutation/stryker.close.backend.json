@@ -1,0 +1,32 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/ForecastController.cs",
+      "**/Modules/Licensing/Adapters/Http/LicenseGuardAttribute.cs",
+      "**/Modules/OrganisationSetup/Contracts/StructureRead.cs",
+      "**/Modules/OrganisationSetup/Application/Structure/OrganisationStructureQuery.cs",
+      "**/Modules/OrganisationSetup/Contracts/UnitsHeldOn.cs",
+      "**/Services/Implementation/BackgroundServices/Update/UpperUnitUpdater.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.ForecastControllerTest|FullyQualifiedName~.LicenseGuardAttributeTest|FullyQualifiedName~.LicenseGuardAttributeRefusalTest|FullyQualifiedName~.StructureReadTest|FullyQualifiedName~.OrganisationStructureQueryTest|FullyQualifiedName~.UpperUnitUpdaterTest|FullyQualifiedName~.FreeTierByPositionTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 3,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

@@ -180,5 +180,42 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
                 new TypeOnBothLevelsNote(4, "Jira", "Story"),
             }));
         }
+
+        [Test]
+        public async Task A_built_structure_reads_the_unit_count_of_each_of_its_levels()
+        {
+            GivenTheLevelsAreBuilt();
+            var counts = new Mock<ILevelUnitCount>();
+            counts.Setup(count => count.UnitsOn(LevelId.Team, It.IsAny<CancellationToken>())).ReturnsAsync(3);
+            counts.Setup(count => count.UnitsOn(LevelId.Portfolio, It.IsAny<CancellationToken>())).ReturnsAsync(5);
+
+            var read = await new OrganisationStructureQuery(structureStore.Object, mappingStore.Object, noteSources.Object, dismissalStore.Object, counts.Object).Structure(CancellationToken.None);
+
+            Assert.That((read as StructureRead.Migrated)?.Structure.Levels.Select(level => level.UnitCount), Is.EqualTo(Values(3, 5)));
+        }
+
+        [Test]
+        public async Task The_notes_read_by_connection_name_then_unit_name_and_a_dismissed_type_hides_only_its_own_connection()
+        {
+            GivenTheLevelsAreBuilt();
+            GivenTheConnections(
+                new Dictionary<int, string> { [1] = "Alpha", [2] = "Beta" },
+                [new UnitReadingNoTypes(LevelId.Team, 10, "Zed", 2), new UnitReadingNoTypes(LevelId.Team, 11, "Ann", 2), new UnitReadingNoTypes(LevelId.Team, 12, "Mid", 1)],
+                ConnectionMapping.From(2, new Dictionary<LevelId, IReadOnlyList<string>> { [LevelId.Team] = ["Epic"], [LevelId.Portfolio] = ["Epic"] }),
+                ConnectionMapping.From(1, new Dictionary<LevelId, IReadOnlyList<string>> { [LevelId.Team] = ["Epic", "Story"], [LevelId.Portfolio] = ["Epic", "Story"] }));
+            dismissalStore.Setup(store => store.All(It.IsAny<CancellationToken>())).ReturnsAsync(new[] { (1, "Epic") });
+
+            var notes = await Subject().UpgradeNotes(CancellationToken.None);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(notes.NeedsItemTypes.Select(note => note.UnitName), Is.EqualTo(Values("Mid", "Ann", "Zed")));
+                Assert.That(notes.TypesOnBothLevels, Is.EqualTo(new[]
+                {
+                    new TypeOnBothLevelsNote(1, "Alpha", "Story"),
+                    new TypeOnBothLevelsNote(2, "Beta", "Epic"),
+                }));
+            }
+        }
     }
 }

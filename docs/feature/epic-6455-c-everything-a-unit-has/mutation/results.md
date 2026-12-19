@@ -527,3 +527,32 @@ and) and the exact two-level sentence.
 - Lines 65 (3 mutants): `holds.length <= 2` boundary and its separator for exactly one level: the one-level sentence has no second part, the join of a single item is the same for either branch.
 - Lines 285 (2 mutants), 286: the frozen-notice guard when no level is frozen is hidden by the license answer arriving after the sentence; style-only `sx` object on 286.
 - Line 259: the `?? []` fallback while the levels load is only reached before the first answer, when nothing is shown.
+
+## Close-out — feature C and the fix feature (backend only)
+
+Run 2026-12-19 against `a47a2d43f`. Config: `stryker.close.backend.json` (copied from `stryker.S5.backend.json`, config check OK), `perTest`, concurrency 3,
+213 mutants tested, 5 m 18 s. Whole files mutated: `ForecastController.cs`, `LicenseGuardAttribute.cs`, `StructureRead.cs`, `OrganisationStructureQuery.cs`,
+`UnitsHeldOn.cs`, `UpperUnitUpdater.cs`. Filter: `ForecastControllerTest`, `LicenseGuardAttributeTest`, `LicenseGuardAttributeRefusalTest`, `StructureReadTest`,
+`OrganisationStructureQueryTest`, `UpperUnitUpdaterTest`, `FreeTierByPositionTest`; no host class. Changed lines are those of `git diff 538ec01be..HEAD`
+(S5 files) and `git diff 601e9a188..HEAD` (`ForecastController.cs`).
+
+| run | score | note |
+| --- | --- | --- |
+| First run | **84.47 %** | gate met |
+| Kill round, `OrganisationStructureQuery` only (`stryker.close.kill.backend.json`, 14 tested) | 100 % | file went from 8 killed / 6 open to 14 / 0 |
+
+First run per file (killed / killed + survived + no coverage; changed lines in brackets): `ForecastController` 39/51 = 76.5 % (changed lines 2/2),
+`LicenseGuardAttribute` 47/54 = 87.0 % (changed lines 3/3 mutable), `StructureRead` 49/50 = 98.0 % (changed 10/10), `OrganisationStructureQuery` 8/14 = 57.1 % (no
+mutable changed line), `UnitsHeldOn` no mutants, `UpperUnitUpdater` 42/50 = 84.0 % (changed lines: only compile-error mutants).
+Every mutant on a changed line was killed or not mutable.
+
+### Closed by this pass
+- `OrganisationStructureQueryTest`: a built structure reads each level's unit count; upgrade notes read by connection name then unit name, and a dismissed type
+  hides only the line of its own connection (killed the ordering, dismissal and unit-count survivors, 6 mutants).
+
+### Accepted survivors
+- `ForecastController` lines 109, 119, 132, 133, 157-175: forecast input validation and its message texts, untouched by this fix and pinned by host tests this run leaves out.
+- `LicenseGuardAttribute` lines 82, 86, 107, 147, 148: the missing-service 500, the start value and `position is not null` for a route key naming a level the structure does not hold
+  (the guard leaves it to the controller, 404), and log wording; same reasons as the S5 run.
+- `StructureRead` line 94: `FirstOrDefault` to `First` on a level already found by `Held`, equivalent.
+- `UpperUnitUpdater` lines 62-65, 87, 107, 200, 262: log calls and wording and the un-negated save result that only picks the log line; same as the S5 run.
