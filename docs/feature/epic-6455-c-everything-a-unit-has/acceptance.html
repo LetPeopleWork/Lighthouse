@@ -899,6 +899,202 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A person adds a Delivery by hand of two Changes on a unit one level above the Epics
+</code></pre>
+
+<pre><code>The save succeeds; the Delivery is listed under that unit with its two Changes, and not under the unit below
+</code></pre>
+
+<pre><code>The person sees the new Delivery on the unit they added it to
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/DeliveriesByHandOnAnyLevelTest.cs</p>
+
+<p>A_Delivery_of_Changes_added_by_hand_on_the_Program_is_saved_and_listed_under_the_Program_only</p>
+
+<pre><code>The Delivery is stored with the right level but lists under both levels when unit numbers collide
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A Delivery of two Changes whose Epics are all forecast
+</code></pre>
+
+<pre><code>Its dates at 70, 85 and 95 percent and its chance equal those of a Delivery of the Epics beneath them; no reasons
+</code></pre>
+
+<pre><code>The person sees a date and a chance for the Delivery
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/DeliveriesByHandOnAnyLevelTest.cs</p>
+
+<p>A_Delivery_of_two_Changes_whose_Epics_are_forecast_is_dated_as_a_Delivery_of_those_Epics</p>
+
+<pre><code>The blend is right but the Teams named on the date differ
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A Delivery holding one Change with forecast Epics and one Change without Epics
+</code></pre>
+
+<pre><code>No date; the only reason is that one item has no children
+</code></pre>
+
+<pre><code>The person sees no date and learns why
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/DeliveriesByHandOnAnyLevelTest.cs</p>
+
+<p>A_Delivery_holding_a_Change_without_Epics_shows_no_date_and_says_that_Change_has_no_Epics</p>
+
+<pre><code>The reason is right but a stale chance is still shown
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A Delivery of three Changes with three Epics beneath them, one Done
+</code></pre>
+
+<pre><code>Progress counts 3 in total with 2 left
+</code></pre>
+
+<pre><code>The person sees progress over the items one level below
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/DeliveriesByHandOnAnyLevelTest.cs</p>
+
+<p>A_Delivery_of_Changes_counts_its_progress_on_the_Epics_beneath_them</p>
+
+<pre><code>Totals count Epics but the percentage is computed from Work Items
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The Epics unit below refreshes twice today, holding Deliveries on both levels
+</code></pre>
+
+<pre><code>The upper Delivery has exactly one day of history with 3 total, 2 left and 1 done; the Epics unit Delivery still has its one day
+</code></pre>
+
+<pre><code>The person sees a daily burndown and burnup for the Delivery
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/DeliveriesByHandOnAnyLevelTest.cs</p>
+
+<p>A_refresh_of_the_Initiative_records_one_day_of_history_for_the_Delivery_on_the_Program_above</p>
+
+<pre><code>History is recorded only when the upper unit itself refreshes on another day
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>On the Deliveries tab of a unit above the Epics, a Delivery holds a Change without Epics
+</code></pre>
+
+<pre><code>The chip says Cannot forecast and its tooltip reads 1 Change has no Epics.
+</code></pre>
+
+<pre><code>The person sees why there is no date, in their own words
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDeliveryView.test.tsx</p>
+
+<p>says a Delivery holding a Change without Epics cannot be forecast and names that reason in the level&#x27;s words</p>
+
+<pre><code>The chip and tooltip are right but the level words come from the level right above the Teams
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The Overview shows three Deliveries of a unit on level 3
+</code></pre>
+
+<pre><code>Both chips and the more link lead to that unit&#x27;s Deliveries on level 3, never level 2
+</code></pre>
+
+<pre><code>The person lands on the right unit&#x27;s Deliveries
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/DeliveriesChips.test.tsx</p>
+
+<p>takes the reader to the Deliveries of a unit on its own level, from every chip and from the more link</p>
+
+<pre><code>The links are right but the cache answers a unit from a previous unit&#x27;s entry
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

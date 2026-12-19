@@ -849,6 +849,230 @@ A reader that turns Portfolio Admin into Admin on every scope would pass the uni
 
 
 
+### S3
+
+##### Covers
+
+P3
+
+```text
+A person adds a Delivery by hand of two Changes on a unit one level above the Epics
+```
+
+```text
+The save succeeds; the Delivery is listed under that unit with its two Changes, and not under the unit below
+```
+
+```text
+The person sees the new Delivery on the unit they added it to
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/DeliveriesByHandOnAnyLevelTest\.cs
+
+A\_Delivery\_of\_Changes\_added\_by\_hand\_on\_the\_Program\_is\_saved\_and\_listed\_under\_the\_Program\_only
+
+```text
+The Delivery is stored with the right level but lists under both levels when unit numbers collide
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+A Delivery of two Changes whose Epics are all forecast
+```
+
+```text
+Its dates at 70, 85 and 95 percent and its chance equal those of a Delivery of the Epics beneath them; no reasons
+```
+
+```text
+The person sees a date and a chance for the Delivery
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/DeliveriesByHandOnAnyLevelTest\.cs
+
+A\_Delivery\_of\_two\_Changes\_whose\_Epics\_are\_forecast\_is\_dated\_as\_a\_Delivery\_of\_those\_Epics
+
+```text
+The blend is right but the Teams named on the date differ
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A Delivery holding one Change with forecast Epics and one Change without Epics
+```
+
+```text
+No date; the only reason is that one item has no children
+```
+
+```text
+The person sees no date and learns why
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/DeliveriesByHandOnAnyLevelTest\.cs
+
+A\_Delivery\_holding\_a\_Change\_without\_Epics\_shows\_no\_date\_and\_says\_that\_Change\_has\_no\_Epics
+
+```text
+The reason is right but a stale chance is still shown
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A Delivery of three Changes with three Epics beneath them, one Done
+```
+
+```text
+Progress counts 3 in total with 2 left
+```
+
+```text
+The person sees progress over the items one level below
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/DeliveriesByHandOnAnyLevelTest\.cs
+
+A\_Delivery\_of\_Changes\_counts\_its\_progress\_on\_the\_Epics\_beneath\_them
+
+```text
+Totals count Epics but the percentage is computed from Work Items
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+The Epics unit below refreshes twice today, holding Deliveries on both levels
+```
+
+```text
+The upper Delivery has exactly one day of history with 3 total, 2 left and 1 done; the Epics unit Delivery still has its one day
+```
+
+```text
+The person sees a daily burndown and burnup for the Delivery
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/DeliveriesByHandOnAnyLevelTest\.cs
+
+A\_refresh\_of\_the\_Initiative\_records\_one\_day\_of\_history\_for\_the\_Delivery\_on\_the\_Program\_above
+
+```text
+History is recorded only when the upper unit itself refreshes on another day
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+On the Deliveries tab of a unit above the Epics, a Delivery holds a Change without Epics
+```
+
+```text
+The chip says Cannot forecast and its tooltip reads 1 Change has no Epics.
+```
+
+```text
+The person sees why there is no date, in their own words
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitDeliveryView\.test\.tsx
+
+says a Delivery holding a Change without Epics cannot be forecast and names that reason in the level\'s words
+
+```text
+The chip and tooltip are right but the level words come from the level right above the Teams
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+The Overview shows three Deliveries of a unit on level 3
+```
+
+```text
+Both chips and the more link lead to that unit's Deliveries on level 3, never level 2
+```
+
+```text
+The person lands on the right unit's Deliveries
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/DataOverviewTable\/DeliveriesChips\.test\.tsx
+
+takes the reader to the Deliveries of a unit on its own level\, from every chip and from the more link
+
+```text
+The links are right but the cache answers a unit from a previous unit's entry
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

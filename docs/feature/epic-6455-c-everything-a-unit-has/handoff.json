@@ -398,6 +398,112 @@
 "stimulus": "F536",
 "user_result": "F538"
 }
+],
+"S3": [
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F558",
+"test": "A_Delivery_of_Changes_added_by_hand_on_the_Program_is_saved_and_listed_under_the_Program_only",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/DeliveriesByHandOnAnyLevelTest.cs"
+},
+"expected": "F556",
+"stimulus": "F555",
+"user_result": "F557"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F146"
+],
+"still_passes_if": "F562",
+"test": "A_Delivery_of_two_Changes_whose_Epics_are_forecast_is_dated_as_a_Delivery_of_those_Epics",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/DeliveriesByHandOnAnyLevelTest.cs"
+},
+"expected": "F560",
+"stimulus": "F559",
+"user_result": "F561"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F147"
+],
+"still_passes_if": "F566",
+"test": "A_Delivery_holding_a_Change_without_Epics_shows_no_date_and_says_that_Change_has_no_Epics",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/DeliveriesByHandOnAnyLevelTest.cs"
+},
+"expected": "F564",
+"stimulus": "F563",
+"user_result": "F565"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F570",
+"test": "A_Delivery_of_Changes_counts_its_progress_on_the_Epics_beneath_them",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/DeliveriesByHandOnAnyLevelTest.cs"
+},
+"expected": "F568",
+"stimulus": "F567",
+"user_result": "F569"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F574",
+"test": "A_refresh_of_the_Initiative_records_one_day_of_history_for_the_Delivery_on_the_Program_above",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/DeliveriesByHandOnAnyLevelTest.cs"
+},
+"expected": "F572",
+"stimulus": "F571",
+"user_result": "F573"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F578",
+"test": "says a Delivery holding a Change without Epics cannot be forecast and names that reason in the level's words",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDeliveryView.test.tsx"
+},
+"expected": "F576",
+"stimulus": "F575",
+"user_result": "F577"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F582",
+"test": "takes the reader to the Deliveries of a unit on its own level, from every chip and from the more link",
+"test_path": "Lighthouse.Frontend/src/components/Common/DataOverviewTable/DeliveriesChips.test.tsx"
+},
+"expected": "F580",
+"stimulus": "F579",
+"user_result": "F581"
+}
 ]
 },
 "charter": {
@@ -417,7 +523,7 @@
 "C": 1,
 "D": 7,
 "E": 13,
-"F": 554,
+"F": 582,
 "K": 21,
 "L": 8,
 "N": 2,
@@ -3632,9 +3738,37 @@
 "F552": "The Deliveries tab decides 'Cannot forecast' from the Delivery's reasons (cannotForecast.ts), not only from Teams without a forecast: DeliverySection.tsx today sets deliveryCannotBeForecast from teamsWithoutForecast and the likelihood alone and builds its tooltip from teamsWithoutForecast, so an ItemHasNoChildren reason gives an empty tooltip. The crafter makes the chip and its tooltip use every reason, in the organization's words, as on the Delivery view.",
 "F553": "Existing Delivery row of the Deliveries tab owns the chip; extend its cannot-forecast decision to read the reasons through cannotForecast.ts instead of a second rule",
 "F554": "A Delivery of upper items whose every item has children equals, in its dates and chance, a Delivery of all their children; its progress, burndown and burnup still count the items one level below, not the children",
+"F555": "A person adds a Delivery by hand of two Changes on a unit one level above the Epics",
+"F556": "The save succeeds; the Delivery is listed under that unit with its two Changes, and not under the unit below",
+"F557": "The person sees the new Delivery on the unit they added it to",
+"F558": "The Delivery is stored with the right level but lists under both levels when unit numbers collide",
+"F559": "A Delivery of two Changes whose Epics are all forecast",
 "F56": "A Delivery or Report of a level-3 unit fails to save (500) or attaches to a missing level-2 row",
+"F560": "Its dates at 70, 85 and 95 percent and its chance equal those of a Delivery of the Epics beneath them; no reasons",
+"F561": "The person sees a date and a chance for the Delivery",
+"F562": "The blend is right but the Teams named on the date differ",
+"F563": "A Delivery holding one Change with forecast Epics and one Change without Epics",
+"F564": "No date; the only reason is that one item has no children",
+"F565": "The person sees no date and learns why",
+"F566": "The reason is right but a stale chance is still shown",
+"F567": "A Delivery of three Changes with three Epics beneath them, one Done",
+"F568": "Progress counts 3 in total with 2 left",
+"F569": "The person sees progress over the items one level below",
 "F57": "UnitId of an existing upper unit",
+"F570": "Totals count Epics but the percentage is computed from Work Items",
+"F571": "The Epics unit below refreshes twice today, holding Deliveries on both levels",
+"F572": "The upper Delivery has exactly one day of history with 3 total, 2 left and 1 done; the Epics unit Delivery still has its one day",
+"F573": "The person sees a daily burndown and burnup for the Delivery",
+"F574": "History is recorded only when the upper unit itself refreshes on another day",
+"F575": "On the Deliveries tab of a unit above the Epics, a Delivery holds a Change without Epics",
+"F576": "The chip says Cannot forecast and its tooltip reads 1 Change has no Epics.",
+"F577": "The person sees why there is no date, in their own words",
+"F578": "The chip and tooltip are right but the level words come from the level right above the Teams",
+"F579": "The Overview shows three Deliveries of a unit on level 3",
 "F58": "POST /deliveries/portfolio/{n} and POST /portfolios/{n}/reports answer 200/201 for a level-3 unit and read back under it",
+"F580": "Both chips and the more link lead to that unit's Deliveries on level 3, never level 2",
+"F581": "The person lands on the right unit's Deliveries",
+"F582": "The links are right but the cache answers a unit from a previous unit's entry",
 "F59": "A writer that sets only the number still gets the level-2 default; the database check refuses only a leaf level, and the FK refuses a missing (level, number)",
 "F6": "A person sets up Deliveries by rule and Deliveries from the tracker (Release sources) on a unit on any level above the Teams, with today's screens, and they match and fill the unit's own items as they do on level 2.\n",
 "F60": "Without Premium no unit above place 2 is refreshed or changed",
