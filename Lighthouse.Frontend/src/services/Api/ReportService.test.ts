@@ -38,7 +38,6 @@ const aListedReport = () => ({
 	id: ENGAGEMENT_START_ID,
 	name: ENGAGEMENT_START,
 	templateKey: "then-and-now",
-	ownerKind: "team" as const,
 	ownerLevel: 1,
 	ownerId: 1,
 	createdOn: "2026-08-01",
@@ -50,7 +49,6 @@ const aListedReportOfALaterType = () => ({
 	id: 44,
 	name: "Signals — flow alerts",
 	templateKey: "signals",
-	ownerKind: "team" as const,
 	ownerLevel: 1,
 	ownerId: 1,
 	createdOn: "2026-09-20",
@@ -80,7 +78,6 @@ const theEngagementStartReport = (
 	id: ENGAGEMENT_START_ID,
 	name: ENGAGEMENT_START,
 	templateKey: "then-and-now",
-	ownerKind: "team",
 	ownerLevel: 1,
 	ownerId: 1,
 	createdOn: "2026-08-01",
@@ -164,7 +161,7 @@ describe("ReportService", () => {
 				{ ...aListedReport(), ownerName: "Lightspeed" },
 				{
 					...aListedReportOfALaterType(),
-					ownerKind: "Portfolio",
+					ownerLevel: 2,
 					ownerId: 3,
 					ownerName: "Apollo",
 				},
@@ -175,9 +172,9 @@ describe("ReportService", () => {
 		const result = await subject.getAllReports();
 
 		expect(mockedAxios.get).toHaveBeenCalledWith("/reports");
-		expect(result.reports.map((r) => [r.ownerKind, r.ownerName])).toEqual([
-			["team", "Lightspeed"],
-			["portfolio", "Apollo"],
+		expect(result.reports.map((r) => [ownerOfReport(r), r.ownerName])).toEqual([
+			[LIGHTSPEED, "Lightspeed"],
+			[APOLLO, "Apollo"],
 		]);
 	});
 
@@ -231,12 +228,11 @@ describe("ReportService", () => {
 	});
 
 	it("reads the owner's level as the server sends it, a unit two levels above the Teams included", async () => {
-		const listed = { ...aListedReport(), ownerKind: "Team", ownerLevel: 1 };
-		const higherReport = {
-			...theEngagementStartReport({ ownerId: 8 }),
-			ownerKind: "Portfolio",
+		const listed = { ...aListedReport(), ownerLevel: 1 };
+		const higherReport = theEngagementStartReport({
 			ownerLevel: 3,
-		};
+			ownerId: 8,
+		});
 		mockedAxios.get
 			.mockResolvedValueOnce({
 				data: { ...aReportList([]), reports: [listed] },
@@ -250,7 +246,7 @@ describe("ReportService", () => {
 		expect(ownerOfReport(report)).toEqual(DIGITAL);
 	});
 
-	it("reads what creating a report needs, owner kinds lower-cased as the browser names them", async () => {
+	it("reads what creating a report needs, each owner on its own level, a unit two levels above the Teams included", async () => {
 		mockedAxios.get.mockResolvedValueOnce({
 			data: {
 				today: "2026-10-27",
@@ -267,12 +263,14 @@ describe("ReportService", () => {
 				owners: [
 					{
 						ownerKind: "Team",
+						ownerLevel: 1,
 						ownerId: 21,
 						ownerName: "Zenith",
 						earliestStart: null,
 					},
 					{
 						ownerKind: "Portfolio",
+						ownerLevel: 3,
 						ownerId: 31,
 						ownerName: "Ocean Explorer",
 						earliestStart: "2026-07-30",
@@ -298,13 +296,13 @@ describe("ReportService", () => {
 			],
 			owners: [
 				{
-					ownerKind: "team",
+					ownerLevel: 1,
 					ownerId: 21,
 					ownerName: "Zenith",
 					earliestStart: null,
 				},
 				{
-					ownerKind: "portfolio",
+					ownerLevel: 3,
 					ownerId: 31,
 					ownerName: "Ocean Explorer",
 					earliestStart: "2026-07-30",
@@ -363,6 +361,7 @@ describe("ReportService", () => {
 				outcomes: [
 					{
 						ownerKind: "Team",
+						ownerLevel: 1,
 						ownerId: 21,
 						ownerName: "Zenith",
 						status: "created",
@@ -372,6 +371,7 @@ describe("ReportService", () => {
 					},
 					{
 						ownerKind: "Portfolio",
+						ownerLevel: 3,
 						ownerId: 31,
 						ownerName: null,
 						status: "notCreated",
@@ -386,21 +386,21 @@ describe("ReportService", () => {
 		const outcomes = await subject.createReportsInBulk({
 			...report,
 			owners: [
-				{ ownerKind: "team", ownerId: 21 },
-				{ ownerKind: "portfolio", ownerId: 31 },
+				{ ownerLevel: 1, ownerId: 21 },
+				{ ownerLevel: 3, ownerId: 31 },
 			],
 		});
 
 		expect(mockedAxios.post).toHaveBeenCalledWith("/reports/bulk", {
 			...report,
 			owners: [
-				{ ownerKind: "Team", ownerId: 21 },
-				{ ownerKind: "Portfolio", ownerId: 31 },
+				{ ownerLevel: 1, ownerId: 21 },
+				{ ownerLevel: 3, ownerId: 31 },
 			],
 		});
 		expect(outcomes).toEqual([
 			{
-				ownerKind: "team",
+				ownerLevel: 1,
 				ownerId: 21,
 				ownerName: "Zenith",
 				status: "created",
@@ -409,7 +409,7 @@ describe("ReportService", () => {
 				earliestStart: null,
 			},
 			{
-				ownerKind: "portfolio",
+				ownerLevel: 3,
 				ownerId: 31,
 				ownerName: undefined,
 				status: "notCreated",
@@ -423,7 +423,9 @@ describe("ReportService", () => {
 	it("refuses an answer to a bulk run that names an outcome it does not know", async () => {
 		mockedAxios.post.mockResolvedValueOnce({
 			data: {
-				outcomes: [{ ownerKind: "Team", ownerId: 21, status: "maybe" }],
+				outcomes: [
+					{ ownerKind: "Team", ownerLevel: 1, ownerId: 21, status: "maybe" },
+				],
 			},
 		});
 
@@ -436,7 +438,7 @@ describe("ReportService", () => {
 					thenEndDate: "2026-07-29",
 					thenLengthDays: 90,
 				},
-				owners: [{ ownerKind: "team", ownerId: 21 }],
+				owners: [{ ownerLevel: 1, ownerId: 21 }],
 			}),
 		).rejects.toBeInstanceOf(ApiError);
 	});
