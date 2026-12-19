@@ -1,3 +1,4 @@
+using Lighthouse.Backend.API.Swagger;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.API.DTO.Reports;
 using Lighthouse.Backend.Models.Authorization;
@@ -22,17 +23,21 @@ namespace Lighthouse.Backend.API
         IAuthModeResolver authModes,
         ILighthouseClock clock) : ReportNotesControllerBase(queries, commands, profiles, authModes, clock)
     {
+        [ReplacedByUnitRoute]
         [HttpGet]
         public Task<ActionResult<IReadOnlyList<ReportNoteDto>>> GetNotes(int teamId, int reportId) => NotesOf(new ReportOwner(UnitId.ForTeam(teamId)), reportId);
 
+        [ReplacedByUnitRoute]
         [HttpPost]
         [RbacGuard(RbacGuardRequirement.TeamWrite, ScopeIdRouteKey = "teamId")]
         public Task<ActionResult<ReportNoteDto>> AddReportNote(int teamId, int reportId, [FromBody] ReportNoteRequest request) => AddNote(new ReportOwner(UnitId.ForTeam(teamId)), reportId, request);
 
+        [ReplacedByUnitRoute]
         [HttpPut("{noteId:int}")]
         [RbacGuard(RbacGuardRequirement.TeamWrite, ScopeIdRouteKey = "teamId")]
         public Task<ActionResult<ReportNoteDto>> ChangeReportNote(int teamId, int reportId, int noteId, [FromBody] ReportNoteRequest request) => EditNote(new ReportOwner(UnitId.ForTeam(teamId)), reportId, noteId, request);
 
+        [ReplacedByUnitRoute]
         [HttpDelete("{noteId:int}")]
         [RbacGuard(RbacGuardRequirement.TeamWrite, ScopeIdRouteKey = "teamId")]
         public Task<IActionResult> DeleteReportNote(int teamId, int reportId, int noteId) => DeleteNote(new ReportOwner(UnitId.ForTeam(teamId)), reportId, noteId);

@@ -64,7 +64,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             [RbacGuardRequirement.PortfolioRead] = RbacGuardRequirement.PortfolioWrite,
         };
 
-        private static readonly string[] TheReportsControllers = [nameof(TeamReportsController), nameof(PortfolioReportsController)];
+        private static readonly string[] TheReportsControllers = [nameof(TeamReportsController), nameof(PortfolioReportsController), nameof(UnitReportsController)];
 
         private static readonly ArchitectureModel Architecture = LighthouseArchitecture.Production;
 

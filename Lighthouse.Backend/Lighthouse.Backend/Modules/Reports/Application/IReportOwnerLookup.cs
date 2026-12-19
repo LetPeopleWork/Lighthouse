@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Reports;
 
 namespace Lighthouse.Backend.Modules.Reports.Application
@@ -19,5 +20,8 @@ namespace Lighthouse.Backend.Modules.Reports.Application
         /// of every level share one number counter. A number no upper unit has names a unit that is not found.
         /// </summary>
         ReportOwner UpperUnitNumbered(int number);
+
+        /// <summary>The owner numbered so on exactly this level, or null when no unit of that level has the number: never a unit of another level.</summary>
+        ReportOwner? OnLevel(LevelId level, int number);
     }
 }

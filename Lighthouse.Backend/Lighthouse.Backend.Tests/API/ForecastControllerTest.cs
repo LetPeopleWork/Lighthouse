@@ -100,7 +100,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task UpdateForecast_PortfolioExists_ForgetsWhatWasConfirmedThenForecastsNowAndPromisesOnlyThatItWasAccepted()
         {
-            unitReaderMock.Setup(x => x.Exists(UnitId.ForPortfolio(12))).Returns(true);
+            unitReaderMock.Setup(x => x.FindUpperUnit(12)).Returns(new Portfolio { Id = 12 });
             var calls = new List<string>();
             fingerprintStoreMock
                 .Setup(x => x.Invalidate(It.IsAny<IReadOnlyCollection<UnitId>>(), It.IsAny<CancellationToken>()))
@@ -127,7 +127,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task UpdateForecast_PortfolioDoesNotExist_SaysSoInsteadOfClaimingAForecast()
         {
-            unitReaderMock.Setup(x => x.Exists(UnitId.ForPortfolio(12))).Returns(false);
+            unitReaderMock.Setup(x => x.FindUpperUnit(12)).Returns((Portfolio?)null);
 
             var subject = CreateSubject();
 

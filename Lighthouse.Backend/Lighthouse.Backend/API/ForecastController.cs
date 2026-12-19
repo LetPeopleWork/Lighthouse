@@ -43,12 +43,12 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.PortfolioWrite, ScopeIdRouteKey = "id")]
         public async Task<ActionResult> UpdateForecastForProject(int id, CancellationToken cancellationToken)
         {
-            if (!unitReader.Exists(UnitId.ForPortfolio(id)))
+            if (unitReader.FindUpperUnit(id) is not { } upperUnit)
             {
                 return NotFound();
             }
 
-            await fingerprintStore.Invalidate([UnitId.ForPortfolio(id)], cancellationToken);
+            await fingerprintStore.Invalidate([UnitId.Of(upperUnit)], cancellationToken);
             forecastUpdater.TriggerImmediateUpdate(id);
 
             return Accepted();

@@ -68,7 +68,9 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
         public virtual IReadOnlyList<UnitNameAndCutoff> NamesAndCutoffs()
             => [.. GetAllByPredicate(_ => true)
                 .OrderBy(portfolio => portfolio.Id)
-                .Select(portfolio => new UnitNameAndCutoff(UnitId.ForPortfolio(portfolio.Id), portfolio.Name, portfolio.DoneItemsCutoffDays))];
+                .Select(portfolio => new { portfolio.LevelId, portfolio.Id, portfolio.Name, portfolio.DoneItemsCutoffDays })
+                .AsEnumerable()
+                .Select(row => new UnitNameAndCutoff(new UnitId(LevelId.FromNumber(row.LevelId), row.Id), row.Name, row.DoneItemsCutoffDays))];
 
         /// <summary>Whether an upper unit with this number sits on this level.</summary>
         public virtual bool ExistsOn(LevelId level, int number) => Exists(upperUnit => upperUnit.LevelId == level.Id && upperUnit.Id == number);
