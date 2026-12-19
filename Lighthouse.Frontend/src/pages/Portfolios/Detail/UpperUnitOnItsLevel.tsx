@@ -529,7 +529,7 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 
 								{activeView === "access" && portfolio && (
 									<UnitAccessTab
-										unitKind="Portfolio"
+										levelRole="upper"
 										unitId={portfolio.id}
 										unitWord={unitSingular}
 										access={access}

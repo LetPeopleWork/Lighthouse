@@ -65,7 +65,7 @@ describe("The Access tab notice while everyone signed in can view", () => {
 			{ role: "Viewer", holder: "team-readers" },
 		]);
 
-		render(<SystemWideRulesNotice unitKind="Team" unitId={11} />, {
+		render(<SystemWideRulesNotice levelRole="leaf" unitId={11} />, {
 			wrapper: withTheServices,
 		});
 
@@ -90,7 +90,7 @@ describe("The Access tab notice while everyone signed in can view", () => {
 			everyoneSignedInAsViewer,
 		]);
 
-		render(<SystemWideRulesNotice unitKind="Portfolio" unitId={21} />, {
+		render(<SystemWideRulesNotice levelRole="upper" unitId={21} />, {
 			wrapper: withTheServices,
 		});
 

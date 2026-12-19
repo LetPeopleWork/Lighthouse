@@ -15,21 +15,21 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { useTerminology } from "../../../services/TerminologyContext";
 
 interface SystemWideRulesNoticeProps {
-	readonly unitKind: "Team" | "Portfolio";
+	readonly levelRole: "leaf" | "upper";
 	readonly unitId: number;
 }
 
 /** Tells a unit's admin which rules for all Teams and Portfolios, the everyone-signed-in switch among them, also reach the unit. Read-only: only a System Admin changes those rules. */
 const SystemWideRulesNotice: React.FC<SystemWideRulesNoticeProps> = ({
-	unitKind,
+	levelRole,
 	unitId,
 }) => {
 	const { rbacService } = useContext(ApiServiceContext);
 	const { getTerm } = useTerminology();
 	const rules = useQuery<SystemWideRule[]>({
-		queryKey: ["systemWideRules", unitKind, unitId],
+		queryKey: ["systemWideRules", levelRole, unitId],
 		queryFn: () =>
-			unitKind === "Team"
+			levelRole === "leaf"
 				? rbacService.getTeamSystemWideRules(unitId)
 				: rbacService.getPortfolioSystemWideRules(unitId),
 		retry: false,
@@ -39,7 +39,7 @@ const SystemWideRulesNotice: React.FC<SystemWideRulesNoticeProps> = ({
 	const teams = getTerm(TERMINOLOGY_KEYS.TEAMS);
 	const portfolios = getTerm(TERMINOLOGY_KEYS.PORTFOLIOS);
 	const unit = getTerm(
-		unitKind === "Team" ? TERMINOLOGY_KEYS.TEAM : TERMINOLOGY_KEYS.PORTFOLIO,
+		levelRole === "leaf" ? TERMINOLOGY_KEYS.TEAM : TERMINOLOGY_KEYS.PORTFOLIO,
 	);
 
 	if (rules.isError) {

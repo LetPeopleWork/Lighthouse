@@ -580,7 +580,7 @@ const LeafUnitDetail: React.FC = () => {
 
 								{activeView === "access" && team && (
 									<UnitAccessTab
-										unitKind="Team"
+										levelRole="leaf"
 										unitId={team.id}
 										unitWord={teamTerm}
 										access={access}

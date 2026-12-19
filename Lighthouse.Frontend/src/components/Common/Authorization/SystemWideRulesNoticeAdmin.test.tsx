@@ -66,7 +66,7 @@ describe("The Access tab notice for an Admin-on-all rule", () => {
 			adminOnAllForDeliveryLeads,
 		]);
 
-		render(<SystemWideRulesNotice unitKind="Team" unitId={11} />, {
+		render(<SystemWideRulesNotice levelRole="leaf" unitId={11} />, {
 			wrapper: withTheServices,
 		});
 
@@ -88,7 +88,7 @@ describe("The Access tab notice for an Admin-on-all rule", () => {
 			adminOnAllForDeliveryLeads,
 		]);
 
-		render(<SystemWideRulesNotice unitKind="Portfolio" unitId={21} />, {
+		render(<SystemWideRulesNotice levelRole="upper" unitId={21} />, {
 			wrapper: withTheServices,
 		});
 

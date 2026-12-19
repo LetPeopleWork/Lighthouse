@@ -7,7 +7,7 @@ import ScopedMembershipManager from "./ScopedMembershipManager";
 import SystemWideRulesNotice from "./SystemWideRulesNotice";
 
 interface UnitAccessTabProps {
-	readonly unitKind: "Team" | "Portfolio";
+	readonly levelRole: "leaf" | "upper";
 	readonly unitId: number;
 	/** The unit's own word, as its level names it. */
 	readonly unitWord: string;
@@ -18,7 +18,7 @@ interface UnitAccessTabProps {
 
 /** The Access tab of a unit on any level: its members, the rules for all units that reach it, and its groups. */
 const UnitAccessTab: React.FC<UnitAccessTabProps> = ({
-	unitKind,
+	levelRole,
 	unitId,
 	unitWord,
 	access,
@@ -36,7 +36,7 @@ const UnitAccessTab: React.FC<UnitAccessTabProps> = ({
 				onAssignRole={access.assignRole}
 				onRemoveRole={access.removeMember}
 			/>
-			<SystemWideRulesNotice unitKind={unitKind} unitId={unitId} />
+			<SystemWideRulesNotice levelRole={levelRole} unitId={unitId} />
 			<ScopedGroupMappingManager
 				title={`${unitWord} Group Access`}
 				allowedRoles={[...UNIT_ROLES]}
