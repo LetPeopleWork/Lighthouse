@@ -1526,3 +1526,15 @@ acceptance-designer run refused (the port could not express B1); the architect c
   did not bump its changed date (a link added from the parent's side). Fixed now under Story 6920, no separate Bug item.
 - W16 (review 2026-12-18): a level-3 item's Progress showed only Overall — the units below were filtered by a readable set
   built from the listed unit alone; the S1 oracle handed that set in by hand, so it never ran the production path.
+
+### Maintainer walkthrough of S2 on a level-3 unit (2026-12-19)
+
+- W17 (maintainer 2026-12-19, S2 bug): a level-3 unit's report opens /levels/2/units/8/reports/14 -> 'This portfolio is unavailable'; frontend builds report paths/API calls from owner kind only (reportOwner.ts, ReportService.ts), ignores ownerLevel.
+- W18: a level-3 report is missing from the all-reports page (root cause to reproduce first).
+- W19: Create reports step 4 has only Teams/Portfolios groups; level 3 sits under Portfolios (OwnerStep.tsx).
+- W20: unit Access notice says 'Also reachable through access to all Teams and Portfolios' (SystemWideRulesNotice.tsx).
+- DL62 (maintainer 2026-12-19): owner step = one group per level, top level first, heading = level plural with its own Select all; footer 'Only the units you are Admin of are listed.'; ceiling 'Pick at most 50.'
+- DL63 (maintainer 2026-12-19): notice 'Also reachable through access to everything' / 'Checking access to everything...' / 'Could not check access to everything. More people may reach this {unit} than listed below. Reload the page to try again.'
+- DL64 (maintainer 2026-12-19): S3 runs first; the W17-W20 bugfix (own nwdes feature, thorough, slices F1 owner level incl. W18, F2 owner step, F3 notice; sweep of kind-based owner paths first; one level-3 E2E report path) runs after S3 in lane C.
+- DL65 (maintainer 2026-12-19): S3 checks Deliveries for the W17-W20 holes: its oracle pins the frontend path on a level-3 unit (save, list, links, cache keys); the crafter sweeps kind-only Delivery paths; rules/sources paths go to S4.
+- DL66 (maintainer 2026-12-19): post-release follow-ups are collected and created as ADO items at the Epic 6455 finalize, not before. First entry: the contract step (drop the old Team/Portfolio owner columns of reports, role and API-key scopes and the Delivery's stored PortfolioId naming; remove the deprecated ownerKind/AdminTeamIds/AdminPortfolioIds wire fields with the clients' major version), at least one release after feature C ships. Frontend stops reading ownerKind now (fix F1).
