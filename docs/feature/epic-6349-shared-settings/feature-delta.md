@@ -684,3 +684,7 @@ first step, assuming a key/value store with per-setting validation in code is ac
 - M9 (Q2): on upgrade, the six settings that already have a connection default **keep today's default** as the level default on levels 1 and 2; units keep follow or own as now. "Most common value" (M4) applies to Closed Items Cutoff and to levels 3 and higher.
 - M10 (Q3): per-level additional fields (general plus per level on top) are **a Story right after the first step**, beside #6750, before write-back per level.
 - M11 (Q4): the **full security step ships in the first step**: the tracker secret is asked again on every save and validate of a connection. Accepted cost: until write-back leaves the connection page, editing a write-back mapping needs the secret again. Write-back per level and the additional fields are both part of this Epic.
+
+## Wave: DISCUSS / [REF] Improvement items before this Epic (maintainer 2026-12-19)
+
+- M12: `/continuous-improvement before 6349` ran. **#6540** (reading one connection no longer writes) and **#6869** (move the throughput window and rule set checks out of the Team and Portfolio controllers) run **before** this Epic, each as its own improvement item. **#6387** (S12b, split the wide controllers) and **#6380** (S07d, the S107 suppressions on the connection health and auth services) are decided in DESIGN or DELIVER, only if this Epic changes those classes. 12 other open improvement items are unrelated.
