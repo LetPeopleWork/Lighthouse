@@ -355,3 +355,5 @@ feature B). Recommendation first.
 
 - Platform risk: none. No new external call, no EF migration, no new configuration; the sweep is a start-up step of the existing migrator and is idempotent.
 - Usage-data event: **N/A**, because the feature narrows choices a user already has (which levels and connections are offered) and adds no new action; a count of "connection offered on a level" would measure the rule, not use. CSV on any level is used through the existing connection and refresh events.
+
+- DE6 (maintainer 2026-12-19): no CI test-timings costs for the section 5 classes; skip that step.
