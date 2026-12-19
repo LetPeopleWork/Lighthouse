@@ -375,3 +375,4 @@ levels (demo Teams and one Portfolio, plus a level-3 unit with its own report), 
 - Not covered: the clients' Docker smoke script (needs an image), refinement votes and comments (no refinement states in
   the demo Team), a Feature with a level-3 parent.
 - Outcome: E4 needs no code. Story #6860 is closed with this note.
+- DE7 (maintainer 2026-12-19): E3 (#6859) waits for tomorrow and most likely runs in parallel with E1/E2 (its own small lane or beside them): expected to be a port test of a three-level CSV unit plus the csv.md rewrite and the CsvWorkTrackingConnectorTest move-down, code only if the test finds a gap.
