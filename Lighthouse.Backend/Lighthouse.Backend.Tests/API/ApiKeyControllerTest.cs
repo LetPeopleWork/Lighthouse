@@ -65,15 +65,17 @@ namespace Lighthouse.Backend.Tests.API
             }
         }
 
-        [Test]
-        public async Task CreateApiKey_EmptyName_ReturnsBadRequest()
+        [TestCase("")]
+        [TestCase("   ")]
+        public async Task CreateApiKey_NameWithNoText_AnswersBadRequestNamingTheName(string name)
         {
             var subject = CreateSubjectWithUser("alice", "alice-subject");
-            var request = new CreateApiKeyRequest { Name = "", Description = "desc" };
+            var request = new CreateApiKeyRequest { Name = name, Description = "desc" };
 
             var result = await subject.CreateApiKey(request);
 
-            Assert.That(result, Is.InstanceOf<BadRequestObjectResult>());
+            Assert.That((result as BadRequestObjectResult)?.Value as string, Does.Contain("name").IgnoreCase);
+            AssertNoKeyWasCreated();
         }
 
         [Test]

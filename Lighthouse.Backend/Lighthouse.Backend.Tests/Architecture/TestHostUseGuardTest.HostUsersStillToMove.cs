@@ -13,7 +13,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.API.Integration.AgeInStatePercentilesNonLinearFlowReadApiIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.AgeInStatePercentilesPortfolioReadApiIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.AgeInStatePercentilesReadApiIntegrationTest",
-            "Lighthouse.Backend.Tests.API.Integration.ApiKeyControllerHttpSmokeTests",
             "Lighthouse.Backend.Tests.API.Integration.ApiVersioningRoutingTests",
             "Lighthouse.Backend.Tests.API.Integration.ArchivedDeliveryReadStabilityIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.ArchivedDeliveryWriteRefusalIntegrationTest",
