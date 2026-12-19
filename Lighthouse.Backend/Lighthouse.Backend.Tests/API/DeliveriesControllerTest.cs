@@ -777,6 +777,39 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
+        public async Task Creating_a_Delivery_on_a_unit_that_is_gone_says_which_unit_was_not_found()
+        {
+            licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
+            unitReaderMock.Setup(x => x.FindUpperUnit(It.IsAny<int>())).Returns((Portfolio?)null);
+
+            var result = await CreateSubject().CreateDelivery(
+                42, new UpdateDeliveryRequest { Name = "Q1 Release", Date = TestToday.FrozenNow.UtcDateTime.AddDays(30), FeatureIds = [] });
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That((result as NotFoundObjectResult)?.Value, Is.EqualTo("Unit with ID 42 not found"));
+                Assert.That(persistedDelivery, Is.Null);
+            }
+        }
+
+        [Test]
+        public async Task Pointing_a_Delivery_at_a_Release_when_its_unit_is_gone_says_which_unit_was_not_found()
+        {
+            var chosenByHand = ADeliveryChosenByHand();
+            GivenTheDeliveryBeingEditedIs(chosenByHand);
+            licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
+            unitReaderMock.Setup(x => x.FindUpperUnit(It.IsAny<int>())).Returns((Portfolio?)null);
+
+            var result = await CreateSubject().UpdateDelivery(TheDeliveryBeingEdited, AnUpdateFollowingTheRelease(TheReleaseJiraHolds));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That((result as NotFoundObjectResult)?.Value, Is.EqualTo($"Unit with ID {chosenByHand.UpperUnitId} not found"));
+                Assert.That(chosenByHand.SelectionMode, Is.EqualTo(DeliverySelectionMode.Manual));
+            }
+        }
+
+        [Test]
         public async Task UpdateDelivery_WithNonExistentFeature_ReturnsNotFound()
         {
             // Arrange

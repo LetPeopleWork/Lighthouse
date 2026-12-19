@@ -1,0 +1,29 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/DTO/DeliveryWithLikelihoodDto.cs",
+      "**/API/DeliveriesController.cs",
+      "**/Modules/Promises/Application/DeliveryContents.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.DeliveryContentsTest|FullyQualifiedName~.DeliveryWithLikelihoodDtoTest|FullyQualifiedName~.DeliveriesControllerTest|FullyQualifiedName~.DeliveriesControllerArchiveTest|FullyQualifiedName~.DeliveriesControllerUtcTest|FullyQualifiedName~.DeliveryRuleSetRefusalTest|FullyQualifiedName~.DeliverySourceRefusalTest|FullyQualifiedName~.S4_DeliveriesDeleteGuardInversionTests|FullyQualifiedName~.BlackoutForecastShiftDeliveryDtoTest|FullyQualifiedName~.DeliveryJointRollupDtoTest|FullyQualifiedName~.DeliverySufficiencyDtoTest|FullyQualifiedName~.DeliveryUnknownForecastDtoTest|FullyQualifiedName~.MultiTeamJointForecastDeliveryDtoTest|FullyQualifiedName~.DeliveriesByHandOnAnyLevelTest|FullyQualifiedName~.UpperItemDatesAndProgressTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 3,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

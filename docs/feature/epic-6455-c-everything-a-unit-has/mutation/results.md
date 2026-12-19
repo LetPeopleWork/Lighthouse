@@ -277,3 +277,80 @@ so they are asserted as functions rather than through the dialog.
 - ApiKeysSettings 155 and 237: the picker's levels are shown only once `scopeDataLoaded`, and the effect sets them before that flag every
   time the section opens, so the initial and reset values are never on screen. 186 and 238: dropping `setUnitsOfLevel(new Map())` leaves the
   value as an empty map or the previous dialog's map, which the next open replaces before it is shown. Equivalent.
+
+## S3 — Backend (Deliveries by hand on any level)
+
+Run 2026-12-19 against the lane @ `1956ab869`. Config: `stryker.S3.backend.json`. `mutate` = the 10 production files S3 changed
+(`git diff --name-only 6ea901c27..HEAD`), `DeliveriesController.cs` whole (784 lines, 34 changed) and reported per file and by S3 line.
+Filter: 36 unit and in-process port test classes by name (the Deliveries controller and DTO tests, the Promises application and policy
+tests, `DeliveryRepositoryTest`, `ItemOutlookTest`, `UpperItemOutlooks*Test`, the port scenarios `DeliveriesByHandOnAnyLevelTest`,
+`UpperItemDatesAndProgressTest`, `DeliveryClosureRecordTest`, `DeliveryDateFromCompletionOutlookTest`; none starts a host). Config check
+`OK: 36 include terms`. `perTest`, concurrency 3. Wall clock 10 m 7 s. 308 mutants tested out of 26770 created; 397 tests.
+
+| view | score | killed | survived | no coverage |
+| --- | --- | --- | --- | --- |
+| First run, raw, 10 whole files | **80.91 %** | 267 | 41 | 22 |
+| First run, S3-changed lines only | 70.5 % | 31 | 11 | 2 |
+
+| file (first run, whole file) | killed | survived | no coverage | S3 lines killed / survived / no coverage |
+| --- | --- | --- | --- | --- |
+| `API/DTO/DeliveryWithLikelihoodDto.cs` | 11 | 8 | 0 | 5 / 5 / 0 |
+| `API/DeliveriesController.cs` | 135 | 15 | 16 | 2 / 0 / 2 |
+| `Modules/Forecasting/Contracts/ItemOutlook.cs` | 16 | 0 | 0 | 0 / 0 / 0 (3 compile errors) |
+| `Modules/Promises/Application/DeliveryContents.cs` | 8 | 1 | 0 | 8 / 1 / 0 |
+| `Modules/Promises/Application/DeliveryContentsReader.cs` | 3 | 1 | 0 | 3 / 1 / 0 |
+| `Modules/Promises/Application/DeliveryMetricValuesProjector.cs` | 31 | 2 | 0 | 0 / 0 / 0 |
+| `Modules/Promises/Application/Policies/DeliveryForecastPublishingHandler.cs` | 5 | 1 | 0 | 0 / 0 / 0 |
+| `Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandler.cs` | 3 | 5 | 0 | 0 / 2 / 0 |
+| `Modules/Promises/Domain/DeliveryMetrics.cs` | 22 | 0 | 0 | 0 / 0 / 0 |
+| `Services/Implementation/Repositories/DeliveryRepository.cs` | 33 | 8 | 6 | 13 / 2 / 0 |
+
+The raw number passes the gate; the S3-changed-lines number does not, so this pass added tests for each S3-line survivor that is a real gap.
+
+### Kill round (S3 backend)
+Config `stryker.S3.kill.backend.json`: `mutate` narrowed to the three files with killable S3-line survivors (`DeliveryWithLikelihoodDto.cs`,
+`DeliveriesController.cs`, `DeliveryContents.cs`); filter = the new `DeliveryContentsTest` plus the 14 classes of the first run that cover
+those files. Config check `OK: 15 include terms`. `perTest`, concurrency 3, run 2026-12-19 on the uncommitted kill-round tests over
+`1956ab869`, wall clock 4 m 33 s, 180 mutants tested.
+
+| view | score | killed | survived | no coverage |
+| --- | --- | --- | --- | --- |
+| Kill round, raw, the 3 whole files | 83.51 % | 162 | 18 | 14 |
+| Kill round, S3 lines of the 3 files | 100 % | 23 | 0 | 0 |
+| Same 3 files' S3 lines in the first run | 68.2 % | 15 | 5 | 2 |
+| **S3 lines, all 10 files, after the kill round** (first run's figures for the other 7 files) | **88.6 %** | 39 | 5 | 0 |
+
+### Tests added for S3-line survivors
+- `DeliveryWithLikelihoodDtoTest`:
+  - `A_Delivery_that_holds_no_work_shows_no_progress_rather_than_a_number_divided_by_nothing` (DeliveryWithLikelihoodDto 123, the
+    `totalWork == 0` guard forced `false`, which made the progress `NaN`);
+  - `A_Delivery_chosen_by_rules_shows_its_stored_rules_and_their_mode` (135, the stored rule set dropped for an empty one; it also kills
+    the three 130 mutants, which with stored rules turn the read into an empty set).
+- `DeliveriesControllerTest`:
+  - `Creating_a_Delivery_on_a_unit_that_is_gone_says_which_unit_was_not_found` (DeliveriesController 159, no coverage before);
+  - `Pointing_a_Delivery_at_a_Release_when_its_unit_is_gone_says_which_unit_was_not_found` (313, no coverage before).
+- `DeliveryContentsTest` (new, unit, no host): `An_item_above_the_Teams_counts_the_items_below_it_and_never_also_its_own_Work_Items`
+  (DeliveryContents 60, the `continue` removed, which added the item's own Work Items on top of the items below it).
+
+The two touched classes also lost two comments that cited a story number instead of the reason.
+
+### Accepted survivors (S3 lines)
+- DeliveryContentsReader 35 (the empty-list short cut forced to ask the outlook reader anyway): the reader answers an empty question with
+  an empty dictionary, so the answer is the same; only one read is saved. Equivalent.
+- DeliveryMetricSnapshotRecordingHandler 57 and 65: log message text (debug and error lines). Message text, not behaviour.
+- DeliveryRepository 31 (`SingleOrDefault` to `Single` on the owner's level): differs only when the upper unit does not exist; the
+  controller answers 404 before `Add` for a missing unit, and the foreign key refuses the save anyway. Defensive, unreachable through
+  the public port.
+- DeliveryRepository 86 (`string.Empty` in the parent-reference filter): differs only for an item stored with an empty reference id,
+  which no tracker produces. Equivalent in practice.
+
+Whole-file survivors outside the S3 lines (DeliveriesController 95, 129, 198, 349, 399, 444, 474, 511, 513, 525, 677, 693 and its
+no-coverage source and publish paths, which S4 owns; DeliveryRepository 110-156; DeliveryMetricValuesProjector 82;
+DeliveryForecastPublishingHandler 73; the handler's other log lines) are not S3's and are not triaged here.
+
+### Not mutated (S3 backend)
+- Rename-only changes: `Models/Delivery.cs`, `API/DeliveryNotesController.cs`, `UpperUnitUpdater.cs`, `IDeliveryRepository.cs` (an
+  interface, no mutants).
+- `Data/LighthouseAppContext.cs` (1230 lines, 14 changed mapping lines for the owner's level column): mutating it whole would bury the
+  change. The mapping is pinned by `DeliveriesByHandOnAnyLevelTest.A_Delivery_of_Changes_added_by_hand_on_the_Program_is_saved_and_listed_under_the_Program_only`
+  (the save row, real SQLite through the port) and by `DeliveryRepositoryTest`.

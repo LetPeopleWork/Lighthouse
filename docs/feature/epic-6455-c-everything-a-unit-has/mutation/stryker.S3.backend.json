@@ -1,0 +1,36 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/DTO/DeliveryWithLikelihoodDto.cs",
+      "**/API/DeliveriesController.cs",
+      "**/Modules/Forecasting/Contracts/ItemOutlook.cs",
+      "**/Modules/Promises/Application/DeliveryContents.cs",
+      "**/Modules/Promises/Application/DeliveryContentsReader.cs",
+      "**/Modules/Promises/Application/DeliveryMetricValuesProjector.cs",
+      "**/Modules/Promises/Application/Policies/DeliveryForecastPublishingHandler.cs",
+      "**/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandler.cs",
+      "**/Modules/Promises/Domain/DeliveryMetrics.cs",
+      "**/Services/Implementation/Repositories/DeliveryRepository.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.DeliveriesByHandOnAnyLevelTest|FullyQualifiedName~.UpperItemDatesAndProgressTest|FullyQualifiedName~.DeliveryClosureRecordTest|FullyQualifiedName~.DeliveryDateFromCompletionOutlookTest|FullyQualifiedName~.DeliveriesControllerTest|FullyQualifiedName~.DeliveriesControllerArchiveTest|FullyQualifiedName~.DeliveriesControllerUtcTest|FullyQualifiedName~.DeliveryRuleSetRefusalTest|FullyQualifiedName~.DeliverySourceRefusalTest|FullyQualifiedName~.S4_DeliveriesDeleteGuardInversionTests|FullyQualifiedName~.BlackoutForecastShiftDeliveryDtoTest|FullyQualifiedName~.DeliveryJointRollupDtoTest|FullyQualifiedName~.DeliverySufficiencyDtoTest|FullyQualifiedName~.DeliveryUnknownForecastDtoTest|FullyQualifiedName~.DeliveryWithLikelihoodDtoTest|FullyQualifiedName~.MultiTeamJointForecastDeliveryDtoTest|FullyQualifiedName~.ForecastLikelihoodCapDtoStabilityTest|FullyQualifiedName~.DeliveryKnowsItsPortfolioByIdTest|FullyQualifiedName~.DeliveryStoresTheIdsOfItsFeaturesTest|FullyQualifiedName~.DeliveryTest|FullyQualifiedName~.DeliveryFeatureSizeTest|FullyQualifiedName~.DeliveryJointForecastTest|FullyQualifiedName~.ItemOutlookTest|FullyQualifiedName~.UpperItemOutlooksTest|FullyQualifiedName~.UpperItemOutlooksUnitsBelowTest|FullyQualifiedName~.CompletionOutlookLawsTest|FullyQualifiedName~.DeliveriesReadTheirFeaturesByIdTest|FullyQualifiedName~.DeliveryForecastPublishingServiceTest|FullyQualifiedName~.DeliveryMetricValuesProjectorTest|FullyQualifiedName~.DeliveryForecastPublishingHandlerTest|FullyQualifiedName~.DeliveryMetricSnapshotRecordingHandlerTest|FullyQualifiedName~.ItemLeftUpperUnitDeliveryHandlerTest|FullyQualifiedName~.DeliveryCompletionForecastTest|FullyQualifiedName~.DeliveryMetricsTest|FullyQualifiedName~.DeliveryRepositoryTest|FullyQualifiedName~.DeliveryReadTracksNoForecastRowsRelationalTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 3,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

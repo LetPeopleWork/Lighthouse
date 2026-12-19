@@ -2,6 +2,7 @@ using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Models.WorkItemRules;
 using Lighthouse.Backend.Tests.TestHelpers;
 
 namespace Lighthouse.Backend.Tests.API.DTO
@@ -14,6 +15,8 @@ namespace Lighthouse.Backend.Tests.API.DTO
         public void ForgetTheTeamsOfThePreviousTest() => teamsOfTheTest.Clear();
 
         private static readonly BlackoutPeriod[] NoBlackoutPeriods = [];
+
+        private static readonly string[] TheRuleValue = ["Q1"];
 
         [Test]
         public void Should_Calculate_Likelihood_Based_On_Feature_Forecasts()
@@ -34,8 +37,8 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 .GetMethod("SetSimulationResult", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?
                 .Invoke(forecast, [simulationResult]);
 
-            // Since Story #5587 the rollup enumerates FROM FeatureWork and LEFT JOINs Forecasts, so
-            // the pair and its row have to name the same team or the delivery cannot be forecast.
+            // The rollup starts from each Feature's work per Team and looks up that Team's forecast, so
+            // the work and the forecast row have to name the same Team or the Delivery cannot be forecast.
             var team = new Team { Id = 1, Name = "Team" };
             teamsOfTheTest.Add(team);
             forecast.TeamId = team.Id;
@@ -124,8 +127,8 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 .Invoke(forecast2, [simulationResult2]);
 
             // Both pairs already carried the same (unset) team id, so the fixture is ONE team working
-            // two features. Naming that team on the pairs and their rows is what Story #5587's LEFT
-            // JOIN needs; the two features then share a bucket and the delivery is the elementwise
+            // two features. The rollup looks up each Team's forecast by the Team the work names; the
+            // two features then share a bucket and the delivery is the elementwise
             // minimum of their CDFs - still 60 %, now by the comonotonic rule rather than by selecting
             // a governing feature.
             var team = new Team { Id = 1, Name = "Team" };
@@ -263,6 +266,45 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 Assert.That(deliveryDto.HasSufficientData, Is.False);
                 Assert.That(deliveryDto.FeatureLikelihoods[0].HasSufficientData, Is.True);
                 Assert.That(deliveryDto.FeatureLikelihoods[1].HasSufficientData, Is.False);
+            }
+        }
+
+        [Test]
+        public void A_Delivery_that_holds_no_work_shows_no_progress_rather_than_a_number_divided_by_nothing()
+        {
+            var delivery = new Delivery { Id = 1, Name = "Empty Release", Date = TestToday.FrozenNow.UtcDateTime.AddDays(30) };
+
+            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, NamesOfTheTeams.Of(teamsOfTheTest));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(deliveryDto.TotalWork, Is.Zero);
+                Assert.That(deliveryDto.Progress, Is.Zero);
+            }
+        }
+
+        [Test]
+        public void A_Delivery_chosen_by_rules_shows_its_stored_rules_and_their_mode()
+        {
+            var ruleSet = new WorkItemRuleSet
+            {
+                Mode = WorkItemRuleSet.ModeOr,
+                Conditions = [new WorkItemRuleCondition { FieldKey = "tags", Operator = "contains", Value = "Q1" }],
+            };
+            var delivery = new Delivery
+            {
+                Id = 1,
+                Name = "Q1 Release",
+                Date = TestToday.FrozenNow.UtcDateTime.AddDays(30),
+                RuleDefinitionJson = WorkItemRuleSetJson.Serialize(ruleSet),
+            };
+
+            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, NamesOfTheTeams.Of(teamsOfTheTest));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(deliveryDto.Mode, Is.EqualTo(WorkItemRuleSet.ModeOr));
+                Assert.That(deliveryDto.Rules.Select(rule => rule.Value), Is.EqualTo(TheRuleValue));
             }
         }
 
