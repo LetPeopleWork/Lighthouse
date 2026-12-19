@@ -1324,3 +1324,5 @@ answers.**
 | #6927 | Follow-up Epic | Per-level shared settings: additional fields, write-back and more settings by level (Related to 6349, no Stories yet) |
 
 Open for DESIGN: the start values of levels 3+ (nothing changes for their units), whether the top level shows Parent sources, ServiceNow's level-2 default type, the S1-S4 order (proposed S1, S2, S3, S4; S5 independent).
+
+- M28 (maintainer 2026-12-19, replaces "on every save and validate" of M11 for #6926 / S4): **the backend enforces it**: a save or validate that changes the connection's URL is refused unless the tracker secret is sent with it (OAuth: a new sign-in, M19). Edits that do not change the URL, such as an additional field, save without the secret. The UI will separate those edits anyway; the rule lives in the backend, not only in the UI.
