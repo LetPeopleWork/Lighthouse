@@ -47,9 +47,9 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void UpdateForecastsForTeamPortfolios_HasTeamWriteRbacGuardAttribute()
+        public void UpdateForecastsForUpperUnitsOfLeafUnit_HasTeamWriteRbacGuardAttribute()
         {
-            var method = typeof(ForecastController).GetMethod(nameof(ForecastController.UpdateForecastsForTeamPortfolios));
+            var method = typeof(ForecastController).GetMethod(nameof(ForecastController.UpdateForecastsForUpperUnitsOfLeafUnit));
             var attribute = method?
                 .GetCustomAttributes(typeof(RbacGuardAttribute), inherit: true)
                 .Cast<RbacGuardAttribute>()
@@ -144,7 +144,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task UpdateForecastsForTeamPortfolios_TeamWorksFeaturesOfPortfolios_ForgetsWhatWasConfirmedThenForecastsEachNowAndSaysHowMany()
+        public async Task UpdateForecastsForUpperUnitsOfLeafUnit_TeamWorksFeaturesOfPortfolios_ForgetsWhatWasConfirmedThenForecastsEachNowAndSaysHowMany()
         {
             unitReaderMock.Setup(x => x.Exists(UnitId.ForTeam(12))).Returns(true);
             featureWorkMock.Setup(x => x.GetPortfolioIdsForTeam(12)).Returns([1, 2, 3]);
@@ -158,7 +158,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var subject = CreateSubject();
 
-            var response = await subject.UpdateForecastsForTeamPortfolios(12, CancellationToken.None);
+            var response = await subject.UpdateForecastsForUpperUnitsOfLeafUnit(12, CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -174,7 +174,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task UpdateForecastsForTeamPortfolios_UpperUnitSitsOnAHigherLevel_ForgetsWhatWasConfirmedForThatUnitOnItsOwnLevel()
+        public async Task UpdateForecastsForUpperUnitsOfLeafUnit_UpperUnitSitsOnAHigherLevel_ForgetsWhatWasConfirmedForThatUnitOnItsOwnLevel()
         {
             var upperUnit = new Portfolio { Id = 5 };
             upperUnit.PlaceOnUpperLevel(LevelId.FromNumber(3));
@@ -190,20 +190,20 @@ namespace Lighthouse.Backend.Tests.API
 
             var subject = CreateSubject();
 
-            await subject.UpdateForecastsForTeamPortfolios(12, CancellationToken.None);
+            await subject.UpdateForecastsForUpperUnitsOfLeafUnit(12, CancellationToken.None);
 
             Assert.That(forgotten, Is.EqualTo(new[] { new UnitId(LevelId.FromNumber(3), 5) }));
         }
 
         [Test]
-        public async Task UpdateForecastsForTeamPortfolios_TeamWorksNoFeatureOfAnyPortfolio_SaysNoForecastWasQueued()
+        public async Task UpdateForecastsForUpperUnitsOfLeafUnit_TeamWorksNoFeatureOfAnyPortfolio_SaysNoForecastWasQueued()
         {
             unitReaderMock.Setup(x => x.Exists(UnitId.ForTeam(12))).Returns(true);
             featureWorkMock.Setup(x => x.GetPortfolioIdsForTeam(12)).Returns([]);
 
             var subject = CreateSubject();
 
-            var response = await subject.UpdateForecastsForTeamPortfolios(12, CancellationToken.None);
+            var response = await subject.UpdateForecastsForUpperUnitsOfLeafUnit(12, CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -218,13 +218,13 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task UpdateForecastsForTeamPortfolios_TeamDoesNotExist_ReturnsNotFound()
+        public async Task UpdateForecastsForUpperUnitsOfLeafUnit_TeamDoesNotExist_ReturnsNotFound()
         {
             unitReaderMock.Setup(x => x.Exists(UnitId.ForTeam(12))).Returns(false);
 
             var subject = CreateSubject();
 
-            var response = await subject.UpdateForecastsForTeamPortfolios(12, CancellationToken.None);
+            var response = await subject.UpdateForecastsForUpperUnitsOfLeafUnit(12, CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {

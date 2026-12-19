@@ -61,22 +61,22 @@ namespace Lighthouse.Backend.API
         /// </summary>
         [HttpPost("update-portfolios-for-team/{teamId:int}")]
         [RbacGuard(RbacGuardRequirement.TeamWrite, ScopeIdRouteKey = "teamId")]
-        public async Task<ActionResult<int>> UpdateForecastsForTeamPortfolios(int teamId, CancellationToken cancellationToken)
+        public async Task<ActionResult<int>> UpdateForecastsForUpperUnitsOfLeafUnit(int teamId, CancellationToken cancellationToken)
         {
             if (!unitReader.Exists(UnitId.ForTeam(teamId)))
             {
                 return NotFound();
             }
 
-            var portfolioIds = featureWork.GetPortfolioIdsForTeam(teamId);
-            await fingerprintStore.Invalidate([.. portfolioIds.Select(unitReader.FindUpperUnit).OfType<Portfolio>().Select(UnitId.Of)], cancellationToken);
+            var upperUnitIds = featureWork.GetPortfolioIdsForTeam(teamId);
+            await fingerprintStore.Invalidate([.. upperUnitIds.Select(unitReader.FindUpperUnit).OfType<Portfolio>().Select(UnitId.Of)], cancellationToken);
 
-            foreach (var portfolioId in portfolioIds)
+            foreach (var upperUnitId in upperUnitIds)
             {
-                forecastUpdater.TriggerImmediateUpdate(portfolioId);
+                forecastUpdater.TriggerImmediateUpdate(upperUnitId);
             }
 
-            return Accepted(portfolioIds.Count);
+            return Accepted(upperUnitIds.Count);
         }
 
         [HttpPost("itemprediction/{id:int}")]
