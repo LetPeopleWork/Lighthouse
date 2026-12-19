@@ -593,6 +593,133 @@
 "stimulus": "F645",
 "user_result": "F635"
 }
+],
+"S5": [
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6"
+],
+"still_passes_if": "F651",
+"test": "A_Program_is_frozen_without_Premium_while_the_one_Initiative_still_refreshes_and_changes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/FreeTierByPositionTest.cs"
+},
+"expected": "F649",
+"stimulus": "F648",
+"user_result": "F650"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F174",
+"L6/F175",
+"L6/F176",
+"L6/F177",
+"L6"
+],
+"still_passes_if": "F655",
+"test": "A_unit_refreshes_and_changes_without_Premium_only_while_its_place_and_the_count_on_its_level_allow",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/FreeTierByPositionTest.cs"
+},
+"expected": "F653",
+"stimulus": "F652",
+"user_result": "F654"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F659",
+"test": "A_frozen_Program_is_still_read_and_deleted_without_Premium",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/FreeTierByPositionTest.cs"
+},
+"expected": "F657",
+"stimulus": "F656",
+"user_result": "F658"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F663",
+"test": "No_level_is_added_on_top_without_Premium_while_Programs_are_frozen",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/FreeTierByPositionTest.cs"
+},
+"expected": "F661",
+"stimulus": "F660",
+"user_result": "F662"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F667",
+"test": "The_emptied_top_level_is_removed_without_Premium_after_its_last_Program_is_deleted",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/FreeTierByPositionTest.cs"
+},
+"expected": "F665",
+"stimulus": "F664",
+"user_result": "F666"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F671",
+"test": "says why the units on the one level above the level right above the Teams are frozen",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.frozenNotice.test.tsx"
+},
+"expected": "F669",
+"stimulus": "F668",
+"user_result": "F670"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F675",
+"test": "explains the levels in a sentence built from their words, and calls the columns Name and Item name with a tip each",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.frozenNotice.test.tsx"
+},
+"expected": "F673",
+"stimulus": "F672",
+"user_result": "F674"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F679",
+"test": "Only_the_carriers_of_the_place_number_read_it_so_every_comparison_of_positions_goes_through_LevelPosition",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyLevelPositionComparesPositionsArchUnitTest.cs"
+},
+"expected": "F677",
+"stimulus": "F676",
+"user_result": "F678"
+}
 ]
 },
 "charter": {
@@ -612,7 +739,7 @@
 "C": 1,
 "D": 7,
 "E": 13,
-"F": 647,
+"F": 679,
 "K": 21,
 "L": 8,
 "N": 2,
@@ -4148,9 +4275,41 @@
 "F645": "Ask for a unit number nobody has in the rule editor's validate and fields routes and in the Release picker; ask for the Releases of a source the connection does not offer; add a Delivery following such a source; add a second Delivery as a free user on a Program",
 "F646": "Not found reads 'Unit with ID n not found'; a source not offered reads 'Unit with ID n offers no delivery source called key' on the picker and on the create path; the free limit names the level's own word Program; none says Portfolio or upper unit",
 "F647": "any of the old Portfolio or upper unit words stays on any of the six paths",
+"F648": "Without Premium, a level-2 unit and a level-3 unit are asked whether they refresh and may change",
+"F649": "The level-2 unit refreshes and may change; the level-3 unit is skipped and its change refused for the free tier; at every place and count the free tier gives the same answer",
 "F65": "Only unit-scoped Admin roles are modelled; System and all-units rules are unchanged",
+"F650": "A lone unit right above the Teams keeps working while units above it are frozen",
+"F651": "A level-2 unit freezes because a level-3 unit exists, or a lone level-3 unit may still change",
+"F652": "Places 1 to 4 with counts at and above each limit, with and without Premium, are asked",
+"F653": "Leaf keeps three, place 2 keeps one, place 3 is frozen, place 4 with Premium is allowed",
+"F654": "The free tier freezes by position",
+"F655": "Only place 2 is checked, or Premium is ignored",
+"F656": "Without Premium the frozen level-3 unit is read and deleted, a level is added, and the emptied top level is removed",
+"F657": "Read and delete succeed, the add is refused naming Premium and changes nothing, the emptied top level is removed",
+"F658": "A frozen unit can still be read and deleted, no level is added, an empty top level can go",
+"F659": "Delete or read is refused for a frozen unit",
 "F66": "Free tier counts every upper unit together with the place-2 limit, as PortfolioUpdater does today with AllPortfolios().Count; a lone level-3 unit refreshes without Premium",
+"F660": "Without Premium a level-3 unit exists, and a level is added",
+"F661": "The add is refused naming Premium and the levels stay",
+"F662": "No level can be added while Premium is lapsed",
+"F663": "The add is accepted",
+"F664": "The top level is emptied without Premium and removed",
+"F665": "The removal is done and two levels remain",
+"F666": "An empty top level can be removed",
+"F667": "Removal needs Premium",
+"F668": "Settings, Structure and terms is opened without Premium with one or two levels above the level right above the Teams",
+"F669": "A notice names the frozen levels in the organization's words, top level last, and says why",
 "F67": "A role on a unit also reaches the units one level below",
+"F670": "The person learns why the upper units are frozen",
+"F671": "The notice names a fixed word or only one level",
+"F672": "The Levels box and the rename dialog are opened with three levels",
+"F673": "The sentence names what each level holds, the columns and fields say Name and Item name, each with its tip",
+"F674": "People no longer confuse Unit with Item",
+"F675": "The old Unit and Item words stay",
+"F676": "The code of the feature is checked for comparisons of level ids or places outside the position type",
+"F677": "No such comparison exists",
+"F678": "Every level above the Teams behaves alike",
+"F679": "A branch on a level number sits in a new type",
 "F68": "free tier by position and role reach",
 "F69": "Quint simulator: four invariants hold on the design, both mutants killed (runs/quint_run.txt)",
 "F7": "An admin can remove the top level above the Teams while it holds no unit; a level that holds units is refused as today. When Premium lapses, level 2 keeps its one free unit and every unit higher up is frozen: readable and deletable, but it cannot be changed or refreshed; its date may still move as the items below it refresh. The empty top level stays removable and no level can be added. Settings → Structure & terms shows a notice that says why the units above level 2 are frozen.\n",

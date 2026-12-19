@@ -1232,6 +1232,265 @@ any of the old Portfolio or upper unit words stays on any of the six paths
 ###### Obligations
 
 
+### S5
+
+##### Covers
+
+P5
+
+```text
+Without Premium, a level-2 unit and a level-3 unit are asked whether they refresh and may change
+```
+
+```text
+The level-2 unit refreshes and may change; the level-3 unit is skipped and its change refused for the free tier; at every place and count the free tier gives the same answer
+```
+
+```text
+A lone unit right above the Teams keeps working while units above it are frozen
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/FreeTierByPositionTest\.cs
+
+A\_Program\_is\_frozen\_without\_Premium\_while\_the\_one\_Initiative\_still\_refreshes\_and\_changes
+
+```text
+A level-2 unit freezes because a level-3 unit exists, or a lone level-3 unit may still change
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+Places 1 to 4 with counts at and above each limit, with and without Premium, are asked
+```
+
+```text
+Leaf keeps three, place 2 keeps one, place 3 is frozen, place 4 with Premium is allowed
+```
+
+```text
+The free tier freezes by position
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/FreeTierByPositionTest\.cs
+
+A\_unit\_refreshes\_and\_changes\_without\_Premium\_only\_while\_its\_place\_and\_the\_count\_on\_its\_level\_allow
+
+```text
+Only place 2 is checked, or Premium is ignored
+```
+
+###### Obligations
+
+
+
+
+
+
+##### Covers
+
+P5
+
+```text
+Without Premium the frozen level-3 unit is read and deleted, a level is added, and the emptied top level is removed
+```
+
+```text
+Read and delete succeed, the add is refused naming Premium and changes nothing, the emptied top level is removed
+```
+
+```text
+A frozen unit can still be read and deleted, no level is added, an empty top level can go
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/FreeTierByPositionTest\.cs
+
+A\_frozen\_Program\_is\_still\_read\_and\_deleted\_without\_Premium
+
+```text
+Delete or read is refused for a frozen unit
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Without Premium a level-3 unit exists, and a level is added
+```
+
+```text
+The add is refused naming Premium and the levels stay
+```
+
+```text
+No level can be added while Premium is lapsed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/FreeTierByPositionTest\.cs
+
+No\_level\_is\_added\_on\_top\_without\_Premium\_while\_Programs\_are\_frozen
+
+```text
+The add is accepted
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+The top level is emptied without Premium and removed
+```
+
+```text
+The removal is done and two levels remain
+```
+
+```text
+An empty top level can be removed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/FreeTierByPositionTest\.cs
+
+The\_emptied\_top\_level\_is\_removed\_without\_Premium\_after\_its\_last\_Program\_is\_deleted
+
+```text
+Removal needs Premium
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Settings, Structure and terms is opened without Premium with one or two levels above the level right above the Teams
+```
+
+```text
+A notice names the frozen levels in the organization's words, top level last, and says why
+```
+
+```text
+The person learns why the upper units are frozen
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LevelsBox\.frozenNotice\.test\.tsx
+
+says why the units on the one level above the level right above the Teams are frozen
+
+```text
+The notice names a fixed word or only one level
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+The Levels box and the rename dialog are opened with three levels
+```
+
+```text
+The sentence names what each level holds, the columns and fields say Name and Item name, each with its tip
+```
+
+```text
+People no longer confuse Unit with Item
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LevelsBox\.frozenNotice\.test\.tsx
+
+explains the levels in a sentence built from their words\, and calls the columns Name and Item name with a tip each
+
+```text
+The old Unit and Item words stay
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+The code of the feature is checked for comparisons of level ids or places outside the position type
+```
+
+```text
+No such comparison exists
+```
+
+```text
+Every level above the Teams behaves alike
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OnlyLevelPositionComparesPositionsArchUnitTest\.cs
+
+Only\_the\_carriers\_of\_the\_place\_number\_read\_it\_so\_every\_comparison\_of\_positions\_goes\_through\_LevelPosition
+
+```text
+A branch on a level number sits in a new type
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

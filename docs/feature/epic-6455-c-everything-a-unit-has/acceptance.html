@@ -1234,6 +1234,233 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S5</h3>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Without Premium, a level-2 unit and a level-3 unit are asked whether they refresh and may change
+</code></pre>
+
+<pre><code>The level-2 unit refreshes and may change; the level-3 unit is skipped and its change refused for the free tier; at every place and count the free tier gives the same answer
+</code></pre>
+
+<pre><code>A lone unit right above the Teams keeps working while units above it are frozen
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/FreeTierByPositionTest.cs</p>
+
+<p>A_Program_is_frozen_without_Premium_while_the_one_Initiative_still_refreshes_and_changes</p>
+
+<pre><code>A level-2 unit freezes because a level-3 unit exists, or a lone level-3 unit may still change
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Places 1 to 4 with counts at and above each limit, with and without Premium, are asked
+</code></pre>
+
+<pre><code>Leaf keeps three, place 2 keeps one, place 3 is frozen, place 4 with Premium is allowed
+</code></pre>
+
+<pre><code>The free tier freezes by position
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/FreeTierByPositionTest.cs</p>
+
+<p>A_unit_refreshes_and_changes_without_Premium_only_while_its_place_and_the_count_on_its_level_allow</p>
+
+<pre><code>Only place 2 is checked, or Premium is ignored
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Without Premium the frozen level-3 unit is read and deleted, a level is added, and the emptied top level is removed
+</code></pre>
+
+<pre><code>Read and delete succeed, the add is refused naming Premium and changes nothing, the emptied top level is removed
+</code></pre>
+
+<pre><code>A frozen unit can still be read and deleted, no level is added, an empty top level can go
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/FreeTierByPositionTest.cs</p>
+
+<p>A_frozen_Program_is_still_read_and_deleted_without_Premium</p>
+
+<pre><code>Delete or read is refused for a frozen unit
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Without Premium a level-3 unit exists, and a level is added
+</code></pre>
+
+<pre><code>The add is refused naming Premium and the levels stay
+</code></pre>
+
+<pre><code>No level can be added while Premium is lapsed
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/FreeTierByPositionTest.cs</p>
+
+<p>No_level_is_added_on_top_without_Premium_while_Programs_are_frozen</p>
+
+<pre><code>The add is accepted
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The top level is emptied without Premium and removed
+</code></pre>
+
+<pre><code>The removal is done and two levels remain
+</code></pre>
+
+<pre><code>An empty top level can be removed
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/FreeTierByPositionTest.cs</p>
+
+<p>The_emptied_top_level_is_removed_without_Premium_after_its_last_Program_is_deleted</p>
+
+<pre><code>Removal needs Premium
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Settings, Structure and terms is opened without Premium with one or two levels above the level right above the Teams
+</code></pre>
+
+<pre><code>A notice names the frozen levels in the organization&#x27;s words, top level last, and says why
+</code></pre>
+
+<pre><code>The person learns why the upper units are frozen
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.frozenNotice.test.tsx</p>
+
+<p>says why the units on the one level above the level right above the Teams are frozen</p>
+
+<pre><code>The notice names a fixed word or only one level
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The Levels box and the rename dialog are opened with three levels
+</code></pre>
+
+<pre><code>The sentence names what each level holds, the columns and fields say Name and Item name, each with its tip
+</code></pre>
+
+<pre><code>People no longer confuse Unit with Item
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.frozenNotice.test.tsx</p>
+
+<p>explains the levels in a sentence built from their words, and calls the columns Name and Item name with a tip each</p>
+
+<pre><code>The old Unit and Item words stay
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The code of the feature is checked for comparisons of level ids or places outside the position type
+</code></pre>
+
+<pre><code>No such comparison exists
+</code></pre>
+
+<pre><code>Every level above the Teams behaves alike
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyLevelPositionComparesPositionsArchUnitTest.cs</p>
+
+<p>Only_the_carriers_of_the_place_number_read_it_so_every_comparison_of_positions_goes_through_LevelPosition</p>
+
+<pre><code>A branch on a level number sits in a new type
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
