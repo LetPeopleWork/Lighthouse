@@ -30,8 +30,8 @@ import type { OwnersStatus } from "./OwnerStep";
 const wizardWith = (ownersStatus: OwnersStatus) => (
 	<BulkReportWizard
 		options={creationOptionsFor(anOwnerToCreateOn(ZENITH))}
-		isTeamAdmin={() => true}
-		isPortfolioAdmin={() => true}
+		isLeafUnitAdmin={() => true}
+		isUpperUnitAdmin={() => true}
 		ownersStatus={ownersStatus}
 		onRetryOwners={vi.fn()}
 		retrying={false}

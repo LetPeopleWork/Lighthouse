@@ -144,8 +144,8 @@ const StepContent: React.FC<Readonly<StepContentProps>> = ({
 
 interface ReadyWizardProps {
 	options: IReportCreationOptions;
-	isTeamAdmin: IsAdmin;
-	isPortfolioAdmin: IsAdmin;
+	isLeafUnitAdmin: IsAdmin;
+	isUpperUnitAdmin: IsAdmin;
 	ownersStatus: OwnersStatus;
 	onRetryOwners: () => void;
 	onClose: () => void;
@@ -154,15 +154,15 @@ interface ReadyWizardProps {
 /** One report, configured once, created for every Team and Portfolio picked; the single wizard's steps, then the owners. */
 const ReadyWizard: React.FC<Readonly<ReadyWizardProps>> = ({
 	options,
-	isTeamAdmin,
-	isPortfolioAdmin,
+	isLeafUnitAdmin,
+	isUpperUnitAdmin,
 	ownersStatus,
 	onRetryOwners,
 	onClose,
 }) => {
 	const templates = useMemo(() => templatesForOwnersOf(options), [options]);
-	const teams = useOwnersToCreateOn(options, "leaf", isTeamAdmin);
-	const portfolios = useOwnersToCreateOn(options, "upper", isPortfolioAdmin);
+	const teams = useOwnersToCreateOn(options, "leaf", isLeafUnitAdmin);
+	const portfolios = useOwnersToCreateOn(options, "upper", isUpperUnitAdmin);
 	const creation = useBulkReportCreation();
 	const [activeStep, setActiveStep] = useState(TYPE_STEP);
 	const [draft, setDraft] = useState(type.forOwners.newDraft);
@@ -317,8 +317,8 @@ interface BulkReportWizardProps {
 	/** Undefined when it could not be loaded, or while Retry asks again. */
 	options: IReportCreationOptions | undefined;
 	/** The page's own read of the viewer's roles, so the wizard lists only Teams and Portfolios the viewer is Admin of from its first frame. */
-	isTeamAdmin: IsAdmin;
-	isPortfolioAdmin: IsAdmin;
+	isLeafUnitAdmin: IsAdmin;
+	isUpperUnitAdmin: IsAdmin;
 	/** Whether the viewer's roles are on their way, could not be loaded, or are known, so the owner step never lists on a guess. */
 	ownersStatus: OwnersStatus;
 	onRetryOwners: () => void;
@@ -329,8 +329,8 @@ interface BulkReportWizardProps {
 
 const BulkReportWizard: React.FC<Readonly<BulkReportWizardProps>> = ({
 	options,
-	isTeamAdmin,
-	isPortfolioAdmin,
+	isLeafUnitAdmin,
+	isUpperUnitAdmin,
 	ownersStatus,
 	onRetryOwners,
 	retrying,
@@ -342,8 +342,8 @@ const BulkReportWizard: React.FC<Readonly<BulkReportWizardProps>> = ({
 	) : (
 		<ReadyWizard
 			options={options}
-			isTeamAdmin={isTeamAdmin}
-			isPortfolioAdmin={isPortfolioAdmin}
+			isLeafUnitAdmin={isLeafUnitAdmin}
+			isUpperUnitAdmin={isUpperUnitAdmin}
 			ownersStatus={ownersStatus}
 			onRetryOwners={onRetryOwners}
 			onClose={onClose}

@@ -82,8 +82,8 @@ export const useBulkCreation = (rbac: RbacState) => {
 		<BulkReportWizard
 			key={opening}
 			options={arrived ? options.data : undefined}
-			isTeamAdmin={rbac.isTeamAdmin}
-			isPortfolioAdmin={rbac.isPortfolioAdmin}
+			isLeafUnitAdmin={rbac.isTeamAdmin}
+			isUpperUnitAdmin={rbac.isPortfolioAdmin}
 			ownersStatus={ownersStatusOf(rbac)}
 			onRetryOwners={rbac.retry}
 			retrying={options.isFetching}
