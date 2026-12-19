@@ -1,13 +1,22 @@
+using System.Security.Claims;
+using Lighthouse.Backend.API;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models.Auth;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Access;
 using Lighthouse.Backend.Modules.Access.Application;
+using Lighthouse.Backend.Modules.Access.Contracts;
+using Lighthouse.Backend.Modules.Access.Domain;
+using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestHelpers;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
+using Moq;
 
 namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
 {
@@ -23,6 +32,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
 
         private const int PortfolioNumber = 7;
 
+        private const int UnitTheKeyIsLimitedTo = 42;
+
+        private const int AnotherUnit = 99;
+
+        private const int UnitTheTeamAdminAdministers = 10;
+
+        private const string TeamAdmin = "oidc|robin-lee";
+
         private ServicePortHarness harness = null!;
 
         [SetUp]
@@ -30,6 +47,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
         {
             harness = new ServicePortHarness(services =>
             {
+                services.AddSingleton(Options.Create(new AuthorizationConfiguration { Enabled = true }));
+                services.AddSingleton(Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures()));
                 services.AddSingleton<TimeProvider>(new FakeTimeProvider(TestToday.FrozenNow));
                 services.AddScoped<IApiKeyRepository, ApiKeyRepository>();
                 services.AddAccess();
@@ -85,6 +104,98 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
                 listed[0].Scopes.Select(scope => (scope.Role, scope.ScopeType, scope.ScopeId)),
                 Is.EqualTo(new[] { (UserRole.UnitAdmin, PermissionScopeType.Portfolio, (int?)PortfolioNumber) }),
                 "WHAT: the list does not show the key's limit as it was asked for. WHY: a person checks what a key may do from the list. HOW: read the stored rows back with their role, scope and unit.");
+        }
+
+        [TestCase(RbacGuardRequirement.PortfolioRead, UnitTheKeyIsLimitedTo, true, TestName = "A key limited to a viewer of one unit reads that unit")]
+        [TestCase(RbacGuardRequirement.PortfolioRead, AnotherUnit, false, TestName = "A key limited to a viewer of one unit does not read another unit")]
+        [TestCase(RbacGuardRequirement.PortfolioWrite, UnitTheKeyIsLimitedTo, false, TestName = "A key limited to a viewer of one unit does not write to the unit it reads")]
+        public async Task A_key_limited_to_a_viewer_of_one_unit_is_let_through_only_where_its_limit_reaches(RbacGuardRequirement asked, int unit, bool letThrough)
+        {
+            StoreASystemAdmin(Owner);
+            var key = await Create("limited key", string.Empty, [new ApiKeyScopeDto { Role = UserRole.Viewer, ScopeType = PermissionScopeType.Portfolio, ScopeId = UnitTheKeyIsLimitedTo }]);
+
+            var answer = await (await CallerSignedInWith(key.PlainTextKey)).CanSatisfy(asked, unit);
+
+            Assert.That(answer, Is.EqualTo(letThrough), "WHAT: the key's reach differs from its limit. WHY: a limited key holds only the role and unit it was issued for, whatever its owner may do. HOW: cut the owner's access down to the stored rows of the key.");
+        }
+
+        [Test]
+        public async Task A_key_with_no_limits_is_let_through_wherever_its_owner_is()
+        {
+            StoreASystemAdmin(Owner);
+            var key = await Create("full key", string.Empty, scope: null);
+
+            var caller = await CallerSignedInWith(key.PlainTextKey);
+            var onTheUnitWeAsk = await caller.CanSatisfy(RbacGuardRequirement.PortfolioRead, UnitTheKeyIsLimitedTo);
+            var onAnotherUnit = await caller.CanSatisfy(RbacGuardRequirement.PortfolioRead, AnotherUnit);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(onTheUnitWeAsk, Is.True, "WHAT: a key without limits was refused a unit its owner reads. WHY: with no stored rows it carries all its owner's rights. HOW: cut access down only when the key has rows.");
+                Assert.That(onAnotherUnit, Is.True, "WHAT: a key without limits was refused another unit its owner reads. WHY: with no stored rows it carries all its owner's rights. HOW: cut access down only when the key has rows.");
+            }
+        }
+
+        [Test]
+        public async Task A_team_admin_asking_for_a_System_Admin_key_is_refused_and_nothing_is_stored()
+        {
+            StoreASystemAdmin(Owner);
+            StoreATeamAdmin(TeamAdmin);
+
+            var answer = await AsksForAKey(TeamAdmin, new ApiKeyScopeDto { Role = UserRole.SystemAdmin, ScopeType = PermissionScopeType.System });
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(answer, Is.EqualTo(StatusCodes.Status403Forbidden), "WHAT: a person who is not System Admin was given a System Admin key. WHY: a key may carry no right its issuer lacks. HOW: refuse an entry the caller cannot satisfy.");
+                Assert.That(ListedFor(TeamAdmin), Is.Empty, "WHAT: a refused key is stored. WHY: a refusal changes nothing. HOW: decide before storing.");
+            }
+        }
+
+        private async Task<int?> AsksForAKey(string person, ApiKeyScopeDto entry)
+        {
+            using var scopeOfTheStep = harness.NewScope();
+            var controller = new ApiKeyController(Keys(scopeOfTheStep), scopeOfTheStep.ServiceProvider.GetRequiredService<IRbacAdministrationService>())
+            {
+                ControllerContext = new ControllerContext
+                {
+                    HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("sub", person)], "oidc")) },
+                },
+            };
+
+            return ((ObjectResult)await controller.CreateApiKey(new CreateApiKeyRequest { Name = "report", Scope = [entry] })).StatusCode;
+        }
+
+        private void StoreASystemAdmin(string subject) => Store(subject, UserRole.SystemAdmin, PermissionScopeType.System, null);
+
+        private void StoreATeamAdmin(string subject) => Store(subject, UserRole.TeamAdmin, PermissionScopeType.Team, UnitTheTeamAdminAdministers);
+
+        private void Store(string subject, UserRole role, PermissionScopeType scopeType, int? unit)
+        {
+            using var scopeOfTheStep = harness.NewScope();
+            var context = scopeOfTheStep.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            var person = new UserProfile { Subject = subject, SubjectClaimType = "sub", DisplayName = subject };
+            context.UserProfiles.Add(person);
+            context.SaveChanges();
+            context.UserPermissions.Add(new UserPermission { UserProfileId = person.Id, Role = role, ScopeType = scopeType, ScopeId = unit });
+            context.SaveChanges();
+        }
+
+        /// <summary>The caller the key handler builds for a request carrying the key, asked what the guard of a route asks.</summary>
+        private async Task<KeyCaller> CallerSignedInWith(string plainTextKey)
+        {
+            using var scopeOfTheStep = harness.NewScope();
+            var validated = await Keys(scopeOfTheStep).ValidateApiKeyWithOwnerAsync(plainTextKey);
+            Assert.That(validated.IsValid, Is.True, "WHAT: the key just created did not validate. WHY: the scenario signs in with it. HOW: check the key's hash and salt.");
+            return new KeyCaller(harness, ApiKeyPrincipalFactory.Create(validated, "LighthouseApiKey"));
+        }
+
+        private sealed class KeyCaller(ServicePortHarness harness, ClaimsPrincipal principal)
+        {
+            public async Task<bool> CanSatisfy(RbacGuardRequirement requirement, int unit)
+            {
+                using var scopeOfTheStep = harness.NewScope();
+                return await scopeOfTheStep.ServiceProvider.GetRequiredService<IRbacAdministrationService>().CanSatisfyRequirementAsync(principal, requirement, unit);
+            }
         }
 
         private async Task<ApiKeyCreationResult> Create(string name, string description, IReadOnlyList<ApiKeyScopeDto>? scope)
