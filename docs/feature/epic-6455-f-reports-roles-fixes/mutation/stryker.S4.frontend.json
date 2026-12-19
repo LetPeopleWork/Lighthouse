@@ -1,0 +1,59 @@
+{
+  "$schema": "../../../../Lighthouse.Frontend/node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "vitest": {
+    "configFile": "vitest.stryker.S4.ts",
+    "related": false
+  },
+  "reporters": [
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "coverageAnalysis": "perTest",
+  "incremental": true,
+  "incrementalFile": "reports/mutation/stryker-incremental-F4-S4.json",
+  "concurrency": 2,
+  "timeoutMS": 120000,
+  "inPlace": true,
+  "ignorePatterns": [
+    "/dist",
+    "/coverage",
+    "/playwright-report",
+    "/reports",
+    "/src-tauri/target"
+  ],
+  "mutate": [
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx:83-83",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx:139-145",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx:209-209",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx:345-349",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx:383-383",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx:395-461",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx:481-481",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryHeaderCopy.tsx:97-113",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryHeaderCopy.tsx:146-194",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/useDeliveryItemWords.ts:1-57",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryItemWordsNotRead.tsx:1-17",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/WorkItemsTab.tsx:56-56",
+    "src/components/Common/FeatureListDataGrid/FeatureListDataGrid.tsx:53-53",
+    "src/components/Common/FeatureListDataGrid/FeatureListDataGrid.tsx:56-56",
+    "src/pages/Portfolios/Detail/UpperUnitDeliveryView.tsx:22-22",
+    "src/pages/Portfolios/Detail/UpperUnitDeliveryView.tsx:73-73",
+    "src/pages/Portfolios/Detail/UpperUnitOnItsLevel.tsx:481-481"
+  ],
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 0
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/stryker-F4-S4-frontend.json"
+  },
+  "tempDirName": ".stryker-tmp-F4-S4",
+  "disableTypeChecks": false
+}

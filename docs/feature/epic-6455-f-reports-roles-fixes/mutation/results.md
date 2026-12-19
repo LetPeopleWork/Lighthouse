@@ -186,3 +186,51 @@ None: no kill round was needed.
 - `SystemWideRulesNotice.tsx:30`: the query key's name string `"systemWideRules"` emptied. Only the key's
   distinctness from other queries matters, and no other query shares the remaining `[levelRole, unitId]` shape
   in these tests. Equivalent.
+
+# Slice F4 (Delivery grid on any level)
+
+Run 2026-12-19 on the lane at `3a19e6099` (slice base `3255d20ed`). Gate is 80 % per stack.
+
+| stack | score | tested | killed | survived | wall clock |
+| --- | --- | --- | --- | --- | --- |
+| Backend (Stryker.NET, whole files) | **81.13 %** | 52 | 43 | 8 survived, 1 no coverage | 4 m 00 s |
+| Frontend (StrykerJS, changed lines), first run | 72.83 % | 92 | 67 | 25 | 10 m 52 s |
+| Frontend, after one kill round | **80.43 %** | 92 | 74 | 18 | 4 m 50 s (incremental) |
+
+Configs: `stryker.S4.backend.json`, `stryker.S4.frontend.json`, `vitest.stryker.S4.ts`.
+
+## Backend
+
+Changed lines only: `DeliveryMetrics.cs` 20 of 20 killed, `DeliveryContents.cs` 1 of 1, `DeliveryWithLikelihoodDto.cs` has
+no mutant on its one changed line (a call swap). Whole files:
+
+| file | killed | survived |
+| --- | --- | --- |
+| `DeliveryMetrics.cs` | 31 | 2 (lines 99, 108, outside the change) |
+| `DeliveryContents.cs` | 1 | 0 |
+| `DeliveryWithLikelihoodDto.cs` | 11 | 8 (lines 14, 38, 123, 131, 147, outside the change) |
+
+The filter holds the in-process classes `DeliveryContentsTest`, `DeliveryWithLikelihoodDtoTest`, `DeliveryMetricsTest`,
+`DeliveryMetricSnapshotRecordingHandlerTest`, `DeliveriesReadTheirFeaturesByIdTest`, `UpperItemDatesAndProgressTest` and
+`DeliveryClosureRecordTest`; no host class.
+
+### Accepted survivors
+
+All 9 sit on lines the slice did not change: the progress rounding in the DTO (line 123) and its defaults are pinned by host
+tests that the filter leaves out, the `StillHasWork` boundary (99) and the `default` date guard (108, reachable only through
+the EF parameterless constructor) are unchanged code.
+
+## Frontend
+
+### Closed by this pass
+
+- `DeliveryItemWordsNotRead.test.tsx`: spinner and no message while loading; the message naming the Delivery and no spinner when failed.
+- `useDeliveryItemWords.test.ts`: loading, failed, ready (level's words with the child items one level below) and the no-level caller.
+- `DeliveryForecastChip.test.tsx`: the chip's cap while work remains, the item count in the level's word and its empty answer while the words are not read.
+
+### Accepted survivors (18)
+
+- Style literals (`sx`, `style`, `color`, `fontWeight`) in `DeliveryItemWordsNotRead.tsx`, `DeliverySection.tsx` 401 and 417, `deliveryHeaderCopy.tsx` 178-179: appearance only, no test reads styles (10).
+- `DeliverySection.tsx` 425, 444 and 452: a tab panel shown while another tab is selected. Existing tests mock the panels and do not assert that the others are absent; these lines moved with the slice but the rule is unchanged (5).
+- `deliveryHeaderCopy.tsx` 160 (`|| deliveryLikelihood === null`): the chip text already says Cannot forecast for a null likelihood, only the tooltip wrapper differs (1, equivalent for the text).
+- `deliveryHeaderCopy.tsx` 163: the chip's `remainingWork > 0` argument, 2 mutants that the new chip test did not kill in the incremental run; left for the finalize review.
