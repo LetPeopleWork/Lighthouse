@@ -32,6 +32,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using Lighthouse.Backend.Platform.Host;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
+using Lighthouse.Backend.API;
 
 namespace Lighthouse.Backend.Tests.API.Integration.Reports
 {
@@ -117,6 +118,88 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
 
             return new ReportOwner(UnitId.ForPortfolio(portfolio.Id));
         }
+
+        /// <summary>An upper unit is stored on the given level above the Teams, and is named by that level and its number.</summary>
+        protected ReportOwner AnUpperUnitOn(LevelId level, string name)
+        {
+            using var scope = harness.NewScope();
+
+            var unit = new Portfolio
+            {
+                Name = name,
+                StoredOn = new WorkTrackingSystemConnection
+                {
+                    Name = $"Connection {Guid.NewGuid():N}",
+                    WorkTrackingSystem = WorkTrackingSystems.Jira,
+                },
+                DataRetrievalValue = $"project = {name.ToUpperInvariant().Replace(' ', '_')}",
+                DoneItemsCutoffDays = 365,
+            };
+            unit.PlaceOnUpperLevel(level);
+
+            var units = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
+            units.Add(unit);
+            units.Save().GetAwaiter().GetResult();
+
+            return new ReportOwner(new UnitId(level, unit.Id));
+        }
+
+        /// <summary>
+        /// The owner of the reports of the unit with this number on this level, as a route that names a level and a unit
+        /// asks for it, or null when no unit with that number sits on that level.
+        /// </summary>
+        protected ReportOwner? TheReportOwnerOn(LevelId level, int number)
+        {
+            using var scope = harness.NewScope();
+            var lookup = scope.ServiceProvider.GetRequiredService<IReportOwnerLookup>();
+            var onLevel = typeof(IReportOwnerLookup).GetMethod("OnLevel", [typeof(LevelId), typeof(int)]);
+            Assert.That(onLevel, Is.Not.Null, "WHAT: the report owners cannot be asked for the unit with a number on a given level. WHY: a report route names its owner by level and number, and a unit on a level above the Teams must be found on its own level and nowhere else. HOW: let the report owner lookup resolve a level and a number to the owner on that level, or to none.");
+            return (ReportOwner?)onLevel!.Invoke(lookup, [level, number]);
+        }
+
+        /// <summary>Every report the caller may read, listed across their owners as the all-reports page lists them.</summary>
+        protected IReadOnlyList<ReportSummary> TheReportsListedAcross(params ReportOwner[] readable)
+        {
+            using var scope = harness.NewScope();
+            var listed = scope.ServiceProvider.GetRequiredService<IReportQueries>().ListAcross(readable);
+            Assert.That(listed.Status, Is.EqualTo(ReportOutcomeStatus.Done), $"the reports could not be listed: {listed.Status} {listed.Code}");
+            return listed.Value!.Reports;
+        }
+
+        /// <summary>
+        /// The forecasts of an upper unit are refreshed as its page asks, by its number, and the answer is returned with
+        /// what was queued: the units whose forecast inputs were marked stale and the numbers whose forecast was started.
+        /// </summary>
+        protected async Task<ForecastRefresh> RefreshTheForecastsOf(int number)
+        {
+            using var scope = harness.NewScope();
+            var invalidated = new List<UnitId>();
+            var started = new List<int>();
+
+            var fingerprints = new Mock<IForecastInputFingerprintStore>();
+            fingerprints.Setup(store => store.Invalidate(It.IsAny<IReadOnlyCollection<UnitId>>(), It.IsAny<CancellationToken>()))
+                .Callback<IReadOnlyCollection<UnitId>, CancellationToken>((units, _) => invalidated.AddRange(units))
+                .Returns(Task.CompletedTask);
+            var updater = new Mock<IForecastUpdater>();
+            updater.Setup(forecasts => forecasts.TriggerImmediateUpdate(It.IsAny<int>())).Callback<int>(started.Add);
+
+            var controller = new ForecastController(
+                updater.Object,
+                Mock.Of<IForecastService>(),
+                scope.ServiceProvider.GetRequiredService<IUnitReader>(),
+                Mock.Of<IFeatureWorkReader>(),
+                Mock.Of<ITeamMetricsService>(),
+                Mock.Of<IBlackoutPeriodService>(),
+                scope.ServiceProvider.GetRequiredService<ILighthouseClock>(),
+                fingerprints.Object,
+                Mock.Of<IForecastThroughput>());
+
+            var answer = await controller.UpdateForecastForProject(number, CancellationToken.None);
+            return new ForecastRefresh(answer, invalidated, started);
+        }
+
+        /// <summary>What refreshing a unit's forecasts answered, and what it queued.</summary>
+        protected sealed record ForecastRefresh(Microsoft.AspNetCore.Mvc.ActionResult Answer, IReadOnlyList<UnitId> MarkedStale, IReadOnlyList<int> Started);
 
         /// <summary>
         /// The owner starts this many Work Items (a Portfolio, Features) on one day; they finish on <paramref name="finishedOn"/>,
@@ -488,5 +571,125 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
 
         private ReportOwner AnOwner(string ownerKind)
             => ownerKind == "team" ? ATeam("Team Lightspeed") : APortfolio("Project Apollo");
+    }
+
+    /// <summary>
+    /// A unit on a level above the level right above the Teams owns reports as a Team or a Portfolio does: its report is
+    /// found on its own level and on no other, it is listed with the others on the all-reports page under its own level,
+    /// and its page can refresh its forecasts. A Team, an upper unit on the level right above the Teams and a unit on the
+    /// level above that are stored side by side, as in an organization with three levels.
+    /// </summary>
+    [TestFixture]
+    [Category("acceptance")]
+    public class UnitOnItsLevelReportsAtThePortTest : ReportsAtThePortTest
+    {
+        private static readonly LevelId TheTeams = LevelId.Team;
+
+        private static readonly LevelId RightAboveTheTeams = LevelId.Portfolio;
+
+        private static readonly LevelId AboveThat = LevelId.FromNumber(3);
+
+        public enum Asked
+        {
+            TheTeamOnTheTeamsLevel,
+            TheUnitRightAboveTheTeamsOnItsLevel,
+            TheHigherUnitOnItsOwnLevel,
+            TheHigherUnitOnTheLevelRightAboveTheTeams,
+            ANumberNoUnitHas,
+        }
+
+        [TestCase(Asked.TheTeamOnTheTeamsLevel)]
+        [TestCase(Asked.TheUnitRightAboveTheTeamsOnItsLevel)]
+        [TestCase(Asked.TheHigherUnitOnItsOwnLevel)]
+        [TestCase(Asked.TheHigherUnitOnTheLevelRightAboveTheTeams)]
+        [TestCase(Asked.ANumberNoUnitHas)]
+        public void A_report_owner_asked_for_by_level_and_number_is_the_unit_with_that_number_on_that_level_or_none(Asked asked)
+        {
+            var team = ATeam("Team Lightspeed");
+            var initiative = AnUpperUnitOn(RightAboveTheTeams, "Checkout");
+            var program = AnUpperUnitOn(AboveThat, "Digital");
+            var (level, number, expected) = asked switch
+            {
+                Asked.TheTeamOnTheTeamsLevel => (TheTeams, team.Id, team),
+                Asked.TheUnitRightAboveTheTeamsOnItsLevel => (RightAboveTheTeams, initiative.Id, initiative),
+                Asked.TheHigherUnitOnItsOwnLevel => (AboveThat, program.Id, program),
+                Asked.TheHigherUnitOnTheLevelRightAboveTheTeams => (RightAboveTheTeams, program.Id, (ReportOwner?)null),
+                _ => (AboveThat, program.Id + initiative.Id + team.Id + 100, (ReportOwner?)null),
+            };
+
+            var owner = TheReportOwnerOn(level, number);
+
+            Assert.That(owner, Is.EqualTo(expected), $"WHAT: asking for unit {number} on level {level.ToNumber()} gave {owner?.ToString() ?? "no owner"}, not {expected?.ToString() ?? "no owner"}. WHY: a report route names its owner by level and number, and must never answer for a unit on another level. HOW: find the owner among the units of the requested level only.");
+        }
+
+        [Test]
+        public async Task A_report_of_a_unit_two_levels_above_the_Teams_opens_on_its_own_level()
+        {
+            var program = AnUpperUnitOn(AboveThat, "Digital");
+            var report = await AReportOf(program);
+
+            var owner = TheReportOwnerOn(AboveThat, program.Id);
+            var read = ReadAReport(owner ?? program, report);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(owner, Is.EqualTo(program), $"WHAT: unit {program.Id} was not found on its own level {AboveThat.ToNumber()}. WHY: the unit's reports tab opens its reports by its level and number. HOW: resolve the owner on the level the route names.");
+                Assert.That(read.Status, Is.EqualTo(ReportOutcomeStatus.Done), $"WHAT: report {report} of {program} could not be read ({read.Status} {read.Code}). WHY: a report opens from its unit's reports. HOW: read the report under the owner found on its level.");
+                Assert.That(read.Value?.OwnerLevel, Is.EqualTo(AboveThat.ToNumber()), "WHAT: the report does not say it belongs to a unit on its owner's level. WHY: every link back to the owner is built from that level. HOW: answer the owner's level with the report.");
+            }
+        }
+
+        [Test]
+        public async Task The_all_reports_page_lists_the_report_of_a_unit_two_levels_above_the_Teams_under_its_own_level_beside_the_others()
+        {
+            var team = ATeam("Team Lightspeed");
+            var initiative = AnUpperUnitOn(RightAboveTheTeams, "Checkout");
+            var program = AnUpperUnitOn(AboveThat, "Digital");
+            var teamReport = await AReportOf(team);
+            var initiativeReport = await AReportOf(initiative);
+            var programReport = await AReportOf(program);
+
+            var listed = TheReportsListedAcross(team, initiative, program);
+
+            var shown = listed.Select(report => (report.Id, report.OwnerLevel, report.OwnerId, report.OwnerName)).ToList();
+            Assert.That(shown, Is.EquivalentTo(new[]
+            {
+                (teamReport, TheTeams.ToNumber(), team.Id, (string?)"Team Lightspeed"),
+                (initiativeReport, RightAboveTheTeams.ToNumber(), initiative.Id, (string?)"Checkout"),
+                (programReport, AboveThat.ToNumber(), program.Id, (string?)"Digital"),
+            }), $"WHAT: the all-reports page listed {string.Join(", ", shown)}. WHY: a reader sees the report of a unit on any level they may read, named with its owner's level and number. HOW: name each owner by its own level when the owners are listed, so the report's owner matches.");
+        }
+
+        [Test]
+        public async Task Refreshing_the_forecasts_of_a_unit_two_levels_above_the_Teams_is_accepted_and_queues_that_unit()
+        {
+            var program = AnUpperUnitOn(AboveThat, "Digital");
+
+            var refresh = await RefreshTheForecastsOf(program.Id);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(refresh.Answer, Is.InstanceOf<Microsoft.AspNetCore.Mvc.AcceptedResult>(), $"WHAT: refreshing the forecasts of {program} was answered {refresh.Answer.GetType().Name}. WHY: the unit's page refreshes its forecasts by its number, whatever level it sits on. HOW: find the upper unit by its number on any level.");
+                Assert.That(refresh.MarkedStale, Is.EqualTo(new[] { program.Unit }), "WHAT: the unit's forecast inputs were not marked stale under its own level. WHY: the next forecast must not reuse the inputs of before. HOW: mark the found unit stale by its level and number.");
+                Assert.That(refresh.Started, Is.EqualTo(new[] { program.Id }), "WHAT: no forecast was started for the unit. WHY: the user asked for fresh forecasts. HOW: queue the forecast of the found unit.");
+            }
+        }
+
+        [Test]
+        public async Task Refreshing_the_forecasts_of_a_number_no_upper_unit_has_is_not_found_and_queues_nothing()
+        {
+            var team = ATeam("Team Lightspeed");
+            var program = AnUpperUnitOn(AboveThat, "Digital");
+            var nobody = program.Id + team.Id + 100;
+
+            var refresh = await RefreshTheForecastsOf(nobody);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(refresh.Answer, Is.InstanceOf<Microsoft.AspNetCore.Mvc.NotFoundResult>(), $"WHAT: refreshing the forecasts of unit {nobody}, which no upper unit has, was answered {refresh.Answer.GetType().Name}. WHY: there is no forecast to refresh. HOW: answer not found.");
+                Assert.That(refresh.MarkedStale, Is.Empty, "WHAT: forecast inputs were marked stale for a unit that is not there. WHY: a refused request changes nothing. HOW: refuse before marking.");
+                Assert.That(refresh.Started, Is.Empty, "WHAT: a forecast was started for a unit that is not there. WHY: a refused request changes nothing. HOW: refuse before queuing.");
+            }
+        }
     }
 }
