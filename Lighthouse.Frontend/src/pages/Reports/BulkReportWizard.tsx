@@ -11,11 +11,7 @@ import type React from "react";
 import { useCallback, useMemo, useState } from "react";
 import WizardStepperFrame from "../../components/Common/CreateWizards/WizardStepperFrame";
 import { useLevels } from "../../hooks/useLevels";
-import {
-	type ILevel,
-	LEAF_UNITS_PLACE,
-	PLACE_RIGHT_ABOVE_THE_LEAF_UNITS,
-} from "../../models/Levels/Level";
+import type { ILevel } from "../../models/Levels/Level";
 import { TEAM_LEVEL } from "../../models/Mapping/UnitLevel";
 import type { IReportTemplates } from "../../models/Reports/Report";
 import type {
@@ -59,30 +55,25 @@ const byName = (left: IReportCreationOwner, right: IReportCreationOwner) =>
 
 type IsAdmin = (ownerId: number) => boolean;
 
-/** A level's place counted from the leaf units; a level the structure does not name sits by its kind, leaf or upper. */
-const placeOf = (levels: readonly ILevel[], level: number): number =>
-	levels.find((each) => each.level === level)?.ordinal ??
-	(level === TEAM_LEVEL ? LEAF_UNITS_PLACE : PLACE_RIGHT_ABOVE_THE_LEAF_UNITS);
-
-/** The owners the reader may create on, one group per level that holds any, the top level first, as the owner step lists them. */
+/**
+ * The owners the reader may create on, one group per level that holds any, the top level first, as the owner step
+ * lists them. Only the structure's levels are listed: an owner on a level the structure does not name has no place
+ * to be shown at.
+ */
 const useOwnersToCreateOn = (
 	options: IReportCreationOptions,
 	levels: readonly ILevel[],
 	isAdminOf: (owner: IReportCreationOwner) => boolean,
 ): OwnersOnLevel[] =>
 	useMemo(() => {
-		const perLevel = new Map<number, IReportCreationOwner[]>();
-		for (const owner of options.owners.filter(isAdminOf).sort(byName)) {
-			const onLevel = perLevel.get(owner.ownerLevel) ?? [];
-			onLevel.push(owner);
-			perLevel.set(owner.ownerLevel, onLevel);
-		}
-		return [...perLevel]
-			.map(([level, owners]) => ({ level, owners }))
-			.sort(
-				(upper, lower) =>
-					placeOf(levels, lower.level) - placeOf(levels, upper.level),
-			);
+		const owners = options.owners.filter(isAdminOf).sort(byName);
+		return [...levels]
+			.sort((upper, lower) => lower.ordinal - upper.ordinal)
+			.map(({ level }) => ({
+				level,
+				owners: owners.filter((owner) => owner.ownerLevel === level),
+			}))
+			.filter((group) => group.owners.length > 0);
 	}, [options.owners, levels, isAdminOf]);
 
 const NO_LEVELS: readonly ILevel[] = [];

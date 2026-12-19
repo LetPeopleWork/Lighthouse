@@ -27,6 +27,7 @@ import type {
 	IReportsAcrossOwners,
 } from "../models/Reports/ReportsAcrossOwners";
 import { Team, TeamSchema } from "../models/Team/Team";
+import { TERMINOLOGY_KEYS } from "../models/TerminologyKeys";
 import ReportsPage from "../pages/Reports/ReportsPage";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
 import type { IReportService } from "../services/Api/ReportService";
@@ -387,8 +388,27 @@ const licenceStatusOf = (licence: Licence): ILicenseStatus => ({
 
 // --- The structure ---
 
-const levelServiceAnswering = (levels: StructureLevels | undefined) => {
-	if (levels === undefined) return levelsFollowingTheTerms();
+/** The two levels every installation starts with, named in the instance's words for Teams and Portfolios. */
+const theTwoStartingLevelsIn = (terms: Record<string, string>): ILevel[] => [
+	{
+		level: TEAM_LEVEL,
+		ordinal: 1,
+		unitSingular: terms[TERMINOLOGY_KEYS.TEAM] ?? "Team",
+		unitPlural: terms[TERMINOLOGY_KEYS.TEAMS] ?? "Teams",
+		itemSingular: "Work Item",
+		itemPlural: "Work Items",
+	},
+	{
+		level: TEAM_LEVEL + 1,
+		ordinal: 2,
+		unitSingular: terms[TERMINOLOGY_KEYS.PORTFOLIO] ?? "Portfolio",
+		unitPlural: terms[TERMINOLOGY_KEYS.PORTFOLIOS] ?? "Portfolios",
+		itemSingular: "Feature",
+		itemPlural: "Features",
+	},
+];
+
+const levelServiceAnswering = (levels: StructureLevels) => {
 	const getLevels = vi.fn((): Promise<ILevel[]> => {
 		if (levels === "loading") return neverAnswered();
 		if ("answeredBy" in levels) return levels.answeredBy();
@@ -406,7 +426,7 @@ export type StructureLevels =
 	| { readonly answeredBy: () => Promise<ILevel[]> };
 
 export interface ReportsPageScene {
-	/** The levels of the structure; by default levels that name no units of their own. */
+	/** The levels of the structure; by default the two levels every installation starts with, in the instance's words. */
 	readonly levels?: StructureLevels;
 	readonly reportService?: IReportService;
 	readonly permissions?: Permissions;
@@ -469,7 +489,9 @@ export const renderTheReportsPage = (
 		.fn()
 		.mockResolvedValue(licenceStatusOf(scene.licence ?? "premium"));
 	const services = createMockApiServiceContext({
-		levelService: levelServiceAnswering(scene.levels),
+		levelService: levelServiceAnswering(
+			scene.levels ?? theTwoStartingLevelsIn(scene.terms ?? defaultTerms),
+		),
 		reportService,
 		rbacService,
 		licensingService,
