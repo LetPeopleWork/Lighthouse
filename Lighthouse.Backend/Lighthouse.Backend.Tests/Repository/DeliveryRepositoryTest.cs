@@ -127,6 +127,50 @@ namespace Lighthouse.Backend.Tests.Repository
             }
         }
 
+        [Test]
+        public async Task GetRecordableAboveUpperUnit_DeliveryOnTheItemTwoLevelsUp_IsFound()
+        {
+            const int strategy = 3;
+            await CheckoutSitsUnder(AnItemWithParent(20, "Growth", "F-30"), AnItemWithParent(30, "Expansion", string.Empty));
+            await UnitPorts.Stored(harness, context => context.Portfolios.Add(UnitPorts.APortfolio(strategy, "Strategy", context.WorkTrackingSystemConnections.First().Id)));
+            var twoLevelsUp = await AStoredDelivery("Market Entry", strategy, 30);
+
+            using var scope = harness.NewScope();
+
+            Assert.That(Deliveries(scope).GetRecordableAboveUpperUnit(Payments).Select(delivery => delivery.Id), Is.EqualTo(new[] { twoLevelsUp }));
+        }
+
+        [Test]
+        public async Task GetRecordableAboveUpperUnit_ParentsThatPointAtEachOther_StopsAndListsTheDeliveryOnce()
+        {
+            const int strategy = 3;
+            await CheckoutSitsUnder(AnItemWithParent(20, "Growth", "F-30"), AnItemWithParent(30, "Expansion", "F-20"));
+            await UnitPorts.Stored(harness, context => context.Portfolios.Add(UnitPorts.APortfolio(strategy, "Strategy", context.WorkTrackingSystemConnections.First().Id)));
+            var holdingBoth = await AStoredDelivery("Market Entry", strategy, 20, 30);
+
+            using var scope = harness.NewScope();
+            var walk = Task.Run(() => Deliveries(scope).GetRecordableAboveUpperUnit(Payments));
+
+            var found = await walk.WaitAsync(TimeSpan.FromSeconds(10));
+
+            Assert.That(found.Select(delivery => delivery.Id), Is.EqualTo(new[] { holdingBoth }));
+        }
+
+        private Task CheckoutSitsUnder(params Feature[] itemsAbove) => UnitPorts.Stored(harness, context =>
+        {
+            context.Features.AddRange(itemsAbove);
+            var checkout = context.Features.Find(Checkout)!;
+            checkout.ParentReferenceId = itemsAbove[0].ReferenceId;
+            checkout.IsHeldBy(context.Portfolios.Single(unit => unit.Id == Payments));
+        });
+
+        private static Feature AnItemWithParent(int number, string name, string parentReference)
+        {
+            var item = UnitPorts.AFeature(number, name);
+            item.ParentReferenceId = parentReference;
+            return item;
+        }
+
         private async Task<int> AStoredDelivery(string name, int upperUnitId, params int[] itemIds)
         {
             using var scope = harness.NewScope();
