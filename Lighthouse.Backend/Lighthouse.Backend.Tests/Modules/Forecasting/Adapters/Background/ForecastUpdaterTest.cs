@@ -993,6 +993,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             otherTeamMayFinish.SetResult();
 
             await WaitUntilVerified(() => forecastServiceMock.Verify(x => x.UpdateForecastsForPortfolio(portfolio, It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()), Times.Once));
+            await WaitUntilVerified(() => domainEventDispatcherMock.Verify(x => x.PublishAsync(It.IsAny<PortfolioForecastsUpdated>(), It.IsAny<CancellationToken>()), Times.Once));
             await WaitUntilVerified(() => Assert.That(updateQueue.IsHeld(forecastKey), Is.True));
 
             using (Assert.EnterMultipleScope())
