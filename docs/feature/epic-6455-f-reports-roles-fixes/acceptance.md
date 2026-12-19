@@ -312,6 +312,284 @@ The service reads ownerLevel but still sends the owner kind beside it; the reque
 
 ## Expectations
 
+### Rows
+
+#### E1
+
+##### Promises
+
+P1
+
+```text
+On a level-3 unit, a user opens a report from the unit's reports and sees that report; the page does not say 'This portfolio is unavailable', and every report link on the unit's reports names the unit by its level and number.
+```
+
+```text
+Checks one level-3 unit and one report; does not see report links on other pages or on levels above 3.
+```
+
+yes
+
+yes
+
+```text
+A running instance with a level-3 unit that owns at least one report, and a user who can read it.
+```
+
+#### E2
+
+##### Promises
+
+P1
+
+```text
+The forecast refresh of a level-3 unit is accepted and refreshes that unit; it is not answered 'not found'.
+```
+
+```text
+Sees that the refresh is accepted and that unit's forecast is refreshed; does not judge the forecast values.
+```
+
+yes
+
+yes
+
+```text
+A running instance with a level-3 unit and a user allowed to refresh its forecast, through the UI or the public API.
+```
+
+#### E3
+
+##### Promises
+
+P1
+
+P8
+
+```text
+Report 14 of the level-3 unit 8 opens at /levels/3/units/8/reports/14; the same report asked on level 2 (/levels/2/units/8/reports/14 and its API call) is not found.
+```
+
+```text
+Uses the one unit and report numbers of the example; other numbers follow the same rule but are not seen.
+```
+
+yes
+
+yes
+
+```text
+A level-3 unit 8 that owns report 14 (or the examiner substitutes the actual unit and report numbers), the app URL and the public API.
+```
+
+#### E4
+
+##### Promises
+
+P2
+
+```text
+A user sees a level-3 unit's report listed on the all-reports page, as they see a report of a Team or a Portfolio.
+```
+
+```text
+Sees the listing only; does not check sort order or paging of a long list.
+```
+
+yes
+
+yes
+
+```text
+A level-3 unit that owns a report the user can read, plus a Team and a Portfolio report for comparison.
+```
+
+#### E5
+
+##### Promises
+
+P9
+
+```text
+On the all-reports page, the level-3 unit's report is listed with its level-3 owner, and opening it from there shows that report.
+```
+
+```text
+Checks one level-3 owner; does not check owners on levels above 3.
+```
+
+yes
+
+yes
+
+```text
+A level-3 unit that owns a report the user can read.
+```
+
+#### E6
+
+##### Promises
+
+P3
+
+P10
+
+```text
+In Create reports, a user who is Admin of units on levels 3, 2 and the Teams level sees the owner step in three groups, top level first, each headed by its level's plural word with its own Select all; the footer reads 'Only the units you are Admin of are listed.' and the ceiling reads 'Pick at most 50.'
+```
+
+```text
+Sees the grouping and copy; does not create 50 reports or check the ceiling refusal itself.
+```
+
+yes
+
+yes
+
+```text
+A user who is Admin of units on levels 3, 2 and the Teams level, in an instance with Create reports available.
+```
+
+#### E7
+
+##### Promises
+
+P4
+
+```text
+On a unit's Access tab, the user reads 'Also reachable through access to everything' for people reached that way, and 'Checking access to everything...' while the check runs.
+```
+
+```text
+The checking text shows only briefly; a slow connection may be needed to see it.
+```
+
+yes
+
+yes
+
+```text
+A unit with someone who has access to everything; a browser that can throttle the connection.
+```
+
+#### E8
+
+##### Promises
+
+P4
+
+P11
+
+```text
+When the access-to-everything check fails, a unit's Access tab reads 'Could not check access to everything. More people may reach this {unit} than listed below. Reload the page to try again.' with the unit's level singular word for {unit}.
+```
+
+```text
+Making the check fail may need a blocked request in the browser; checked on one unit's level word only.
+```
+
+yes
+
+yes
+
+```text
+A unit's Access tab and a way to make the access check fail, such as blocking its request in the browser developer tools.
+```
+
+#### E9
+
+##### Promises
+
+P5
+
+P12
+
+```text
+On a level-3 Delivery with 2 level-2 items that hold 6 Work Items, the Work Items grid, its search, its hide-completed switch and its header use the level-3 level's own items word (no 'Epic Name', 'Search Epics', 'Hide Completed Epics', '2 Epics (6 Work Items)', 'All Epics by ...'), and the count reads 2 items with the items one level below counted in brackets, not Work Items.
+```
+
+```text
+Uses the configured level words of the instance; checks one level-3 Delivery.
+```
+
+yes
+
+yes
+
+```text
+A level-3 Delivery with 2 level-2 items holding 6 Work Items between them (or the actual counts of a similar Delivery).
+```
+
+#### E10
+
+##### Promises
+
+P7
+
+```text
+The Delivery Work Items grid has no column named Team on any level, level 2 included.
+```
+
+```text
+Checks Deliveries on levels 2 and 3 only.
+```
+
+yes
+
+yes
+
+```text
+A level-2 Delivery and a level-3 Delivery.
+```
+
+#### E11
+
+##### Promises
+
+P6
+
+P13
+
+```text
+On a level-3 Delivery, an item above the Teams whose blended dates run past the Delivery date shows a chance blended from the items below it, not 100 %.
+```
+
+```text
+Sees that the chance is below 100 % and follows the items below; does not recompute the exact percentage.
+```
+
+yes
+
+yes
+
+```text
+A level-3 Delivery with an item whose items below forecast past the Delivery date.
+```
+
+#### E12
+
+##### Promises
+
+P1
+
+```text
+The app opens a unit's reports and their notes on /levels/{level}/units/{n}/reports and /levels/{level}/units/{n}/reports/{reportId}/notes, never on a /teams or /portfolios report path; the old /teams and /portfolios report and notes routes still answer for Teams and Portfolios.
+```
+
+```text
+Sees the routes the app calls and that the old routes answer; does not check the CLI or MCP clients themselves.
+```
+
+yes
+
+yes
+
+```text
+A running instance with a Team report, a Portfolio report and a level-3 unit report; the browser address bar, the browser network log and the public API.
+```
+
+### Waivers
+
 None.
 
 ## Charter
