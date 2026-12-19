@@ -85,7 +85,8 @@ namespace Lighthouse.Backend.Tests.API
                 Mock.Of<IDeliverySourceResolver>(),
                 ContentsOfADelivery.ReadFrom(() => deliveriesShown),
                 new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByTheUpperUnits(_ => []).AsTrackedRepository(),
-                TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReader));
+                TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReader),
+                Mock.Of<IOrganisationStructureQuery>());
         }
 
         [Test]

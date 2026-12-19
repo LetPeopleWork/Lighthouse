@@ -1,6 +1,7 @@
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.DTO.Archived;
+using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models.Authorization;
@@ -34,7 +35,8 @@ namespace Lighthouse.Backend.API
         IDeliverySourceResolver deliverySourceResolver,
         DeliveryContentsReader deliveryContentsReader,
         IFeatureRepository featureRepository,
-        IConnectionReader connections)
+        IConnectionReader connections,
+        IOrganisationStructureQuery structureQuery)
 #pragma warning restore S107
         : ControllerBase
     {
@@ -147,7 +149,7 @@ namespace Lighthouse.Backend.API
                 return clientSuppliedFieldsError;
             }
 
-            var deliveryRequestErrorCode = VerifyDeliveryRequest(portfolioId, request);
+            var deliveryRequestErrorCode = await VerifyDeliveryRequest(portfolioId, request);
             if (deliveryRequestErrorCode != null)
             {
                 return deliveryRequestErrorCode;
@@ -584,7 +586,7 @@ namespace Lighthouse.Backend.API
 
             if (connections.Find(portfolio.WorkTrackingSystemConnectionId) is not { } connection || !deliverySourceResolver.OffersSource(connection, request.SourceKey!))
             {
-                return (NotFound($"Portfolio with ID {portfolio.Id} offers no delivery source called '{request.SourceKey}'"), null);
+                return (NotFound(DeliveryUnitWords.SourceNotOffered(portfolio.Id, request.SourceKey!)), null);
             }
 
             var previews = await deliverySourceResolver.ResolveForUpperUnit(
@@ -677,7 +679,7 @@ namespace Lighthouse.Backend.API
             return upperUnit == null ? [] : [.. featureRepository.EveryFeatureOfPortfolio(upperUnit.Id)];
         }
 
-        private ObjectResult? VerifyDeliveryRequest(int portfolioId, UpdateDeliveryRequest request)
+        private async Task<ObjectResult?> VerifyDeliveryRequest(int portfolioId, UpdateDeliveryRequest request)
         {
             if (request.SelectionMode == DeliverySelectionMode.RuleBased)
             {
@@ -697,10 +699,18 @@ namespace Lighthouse.Backend.API
             var existingDeliveries = deliveryRepository.GetByUpperUnit(portfolioId);
             if (existingDeliveries.Any())
             {
-                return StatusCode(StatusCodes.Status403Forbidden, "Free users can only have 1 delivery per portfolio");
+                return StatusCode(StatusCodes.Status403Forbidden, $"Free users can only have 1 delivery per {await UnitWordOf(portfolioId)}");
             }
 
             return null;
+        }
+
+        private async Task<string> UnitWordOf(int upperUnitId)
+        {
+            var structure = await StructureRead.Of(structureQuery, CancellationToken.None);
+            var level = units.FindUpperUnit(upperUnitId) is { } upperUnit ? LevelId.Of(upperUnit) : LevelId.Portfolio;
+
+            return structure.UnitSingularOf(level).ToLowerInvariant();
         }
 
         private ObjectResult? CheckSelectionModePrerequisites(UpdateDeliveryRequest request)

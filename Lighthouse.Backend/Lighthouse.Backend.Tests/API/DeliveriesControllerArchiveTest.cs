@@ -364,7 +364,8 @@ namespace Lighthouse.Backend.Tests.API
                 Mock.Of<IDeliverySourceResolver>(),
                 ContentsOfADelivery.ReadFrom(() => [deliveryShown!]),
                 new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByTheUpperUnits(_ => []).AsTrackedRepository(),
-                TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock));
+                TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock),
+                Mock.Of<IOrganisationStructureQuery>());
         }
     }
 }

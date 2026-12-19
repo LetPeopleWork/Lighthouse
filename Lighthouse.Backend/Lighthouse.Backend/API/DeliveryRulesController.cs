@@ -1,3 +1,4 @@
+using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.DTO;
@@ -40,7 +41,7 @@ namespace Lighthouse.Backend.API
             var portfolio = units.PortfolioOnItsConnection(connections, portfolioId);
             if (portfolio == null)
             {
-                return NotFound($"Portfolio with ID {portfolioId} not found");
+                return NotFound(DeliveryUnitWords.UnitNotFound(portfolioId));
             }
 
             var schema = deliveryRuleService.GetRuleSchema(portfolio.Connection);
@@ -59,7 +60,7 @@ namespace Lighthouse.Backend.API
             var upperUnit = units.FindUpperUnit(portfolioId);
             if (upperUnit == null)
             {
-                return NotFound($"Portfolio with ID {portfolioId} not found");
+                return NotFound(DeliveryUnitWords.UnitNotFound(portfolioId));
             }
 
             var ruleSet = ConvertToRuleSet(request);

@@ -147,7 +147,7 @@ namespace Lighthouse.Backend.Tests.API
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(result, Is.TypeOf<NotFoundObjectResult>());
-                Assert.That(MessageIn(result), Is.EqualTo($"Portfolio with ID {PortfolioId} not found"),
+                Assert.That(MessageIn(result), Is.EqualTo($"Unit with ID {PortfolioId} not found"),
                     "the id is what a reader can act on - it is the number in the address bar, and it is the only thing separating this from every other 404 the app can answer with.");
             }
         }
@@ -197,7 +197,7 @@ namespace Lighthouse.Backend.Tests.API
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(result, Is.TypeOf<NotFoundObjectResult>());
-                Assert.That(MessageIn(result), Is.EqualTo($"Portfolio with ID {PortfolioId} offers no delivery source called 'jira-sprint'"),
+                Assert.That(MessageIn(result), Is.EqualTo($"Unit with ID {PortfolioId} offers no delivery source called 'jira-sprint'"),
                     "naming the key back is what tells a caller they asked for something that does not exist here, rather than that the Portfolio itself is missing.");
                 deliverySourceProviderMock.Verify(
                     p => p.GetOptions(It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<string>()),

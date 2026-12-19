@@ -416,7 +416,8 @@ namespace Lighthouse.Backend.Tests.API
                 Mock.Of<IDeliverySourceResolver>(),
                 ContentsOfADelivery.ReadFrom(() => []),
                 new FeaturesHeldByTheUpperUnits(_ => []).AsTrackedRepository(),
-                Mock.Of<IConnectionReader>());
+                Mock.Of<IConnectionReader>(),
+                Mock.Of<IOrganisationStructureQuery>());
         }
 
         // The value does not exist yet, so it is reached by name: a missing type or member fails as an

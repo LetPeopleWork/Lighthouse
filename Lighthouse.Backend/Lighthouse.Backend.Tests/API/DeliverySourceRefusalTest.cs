@@ -174,7 +174,7 @@ namespace Lighthouse.Backend.Tests.API
             var answer = await Answer(() => CreateSubject().CreateDelivery(PortfolioId, SourceBound(" ", " ")));
 
             Assert.That(answer, Is.InstanceOf<NotFoundObjectResult>().With.Property(nameof(NotFoundObjectResult.Value))
-                .EqualTo("Portfolio with ID 3 offers no delivery source called ' '"));
+                .EqualTo("Unit with ID 3 offers no delivery source called ' '"));
         }
 
         [Test]
@@ -389,7 +389,8 @@ namespace Lighthouse.Backend.Tests.API
                 deliverySourceResolver.Object,
                 ContentsOfADelivery.ReadFrom(() => []),
                 new FeaturesHeldByTheUpperUnits(_ => []).AsTrackedRepository(),
-                connections.Object);
+                connections.Object,
+                Mock.Of<IOrganisationStructureQuery>());
         }
 
         // The value does not exist yet, so it is reached by name: a missing type or member fails as an

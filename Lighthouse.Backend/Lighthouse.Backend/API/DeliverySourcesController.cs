@@ -1,3 +1,4 @@
+using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.DTO;
@@ -40,7 +41,7 @@ namespace Lighthouse.Backend.API
             var portfolio = units.PortfolioOnItsConnection(connections, portfolioId);
             if (portfolio == null)
             {
-                return NotFound(PortfolioNotFound(portfolioId));
+                return NotFound(DeliveryUnitWords.UnitNotFound(portfolioId));
             }
 
             // A connection whose connector cannot read remote delivery objects is answered with an empty
@@ -77,13 +78,13 @@ namespace Lighthouse.Backend.API
             var portfolio = units.PortfolioOnItsConnection(connections, portfolioId);
             if (portfolio == null)
             {
-                return NotFound(PortfolioNotFound(portfolioId));
+                return NotFound(DeliveryUnitWords.UnitNotFound(portfolioId));
             }
 
             var provider = ProviderOffering(portfolio, sourceKey);
             if (provider == null)
             {
-                return NotFound(SourceNotOffered(portfolioId, sourceKey));
+                return NotFound(DeliveryUnitWords.SourceNotOffered(portfolioId, sourceKey));
             }
 
             var options = await provider.GetOptions(portfolio.Connection, sourceKey);
@@ -108,12 +109,12 @@ namespace Lighthouse.Backend.API
             var portfolio = units.PortfolioOnItsConnection(connections, portfolioId);
             if (portfolio == null)
             {
-                return NotFound(PortfolioNotFound(portfolioId));
+                return NotFound(DeliveryUnitWords.UnitNotFound(portfolioId));
             }
 
             if (ProviderOffering(portfolio, sourceKey) == null)
             {
-                return NotFound(SourceNotOffered(portfolioId, sourceKey));
+                return NotFound(DeliveryUnitWords.SourceNotOffered(portfolioId, sourceKey));
             }
 
             var previews = await deliverySourceResolver.ResolveForUpperUnit(portfolio.Portfolio, portfolio.Connection, sourceKey, [request.SourceReference], DeliverySourceSweepPurpose.Preview);
@@ -179,11 +180,6 @@ namespace Lighthouse.Backend.API
                     feature.UpperUnits.Any(portfolio => blockedItemService.IsBlocked(feature, portfolio)), null, unitNames))
                 .ToList();
         }
-
-        private static string PortfolioNotFound(int portfolioId) => $"Portfolio with ID {portfolioId} not found";
-
-        private static string SourceNotOffered(int portfolioId, string sourceKey) =>
-            $"Portfolio with ID {portfolioId} offers no delivery source called '{sourceKey}'";
 
         private IDeliverySourceProvider? DeliverySourceProviderFor(PortfolioOnItsConnection portfolio)
         {

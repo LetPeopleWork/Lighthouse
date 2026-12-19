@@ -387,7 +387,8 @@ namespace Lighthouse.Backend.Tests.API
                 deliverySourceResolverMock.Object,
                 ContentsOfADelivery.ReadFrom(() => deliveriesShown),
                 featureRepositoryMock.Object,
-                TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock));
+                TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock),
+                Mock.Of<IOrganisationStructureQuery>());
         }
 
         [Test]
@@ -1476,7 +1477,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(result, Is.TypeOf<NotFoundObjectResult>());
                 Assert.That(
                     MessageIn(result),
-                    Is.EqualTo($"Portfolio with ID {ThePortfolioItLivesIn} offers no delivery source called '{TheKeyOneLetterOut}'"),
+                    Is.EqualTo($"Unit with ID {ThePortfolioItLivesIn} offers no delivery source called '{TheKeyOneLetterOut}'"),
                     "naming the key back is what tells a caller they asked for something that does not exist here, rather than that the Portfolio itself is missing.");
                 deliverySourceResolverMock.Verify(
                     x => x.ResolveForUpperUnit(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()),

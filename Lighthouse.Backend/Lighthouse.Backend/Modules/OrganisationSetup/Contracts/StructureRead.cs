@@ -25,6 +25,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
         /// <summary>The level on the place right above the leaf units, or none while the leaf level is the only one.</summary>
         public abstract LevelId? LevelRightAboveTheLeafUnits { get; }
 
+        /// <summary>The organisation's word for one unit of this level, such as Program; before the levels are built, Team or Portfolio.</summary>
+        public abstract string UnitSingularOf(LevelId level);
+
         /// <remarks>Before the levels are built there are two levels at most, so the level above the leaf units sits right above them.</remarks>
         public sealed record NotMigrated : StructureRead
         {
@@ -33,6 +36,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
             public override bool IsRightAboveTheLeaf(LevelId level) => level == LevelId.Portfolio;
 
             public override LevelId? LevelAbove(LevelId level) => null;
+
+            public override string UnitSingularOf(LevelId level) => level == LevelId.Team ? "Team" : "Portfolio";
         }
 
         public sealed record Migrated(OrganisationStructureView Structure) : StructureRead
@@ -43,6 +48,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
                 => Structure.Levels.FirstOrDefault(held => held.Level == level) is { } placed
                     ? Structure.Levels.Where(other => other.Position.IsAbove(placed.Position)).MinBy(other => other.Position)?.Level
                     : null;
+
+            public override string UnitSingularOf(LevelId level)
+                => Structure.Levels.FirstOrDefault(held => held.Level == level)?.UnitSingular ?? new NotMigrated().UnitSingularOf(level);
 
             public override bool IsRightAboveTheLeaf(LevelId level)
                 => Structure.Levels.FirstOrDefault(held => held.Level == level) is { } placed && placed.Position.IsRightAboveTheLeaf;
