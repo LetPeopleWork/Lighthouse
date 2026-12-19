@@ -237,6 +237,18 @@ namespace Lighthouse.Backend.Tests.Acceptance.FastWithManyFeatures
             }
         }
 
+        [Test]
+        public async Task A_Feature_held_by_a_Portfolio_the_reader_may_not_read_is_left_out_of_the_list()
+        {
+            var northwind = GivenTheNorthwindInstance();
+            GivenTheReaderMayReadOnly(northwind.Platform, northwind);
+
+            var answer = await WhenTheFeaturesAreReadById(CheckoutRedesign, PaymentProviderSwitch, Refunds);
+
+            Assert.That(TheNamesIn(answer), Is.EqualTo(OnlyCheckoutRedesign),
+                "Payment provider switch and Refunds sit in Northwind Payments, which this reader may not read.");
+        }
+
         // --- When ---
 
         private async Task<IReadOnlyList<FeatureDto>> WhenRead(WhatIsRead whatIsRead, Northwind northwind) => whatIsRead switch
