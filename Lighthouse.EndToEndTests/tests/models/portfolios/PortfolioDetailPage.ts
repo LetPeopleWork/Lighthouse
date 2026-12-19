@@ -1,6 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { getLastUpdatedDateFromText } from "../../helpers/dates";
 import { MetricsPage } from "../metrics/MetricsPage";
+import { ReportsListPage } from "../reports/ReportsListPage";
 import { DeliveriesPage } from "./Deliveries/DeliveriesPage";
 import { PortfolioEditPage } from "./PortfolioEditPage";
 
@@ -107,5 +108,16 @@ export class PortfolioDetailPage {
 		const url = new URL(this.page.url());
 		const portfolioId = url.pathname.split("/").pop() ?? "0";
 		return Number.parseInt(portfolioId, 10);
+	}
+
+	get reportsTab(): Locator {
+		return this.page.getByRole("tab", { name: "Reports", exact: true });
+	}
+
+	/** The Reports tab of an upper unit, on whatever level the unit sits. */
+	async goToReports(): Promise<ReportsListPage> {
+		await this.reportsTab.click();
+		await this.page.waitForURL(/\/levels\/\d+\/units\/\d+\/reports$/);
+		return new ReportsListPage(this.page).waitUntilReady();
 	}
 }

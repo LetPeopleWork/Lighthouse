@@ -6,6 +6,7 @@ import {
 } from "../../fixutres/LighthouseFixture";
 import type { OverviewPage } from "../../models/overview/OverviewPage";
 import { PortfolioDetailPage } from "../../models/portfolios/PortfolioDetailPage";
+import type { ReportOwnerName } from "../../models/reports/AllReportsPage";
 
 // Premium scenario: a third level needs a Premium licence, which CI uploads before Playwright runs.
 const DEPENDENCIES_SCENARIO_ID = 12;
@@ -152,6 +153,67 @@ testWithDependencies(
 			);
 			await expect(unitPage.getByText(PROGRAM_NAME).first()).toBeVisible();
 		} finally {
+			await removeThePrograms(request, level, program);
+		}
+	},
+);
+
+const PROGRAM_REPORT_NAME = "Digital Ocean Program review";
+const THE_PROGRAM: ReportOwnerName = { name: PROGRAM_NAME, kind: "Program" };
+
+const reportIdIn = (url: string): number | undefined => {
+	const match = /\/reports\/(\d+)$/.exec(url);
+	return match ? Number(match[1]) : undefined;
+};
+
+testWithDependencies(
+	"a report created on a unit of a third level opens on that unit and is listed on the Reports page",
+	async ({ testData, overviewPage, request }) => {
+		const upperUnit = testData.portfolios.find(
+			(candidate) => candidate.name === UPPER_UNIT_NAME,
+		);
+		if (!upperUnit) {
+			throw new Error(`Demo scenario did not seed ${UPPER_UNIT_NAME}`);
+		}
+
+		const level = await addTheProgramsOnTop(overviewPage, request);
+		let program: number | undefined;
+		let report: number | undefined;
+		try {
+			program = await createAProgramLike(request, level, upperUnit.id);
+			await overviewPage.lighthousePage.open();
+			const unitPage = new PortfolioDetailPage(
+				await overviewPage.openUnitOfLevel(PROGRAM_NAME),
+			);
+			const reportsTab = await unitPage.goToReports();
+
+			const created = await reportsTab.createReport({
+				name: PROGRAM_REPORT_NAME,
+			});
+			report = reportIdIn(unitPage.page.url());
+			await expect(
+				unitPage.page,
+				"the new report opens on the Program's own level and number",
+			).toHaveURL(
+				new RegExp(`/levels/${level}/units/${program}/reports/\\d+$`),
+			);
+			expect(await created.readName()).toBe(PROGRAM_REPORT_NAME);
+
+			const allReports = await overviewPage.lighthousePage.goToReports();
+			await expect(
+				allReports.rowOf(PROGRAM_REPORT_NAME, THE_PROGRAM),
+				"the Reports page lists the Program's report with the Program as its owner",
+			).toBeVisible();
+			await allReports.open(PROGRAM_REPORT_NAME, THE_PROGRAM);
+			await expect(unitPage.page).toHaveURL(
+				new RegExp(`/levels/${level}/units/${program}/reports/${report}$`),
+			);
+		} finally {
+			if (program !== undefined && report !== undefined) {
+				await request.delete(
+					`/api/latest/levels/${level}/units/${program}/reports/${report}`,
+				);
+			}
 			await removeThePrograms(request, level, program);
 		}
 	},
