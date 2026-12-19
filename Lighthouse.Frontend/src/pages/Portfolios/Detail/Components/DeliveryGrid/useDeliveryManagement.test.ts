@@ -195,6 +195,32 @@ describe("useDeliveryManagement", () => {
 			expect(result.current.deliveries).toEqual(deliveries);
 		});
 
+		it("fetches the Deliveries of the other unit when the unit changes", async () => {
+			const portfolio = getMockPortfolio();
+			const otherUnit = Object.assign(getMockPortfolio(), {
+				id: portfolio.id + 1,
+			});
+			mockDeliveryService.getByUpperUnit.mockResolvedValue(
+				portfolioDeliveries([]),
+			);
+
+			const { result, rerender } = renderHook(
+				({ unit }) => useDeliveryManagement({ unit }),
+				{ wrapper: withQueryClient(), initialProps: { unit: portfolio } },
+			);
+			await waitFor(() => {
+				expect(result.current.isLoading).toBe(false);
+			});
+
+			rerender({ unit: otherUnit });
+
+			await waitFor(() => {
+				expect(mockDeliveryService.getByUpperUnit).toHaveBeenLastCalledWith(
+					otherUnit.id,
+				);
+			});
+		});
+
 		it("should handle fetch deliveries error", async () => {
 			const portfolio = getMockPortfolio();
 			mockDeliveryService.getByUpperUnit.mockRejectedValue(

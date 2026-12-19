@@ -1,0 +1,91 @@
+{
+  "$schema": "../../../../Lighthouse.Frontend/node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "vitest": {
+    "configFile": "vitest.stryker.S3.ts",
+    "related": false
+  },
+  "reporters": [
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "coverageAnalysis": "perTest",
+  "incremental": true,
+  "incrementalFile": "reports/mutation/stryker-incremental-S3.json",
+  "concurrency": 2,
+  "timeoutMS": 120000,
+  "inPlace": true,
+  "ignorePatterns": [
+    "/dist",
+    "/coverage",
+    "/playwright-report",
+    "/reports",
+    "/src-tauri/target"
+  ],
+  "mutate": [
+    "src/components/Common/DataOverviewTable/DataOverviewTable.tsx:200-200",
+    "src/components/Common/DataOverviewTable/DeliveriesChips.tsx:6-6",
+    "src/components/Common/DataOverviewTable/DeliveriesChips.tsx:24-26",
+    "src/components/Common/DataOverviewTable/DeliveriesChips.tsx:28-28",
+    "src/components/Common/DataOverviewTable/DeliveriesChips.tsx:60-61",
+    "src/components/Common/DataOverviewTable/DeliveriesChips.tsx:91-91",
+    "src/components/Common/DataOverviewTable/DeliveriesChips.tsx:107-108",
+    "src/components/Common/DataOverviewTable/DeliveriesChips.tsx:115-115",
+    "src/components/Common/DataOverviewTable/DeliveriesChips.tsx:118-121",
+    "src/components/Common/DataOverviewTable/DeliveriesChips.tsx:135-135",
+    "src/components/Common/DataOverviewTable/DeliveriesChips.tsx:138-138",
+    "src/components/Common/Forecasts/CannotForecastTooltip.tsx:37-37",
+    "src/components/Common/Forecasts/CannotForecastTooltip.tsx:44-44",
+    "src/components/Common/Forecasts/CannotForecastTooltip.tsx:57-60",
+    "src/components/Common/Forecasts/CannotForecastTooltip.tsx:69-69",
+    "src/components/Common/Forecasts/CannotForecastTooltip.tsx:72-75",
+    "src/components/Common/Forecasts/CannotForecastTooltip.tsx:83-84",
+    "src/components/Common/Forecasts/CannotForecastTooltip.tsx:92-92",
+    "src/components/Common/Forecasts/CannotForecastTooltip.tsx:97-100",
+    "src/components/Common/Forecasts/CannotForecastTooltip.tsx:107-110",
+    "src/components/Common/Forecasts/CannotForecastTooltip.tsx:114-117",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx:22-22",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx:35-35",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx:232-235",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx:247-257",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx:372-382",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/useDeliveryManagement.ts:25-25",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/useDeliveryManagement.ts:67-67",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/useDeliveryManagement.ts:206-208",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/useDeliveryManagement.ts:215-215",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/useDeliveryManagement.ts:254-254",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/useDeliveryManagement.ts:311-311",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/useDeliveryManagement.ts:486-486",
+    "src/pages/Portfolios/Detail/UpperUnitDeliveryView.tsx:13-14",
+    "src/pages/Portfolios/Detail/UpperUnitDeliveryView.tsx:18-19",
+    "src/pages/Portfolios/Detail/UpperUnitDeliveryView.tsx:48-48",
+    "src/pages/Portfolios/Detail/UpperUnitDeliveryView.tsx:78-78",
+    "src/pages/Portfolios/Detail/UpperUnitDeliveryView.tsx:96-96",
+    "src/pages/Portfolios/Detail/UpperUnitDeliveryView.tsx:115-115",
+    "src/services/Api/DeliveryService.ts:32-32",
+    "src/services/Api/DeliveryService.ts:63-63",
+    "src/services/Api/DeliveryService.ts:68-68",
+    "src/services/Api/DeliveryService.ts:73-73",
+    "src/services/Api/DeliveryService.ts:79-79",
+    "src/services/Api/DeliveryService.ts:125-125",
+    "src/services/Api/DeliveryService.ts:128-128",
+    "src/services/Api/DeliveryService.ts:131-131",
+    "src/services/Api/DeliveryService.ts:145-145",
+    "src/services/Api/DeliveryService.ts:157-157"
+  ],
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 0
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/stryker-S3-frontend.json"
+  },
+  "tempDirName": ".stryker-tmp-S3",
+  "disableTypeChecks": false
+}

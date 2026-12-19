@@ -354,3 +354,35 @@ DeliveryForecastPublishingHandler 73; the handler's other log lines) are not S3'
 - `Data/LighthouseAppContext.cs` (1230 lines, 14 changed mapping lines for the owner's level column): mutating it whole would bury the
   change. The mapping is pinned by `DeliveriesByHandOnAnyLevelTest.A_Delivery_of_Changes_added_by_hand_on_the_Program_is_saved_and_listed_under_the_Program_only`
   (the save row, real SQLite through the port) and by `DeliveryRepositoryTest`.
+
+## S3 — Frontend (the Overview Deliveries chip, the Cannot-forecast tooltip, the Deliveries tab, the Delivery service)
+
+Run 2026-12-19 against the lane @ `7679e5a82`. Config: `stryker.S3.frontend.json`, `vitest.stryker.S3.ts`. `mutate` = the S3-changed
+line ranges of `DataOverviewTable.tsx`, `DeliveriesChips.tsx`, `CannotForecastTooltip.tsx`, `DeliverySection.tsx`, `useDeliveryManagement.ts`,
+`UpperUnitDeliveryView.tsx` and `DeliveryService.ts` (`git diff -U0 6ea901c27..HEAD`, 49 ranges). `perTest`, `--force` for the first run,
+incremental for the kill round. 32 mutants; most changed lines are renames, imports and types, which carry none.
+
+| run | score | killed | survived | no coverage | wall clock |
+| --- | --- | --- | --- | --- | --- |
+| First run | 75.00 % | 24 | 8 | 0 | about 2 min |
+| **Kill round** (incremental) | **81.25 %** | 26 | 6 | 0 | under 1 min |
+
+### Tests added (frontend)
+- `CannotForecastTooltip.levels.test.tsx`: `puts a space between the sentences of several reasons` (CannotForecastTooltip 58, the
+  separator of the reasons emptied, which ran the sentences together).
+- `useDeliveryManagement.test.ts`: `fetches the Deliveries of the other unit when the unit changes` (useDeliveryManagement 215, the
+  fetch's dependency list emptied, which kept the first unit's Deliveries after moving to a unit on another level).
+
+### Accepted survivors (frontend, S3 lines)
+- DeliveriesChips 91 (two mutants on the link's `textDecoration` style) and DeliverySection 253, 254 (the chip's colour and text-colour
+  strings): styling, not behaviour; no test reads computed colours.
+
+### Open survivors (frontend, S3 lines), not closed in this pass
+- DeliverySection 235 (`|| deliveryLikelihood === null` forced `false`): a Delivery with no likelihood and no reason would not read as
+  "cannot forecast" in its header. Real gap; the test belongs in a `DeliverySection` render with `likelihoodPercentage: null` and no reasons.
+- CannotForecastTooltip 73 (the separator in the term-words tooltip, used when no level words are given): the same defect as 58 on the
+  other path; the test belongs next to the one added above, rendered without level words.
+
+### Not mutated (S3 frontend)
+- `UpperUnitOnItsLevel.tsx` (2 changed lines, a prop pass-through) and the test kit `DeliveryDialogTestKit.tsx`: not in this slice's list;
+  the prop is pinned by `UpperUnitDeliveryView.test.tsx`.

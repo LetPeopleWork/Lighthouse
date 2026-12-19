@@ -79,4 +79,15 @@ describe("CannotForecastTooltip names the items of the level the reason is about
 
 		expect(tooltip).toHaveTextContent("2 Epics have no Tasks.");
 	});
+
+	it("puts a space between the sentences of several reasons", async () => {
+		const tooltip = await hoverTheTooltipOf([
+			{ kind: "ItemHasNoChildren", level: 5 },
+			{ kind: "ItemHasNoWorkItems", level: 2 },
+		]);
+
+		expect(tooltip).toHaveTextContent(
+			"2 Changes have no Epics. 2 Epics have no Tasks.",
+		);
+	});
 });
