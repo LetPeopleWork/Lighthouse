@@ -1548,3 +1548,4 @@ acceptance-designer run refused (the port could not express B1); the architect c
 - W23: the grid's Team column reads 'Unassigned' for an item above the Teams.
 - DL68 (maintainer 2026-12-19): the Team column is removed from the Delivery Work Items grid on every level, level 2 included; the Progress cell already names the units that hold the children (DL52).
 - DL69 (maintainer 2026-12-19): W21, W22 and DL68 are slice F4 of the reports/roles fix feature, after S4: F1 report owner carries its level (W17, W18), F2 bulk owner step per level (DL62), F3 Access notice wording (DL63), F4 the Delivery grid on any level.
+- Everything else the maintainer checked on the level-3 Delivery was as expected: saving by hand, the Overview Deliveries links, the blended dates, 'Cannot forecast' with its reasons, and the history.
