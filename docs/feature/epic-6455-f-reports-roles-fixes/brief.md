@@ -396,6 +396,15 @@ DL71 (maintainer 2026-12-19): the Reports page list and the bulk result list sho
 Confirmed
 
 
+```text
+DL72 (maintainer 2026-12-19): the Delivery's stored per-item list (daily metric snapshot and archive closure record, feeding the chance-over-time history and the archived Delivery's item list) includes every item of the Delivery on any level, level 2 to level x, with the same chance the grid shows (for an item above the Teams, blended from the items below). Generic over levels; no level-number branch.
+```
+
+#### Status
+
+Confirmed
+
+
 ## Journey
 
 ```text

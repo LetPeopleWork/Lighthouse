@@ -526,7 +526,7 @@
 "B": 1,
 "D": 12,
 "E": 12,
-"F": 496,
+"F": 497,
 "K": 5,
 "L": 4,
 "N": 10,
@@ -2675,6 +2675,7 @@
 "F494": "An item above the Teams with nothing left below it.",
 "F495": "The user sees the finished item as certain.",
 "F496": "Today's constant 100 also passes.",
+"F497": "DL72 (maintainer 2026-12-19): the Delivery's stored per-item list (daily metric snapshot and archive closure record, feeding the chance-over-time history and the archived Delivery's item list) includes every item of the Delivery on any level, level 2 to level x, with the same chance the grid shows (for an item above the Teams, blended from the items below). Generic over levels; no level-number branch.",
 "F5": "In Create reports, a user picks owners in one group per level, top level first. Each group is headed by the level's plural word and has its own Select all. The footer reads 'Only the units you are Admin of are listed.' and the ceiling reads 'Pick at most 50.'",
 "F50": "Four slices, each shippable alone (DL69): F1 report owner carries its level (W17, W18, the sweep, the E2E path); F2 owner step per level (DL62); F3 Access notice wording (DL63); F4 the Delivery grid on any level (W21, W22, DL68); in this order; rigor thorough.",
 "F51": "No level-number branch (DL13): only leaf units (Teams level) and upper units; level 2 and level 10 look and behave the same; position-tied rules go through the level position, never a level id.",
@@ -2798,6 +2799,12 @@
 "kind": "Confirmed"
 },
 "text": "F397"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F497"
 }
 ],
 "journey": [
