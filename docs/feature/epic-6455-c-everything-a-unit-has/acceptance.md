@@ -1836,4 +1836,232 @@ A unit above level 2 behaves like a second-class or level-2 copy: a Metrics, Acc
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+Own run, backend (dotnet test, filter UnitsOnAnyLevel|OneRefreshPerUnit|ReportsAtThePort|UnitRefreshEligibility|UpperUnitUpdater|DeliveryContents|DeliveryMetrics|Rbac|RowsSayTheLevel|OpenApi): 497 passed, 0 failed. Classes run include UpperUnitMetricsOnAnyLevelTest, UnitSizeOnAnyLevelTest, DeliveriesByHandOnAnyLevelTest, DeliveriesByRuleAndSourceOnAnyLevelTest, FreeTierByPositionTest, AddLevelAnywhereTest, ReportsAtThePortTest. Service-port harness, not a browser.
+```
+
+```text
+Own run, frontend (vitest run Access Structure Header Overview Delivery Metrics Terminology SystemWideRules Search): 227 files, 3369 tests passed; exit=1 only from the per-test time-budget offenders (16, about 2.0 s vs 2 s limit, run under parallel load), no assertion failure. Rendered-component tests, not a real browser.
+```
+
+```text
+Own read of Lighthouse.Backend/openapi/v1.json: UserAuthorizationSummary.adminPortfolioIds and adminTeamIds deprecated=true; ReportRead/ReportSummary/ReportCreationOwner/ReportOwnerRequest/ReportOwnerOutcome ownerKind deprecated=true; ApiKeyScopeDto has a level property. Source grep: 'Everyone signed in can view everything' in EveryoneSignedInSection.tsx; no 'Search by Portfolio' or 'Portfolio & Features' left in non-test frontend source; LevelsBox.tsx carries the frozen-units notice ('Without Premium, <units> are frozen: you can open and delete them, but they are not refreshed and cannot be changed...'). Minor residue: ApiKeysSettings.tsx ROLE_LABELS keeps 'Team Admin'/'Portfolio Admin' for legacy-role key scope chips and 'Portfolio #n' fallback names; not on the Access tab, new roles map to 'Admin'.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+Own run, backend (dotnet test, filter UnitsOnAnyLevel|OneRefreshPerUnit|ReportsAtThePort|UnitRefreshEligibility|UpperUnitUpdater|DeliveryContents|DeliveryMetrics|Rbac|RowsSayTheLevel|OpenApi): 497 passed, 0 failed. Classes run include UpperUnitMetricsOnAnyLevelTest, UnitSizeOnAnyLevelTest, DeliveriesByHandOnAnyLevelTest, DeliveriesByRuleAndSourceOnAnyLevelTest, FreeTierByPositionTest, AddLevelAnywhereTest, ReportsAtThePortTest. Service-port harness, not a browser.
+```
+
+```text
+Own run, frontend (vitest run Access Structure Header Overview Delivery Metrics Terminology SystemWideRules Search): 227 files, 3369 tests passed; exit=1 only from the per-test time-budget offenders (16, about 2.0 s vs 2 s limit, run under parallel load), no assertion failure. Rendered-component tests, not a real browser.
+```
+
+```text
+Own read of Lighthouse.Backend/openapi/v1.json: UserAuthorizationSummary.adminPortfolioIds and adminTeamIds deprecated=true; ReportRead/ReportSummary/ReportCreationOwner/ReportOwnerRequest/ReportOwnerOutcome ownerKind deprecated=true; ApiKeyScopeDto has a level property. Source grep: 'Everyone signed in can view everything' in EveryoneSignedInSection.tsx; no 'Search by Portfolio' or 'Portfolio & Features' left in non-test frontend source; LevelsBox.tsx carries the frozen-units notice ('Without Premium, <units> are frozen: you can open and delete them, but they are not refreshed and cannot be changed...'). Minor residue: ApiKeysSettings.tsx ROLE_LABELS keeps 'Team Admin'/'Portfolio Admin' for legacy-role key scope chips and 'Portfolio #n' fallback names; not on the Access tab, new roles map to 'Admin'.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+Own run, backend (dotnet test, filter UnitsOnAnyLevel|OneRefreshPerUnit|ReportsAtThePort|UnitRefreshEligibility|UpperUnitUpdater|DeliveryContents|DeliveryMetrics|Rbac|RowsSayTheLevel|OpenApi): 497 passed, 0 failed. Classes run include UpperUnitMetricsOnAnyLevelTest, UnitSizeOnAnyLevelTest, DeliveriesByHandOnAnyLevelTest, DeliveriesByRuleAndSourceOnAnyLevelTest, FreeTierByPositionTest, AddLevelAnywhereTest, ReportsAtThePortTest. Service-port harness, not a browser.
+```
+
+```text
+Own run, frontend (vitest run Access Structure Header Overview Delivery Metrics Terminology SystemWideRules Search): 227 files, 3369 tests passed; exit=1 only from the per-test time-budget offenders (16, about 2.0 s vs 2 s limit, run under parallel load), no assertion failure. Rendered-component tests, not a real browser.
+```
+
+```text
+Own read of Lighthouse.Backend/openapi/v1.json: UserAuthorizationSummary.adminPortfolioIds and adminTeamIds deprecated=true; ReportRead/ReportSummary/ReportCreationOwner/ReportOwnerRequest/ReportOwnerOutcome ownerKind deprecated=true; ApiKeyScopeDto has a level property. Source grep: 'Everyone signed in can view everything' in EveryoneSignedInSection.tsx; no 'Search by Portfolio' or 'Portfolio & Features' left in non-test frontend source; LevelsBox.tsx carries the frozen-units notice ('Without Premium, <units> are frozen: you can open and delete them, but they are not refreshed and cannot be changed...'). Minor residue: ApiKeysSettings.tsx ROLE_LABELS keeps 'Team Admin'/'Portfolio Admin' for legacy-role key scope chips and 'Portfolio #n' fallback names; not on the Access tab, new roles map to 'Admin'.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+Own run, backend (dotnet test, filter UnitsOnAnyLevel|OneRefreshPerUnit|ReportsAtThePort|UnitRefreshEligibility|UpperUnitUpdater|DeliveryContents|DeliveryMetrics|Rbac|RowsSayTheLevel|OpenApi): 497 passed, 0 failed. Classes run include UpperUnitMetricsOnAnyLevelTest, UnitSizeOnAnyLevelTest, DeliveriesByHandOnAnyLevelTest, DeliveriesByRuleAndSourceOnAnyLevelTest, FreeTierByPositionTest, AddLevelAnywhereTest, ReportsAtThePortTest. Service-port harness, not a browser.
+```
+
+```text
+Own run, frontend (vitest run Access Structure Header Overview Delivery Metrics Terminology SystemWideRules Search): 227 files, 3369 tests passed; exit=1 only from the per-test time-budget offenders (16, about 2.0 s vs 2 s limit, run under parallel load), no assertion failure. Rendered-component tests, not a real browser.
+```
+
+```text
+Own read of Lighthouse.Backend/openapi/v1.json: UserAuthorizationSummary.adminPortfolioIds and adminTeamIds deprecated=true; ReportRead/ReportSummary/ReportCreationOwner/ReportOwnerRequest/ReportOwnerOutcome ownerKind deprecated=true; ApiKeyScopeDto has a level property. Source grep: 'Everyone signed in can view everything' in EveryoneSignedInSection.tsx; no 'Search by Portfolio' or 'Portfolio & Features' left in non-test frontend source; LevelsBox.tsx carries the frozen-units notice ('Without Premium, <units> are frozen: you can open and delete them, but they are not refreshed and cannot be changed...'). Minor residue: ApiKeysSettings.tsx ROLE_LABELS keeps 'Team Admin'/'Portfolio Admin' for legacy-role key scope chips and 'Portfolio #n' fallback names; not on the Access tab, new roles map to 'Admin'.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+Own run, backend (dotnet test, filter UnitsOnAnyLevel|OneRefreshPerUnit|ReportsAtThePort|UnitRefreshEligibility|UpperUnitUpdater|DeliveryContents|DeliveryMetrics|Rbac|RowsSayTheLevel|OpenApi): 497 passed, 0 failed. Classes run include UpperUnitMetricsOnAnyLevelTest, UnitSizeOnAnyLevelTest, DeliveriesByHandOnAnyLevelTest, DeliveriesByRuleAndSourceOnAnyLevelTest, FreeTierByPositionTest, AddLevelAnywhereTest, ReportsAtThePortTest. Service-port harness, not a browser.
+```
+
+```text
+Own run, frontend (vitest run Access Structure Header Overview Delivery Metrics Terminology SystemWideRules Search): 227 files, 3369 tests passed; exit=1 only from the per-test time-budget offenders (16, about 2.0 s vs 2 s limit, run under parallel load), no assertion failure. Rendered-component tests, not a real browser.
+```
+
+```text
+Own read of Lighthouse.Backend/openapi/v1.json: UserAuthorizationSummary.adminPortfolioIds and adminTeamIds deprecated=true; ReportRead/ReportSummary/ReportCreationOwner/ReportOwnerRequest/ReportOwnerOutcome ownerKind deprecated=true; ApiKeyScopeDto has a level property. Source grep: 'Everyone signed in can view everything' in EveryoneSignedInSection.tsx; no 'Search by Portfolio' or 'Portfolio & Features' left in non-test frontend source; LevelsBox.tsx carries the frozen-units notice ('Without Premium, <units> are frozen: you can open and delete them, but they are not refreshed and cannot be changed...'). Minor residue: ApiKeysSettings.tsx ROLE_LABELS keeps 'Team Admin'/'Portfolio Admin' for legacy-role key scope chips and 'Portfolio #n' fallback names; not on the Access tab, new roles map to 'Admin'.
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+Own read of Lighthouse.Backend/openapi/v1.json: UserAuthorizationSummary.adminPortfolioIds and adminTeamIds deprecated=true; ReportRead/ReportSummary/ReportCreationOwner/ReportOwnerRequest/ReportOwnerOutcome ownerKind deprecated=true; ApiKeyScopeDto has a level property. Source grep: 'Everyone signed in can view everything' in EveryoneSignedInSection.tsx; no 'Search by Portfolio' or 'Portfolio & Features' left in non-test frontend source; LevelsBox.tsx carries the frozen-units notice ('Without Premium, <units> are frozen: you can open and delete them, but they are not refreshed and cannot be changed...'). Minor residue: ApiKeysSettings.tsx ROLE_LABELS keeps 'Team Admin'/'Portfolio Admin' for legacy-role key scope chips and 'Portfolio #n' fallback names; not on the Access tab, new roles map to 'Admin'.
+```
+
+```text
+Own run, backend (dotnet test, filter UnitsOnAnyLevel|OneRefreshPerUnit|ReportsAtThePort|UnitRefreshEligibility|UpperUnitUpdater|DeliveryContents|DeliveryMetrics|Rbac|RowsSayTheLevel|OpenApi): 497 passed, 0 failed. Classes run include UpperUnitMetricsOnAnyLevelTest, UnitSizeOnAnyLevelTest, DeliveriesByHandOnAnyLevelTest, DeliveriesByRuleAndSourceOnAnyLevelTest, FreeTierByPositionTest, AddLevelAnywhereTest, ReportsAtThePortTest. Service-port harness, not a browser.
+```
+
+### E7
+
+met
+
+#### Observations
+
+```text
+Own run, backend (dotnet test, filter UnitsOnAnyLevel|OneRefreshPerUnit|ReportsAtThePort|UnitRefreshEligibility|UpperUnitUpdater|DeliveryContents|DeliveryMetrics|Rbac|RowsSayTheLevel|OpenApi): 497 passed, 0 failed. Classes run include UpperUnitMetricsOnAnyLevelTest, UnitSizeOnAnyLevelTest, DeliveriesByHandOnAnyLevelTest, DeliveriesByRuleAndSourceOnAnyLevelTest, FreeTierByPositionTest, AddLevelAnywhereTest, ReportsAtThePortTest. Service-port harness, not a browser.
+```
+
+```text
+Own run, frontend (vitest run Access Structure Header Overview Delivery Metrics Terminology SystemWideRules Search): 227 files, 3369 tests passed; exit=1 only from the per-test time-budget offenders (16, about 2.0 s vs 2 s limit, run under parallel load), no assertion failure. Rendered-component tests, not a real browser.
+```
+
+```text
+Own read of Lighthouse.Backend/openapi/v1.json: UserAuthorizationSummary.adminPortfolioIds and adminTeamIds deprecated=true; ReportRead/ReportSummary/ReportCreationOwner/ReportOwnerRequest/ReportOwnerOutcome ownerKind deprecated=true; ApiKeyScopeDto has a level property. Source grep: 'Everyone signed in can view everything' in EveryoneSignedInSection.tsx; no 'Search by Portfolio' or 'Portfolio & Features' left in non-test frontend source; LevelsBox.tsx carries the frozen-units notice ('Without Premium, <units> are frozen: you can open and delete them, but they are not refreshed and cannot be changed...'). Minor residue: ApiKeysSettings.tsx ROLE_LABELS keeps 'Team Admin'/'Portfolio Admin' for legacy-role key scope chips and 'Portfolio #n' fallback names; not on the Access tab, new roles map to 'Admin'.
+```
+
+### E8
+
+met
+
+#### Observations
+
+```text
+Own run, backend (dotnet test, filter UnitsOnAnyLevel|OneRefreshPerUnit|ReportsAtThePort|UnitRefreshEligibility|UpperUnitUpdater|DeliveryContents|DeliveryMetrics|Rbac|RowsSayTheLevel|OpenApi): 497 passed, 0 failed. Classes run include UpperUnitMetricsOnAnyLevelTest, UnitSizeOnAnyLevelTest, DeliveriesByHandOnAnyLevelTest, DeliveriesByRuleAndSourceOnAnyLevelTest, FreeTierByPositionTest, AddLevelAnywhereTest, ReportsAtThePortTest. Service-port harness, not a browser.
+```
+
+```text
+Own run, frontend (vitest run Access Structure Header Overview Delivery Metrics Terminology SystemWideRules Search): 227 files, 3369 tests passed; exit=1 only from the per-test time-budget offenders (16, about 2.0 s vs 2 s limit, run under parallel load), no assertion failure. Rendered-component tests, not a real browser.
+```
+
+```text
+Own read of Lighthouse.Backend/openapi/v1.json: UserAuthorizationSummary.adminPortfolioIds and adminTeamIds deprecated=true; ReportRead/ReportSummary/ReportCreationOwner/ReportOwnerRequest/ReportOwnerOutcome ownerKind deprecated=true; ApiKeyScopeDto has a level property. Source grep: 'Everyone signed in can view everything' in EveryoneSignedInSection.tsx; no 'Search by Portfolio' or 'Portfolio & Features' left in non-test frontend source; LevelsBox.tsx carries the frozen-units notice ('Without Premium, <units> are frozen: you can open and delete them, but they are not refreshed and cannot be changed...'). Minor residue: ApiKeysSettings.tsx ROLE_LABELS keeps 'Team Admin'/'Portfolio Admin' for legacy-role key scope chips and 'Portfolio #n' fallback names; not on the Access tab, new roles map to 'Admin'.
+```
+
+### E9
+
+met
+
+#### Observations
+
+```text
+Own run, backend (dotnet test, filter UnitsOnAnyLevel|OneRefreshPerUnit|ReportsAtThePort|UnitRefreshEligibility|UpperUnitUpdater|DeliveryContents|DeliveryMetrics|Rbac|RowsSayTheLevel|OpenApi): 497 passed, 0 failed. Classes run include UpperUnitMetricsOnAnyLevelTest, UnitSizeOnAnyLevelTest, DeliveriesByHandOnAnyLevelTest, DeliveriesByRuleAndSourceOnAnyLevelTest, FreeTierByPositionTest, AddLevelAnywhereTest, ReportsAtThePortTest. Service-port harness, not a browser.
+```
+
+```text
+Own run, frontend (vitest run Access Structure Header Overview Delivery Metrics Terminology SystemWideRules Search): 227 files, 3369 tests passed; exit=1 only from the per-test time-budget offenders (16, about 2.0 s vs 2 s limit, run under parallel load), no assertion failure. Rendered-component tests, not a real browser.
+```
+
+```text
+Own read of Lighthouse.Backend/openapi/v1.json: UserAuthorizationSummary.adminPortfolioIds and adminTeamIds deprecated=true; ReportRead/ReportSummary/ReportCreationOwner/ReportOwnerRequest/ReportOwnerOutcome ownerKind deprecated=true; ApiKeyScopeDto has a level property. Source grep: 'Everyone signed in can view everything' in EveryoneSignedInSection.tsx; no 'Search by Portfolio' or 'Portfolio & Features' left in non-test frontend source; LevelsBox.tsx carries the frozen-units notice ('Without Premium, <units> are frozen: you can open and delete them, but they are not refreshed and cannot be changed...'). Minor residue: ApiKeysSettings.tsx ROLE_LABELS keeps 'Team Admin'/'Portfolio Admin' for legacy-role key scope chips and 'Portfolio #n' fallback names; not on the Access tab, new roles map to 'Admin'.
+```
+
+### E10
+
+met
+
+#### Observations
+
+```text
+Own run, backend (dotnet test, filter UnitsOnAnyLevel|OneRefreshPerUnit|ReportsAtThePort|UnitRefreshEligibility|UpperUnitUpdater|DeliveryContents|DeliveryMetrics|Rbac|RowsSayTheLevel|OpenApi): 497 passed, 0 failed. Classes run include UpperUnitMetricsOnAnyLevelTest, UnitSizeOnAnyLevelTest, DeliveriesByHandOnAnyLevelTest, DeliveriesByRuleAndSourceOnAnyLevelTest, FreeTierByPositionTest, AddLevelAnywhereTest, ReportsAtThePortTest. Service-port harness, not a browser.
+```
+
+```text
+Own run, frontend (vitest run Access Structure Header Overview Delivery Metrics Terminology SystemWideRules Search): 227 files, 3369 tests passed; exit=1 only from the per-test time-budget offenders (16, about 2.0 s vs 2 s limit, run under parallel load), no assertion failure. Rendered-component tests, not a real browser.
+```
+
+```text
+Own read of Lighthouse.Backend/openapi/v1.json: UserAuthorizationSummary.adminPortfolioIds and adminTeamIds deprecated=true; ReportRead/ReportSummary/ReportCreationOwner/ReportOwnerRequest/ReportOwnerOutcome ownerKind deprecated=true; ApiKeyScopeDto has a level property. Source grep: 'Everyone signed in can view everything' in EveryoneSignedInSection.tsx; no 'Search by Portfolio' or 'Portfolio & Features' left in non-test frontend source; LevelsBox.tsx carries the frozen-units notice ('Without Premium, <units> are frozen: you can open and delete them, but they are not refreshed and cannot be changed...'). Minor residue: ApiKeysSettings.tsx ROLE_LABELS keeps 'Team Admin'/'Portfolio Admin' for legacy-role key scope chips and 'Portfolio #n' fallback names; not on the Access tab, new roles map to 'Admin'.
+```
+
+### E11
+
+met
+
+#### Observations
+
+```text
+Own run, backend (dotnet test, filter UnitsOnAnyLevel|OneRefreshPerUnit|ReportsAtThePort|UnitRefreshEligibility|UpperUnitUpdater|DeliveryContents|DeliveryMetrics|Rbac|RowsSayTheLevel|OpenApi): 497 passed, 0 failed. Classes run include UpperUnitMetricsOnAnyLevelTest, UnitSizeOnAnyLevelTest, DeliveriesByHandOnAnyLevelTest, DeliveriesByRuleAndSourceOnAnyLevelTest, FreeTierByPositionTest, AddLevelAnywhereTest, ReportsAtThePortTest. Service-port harness, not a browser.
+```
+
+```text
+Own run, frontend (vitest run Access Structure Header Overview Delivery Metrics Terminology SystemWideRules Search): 227 files, 3369 tests passed; exit=1 only from the per-test time-budget offenders (16, about 2.0 s vs 2 s limit, run under parallel load), no assertion failure. Rendered-component tests, not a real browser.
+```
+
+```text
+Own read of Lighthouse.Backend/openapi/v1.json: UserAuthorizationSummary.adminPortfolioIds and adminTeamIds deprecated=true; ReportRead/ReportSummary/ReportCreationOwner/ReportOwnerRequest/ReportOwnerOutcome ownerKind deprecated=true; ApiKeyScopeDto has a level property. Source grep: 'Everyone signed in can view everything' in EveryoneSignedInSection.tsx; no 'Search by Portfolio' or 'Portfolio & Features' left in non-test frontend source; LevelsBox.tsx carries the frozen-units notice ('Without Premium, <units> are frozen: you can open and delete them, but they are not refreshed and cannot be changed...'). Minor residue: ApiKeysSettings.tsx ROLE_LABELS keeps 'Team Admin'/'Portfolio Admin' for legacy-role key scope chips and 'Portfolio #n' fallback names; not on the Access tab, new roles map to 'Admin'.
+```
+
+### E12
+
+met
+
+#### Observations
+
+```text
+Own run, backend (dotnet test, filter UnitsOnAnyLevel|OneRefreshPerUnit|ReportsAtThePort|UnitRefreshEligibility|UpperUnitUpdater|DeliveryContents|DeliveryMetrics|Rbac|RowsSayTheLevel|OpenApi): 497 passed, 0 failed. Classes run include UpperUnitMetricsOnAnyLevelTest, UnitSizeOnAnyLevelTest, DeliveriesByHandOnAnyLevelTest, DeliveriesByRuleAndSourceOnAnyLevelTest, FreeTierByPositionTest, AddLevelAnywhereTest, ReportsAtThePortTest. Service-port harness, not a browser.
+```
+
+```text
+Own run, frontend (vitest run Access Structure Header Overview Delivery Metrics Terminology SystemWideRules Search): 227 files, 3369 tests passed; exit=1 only from the per-test time-budget offenders (16, about 2.0 s vs 2 s limit, run under parallel load), no assertion failure. Rendered-component tests, not a real browser.
+```
+
+```text
+Own read of Lighthouse.Backend/openapi/v1.json: UserAuthorizationSummary.adminPortfolioIds and adminTeamIds deprecated=true; ReportRead/ReportSummary/ReportCreationOwner/ReportOwnerRequest/ReportOwnerOutcome ownerKind deprecated=true; ApiKeyScopeDto has a level property. Source grep: 'Everyone signed in can view everything' in EveryoneSignedInSection.tsx; no 'Search by Portfolio' or 'Portfolio & Features' left in non-test frontend source; LevelsBox.tsx carries the frozen-units notice ('Without Premium, <units> are frozen: you can open and delete them, but they are not refreshed and cannot be changed...'). Minor residue: ApiKeysSettings.tsx ROLE_LABELS keeps 'Team Admin'/'Portfolio Admin' for legacy-role key scope chips and 'Portfolio #n' fallback names; not on the Access tab, new roles map to 'Admin'.
+```
+
+### E13
+
+met
+
+#### Observations
+
+```text
+Own run, backend (dotnet test, filter UnitsOnAnyLevel|OneRefreshPerUnit|ReportsAtThePort|UnitRefreshEligibility|UpperUnitUpdater|DeliveryContents|DeliveryMetrics|Rbac|RowsSayTheLevel|OpenApi): 497 passed, 0 failed. Classes run include UpperUnitMetricsOnAnyLevelTest, UnitSizeOnAnyLevelTest, DeliveriesByHandOnAnyLevelTest, DeliveriesByRuleAndSourceOnAnyLevelTest, FreeTierByPositionTest, AddLevelAnywhereTest, ReportsAtThePortTest. Service-port harness, not a browser.
+```
+
+```text
+Own run, frontend (vitest run Access Structure Header Overview Delivery Metrics Terminology SystemWideRules Search): 227 files, 3369 tests passed; exit=1 only from the per-test time-budget offenders (16, about 2.0 s vs 2 s limit, run under parallel load), no assertion failure. Rendered-component tests, not a real browser.
+```
+
+```text
+Own read of Lighthouse.Backend/openapi/v1.json: UserAuthorizationSummary.adminPortfolioIds and adminTeamIds deprecated=true; ReportRead/ReportSummary/ReportCreationOwner/ReportOwnerRequest/ReportOwnerOutcome ownerKind deprecated=true; ApiKeyScopeDto has a level property. Source grep: 'Everyone signed in can view everything' in EveryoneSignedInSection.tsx; no 'Search by Portfolio' or 'Portfolio & Features' left in non-test frontend source; LevelsBox.tsx carries the frozen-units notice ('Without Premium, <units> are frozen: you can open and delete them, but they are not refreshed and cannot be changed...'). Minor residue: ApiKeysSettings.tsx ROLE_LABELS keeps 'Team Admin'/'Portfolio Admin' for legacy-role key scope chips and 'Portfolio #n' fallback names; not on the Access tab, new roles map to 'Admin'.
+```

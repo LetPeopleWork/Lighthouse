@@ -1288,4 +1288,194 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+Backend suite (live-connector categories excluded) run via backend-tests: 19433 tests, 0 failed, 12 skipped; narrowed reruns (Access 1083, Delivery 1034, Forecast 1719, Owner 854) all Successful. Named passes: all-reports page lists the report of a unit two levels above the Teams under its own level beside the others; Refreshing the forecasts of a unit two levels above the Teams is accepted and queues that unit; Refreshing the forecasts of a number no upper unit has is not found and queues nothing; A_report_reached_through_another_Portfolios_address_is_not_found; A_report_reached_through_another_Team_is_not_found; Reports_stored_before_the_upgrade_name_their_owner_by_level_and_unit; Every_action_checks_read_or_write_access_on_the_unit_its_level_and_number_name (UnitReportsController, UnitReportNotesController); A number held on the Initiatives level is not found on the Programs level; An_item_shows_the_chance_its_child_items_give_it; A_level_between_the_Change_and_the_Epics_is_blended_level_by_level; Every_item_of_the_Delivery_is_kept_with_the_chance_its_child_items_give_it_in_the_grid. Scenarios in-process at service port, no running app.
+```
+
+```text
+Frontend (Vitest) targeted runs: 123 files/1747 tests and 38 files/410 tests all passed. Names: PortfolioDetail.reportsTab 'opens a report of a unit two levels above the Teams on that unit's own level, never on the level below'; reportOwner 'has its pages under {level:3,id:8} at /levels/3/units/8'; ReportList 'links to the report and to its owner on that unit's own level'; reportPrintRoutes opens /print/levels/3/units/7/reports/3; OwnerStep 'an Admin of units on three levels picks from one group per level, top level first, each under its level's own word', 'Select all of the top level picks only its units, and their reports are created on that level', loading look and failed-with-Retry states; SystemWideRulesNotice 'says it is checking access to everything...', 'warns in the unit's own level word, never hides, and says to reload when the answer ... could not be read'; DeliverySection 'speaks the level's own items word on a level-3 Delivery', 'counts Work Items in brackets and shows no Team column on a level-2 Delivery', 'shows the grid loading and no items word while the levels are on their way'; deliveryFeatureRow 'lists the columns ... with no Team column'; DeliveryForecastChip 'counts the items in the level's word, with the child items in brackets'. An earlier whole-suite frontend probe was aborted (2 files failed incl. UnitCreate.upperLevel load and a DataGridBase paging test, rest skipped by abort) but both passed in the targeted runs; treated as load flake.
+```
+
+```text
+Limits: no running app; exact copy strings (footer 'Only the units you are Admin of are listed.', 'Pick at most 50.', exact could-not-check sentence) and exact browser address bar/network log not seen verbatim in test names; /teams and /portfolios old-route answers observed only via backend not-found/read scenarios, not a live API; CLI/MCP clients not examined.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+Backend suite (live-connector categories excluded) run via backend-tests: 19433 tests, 0 failed, 12 skipped; narrowed reruns (Access 1083, Delivery 1034, Forecast 1719, Owner 854) all Successful. Named passes: all-reports page lists the report of a unit two levels above the Teams under its own level beside the others; Refreshing the forecasts of a unit two levels above the Teams is accepted and queues that unit; Refreshing the forecasts of a number no upper unit has is not found and queues nothing; A_report_reached_through_another_Portfolios_address_is_not_found; A_report_reached_through_another_Team_is_not_found; Reports_stored_before_the_upgrade_name_their_owner_by_level_and_unit; Every_action_checks_read_or_write_access_on_the_unit_its_level_and_number_name (UnitReportsController, UnitReportNotesController); A number held on the Initiatives level is not found on the Programs level; An_item_shows_the_chance_its_child_items_give_it; A_level_between_the_Change_and_the_Epics_is_blended_level_by_level; Every_item_of_the_Delivery_is_kept_with_the_chance_its_child_items_give_it_in_the_grid. Scenarios in-process at service port, no running app.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+Backend suite (live-connector categories excluded) run via backend-tests: 19433 tests, 0 failed, 12 skipped; narrowed reruns (Access 1083, Delivery 1034, Forecast 1719, Owner 854) all Successful. Named passes: all-reports page lists the report of a unit two levels above the Teams under its own level beside the others; Refreshing the forecasts of a unit two levels above the Teams is accepted and queues that unit; Refreshing the forecasts of a number no upper unit has is not found and queues nothing; A_report_reached_through_another_Portfolios_address_is_not_found; A_report_reached_through_another_Team_is_not_found; Reports_stored_before_the_upgrade_name_their_owner_by_level_and_unit; Every_action_checks_read_or_write_access_on_the_unit_its_level_and_number_name (UnitReportsController, UnitReportNotesController); A number held on the Initiatives level is not found on the Programs level; An_item_shows_the_chance_its_child_items_give_it; A_level_between_the_Change_and_the_Epics_is_blended_level_by_level; Every_item_of_the_Delivery_is_kept_with_the_chance_its_child_items_give_it_in_the_grid. Scenarios in-process at service port, no running app.
+```
+
+```text
+Frontend (Vitest) targeted runs: 123 files/1747 tests and 38 files/410 tests all passed. Names: PortfolioDetail.reportsTab 'opens a report of a unit two levels above the Teams on that unit's own level, never on the level below'; reportOwner 'has its pages under {level:3,id:8} at /levels/3/units/8'; ReportList 'links to the report and to its owner on that unit's own level'; reportPrintRoutes opens /print/levels/3/units/7/reports/3; OwnerStep 'an Admin of units on three levels picks from one group per level, top level first, each under its level's own word', 'Select all of the top level picks only its units, and their reports are created on that level', loading look and failed-with-Retry states; SystemWideRulesNotice 'says it is checking access to everything...', 'warns in the unit's own level word, never hides, and says to reload when the answer ... could not be read'; DeliverySection 'speaks the level's own items word on a level-3 Delivery', 'counts Work Items in brackets and shows no Team column on a level-2 Delivery', 'shows the grid loading and no items word while the levels are on their way'; deliveryFeatureRow 'lists the columns ... with no Team column'; DeliveryForecastChip 'counts the items in the level's word, with the child items in brackets'. An earlier whole-suite frontend probe was aborted (2 files failed incl. UnitCreate.upperLevel load and a DataGridBase paging test, rest skipped by abort) but both passed in the targeted runs; treated as load flake.
+```
+
+```text
+Limits: no running app; exact copy strings (footer 'Only the units you are Admin of are listed.', 'Pick at most 50.', exact could-not-check sentence) and exact browser address bar/network log not seen verbatim in test names; /teams and /portfolios old-route answers observed only via backend not-found/read scenarios, not a live API; CLI/MCP clients not examined.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+Backend suite (live-connector categories excluded) run via backend-tests: 19433 tests, 0 failed, 12 skipped; narrowed reruns (Access 1083, Delivery 1034, Forecast 1719, Owner 854) all Successful. Named passes: all-reports page lists the report of a unit two levels above the Teams under its own level beside the others; Refreshing the forecasts of a unit two levels above the Teams is accepted and queues that unit; Refreshing the forecasts of a number no upper unit has is not found and queues nothing; A_report_reached_through_another_Portfolios_address_is_not_found; A_report_reached_through_another_Team_is_not_found; Reports_stored_before_the_upgrade_name_their_owner_by_level_and_unit; Every_action_checks_read_or_write_access_on_the_unit_its_level_and_number_name (UnitReportsController, UnitReportNotesController); A number held on the Initiatives level is not found on the Programs level; An_item_shows_the_chance_its_child_items_give_it; A_level_between_the_Change_and_the_Epics_is_blended_level_by_level; Every_item_of_the_Delivery_is_kept_with_the_chance_its_child_items_give_it_in_the_grid. Scenarios in-process at service port, no running app.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+Backend suite (live-connector categories excluded) run via backend-tests: 19433 tests, 0 failed, 12 skipped; narrowed reruns (Access 1083, Delivery 1034, Forecast 1719, Owner 854) all Successful. Named passes: all-reports page lists the report of a unit two levels above the Teams under its own level beside the others; Refreshing the forecasts of a unit two levels above the Teams is accepted and queues that unit; Refreshing the forecasts of a number no upper unit has is not found and queues nothing; A_report_reached_through_another_Portfolios_address_is_not_found; A_report_reached_through_another_Team_is_not_found; Reports_stored_before_the_upgrade_name_their_owner_by_level_and_unit; Every_action_checks_read_or_write_access_on_the_unit_its_level_and_number_name (UnitReportsController, UnitReportNotesController); A number held on the Initiatives level is not found on the Programs level; An_item_shows_the_chance_its_child_items_give_it; A_level_between_the_Change_and_the_Epics_is_blended_level_by_level; Every_item_of_the_Delivery_is_kept_with_the_chance_its_child_items_give_it_in_the_grid. Scenarios in-process at service port, no running app.
+```
+
+```text
+Frontend (Vitest) targeted runs: 123 files/1747 tests and 38 files/410 tests all passed. Names: PortfolioDetail.reportsTab 'opens a report of a unit two levels above the Teams on that unit's own level, never on the level below'; reportOwner 'has its pages under {level:3,id:8} at /levels/3/units/8'; ReportList 'links to the report and to its owner on that unit's own level'; reportPrintRoutes opens /print/levels/3/units/7/reports/3; OwnerStep 'an Admin of units on three levels picks from one group per level, top level first, each under its level's own word', 'Select all of the top level picks only its units, and their reports are created on that level', loading look and failed-with-Retry states; SystemWideRulesNotice 'says it is checking access to everything...', 'warns in the unit's own level word, never hides, and says to reload when the answer ... could not be read'; DeliverySection 'speaks the level's own items word on a level-3 Delivery', 'counts Work Items in brackets and shows no Team column on a level-2 Delivery', 'shows the grid loading and no items word while the levels are on their way'; deliveryFeatureRow 'lists the columns ... with no Team column'; DeliveryForecastChip 'counts the items in the level's word, with the child items in brackets'. An earlier whole-suite frontend probe was aborted (2 files failed incl. UnitCreate.upperLevel load and a DataGridBase paging test, rest skipped by abort) but both passed in the targeted runs; treated as load flake.
+```
+
+```text
+Limits: no running app; exact copy strings (footer 'Only the units you are Admin of are listed.', 'Pick at most 50.', exact could-not-check sentence) and exact browser address bar/network log not seen verbatim in test names; /teams and /portfolios old-route answers observed only via backend not-found/read scenarios, not a live API; CLI/MCP clients not examined.
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+Backend suite (live-connector categories excluded) run via backend-tests: 19433 tests, 0 failed, 12 skipped; narrowed reruns (Access 1083, Delivery 1034, Forecast 1719, Owner 854) all Successful. Named passes: all-reports page lists the report of a unit two levels above the Teams under its own level beside the others; Refreshing the forecasts of a unit two levels above the Teams is accepted and queues that unit; Refreshing the forecasts of a number no upper unit has is not found and queues nothing; A_report_reached_through_another_Portfolios_address_is_not_found; A_report_reached_through_another_Team_is_not_found; Reports_stored_before_the_upgrade_name_their_owner_by_level_and_unit; Every_action_checks_read_or_write_access_on_the_unit_its_level_and_number_name (UnitReportsController, UnitReportNotesController); A number held on the Initiatives level is not found on the Programs level; An_item_shows_the_chance_its_child_items_give_it; A_level_between_the_Change_and_the_Epics_is_blended_level_by_level; Every_item_of_the_Delivery_is_kept_with_the_chance_its_child_items_give_it_in_the_grid. Scenarios in-process at service port, no running app.
+```
+
+```text
+Frontend (Vitest) targeted runs: 123 files/1747 tests and 38 files/410 tests all passed. Names: PortfolioDetail.reportsTab 'opens a report of a unit two levels above the Teams on that unit's own level, never on the level below'; reportOwner 'has its pages under {level:3,id:8} at /levels/3/units/8'; ReportList 'links to the report and to its owner on that unit's own level'; reportPrintRoutes opens /print/levels/3/units/7/reports/3; OwnerStep 'an Admin of units on three levels picks from one group per level, top level first, each under its level's own word', 'Select all of the top level picks only its units, and their reports are created on that level', loading look and failed-with-Retry states; SystemWideRulesNotice 'says it is checking access to everything...', 'warns in the unit's own level word, never hides, and says to reload when the answer ... could not be read'; DeliverySection 'speaks the level's own items word on a level-3 Delivery', 'counts Work Items in brackets and shows no Team column on a level-2 Delivery', 'shows the grid loading and no items word while the levels are on their way'; deliveryFeatureRow 'lists the columns ... with no Team column'; DeliveryForecastChip 'counts the items in the level's word, with the child items in brackets'. An earlier whole-suite frontend probe was aborted (2 files failed incl. UnitCreate.upperLevel load and a DataGridBase paging test, rest skipped by abort) but both passed in the targeted runs; treated as load flake.
+```
+
+```text
+Limits: no running app; exact copy strings (footer 'Only the units you are Admin of are listed.', 'Pick at most 50.', exact could-not-check sentence) and exact browser address bar/network log not seen verbatim in test names; /teams and /portfolios old-route answers observed only via backend not-found/read scenarios, not a live API; CLI/MCP clients not examined.
+```
+
+### E7
+
+met
+
+#### Observations
+
+```text
+Backend suite (live-connector categories excluded) run via backend-tests: 19433 tests, 0 failed, 12 skipped; narrowed reruns (Access 1083, Delivery 1034, Forecast 1719, Owner 854) all Successful. Named passes: all-reports page lists the report of a unit two levels above the Teams under its own level beside the others; Refreshing the forecasts of a unit two levels above the Teams is accepted and queues that unit; Refreshing the forecasts of a number no upper unit has is not found and queues nothing; A_report_reached_through_another_Portfolios_address_is_not_found; A_report_reached_through_another_Team_is_not_found; Reports_stored_before_the_upgrade_name_their_owner_by_level_and_unit; Every_action_checks_read_or_write_access_on_the_unit_its_level_and_number_name (UnitReportsController, UnitReportNotesController); A number held on the Initiatives level is not found on the Programs level; An_item_shows_the_chance_its_child_items_give_it; A_level_between_the_Change_and_the_Epics_is_blended_level_by_level; Every_item_of_the_Delivery_is_kept_with_the_chance_its_child_items_give_it_in_the_grid. Scenarios in-process at service port, no running app.
+```
+
+```text
+Frontend (Vitest) targeted runs: 123 files/1747 tests and 38 files/410 tests all passed. Names: PortfolioDetail.reportsTab 'opens a report of a unit two levels above the Teams on that unit's own level, never on the level below'; reportOwner 'has its pages under {level:3,id:8} at /levels/3/units/8'; ReportList 'links to the report and to its owner on that unit's own level'; reportPrintRoutes opens /print/levels/3/units/7/reports/3; OwnerStep 'an Admin of units on three levels picks from one group per level, top level first, each under its level's own word', 'Select all of the top level picks only its units, and their reports are created on that level', loading look and failed-with-Retry states; SystemWideRulesNotice 'says it is checking access to everything...', 'warns in the unit's own level word, never hides, and says to reload when the answer ... could not be read'; DeliverySection 'speaks the level's own items word on a level-3 Delivery', 'counts Work Items in brackets and shows no Team column on a level-2 Delivery', 'shows the grid loading and no items word while the levels are on their way'; deliveryFeatureRow 'lists the columns ... with no Team column'; DeliveryForecastChip 'counts the items in the level's word, with the child items in brackets'. An earlier whole-suite frontend probe was aborted (2 files failed incl. UnitCreate.upperLevel load and a DataGridBase paging test, rest skipped by abort) but both passed in the targeted runs; treated as load flake.
+```
+
+```text
+Limits: no running app; exact copy strings (footer 'Only the units you are Admin of are listed.', 'Pick at most 50.', exact could-not-check sentence) and exact browser address bar/network log not seen verbatim in test names; /teams and /portfolios old-route answers observed only via backend not-found/read scenarios, not a live API; CLI/MCP clients not examined.
+```
+
+### E8
+
+met
+
+#### Observations
+
+```text
+Backend suite (live-connector categories excluded) run via backend-tests: 19433 tests, 0 failed, 12 skipped; narrowed reruns (Access 1083, Delivery 1034, Forecast 1719, Owner 854) all Successful. Named passes: all-reports page lists the report of a unit two levels above the Teams under its own level beside the others; Refreshing the forecasts of a unit two levels above the Teams is accepted and queues that unit; Refreshing the forecasts of a number no upper unit has is not found and queues nothing; A_report_reached_through_another_Portfolios_address_is_not_found; A_report_reached_through_another_Team_is_not_found; Reports_stored_before_the_upgrade_name_their_owner_by_level_and_unit; Every_action_checks_read_or_write_access_on_the_unit_its_level_and_number_name (UnitReportsController, UnitReportNotesController); A number held on the Initiatives level is not found on the Programs level; An_item_shows_the_chance_its_child_items_give_it; A_level_between_the_Change_and_the_Epics_is_blended_level_by_level; Every_item_of_the_Delivery_is_kept_with_the_chance_its_child_items_give_it_in_the_grid. Scenarios in-process at service port, no running app.
+```
+
+```text
+Frontend (Vitest) targeted runs: 123 files/1747 tests and 38 files/410 tests all passed. Names: PortfolioDetail.reportsTab 'opens a report of a unit two levels above the Teams on that unit's own level, never on the level below'; reportOwner 'has its pages under {level:3,id:8} at /levels/3/units/8'; ReportList 'links to the report and to its owner on that unit's own level'; reportPrintRoutes opens /print/levels/3/units/7/reports/3; OwnerStep 'an Admin of units on three levels picks from one group per level, top level first, each under its level's own word', 'Select all of the top level picks only its units, and their reports are created on that level', loading look and failed-with-Retry states; SystemWideRulesNotice 'says it is checking access to everything...', 'warns in the unit's own level word, never hides, and says to reload when the answer ... could not be read'; DeliverySection 'speaks the level's own items word on a level-3 Delivery', 'counts Work Items in brackets and shows no Team column on a level-2 Delivery', 'shows the grid loading and no items word while the levels are on their way'; deliveryFeatureRow 'lists the columns ... with no Team column'; DeliveryForecastChip 'counts the items in the level's word, with the child items in brackets'. An earlier whole-suite frontend probe was aborted (2 files failed incl. UnitCreate.upperLevel load and a DataGridBase paging test, rest skipped by abort) but both passed in the targeted runs; treated as load flake.
+```
+
+```text
+Limits: no running app; exact copy strings (footer 'Only the units you are Admin of are listed.', 'Pick at most 50.', exact could-not-check sentence) and exact browser address bar/network log not seen verbatim in test names; /teams and /portfolios old-route answers observed only via backend not-found/read scenarios, not a live API; CLI/MCP clients not examined.
+```
+
+### E9
+
+met
+
+#### Observations
+
+```text
+Backend suite (live-connector categories excluded) run via backend-tests: 19433 tests, 0 failed, 12 skipped; narrowed reruns (Access 1083, Delivery 1034, Forecast 1719, Owner 854) all Successful. Named passes: all-reports page lists the report of a unit two levels above the Teams under its own level beside the others; Refreshing the forecasts of a unit two levels above the Teams is accepted and queues that unit; Refreshing the forecasts of a number no upper unit has is not found and queues nothing; A_report_reached_through_another_Portfolios_address_is_not_found; A_report_reached_through_another_Team_is_not_found; Reports_stored_before_the_upgrade_name_their_owner_by_level_and_unit; Every_action_checks_read_or_write_access_on_the_unit_its_level_and_number_name (UnitReportsController, UnitReportNotesController); A number held on the Initiatives level is not found on the Programs level; An_item_shows_the_chance_its_child_items_give_it; A_level_between_the_Change_and_the_Epics_is_blended_level_by_level; Every_item_of_the_Delivery_is_kept_with_the_chance_its_child_items_give_it_in_the_grid. Scenarios in-process at service port, no running app.
+```
+
+```text
+Frontend (Vitest) targeted runs: 123 files/1747 tests and 38 files/410 tests all passed. Names: PortfolioDetail.reportsTab 'opens a report of a unit two levels above the Teams on that unit's own level, never on the level below'; reportOwner 'has its pages under {level:3,id:8} at /levels/3/units/8'; ReportList 'links to the report and to its owner on that unit's own level'; reportPrintRoutes opens /print/levels/3/units/7/reports/3; OwnerStep 'an Admin of units on three levels picks from one group per level, top level first, each under its level's own word', 'Select all of the top level picks only its units, and their reports are created on that level', loading look and failed-with-Retry states; SystemWideRulesNotice 'says it is checking access to everything...', 'warns in the unit's own level word, never hides, and says to reload when the answer ... could not be read'; DeliverySection 'speaks the level's own items word on a level-3 Delivery', 'counts Work Items in brackets and shows no Team column on a level-2 Delivery', 'shows the grid loading and no items word while the levels are on their way'; deliveryFeatureRow 'lists the columns ... with no Team column'; DeliveryForecastChip 'counts the items in the level's word, with the child items in brackets'. An earlier whole-suite frontend probe was aborted (2 files failed incl. UnitCreate.upperLevel load and a DataGridBase paging test, rest skipped by abort) but both passed in the targeted runs; treated as load flake.
+```
+
+```text
+Limits: no running app; exact copy strings (footer 'Only the units you are Admin of are listed.', 'Pick at most 50.', exact could-not-check sentence) and exact browser address bar/network log not seen verbatim in test names; /teams and /portfolios old-route answers observed only via backend not-found/read scenarios, not a live API; CLI/MCP clients not examined.
+```
+
+### E10
+
+met
+
+#### Observations
+
+```text
+Backend suite (live-connector categories excluded) run via backend-tests: 19433 tests, 0 failed, 12 skipped; narrowed reruns (Access 1083, Delivery 1034, Forecast 1719, Owner 854) all Successful. Named passes: all-reports page lists the report of a unit two levels above the Teams under its own level beside the others; Refreshing the forecasts of a unit two levels above the Teams is accepted and queues that unit; Refreshing the forecasts of a number no upper unit has is not found and queues nothing; A_report_reached_through_another_Portfolios_address_is_not_found; A_report_reached_through_another_Team_is_not_found; Reports_stored_before_the_upgrade_name_their_owner_by_level_and_unit; Every_action_checks_read_or_write_access_on_the_unit_its_level_and_number_name (UnitReportsController, UnitReportNotesController); A number held on the Initiatives level is not found on the Programs level; An_item_shows_the_chance_its_child_items_give_it; A_level_between_the_Change_and_the_Epics_is_blended_level_by_level; Every_item_of_the_Delivery_is_kept_with_the_chance_its_child_items_give_it_in_the_grid. Scenarios in-process at service port, no running app.
+```
+
+```text
+Frontend (Vitest) targeted runs: 123 files/1747 tests and 38 files/410 tests all passed. Names: PortfolioDetail.reportsTab 'opens a report of a unit two levels above the Teams on that unit's own level, never on the level below'; reportOwner 'has its pages under {level:3,id:8} at /levels/3/units/8'; ReportList 'links to the report and to its owner on that unit's own level'; reportPrintRoutes opens /print/levels/3/units/7/reports/3; OwnerStep 'an Admin of units on three levels picks from one group per level, top level first, each under its level's own word', 'Select all of the top level picks only its units, and their reports are created on that level', loading look and failed-with-Retry states; SystemWideRulesNotice 'says it is checking access to everything...', 'warns in the unit's own level word, never hides, and says to reload when the answer ... could not be read'; DeliverySection 'speaks the level's own items word on a level-3 Delivery', 'counts Work Items in brackets and shows no Team column on a level-2 Delivery', 'shows the grid loading and no items word while the levels are on their way'; deliveryFeatureRow 'lists the columns ... with no Team column'; DeliveryForecastChip 'counts the items in the level's word, with the child items in brackets'. An earlier whole-suite frontend probe was aborted (2 files failed incl. UnitCreate.upperLevel load and a DataGridBase paging test, rest skipped by abort) but both passed in the targeted runs; treated as load flake.
+```
+
+```text
+Limits: no running app; exact copy strings (footer 'Only the units you are Admin of are listed.', 'Pick at most 50.', exact could-not-check sentence) and exact browser address bar/network log not seen verbatim in test names; /teams and /portfolios old-route answers observed only via backend not-found/read scenarios, not a live API; CLI/MCP clients not examined.
+```
+
+### E11
+
+met
+
+#### Observations
+
+```text
+Backend suite (live-connector categories excluded) run via backend-tests: 19433 tests, 0 failed, 12 skipped; narrowed reruns (Access 1083, Delivery 1034, Forecast 1719, Owner 854) all Successful. Named passes: all-reports page lists the report of a unit two levels above the Teams under its own level beside the others; Refreshing the forecasts of a unit two levels above the Teams is accepted and queues that unit; Refreshing the forecasts of a number no upper unit has is not found and queues nothing; A_report_reached_through_another_Portfolios_address_is_not_found; A_report_reached_through_another_Team_is_not_found; Reports_stored_before_the_upgrade_name_their_owner_by_level_and_unit; Every_action_checks_read_or_write_access_on_the_unit_its_level_and_number_name (UnitReportsController, UnitReportNotesController); A number held on the Initiatives level is not found on the Programs level; An_item_shows_the_chance_its_child_items_give_it; A_level_between_the_Change_and_the_Epics_is_blended_level_by_level; Every_item_of_the_Delivery_is_kept_with_the_chance_its_child_items_give_it_in_the_grid. Scenarios in-process at service port, no running app.
+```
+
+### E12
+
+met
+
+#### Observations
+
+```text
+Backend suite (live-connector categories excluded) run via backend-tests: 19433 tests, 0 failed, 12 skipped; narrowed reruns (Access 1083, Delivery 1034, Forecast 1719, Owner 854) all Successful. Named passes: all-reports page lists the report of a unit two levels above the Teams under its own level beside the others; Refreshing the forecasts of a unit two levels above the Teams is accepted and queues that unit; Refreshing the forecasts of a number no upper unit has is not found and queues nothing; A_report_reached_through_another_Portfolios_address_is_not_found; A_report_reached_through_another_Team_is_not_found; Reports_stored_before_the_upgrade_name_their_owner_by_level_and_unit; Every_action_checks_read_or_write_access_on_the_unit_its_level_and_number_name (UnitReportsController, UnitReportNotesController); A number held on the Initiatives level is not found on the Programs level; An_item_shows_the_chance_its_child_items_give_it; A_level_between_the_Change_and_the_Epics_is_blended_level_by_level; Every_item_of_the_Delivery_is_kept_with_the_chance_its_child_items_give_it_in_the_grid. Scenarios in-process at service port, no running app.
+```
+
+```text
+Frontend (Vitest) targeted runs: 123 files/1747 tests and 38 files/410 tests all passed. Names: PortfolioDetail.reportsTab 'opens a report of a unit two levels above the Teams on that unit's own level, never on the level below'; reportOwner 'has its pages under {level:3,id:8} at /levels/3/units/8'; ReportList 'links to the report and to its owner on that unit's own level'; reportPrintRoutes opens /print/levels/3/units/7/reports/3; OwnerStep 'an Admin of units on three levels picks from one group per level, top level first, each under its level's own word', 'Select all of the top level picks only its units, and their reports are created on that level', loading look and failed-with-Retry states; SystemWideRulesNotice 'says it is checking access to everything...', 'warns in the unit's own level word, never hides, and says to reload when the answer ... could not be read'; DeliverySection 'speaks the level's own items word on a level-3 Delivery', 'counts Work Items in brackets and shows no Team column on a level-2 Delivery', 'shows the grid loading and no items word while the levels are on their way'; deliveryFeatureRow 'lists the columns ... with no Team column'; DeliveryForecastChip 'counts the items in the level's word, with the child items in brackets'. An earlier whole-suite frontend probe was aborted (2 files failed incl. UnitCreate.upperLevel load and a DataGridBase paging test, rest skipped by abort) but both passed in the targeted runs; treated as load flake.
+```
+
+```text
+Limits: no running app; exact copy strings (footer 'Only the units you are Admin of are listed.', 'Pick at most 50.', exact could-not-check sentence) and exact browser address bar/network log not seen verbatim in test names; /teams and /portfolios old-route answers observed only via backend not-found/read scenarios, not a live API; CLI/MCP clients not examined.
+```

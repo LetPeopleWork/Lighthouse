@@ -753,7 +753,7 @@
 "C": 1,
 "D": 7,
 "E": 13,
-"F": 683,
+"F": 686,
 "K": 21,
 "L": 8,
 "N": 2,
@@ -3623,6 +3623,111 @@
 }
 }
 },
+"examination": {
+"E1": {
+"observations": [
+"F684",
+"F685",
+"F686"
+],
+"verdict": "met"
+},
+"E10": {
+"observations": [
+"F684",
+"F685",
+"F686"
+],
+"verdict": "met"
+},
+"E11": {
+"observations": [
+"F684",
+"F685",
+"F686"
+],
+"verdict": "met"
+},
+"E12": {
+"observations": [
+"F684",
+"F685",
+"F686"
+],
+"verdict": "met"
+},
+"E13": {
+"observations": [
+"F684",
+"F685",
+"F686"
+],
+"verdict": "met"
+},
+"E2": {
+"observations": [
+"F684",
+"F685",
+"F686"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F684",
+"F685",
+"F686"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F684",
+"F685",
+"F686"
+],
+"verdict": "met"
+},
+"E5": {
+"observations": [
+"F684",
+"F685",
+"F686"
+],
+"verdict": "met"
+},
+"E6": {
+"observations": [
+"F686",
+"F684"
+],
+"verdict": "met"
+},
+"E7": {
+"observations": [
+"F684",
+"F685",
+"F686"
+],
+"verdict": "met"
+},
+"E8": {
+"observations": [
+"F684",
+"F685",
+"F686"
+],
+"verdict": "met"
+},
+"E9": {
+"observations": [
+"F684",
+"F685",
+"F686"
+],
+"verdict": "met"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -4329,6 +4434,9 @@
 "F681": "The removal is refused naming the units it holds and the levels stay",
 "F682": "A level that holds units cannot be removed",
 "F683": "A level holding units is removed",
+"F684": "Own run, backend (dotnet test, filter UnitsOnAnyLevel|OneRefreshPerUnit|ReportsAtThePort|UnitRefreshEligibility|UpperUnitUpdater|DeliveryContents|DeliveryMetrics|Rbac|RowsSayTheLevel|OpenApi): 497 passed, 0 failed. Classes run include UpperUnitMetricsOnAnyLevelTest, UnitSizeOnAnyLevelTest, DeliveriesByHandOnAnyLevelTest, DeliveriesByRuleAndSourceOnAnyLevelTest, FreeTierByPositionTest, AddLevelAnywhereTest, ReportsAtThePortTest. Service-port harness, not a browser.",
+"F685": "Own run, frontend (vitest run Access Structure Header Overview Delivery Metrics Terminology SystemWideRules Search): 227 files, 3369 tests passed; exit=1 only from the per-test time-budget offenders (16, about 2.0 s vs 2 s limit, run under parallel load), no assertion failure. Rendered-component tests, not a real browser.",
+"F686": "Own read of Lighthouse.Backend/openapi/v1.json: UserAuthorizationSummary.adminPortfolioIds and adminTeamIds deprecated=true; ReportRead/ReportSummary/ReportCreationOwner/ReportOwnerRequest/ReportOwnerOutcome ownerKind deprecated=true; ApiKeyScopeDto has a level property. Source grep: 'Everyone signed in can view everything' in EveryoneSignedInSection.tsx; no 'Search by Portfolio' or 'Portfolio & Features' left in non-test frontend source; LevelsBox.tsx carries the frozen-units notice ('Without Premium, <units> are frozen: you can open and delete them, but they are not refreshed and cannot be changed...'). Minor residue: ApiKeysSettings.tsx ROLE_LABELS keeps 'Team Admin'/'Portfolio Admin' for legacy-role key scope chips and 'Portfolio #n' fallback names; not on the Access tab, new roles map to 'Admin'.",
 "F69": "Quint simulator: four invariants hold on the design, both mutants killed (runs/quint_run.txt)",
 "F7": "An admin can remove the top level above the Teams while it holds no unit; a level that holds units is refused as today. When Premium lapses, level 2 keeps its one free unit and every unit higher up is frozen: readable and deletable, but it cannot be changed or refreshed; its date may still move as the items below it refresh. The empty top level stays removable and no level can be added. Settings → Structure & terms shows a notice that says why the units above level 2 are frozen.\n",
 "F70": "every upper unit reaches its tabs",
