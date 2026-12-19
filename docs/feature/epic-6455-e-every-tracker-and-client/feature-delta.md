@@ -341,3 +341,12 @@ feature B). Recommendation first.
 - (a, recommended) Show the existing wizard error alert "Could not load the connections. Reload the page to try
   again." inside E2, because E2 adds the "no connection can fill this level" message and the two must not look alike.
 - (b) Leave it; a separate bug item.
+
+## Maintainer decisions (DESIGN review, 2026-12-19)
+
+- DE1: sketches K1-K3 accepted as sketched (Connection mapping shows only fillable levels, no hint; create form lists only connections that can fill the level; K3 empty-list text). K4 drops its "(cannot fill this level)" marker, see DE2.
+- DE2 (Q1): **not a use case**: levels above 2 are not released yet, so no unit can sit on a level its connection cannot fill. No handling, no marker, no test for it.
+- DE3 (Q2): level-3 reports labelled "Portfolio" in the clients' report list stay as they are until Epic #6749. No client or backend change.
+- DE4 (Q3): E2 shows the existing wizard error alert "Could not load the connections. Reload the page to try again." when the connection list fails to load.
+- DE5 (rigor): E1 thorough (opus crafts, sonnet reviews); E2, E3 and E4 standard (sonnet crafts, haiku reviews).
+- Still to do before DELIVER: DEVOPS (usage-data question), the CI test-timings cost of the section 5 classes, and E4's wire-field check. DELIVER starts after feature C's close-out.
