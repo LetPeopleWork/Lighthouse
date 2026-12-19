@@ -99,19 +99,6 @@
 },
 {
 "covers": [
-"P8"
-],
-"disposition": {
-"kind": "NotTested",
-"owner": "nw-acceptance-designer",
-"reason": "F349"
-},
-"expected": "F347",
-"stimulus": "F346",
-"user_result": "F348"
-},
-{
-"covers": [
 "P1"
 ],
 "disposition": {
@@ -126,13 +113,52 @@
 "expected": "F351",
 "stimulus": "F350",
 "user_result": "F352"
+},
+{
+"covers": [
+"P1",
+"P2",
+"P8",
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F318"
+],
+"still_passes_if": "F357",
+"test": "a report created on a unit of a third level opens on that unit and is listed on the Reports page",
+"test_path": "Lighthouse.EndToEndTests/tests/specs/units/UnitOnAnyLevel.spec.ts"
+},
+"expected": "F355",
+"stimulus": "F354",
+"user_result": "F356"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F316",
+"L4/F317",
+"L4/F318"
+],
+"still_passes_if": "F361",
+"test": "ReportService reads what creating a report needs, each owner on its own level, a unit two levels above the Teams included; ReportService creates one report for several owners in one request and answers each owner's outcome in order",
+"test_path": "Lighthouse.Frontend/src/services/Api/ReportService.test.ts"
+},
+"expected": "F359",
+"stimulus": "F358",
+"user_result": "F360"
 }
 ]
 },
 "counters": {
 "B": 1,
 "D": 12,
-"F": 353,
+"F": 361,
 "K": 5,
 "L": 4,
 "N": 10,
@@ -1909,16 +1935,20 @@
 "F343": "Owner pages, report paths and every report, template and notes call use the level route of the owner; cache keys differ by level; the role is leaf on the Teams level and upper above; a level-3 report opens on level 3.",
 "F344": "A link from a higher unit's reports opens that unit's report, never 'This portfolio is unavailable'.",
 "F345": "Another owner path outside these helpers (print, bulk wizard) still builds from the kind; the crafter's sweep and review cover those sites.",
-"F346": "One level-3 report path in the end-to-end tests.",
-"F347": "Not authored in this dispatch.",
-"F348": "The user opens a level-3 unit's report in the running app.",
-"F349": "The end-to-end level-3 report path in UnitOnAnyLevel.spec.ts was not authored within this dispatch's turn budget.",
 "F35": "The wording of the unit Access notice (DL63).",
 "F350": "The Reports module's types and their dependencies on unit storage.",
 "F351": "The Reports module reads units only through the unit reader contract.",
 "F352": "None directly; the level-aware owner lookup stays behind the organisation's unit reader.",
 "F353": "A new owner lookup reads unit storage through a type the rule does not name; the rule governs the whole module.",
+"F354": "A user adds a third level of units, creates a report on a unit of that level from the unit's Reports tab, then opens the Reports page and opens the report from there.",
+"F355": "The new report opens at the address of the unit's own level and number with its name shown; the Reports page lists it with that unit as its owner, named in the level's own word; opening it from there lands on the same unit and report.",
+"F356": "A third-level unit's report opens on that unit and is listed on the Reports page, as a Team's or a Portfolio's report is.",
+"F357": "The report opens on the right unit but the Reports page names its owner with the word of the level below; the owner word is pinned through the owner link's accessible name.",
+"F358": "The app reads what creating a report needs and creates one report for a Team and for a unit two levels above the Teams in one request.",
+"F359": "Each offered owner and each outcome is read with its own level and number, a unit two levels above the Teams on level 3; the request sends each owner by level and number, never by kind.",
 "F36": "The Delivery Work Items grid on any level: the level's own items word and count, the blended per-item chance of an item above the Teams, and no Team column on any level (W21, W22, DL68).",
+"F360": "Creating reports for several units at once reaches the units picked, never a level-2 unit with the same number.",
+"F361": "The service reads ownerLevel but still sends the owner kind beside it; the request body is compared whole, so an extra kind fails.",
 "F37": "DL66's contract step (drop the old Team/Portfolio owner columns and the deprecated ownerKind and admin-list wire fields) is post-release, collected at the Epic 6455 finalize.",
 "F38": "Feature D of Epic 6455.",
 "F39": "The clients: CLI and MCP stay on Teams and Portfolios (DD29).",

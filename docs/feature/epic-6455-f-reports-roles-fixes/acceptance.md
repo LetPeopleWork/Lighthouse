@@ -211,32 +211,6 @@ None.
 
 ##### Covers
 
-P8
-
-```text
-One level-3 report path in the end-to-end tests.
-```
-
-```text
-Not authored in this dispatch.
-```
-
-```text
-The user opens a level-3 unit's report in the running app.
-```
-
-##### Disposition
-
-NotTested
-
-```text
-The end-to-end level-3 report path in UnitOnAnyLevel.spec.ts was not authored within this dispatch's turn budget.
-```
-
-nw\-acceptance\-designer
-
-##### Covers
-
 P1
 
 ```text
@@ -264,6 +238,76 @@ A new owner lookup reads unit storage through a type the rule does not name; the
 ```
 
 ###### Obligations
+
+
+##### Covers
+
+P1
+
+P2
+
+P8
+
+P9
+
+```text
+A user adds a third level of units, creates a report on a unit of that level from the unit's Reports tab, then opens the Reports page and opens the report from there.
+```
+
+```text
+The new report opens at the address of the unit's own level and number with its name shown; the Reports page lists it with that unit as its owner, named in the level's own word; opening it from there lands on the same unit and report.
+```
+
+```text
+A third-level unit's report opens on that unit and is listed on the Reports page, as a Team's or a Portfolio's report is.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.EndToEndTests\/tests\/specs\/units\/UnitOnAnyLevel\.spec\.ts
+
+a report created on a unit of a third level opens on that unit and is listed on the Reports page
+
+```text
+The report opens on the right unit but the Reports page names its owner with the word of the level below; the owner word is pinned through the owner link's accessible name.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+The app reads what creating a report needs and creates one report for a Team and for a unit two levels above the Teams in one request.
+```
+
+```text
+Each offered owner and each outcome is read with its own level and number, a unit two levels above the Teams on level 3; the request sends each owner by level and number, never by kind.
+```
+
+```text
+Creating reports for several units at once reaches the units picked, never a level-2 unit with the same number.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/services\/Api\/ReportService\.test\.ts
+
+ReportService reads what creating a report needs\, each owner on its own level\, a unit two levels above the Teams included\; ReportService creates one report for several owners in one request and answers each owner\'s outcome in order
+
+```text
+The service reads ownerLevel but still sends the owner kind beside it; the request body is compared whole, so an extra kind fails.
+```
+
+###### Obligations
+
+
 
 
 ## Expectations
