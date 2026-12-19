@@ -85,7 +85,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
         }
 
         [Test]
-        public void An_item_above_the_Teams_is_stored_with_its_size_and_progress_counted_from_its_child_items()
+        public void An_item_is_stored_with_its_size_and_progress_counted_from_its_child_items()
         {
             var item = new Feature { Id = 30, ReferenceId = "INI-1", Name = "Checkout" };
             var delivery = new Delivery("Release", new DateTime(2026, 11, 2, 0, 0, 0, DateTimeKind.Utc), 1);
