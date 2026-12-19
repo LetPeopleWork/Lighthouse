@@ -45,6 +45,30 @@ namespace Lighthouse.Backend.Tests.Contracts.Authorization
         }
 
         [Test]
+        public async Task A_key_header_means_nothing_when_authentication_is_off_so_a_limited_key_may_ask_for_no_limit()
+        {
+            using var limited = await Client.PostAsJsonAsync("/api/latest/apikeys", new
+            {
+                name = "limited",
+                scope = new[] { new { role = nameof(UserRole.Viewer), scopeType = nameof(PermissionScopeType.Team), scopeId = 10 } },
+            });
+            var limitedKey = JsonElement.Parse(await limited.Content.ReadAsStringAsync()).GetProperty("plainTextKey").GetString()!;
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/latest/apikeys")
+            {
+                Content = JsonContent.Create(new { name = "a-new-key" }),
+            };
+            request.Headers.Add("X-Api-Key", limitedKey);
+
+            using var answer = await Client.SendAsync(request);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(limited.StatusCode, Is.EqualTo(HttpStatusCode.Created), "WHAT: the limited key could not be created. WHY: the scenario needs one to present. HOW: create it with a scope.");
+                Assert.That(answer.StatusCode, Is.EqualTo(HttpStatusCode.Created), $"WHAT: POST with a limited key's header answered {(int)answer.StatusCode} while authentication is off. WHY: the key handler does not run, so the header is ignored. HOW: keep the key scheme out of the pipeline when authentication is off.");
+            }
+        }
+
+        [Test]
         public async Task A_listed_key_names_its_limits_as_scopes_with_role_and_scope_type_and_never_the_creator()
         {
             const int portfolioScopeId = 7;

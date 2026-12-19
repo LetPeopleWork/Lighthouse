@@ -40,6 +40,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
 
         private const string TeamAdmin = "oidc|robin-lee";
 
+        private const int TeamTheKeyIsLimitedTo = 10;
+
+        private const int AnotherTeam = 11;
+
         private ServicePortHarness harness = null!;
 
         [SetUp]
@@ -151,18 +155,96 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
             }
         }
 
+        private static readonly ApiKeyScopeDto ViewerOfTheKeysTeam = new() { Role = UserRole.Viewer, ScopeType = PermissionScopeType.Team, ScopeId = TeamTheKeyIsLimitedTo };
+
+        private static readonly ApiKeyScopeDto[] NoEntries = [];
+
+        private static readonly ApiKeyScopeDto[]?[] WaysToNameNoScope = [null, NoEntries];
+
+        private static readonly ApiKeyScopeDto[] BroaderThanTheKey =
+        [
+            new() { Role = UserRole.Viewer, ScopeType = PermissionScopeType.Team, ScopeId = AnotherTeam },
+            new() { Role = UserRole.TeamAdmin, ScopeType = PermissionScopeType.Team, ScopeId = TeamTheKeyIsLimitedTo },
+            new() { Role = UserRole.SystemAdmin, ScopeType = PermissionScopeType.System, ScopeId = null },
+        ];
+
+        [TestCaseSource(nameof(WaysToNameNoScope))]
+        public async Task A_limited_key_asking_for_no_limit_is_refused_and_nothing_is_stored(ApiKeyScopeDto[]? noScope)
+        {
+            StoreASystemAdmin(Owner);
+            var limitedKey = await Create("limited key", string.Empty, [ViewerOfTheKeysTeam]);
+            var keysBefore = ListedFor(Owner).Count;
+
+            var answer = await AsksForAKey(await CallerSignedInWith(limitedKey.PlainTextKey), noScope);
+
+            AssertRefusedAsBroader(answer);
+            Assert.That(ListedFor(Owner), Has.Count.EqualTo(keysBefore), "WHAT: a refused key is stored. WHY: a refusal changes nothing. HOW: decide before storing.");
+        }
+
+        [Test]
+        public async Task A_limited_key_asking_for_a_limit_within_its_own_gets_the_key()
+        {
+            StoreASystemAdmin(Owner);
+            var limitedKey = await Create("limited key", string.Empty, [ViewerOfTheKeysTeam]);
+
+            var answer = await AsksForAKey(await CallerSignedInWith(limitedKey.PlainTextKey), [ViewerOfTheKeysTeam]);
+
+            Assert.That(answer.StatusCode, Is.EqualTo(StatusCodes.Status201Created), "WHAT: a limited key was refused a limit it holds. WHY: a key may pass on what it has. HOW: check each asked entry against the key's own rows.");
+        }
+
+        [TestCaseSource(nameof(BroaderThanTheKey))]
+        public async Task A_limited_key_asking_for_a_broader_limit_is_refused_and_nothing_is_stored(ApiKeyScopeDto broaderScope)
+        {
+            StoreASystemAdmin(Owner);
+            var limitedKey = await Create("limited key", string.Empty, [ViewerOfTheKeysTeam]);
+            var keysBefore = ListedFor(Owner).Count;
+
+            var answer = await AsksForAKey(await CallerSignedInWith(limitedKey.PlainTextKey), [broaderScope]);
+
+            AssertRefusedAsBroader(answer);
+            Assert.That(ListedFor(Owner), Has.Count.EqualTo(keysBefore), "WHAT: a refused key is stored. WHY: a refusal changes nothing. HOW: decide before storing.");
+        }
+
+        [TestCaseSource(nameof(WaysToNameNoScope))]
+        public async Task An_unlimited_key_asking_for_no_limit_gets_the_key(ApiKeyScopeDto[]? noScope)
+        {
+            StoreASystemAdmin(Owner);
+            var unlimitedKey = await Create("full key", string.Empty, scope: null);
+
+            var answer = await AsksForAKey(await CallerSignedInWith(unlimitedKey.PlainTextKey), noScope);
+
+            Assert.That(answer.StatusCode, Is.EqualTo(StatusCodes.Status201Created), "WHAT: a key without limits was refused a key without limits. WHY: it carries all its owner's rights. HOW: demand a named scope only of a key with rows.");
+        }
+
+        private static void AssertRefusedAsBroader(ObjectResult answer)
+        {
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(answer.StatusCode, Is.EqualTo(StatusCodes.Status403Forbidden), "WHAT: a limited key was given a key beyond its own limit. WHY: a key may carry no right its issuer lacks. HOW: refuse an entry the caller cannot satisfy.");
+                Assert.That(answer.Value, Is.EqualTo("Cannot issue API key with broader scope than your own permissions."), "WHAT: the refusal does not say why. WHY: the caller must learn the limit is the cause. HOW: answer with the broader-scope message.");
+            }
+        }
+
         private async Task<int?> AsksForAKey(string person, ApiKeyScopeDto entry)
+        {
+            var caller = new ClaimsPrincipal(new ClaimsIdentity([new Claim("sub", person)], "oidc"));
+            return (await AsksForAKey(caller, [entry])).StatusCode;
+        }
+
+        private async Task<ObjectResult> AsksForAKey(KeyCaller caller, IReadOnlyList<ApiKeyScopeDto>? scope) => await AsksForAKey(caller.Principal, scope);
+
+        private async Task<ObjectResult> AsksForAKey(ClaimsPrincipal caller, IReadOnlyList<ApiKeyScopeDto>? scope)
         {
             using var scopeOfTheStep = harness.NewScope();
             var controller = new ApiKeyController(Keys(scopeOfTheStep), scopeOfTheStep.ServiceProvider.GetRequiredService<IRbacAdministrationService>())
             {
                 ControllerContext = new ControllerContext
                 {
-                    HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("sub", person)], "oidc")) },
+                    HttpContext = new DefaultHttpContext { User = caller },
                 },
             };
 
-            return ((ObjectResult)await controller.CreateApiKey(new CreateApiKeyRequest { Name = "report", Scope = [entry] })).StatusCode;
+            return (ObjectResult)await controller.CreateApiKey(new CreateApiKeyRequest { Name = "report", Scope = scope });
         }
 
         private void StoreASystemAdmin(string subject) => Store(subject, UserRole.SystemAdmin, PermissionScopeType.System, null);
@@ -191,6 +273,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
 
         private sealed class KeyCaller(ServicePortHarness harness, ClaimsPrincipal principal)
         {
+            public ClaimsPrincipal Principal => principal;
+
             public async Task<bool> CanSatisfy(RbacGuardRequirement requirement, int unit)
             {
                 using var scopeOfTheStep = harness.NewScope();

@@ -225,7 +225,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.API.Security.S15_EmbedSurfaceOptInTests",
             "Lighthouse.Backend.Tests.API.Security.S16_ValidateEndpointAccessTests",
             "Lighthouse.Backend.Tests.API.Security.S17_LicenseDetailsTests",
-            "Lighthouse.Backend.Tests.API.Security.S18_ApiKeyCreationScopeTests",
             "Lighthouse.Backend.Tests.API.Security.S1_AllowedOriginsEnvVarBindingTests",
             "Lighthouse.Backend.Tests.API.Security.S1_CorsFailClosedTests",
             "Lighthouse.Backend.Tests.API.Security.S2_ConnectionListPayloadShapeTests",
