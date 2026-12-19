@@ -118,8 +118,7 @@ the caller's side.
 No reading came near 10 s, so there was no reason to wait for a quieter moment or to re-measure after a change.
 The quietest run (load ~11) is the lowest the shared machine reached during the step.
 
-**Run it again:** `dotnet test --filter "FullyQualifiedName~ReportCreationTimingProbe" --logger "console;verbosity=detailed"`
-— the readings are printed as `[create timing]` lines.
+**Run it again:** not possible: the probe was removed on 2026-12-19 because it asserted nothing that could fail. The slow-create warning is proven by `ReportLoggingTest`.
 
 ## Step 01-21: rollback rehearsal on both providers
 
