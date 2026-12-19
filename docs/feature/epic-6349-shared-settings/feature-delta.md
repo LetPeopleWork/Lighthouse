@@ -1313,3 +1313,14 @@ answers.**
 - M22 (Q10): a tracker host allowlist (HTTPS only): **later**, as a Story under the security work, configured by the operator, not in the UI; not in this Epic.
 - M23 (Q11 and follow-up): **no "N follow · M own" count on Connection mapping** ("if needed we add it later, but not planned"). This replaces the count part of M8; who differs shows on each unit's own Settings tab. The visualization question falls away.
 - M24 (maintainer 2026-12-19): the "not set up yet" marker for a level mapped on no connection (2026-12-18) is part of S2. A newly added level is mapped on no connection, so its units find no items; the Levels table marks such a level as not set up yet and links to the Connection mapping tab for it.
+
+## Wave: DISCUSS / [REF] Re-scope (maintainer 2026-12-19) — move what we have, smaller Epic
+
+- M25: **This Epic moves what exists; new things go to a follow-up Epic.** Replaces the Story set of M13, M14, M18 and the S1 scope of M2, M9 and M11's "first step":
+  - **S1 (M):** the shared defaults box ("Defaults for Teams and Portfolios" on the connection page) moves to Connection mapping, keyed by level. **Every level** gets Parent sources and Estimation Field; **level 2 additionally** gets Dependency, Size Estimate and Feature Owner fields. Units keep follow/own, shown as "Level default" (M20). The upgrade is a plain re-key of today's defaults: nobody switches between follow and own.
+  - **S2 (S):** additional fields move to Connection mapping as they are, generic for every level.
+  - **S3 (S-M):** write-back moves to Connection mapping as it is, levels 1 and 2 only.
+  - **S4 (S):** the tracker secret is asked on every save and validate of a connection; OAuth re-sign-in on URL change (M11, M19). Cheap once S2 and S3 have left the connection page, so M11's accepted cost falls away.
+  - **S5 (S):** #6750 wizard default types per tracker (M17) plus the "not set up yet" marker (M24).
+- M26: **Follow-up Epic** (to create): additional fields per level, write-back on every level, more settings per level (Closed Items Cutoff, with the upgrade rules M4, M9, M15, M16 kept for it).
+- M27: levels 3 and higher carry the same shared settings as level 1 (Parent sources, Estimation Field); only level 2 has more.
