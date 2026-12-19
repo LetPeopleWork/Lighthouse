@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Tests.Modules.Promises.Application;
 using Lighthouse.Backend.Tests.TestDoubles;
 
 namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
@@ -51,6 +52,21 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
             var metrics = MetricsOf(billing, empty);
 
             Assert.That(metrics.FeatureBreakdown.Select(feature => feature.ReferenceId), Is.EqualTo(OnlyTheFeatureWithWork));
+        }
+
+        [Test]
+        public void An_item_above_the_Teams_has_the_chance_blended_from_the_items_below_it()
+        {
+            var contents = ADeliveryAboveTheItemsRightAboveTheTeams.WhoseItemStillCarriesDoneWorkItemsOfItsOwn();
+
+            var metrics = contents.Metrics(ADeliveryAboveTheItemsRightAboveTheTeams.Today, ADeliveryAboveTheItemsRightAboveTheTeams.NoBlackoutPeriods, 50, 95);
+
+            var item = metrics.FeatureBreakdown.Single(feature => feature.ReferenceId == "INI-1");
+            Assert.That(
+                item.Likelihood,
+                Is.EqualTo(ADeliveryAboveTheItemsRightAboveTheTeams.EvenChance),
+                $"The item above the Teams showed a {item.Likelihood} % chance, but half the runs of the item below it finish after the Delivery date. " +
+                "Its chance must be blended from the items below it, as its dates are, not read from its own done Work Items.");
         }
 
         private static Feature FeatureWithForecast(int id, string referenceId, WhenForecast row)

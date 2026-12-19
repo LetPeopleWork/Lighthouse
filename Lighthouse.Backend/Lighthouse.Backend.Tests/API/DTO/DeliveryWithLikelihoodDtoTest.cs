@@ -3,6 +3,7 @@ using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.WorkItemRules;
+using Lighthouse.Backend.Tests.Modules.Promises.Application;
 using Lighthouse.Backend.Tests.TestHelpers;
 
 namespace Lighthouse.Backend.Tests.API.DTO
@@ -66,6 +67,28 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 Assert.That(deliveryDto.Date, Is.EqualTo(deliveryDate));
                 Assert.That(deliveryDto.CompletionDates, Is.Not.Null);
                 Assert.That(deliveryDto.CompletionDates, Has.Count.EqualTo(3)); // Should have 70%, 85%, 95% forecasts
+            }
+        }
+
+        [Test]
+        public void An_item_above_the_Teams_shows_the_chance_of_its_blended_dates()
+        {
+            var contents = ADeliveryAboveTheItemsRightAboveTheTeams.WhoseItemHoldsNoWorkItemsOfItsOwn();
+
+            var delivery = DeliveryWithLikelihoodDto.FromDelivery(contents, ADeliveryAboveTheItemsRightAboveTheTeams.Today, NoBlackoutPeriods, NamesOfTheTeams.Of([ADeliveryAboveTheItemsRightAboveTheTeams.Payments]));
+
+            var item = delivery.FeatureLikelihoods.Single(feature => feature.FeatureId == ADeliveryAboveTheItemsRightAboveTheTeams.ItemAboveTheTeamsId);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(
+                    item.LikelihoodPercentage,
+                    Is.EqualTo(ADeliveryAboveTheItemsRightAboveTheTeams.EvenChance),
+                    $"The item above the Teams showed a {item.LikelihoodPercentage} % chance, but half the runs of the item below it finish after the Delivery date. " +
+                    "Its chance must be blended from the items below it, as its dates are, not read from Work Items it does not have.");
+                Assert.That(
+                    item.LikelihoodPercentage,
+                    Is.EqualTo(delivery.LikelihoodPercentage),
+                    "The Delivery holds only this item, so the item's chance and the Delivery's chance read the same blended dates and must agree.");
             }
         }
 

@@ -25,4 +25,68 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             Assert.That(contents.Work(), Is.EqualTo((Total: 4, Remaining: 3)));
         }
     }
+
+    /// <summary>
+    /// A Delivery on the level above the items right above the Teams. It holds one item whose only open item below is
+    /// forecast for one Team: half of the simulated runs finish on day 5 and half on day 50, so a Delivery dated about
+    /// twenty working days out has an even chance.
+    /// </summary>
+    public static class ADeliveryAboveTheItemsRightAboveTheTeams
+    {
+        public static readonly DateOnly Today = new(2026, 10, 2);
+
+        public static readonly BlackoutPeriod[] NoBlackoutPeriods = [];
+
+        public static readonly Team Payments = new() { Id = 1, Name = "Payments" };
+
+        /// <summary>Half the runs are done by the Delivery date and half are not.</summary>
+        public const double EvenChance = 50.0;
+
+        public const int ItemAboveTheTeamsId = 30;
+
+        private const int ItemBelowId = 21;
+
+        private static readonly Dictionary<int, int> HalfOnDayFiveHalfOnDayFifty = new() { [5] = 50, [50] = 50 };
+
+        /// <summary>The item above the Teams holds no Work Items of its own, as a synced item above the Teams never does.</summary>
+        public static DeliveryContents WhoseItemHoldsNoWorkItemsOfItsOwn() => ContentsHolding(new Feature { Id = ItemAboveTheTeamsId, ReferenceId = "INI-1", Name = "Checkout" });
+
+        /// <summary>The item above the Teams still carries Work Items of its own, all of them done, so it is listed in the per-item breakdown.</summary>
+        public static DeliveryContents WhoseItemStillCarriesDoneWorkItemsOfItsOwn()
+        {
+            var item = new Feature { Id = ItemAboveTheTeamsId, ReferenceId = "INI-1", Name = "Checkout" };
+            item.FeatureWork.Add(new FeatureWork { TeamId = Payments.Id, TotalWorkItems = 2, RemainingWorkItems = 0 });
+
+            return ContentsHolding(item);
+        }
+
+        private static DeliveryContents ContentsHolding(Feature itemAboveTheTeams)
+        {
+            var rowOfTheItemBelow = new WhenForecast(HalfOnDayFiveHalfOnDayFifty)
+            {
+                TeamId = Payments.Id,
+                NumberOfItems = 3,
+                HasSufficientData = true,
+                TotalTrials = 100,
+            };
+            var forecasts = new Dictionary<int, ItemForecast>
+            {
+                [ItemBelowId] = new(ItemBelowId, [rowOfTheItemBelow], []),
+            };
+            var outlooks = new Dictionary<int, UpperItemOutlook>
+            {
+                [itemAboveTheTeams.Id] = new(
+                    CompletionOutlook.Forecast([new ForecastRow(ItemBelowId, Payments.Id, HalfOnDayFiveHalfOnDayFifty)]),
+                    rowOfTheItemBelow,
+                    ItemsBelow: 2,
+                    ItemsBelowDone: 0,
+                    SizeBelow: 0,
+                    LeafUnitsBelow: [Payments.Id]),
+            };
+            var delivery = new Delivery("Release", new DateTime(2026, 11, 2, 0, 0, 0, DateTimeKind.Utc), 1);
+            delivery.Hold([itemAboveTheTeams]);
+
+            return new DeliveryContents(delivery, [itemAboveTheTeams], forecasts, outlooks);
+        }
+    }
 }
