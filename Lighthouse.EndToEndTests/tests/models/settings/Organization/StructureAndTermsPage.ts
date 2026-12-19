@@ -55,8 +55,12 @@ export class StructureAndTermsPage {
 			.getByRole("button", { name: /^\+ Add a level above / })
 			.click();
 		const dialog = this.page.getByRole("dialog");
-		await dialog.getByLabel("Name (singular)").fill(names.unitSingular);
-		await dialog.getByLabel("Name (plural)").fill(names.unitPlural);
+		await dialog
+			.getByLabel("Name (singular)", { exact: true })
+			.fill(names.unitSingular);
+		await dialog
+			.getByLabel("Name (plural)", { exact: true })
+			.fill(names.unitPlural);
 		await dialog.getByLabel("Item name (singular)").fill(names.itemSingular);
 		await dialog.getByLabel("Item name (plural)").fill(names.itemPlural);
 		await dialog.getByRole("button", { name: "Add", exact: true }).click();
