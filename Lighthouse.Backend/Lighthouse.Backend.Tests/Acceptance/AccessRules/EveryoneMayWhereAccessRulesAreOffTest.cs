@@ -102,6 +102,25 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
             Assert.That(outcomes, Is.EqualTo(new[] { ReportRemovalOutcome.Removed(onGravity), ReportRemovalOutcome.Removed(onApollo) }));
         }
 
+        [TestCase(TheAnonymousCaller)]
+        [TestCase(ASignedInPersonWithoutARole)]
+        public async Task Anybody_reads_and_writes_the_reports_of_a_Team_and_writes_those_of_an_upper_unit(string whoAsks)
+        {
+            var team = ATeam("Gravity");
+            var upperUnit = AnUpperUnit("Apollo");
+            var caller = Caller(whoAsks);
+
+            using var scope = harness.NewScope();
+            var access = scope.ServiceProvider.GetRequiredService<IRbacAdministrationService>();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(await access.CanSatisfyRequirementAsync(caller, RbacGuardRequirement.TeamRead, team.Id), Is.True, "WHAT: somebody was refused reading a Team's reports. WHY: with the access rules off everybody is Admin of every unit. HOW: answer yes before looking at who asks.");
+                Assert.That(await access.CanSatisfyRequirementAsync(caller, RbacGuardRequirement.TeamWrite, team.Id), Is.True, "WHAT: somebody was refused writing a Team's reports. WHY: with the access rules off everybody is Admin of every unit. HOW: answer yes before looking at who asks.");
+                Assert.That(await access.CanSatisfyRequirementAsync(caller, RbacGuardRequirement.PortfolioWrite, upperUnit.Id), Is.True, "WHAT: somebody was refused writing an upper unit's reports. WHY: with the access rules off everybody is Admin of every unit. HOW: answer yes before looking at who asks.");
+            }
+        }
+
         private static ClaimsPrincipal Caller(string whoAsks)
             => whoAsks == TheAnonymousCaller
                 ? new ClaimsPrincipal(new ClaimsIdentity())
