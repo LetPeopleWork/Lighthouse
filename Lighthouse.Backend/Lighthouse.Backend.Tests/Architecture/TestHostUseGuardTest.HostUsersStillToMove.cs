@@ -58,7 +58,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.API.Integration.CycleTimeDefinitionSettingsIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.CycleTimeDefinitionValidityIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.DeliveriesControllerIntegrationTest",
-            "Lighthouse.Backend.Tests.API.Integration.DeliveryArchiveClosurePinIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.DeliveryFeatureSelectionScopeIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.DeliveryMetricSnapshotCascadeDeleteIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.DeliveryMetricsHistoryReadApiIntegrationTest",
