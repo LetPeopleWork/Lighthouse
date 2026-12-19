@@ -219,7 +219,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.API.Integration.WorkTrackingSystemConnectionConcurrencyTokenIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.WriteBackMappingForNewAdditionalFieldIntegrationTest",
             "Lighthouse.Backend.Tests.API.Security.DeleteUnitRightsTests",
-            "Lighthouse.Backend.Tests.API.Security.F_BE_1_GroupSnapshotInheritanceTests",
             "Lighthouse.Backend.Tests.API.Security.S13_ViewerEmbedHandshakeTests",
             "Lighthouse.Backend.Tests.API.Security.S14_ViewerEmbedSubjectValidatorTests",
             "Lighthouse.Backend.Tests.API.Security.S15_EmbedSurfaceOptInTests",
