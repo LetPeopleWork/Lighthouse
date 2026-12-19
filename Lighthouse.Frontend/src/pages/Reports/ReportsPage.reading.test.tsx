@@ -135,26 +135,6 @@ describe("The Owner column of the Reports page", () => {
 		);
 	});
 
-	it(`shows a Team's icon on a Team's row and a Portfolio's icon on a Portfolio's row`, async () => {
-		renderTheReportsPage({
-			reportService: aReportService({
-				getAllReports: vi
-					.fn()
-					.mockResolvedValue(
-						everyReport(zenithsQuarter, aReportOn(APOLLO_PORTFOLIO, MONTH)),
-					),
-			}),
-		});
-		await theReportsTable();
-
-		const onTeam = within(rowOf(QUARTER, ZENITH));
-		const onPortfolio = within(rowOf(MONTH, APOLLO_PORTFOLIO));
-		expect(onTeam.getByTestId("GroupsIcon")).toBeInTheDocument();
-		expect(onTeam.queryByTestId("FolderSpecialIcon")).toBeNull();
-		expect(onPortfolio.getByTestId("FolderSpecialIcon")).toBeInTheDocument();
-		expect(onPortfolio.queryByTestId("GroupsIcon")).toBeNull();
-	});
-
 	it(`filters whatever the case and the spaces around what was typed`, async () => {
 		const { user } = renderTheReportsPage({
 			reportService: aReportService({

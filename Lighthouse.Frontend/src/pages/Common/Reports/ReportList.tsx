@@ -26,7 +26,6 @@ import type {
 import type { IReportAcrossOwners } from "../../../models/Reports/ReportsAcrossOwners";
 import { parseLocalDate } from "../../../utils/date/localDate";
 import { isTauriOnMac } from "../../../utils/tauri";
-import { OwnerRoleIcon } from "./OwnerRoleIcon";
 import { PDF_EXPORT_UNAVAILABLE_ON_MAC } from "./pdfExportCopy";
 import {
 	ownerOfReport,
@@ -186,15 +185,12 @@ const OwnerLink: React.FC<{ readonly report: IReportAcrossOwners }> = ({
 	const wordsOf = useLevelWords();
 	const owner = ownerOfReport(report);
 	return (
-		<Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-			<OwnerRoleIcon role={roleOfOwner(owner)} />
-			<StyledLink
-				to={ownerPathOf(owner)}
-				aria-label={`${report.ownerName}, ${wordsOf(owner.level).unitSingular}`}
-			>
-				{report.ownerName}
-			</StyledLink>
-		</Box>
+		<StyledLink
+			to={ownerPathOf(owner)}
+			aria-label={`${report.ownerName}, ${wordsOf(owner.level).unitSingular}`}
+		>
+			{report.ownerName}
+		</StyledLink>
 	);
 };
 
