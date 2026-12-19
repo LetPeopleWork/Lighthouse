@@ -513,6 +513,29 @@ describe("At most 50 Teams and Portfolios in one run", () => {
 		},
 		RENDER_HEAVY,
 	);
+
+	it(
+		`51 units listed but only the 30 Teams picked: no ceiling message, only the picked units count`,
+		async () => {
+			const owners = [
+				...manyOwners(TEAM_LEVEL, 30),
+				...manyOwners(LEVEL_ABOVE_THE_LEAF_UNITS, 21),
+			];
+			const { user } = renderTheReportsPage({
+				reportService: offering(...owners),
+				permissions: { adminOf: owners },
+			});
+
+			await toTheOwnerStep(user);
+			await selectingAllIn(user, TEAMS_GROUP);
+
+			expect(
+				screen.getByRole("button", { name: createCount(30) }),
+			).toBeEnabled();
+			expect(screen.queryByText(OWNERS_AT_MOST_50)).not.toBeInTheDocument();
+		},
+		RENDER_HEAVY,
+	);
 });
 
 describe("The wizard waits for what a report needs", () => {

@@ -106,3 +106,54 @@ Real gaps, low risk, left for a later pass:
 - `OverviewDashboard.tsx:62`, `:63` (2), `:189`, `:205`, `:447` (2): the delete dialog's owner mapping and the
   reports forgotten after a delete. The tests do not check which owner's reports leave the cache, and the dialog
   opens only with a selected item.
+
+---
+
+# Mutation testing — F2 (the bulk owner step lists one group per level)
+
+Run 2026-12-19 on the lane `lane/epic-6455-c-everything-a-unit-has` @ `1ba032afd` (slice base `690134480`).
+Gate is 80 % kill rate per stack. One kill round with a real test, on the frontend.
+
+| stack | score | tested | killed | survived | no coverage | wall clock |
+| --- | --- | --- | --- | --- | --- | --- |
+| Backend | N/A | | | | | |
+| Frontend (StrykerJS 10.1.1), changed lines, first run | **93.55 %** | 62 | 58 | 4 | 0 | 9 m 37 s |
+| Frontend, after the kill round (incremental) | **95.16 %** | 62 | 59 | 3 | 0 | 3 m 09 s |
+
+Backend: N/A. The slice changed no backend file (`git diff 690134480..HEAD` touches only `Lighthouse.Frontend/`
+and the feature's own docs).
+
+Configs: `stryker.S2.frontend.json`, `vitest.stryker.S2.ts` (include: `src/pages/Reports/**` and
+`src/pages/Common/Reports/**`).
+
+## Frontend
+
+Scoped to the changed lines of `git diff 690134480..HEAD` in `BulkReportWizard.tsx`, `OwnerStep.tsx`,
+`useBulkCreation.tsx`, `BulkResult.tsx` and `ReportList.tsx` (the `ReportList.tsx` icon import was only
+removed, so it has no line to mutate; `OwnerRoleIcon.tsx` was deleted). `useBulkCreation.tsx:85-86` made no
+mutant. `git status` after both runs: clean, no stray mutant.
+
+| file | killed | survived |
+| --- | --- | --- |
+| `pages/Reports/BulkReportWizard.tsx` | 50 | 1 |
+| `pages/Reports/OwnerStep.tsx` | 7 | 0 |
+| `pages/Reports/BulkResult.tsx` | 1 | 2 |
+| `pages/Common/Reports/ReportList.tsx` | 1 | 0 |
+
+The ordering of the groups by level place survived nothing here: the sort's mutants were all killed. The known
+gap (no fixture can tell ordering by level place from ordering by level number, because a new level's number
+follows its place) produced no survivor in this run, so nothing is recorded against it.
+
+### Closed by this pass
+
+- `OwnerStep.tsx:184`: the ceiling count with its `filter` removed counted every listed unit, not the picked
+  ones. New row in `BulkReportWizard.test.tsx` ("51 units listed but only the 30 Teams picked"): Create counts 30,
+  is enabled, and no ceiling message shows. Shown able to fail: the same mutant applied by hand failed it, and it
+  passed once restored.
+
+### Accepted survivors (3)
+
+- `BulkReportWizard.tsx:79`: `NO_LEVELS` filled with a value. It is used only while the levels have not arrived,
+  and then the owner step is loading and lists nothing, so the content never shows. Equivalent.
+- `BulkResult.tsx:128` (2): `ownerName ?? ""` to another fallback, and `sx={{ flex: 1 }}` emptied. Every result
+  row in the wire answer carries an owner name, so the fallback is never reached; `flex` is layout only.

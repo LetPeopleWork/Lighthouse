@@ -1,0 +1,76 @@
+{
+  "$schema": "../../../../Lighthouse.Frontend/node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "vitest": {
+    "configFile": "vitest.stryker.S2.ts",
+    "related": false
+  },
+  "reporters": [
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "coverageAnalysis": "perTest",
+  "incremental": true,
+  "incrementalFile": "reports/mutation/stryker-incremental-F2-S2.json",
+  "concurrency": 2,
+  "timeoutMS": 120000,
+  "inPlace": true,
+  "ignorePatterns": [
+    "/dist",
+    "/coverage",
+    "/playwright-report",
+    "/reports",
+    "/src-tauri/target"
+  ],
+  "mutate": [
+    "src/pages/Reports/BulkReportWizard.tsx:11-11",
+    "src/pages/Reports/BulkReportWizard.tsx:13-14",
+    "src/pages/Reports/BulkReportWizard.tsx:16-16",
+    "src/pages/Reports/BulkReportWizard.tsx:39-39",
+    "src/pages/Reports/BulkReportWizard.tsx:58-62",
+    "src/pages/Reports/BulkReportWizard.tsx:65-90",
+    "src/pages/Reports/BulkReportWizard.tsx:99-99",
+    "src/pages/Reports/BulkReportWizard.tsx:116-116",
+    "src/pages/Reports/BulkReportWizard.tsx:127-127",
+    "src/pages/Reports/BulkReportWizard.tsx:160-161",
+    "src/pages/Reports/BulkReportWizard.tsx:167-167",
+    "src/pages/Reports/BulkReportWizard.tsx:170-171",
+    "src/pages/Reports/BulkReportWizard.tsx:177-194",
+    "src/pages/Reports/BulkReportWizard.tsx:208-208",
+    "src/pages/Reports/BulkReportWizard.tsx:278-278",
+    "src/pages/Reports/BulkReportWizard.tsx:287-289",
+    "src/pages/Reports/BulkReportWizard.tsx:347-349",
+    "src/pages/Reports/BulkReportWizard.tsx:360-361",
+    "src/pages/Reports/BulkReportWizard.tsx:373-374",
+    "src/pages/Reports/OwnerStep.tsx:14-14",
+    "src/pages/Reports/OwnerStep.tsx:76-81",
+    "src/pages/Reports/OwnerStep.tsx:85-86",
+    "src/pages/Reports/OwnerStep.tsx:180-180",
+    "src/pages/Reports/OwnerStep.tsx:183-186",
+    "src/pages/Reports/OwnerStep.tsx:190-190",
+    "src/pages/Reports/OwnerStep.tsx:192-194",
+    "src/pages/Reports/OwnerStep.tsx:197-197",
+    "src/pages/Reports/OwnerStep.tsx:199-199",
+    "src/pages/Reports/OwnerStep.tsx:208-208",
+    "src/pages/Reports/OwnerStep.tsx:223-223",
+    "src/pages/Reports/useBulkCreation.tsx:85-86",
+    "src/pages/Reports/BulkResult.tsx:19-19",
+    "src/pages/Reports/BulkResult.tsx:128-128",
+    "src/pages/Common/Reports/ReportList.tsx:188-193"
+  ],
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 0
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/stryker-F2-S2-frontend.json"
+  },
+  "tempDirName": ".stryker-tmp-F2-S2",
+  "disableTypeChecks": false
+}
