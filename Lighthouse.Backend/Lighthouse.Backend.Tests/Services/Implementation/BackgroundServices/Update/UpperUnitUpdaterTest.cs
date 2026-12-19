@@ -600,7 +600,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             {
                 upperUnitRefreshMock.Verify(x => x.UpdateFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>()), Times.Never);
                 Assert.That(recordedRefresh, Is.Null);
-                Assert.That(errors, Is.EqualTo(new[] { $"Skipped Refreshing project {project.Id} because the no Premium License was found and there are already 2 projects" }));
+                Assert.That(errors, Is.EqualTo(new[] { $"Skipped Refreshing upper unit {project.Id} because the no Premium License was found and there are already 2 upper units" }));
             }
         }
 

@@ -24,6 +24,12 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
         /// <summary>The place whose items hold the work of each leaf unit and its forecast.</summary>
         public bool IsRightAboveTheLeaf => Place == RightAboveTheLeafPlace;
 
+        /// <summary>The place of the leaf units.</summary>
+        public static LevelPosition Leaf { get; } = new(LeafPlace);
+
+        /// <summary>The place right above the leaf units.</summary>
+        public static LevelPosition RightAboveTheLeaf { get; } = new(RightAboveTheLeafPlace);
+
         public static LevelPosition At(int place)
             => place >= LeafPlace
                 ? new LevelPosition(place)

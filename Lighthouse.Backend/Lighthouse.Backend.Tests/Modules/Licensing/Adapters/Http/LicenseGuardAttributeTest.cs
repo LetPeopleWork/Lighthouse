@@ -28,7 +28,7 @@ public class LicenseGuardAttributeTest
         var services = new ServiceCollection();
         services.AddSingleton(licenseServiceMock.Object);
         services.AddSingleton(unitReaderMock.Object);
-        services.AddSingleton(TheOrganisationCallsItsUnits());
+        services.AddSingleton(TheOrganisationCallsItsUnits(unitReaderMock.Object));
 
         var httpContext = new DefaultHttpContext
         {
@@ -186,13 +186,13 @@ public class LicenseGuardAttributeTest
         Assert.That(((ObjectResult)context.Result!).Value, Is.EqualTo("Free users can use up to 3 Teams."), "WHAT: before the levels are built the refusal does not name the Teams by the level key. WHY: there is no configured word to read yet, and the refusal must still name what was counted. HOW: fall back to the level key and its plural.");
     }
 
-    private static IOrganisationStructureQuery TheOrganisationCallsItsUnits()
+    private static IOrganisationStructureQuery TheOrganisationCallsItsUnits(IUnitReader units)
     {
         var structure = new Mock<IOrganisationStructureQuery>();
-        structure.Setup(query => query.Structure(It.IsAny<CancellationToken>())).ReturnsAsync(new StructureRead.Migrated(new OrganisationStructureView(
+        structure.Setup(query => query.Structure(It.IsAny<CancellationToken>())).ReturnsAsync(() => new StructureRead.Migrated(new OrganisationStructureView(
         [
-            new LevelView(LevelId.Team, 0, "Squad", "Squads", "Work Item", "Work Items"),
-            new LevelView(LevelId.Portfolio, 1, "Initiative", "Initiatives", "Feature", "Features"),
+            new LevelView(LevelId.Team, 1, "Squad", "Squads", "Work Item", "Work Items") { UnitCount = units.TeamCount() },
+            new LevelView(LevelId.Portfolio, 2, "Initiative", "Initiatives", "Feature", "Features") { UnitCount = units.PortfolioCount() },
         ])));
         return structure.Object;
     }

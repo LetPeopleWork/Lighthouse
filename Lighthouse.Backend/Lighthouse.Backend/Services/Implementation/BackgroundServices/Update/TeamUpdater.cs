@@ -51,7 +51,7 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
 
             var eligibility = UnitRefreshEligibility.For(
                 new UnitView(UnitId.ForTeam(team.Id), team.Name, team.WorkTrackingSystemConnectionId),
-                Role,
+                LevelPosition.Leaf,
                 licenseService.CanUsePremiumFeatures(),
                 teamCount,
                 team.NeedsItemTypes);

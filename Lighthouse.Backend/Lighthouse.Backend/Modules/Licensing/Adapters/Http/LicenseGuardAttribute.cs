@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.Licensing.Domain;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
@@ -18,11 +19,12 @@ namespace Lighthouse.Backend.Modules.Licensing.Adapters.Http
 
         public int UpperUnitLimitOverride { get; set; } = FreeTierLimits.DefaultFor(LevelRole.FeatureLevel);
 
+        /// <summary>Checks the level right above the Teams, where the legacy routes of the upper units sit.</summary>
         public bool CheckUpperUnitConstraint { get; set; } = false;
 
         /// <summary>
-        /// The route parameter that names the level of the unit. When it is set, the limit of that level is checked, with the
-        /// override of that level; a level nobody has is left to the access guard to refuse.
+        /// The route parameter that names the level of the unit. When it is set, the unit's level is checked, with the
+        /// override of its place; a level nobody has is left to the access guard to refuse.
         /// </summary>
         public string? LevelRouteKey { get; set; }
 
@@ -50,22 +52,19 @@ namespace Lighthouse.Backend.Modules.Licensing.Adapters.Http
                 return;
             }
 
-            var level = LevelRouteKey is not null && context.RouteData.Values.TryGetValue(LevelRouteKey, out var routed) && int.TryParse(routed?.ToString(), out var number)
+            var routed = LevelRouteKey is not null && context.RouteData.Values.TryGetValue(LevelRouteKey, out var value) && int.TryParse(value?.ToString(), out var number)
                 ? LevelId.FromNumber(number)
                 : (LevelId?)null;
 
-            if (CheckTeamConstraint || level == LevelId.Team)
+            if (CheckTeamConstraint || CheckUpperUnitConstraint || routed is not null)
             {
-                await RefuseAboveTheLimit(context, LevelId.Team, TeamLimitOverride, units => units.TeamCount());
-            }
-
-            if (CheckUpperUnitConstraint || level == LevelId.Portfolio)
-            {
-                await RefuseAboveTheLimit(context, LevelId.Portfolio, UpperUnitLimitOverride, units => units.PortfolioCount());
+                await RefuseWhatTheFreeTierDoesNotAllow(context, routed);
             }
         }
 
-        private static async Task RefuseAboveTheLimit(AuthorizationFilterContext context, LevelId level, int routeLimit, Func<IUnitReader, int> storedUnits)
+        private LevelPosition LegacyRoutePosition() => CheckTeamConstraint ? LevelPosition.Leaf : LevelPosition.RightAboveTheLeaf;
+
+        private async Task RefuseWhatTheFreeTierDoesNotAllow(AuthorizationFilterContext context, LevelId? routed)
         {
             var services = context.HttpContext.RequestServices;
             var units = services.GetService<IUnitReader>();
@@ -76,16 +75,30 @@ namespace Lighthouse.Backend.Modules.Licensing.Adapters.Http
                 return;
             }
 
-            var role = new UnitId(level, 0).Role;
-            if (!FreeTierLimits.For(role, routeLimit).Exceeded(storedUnits(units)))
+            var read = await StructureRead.Of(structure, context.HttpContext.RequestAborted);
+            var level = routed ?? (CheckTeamConstraint ? LevelId.Team : read.LevelRightAboveTheLeafUnits ?? LevelId.Portfolio);
+            var position = read.PositionOf(level) ?? (routed is null ? LegacyRoutePosition() : null);
+            if (position is null)
             {
                 return;
             }
 
-            // A route that counts before its create holds one less than the level, yet the reader is told the level's limit.
-            var levelLimit = FreeTierLimits.For(role, FreeTierLimits.DefaultFor(role));
-            var words = await StructureRead.Of(structure, context.HttpContext.RequestAborted);
-            context.Result = new ObjectResult(levelLimit.Message(words.UnitSingularOf(level), words.UnitPluralOf(level)))
+            var role = position.IsLeaf ? LevelRole.Leaf : LevelRole.FeatureLevel;
+            var routeLimit = position.IsLeaf ? TeamLimitOverride : UpperUnitLimitOverride;
+            var stored = read.UnitCountOf(level) ?? (position.IsLeaf ? units.TeamCount() : units.PortfolioCount());
+
+            // A route that counts before its create holds one less than the level, so the unit being created is counted in.
+            var counted = stored + FreeTierLimits.DefaultFor(role) - routeLimit;
+            if (UnitChangeEligibility.For(position, false, counted) is ChangeEligibility.May)
+            {
+                return;
+            }
+
+            var singular = read.UnitSingularOf(level);
+            var plural = read.UnitPluralOf(level);
+            context.Result = new ObjectResult(position.IsLeaf || position.IsRightAboveTheLeaf
+                ? FreeTierLimits.For(role, FreeTierLimits.DefaultFor(role)).Message(singular, plural)
+                : $"Free users cannot add or change {plural}.")
             {
                 StatusCode = StatusCodes.Status403Forbidden,
             };

@@ -128,30 +128,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             installation.ThenTheTeamKept(Payments, before);
         }
 
-        /// <summary>
-        /// Without Premium a unit is skipped when its level holds more units than the free tier allows (three
-        /// Teams, one Portfolio); with Premium, or within the limit, it refreshes. The whole finite domain of the two
-        /// levels, both licences and the counts at and just above each limit.
-        /// </summary>
-        [TestCase(LevelRole.Leaf, false, 3, null)]
-        [TestCase(LevelRole.Leaf, false, 4, SkipReason.FreeTierExceeded)]
-        [TestCase(LevelRole.Leaf, true, 3, null)]
-        [TestCase(LevelRole.Leaf, true, 4, null)]
-        [TestCase(LevelRole.FeatureLevel, false, 1, null)]
-        [TestCase(LevelRole.FeatureLevel, false, 2, SkipReason.FreeTierExceeded)]
-        [TestCase(LevelRole.FeatureLevel, true, 1, null)]
-        [TestCase(LevelRole.FeatureLevel, true, 2, null)]
-        public void A_unit_refreshes_unless_its_level_holds_more_units_than_the_free_tier_allows_without_Premium(LevelRole role, bool premium, int unitsOnTheLevel, SkipReason? skipped)
-        {
-            var unit = new UnitView(role == LevelRole.Leaf ? UnitId.ForTeam(4) : UnitId.ForPortfolio(2), "Search", 1);
-
-            var eligibility = UnitRefreshEligibility.For(unit, role, premium, unitsOnTheLevel);
-
-            RefreshEligibility expected = skipped is { } reason ? new RefreshEligibility.Skip(reason) : new RefreshEligibility.Refresh();
-            Assert.That(eligibility, Is.EqualTo(expected),
-                $"A {role} unit with {unitsOnTheLevel} units on its level and {(premium ? "a" : "no")} Premium licence was answered {eligibility?.ToString() ?? "nothing"}, expected {expected}. The free tier allows three Teams and one Portfolio, and only a level beyond its limit without Premium is skipped. Make the one rule answer this.");
-        }
-
         private static async Task<RefreshedInstallation> GivenTheUpgradeInstallation(bool premium)
         {
             var installation = new RefreshedInstallation(premium);

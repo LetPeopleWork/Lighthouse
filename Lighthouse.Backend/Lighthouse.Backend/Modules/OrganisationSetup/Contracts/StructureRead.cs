@@ -25,6 +25,12 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
         /// <summary>The level on the place right above the leaf units, or none while the leaf level is the only one.</summary>
         public abstract LevelId? LevelRightAboveTheLeafUnits { get; }
 
+        /// <summary>Where this level sits, or none when the organisation holds no such level.</summary>
+        public abstract LevelPosition? PositionOf(LevelId level);
+
+        /// <summary>How many units this level holds, or none when the structure does not count them: no such level, or the levels are not built yet.</summary>
+        public abstract int? UnitCountOf(LevelId level);
+
         /// <summary>The organisation's word for one unit of this level, such as Program; before the levels are built, Team or Portfolio.</summary>
         public abstract string UnitSingularOf(LevelId level);
 
@@ -40,6 +46,18 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
 
             public override LevelId? LevelAbove(LevelId level) => null;
 
+            public override LevelPosition? PositionOf(LevelId level)
+            {
+                if (level == LevelId.Team)
+                {
+                    return LevelPosition.Leaf;
+                }
+
+                return level == LevelId.Portfolio ? LevelPosition.RightAboveTheLeaf : null;
+            }
+
+            public override int? UnitCountOf(LevelId level) => null;
+
             public override string UnitSingularOf(LevelId level) => level == LevelId.Team ? "Team" : "Portfolio";
 
             public override string UnitPluralOf(LevelId level) => level == LevelId.Team ? "Teams" : "Portfolios";
@@ -53,6 +71,12 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
                 => Structure.Levels.FirstOrDefault(held => held.Level == level) is { } placed
                     ? Structure.Levels.Where(other => other.Position.IsAbove(placed.Position)).MinBy(other => other.Position)?.Level
                     : null;
+
+            public override LevelPosition? PositionOf(LevelId level) => Held(level)?.Position;
+
+            public override int? UnitCountOf(LevelId level) => Held(level)?.UnitCount;
+
+            private LevelView? Held(LevelId level) => Structure.Levels.FirstOrDefault(held => held.Level == level);
 
             public override string UnitSingularOf(LevelId level)
                 => Structure.Levels.FirstOrDefault(held => held.Level == level)?.UnitSingular ?? new NotMigrated().UnitSingularOf(level);

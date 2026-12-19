@@ -75,17 +75,18 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
             var unitReader = serviceProvider.GetRequiredService<IUnitReader>();
 
             var licenseService = serviceProvider.GetRequiredService<ILicenseService>();
-            var upperUnitCount = unitReader.AllPortfolios().Count;
-
             var upperUnit = unitReader.FindUpperUnit(id);
             if (upperUnit == null)
             {
                 return;
             }
 
+            var level = LevelId.Of(upperUnit);
+            var (position, upperUnitCount) = await PlaceAndCountOfItsLevel(serviceProvider, level, unitReader);
+
             var eligibility = UnitRefreshEligibility.For(
-                new UnitView(UnitId.ForPortfolio(upperUnit.Id), upperUnit.Name, upperUnit.WorkTrackingSystemConnectionId),
-                Role,
+                new UnitView(new UnitId(level, upperUnit.Id), upperUnit.Name, upperUnit.WorkTrackingSystemConnectionId),
+                position,
                 licenseService.CanUsePremiumFeatures(),
                 upperUnitCount,
                 upperUnit.NeedsItemTypes);
@@ -220,6 +221,16 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
             {
                 await CleanUpOrphanedFeatures();
             }
+        }
+
+        /// <summary>Where the unit's level sits and how many units that one level holds; before the levels are built the only upper level sits right above the leaf units.</summary>
+        private static async Task<(LevelPosition Position, int UnitCount)> PlaceAndCountOfItsLevel(IServiceProvider serviceProvider, LevelId level, IUnitReader unitReader)
+        {
+            var read = await StructureRead.Of(serviceProvider.GetService<IOrganisationStructureQuery>(), CancellationToken.None);
+            var held = read is StructureRead.Migrated migrated ? migrated.Structure.Levels.FirstOrDefault(candidate => candidate.Level == level) : null;
+            return held is null
+                ? (LevelPosition.RightAboveTheLeaf, unitReader.AllPortfolios().Count)
+                : (held.Position, held.UnitCount);
         }
 
         private void WarnWhenTheUpdateLeavesTheLargePortfolio(Portfolio upperUnit, PortfolioSize size)
