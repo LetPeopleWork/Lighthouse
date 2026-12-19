@@ -404,6 +404,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             services.AddScoped<IBlackoutPeriodService, BlackoutPeriodService>();
             services.AddScoped<DeliveryMetricValuesProjector>();
             services.AddScoped<IFeatureWorkReader, FeatureWorkReader>();
+            services.AddScoped(_ => ContentsOfADelivery.NoUpperItemOutlooks());
             services.AddScoped<DeliveryContentsReader>();
             services.AddScoped<IDomainEventHandler<PortfolioForecastsUpdated>, DeliveryMetricSnapshotRecordingHandler>();
         }
