@@ -109,7 +109,7 @@ namespace Lighthouse.Backend.Modules.Licensing.Adapters.Http
                 return;
             }
 
-            if (level is not { } theLevel || position is null || read.UnitCountOf(theLevel) is not { } stored)
+            if (level is not { } theLevel || position is null || await read.UnitCountOf(theLevel, context.HttpContext.RequestAborted) is not { } stored)
             {
                 TheStructureCannotAnswer(context, level);
                 return;

@@ -234,7 +234,7 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
         private static async Task<(LevelPosition Position, int UnitCount)?> PlaceAndCountOfItsLevel(IServiceProvider serviceProvider, LevelId level)
         {
             var read = await StructureRead.Of(serviceProvider.GetService<IOrganisationStructureQuery>(), CancellationToken.None);
-            return read.PositionOf(level) is { } position && read.UnitCountOf(level) is { } count ? (position, count) : null;
+            return read.PositionOf(level) is { } position && await read.UnitCountOf(level, CancellationToken.None) is { } count ? (position, count) : null;
         }
 
         private void WarnWhenTheUpdateLeavesTheLargePortfolio(Portfolio upperUnit, PortfolioSize size)

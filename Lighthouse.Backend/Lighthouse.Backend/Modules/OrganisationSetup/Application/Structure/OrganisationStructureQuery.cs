@@ -16,9 +16,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
             var structure = await structureStore.Load(cancellationToken);
             if (structure is null)
             {
-                return new StructureRead.NotMigrated(
-                    await unitCount.UnitsOn(LevelId.Team, cancellationToken),
-                    await unitCount.UnitsOn(LevelId.Portfolio, cancellationToken));
+                return new StructureRead.NotMigrated(Count: unitCount.UnitsOn);
             }
 
             var levels = new List<LevelView>();

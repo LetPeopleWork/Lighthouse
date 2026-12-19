@@ -31,8 +31,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
         /// <summary>Where this level sits, or none when the organisation holds no such level.</summary>
         public abstract LevelPosition? PositionOf(LevelId level);
 
-        /// <summary>How many units this level holds, or none when the structure does not count them: no such level, or the levels are not built yet.</summary>
-        public abstract int? UnitCountOf(LevelId level);
+        /// <summary>How many units this level holds, counted when asked, or none when the structure does not count them: no such level, or the levels are not built yet.</summary>
+        public abstract Task<int?> UnitCountOf(LevelId level, CancellationToken cancellationToken);
 
         /// <summary>The organisation's word for one unit of this level, such as Program; before the levels are built, Team or Portfolio.</summary>
         public abstract string UnitSingularOf(LevelId level);
@@ -41,7 +41,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
         public abstract string UnitPluralOf(LevelId level);
 
         /// <remarks>Before the levels are built there are two levels at most, so the level above the leaf units sits right above them, and the Teams and the Portfolios are the units they count.</remarks>
-        public sealed record NotMigrated(int TeamCount = 0, int PortfolioCount = 0) : StructureRead
+        public sealed record NotMigrated(int TeamCount = 0, int PortfolioCount = 0, UnitsHeldOn? Count = null) : StructureRead
         {
             public override LevelId? LevelRightAboveTheLeafUnits => LevelId.Portfolio;
 
@@ -59,14 +59,19 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
                 return level == LevelId.Portfolio ? LevelPosition.RightAboveTheLeaf : null;
             }
 
-            public override int? UnitCountOf(LevelId level)
+            public override async Task<int?> UnitCountOf(LevelId level, CancellationToken cancellationToken)
             {
-                if (level == LevelId.Team)
+                if (level != LevelId.Team && level != LevelId.Portfolio)
                 {
-                    return TeamCount;
+                    return null;
                 }
 
-                return level == LevelId.Portfolio ? PortfolioCount : null;
+                if (Count is not null)
+                {
+                    return await Count(level, cancellationToken);
+                }
+
+                return level == LevelId.Team ? TeamCount : PortfolioCount;
             }
 
             public override LevelId? LevelAt(LevelPosition position)
@@ -97,7 +102,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
 
             public override LevelId? LevelAt(LevelPosition position) => Structure.Levels.FirstOrDefault(held => held.Position == position)?.Level;
 
-            public override int? UnitCountOf(LevelId level) => Held(level)?.UnitCount;
+            public override Task<int?> UnitCountOf(LevelId level, CancellationToken cancellationToken) => Task.FromResult(Held(level)?.UnitCount);
 
             private LevelView? Held(LevelId level) => Structure.Levels.FirstOrDefault(held => held.Level == level);
 

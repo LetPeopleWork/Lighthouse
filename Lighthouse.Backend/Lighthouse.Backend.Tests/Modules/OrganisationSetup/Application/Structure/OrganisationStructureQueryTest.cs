@@ -54,6 +54,20 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
         }
 
         [Test]
+        public async Task Before_the_first_upgrade_no_unit_is_counted_until_a_count_is_asked()
+        {
+            structureStore.Setup(store => store.Load(It.IsAny<CancellationToken>())).ReturnsAsync((OrganisationStructure?)null);
+            var counts = new Mock<ILevelUnitCount>();
+            counts.Setup(count => count.UnitsOn(It.IsAny<LevelId>(), It.IsAny<CancellationToken>())).ReturnsAsync(2);
+
+            var read = await new OrganisationStructureQuery(structureStore.Object, mappingStore.Object, noteSources.Object, dismissalStore.Object, counts.Object).Structure(CancellationToken.None);
+
+            counts.Verify(count => count.UnitsOn(It.IsAny<LevelId>(), It.IsAny<CancellationToken>()), Times.Never);
+            Assert.That(await read.UnitCountOf(LevelId.Portfolio, CancellationToken.None), Is.EqualTo(2));
+            counts.Verify(count => count.UnitsOn(It.IsAny<LevelId>(), It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Test]
         public async Task Before_the_first_upgrade_the_Teams_and_the_Portfolios_are_counted()
         {
             structureStore.Setup(store => store.Load(It.IsAny<CancellationToken>())).ReturnsAsync((OrganisationStructure?)null);
@@ -65,8 +79,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(read.UnitCountOf(LevelId.Team), Is.EqualTo(3));
-                Assert.That(read.UnitCountOf(LevelId.Portfolio), Is.EqualTo(5));
+                Assert.That(await read.UnitCountOf(LevelId.Team, CancellationToken.None), Is.EqualTo(3));
+                Assert.That(await read.UnitCountOf(LevelId.Portfolio, CancellationToken.None), Is.EqualTo(5));
             }
         }
 

@@ -96,15 +96,15 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Contracts
         }
 
         [Test]
-        public void Before_the_levels_are_built_the_Teams_count_on_the_leaf_place_and_the_Portfolios_right_above_it()
+        public async Task Before_the_levels_are_built_the_Teams_count_on_the_leaf_place_and_the_Portfolios_right_above_it()
         {
             var read = new StructureRead.NotMigrated(TeamCount: 4, PortfolioCount: 7);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(read.UnitCountOf(LevelId.Team), Is.EqualTo(4));
-                Assert.That(read.UnitCountOf(LevelId.Portfolio), Is.EqualTo(7));
-                Assert.That(read.UnitCountOf(Programs), Is.Null);
+                Assert.That(await read.UnitCountOf(LevelId.Team, CancellationToken.None), Is.EqualTo(4));
+                Assert.That(await read.UnitCountOf(LevelId.Portfolio, CancellationToken.None), Is.EqualTo(7));
+                Assert.That(await read.UnitCountOf(Programs, CancellationToken.None), Is.Null);
             }
         }
 
@@ -125,7 +125,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Contracts
         }
 
         [Test]
-        public void A_built_structure_counts_the_units_of_a_level_it_holds_and_of_no_other()
+        public async Task A_built_structure_counts_the_units_of_a_level_it_holds_and_of_no_other()
         {
             var read = new StructureRead.Migrated(new OrganisationStructureView(
             [
@@ -134,8 +134,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Contracts
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(read.UnitCountOf(LevelId.Team), Is.EqualTo(4));
-                Assert.That(read.UnitCountOf(LevelId.Portfolio), Is.Null);
+                Assert.That(await read.UnitCountOf(LevelId.Team, CancellationToken.None), Is.EqualTo(4));
+                Assert.That(await read.UnitCountOf(LevelId.Portfolio, CancellationToken.None), Is.Null);
             }
         }
 
