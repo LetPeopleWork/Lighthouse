@@ -1,0 +1,31 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/UnitReportsController.cs",
+      "**/API/UnitReportNotesController.cs",
+      "**/Modules/Reports/Application/ReportOwnerLookup.cs",
+      "**/Services/Implementation/Repositories/PortfolioRepository.cs",
+      "**/API/ForecastController.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.UnitReportRoutesGuardTest|FullyQualifiedName~.ReportOwnerLookupTest|FullyQualifiedName~.PortfolioRepositoryTest|FullyQualifiedName~.UnitReadsByConnectionTest|FullyQualifiedName~.ForecastControllerTest|FullyQualifiedName~.ForecastControllerCalendarDayAnchorTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 3,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

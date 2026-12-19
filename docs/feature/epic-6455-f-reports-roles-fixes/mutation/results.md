@@ -1,0 +1,108 @@
+# Mutation testing — F1 (a report owner carries its level)
+
+Run 2026-12-19 on the lane `lane/epic-6455-c-everything-a-unit-has` @ `364d47a16` (slice base `929a252aa`).
+Gate is 80 % kill rate per stack. One kill round with real tests, on the backend.
+
+| stack | score | tested | killed | survived | no coverage | compile error | wall clock |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Backend (Stryker.NET 5.2.0), whole files, after the kill round | **69.05 %** | 84 | 58 | 15 | 11 | 49 | 2 m 39 s + 2 m 03 s |
+| Backend, the lines this slice changed | **100 %** | 13 | 13 | 0 | 0 | 32 | |
+| Frontend (StrykerJS 10.1.1), changed lines | **83.78 %** | 111 | 93 | 18 | 0 | 0 | 16 m 59 s |
+
+The first backend run scored 66.67 % (56 killed, 15 survived, 13 no coverage); the kill round over
+`ReportOwnerLookup.cs` alone killed its 2 no-coverage mutants (9 of 9).
+
+Configs: `stryker.S1.backend.json`, `stryker.S1.kill.backend.json`, `stryker.S1.frontend.json`, `vitest.stryker.S1.ts`.
+
+## Backend
+
+Stryker.NET mutates whole files. The four old report controllers only gained an attribute and are left out.
+The filter is the fast classes that cover the files: `UnitReportRoutesGuardTest`, `ReportOwnerLookupTest`,
+`PortfolioRepositoryTest`, `UnitReadsByConnectionTest`, `ForecastControllerTest`,
+`ForecastControllerCalendarDayAnchorTest`. `ReportsAtThePortTest` and the acceptance suites are out (the config
+check refuses them).
+
+| file | killed | survived | no coverage | compile error | changed lines |
+| --- | --- | --- | --- | --- | --- |
+| `API/UnitReportsController.cs` | 0 | 0 | 0 | 18 | new file: all compile error, never tested |
+| `API/UnitReportNotesController.cs` | 0 | 0 | 0 | 12 | new file: all compile error, never tested |
+| `Modules/Reports/Application/ReportOwnerLookup.cs` | 9 | 0 | 0 | 3 | `OnLevel`: 2 of 2 killed after the kill round |
+| `Services/Implementation/Repositories/PortfolioRepository.cs` | 10 | 3 | 11 | 7 | `NamesAndCutoffs`: 3 of 3 killed |
+| `API/ForecastController.cs` | 39 | 12 | 0 | 3 | refresh guard: 1 killed, 2 compile error |
+
+The whole-file score is under 80 % only because of code this slice did not touch, in two files that Stryker.NET
+cannot narrow: `PortfolioRepository.cs` (survivors and no coverage in `Remove`, `ExistsOn`, `CountOn`, `Count`
+and the single-portfolio read) and `ForecastController.cs` (survivors in the manual-forecast and backtest input
+checks). Every tested mutant on a changed line is killed.
+
+### Compile errors
+
+Every mutant of the two new controllers, and the guard of `UpdateForecastForProject`, is a compile error:
+the expression-bodied `OwnerOn(...) is { } owner ? ... : NotFound()` and `is not { } upperUnit` patterns break
+definite assignment under mutation, so Stryker removes those mutants and never runs them. The controllers had no
+behavioural fast test (only the attribute guard test), so the kill round added one instead of reshaping
+production code.
+
+### Closed by this pass
+
+- `ReportOwnerLookupTest`: a unit that exists on the named level is the owner of that level and number; a number
+  no unit of the level has owns nothing. Kills both `OnLevel` conditional mutants.
+- `UnitReportRoutesNotFoundTest` (new): a level and number no unit has answers 404 on the report and note routes,
+  reads and writes nothing (strict mocks), and the lookup is asked for exactly the level and number of the route.
+  Shown able to fail: `OwnerOn` asking for `levelId - 1` failed it ("Expected invocation ... OnLevel(3, 7)").
+
+### Accepted survivors
+
+All in code this slice did not change:
+- `ForecastController.cs` (12): the manual-forecast and backtest input checks (`?? 0`, `> 0`, the 14-day
+  bounds and four message strings).
+- `PortfolioRepository.cs` (3 survived, 11 no coverage): the remove log line and its predicate, and `ExistsOn`,
+  `CountOn`, `Count` and the single read, which these filters do not reach.
+
+## Frontend
+
+Scoped to the changed lines of `git diff 929a252aa..HEAD` in the production files (types-only lines make no
+mutants: `Report.ts`, `ReportsAcrossOwners.ts`). `git status` after the run: clean, no stray mutant.
+
+| file | killed | survived |
+| --- | --- | --- |
+| `hooks/useLevelWords.ts` | 13 | 1 |
+| `components/Common/DataOverviewTable/DataOverviewTable.tsx` | 1 | 0 |
+| `pages/Common/Reports/ReportList.tsx` | 11 | 3 |
+| `pages/Common/Reports/print/ReportPrintBundle.tsx` | 1 | 0 |
+| `pages/Common/Reports/print/ReportPrintContent.tsx` | 5 | 3 |
+| `pages/Common/Reports/print/ReportPrintDocument.tsx` | 1 | 0 |
+| `pages/Common/Reports/print/ReportPrintPage.tsx` | 1 | 0 |
+| `pages/Common/Reports/print/printedReportsQuery.ts` | 9 | 1 |
+| `pages/Common/Reports/print/reportPrintRoutes.tsx` | 6 | 0 |
+| `pages/Common/Reports/reportOwner.ts` | 5 | 0 |
+| `pages/Common/Reports/useMayEditReports.ts` | 4 | 0 |
+| `pages/Common/Reports/wizard/ReportWizard.tsx` | 0 | 2 |
+| `pages/Overview/OverviewDashboard.tsx` | 14 | 7 |
+| `pages/Portfolios/Detail/UpperUnitOnItsLevel.tsx` | 2 | 0 |
+| `pages/Reports/BulkReportWizard.tsx` | 9 | 0 |
+| `pages/Reports/NoPdfDialog.tsx` | 1 | 1 |
+| `pages/Reports/OwnerStep.tsx` | 1 | 0 |
+| `pages/Reports/ReportsPage.tsx` | 4 | 0 |
+| `pages/Reports/printFailures.ts` | 2 | 0 |
+| `pages/Teams/Detail/LeafUnitDetail.tsx` | 2 | 0 |
+| `services/Api/ReportService.ts` | 1 | 0 |
+
+### Accepted survivors (18)
+
+The frontend is over the gate, so no kill round ran here. Equivalent or cache-only:
+- `ReportPrintContent.tsx:77` (2) and `ReportWizard.tsx:75` (2): TanStack query keys. Each test mounts one owner,
+  so an empty or blank key changes nothing it can see.
+- `ReportPrintContent.tsx:86`: the message of the error thrown when the owner is not found; the page shows its own
+  copy, not this text.
+- `NoPdfDialog.tsx:55`: a React list key.
+- `ReportList.tsx:232` (2) and `:320`: the saved-layout storage key. No test reloads a layout across owners.
+
+Real gaps, low risk, left for a later pass:
+- `useLevelWords.ts:15`: `find` with an always-true predicate. The tests' level lists put the asked level first,
+  so the first level's word is the right one there.
+- `printedReportsQuery.ts:3`: `(\d+)` to `(\d)` for the level in a print id. Tests use single-digit levels; a
+  level of 10 or more would not parse.
+- `OverviewDashboard.tsx:62`, `:63` (2), `:189`, `:205`, `:447` (2): the delete dialog's owner mapping and the
+  reports forgotten after a delete. The tests do not check which owner's reports leave the cache, and the dialog
+  opens only with a selected item.

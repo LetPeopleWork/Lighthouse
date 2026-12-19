@@ -61,5 +61,24 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
                 Assert.That(subject.Find(new ReportOwner(UnitId.ForPortfolio(SharedId + 1))), Is.Null);
             }
         }
+
+        [Test]
+        public void A_unit_on_the_named_level_owns_the_reports_of_that_level_and_number()
+        {
+            var levelThree = LevelId.FromNumber(3);
+            var units = new Mock<IUnitReader>();
+            units.Setup(reader => reader.Exists(new UnitId(levelThree, SharedId))).Returns(true);
+
+            Assert.That(new ReportOwnerLookup(units.Object).OnLevel(levelThree, SharedId), Is.EqualTo(new ReportOwner(new UnitId(levelThree, SharedId))));
+        }
+
+        [Test]
+        public void A_number_no_unit_of_the_named_level_has_owns_no_reports()
+        {
+            var units = new Mock<IUnitReader>();
+            units.Setup(reader => reader.Exists(It.IsAny<UnitId>())).Returns(false);
+
+            Assert.That(new ReportOwnerLookup(units.Object).OnLevel(LevelId.FromNumber(3), SharedId), Is.Null);
+        }
     }
 }
