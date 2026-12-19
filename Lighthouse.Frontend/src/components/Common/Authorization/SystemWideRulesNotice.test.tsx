@@ -16,11 +16,12 @@ vi.mock("../../../services/TerminologyContext", async (importOriginal) => ({
 	useTerminology: () => ({ getTerm }),
 }));
 
-type UnitKind = "Team" | "Portfolio";
+type LevelRole = "leaf" | "upper";
 
 interface NoticeProps {
-	unitKind: UnitKind;
+	levelRole: LevelRole;
 	unitId: number;
+	unitWord: string;
 }
 
 // The notice lives in a file the product does not have yet. Looking it up this way keeps a missing file
@@ -33,7 +34,7 @@ const loadTheNotice = async (): Promise<ComponentType<NoticeProps>> => {
 	const load = noticeModules["./SystemWideRulesNotice.tsx"];
 	if (!load) {
 		expect.fail(
-			"WHAT: there is no SystemWideRulesNotice component. WHY: a Team or Portfolio Admin must see on the Access tab which rules for all Teams and Portfolios also reach the unit. HOW: add components/Common/Authorization/SystemWideRulesNotice.tsx with a default export taking unitKind ('Team' or 'Portfolio') and unitId.",
+			"WHAT: there is no SystemWideRulesNotice component. WHY: a unit Admin must see on the Access tab which rules for every unit also reach the unit. HOW: add components/Common/Authorization/SystemWideRulesNotice.tsx with a default export taking levelRole ('leaf' or 'upper'), unitId and unitWord.",
 		);
 	}
 	return (await load()).default;
@@ -77,17 +78,26 @@ const withTheServices = ({ children }: { children: ReactNode }) => (
 	</QueryClientProvider>
 );
 
-const showTheNoticeOf = async (unitKind: UnitKind, unitId: number) => {
+const showTheNoticeOf = async (
+	levelRole: LevelRole,
+	unitId: number,
+	unitWord: string,
+) => {
 	const Notice = await loadTheNotice();
-	return render(<Notice unitKind={unitKind} unitId={unitId} />, {
-		wrapper: withTheServices,
-	});
+	return render(
+		<Notice levelRole={levelRole} unitId={unitId} unitWord={unitWord} />,
+		{
+			wrapper: withTheServices,
+		},
+	);
 };
 
 const theHeading = () =>
-	screen.queryByText(/^Also reachable through access to all .+ and .+$/);
+	screen.queryByText(/^Also reachable through access to/);
 
-describe("The rules for all Teams and Portfolios on a unit's Access tab", () => {
+const aValueStreamWord = "Value Stream";
+
+describe("The rules for every unit on a unit's Access tab", () => {
 	beforeEach(() => {
 		vi.resetAllMocks();
 		getTerm.mockImplementation(
@@ -99,51 +109,53 @@ describe("The rules for all Teams and Portfolios on a unit's Access tab", () => 
 		vi.restoreAllMocks();
 	});
 
-	it("shows a spinner and says it is checking, and nothing else, while the answer is on its way", async () => {
-		rbacService.getTeamSystemWideRules.mockReturnValue(
+	it("says it is checking access to everything, with a spinner and nothing else, while the answer for a unit above the Teams is on its way", async () => {
+		rbacService.getPortfolioSystemWideRules.mockReturnValue(
 			new Promise(() => undefined),
 		);
 
-		const { container } = await showTheNoticeOf("Team", 11);
+		const { container } = await showTheNoticeOf("upper", 31, aValueStreamWord);
 
 		expect(
-			await screen.findByText(/^Checking access to all Teams and Portfolios…$/),
+			await screen.findByText(/^Checking access to everything(\.\.\.|…)$/),
 		).toBeInTheDocument();
 		expect(screen.getByRole("progressbar")).toBeInTheDocument();
 		expect(theHeading()).not.toBeInTheDocument();
 		expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-		expect(container.textContent).not.toMatch(/team-readers/);
+		expect(container.textContent).not.toMatch(/Teams|Portfolio/);
 	});
 
-	it("warns, never hides, and says to reload when the answer could not be read", async () => {
-		rbacService.getTeamSystemWideRules.mockRejectedValue(new Error("down"));
+	it("warns in the unit's own level word, never hides, and says to reload when the answer for a unit above the Teams could not be read", async () => {
+		rbacService.getPortfolioSystemWideRules.mockRejectedValue(
+			new Error("down"),
+		);
 
-		await showTheNoticeOf("Team", 11);
+		await showTheNoticeOf("upper", 31, aValueStreamWord);
 
 		const warning = await screen.findByRole("alert");
 		expect(warning).toHaveTextContent(
-			/^Could not check access to all Teams and Portfolios\. More people may reach this Team than listed below\. Reload the page to try again\.$/,
+			/^Could not check access to everything\. More people may reach this Value Stream than listed below\. Reload the page to try again\.$/,
 		);
 		expect(warning.className).toMatch(/Warning/);
 		expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
 		expect(screen.queryByRole("button")).not.toBeInTheDocument();
 		expect(theHeading()).not.toBeInTheDocument();
+		expect(rbacService.getPortfolioSystemWideRules).toHaveBeenCalledWith(31);
+		expect(rbacService.getTeamSystemWideRules).not.toHaveBeenCalled();
 	});
 
-	it("lists the Viewer rule with its group, and says removing someone below does not take it away", async () => {
-		rbacService.getTeamSystemWideRules.mockResolvedValue([
-			aRuleOf("Viewer", "team-readers"),
+	it("lists the Viewer rule that reaches a unit above the Teams under access to everything, and says removing someone below does not take it away", async () => {
+		rbacService.getPortfolioSystemWideRules.mockResolvedValue([
+			aRuleOf("Viewer", "stream-readers"),
 		]);
 
-		await showTheNoticeOf("Team", 11);
+		await showTheNoticeOf("upper", 31, aValueStreamWord);
 
 		expect(
-			await screen.findByText(
-				/^Also reachable through access to all Teams and Portfolios$/,
-			),
+			await screen.findByText(/^Also reachable through access to everything$/),
 		).toBeInTheDocument();
 		expect(
-			screen.getByText(/^Viewer: group team-readers$/),
+			screen.getByText(/^Viewer: group stream-readers$/),
 		).toBeInTheDocument();
 		expect(
 			screen.getByText(
@@ -158,6 +170,18 @@ describe("The rules for all Teams and Portfolios on a unit's Access tab", () => 
 		expect(screen.getByRole("alert").className).toMatch(/Info/);
 		expect(screen.queryByRole("button")).not.toBeInTheDocument();
 		expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+		expect(rbacService.getPortfolioSystemWideRules).toHaveBeenCalledWith(31);
+		expect(rbacService.getTeamSystemWideRules).not.toHaveBeenCalled();
+	});
+
+	it("asks for a Team's rules and warns in the Team's own word when they could not be read", async () => {
+		rbacService.getTeamSystemWideRules.mockRejectedValue(new Error("down"));
+
+		await showTheNoticeOf("leaf", 11, "Squad");
+
+		expect(await screen.findByRole("alert")).toHaveTextContent(
+			/^Could not check access to everything\. More people may reach this Squad than listed below\. Reload the page to try again\.$/,
+		);
 		expect(rbacService.getTeamSystemWideRules).toHaveBeenCalledWith(11);
 		expect(rbacService.getPortfolioSystemWideRules).not.toHaveBeenCalled();
 	});
@@ -166,7 +190,7 @@ describe("The rules for all Teams and Portfolios on a unit's Access tab", () => 
 		const answer = deferred<unknown[]>();
 		rbacService.getTeamSystemWideRules.mockReturnValue(answer.promise);
 
-		const { container } = await showTheNoticeOf("Team", 11);
+		const { container } = await showTheNoticeOf("leaf", 11, "Team");
 		expect(await screen.findByRole("progressbar")).toBeInTheDocument();
 		answer.resolve([]);
 
@@ -176,29 +200,6 @@ describe("The rules for all Teams and Portfolios on a unit's Access tab", () => 
 		expect(container).toBeEmptyDOMElement();
 	});
 
-	it("asks for a Portfolio's rules and speaks of the Portfolio in the organisation's words", async () => {
-		getTerm.mockImplementation(
-			(key: string) =>
-				({
-					[TERMINOLOGY_KEYS.TEAMS]: "Squads",
-					[TERMINOLOGY_KEYS.PORTFOLIOS]: "Programs",
-					[TERMINOLOGY_KEYS.TEAM]: "Squad",
-					[TERMINOLOGY_KEYS.PORTFOLIO]: "Program",
-				})[key] ?? key,
-		);
-		rbacService.getPortfolioSystemWideRules.mockRejectedValue(
-			new Error("down"),
-		);
-
-		await showTheNoticeOf("Portfolio", 21);
-
-		expect(await screen.findByRole("alert")).toHaveTextContent(
-			/^Could not check access to all Squads and Programs\. More people may reach this Program than listed below\. Reload the page to try again\.$/,
-		);
-		expect(rbacService.getPortfolioSystemWideRules).toHaveBeenCalledWith(21);
-		expect(rbacService.getTeamSystemWideRules).not.toHaveBeenCalled();
-	});
-
 	it("never lets a late answer for another unit land on the unit now shown", async () => {
 		const zenith = deferred<unknown[]>();
 		const apollo = deferred<unknown[]>();
@@ -206,14 +207,17 @@ describe("The rules for all Teams and Portfolios on a unit's Access tab", () => 
 			teamId === 11 ? zenith.promise : apollo.promise,
 		);
 		const Notice = await loadTheNotice();
-		const view = render(<Notice unitKind="Team" unitId={11} />, {
-			wrapper: withTheServices,
-		});
+		const view = render(
+			<Notice levelRole="leaf" unitId={11} unitWord="Team" />,
+			{
+				wrapper: withTheServices,
+			},
+		);
 		await waitFor(() =>
 			expect(rbacService.getTeamSystemWideRules).toHaveBeenCalledWith(11),
 		);
 
-		view.rerender(<Notice unitKind="Team" unitId={12} />);
+		view.rerender(<Notice levelRole="leaf" unitId={12} unitWord="Team" />);
 		await waitFor(() =>
 			expect(rbacService.getTeamSystemWideRules).toHaveBeenCalledWith(12),
 		);
