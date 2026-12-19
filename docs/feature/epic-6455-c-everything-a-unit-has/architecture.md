@@ -4270,7 +4270,111 @@ Lighthouse\.Frontend\/src\/services\/Api\/DeliveryService\.ts
 Extend
 
 ```text
-Rules and sources calls on any upper unit: /portfolios/{number}/delivery-rules/schema and /validate, /portfolios/{number}/delivery-sources, its options and preview
+Rules schema and validate, delivery-sources, options and preview: portfolioId parameters renamed upperUnitId, interface and implementation. Routes /portfolios/{number}/... stay (legacy route, wire name); backend resolves any upper unit by number
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DeliveryRulesController\.cs
+
+Extend
+
+```text
+Not-found message and parameter name say upper unit; route resolves by number through FindUpperUnit (Validate) and PortfolioOnItsConnection (schema), both any upper level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DeliverySourcesController\.cs
+
+Extend
+
+```text
+Not-found and not-offered messages and parameter name say upper unit; all four actions resolve by number through PortfolioOnItsConnection, which wraps FindUpperUnit
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DeliveriesController\.cs
+
+Extend
+
+```text
+Free-user refusal reads 'per upper unit' instead of 'per portfolio'; hand-made path already resolves by FindUpperUnit (S3)
+```
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliveryModals\.tsx
+
+Extend
+
+```text
+portfolio prop renamed upperUnit
+```
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliveryCreateModal\.tsx
+
+Extend
+
+```text
+portfolio prop renamed upperUnit; passes upperUnit.id to the dialog sources hook
+```
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/useDeliverySources\.ts
+
+Extend
+
+```text
+Parameter portfolioId renamed upperUnitId; query key names the upper unit so two units never share a cache entry
+```
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/useDialogDeliverySources\.ts
+
+Extend
+
+```text
+portfolioId renamed upperUnitId
+```
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/useDeliverySourceOptions\.ts
+
+Extend
+
+```text
+portfolioId renamed upperUnitId; options query key names the upper unit
+```
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/useDeliveryFormQueries\.ts
+
+Extend
+
+```text
+Rule-schema request and features query key rename portfolio to upperUnit
+```
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/useDeliveryManagement\.ts
+
+Extend
+
+```text
+useDeliverySources(unit.id) call site follows the renamed hook
+```
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliveryDialogParts\.tsx
+
+Extend
+
+```text
+portfolioId and portfolio words renamed to upper unit (props only; user-facing text keeps the Terminology term)
+```
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliverySelectionContent\.tsx
+
+Extend
+
+```text
+portfolioId and portfolio words renamed to upper unit (props only; user-facing text keeps the Terminology term)
+```
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliverySourceTab\.tsx
+
+Extend
+
+```text
+portfolioId and portfolio words renamed to upper unit (props only; user-facing text keeps the Terminology term)
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/DeliveriesByRuleAndSourceOnAnyLevelTest\.cs
@@ -4310,7 +4414,7 @@ P4
 #### Prefactoring
 
 ```text
-Own refactor commit: rename RecomputeRuleBasedDeliveries' Portfolio parameter and DeliverySourceResolver's Portfolio-named members to upper unit; both files hold one type (not-applicable for split). Follow-up: matching on any upper unit.
+Done in its own refactor commit: ResolveForPortfolio is ResolveForUpperUnit (resolver and IDeliverySourceResolver), NarrowToPortfolio is NarrowToUpperUnit, and the portfolio parameter of the resolver and of RecomputeRuleBasedDeliveries (DeliveryRuleService, IDeliveryRuleService) is upperUnit; DeliveryRuleService.cs and DeliverySourceResolver.cs each hold one type. Follow-up: matching on any upper unit, and the kind-only paths below
 ```
 
 ```text
@@ -4329,7 +4433,25 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 
 ##### Decisions
 
-None.
+```text
+Kind-only rules and sources paths are renamed to upper-unit names (DL14); routes, route keys, stored columns and wire names stay. DeliveryService.ts rules schema and validate, delivery-sources, options and preview: portfolioId parameters become upperUnitId, URLs /portfolios/{number}/... stay.
+```
+
+```text
+Every rules and sources route already resolves a level-3 unit by its number, as S3's legacy route does: DeliveryRulesController.Validate calls units.FindUpperUnit, and GetSchema plus all DeliverySourcesController actions use PortfolioOnItsConnection, which wraps FindUpperUnit. No route change; the oracle pins that a level-3 number never lands on a level-2 Portfolio.
+```
+
+```text
+Words: 'Portfolio with ID {id} not found' (DeliveryRulesController, DeliverySourcesController) reads 'Upper unit with ID {id} not found'; the source-not-offered text and 'Free users can only have 1 delivery per portfolio' (DeliveriesController) say upper unit. DeliveryModals and DeliveryCreateModal take upperUnit instead of portfolio; useDeliverySources(unit.id) and its query key, and the options and features query keys, name the upper unit so units never share a cache entry.
+```
+
+```text
+Stays: PortfolioSourcePreview (pinned by architecture tests) and the Portfolio model type (shared with every other upper-unit path, not touched by a rule or source slice); RbacGuard PortfolioRead/PortfolioWrite requirements and route key portfolioId (access slice owns scope resolution); the 'portfolio' column-layout key and portfolioTerm user-facing text.
+```
+
+```text
+Acceptance obligation: besides the backend port scenario, the frontend oracle drives the rule editor and the source picker on a level-3 unit and shows they call the routes of that unit and that query keys differ between units.
+```
 
 ##### Constraints
 
@@ -4344,7 +4466,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Application\/Delive
 Reuse
 
 ```text
-Reads the unit's items and connection fields; nothing level-specific (DL24)
+RecomputeRuleBasedDeliveries(upperUnit, ...) at line 60 reads the unit's own items through EveryFeatureOfPortfolio; nothing level-specific
 ```
 
 DeliverySourceResolver
@@ -4354,17 +4476,147 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Application\/Delive
 Reuse
 
 ```text
-Narrows the Release's members to the unit's items
+ResolveForUpperUnit (line 11) and NarrowToUpperUnit (line 63) narrow the Release's members to the unit's own items; PortfolioSourcePreview keeps its name, pinned by architecture tests
 ```
 
 DeliveryService
 
-Lighthouse\.Frontend\/src\/services\/Api\/DeliveryService\.ts\:225
+Lighthouse\.Frontend\/src\/services\/Api\/DeliveryService\.ts\:222
 
 Extend
 
 ```text
-F101
+getRuleSchema (222), validate (232), getDeliverySources (297), options (307) and preview (322) take a portfolioId; renamed upperUnitId, routes unchanged
+```
+
+DeliveryRulesController
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DeliveryRulesController\.cs\:38
+
+Extend
+
+```text
+Already resolves a unit by number on any upper level; only its words change
+```
+
+DeliverySourcesController
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DeliverySourcesController\.cs\:38
+
+Extend
+
+```text
+Already resolves a unit by number on any upper level; only its words change
+```
+
+useDeliverySources
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/useDeliverySources\.ts\:18
+
+Extend
+
+```text
+Query key becomes upper-unit named; one hook serves every upper level
+```
+
+MatchedFeaturesGrid
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliveryDialogParts\.tsx\:55
+
+Extend
+
+```text
+Existing rule editor and source picker code serving every upper level; only the portfolio-named prop, parameter or key becomes upper-unit named
+```
+
+SelectionModeContent
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliverySelectionContent\.tsx\:168
+
+Extend
+
+```text
+Existing rule editor and source picker code serving every upper level; only the portfolio-named prop, parameter or key becomes upper-unit named
+```
+
+DeliverySourceTab
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliverySourceTab\.tsx\:39
+
+Extend
+
+```text
+Existing rule editor and source picker code serving every upper level; only the portfolio-named prop, parameter or key becomes upper-unit named
+```
+
+useDialogRuleSchema
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/useDeliveryFormQueries\.ts\:75
+
+Extend
+
+```text
+Existing rule editor and source picker code serving every upper level; only the portfolio-named prop, parameter or key becomes upper-unit named
+```
+
+useDeliveryManagement
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/useDeliveryManagement\.ts\:486
+
+Extend
+
+```text
+Existing rule editor and source picker code serving every upper level; only the portfolio-named prop, parameter or key becomes upper-unit named
+```
+
+useDialogDeliverySources
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/useDialogDeliverySources\.ts\:59
+
+Extend
+
+```text
+Existing rule editor and source picker code serving every upper level; only the portfolio-named prop, parameter or key becomes upper-unit named
+```
+
+useDeliverySourceOptions
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/useDeliverySourceOptions\.ts\:14
+
+Extend
+
+```text
+Existing rule editor and source picker code serving every upper level; only the portfolio-named prop, parameter or key becomes upper-unit named
+```
+
+DeliveryCreateModal
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliveryCreateModal\.tsx\:70
+
+Extend
+
+```text
+Existing rule editor and source picker code serving every upper level; only the portfolio-named prop, parameter or key becomes upper-unit named
+```
+
+DeliveryModals
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliveryModals\.tsx\:10
+
+Extend
+
+```text
+Existing rule editor and source picker code serving every upper level; only the portfolio-named prop, parameter or key becomes upper-unit named
+```
+
+DeliveriesController
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DeliveriesController\.cs\:700
+
+Extend
+
+```text
+Free-user refusal text only; the create path already resolves by FindUpperUnit
 ```
 
 ##### Impact
@@ -4376,27 +4628,157 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Application\/Delive
 UnchangedCompatible
 
 ```text
-Behavior on level 2 unchanged; renames only
+Behavior unchanged; parameter already renamed upperUnit
 ```
 
 source
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Application\/DeliverySourceResolver\.cs\:8
 
-Changed
+UnchangedCompatible
 
 ```text
-Changed by this slice; its existing tests move with it
+Behavior unchanged; members already renamed; callers DeliverySourceSyncService and DeliverySourcesController.Preview use the new names
 ```
 
 source
 
-Lighthouse\.Frontend\/src\/services\/Api\/DeliveryService\.ts\:225
+Lighthouse\.Frontend\/src\/services\/Api\/DeliveryService\.ts\:222
 
 Changed
 
 ```text
-Rules and sources calls at lines 225, 238, 300, 312 and 328 carry only the unit number; S4 checks they resolve a unit on any upper level
+portfolioId parameters at 85, 87, 109, 111, 115, 222, 232, 297, 307, 322 renamed upperUnitId; URLs and request bodies unchanged
+```
+
+controller
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DeliveryRulesController\.cs\:43
+
+Changed
+
+```text
+NotFound text 'Portfolio with ID {id} not found' (lines 43, 62) reads 'Upper unit with ID {id} not found'; route, route key portfolioId and RbacGuard unchanged
+```
+
+controller
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DeliverySourcesController\.cs\:183
+
+Changed
+
+```text
+PortfolioNotFound (183) and SourceNotOffered (185) texts say upper unit; route stays
+```
+
+controller
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DeliveriesController\.cs\:700
+
+Changed
+
+```text
+403 text 'Free users can only have 1 delivery per portfolio' reads 'per upper unit'; status code unchanged
+```
+
+component
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliveryModals\.tsx\:10
+
+Changed
+
+```text
+portfolio prop renamed upperUnit; callers DeliverySection and the test kits updated with it
+```
+
+hook
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/useDeliverySources\.ts\:23
+
+Changed
+
+```text
+Query key [deliverySources, id] gets an upper-unit key name; other hooks keyed by the unit (options, form queries) follow
+```
+
+frontend
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliveryDialogParts\.tsx\:58
+
+Changed
+
+```text
+portfolio-named prop, parameter or query key renamed to upper unit; behavior unchanged
+```
+
+frontend
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliverySelectionContent\.tsx\:43
+
+Changed
+
+```text
+portfolio-named prop, parameter or query key renamed to upper unit; behavior unchanged
+```
+
+frontend
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliverySourceTab\.tsx\:39
+
+Changed
+
+```text
+portfolio-named prop, parameter or query key renamed to upper unit; behavior unchanged
+```
+
+frontend
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/useDeliveryFormQueries\.ts\:12
+
+Changed
+
+```text
+portfolio-named prop, parameter or query key renamed to upper unit; behavior unchanged
+```
+
+frontend
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/useDeliveryManagement\.ts\:486
+
+Changed
+
+```text
+portfolio-named prop, parameter or query key renamed to upper unit; behavior unchanged
+```
+
+frontend
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/useDialogDeliverySources\.ts\:59
+
+Changed
+
+```text
+portfolio-named prop, parameter or query key renamed to upper unit; behavior unchanged
+```
+
+frontend
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/useDeliverySourceOptions\.ts\:14
+
+Changed
+
+```text
+portfolio-named prop, parameter or query key renamed to upper unit; behavior unchanged
+```
+
+frontend
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliveryCreateModal\.tsx\:70
+
+Changed
+
+```text
+portfolio-named prop, parameter or query key renamed to upper unit; behavior unchanged
 ```
 
 ##### Agreement

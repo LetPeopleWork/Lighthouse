@@ -523,7 +523,7 @@
 "C": 1,
 "D": 7,
 "E": 13,
-"F": 582,
+"F": 616,
 "K": 21,
 "L": 8,
 "N": 2,
@@ -2877,7 +2877,7 @@
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/DeliveriesByRuleAndSourceOnAnyLevelTest.cs",
 "prefactoring": {
 "existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UnitOnALevelAboveTest.cs",
-"move": "F152",
+"move": "F595",
 "preserved": "F153",
 "verification": [
 "pwsh Lighthouse.Backend/Test-Fast.ps1"
@@ -2892,24 +2892,109 @@
 "stimulus": "F149"
 },
 "records": {
+"decisions": [
+"F596",
+"F597",
+"F598",
+"F599",
+"F600"
+],
 "impact": [
 {
 "decision": "UnchangedCompatible",
 "kind": "application-service",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryRuleService.cs:10",
-"reason": "F156"
+"reason": "F608"
 },
 {
-"decision": "Changed",
+"decision": "UnchangedCompatible",
 "kind": "source",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliverySourceResolver.cs:8",
-"reason": "F105"
+"reason": "F609"
 },
 {
 "decision": "Changed",
 "kind": "source",
-"locator": "Lighthouse.Frontend/src/services/Api/DeliveryService.ts:225",
-"reason": "F550"
+"locator": "Lighthouse.Frontend/src/services/Api/DeliveryService.ts:222",
+"reason": "F610"
+},
+{
+"decision": "Changed",
+"kind": "controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs:43",
+"reason": "F611"
+},
+{
+"decision": "Changed",
+"kind": "controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs:183",
+"reason": "F612"
+},
+{
+"decision": "Changed",
+"kind": "controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:700",
+"reason": "F613"
+},
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryModals.tsx:10",
+"reason": "F614"
+},
+{
+"decision": "Changed",
+"kind": "hook",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/useDeliverySources.ts:23",
+"reason": "F615"
+},
+{
+"decision": "Changed",
+"kind": "frontend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryDialogParts.tsx:58",
+"reason": "F616"
+},
+{
+"decision": "Changed",
+"kind": "frontend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySelectionContent.tsx:43",
+"reason": "F616"
+},
+{
+"decision": "Changed",
+"kind": "frontend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySourceTab.tsx:39",
+"reason": "F616"
+},
+{
+"decision": "Changed",
+"kind": "frontend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/useDeliveryFormQueries.ts:12",
+"reason": "F616"
+},
+{
+"decision": "Changed",
+"kind": "frontend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/useDeliveryManagement.ts:486",
+"reason": "F616"
+},
+{
+"decision": "Changed",
+"kind": "frontend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/useDialogDeliverySources.ts:59",
+"reason": "F616"
+},
+{
+"decision": "Changed",
+"kind": "frontend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/useDeliverySourceOptions.ts:14",
+"reason": "F616"
+},
+{
+"decision": "Changed",
+"kind": "frontend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryCreateModal.tsx:70",
+"reason": "F616"
 }
 ],
 "laws": [
@@ -2939,20 +3024,98 @@
 {
 "decision": "Reuse",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryRuleService.cs:10",
-"reason": "F154",
+"reason": "F601",
 "symbol": "DeliveryRuleService"
 },
 {
 "decision": "Reuse",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliverySourceResolver.cs:8",
-"reason": "F155",
+"reason": "F602",
 "symbol": "DeliverySourceResolver"
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Frontend/src/services/Api/DeliveryService.ts:225",
-"reason": "F546",
+"locator": "Lighthouse.Frontend/src/services/Api/DeliveryService.ts:222",
+"reason": "F603",
 "symbol": "DeliveryService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs:38",
+"reason": "F604",
+"symbol": "DeliveryRulesController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs:38",
+"reason": "F604",
+"symbol": "DeliverySourcesController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/useDeliverySources.ts:18",
+"reason": "F605",
+"symbol": "useDeliverySources"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryDialogParts.tsx:55",
+"reason": "F606",
+"symbol": "MatchedFeaturesGrid"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySelectionContent.tsx:168",
+"reason": "F606",
+"symbol": "SelectionModeContent"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySourceTab.tsx:39",
+"reason": "F606",
+"symbol": "DeliverySourceTab"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/useDeliveryFormQueries.ts:75",
+"reason": "F606",
+"symbol": "useDialogRuleSchema"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/useDeliveryManagement.ts:486",
+"reason": "F606",
+"symbol": "useDeliveryManagement"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/useDialogDeliverySources.ts:59",
+"reason": "F606",
+"symbol": "useDialogDeliverySources"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/useDeliverySourceOptions.ts:14",
+"reason": "F606",
+"symbol": "useDeliverySourceOptions"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryCreateModal.tsx:70",
+"reason": "F606",
+"symbol": "DeliveryCreateModal"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryModals.tsx:10",
+"reason": "F606",
+"symbol": "DeliveryModals"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:700",
+"reason": "F607",
+"symbol": "DeliveriesController"
 }
 ]
 },
@@ -2968,7 +3131,72 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/services/Api/DeliveryService.ts",
-"reason": "F549"
+"reason": "F583"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs",
+"reason": "F584"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs",
+"reason": "F585"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs",
+"reason": "F586"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryModals.tsx",
+"reason": "F587"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryCreateModal.tsx",
+"reason": "F588"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/useDeliverySources.ts",
+"reason": "F589"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/useDialogDeliverySources.ts",
+"reason": "F590"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/useDeliverySourceOptions.ts",
+"reason": "F591"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/useDeliveryFormQueries.ts",
+"reason": "F592"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/useDeliveryManagement.ts",
+"reason": "F593"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryDialogParts.tsx",
+"reason": "F594"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySelectionContent.tsx",
+"reason": "F594"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySourceTab.tsx",
+"reason": "F594"
 }
 ],
 "verification": [
@@ -3316,11 +3544,7 @@
 "F15": "Clients (CLI and MCP) and the tracker-specific slices: feature D.",
 "F150": "Both Deliveries hold exactly the level-3 unit's own matching items, as on level 2; an item leaving the unit leaves them.",
 "F151": "Matching reads level-2 items or none for a level-3 unit.",
-"F152": "Own refactor commit: rename RecomputeRuleBasedDeliveries' Portfolio parameter and DeliverySourceResolver's Portfolio-named members to upper unit; both files hold one type (not-applicable for split). Follow-up: matching on any upper unit.",
 "F153": "Existing rule and source tests stay green",
-"F154": "Reads the unit's items and connection fields; nothing level-specific (DL24)",
-"F155": "Narrows the Release's members to the unit's items",
-"F156": "Behavior on level 2 unchanged; renames only",
 "F157": "No shared contract changes; today's screens and payloads",
 "F158": "A rule or source fills a Delivery only with items held by the Delivery's unit",
 "F159": "level-3 unit, matching item held",
@@ -3731,9 +3955,7 @@
 "F546": "F101",
 "F547": "F105",
 "F548": "ownerKind only keys the work-items dialog's saved column layout, the same for every upper level; no link or call",
-"F549": "Rules and sources calls on any upper unit: /portfolios/{number}/delivery-rules/schema and /validate, /portfolios/{number}/delivery-sources, its options and preview",
 "F55": "A stored reference to an upper unit names the level of the unit it points at",
-"F550": "Rules and sources calls at lines 225, 238, 300, 312 and 328 carry only the unit number; S4 checks they resolve a unit on any upper level",
 "F551": "Its Cannot-forecast chip and tooltip must use the Delivery's reasons, not only Teams without a forecast",
 "F552": "The Deliveries tab decides 'Cannot forecast' from the Delivery's reasons (cannotForecast.ts), not only from Teams without a forecast: DeliverySection.tsx today sets deliveryCannotBeForecast from teamsWithoutForecast and the likelihood alone and builds its tooltip from teamsWithoutForecast, so an ItemHasNoChildren reason gives an empty tooltip. The crafter makes the chip and its tooltip use every reason, in the organization's words, as on the Delivery view.",
 "F553": "Existing Delivery row of the Deliveries tab owns the chip; extend its cannot-forecast decision to read the reasons through cannotForecast.ts instead of a second rule",
@@ -3769,10 +3991,44 @@
 "F580": "Both chips and the more link lead to that unit's Deliveries on level 3, never level 2",
 "F581": "The person lands on the right unit's Deliveries",
 "F582": "The links are right but the cache answers a unit from a previous unit's entry",
+"F583": "Rules schema and validate, delivery-sources, options and preview: portfolioId parameters renamed upperUnitId, interface and implementation. Routes /portfolios/{number}/... stay (legacy route, wire name); backend resolves any upper unit by number",
+"F584": "Not-found message and parameter name say upper unit; route resolves by number through FindUpperUnit (Validate) and PortfolioOnItsConnection (schema), both any upper level",
+"F585": "Not-found and not-offered messages and parameter name say upper unit; all four actions resolve by number through PortfolioOnItsConnection, which wraps FindUpperUnit",
+"F586": "Free-user refusal reads 'per upper unit' instead of 'per portfolio'; hand-made path already resolves by FindUpperUnit (S3)",
+"F587": "portfolio prop renamed upperUnit",
+"F588": "portfolio prop renamed upperUnit; passes upperUnit.id to the dialog sources hook",
+"F589": "Parameter portfolioId renamed upperUnitId; query key names the upper unit so two units never share a cache entry",
 "F59": "A writer that sets only the number still gets the level-2 default; the database check refuses only a leaf level, and the FK refuses a missing (level, number)",
+"F590": "portfolioId renamed upperUnitId",
+"F591": "portfolioId renamed upperUnitId; options query key names the upper unit",
+"F592": "Rule-schema request and features query key rename portfolio to upperUnit",
+"F593": "useDeliverySources(unit.id) call site follows the renamed hook",
+"F594": "portfolioId and portfolio words renamed to upper unit (props only; user-facing text keeps the Terminology term)",
+"F595": "Done in its own refactor commit: ResolveForPortfolio is ResolveForUpperUnit (resolver and IDeliverySourceResolver), NarrowToPortfolio is NarrowToUpperUnit, and the portfolio parameter of the resolver and of RecomputeRuleBasedDeliveries (DeliveryRuleService, IDeliveryRuleService) is upperUnit; DeliveryRuleService.cs and DeliverySourceResolver.cs each hold one type. Follow-up: matching on any upper unit, and the kind-only paths below",
+"F596": "Kind-only rules and sources paths are renamed to upper-unit names (DL14); routes, route keys, stored columns and wire names stay. DeliveryService.ts rules schema and validate, delivery-sources, options and preview: portfolioId parameters become upperUnitId, URLs /portfolios/{number}/... stay.",
+"F597": "Every rules and sources route already resolves a level-3 unit by its number, as S3's legacy route does: DeliveryRulesController.Validate calls units.FindUpperUnit, and GetSchema plus all DeliverySourcesController actions use PortfolioOnItsConnection, which wraps FindUpperUnit. No route change; the oracle pins that a level-3 number never lands on a level-2 Portfolio.",
+"F598": "Words: 'Portfolio with ID {id} not found' (DeliveryRulesController, DeliverySourcesController) reads 'Upper unit with ID {id} not found'; the source-not-offered text and 'Free users can only have 1 delivery per portfolio' (DeliveriesController) say upper unit. DeliveryModals and DeliveryCreateModal take upperUnit instead of portfolio; useDeliverySources(unit.id) and its query key, and the options and features query keys, name the upper unit so units never share a cache entry.",
+"F599": "Stays: PortfolioSourcePreview (pinned by architecture tests) and the Portfolio model type (shared with every other upper-unit path, not touched by a rule or source slice); RbacGuard PortfolioRead/PortfolioWrite requirements and route key portfolioId (access slice owns scope resolution); the 'portfolio' column-layout key and portfolioTerm user-facing text.",
 "F6": "A person sets up Deliveries by rule and Deliveries from the tracker (Release sources) on a unit on any level above the Teams, with today's screens, and they match and fill the unit's own items as they do on level 2.\n",
 "F60": "Without Premium no unit above place 2 is refreshed or changed",
+"F600": "Acceptance obligation: besides the backend port scenario, the frontend oracle drives the rule editor and the source picker on a level-3 unit and shows they call the routes of that unit and that query keys differ between units.",
+"F601": "RecomputeRuleBasedDeliveries(upperUnit, ...) at line 60 reads the unit's own items through EveryFeatureOfPortfolio; nothing level-specific",
+"F602": "ResolveForUpperUnit (line 11) and NarrowToUpperUnit (line 63) narrow the Release's members to the unit's own items; PortfolioSourcePreview keeps its name, pinned by architecture tests",
+"F603": "getRuleSchema (222), validate (232), getDeliverySources (297), options (307) and preview (322) take a portfolioId; renamed upperUnitId, routes unchanged",
+"F604": "Already resolves a unit by number on any upper level; only its words change",
+"F605": "Query key becomes upper-unit named; one hook serves every upper level",
+"F606": "Existing rule editor and source picker code serving every upper level; only the portfolio-named prop, parameter or key becomes upper-unit named",
+"F607": "Free-user refusal text only; the create path already resolves by FindUpperUnit",
+"F608": "Behavior unchanged; parameter already renamed upperUnit",
+"F609": "Behavior unchanged; members already renamed; callers DeliverySourceSyncService and DeliverySourcesController.Preview use the new names",
 "F61": "Without Premium a lone unit right above the Teams still refreshes and can be changed",
+"F610": "portfolioId parameters at 85, 87, 109, 111, 115, 222, 232, 297, 307, 322 renamed upperUnitId; URLs and request bodies unchanged",
+"F611": "NotFound text 'Portfolio with ID {id} not found' (lines 43, 62) reads 'Upper unit with ID {id} not found'; route, route key portfolioId and RbacGuard unchanged",
+"F612": "PortfolioNotFound (183) and SourceNotOffered (185) texts say upper unit; route stays",
+"F613": "403 text 'Free users can only have 1 delivery per portfolio' reads 'per upper unit'; status code unchanged",
+"F614": "portfolio prop renamed upperUnit; callers DeliverySection and the test kits updated with it",
+"F615": "Query key [deliverySources, id] gets an upper-unit key name; other hooks keyed by the unit (options, form queries) follow",
+"F616": "portfolio-named prop, parameter or query key renamed to upper unit; behavior unchanged",
 "F62": "Removing the top level never leaves a unit on a level that no longer exists",
 "F63": "A role on one unit reaches no other unit, below or above",
 "F64": "Bounded: places 1-4, three unit numbers, two users; simulator with 3000 samples, 12 steps, seed 7",
