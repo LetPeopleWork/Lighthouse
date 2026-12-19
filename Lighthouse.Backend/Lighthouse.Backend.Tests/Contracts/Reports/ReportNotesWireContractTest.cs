@@ -156,6 +156,52 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
             }
         }
 
+
+        [TestCase("v1")]
+        [TestCase("latest")]
+        public async Task The_notes_of_a_report_of_a_unit_two_levels_above_the_Teams_are_read_on_its_own_level_and_not_found_on_the_level_below(string version)
+        {
+            var (unit, report) = await AUnitTwoLevelsAboveTheTeamsWithANotedReport();
+            var onItsLevel = $"/api/{version}/levels/3/units/{unit}/reports/{report}/notes";
+            var onTheLevelBelow = $"/api/{version}/levels/2/units/{unit}/reports/{report}/notes";
+
+            using var read = await Client.AsSystemAdmin().GetAsync(onItsLevel);
+            var body = await read.Content.ReadAsStringAsync();
+            using var elsewhere = await Client.AsSystemAdmin().GetAsync(onTheLevelBelow);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(read.StatusCode, Is.EqualTo(HttpStatusCode.OK), $"WHAT: GET {onItsLevel} was answered {(int)read.StatusCode}: {body}. WHY: the notes of a unit's report are read by the unit's level and number. HOW: serve the notes under /levels/{{level}}/units/{{n}}/reports/{{id}}/notes.");
+                Assert.That(read.IsSuccessStatusCode ? JsonElement.Parse(body).EnumerateArray().Select(note => note.GetProperty("text").GetString()) : [], Is.EqualTo(new[] { TheNote }), $"WHAT: the notes read were {body}. WHY: the reader gets the context the notes give. HOW: list the notes of the report of the owner found on the level.");
+                Assert.That(elsewhere.StatusCode, Is.EqualTo(HttpStatusCode.NotFound), $"WHAT: GET {onTheLevelBelow} was answered {(int)elsewhere.StatusCode}. WHY: no unit with number {unit} sits on that level. HOW: resolve the owner on the level the route names and answer 404 when it is not there.");
+            }
+        }
+
+        /// <summary>A unit two levels above the Teams is stored with a report holding one note, made at the port; its number and the report's id are returned.</summary>
+        private async Task<(int Unit, int Report)> AUnitTwoLevelsAboveTheTeamsWithANotedReport()
+        {
+            using var scope = NewScope();
+            foreach (var seeder in scope.ServiceProvider.GetServices<ISeeder>())
+            {
+                await seeder.Seed();
+            }
+
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            var level = LevelId.FromNumber(3);
+            var unit = new Portfolio { Name = "Digital", StoredOn = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira }, DataRetrievalValue = "project = DIGITAL" };
+            unit.PlaceOnUpperLevel(level);
+            context.Portfolios.Add(unit);
+            context.SaveChanges();
+            var owner = new ReportOwner(new UnitId(level, unit.Id));
+
+            var created = await scope.ServiceProvider.GetRequiredService<IReportCommands>().Create(owner, new NewReport(
+                "then-and-now", "Started against finished", ["arrivals"], new NewThenAndNow(new DateOnly(2026, 7, 31), 30, 30)));
+            Assert.That(created.Status, Is.EqualTo(ReportOutcomeStatus.Done), $"the report was not created: {created.Code}");
+            var added = await scope.ServiceProvider.GetRequiredService<IReportNoteCommands>().Add(owner, created.Value!.Id, new ReportNoteCaller.Anonymous(), TheNote, DateTime.UtcNow);
+            Assert.That(added.Status, Is.EqualTo(ReportOutcomeStatus.Done), $"the note was not saved: {added.Code}");
+            return (unit.Id, created.Value.Id);
+        }
+
         private sealed record ReportAt(string OwnerKind, int OwnerId, int ReportId);
 
         private static string NotesRoute(ReportAt report)

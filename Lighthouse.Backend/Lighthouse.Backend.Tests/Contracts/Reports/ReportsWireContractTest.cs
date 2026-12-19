@@ -4,6 +4,8 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Lighthouse.Backend.Data;
+using Lighthouse.Backend.Modules.Reports.Application;
+using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Platform.Seeding;
@@ -404,6 +406,58 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
                 Assert.That(teamReader, Is.EqualTo(OnlyLightspeed), "WHAT: a reader of one Team sees reports of a Portfolio, or misses its own. WHY: a reader only sees owners it may read. HOW: list only the Teams and upper units the caller's read access allows.");
                 Assert.That(noRole, Is.Empty, "WHAT: somebody with no role sees reports. WHY: they may read no owner, and that is an empty list, not a failure. HOW: pass no owner on and answer 200 with no reports.");
             }
+        }
+
+
+        [TestCase("v1")]
+        [TestCase("latest")]
+        public async Task A_report_of_a_unit_two_levels_above_the_Teams_is_read_on_its_own_level_and_not_found_on_the_level_below(string version)
+        {
+            var (unit, report) = await AUnitTwoLevelsAboveTheTeamsWithAReport();
+            var onItsLevel = $"/api/{version}/levels/3/units/{unit}/reports";
+            var onTheLevelBelow = $"/api/{version}/levels/2/units/{unit}/reports";
+
+            using var read = await Client.AsSystemAdmin().GetAsync($"{onItsLevel}/{report}");
+            var readBody = await read.Content.ReadAsStringAsync();
+            using var listed = await Client.AsSystemAdmin().GetAsync(onItsLevel);
+            var listedBody = await listed.Content.ReadAsStringAsync();
+            using var elsewhere = await Client.AsSystemAdmin().GetAsync($"{onTheLevelBelow}/{report}");
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(read.StatusCode, Is.EqualTo(HttpStatusCode.OK), $"WHAT: GET {onItsLevel}/{report} was answered {(int)read.StatusCode}: {readBody}. WHY: a unit's report opens by the unit's level and number. HOW: serve the reports of a unit on any level under /levels/{{level}}/units/{{n}}/reports.");
+                Assert.That(read.IsSuccessStatusCode && JsonElement.Parse(readBody).GetProperty("id").GetInt32() == report, Is.True, $"WHAT: the report read was {readBody}, not report {report}. WHY: the link opens that report. HOW: answer the report the route names.");
+                Assert.That(listed.StatusCode, Is.EqualTo(HttpStatusCode.OK), $"WHAT: GET {onItsLevel} was answered {(int)listed.StatusCode}: {listedBody}. WHY: the unit's reports tab lists its reports by its level and number. HOW: serve the list under the level route.");
+                Assert.That(listed.IsSuccessStatusCode ? JsonElement.Parse(listedBody).GetProperty("reports").EnumerateArray().Select(row => row.GetProperty("id").GetInt32()) : [], Is.EqualTo(new[] { report }), $"WHAT: the unit's reports were listed as {listedBody}. WHY: the tab shows the unit's own report. HOW: list the reports of the owner found on the level.");
+                Assert.That(elsewhere.StatusCode, Is.EqualTo(HttpStatusCode.NotFound), $"WHAT: GET {onTheLevelBelow}/{report} was answered {(int)elsewhere.StatusCode}. WHY: no unit with number {unit} sits on that level, so the route must not answer for a unit on another level. HOW: resolve the owner on the level the route names and answer 404 when it is not there.");
+            }
+        }
+
+        /// <summary>A unit two levels above the Teams is stored and a report is made for it at the port; its number and the report's id are returned.</summary>
+        private async Task<(int Unit, int Report)> AUnitTwoLevelsAboveTheTeamsWithAReport()
+        {
+            using var scope = NewScope();
+            foreach (var seeder in scope.ServiceProvider.GetServices<ISeeder>())
+            {
+                await seeder.Seed();
+            }
+
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            var level = LevelId.FromNumber(3);
+            var unit = new Portfolio
+            {
+                Name = "Digital",
+                StoredOn = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira },
+                DataRetrievalValue = "project = DIGITAL",
+            };
+            unit.PlaceOnUpperLevel(level);
+            context.Portfolios.Add(unit);
+            await context.SaveChangesAsync();
+
+            var created = await scope.ServiceProvider.GetRequiredService<IReportCommands>().Create(new ReportOwner(new UnitId(level, unit.Id)), new NewReport(
+                "then-and-now", "Started against finished", ["arrivals"], new NewThenAndNow(new DateOnly(2026, 7, 31), 30, 30)));
+            Assert.That(created.Status, Is.EqualTo(ReportOutcomeStatus.Done), $"the report was not created: {created.Code}");
+            return (unit.Id, created.Value!.Id);
         }
 
         private static async Task<List<string?>> OwnersInTheListOfEveryReport(HttpClient caller)
