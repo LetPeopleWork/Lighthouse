@@ -428,6 +428,236 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<p>P10</p>
+
+<pre><code>An Admin of units on three levels, whose levels are called Divisions, Tribes and Squads, reaches the owner step of Create reports.
+</code></pre>
+
+<pre><code>Three groups, Divisions then Tribes then Squads, each listing only its level&#x27;s units alphabetically with its own Select all, and the footer &#x27;Only the units you are Admin of are listed.&#x27;
+</code></pre>
+
+<pre><code>The Admin picks owners on every level, each under its own level&#x27;s word.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Reports/OwnerStep.test.tsx</p>
+
+<p>an Admin of units on three levels picks from one group per level, top level first, each under its level&#x27;s own word</p>
+
+<pre><code>the groups follow the level order but a Select all is missing on a level not in this structure
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The Admin presses Select all under Divisions and creates the reports.
+</code></pre>
+
+<pre><code>Only the two Division units are picked and their reports are asked for on level 3.
+</code></pre>
+
+<pre><code>The top level&#x27;s units get their reports on their own level.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Reports/OwnerStep.test.tsx</p>
+
+<p>Select all of the top level picks only its units, and their reports are created on that level</p>
+
+<pre><code>Select all of another group also picks units outside it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>An Admin of a Division and a Squad unit, but of no Tribe, reaches the owner step.
+</code></pre>
+
+<pre><code>Two groups, Divisions then Squads; no Tribes group.
+</code></pre>
+
+<pre><code>A level with nothing to pick takes no room.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Reports/OwnerStep.test.tsx</p>
+
+<p>a level on which the Admin holds no unit has no group</p>
+
+<pre><code>an empty group is hidden only when it is the middle level
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The levels of the structure are still on their way when the Admin reaches the owner step.
+</code></pre>
+
+<pre><code>The step&#x27;s loading spinner, no group and no checkbox, and Create is disabled.
+</code></pre>
+
+<pre><code>The Admin never sees a group under a Team or Portfolio word that would then be renamed.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Reports/OwnerStep.test.tsx</p>
+
+<p>while the levels are on their way the step shows its loading look and no group</p>
+
+<pre><code>the step waits for the levels only when the owners are still loading too
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The levels cannot be loaded at the owner step; the Admin presses Retry and the levels then arrive.
+</code></pre>
+
+<pre><code>First the step&#x27;s could-not-load message with Retry and no group; after Retry, the Divisions, Tribes and Squads groups.
+</code></pre>
+
+<pre><code>The Admin is told the list could not be loaded and can ask again.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Reports/OwnerStep.test.tsx</p>
+
+<p>when the levels cannot be loaded the step says so with Retry, and Retry lists the groups</p>
+
+<pre><code>Retry asks for the permissions only, while another component on the page asks for the levels again
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>More than 50 owners are picked with Select all at the owner step.
+</code></pre>
+
+<pre><code>Create is disabled and the ceiling reads &#x27;Pick at most 50.&#x27;
+</code></pre>
+
+<pre><code>The Admin knows how many owners one run takes.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Reports/BulkReportWizard.test.tsx</p>
+
+<p>Select all picks all 60 Teams, the button counts them, and Create says at most 50</p>
+
+<pre><code>the ceiling also shows at exactly 50 picked
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The Reports page lists reports on a Division, a Tribe and a Squad unit.
+</code></pre>
+
+<pre><code>Each owner link is named by the owner&#x27;s name and its level&#x27;s singular word, and its cell shows no icon beside it.
+</code></pre>
+
+<pre><code>The level&#x27;s word says what each owner is, with no leaf or upper icon.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Reports/OwnerStep.test.tsx</p>
+
+<p>the Reports page names each owner by its level&#x27;s word, with no icon beside it</p>
+
+<pre><code>an icon is drawn inside the owner link itself
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A bulk run creates reports on a Division unit and a Squad unit.
+</code></pre>
+
+<pre><code>Each result line shows the owner&#x27;s name with no icon beside it.
+</code></pre>
+
+<pre><code>The result names each owner without a leaf or upper icon.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Reports/OwnerStep.test.tsx</p>
+
+<p>the result of a bulk run shows each owner by name, with no icon beside it</p>
+
+<pre><code>an icon is drawn inside the line&#x27;s Open button
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

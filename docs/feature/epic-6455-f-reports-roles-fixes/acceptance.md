@@ -310,6 +310,268 @@ The service reads ownerLevel but still sends the owner kind beside it; the reque
 
 
 
+### S2
+
+##### Covers
+
+P3
+
+P10
+
+```text
+An Admin of units on three levels, whose levels are called Divisions, Tribes and Squads, reaches the owner step of Create reports.
+```
+
+```text
+Three groups, Divisions then Tribes then Squads, each listing only its level's units alphabetically with its own Select all, and the footer 'Only the units you are Admin of are listed.'
+```
+
+```text
+The Admin picks owners on every level, each under its own level's word.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Reports\/OwnerStep\.test\.tsx
+
+an Admin of units on three levels picks from one group per level\, top level first\, each under its level\'s own word
+
+```text
+the groups follow the level order but a Select all is missing on a level not in this structure
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P3
+
+```text
+The Admin presses Select all under Divisions and creates the reports.
+```
+
+```text
+Only the two Division units are picked and their reports are asked for on level 3.
+```
+
+```text
+The top level's units get their reports on their own level.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Reports\/OwnerStep\.test\.tsx
+
+Select all of the top level picks only its units\, and their reports are created on that level
+
+```text
+Select all of another group also picks units outside it
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+An Admin of a Division and a Squad unit, but of no Tribe, reaches the owner step.
+```
+
+```text
+Two groups, Divisions then Squads; no Tribes group.
+```
+
+```text
+A level with nothing to pick takes no room.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Reports\/OwnerStep\.test\.tsx
+
+a level on which the Admin holds no unit has no group
+
+```text
+an empty group is hidden only when it is the middle level
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+The levels of the structure are still on their way when the Admin reaches the owner step.
+```
+
+```text
+The step's loading spinner, no group and no checkbox, and Create is disabled.
+```
+
+```text
+The Admin never sees a group under a Team or Portfolio word that would then be renamed.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Reports\/OwnerStep\.test\.tsx
+
+while the levels are on their way the step shows its loading look and no group
+
+```text
+the step waits for the levels only when the owners are still loading too
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P3
+
+```text
+The levels cannot be loaded at the owner step; the Admin presses Retry and the levels then arrive.
+```
+
+```text
+First the step's could-not-load message with Retry and no group; after Retry, the Divisions, Tribes and Squads groups.
+```
+
+```text
+The Admin is told the list could not be loaded and can ask again.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Reports\/OwnerStep\.test\.tsx
+
+when the levels cannot be loaded the step says so with Retry\, and Retry lists the groups
+
+```text
+Retry asks for the permissions only, while another component on the page asks for the levels again
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P3
+
+```text
+More than 50 owners are picked with Select all at the owner step.
+```
+
+```text
+Create is disabled and the ceiling reads 'Pick at most 50.'
+```
+
+```text
+The Admin knows how many owners one run takes.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Reports\/BulkReportWizard\.test\.tsx
+
+Select all picks all 60 Teams\, the button counts them\, and Create says at most 50
+
+```text
+the ceiling also shows at exactly 50 picked
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+The Reports page lists reports on a Division, a Tribe and a Squad unit.
+```
+
+```text
+Each owner link is named by the owner's name and its level's singular word, and its cell shows no icon beside it.
+```
+
+```text
+The level's word says what each owner is, with no leaf or upper icon.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Reports\/OwnerStep\.test\.tsx
+
+the Reports page names each owner by its level\'s word\, with no icon beside it
+
+```text
+an icon is drawn inside the owner link itself
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P3
+
+```text
+A bulk run creates reports on a Division unit and a Squad unit.
+```
+
+```text
+Each result line shows the owner's name with no icon beside it.
+```
+
+```text
+The result names each owner without a leaf or upper icon.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Reports\/OwnerStep\.test\.tsx
+
+the result of a bulk run shows each owner by name\, with no icon beside it
+
+```text
+an icon is drawn inside the line's Open button
+```
+
+###### Obligations
+
+
+
 ## Expectations
 
 ### Rows

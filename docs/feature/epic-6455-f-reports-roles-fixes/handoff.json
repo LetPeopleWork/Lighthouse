@@ -153,13 +153,162 @@
 "stimulus": "F358",
 "user_result": "F360"
 }
+],
+"S2": [
+{
+"covers": [
+"P3",
+"P10"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F82",
+"L1/F83",
+"L1/F84"
+],
+"still_passes_if": "F401",
+"test": "an Admin of units on three levels picks from one group per level, top level first, each under its level's own word",
+"test_path": "Lighthouse.Frontend/src/pages/Reports/OwnerStep.test.tsx"
+},
+"expected": "F399",
+"stimulus": "F398",
+"user_result": "F400"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F84",
+"L2/F89"
+],
+"still_passes_if": "F405",
+"test": "Select all of the top level picks only its units, and their reports are created on that level",
+"test_path": "Lighthouse.Frontend/src/pages/Reports/OwnerStep.test.tsx"
+},
+"expected": "F403",
+"stimulus": "F402",
+"user_result": "F404"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F83"
+],
+"still_passes_if": "F409",
+"test": "a level on which the Admin holds no unit has no group",
+"test_path": "Lighthouse.Frontend/src/pages/Reports/OwnerStep.test.tsx"
+},
+"expected": "F407",
+"stimulus": "F406",
+"user_result": "F408"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F82",
+"L1/F83",
+"L1/F84"
+],
+"still_passes_if": "F413",
+"test": "while the levels are on their way the step shows its loading look and no group",
+"test_path": "Lighthouse.Frontend/src/pages/Reports/OwnerStep.test.tsx"
+},
+"expected": "F411",
+"stimulus": "F410",
+"user_result": "F412"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F82",
+"L1/F83",
+"L1/F84"
+],
+"still_passes_if": "F417",
+"test": "when the levels cannot be loaded the step says so with Retry, and Retry lists the groups",
+"test_path": "Lighthouse.Frontend/src/pages/Reports/OwnerStep.test.tsx"
+},
+"expected": "F415",
+"stimulus": "F414",
+"user_result": "F416"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F82"
+],
+"still_passes_if": "F421",
+"test": "Select all picks all 60 Teams, the button counts them, and Create says at most 50",
+"test_path": "Lighthouse.Frontend/src/pages/Reports/BulkReportWizard.test.tsx"
+},
+"expected": "F419",
+"stimulus": "F418",
+"user_result": "F420"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F87",
+"L2/F88",
+"L2/F89"
+],
+"still_passes_if": "F425",
+"test": "the Reports page names each owner by its level's word, with no icon beside it",
+"test_path": "Lighthouse.Frontend/src/pages/Reports/OwnerStep.test.tsx"
+},
+"expected": "F423",
+"stimulus": "F422",
+"user_result": "F424"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F87",
+"L2/F89"
+],
+"still_passes_if": "F429",
+"test": "the result of a bulk run shows each owner by name, with no icon beside it",
+"test_path": "Lighthouse.Frontend/src/pages/Reports/OwnerStep.test.tsx"
+},
+"expected": "F427",
+"stimulus": "F426",
+"user_result": "F428"
+}
 ]
 },
 "counters": {
 "B": 1,
 "D": 12,
 "E": 12,
-"F": 397,
+"F": 429,
 "K": 5,
 "L": 4,
 "N": 10,
@@ -2130,10 +2279,42 @@
 "F395": "Sees the routes the app calls and that the old routes answer; does not check the CLI or MCP clients themselves.",
 "F396": "A running instance with a Team report, a Portfolio report and a level-3 unit report; the browser address bar, the browser network log and the public API.",
 "F397": "DL71 (maintainer 2026-12-19): the Reports page list and the bulk result list show no leaf/upper owner icon; OwnerRoleIcon is deleted; the level word says what the owner is.",
+"F398": "An Admin of units on three levels, whose levels are called Divisions, Tribes and Squads, reaches the owner step of Create reports.",
+"F399": "Three groups, Divisions then Tribes then Squads, each listing only its level's units alphabetically with its own Select all, and the footer 'Only the units you are Admin of are listed.'",
 "F4": "A user sees a level-3 unit's report listed on the all-reports page, as they see a report of a Team or a Portfolio.",
 "F40": "No usage-data event: N/A, because these are bug fixes and add no new capability.",
+"F400": "The Admin picks owners on every level, each under its own level's word.",
+"F401": "the groups follow the level order but a Select all is missing on a level not in this structure",
+"F402": "The Admin presses Select all under Divisions and creates the reports.",
+"F403": "Only the two Division units are picked and their reports are asked for on level 3.",
+"F404": "The top level's units get their reports on their own level.",
+"F405": "Select all of another group also picks units outside it",
+"F406": "An Admin of a Division and a Squad unit, but of no Tribe, reaches the owner step.",
+"F407": "Two groups, Divisions then Squads; no Tribes group.",
+"F408": "A level with nothing to pick takes no room.",
+"F409": "an empty group is hidden only when it is the middle level",
 "F41": "No new UI surface: the reports tab, the Create reports dialog, the Access tab and the Delivery grid stay where they are.",
+"F410": "The levels of the structure are still on their way when the Admin reaches the owner step.",
+"F411": "The step's loading spinner, no group and no checkbox, and Create is disabled.",
+"F412": "The Admin never sees a group under a Team or Portfolio word that would then be renamed.",
+"F413": "the step waits for the levels only when the owners are still loading too",
+"F414": "The levels cannot be loaded at the owner step; the Admin presses Retry and the levels then arrive.",
+"F415": "First the step's could-not-load message with Retry and no group; after Retry, the Divisions, Tribes and Squads groups.",
+"F416": "The Admin is told the list could not be loaded and can ask again.",
+"F417": "Retry asks for the permissions only, while another component on the page asks for the levels again",
+"F418": "More than 50 owners are picked with Select all at the owner step.",
+"F419": "Create is disabled and the ceiling reads 'Pick at most 50.'",
 "F42": "Report owner carries its level (W17, DL66): a level-3 unit's report opened /levels/2/units/8/reports/14 and said 'This portfolio is unavailable' because the frontend built report paths and API calls from the owner kind only. Every report path and call uses the owner's (level, number). The frontend stops reading ownerKind now; the wire field stays, deprecated.",
+"F420": "The Admin knows how many owners one run takes.",
+"F421": "the ceiling also shows at exactly 50 picked",
+"F422": "The Reports page lists reports on a Division, a Tribe and a Squad unit.",
+"F423": "Each owner link is named by the owner's name and its level's singular word, and its cell shows no icon beside it.",
+"F424": "The level's word says what each owner is, with no leaf or upper icon.",
+"F425": "an icon is drawn inside the owner link itself",
+"F426": "A bulk run creates reports on a Division unit and a Squad unit.",
+"F427": "Each result line shows the owner's name with no icon beside it.",
+"F428": "The result names each owner without a leaf or upper icon.",
+"F429": "an icon is drawn inside the line's Open button",
 "F43": "Reproduce the all-reports root cause first (W18): a level-3 report is missing from the all-reports page. Its root cause is reproduced first, inside F1, before the fix. Lead to check: the report listing's owners did not list a level-3 unit in the service-port harness with the structure-not-built stub; check how readable owners and unit names are read for level-3 units.",
 "F44": "Owner step one group per level (DL62, W19): the bulk Create reports owner step has one group per level, top level first; each heading is the level's plural word with its own Select all; footer 'Only the units you are Admin of are listed.'; ceiling 'Pick at most 50.'",
 "F45": "Access notice says access to everything (DL63, W20): 'Also reachable through access to everything' / 'Checking access to everything...' / 'Could not check access to everything. More people may reach this {unit} than listed below. Reload the page to try again.' where {unit} is the unit's level singular word.",
