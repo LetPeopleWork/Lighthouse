@@ -562,6 +562,27 @@ describe("DeliveryService", () => {
 			);
 		});
 
+		it("asks the upper unit itself for the fields a rule may test", async () => {
+			mockedAxios.get.mockResolvedValue({ data: { fields: [] } });
+
+			await deliveryService.getRuleSchema(31);
+
+			expect(mockedAxios.get).toHaveBeenCalledWith(
+				"/portfolios/31/delivery-rules/schema",
+			);
+		});
+
+		it("asks the upper unit itself which of its Features a rule matches", async () => {
+			mockedAxios.post.mockResolvedValue({ data: [] });
+
+			await deliveryService.validateRules(31, [], "and");
+
+			expect(mockedAxios.post).toHaveBeenCalledWith(
+				"/portfolios/31/delivery-rules/validate",
+				{ portfolioId: 31, rules: [], mode: "and" },
+			);
+		});
+
 		it("names the one thing a Jira connection offers a date to be taken from", async () => {
 			mockedAxios.get.mockResolvedValue({
 				data: [{ key: "jira-release", displayName: "Jira Release" }],

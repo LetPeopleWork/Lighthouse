@@ -441,3 +441,30 @@ All remaining survivors sit on lines S4 did not change (the rename-only hunks an
   `IDeliverySourceSyncService.cs`.
 - `DeliveriesWireContractTest` (starts a host): excluded; the route and wording are pinned at the port by
   `DeliveriesByRuleAndSourceOnAnyLevelTest` and `DeliveryBindingAtThePortTest`.
+
+## S4 — Frontend (the rules and sources calls and query keys)
+
+Run 2026-12-19 against the lane @ `cd0faebb6`. Config: `stryker.S4.frontend.json`, `vitest.stryker.S4.ts`. S4's frontend change is
+renames plus behaviour on 9 line ranges: the upper-unit segment of four query keys (`useDeliveryFormQueries`,
+`useDeliverySourceOptions`, `useDeliverySources`) and the six rules and sources URLs in `DeliveryService.ts`. 17 mutants (4 files),
+`perTest`, concurrency 2. The west-of-UTC spec is left out of the Stryker vitest config because it needs the project clock.
+
+| run | score | killed | survived | no coverage |
+| --- | --- | --- | --- | --- |
+| First run | 52.94 % | 9 | 6 | 2 |
+| After the kill round (incremental, 1 m 17 s) | **100 %** | 17 | 0 | 0 |
+
+First-run survivors (all real): the string parts of the cache keys for the dialog Feature list, the rule schema and the source
+options (6 mutants), and the `getRuleSchema` and `validateRules` URLs (2 no-coverage mutants).
+
+### Closed by this pass
+- New `useDeliveryFormQueries.test.tsx` (3 hook tests, no host): each dialog query is cached under its exact key naming the upper unit
+  and the opening, and asks the service for that unit's id.
+- Two rows in `DeliveryService.test.ts`: the rule schema and the rule validation call `/portfolios/{upperUnitId}/delivery-rules/...`
+  with the unit's id in the path and the body.
+
+### Accepted survivors
+None.
+
+### Not mutated
+- Rename-only changes (parameter and prop names in the dialog components, test kit, fixtures).

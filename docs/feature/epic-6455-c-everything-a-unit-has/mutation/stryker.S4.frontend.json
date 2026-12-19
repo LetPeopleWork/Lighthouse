@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../Lighthouse.Frontend/node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "vitest": {
+    "configFile": "vitest.stryker.S4.ts",
+    "related": false
+  },
+  "reporters": [
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "coverageAnalysis": "perTest",
+  "incremental": true,
+  "incrementalFile": "reports/mutation/stryker-incremental-S4.json",
+  "concurrency": 2,
+  "timeoutMS": 120000,
+  "inPlace": true,
+  "ignorePatterns": [
+    "/dist",
+    "/coverage",
+    "/playwright-report",
+    "/reports",
+    "/src-tauri/target"
+  ],
+  "mutate": [
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/useDeliveryFormQueries.ts:33-33",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/useDeliveryFormQueries.ts:88-89",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/useDeliverySourceOptions.ts:51-60",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/useDeliverySources.ts:23-24",
+    "src/services/Api/DeliveryService.ts:225-225",
+    "src/services/Api/DeliveryService.ts:238-240",
+    "src/services/Api/DeliveryService.ts:300-300",
+    "src/services/Api/DeliveryService.ts:312-312",
+    "src/services/Api/DeliveryService.ts:328-328"
+  ],
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 0
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/stryker-S4-frontend.json"
+  },
+  "tempDirName": ".stryker-tmp-S4",
+  "disableTypeChecks": false
+}
