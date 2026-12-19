@@ -22,6 +22,7 @@ This page describes a Portfolio, but a unit on any level above the Teams has the
 
 - **Dates** of an item above the Portfolios are blended from the forecasts of the Teams beneath it, level by level. See [Forecasts above the Portfolios](../concepts/howlighthouseforecasts.html#forecasts-above-the-portfolios).
 - **Progress** counts the items of the level directly below. An Initiative with 4 Features, 2 of them done, shows *2 of 4*, however many Work Items are beneath. An item with no items below shows *-*. On the Portfolio level, progress still counts Work Items.
+- **Everything else a unit has** works on every level: its flow metrics and their history, its Deliveries (by hand, by rule and from a tracker), its [Reports](../reports/reports.html), its Access tab and [API key](../settings/apikeys.html) scopes. Each reads in the words of the level.
 - **Default size** exists only on the Portfolio level, the level right above the Teams. An open item on a higher level that has no items below it gets no forecast, and says so.
 
 ## Items without a Parent
@@ -135,7 +136,7 @@ You may use Lighthouse to make it transparent what a change in Feature WIP can m
 
 # Deliveries
 
-Deliveries are named milestone dates for a portfolio that group a set of Features intended to be released together. They help you communicate target dates, track which features belong to a delivery, and see delivery-level progress alongside feature forecasts.
+Deliveries are named milestone dates for a portfolio, or for a unit on any other level, that group a set of Features intended to be released together. They help you communicate target dates, track which features belong to a delivery, and see delivery-level progress alongside feature forecasts.
 
 ## Add a Delivery
 
@@ -286,6 +287,8 @@ When a write is refused, the delivery says so, quotes Jira's own words, and name
 After creating a delivery it appears in the Deliveries view with its name, target date and the list of included features.
 
 A Delivery's date comes from the same forecast as its items: every item must have one. If one item cannot be forecast, the Delivery has no date and shows **Cannot forecast** with the reasons in its tooltip. This also holds for a Feature that has no Work Items while its Portfolio uses no [Default Feature Size](edit.html#default-feature-size): it stops the Delivery's date and is named as the reason. A finished item without children counts as done. On a level above the Portfolios, a Delivery holds that level's items and works the same way.
+
+The grid of a Delivery speaks the words of its level: its columns, search box and counts use the level's item name, for example *Feature Name* and *Search Features*, and the count in brackets counts the items one level below. The grid has no Team column. Its **Progress** cell already names the units that hold the work. On a level above the Portfolios, the chance of an item comes from its child items, the items one level below, in the same way as its dates. An item whose dates run past the Delivery date no longer shows a chance of 100 %.
 
 ![Delivery Details](../assets/features/delivery_detail.png)
 

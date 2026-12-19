@@ -19,15 +19,17 @@ This documentation writes the words Lighthouse seeds: Team, Portfolio, Work Item
 ## Levels
 Lighthouse works on as many levels as your organization needs. Teams work on Work Items, on the lowest level. Each level above groups the items of the level directly below it: Work Items roll up into Features, and Features belong to Portfolios. A level above the Portfolios can group Features in its own items, for example a *Strategy* level with *Initiatives*.
 
-The **Levels** box shows one row per level with its number, its **unit** words (Team · Teams, Portfolio · Portfolios) and its **item** words (Work Item · Work Items, Feature · Features). The top level is the first row and the Teams level is the last row. A line above the table says how many levels your organization has.
+The **Levels** box shows one row per level with its number, its **Name** (Team · Teams, Portfolio · Portfolios) and its **Item name** (Work Item · Work Items, Feature · Features). The top level is the first row and the Teams level is the last row. A line above the table says how many levels your organization has.
 
 ### Rename a level
 A System Administrator with a [Premium license](../licensing/licensing.html#licensed-features) renames a level with **Edit** on its row. The dialog asks for four words:
 
-- Unit (singular)
-- Unit (plural)
-- Item (singular)
-- Item (plural)
+- Name (singular)
+- Name (plural)
+- Item name (singular)
+- Item name (plural)
+
+A short tip sits under the two singular fields. *Name* is what you call one of these in your organization, for example a Portfolio or a Strategy. *Item name* is what you call the main thing these hold. It is only a name: if you say *Feature* but track it as an Epic in your work tracking system, enter *Feature*.
 
 Every field needs a name. When you save, every screen, chart and doc page of your instance reads the new words. Without a Premium license, *Edit* is disabled.
 
@@ -36,7 +38,7 @@ Renaming a level changes words only. No Team, Portfolio or number changes.
 ### Add a level
 A System Administrator adds a level with the one button above the table, **+ Add a level above** followed by the unit word of the top level, for example *+ Add a level above Portfolios*.
 
-1. Select the button. The dialog *New level above Portfolios* opens with four empty fields: unit and item, singular and plural.
+1. Select the button. The dialog *New level above Portfolios* opens with four empty fields: name and item name, singular and plural.
 2. Enter the four words of the new level.
 3. Select **Add**.
 
@@ -45,6 +47,8 @@ A new level always goes on top. You cannot put a level between two levels. To ge
 The new level reads no item types yet. Add its types on [Connection mapping](connectionmapping.html), then create its units on the Overview.
 
 The second level is free. The third level and every level above it need a [Premium license](../licensing/licensing.html#licensed-features). Without one, the button is disabled when your organization already has two levels, and its tooltip names Premium.
+
+If a Premium license ends, the levels above the second level are frozen. The Levels box then says: *Without Premium, {the levels above level 2} are frozen: you can open and delete them, but they are not refreshed and cannot be changed. Renew Premium to use them again.* The box names the frozen levels in your own words. A level is frozen by its place in the structure, not by its name or number, so this holds for any number of levels. The Teams level and the level right above it stay free.
 
 ### Remove a level
 Only the top level can be removed, and only while it holds no units. **Remove** shows on the top row only. While the level holds units, *Remove* is disabled and its tooltip says how many to delete. The Teams level cannot be removed.

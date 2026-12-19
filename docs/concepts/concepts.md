@@ -41,7 +41,7 @@ flowchart TD
 ```
 
 # Levels
-Lighthouse has as many levels as your organization needs. On the first level, **Teams** work on **Work Items**. On the second level, **Portfolios** hold **Features**, and Work Items roll up into the Features they belong to. Each further level groups the items of the level directly below it, for example a *Strategy* level whose *Initiatives* hold Features. These are the seeded words; your organization may use its own on [Structure & terms](../settings/terminology.html#levels). A new level is always added on top; the third level and higher need a [Premium license](../licensing/licensing.html#licensed-features).
+Lighthouse has as many levels as your organization needs. On the first level, **Teams** work on **Work Items**. On the second level, **Portfolios** hold **Features**, and Work Items roll up into the Features they belong to. Each further level groups the items of the level directly below it, for example a *Strategy* level whose *Initiatives* hold Features. These are the seeded words; your organization may use its own on [Structure & terms](../settings/terminology.html#levels). A new level is always added on top; the third level and higher need a [Premium license](../licensing/licensing.html#licensed-features). Without Premium, the levels above the second level are frozen: you can open and delete their units, but they are not refreshed and cannot be changed.
 
 Which item types of a Work Tracking System count at each level is decided once per connection on [Connection mapping](../settings/connectionmapping.html). The units of each level tick their types from that level's list.
 

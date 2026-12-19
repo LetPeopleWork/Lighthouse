@@ -39,7 +39,7 @@ A user's **effective permissions** are the merged set of their direct assignment
 
 ## Roles
 
-Lighthouse defines four roles. Each role is scoped to the whole system, to a single team, or to a single portfolio. Viewer and Admin can also be given for every team and portfolio at once, through a [system-wide rule](#system-wide-rules).
+Lighthouse defines four roles. Each role is scoped to the whole system or to a single unit on any level: a team, a portfolio, or a unit on a level above the portfolios. Viewer and Admin can also be given for every unit at once, through a [system-wide rule](#system-wide-rules).
 
 | Role | Scope | What it grants |
 |---|---|---|
@@ -264,16 +264,16 @@ All of that stays with System Admin.
 
 ### Everyone signed in
 
-Under **Settings → Access**, the **Everyone signed in** section holds one switch, **Everyone signed in can view all Teams and Portfolios**. It is **off** after install. While it is off, people see only what they are given.
+Under **Settings → Access**, the **Everyone signed in** section holds one switch, **Everyone signed in can view everything**. It is **off** after install. While it is off, people see only what they are given.
 
-When you turn it on, Lighthouse asks first: *Let everyone signed in view all Teams and Portfolios?* Everyone who can sign in, now and later, can read every team and portfolio, and can vote and comment in Refinement. Click **Turn on** to confirm. Turning it off does not ask.
+When you turn it on, Lighthouse asks first: *Let everyone signed in view everything?* Everyone who can sign in, now and later, can read every unit on every level, and can vote and comment in Refinement. Click **Turn on** to confirm. Turning it off does not ask.
 
 {: .important}
-Turn this on only if everyone who can sign in to Lighthouse may see all your teams and portfolios. A person removed from Lighthouse who signs in again gets a new profile and, with the switch on, sees everything. To keep someone out, block them in your identity provider.
+Turn this on only if everyone who can sign in to Lighthouse may see everything in your Lighthouse. A person removed from Lighthouse who signs in again gets a new profile and, with the switch on, sees everything. To keep someone out, block them in your identity provider.
 
 ### Where people see a rule
 
-A team's or portfolio's **Access** tab shows, read-only, under **Also reachable through access to all Teams and Portfolios**, every rule that also reaches it: the role and the group, or *everyone signed in*. Removing someone from the list below does not take away what these rules give, and only a System Admin changes them. While the tab checks, it shows *Checking access to all Teams and Portfolios…*. If the check fails, it says more people may reach the team than listed, and asks you to reload.
+The **Access** tab of a unit, on any level, shows, read-only, under **Also reachable through access to everything**, every rule that also reaches it: the role and the group, or *everyone signed in*. Removing someone from the list below does not take away what these rules give, and only a System Admin changes them. While the tab checks, it shows *Checking access to everything...*. If the check fails, it says *Could not check access to everything.* and that more people may reach the unit than listed, and asks you to reload.
 
 ![A Team's Access tab listing the rules for all Teams and Portfolios that also reach it](../assets/settings/rbac_systemwiderules_notice.png)
 

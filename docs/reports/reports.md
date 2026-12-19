@@ -7,7 +7,7 @@ has_children: true
 
 Metrics show how a Team or Portfolio is doing right now. A **report** keeps a view of those metrics you want to come back to, and to show to others: for example, how flow has changed since a coach joined or since the Team started an experiment.
 
-Every Team and every Portfolio has a **Reports** tab, between *Metrics* and *Settings*. Each report has a **Type**, which decides what it shows and how it is created. The available types are:
+Every Team and every Portfolio, and every unit on any other level, has a **Reports** tab, between *Metrics* and *Settings*. Each report has a **Type**, which decides what it shows and how it is created. The available types are:
 
 - [Then & Now](./thenandnow.html): compares a frozen window from the past with the most recent days, metric by metric. It answers "did our flow change since…?"
 
@@ -128,7 +128,7 @@ If printing does not work for you, please let us know in our [Slack community](h
 
 **Reports** in the top navigation, between *Features* and *Settings*, opens one table with every report you can read, across all Teams and Portfolios. Use it when you want to find a report without knowing which Team or Portfolio holds it, or to act on several reports at once.
 
-The table has the columns **Name**, **Type**, **Owner**, **Created** and *Actions*. The **Owner** column shows the name of the Team or Portfolio the report belongs to, with an icon for which of the two it is. Click the name to open that Team or Portfolio. Portfolios are listed first, then Teams, each sorted by name. Click a column header to sort the table differently.
+The table has the columns **Name**, **Type**, **Owner**, **Created** and *Actions*. The **Owner** column shows the name of the unit the report belongs to, a Team, a Portfolio or a unit on any other level. Click the name to open that unit. The higher levels are listed first and the Teams last, each sorted by name. Click a column header to sort the table differently.
 
 Long names are cut with an ellipsis and show in full on hover or keyboard focus. The *Actions* column is pinned as the last column, and a soft shadow on an edge shows that more columns are out of sight; on a narrow window the table scrolls inside itself.
 
@@ -161,7 +161,7 @@ The steps are the ones of [creating a single report](#creating-a-report): **Type
 
 ## Choosing the Teams and Portfolios
 
-The last step is titled "Who gets this report?". It lists your Teams and your Portfolios in two groups, each with a **Select all** button. Only the Teams and Portfolios you are Admin of are listed, and the step says so.
+The last step is titled "Who gets this report?". It lists your units in one group per level, the highest level first and the Teams last, each group with a **Select all** button. Each group carries the name of its level in plural, for example Portfolios or Teams. Only the units you are Admin of are listed, and the step says so.
 
 A Team or Portfolio whose kept history is too short for the windows you chose cannot be picked. Its checkbox is disabled, and under its name the wizard tells you why, for example "Kept history starts 15 Oct 2025; Then starts 3 Jun 2025.", with a link **Open *name* settings**. The link opens that Team's or Portfolio's settings in a new browser tab, so what you entered in the wizard stays. In the Standalone app, which has no tabs, it opens in the same window. If you change the windows so that an owner can no longer hold them, it is removed from your picks.
 
@@ -173,7 +173,7 @@ When you are ready, click **Create *n* reports**. The button shows how many Team
 
 ![Result of a bulk creation](../assets/features/report_bulk_result.png)
 
-While Lighthouse works, the dialog says, for example, "Creating 3 reports…". Then it lists every Team and Portfolio you picked on its own line, by name, with an icon for whether it is a Team or a Portfolio (the same icons as the **Owner** column), under a headline such as "2 reports created, 1 not created".
+While Lighthouse works, the dialog says, for example, "Creating 3 reports…". Then it lists every Team and Portfolio you picked on its own line, by name, under a headline such as "2 reports created, 1 not created".
 
 - **Created**: the report exists. Click **Open** to see it. It opens in a new browser tab, and the dialog stays open, so you can open the others one after the other. In the Standalone app, which has no tabs, **Open** opens the report in the same window.
 - **Not created**: the line says why, for example:

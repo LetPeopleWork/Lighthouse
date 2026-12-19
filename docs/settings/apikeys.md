@@ -38,7 +38,7 @@ API keys are intended for non-browser clients. They complement interactive sign-
 2. Go to *API Keys*.
 3. Click *New API Key*.
 4. Enter a **Name** and, optionally, a **Description**.
-5. Optionally expand **Scopes** to restrict the key to specific teams or portfolios. Each scope row picks a scope type (System / Team / Portfolio), a role, and — for team/portfolio scopes — the specific entity.
+5. Optionally expand **Scopes** to restrict the key to specific units. Each scope row picks a scope type (System, or one of your levels, for example Team or Portfolio), an access (read or write), and — for a level — the specific unit on it. A level above the Portfolios, such as a Strategy level, is listed like any other level.
 6. Create the key and copy the generated plaintext value immediately.
 
 A key can also create keys through the API. A key with scopes must name scopes for the new key, within its own rights: asking for a key without scopes is refused, because such a key would carry all of its owner's rights.
