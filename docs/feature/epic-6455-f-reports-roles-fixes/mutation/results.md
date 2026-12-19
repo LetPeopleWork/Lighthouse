@@ -157,3 +157,32 @@ follows its place) produced no survivor in this run, so nothing is recorded agai
   and then the owner step is loading and lists nothing, so the content never shows. Equivalent.
 - `BulkResult.tsx:128` (2): `ownerName ?? ""` to another fallback, and `sx={{ flex: 1 }}` emptied. Every result
   row in the wire answer carries an owner name, so the fallback is never reached; `flex` is layout only.
+
+# Slice F3 (Access notice wording)
+
+Run 2026-12-19, base `0c5b95bc9`, code commits `5b72ea01a` and `6ca16fc14`.
+
+| stack | score | tested | killed | survived | timeout | wall clock |
+| --- | --- | --- | --- | --- | --- | --- |
+| Frontend (StrykerJS 10.1.1), changed lines | **87.50 %** | 8 | 7 | 1 | 0 | 1 m 01 s |
+
+Backend: N/A. The slice changed no backend file.
+
+Configs: `stryker.S3.frontend.json`, `vitest.stryker.S3.ts` (include: `src/components/Common/Authorization/**`,
+`PortfolioDetailAccessTab.test.tsx`, `TeamDetailAccessTab.test.tsx`).
+
+## Frontend
+
+Scoped to the changed lines of `git diff 0c5b95bc9..HEAD` in `SystemWideRulesNotice.tsx` (8 mutants) and
+`UnitAccessTab.tsx` (changed lines only add a prop and pass it on: no mutant). `UpperUnitOnItsLevel.tsx` and
+`LeafUnitDetail.tsx` only rename a prop and are left out. `git status` after the run: clean, no stray mutant.
+
+### Closed by this pass
+
+None: no kill round was needed.
+
+### Accepted survivors (1)
+
+- `SystemWideRulesNotice.tsx:30`: the query key's name string `"systemWideRules"` emptied. Only the key's
+  distinctness from other queries matters, and no other query shares the remaining `[levelRole, unitId]` shape
+  in these tests. Equivalent.
