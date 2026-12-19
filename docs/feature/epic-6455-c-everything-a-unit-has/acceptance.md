@@ -1491,6 +1491,38 @@ A branch on a level number sits in a new type
 ###### Obligations
 
 
+##### Covers
+
+P5
+
+```text
+Without Premium the top level that still holds a Program is removed
+```
+
+```text
+The removal is refused naming the units it holds and the levels stay
+```
+
+```text
+A level that holds units cannot be removed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/FreeTierByPositionTest\.cs
+
+The\_top\_level\_that\_still\_holds\_a\_Program\_is\_not\_removed\_without\_Premium\_and\_the\_levels\_stay
+
+```text
+A level holding units is removed
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

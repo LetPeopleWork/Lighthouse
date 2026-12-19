@@ -719,6 +719,20 @@
 "expected": "F677",
 "stimulus": "F676",
 "user_result": "F678"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F683",
+"test": "The_top_level_that_still_holds_a_Program_is_not_removed_without_Premium_and_the_levels_stay",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/FreeTierByPositionTest.cs"
+},
+"expected": "F681",
+"stimulus": "F680",
+"user_result": "F682"
 }
 ]
 },
@@ -739,7 +753,7 @@
 "C": 1,
 "D": 7,
 "E": 13,
-"F": 679,
+"F": 683,
 "K": 21,
 "L": 8,
 "N": 2,
@@ -4311,6 +4325,10 @@
 "F678": "Every level above the Teams behaves alike",
 "F679": "A branch on a level number sits in a new type",
 "F68": "free tier by position and role reach",
+"F680": "Without Premium the top level that still holds a Program is removed",
+"F681": "The removal is refused naming the units it holds and the levels stay",
+"F682": "A level that holds units cannot be removed",
+"F683": "A level holding units is removed",
 "F69": "Quint simulator: four invariants hold on the design, both mutants killed (runs/quint_run.txt)",
 "F7": "An admin can remove the top level above the Teams while it holds no unit; a level that holds units is refused as today. When Premium lapses, level 2 keeps its one free unit and every unit higher up is frozen: readable and deletable, but it cannot be changed or refreshed; its date may still move as the items below it refresh. The empty top level stays removable and no level can be added. Settings → Structure & terms shows a notice that says why the units above level 2 are frozen.\n",
 "F70": "every upper unit reaches its tabs",
