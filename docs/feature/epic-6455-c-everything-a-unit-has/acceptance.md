@@ -1206,11 +1206,11 @@ the tagged Epic is shown
 P4
 
 ```text
-Ask for a unit number nobody has in the rule editor; add a second Delivery as a free user on a Program
+Ask for a unit number nobody has in the rule editor's validate and fields routes and in the Release picker; ask for the Releases of a source the connection does not offer; add a Delivery following such a source; add a second Delivery as a free user on a Program
 ```
 
 ```text
-Not found reads Unit with ID n not found; the free limit names the level's own word Program
+Not found reads 'Unit with ID n not found'; a source not offered reads 'Unit with ID n offers no delivery source called key' on the picker and on the create path; the free limit names the level's own word Program; none says Portfolio or upper unit
 ```
 
 ```text
@@ -1223,10 +1223,10 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/DeliveriesByRuleAndSourceOnAnyLevelTest\.cs
 
-The\_rule\_editor\_says\_Unit\_with\_its\_number\_was\_not\_found\_when\_no\_unit\_has\_that\_number
+The\_rule\_editor\_says\_Unit\_with\_its\_number\_was\_not\_found\_when\_no\_unit\_has\_that\_number\, The\_rule\_editor\_fields\_say\_Unit\_with\_its\_number\_was\_not\_found\_when\_no\_unit\_has\_that\_number\, The\_Release\_picker\_says\_Unit\_with\_its\_number\_was\_not\_found\_when\_no\_unit\_has\_that\_number\, The\_Release\_picker\_names\_no\_Portfolio\_or\_upper\_unit\_when\_the\_connection\_offers\_no\_such\_Release\_source\, A\_Delivery\_following\_a\_Release\_the\_connection\_does\_not\_offer\_is\_refused\_naming\_the\_Program\_by\_its\_number\_and\_the\_Release\_source\, A\_free\_user\_refused\_a\_second\_Delivery\_on\_a\_Program\_is\_told\_the\_limit\_in\_the\_Program\_level\_s\_own\_word
 
 ```text
-the old Portfolio words stay
+any of the old Portfolio or upper unit words stays on any of the six paths
 ```
 
 ###### Obligations

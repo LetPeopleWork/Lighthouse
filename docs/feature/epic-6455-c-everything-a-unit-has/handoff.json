@@ -585,12 +585,12 @@
 "obligations": [
 "L5/F159"
 ],
-"still_passes_if": "F636",
-"test": "The_rule_editor_says_Unit_with_its_number_was_not_found_when_no_unit_has_that_number",
+"still_passes_if": "F647",
+"test": "The_rule_editor_says_Unit_with_its_number_was_not_found_when_no_unit_has_that_number, The_rule_editor_fields_say_Unit_with_its_number_was_not_found_when_no_unit_has_that_number, The_Release_picker_says_Unit_with_its_number_was_not_found_when_no_unit_has_that_number, The_Release_picker_names_no_Portfolio_or_upper_unit_when_the_connection_offers_no_such_Release_source, A_Delivery_following_a_Release_the_connection_does_not_offer_is_refused_naming_the_Program_by_its_number_and_the_Release_source, A_free_user_refused_a_second_Delivery_on_a_Program_is_told_the_limit_in_the_Program_level_s_own_word",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/DeliveriesByRuleAndSourceOnAnyLevelTest.cs"
 },
-"expected": "F634",
-"stimulus": "F633",
+"expected": "F646",
+"stimulus": "F645",
 "user_result": "F635"
 }
 ]
@@ -612,7 +612,7 @@
 "C": 1,
 "D": 7,
 "E": 13,
-"F": 644,
+"F": 647,
 "K": 21,
 "L": 8,
 "N": 2,
@@ -4135,10 +4135,7 @@
 "F630": "Only the Program's own tagged Changes come back",
 "F631": "The Release picker works on a level-3 unit",
 "F632": "the tagged Epic is shown",
-"F633": "Ask for a unit number nobody has in the rule editor; add a second Delivery as a free user on a Program",
-"F634": "Not found reads Unit with ID n not found; the free limit names the level's own word Program",
 "F635": "Messages use the unit's words, never Portfolio or upper unit",
-"F636": "the old Portfolio words stay",
 "F637": "Not-found message reads 'Unit with ID {id} not found'; parameter name says upper unit; route resolves by number through FindUpperUnit (Validate) and PortfolioOnItsConnection (schema), both any upper level",
 "F638": "Not-found and not-offered messages read 'Unit with ID {id} not found' and \"Unit with ID {id} offers no delivery source called '{key}'\"; parameter name says upper unit; all four actions resolve by number through PortfolioOnItsConnection, which wraps FindUpperUnit",
 "F639": "Free-user refusal names the unit's own level word instead of 'per portfolio'; the create path's source-not-offered message (SourceBound) reads \"Unit with ID {id} offers no delivery source called '{key}'\"; hand-made path already resolves by FindUpperUnit (S3)",
@@ -4148,6 +4145,9 @@
 "F642": "PortfolioNotFound (183) reads 'Unit with ID {id} not found' and SourceNotOffered (185) reads \"Unit with ID {id} offers no delivery source called '{key}'\"; route stays",
 "F643": "403 text 'Free users can only have 1 delivery per portfolio' names the unit's own level word (Terminology term) instead; status code unchanged",
 "F644": "Create path (SourceBound) answers \"Portfolio with ID {id} offers no delivery source called '{key}'\"; reads \"Unit with ID {id} offers no delivery source called '{key}'\", naming the unit's number and the source key and neither 'Portfolio' nor 'upper unit'; status code unchanged",
+"F645": "Ask for a unit number nobody has in the rule editor's validate and fields routes and in the Release picker; ask for the Releases of a source the connection does not offer; add a Delivery following such a source; add a second Delivery as a free user on a Program",
+"F646": "Not found reads 'Unit with ID n not found'; a source not offered reads 'Unit with ID n offers no delivery source called key' on the picker and on the create path; the free limit names the level's own word Program; none says Portfolio or upper unit",
+"F647": "any of the old Portfolio or upper unit words stays on any of the six paths",
 "F65": "Only unit-scoped Admin roles are modelled; System and all-units rules are unchanged",
 "F66": "Free tier counts every upper unit together with the place-2 limit, as PortfolioUpdater does today with AllPortfolios().Count; a lone level-3 unit refreshes without Premium",
 "F67": "A role on a unit also reaches the units one level below",

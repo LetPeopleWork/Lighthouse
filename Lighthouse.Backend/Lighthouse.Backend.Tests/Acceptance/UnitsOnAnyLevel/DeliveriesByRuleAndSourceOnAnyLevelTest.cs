@@ -182,6 +182,22 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         }
 
         [Test]
+        public void The_rule_editor_fields_say_Unit_with_its_number_was_not_found_when_no_unit_has_that_number()
+        {
+            var answer = WhenTheRuleFieldsAreRead(organisation.NoSuchUnit);
+
+            ThenTheAnswerIsNotFound(answer, $"Unit with ID {organisation.NoSuchUnit} not found");
+        }
+
+        [Test]
+        public async Task A_Delivery_following_a_Release_the_connection_does_not_offer_is_refused_naming_the_Program_by_its_number_and_the_Release_source()
+        {
+            var answer = await WhenADeliveryFollowingASourceTheConnectionDoesNotOfferIsAdded(organisation.Digital);
+
+            ThenTheAnswerIsNotFound(answer, $"Unit with ID {organisation.Digital} offers no delivery source called 'jira-unknown'");
+        }
+
+        [Test]
         public async Task A_free_user_refused_a_second_Delivery_on_a_Program_is_told_the_limit_in_the_Program_level_s_own_word()
         {
             licence.Setup(service => service.CanUsePremiumFeatures()).Returns(false);
@@ -405,6 +421,20 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         {
             using var scope = harness.NewScope();
             return await TheSourceRoutes(scope.ServiceProvider).GetOptions(unit, "jira-unknown");
+        }
+
+        private async Task<IActionResult> WhenADeliveryFollowingASourceTheConnectionDoesNotOfferIsAdded(int unit)
+        {
+            using var scope = harness.NewScope();
+            return await TheDeliveryService(scope.ServiceProvider).CreateDelivery(unit, new UpdateDeliveryRequest
+            {
+                Name = "ignored",
+                Date = TheDeliveryDate,
+                FeatureIds = [],
+                SelectionMode = DeliverySelectionMode.SourceBound,
+                SourceKey = "jira-unknown",
+                SourceReference = TheRelease,
+            });
         }
 
         private async Task<IActionResult> WhenAHandMadeDeliveryIsAdded(int unit, string name, string item)
