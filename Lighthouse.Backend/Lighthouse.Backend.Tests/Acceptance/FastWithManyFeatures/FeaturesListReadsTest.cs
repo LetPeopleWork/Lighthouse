@@ -594,7 +594,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.FastWithManyFeatures
 
         private static WorkTrackingSystemConnection TheTracker(LighthouseAppContext context)
         {
-            var existing = context.WorkTrackingSystemConnections.FirstOrDefault();
+            var existing = context.WorkTrackingSystemConnections.OrderBy(connection => connection.Id).FirstOrDefault();
             if (existing is not null)
             {
                 return existing;

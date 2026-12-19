@@ -8,7 +8,7 @@ namespace Lighthouse.Backend.Modules.Licensing.Adapters.Persistence
     {
         public LicenseInformation? Current()
         {
-            return context.LicenseInformation.FirstOrDefault();
+            return context.LicenseInformation.OrderBy(license => license.Id).FirstOrDefault();
         }
 
         public void Add(LicenseInformation license)

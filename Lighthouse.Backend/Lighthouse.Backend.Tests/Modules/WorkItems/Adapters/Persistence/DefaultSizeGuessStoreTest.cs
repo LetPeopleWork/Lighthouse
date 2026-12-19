@@ -177,7 +177,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Persistence
             using (var scope = harness.NewScope())
             {
                 var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-                var portfolio = new Portfolio { Name = "Checkout", WorkTrackingSystemConnectionId = context.WorkTrackingSystemConnections.First().Id };
+                var portfolio = new Portfolio { Name = "Checkout", WorkTrackingSystemConnectionId = context.WorkTrackingSystemConnections.OrderBy(connection => connection.Id).First().Id };
                 await new DefaultSizeGuessStore(context).StageForNewPortfolio(portfolio, WhatASaveAsksFor, CancellationToken.None);
                 context.Portfolios.Add(portfolio);
                 await context.SaveChangesAsync();
@@ -305,7 +305,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Persistence
             using (var scope = harness.NewScope())
             {
                 var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-                var portfolio = new Portfolio { Name = "Checkout", WorkTrackingSystemConnectionId = context.WorkTrackingSystemConnections.First().Id, InfersDefaultFeatureSize = true };
+                var portfolio = new Portfolio { Name = "Checkout", WorkTrackingSystemConnectionId = context.WorkTrackingSystemConnections.OrderBy(connection => connection.Id).First().Id, InfersDefaultFeatureSize = true };
                 WriteTheColumns(portfolio, WhatASaveAsksFor);
                 await new DefaultSizeGuessStore(context).StageForNewPortfolioFromItsColumns(portfolio, CancellationToken.None);
                 context.Portfolios.Add(portfolio);

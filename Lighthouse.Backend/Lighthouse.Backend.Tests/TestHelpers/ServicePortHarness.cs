@@ -86,6 +86,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             {
                 options.UseSqlite($"DataSource={DatabasePath};Pooling=False", DatabaseConfigurator.ConfigureSqlite);
                 options.AddInterceptors(NoWaitingForTheDisk.Instance, Writes, ConnectionsOfUnitsAreStoredFirst.Instance, UnitsReadKnowTheirConnection.Instance);
+                options.ConfigureWarnings(warnings => warnings.Throw(CoreEventId.FirstWithoutOrderByAndFilterWarning, CoreEventId.RowLimitingOperationWithoutOrderByWarning));
             });
             collection.AddScoped<TeamRepository>();
             collection.AddScoped<PortfolioRepository>();

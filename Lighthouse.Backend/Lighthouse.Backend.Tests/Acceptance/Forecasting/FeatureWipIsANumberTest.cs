@@ -164,7 +164,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
         {
             using var scope = harness.NewScope();
             var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            var connection = await dbContext.WorkTrackingSystemConnections.FirstAsync();
+            var connection = await dbContext.WorkTrackingSystemConnections.OrderBy(stored => stored.Id).FirstAsync();
             var team = ATeamOnJira("Onboarding", connection.Id, featureWip);
             var outcome = await scope.ServiceProvider.GetRequiredService<ILeafCapacityStore>().StageForNewTeam(team, ACapacityWith(featureWip), CancellationToken.None);
             await dbContext.SaveChangesAsync();

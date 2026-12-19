@@ -99,7 +99,7 @@ namespace Lighthouse.Backend.Tests.Repository
         {
             const int billing = 2;
             const int refunds = 8;
-            await UnitPorts.Stored(harness, context => context.Portfolios.Add(UnitPorts.APortfolio(billing, "Billing", context.WorkTrackingSystemConnections.First().Id)));
+            await UnitPorts.Stored(harness, context => context.Portfolios.Add(UnitPorts.APortfolio(billing, "Billing", context.WorkTrackingSystemConnections.OrderBy(connection => connection.Id).First().Id)));
             await UnitPorts.Stored(harness, context => context.Features.Add(UnitPorts.AFeature(refunds, "Refunds")));
             var active = await AStoredDelivery("Spring Launch", Payments, Checkout, refunds);
             var archived = await AStoredDelivery("Winter Launch", Payments, Checkout);
@@ -132,7 +132,7 @@ namespace Lighthouse.Backend.Tests.Repository
         {
             const int strategy = 3;
             await CheckoutSitsUnder(AnItemWithParent(20, "Growth", "F-30"), AnItemWithParent(30, "Expansion", string.Empty));
-            await UnitPorts.Stored(harness, context => context.Portfolios.Add(UnitPorts.APortfolio(strategy, "Strategy", context.WorkTrackingSystemConnections.First().Id)));
+            await UnitPorts.Stored(harness, context => context.Portfolios.Add(UnitPorts.APortfolio(strategy, "Strategy", context.WorkTrackingSystemConnections.OrderBy(connection => connection.Id).First().Id)));
             var twoLevelsUp = await AStoredDelivery("Market Entry", strategy, 30);
 
             using var scope = harness.NewScope();
@@ -145,7 +145,7 @@ namespace Lighthouse.Backend.Tests.Repository
         {
             const int strategy = 3;
             await CheckoutSitsUnder(AnItemWithParent(20, "Growth", "F-30"), AnItemWithParent(30, "Expansion", "F-20"));
-            await UnitPorts.Stored(harness, context => context.Portfolios.Add(UnitPorts.APortfolio(strategy, "Strategy", context.WorkTrackingSystemConnections.First().Id)));
+            await UnitPorts.Stored(harness, context => context.Portfolios.Add(UnitPorts.APortfolio(strategy, "Strategy", context.WorkTrackingSystemConnections.OrderBy(connection => connection.Id).First().Id)));
             var holdingBoth = await AStoredDelivery("Market Entry", strategy, 20, 30);
 
             using var scope = harness.NewScope();
