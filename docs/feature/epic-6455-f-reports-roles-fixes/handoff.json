@@ -1,23 +1,1086 @@
 {
 "counters": {
-"F": 65,
+"D": 12,
+"F": 206,
+"K": 5,
+"L": 3,
+"N": 3,
 "P": 13,
-"S": 4
+"S": 4,
+"T": 1,
+"Y": 3
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"boundaries": {
+"dependency_direction": "F77",
+"driven_ports": [
+"F75",
+"F76"
+],
+"driving_port": "F74"
+},
+"closure": [
+{
+"axis": "Safety",
+"basis": "F107",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F106"
+},
+{
+"axis": "PublicReachability",
+"basis": "F108",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F106"
+},
+{
+"axis": "Liveness",
+"basis": "F110",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F109"
+},
+{
+"axis": "Inhabitation",
+"basis": "F112",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F111"
+}
+],
+"constraints": [
+{
+"id": "K1",
+"text": "F68"
+},
+{
+"id": "K2",
+"text": "F69"
+},
+{
+"id": "K3",
+"text": "F70"
+},
+{
+"id": "K4",
+"text": "F71"
+},
+{
+"id": "K5",
+"text": "F72"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"text": "F66"
+},
+{
+"id": "D2",
+"text": "F67"
+},
+{
+"id": "D3",
+"text": "F42"
+},
+{
+"id": "D4",
+"text": "F43"
+},
+{
+"id": "D5",
+"text": "F44"
+},
+{
+"id": "D6",
+"text": "F45"
+},
+{
+"id": "D7",
+"text": "F46"
+},
+{
+"id": "D8",
+"text": "F47"
+},
+{
+"id": "D9",
+"text": "F48"
+},
+{
+"id": "D10",
+"text": "F49"
+},
+{
+"id": "D11",
+"text": "F50"
+},
+{
+"id": "D12",
+"text": "F51"
+}
+],
+"equality": [
+{
+"definition": "F80",
+"under": "owner"
+}
+],
+"laws": [
+{
+"id": "L1",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "PortfolioRepository",
+"statement": "F81",
+"treatment": {
+"cases": [
+"F82",
+"F83",
+"F84"
+],
+"kind": "Finite",
+"reason": "F85"
+}
+},
+{
+"id": "L2",
+"kind": "Algebraic",
+"layer": "Application",
+"owner": "reportOwner.ts",
+"statement": "F86",
+"treatment": {
+"cases": [
+"F87",
+"F88",
+"F89"
+],
+"kind": "Finite",
+"reason": "F90"
+}
+},
+{
+"id": "L3",
+"kind": "Algebraic",
+"layer": "Application",
+"owner": "DeliveryContents",
+"statement": "F91",
+"treatment": {
+"cases": [
+"F92",
+"F93",
+"F94",
+"F95"
+],
+"kind": "Finite",
+"reason": "F96"
+}
+}
+],
+"models": [
+{
+"assumptions": [
+"F100",
+"F101",
+"F102"
+],
+"atoms": [
+{
+"kind": "State",
+"name": "upperLevelOf",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:71",
+"symbol": "Portfolio.LevelId"
+},
+{
+"kind": "State",
+"name": "owner",
+"site": "Lighthouse.Frontend/src/models/Reports/Report.ts:6",
+"symbol": "IReportOwner"
+},
+{
+"kind": "State",
+"name": "blended",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryContents.cs:17",
+"symbol": "UpperItemOutlook.Outlook"
+},
+{
+"kind": "State",
+"name": "ownRemaining",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/ItemForecast.cs:32",
+"symbol": "Feature.FeatureWork"
+}
+],
+"language": "Quint",
+"mutants": [
+{
+"description": "F103",
+"id": "N1",
+"kills": [
+"rowsCarryOwnLevel"
+]
+},
+{
+"description": "F104",
+"id": "N2",
+"kills": [
+"pathLeadsToOwner"
+]
+},
+{
+"description": "F105",
+"id": "N3",
+"kills": [
+"upperChanceFollowsBlend"
+]
+}
+],
+"path": "docs/feature/epic-6455-f-reports-roles-fixes/models/report_owner_and_item_chance.qnt",
+"properties": [
+{
+"kind": "Invariant",
+"name": "rowsCarryOwnLevel",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:68",
+"statement": "F97",
+"symbol": "PortfolioRepository.NamesAndCutoffs"
+},
+{
+"kind": "Invariant",
+"name": "pathLeadsToOwner",
+"site": "Lighthouse.Frontend/src/pages/Common/Reports/reportOwner.ts:16",
+"statement": "F98",
+"symbol": "ownerPathOf"
+},
+{
+"kind": "Invariant",
+"name": "upperChanceFollowsBlend",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryContents.cs:9",
+"statement": "F99",
+"symbol": "DeliveryContents.LikelihoodOf"
+}
+]
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F73"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F79",
+"description": "F78",
+"result_type": "(level, number)"
+}
+],
+"risks": [
+{
+"allowed": "F115",
+"forbidden": "F116",
+"id": "Y1",
+"kind": "Bypass",
+"owner": "solution-architect",
+"preserved": "F114",
+"residue": "F117",
+"source": "F113"
+},
+{
+"allowed": "F120",
+"forbidden": "F121",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "maintainer",
+"preserved": "F119",
+"residue": "F122",
+"source": "F118"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAtThePortTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Frontend/src/pages/Common/Reports/reportOwner.test.ts",
+"move": "F126",
+"preserved": "F127",
+"verification": [
+"pnpm --dir Lighthouse.Frontend vitest run src/pages/Common/Reports/reportOwner.test.ts"
+]
+},
+"public_oracle": {
+"expected": "F124",
+"falsifier": "F125",
+"promises": [
+"P1",
+"P2",
+"P8",
+"P9"
+],
+"stimulus": "F123"
+},
+"records": {
+"agreement": [
+{
+"contract": "report wire ownerLevel",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportReadModels.cs:50",
+"party": "Producer",
+"reason": "F148"
+},
+{
+"contract": "report wire ownerLevel",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/models/Reports/Report.ts:145",
+"party": "Consumer",
+"reason": "F149"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ReportsModuleBoundariesArchUnitTest",
+"id": "T1",
+"obligation": "F150",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs"
+}
+],
+"decisions": [
+"F128",
+"F129"
+],
+"impact": [
+{
+"decision": "UnchangedCompatible",
+"kind": "consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/RefreshLogService.cs:72",
+"reason": "F143"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:71",
+"reason": "F144"
+},
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Frontend/src/models/Reports/Report.ts:6",
+"reason": "F145"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/services/Api/ReportService.ts:76",
+"reason": "F146"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/models/Reports/ReportsAcrossOwners.ts:21",
+"reason": "F135"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/pages/Common/Reports/print/reportPrintRoutes.tsx:30",
+"reason": "F137"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/pages/Common/Reports/ReportList.tsx:230",
+"reason": "F138"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/pages/Common/Reports/reportOwner.ts:16",
+"reason": "F147"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/pages/Reports/NoPdfDialog.tsx:56",
+"reason": "F139"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/pages/Reports/printFailures.ts:9",
+"reason": "F140"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/pages/Reports/ReportsPage.tsx:31",
+"reason": "F141"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/UnitId.cs:20",
+"reason": "F130",
+"symbol": "Of"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:68",
+"reason": "F131",
+"symbol": "NamesAndCutoffs"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/models/Units/unitAddress.ts:10",
+"reason": "F132",
+"symbol": "unitAddress"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Common/Reports/reportOwner.ts:16",
+"reason": "F133",
+"symbol": "ownerPathOf"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/hooks/useLevelWords.ts:8",
+"reason": "F134",
+"symbol": "useLevelWords"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/models/Reports/ReportsAcrossOwners.ts:21",
+"reason": "F135",
+"symbol": "ReportsAcrossOwnersSchema"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/models/Reports/Report.ts:164",
+"reason": "F136",
+"symbol": "ReportListItemSchema"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Common/Reports/print/reportPrintRoutes.tsx:30",
+"reason": "F137",
+"symbol": "PrintRouteProps"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Common/Reports/ReportList.tsx:230",
+"reason": "F138",
+"symbol": "ownerKindWord"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Reports/NoPdfDialog.tsx:56",
+"reason": "F139",
+"symbol": "ownerKind"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Reports/printFailures.ts:9",
+"reason": "F140",
+"symbol": "ownerKind"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Reports/ReportsPage.tsx:31",
+"reason": "F141",
+"symbol": "ownerKind"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/services/Api/ReportService.ts:74",
+"reason": "F142",
+"symbol": "reportsOf"
+}
+]
+},
+"supports": [
+"Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDetail.reportsTab.test.tsx",
+"Lighthouse.Frontend/src/pages/Common/Reports/reportOwner.test.ts"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/Reports/Report.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/Reports/ReportsAcrossOwners.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Common/Reports/reportOwner.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/ReportService.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Reports/ReportsPage.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Reports/printFailures.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Reports/NoPdfDialog.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Common/Reports/print/reportPrintRoutes.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Common/Reports/ReportList.tsx"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ReportsAtThePortTest",
+"pnpm --dir Lighthouse.Frontend vitest run src/pages/Portfolios/Detail/PortfolioDetail.reportsTab.test.tsx src/pages/Common/Reports/reportOwner.test.ts"
+]
+},
+"S2": {
+"oracle": "Lighthouse.Frontend/src/pages/Reports/OwnerStep.test.tsx",
+"public_oracle": {
+"expected": "F152",
+"falsifier": "F153",
+"promises": [
+"P3",
+"P10"
+],
+"stimulus": "F151"
+},
+"records": {
+"agreement": [
+{
+"contract": "bulk report owners",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/Reports/NewReportsForOwnersRequest.cs:14",
+"party": "Consumer",
+"reason": "F162"
+},
+{
+"contract": "bulk report owners",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/services/Api/ReportService.ts:159",
+"party": "Producer",
+"reason": "F163"
+}
+],
+"decisions": [
+"F154"
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/pages/Reports/OwnerStep.tsx:75",
+"reason": "F160"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/pages/Reports/BulkReportWizard.tsx:54",
+"reason": "F161"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/models/Reports/ReportsAcrossOwners.ts:27",
+"reason": "F157"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/services/Api/ReportService.ts:47",
+"reason": "F159"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F164"
+},
+{
+"analysis": "architectural_tests",
+"reason": "F165"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/pages/Reports/OwnerStep.tsx:107",
+"reason": "F155",
+"symbol": "OwnerGroup"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/hooks/useLevels.ts:1",
+"reason": "F156",
+"symbol": "useLevels"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/models/Reports/ReportsAcrossOwners.ts:27",
+"reason": "F157",
+"symbol": "IReportCreationOwner"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Reports/BulkReportWizard.tsx:54",
+"reason": "F158",
+"symbol": "useOwnersToCreateOn"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/services/Api/ReportService.ts:47",
+"reason": "F159",
+"symbol": "createReportsInBulk"
+}
+]
+},
+"supports": [
+"Lighthouse.Frontend/src/tests/BulkReportsTestKit.tsx"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Reports/OwnerStep.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Reports/BulkReportWizard.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/Reports/ReportsAcrossOwners.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/ReportService.ts"
+}
+],
+"verification": [
+"pnpm --dir Lighthouse.Frontend vitest run src/pages/Reports"
+]
+},
+"S3": {
+"oracle": "Lighthouse.Frontend/src/components/Common/Authorization/SystemWideRulesNotice.test.tsx",
+"public_oracle": {
+"expected": "F167",
+"falsifier": "F168",
+"promises": [
+"P4",
+"P11"
+],
+"stimulus": "F166"
+},
+"records": {
+"decisions": [
+"F169"
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/components/Common/Authorization/SystemWideRulesNotice.tsx:17",
+"reason": "F172"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/components/Common/Authorization/UnitAccessTab.tsx:7",
+"reason": "F173"
+}
+],
+"not_applicable": [
+{
+"analysis": "agreement",
+"reason": "F174"
+},
+{
+"analysis": "prefactoring",
+"reason": "F175"
+},
+{
+"analysis": "architectural_tests",
+"reason": "F176"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/components/Common/Authorization/UnitAccessTab.tsx:13",
+"reason": "F170",
+"symbol": "unitWord"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/Authorization/SystemWideRulesNotice.tsx:23",
+"reason": "F171",
+"symbol": "SystemWideRulesNotice"
+}
+]
+},
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/Authorization/SystemWideRulesNotice.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/Authorization/UnitAccessTab.tsx"
+}
+],
+"verification": [
+"pnpm --dir Lighthouse.Frontend vitest run src/components/Common/Authorization"
+]
+},
+"S4": {
+"oracle": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.test.tsx",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.test.tsx",
+"move": "F180",
+"preserved": "F181",
+"verification": [
+"pnpm --dir Lighthouse.Frontend vitest run src/pages/Portfolios/Detail/Components/DeliveryGrid"
+]
+},
+"public_oracle": {
+"expected": "F178",
+"falsifier": "F179",
+"promises": [
+"P5",
+"P6",
+"P7",
+"P12",
+"P13"
+],
+"stimulus": "F177"
+},
+"records": {
+"decisions": [
+"F182",
+"F183",
+"F184"
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs:154",
+"reason": "F195"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryMetrics.cs:102",
+"reason": "F196"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx:63",
+"reason": "F193"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "consumer",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryExportTable.ts:1",
+"reason": "F197"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryContents.cs:9",
+"reason": "F198"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryFeatureRow.tsx:199",
+"reason": "F199"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryHeaderCopy.tsx:93",
+"reason": "F191"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryHeader.tsx:7",
+"reason": "F192"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDeliveryView.tsx:11",
+"reason": "F194"
+}
+],
+"not_applicable": [
+{
+"analysis": "agreement",
+"reason": "F200"
+},
+{
+"analysis": "architectural_tests",
+"reason": "F201"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryContents.cs:43",
+"reason": "F185",
+"symbol": "OutlookDates.Build"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryContents.cs:9",
+"reason": "F186",
+"symbol": "DeliveryContents"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/hooks/useLevelItemWords.ts:20",
+"reason": "F187",
+"symbol": "useLevelItemWords"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryFeatureRow.tsx:197",
+"reason": "F188",
+"symbol": "featureColumns"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs:69",
+"reason": "F189",
+"symbol": "CalculateFeatureLikelihoods"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryMetrics.cs:8",
+"reason": "F190",
+"symbol": "class DeliveryMetrics"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryHeaderCopy.tsx:93",
+"reason": "F191",
+"symbol": "whatTheHeaderChipSays"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryHeader.tsx:7",
+"reason": "F192",
+"symbol": "DeliveryHeader"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx:63",
+"reason": "F193",
+"symbol": "DeliverySectionProps"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDeliveryView.tsx:11",
+"reason": "F194",
+"symbol": "DeliverySection"
+}
+],
+"risks": [
+{
+"allowed": "F204",
+"forbidden": "F205",
+"id": "Y3",
+"kind": "Stressor",
+"owner": "crafter",
+"preserved": "F203",
+"residue": "F206",
+"source": "F202"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryContentsTest.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryContents.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryFeatureRow.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryHeaderCopy.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryHeader.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDeliveryView.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryMetrics.cs"
+}
+],
+"verification": [
+"pnpm --dir Lighthouse.Frontend vitest run src/pages/Portfolios/Detail/Components/DeliveryGrid",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~DeliveryContents"
+]
+}
+}
 },
 "facts": {
 "F1": "Fix the reports, roles and Delivery holes found on a level-3 unit (W17-W23): a report owner carries its level so a level-3 unit's report opens and is listed (W17, W18); the bulk report owner step has one group per level (DL62); the unit Access notice says 'access to everything' (DL63); the Delivery Work Items grid uses the level's own items word, blends the per-item chance from the items below, and has no Team column on any level (W21, W22, DL68).",
 "F10": "A level-3 unit's report opens",
+"F100": "Upper units of every level share one number counter.",
+"F101": "An item above the Teams holds no Work Items of its own.",
+"F102": "The chance from dates is abstracted to a step: done by the date is 100, after it 0.",
+"F103": "Owner rows stamp level 2 on every upper unit (today's PortfolioRepository.cs:71).",
+"F104": "Report path built from the kind alone: every upper owner lands on level 2 (today's ownerPathOf plus OldUnitLink).",
+"F105": "Item chance always read from its own work (today's ItemOutlook.LikelihoodOn for every item).",
+"F106": "report owner level",
+"F107": "Owner identity is (level, number) on both ends; kind-only builders removed.",
+"F108": "Route /levels/{level}/units/{n}/reports/{id} exists; /portfolios/{n}/reports resolves any upper level.",
+"F109": "all slices",
 "F11": "a level-3 unit with number 8 that owns report 14, and a level-2 Portfolio with number 8 that does not own it",
+"F110": "No liveness claim: synchronous reads and pure view mappings.",
+"F111": "pure-function laws",
+"F112": "Quint model checked: quint run 20000 samples and quint verify depth 1 report no violation of the three invariants; each mutant violates its invariant.",
+"F113": "Assumption negated: the server sends ownerLevel.",
+"F114": "A report opens on its own level.",
+"F115": "A missing ownerLevel fails the schema parse and shows could-not-load.",
+"F116": "Falling back to the kind and landing on level 2.",
+"F117": "The bundled backend always sends OwnerLevel.",
+"F118": "Assumption negated: upper unit numbers are unique across levels.",
+"F119": "API calls by /portfolios/{n} reach the right unit.",
 "F12": "the user opens report 14 from the level-3 unit's reports",
+"F120": "None.",
+"F121": "A report call reaching another level's unit.",
+"F122": "If the counter is ever split per level, /levels/{level}/units/{n} report routes are needed (DL66 contract step).",
+"F123": "Port: level-3 unit 8 owns report 14, readable by the caller; list reports across owners. Frontend: on level-3 unit 8's reports tab, open report 14.",
+"F124": "The listing holds report 14 with owner level 3, number 8; the page shows report 14 at /levels/3/units/8/reports/14, never 'This portfolio is unavailable'; the call goes to /portfolios/8/reports/14.",
+"F125": "Today the listing omits it (row says level 2) and the link goes to /portfolios/8/reports/14, redirected to level 2.",
+"F126": "L1 rename in its own refactor commit of the report-owner kind field to a level-based owner (follow-up: the level fix). Per file: Report.ts and ReportsAcrossOwners.ts hold the report schema family, sum-type, stay; reportOwner.ts, ReportService.ts and PortfolioRepository.cs hold one type each, not-applicable.",
+"F127": "Paths and calls for leaf and level-2 owners.",
+"F128": "W18 root cause: PortfolioRepository.NamesAndCutoffs (PortfolioRepository.cs:71) stamps UnitId.ForPortfolio(id), level 2, on every upper unit; ReportOwnerLookup.All rows say level 2 for a level-3 unit and ReportQueries.ListAcross (ReportQueries.cs:53-62) never matches its report, whose OwnedBy is level 3. Fix: stamp UnitId.Of(portfolio).",
+"F129": "W17 root cause: IReportOwner is {kind, id} (Report.ts:6); ownerPathOf builds /{kind}s/{id} (reportOwner.ts:16), which OldUnitLink (App.tsx:85) sends to level 2, so the report page loads level-2 unit 8 and shows UpperUnitUnavailable. Fix: IReportOwner becomes {level, id}; schemas in Report.ts and ReportsAcrossOwners.ts read ownerLevel; ownerPathOf uses unitAddress(level, id); reportsOf (ReportService.ts:76) picks /teams or /portfolios by the leaf or upper role of the level; query keys and owner words key on level. Sweep: ReportService.ts:159, ReportsPage.tsx:31 (sort by level, top first), printFailures.ts:9, NoPdfDialog.tsx:56, reportPrintRoutes.tsx kind prop, ReportList.tsx ownerKindWord, ReportsTestKit and BulkReportsTestKit. The chart ownerKind (WorkItemsDialogOwnerKind) is another concept and stays. Wizard reads move in S2. One level-3 report path is added to the E2E tests.",
 "F13": "the report of the level-3 unit is shown and the page does not say 'This portfolio is unavailable'",
+"F130": "Derives (level, number) from a unit.",
+"F131": "Owns the owner rows; the defect is here.",
+"F132": "The one builder of a unit page path on any level.",
+"F133": "Sole owner of report paths and keys.",
+"F134": "Owner word per level.",
+"F135": "Listing rows read ownerLevel.",
+"F136": "Schemas read ownerLevel; owner is level and id.",
+"F137": "Print route names the owner by level.",
+"F138": "Owner word from the level's words.",
+"F139": "Key by level and id.",
 "F14": "A level-3 unit's report is on the all-reports page",
+"F140": "Match owners by level and id.",
+"F141": "Sort owners top level first by level.",
+"F142": "Route from the level's leaf or upper role.",
+"F143": "Reads only IsTeam, IsUpper and Number.",
+"F144": "Stamps the unit's own level.",
+"F145": "IReportOwner becomes level and id; consumers migrate in the slice.",
+"F146": "Route picked from the level's role.",
+"F147": "Paths and keys from level and id.",
+"F148": "Already sends OwnerLevel.",
+"F149": "Reads ownerLevel, stops reading ownerKind.",
 "F15": "a level-3 unit that owns a report the user can read",
+"F150": "Reports module reads units only through IUnitReader.",
+"F151": "Render the Create reports owner step for an Admin of units on level 3, the level above the Teams and the Teams level.",
+"F152": "Three groups top level first, each headed by its level's plural word with its own Select all; footer and ceiling as promised; picking a level-3 unit sends ownerLevel 3.",
+"F153": "Today: two groups, the level-3 unit under Portfolios.",
+"F154": "OwnerStep takes teams and portfolios props (OwnerStep.tsx:79-81); BulkReportWizard.useOwnersToCreateOn filters by ownerKind (BulkReportWizard.tsx:54-66). Replace with one OwnerGroup per level from ownerLevel, top level first by useLevels ordinal, heading useLevelWords(level).unitPlural with its own Select all; footer 'Only the units you are Admin of are listed.'; ceiling 'Pick at most 50.'. Owner keys become level:id; the bulk request sends ownerLevel (already read first by NewReportsForOwnersRequest). Admin check stays per leaf or upper role.",
+"F155": "One headed group with Select all, rendered once per level.",
+"F156": "Level order for top-first grouping.",
+"F157": "Creation owners and outcomes carry ownerLevel.",
+"F158": "Groups owners by level.",
+"F159": "Sends ownerLevel.",
 "F16": "the user opens the all-reports page",
+"F160": "Props become owners grouped per level.",
+"F161": "Groups by level; sends ownerLevel.",
+"F162": "Already reads OwnerLevel.",
+"F163": "Sends ownerLevel instead of ownerKind.",
+"F164": "OwnerStep.tsx and BulkReportWizard.tsx each hold one component with private parts; nothing moves.",
+"F165": "No dependency or owner law reachable by a grouping change inside one component.",
+"F166": "Render a level-3 unit's Access tab with the system-wide check pending, answered, then failed.",
+"F167": "'Checking access to everything...', 'Also reachable through access to everything', then the could-not-check text naming the level-3 singular word.",
+"F168": "Today's copy names all Teams and Portfolios and the Portfolio word.",
+"F169": "SystemWideRulesNotice.tsx:39-71 names all Teams and Portfolios. It takes unitWord from UnitAccessTab (the level's singular word) and reads 'Also reachable through access to everything', 'Checking access to everything...', 'Could not check access to everything. More people may reach this {unitWord} than listed below. Reload the page to try again.' Its own unit getTerm is dropped; the unitKind prop is renamed to the leaf or upper role in its own refactor commit.",
 "F17": "that report is listed with its level-3 owner",
+"F170": "Level singular word already passed in.",
+"F171": "Owner of the copy.",
+"F172": "Takes unitWord; copy changes.",
+"F173": "Passes unitWord to the notice.",
+"F174": "Copy only; no shared contract.",
+"F175": "SystemWideRulesNotice.tsx holds one component.",
+"F176": "No dependency law reachable by a copy change.",
+"F177": "Port: a level-3 Delivery dated before the blended completion of its item above the Teams; read the Delivery and its metrics. Frontend: render DeliverySection for a level-3 Delivery with 2 level-2 items holding 6 Work Items, and for a level-2 Delivery.",
+"F178": "On the grid and in the metrics per-item breakdown the item's chance is below 100 and equals the chance of its blended dates; grid, search, hide-completed and header use the level-3 items word, read 2 items with the level-2 items word in brackets; no Team column on either level.",
+"F179": "Today: chance 100 on the grid and the metrics tab, 'Epic Name', '2 Epics (6 Work Items)', a Team column.",
 "F18": "Owners are grouped by level when creating reports",
+"F180": "L1 rename in its own refactor commit of the touched Portfolio-named delivery props to upper-unit names (follow-up: the level's words). Per file: DeliveryContents.cs, DeliveryWithLikelihoodDto.cs, DeliverySection.tsx, deliveryFeatureRow.tsx, deliveryHeaderCopy.tsx each hold one type or one component family, not-applicable.",
+"F181": "Level-2 Delivery grid words.",
+"F182": "W22 root cause: DeliveryWithLikelihoodDto.CalculateFeatureLikelihoods (DeliveryWithLikelihoodDto.cs:154) calls ItemOutlook.LikelihoodOn on the item's own FeatureWork; an item above the Teams has none, so ItemForecast.LikelihoodOn (ItemForecast.cs:32-36) returns 100. Fix: DeliveryContents gains LikelihoodOf(feature, today, blackoutPeriods): for an item in its upper item outlooks it takes OutlookDates.Build(outlook, forecasts), the blend its dates use; null when that is null, 100 when nothing is left or the Delivery has no date, else WhenForecast.GetLikelihood over working days to the Delivery date (as DeliveryMetrics.LikelihoodOf does); otherwise ItemOutlook.LikelihoodOn. The DTO calls it.",
+"F183": "W21 and DL68: DeliverySection reads FEATURE, FEATURES, WORK_ITEMS terms (DeliverySection.tsx:137-140). It takes the unit level from UpperUnitDeliveryView and uses useLevelItemWords(level): item words for the name column, search, hide-completed, header count and the joint chip; the bracket word is sizedBy.plural or the Work Items term when the level below is the Teams; the bracket number is already counted one level below by DeliveryContents.Work. featureColumns (deliveryFeatureRow.tsx:197-226) drops the owningTeam column on every level; the export table keeps its own columns.",
+"F184": "Host decision: the Delivery metrics tab's per-item chance (DeliveryMetrics.cs:102, forecast.LikelihoodOn on the item's own FeatureWork) is the same defect and is fixed in this slice through the same owner. DeliveryMetrics already holds the forecasts and upper item outlooks DeliveryContents gives it, so it owns the per-item rule as ItemLikelihood(feature, today, blackoutPeriods); DeliveryContents.LikelihoodOf exposes it to the grid DTO, and the per-feature metric at line 102 calls it. One rule, two readers.",
+"F185": "The date blend the chance must follow.",
+"F186": "Holds upper item outlooks and forecasts; owns the per-item choice.",
+"F187": "Level items word and the word one level below.",
+"F188": "Owner of the grid columns.",
+"F189": "Reads the per-item chance from DeliveryContents.",
 "F19": "a user who is Admin of units on levels 3, 2 and the Teams level",
+"F190": "Owns the per-item rule with the upper outlooks it holds.",
+"F191": "Level items word in the joint chip.",
+"F192": "Count words from the level.",
+"F193": "Takes the unit level; words from it.",
+"F194": "Passes the unit level.",
+"F195": "Reads the chance from DeliveryContents.",
+"F196": "Per-feature metric reads the blended per-item chance.",
+"F197": "Export keeps its own columns.",
+"F198": "Gains LikelihoodOf exposing the per-item rule.",
+"F199": "Drops the Team column.",
 "F2": "A level-3 unit's reports, report creation, Access notice and Delivery grid work and read as they do on levels 1 and 2.",
 "F20": "the user reaches the owner step of Create reports",
+"F200": "FeatureLikelihoodDto shape unchanged; only its value.",
+"F201": "Existing Promises-to-Forecasting boundary rule already covers the change; DeliveryContents keeps using Forecasting contracts only.",
+"F202": "DeliveriesControllerIntegrationTest (HostUsersStillToMove) asserts feature likelihoods through a web host.",
+"F203": "Its rows keep passing.",
+"F204": "Its per-item chance rows move down to the port in their own test commit inside S4.",
+"F205": "A new host test.",
+"F206": "Other Delivery and report host classes on the list do not change subject and stay; CI timing cost not measured.",
 "F21": "the user sees three groups, top level first, each headed by its level's plural word with its own Select all, the footer 'Only the units you are Admin of are listed.' and the ceiling 'Pick at most 50.'",
 "F22": "Access notice speaks of access to everything",
 "F23": "a unit whose system-wide access check has failed",
@@ -67,9 +1130,43 @@
 "F63": "The Access notice reads right on a unit of any level.",
 "F64": "F4 Delivery grid on any level: a level-3 Delivery's Work Items grid and header use the level's own items word with the items one level below counted in brackets, an item above the Teams shows a chance blended from the items below, and no level has a Team column.",
 "F65": "A level-3 Delivery's grid reads and forecasts as on level 2.",
+"F66": "Paradigm object_oriented (CLAUDE.md). Backend hexagonal; driving port is the application service (IReportQueries, the deliveries read service holding DeliveryContents) in the in-process ServicePortHarness; frontend components and hooks own view decisions. Each fix extends the owner that already decides the fact; no new production files.",
+"F67": "Claim to checker: the three shared laws are pure mappings with no shared mutable state, no multi-step protocol and no concurrency or crash window, so one Quint state model checks them as invariants over nondeterministic stored units, owners and outlooks (quint run sampled, quint verify with Apalache to depth 1), and one mutant per law shows each invariant can fail. No TLA+ or Agda: no temporal or fairness claim and no proof over types. The model abstracts WhenForecast.GetLikelihood to a date step and does not cover HTTP routing, the zod parse or EF; native port and component oracles carry those.",
+"F68": "No level-number branch: leaf units (Teams level) and upper units only; level 2 and level 10 behave the same; a position-tied rule goes through LevelPosition, never a level id.",
+"F69": "Wire fields ownerKind and OwnerKind stay, deprecated; the frontend stops reading them. Routes /teams/{n}/reports and /portfolios/{n}/reports stay; upper units of every level share one number counter, so /portfolios/{n} reaches an upper unit on any level through IReportOwnerLookup.UpperUnitNumbered.",
 "F7": "On a Delivery of any level, the Work Items grid and its header use the level's own items word (no 'Epic Name', 'Search Epics', 'Hide Completed Epics', '2 Epics (6 Work Items)', 'All Epics by ...' on a level-3 Delivery), and the count in brackets counts the items one level below, not Work Items.",
+"F70": "Touched Portfolio- or Team-named frontend code is renamed to leaf-unit or upper-unit names in its own refactor commit; user words stay Terminology terms; stored columns, routes and wire names stay.",
+"F71": "Changed views keep their loading and failure looks: report page keeps UpperUnitOnItsLevel's loading animation and unavailable or could-not-load states; all-reports page and owner step keep their query status with retry; the Access notice keeps checking and could-not-check; the Delivery grid keeps isLoadingFeatures and the header chip's cannot-forecast state.",
+"F72": "Bound kept: at most 50 owners per bulk run (ReportBulkRun.MostPerRun). No new stored input or range.",
+"F73": "Frontend and backend ship in one deployable and change in the same commit; the wire already carries OwnerLevel.",
+"F74": "Backend application-service port in ServicePortHarness (IReportQueries.ListAcross; deliveries read through DeliveryContents). Frontend page components and hooks.",
+"F75": "IUnitReader.AllUnitNamesAndCutoffs",
+"F76": "IReportService HTTP calls",
+"F77": "Controllers and components depend inward on application services and models; Reports reads units only through IUnitReader; Promises reads forecasts only through Forecasting contracts.",
+"F78": "The owner a listed report names",
+"F79": "Whether the caller may write it.",
 "F8": "On a Delivery, the per-item chance of an item above the Teams is blended from the items below, like its dates, so an item whose blended dates run past the Delivery date no longer shows 100 %.",
-"F9": "The Delivery Work Items grid has no Team column on any level, level 2 included."
+"F80": "Two owners are equal when level and number are equal; kind is never compared.",
+"F81": "Every owner row read from the units carries the unit's own level: AllUnitNamesAndCutoffs holds UnitId(Level(u), u.Id) for every stored unit u.",
+"F82": "leaf unit",
+"F83": "upper unit right above the Teams",
+"F84": "upper unit on a level above that",
+"F85": "Finite set of level roles.",
+"F86": "A report path built for an owner names its level and number: ownerPathOf(level, n) = unitAddress(level, n).",
+"F87": "leaf owner",
+"F88": "upper owner right above the Teams",
+"F89": "upper owner on a higher level whose number is on no level-2 unit",
+"F9": "The Delivery Work Items grid has no Team column on any level, level 2 included.",
+"F90": "Pure path function over a finite set of level roles.",
+"F91": "For an item above the Teams, its chance on the Delivery date equals the chance read from its blended outlook's dates; 100 only when that outlook has nothing left or the Delivery has no date.",
+"F92": "blended dates past the Delivery date",
+"F93": "blended dates before it",
+"F94": "a child without forecast",
+"F95": "nothing left",
+"F96": "Outlook variants form a closed sum.",
+"F97": "Every owner row carries the unit's own level.",
+"F98": "A report path built for a stored owner leads to that owner's page.",
+"F99": "An item above the Teams takes its chance from its blended outlook, never 100 when that runs past the Delivery date."
 },
 "product": {
 "decisions": [
