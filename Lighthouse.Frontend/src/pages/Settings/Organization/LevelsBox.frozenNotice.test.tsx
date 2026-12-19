@@ -89,6 +89,30 @@ describe("Levels box without Premium", () => {
 		).toBeVisible();
 	});
 
+	it("names three frozen levels with commas and a closing and, and counts five levels in digits", async () => {
+		const missions = level(5, "Mission", "Missions", "Goal", "Goals");
+		openTheLevelsBox([teams, portfolios, strategies, visions, missions], false);
+
+		expect(
+			await screen.findByText(noticeFor("Strategies, Visions, and Missions")),
+		).toBeVisible();
+		expect(
+			screen.getByText(
+				"Your organization has 5 levels: Missions hold Goals, Visions hold Themes, Strategies hold Initiatives, Portfolios hold Epics, and Teams hold Work Items.",
+			),
+		).toBeVisible();
+	});
+
+	it("joins the two levels of a small organization with a comma and and", async () => {
+		openTheLevelsBox([teams, portfolios], true);
+
+		expect(
+			await screen.findByText(
+				"Your organization has two levels: Portfolios hold Epics, and Teams hold Work Items.",
+			),
+		).toBeVisible();
+	});
+
 	it("shows no notice while the level right above the Teams is the top level", async () => {
 		openTheLevelsBox([teams, portfolios], false);
 		await screen.findByText(/Your organization has two levels/);

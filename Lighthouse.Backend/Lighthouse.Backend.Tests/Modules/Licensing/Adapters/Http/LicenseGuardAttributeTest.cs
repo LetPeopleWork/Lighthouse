@@ -210,6 +210,31 @@ public class LicenseGuardAttributeTest
         Assert.That(context.Result, Is.Null);
     }
 
+    [Test]
+    public async Task LicenseGuard_ChangeOfAnUpperUnitWhoseLevelTheStructureDoesNotHold_RefusesWithAServerError()
+    {
+        licenseServiceMock.Setup(s => s.CanUsePremiumFeatures()).Returns(false);
+        var onAMissingLevel = new Portfolio { Id = 51 };
+        onAMissingLevel.PlaceOnUpperLevel(LevelId.FromNumber(5));
+        unitReaderMock.Setup(r => r.FindUpperUnit(51)).Returns(onAMissingLevel);
+        var structure = new Mock<IOrganisationStructureQuery>();
+        structure.Setup(query => query.Structure(It.IsAny<CancellationToken>())).ReturnsAsync(new StructureRead.Migrated(new OrganisationStructureView(
+        [
+            new LevelView(LevelId.Team, 1, "Squad", "Squads", "Work Item", "Work Items") { UnitCount = 2 },
+            new LevelView(LevelId.Portfolio, 2, "Initiative", "Initiatives", "Feature", "Features") { UnitCount = 1 },
+        ])));
+        var services = new ServiceCollection();
+        services.AddSingleton(licenseServiceMock.Object);
+        services.AddSingleton(unitReaderMock.Object);
+        services.AddSingleton(structure.Object);
+        context.HttpContext.RequestServices = services.BuildServiceProvider();
+        context.RouteData.Values["portfolioId"] = "51";
+
+        await new LicenseGuardAttribute { CheckUpperUnitConstraint = true, UnitIdRouteKey = "portfolioId" }.OnAuthorizationAsync(context);
+
+        Assert.That((context.Result as StatusCodeResult)?.StatusCode, Is.EqualTo(StatusCodes.Status500InternalServerError), "WHAT: a stored unit on a level the structure does not hold was let through. WHY: the guard cannot judge a place it cannot find, and a guess can let a change through. HOW: answer 500 when the structure cannot say.");
+    }
+
     private void TheLegacyRouteNames(int upperUnitId, (LevelId Level, int Id) unitsOnLevel)
     {
         licenseServiceMock.Setup(s => s.CanUsePremiumFeatures()).Returns(false);

@@ -468,3 +468,62 @@ None.
 
 ### Not mutated
 - Rename-only changes (parameter and prop names in the dialog components, test kit, fixtures).
+
+## S5 — Backend (free-tier guard by place, structure read, refresh eligibility, upper unit updater)
+
+Run 2026-12-19 against the lane @ `bce663384` (slice base `d2a8a1daa`). Config: `stryker.S5.backend.json`, `perTest`, concurrency 3,
+config check OK. Whole files mutated (Stryker.NET ignores line ranges): `LicenseGuardAttribute.cs`, `UnitChangeEligibility.cs`,
+`DefaultFreeTierLimit.cs`, `LevelPosition.cs`, `StructureRead.cs`, `UnitRefreshEligibility.cs`, `UpperUnitUpdater.cs`. The filter is
+unit classes plus two ServicePortHarness acceptance classes (`OneRefreshPerUnitTest`, `FreeTierByPositionTest`, no web host):
+`LicenseGuardAttributeTest`, `LicenseGuardAttributeRefusalTest`, `UnitRefreshEligibilityTest`, `OneRefreshPerUnitTest`,
+`StructureReadTest`, `LevelPositionTest`, `UpperUnitUpdaterTest`, `FreeTierByPositionTest`, `RefreshLogKeepsTheSyncModeTest`.
+`UnitChangeEligibility` and `DefaultFreeTierLimit` have no class of their own; `FreeTierByPositionTest` and the guard tests reach them.
+
+| run | score | killed | survived | no coverage | changed lines killed |
+| --- | --- | --- | --- | --- | --- |
+| First run (179 tested, 4 m 59 s) | 84.82 % | 162 | 17 | 12 | 64 / 81 |
+| After the kill round (186 tested, 4 m 54 s) | **91.10 %** | 174 | 12 | 5 | 75 / 81 (92.6 %) |
+
+Final per file (killed / counted, counted includes no-coverage; changed lines in brackets):
+`LicenseGuardAttribute` 46/52 (36/40), `UnitChangeEligibility` 3/3 (3/3), `DefaultFreeTierLimit` 6/8 (6/7), `LevelPosition` 29/29 (no changed
+mutable lines), `StructureRead` 39/40 (13/13), `UnitRefreshEligibility` 8/8 (4/4), `UpperUnitUpdater` 43/51 (13/14).
+
+### Closed by this pass
+- `StructureReadTest`: the position and level-at-place answers of the pre-levels and the built structure, the unit count of a held
+  level and none for another, the level right above the leaf units (killed 9 of the 13 changed-line survivors in `StructureRead`).
+- `LicenseGuardAttributeTest`: a change of a stored upper unit on a level the structure does not hold is answered 500.
+
+### Accepted survivors
+- `LicenseGuardAttribute` line 79 (`units == null && structure == null`) and line 82: the 500 for a missing service; the repository-not-registered
+  test covers one of the two services, an unregistered half is a wiring fault no request reaches.
+- `LicenseGuardAttribute` lines 86 and 101 (`levelOfTheStoredUnit` start value, `position is not null`): they differ only for a level named by the route key
+  that the structure does not hold, where the guard leaves the answer to the controller (404); no test pins that hand-off.
+- `LicenseGuardAttribute` lines 141 and 142, `DefaultFreeTierLimit` lines 19 and 33, `UpperUnitUpdater` lines 62 to 65, 87, 107, 200 and 267:
+  log calls and their wording, and the optional-logger statement; the tests assert that nothing is logged at the wrong level, not the wording.
+  `UpperUnitUpdater` line 62 (un-negation of the save result) only picks which log line is written.
+- `StructureRead` line 81: `FirstOrDefault` to `First` on a level the structure certainly holds (only called after `Held` found it), equivalent.
+
+### Not mutated
+- `TeamUpdater.cs` and the three controllers: their only change is an attribute argument or one line, covered by the guard tests.
+
+## S5 — Frontend (levels box, level names dialog, name tips)
+
+Run 2026-12-19 against the lane @ `bce663384`. Config: `stryker.S5.frontend.json`, `vitest.stryker.S5.ts` (include
+`src/pages/Settings/Organization/**`), `perTest`, concurrency 2. Mutated: the changed ranges of `LevelsBox.tsx` (2, 23, 35-36, 43-72, 148-155,
+258-261, 281-289) and `LevelNamesDialog.tsx` (14-26, 77, 86), and all of `LevelNameTipButton.tsx` and `levelNameTips.ts`. `git status` clean after both runs.
+
+| run | score | killed | survived | no coverage |
+| --- | --- | --- | --- | --- |
+| First run (75 mutants, 3 m 30 s) | 80.00 % | 60 | 9 | 6 |
+| After the kill round (incremental) | **90.67 %** | 68 | 7 | 0 |
+
+### Closed by this pass
+Two rows in `LevelsBox.frozenNotice.test.tsx`: a five-level organisation (digits for the count, three frozen levels joined with commas and a closing
+and) and the exact two-level sentence.
+
+### Accepted survivors
+- Line 46 (the count text for a number without a word is an empty string): the fallback is the `5 levels` row, killed through the sentence; the remaining mutant
+  rewrites the unused literal of the table entry for key 0.
+- Lines 65 (3 mutants): `holds.length <= 2` boundary and its separator for exactly one level: the one-level sentence has no second part, the join of a single item is the same for either branch.
+- Lines 285 (2 mutants), 286: the frozen-notice guard when no level is frozen is hidden by the license answer arriving after the sentence; style-only `sx` object on 286.
+- Line 259: the `?? []` fallback while the levels load is only reached before the first answer, when nothing is shown.

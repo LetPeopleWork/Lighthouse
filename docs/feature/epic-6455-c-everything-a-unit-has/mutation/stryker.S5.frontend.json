@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../Lighthouse.Frontend/node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "vitest": {
+    "configFile": "vitest.stryker.S5.ts",
+    "related": false
+  },
+  "reporters": [
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "coverageAnalysis": "perTest",
+  "incremental": true,
+  "incrementalFile": "reports/mutation/stryker-incremental-S5.json",
+  "concurrency": 2,
+  "timeoutMS": 120000,
+  "inPlace": true,
+  "ignorePatterns": [
+    "/dist",
+    "/coverage",
+    "/playwright-report",
+    "/reports",
+    "/src-tauri/target"
+  ],
+  "mutate": [
+    "src/pages/Settings/Organization/LevelsBox.tsx:2-2",
+    "src/pages/Settings/Organization/LevelsBox.tsx:23-23",
+    "src/pages/Settings/Organization/LevelsBox.tsx:35-36",
+    "src/pages/Settings/Organization/LevelsBox.tsx:43-72",
+    "src/pages/Settings/Organization/LevelsBox.tsx:148-155",
+    "src/pages/Settings/Organization/LevelsBox.tsx:258-261",
+    "src/pages/Settings/Organization/LevelsBox.tsx:281-289",
+    "src/pages/Settings/Organization/LevelNamesDialog.tsx:14-26",
+    "src/pages/Settings/Organization/LevelNamesDialog.tsx:77-77",
+    "src/pages/Settings/Organization/LevelNamesDialog.tsx:86-86",
+    "src/pages/Settings/Organization/LevelNameTipButton.tsx",
+    "src/pages/Settings/Organization/levelNameTips.ts"
+  ],
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 0
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/stryker-S5-frontend.json"
+  },
+  "tempDirName": ".stryker-tmp-S5",
+  "disableTypeChecks": false
+}

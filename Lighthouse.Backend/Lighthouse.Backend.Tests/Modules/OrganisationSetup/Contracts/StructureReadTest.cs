@@ -76,6 +76,58 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Contracts
         }
 
         [Test]
+        public void Before_the_levels_are_built_the_Teams_sit_on_the_leaf_place_and_the_Portfolios_right_above_it()
+        {
+            var read = new StructureRead.NotMigrated();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(read.PositionOf(LevelId.Team), Is.EqualTo(LevelPosition.Leaf));
+                Assert.That(read.PositionOf(LevelId.Portfolio), Is.EqualTo(LevelPosition.RightAboveTheLeaf));
+                Assert.That(read.PositionOf(Programs), Is.Null);
+                Assert.That(read.LevelAt(LevelPosition.Leaf), Is.EqualTo(LevelId.Team));
+                Assert.That(read.LevelAt(LevelPosition.RightAboveTheLeaf), Is.EqualTo(LevelId.Portfolio));
+                Assert.That(read.LevelAt(LevelPosition.At(3)), Is.Null);
+                Assert.That(read.LevelRightAboveTheLeafUnits, Is.EqualTo(LevelId.Portfolio));
+                Assert.That(read.IsRightAboveTheLeaf(LevelId.Portfolio), Is.True);
+                Assert.That(read.IsRightAboveTheLeaf(LevelId.Team), Is.False);
+                Assert.That(read.LevelAbove(LevelId.Team), Is.Null);
+                Assert.That(read.UnitCountOf(LevelId.Team), Is.Null);
+            }
+        }
+
+        [Test]
+        public void A_built_structure_knows_where_each_level_sits_and_which_level_sits_on_a_place()
+        {
+            var read = ThreeLevels();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(read.PositionOf(LevelId.Team), Is.EqualTo(LevelPosition.Leaf));
+                Assert.That(read.PositionOf(Programs), Is.EqualTo(LevelPosition.At(3)));
+                Assert.That(read.PositionOf(LevelId.FromNumber(9)), Is.Null);
+                Assert.That(read.LevelAt(LevelPosition.Leaf), Is.EqualTo(LevelId.Team));
+                Assert.That(read.LevelAt(LevelPosition.At(3)), Is.EqualTo(Programs));
+                Assert.That(read.LevelAt(LevelPosition.At(4)), Is.Null);
+            }
+        }
+
+        [Test]
+        public void A_built_structure_counts_the_units_of_a_level_it_holds_and_of_no_other()
+        {
+            var read = new StructureRead.Migrated(new OrganisationStructureView(
+            [
+                new LevelView(LevelId.Team, 1, "Squad", "Squads", "Task", "Tasks") { UnitCount = 4 },
+            ]));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(read.UnitCountOf(LevelId.Team), Is.EqualTo(4));
+                Assert.That(read.UnitCountOf(LevelId.Portfolio), Is.Null);
+            }
+        }
+
+        [Test]
         public async Task A_query_that_answers_nothing_reads_as_no_structure_built_yet()
         {
             var read = await StructureRead.Of(null, CancellationToken.None);

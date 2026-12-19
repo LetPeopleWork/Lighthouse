@@ -1,0 +1,33 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/Licensing/Adapters/Http/LicenseGuardAttribute.cs",
+      "**/Modules/Licensing/Application/UnitChangeEligibility.cs",
+      "**/Modules/Licensing/Contracts/DefaultFreeTierLimit.cs",
+      "**/Modules/OrganisationSetup/Contracts/LevelPosition.cs",
+      "**/Modules/OrganisationSetup/Contracts/StructureRead.cs",
+      "**/Modules/WorkItems/Application/Refresh/UnitRefreshEligibility.cs",
+      "**/Services/Implementation/BackgroundServices/Update/UpperUnitUpdater.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.LicenseGuardAttributeTest|FullyQualifiedName~.LicenseGuardAttributeRefusalTest|FullyQualifiedName~.UnitRefreshEligibilityTest|FullyQualifiedName~.OneRefreshPerUnitTest|FullyQualifiedName~.StructureReadTest|FullyQualifiedName~.LevelPositionTest|FullyQualifiedName~.UpperUnitUpdaterTest|FullyQualifiedName~.FreeTierByPositionTest|FullyQualifiedName~.RefreshLogKeepsTheSyncModeTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 3,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
