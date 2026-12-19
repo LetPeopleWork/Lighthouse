@@ -5,17 +5,21 @@ import { Delivery } from "../../../../../models/Delivery";
 import type { IEntityReference } from "../../../../../models/EntityReference";
 import { Feature } from "../../../../../models/Feature";
 import { WhenForecast } from "../../../../../models/Forecasts/WhenForecast";
+import type { ILevel } from "../../../../../models/Levels/Level";
 import type { IWorkItem } from "../../../../../models/WorkItem";
 import { renderWithQueryClient } from "../../../../../tests/renderWithQueryClient";
 import DeliverySection from "./DeliverySection";
 
-const { mockGetFeatureWorkItems } = vi.hoisted(() => ({
+const { mockGetFeatureWorkItems, mockGetLevels } = vi.hoisted(() => ({
 	mockGetFeatureWorkItems: vi.fn(),
+	mockGetLevels: vi.fn(),
 }));
 
 // Mock dependencies
 const TERMS: Record<string, string> = {
 	feature: "Feature",
+	workItems: "Work Items",
+	team: "Team",
 	delivery: "Delivery",
 };
 
@@ -31,6 +35,7 @@ vi.mock("../../../../../services/Api/ApiServiceContext", () => ({
 			featureService: {
 				getFeatureWorkItems: mockGetFeatureWorkItems,
 			},
+			levelService: { getLevels: mockGetLevels },
 		},
 	},
 }));
@@ -85,6 +90,8 @@ vi.mock(
 describe("DeliverySection", () => {
 	beforeEach(() => {
 		mockGetFeatureWorkItems.mockReset();
+		mockGetLevels.mockReset();
+		mockGetLevels.mockResolvedValue([]);
 	});
 
 	const mockDelivery = new Delivery();
@@ -768,5 +775,160 @@ describe("DeliverySection", () => {
 			expect(screen.getByText(/85%:/)).toBeInTheDocument();
 			expect(screen.getByText(/95%:/)).toBeInTheDocument();
 		});
+	});
+});
+
+const aLevel = (
+	level: number,
+	itemSingular: string,
+	itemPlural: string,
+): ILevel => ({
+	level,
+	ordinal: level,
+	unitSingular: `Unit ${level}`,
+	unitPlural: `Units ${level}`,
+	itemSingular,
+	itemPlural,
+});
+
+const THREE_LEVELS = [
+	aLevel(1, "Work Item", "Work Items"),
+	aLevel(2, "Capability", "Capabilities"),
+	aLevel(3, "Goal", "Goals"),
+];
+
+const aDeliveryHolding = (itemNames: string[], workBelow: number) => {
+	const delivery = new Delivery();
+	delivery.id = 7;
+	delivery.name = "Spring Launch";
+	delivery.date = new Date("2025-03-31").toISOString();
+	delivery.features = itemNames.map((_, index) => index + 1);
+	delivery.likelihoodPercentage = 40;
+	delivery.progress = 0;
+	delivery.remainingWork = workBelow;
+	delivery.totalWork = workBelow;
+	delivery.featureLikelihoods = itemNames.map((_, index) => ({
+		featureId: index + 1,
+		likelihoodPercentage: 40,
+	}));
+	delivery.completionDates = [];
+	const items = itemNames.map((name, index) => {
+		const item = new Feature();
+		item.id = index + 1;
+		item.name = name;
+		item.remainingWork = { "1": 3 };
+		item.totalWork = { "1": 3 };
+		item.forecasts = [];
+		return item;
+	});
+	return { delivery, items };
+};
+
+const whenTheUserOpensTheWorkItemsGrid = (
+	level: number,
+	itemNames: string[],
+	workBelow: number,
+) => {
+	const { delivery, items } = aDeliveryHolding(itemNames, workBelow);
+	renderWithQueryClient(
+		<MemoryRouter>
+			<DeliverySection
+				delivery={delivery}
+				features={items}
+				level={level}
+				isExpanded={true}
+				isLoadingFeatures={false}
+				onToggleExpanded={vi.fn()}
+				onDelete={vi.fn()}
+				onEdit={vi.fn()}
+				teams={[{ id: 1, name: "Payments" }]}
+			/>
+		</MemoryRouter>,
+	);
+};
+
+const thenTheGridHasNoTeamColumn = () => {
+	expect(
+		screen.queryByRole("columnheader", { name: "Team" }),
+		"The Work Items grid showed a Team column; the Progress cell already names the units holding the items below, so no level has a Team column",
+	).not.toBeInTheDocument();
+};
+
+const thenNoItemsWordIsShownAsCurrent = () => {
+	expect(
+		screen.queryByText(/feature|work ?item|goal/i),
+		"A word for the items was shown before the levels were read; the Feature and Work Item terms are not this level's words and must not stand in for them",
+	).not.toBeInTheDocument();
+};
+
+describe("DeliverySection on any level", () => {
+	beforeEach(() => {
+		mockGetFeatureWorkItems.mockReset();
+		mockGetLevels.mockReset();
+	});
+
+	it("speaks the level's own items word on a level-3 Delivery", async () => {
+		mockGetLevels.mockResolvedValue(THREE_LEVELS);
+
+		whenTheUserOpensTheWorkItemsGrid(3, ["Checkout", "Refunds"], 6);
+
+		expect(
+			await screen.findByText("2 Goals (6 Capabilities)"),
+			"The header count must count this level's items in its own word, with the items one level below counted in brackets",
+		).toBeInTheDocument();
+		expect(
+			screen.getByRole("columnheader", { name: "Goal Name" }),
+		).toBeInTheDocument();
+		expect(screen.getByPlaceholderText("Search Goals")).toBeInTheDocument();
+		expect(screen.getByLabelText("Hide Completed Goals")).toBeInTheDocument();
+		expect(screen.getByText(/^All Goals by /)).toBeInTheDocument();
+		expect(
+			screen.queryByText(/\bfeatures?\b/i),
+			"A level-3 Delivery must not call its items by the Feature term",
+		).not.toBeInTheDocument();
+		thenTheGridHasNoTeamColumn();
+	});
+
+	it("counts Work Items in brackets and shows no Team column on a level-2 Delivery", async () => {
+		mockGetLevels.mockResolvedValue(THREE_LEVELS);
+
+		whenTheUserOpensTheWorkItemsGrid(2, ["Checkout"], 3);
+
+		expect(
+			await screen.findByText("1 Capability (3 Work Items)"),
+			"Right above the Teams, the items below are Work Items",
+		).toBeInTheDocument();
+		expect(
+			screen.getByRole("columnheader", { name: "Capability Name" }),
+		).toBeInTheDocument();
+		thenTheGridHasNoTeamColumn();
+	});
+
+	it("shows the grid loading and no items word while the levels are on their way", () => {
+		mockGetLevels.mockReturnValue(new Promise<ILevel[]>(() => {}));
+
+		whenTheUserOpensTheWorkItemsGrid(3, ["Checkout", "Refunds"], 6);
+
+		expect(
+			screen.getAllByRole("progressbar").length,
+			"While the levels are read the grid must show its loading look",
+		).toBeGreaterThan(0);
+		expect(
+			screen.queryByText(/\(6 /),
+			"The count chip must wait for the level words",
+		).not.toBeInTheDocument();
+		thenNoItemsWordIsShownAsCurrent();
+	});
+
+	it("shows that the grid could not load when the levels cannot be read", async () => {
+		mockGetLevels.mockRejectedValue(new Error("levels unavailable"));
+
+		whenTheUserOpensTheWorkItemsGrid(3, ["Checkout", "Refunds"], 6);
+
+		expect(
+			await screen.findByText(/could not load/i),
+			"A failed read of the levels must show the could-not-load state, never an empty or Feature-worded grid",
+		).toBeInTheDocument();
+		thenNoItemsWordIsShownAsCurrent();
 	});
 });
