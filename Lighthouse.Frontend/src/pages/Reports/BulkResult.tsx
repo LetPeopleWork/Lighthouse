@@ -16,10 +16,7 @@ import type { IReportCreationOutcome } from "../../models/Reports/ReportsAcrossO
 import { TERMINOLOGY_KEYS } from "../../models/TerminologyKeys";
 import { useTerminology } from "../../services/TerminologyContext";
 import { isTauriEnv } from "../../utils/tauri";
-import {
-	ownerOfReport,
-	reportPathOf,
-} from "../Common/Reports/reportOwner";
+import { ownerOfReport, reportPathOf } from "../Common/Reports/reportOwner";
 import { notCreatedLineFor } from "../Common/Reports/wizard/reportRefusalCopy";
 import { ownerKeyOf } from "./OwnerStep";
 
