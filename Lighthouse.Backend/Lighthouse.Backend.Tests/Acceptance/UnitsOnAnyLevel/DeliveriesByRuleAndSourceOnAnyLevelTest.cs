@@ -27,6 +27,7 @@ using Lighthouse.Backend.Services.Implementation.Seeding;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.Acceptance.OneStructure;
+using Lighthouse.Backend.Tests.Acceptance.DeliverySources;
 using Lighthouse.Backend.Tests.Architecture;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
@@ -221,48 +222,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         private const int StatusCodes403 = 403;
 
         private void RegisterWhatTheDeliveriesUse(IServiceCollection services)
-        {
-            UnitServicesAsTheProductBuildsThem.Register(services, [], new QueueThatRunsAtOnce(), new UnitEventsSeen(), new ForecastsAskedFor());
-            services.AddForecasting();
-            services.AddLeafCapacity();
-            services.AddDefaultSizeGuess();
-            services.AddForecastFingerprint();
-            UpgradeFixture.RegisterTheForecastingInstallation(services, new DateOnly(2026, 12, 1));
-            services.AddPromises();
-            services.AddScoped<IFeatureRepository, FeatureRepository>();
-            services.AddScoped<IDeliveryMetricSnapshotRepository, DeliveryMetricSnapshotRepository>();
-            services.AddScoped(_ => Mock.Of<IBlockedItemService>());
-            services.AddScoped(_ => licence.Object);
-            services.AddScoped(_ => TheRights());
-            services.AddScoped(_ => TheConnectors());
-            services.AddSingleton<ILighthouseClock>(new FakeLighthouseClock(new DateTimeOffset(2026, 10, 2, 9, 0, 0, TimeSpan.Zero)));
-        }
-
-        private static IRbacAdministrationService TheRights()
-        {
-            var rights = new Mock<IRbacAdministrationService>();
-            rights.Setup(service => service.CanSatisfyRequirementAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<RbacGuardRequirement>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(true);
-            return rights.Object;
-        }
-
-        // The tracker is the only thing doubled: it offers the Jira Release source and answers a Release with the items it tags now.
-        private IWorkTrackingConnectorFactory TheConnectors()
-        {
-            var connector = new Mock<IWorkTrackingConnector>();
-            var releases = connector.As<IDeliverySourceProvider>();
-            releases.Setup(provider => provider.AvailableSources(It.IsAny<WorkTrackingSystemConnection>()))
-                .Returns([new DeliverySourceDescriptor(ReleaseSource, "Jira releases")]);
-            releases.Setup(provider => provider.ResolveMany(It.IsAny<WorkTrackingSystemConnection>(), ReleaseSource, It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()))
-                .ReturnsAsync((WorkTrackingSystemConnection _, string _, IReadOnlyList<string> references, DeliverySourceSweepPurpose _) =>
-                    (IReadOnlyDictionary<string, DeliverySourceResolution>)references.ToDictionary(
-                        reference => reference,
-                        reference => (DeliverySourceResolution)new DeliverySourceResolution.Resolved(new DeliverySourceSnapshot($"Release {reference}", TheReleaseDate, [.. releaseMembers]))));
-
-            var factory = new Mock<IWorkTrackingConnectorFactory>();
-            factory.Setup(connectors => connectors.GetWorkTrackingConnector(It.IsAny<WorkTrackingSystems>())).Returns(connector.Object);
-            return factory.Object;
-        }
+            => DeliveryRoutesAtThePort.Register(services, licence, () => DeliveryRoutesAtThePort.ConnectorsOffering(ReleaseSource, "Jira releases", reference => new DeliverySourceSnapshot($"Release {reference}", TheReleaseDate, [.. releaseMembers])));
 
         private async Task<TheOrganisation> GivenTheDigitalProgramAboveTheCheckoutInitiative()
         {
@@ -489,29 +449,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
 
         private static DeliverySourcesController TheSourceRoutes(IServiceProvider services) => BuiltAsTheHostBuildsIt<DeliverySourcesController>(services);
 
-        private static T BuiltAsTheHostBuildsIt<T>(IServiceProvider services)
-        {
-            var constructor = typeof(T).GetConstructors().Single();
-            var arguments = constructor.GetParameters()
-                .Select(parameter => WhatTheContainerBuilds(services, parameter.ParameterType) ?? ADoubleOf(parameter.ParameterType))
-                .ToArray();
-
-            return (T)constructor.Invoke(arguments);
-        }
-
-        private static object? WhatTheContainerBuilds(IServiceProvider services, Type type)
-        {
-            try
-            {
-                return services.GetService(type);
-            }
-            catch (InvalidOperationException)
-            {
-                return null;
-            }
-        }
-
-        private static object ADoubleOf(Type type) => ((Mock)Activator.CreateInstance(typeof(Mock<>).MakeGenericType(type))!).Object;
+        private static T BuiltAsTheHostBuildsIt<T>(IServiceProvider services) => DeliveryRoutesAtThePort.BuiltAsTheHostBuildsIt<T>(services);
 
         // --- Fixture builders ---
 
