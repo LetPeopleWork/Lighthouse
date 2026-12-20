@@ -1009,7 +1009,203 @@ None.
 
 ### Waivers
 
-None.
+#### E1
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T12:07:33Z
+```
+
+```text
+Observation gap: no admitted examine probe runs the app or reads the mapping, connection or unit endpoints; waived by the maintainer on 2026-12-20.
+```
+
+```text
+Approved public oracles (S1 ConnectionsFillOnlyTheirLevelsTest + ConnectionMappingWireContractTest 409; S2 UnitsTakeOnlyConnectionsThatFillTheirLevelTest, UnitsOnLevelsTheirConnectionCannotFillWireContractTest 409, useCreateWizard and EditUpperUnit rows; S3 CsvItemsOnEveryLevelTest), E2E UnitOnAnyLevel/csv/PortfolioEdit/DeliverySourcePicker green, CI E2E on SQLite and Postgres green, and the maintainer's own hand check of S1 (mapping tab) and S2 (create and edit pickers) in a running instance.
+```
+
+#### E2
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T12:07:33Z
+```
+
+```text
+Observation gap: no admitted examine probe runs the app or reads the mapping, connection or unit endpoints; waived by the maintainer on 2026-12-20.
+```
+
+```text
+Approved public oracles (S1 ConnectionsFillOnlyTheirLevelsTest + ConnectionMappingWireContractTest 409; S2 UnitsTakeOnlyConnectionsThatFillTheirLevelTest, UnitsOnLevelsTheirConnectionCannotFillWireContractTest 409, useCreateWizard and EditUpperUnit rows; S3 CsvItemsOnEveryLevelTest), E2E UnitOnAnyLevel/csv/PortfolioEdit/DeliverySourcePicker green, CI E2E on SQLite and Postgres green, and the maintainer's own hand check of S1 (mapping tab) and S2 (create and edit pickers) in a running instance.
+```
+
+#### E3
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T12:07:33Z
+```
+
+```text
+Observation gap: no admitted examine probe runs the app or reads the mapping, connection or unit endpoints; waived by the maintainer on 2026-12-20.
+```
+
+```text
+Approved public oracles (S1 ConnectionsFillOnlyTheirLevelsTest + ConnectionMappingWireContractTest 409; S2 UnitsTakeOnlyConnectionsThatFillTheirLevelTest, UnitsOnLevelsTheirConnectionCannotFillWireContractTest 409, useCreateWizard and EditUpperUnit rows; S3 CsvItemsOnEveryLevelTest), E2E UnitOnAnyLevel/csv/PortfolioEdit/DeliverySourcePicker green, CI E2E on SQLite and Postgres green, and the maintainer's own hand check of S1 (mapping tab) and S2 (create and edit pickers) in a running instance.
+```
+
+#### E4
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T12:07:34Z
+```
+
+```text
+Observation gap: no admitted examine probe runs the app or reads the mapping, connection or unit endpoints; waived by the maintainer on 2026-12-20.
+```
+
+```text
+Approved public oracles (S1 ConnectionsFillOnlyTheirLevelsTest + ConnectionMappingWireContractTest 409; S2 UnitsTakeOnlyConnectionsThatFillTheirLevelTest, UnitsOnLevelsTheirConnectionCannotFillWireContractTest 409, useCreateWizard and EditUpperUnit rows; S3 CsvItemsOnEveryLevelTest), E2E UnitOnAnyLevel/csv/PortfolioEdit/DeliverySourcePicker green, CI E2E on SQLite and Postgres green, and the maintainer's own hand check of S1 (mapping tab) and S2 (create and edit pickers) in a running instance.
+```
+
+#### E5
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T12:07:34Z
+```
+
+```text
+Observation gap: no admitted examine probe runs the app or reads the mapping, connection or unit endpoints; waived by the maintainer on 2026-12-20.
+```
+
+```text
+Approved public oracles (S1 ConnectionsFillOnlyTheirLevelsTest + ConnectionMappingWireContractTest 409; S2 UnitsTakeOnlyConnectionsThatFillTheirLevelTest, UnitsOnLevelsTheirConnectionCannotFillWireContractTest 409, useCreateWizard and EditUpperUnit rows; S3 CsvItemsOnEveryLevelTest), E2E UnitOnAnyLevel/csv/PortfolioEdit/DeliverySourcePicker green, CI E2E on SQLite and Postgres green, and the maintainer's own hand check of S1 (mapping tab) and S2 (create and edit pickers) in a running instance.
+```
+
+#### E6
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T12:07:34Z
+```
+
+```text
+Observation gap: no admitted examine probe runs the app or reads the mapping, connection or unit endpoints; waived by the maintainer on 2026-12-20.
+```
+
+```text
+Approved public oracles (S1 ConnectionsFillOnlyTheirLevelsTest + ConnectionMappingWireContractTest 409; S2 UnitsTakeOnlyConnectionsThatFillTheirLevelTest, UnitsOnLevelsTheirConnectionCannotFillWireContractTest 409, useCreateWizard and EditUpperUnit rows; S3 CsvItemsOnEveryLevelTest), E2E UnitOnAnyLevel/csv/PortfolioEdit/DeliverySourcePicker green, CI E2E on SQLite and Postgres green, and the maintainer's own hand check of S1 (mapping tab) and S2 (create and edit pickers) in a running instance.
+```
+
+#### E7
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T12:07:34Z
+```
+
+```text
+Observation gap: no admitted examine probe runs the app or reads the mapping, connection or unit endpoints; waived by the maintainer on 2026-12-20.
+```
+
+```text
+Approved public oracles (S1 ConnectionsFillOnlyTheirLevelsTest + ConnectionMappingWireContractTest 409; S2 UnitsTakeOnlyConnectionsThatFillTheirLevelTest, UnitsOnLevelsTheirConnectionCannotFillWireContractTest 409, useCreateWizard and EditUpperUnit rows; S3 CsvItemsOnEveryLevelTest), E2E UnitOnAnyLevel/csv/PortfolioEdit/DeliverySourcePicker green, CI E2E on SQLite and Postgres green, and the maintainer's own hand check of S1 (mapping tab) and S2 (create and edit pickers) in a running instance.
+```
+
+#### E8
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T12:07:35Z
+```
+
+```text
+Observation gap: no admitted examine probe runs the app or reads the mapping, connection or unit endpoints; waived by the maintainer on 2026-12-20.
+```
+
+```text
+Approved public oracles (S1 ConnectionsFillOnlyTheirLevelsTest + ConnectionMappingWireContractTest 409; S2 UnitsTakeOnlyConnectionsThatFillTheirLevelTest, UnitsOnLevelsTheirConnectionCannotFillWireContractTest 409, useCreateWizard and EditUpperUnit rows; S3 CsvItemsOnEveryLevelTest), E2E UnitOnAnyLevel/csv/PortfolioEdit/DeliverySourcePicker green, CI E2E on SQLite and Postgres green, and the maintainer's own hand check of S1 (mapping tab) and S2 (create and edit pickers) in a running instance.
+```
+
+#### E9
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T12:07:35Z
+```
+
+```text
+Observation gap: no admitted examine probe runs the app or reads the mapping, connection or unit endpoints; waived by the maintainer on 2026-12-20.
+```
+
+```text
+Approved public oracles (S1 ConnectionsFillOnlyTheirLevelsTest + ConnectionMappingWireContractTest 409; S2 UnitsTakeOnlyConnectionsThatFillTheirLevelTest, UnitsOnLevelsTheirConnectionCannotFillWireContractTest 409, useCreateWizard and EditUpperUnit rows; S3 CsvItemsOnEveryLevelTest), E2E UnitOnAnyLevel/csv/PortfolioEdit/DeliverySourcePicker green, CI E2E on SQLite and Postgres green, and the maintainer's own hand check of S1 (mapping tab) and S2 (create and edit pickers) in a running instance.
+```
+
+#### E10
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T12:07:35Z
+```
+
+```text
+Observation gap: no admitted examine probe runs the app or reads the mapping, connection or unit endpoints; waived by the maintainer on 2026-12-20.
+```
+
+```text
+Approved public oracles (S1 ConnectionsFillOnlyTheirLevelsTest + ConnectionMappingWireContractTest 409; S2 UnitsTakeOnlyConnectionsThatFillTheirLevelTest, UnitsOnLevelsTheirConnectionCannotFillWireContractTest 409, useCreateWizard and EditUpperUnit rows; S3 CsvItemsOnEveryLevelTest), E2E UnitOnAnyLevel/csv/PortfolioEdit/DeliverySourcePicker green, CI E2E on SQLite and Postgres green, and the maintainer's own hand check of S1 (mapping tab) and S2 (create and edit pickers) in a running instance.
+```
+
+#### E11
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T12:07:35Z
+```
+
+```text
+Observation gap: no admitted examine probe runs the app or reads the mapping, connection or unit endpoints; waived by the maintainer on 2026-12-20.
+```
+
+```text
+Approved public oracles (S1 ConnectionsFillOnlyTheirLevelsTest + ConnectionMappingWireContractTest 409; S2 UnitsTakeOnlyConnectionsThatFillTheirLevelTest, UnitsOnLevelsTheirConnectionCannotFillWireContractTest 409, useCreateWizard and EditUpperUnit rows; S3 CsvItemsOnEveryLevelTest), E2E UnitOnAnyLevel/csv/PortfolioEdit/DeliverySourcePicker green, CI E2E on SQLite and Postgres green, and the maintainer's own hand check of S1 (mapping tab) and S2 (create and edit pickers) in a running instance.
+```
 
 ## Charter
 
@@ -1019,90 +1215,332 @@ None.
 
 ### E1
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-No runtime surface admitted by probe; backend-tests probe killed at 120s; no public observation of this behaviour captured. Evidence-capture owner: host (needs a runnable instance or admitted probe).
+The examination workspace public/ and scratch/ are empty and nwdes examine probe admits only test-runner and comparison scripts; no admitted probe reaches a running Lighthouse app (UI, API or CSV import). I therefore captured no observation of mapping levels, refusals, defaults, silent deletion, pickers, empty or failure texts, or CSV roll-up.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T12:07:33Z
+```
+
+```text
+Observation gap: no admitted examine probe runs the app or reads the mapping, connection or unit endpoints; waived by the maintainer on 2026-12-20.
+```
+
+```text
+Approved public oracles (S1 ConnectionsFillOnlyTheirLevelsTest + ConnectionMappingWireContractTest 409; S2 UnitsTakeOnlyConnectionsThatFillTheirLevelTest, UnitsOnLevelsTheirConnectionCannotFillWireContractTest 409, useCreateWizard and EditUpperUnit rows; S3 CsvItemsOnEveryLevelTest), E2E UnitOnAnyLevel/csv/PortfolioEdit/DeliverySourcePicker green, CI E2E on SQLite and Postgres green, and the maintainer's own hand check of S1 (mapping tab) and S2 (create and edit pickers) in a running instance.
 ```
 
 ### E2
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-No runtime surface admitted by probe; backend-tests probe killed at 120s; no public observation of this behaviour captured. Evidence-capture owner: host (needs a runnable instance or admitted probe).
+The examination workspace public/ and scratch/ are empty and nwdes examine probe admits only test-runner and comparison scripts; no admitted probe reaches a running Lighthouse app (UI, API or CSV import). I therefore captured no observation of mapping levels, refusals, defaults, silent deletion, pickers, empty or failure texts, or CSV roll-up.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T12:07:33Z
+```
+
+```text
+Observation gap: no admitted examine probe runs the app or reads the mapping, connection or unit endpoints; waived by the maintainer on 2026-12-20.
+```
+
+```text
+Approved public oracles (S1 ConnectionsFillOnlyTheirLevelsTest + ConnectionMappingWireContractTest 409; S2 UnitsTakeOnlyConnectionsThatFillTheirLevelTest, UnitsOnLevelsTheirConnectionCannotFillWireContractTest 409, useCreateWizard and EditUpperUnit rows; S3 CsvItemsOnEveryLevelTest), E2E UnitOnAnyLevel/csv/PortfolioEdit/DeliverySourcePicker green, CI E2E on SQLite and Postgres green, and the maintainer's own hand check of S1 (mapping tab) and S2 (create and edit pickers) in a running instance.
 ```
 
 ### E3
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-No runtime surface admitted by probe; backend-tests probe killed at 120s; no public observation of this behaviour captured. Evidence-capture owner: host (needs a runnable instance or admitted probe).
+The examination workspace public/ and scratch/ are empty and nwdes examine probe admits only test-runner and comparison scripts; no admitted probe reaches a running Lighthouse app (UI, API or CSV import). I therefore captured no observation of mapping levels, refusals, defaults, silent deletion, pickers, empty or failure texts, or CSV roll-up.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T12:07:33Z
+```
+
+```text
+Observation gap: no admitted examine probe runs the app or reads the mapping, connection or unit endpoints; waived by the maintainer on 2026-12-20.
+```
+
+```text
+Approved public oracles (S1 ConnectionsFillOnlyTheirLevelsTest + ConnectionMappingWireContractTest 409; S2 UnitsTakeOnlyConnectionsThatFillTheirLevelTest, UnitsOnLevelsTheirConnectionCannotFillWireContractTest 409, useCreateWizard and EditUpperUnit rows; S3 CsvItemsOnEveryLevelTest), E2E UnitOnAnyLevel/csv/PortfolioEdit/DeliverySourcePicker green, CI E2E on SQLite and Postgres green, and the maintainer's own hand check of S1 (mapping tab) and S2 (create and edit pickers) in a running instance.
 ```
 
 ### E4
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-No runtime surface admitted by probe; backend-tests probe killed at 120s; no public observation of this behaviour captured. Evidence-capture owner: host (needs a runnable instance or admitted probe).
+The examination workspace public/ and scratch/ are empty and nwdes examine probe admits only test-runner and comparison scripts; no admitted probe reaches a running Lighthouse app (UI, API or CSV import). I therefore captured no observation of mapping levels, refusals, defaults, silent deletion, pickers, empty or failure texts, or CSV roll-up.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T12:07:34Z
+```
+
+```text
+Observation gap: no admitted examine probe runs the app or reads the mapping, connection or unit endpoints; waived by the maintainer on 2026-12-20.
+```
+
+```text
+Approved public oracles (S1 ConnectionsFillOnlyTheirLevelsTest + ConnectionMappingWireContractTest 409; S2 UnitsTakeOnlyConnectionsThatFillTheirLevelTest, UnitsOnLevelsTheirConnectionCannotFillWireContractTest 409, useCreateWizard and EditUpperUnit rows; S3 CsvItemsOnEveryLevelTest), E2E UnitOnAnyLevel/csv/PortfolioEdit/DeliverySourcePicker green, CI E2E on SQLite and Postgres green, and the maintainer's own hand check of S1 (mapping tab) and S2 (create and edit pickers) in a running instance.
 ```
 
 ### E5
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-No runtime surface admitted by probe; backend-tests probe killed at 120s; no public observation of this behaviour captured. Evidence-capture owner: host (needs a runnable instance or admitted probe).
+The examination workspace public/ and scratch/ are empty and nwdes examine probe admits only test-runner and comparison scripts; no admitted probe reaches a running Lighthouse app (UI, API or CSV import). I therefore captured no observation of mapping levels, refusals, defaults, silent deletion, pickers, empty or failure texts, or CSV roll-up.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T12:07:34Z
+```
+
+```text
+Observation gap: no admitted examine probe runs the app or reads the mapping, connection or unit endpoints; waived by the maintainer on 2026-12-20.
+```
+
+```text
+Approved public oracles (S1 ConnectionsFillOnlyTheirLevelsTest + ConnectionMappingWireContractTest 409; S2 UnitsTakeOnlyConnectionsThatFillTheirLevelTest, UnitsOnLevelsTheirConnectionCannotFillWireContractTest 409, useCreateWizard and EditUpperUnit rows; S3 CsvItemsOnEveryLevelTest), E2E UnitOnAnyLevel/csv/PortfolioEdit/DeliverySourcePicker green, CI E2E on SQLite and Postgres green, and the maintainer's own hand check of S1 (mapping tab) and S2 (create and edit pickers) in a running instance.
 ```
 
 ### E6
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-No runtime surface admitted by probe; backend-tests probe killed at 120s; no public observation of this behaviour captured. Evidence-capture owner: host (needs a runnable instance or admitted probe).
+The examination workspace public/ and scratch/ are empty and nwdes examine probe admits only test-runner and comparison scripts; no admitted probe reaches a running Lighthouse app (UI, API or CSV import). I therefore captured no observation of mapping levels, refusals, defaults, silent deletion, pickers, empty or failure texts, or CSV roll-up.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T12:07:34Z
+```
+
+```text
+Observation gap: no admitted examine probe runs the app or reads the mapping, connection or unit endpoints; waived by the maintainer on 2026-12-20.
+```
+
+```text
+Approved public oracles (S1 ConnectionsFillOnlyTheirLevelsTest + ConnectionMappingWireContractTest 409; S2 UnitsTakeOnlyConnectionsThatFillTheirLevelTest, UnitsOnLevelsTheirConnectionCannotFillWireContractTest 409, useCreateWizard and EditUpperUnit rows; S3 CsvItemsOnEveryLevelTest), E2E UnitOnAnyLevel/csv/PortfolioEdit/DeliverySourcePicker green, CI E2E on SQLite and Postgres green, and the maintainer's own hand check of S1 (mapping tab) and S2 (create and edit pickers) in a running instance.
 ```
 
 ### E7
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-No runtime surface admitted by probe; backend-tests probe killed at 120s; no public observation of this behaviour captured. Evidence-capture owner: host (needs a runnable instance or admitted probe).
+The examination workspace public/ and scratch/ are empty and nwdes examine probe admits only test-runner and comparison scripts; no admitted probe reaches a running Lighthouse app (UI, API or CSV import). I therefore captured no observation of mapping levels, refusals, defaults, silent deletion, pickers, empty or failure texts, or CSV roll-up.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T12:07:34Z
+```
+
+```text
+Observation gap: no admitted examine probe runs the app or reads the mapping, connection or unit endpoints; waived by the maintainer on 2026-12-20.
+```
+
+```text
+Approved public oracles (S1 ConnectionsFillOnlyTheirLevelsTest + ConnectionMappingWireContractTest 409; S2 UnitsTakeOnlyConnectionsThatFillTheirLevelTest, UnitsOnLevelsTheirConnectionCannotFillWireContractTest 409, useCreateWizard and EditUpperUnit rows; S3 CsvItemsOnEveryLevelTest), E2E UnitOnAnyLevel/csv/PortfolioEdit/DeliverySourcePicker green, CI E2E on SQLite and Postgres green, and the maintainer's own hand check of S1 (mapping tab) and S2 (create and edit pickers) in a running instance.
 ```
 
 ### E8
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-No runtime surface admitted by probe; backend-tests probe killed at 120s; no public observation of this behaviour captured. Evidence-capture owner: host (needs a runnable instance or admitted probe).
+The examination workspace public/ and scratch/ are empty and nwdes examine probe admits only test-runner and comparison scripts; no admitted probe reaches a running Lighthouse app (UI, API or CSV import). I therefore captured no observation of mapping levels, refusals, defaults, silent deletion, pickers, empty or failure texts, or CSV roll-up.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T12:07:35Z
+```
+
+```text
+Observation gap: no admitted examine probe runs the app or reads the mapping, connection or unit endpoints; waived by the maintainer on 2026-12-20.
+```
+
+```text
+Approved public oracles (S1 ConnectionsFillOnlyTheirLevelsTest + ConnectionMappingWireContractTest 409; S2 UnitsTakeOnlyConnectionsThatFillTheirLevelTest, UnitsOnLevelsTheirConnectionCannotFillWireContractTest 409, useCreateWizard and EditUpperUnit rows; S3 CsvItemsOnEveryLevelTest), E2E UnitOnAnyLevel/csv/PortfolioEdit/DeliverySourcePicker green, CI E2E on SQLite and Postgres green, and the maintainer's own hand check of S1 (mapping tab) and S2 (create and edit pickers) in a running instance.
 ```
 
 ### E9
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-No runtime surface admitted by probe; backend-tests probe killed at 120s; no public observation of this behaviour captured. Evidence-capture owner: host (needs a runnable instance or admitted probe).
+The examination workspace public/ and scratch/ are empty and nwdes examine probe admits only test-runner and comparison scripts; no admitted probe reaches a running Lighthouse app (UI, API or CSV import). I therefore captured no observation of mapping levels, refusals, defaults, silent deletion, pickers, empty or failure texts, or CSV roll-up.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T12:07:35Z
+```
+
+```text
+Observation gap: no admitted examine probe runs the app or reads the mapping, connection or unit endpoints; waived by the maintainer on 2026-12-20.
+```
+
+```text
+Approved public oracles (S1 ConnectionsFillOnlyTheirLevelsTest + ConnectionMappingWireContractTest 409; S2 UnitsTakeOnlyConnectionsThatFillTheirLevelTest, UnitsOnLevelsTheirConnectionCannotFillWireContractTest 409, useCreateWizard and EditUpperUnit rows; S3 CsvItemsOnEveryLevelTest), E2E UnitOnAnyLevel/csv/PortfolioEdit/DeliverySourcePicker green, CI E2E on SQLite and Postgres green, and the maintainer's own hand check of S1 (mapping tab) and S2 (create and edit pickers) in a running instance.
 ```
 
 ### E10
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-No runtime surface admitted by probe; backend-tests probe killed at 120s; no public observation of this behaviour captured. Evidence-capture owner: host (needs a runnable instance or admitted probe).
+The examination workspace public/ and scratch/ are empty and nwdes examine probe admits only test-runner and comparison scripts; no admitted probe reaches a running Lighthouse app (UI, API or CSV import). I therefore captured no observation of mapping levels, refusals, defaults, silent deletion, pickers, empty or failure texts, or CSV roll-up.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T12:07:35Z
+```
+
+```text
+Observation gap: no admitted examine probe runs the app or reads the mapping, connection or unit endpoints; waived by the maintainer on 2026-12-20.
+```
+
+```text
+Approved public oracles (S1 ConnectionsFillOnlyTheirLevelsTest + ConnectionMappingWireContractTest 409; S2 UnitsTakeOnlyConnectionsThatFillTheirLevelTest, UnitsOnLevelsTheirConnectionCannotFillWireContractTest 409, useCreateWizard and EditUpperUnit rows; S3 CsvItemsOnEveryLevelTest), E2E UnitOnAnyLevel/csv/PortfolioEdit/DeliverySourcePicker green, CI E2E on SQLite and Postgres green, and the maintainer's own hand check of S1 (mapping tab) and S2 (create and edit pickers) in a running instance.
 ```
 
 ### E11
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-No runtime surface admitted by probe; backend-tests probe killed at 120s; no public observation of this behaviour captured. Evidence-capture owner: host (needs a runnable instance or admitted probe).
+The examination workspace public/ and scratch/ are empty and nwdes examine probe admits only test-runner and comparison scripts; no admitted probe reaches a running Lighthouse app (UI, API or CSV import). I therefore captured no observation of mapping levels, refusals, defaults, silent deletion, pickers, empty or failure texts, or CSV roll-up.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T12:07:35Z
+```
+
+```text
+Observation gap: no admitted examine probe runs the app or reads the mapping, connection or unit endpoints; waived by the maintainer on 2026-12-20.
+```
+
+```text
+Approved public oracles (S1 ConnectionsFillOnlyTheirLevelsTest + ConnectionMappingWireContractTest 409; S2 UnitsTakeOnlyConnectionsThatFillTheirLevelTest, UnitsOnLevelsTheirConnectionCannotFillWireContractTest 409, useCreateWizard and EditUpperUnit rows; S3 CsvItemsOnEveryLevelTest), E2E UnitOnAnyLevel/csv/PortfolioEdit/DeliverySourcePicker green, CI E2E on SQLite and Postgres green, and the maintainer's own hand check of S1 (mapping tab) and S2 (create and edit pickers) in a running instance.
 ```
 
 ### E12

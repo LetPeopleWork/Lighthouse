@@ -411,7 +411,7 @@
 "C": 1,
 "D": 7,
 "E": 12,
-"F": 355,
+"F": 362,
 "K": 14,
 "L": 7,
 "N": 3,
@@ -1672,16 +1672,43 @@
 },
 "examination": {
 "E1": {
-"reason": "F354",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F362"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F356",
+"coverage": "F359",
+"reason": "F358",
+"waived_at": "F357"
+}
 },
 "E10": {
-"reason": "F354",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F362"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F356",
+"coverage": "F359",
+"reason": "F358",
+"waived_at": "F361"
+}
 },
 "E11": {
-"reason": "F354",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F362"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F356",
+"coverage": "F359",
+"reason": "F358",
+"waived_at": "F361"
+}
 },
 "E12": {
 "observations": [
@@ -1690,36 +1717,108 @@
 "verdict": "met"
 },
 "E2": {
-"reason": "F354",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F362"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F356",
+"coverage": "F359",
+"reason": "F358",
+"waived_at": "F357"
+}
 },
 "E3": {
-"reason": "F354",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F362"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F356",
+"coverage": "F359",
+"reason": "F358",
+"waived_at": "F357"
+}
 },
 "E4": {
-"reason": "F354",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F362"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F356",
+"coverage": "F359",
+"reason": "F358",
+"waived_at": "F360"
+}
 },
 "E5": {
-"reason": "F354",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F362"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F356",
+"coverage": "F359",
+"reason": "F358",
+"waived_at": "F360"
+}
 },
 "E6": {
-"reason": "F354",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F362"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F356",
+"coverage": "F359",
+"reason": "F358",
+"waived_at": "F360"
+}
 },
 "E7": {
-"reason": "F354",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F362"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F356",
+"coverage": "F359",
+"reason": "F358",
+"waived_at": "F360"
+}
 },
 "E8": {
-"reason": "F354",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F362"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F356",
+"coverage": "F359",
+"reason": "F358",
+"waived_at": "F361"
+}
 },
 "E9": {
-"reason": "F354",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F362"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F356",
+"coverage": "F359",
+"reason": "F358",
+"waived_at": "F361"
+}
 }
 },
 "expectations": {
@@ -1820,7 +1919,75 @@
 ],
 "text": "F237"
 }
-]
+],
+"waivers": {
+"E1": {
+"by": "F356",
+"coverage": "F359",
+"reason": "F358",
+"waived_at": "F357"
+},
+"E10": {
+"by": "F356",
+"coverage": "F359",
+"reason": "F358",
+"waived_at": "F361"
+},
+"E11": {
+"by": "F356",
+"coverage": "F359",
+"reason": "F358",
+"waived_at": "F361"
+},
+"E2": {
+"by": "F356",
+"coverage": "F359",
+"reason": "F358",
+"waived_at": "F357"
+},
+"E3": {
+"by": "F356",
+"coverage": "F359",
+"reason": "F358",
+"waived_at": "F357"
+},
+"E4": {
+"by": "F356",
+"coverage": "F359",
+"reason": "F358",
+"waived_at": "F360"
+},
+"E5": {
+"by": "F356",
+"coverage": "F359",
+"reason": "F358",
+"waived_at": "F360"
+},
+"E6": {
+"by": "F356",
+"coverage": "F359",
+"reason": "F358",
+"waived_at": "F360"
+},
+"E7": {
+"by": "F356",
+"coverage": "F359",
+"reason": "F358",
+"waived_at": "F360"
+},
+"E8": {
+"by": "F356",
+"coverage": "F359",
+"reason": "F358",
+"waived_at": "F361"
+},
+"E9": {
+"by": "F356",
+"coverage": "F359",
+"reason": "F358",
+"waived_at": "F361"
+}
+}
 },
 "facts": {
 "F1": "Feature E of Epic 6455, every tracker: Story 6858 (D1) each connection offers only the levels it can fill (ServiceNow the Team level, Linear the first two levels, Jira, Azure DevOps and CSV every level), in Connection mapping and on a unit's create and edit form; Story 6859 (D2) a CSV file carries items of any level. Design and maintainer decisions DE1-DE7 in docs/feature/epic-6455-e-every-tracker-and-client/feature-delta.md.",
@@ -2095,9 +2262,15 @@
 "F351": "The third-level unit holds only the two Release rows; the first Release lists its Feature as child and that Feature lists the two Work Items of the Squad unit",
 "F352": "A CSV unit on the third level shows its own rows, and each row opens to the items below it",
 "F353": "a unit that also reads rows of other levels but still lists the expected ones",
-"F354": "No runtime surface admitted by probe; backend-tests probe killed at 120s; no public observation of this behaviour captured. Evidence-capture owner: host (needs a runnable instance or admitted probe).",
 "F355": "Read docs/concepts/worktrackingsystems/csv.md in the checkout: sections 'Items on Any Number of Levels' and 'Example with three levels' explain one type per level via Connection mapping, Parent Reference Id naming the parent one level up, same file for every level, roll-up on every level, and link to Settings > Structure & terms for level names. Type values such as Work Item, Feature, Release are literal CSV values.",
+"F356": "Benjamin Huser-Berta (maintainer)",
+"F357": "2026-12-20T12:07:33Z",
+"F358": "Observation gap: no admitted examine probe runs the app or reads the mapping, connection or unit endpoints; waived by the maintainer on 2026-12-20.",
+"F359": "Approved public oracles (S1 ConnectionsFillOnlyTheirLevelsTest + ConnectionMappingWireContractTest 409; S2 UnitsTakeOnlyConnectionsThatFillTheirLevelTest, UnitsOnLevelsTheirConnectionCannotFillWireContractTest 409, useCreateWizard and EditUpperUnit rows; S3 CsvItemsOnEveryLevelTest), E2E UnitOnAnyLevel/csv/PortfolioEdit/DeliverySourcePicker green, CI E2E on SQLite and Postgres green, and the maintainer's own hand check of S1 (mapping tab) and S2 (create and edit pickers) in a running instance.",
 "F36": "no party changes apart for a changed field: the frontend ships in the same deployable, and the clients only gain an ignored additive field; the new refusal codes are pinned by the existing wire contract tests in the slices",
+"F360": "2026-12-20T12:07:34Z",
+"F361": "2026-12-20T12:07:35Z",
+"F362": "The examination workspace public/ and scratch/ are empty and nwdes examine probe admits only test-runner and comparison scripts; no admitted probe reaches a running Lighthouse app (UI, API or CSV import). I therefore captured no observation of mapping levels, refusals, defaults, silent deletion, pickers, empty or failure texts, or CSV roll-up.",
 "F37": "IConnectionMappingAdministration (Read, Add, Remove, Copy, CopyPreview), ILevelAdministration (AddLevelAbove, AddLevelOnTop, RemoveLevelAbove), IUnitLifecycle (CreateTeam, CreateUpperUnit) and IUnitSettings (SaveTeam, SavePortfolio), and the start-up ISeeder OrganisationStructureMigrator",
 "F38": "IConnectionMappingStore",
 "F39": "IOrganisationStructureStore",
