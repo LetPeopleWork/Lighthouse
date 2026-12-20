@@ -61,6 +61,14 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
         }
 
         [Test]
+        public void A_level_without_units_that_the_tracker_cannot_fill_gets_no_create_defaults()
+        {
+            var plan = OrganisationStructureMigrationPlan.From([Team(1, 10, "Incident")], [], [Connection(10, WorkTrackingSystems.ServiceNow)], Words);
+
+            Assert.That(plan.Mappings.Select(mapping => (mapping.ConnectionId, mapping.Level)), Is.EqualTo(new[] { (10, LevelId.Team) }));
+        }
+
+        [Test]
         public void A_level_lists_each_type_once_in_the_order_the_units_by_number_first_read_it_spelled_as_most_units_spell_it()
         {
             var plan = OrganisationStructureMigrationPlan.From(

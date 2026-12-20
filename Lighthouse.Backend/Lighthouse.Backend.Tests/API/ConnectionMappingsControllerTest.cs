@@ -35,6 +35,9 @@ namespace Lighthouse.Backend.Tests.API
                 "Linear does not use types; nothing to map.");
             yield return Refusal(new MappingWriteOutcome.ChangedMeanwhile(), StatusCodes.Status409Conflict, "mapping-changed-meanwhile", "Mapping changed meanwhile",
                 "The mapping or the units reading it changed since you looked. Load the mapping again and confirm.");
+            yield return Refusal(new MappingWriteOutcome.LevelNotFilledByConnector(WorkTrackingSystems.ServiceNow, "Squad"), StatusCodes.Status409Conflict, "level-not-filled-by-connector", "Level not filled by the connector",
+                "ServiceNow fills the levels up to the Squad level only, so this level takes no item types from this connection and nothing was changed. "
+                + "Map types on the Squad level or a level below it, and read this level through a connection to a tracker that fills it.");
         }
 
         private static TestCaseData Refusal(MappingWriteOutcome outcome, int status, string code, string title, string detail)
