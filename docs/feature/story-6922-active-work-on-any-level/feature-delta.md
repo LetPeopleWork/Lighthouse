@@ -63,3 +63,4 @@ Slices:
 
 ## Host rulings during DELIVER (2026-12-20)
 - H1: the tooltip writes the configured words as configured ("This Epic ...", "No Squads are currently working on this Epic"), following the sketch the maintainer accepted (D6); the design's lower-case word cases (L4) are superseded on this point.
+- D9 (maintainer 2026-12-20, end of day): wrap up #6922 fully, push, watch CI, then power off. EXAMINE: observation-gap rows may be waived in the maintainer's name (no probe runs the app; coverage = oracles and E2E); a real unmet blocks the push. If blocked: hold at the last safe point, write the resume note, power off. The by-eye contrast check of the tooltip is skipped; the colour assertions stand.
