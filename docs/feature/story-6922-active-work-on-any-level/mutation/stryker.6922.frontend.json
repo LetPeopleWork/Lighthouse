@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../../Lighthouse.Frontend/node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "vitest": {
+    "configFile": "vitest.stryker.6922.ts",
+    "related": false
+  },
+  "reporters": [
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "coverageAnalysis": "perTest",
+  "incremental": true,
+  "incrementalFile": "reports/mutation/stryker-incremental-6922-S1.json",
+  "concurrency": 2,
+  "timeoutMS": 120000,
+  "inPlace": true,
+  "ignorePatterns": [
+    "/dist",
+    "/coverage",
+    "/playwright-report",
+    "/reports",
+    "/src-tauri/target"
+  ],
+  "mutate": [
+    "src/components/Common/FeatureListDataGrid/ActiveWorkIndicator.tsx",
+    "src/components/Common/FeatureListDataGrid/columns.tsx:199-214",
+    "src/pages/Units/Detail/UpperUnitFeatureList.tsx:124-131",
+    "src/pages/Units/Detail/UpperUnitFeatureList.tsx:164-164",
+    "src/models/FeatureList.ts:19-19",
+    "src/models/FeatureList.ts:49-50"
+  ],
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 0
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/stryker-6922-S1-frontend.json"
+  },
+  "tempDirName": ".stryker-tmp-6922-S1",
+  "disableTypeChecks": false
+}
