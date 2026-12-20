@@ -53,11 +53,11 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
             await context.SaveChangesAsync(cancellationToken);
         }
 
-        public async Task DeleteRowsOutside(ConnectionMapping kept, CancellationToken cancellationToken)
+        public async Task DeleteRowsOn(int connectionId, IReadOnlyCollection<LevelId> levels, CancellationToken cancellationToken)
         {
-            List<int> keptLevels = [.. kept.MappedLevels.Select(level => level.Id)];
+            List<int> levelKeys = [.. levels.Select(level => level.Id)];
             await context.ConnectionLevelMappings
-                .Where(row => row.ConnectionId == kept.ConnectionId && !keptLevels.Contains(row.LevelKey))
+                .Where(row => row.ConnectionId == connectionId && levelKeys.Contains(row.LevelKey))
                 .ExecuteDeleteAsync(cancellationToken);
         }
 

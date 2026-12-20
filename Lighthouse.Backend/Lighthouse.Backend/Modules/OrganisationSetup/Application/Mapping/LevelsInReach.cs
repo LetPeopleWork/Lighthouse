@@ -43,13 +43,13 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
             => ConnectionMapping.WithCreateDefaults(connection).OnlyOn(Levels());
 
         /// <summary>
-        /// The mapping without its rows on held levels the tracker cannot fill. A row on a level no longer held stays,
+        /// The mapping's levels that are held but the tracker cannot fill. A level no longer held is not among them,
         /// since its place is unknown until the level comes back.
         /// </summary>
-        public ConnectionMapping Swept(ConnectionMapping mapping)
+        public IReadOnlyList<LevelId> OutOfReach(ConnectionMapping mapping)
         {
             ArgumentNullException.ThrowIfNull(mapping);
-            return mapping.OnlyOn([.. mapping.MappedLevels.Where(level => !Holds(level) || Fills(level))]);
+            return [.. mapping.MappedLevels.Where(level => Holds(level) && !Fills(level))];
         }
 
         private IEnumerable<LevelView> Filled() => held.Where(level => reach.Fills(level.Position));

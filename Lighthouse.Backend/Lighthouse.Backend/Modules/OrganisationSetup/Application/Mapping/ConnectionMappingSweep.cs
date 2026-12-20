@@ -22,9 +22,14 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
             }
 
             var reachByConnection = connections.All().ToDictionary(connection => connection.Id, connection => LevelsInReach.Of(structure, connection.WorkTrackingSystem));
+            // Only the levels this read saw out of reach are named, so a row a mapping write adds meanwhile is never deleted.
             foreach (var mapping in (await mappingStore.All(cancellationToken)).Where(mapping => reachByConnection.ContainsKey(mapping.ConnectionId)))
             {
-                await mappingStore.DeleteRowsOutside(reachByConnection[mapping.ConnectionId].Swept(mapping), cancellationToken);
+                var outOfReach = reachByConnection[mapping.ConnectionId].OutOfReach(mapping);
+                if (outOfReach.Count > 0)
+                {
+                    await mappingStore.DeleteRowsOn(mapping.ConnectionId, outOfReach, cancellationToken);
+                }
             }
         }
     }

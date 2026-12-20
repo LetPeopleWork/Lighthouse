@@ -232,6 +232,29 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
         }
 
         [Test]
+        public async Task A_sweep_from_an_older_read_removes_only_the_rows_it_saw_and_keeps_a_row_written_since()
+        {
+            var connection = await AStoredConnection();
+            var outOfReach = new LevelId(3);
+            await InAScope(async (store, _) => { await store.Save(WrittenOn(connection, LevelId.Team, outOfReach), CancellationToken.None); return 0; });
+            var seen = (await InAScope((store, _) => store.All(CancellationToken.None))).Single();
+            LevelId[] seenOutOfReach = [.. seen.MappedLevels.Where(level => level == outOfReach)];
+            await InAScope(async (store, _) => { await store.Save(WrittenOn(connection, LevelId.Team, outOfReach, LevelId.Portfolio), CancellationToken.None); return 0; });
+
+            await InAScope(async (store, _) => { await store.DeleteRowsOn(connection, seenOutOfReach, CancellationToken.None); return 0; });
+
+            var left = (await InAScope((store, _) => store.All(CancellationToken.None))).Single().MappedLevels;
+            Assert.That(left, Is.EquivalentTo(new[] { LevelId.Team, LevelId.Portfolio }),
+                "WHAT: the sweep deleted a row written after it read the mappings. WHY: it deleted every row outside what it kept, not only the rows it saw out of reach. HOW: delete only the levels the read showed out of reach.");
+        }
+
+        private static ConnectionMapping WrittenOn(int connectionId, params LevelId[] levels)
+            => ConnectionMapping.From(
+                connectionId,
+                levels.ToDictionary(level => level, _ => (IReadOnlyList<string>)Story),
+                levels.ToDictionary(level => level, _ => MappingOrigin.WrittenByAdmin));
+
+        [Test]
         public async Task A_version_no_read_answered_takes_no_row()
         {
             var connection = await AStoredConnection();
