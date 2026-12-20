@@ -29,7 +29,9 @@ const mockGetWizardsForSystem = vi.mocked(getWizardsForSystem);
 const makeConnection = (
 	id: number,
 	workTrackingSystem: WorkTrackingSystemType = "AzureDevOps",
-): IWorkTrackingSystemConnection => ({
+): IWorkTrackingSystemConnection & {
+	highestFillablePlace?: number | null;
+} => ({
 	id,
 	name: `Connection ${id}`,
 	workTrackingSystem,
@@ -934,6 +936,31 @@ describe("useCreateWizard", () => {
 			await act(() => result.current.handleWizardComplete(fullBoardInfo));
 
 			expect(args.mappedTypesOn).not.toHaveBeenCalled();
+		});
+	});
+
+	describe("the connections that can fill the level", () => {
+		const jira = { ...makeConnection(1, "Jira"), highestFillablePlace: null };
+		const linear = { ...makeConnection(2, "Linear"), highestFillablePlace: 2 };
+		const serviceNow = {
+			...makeConnection(3, "ServiceNow"),
+			highestFillablePlace: 1,
+		};
+
+		it.each([
+			[TEAM_LEVEL, [1, 2, 3]],
+			[2, [1, 2]],
+			[3, [1]],
+		])("on level %i lists the connections with ids %j", async (level, ids) => {
+			const args = makeHookArgs({
+				level,
+				getConnections: vi.fn().mockResolvedValue([jira, linear, serviceNow]),
+			});
+			const { result } = renderHook(() => useCreateWizard(args));
+
+			await waitFor(() => expect(result.current.loading).toBe(false));
+
+			expect(result.current.connections.map((each) => each.id)).toEqual(ids);
 		});
 	});
 });

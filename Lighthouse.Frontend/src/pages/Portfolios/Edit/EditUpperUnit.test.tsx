@@ -1,4 +1,5 @@
 import { screen, waitFor } from "@testing-library/react";
+import type React from "react";
 import { BrowserRouter } from "react-router";
 import type { MockedFunction } from "vitest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -34,14 +35,26 @@ vi.mock("../../../hooks/useRbacGate", () => ({
 	useRbacGate: () => mockRbacGate,
 }));
 
-// Mock CreateUpperUnitWizard
+// The wizard is a stand-in unless a scenario asks for the real one.
+const wizardShown = vi.hoisted(() => ({ real: false }));
+
 vi.mock(
 	"../../../components/Common/CreateWizards/CreateUpperUnitWizard",
-	() => ({
-		default: () => (
-			<div data-testid="create-upper-unit-wizard">CreateUpperUnitWizard</div>
-		),
-	}),
+	async () => {
+		const actual = await vi.importActual<
+			typeof import("../../../components/Common/CreateWizards/CreateUpperUnitWizard")
+		>("../../../components/Common/CreateWizards/CreateUpperUnitWizard");
+		return {
+			default: (props: React.ComponentProps<typeof actual.default>) =>
+				wizardShown.real ? (
+					<actual.default {...props} />
+				) : (
+					<div data-testid="create-upper-unit-wizard">
+						CreateUpperUnitWizard
+					</div>
+				),
+		};
+	},
 );
 
 const lastFormTitle = vi.hoisted(() => ({ value: "" }));
@@ -53,6 +66,9 @@ const renderedForm = vi.hoisted(() => ({
 	validateProjectSettings: undefined as
 		| undefined
 		| ((settings: IPortfolioSettings) => Promise<boolean>),
+	getWorkTrackingSystems: undefined as
+		| undefined
+		| (() => Promise<{ name: string }[]>),
 }));
 
 vi.mock(
@@ -64,7 +80,9 @@ vi.mock(
 			validateProjectSettings: (
 				settings: IPortfolioSettings,
 			) => Promise<boolean>;
+			getWorkTrackingSystems: () => Promise<{ name: string }[]>;
 		}) => {
+			renderedForm.getWorkTrackingSystems = props.getWorkTrackingSystems;
 			renderedForm.getProjectSettings = props.getProjectSettings;
 			renderedForm.validateProjectSettings = props.validateProjectSettings;
 			lastFormTitle.value = props.title;
@@ -196,6 +214,8 @@ describe("EditUpperUnit", () => {
 		mockRbacGate = { allowed: true, isLoading: false };
 		renderedForm.getProjectSettings = undefined;
 		renderedForm.validateProjectSettings = undefined;
+		renderedForm.getWorkTrackingSystems = undefined;
+		wizardShown.real = false;
 		// Reset window.location.search
 		globalThis.location.search = "";
 
@@ -438,6 +458,140 @@ describe("EditUpperUnit", () => {
 			expect(
 				screen.queryByTestId("portfolio-edit-no-access-alert"),
 			).not.toBeInTheDocument();
+		});
+	});
+	describe("connections that can fill the level", () => {
+		const connectionOn = (
+			name: string,
+			workTrackingSystem: string,
+			highestFillablePlace: number | null,
+		) => ({
+			id: name.length,
+			name,
+			workTrackingSystem,
+			highestFillablePlace,
+			options: [],
+			additionalFieldDefinitions: [],
+			writeBackMappingDefinitions: [],
+		});
+
+		const jira = connectionOn("Jira Cloud", "Jira", null);
+		const azure = connectionOn("ADO main", "AzureDevOps", null);
+		const linear = connectionOn("Linear team", "Linear", 2);
+		const serviceNow = connectionOn("ServiceNow ITSM", "ServiceNow", 1);
+
+		const createOnLevel = (level: string) => {
+			wizardShown.real = true;
+			mockParams = { id: undefined, level };
+			return renderEditUpperUnitWithContext();
+		};
+
+		it("lists only the connections that can fill the level of the unit being created", async () => {
+			mockWorkTrackingSystemService.getConfiguredWorkTrackingSystems.mockResolvedValue(
+				[jira, linear, serviceNow, azure],
+			);
+
+			createOnLevel("3");
+
+			expect(
+				await screen.findByRole("button", { name: "Jira Cloud" }),
+			).toBeInTheDocument();
+			expect(
+				screen.getByRole("button", { name: "ADO main" }),
+			).toBeInTheDocument();
+			expect(
+				screen.queryByRole("button", { name: "Linear team" }),
+			).not.toBeInTheDocument();
+			expect(
+				screen.queryByRole("button", { name: "ServiceNow ITSM" }),
+			).not.toBeInTheDocument();
+		});
+
+		it("lists a connection that reaches up to the level of the unit being created", async () => {
+			mockWorkTrackingSystemService.getConfiguredWorkTrackingSystems.mockResolvedValue(
+				[jira, linear, serviceNow],
+			);
+
+			createOnLevel("2");
+
+			expect(
+				await screen.findByRole("button", { name: "Linear team" }),
+			).toBeInTheDocument();
+			expect(
+				screen.getByRole("button", { name: "Jira Cloud" }),
+			).toBeInTheDocument();
+			expect(
+				screen.queryByRole("button", { name: "ServiceNow ITSM" }),
+			).not.toBeInTheDocument();
+		});
+
+		it("says no connection can fill the level, what each configured tracker fills and where to add one", async () => {
+			mockWorkTrackingSystemService.getConfiguredWorkTrackingSystems.mockResolvedValue(
+				[linear, serviceNow],
+			);
+
+			createOnLevel("3");
+
+			const text = (await screen.findByText(/No connection can fill/))
+				.textContent;
+			expect(text).toContain("No connection can fill the Program level.");
+			expect(text).toContain("ServiceNow fills only the Squad level");
+			expect(text).toContain("Linear up to the Initiative level");
+			expect(text).toContain("Settings > Connections");
+			expect(
+				screen.queryByRole("button", { name: "Linear team" }),
+			).not.toBeInTheDocument();
+		});
+
+		it("names only the trackers that are configured when it says no connection can fill the level", async () => {
+			mockWorkTrackingSystemService.getConfiguredWorkTrackingSystems.mockResolvedValue(
+				[linear],
+			);
+
+			createOnLevel("3");
+
+			const text = (await screen.findByText(/No connection can fill/))
+				.textContent;
+			expect(text).toContain("Linear up to the Initiative level");
+			expect(text).not.toContain("ServiceNow");
+		});
+
+		it("says the connections could not be loaded instead of showing an empty list", async () => {
+			mockWorkTrackingSystemService.getConfiguredWorkTrackingSystems.mockRejectedValue(
+				new Error("network down"),
+			);
+
+			createOnLevel("3");
+
+			expect(
+				await screen.findByText(
+					"Could not load the connections. Reload the page to try again.",
+				),
+			).toBeInTheDocument();
+			expect(
+				screen.queryByText(/No connection can fill/),
+			).not.toBeInTheDocument();
+		});
+
+		it("offers an existing unit's edit form only the connections that can fill its level", async () => {
+			mockWorkTrackingSystemService.getConfiguredWorkTrackingSystems.mockResolvedValue(
+				[jira, linear, serviceNow, azure],
+			);
+			mockParams = { id: "5", level: "3" };
+			mockUnitService.getUnitSettings.mockResolvedValue({
+				id: 5,
+			} as IPortfolioSettings);
+
+			renderEditUpperUnitWithContext();
+			await waitFor(() =>
+				expect(renderedForm.getWorkTrackingSystems).toBeDefined(),
+			);
+
+			const offered = await renderedForm.getWorkTrackingSystems?.();
+			expect(offered?.map((each) => each.name)).toEqual([
+				"Jira Cloud",
+				"ADO main",
+			]);
 		});
 	});
 });
