@@ -138,6 +138,20 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         }
 
         [Test]
+        public async Task A_refusal_on_a_level_the_structure_no_longer_holds_names_it_as_a_unit()
+        {
+            MappingIs(Filled("Story"));
+            var structure = OrganisationStructure.Seed(new TermPair("Squad", "Squads"), new TermPair("Ticket", "Tickets"), new TermPair("Programme", "Programmes"), new TermPair("Outcome", "Outcomes"));
+            structure.RemoveLevelAbove(0);
+            structureStore.Setup(store => store.Load(It.IsAny<CancellationToken>())).ReturnsAsync(structure);
+            var portfolio = new Portfolio { Id = 4, WorkTrackingSystemConnectionId = ConnectionId, WorkItemTypes = ["Initiative"] };
+
+            var refusal = await Subject().Validate(portfolio, CancellationToken.None);
+
+            Assert.That(refusal, Is.EqualTo(new UnitSaveOutcome.ItemTypeNotMapped("Initiative", "unit", "Our Jira")));
+        }
+
+        [Test]
         public async Task Before_the_structure_is_stored_a_refusal_names_every_level_as_a_unit()
         {
             MappingIs(Filled("Story"));

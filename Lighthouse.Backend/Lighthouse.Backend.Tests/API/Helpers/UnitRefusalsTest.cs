@@ -1,4 +1,5 @@
 using Lighthouse.Backend.API.Helpers;
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -24,6 +25,23 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 Assert.That(problem.Title, Is.EqualTo("Item type not on the level"));
                 Assert.That(problem.Detail, Is.EqualTo(
                     "Bug is not on the Squad level of Our Jira. Pick item types from the ones that connection lists for the Squad level, and save again; nothing was saved."));
+            }
+        }
+
+        [Test]
+        public void A_unit_on_a_level_its_connection_cannot_fill_is_refused_naming_the_connection_the_tracker_and_the_highest_level_it_fills()
+        {
+            var refusal = new AController().LevelNotFilledByConnection(new UnitSaveOutcome.LevelNotFilledByConnection(WorkTrackingSystems.Linear, "Our Linear", "Portfolio", "Team"));
+            var problem = (ProblemDetails)refusal.Value!;
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(refusal.StatusCode, Is.EqualTo(StatusCodes.Status409Conflict));
+                Assert.That(problem.Extensions["code"], Is.EqualTo("level-not-filled-by-connection"));
+                Assert.That(problem.Title, Is.EqualTo("Level not filled by the connection"));
+                Assert.That(problem.Detail, Is.EqualTo(
+                    "Our Linear is a Linear connection, which fills the levels up to the Team level only, so it cannot hold a Portfolio. "
+                    + "Pick a connection to a tracker that fills the Portfolio level, or add a unit on the Team level or below; nothing was saved."));
             }
         }
 
