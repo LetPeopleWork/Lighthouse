@@ -42,13 +42,15 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private const string TrackerIntegrationAdapters = @"^Lighthouse\.Backend\.Modules\.TrackerIntegration\.Adapters(\.|$)";
 
-        // Tracker integration publishes these two ports so that other contexts read and write connections through it; an edge into
-        // either is the intended use of the module, not a crossing. Matched by full name, as the leading negative look-ahead tells the
+        // Tracker integration publishes these two ports so that other contexts read and write connections through it, and the
+        // levels each tracker can fill, so that other contexts offer only those; an edge into any of them is the intended use of
+        // the module, not a crossing. Matched by full name, as the leading negative look-ahead tells the
         // rule, so any other type of Contracts or Application stays counted.
         private static readonly string[] ThePublishedConnectionPorts =
         [
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IConnectionReader",
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IConnectionStore",
+            "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.LevelReach",
         ];
 
         // A property apart from the declared patterns it is built from, as the front-door pattern it wraps stays the declared one.

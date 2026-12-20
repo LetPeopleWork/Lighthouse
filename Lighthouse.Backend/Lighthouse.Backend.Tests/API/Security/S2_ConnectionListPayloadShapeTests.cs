@@ -403,6 +403,7 @@ namespace Lighthouse.Backend.Tests.API.Security
                 "additionalFieldDefinitions",
                 "defaults",
                 "supportedDefaults",
+                "highestFillablePlace",
             };
 
             foreach (var item in document.RootElement.EnumerateArray())

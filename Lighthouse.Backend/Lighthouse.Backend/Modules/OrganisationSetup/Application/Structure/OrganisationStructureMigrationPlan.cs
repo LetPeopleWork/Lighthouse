@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 
@@ -39,7 +40,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
             IReadOnlyList<WorkTrackingSystemConnection> connections,
             TerminologyWords words)
         {
-            var levels = words.SeedTheStructure().Levels
+            var structure = words.SeedTheStructure();
+            var levels = structure.Levels
                 .Select(level => new PlannedLevel(level.Id, level.Ordinal, level.UnitName, level.ItemName))
                 .ToList();
 
@@ -47,9 +49,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
                 .Where(connection => OnConnection(teams, connection).Count != 0 || OnConnection(portfolios, connection).Count != 0)
                 .SelectMany(connection => new[]
                 {
-                    MappingOf(connection, LevelId.Team, OnConnection(teams, connection)),
-                    MappingOf(connection, LevelId.Portfolio, OnConnection(portfolios, connection)),
-                })
+                    MappingOf(connection, LevelId.Team, OnConnection(teams, connection), structure),
+                    MappingOf(connection, LevelId.Portfolio, OnConnection(portfolios, connection), structure),
+                }.OfType<PlannedMapping>())
                 .ToList();
 
             var connectionMappings = MappingsOf(mappings);
@@ -74,11 +76,13 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
         private static List<Unit> OnConnection(IEnumerable<Unit> units, WorkTrackingSystemConnection connection)
             => [.. units.Where(unit => unit.WorkTrackingSystemConnectionId == connection.Id).OrderBy(unit => unit.Id)];
 
-        private static PlannedMapping MappingOf(WorkTrackingSystemConnection connection, LevelId level, List<Unit> unitsByNumber)
+        // A level no unit of the connection reads gets the create defaults, and none on a level the tracker cannot fill.
+        private static PlannedMapping? MappingOf(WorkTrackingSystemConnection connection, LevelId level, List<Unit> unitsByNumber, OrganisationStructure structure)
         {
             if (unitsByNumber.Count == 0)
             {
-                return new PlannedMapping(connection.Id, level, ConnectionMapping.WithCreateDefaults(connection).TypesOn(level), MappingOrigin.CreateDefaults);
+                var defaults = LevelsInReach.Of(structure, connection.WorkTrackingSystem).CreateDefaultsOf(connection);
+                return defaults.MappedLevels.Contains(level) ? new PlannedMapping(connection.Id, level, defaults.TypesOn(level), MappingOrigin.CreateDefaults) : null;
             }
 
             return new PlannedMapping(connection.Id, level, TypesReadBy(unitsByNumber), MappingOrigin.FilledFromUnits);

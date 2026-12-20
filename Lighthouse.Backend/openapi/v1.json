@@ -22226,6 +22226,7 @@
           "availableAuthenticationMethods",
           "concurrencyToken",
           "defaults",
+          "highestFillablePlace",
           "id",
           "name",
           "needsWriteConsent",
@@ -22274,6 +22275,12 @@
                 "$ref": "#/components/schemas/WorkItemRights"
               }
             ],
+            "nullable": true,
+            "readOnly": true
+          },
+          "highestFillablePlace": {
+            "type": "integer",
+            "format": "int32",
             "nullable": true,
             "readOnly": true
           },
@@ -22367,6 +22374,7 @@
         "required": [
           "additionalFieldDefinitions",
           "defaults",
+          "highestFillablePlace",
           "id",
           "name",
           "supportedDefaults",
@@ -22386,6 +22394,11 @@
                 "$ref": "#/components/schemas/ConnectionDefaultsDto"
               }
             ],
+            "nullable": true
+          },
+          "highestFillablePlace": {
+            "type": "integer",
+            "format": "int32",
             "nullable": true
           },
           "id": {

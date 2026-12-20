@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models.Events;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
@@ -8,6 +9,7 @@ using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
 {
+#pragma warning disable S107 // Story #6858: every level add or removal must sweep the mapping rows it moves out of a tracker's reach before it answers. Moving the dismissal of a type on both levels, with its two stores, into a service of its own would bring this back under the limit, and is a separate refactoring.
     public sealed class LevelAdministrationService(
         IOrganisationStructureStore structureStore,
         IConnectionMappingStore mappingStore,
@@ -15,7 +17,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
         IDomainEventDispatcher domainEvents,
         ILevelUnitCount unitCount,
         LevelTerminologyRows terminologyRows,
-        LevelAddBack levelAddBack) : ILevelAdministration
+        LevelAddBack levelAddBack,
+        ConnectionMappingSweep sweep) : ILevelAdministration
+#pragma warning restore S107
     {
         public async Task<LevelWriteOutcome> Rename(LevelId level, LevelNames names)
         {
@@ -70,13 +74,13 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
             var unitsOnIt = await unitCount.UnitsOn(read.Structure.Top, CancellationToken.None);
             return read.Structure.RemoveLevelAbove(unitsOnIt) switch
             {
-                LevelRemovalOutcome.Removed removed => await SaveTheRemoval(read, removed.Level),
+                LevelRemovalOutcome.Removed removed => await Swept(await SaveTheRemoval(read, removed.Level)),
                 LevelRemovalOutcome.StillHoldsUnits holding => new LevelWriteOutcome.StillHoldsUnits(holding.Count, holding.UnitName.Plural),
                 _ => new LevelWriteOutcome.NotFound(),
             };
         }
 
-        public Task<LevelWriteOutcome> AddLevelAbove() => levelAddBack.AddLevelAbove();
+        public async Task<LevelWriteOutcome> AddLevelAbove() => await Swept(await levelAddBack.AddLevelAbove());
 
         public async Task<LevelWriteOutcome> AddLevelOnTop(LevelNames names)
         {
@@ -89,11 +93,23 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
 
             return read.Structure.AddLevelOnTop(names.UnitName, names.ItemName, levelAddBack.AllowanceForANewLevel(), DataFreshness.NewInstallDefault) switch
             {
-                LevelAddOutcome.Added added => await SaveTheAdd(read, added.Level),
+                LevelAddOutcome.Added added => await Swept(await SaveTheAdd(read, added.Level)),
                 LevelAddOutcome.NameMissing missing => new LevelWriteOutcome.NameMissing(missing.Fields),
                 LevelAddOutcome.NeedsPremium => new LevelWriteOutcome.NeedsPremium(),
                 _ => new LevelWriteOutcome.NotFound(),
             };
+        }
+
+        // A level add or removal can move a level out of a connection's reach, so the rows left there go at once
+        // rather than at the next start.
+        private async Task<LevelWriteOutcome> Swept(LevelWriteOutcome outcome)
+        {
+            if (outcome is LevelWriteOutcome.Done)
+            {
+                await sweep.Run(CancellationToken.None);
+            }
+
+            return outcome;
         }
 
         private Task<LevelWriteOutcome> SaveTheAdd(StructureForChange read, LevelId level)

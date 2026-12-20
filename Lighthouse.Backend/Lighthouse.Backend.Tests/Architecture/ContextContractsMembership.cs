@@ -115,6 +115,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             InPlace("IUnitReader", "OrganisationSetup", ContractAdmission.Seed),
             InPlace("LevelPosition", "OrganisationSetup", ContractAdmission.Seed),
+            InPlace("LevelReach", "TrackerIntegration", ContractAdmission.Seed),
             InPlace("IUnitStore", "OrganisationSetup", ContractAdmission.Seed),
             InPlace("IFeatureWorkReader", "WorkItems", ContractAdmission.Seed),
             InPlace("IManualFeatureOrder", "WorkItems", ContractAdmission.Seed),

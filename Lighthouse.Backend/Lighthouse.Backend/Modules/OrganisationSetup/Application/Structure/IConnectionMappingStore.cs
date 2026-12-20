@@ -21,6 +21,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
 
         Task Save(ConnectionMapping mapping, CancellationToken cancellationToken);
 
+        /// <summary>Deletes at once every stored row of the mapping's connection on a level the kept mapping has no row for.</summary>
+        Task DeleteRowsOutside(ConnectionMapping kept, CancellationToken cancellationToken);
+
         /// <returns>The stored mapping, or the create defaults of the connection, with the version its level rows were read at.</returns>
         Task<MappingForChange> LoadForChange(int connectionId, CancellationToken cancellationToken);
 

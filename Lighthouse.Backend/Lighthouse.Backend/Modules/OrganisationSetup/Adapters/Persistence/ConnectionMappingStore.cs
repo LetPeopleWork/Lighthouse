@@ -53,6 +53,14 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
             await context.SaveChangesAsync(cancellationToken);
         }
 
+        public async Task DeleteRowsOutside(ConnectionMapping kept, CancellationToken cancellationToken)
+        {
+            List<int> keptLevels = [.. kept.MappedLevels.Select(level => level.Id)];
+            await context.ConnectionLevelMappings
+                .Where(row => row.ConnectionId == kept.ConnectionId && !keptLevels.Contains(row.LevelKey))
+                .ExecuteDeleteAsync(cancellationToken);
+        }
+
         public async Task<MappingForChange> LoadForChange(int connectionId, CancellationToken cancellationToken)
         {
             var stored = await context.ConnectionMappings.AsNoTracking()
@@ -148,7 +156,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
                     $"Connection {connectionId} does not exist, so it has no item types to map. Ask for the mapping of a stored connection; "
                     + "the connections are listed under Settings, Connections.");
 
-            return ConnectionMapping.WithCreateDefaults(connection);
+            return LevelsInReach.Of(await new OrganisationStructureStore(context).Load(cancellationToken), connection.WorkTrackingSystem).CreateDefaultsOf(connection);
         }
 
         // A row staged earlier in this unit of work, such as the create defaults a first need added, is not in the

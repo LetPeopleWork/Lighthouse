@@ -108,6 +108,7 @@ namespace Lighthouse.Backend.API
                 MappingWriteOutcome.NotOnLevel notOnLevel => this.ItemTypeNotOnLevel(notOnLevel.Type),
                 MappingWriteOutcome.ChangedMeanwhile => this.MappingChangedMeanwhile(),
                 MappingWriteOutcome.ConnectorUsesNoItemTypes => this.ConnectorUsesNoItemTypes(),
+                MappingWriteOutcome.LevelNotFilledByConnector notFilled => this.LevelNotFilledByConnector(notFilled.Tracker, notFilled.HighestLevel),
                 MappingWriteOutcome.SameConnection => this.SameConnection(),
                 MappingWriteOutcome.DifferentTrackerKind => this.DifferentTrackerKind(),
                 MappingWriteOutcome.AlreadyTheSame => this.MappingAlreadyTheSame(),

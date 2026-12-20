@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
@@ -22,10 +23,17 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup
         IOrganisationStructureStore structureStore,
         IConnectionMappingStore mappingStore,
         LevelAddBack levelAddBack,
+        ConnectionMappingSweep sweep,
         ILighthouseClock clock,
         ILogger<OrganisationStructureMigrator> logger) : ISeeder
     {
         public async Task Seed()
+        {
+            await BuildOrReadAgain();
+            await sweep.Run(CancellationToken.None);
+        }
+
+        private async Task BuildOrReadAgain()
         {
             if (await structureStore.Load(CancellationToken.None) is { } structure)
             {

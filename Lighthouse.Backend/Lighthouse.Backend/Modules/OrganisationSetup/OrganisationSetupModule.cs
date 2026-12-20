@@ -53,6 +53,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup
             services.AddScoped<IDemoLevels, DemoLevels>();
             services.AddScoped<IConnectionMappingAdministration, ConnectionMappingAdministrationService>();
             services.AddScoped<LevelAddBack>();
+            services.AddScoped<ConnectionMappingSweep>();
             services.AddScoped<LevelTerminologyRows>();
             services.AddScoped<ITerminologyRows>(provider => provider.GetRequiredService<ITerminologyStore>());
             services.AddScoped<ILevelUnitCount, LevelUnitCount>();

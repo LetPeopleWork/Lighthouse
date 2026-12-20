@@ -5,6 +5,7 @@ using Lighthouse.Backend.Services.Interfaces;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections;
 
 namespace Lighthouse.Backend.API.DTO
@@ -65,6 +66,7 @@ namespace Lighthouse.Backend.API.DTO
             ConcurrencyToken = workTrackingSystemConnection.ConcurrencyToken;
             Defaults = new ConnectionDefaultsDto(workTrackingSystemConnection);
             SupportedDefaults = [.. SupportedConnectionDefaults.For(workTrackingSystemConnection.WorkTrackingSystem).Select(NameOf)];
+            HighestFillablePlace = HighestFillablePlaceOf(workTrackingSystemConnection.WorkTrackingSystem);
         }
 
         [JsonRequired]
@@ -104,6 +106,13 @@ namespace Lighthouse.Backend.API.DTO
 
         // The setter is private so a saved body cannot claim what its tracker offers.
         public List<string> SupportedDefaults { get; private set; } = [];
+
+        // The place of the highest level the tracker can fill, or null when it fills every level. The setter is private
+        // so a saved body cannot claim what its tracker fills.
+        public int? HighestFillablePlace { get; private set; }
+
+        public static int? HighestFillablePlaceOf(WorkTrackingSystems tracker)
+            => LevelReach.For(tracker) is LevelReach.UpTo upTo ? upTo.Highest.Place : null;
 
         public static string NameOf(ConnectionDefaultSetting setting) => JsonNamingPolicy.CamelCase.ConvertName(setting.ToString());
 

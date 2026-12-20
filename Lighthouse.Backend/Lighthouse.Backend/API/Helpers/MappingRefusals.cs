@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Lighthouse.Backend.API.Helpers
@@ -16,6 +17,8 @@ namespace Lighthouse.Backend.API.Helpers
         public const string ItemTypeNotOnLevelCode = "item-type-not-on-level";
 
         public const string ConnectorUsesNoItemTypesCode = "connector-uses-no-item-types";
+
+        public const string LevelNotFilledByConnectorCode = "level-not-filled-by-connector";
 
         public const string MappingChangedMeanwhileCode = "mapping-changed-meanwhile";
 
@@ -66,6 +69,14 @@ namespace Lighthouse.Backend.API.Helpers
                 ConnectorUsesNoItemTypesCode,
                 "Connector uses no item types",
                 "Linear does not use types; nothing to map.");
+
+        public static ObjectResult LevelNotFilledByConnector(this ControllerBase controller, WorkTrackingSystems tracker, string highestLevel)
+            => controller.RefusedWithCode(
+                StatusCodes.Status409Conflict,
+                LevelNotFilledByConnectorCode,
+                "Level not filled by the connector",
+                $"{tracker} fills the levels up to the {highestLevel} level only, so this level takes no item types from this connection and nothing was changed. "
+                + $"Map types on the {highestLevel} level or a level below it, and read this level through a connection to a tracker that fills it.");
 
         public static ObjectResult MappingChangedMeanwhile(this ControllerBase controller)
             => controller.RefusedWithCode(

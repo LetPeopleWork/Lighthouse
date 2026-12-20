@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
@@ -69,7 +71,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
                 Mock.Of<IDomainEventDispatcher>(),
                 Mock.Of<ILevelUnitCount>(),
                 rows,
-                new LevelAddBack(structureStore.Object, rows));
+                new LevelAddBack(structureStore.Object, rows),
+                new ConnectionMappingSweep(Mock.Of<IConnectionMappingStore>(), structureStore.Object, Mock.Of<IConnectionReader>()));
         }
     }
 }

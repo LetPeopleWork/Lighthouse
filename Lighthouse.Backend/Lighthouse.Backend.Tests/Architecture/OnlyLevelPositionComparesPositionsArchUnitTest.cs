@@ -31,6 +31,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             typeof(LevelRecord).FullName!,
             typeof(PlannedLevel).FullName!,
             typeof(LevelDto).FullName!,
+            typeof(WorkTrackingSystemConnectionDto).FullName!,
             typeof(OrganisationStructureStore).FullName!,
             typeof(OrganisationStructureQuery).FullName!,
             typeof(OrganisationStructureMigrationPlan).FullName!,

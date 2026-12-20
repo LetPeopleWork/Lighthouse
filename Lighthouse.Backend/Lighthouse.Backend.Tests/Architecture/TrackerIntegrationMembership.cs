@@ -78,6 +78,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "JiraSiteAddress",
             "JiraWorkTrackingConnector",
             "JiraWorkTrackingOptionNames",
+            "LevelReach",
             "LinearApiKeyAuthStrategy",
             "LinearWorkTrackingConnector",
             "LinearWorkTrackingOptionNames",

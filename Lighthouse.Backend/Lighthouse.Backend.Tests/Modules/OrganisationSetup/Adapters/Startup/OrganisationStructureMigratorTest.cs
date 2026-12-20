@@ -3,7 +3,9 @@ using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Lighthouse.Backend.Platform.Host;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -70,6 +72,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Startup
                 store,
                 new ConnectionMappingStore(context),
                 new LevelAddBack(store, new LevelTerminologyRows(rows.Object)),
+                new ConnectionMappingSweep(new ConnectionMappingStore(context), store, Mock.Of<IConnectionReader>(reader => reader.All() == new List<WorkTrackingSystemConnection>())),
                 services.GetRequiredService<ILighthouseClock>(),
                 NullLogger<OrganisationStructureMigrator>.Instance);
         }

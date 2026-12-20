@@ -20,6 +20,7 @@ namespace Lighthouse.Backend.API.DTO
             AdditionalFieldDefinitions.AddRange(connection.AdditionalFieldDefinitions.Select(f => new AdditionalFieldDefinitionDto(f)));
             Defaults = new ConnectionDefaultsDto(connection);
             SupportedDefaults = [.. SupportedConnectionDefaults.For(connection.WorkTrackingSystem).Select(WorkTrackingSystemConnectionDto.NameOf)];
+            HighestFillablePlace = WorkTrackingSystemConnectionDto.HighestFillablePlaceOf(connection.WorkTrackingSystem);
         }
 
         public int Id { get; set; }
@@ -33,5 +34,8 @@ namespace Lighthouse.Backend.API.DTO
         public ConnectionDefaultsDto? Defaults { get; set; }
 
         public List<string> SupportedDefaults { get; set; } = [];
+
+        /// <summary>The place of the highest level the tracker can fill, or null when it fills every level.</summary>
+        public int? HighestFillablePlace { get; set; }
     }
 }

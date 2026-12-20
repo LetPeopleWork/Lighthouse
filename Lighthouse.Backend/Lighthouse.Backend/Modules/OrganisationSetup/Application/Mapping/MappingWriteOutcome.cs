@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Models;
+
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
 {
     public abstract record MappingWriteOutcome
@@ -26,6 +28,11 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
 
         /// <summary>The connection's tracker does not use item types, so there is nothing to map.</summary>
         public sealed record ConnectorUsesNoItemTypes : MappingWriteOutcome;
+
+        /// <summary>The connection's tracker cannot fill the level, so it takes no types there.</summary>
+        /// <param name="Tracker">The tracker of the connection.</param>
+        /// <param name="HighestLevel">The word of the highest held level the tracker fills.</param>
+        public sealed record LevelNotFilledByConnector(WorkTrackingSystems Tracker, string HighestLevel) : MappingWriteOutcome;
 
         /// <summary>The source is the target itself.</summary>
         public sealed record SameConnection : MappingWriteOutcome;

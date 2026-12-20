@@ -31,7 +31,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
 
             var read = await mappingStore.LoadForChange(connectionId, CancellationToken.None);
             var structure = await structureStore.Load(CancellationToken.None);
-            var levels = MappedLevelsOf(read.Mapping, structure);
+            var levels = MappedLevelsOf(read.Mapping, structure, LevelsInReach.Of(structure, connection.WorkTrackingSystem));
 
             return new MappingRead.Found(new ConnectionMappingDetail(connectionId, ConnectionMapping.UsesItemTypes(connection.WorkTrackingSystem), read.Version, levels));
         }
@@ -100,19 +100,20 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
             }
 
             var structure = await structureStore.Load(CancellationToken.None);
-            var levels = LevelsHeldBy(structure);
+            var tracker = connections.Find(targetConnectionId)!.WorkTrackingSystem;
+            var reach = LevelsInReach.Of(structure, tracker);
+            var levels = reach.Levels();
             var target = await mappingStore.LoadForChange(targetConnectionId, CancellationToken.None);
             var source = await mappingStore.LoadForChange(sourceConnectionId, CancellationToken.None);
             var copy = target.Mapping.CopyFrom(source.Mapping, levels);
             var narrowings = NarrowingsOn(copy.Result, levels).Where(each => each.StopsReadingAType).ToList();
-            var tracker = connections.Find(targetConnectionId)!.WorkTrackingSystem;
 
             return new CopyPreviewRead.Found(new MappingCopyPreview(
                 targetConnectionId,
                 sourceConnectionId,
                 target.Version,
                 source.Version,
-                MappedLevelsOf(copy.Result, structure),
+                MappedLevelsOf(copy.Result, structure, reach),
                 [.. copy.Removed.Select(removed => new MappingCopyPreview.RemovedTypeView(removed.Level, removed.Type))],
                 [.. narrowings.Select(each => new UnitStoppingReading(each.Id, each.Unit.Name, each.StoppedTypes))],
                 [.. narrowings.Where(each => ConnectionMapping.NeedsItemTypes(tracker, each.TypesAfter)).Select(each => new UnitReading(each.Id, each.Unit.Name))],
@@ -133,7 +134,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
                     return new MappingWriteOutcome.ConnectorUsesNoItemTypes();
             }
 
-            var levels = LevelsHeldBy(await structureStore.Load(CancellationToken.None));
+            var levels = LevelsInReach.Of(await structureStore.Load(CancellationToken.None), connections.Find(targetConnectionId)!.WorkTrackingSystem).Levels();
             var target = await mappingStore.LoadForChange(targetConnectionId, CancellationToken.None);
             var source = await mappingStore.LoadForChange(sourceConnectionId, CancellationToken.None);
             var copy = target.Mapping.CopyFrom(source.Mapping, levels);
@@ -290,7 +291,14 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
                 return new MappingWriteOutcome.ConnectorUsesNoItemTypes();
             }
 
-            return await Holds(level) ? null : new MappingWriteOutcome.LevelNotFound();
+            var structure = await structureStore.Load(CancellationToken.None);
+            if (!LevelsHeldBy(structure).Contains(level))
+            {
+                return new MappingWriteOutcome.LevelNotFound();
+            }
+
+            var reach = LevelsInReach.Of(structure, connection.WorkTrackingSystem);
+            return reach.Fills(level) ? null : new MappingWriteOutcome.LevelNotFilledByConnector(connection.WorkTrackingSystem, reach.HighestLevel);
         }
 
         private async Task<bool> Holds(LevelId level)
@@ -300,10 +308,10 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
         private static IReadOnlyList<LevelId> LevelsHeldBy(OrganisationStructure? structure)
             => structure is null ? [LevelId.Team, LevelId.Portfolio] : [.. structure.Levels.Select(level => level.Id)];
 
-        private List<MappedLevel> MappedLevelsOf(ConnectionMapping mapping, OrganisationStructure? structure)
+        private List<MappedLevel> MappedLevelsOf(ConnectionMapping mapping, OrganisationStructure? structure, LevelsInReach reach)
         {
             var onBothLevels = structure is null ? mapping.TypesOnBothLevels() : mapping.TypesOnBothLevelsIn(structure);
-            return [.. LevelsHeldBy(structure).Select(level => new MappedLevel(
+            return [.. reach.Levels().Select(level => new MappedLevel(
                 level,
                 unitReader.UnitCountOn(level, mapping.ConnectionId),
                 [.. mapping.TypesOn(level).Select(type => new MappedType(type, onBothLevels.Contains(type, ItemTypeSpelling.Comparer)))]))];

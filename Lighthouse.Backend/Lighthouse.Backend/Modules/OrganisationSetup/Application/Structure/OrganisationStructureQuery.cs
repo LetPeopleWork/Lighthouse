@@ -1,6 +1,7 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
 {
@@ -23,14 +24,15 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
             foreach (var level in structure.Levels)
             {
                 var units = await unitCount.UnitsOn(level.Id, cancellationToken);
-                levels.Add(new LevelView(level.Id, level.Ordinal, level.UnitName.Singular, level.UnitName.Plural, level.ItemName.Singular, level.ItemName.Plural)
-                {
-                    UnitCount = units,
-                });
+                levels.Add(ViewOf(level) with { UnitCount = units });
             }
 
             return new StructureRead.Migrated(new OrganisationStructureView(levels));
         }
+
+        /// <summary>The level as callers outside the structure see it, its place asked through its position.</summary>
+        public static LevelView ViewOf(Level level)
+            => new(level.Id, level.Ordinal, level.UnitName.Singular, level.UnitName.Plural, level.ItemName.Singular, level.ItemName.Plural);
 
         public async Task<IReadOnlyList<ConnectionMappingView>> Mappings(CancellationToken cancellationToken)
         {

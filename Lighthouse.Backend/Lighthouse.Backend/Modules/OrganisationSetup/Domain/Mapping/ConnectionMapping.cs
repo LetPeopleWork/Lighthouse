@@ -44,6 +44,12 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping
         public static ConnectionMapping WithCreateDefaults(WorkTrackingSystemConnection connection)
             => WithCreateDefaults(connection.Id, UsesItemTypes(connection.WorkTrackingSystem));
 
+        /// <summary>The same mapping with the rows of these levels only.</summary>
+        public ConnectionMapping OnlyOn(IReadOnlyCollection<LevelId> levels)
+            => new(ConnectionId,
+                typesByLevel.Where(level => levels.Contains(level.Key)).ToDictionary(level => level.Key, level => level.Value),
+                originByLevel.Where(level => levels.Contains(level.Key)).ToDictionary(level => level.Key, level => level.Value));
+
         /// <summary>A mapping whose every level was filled from the units found on the connection.</summary>
         public static ConnectionMapping From(int connectionId, IReadOnlyDictionary<LevelId, IReadOnlyList<string>> typesByLevel)
             => new(connectionId, typesByLevel, typesByLevel.Keys.ToDictionary(level => level, _ => MappingOrigin.FilledFromUnits));
