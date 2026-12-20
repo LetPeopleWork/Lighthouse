@@ -442,9 +442,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
 
         // --- Reading over HTTP, as the screens do ---
 
-        protected static string TheFeaturesInProgressRoute(int teamId)
-            => $"/api/latest/teams/{teamId}/metrics/featuresInProgress?asOfDate={Now.UtcDateTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}";
-
         protected string TheFeaturesByIdRoute(params string[] featureReferenceIds)
             => "/api/latest/features/ids?" + string.Join("&", featureReferenceIds.Select(reference => $"featureIds={TheFeatureIdOf(reference)}"));
 

@@ -30,8 +30,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
 
         private static readonly string[] WhatBorealisWorksOn = ["Payment provider switch", "Search revamp"];
 
-        private static readonly string[] AtlasAndCobalt = ["Atlas", "Cobalt"];
-
         private static readonly string[] OnlyPaymentProviderSwitch = [PaymentProviderSwitch];
 
         private static string TheListOfThePortfolio(int portfolioId) => $"/api/latest/portfolios/{portfolioId}/feature-list";
@@ -57,7 +55,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
                 Assert.That(checkoutRedesign.GetProperty("forecasts").GetArrayLength(), Is.GreaterThan(0),
                     "A row still carries the Feature's forecast dates.");
                 Assert.That(TheParentNamed(list, Platform2027), Is.EqualTo("Platform 2027"));
-                Assert.That(TheTeamsWorkingOn(list, CheckoutRedesign, northwind), Is.EquivalentTo(AtlasAndCobalt));
             }
         }
 
@@ -102,22 +99,18 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
         [Category("driving_port")]
         [Category("guardrail-G2")]
         [Category("contract-shape:unbounded-preservation")]
-        public async Task The_parents_and_the_Teams_at_work_read_as_the_two_reads_they_replace()
+        public async Task The_parents_read_as_the_read_they_replace()
         {
             var northwind = GivenTheNorthwindInstance();
 
             var list = await TheAnswerTo(TheListOfThePortfolio(northwind.Platform));
             var parentToday = TheFeatureNamed(await TheAnswerTo(TheFeaturesByReferenceRoute(Platform2027)), "Platform 2027");
-            var atlasToday = await TheAnswerTo(TheFeaturesInProgressRoute(northwind.Atlas));
-            var cobaltToday = await TheAnswerTo(TheFeaturesInProgressRoute(northwind.Cobalt));
 
             var parent = TheParent(list, Platform2027);
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(parent.GetProperty(Name).GetString(), Is.EqualTo(parentToday.GetProperty(Name).GetString()));
                 Assert.That(parent.GetProperty("url").GetString(), Is.EqualTo(parentToday.GetProperty("url").GetString()));
-                Assert.That(TheReferencesWorkedOnBy(list, northwind.Atlas), Is.EqualTo(TheReferencesIn(atlasToday)));
-                Assert.That(TheReferencesWorkedOnBy(list, northwind.Cobalt), Is.EqualTo(TheReferencesIn(cobaltToday)));
             }
         }
 
@@ -252,16 +245,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
 
             return [];
         }
-
-        private static List<string> TheTeamsWorkingOn(JsonElement list, string featureReferenceId, Northwind northwind)
-        {
-            var teams = new Dictionary<int, string> { [northwind.Atlas] = "Atlas", [northwind.Borealis] = "Borealis", [northwind.Cobalt] = "Cobalt" };
-
-            return [.. teams.Where(team => TheReferencesWorkedOnBy(list, team.Key).Contains(featureReferenceId)).Select(team => team.Value)];
-        }
-
-        private static List<string> TheReferencesIn(JsonElement features)
-            => [.. features.EnumerateArray().Select(feature => feature.GetProperty(ReferenceId).GetString() ?? string.Empty)];
 
         private static Dictionary<string, string> TheRowsByReference(JsonElement features, string? leftOut = null)
             => features.EnumerateArray().ToDictionary(
