@@ -160,6 +160,118 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>On a unit page of any level, an item that has a work item in progress anywhere below it, at any depth, through some Team shows as active; an item with nothing in progress below it shows the idle hourglass.
+</code></pre>
+
+<pre><code>Cannot see whether depth beyond two levels or mixed in-progress and done below an item is judged correctly; the app cannot be run by the examiner, so this is not directly observable.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>The item right above the Teams still shows active exactly when a Team has one of its work items in progress, as before.
+</code></pre>
+
+<pre><code>Cannot see a regression in the lowest level when only deeper levels were exercised.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>Hovering an active item lists the Teams at work below it that the reader may see, as links, in the sentence &#x27;This &lt;item word of the level&gt; is actively being worked on by: &lt;Teams&gt;&#x27; using the configured terminology.
+</code></pre>
+
+<pre><code>Cannot see renamed terminology, link targets or the order and wording for a level whose word was customised.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>Hovering an idle item reads &#x27;No &lt;Team plural word&gt; are currently working on this &lt;item word&gt;&#x27; with the configured words.
+</code></pre>
+
+<pre><code>Cannot see whether a plural or singular word is wrongly reused when the terminology is renamed.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>An item that is active only through Teams the reader may not see still shows as active, and its tooltip reads &#x27;This &lt;item word&gt; is actively being worked on.&#x27; with no list; no hidden Team name appears anywhere on the page.
+</code></pre>
+
+<pre><code>Cannot see leaks through other surfaces (page data, links) or mixed cases where only some Teams are hidden; needs a restricted reader to observe.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>With odd parent links (a cycle, a repeated reference id, a child held by another unit, an item without a reference id) the unit page still loads, each Team is named once, a child held by another unit counts, and an item without a reference id is not walked.
+</code></pre>
+
+<pre><code>Cannot see a slow or hanging page for large or cyclic data, or whether a Team is double-named only on some of the odd shapes; each shape needs its own data.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>

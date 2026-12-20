@@ -3,7 +3,8 @@
 "B": 1,
 "C": 1,
 "D": 9,
-"F": 174,
+"E": 6,
+"F": 186,
 "K": 6,
 "L": 4,
 "N": 1,
@@ -761,6 +762,58 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F176",
+"promises": [
+"P1"
+],
+"text": "F175"
+},
+{
+"id": "E2",
+"lacuna": "F178",
+"promises": [
+"P1"
+],
+"text": "F177"
+},
+{
+"id": "E3",
+"lacuna": "F180",
+"promises": [
+"P2"
+],
+"text": "F179"
+},
+{
+"id": "E4",
+"lacuna": "F182",
+"promises": [
+"P2"
+],
+"text": "F181"
+},
+{
+"id": "E5",
+"lacuna": "F184",
+"promises": [
+"P3"
+],
+"text": "F183"
+},
+{
+"id": "E6",
+"lacuna": "F186",
+"promises": [
+"P4"
+],
+"text": "F185"
+}
+]
+},
 "facts": {
 "F1": "Active Work on any level: an item is active when any item below it is (Story #6922, Epic 6455). Maintainer rule 2026-12-18: an item on any level is active when any of its children is active, walking down to the Teams that work on it, on any number of levels; the level-2 item keeps today's check; the tooltip names the Teams at work in the configured terms.",
 "F10": "The Active Work column and its tooltip on the item list of a unit page on any level above the Teams.",
@@ -846,7 +899,19 @@
 "F172": "Producer (FeatureListRows) and consumer (FeatureListSchema in the frontend) ship in one deployable and change in the same commit; no persisted or released wire outlives the producer. The primary oracle and the frontend rows over the same answer shape cover it.",
 "F173": "Per touched file: FeatureListActiveWork.cs, FeatureListService.cs, FeatureListRead.cs, FeatureListDto.cs, FeatureListRows.cs, IUpperItemOutlookReader.cs, UpperItemOutlooks.cs each hold one top-level type (UpperItemOutlooks's ItemsBelow is its private nested helper): no move, nothing to split. ActiveWorkIndicator.tsx holds the indicator and its private TeamLinksList helper in one file, one concept: no move. columns.tsx, types.ts, FeatureList.ts, FeatureListDataGrid.tsx and UpperUnitFeatureList.tsx hold factories, one component or type groups of one schema, not several types; nothing moves. No preserving move eases the change.",
 "F174": "Work Items' list read reaches Forecasting only through its Contracts, Forecasting.Application gains no outward edge, and the Flow metrics inbound list and the Work Items stray-type lists stay as they are (no new top-level type is added: the carrier is a nested record).",
+"F175": "On a unit page of any level, an item that has a work item in progress anywhere below it, at any depth, through some Team shows as active; an item with nothing in progress below it shows the idle hourglass.",
+"F176": "Cannot see whether depth beyond two levels or mixed in-progress and done below an item is judged correctly; the app cannot be run by the examiner, so this is not directly observable.",
+"F177": "The item right above the Teams still shows active exactly when a Team has one of its work items in progress, as before.",
+"F178": "Cannot see a regression in the lowest level when only deeper levels were exercised.",
+"F179": "Hovering an active item lists the Teams at work below it that the reader may see, as links, in the sentence 'This <item word of the level> is actively being worked on by: <Teams>' using the configured terminology.",
 "F18": "D5 (maintainer 2026-12-20): no usage-data event; no platform risk.",
+"F180": "Cannot see renamed terminology, link targets or the order and wording for a level whose word was customised.",
+"F181": "Hovering an idle item reads 'No <Team plural word> are currently working on this <item word>' with the configured words.",
+"F182": "Cannot see whether a plural or singular word is wrongly reused when the terminology is renamed.",
+"F183": "An item that is active only through Teams the reader may not see still shows as active, and its tooltip reads 'This <item word> is actively being worked on.' with no list; no hidden Team name appears anywhere on the page.",
+"F184": "Cannot see leaks through other surfaces (page data, links) or mixed cases where only some Teams are hidden; needs a restricted reader to observe.",
+"F185": "With odd parent links (a cycle, a repeated reference id, a child held by another unit, an item without a reference id) the unit page still loads, each Team is named once, a child held by another unit counts, and an item without a reference id is not walked.",
+"F186": "Cannot see a slow or hanging page for large or cyclic data, or whether a Team is double-named only on some of the odd shapes; each shape needs its own data.",
 "F19": "A level-3 unit page shows each item active or idle by the in-progress work of the Teams anywhere below it, with the readable Teams named in the configured words, and active-without-names when none is readable.",
 "F2": "On a unit page of any level, the Active Work column tells which items are being worked on and by which Teams, instead of showing every row of level 3 and up as idle.",
 "F20": "The Active Work column is right on every level",
