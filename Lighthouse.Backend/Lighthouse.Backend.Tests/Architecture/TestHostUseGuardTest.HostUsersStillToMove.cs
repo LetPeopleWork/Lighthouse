@@ -282,7 +282,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.Services.Implementation.Seeding.TerminologySeederTests",
             "Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connectors.ConnectorsWithoutDependenciesTest",
             "Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connectors.Csv.CsvDemoJourneyWithStateMappingTest",
-            "Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connectors.Csv.CsvWorkTrackingConnectorTest",
             "Lighthouse.Backend.Tests.Startup.EncryptionBootstrapOrderTests",
             "Lighthouse.Backend.Tests.Startup.RecentProblemsCapacityConfigurationTest",
             "Lighthouse.Backend.Tests.Startup.ServiceProviderValidationTest",
