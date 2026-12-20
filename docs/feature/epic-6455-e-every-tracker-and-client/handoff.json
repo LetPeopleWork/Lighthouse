@@ -1,31 +1,1450 @@
 {
 "counters": {
-"F": 21,
+"B": 3,
+"C": 1,
+"D": 7,
+"F": 214,
+"K": 14,
+"L": 7,
+"N": 3,
 "P": 4,
-"S": 3
+"S": 3,
+"T": 1,
+"Y": 5
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"agreement": [
+{
+"contract": "connection DTOs field highestFillablePlace",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/WorkTrackingSystemConnectionDto.cs:106",
+"party": "Producer",
+"reason": "F32"
+},
+{
+"contract": "connection DTOs field highestFillablePlace",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/WorkTrackingSystemConnectionSummaryDto.cs:35",
+"party": "Producer",
+"reason": "F33"
+},
+{
+"contract": "connection DTOs field highestFillablePlace",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/models/WorkTracking/WorkTrackingSystemConnection.ts:132",
+"party": "Consumer",
+"reason": "F34"
+},
+{
+"contract": "connection DTOs field highestFillablePlace",
+"decision": "UnchangedCompatible",
+"locator": "lighthouse-clients/packages/client/src",
+"party": "Consumer",
+"reason": "F35"
+}
+],
+"boundaries": {
+"dependency_direction": "F41",
+"driven_ports": [
+"F38",
+"F39",
+"F40"
+],
+"driving_port": "F37",
+"failures": [
+{
+"condition": "F42",
+"id": "B1",
+"observation": "F43",
+"outcome": "Refusal"
+},
+{
+"condition": "F44",
+"id": "B2",
+"observation": "F45",
+"outcome": "Refusal"
+},
+{
+"condition": "F46",
+"id": "B3",
+"observation": "F47",
+"outcome": "Indeterminate"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F70",
+"bypass": "F72",
+"constructor": "LevelReach.For",
+"consumer": "ConnectionMappingAdministrationService.RefusalOf, UnitItemTypes.Resolved",
+"harm": "F69",
+"id": "C1",
+"owner": "LevelReach",
+"proposition": "F68",
+"public_observation": "F71"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F82",
+"design": "Pass",
+"evidence": [
+"docs/feature/epic-6455-e-every-tracker-and-client/models/connection_mapping_reach.qnt"
+],
+"runtime": "DesignedNotBuilt",
+"subject": "F81"
+},
+{
+"axis": "Inhabitation",
+"basis": "F84",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F83"
+},
+{
+"axis": "PublicReachability",
+"basis": "F86",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F85"
+},
+{
+"axis": "Liveness",
+"basis": "F88",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F87"
+}
+],
+"constraints": [
+{
+"id": "K1",
+"text": "F29"
+},
+{
+"id": "K2",
+"text": "F30"
+},
+{
+"id": "K3",
+"text": "F31"
+},
+{
+"id": "K4",
+"text": "F8"
+},
+{
+"id": "K5",
+"text": "F9"
+},
+{
+"id": "K6",
+"text": "F10"
+},
+{
+"id": "K7",
+"text": "F11"
+},
+{
+"id": "K8",
+"text": "F12"
+},
+{
+"id": "K9",
+"text": "F13"
+},
+{
+"id": "K10",
+"text": "F14"
+},
+{
+"id": "K11",
+"text": "F15"
+},
+{
+"id": "K12",
+"text": "F16"
+},
+{
+"id": "K13",
+"text": "F17"
+},
+{
+"id": "K14",
+"text": "F18"
+}
+],
+"constructors": [
+{
+"name": "LevelReach.For",
+"signature": "LevelReach For(WorkTrackingSystems tracker)"
+},
+{
+"name": "LevelReach.UpTo",
+"signature": "LevelReach.UpTo(LevelPosition highest)"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"text": "F22"
+},
+{
+"id": "D2",
+"text": "F23"
+},
+{
+"id": "D3",
+"text": "F24"
+},
+{
+"id": "D4",
+"text": "F25"
+},
+{
+"id": "D5",
+"text": "F26"
+},
+{
+"id": "D6",
+"text": "F27"
+},
+{
+"id": "D7",
+"text": "F28"
+}
+],
+"equality": [
+{
+"definition": "F52",
+"under": "mapping read"
+}
+],
+"laws": [
+{
+"id": "L1",
+"kind": "Algebraic",
+"layer": "Domain",
+"owner": "LevelReach",
+"statement": "F53",
+"treatment": {
+"cases": [
+"F54",
+"F55",
+"F56"
+],
+"kind": "Finite",
+"reason": "F57"
+}
+},
+{
+"id": "L2",
+"kind": "Algebraic",
+"layer": "Domain",
+"owner": "ConnectionMapping",
+"statement": "F58",
+"treatment": {
+"cases": [
+"F59",
+"F60"
+],
+"kind": "Finite",
+"reason": "F57"
+}
+},
+{
+"evidence": [
+"docs/feature/epic-6455-e-every-tracker-and-client/models/connection_mapping_reach.qnt"
+],
+"id": "L3",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "ConnectionMappingSweep",
+"statement": "F61",
+"treatment": {
+"cases": [
+"F62",
+"F63"
+],
+"kind": "Finite",
+"reason": "F64"
+}
+},
+{
+"id": "L4",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "ConnectionMapping",
+"statement": "F65",
+"treatment": {
+"cases": [
+"F66",
+"F67"
+],
+"kind": "Finite",
+"reason": "F57"
+}
+}
+],
+"models": [
+{
+"assumptions": [
+"F77"
+],
+"atoms": [
+{
+"kind": "State",
+"name": "rows",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/ConnectionLevelMappingRecord.cs",
+"symbol": "ConnectionLevelMappingRecord"
+},
+{
+"kind": "State",
+"name": "places",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/Level.cs",
+"symbol": "Level.Ordinal"
+},
+{
+"kind": "Action",
+"name": "sweep",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingSweep.cs",
+"symbol": "ConnectionMappingSweep.Run"
+},
+{
+"kind": "Action",
+"name": "adminAdd",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs",
+"symbol": "ConnectionMappingAdministrationService.Add"
+},
+{
+"kind": "Action",
+"name": "addLevelAbove",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs",
+"symbol": "LevelAdministrationService.AddLevelAbove"
+},
+{
+"kind": "Action",
+"name": "createDefaults",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs",
+"symbol": "ConnectionMapping.WithCreateDefaults"
+}
+],
+"language": "Quint",
+"mutants": [
+{
+"description": "F78",
+"id": "N1"
+},
+{
+"description": "F79",
+"id": "N2"
+},
+{
+"description": "F80",
+"id": "N3"
+}
+],
+"path": "docs/feature/epic-6455-e-every-tracker-and-client/models/connection_mapping_reach.qnt",
+"properties": [
+{
+"kind": "Invariant",
+"name": "noUnfillableRowAtRest",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingSweep.cs",
+"statement": "F76",
+"symbol": "ConnectionMappingSweep.Run"
+}
+]
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F36"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F49",
+"description": "F48",
+"result_type": "list of level ids in place order"
+},
+{
+"cannot_distinguish": "F51",
+"description": "F50",
+"result_type": "MappingWriteOutcome or UnitSaveOutcome case with its words"
+}
+],
+"risks": [
+{
+"allowed": "F91",
+"forbidden": "F92",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "S1",
+"preserved": "F90",
+"residue": "F93",
+"source": "F89"
+},
+{
+"allowed": "F96",
+"forbidden": "F97",
+"id": "Y2",
+"kind": "Bypass",
+"owner": "S1",
+"preserved": "F95",
+"residue": "F98",
+"source": "F94"
+},
+{
+"allowed": "F101",
+"forbidden": "F102",
+"id": "Y3",
+"kind": "Stressor",
+"owner": "S1",
+"preserved": "F100",
+"residue": "F103",
+"source": "F99"
+},
+{
+"allowed": "F106",
+"forbidden": "F107",
+"id": "Y4",
+"kind": "SinglePointOfFailure",
+"owner": "S1",
+"preserved": "F105",
+"residue": "F108",
+"source": "F104"
+},
+{
+"allowed": "F111",
+"forbidden": "F112",
+"id": "Y5",
+"kind": "Stressor",
+"owner": "S1",
+"preserved": "F110",
+"residue": "F106",
+"source": "F109"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"state": "F73"
+},
+{
+"kind": "Excluded",
+"state": "F74"
+},
+{
+"kind": "Unknown",
+"owner": "maintainer",
+"state": "F75"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionsFillOnlyTheirLevelsTest.cs",
+"public_oracle": {
+"expected": "F154",
+"falsifier": "F155",
+"promises": [
+"P1",
+"P2"
+],
+"stimulus": "F153"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ContextContractsMembershipArchUnitTest|FullyQualifiedName~ContextContractsArchUnitTest",
+"id": "T1",
+"obligation": "F195",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembershipArchUnitTest.cs"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "wire DTO",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/WorkTrackingSystemConnectionDto.cs:106",
+"reason": "F176"
+},
+{
+"decision": "Changed",
+"kind": "wire DTO",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/WorkTrackingSystemConnectionSummaryDto.cs:35",
+"reason": "F176"
+},
+{
+"decision": "Changed",
+"kind": "wire refusal",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ConnectionMappingsController.cs:100",
+"reason": "F177"
+},
+{
+"decision": "Changed",
+"kind": "store port",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/IConnectionMappingStore.cs:1",
+"reason": "F178"
+},
+{
+"decision": "Changed",
+"kind": "start-up step",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigrator.cs:28",
+"reason": "F179"
+},
+{
+"decision": "Changed",
+"kind": "composition",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:1",
+"reason": "F180"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "frontend screen",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.tsx:26",
+"reason": "F181"
+},
+{
+"decision": "Changed",
+"kind": "architecture test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:114",
+"reason": "F173"
+},
+{
+"decision": "Changed",
+"kind": "published contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/LevelReach.cs:1",
+"reason": "F182"
+},
+{
+"decision": "Changed",
+"kind": "application service",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingSweep.cs:1",
+"reason": "F183"
+},
+{
+"decision": "Changed",
+"kind": "domain aggregate",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs:1",
+"reason": "F184"
+},
+{
+"decision": "Changed",
+"kind": "domain aggregate",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs:1",
+"reason": "F185"
+},
+{
+"decision": "Changed",
+"kind": "application service",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs:1",
+"reason": "F186"
+},
+{
+"decision": "Changed",
+"kind": "outcome sum type",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/MappingWriteOutcome.cs:1",
+"reason": "F187"
+},
+{
+"decision": "Changed",
+"kind": "store adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/ConnectionMappingStore.cs:1",
+"reason": "F188"
+},
+{
+"decision": "Changed",
+"kind": "upgrade plan",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/OrganisationStructureMigrationPlan.cs:1",
+"reason": "F189"
+},
+{
+"decision": "Changed",
+"kind": "application service",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs:1",
+"reason": "F190"
+},
+{
+"decision": "Changed",
+"kind": "wire refusal helper",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/MappingRefusals.cs:1",
+"reason": "F191"
+},
+{
+"decision": "Changed",
+"kind": "docs",
+"locator": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:1",
+"reason": "F192"
+},
+{
+"decision": "Changed",
+"kind": "docs",
+"locator": "ARCHITECTURE.md:1",
+"reason": "F193"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F194"
+}
+],
+"reuse": [
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/SupportedConnectionDefaults.cs:16",
+"reason": "F156",
+"symbol": "LevelReach"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelPosition.cs:8",
+"reason": "F157",
+"symbol": "LevelPosition"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs:10",
+"reason": "F158",
+"symbol": "OrganisationStructure"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs:31",
+"reason": "F159",
+"symbol": "ConnectionMapping"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs:280",
+"reason": "F160",
+"symbol": "ConnectionMappingAdministrationService"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigrator.cs:20",
+"reason": "F161",
+"symbol": "ConnectionMappingSweep"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs:62",
+"reason": "F162",
+"symbol": "LevelAdministrationService"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/LevelReach.cs:1",
+"reason": "F163",
+"symbol": "LevelReach"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingSweep.cs:1",
+"reason": "F164",
+"symbol": "ConnectionMappingSweep"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/MappingWriteOutcome.cs:1",
+"reason": "F165",
+"symbol": "MappingWriteOutcome"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/IConnectionMappingStore.cs:1",
+"reason": "F166",
+"symbol": "IConnectionMappingStore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/ConnectionMappingStore.cs:1",
+"reason": "F167",
+"symbol": "ConnectionMappingStore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/OrganisationStructureMigrationPlan.cs:1",
+"reason": "F168",
+"symbol": "OrganisationStructureMigrationPlan"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:1",
+"reason": "F169",
+"symbol": "OrganisationSetupModule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ConnectionMappingsController.cs:1",
+"reason": "F170",
+"symbol": "ConnectionMappingsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/MappingRefusals.cs:1",
+"reason": "F171",
+"symbol": "MappingRefusals"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/WorkTrackingSystemConnectionDto.cs:1",
+"reason": "F172",
+"symbol": "WorkTrackingSystemConnectionDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/WorkTrackingSystemConnectionSummaryDto.cs:1",
+"reason": "F133",
+"symbol": "WorkTrackingSystemConnectionSummaryDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:1",
+"reason": "F173",
+"symbol": "ContextContractsMembership"
+},
+{
+"decision": "Extend",
+"locator": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:1",
+"reason": "F174",
+"symbol": "Tracker integration"
+},
+{
+"decision": "Extend",
+"locator": "ARCHITECTURE.md:1",
+"reason": "F175",
+"symbol": "Tracker integration"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/LevelReach.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingSweep.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/MappingWriteOutcome.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/IConnectionMappingStore.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/ConnectionMappingStore.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/OrganisationStructureMigrationPlan.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigrator.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/ConnectionMappingsController.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/MappingRefusals.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/WorkTrackingSystemConnectionDto.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/WorkTrackingSystemConnectionSummaryDto.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs",
+"reason": "F150"
+},
+{
+"change": "Extend",
+"path": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md",
+"reason": "F151"
+},
+{
+"change": "Extend",
+"path": "ARCHITECTURE.md",
+"reason": "F152"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ConnectionsFillOnlyTheirLevelsTest|FullyQualifiedName~ConnectionMappingWireContractTest|FullyQualifiedName~ContextContractsMembershipArchUnitTest"
+]
+},
+"S2": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsTakeOnlyConnectionsThatFillTheirLevelTest.cs",
+"public_oracle": {
+"expected": "F115",
+"falsifier": "F116",
+"promises": [
+"P3"
+],
+"stimulus": "F114"
+},
+"records": {
+"impact": [
+{
+"decision": "Changed",
+"kind": "port signature",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitItemTypes.cs:15",
+"reason": "F128"
+},
+{
+"decision": "Changed",
+"kind": "wire refusal",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/UnitRefusals.cs:8",
+"reason": "F129"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "settings save",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSettingsService.cs:69",
+"reason": "F130"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "leaf unit edit form",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Edit/EditTeam.tsx:1",
+"reason": "F131"
+},
+{
+"decision": "Changed",
+"kind": "frontend model",
+"locator": "Lighthouse.Frontend/src/models/WorkTracking/levelReach.ts:1",
+"reason": "F132"
+},
+{
+"decision": "Changed",
+"kind": "frontend model",
+"locator": "Lighthouse.Frontend/src/models/WorkTracking/WorkTrackingSystemConnection.ts:1",
+"reason": "F133"
+},
+{
+"decision": "Changed",
+"kind": "frontend hook",
+"locator": "Lighthouse.Frontend/src/hooks/useCreateWizard.ts:1",
+"reason": "F134"
+},
+{
+"decision": "Changed",
+"kind": "frontend component",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.tsx:1",
+"reason": "F135"
+},
+{
+"decision": "Changed",
+"kind": "frontend page",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.tsx:1",
+"reason": "F136"
+},
+{
+"decision": "Changed",
+"kind": "application service",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitItemTypes.cs:1",
+"reason": "F137"
+},
+{
+"decision": "Changed",
+"kind": "outcome sum type",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSaveOutcome.cs:1",
+"reason": "F138"
+},
+{
+"decision": "Changed",
+"kind": "application service",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitLifecycleService.cs:1",
+"reason": "F139"
+},
+{
+"decision": "Changed",
+"kind": "wire endpoint",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/LeafUnitCollectionEndpoints.cs:1",
+"reason": "F140"
+},
+{
+"decision": "Changed",
+"kind": "wire endpoint",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/LeafUnitEndpoints.cs:1",
+"reason": "F140"
+},
+{
+"decision": "Changed",
+"kind": "wire endpoint",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitCollectionEndpoints.cs:1",
+"reason": "F140"
+},
+{
+"decision": "Changed",
+"kind": "wire endpoint",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitEndpoints.cs:1",
+"reason": "F140"
+}
+],
+"laws": [
+{
+"id": "L5",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "UnitItemTypes",
+"statement": "F143",
+"treatment": {
+"cases": [
+"F144",
+"F145",
+"F146"
+],
+"kind": "Finite",
+"reason": "F57"
+}
+},
+{
+"id": "L6",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "levelReach.ts",
+"statement": "F147",
+"treatment": {
+"cases": [
+"F148",
+"F149"
+],
+"kind": "Finite",
+"reason": "F57"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "architectural_tests",
+"reason": "F141"
+},
+{
+"analysis": "prefactoring",
+"reason": "F142"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSaveOutcome.cs:5",
+"reason": "F117",
+"symbol": "UnitSaveOutcome"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/hooks/useCreateWizard.ts:151",
+"reason": "F118",
+"symbol": "useCreateWizard"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.tsx:214",
+"reason": "F119",
+"symbol": "CreateWizardShell"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/models/WorkTracking/WorkTrackingSystemConnection.ts:132",
+"reason": "F120",
+"symbol": "fillsLevel"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitItemTypes.cs:8",
+"reason": "F121",
+"symbol": "UnitItemTypes"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/models/WorkTracking/levelReach.ts:1",
+"reason": "F122",
+"symbol": "fillsLevel"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.tsx:1",
+"reason": "F123",
+"symbol": "EditUpperUnit"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitItemTypes.cs:1",
+"reason": "F124",
+"symbol": "IUnitItemTypes"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitLifecycleService.cs:1",
+"reason": "F125",
+"symbol": "UnitLifecycleService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/UnitRefusals.cs:1",
+"reason": "F126",
+"symbol": "UnitRefusals"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/LeafUnitCollectionEndpoints.cs:1",
+"reason": "F127",
+"symbol": "LeafUnitCollectionEndpoints"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/LeafUnitEndpoints.cs:1",
+"reason": "F127",
+"symbol": "LeafUnitEndpoints"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitCollectionEndpoints.cs:1",
+"reason": "F127",
+"symbol": "UpperUnitCollectionEndpoints"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitEndpoints.cs:1",
+"reason": "F127",
+"symbol": "UpperUnitEndpoints"
+}
+]
+},
+"supports": [
+"Lighthouse.Frontend/src/hooks/useCreateWizard.test.ts",
+"Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.test.tsx"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/models/WorkTracking/levelReach.ts",
+"reason": "F113"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/WorkTracking/WorkTrackingSystemConnection.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/hooks/useCreateWizard.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitItemTypes.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitItemTypes.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSaveOutcome.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitLifecycleService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/UnitRefusals.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/LeafUnitCollectionEndpoints.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/LeafUnitEndpoints.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitCollectionEndpoints.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitEndpoints.cs"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~UnitsTakeOnlyConnectionsThatFillTheirLevelTest",
+"pnpm --dir Lighthouse.Frontend exec vitest run src/hooks/useCreateWizard.test.ts src/pages/Portfolios/Edit/EditUpperUnit.test.tsx"
+]
+},
+"S3": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/CsvItemsOnEveryLevelTest.cs",
+"public_oracle": {
+"expected": "F200",
+"falsifier": "F201",
+"promises": [
+"P4"
+],
+"stimulus": "F199"
+},
+"records": {
+"impact": [
+{
+"decision": "Changed",
+"kind": "docs",
+"locator": "docs/concepts/worktrackingsystems/csv.md:73",
+"reason": "F206"
+},
+{
+"decision": "Migrated",
+"kind": "test class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/Csv/CsvWorkTrackingConnectorTest.cs:1",
+"reason": "F207"
+},
+{
+"decision": "Changed",
+"kind": "test guard list",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs:1",
+"reason": "F208"
+}
+],
+"laws": [
+{
+"id": "L7",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "CsvWorkTrackingConnector",
+"statement": "F212",
+"treatment": {
+"cases": [
+"F213"
+],
+"kind": "Finite",
+"reason": "F214"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "agreement",
+"reason": "F209"
+},
+{
+"analysis": "architectural_tests",
+"reason": "F210"
+},
+{
+"analysis": "prefactoring",
+"reason": "F211"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/Csv/CsvWorkTrackingConnector.cs:15",
+"reason": "F202",
+"symbol": "CsvWorkTrackingConnector"
+},
+{
+"decision": "Extend",
+"locator": "docs/concepts/worktrackingsystems/csv.md:1",
+"reason": "F203",
+"symbol": "Parent Reference Id"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/Csv/CsvWorkTrackingConnectorTest.cs:1",
+"reason": "F204",
+"symbol": "CsvWorkTrackingConnectorTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs:1",
+"reason": "F205",
+"symbol": "HostUsersStillToMove"
+}
+]
+},
+"targets": [
+{
+"change": "Extend",
+"path": "docs/concepts/worktrackingsystems/csv.md",
+"reason": "F196"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/Csv/CsvWorkTrackingConnectorTest.cs",
+"reason": "F197"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs",
+"reason": "F198"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~CsvItemsOnEveryLevelTest|FullyQualifiedName~CsvWorkTrackingConnectorTest|FullyQualifiedName~TestHostUseGuardTest"
+]
+}
+}
 },
 "facts": {
 "F1": "Feature E of Epic 6455, every tracker: Story 6858 (D1) each connection offers only the levels it can fill (ServiceNow the Team level, Linear the first two levels, Jira, Azure DevOps and CSV every level), in Connection mapping and on a unit's create and edit form; Story 6859 (D2) a CSV file carries items of any level. Design and maintainer decisions DE1-DE7 in docs/feature/epic-6455-e-every-tracker-and-client/feature-delta.md.",
 "F10": "DL30 (maintainer): mappings already stored on levels a connection cannot fill are deleted silently (no log line, no upgrade note).",
+"F100": "mapping concurrency token",
+"F101": "the admin write answers ChangedMeanwhile",
+"F102": "a row written on an unfillable level",
+"F103": "none: the write is refused for reach before it reaches the store",
+"F104": "LevelReach.For table",
+"F105": "one owner for every reach answer",
+"F106": "none",
+"F107": "a second per-tracker reach rule elsewhere",
+"F108": "a wrong table entry is wrong everywhere; pinned by the finite law table",
+"F109": "second set, walkthrough: a level removed so Linear rows on place 3 move to place 2",
 "F11": "DE1 (maintainer 2026-12-19): sketches K1-K3 in feature-delta.md section 4 accepted as sketched; K4 (edit form picker) has no '(cannot fill this level)' marker.",
+"F110": "rows already deleted stay deleted",
+"F111": "Linear shows place 2 with no types until mapped again",
+"F112": "deleted rows restored",
+"F113": "one owner of fillsLevel(connection, ordinal) and the empty-list sentence built from highestFillablePlace and level words",
+"F114": "Backend, on the ServicePortHarness with three levels: create an upper unit on place 3 with a Linear connection through IUnitLifecycle.CreateUpperUnit, and change a place-3 Jira unit to the ServiceNow connection through IUnitSettings.SavePortfolio. Frontend: render the create wizard for place 3 and the upper unit edit form with connections Jira, Linear, ServiceNow; then with only Linear and ServiceNow; then with a failing connection load.",
+"F115": "Both server calls answer LevelNotFilledByConnection and nothing is saved; the same calls with Jira succeed. The form lists Jira only; with no fillable connection it says no connection can fill the level, names what each configured tracker fills in the level words, and points to Settings > Connections; a failed load shows Could not load the connections. Reload the page to try again.",
+"F116": "a Linear or ServiceNow connection offered or accepted on place 3, an empty list on load failure, or a hard-coded tracker list in the empty text fails the oracle",
+"F117": "gains LevelNotFilledByConnection beside ItemTypeNotMapped",
+"F118": "already loads connections; filters by the level ordinal and keeps a load-failure state",
+"F119": "its connection list and existing error alert carry K2, K3 and the load failure",
 "F12": "DE2 (maintainer): a unit already on a level its connection cannot fill is not a use case (levels above 2 are not released yet): no handling, no marker, no test.",
+"F120": "no frontend owner of the place rule exists; one function keeps the comparison out of the screens",
+"F121": "Resolved is the one surface every unit create, save and validate passes, with the unit connection and level at hand; it refuses an unfillable level first",
+"F122": "no frontend owner of the place rule or the empty-list sentence exists",
+"F123": "its getConnections feeds the connection picker; filtered by the unit level ordinal",
+"F124": "answers UnitSaveOutcome? so the new refusal travels",
+"F125": "passes the widened refusal through",
+"F126": "gains the level-not-filled-by-connection refusal",
+"F127": "answers the new unit refusal",
+"F128": "NarrowToItsLevel and Validate answer UnitSaveOutcome? so the new refusal travels; callers UnitLifecycleService and UnitSettingsService pass it through",
+"F129": "new code level-not-filled-by-connection, answered by the four unit endpoints",
 "F13": "DE3 (maintainer): level-3 reports labelled Portfolio in the clients stay until Epic 6749; no client or backend change.",
+"F130": "returns whatever NarrowToItsLevel refuses",
+"F131": "every tracker fills the leaf level, so its picker needs no filter",
+"F132": "new",
+"F133": "gains highestFillablePlace",
+"F134": "filters connections and keeps a load-failure state",
+"F135": "empty-list text and load-failure alert",
+"F136": "picker filtered",
+"F137": "refuses an unfillable level before narrowing",
+"F138": "new case",
+"F139": "passes the refusal through",
 "F14": "DE4 (maintainer): when the connection list fails to load, the create form shows the existing wizard error alert 'Could not load the connections. Reload the page to try again.'",
+"F140": "answers the new refusal",
+"F141": "no new module edge: OrganisationSetup Application already reads TrackerIntegration Contracts; the S1 membership test covers LevelReach",
+"F142": "per file: levelReach.ts new; UnitItemTypes.cs, IUnitItemTypes.cs, UnitLifecycleService.cs, UnitRefusals.cs, the four unit endpoint files, WorkTrackingSystemConnection.ts, useCreateWizard.ts, CreateWizardShell.tsx and EditUpperUnit.tsx each hold one main type or component; UnitSaveOutcome.cs is one sum type with its variants (sum-type). The touched names are already leaf/upper names.",
+"F143": "A unit create or save is refused exactly when its connection reach does not fill the unit level.",
+"F144": "Linear connection, unit on place 3: refused",
+"F145": "Linear connection, unit on place 2: saved",
+"F146": "Jira connection, unit on place 3: saved",
+"F147": "The create form lists a connection exactly when its highestFillablePlace is null or not below the level ordinal.",
+"F148": "place 3: Jira, ADO, CSV listed; ServiceNow and Linear not",
+"F149": "place 1: every connection listed",
 "F15": "DE5 (maintainer): rigor E1 thorough (opus crafts, sonnet reviews); E2 and E3 standard (sonnet crafts, haiku reviews).",
+"F150": "LevelReach is published in TrackerIntegration Contracts and reached by OrganisationSetup",
+"F151": "glossary term level reach and the conformist edge; prose, verified by review",
+"F152": "section 4 edge; prose, verified by review",
+"F153": "On the ServicePortHarness with three levels, connections Jira, Linear and ServiceNow: read each mapping through IConnectionMappingAdministration.Read; add a type on place 3 to the Linear connection and on place 2 to the ServiceNow connection; copy a Jira mapping onto a second Jira; create a new ServiceNow connection and read it; seed a ServiceNow row on place 2 and a Linear row on place 3, run the start-up seeder; add a level right above the leaf and read the Linear mapping; one wire row posts the refused add over HTTP.",
+"F154": "ServiceNow read lists the leaf level only, Linear the first two, Jira all three; both adds answer LevelNotFilledByConnector whose words name the tracker and its highest level (wire code level-not-filled-by-connector); the new ServiceNow connection stores only the leaf row; after start-up the seeded rows are gone and after the level add the Linear row now on place 3 is gone; adding the level itself is not refused.",
+"F155": "a read that lists every held level, a write accepted on an unfillable level, a ServiceNow default row on place 2, or a seeded row still stored after the seeder fails the oracle",
+"F156": "SupportedConnectionDefaults is the per-tracker capability precedent but answers settings, not places; no owner answers which places a tracker fills",
+"F157": "the only way to ask about a place",
+"F158": "owns the places of held levels; gains LevelsFilledBy",
+"F159": "owns rows per level; gains OnlyOn used by create defaults and the sweep",
 "F16": "DE6 (maintainer): no CI test-timings costs for the host test classes; skip that step.",
+"F160": "RefusalOf, MappedLevelsOf and Copy already own read and write of mappings",
+"F161": "the migrator runs once per start and the level service per request; neither owns deleting rows by reach, and both must call one owner",
+"F162": "calls the sweep after a successful add or remove",
+"F163": "no owner answers which places a tracker fills; SupportedConnectionDefaults answers settings only",
+"F164": "one owner of deleting rows by reach, called by the start-up seeder and the level service",
+"F165": "gains LevelNotFilledByConnector",
+"F166": "gains the row deletion the sweep needs",
+"F167": "implements the deletion; CreateDefaultsOf keeps only fillable levels",
+"F168": "upgrade plan keeps create defaults only on fillable levels",
+"F169": "registers the sweep",
 "F17": "DL13 (maintainer, standing): no code, screen or test branches on a level number or id; a rule tied to a place asks through LevelPosition. A level travels on the wire as its plain place number (DO5).",
+"F170": "answers the new outcome",
+"F171": "gains the level-not-filled-by-connector refusal with WHAT/WHY/HOW words",
+"F172": "gains highestFillablePlace beside supportedDefaults",
+"F173": "lists LevelReach as published in place",
+"F174": "the context map owns glossary terms and edges; gains level reach and the conformist edge",
+"F175": "section 4 mirrors the ADR-270 edges",
+"F176": "additive highestFillablePlace",
+"F177": "answers the new outcome with code level-not-filled-by-connector",
+"F178": "gains the row deletion the sweep needs; ConnectionMappingStore implements it",
+"F179": "runs the sweep on every start, idempotent",
 "F18": "DEVOPS: no usage-data event (narrows choices, adds no action); no EF migration; the sweep is an idempotent start-up step.",
+"F180": "registers ConnectionMappingSweep",
+"F181": "renders the levels the read returns; the narrower read needs no frontend change",
+"F182": "new published shape",
+"F183": "new; consumers OrganisationStructureMigrator and LevelAdministrationService",
+"F184": "gains LevelsFilledBy; existing members unchanged",
+"F185": "gains OnlyOn; WithCreateDefaults callers apply it",
+"F186": "read filter, refusal, copy limited",
+"F187": "new case; the controller switch handles it",
+"F188": "deletion and filtered create defaults",
+"F189": "filtered create defaults",
 "F19": "E1 (#6858): Connection mapping shows only the levels a connection can fill; add, remove and copy on another level are refused with a clear reason; a new connection stores defaults only on levels it fills; stored rows on unfillable levels are deleted at start-up and after a level is added or removed",
+"F190": "calls the sweep after add or remove",
+"F191": "new refusal",
+"F192": "glossary and edge",
+"F193": "edge",
+"F194": "per file: LevelReach.cs and ConnectionMappingSweep.cs new; OrganisationStructure.cs, ConnectionMapping.cs, ConnectionMappingAdministrationService.cs, IConnectionMappingStore.cs, ConnectionMappingStore.cs, OrganisationStructureMigrationPlan.cs, OrganisationStructureMigrator.cs, LevelAdministrationService.cs, OrganisationSetupModule.cs, ConnectionMappingsController.cs, MappingRefusals.cs and both connection DTO files each hold one type; MappingWriteOutcome.cs is one sum type with its variants (sum-type). No touched type is named Team or Portfolio.",
+"F195": "LevelReach is a published shape of TrackerIntegration Contracts, reached by OrganisationSetup only through Contracts",
+"F196": "rewritten for any number of levels in the seeded terms; prose, verified by review",
+"F197": "moved down to unit level, no host, in its own test commit",
+"F198": "its CsvWorkTrackingConnectorTest line comes off",
+"F199": "On the ServicePortHarness with three levels and one CSV connection whose mapping lists a type per level, upload one file with Work Item, Feature and a third-level item rows linked by Parent Reference Id to a leaf unit, a place-2 unit and a place-3 unit, refresh them, and read the place-3 unit items with their children.",
 "F2": "A System Admin is offered only the levels and connections that can work together, so no unit is set up on a level its tracker cannot fill; a CSV user can build any number of levels from one file.",
 "F20": "E2 (#6858): the create form and a unit's connection picker list only connections that can fill its level; the server refuses the rest; an empty list says why; a failed load says so",
+"F200": "The place-3 unit holds only the third-level rows; each lists its place-2 children by Parent Reference Id, and those children carry the Work Items of the leaf unit.",
+"F201": "a place-3 unit with no items, with rows of another level, or whose children do not roll up fails the oracle",
+"F202": "reads the rows a unit level maps on any level; code changes only if the oracle shows a gap",
+"F203": "existing CSV page gains the levels section",
+"F204": "moved down, no host",
+"F205": "one line comes off",
+"F206": "levels section rewritten",
+"F207": "host removed, rows at unit level",
+"F208": "one line removed",
+"F209": "no shared contract changes: the CSV columns and the connector stay as they are",
 "F21": "E3 (#6859): a level-3 CSV unit reads its rows and its children roll up; csv.md explains levels",
+"F210": "no production code expected; TestHostUseGuardTest already governs the host-user list",
+"F211": "per file: csv.md is prose; CsvWorkTrackingConnectorTest.cs and TestHostUseGuardTest.HostUsersStillToMove.cs each hold one type",
+"F212": "A CSV unit on any level above the leaf reads the rows whose type its level maps, and the items of the level below roll up into the row their Parent Reference Id names.",
+"F213": "three-level file: level-3 unit reads its rows and its level-2 children with their Work Items",
+"F214": "one example file with three levels exercises the join on every level; no place-specific code exists",
+"F22": "LevelReach (new, Modules/TrackerIntegration/Contracts/LevelReach.cs) is the one owner of which places a tracker fills: an abstract sealed-hierarchy record with two cases, Every and UpTo(LevelPosition Highest), the question bool Fills(LevelPosition) and the table static LevelReach For(WorkTrackingSystems): ServiceNow UpTo(LevelPosition.Leaf), Linear UpTo(LevelPosition.RightAboveTheLeaf), Jira, Azure DevOps and CSV Every. The separate FillableLevels class of the DESIGN note is folded into LevelReach.For: one published shape, and a static behaviour class would count as a behaviour type for the context contracts check. Nobody compares a place number; Fills uses LevelPosition comparison. LevelReach is listed in ContextContractsMembership.PublishedInPlace as a TrackerIntegration seed.",
+"F23": "OrganisationStructure gains IReadOnlyList<LevelId> LevelsFilledBy(LevelReach reach): the held levels whose LevelPosition.At(Ordinal) the reach fills, in place order. The structure owns places, so it answers which held levels a reach fills. A service that finds no structure yet (before the upgrade) uses the leaf level and the level above as places 1 and 2, as LevelsHeldBy does today.",
+"F24": "ConnectionMapping gains ConnectionMapping OnlyOn(IReadOnlyCollection<LevelId> levels), which drops the rows of every other level. Create defaults (ConnectionMappingStore.CreateDefaultsOf and OrganisationStructureMigrationPlan) apply it with the structure levels the connection reach fills, so a new ServiceNow connection stores no row above the leaf level.",
+"F25": "Wire: WorkTrackingSystemConnectionDto and WorkTrackingSystemConnectionSummaryDto gain highestFillablePlace (int, nullable): UpTo(h) answers h.Place, Every answers null. A plain place number as levels travel; additive, old clients ignore it. The frontend model IWorkTrackingSystemConnection gains highestFillablePlace?: number | null.",
+"F26": "Checkers: the sweep and refusal state claim (no stored row on a held level its connection cannot fill once the sweep has run after the last level move) is a Quint model, checked exhaustively with quint verify --backend=tlc and mutant-tested with quint run; the Apalache backend did not finish within the shell limit, so TLC is the backend. LevelReach.Fills, LevelsFilledBy, OnlyOn and the sweep idempotence are pure functions over a finite domain: checked by finite example tables in the default suite, no Agda proof (no type-level claim; C# centralises construction but proves no predicate).",
+"F27": "Carriers: decisions LevelReach (TrackerIntegration Contracts) and OrganisationStructure.LevelsFilledBy, ConnectionMapping.OnlyOn (OrganisationSetup Domain); effects ConnectionMappingSweep (OrganisationSetup Application.Mapping, deletes rows through IConnectionMappingStore); errors MappingWriteOutcome.LevelNotFilledByConnector and UnitSaveOutcome.LevelNotFilledByConnection; no per-process state.",
+"F28": "Layers. Domain: states are held levels with places and per-connection rows; operations Fills, LevelsFilledBy, OnlyOn, AddLevelAbove/AddLevelOnTop/RemoveLevelAbove (unchanged). Application: Read lists only fillable levels; Add/Remove refuse in order connection missing, connector uses no item types, level not held, level not filled; Copy copies only fillable levels; unit create and save refuse an unfillable level; the sweep runs at start-up and after each level add or remove. Adapter: two new wire refusal codes and one additive DTO field. Infrastructure: rows are deleted in the existing mapping table, no migration; a crash between a level move and its sweep is repaired by the next start-up sweep.",
+"F29": "DL13: no code, screen or test branches on a level number or id; place rules go through LevelPosition (backend) and the level ordinal compared with highestFillablePlace in one frontend function.",
 "F3": "Organization > Connection mapping shows, for each connection, only the levels its tracker can fill: a ServiceNow connection the Team level only, a Linear connection the first two levels, a Jira, Azure DevOps or CSV connection every level. Adding, removing or copying item types on a level the connection cannot fill is refused with a reason that names the tracker and the highest level it fills. A new connection stores default types only on levels it can fill.",
+"F30": "Bounds: LevelPosition place is an integer of 1 or more (LevelPosition.At refuses less); highestFillablePlace is null or an integer of 1 or more; the number of levels has no bound from this feature (LevelAllowance unchanged).",
+"F31": "DL29: adding a level never consults LevelReach and is never refused for reach. DL30: the sweep deletes silently, no log line, no upgrade note. DE2: no handling, marker or test for a unit already on a level its connection cannot fill. No EF migration, no usage-data event.",
+"F32": "adds the nullable field beside supportedDefaults",
+"F33": "same field on the summary",
+"F34": "reads it to filter connections per level",
+"F35": "additive field, the client parsers ignore unknown fields (E4 checked)",
+"F36": "no party changes apart for a changed field: the frontend ships in the same deployable, and the clients only gain an ignored additive field; the new refusal codes are pinned by the existing wire contract tests in the slices",
+"F37": "IConnectionMappingAdministration (Read, Add, Remove, Copy, CopyPreview), ILevelAdministration (AddLevelAbove, AddLevelOnTop, RemoveLevelAbove), IUnitLifecycle (CreateTeam, CreateUpperUnit) and IUnitSettings (SaveTeam, SavePortfolio), and the start-up ISeeder OrganisationStructureMigrator",
+"F38": "IConnectionMappingStore",
+"F39": "IOrganisationStructureStore",
 "F4": "Mapping rows already stored on a level a connection cannot fill are deleted silently, at start-up and after a level is added or removed. Adding a level stays allowed when no connection can fill it.",
+"F40": "IConnectionReader",
+"F41": "API -> OrganisationSetup Application -> OrganisationSetup Domain -> TrackerIntegration Contracts (LevelReach) and OrganisationSetup Contracts (LevelPosition); TrackerIntegration never references OrganisationSetup beyond its Contracts",
+"F42": "mapping add or remove on a level the connection reach does not fill",
+"F43": "MappingWriteOutcome.LevelNotFilledByConnector, wire code level-not-filled-by-connector",
+"F44": "unit create or connection change to a connection that cannot fill the unit level",
+"F45": "UnitSaveOutcome.LevelNotFilledByConnection, wire code level-not-filled-by-connection",
+"F46": "the connection list of the create form cannot be loaded",
+"F47": "wizard error alert: Could not load the connections. Reload the page to try again.",
+"F48": "Levels the mapping read lists for a connection",
+"F49": "a row deleted by the sweep from a row never stored",
 "F5": "The create form of a unit on a level, and the connection picker of a unit's edit form, list only the connections that can fill that level; the server refuses a create or a connection change to a connection that cannot fill the unit's level. When no connection can fill the level, the form says so, names what the configured trackers fill and points to Settings > Connections. When the connection list cannot be loaded, the form shows 'Could not load the connections. Reload the page to try again.' instead of an empty list.",
+"F50": "Outcome of a mapping write or a unit create or save",
+"F51": "which earlier refusal would also apply once the first in order answers",
+"F52": "two mappings are equal when the read lists the same levels with the same types on each",
+"F53": "Every fills every place; UpTo(h) fills place p exactly when p is not above h.",
+"F54": "ServiceNow fills place 1 not 2",
+"F55": "Linear fills places 1 and 2, not 3",
+"F56": "Jira, Azure DevOps and CSV fill places 1, 2, 3 and 10",
+"F57": "closed domain: five trackers and places 1 to a few; an exhaustive table covers every tracker",
+"F58": "The sweep is idempotent: sweeping a swept mapping deletes nothing more.",
+"F59": "Linear mapping with rows on places 1, 2, 3 swept twice keeps places 1 and 2",
 "F6": "A CSV file carries items of any level: a unit on any level above the Teams reads the rows whose type its level maps, each row names its parent through the Parent Reference Id column, and the items of the level below roll up into their parent on every level. The CSV documentation explains this for any number of levels, in the configured terms.",
+"F60": "Jira mapping swept keeps every row",
+"F61": "Once the sweep has run after the last level add or remove, no stored mapping row sits on a held level its connection cannot fill.",
+"F62": "upgrade: ServiceNow row on place 2 is gone after start-up",
+"F63": "level added right above the leaf: Linear row that moved to place 3 is gone",
+"F64": "the state space is checked exhaustively by the model; the port test pins the two entry points",
+"F65": "Create defaults store rows only on levels the connection reach fills.",
+"F66": "new ServiceNow connection: leaf row only",
+"F67": "new Jira connection: leaf and level above",
+"F68": "A mapping write or unit create or save on a level the connection cannot fill is refused before anything is written",
+"F69": "a unit set up on a level its tracker cannot fill reads wrong or no items",
 "F7": "Story 6860 (E4, the client check) is already closed: the clients answer on levels 1 and 2, no change needed. The 'not set up yet' marker for a level no connection maps is Epic 6349 (#6750). Write-back above level 2 is Epic 6349 (DD27).",
+"F70": "connection id, level id",
+"F71": "refusal outcome naming the tracker and the highest level it fills",
+"F72": "direct database writes and an older release rolled back to; the start-up sweep removes their rows",
+"F73": "row on a held level the connection reach fills",
+"F74": "row on a held level the reach does not fill, after the sweep has run since the last level move",
+"F75": "unit already on a level its connection cannot fill (DE2: not a use case)",
+"F76": "not sweepPending implies every row on a held level is fillable",
+"F77": "two connections plus Jira, three level ids, one added level",
+"F78": "sweep keeps every row",
+"F79": "adding a level above the leaf does not schedule the sweep",
 "F8": "DL28 (maintainer): Linear stays at two levels, ServiceNow at one; connectors declare the levels they fill (ServiceNow 1, Linear 2, Jira, ADO and CSV any).",
-"F9": "DL29 (maintainer): adding a level stays allowed when no connection can fill it; no blocking."
+"F80": "admin add without the reach refusal",
+"F81": "no unfillable row at rest",
+"F82": "quint verify --backend=tlc: complete search, no violation; three mutants each violate the invariant under quint run",
+"F83": "a valid mapping and unit on every level",
+"F84": "Jira, Azure DevOps and CSV have LevelReach.Every, so every held level has a connection that can fill it when one is configured; every tracker fills the leaf",
+"F85": "reach reaches the screens",
+"F86": "LevelReach.For -> OrganisationStructure.LevelsFilledBy -> ConnectionMappingAdministrationService.Read -> GET api/v1/connection-mappings/{id}; LevelReach -> connection DTO highestFillablePlace -> useCreateWizard and EditUpperUnit",
+"F87": "sweep completes",
+"F88": "no liveness claim: the sweep is a synchronous call inside the start-up seeder and inside the level add or remove request; no scheduler or fairness is involved, and a crash before it is repaired by the next start-up",
+"F89": "assumption negated: the process survives between a level move and its sweep",
+"F9": "DL29 (maintainer): adding a level stays allowed when no connection can fill it; no blocking.",
+"F90": "the read lists only fillable levels",
+"F91": "unfillable rows stay stored until the next start-up",
+"F92": "an unfillable level shown or written",
+"F93": "stored rows until restart, invisible and unwritable",
+"F94": "direct database writes or a rollback to an older release that writes level-2 defaults",
+"F95": "read filter and write refusal",
+"F96": "rows reappear until the next start-up",
+"F97": "a refusal skipped",
+"F98": "start-up sweep removes them",
+"F99": "assumption negated: no admin writes while the sweep runs"
 },
 "product": {
 "decisions": [
