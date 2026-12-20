@@ -166,6 +166,9 @@ pnpm exec stryker run docs/feature/<feature>/mutation/stryker.<id>.frontend.json
 
 Four frontend-specific traps:
 
+- **The frontend vitest config is gitignored (`**/vitest.stryker*.ts`).** Keep the committed copy beside the Stryker config
+  under `docs/feature/<feature>/mutation/` and copy it into `Lighthouse.Frontend/` before the run (Epic 6455 E S2). A kill round
+  that adds a spec file must add it to that copy's `include`, or Stryker never runs it.
 - **`inPlace: true` mutates your working tree.** StrykerJS restores on a clean exit; a crash or a
   Ctrl-C can leave mutants in `src/`. **Always `git status` after a frontend run** and revert anything
   unexpected before committing.

@@ -1,0 +1,83 @@
+{
+  "$schema": "../../../../Lighthouse.Frontend/node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "vitest": {
+    "configFile": "vitest.stryker.S2.ts",
+    "related": false
+  },
+  "reporters": [
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "coverageAnalysis": "perTest",
+  "incremental": true,
+  "incrementalFile": "reports/mutation/stryker-incremental-E-S2.json",
+  "concurrency": 2,
+  "timeoutMS": 120000,
+  "inPlace": true,
+  "ignorePatterns": [
+    "/dist",
+    "/coverage",
+    "/playwright-report",
+    "/reports",
+    "/src-tauri/target"
+  ],
+  "mutate": [
+    "src/models/WorkTracking/levelReach.ts:1-86",
+    "src/hooks/useCreateWizard.ts:13-13",
+    "src/hooks/useCreateWizard.ts:37-37",
+    "src/hooks/useCreateWizard.ts:39-43",
+    "src/hooks/useCreateWizard.ts:104-104",
+    "src/hooks/useCreateWizard.ts:115-115",
+    "src/hooks/useCreateWizard.ts:118-127",
+    "src/hooks/useCreateWizard.ts:171-171",
+    "src/hooks/useCreateWizard.ts:174-177",
+    "src/hooks/useCreateWizard.ts:385-385",
+    "src/hooks/useCreateWizard.ts:387-388",
+    "src/hooks/useTrackersFillingEveryLevel.ts:1-39",
+    "src/hooks/useLevels.ts:1-1",
+    "src/hooks/useLevels.ts:5-5",
+    "src/hooks/useLevels.ts:23-29",
+    "src/models/Levels/Level.ts:28-33",
+    "src/components/Common/CreateWizards/ConnectionChoiceStep.tsx:1-39",
+    "src/components/Common/CreateWizards/CreateWizardShell.tsx:13-13",
+    "src/components/Common/CreateWizards/CreateWizardShell.tsx:22-22",
+    "src/components/Common/CreateWizards/CreateWizardShell.tsx:25-38",
+    "src/components/Common/CreateWizards/CreateWizardShell.tsx:47-50",
+    "src/components/Common/CreateWizards/CreateWizardShell.tsx:118-119",
+    "src/components/Common/CreateWizards/CreateWizardShell.tsx:229-229",
+    "src/components/Common/CreateWizards/CreateWizardShell.tsx:232-241",
+    "src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx:4-4",
+    "src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx:7-7",
+    "src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx:10-10",
+    "src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx:16-16",
+    "src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx:40-48",
+    "src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx:51-51",
+    "src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx:99-100",
+    "src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx:106-113",
+    "src/pages/Portfolios/Edit/EditUpperUnit.tsx:3-3",
+    "src/pages/Portfolios/Edit/EditUpperUnit.tsx:9-9",
+    "src/pages/Portfolios/Edit/EditUpperUnit.tsx:18-18",
+    "src/pages/Portfolios/Edit/EditUpperUnit.tsx:25-28",
+    "src/pages/Portfolios/Edit/EditUpperUnit.tsx:45-45",
+    "src/pages/Portfolios/Edit/EditUpperUnit.tsx:54-55",
+    "src/pages/Portfolios/Edit/EditUpperUnit.tsx:86-99",
+    "src/pages/Portfolios/Edit/EditUpperUnit.tsx:170-179",
+    "src/services/Api/WorkTrackingSystemService.ts:243-243"
+  ],
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 0
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/stryker-E-S2-frontend.json"
+  },
+  "tempDirName": ".stryker-tmp-E-S2",
+  "disableTypeChecks": false
+}

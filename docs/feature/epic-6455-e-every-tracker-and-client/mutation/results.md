@@ -93,3 +93,84 @@ one kill round.
 ### Not mutated
 
 None of the changed production files was left out; the four interface and wiring files above hold no logic.
+
+---
+
+# Mutation testing — S2 (E2: a unit takes only a connection that fills its level)
+
+Run 2026-12-20 on `main` @ `8f4f11cd9` (slice base `fb970e8f4`), frozen production code; kill tests added after the first runs.
+Both stacks changed. Gate is 80 % kill rate on the slice's changed lines.
+
+| run | config | score | scored | killed | survived | no coverage | wall clock |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Backend, 7 files | `stryker.S2.backend.json` | 72.97 % | 185 | 135 | 46 | 4 | 2 m 38 s |
+| Backend kill round (2 files, narrowed) | `stryker.S2.kill.backend.json` | 92.00 % | 25 | 23 | 0 | 2 | 1 m 56 s |
+| Frontend, 10 files, changed lines (first run) | `stryker.S2.frontend.json` | 76.19 % | 189 | 144 | 41 | 4 | 11 m 28 s |
+| Frontend (after the kill tests, incremental) | `stryker.S2.frontend.json` | 86.77 % | 189 | 164 | 23 | 2 | 2 m 21 s |
+
+Stryker.NET 5.2.0 `perTest`, concurrency 4; StrykerJS `perTest` with `incremental`, concurrency 2, line ranges = the lines
+`git diff -U0 fb970e8f4 HEAD` adds. The backend kill round's 2 no-coverage mutants in `UnitItemTypes.cs` are covered by the
+oracle (`UnitsTakeOnlyConnectionsThatFillTheirLevelTest`), which the narrowed filter leaves out; the first run killed them.
+
+**Gate figures**
+
+| scope | killed / scored | score |
+| --- | --- | --- |
+| Backend, mutants on S2's changed lines (`UnitItemTypes.cs`, `UnitRefusals.cs`; the four endpoint files have no mutant on a changed line), first run | 6 / 10 | 60.00 % |
+| Backend, same lines after the kill tests | 10 / 10 | **100 %** |
+| Backend, `UnitItemTypes.cs` + `UnitRefusals.cs` whole, first run | 20 / 25 | 80.00 % |
+| Backend, all 7 files whole, first run / after kill tests | 135 / 185 / 139 / 185 | 72.97 % / 75.14 % |
+| Frontend, changed lines of 10 files (41 ranges), after kill tests | 164 / 189 | **86.77 %** |
+
+The backend whole-file figure stays under 80 % only because of the four endpoint files (160 scored, 45 unkilled): S2 changed
+8 of their lines, and no mutant sits on those lines (a `switch` arm and a call to `RefusalOf`). The 45 survivors are on older lines.
+The oracle acceptance class is under `allowed-slow-classes`: it drives the create and validate at the application-service port
+(`ServicePortHarness`, no web host) and is the only test that reaches the level-not-filled refusal through `UnitItemTypes`.
+The wire contract `UnitsOnLevelsTheirConnectionCannotFillWireContractTest` starts a host and stays out.
+
+## Per file
+
+| file | stack | killed / scored (final) | note |
+| --- | --- | --- | --- |
+| UnitItemTypes.cs | BE | 14 / 14 | |
+| UnitRefusals.cs | BE | 11 / 11 | |
+| UnitSaveOutcome.cs | BE | no mutants (records) | |
+| Leaf/Upper UnitEndpoints, UnitCollectionEndpoints | BE | 115 / 160 | older lines only, see below |
+| levelReach.ts | FE | 68 / 69 | |
+| Level.ts | FE | 6 / 6 | |
+| useCreateWizard.ts | FE | 15 / 17 | |
+| useTrackersFillingEveryLevel.ts | FE | 15 / 19 | |
+| useLevels.ts | FE | 2 / 3 | |
+| ConnectionChoiceStep.tsx | FE | 10 / 17 | |
+| CreateWizardShell.tsx | FE | 7 / 7 | |
+| CreateUpperUnitWizard.tsx | FE | 27 / 32 | |
+| EditUpperUnit.tsx | FE | 14 / 19 | |
+| WorkTrackingSystemService.ts | FE | no mutant (one property in an object literal) | |
+
+## Closed by this pass
+
+| mutant | test that now kills it |
+| --- | --- |
+| `UnitItemTypes.UnitWordOf`: `FirstOrDefault` to `First` | `UnitItemTypesTest.A_refusal_on_a_level_the_structure_no_longer_holds_names_it_as_a_unit`; shown red with the mutant applied by hand |
+| `UnitRefusals.LevelNotFilledByConnection`: title and both detail strings emptied (3, no coverage) | `UnitRefusalsTest.A_unit_on_a_level_its_connection_cannot_fill_is_refused_...`: 409, code, title, full detail; shown red with the title emptied |
+| `levelReach.ts`: tracker names, `joinedWithOr`, reach ordering and wording, the optional "Of your trackers" part, `fillsLevel` (15 mutants) | new `levelReach.test.ts`: full sentences for limited and unlimited trackers, one, two and three trackers to add |
+| `placeOfLevel`: `?.` removed | `levelReach.test.ts`, `placeOfLevel`: an id the structure does not hold gives `undefined` |
+| `useTrackersFillingEveryLevel`: initial state, error log text and settle value | new `useTrackersFillingEveryLevel.test.tsx` |
+
+## Accepted survivors on S2's lines
+
+| mutant | why |
+| --- | --- |
+| `levelReach.ts` `joinedWithOr`: `names.join("")` argument | Equivalent: joining zero or one name gives the same text for any separator. |
+| `useTrackersFillingEveryLevel`: `if (current)` forced true, the cleanup emptied or `current = false` to true, the dependency array emptied | The unmount guard only stops a state update on an unmounted hook, which React ignores without a trace, and the service never changes within a page; no public observation tells them apart. |
+| `useLevels.useLevelsLoader`: dependency array emptied | The level service is a fixed instance of the provider; a changed one is not a product case. |
+| `useCreateWizard.ts` 118, 121: `useState(false)` to true, `place === null` forced false | Not triaged further: the gate is met without them. Open for the close-out. |
+| `ConnectionChoiceStep.tsx`: `sx` objects and strings (6), `connections.length === 0 && ...` forced true | Styling only. The forced-true mutant (`connections.length === 0 && ...`) is not triaged further; gate met without it. |
+| `CreateUpperUnitWizard.tsx` 47 (3), 110, 111 | The could-not-load condition `levelsRead.isFailed \|\| (levels !== undefined && place === null)` (3) and the unit word lookup and fallback (2) survive. Not triaged further: the gate is met without them. Open for the close-out. |
+| `EditUpperUnit.tsx` 92, 93 (no coverage), 172, 173 | The throw for a level the structure lacks is a programming-error guard behind the read; 172-173 are container and alert styling. |
+
+## Survivors on older lines (not changed by S2)
+
+`LeafUnitEndpoints.cs` 13, `LeafUnitCollectionEndpoints.cs` 8, `UpperUnitEndpoints.cs` 12, `UpperUnitCollectionEndpoints.cs` 12 unkilled
+(of 160 scored): `request.X ?? default` fallbacks (16 "remove left"), boolean mutations in guards, removed blocks in
+endpoints the unit tests do not reach (the wire contracts do, and start a host). Listed for the close-out, not fixed.
