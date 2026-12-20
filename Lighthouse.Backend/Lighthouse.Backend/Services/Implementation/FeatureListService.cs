@@ -41,12 +41,12 @@ namespace Lighthouse.Backend.Services.Implementation
             var verdicts = await featureMoveAuthorization.GetVerdictsAsync(user, readable, readableUpperUnitIds, cancellationToken);
             var dependencies = await dependencyRendering.WhatTheseFeaturesWaitOn(user, readable, positions, everyFeatureIsLoaded: false, cancellationToken);
             var parents = await ParentsOf(user, readable, cancellationToken);
-            var leafUnitsAtWork = await activeWork.Of(user, readable, cancellationToken);
+            var atWork = await activeWork.Of(user, readable, cancellationToken);
 
             var withoutParent = upperUnitId is { } unitId ? await ItemsWithoutParent(unitId, readable, cancellationToken) : null;
 
-            return new FeatureListRead(readable, readableUpperUnitIds, positions, verdicts, dependencies, parents, leafUnitsAtWork, heldElsewhere, withoutParent,
-                unitIds => ReadableUpperUnitIds(user, unitIds, cancellationToken));
+            return new FeatureListRead(readable, readableUpperUnitIds, positions, verdicts, dependencies, parents, atWork.Teams, heldElsewhere, withoutParent,
+                unitIds => ReadableUpperUnitIds(user, unitIds, cancellationToken), atWork.ActiveThroughUnreadableTeams);
         }
 
         /// <summary>How many of the items have no parent held on the next level up, or nothing when the unit has no level above or is not held.</summary>

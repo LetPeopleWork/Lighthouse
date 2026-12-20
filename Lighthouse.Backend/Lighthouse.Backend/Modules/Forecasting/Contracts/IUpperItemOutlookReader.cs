@@ -23,5 +23,12 @@ namespace Lighthouse.Backend.Modules.Forecasting.Contracts
 
         /// <summary>The ids of the Teams working on each given item, by its id, read the same way and in one walk for all of them.</summary>
         Task<IReadOnlyDictionary<int, IReadOnlyCollection<int>>> LeafUnitsWorkingOnEach(IReadOnlyCollection<int> itemIds);
+
+        /// <summary>
+        /// For each given item above the Teams, by its id, the items right above the Teams anywhere below it, each once however
+        /// many paths or loops of parent links lead to it, read from the given items as they are already loaded. An item right
+        /// above the Teams, or held by no unit, has no entry.
+        /// </summary>
+        Task<IReadOnlyDictionary<int, IReadOnlyList<Feature>>> ItemsRightAboveTheTeamsBelowEach(IReadOnlyList<Feature> itemsAsLoaded);
     }
 }

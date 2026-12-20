@@ -14,6 +14,12 @@ namespace Lighthouse.Backend.API.DTO
 
         public List<FeatureListActiveWorkDto> ActiveWork { get; } = [];
 
+        /// <summary>
+        /// The reference ids of the items a Team the reader may not read is working on, so they show as being worked on
+        /// without that Team being named.
+        /// </summary>
+        public List<string> ActiveThroughUnreadableTeams { get; } = [];
+
         public List<ItemHeldElsewhere> HeldElsewhere { get; } = [];
 
         /// <summary>How many of the items have no parent on the next level up, or nothing when that is not known.</summary>
