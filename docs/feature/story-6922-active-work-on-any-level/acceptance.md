@@ -463,4 +463,98 @@ None.
 
 ## Examination
 
+### E1
+
+unmet
+
+#### Observations
+
+```text
+Examiner probes refused 4 times (nwdes --help, feature-proof --help, backend-tests --help, frontend-tests --help): ProbeRefused, only declared console scripts with workspace-relative args admitted. No admitted probe runs the application or renders the unit page; examine read of the workspace root returned no public documents. No stimulus on the unit page (any-depth active, tooltips, hidden Teams, odd parent links) could be captured. Prerequisite: a probe or public surface that runs the app/unit page; owner: evidence-capture owner (host). Coverage per host: oracles, E2E and maintainer screenshot check.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E2
+
+unmet
+
+#### Observations
+
+```text
+Examiner probes refused 4 times (nwdes --help, feature-proof --help, backend-tests --help, frontend-tests --help): ProbeRefused, only declared console scripts with workspace-relative args admitted. No admitted probe runs the application or renders the unit page; examine read of the workspace root returned no public documents. No stimulus on the unit page (any-depth active, tooltips, hidden Teams, odd parent links) could be captured. Prerequisite: a probe or public surface that runs the app/unit page; owner: evidence-capture owner (host). Coverage per host: oracles, E2E and maintainer screenshot check.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E3
+
+unmet
+
+#### Observations
+
+```text
+Examiner probes refused 4 times (nwdes --help, feature-proof --help, backend-tests --help, frontend-tests --help): ProbeRefused, only declared console scripts with workspace-relative args admitted. No admitted probe runs the application or renders the unit page; examine read of the workspace root returned no public documents. No stimulus on the unit page (any-depth active, tooltips, hidden Teams, odd parent links) could be captured. Prerequisite: a probe or public surface that runs the app/unit page; owner: evidence-capture owner (host). Coverage per host: oracles, E2E and maintainer screenshot check.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E4
+
+unmet
+
+#### Observations
+
+```text
+Examiner probes refused 4 times (nwdes --help, feature-proof --help, backend-tests --help, frontend-tests --help): ProbeRefused, only declared console scripts with workspace-relative args admitted. No admitted probe runs the application or renders the unit page; examine read of the workspace root returned no public documents. No stimulus on the unit page (any-depth active, tooltips, hidden Teams, odd parent links) could be captured. Prerequisite: a probe or public surface that runs the app/unit page; owner: evidence-capture owner (host). Coverage per host: oracles, E2E and maintainer screenshot check.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E5
+
+unmet
+
+#### Observations
+
+```text
+Examiner probes refused 4 times (nwdes --help, feature-proof --help, backend-tests --help, frontend-tests --help): ProbeRefused, only declared console scripts with workspace-relative args admitted. No admitted probe runs the application or renders the unit page; examine read of the workspace root returned no public documents. No stimulus on the unit page (any-depth active, tooltips, hidden Teams, odd parent links) could be captured. Prerequisite: a probe or public surface that runs the app/unit page; owner: evidence-capture owner (host). Coverage per host: oracles, E2E and maintainer screenshot check.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E6
+
+unmet
+
+#### Observations
+
+```text
+Examiner probes refused 4 times (nwdes --help, feature-proof --help, backend-tests --help, frontend-tests --help): ProbeRefused, only declared console scripts with workspace-relative args admitted. No admitted probe runs the application or renders the unit page; examine read of the workspace root returned no public documents. No stimulus on the unit page (any-depth active, tooltips, hidden Teams, odd parent links) could be captured. Prerequisite: a probe or public surface that runs the app/unit page; owner: evidence-capture owner (host). Coverage per host: oracles, E2E and maintainer screenshot check.
+```
+
+observation_gap
+
+#### Waiver
+
 None.
