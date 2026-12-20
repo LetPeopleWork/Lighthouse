@@ -62,7 +62,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
             var licence = new Mock<ILicenseService>();
             licence.Setup(service => service.CanUsePremiumFeatures()).Returns(premium);
             return new LevelAdministrationService(
-                structureStore.Object, Mock.Of<IConnectionMappingStore>(), Mock.Of<IUpgradeNoteDismissalStore>(), domainEvents.Object, Mock.Of<ILevelUnitCount>(),
+                structureStore.Object, domainEvents.Object, Mock.Of<ILevelUnitCount>(),
                 terminologyRows, new LevelAddBack(structureStore.Object, terminologyRows, licence.Object), new ConnectionMappingSweep(Mock.Of<IConnectionMappingStore>(), structureStore.Object, Mock.Of<IConnectionReader>()));
         }
 
@@ -70,7 +70,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
         {
             var terminologyRows = new LevelTerminologyRows(TheRows());
             return new LevelAdministrationService(
-                structureStore.Object, Mock.Of<IConnectionMappingStore>(), Mock.Of<IUpgradeNoteDismissalStore>(), domainEvents.Object, Mock.Of<ILevelUnitCount>(),
+                structureStore.Object, domainEvents.Object, Mock.Of<ILevelUnitCount>(),
                 terminologyRows, new LevelAddBack(structureStore.Object, terminologyRows), new ConnectionMappingSweep(Mock.Of<IConnectionMappingStore>(), structureStore.Object, Mock.Of<IConnectionReader>()));
         }
 

@@ -302,7 +302,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             foreach (var dismissal in example.Dismissals)
             {
                 using var scope = harness.NewScope();
-                outcomes.Add(await scope.ServiceProvider.GetRequiredService<ILevelAdministration>()
+                outcomes.Add(await scope.ServiceProvider.GetRequiredService<IUpgradeNoteDismissal>()
                     .DismissTypeOnBothLevels(connections[dismissal.Connection], dismissal.Type));
             }
 
@@ -324,7 +324,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         {
             using var scope = harness.NewScope();
             var connection = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().WorkTrackingSystemConnections.Single(each => each.Name == connectionName);
-            return await scope.ServiceProvider.GetRequiredService<ILevelAdministration>().DismissTypeOnBothLevels(connection.Id, type);
+            return await scope.ServiceProvider.GetRequiredService<IUpgradeNoteDismissal>().DismissTypeOnBothLevels(connection.Id, type);
         }
 
         private async Task<UnitSaveOutcome> WhenATypeIsTickedOnRoadmapCrew(string type)

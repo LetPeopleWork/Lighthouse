@@ -22,7 +22,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var structureQuery = new Mock<IOrganisationStructureQuery>();
             structureQuery.Setup(query => query.Structure(It.IsAny<CancellationToken>())).ReturnsAsync(new StructureRead.NotMigrated());
-            var subject = new LevelsController(structureQuery.Object, Mock.Of<ILevelAdministration>()).AnsweringWithProblemDetails();
+            var subject = new LevelsController(structureQuery.Object, Mock.Of<ILevelAdministration>(), Mock.Of<IUpgradeNoteDismissal>()).AnsweringWithProblemDetails();
 
             var response = await subject.GetLevels(CancellationToken.None);
 
@@ -38,9 +38,9 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task Dismissing_a_type_line_that_is_not_shown_says_which_one_and_where_to_find_the_lines_to_dismiss()
         {
-            var levelAdministration = new Mock<ILevelAdministration>();
-            levelAdministration.Setup(administration => administration.DismissTypeOnBothLevels(4, "Bug")).ReturnsAsync(new LevelWriteOutcome.NotFound());
-            var subject = new LevelsController(Mock.Of<IOrganisationStructureQuery>(), levelAdministration.Object).AnsweringWithProblemDetails();
+            var dismissal = new Mock<IUpgradeNoteDismissal>();
+            dismissal.Setup(service => service.DismissTypeOnBothLevels(4, "Bug")).ReturnsAsync(new LevelWriteOutcome.NotFound());
+            var subject = new LevelsController(Mock.Of<IOrganisationStructureQuery>(), Mock.Of<ILevelAdministration>(), dismissal.Object).AnsweringWithProblemDetails();
 
             var response = await subject.DismissTypeOnBothLevels(new UpgradeNoteDismissalRequest(4, "Bug"));
 
@@ -56,7 +56,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var levelAdministration = new Mock<ILevelAdministration>();
             levelAdministration.Setup(administration => administration.Rename(LevelId.Team, names)).ReturnsAsync(outcome);
-            return new LevelsController(Mock.Of<IOrganisationStructureQuery>(), levelAdministration.Object).AnsweringWithProblemDetails();
+            return new LevelsController(Mock.Of<IOrganisationStructureQuery>(), levelAdministration.Object, Mock.Of<IUpgradeNoteDismissal>()).AnsweringWithProblemDetails();
         }
 
         [Test]

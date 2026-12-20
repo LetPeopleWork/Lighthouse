@@ -2,24 +2,19 @@ using Lighthouse.Backend.Models.Events;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
-using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
 {
-#pragma warning disable S107 // Story #6858: every level add or removal must sweep the mapping rows it moves out of a tracker's reach before it answers. Moving the dismissal of a type on both levels, with its two stores, into a service of its own would bring this back under the limit, and is a separate refactoring.
     public sealed class LevelAdministrationService(
         IOrganisationStructureStore structureStore,
-        IConnectionMappingStore mappingStore,
-        IUpgradeNoteDismissalStore dismissalStore,
         IDomainEventDispatcher domainEvents,
         ILevelUnitCount unitCount,
         LevelTerminologyRows terminologyRows,
         LevelAddBack levelAddBack,
         ConnectionMappingSweep sweep) : ILevelAdministration
-#pragma warning restore S107
     {
         public async Task<LevelWriteOutcome> Rename(LevelId level, LevelNames names)
         {
@@ -36,29 +31,6 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
                 RenameOutcome.NameMissing missing => new LevelWriteOutcome.NameMissing(missing.Fields),
                 _ => new LevelWriteOutcome.NotFound(),
             };
-        }
-
-        public async Task<LevelWriteOutcome> DismissTypeOnBothLevels(int connectionId, string type)
-        {
-            var structure = await structureStore.Load(CancellationToken.None);
-            if (structure is null)
-            {
-                return new LevelWriteOutcome.NotFound();
-            }
-
-            var mappings = await mappingStore.All(CancellationToken.None);
-            var shown = mappings
-                .Where(mapping => mapping.ConnectionId == connectionId)
-                .SelectMany(mapping => mapping.TypesOnBothLevelsIn(structure))
-                .FirstOrDefault(candidate => ItemTypeSpelling.AreSame(candidate, type));
-            if (shown is null)
-            {
-                return new LevelWriteOutcome.NotFound();
-            }
-
-            // A pair dismissed already is the same line dismissed again, so the dismissal is done either way.
-            await dismissalStore.Dismiss(connectionId, shown, CancellationToken.None);
-            return new LevelWriteOutcome.Done();
         }
 
         // A lost compare-and-set is not tried again: the admin decided on the structure they saw and must see the

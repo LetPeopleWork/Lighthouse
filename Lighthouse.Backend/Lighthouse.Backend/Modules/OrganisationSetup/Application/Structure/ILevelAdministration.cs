@@ -7,8 +7,6 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
         /// <param name="level">The stored level key, such as Team or Portfolio.</param>
         Task<LevelWriteOutcome> Rename(LevelId level, LevelNames names);
 
-        Task<LevelWriteOutcome> DismissTypeOnBothLevels(int connectionId, string type);
-
         Task<LevelWriteOutcome> RemoveLevelAbove();
 
         Task<LevelWriteOutcome> AddLevelAbove();

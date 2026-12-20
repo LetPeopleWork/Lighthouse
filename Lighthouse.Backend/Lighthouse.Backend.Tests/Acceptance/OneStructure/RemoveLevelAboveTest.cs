@@ -462,7 +462,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             }
 
             using var dismissing = harness.NewScope();
-            var outcome = await dismissing.ServiceProvider.GetRequiredService<ILevelAdministration>().DismissTypeOnBothLevels(jira, "Initiative");
+            var outcome = await dismissing.ServiceProvider.GetRequiredService<IUpgradeNoteDismissal>().DismissTypeOnBothLevels(jira, "Initiative");
             Assert.That(outcome, Is.InstanceOf<LevelWriteOutcome.Done>(), $"the Initiative line must be dismissed before the scenario's step; the dismissal answered {outcome}");
         }
 

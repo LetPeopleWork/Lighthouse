@@ -66,8 +66,6 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
             var rows = new LevelTerminologyRows(terminologyRows.Object);
             return new LevelAdministrationService(
                 structureStore.Object,
-                Mock.Of<IConnectionMappingStore>(),
-                Mock.Of<IUpgradeNoteDismissalStore>(),
                 Mock.Of<IDomainEventDispatcher>(),
                 Mock.Of<ILevelUnitCount>(),
                 rows,

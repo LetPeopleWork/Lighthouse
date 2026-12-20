@@ -111,14 +111,14 @@ namespace Lighthouse.Backend.Tests.API
             var structureQuery = new Mock<IOrganisationStructureQuery>();
             structureQuery.Setup(query => query.Structure(It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new StructureRead.Migrated(new OrganisationStructureView(levels)));
-            return new LevelsController(structureQuery.Object, levelAdministration.Object).AnsweringWithProblemDetails();
+            return new LevelsController(structureQuery.Object, levelAdministration.Object, Mock.Of<IUpgradeNoteDismissal>()).AnsweringWithProblemDetails();
         }
 
         private LevelsController NotBuiltYet()
         {
             var structureQuery = new Mock<IOrganisationStructureQuery>();
             structureQuery.Setup(query => query.Structure(It.IsAny<CancellationToken>())).ReturnsAsync(new StructureRead.NotMigrated());
-            return new LevelsController(structureQuery.Object, levelAdministration.Object).AnsweringWithProblemDetails();
+            return new LevelsController(structureQuery.Object, levelAdministration.Object, Mock.Of<IUpgradeNoteDismissal>()).AnsweringWithProblemDetails();
         }
 
         private static void ThenTheProblemIs(Microsoft.AspNetCore.Mvc.ProblemDetails? problem, string title, string detail)

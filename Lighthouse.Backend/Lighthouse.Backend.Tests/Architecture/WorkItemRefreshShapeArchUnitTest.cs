@@ -79,7 +79,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Modules/FlowMetrics/Application/TeamMetricsService.cs",
             "Modules/Forecasting/Application/ForecastService.cs",
             "Modules/Forecasting/Domain/ForecastRunPlan.cs",
-            "Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs",
             "Modules/Refinement/Application/RefinementViewQuery.cs",
             "Modules/TrackerIntegration/Adapters/Connectors/Auth/WorkTrackingAuthStrategyFactory.cs",
             "Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs",

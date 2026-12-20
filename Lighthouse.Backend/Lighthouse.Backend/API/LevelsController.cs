@@ -17,7 +17,7 @@ namespace Lighthouse.Backend.API
     [ApiController]
     [Authorize]
 #pragma warning disable S6960 // Every route under levels, reads and writes alike, lives in this one controller so the levels API is found in one place; the rule would split the reads from the writes.
-    public class LevelsController(IOrganisationStructureQuery structureQuery, ILevelAdministration levelAdministration) : ControllerBase
+    public class LevelsController(IOrganisationStructureQuery structureQuery, ILevelAdministration levelAdministration, IUpgradeNoteDismissal upgradeNoteDismissal) : ControllerBase
     {
         internal const string NotBuiltCode = "levels-not-built";
 
@@ -42,6 +42,8 @@ namespace Lighthouse.Backend.API
         private readonly IOrganisationStructureQuery structureQuery = structureQuery ?? throw new ArgumentNullException(nameof(structureQuery));
 
         private readonly ILevelAdministration levelAdministration = levelAdministration ?? throw new ArgumentNullException(nameof(levelAdministration));
+
+        private readonly IUpgradeNoteDismissal upgradeNoteDismissal = upgradeNoteDismissal ?? throw new ArgumentNullException(nameof(upgradeNoteDismissal));
 
         [SignedInOnly("The levels of the organisation's structure in its own words, the same for everybody and not specific to any Team or Portfolio.")]
         [HttpGet]
@@ -217,7 +219,7 @@ namespace Lighthouse.Backend.API
         [HttpPost("upgrade-notes/dismissals")]
         public async Task<ActionResult> DismissTypeOnBothLevels([FromBody] UpgradeNoteDismissalRequest request)
         {
-            var outcome = await levelAdministration.DismissTypeOnBothLevels(request.ConnectionId, request.Type);
+            var outcome = await upgradeNoteDismissal.DismissTypeOnBothLevels(request.ConnectionId, request.Type);
             return outcome switch
             {
                 LevelWriteOutcome.Done => NoContent(),
