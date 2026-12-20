@@ -4,11 +4,7 @@ import type { IWorkTrackingSystemOption } from "./WorkTrackingSystemOption";
 import type { IWriteBackMappingDefinition } from "./WriteBackMappingDefinition";
 
 export type WorkTrackingSystemType =
-	| "Jira"
-	| "AzureDevOps"
-	| "Linear"
-	| "Csv"
-	| "ServiceNow";
+	"Jira" | "AzureDevOps" | "Linear" | "Csv" | "ServiceNow";
 
 export const AuthenticationMethodKeys = {
 	AzureDevOpsPat: "ado.pat",

@@ -66,10 +66,7 @@ export type SizingChannel = "Web" | "LiveSession" | "Cli" | "Assistant";
 
 /** What a row's votes make of it. */
 export type RowReadiness =
-	| "Ready"
-	| "MoreYesNeeded"
-	| "MoreVotersNeeded"
-	| "NeedsDiscussion";
+	"Ready" | "MoreYesNeeded" | "MoreVotersNeeded" | "NeedsDiscussion";
 
 /** How the votes on a row split; every reader is told, voted or not. */
 export interface ISizingSplit {
@@ -108,9 +105,7 @@ export type RefinementVerdict = "Below" | "In" | "Above";
 
 /** Why the tab cannot say how many Work Items are needed. */
 export type NeedUnavailableReason =
-	| "NoCadence"
-	| "InsufficientData"
-	| "NoRefinementStates";
+	"NoCadence" | "InsufficientData" | "NoRefinementStates";
 
 /**
  * How many Work Items the Team is likely to pull from its next Refinement to the one after, and what the ready count

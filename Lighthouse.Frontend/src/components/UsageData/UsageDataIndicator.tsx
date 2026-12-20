@@ -18,10 +18,7 @@ import type React from "react";
  * and reads it as their own doing unless the indicator says otherwise.
  */
 export type UsageDataSendingState =
-	| "sending"
-	| "not-sending"
-	| "unknown"
-	| "disabled-by-administrator";
+	"sending" | "not-sending" | "unknown" | "disabled-by-administrator";
 
 export interface UsageDataIndicatorProps {
 	state: UsageDataSendingState;

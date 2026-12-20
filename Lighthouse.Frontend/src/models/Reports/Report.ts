@@ -13,11 +13,7 @@ export interface IReportOwner {
 export type ReportTemplateKey = "then-and-now";
 
 export type ReportMetricKey =
-	| "cycle-time"
-	| "throughput"
-	| "wip"
-	| "work-item-age"
-	| "arrivals";
+	"cycle-time" | "throughput" | "wip" | "work-item-age" | "arrivals";
 
 export interface IReportTemplate {
 	templateKey: ReportTemplateKey;

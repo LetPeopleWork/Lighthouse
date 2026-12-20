@@ -66,8 +66,7 @@ function daysIn(window: string): number {
 }
 
 export type MetricsMethod =
-	| keyof ITeamMetricsService
-	| keyof IProjectMetricsService;
+	keyof ITeamMetricsService | keyof IProjectMetricsService;
 
 export type HeldCall = {
 	readonly method: MetricsMethod;

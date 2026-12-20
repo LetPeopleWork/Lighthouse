@@ -38,17 +38,12 @@ export type Standing = "Inside" | "Outside" | "NotDetermined" | "NotTested";
 export type NotTestedReason = "UsesFixedDates" | "NotAPositiveLength";
 
 export type SufficiencyReason =
-	| "Sufficient"
-	| "TooFewActiveDays"
-	| "DegenerateForecast";
+	"Sufficient" | "TooFewActiveDays" | "DegenerateForecast";
 
 export type CellOutcome = "OverForecast" | "WithinBand" | "UnderForecast";
 
 export type LevelReading =
-	| "SometimesHeld"
-	| "NeverHeld"
-	| "AlwaysHeld"
-	| "NotEvaluated";
+	"SometimesHeld" | "NeverHeld" | "AlwaysHeld" | "NotEvaluated";
 
 export interface RealityCheckWireCell {
 	horizonDays: number;

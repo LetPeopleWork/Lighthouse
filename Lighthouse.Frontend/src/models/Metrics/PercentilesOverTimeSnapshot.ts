@@ -31,8 +31,7 @@ export const PERCENTILES_AGE_SELECTION = "age";
 
 /** What the widget's toggle row can select: the age tab or a cycle-time horizon. */
 export type PercentilesSelection =
-	| typeof PERCENTILES_AGE_SELECTION
-	| PercentilesHorizon;
+	typeof PERCENTILES_AGE_SELECTION | PercentilesHorizon;
 
 /** Toggle-row order — Age leads, the cycle-time horizons follow (US-03 AC1). */
 export const PERCENTILES_SELECTIONS: readonly PercentilesSelection[] = [

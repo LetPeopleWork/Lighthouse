@@ -31,6 +31,4 @@ export interface IWithinSleNoSle extends WithinSleInfoCommon {
 }
 
 export type IWithinSleInfo =
-	| IWithinSleMeasured
-	| IWithinSleTooFew
-	| IWithinSleNoSle;
+	IWithinSleMeasured | IWithinSleTooFew | IWithinSleNoSle;

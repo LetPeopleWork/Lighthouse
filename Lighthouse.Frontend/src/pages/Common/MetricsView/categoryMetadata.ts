@@ -3,10 +3,7 @@ import {
 	metricsFetchKeys,
 } from "../../../hooks/metricsFetchKeys";
 export type CategoryKey =
-	| "flow-overview"
-	| "flow-metrics"
-	| "predictability"
-	| "portfolio";
+	"flow-overview" | "flow-metrics" | "predictability" | "portfolio";
 
 export type CategoryDefinition = {
 	readonly key: CategoryKey;

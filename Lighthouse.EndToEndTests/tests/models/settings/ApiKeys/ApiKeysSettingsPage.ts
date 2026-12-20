@@ -4,9 +4,7 @@ export type ApiKeyScopeType = "System" | "Team" | "Portfolio";
 
 /** The labels the scope editor shows, not the wire roles it maps them to. */
 export type ApiKeyAccess =
-	| "Read access"
-	| "Write access"
-	| "System administrator";
+	"Read access" | "Write access" | "System administrator";
 
 export class ApiKeysSettingsPage {
 	readonly page: Page;

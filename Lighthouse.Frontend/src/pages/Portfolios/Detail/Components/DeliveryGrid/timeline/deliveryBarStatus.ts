@@ -8,9 +8,7 @@ import { type TimelineBar, targetCalendarDate } from "./deliveryTimelineModel";
  * asking about a prediction nobody is making.
  */
 export type BarStatusKind =
-	| "finished"
-	| "startsAfterTarget"
-	| "endsAfterTarget";
+	"finished" | "startsAfterTarget" | "endsAfterTarget";
 
 /** The day a moment falls on, in the reader's own frame, with the time of day dropped. */
 const dayOf = (moment: Date): number =>
