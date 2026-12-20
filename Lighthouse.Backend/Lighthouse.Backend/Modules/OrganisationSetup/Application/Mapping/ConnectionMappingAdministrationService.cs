@@ -38,13 +38,14 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
 
         public async Task<ReadersRead> ReadersOf(int connectionId, LevelId level, string type)
         {
-            if (connections.Find(connectionId) is null)
+            var connection = connections.Find(connectionId);
+            if (connection is null)
             {
                 return new ReadersRead.ConnectionNotFound();
             }
 
             var levelId = level;
-            if (!await Holds(levelId))
+            if (!LevelsInReach.Of(await structureStore.Load(CancellationToken.None), connection.WorkTrackingSystem).Holds(levelId))
             {
                 return new ReadersRead.LevelNotFound();
             }
@@ -291,22 +292,14 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
                 return new MappingWriteOutcome.ConnectorUsesNoItemTypes();
             }
 
-            var structure = await structureStore.Load(CancellationToken.None);
-            if (!LevelsHeldBy(structure).Contains(level))
+            var reach = LevelsInReach.Of(await structureStore.Load(CancellationToken.None), connection.WorkTrackingSystem);
+            if (!reach.Holds(level))
             {
                 return new MappingWriteOutcome.LevelNotFound();
             }
 
-            var reach = LevelsInReach.Of(structure, connection.WorkTrackingSystem);
             return reach.Fills(level) ? null : new MappingWriteOutcome.LevelNotFilledByConnector(connection.WorkTrackingSystem, reach.HighestLevel);
         }
-
-        private async Task<bool> Holds(LevelId level)
-            => LevelsHeldBy(await structureStore.Load(CancellationToken.None)).Contains(level);
-
-        // Before the upgrade has built the levels, the two levels of today are the ones a mapping lists.
-        private static IReadOnlyList<LevelId> LevelsHeldBy(OrganisationStructure? structure)
-            => structure is null ? [LevelId.Team, LevelId.Portfolio] : [.. structure.Levels.Select(level => level.Id)];
 
         private List<MappedLevel> MappedLevelsOf(ConnectionMapping mapping, OrganisationStructure? structure, LevelsInReach reach)
         {
