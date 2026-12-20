@@ -59,3 +59,7 @@ Slices:
 ## Maintainer decisions at the start of DELIVER (2026-12-20)
 - D6 (sketch): accepted as sketched. Same column and icons; "This {item} is actively being worked on by: {Teams}" (links), "This {item} is actively being worked on." when only hidden Teams are at work, "No {Teams} are currently working on this {item}" when idle. The hidden-Team rule applies on every level, level 2 included (today such a level-2 item shows the hourglass).
 - D7 (rigor): thorough for S1: opus crafts, designs the oracle and fixes; sonnet reviews and examines.
+- D8 (maintainer 2026-12-20, from a hand check): the tooltip's Team links are hard to read in light mode (dark green on the dark tooltip). Inside the tooltip, Team links take the tooltip's own text colour and are underlined, readable in both themes. The item word is the level's term (the instance above showed "feature" where its level is called "Epic"), as D1 already requires.
+
+## Host rulings during DELIVER (2026-12-20)
+- H1: the tooltip writes the configured words as configured ("This Epic ...", "No Squads are currently working on this Epic"), following the sketch the maintainer accepted (D6); the design's lower-case word cases (L4) are superseded on this point.

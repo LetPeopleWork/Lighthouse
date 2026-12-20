@@ -156,7 +156,292 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
-<p>None.</p>
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A level-3 Program lists its Changes; Atlas, a Team the reader may read, is in progress on Epics below some of them; a Value Stream sits one level higher, above one of the Changes.
+</code></pre>
+
+<pre><code>Each Change with Atlas in progress on an Epic below it names Atlas once; a Change whose Teams have nothing in progress below it names no Team and is not marked; the Value Stream two levels above the Epics names Atlas.
+</code></pre>
+
+<pre><code>On a unit page of any level the Active Work column shows an item as active when a Team works on something anywhere below it, and idle otherwise.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/ActiveWorkOnAnyLevelTest.cs</p>
+
+<p>Each_Change_of_a_Program_shows_whether_a_Team_is_at_work_below_it; A_Value_Stream_two_levels_above_the_Epics_names_the_Team_at_work_below_it</p>
+
+<pre><code>A walk that stops after one level below the item would still pass the Change rows; the Value Stream row, two levels above the Epics, fails it.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>An Initiative lists its Epics: Atlas in progress on one, Hidden (a Team the reader may not read) on another, both Teams holding work on a third with nothing in progress.
+</code></pre>
+
+<pre><code>Atlas is named for its Epics as today; the Epic worked on only by Hidden names no Team and is marked active through a hidden Team; the third is neither named nor marked.
+</code></pre>
+
+<pre><code>On the level right above the Teams the column keeps today&#x27;s answer, and an Epic worked on only by hidden Teams now shows as active.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/ActiveWorkOnAnyLevelTest.cs</p>
+
+<p>Each_Epic_of_an_Initiative_keeps_todays_check_and_marks_hidden_Teams</p>
+
+<pre><code>Marking every Epic a hidden Team holds work on, in progress or not, would pass the Hidden-only row; the idle Epic held by both Teams fails it.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The unit service&#x27;s existing feature list rows for a Team in progress and for no Team in progress.
+</code></pre>
+
+<pre><code>They keep passing unchanged.
+</code></pre>
+
+<pre><code>The Team page and the level right above the Teams answer as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/FeatureListServiceTest.cs</p>
+
+<p>FeatureListServiceTest (existing rows, unchanged)</p>
+
+<pre><code>Existing rows do not see a level-3 item; the Change rows of this oracle do.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The Active Work cell of an item, where the level&#x27;s item word is Epic and the Teams are called Squads, for Atlas and Borealis at work, and for none at work; hovered.
+</code></pre>
+
+<pre><code>The tooltip reads &#x27;This Epic is actively being worked on by: Atlas, Borealis&#x27; with each Team a link to its page; with none it shows the hourglass and reads &#x27;No Squads are currently working on this Epic&#x27;.
+</code></pre>
+
+<pre><code>Hovering the cell names the Teams at work in the tenant&#x27;s own words, as links.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/ActiveWorkIndicator.test.tsx</p>
+
+<p>names the Teams at work as links, in the tenant&#x27;s word for the item; shows the hourglass and says no Teams are at work, in the tenant&#x27;s words, when none is</p>
+
+<pre><code>Words taken from the global terminology instead of the level&#x27;s item word would pass here (the override is the only source); the unit-page row with the level-3 word Epic over a tenant word Bet catches it.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The Active Work cell with Atlas at work, hovered, under the light theme and under the dark theme.
+</code></pre>
+
+<pre><code>The Team link inside the tooltip does not keep the theme&#x27;s link colour and is underlined, in both themes.
+</code></pre>
+
+<pre><code>The Team names in the tooltip are readable in light and dark mode and still look like links.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/ActiveWorkIndicator.test.tsx</p>
+
+<p>shows the Team links in the tooltip&#x27;s own text colour, underlined, in the light theme; ... in the dark theme</p>
+
+<pre><code>Any other colour than the theme&#x27;s primary one passes, also a different unreadable one; jsdom cannot judge contrast, so the crafter checks both themes by eye.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<p>P2</p>
+
+<pre><code>A level-3 unit page (item word Epic, Teams called Squads) lists Checkout, named for Atlas; Billing, marked active through hidden Squads only; Search, idle; each Active Work cell hovered, then the column sorted.
+</code></pre>
+
+<pre><code>Checkout: active icon, &#x27;This Epic is actively being worked on by: Atlas&#x27; with a link; Billing: active icon, &#x27;This Epic is actively being worked on.&#x27; with no link; Search: hourglass, &#x27;No Squads are currently working on this Epic&#x27;; sorted by Active Work, Search sits at one end and Billing with Checkout.
+</code></pre>
+
+<pre><code>An item worked on only by Teams the reader may not see shows as active without naming any Team, and sorts with the active items.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.activeWork.test.tsx</p>
+
+<p>shows each Epic active or idle, naming only the Squads the reader may see; sorts the Epics active through hidden Squads with the other active Epics</p>
+
+<pre><code>A page that shows the active icon for Billing but the named sentence with an empty list (&#x27;by: &#x27;) fails the exact sentence; a sort that ignores the marker fails the order row.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The Program, Initiative and Value Stream lists read while Hidden, a Team the reader may not read, is in progress below some items.
+</code></pre>
+
+<pre><code>No list carries Hidden&#x27;s active work; a Change active only through Hidden is marked and named by no Team; one active through Atlas and Hidden names Atlas and is marked.
+</code></pre>
+
+<pre><code>No hidden Team is ever named or identified on any level.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/ActiveWorkOnAnyLevelTest.cs</p>
+
+<p>No_list_of_any_level_identifies_a_Team_the_reader_may_not_read; Each_Change_of_a_Program_shows_whether_a_Team_is_at_work_below_it (CH-2, CH-3)</p>
+
+<pre><code>Sending a hidden Team&#x27;s entry with an empty reference list would fail the no-identification row; naming it under another id would not be caught by name lookup alone, the row compares team ids to names from the database.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Parent links with a loop between two Changes, an Epic stored twice under one Change, an Epic another unit holds under a Change, and a Change without a reference id, while the Program&#x27;s list is read.
+</code></pre>
+
+<pre><code>The read ends within 20 seconds; both Changes on the loop name Atlas once; the Change over the twice-stored Epic names Atlas once; the other unit&#x27;s Epic counts; nothing is said of the item without a reference id.
+</code></pre>
+
+<pre><code>Odd parent links neither hang the page nor name a Team twice, and an item without a reference id never shows as worked on.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/ActiveWorkOnAnyLevelTest.cs</p>
+
+<p>Each_Change_of_a_Program_shows_whether_a_Team_is_at_work_below_it (CH-1, CH-5, CY-A, CY-B); A_Change_without_a_reference_id_is_not_walked_and_no_Team_is_named_for_it</p>
+
+<pre><code>A walk that revisits within the loop but deduplicates the named Teams at the end would still pass; the loop is caught only as an endless read, not as extra reads.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<p>P4</p>
+
+<pre><code>Six generated forests (seed 6922, up to 40 items each) over levels 2 to 4 with loops, reference ids stored twice, children another unit holds, items without reference id and a random hidden Team set; each forest&#x27;s Initiative, Program and Value Stream lists read.
+</code></pre>
+
+<pre><code>Every listed reference id is named by exactly the readable Teams in progress on an item right above the Teams reachable below it (itself on level 2, today&#x27;s check), each once, and is marked exactly when a hidden Team is; no hidden Team appears; a failing forest is shrunk and printed with the seed.
+</code></pre>
+
+<pre><code>The column is right for any shape of hierarchy the trackers deliver.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/ActiveWorkOnAnyLevelTest.cs</p>
+
+<p>Every_item_on_any_level_is_active_by_the_Teams_in_progress_anywhere_below_it</p>
+
+<pre><code>The expected answer and the product share the reading that a child held by no unit counts as right above the Teams; a product that treated it as above the Teams would differ only where such a child has children.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The module boundary checks of the backend.
+</code></pre>
+
+<pre><code>Work Items&#x27; list read reaches Forecasting only through its Contracts and Forecasting.Application gains no outward edge; the stray-type lists stay as they are.
+</code></pre>
+
+<pre><code>None directly; the structure stays as designed.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs</p>
+
+<p>existing module boundary checks (ModuleBoundariesArchUnitTest, FlowMetricsInboundApplicationArchUnitTest, AccessModuleBoundariesArchUnitTest)</p>
+
+<pre><code>A new top-level type added inside an allowed namespace passes the edge rules; the stray-type lists catch it.
+</code></pre>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 
