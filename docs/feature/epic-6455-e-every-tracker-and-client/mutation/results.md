@@ -174,3 +174,28 @@ The wire contract `UnitsOnLevelsTheirConnectionCannotFillWireContractTest` start
 `LeafUnitEndpoints.cs` 13, `LeafUnitCollectionEndpoints.cs` 8, `UpperUnitEndpoints.cs` 12, `UpperUnitCollectionEndpoints.cs` 12 unkilled
 (of 160 scored): `request.X ?? default` fallbacks (16 "remove left"), boolean mutations in guards, removed blocks in
 endpoints the unit tests do not reach (the wire contracts do, and start a host). Listed for the close-out, not fixed.
+
+---
+
+# Mutation testing — Close-out fixes (`5b5cd3248` one name for a level before the upgrade, `bbccd6801` one name for each tracker)
+
+Run 2026-12-20 on `main` @ `bf0d0ca83`, frozen code. Gate is 80 % kill rate on the changed lines. No kill test was needed.
+
+| stack | config | changed-line score | whole files | wall clock |
+| --- | --- | --- | --- | --- |
+| Backend (Stryker.NET, `perTest`) | `stryker.closeout.backend.json` | **5 / 5 = 100 %** | 24 / 26 = 92.31 % | 3 m 22 s |
+| Frontend (StrykerJS, `perTest`) | `stryker.closeout.frontend.json`, `vitest.stryker.closeout.ts` | **9 / 9 = 100 %** | 9 / 9 = 100 % | 11 s |
+
+Backend scope: `LevelsInReach.cs` (`HeldOrBeforeTheUpgrade` and its call, 2 mutants on changed lines) and `UnitItemTypes.cs` (`UnitWordOf`, 3 mutants).
+Filter: `LevelsInReachTest`, `UnitItemTypesTest`, `OrganisationStructureMigrationPlanTest`, `UnitLifecycleServiceTest`, `UnitValidateOnItsLevelTest` and the two
+service-port acceptance classes under `allowed-slow-classes` (`UnitsTakeOnlyConnectionsThatFillTheirLevelTest`, `ConnectionsFillOnlyTheirLevelsTest`).
+Frontend scope: `nameOfTracker.ts` whole (new file, 8 mutants) and `parentSources.ts` line 145 (`theTrackersOwn`, 1 mutant).
+`levelReach.ts` changed only by an import and the removal of its private copy of the function, so no mutant sits on a changed line. The `fieldDirectionTips.ts`,
+`WriteConsentAlert.tsx` and `WorkItemTypesComponent.tsx` edits are an import or a call swapped to the shared function and carry no mutant of their own.
+
+## Survivors left (both older than the close-out, not on its lines)
+
+| mutant | why it is accepted |
+| --- | --- |
+| `LevelsInReach.OutOfReach`: `ArgumentNullException.ThrowIfNull(mapping)` removed | Already accepted in S1: defensive guard on a non-nullable parameter. |
+| `UnitItemTypes.Resolved`: message of the unreachable `default` arm (no coverage) | Message of a programming-error throw on an outcome no resolver returns. |

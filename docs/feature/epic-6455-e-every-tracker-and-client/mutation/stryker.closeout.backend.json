@@ -1,0 +1,32 @@
+{
+  "allowed-slow-classes": [
+    "UnitsTakeOnlyConnectionsThatFillTheirLevelTest",
+    "ConnectionsFillOnlyTheirLevelsTest"
+  ],
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/OrganisationSetup/Application/Mapping/LevelsInReach.cs",
+      "**/Modules/OrganisationSetup/Application/Units/UnitItemTypes.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.UnitsTakeOnlyConnectionsThatFillTheirLevelTest|FullyQualifiedName~.ConnectionsFillOnlyTheirLevelsTest|FullyQualifiedName~.LevelsInReachTest|FullyQualifiedName~.UnitItemTypesTest|FullyQualifiedName~.OrganisationStructureMigrationPlanTest|FullyQualifiedName~.UnitLifecycleServiceTest|FullyQualifiedName~.UnitValidateOnItsLevelTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
