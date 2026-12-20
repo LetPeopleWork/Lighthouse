@@ -194,6 +194,146 @@
 "stimulus": "F282",
 "user_result": "F284"
 }
+],
+"S2": [
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F144",
+"L5/F145",
+"L5/F146"
+],
+"still_passes_if": "F307",
+"test": "Creating_an_upper_unit_is_refused_exactly_when_its_connection_cannot_fill_its_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsTakeOnlyConnectionsThatFillTheirLevelTest.cs"
+},
+"expected": "F305",
+"stimulus": "F304",
+"user_result": "F306"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F311",
+"test": "Creating_a_leaf_unit_is_accepted_whatever_the_tracker",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsTakeOnlyConnectionsThatFillTheirLevelTest.cs"
+},
+"expected": "F309",
+"stimulus": "F308",
+"user_result": "F310"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F315",
+"test": "Changing_the_connection_of_an_upper_unit_is_refused_exactly_when_the_new_one_cannot_fill_its_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsTakeOnlyConnectionsThatFillTheirLevelTest.cs"
+},
+"expected": "F313",
+"stimulus": "F312",
+"user_result": "F314"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F148"
+],
+"still_passes_if": "F319",
+"test": "lists only the connections that can fill the level of the unit being created",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.test.tsx"
+},
+"expected": "F317",
+"stimulus": "F316",
+"user_result": "F318"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F149"
+],
+"still_passes_if": "F322",
+"test": "the connections that can fill the level",
+"test_path": "Lighthouse.Frontend/src/hooks/useCreateWizard.test.ts"
+},
+"expected": "F321",
+"stimulus": "F320",
+"user_result": "F318"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6"
+],
+"still_passes_if": "F326",
+"test": "says no connection can fill the level, what each configured tracker fills and where to add one",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.test.tsx"
+},
+"expected": "F324",
+"stimulus": "F323",
+"user_result": "F325"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6"
+],
+"still_passes_if": "F330",
+"test": "says the connections could not be loaded instead of showing an empty list",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.test.tsx"
+},
+"expected": "F328",
+"stimulus": "F327",
+"user_result": "F329"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6"
+],
+"still_passes_if": "F334",
+"test": "offers an existing unit's edit form only the connections that can fill its level",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.test.tsx"
+},
+"expected": "F332",
+"stimulus": "F331",
+"user_result": "F333"
+}
 ]
 },
 "counters": {
@@ -201,7 +341,7 @@
 "C": 1,
 "D": 7,
 "E": 12,
-"F": 303,
+"F": 334,
 "K": 14,
 "L": 7,
 "N": 3,
@@ -1781,9 +1921,40 @@
 "F301": "an in-flight unit save or mapping write that confirmed or changes a swept row fails as a concurrency conflict and is retried by the user",
 "F302": "a write that silently stores a row on a level its connection cannot fill",
 "F303": "a write that leaves the swept row untouched writes nothing back for it; the next sweep (next start or level move) removes any row an older release left",
+"F304": "An admin creates an upper unit on the third level with a ServiceNow, Linear, Jira, Azure DevOps or CSV connection, and on the second level",
+"F305": "Creating is refused as level not filled by the connection exactly when the tracker cannot fill the level (ServiceNow on levels 2 and 3, Linear on level 3) and nothing is saved; every other pairing is saved",
+"F306": "An admin cannot attach a connection to a unit on a level the connection cannot fill",
+"F307": "Only ServiceNow is refused, or Linear is refused on level 2, or the unit is stored before the refusal",
+"F308": "An admin creates a leaf unit with each of the five trackers",
+"F309": "Every tracker is accepted on the leaf level",
 "F31": "DL29: adding a level never consults LevelReach and is never refused for reach. DL30: the sweep deletes silently, no log line, no upgrade note. DE2: no handling, marker or test for a unit already on a level its connection cannot fill. No EF migration, no usage-data event.",
+"F310": "Every connection stays usable for a leaf unit",
+"F311": "The refusal is applied to the leaf level too, only when ServiceNow is tested alone",
+"F312": "An admin changes a place-3 Jira unit to a ServiceNow, a Linear or a second Jira connection",
+"F313": "ServiceNow and Linear are refused as level not filled by the connection and the unit keeps its Jira connection; the second Jira connection is saved",
+"F314": "A connection change to one that cannot fill the level is refused and changes nothing",
+"F315": "Only create is checked and a save is not, or the unit moves before the refusal",
+"F316": "The create form of an upper unit on level 3 and on level 2 is opened with Jira, Azure DevOps, Linear and ServiceNow connections",
+"F317": "Level 3 lists Jira and Azure DevOps only; level 2 also lists Linear but never ServiceNow",
+"F318": "The admin sees only connections that can fill the level",
+"F319": "The list is filtered by tracker name instead of reach, or only level 3 is filtered",
 "F32": "adds the nullable field beside supportedDefaults",
+"F320": "The connection list of the create wizard is filtered by level on the hook, from level 1 to 3",
+"F321": "Level 1 lists all connections, level 2 drops ServiceNow, level 3 keeps Jira only",
+"F322": "Place 1 is filtered like the others",
+"F323": "The create form on level 3 with only Linear and ServiceNow configured, then with only Linear",
+"F324": "It says no connection can fill the Program level, names what the configured trackers fill in the level words, points to Settings > Connections, and names no tracker that is not configured",
+"F325": "An empty list says why",
+"F326": "A fixed text naming ServiceNow whatever is configured",
+"F327": "The connection load fails on the create form",
+"F328": "The form shows Could not load the connections. Reload the page to try again. and not the no-connection-can-fill text",
+"F329": "A failed load says so instead of an empty list",
 "F33": "same field on the summary",
+"F330": "The failure is only logged and the list stays empty",
+"F331": "An existing upper unit's edit form on level 3 asks for its connections",
+"F332": "Only Jira and Azure DevOps are offered",
+"F333": "The connection picker of an edit form offers only fillable connections",
+"F334": "Only the create form is filtered",
 "F34": "reads it to filter connections per level",
 "F35": "additive field, the client parsers ignore unknown fields (E4 checked)",
 "F36": "no party changes apart for a changed field: the frontend ships in the same deployable, and the clients only gain an ignored additive field; the new refusal codes are pinned by the existing wire contract tests in the slices",

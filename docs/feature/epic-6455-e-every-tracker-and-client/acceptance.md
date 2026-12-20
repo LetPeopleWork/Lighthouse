@@ -385,6 +385,258 @@ the shape missing until the crafter creates and lists it
 ###### Obligations
 
 
+### S2
+
+##### Covers
+
+P3
+
+```text
+An admin creates an upper unit on the third level with a ServiceNow, Linear, Jira, Azure DevOps or CSV connection, and on the second level
+```
+
+```text
+Creating is refused as level not filled by the connection exactly when the tracker cannot fill the level (ServiceNow on levels 2 and 3, Linear on level 3) and nothing is saved; every other pairing is saved
+```
+
+```text
+An admin cannot attach a connection to a unit on a level the connection cannot fill
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitsTakeOnlyConnectionsThatFillTheirLevelTest\.cs
+
+Creating\_an\_upper\_unit\_is\_refused\_exactly\_when\_its\_connection\_cannot\_fill\_its\_level
+
+```text
+Only ServiceNow is refused, or Linear is refused on level 2, or the unit is stored before the refusal
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P3
+
+```text
+An admin creates a leaf unit with each of the five trackers
+```
+
+```text
+Every tracker is accepted on the leaf level
+```
+
+```text
+Every connection stays usable for a leaf unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitsTakeOnlyConnectionsThatFillTheirLevelTest\.cs
+
+Creating\_a\_leaf\_unit\_is\_accepted\_whatever\_the\_tracker
+
+```text
+The refusal is applied to the leaf level too, only when ServiceNow is tested alone
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+An admin changes a place-3 Jira unit to a ServiceNow, a Linear or a second Jira connection
+```
+
+```text
+ServiceNow and Linear are refused as level not filled by the connection and the unit keeps its Jira connection; the second Jira connection is saved
+```
+
+```text
+A connection change to one that cannot fill the level is refused and changes nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitsTakeOnlyConnectionsThatFillTheirLevelTest\.cs
+
+Changing\_the\_connection\_of\_an\_upper\_unit\_is\_refused\_exactly\_when\_the\_new\_one\_cannot\_fill\_its\_level
+
+```text
+Only create is checked and a save is not, or the unit moves before the refusal
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+The create form of an upper unit on level 3 and on level 2 is opened with Jira, Azure DevOps, Linear and ServiceNow connections
+```
+
+```text
+Level 3 lists Jira and Azure DevOps only; level 2 also lists Linear but never ServiceNow
+```
+
+```text
+The admin sees only connections that can fill the level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Edit\/EditUpperUnit\.test\.tsx
+
+lists only the connections that can fill the level of the unit being created
+
+```text
+The list is filtered by tracker name instead of reach, or only level 3 is filtered
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+The connection list of the create wizard is filtered by level on the hook, from level 1 to 3
+```
+
+```text
+Level 1 lists all connections, level 2 drops ServiceNow, level 3 keeps Jira only
+```
+
+```text
+The admin sees only connections that can fill the level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/hooks\/useCreateWizard\.test\.ts
+
+the connections that can fill the level
+
+```text
+Place 1 is filtered like the others
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+The create form on level 3 with only Linear and ServiceNow configured, then with only Linear
+```
+
+```text
+It says no connection can fill the Program level, names what the configured trackers fill in the level words, points to Settings > Connections, and names no tracker that is not configured
+```
+
+```text
+An empty list says why
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Edit\/EditUpperUnit\.test\.tsx
+
+says no connection can fill the level\, what each configured tracker fills and where to add one
+
+```text
+A fixed text naming ServiceNow whatever is configured
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+The connection load fails on the create form
+```
+
+```text
+The form shows Could not load the connections. Reload the page to try again. and not the no-connection-can-fill text
+```
+
+```text
+A failed load says so instead of an empty list
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Edit\/EditUpperUnit\.test\.tsx
+
+says the connections could not be loaded instead of showing an empty list
+
+```text
+The failure is only logged and the list stays empty
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+An existing upper unit's edit form on level 3 asks for its connections
+```
+
+```text
+Only Jira and Azure DevOps are offered
+```
+
+```text
+The connection picker of an edit form offers only fillable connections
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Edit\/EditUpperUnit\.test\.tsx
+
+offers an existing unit\'s edit form only the connections that can fill its level
+
+```text
+Only the create form is filtered
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
