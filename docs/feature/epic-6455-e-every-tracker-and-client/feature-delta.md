@@ -398,3 +398,4 @@ The S1 acceptance designer raised four design points; none changes what a user s
 
 ### Maintainer decision (2026-12-20): joint finalize with Epic 6349
 Docs prose and screenshots of Epics 6455 and 6349 are finalized once, together, when 6349 is done; they ship in one release. Feature E's finalize answers those two items "deferred to the joint 6455+6349 finalize" and runs every other item as usual.
+- H9: claims in csv.md (prose, verified by review) are checked by reading the connector and unit-refresh code, not by tests (nwdes: never pin prose in a test). The S3 review's F3 therefore means: verify each named claim against the code and fix or remove any that the code does not do; no test is added for prose.
