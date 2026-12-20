@@ -3,7 +3,8 @@
 "B": 3,
 "C": 1,
 "D": 7,
-"F": 214,
+"E": 12,
+"F": 238,
 "K": 14,
 "L": 7,
 "N": 3,
@@ -1230,6 +1231,106 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F216",
+"promises": [
+"P1"
+],
+"text": "F215"
+},
+{
+"id": "E2",
+"lacuna": "F218",
+"promises": [
+"P1"
+],
+"text": "F217"
+},
+{
+"id": "E3",
+"lacuna": "F220",
+"promises": [
+"P1"
+],
+"text": "F219"
+},
+{
+"id": "E4",
+"lacuna": "F222",
+"promises": [
+"P2"
+],
+"text": "F221"
+},
+{
+"id": "E5",
+"lacuna": "F224",
+"promises": [
+"P2"
+],
+"text": "F223"
+},
+{
+"id": "E6",
+"lacuna": "F226",
+"promises": [
+"P3"
+],
+"text": "F225"
+},
+{
+"id": "E7",
+"lacuna": "F228",
+"promises": [
+"P3"
+],
+"text": "F227"
+},
+{
+"id": "E8",
+"lacuna": "F230",
+"promises": [
+"P3"
+],
+"text": "F229"
+},
+{
+"id": "E9",
+"lacuna": "F232",
+"promises": [
+"P3"
+],
+"text": "F231"
+},
+{
+"id": "E10",
+"lacuna": "F234",
+"promises": [
+"P4"
+],
+"text": "F233"
+},
+{
+"id": "E11",
+"lacuna": "F236",
+"promises": [
+"P4"
+],
+"text": "F235"
+},
+{
+"id": "E12",
+"lacuna": "F238",
+"promises": [
+"P4"
+],
+"text": "F237"
+}
+]
+},
 "facts": {
 "F1": "Feature E of Epic 6455, every tracker: Story 6858 (D1) each connection offers only the levels it can fill (ServiceNow the Team level, Linear the first two levels, Jira, Azure DevOps and CSV every level), in Connection mapping and on a unit's create and edit form; Story 6859 (D2) a CSV file carries items of any level. Design and maintainer decisions DE1-DE7 in docs/feature/epic-6455-e-every-tracker-and-client/feature-delta.md.",
 "F10": "DL30 (maintainer): mappings already stored on levels a connection cannot fill are deleted silently (no log line, no upgrade note).",
@@ -1360,8 +1461,32 @@
 "F212": "A CSV unit on any level above the leaf reads the rows whose type its level maps, and the items of the level below roll up into the row their Parent Reference Id names.",
 "F213": "three-level file: level-3 unit reads its rows and its level-2 children with their Work Items",
 "F214": "one example file with three levels exercises the join on every level; no place-specific code exists",
+"F215": "In Organization > Connection mapping, a ServiceNow connection shows only the Team level, a Linear connection only the first two levels, and a Jira, Azure DevOps or CSV connection every level.",
+"F216": "A test of one tracker or level count can pass while another tracker shows a wrong level, or while a custom number of levels is mishandled.",
+"F217": "Adding, removing or copying item types on a level the connection cannot fill is refused with a message naming the tracker and the highest level it fills.",
+"F218": "The oracle may check refusal but not that the message names the right tracker and level, nor all three operations (add, remove, copy).",
+"F219": "A newly created connection stores default item types only on the levels its tracker can fill (for example, none above Team for ServiceNow).",
 "F22": "LevelReach (new, Modules/TrackerIntegration/Contracts/LevelReach.cs) is the one owner of which places a tracker fills: an abstract sealed-hierarchy record with two cases, Every and UpTo(LevelPosition Highest), the question bool Fills(LevelPosition) and the table static LevelReach For(WorkTrackingSystems): ServiceNow UpTo(LevelPosition.Leaf), Linear UpTo(LevelPosition.RightAboveTheLeaf), Jira, Azure DevOps and CSV Every. The separate FillableLevels class of the DESIGN note is folded into LevelReach.For: one published shape, and a static behaviour class would count as a behaviour type for the context contracts check. Nobody compares a place number; Fills uses LevelPosition comparison. LevelReach is listed in ContextContractsMembership.PublishedInPlace as a TrackerIntegration seed.",
+"F220": "A user cannot see stored defaults directly; the oracle may miss a level or tracker, or only check creation by one path.",
+"F221": "Mapping rows already stored on a level a connection cannot fill disappear without any message or error, after an upgrade/start-up and after a level is added or removed; rows on fillable levels stay.",
+"F222": "Silent deletion is hard to tell from lost data; the oracle may not show that valid rows survive or that no warning appears.",
+"F223": "A level can still be added when no connection can fill it; the add is not refused.",
+"F224": "The oracle may only cover cases where some connection can fill the new level.",
+"F225": "The create form of a unit on a level, and the connection picker in a unit's edit form, list only connections whose tracker can fill that level.",
+"F226": "Lists may be checked for one level only; edit-form picker may differ from create form; current connection of an existing unit may be hidden.",
+"F227": "The server refuses creating a unit, or changing its connection, to a connection that cannot fill the unit's level, and the user sees the refusal.",
+"F228": "UI filtering can pass while a direct request still succeeds; the oracle may not cover the connection-change path.",
+"F229": "When no connection can fill the level, the form says so, names what the configured trackers fill, and points to Settings > Connections.",
 "F23": "OrganisationStructure gains IReadOnlyList<LevelId> LevelsFilledBy(LevelReach reach): the held levels whose LevelPosition.At(Ordinal) the reach fills, in place order. The structure owns places, so it answers which held levels a reach fills. A service that finds no structure yet (before the upgrade) uses the leaf level and the level above as places 1 and 2, as LevelsHeldBy does today.",
+"F230": "Wording and the tracker list could be checked only for one configuration; the pointer may not be visible or navigable.",
+"F231": "When the connection list cannot be loaded, the form shows exactly 'Could not load the connections. Reload the page to try again.' rather than an empty list or the no-connection message.",
+"F232": "A failing load may be confused with an empty list; slow-connection loading state is not covered by the promise.",
+"F233": "A CSV connection can supply items of any level: a unit on any level above Teams reads the CSV rows whose type its level maps, and each row finds its parent via the Parent Reference Id column.",
+"F234": "Tests may cover two levels only; deeper levels and mixed types in one file may break.",
+"F235": "On every level, the items of the level below roll up into their parent unit (for example progress/counts), for CSV data with more than two levels.",
+"F236": "Roll-up correctness across three or more levels is an end-to-end numeric result that a single-level check does not see.",
+"F237": "The CSV documentation explains this for any number of levels, using the configured terminology names rather than fixed words.",
+"F238": "Docs can be checked for presence but not for correctness with a renamed terminology or more than two levels.",
 "F24": "ConnectionMapping gains ConnectionMapping OnlyOn(IReadOnlyCollection<LevelId> levels), which drops the rows of every other level. Create defaults (ConnectionMappingStore.CreateDefaultsOf and OrganisationStructureMigrationPlan) apply it with the structure levels the connection reach fills, so a new ServiceNow connection stores no row above the leaf level.",
 "F25": "Wire: WorkTrackingSystemConnectionDto and WorkTrackingSystemConnectionSummaryDto gain highestFillablePlace (int, nullable): UpTo(h) answers h.Place, Every answers null. A plain place number as levels travel; additive, old clients ignore it. The frontend model IWorkTrackingSystemConnection gains highestFillablePlace?: number | null.",
 "F26": "Checkers: the sweep and refusal state claim (no stored row on a held level its connection cannot fill once the sweep has run after the last level move) is a Quint model, checked exhaustively with quint verify --backend=tlc and mutant-tested with quint run; the Apalache backend did not finish within the shell limit, so TLC is the backend. LevelReach.Fills, LevelsFilledBy, OnlyOn and the sweep idempotence are pure functions over a finite domain: checked by finite example tables in the default suite, no Agda proof (no type-level claim; C# centralises construction but proves no predicate).",

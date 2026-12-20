@@ -160,6 +160,226 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>In Organization &gt; Connection mapping, a ServiceNow connection shows only the Team level, a Linear connection only the first two levels, and a Jira, Azure DevOps or CSV connection every level.
+</code></pre>
+
+<pre><code>A test of one tracker or level count can pass while another tracker shows a wrong level, or while a custom number of levels is mishandled.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>Adding, removing or copying item types on a level the connection cannot fill is refused with a message naming the tracker and the highest level it fills.
+</code></pre>
+
+<pre><code>The oracle may check refusal but not that the message names the right tracker and level, nor all three operations (add, remove, copy).
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>A newly created connection stores default item types only on the levels its tracker can fill (for example, none above Team for ServiceNow).
+</code></pre>
+
+<pre><code>A user cannot see stored defaults directly; the oracle may miss a level or tracker, or only check creation by one path.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>Mapping rows already stored on a level a connection cannot fill disappear without any message or error, after an upgrade/start-up and after a level is added or removed; rows on fillable levels stay.
+</code></pre>
+
+<pre><code>Silent deletion is hard to tell from lost data; the oracle may not show that valid rows survive or that no warning appears.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>A level can still be added when no connection can fill it; the add is not refused.
+</code></pre>
+
+<pre><code>The oracle may only cover cases where some connection can fill the new level.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>The create form of a unit on a level, and the connection picker in a unit&#x27;s edit form, list only connections whose tracker can fill that level.
+</code></pre>
+
+<pre><code>Lists may be checked for one level only; edit-form picker may differ from create form; current connection of an existing unit may be hidden.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E7</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>The server refuses creating a unit, or changing its connection, to a connection that cannot fill the unit&#x27;s level, and the user sees the refusal.
+</code></pre>
+
+<pre><code>UI filtering can pass while a direct request still succeeds; the oracle may not cover the connection-change path.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E8</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>When no connection can fill the level, the form says so, names what the configured trackers fill, and points to Settings &gt; Connections.
+</code></pre>
+
+<pre><code>Wording and the tracker list could be checked only for one configuration; the pointer may not be visible or navigable.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E9</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>When the connection list cannot be loaded, the form shows exactly &#x27;Could not load the connections. Reload the page to try again.&#x27; rather than an empty list or the no-connection message.
+</code></pre>
+
+<pre><code>A failing load may be confused with an empty list; slow-connection loading state is not covered by the promise.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E10</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>A CSV connection can supply items of any level: a unit on any level above Teams reads the CSV rows whose type its level maps, and each row finds its parent via the Parent Reference Id column.
+</code></pre>
+
+<pre><code>Tests may cover two levels only; deeper levels and mixed types in one file may break.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E11</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>On every level, the items of the level below roll up into their parent unit (for example progress/counts), for CSV data with more than two levels.
+</code></pre>
+
+<pre><code>Roll-up correctness across three or more levels is an end-to-end numeric result that a single-level check does not see.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E12</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>The CSV documentation explains this for any number of levels, using the configured terminology names rather than fixed words.
+</code></pre>
+
+<pre><code>Docs can be checked for presence but not for correctness with a renamed terminology or more than two levels.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>
