@@ -218,7 +218,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.API.Security.S17_LicenseDetailsTests",
             "Lighthouse.Backend.Tests.API.Security.S1_AllowedOriginsEnvVarBindingTests",
             "Lighthouse.Backend.Tests.API.Security.S1_CorsFailClosedTests",
-            "Lighthouse.Backend.Tests.API.Security.S2_ConnectionListPayloadShapeTests",
             "Lighthouse.Backend.Tests.API.Security.S3_UpdateNotificationHubAuthorizeTests",
             "Lighthouse.Backend.Tests.API.Security.S4_DeliveriesDeleteGuardInversionTests",
             "Lighthouse.Backend.Tests.API.Security.S6_RateLimitingTests",
