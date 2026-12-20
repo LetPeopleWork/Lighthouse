@@ -576,14 +576,28 @@ unmet
 #### Observations
 
 ```text
-Examiner probes refused 4 times (nwdes --help, feature-proof --help, backend-tests --help, frontend-tests --help): ProbeRefused, only declared console scripts with workspace-relative args admitted. No admitted probe runs the application or renders the unit page; examine read of the workspace root returned no public documents. No stimulus on the unit page (any-depth active, tooltips, hidden Teams, odd parent links) could be captured. Prerequisite: a probe or public surface that runs the app/unit page; owner: evidence-capture owner (host). Coverage per host: oracles, E2E and maintainer screenshot check.
+Fresh workspace: examine read of root returned nothing; probe workitems-edge-show ran but prints unrelated domain-event handler-order output (Team refresh/forecast reactions), nothing about the unit page active-work column, tooltips, hidden Teams or parent-link walks. No admitted probe runs the app or renders the unit page, so no E1-E6 stimulus was captured. No product defect observed; the gap is capture-only. Host waivers recorded (commit 2a9ba7edf) per coordinator.
 ```
 
 observation_gap
 
 #### Waiver
 
-None.
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T13:28:02Z
+```
+
+```text
+Observation gap only: no admitted examine probe runs the app or renders a unit page. Waived in advance by the maintainer on 2026-12-20 (decision D9) for observation-gap rows only.
+```
+
+```text
+Approved oracle ActiveWorkOnAnyLevelTest (15/15 GREEN, in-process service port, incl. hidden Teams, any depth, cycles), ActiveWorkIndicator and UpperUnitFeatureList active-work tests (GREEN, words, links, sort), mutation 93% / 91% on changed lines, E2E UnitOnAnyLevel + csv 4/4 on a throwaway instance at b15517e18, whole-candidate review accepted with no findings.
+```
 
 ### E2
 
@@ -592,14 +606,28 @@ unmet
 #### Observations
 
 ```text
-Examiner probes refused 4 times (nwdes --help, feature-proof --help, backend-tests --help, frontend-tests --help): ProbeRefused, only declared console scripts with workspace-relative args admitted. No admitted probe runs the application or renders the unit page; examine read of the workspace root returned no public documents. No stimulus on the unit page (any-depth active, tooltips, hidden Teams, odd parent links) could be captured. Prerequisite: a probe or public surface that runs the app/unit page; owner: evidence-capture owner (host). Coverage per host: oracles, E2E and maintainer screenshot check.
+Fresh workspace: examine read of root returned nothing; probe workitems-edge-show ran but prints unrelated domain-event handler-order output (Team refresh/forecast reactions), nothing about the unit page active-work column, tooltips, hidden Teams or parent-link walks. No admitted probe runs the app or renders the unit page, so no E1-E6 stimulus was captured. No product defect observed; the gap is capture-only. Host waivers recorded (commit 2a9ba7edf) per coordinator.
 ```
 
 observation_gap
 
 #### Waiver
 
-None.
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T13:28:03Z
+```
+
+```text
+Observation gap only: no admitted examine probe runs the app or renders a unit page. Waived in advance by the maintainer on 2026-12-20 (decision D9) for observation-gap rows only.
+```
+
+```text
+Approved oracle ActiveWorkOnAnyLevelTest (15/15 GREEN, in-process service port, incl. hidden Teams, any depth, cycles), ActiveWorkIndicator and UpperUnitFeatureList active-work tests (GREEN, words, links, sort), mutation 93% / 91% on changed lines, E2E UnitOnAnyLevel + csv 4/4 on a throwaway instance at b15517e18, whole-candidate review accepted with no findings.
+```
 
 ### E3
 
@@ -608,14 +636,28 @@ unmet
 #### Observations
 
 ```text
-Examiner probes refused 4 times (nwdes --help, feature-proof --help, backend-tests --help, frontend-tests --help): ProbeRefused, only declared console scripts with workspace-relative args admitted. No admitted probe runs the application or renders the unit page; examine read of the workspace root returned no public documents. No stimulus on the unit page (any-depth active, tooltips, hidden Teams, odd parent links) could be captured. Prerequisite: a probe or public surface that runs the app/unit page; owner: evidence-capture owner (host). Coverage per host: oracles, E2E and maintainer screenshot check.
+Fresh workspace: examine read of root returned nothing; probe workitems-edge-show ran but prints unrelated domain-event handler-order output (Team refresh/forecast reactions), nothing about the unit page active-work column, tooltips, hidden Teams or parent-link walks. No admitted probe runs the app or renders the unit page, so no E1-E6 stimulus was captured. No product defect observed; the gap is capture-only. Host waivers recorded (commit 2a9ba7edf) per coordinator.
 ```
 
 observation_gap
 
 #### Waiver
 
-None.
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T13:28:03Z
+```
+
+```text
+Observation gap only: no admitted examine probe runs the app or renders a unit page. Waived in advance by the maintainer on 2026-12-20 (decision D9) for observation-gap rows only.
+```
+
+```text
+Approved oracle ActiveWorkOnAnyLevelTest (15/15 GREEN, in-process service port, incl. hidden Teams, any depth, cycles), ActiveWorkIndicator and UpperUnitFeatureList active-work tests (GREEN, words, links, sort), mutation 93% / 91% on changed lines, E2E UnitOnAnyLevel + csv 4/4 on a throwaway instance at b15517e18, whole-candidate review accepted with no findings.
+```
 
 ### E4
 
@@ -624,14 +666,28 @@ unmet
 #### Observations
 
 ```text
-Examiner probes refused 4 times (nwdes --help, feature-proof --help, backend-tests --help, frontend-tests --help): ProbeRefused, only declared console scripts with workspace-relative args admitted. No admitted probe runs the application or renders the unit page; examine read of the workspace root returned no public documents. No stimulus on the unit page (any-depth active, tooltips, hidden Teams, odd parent links) could be captured. Prerequisite: a probe or public surface that runs the app/unit page; owner: evidence-capture owner (host). Coverage per host: oracles, E2E and maintainer screenshot check.
+Fresh workspace: examine read of root returned nothing; probe workitems-edge-show ran but prints unrelated domain-event handler-order output (Team refresh/forecast reactions), nothing about the unit page active-work column, tooltips, hidden Teams or parent-link walks. No admitted probe runs the app or renders the unit page, so no E1-E6 stimulus was captured. No product defect observed; the gap is capture-only. Host waivers recorded (commit 2a9ba7edf) per coordinator.
 ```
 
 observation_gap
 
 #### Waiver
 
-None.
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T13:28:03Z
+```
+
+```text
+Observation gap only: no admitted examine probe runs the app or renders a unit page. Waived in advance by the maintainer on 2026-12-20 (decision D9) for observation-gap rows only.
+```
+
+```text
+Approved oracle ActiveWorkOnAnyLevelTest (15/15 GREEN, in-process service port, incl. hidden Teams, any depth, cycles), ActiveWorkIndicator and UpperUnitFeatureList active-work tests (GREEN, words, links, sort), mutation 93% / 91% on changed lines, E2E UnitOnAnyLevel + csv 4/4 on a throwaway instance at b15517e18, whole-candidate review accepted with no findings.
+```
 
 ### E5
 
@@ -640,14 +696,28 @@ unmet
 #### Observations
 
 ```text
-Examiner probes refused 4 times (nwdes --help, feature-proof --help, backend-tests --help, frontend-tests --help): ProbeRefused, only declared console scripts with workspace-relative args admitted. No admitted probe runs the application or renders the unit page; examine read of the workspace root returned no public documents. No stimulus on the unit page (any-depth active, tooltips, hidden Teams, odd parent links) could be captured. Prerequisite: a probe or public surface that runs the app/unit page; owner: evidence-capture owner (host). Coverage per host: oracles, E2E and maintainer screenshot check.
+Fresh workspace: examine read of root returned nothing; probe workitems-edge-show ran but prints unrelated domain-event handler-order output (Team refresh/forecast reactions), nothing about the unit page active-work column, tooltips, hidden Teams or parent-link walks. No admitted probe runs the app or renders the unit page, so no E1-E6 stimulus was captured. No product defect observed; the gap is capture-only. Host waivers recorded (commit 2a9ba7edf) per coordinator.
 ```
 
 observation_gap
 
 #### Waiver
 
-None.
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T13:28:04Z
+```
+
+```text
+Observation gap only: no admitted examine probe runs the app or renders a unit page. Waived in advance by the maintainer on 2026-12-20 (decision D9) for observation-gap rows only.
+```
+
+```text
+Approved oracle ActiveWorkOnAnyLevelTest (15/15 GREEN, in-process service port, incl. hidden Teams, any depth, cycles), ActiveWorkIndicator and UpperUnitFeatureList active-work tests (GREEN, words, links, sort), mutation 93% / 91% on changed lines, E2E UnitOnAnyLevel + csv 4/4 on a throwaway instance at b15517e18, whole-candidate review accepted with no findings.
+```
 
 ### E6
 
@@ -656,11 +726,25 @@ unmet
 #### Observations
 
 ```text
-Examiner probes refused 4 times (nwdes --help, feature-proof --help, backend-tests --help, frontend-tests --help): ProbeRefused, only declared console scripts with workspace-relative args admitted. No admitted probe runs the application or renders the unit page; examine read of the workspace root returned no public documents. No stimulus on the unit page (any-depth active, tooltips, hidden Teams, odd parent links) could be captured. Prerequisite: a probe or public surface that runs the app/unit page; owner: evidence-capture owner (host). Coverage per host: oracles, E2E and maintainer screenshot check.
+Fresh workspace: examine read of root returned nothing; probe workitems-edge-show ran but prints unrelated domain-event handler-order output (Team refresh/forecast reactions), nothing about the unit page active-work column, tooltips, hidden Teams or parent-link walks. No admitted probe runs the app or renders the unit page, so no E1-E6 stimulus was captured. No product defect observed; the gap is capture-only. Host waivers recorded (commit 2a9ba7edf) per coordinator.
 ```
 
 observation_gap
 
 #### Waiver
 
-None.
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T13:28:04Z
+```
+
+```text
+Observation gap only: no admitted examine probe runs the app or renders a unit page. Waived in advance by the maintainer on 2026-12-20 (decision D9) for observation-gap rows only.
+```
+
+```text
+Approved oracle ActiveWorkOnAnyLevelTest (15/15 GREEN, in-process service port, incl. hidden Teams, any depth, cycles), ActiveWorkIndicator and UpperUnitFeatureList active-work tests (GREEN, words, links, sort), mutation 93% / 91% on changed lines, E2E UnitOnAnyLevel + csv 4/4 on a throwaway instance at b15517e18, whole-candidate review accepted with no findings.
+```

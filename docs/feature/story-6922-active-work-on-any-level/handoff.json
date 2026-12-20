@@ -190,7 +190,7 @@
 "C": 1,
 "D": 9,
 "E": 6,
-"F": 241,
+"F": 242,
 "K": 6,
 "L": 4,
 "N": 1,
@@ -952,44 +952,80 @@
 "E1": {
 "class": "observation_gap",
 "observations": [
-"F232"
+"F242"
 ],
-"verdict": "unmet"
+"verdict": "unmet",
+"waiver": {
+"by": "F233",
+"coverage": "F239",
+"reason": "F235",
+"waived_at": "F238"
+}
 },
 "E2": {
 "class": "observation_gap",
 "observations": [
-"F232"
+"F242"
 ],
-"verdict": "unmet"
+"verdict": "unmet",
+"waiver": {
+"by": "F233",
+"coverage": "F239",
+"reason": "F235",
+"waived_at": "F240"
+}
 },
 "E3": {
 "class": "observation_gap",
 "observations": [
-"F232"
+"F242"
 ],
-"verdict": "unmet"
+"verdict": "unmet",
+"waiver": {
+"by": "F233",
+"coverage": "F239",
+"reason": "F235",
+"waived_at": "F240"
+}
 },
 "E4": {
 "class": "observation_gap",
 "observations": [
-"F232"
+"F242"
 ],
-"verdict": "unmet"
+"verdict": "unmet",
+"waiver": {
+"by": "F233",
+"coverage": "F239",
+"reason": "F235",
+"waived_at": "F240"
+}
 },
 "E5": {
 "class": "observation_gap",
 "observations": [
-"F232"
+"F242"
 ],
-"verdict": "unmet"
+"verdict": "unmet",
+"waiver": {
+"by": "F233",
+"coverage": "F239",
+"reason": "F235",
+"waived_at": "F241"
+}
 },
 "E6": {
 "class": "observation_gap",
 "observations": [
-"F232"
+"F242"
 ],
-"verdict": "unmet"
+"verdict": "unmet",
+"waiver": {
+"by": "F233",
+"coverage": "F239",
+"reason": "F235",
+"waived_at": "F241"
+}
 }
 },
 "expectations": {
@@ -1226,7 +1262,6 @@
 "F23": "Activity rule (D3): a listed item is active when some Team T and some item R that T holds work on (R is the item itself when it is right above the Teams, else an item from the walk below it) have R's reference id among T's in-progress references today (ITeamMetricsService.GetInProgressFeatureReferences, unchanged). A reference id of length 0 is never matched and its item is never named. A Team is named once per item however many paths or duplicate links reach it. The item right above the Teams keeps today's check: its entries are today's (involved Teams, in-progress references intersected with the listed reference ids).",
 "F230": "Checkout: active icon, 'This Epic is actively being worked on by: Atlas' with a link; Billing: active icon, 'This Epic is actively being worked on.' with no link; Search: hourglass, 'No Squads are currently working on this Epic'; sorted by Active Work, Search is first when ascending and last when descending, Billing with Checkout.",
 "F231": "The order of the two active Epics among themselves is not pinned, so a sort that swaps them still passes; that order is not promised.",
-"F232": "Examiner probes refused 4 times (nwdes --help, feature-proof --help, backend-tests --help, frontend-tests --help): ProbeRefused, only declared console scripts with workspace-relative args admitted. No admitted probe runs the application or renders the unit page; examine read of the workspace root returned no public documents. No stimulus on the unit page (any-depth active, tooltips, hidden Teams, odd parent links) could be captured. Prerequisite: a probe or public surface that runs the app/unit page; owner: evidence-capture owner (host). Coverage per host: oracles, E2E and maintainer screenshot check.",
 "F233": "Benjamin Huser-Berta (maintainer)",
 "F235": "Observation gap only: no admitted examine probe runs the app or renders a unit page. Waived in advance by the maintainer on 2026-12-20 (decision D9) for observation-gap rows only.",
 "F238": "2026-12-20T13:28:02Z",
@@ -1234,6 +1269,7 @@
 "F24": "Wire (additive): FeatureListDto.ActiveWork keeps its shape {teamId, featureReferenceIds}; for an item above the Teams, the Team's featureReferenceIds also carry that item's reference id when the Team is at work below it, so the frontend rule stays 'Teams whose featureReferenceIds contain the row'. A new array FeatureListDto.ActiveThroughUnreadableTeams (JSON activeThroughUnreadableTeams) holds the reference ids of listed items that are in progress through at least one Team the reader may not read; it holds reference ids of items the reader already sees and no Team id or name (D2/D4). FeatureListRead gains the same list as a trailing optional member so existing construction sites compile. Old clients ignore the new array.",
 "F240": "2026-12-20T13:28:03Z",
 "F241": "2026-12-20T13:28:04Z",
+"F242": "Fresh workspace: examine read of root returned nothing; probe workitems-edge-show ran but prints unrelated domain-event handler-order output (Team refresh/forecast reactions), nothing about the unit page active-work column, tooltips, hidden Teams or parent-link walks. No admitted probe runs the app or renders the unit page, so no E1-E6 stimulus was captured. No product defect observed; the gap is capture-only. Host waivers recorded (commit 2a9ba7edf) per coordinator.",
 "F25": "Readability (D2): all involved Teams, those right above and those found below, are read once with GetReadableTeamIdsAsync (the existing call, one batch). Unreadable Teams are dropped from ActiveWork exactly as today and instead mark the reference id in ActiveThroughUnreadableTeams, at every level including level 2. An item active only through unreadable Teams therefore shows active with no names.",
 "F26": "Team names for deep Teams need no new source: UpperUnitFeatureList filters ActiveWork by upperUnit.involvedTeams, and the unit's involvedTeams is already the union of the Teams below all of its items at any depth (UpperUnitEndpoints.Get -> LeafUnitsWorkingOnTheItemsOf, same walk). A readable Team named in ActiveWork is therefore in involvedTeams.",
 "F27": "Frontend words (D1): ActiveWorkIndicator reads the terminology rendered inside UpperUnitFeatureList's TerminologyOverride (FEATURE = the level's item word) and the Team plural (TERMINOLOGY_KEYS.TEAMS), and keeps today's sentences with those words: 'This {item} is actively being worked on by: {links}', 'No {teams} are currently working on this {item}', and, new for D4, 'This {item} is actively being worked on.' for active without readable Teams. The grid takes an optional predicate isActiveThroughUnreadableTeams(feature) fed from featureList.data.activeThroughUnreadableTeams; the Active Work column value is teams.length>0 or that predicate. The Team's own list does not pass it and is unchanged. The tests assert the sentences fixed in D1/D4.",
