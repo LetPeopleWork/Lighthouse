@@ -393,3 +393,8 @@ The S1 acceptance designer raised four design points; none changes what a user s
 ### Host rulings during the S2 slice review (2026-12-20)
 - H5: when the supported-tracker list cannot be loaded, the empty-list sentence names no tracker ("Add a connection under Settings > Connections.") rather than the DE4 load-failure look; DE4 stays the look for a failed load of the configured connections. No guessed list is ever shown.
 - H6: `useCreateWizard` keeps `place` defaulting to `level` only for the approved hook oracle, which passes `level` as the place; every production caller passes the level's place (or null while it loads, which offers nothing and shows no empty text). Removing the default would mean editing an approved oracle for no behaviour a user can see.
+- H7: tests the crafter writes outside the oracle (unit and component tests that failed first, e.g. CreateUpperUnitWizard.connectionsByPlace.test.tsx) are part of the slice and stay: the oracle is the public acceptance, not the list of every test a slice may hold (the test-writing skill asks for these tests).
+- H8: the create wizard's failed connection load is pinned by the oracle row at EditUpperUnit.test.tsx ("says the connections could not be loaded instead of showing an empty list"). The one uncovered path, a failed read of the levels showing the could-not-load look, gets a crafter test that fails first; no oracle change.
+
+### Maintainer decision (2026-12-20): joint finalize with Epic 6349
+Docs prose and screenshots of Epics 6455 and 6349 are finalized once, together, when 6349 is done; they ship in one release. Feature E's finalize answers those two items "deferred to the joint 6455+6349 finalize" and runs every other item as usual.
