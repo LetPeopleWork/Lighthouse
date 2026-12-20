@@ -67,9 +67,11 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
                 ? mappingStore.ConfirmUnchanged(read.ConnectionId, level, cancellationToken)
                 : mappingStore.Stage(resolved, cancellationToken);
 
-        // The level is named as the organisation names its units, so the refusal reads in the person's own words.
+        // The level is named as the organisation names its units, so the refusal reads in the person's own words;
+        // a level the structure does not hold yet has no word of its own.
+        private const string UnitWithoutWord = "unit";
+
         private static string UnitWordOf(OrganisationStructure? structure, LevelId level)
-            => structure?.Levels.FirstOrDefault(candidate => candidate.Id == level)?.UnitName.Singular
-                ?? (level == LevelId.Team ? nameof(Team) : nameof(Portfolio));
+            => structure?.Levels.FirstOrDefault(candidate => candidate.Id == level)?.UnitName.Singular ?? UnitWithoutWord;
     }
 }
