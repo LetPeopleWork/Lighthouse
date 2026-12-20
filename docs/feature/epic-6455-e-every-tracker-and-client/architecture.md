@@ -17,13 +17,13 @@ LevelReach (new, Modules/TrackerIntegration/Contracts/LevelReach.cs) is the one 
 #### D2
 
 ```text
-OrganisationStructure gains IReadOnlyList<LevelId> LevelsFilledBy(LevelReach reach): the held levels whose LevelPosition.At(Ordinal) the reach fills, in place order. The structure owns places, so it answers which held levels a reach fills. A service that finds no structure yet (before the upgrade) uses the leaf level and the level above as places 1 and 2, as LevelsHeldBy does today.
+LevelsInReach (new Application type, Modules/OrganisationSetup/Application/Mapping/LevelsInReach.cs) is the one owner of which held levels a connection's tracker can fill. It holds the held levels in place order and the tracker's LevelReach; LevelsInReach.Of(OrganisationStructure?, WorkTrackingSystems) builds it, reading each level's place through OrganisationStructureQuery.ViewOf (extracted, the one level-to-LevelView mapping). It answers Levels() (filled held levels, leaf first), Holds, Fills, HighestLevel (the singular unit word of the highest filled level, for the refusal), CreateDefaultsOf(connection) and Swept(mapping) (drops rows on held levels the tracker cannot fill; a row on a level no longer held stays). Before the upgrade it uses OrganisationStructure.Seed with the leaf level and the level above. The set-up Domain reaches no published contract and only listed types read a level's place, so this policy, which needs LevelReach and LevelPosition, lives in Application, not on OrganisationStructure.
 ```
 
 #### D3
 
 ```text
-ConnectionMapping gains ConnectionMapping OnlyOn(IReadOnlyCollection<LevelId> levels), which drops the rows of every other level. Create defaults (ConnectionMappingStore.CreateDefaultsOf and OrganisationStructureMigrationPlan) apply it with the structure levels the connection reach fills, so a new ServiceNow connection stores no row above the leaf level.
+ConnectionMapping gains ConnectionMapping OnlyOn(IReadOnlyCollection<LevelId> levels), which drops the rows of every other level; it knows nothing of trackers. Create defaults go through LevelsInReach.CreateDefaultsOf (ConnectionMappingStore.CreateDefaultsOf and OrganisationStructureMigrationPlan), so a new ServiceNow connection stores no row above the leaf level; the sweep deletes through IConnectionMappingStore.DeleteRowsOutside(LevelsInReach.Swept(mapping)).
 ```
 
 #### D4
@@ -35,19 +35,19 @@ Wire: WorkTrackingSystemConnectionDto and WorkTrackingSystemConnectionSummaryDto
 #### D5
 
 ```text
-Checkers: the sweep and refusal state claim (no stored row on a held level its connection cannot fill once the sweep has run after the last level move) is a Quint model, checked exhaustively with quint verify --backend=tlc and mutant-tested with quint run; the Apalache backend did not finish within the shell limit, so TLC is the backend. LevelReach.Fills, LevelsFilledBy, OnlyOn and the sweep idempotence are pure functions over a finite domain: checked by finite example tables in the default suite, no Agda proof (no type-level claim; C# centralises construction but proves no predicate).
+Checkers: the sweep and refusal state claim (no stored row on a held level its connection cannot fill once the sweep has run after the last level move) is a Quint model, checked exhaustively with quint verify --backend=tlc and mutant-tested with quint run; the Apalache backend did not finish within the shell limit, so TLC is the backend. LevelReach.Fills, LevelsInReach.Levels, LevelsInReach.Swept, ConnectionMapping.OnlyOn and the sweep idempotence are pure functions over a finite domain: checked by finite example tables in the default suite, no Agda proof (no type-level claim; C# centralises construction but proves no predicate).
 ```
 
 #### D6
 
 ```text
-Carriers: decisions LevelReach (TrackerIntegration Contracts) and OrganisationStructure.LevelsFilledBy, ConnectionMapping.OnlyOn (OrganisationSetup Domain); effects ConnectionMappingSweep (OrganisationSetup Application.Mapping, deletes rows through IConnectionMappingStore); errors MappingWriteOutcome.LevelNotFilledByConnector and UnitSaveOutcome.LevelNotFilledByConnection; no per-process state.
+Carriers: decisions LevelReach (TrackerIntegration Contracts), LevelsInReach (OrganisationSetup Application.Mapping) and ConnectionMapping.OnlyOn (OrganisationSetup Domain); effects ConnectionMappingSweep (OrganisationSetup Application.Mapping, deletes rows through IConnectionMappingStore.DeleteRowsOutside); errors MappingWriteOutcome.LevelNotFilledByConnector and UnitSaveOutcome.LevelNotFilledByConnection; no per-process state.
 ```
 
 #### D7
 
 ```text
-Layers. Domain: states are held levels with places and per-connection rows; operations Fills, LevelsFilledBy, OnlyOn, AddLevelAbove/AddLevelOnTop/RemoveLevelAbove (unchanged). Application: Read lists only fillable levels; Add/Remove refuse in order connection missing, connector uses no item types, level not held, level not filled; Copy copies only fillable levels; unit create and save refuse an unfillable level; the sweep runs at start-up and after each level add or remove. Adapter: two new wire refusal codes and one additive DTO field. Infrastructure: rows are deleted in the existing mapping table, no migration; a crash between a level move and its sweep is repaired by the next start-up sweep.
+Layers. Domain: states are held levels with places and per-connection rows; operations OnlyOn, AddLevelAbove/AddLevelOnTop/RemoveLevelAbove (unchanged). Application: LevelsInReach answers Fills, Levels, Swept and CreateDefaultsOf; Read lists only fillable levels; Add/Remove refuse in order connection missing, connector uses no item types, level not held, level not filled; Copy copies only fillable levels; unit create and save refuse an unfillable level; the sweep runs at start-up and after each level add or remove. Adapter: two new wire refusal codes and one additive DTO field. Infrastructure: rows are deleted in the existing mapping table, no migration; a crash between a level move and its sweep is repaired by the next start-up sweep.
 ```
 
 ### Constraints
@@ -675,7 +675,7 @@ Pass
 DesignedNotBuilt
 
 ```text
-LevelReach.For -> OrganisationStructure.LevelsFilledBy -> ConnectionMappingAdministrationService.Read -> GET api/v1/connection-mappings/{id}; LevelReach -> connection DTO highestFillablePlace -> useCreateWizard and EditUpperUnit
+LevelReach.For -> LevelsInReach.Of(structure, tracker).Levels -> ConnectionMappingAdministrationService.Read -> GET api/v1/connection-mappings/{id}; LevelReach -> connection DTO highestFillablePlace -> useCreateWizard and EditUpperUnit
 ```
 
 ##### Evidence
@@ -858,12 +858,6 @@ Create
 
 None.
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Structure\/OrganisationStructure\.cs
-
-Extend
-
-None.
-
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Mapping\/ConnectionMapping\.cs
 
 Extend
@@ -966,6 +960,20 @@ Extend
 section 4 edge; prose, verified by review
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/LevelsInReach\.cs
+
+Create
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/OrganisationStructureQuery\.cs
+
+Extend
+
+```text
+ViewOf extracted so LevelsInReach reads each level's place the way the structure query does
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/ConnectionsFillOnlyTheirLevelsTest\.cs
 
 #### Verification
@@ -1010,7 +1018,9 @@ None.
 
 ##### Decisions
 
-None.
+```text
+Open refactor items for the S1 wrap-up, behavior unchanged. R1: ConnectionMappingStore builds its own OrganisationStructureStore with new on the same context, a hidden dependency on a sibling adapter that bypasses composition and test doubles; take IOrganisationStructureStore through the constructor instead (both are scoped on the one LighthouseAppContext in OrganisationSetupModule), and keep LevelsInReach.CreateDefaultsOf as the one place create defaults are narrowed. R2: ConnectionMappingAdministrationService.LevelsHeldBy (its null case lists the leaf level and the level above) repeats what LevelsInReach.Of decides before the upgrade, and Holds loads the structure a second time; let the refusal and the read ask LevelsInReach.Holds on the one loaded structure and delete LevelsHeldBy and Holds, so one type owns the levels before the upgrade.
+```
 
 ##### Constraints
 
@@ -1036,16 +1046,6 @@ Reuse
 
 ```text
 the only way to ask about a place
-```
-
-OrganisationStructure
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Structure\/OrganisationStructure\.cs\:10
-
-Extend
-
-```text
-owns the places of held levels; gains LevelsFilledBy
 ```
 
 ConnectionMapping
@@ -1228,6 +1228,26 @@ Extend
 section 4 mirrors the ADR-270 edges
 ```
 
+LevelsInReach
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/LevelsInReach\.cs\:15
+
+CreateNew
+
+```text
+No owner can hold it: OrganisationStructure (Domain) may reach no published contract and may not read places, LevelReach (TrackerIntegration Contracts) knows no held levels, and the services would each decide it again; one Application value owns filled levels, the refusal word, create defaults and the swept mapping
+```
+
+ViewOf
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/OrganisationStructureQuery\.cs\:34
+
+Extend
+
+```text
+OrganisationStructureQuery already maps a Level to the LevelView whose Position is the listed way to read a place; ViewOf extracted rather than copied
+```
+
 ##### Impact
 
 wire DTO
@@ -1332,16 +1352,6 @@ new; consumers OrganisationStructureMigrator and LevelAdministrationService
 
 domain aggregate
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Structure\/OrganisationStructure\.cs\:1
-
-Changed
-
-```text
-gains LevelsFilledBy; existing members unchanged
-```
-
-domain aggregate
-
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Mapping\/ConnectionMapping\.cs\:1
 
 Changed
@@ -1430,6 +1440,26 @@ Changed
 edge
 ```
 
+application policy
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/LevelsInReach\.cs\:15
+
+Changed
+
+```text
+new; consumed by ConnectionMappingAdministrationService, ConnectionMappingSweep, ConnectionMappingStore.CreateDefaultsOf and OrganisationStructureMigrationPlan
+```
+
+application query
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/OrganisationStructureQuery\.cs\:34
+
+Changed
+
+```text
+ViewOf extracted as a public static; Read output unchanged
+```
+
 ##### Agreement
 
 None.
@@ -1439,7 +1469,7 @@ None.
 prefactoring
 
 ```text
-per file: LevelReach.cs and ConnectionMappingSweep.cs new; OrganisationStructure.cs, ConnectionMapping.cs, ConnectionMappingAdministrationService.cs, IConnectionMappingStore.cs, ConnectionMappingStore.cs, OrganisationStructureMigrationPlan.cs, OrganisationStructureMigrator.cs, LevelAdministrationService.cs, OrganisationSetupModule.cs, ConnectionMappingsController.cs, MappingRefusals.cs and both connection DTO files each hold one type; MappingWriteOutcome.cs is one sum type with its variants (sum-type). No touched type is named Team or Portfolio.
+per file: LevelReach.cs, ConnectionMappingSweep.cs and LevelsInReach.cs new; ConnectionMapping.cs, ConnectionMappingAdministrationService.cs, IConnectionMappingStore.cs, ConnectionMappingStore.cs, OrganisationStructureMigrationPlan.cs, OrganisationStructureQuery.cs, OrganisationStructureMigrator.cs, LevelAdministrationService.cs, OrganisationSetupModule.cs, ConnectionMappingsController.cs, MappingRefusals.cs and both connection DTO files each hold one type; MappingWriteOutcome.cs is one sum type with its variants (sum-type). No touched type is named Team or Portfolio.
 ```
 
 ##### Boundaries
@@ -1484,7 +1514,31 @@ None.
 
 ##### Risks
 
-None.
+###### Y6
+
+Stressor
+
+```text
+assumption negated: no mapping write is in flight while the sweep deletes rows with one bulk delete outside the change tracker
+```
+
+```text
+no stored row on a held level its connection cannot fill after the sweep; the mapping write either keeps the rows it read or is refused
+```
+
+```text
+an in-flight unit save or mapping write that confirmed or changes a swept row fails as a concurrency conflict and is retried by the user
+```
+
+```text
+a write that silently stores a row on a level its connection cannot fill
+```
+
+```text
+a write that leaves the swept row untouched writes nothing back for it; the next sweep (next start or level move) removes any row an older release left
+```
+
+ConnectionMappingSweep
 
 ##### Architectural tests
 

@@ -201,14 +201,14 @@
 "C": 1,
 "D": 7,
 "E": 12,
-"F": 285,
+"F": 303,
 "K": 14,
 "L": 7,
 "N": 3,
 "P": 4,
 "S": 3,
 "T": 1,
-"Y": 5
+"Y": 6
 },
 "design": {
 "paradigm": "object_oriented",
@@ -305,7 +305,7 @@
 },
 {
 "axis": "PublicReachability",
-"basis": "F86",
+"basis": "F291",
 "design": "Pass",
 "runtime": "DesignedNotBuilt",
 "subject": "F85"
@@ -393,11 +393,11 @@
 },
 {
 "id": "D2",
-"text": "F23"
+"text": "F286"
 },
 {
 "id": "D3",
-"text": "F24"
+"text": "F287"
 },
 {
 "id": "D4",
@@ -405,15 +405,15 @@
 },
 {
 "id": "D5",
-"text": "F26"
+"text": "F288"
 },
 {
 "id": "D6",
-"text": "F27"
+"text": "F289"
 },
 {
 "id": "D7",
-"text": "F28"
+"text": "F290"
 }
 ],
 "equality": [
@@ -665,6 +665,9 @@
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembershipArchUnitTest.cs"
 }
 ],
+"decisions": [
+"F293"
+],
 "impact": [
 {
 "decision": "Changed",
@@ -729,12 +732,6 @@
 {
 "decision": "Changed",
 "kind": "domain aggregate",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs:1",
-"reason": "F184"
-},
-{
-"decision": "Changed",
-"kind": "domain aggregate",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs:1",
 "reason": "F185"
 },
@@ -785,12 +782,24 @@
 "kind": "docs",
 "locator": "ARCHITECTURE.md:1",
 "reason": "F193"
+},
+{
+"decision": "Changed",
+"kind": "application policy",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/LevelsInReach.cs:15",
+"reason": "F296"
+},
+{
+"decision": "Changed",
+"kind": "application query",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/OrganisationStructureQuery.cs:34",
+"reason": "F297"
 }
 ],
 "not_applicable": [
 {
 "analysis": "prefactoring",
-"reason": "F194"
+"reason": "F298"
 }
 ],
 "reuse": [
@@ -805,12 +814,6 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelPosition.cs:8",
 "reason": "F157",
 "symbol": "LevelPosition"
-},
-{
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs:10",
-"reason": "F158",
-"symbol": "OrganisationStructure"
 },
 {
 "decision": "Extend",
@@ -919,6 +922,30 @@
 "locator": "ARCHITECTURE.md:1",
 "reason": "F175",
 "symbol": "Tracker integration"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/LevelsInReach.cs:15",
+"reason": "F294",
+"symbol": "LevelsInReach"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/OrganisationStructureQuery.cs:34",
+"reason": "F295",
+"symbol": "ViewOf"
+}
+],
+"risks": [
+{
+"allowed": "F301",
+"forbidden": "F302",
+"id": "Y6",
+"kind": "Stressor",
+"owner": "ConnectionMappingSweep",
+"preserved": "F300",
+"residue": "F303",
+"source": "F299"
 }
 ]
 },
@@ -933,10 +960,6 @@
 {
 "change": "Create",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingSweep.cs"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs"
 },
 {
 "change": "Extend",
@@ -1004,6 +1027,15 @@
 "change": "Extend",
 "path": "ARCHITECTURE.md",
 "reason": "F152"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/LevelsInReach.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/OrganisationStructureQuery.cs",
+"reason": "F292"
 }
 ],
 "verification": [
@@ -1594,7 +1626,6 @@
 "F155": "a read that lists every held level, a write accepted on an unfillable level, a ServiceNow default row on place 2, or a seeded row still stored after the seeder fails the oracle",
 "F156": "SupportedConnectionDefaults is the per-tracker capability precedent but answers settings, not places; no owner answers which places a tracker fills",
 "F157": "the only way to ask about a place",
-"F158": "owns the places of held levels; gains LevelsFilledBy",
 "F159": "owns rows per level; gains OnlyOn used by create defaults and the sweep",
 "F16": "DE6 (maintainer): no CI test-timings costs for the host test classes; skip that step.",
 "F160": "RefusalOf, MappedLevelsOf and Copy already own read and write of mappings",
@@ -1623,7 +1654,6 @@
 "F181": "renders the levels the read returns; the narrower read needs no frontend change",
 "F182": "new published shape",
 "F183": "new; consumers OrganisationStructureMigrator and LevelAdministrationService",
-"F184": "gains LevelsFilledBy; existing members unchanged",
 "F185": "gains OnlyOn; WithCreateDefaults callers apply it",
 "F186": "read filter, refusal, copy limited",
 "F187": "new case; the controller switch handles it",
@@ -1634,7 +1664,6 @@
 "F191": "new refusal",
 "F192": "glossary and edge",
 "F193": "edge",
-"F194": "per file: LevelReach.cs and ConnectionMappingSweep.cs new; OrganisationStructure.cs, ConnectionMapping.cs, ConnectionMappingAdministrationService.cs, IConnectionMappingStore.cs, ConnectionMappingStore.cs, OrganisationStructureMigrationPlan.cs, OrganisationStructureMigrator.cs, LevelAdministrationService.cs, OrganisationSetupModule.cs, ConnectionMappingsController.cs, MappingRefusals.cs and both connection DTO files each hold one type; MappingWriteOutcome.cs is one sum type with its variants (sum-type). No touched type is named Team or Portfolio.",
 "F195": "LevelReach is a published shape of TrackerIntegration Contracts, reached by OrganisationSetup only through Contracts",
 "F196": "rewritten for any number of levels in the seeded terms; prose, verified by review",
 "F197": "moved down to unit level, no host, in its own test commit",
@@ -1674,7 +1703,6 @@
 "F227": "The server refuses creating a unit, or changing its connection, to a connection that cannot fill the unit's level, and the user sees the refusal.",
 "F228": "UI filtering can pass while a direct request still succeeds; the oracle may not cover the connection-change path.",
 "F229": "When no connection can fill the level, the form says so, names what the configured trackers fill, and points to Settings > Connections.",
-"F23": "OrganisationStructure gains IReadOnlyList<LevelId> LevelsFilledBy(LevelReach reach): the held levels whose LevelPosition.At(Ordinal) the reach fills, in place order. The structure owns places, so it answers which held levels a reach fills. A service that finds no structure yet (before the upgrade) uses the leaf level and the level above as places 1 and 2, as LevelsHeldBy does today.",
 "F230": "Wording and the tracker list could be checked only for one configuration; the pointer may not be visible or navigable.",
 "F231": "When the connection list cannot be loaded, the form shows exactly 'Could not load the connections. Reload the page to try again.' rather than an empty list or the no-connection message.",
 "F232": "A failing load may be confused with an empty list; slow-connection loading state is not covered by the promise.",
@@ -1685,7 +1713,6 @@
 "F237": "The CSV documentation explains this for any number of levels, using the configured terminology names rather than fixed words.",
 "F238": "Docs can be checked for presence but not for correctness with a renamed terminology or more than two levels.",
 "F239": "On an instance with ten levels, an admin opens Connection mapping for a ServiceNow, a Linear, a Jira, an Azure DevOps or a CSV connection",
-"F24": "ConnectionMapping gains ConnectionMapping OnlyOn(IReadOnlyCollection<LevelId> levels), which drops the rows of every other level. Create defaults (ConnectionMappingStore.CreateDefaultsOf and OrganisationStructureMigrationPlan) apply it with the structure levels the connection reach fills, so a new ServiceNow connection stores no row above the leaf level.",
 "F240": "ServiceNow lists the Team level only, Linear the Team level and the level above it, Jira, Azure DevOps and CSV all ten levels, in place order",
 "F241": "The admin is offered only the levels the tracker can fill",
 "F242": "a reach that stops at a fixed depth deeper than ten levels for Jira, Azure DevOps or CSV",
@@ -1707,7 +1734,6 @@
 "F257": "A new connection keeps its default types only on levels it can fill",
 "F258": "wrong Linear defaults, since Linear takes no write and its defaults are never stored",
 "F259": "An instance with a ServiceNow and a Jira connection, each read by one Team, starts for the first time and builds its levels",
-"F26": "Checkers: the sweep and refusal state claim (no stored row on a held level its connection cannot fill once the sweep has run after the last level move) is a Quint model, checked exhaustively with quint verify --backend=tlc and mutant-tested with quint run; the Apalache backend did not finish within the shell limit, so TLC is the backend. LevelReach.Fills, LevelsFilledBy, OnlyOn and the sweep idempotence are pure functions over a finite domain: checked by finite example tables in the default suite, no Agda proof (no type-level claim; C# centralises construction but proves no predicate).",
 "F260": "ServiceNow stores rows on the Team level only; Jira on the Team level and the level above",
 "F261": "After the upgrade ServiceNow keeps no row above the Teams",
 "F262": "an upgrade that writes the row and a sweep that deletes it within the same start",
@@ -1718,7 +1744,6 @@
 "F267": "The same rows, after one start has swept them, and the instance starts again",
 "F268": "A second start deletes nothing more",
 "F269": "a sweep that goes wrong only on a third start",
-"F27": "Carriers: decisions LevelReach (TrackerIntegration Contracts) and OrganisationStructure.LevelsFilledBy, ConnectionMapping.OnlyOn (OrganisationSetup Domain); effects ConnectionMappingSweep (OrganisationSetup Application.Mapping, deletes rows through IConnectionMappingStore); errors MappingWriteOutcome.LevelNotFilledByConnector and UnitSaveOutcome.LevelNotFilledByConnection; no per-process state.",
 "F270": "With a ServiceNow and a Linear connection only, the third level is removed, a Linear row is left on it, and a level is added on top again",
 "F271": "The add is done; the level comes back on place 3 and the Linear connection keeps rows on its first two levels only",
 "F272": "Adding a level nobody can fill is allowed and leaves no row out of reach",
@@ -1729,16 +1754,33 @@
 "F277": "a sweep after removal that skips connections without units",
 "F278": "Over the wire, a System Admin adds a type to level 2 of a new ServiceNow connection",
 "F279": "A client error with code level-not-filled-by-connector whose words name ServiceNow and the Team level",
-"F28": "Layers. Domain: states are held levels with places and per-connection rows; operations Fills, LevelsFilledBy, OnlyOn, AddLevelAbove/AddLevelOnTop/RemoveLevelAbove (unchanged). Application: Read lists only fillable levels; Add/Remove refuse in order connection missing, connector uses no item types, level not held, level not filled; Copy copies only fillable levels; unit create and save refuse an unfillable level; the sweep runs at start-up and after each level add or remove. Adapter: two new wire refusal codes and one additive DTO field. Infrastructure: rows are deleted in the existing mapping table, no migration; a crash between a level move and its sweep is repaired by the next start-up sweep.",
 "F280": "The admin and the clients learn the write was refused, why, and which level the tracker reaches",
 "F281": "any 4xx status, since the design names no status for this refusal",
 "F282": "The architecture check of published context contracts runs over the backend",
 "F283": "Level reach is a published shape of tracker integration, reached by organisation setup only through its contracts",
 "F284": "One owner answers which levels a tracker fills",
 "F285": "the shape missing until the crafter creates and lists it",
+"F286": "LevelsInReach (new Application type, Modules/OrganisationSetup/Application/Mapping/LevelsInReach.cs) is the one owner of which held levels a connection's tracker can fill. It holds the held levels in place order and the tracker's LevelReach; LevelsInReach.Of(OrganisationStructure?, WorkTrackingSystems) builds it, reading each level's place through OrganisationStructureQuery.ViewOf (extracted, the one level-to-LevelView mapping). It answers Levels() (filled held levels, leaf first), Holds, Fills, HighestLevel (the singular unit word of the highest filled level, for the refusal), CreateDefaultsOf(connection) and Swept(mapping) (drops rows on held levels the tracker cannot fill; a row on a level no longer held stays). Before the upgrade it uses OrganisationStructure.Seed with the leaf level and the level above. The set-up Domain reaches no published contract and only listed types read a level's place, so this policy, which needs LevelReach and LevelPosition, lives in Application, not on OrganisationStructure.",
+"F287": "ConnectionMapping gains ConnectionMapping OnlyOn(IReadOnlyCollection<LevelId> levels), which drops the rows of every other level; it knows nothing of trackers. Create defaults go through LevelsInReach.CreateDefaultsOf (ConnectionMappingStore.CreateDefaultsOf and OrganisationStructureMigrationPlan), so a new ServiceNow connection stores no row above the leaf level; the sweep deletes through IConnectionMappingStore.DeleteRowsOutside(LevelsInReach.Swept(mapping)).",
+"F288": "Checkers: the sweep and refusal state claim (no stored row on a held level its connection cannot fill once the sweep has run after the last level move) is a Quint model, checked exhaustively with quint verify --backend=tlc and mutant-tested with quint run; the Apalache backend did not finish within the shell limit, so TLC is the backend. LevelReach.Fills, LevelsInReach.Levels, LevelsInReach.Swept, ConnectionMapping.OnlyOn and the sweep idempotence are pure functions over a finite domain: checked by finite example tables in the default suite, no Agda proof (no type-level claim; C# centralises construction but proves no predicate).",
+"F289": "Carriers: decisions LevelReach (TrackerIntegration Contracts), LevelsInReach (OrganisationSetup Application.Mapping) and ConnectionMapping.OnlyOn (OrganisationSetup Domain); effects ConnectionMappingSweep (OrganisationSetup Application.Mapping, deletes rows through IConnectionMappingStore.DeleteRowsOutside); errors MappingWriteOutcome.LevelNotFilledByConnector and UnitSaveOutcome.LevelNotFilledByConnection; no per-process state.",
 "F29": "DL13: no code, screen or test branches on a level number or id; place rules go through LevelPosition (backend) and the level ordinal compared with highestFillablePlace in one frontend function.",
+"F290": "Layers. Domain: states are held levels with places and per-connection rows; operations OnlyOn, AddLevelAbove/AddLevelOnTop/RemoveLevelAbove (unchanged). Application: LevelsInReach answers Fills, Levels, Swept and CreateDefaultsOf; Read lists only fillable levels; Add/Remove refuse in order connection missing, connector uses no item types, level not held, level not filled; Copy copies only fillable levels; unit create and save refuse an unfillable level; the sweep runs at start-up and after each level add or remove. Adapter: two new wire refusal codes and one additive DTO field. Infrastructure: rows are deleted in the existing mapping table, no migration; a crash between a level move and its sweep is repaired by the next start-up sweep.",
+"F291": "LevelReach.For -> LevelsInReach.Of(structure, tracker).Levels -> ConnectionMappingAdministrationService.Read -> GET api/v1/connection-mappings/{id}; LevelReach -> connection DTO highestFillablePlace -> useCreateWizard and EditUpperUnit",
+"F292": "ViewOf extracted so LevelsInReach reads each level's place the way the structure query does",
+"F293": "Open refactor items for the S1 wrap-up, behavior unchanged. R1: ConnectionMappingStore builds its own OrganisationStructureStore with new on the same context, a hidden dependency on a sibling adapter that bypasses composition and test doubles; take IOrganisationStructureStore through the constructor instead (both are scoped on the one LighthouseAppContext in OrganisationSetupModule), and keep LevelsInReach.CreateDefaultsOf as the one place create defaults are narrowed. R2: ConnectionMappingAdministrationService.LevelsHeldBy (its null case lists the leaf level and the level above) repeats what LevelsInReach.Of decides before the upgrade, and Holds loads the structure a second time; let the refusal and the read ask LevelsInReach.Holds on the one loaded structure and delete LevelsHeldBy and Holds, so one type owns the levels before the upgrade.",
+"F294": "No owner can hold it: OrganisationStructure (Domain) may reach no published contract and may not read places, LevelReach (TrackerIntegration Contracts) knows no held levels, and the services would each decide it again; one Application value owns filled levels, the refusal word, create defaults and the swept mapping",
+"F295": "OrganisationStructureQuery already maps a Level to the LevelView whose Position is the listed way to read a place; ViewOf extracted rather than copied",
+"F296": "new; consumed by ConnectionMappingAdministrationService, ConnectionMappingSweep, ConnectionMappingStore.CreateDefaultsOf and OrganisationStructureMigrationPlan",
+"F297": "ViewOf extracted as a public static; Read output unchanged",
+"F298": "per file: LevelReach.cs, ConnectionMappingSweep.cs and LevelsInReach.cs new; ConnectionMapping.cs, ConnectionMappingAdministrationService.cs, IConnectionMappingStore.cs, ConnectionMappingStore.cs, OrganisationStructureMigrationPlan.cs, OrganisationStructureQuery.cs, OrganisationStructureMigrator.cs, LevelAdministrationService.cs, OrganisationSetupModule.cs, ConnectionMappingsController.cs, MappingRefusals.cs and both connection DTO files each hold one type; MappingWriteOutcome.cs is one sum type with its variants (sum-type). No touched type is named Team or Portfolio.",
+"F299": "assumption negated: no mapping write is in flight while the sweep deletes rows with one bulk delete outside the change tracker",
 "F3": "Organization > Connection mapping shows, for each connection, only the levels its tracker can fill: a ServiceNow connection the Team level only, a Linear connection the first two levels, a Jira, Azure DevOps or CSV connection every level. Adding, removing or copying item types on a level the connection cannot fill is refused with a reason that names the tracker and the highest level it fills. A new connection stores default types only on levels it can fill.",
 "F30": "Bounds: LevelPosition place is an integer of 1 or more (LevelPosition.At refuses less); highestFillablePlace is null or an integer of 1 or more; the number of levels has no bound from this feature (LevelAllowance unchanged).",
+"F300": "no stored row on a held level its connection cannot fill after the sweep; the mapping write either keeps the rows it read or is refused",
+"F301": "an in-flight unit save or mapping write that confirmed or changes a swept row fails as a concurrency conflict and is retried by the user",
+"F302": "a write that silently stores a row on a level its connection cannot fill",
+"F303": "a write that leaves the swept row untouched writes nothing back for it; the next sweep (next start or level move) removes any row an older release left",
 "F31": "DL29: adding a level never consults LevelReach and is never refused for reach. DL30: the sweep deletes silently, no log line, no upgrade note. DE2: no handling, marker or test for a unit already on a level its connection cannot fill. No EF migration, no usage-data event.",
 "F32": "adds the nullable field beside supportedDefaults",
 "F33": "same field on the summary",
@@ -1799,7 +1841,6 @@
 "F83": "a valid mapping and unit on every level",
 "F84": "Jira, Azure DevOps and CSV have LevelReach.Every, so every held level has a connection that can fill it when one is configured; every tracker fills the leaf",
 "F85": "reach reaches the screens",
-"F86": "LevelReach.For -> OrganisationStructure.LevelsFilledBy -> ConnectionMappingAdministrationService.Read -> GET api/v1/connection-mappings/{id}; LevelReach -> connection DTO highestFillablePlace -> useCreateWizard and EditUpperUnit",
 "F87": "sweep completes",
 "F88": "no liveness claim: the sweep is a synchronous call inside the start-up seeder and inside the level add or remove request; no scheduler or fairness is involved, and a crash before it is repaired by the next start-up",
 "F89": "assumption negated: the process survives between a level move and its sweep",
