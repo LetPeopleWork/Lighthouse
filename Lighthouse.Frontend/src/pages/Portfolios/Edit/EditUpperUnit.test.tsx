@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import type React from "react";
 import { BrowserRouter } from "react-router";
 import type { MockedFunction } from "vitest";
@@ -10,6 +10,7 @@ import {
 	type IApiServiceContext,
 } from "../../../services/Api/ApiServiceContext";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
+import { createMockProjectSettings } from "../../../tests/TestDataProvider";
 import EditUpperUnit from "./EditUpperUnit";
 
 // Mock the router navigation
@@ -66,31 +67,32 @@ const renderedForm = vi.hoisted(() => ({
 	validateProjectSettings: undefined as
 		| undefined
 		| ((settings: IPortfolioSettings) => Promise<boolean>),
-	getWorkTrackingSystems: undefined as
-		| undefined
-		| (() => Promise<{ name: string }[]>),
 }));
+
+// The edit form is a stand-in unless a scenario asks for the real one.
+const formShown = vi.hoisted(() => ({ real: false }));
 
 vi.mock(
 	"../../../components/Common/ProjectSettings/ModifyUpperUnitSettings",
-	() => ({
-		default: (props: {
-			title: string;
-			getProjectSettings: () => Promise<IPortfolioSettings>;
-			validateProjectSettings: (
-				settings: IPortfolioSettings,
-			) => Promise<boolean>;
-			getWorkTrackingSystems: () => Promise<{ name: string }[]>;
-		}) => {
-			renderedForm.getWorkTrackingSystems = props.getWorkTrackingSystems;
-			renderedForm.getProjectSettings = props.getProjectSettings;
-			renderedForm.validateProjectSettings = props.validateProjectSettings;
-			lastFormTitle.value = props.title;
-			return (
-				<div data-testid="modify-project-settings">ModifyUpperUnitSettings</div>
-			);
-		},
-	}),
+	async () => {
+		const actual = await vi.importActual<
+			typeof import("../../../components/Common/ProjectSettings/ModifyUpperUnitSettings")
+		>("../../../components/Common/ProjectSettings/ModifyUpperUnitSettings");
+		return {
+			default: (props: React.ComponentProps<typeof actual.default>) => {
+				renderedForm.getProjectSettings = props.getProjectSettings;
+				renderedForm.validateProjectSettings = props.validateProjectSettings;
+				lastFormTitle.value = props.title;
+				return formShown.real ? (
+					<actual.default {...props} />
+				) : (
+					<div data-testid="modify-project-settings">
+						ModifyUpperUnitSettings
+					</div>
+				);
+			},
+		};
+	},
 );
 
 // Mock URLSearchParams and window.location
@@ -214,7 +216,7 @@ describe("EditUpperUnit", () => {
 		mockRbacGate = { allowed: true, isLoading: false };
 		renderedForm.getProjectSettings = undefined;
 		renderedForm.validateProjectSettings = undefined;
-		renderedForm.getWorkTrackingSystems = undefined;
+		formShown.real = false;
 		wizardShown.real = false;
 		// Reset window.location.search
 		globalThis.location.search = "";
@@ -470,6 +472,8 @@ describe("EditUpperUnit", () => {
 			name,
 			workTrackingSystem,
 			highestFillablePlace,
+			authenticationMethodKey: "none",
+			workTrackingSystemGetDataRetrievalDisplayName: () => "Query",
 			options: [],
 			additionalFieldDefinitions: [],
 			writeBackMappingDefinitions: [],
@@ -573,25 +577,53 @@ describe("EditUpperUnit", () => {
 			).not.toBeInTheDocument();
 		});
 
+		const editLevelThreeUnit = () => {
+			formShown.real = true;
+			mockParams = { id: "5", level: "3" };
+			mockUnitService.getUnitSettings.mockResolvedValue({
+				...createMockProjectSettings(),
+				id: 5,
+				name: "Checkout",
+				workTrackingSystemConnectionId: jira.id,
+			});
+			return renderEditUpperUnitWithContext();
+		};
+
 		it("offers an existing unit's edit form only the connections that can fill its level", async () => {
 			mockWorkTrackingSystemService.getConfiguredWorkTrackingSystems.mockResolvedValue(
 				[jira, linear, serviceNow, azure],
 			);
-			mockParams = { id: "5", level: "3" };
-			mockUnitService.getUnitSettings.mockResolvedValue({
-				id: 5,
-			} as IPortfolioSettings);
 
-			renderEditUpperUnitWithContext();
-			await waitFor(() =>
-				expect(renderedForm.getWorkTrackingSystems).toBeDefined(),
+			editLevelThreeUnit();
+			fireEvent.mouseDown(await screen.findByRole("combobox"));
+
+			expect(
+				await screen.findByRole("option", { name: "ADO main" }),
+			).toBeInTheDocument();
+			expect(
+				screen.getByRole("option", { name: "Jira Cloud" }),
+			).toBeInTheDocument();
+			expect(
+				screen.queryByRole("option", { name: "Linear team" }),
+			).not.toBeInTheDocument();
+			expect(
+				screen.queryByRole("option", { name: "ServiceNow ITSM" }),
+			).not.toBeInTheDocument();
+		});
+
+		it("says the connections could not be loaded on an existing unit's edit form instead of showing an empty list", async () => {
+			mockWorkTrackingSystemService.getConfiguredWorkTrackingSystems.mockRejectedValue(
+				new Error("network down"),
 			);
 
-			const offered = await renderedForm.getWorkTrackingSystems?.();
-			expect(offered?.map((each) => each.name)).toEqual([
-				"Jira Cloud",
-				"ADO main",
-			]);
+			editLevelThreeUnit();
+
+			expect(
+				await screen.findByText(
+					"Could not load the connections. Reload the page to try again.",
+				),
+			).toBeInTheDocument();
+			expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
 		});
 	});
 });

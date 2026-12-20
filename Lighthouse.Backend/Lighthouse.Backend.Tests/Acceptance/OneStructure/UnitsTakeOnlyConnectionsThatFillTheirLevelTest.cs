@@ -63,7 +63,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         [TearDown]
         public void TearDown() => harness.Dispose();
 
-        /// <summary>L5: a create is refused exactly when the connection's reach does not fill the unit's level, for every tracker on every upper level.</summary>
+        /// <summary>A create is refused exactly when the connection's reach does not fill the unit's level, for every tracker on every upper level.</summary>
         [TestCaseSource(nameof(EveryTrackerOnEveryUpperLevel))]
         public async Task Creating_an_upper_unit_is_refused_exactly_when_its_connection_cannot_fill_its_level(WorkTrackingSystems tracker, int place, bool fills)
         {
@@ -79,7 +79,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 + "WHY: a refused create saves nothing and an accepted one saves the unit. HOW: refuse before the unit is stored.");
         }
 
-        /// <summary>L5: the leaf level is filled by every tracker.</summary>
+        /// <summary>The leaf level is filled by every tracker.</summary>
         [TestCaseSource(nameof(EveryTracker))]
         public async Task Creating_a_leaf_unit_is_accepted_whatever_the_tracker(WorkTrackingSystems tracker)
         {
@@ -90,7 +90,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             ThenTheAnswerIs(answer, Saved, $"creating a leaf unit with a {tracker} connection");
         }
 
-        /// <summary>L5: a connection change is refused exactly when the new connection cannot fill the unit's level, and the unit keeps its connection.</summary>
+        /// <summary>A connection change is refused exactly when the new connection cannot fill the unit's level, and the unit keeps its connection.</summary>
         [TestCase(WorkTrackingSystems.ServiceNow, false, TestName = "Changing_an_upper_unit_to_a_ServiceNow_connection_is_refused_and_keeps_its_connection")]
         [TestCase(WorkTrackingSystems.Linear, false, TestName = "Changing_an_upper_unit_to_a_Linear_connection_is_refused_and_keeps_its_connection")]
         [TestCase(WorkTrackingSystems.Jira, true, TestName = "Changing_an_upper_unit_to_another_Jira_connection_is_saved")]
