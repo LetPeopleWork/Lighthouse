@@ -55,3 +55,7 @@ Slices:
 | Slice | Delivers |
 |---|---|
 | S1 | The Active Work column is right on every level: each item shows active or idle by what Teams anywhere below it have in progress, readable Teams are named in the configured words, and an item active only through hidden Teams shows active without names. |
+
+## Maintainer decisions at the start of DELIVER (2026-12-20)
+- D6 (sketch): accepted as sketched. Same column and icons; "This {item} is actively being worked on by: {Teams}" (links), "This {item} is actively being worked on." when only hidden Teams are at work, "No {Teams} are currently working on this {item}" when idle. The hidden-Team rule applies on every level, level 2 included (today such a level-2 item shows the hourglass).
+- D7 (rigor): thorough for S1: opus crafts, designs the oracle and fixes; sonnet reviews and examines.
