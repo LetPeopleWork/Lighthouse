@@ -208,8 +208,8 @@ namespace Lighthouse.Backend.Tests.Contracts
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That((int)response.StatusCode, Is.InRange(400, 499),
-                    $"WHAT: adding a type to the level above the Teams of a ServiceNow connection answered {(int)response.StatusCode} {body}. WHY: ServiceNow fills the Team level only. HOW: refuse the write as the caller's error.");
+                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Conflict),
+                    $"WHAT: adding a type to the level above the Teams of a ServiceNow connection answered {(int)response.StatusCode} {body}. WHY: ServiceNow fills the Team level only. HOW: refuse the write with 409 Conflict, like the other refusals of a write the current state forbids.");
                 Assert.That(problem?["code"]?.GetValue<string>(), Is.EqualTo("level-not-filled-by-connector"),
                     $"WHAT: the refusal reads {body}. WHY: the tab and the clients tell this refusal apart by its code. HOW: set code level-not-filled-by-connector.");
                 Assert.That(detail, Does.Contain("ServiceNow").And.Contain("Team"),
