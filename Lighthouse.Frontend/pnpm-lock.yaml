@@ -343,7 +343,7 @@ importers:
         specifier: 4.11.0
         version: 4.11.0
       jsdom:
-        specifier: ^31.2.0
+        specifier: ^31.3.0
         version: 31.3.0
       parse5:
         specifier: ^8.1.1
