@@ -25,6 +25,12 @@ export const LEAF_UNITS_PLACE = 1;
 /** The place right above the leaf units, the first a level can be added on or removed from. */
 export const PLACE_RIGHT_ABOVE_THE_LEAF_UNITS = LEAF_UNITS_PLACE + 1;
 
+/** The place of the level with the given id, which is not the id once a level has been removed and another added. */
+export const placeOfLevel = (
+	levels: readonly ILevel[],
+	level: number,
+): number | undefined => levels.find((each) => each.level === level)?.ordinal;
+
 /** The levels from the one where the work is done upward, whatever order they arrive in. */
 export const inOrdinalOrder = (levels: readonly ILevel[]): ILevel[] =>
 	[...levels].sort((a, b) => a.ordinal - b.ordinal);

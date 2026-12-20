@@ -6,6 +6,7 @@ import { useLevelWords } from "../../../hooks/useLevelWords";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { getDefaultPortfolioSchema } from "../../../models/Common/DataRetrievalSchemaDefaults";
 import { freeLimitSentence } from "../../../models/Levels/freeLimitSentence";
+import { placeOfLevel } from "../../../models/Levels/Level";
 import type { UpperLevelOfList } from "../../../models/Mapping/UnitLevel";
 import {
 	DEFAULT_PERCENTILE_HISTORY_DAYS,
@@ -38,6 +39,7 @@ const CreateUpperUnitWizard: React.FC<CreateUpperUnitWizardProps> = ({
 	const levels = useLevels().answer;
 	const wizard = useCreateWizard<IPortfolioSettings>({
 		level,
+		place: levels === undefined ? undefined : placeOfLevel(levels, level),
 		defaultName: `New ${unitSingular}`,
 		getConnections,
 		getSchema: getDefaultPortfolioSchema,

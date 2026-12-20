@@ -36,6 +36,8 @@ const offersAnyWizard = (
 interface UseCreateWizardOptions<TDto> {
 	/** The level of the unit being created; it decides which wizards and which connections are offered. */
 	level: number;
+	/** The place of that level, which decides the connections offered; the level's id stands in until the caller knows it. */
+	place?: number;
 	/** What the name is until the person types one; it may change between renders as the level's words arrive. */
 	defaultName: string;
 	getConnections: () => Promise<IWorkTrackingSystemConnection[]>;
@@ -96,6 +98,7 @@ const mergedWith = (
 
 export function useCreateWizard<TDto>({
 	level,
+	place = level,
 	defaultName,
 	getConnections,
 	getSchema,
@@ -113,9 +116,9 @@ export function useCreateWizard<TDto>({
 	const connections = useMemo(
 		() =>
 			configuredConnections.filter((connection) =>
-				fillsLevel(connection, level),
+				fillsLevel(connection, place),
 			),
-		[configuredConnections, level],
+		[configuredConnections, place],
 	);
 	const [selectedConnection, setSelectedConnection] =
 		useState<IWorkTrackingSystemConnection | null>(null);

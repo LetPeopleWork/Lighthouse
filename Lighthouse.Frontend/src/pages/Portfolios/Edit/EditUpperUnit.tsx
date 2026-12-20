@@ -6,6 +6,7 @@ import { LICENSE_CHECK_FAILED_MESSAGE } from "../../../components/App/License/li
 import CreateUpperUnitWizard from "../../../components/Common/CreateWizards/CreateUpperUnitWizard";
 import ModifyUpperUnitSettings from "../../../components/Common/ProjectSettings/ModifyUpperUnitSettings";
 import SnackbarErrorHandler from "../../../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
+import { useLevelsLoader } from "../../../hooks/useLevels";
 import { useLevelWords } from "../../../hooks/useLevelWords";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { useRefreshPermissions } from "../../../hooks/useRbac";
@@ -14,6 +15,7 @@ import {
 	useTeamsLoader,
 	useUnitListsChanged,
 } from "../../../hooks/useUnitLists";
+import { placeOfLevel } from "../../../models/Levels/Level";
 import type { UpperUnitLevel } from "../../../models/Mapping/UnitLevel";
 import type { IPortfolioSettings } from "../../../models/Portfolio/PortfolioSettings";
 import {
@@ -40,6 +42,7 @@ const EditUpperUnitOnItsLevel: React.FC<{
 	const refreshPermissions = useRefreshPermissions();
 	const unitListsChanged = useUnitListsChanged();
 	const getAllTeams = useTeamsLoader();
+	const loadLevels = useLevelsLoader();
 
 	const cloneFromId = Number.parseInt(
 		new URLSearchParams(globalThis.location.search).get("cloneFrom") ?? "",
@@ -81,11 +84,15 @@ const EditUpperUnitOnItsLevel: React.FC<{
 
 	const getWorkTrackingSystems = async () => {
 		try {
-			const configured =
-				await workTrackingSystemService.getConfiguredWorkTrackingSystems();
-			return configured.filter((connection) =>
-				fillsLevel(connection, unitLevel),
-			);
+			const [configured, levels] = await Promise.all([
+				workTrackingSystemService.getConfiguredWorkTrackingSystems(),
+				loadLevels(),
+			]);
+			const place = placeOfLevel(levels, unitLevel);
+			if (place === undefined) {
+				throw new Error(`The structure has no level ${unitLevel}.`);
+			}
+			return configured.filter((connection) => fillsLevel(connection, place));
 		} catch (error) {
 			setConnectionsLoadFailed(true);
 			throw error;

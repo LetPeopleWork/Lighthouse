@@ -5,6 +5,7 @@ import { useLevelWords } from "../../../hooks/useLevelWords";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { getDefaultTeamSchema } from "../../../models/Common/DataRetrievalSchemaDefaults";
 import { freeLimitSentence } from "../../../models/Levels/freeLimitSentence";
+import { LEAF_UNITS_PLACE } from "../../../models/Levels/Level";
 import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import {
 	DEFAULT_FEATURE_WIP,
@@ -33,6 +34,7 @@ const CreateLeafUnitWizard: React.FC<CreateLeafUnitWizardProps> = ({
 	const unitWord = unitSingular.toLowerCase();
 	const wizard = useCreateWizard<ITeamSettings>({
 		level: TEAM_LEVEL,
+		place: LEAF_UNITS_PLACE,
 		defaultName: `New ${unitSingular}`,
 		getConnections,
 		getSchema: getDefaultTeamSchema,

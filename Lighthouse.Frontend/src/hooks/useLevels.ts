@@ -1,8 +1,8 @@
-import { useContext } from "react";
+import { useCallback, useContext } from "react";
 import type { ILevel } from "../models/Levels/Level";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
 import type { PageFreshRead } from "./PageFreshRead";
-import { usePageFreshQuery } from "./usePageFreshQuery";
+import { usePageFreshLoader, usePageFreshQuery } from "./usePageFreshQuery";
 
 const LEVELS = ["levels"] as const;
 
@@ -19,4 +19,11 @@ export function useLevels(): LevelsRead {
 	const { levelService } = useContext(ApiServiceContext);
 	const read = usePageFreshQuery(LEVELS, () => levelService.getLevels());
 	return { ...read, hasLevelAbove: read.answer?.length !== 1 };
+}
+
+/** The shared levels for a caller that needs them as a promise, such as a settings editor's callback. */
+export function useLevelsLoader(): () => Promise<ILevel[]> {
+	const { levelService } = useContext(ApiServiceContext);
+	const ask = useCallback(() => levelService.getLevels(), [levelService]);
+	return usePageFreshLoader(LEVELS, ask);
 }
