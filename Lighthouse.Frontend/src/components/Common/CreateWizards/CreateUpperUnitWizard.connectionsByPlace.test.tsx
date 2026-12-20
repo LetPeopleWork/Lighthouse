@@ -182,3 +182,24 @@ describe("what the create wizard suggests when no connection can fill the level"
 		);
 	});
 });
+
+describe("the create wizard when the levels cannot be read", () => {
+	it("says the connections could not be loaded and lists none", async () => {
+		openTheWizardOn(5, {
+			levelsAnswer: Promise.reject(new Error("network down")),
+			configured: [connectionReaching(2, "Reaches the second place", 2)],
+		});
+
+		expect(
+			await screen.findByText(
+				"Could not load the connections. Reload the page to try again.",
+			),
+		).toBeInTheDocument();
+		expect(
+			screen.queryByRole("button", { name: /Reaches/ }),
+		).not.toBeInTheDocument();
+		expect(
+			screen.queryByText(/No connection can fill/),
+		).not.toBeInTheDocument();
+	});
+});
