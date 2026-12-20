@@ -196,6 +196,28 @@ namespace Lighthouse.Backend.Tests.Contracts
         }
 
         [Test]
+        public async Task Adding_a_type_to_a_level_a_ServiceNow_connection_cannot_fill_is_refused_naming_the_tracker_and_its_highest_level()
+        {
+            var serviceNow = await AServiceNowConnectionIsAdded();
+            var version = await TheVersionOf(serviceNow);
+
+            using var response = await Client.AsSystemAdmin().PostAsJsonAsync($"/api/latest/connection-mappings/{serviceNow}/levels/2/types", new { type = "Change", version });
+            var body = await response.Content.ReadAsStringAsync();
+            var problem = body.TrimStart().StartsWith('{') ? JsonNode.Parse(body) : null;
+            var detail = problem?["detail"]?.GetValue<string>() ?? string.Empty;
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That((int)response.StatusCode, Is.InRange(400, 499),
+                    $"WHAT: adding a type to the level above the Teams of a ServiceNow connection answered {(int)response.StatusCode} {body}. WHY: ServiceNow fills the Team level only. HOW: refuse the write as the caller's error.");
+                Assert.That(problem?["code"]?.GetValue<string>(), Is.EqualTo("level-not-filled-by-connector"),
+                    $"WHAT: the refusal reads {body}. WHY: the tab and the clients tell this refusal apart by its code. HOW: set code level-not-filled-by-connector.");
+                Assert.That(detail, Does.Contain("ServiceNow").And.Contain("Team"),
+                    $"WHAT: the refusal says '{detail}'. WHY: the admin learns which tracker cannot fill the level and the highest level it fills. HOW: name the tracker and that level by its word.");
+            }
+        }
+
+        [Test]
         public async Task A_signed_in_user_who_is_no_admin_cannot_change_a_mapping()
         {
             var version = await TheVersionOf(jira);
@@ -221,6 +243,16 @@ namespace Lighthouse.Backend.Tests.Contracts
                 Assert.That(problem?["code"]?.GetValue<string>(), Is.EqualTo(code), $"WHAT: the refusal carries code {problem?["code"]?.ToJsonString() ?? "none"}. WHY: the dialog and the clients tell refusals apart by code. HOW: set code {code}.");
                 Assert.That(problem?["detail"]?.GetValue<string>(), Is.Not.Null.And.Not.Empty, $"WHAT: the refusal reads {body}. WHY: the person learns what went wrong and what to do. HOW: say what, why and how in detail.");
             }
+        }
+
+        private async Task<int> AServiceNowConnectionIsAdded()
+        {
+            using var scope = NewScope();
+            var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            var connection = AConnection(WorkTrackingSystems.ServiceNow, "letpeoplework.service-now.com");
+            dbContext.WorkTrackingSystemConnections.Add(connection);
+            await dbContext.SaveChangesAsync();
+            return connection.Id;
         }
 
         private async Task<string> TheVersionOf(int connection) => (await TheMappingOf(connection))["version"]!.GetValue<string>();
