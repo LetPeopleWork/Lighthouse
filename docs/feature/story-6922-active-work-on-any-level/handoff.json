@@ -1,30 +1,941 @@
 {
 "counters": {
-"F": 20,
+"B": 1,
+"C": 1,
+"D": 9,
+"F": 174,
+"K": 6,
+"L": 4,
+"N": 1,
 "P": 4,
-"S": 1
+"S": 1,
+"T": 1,
+"Y": 5
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"boundaries": {
+"dependency_direction": "F44",
+"driven_ports": [
+"F40",
+"F41",
+"F42",
+"F43"
+],
+"driving_port": "F39",
+"failures": [
+{
+"condition": "F45",
+"id": "B1",
+"observation": "F46",
+"outcome": "Refusal"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F79",
+"bypass": "F81",
+"constructor": "FeatureListActiveWork.Of",
+"consumer": "UpperUnitFeatureList.getActiveWorkTeams",
+"harm": "F78",
+"id": "C1",
+"owner": "FeatureListActiveWork",
+"proposition": "F77",
+"public_observation": "F80"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F93",
+"design": "Pass",
+"evidence": [
+"docs/feature/story-6922-active-work-on-any-level/model/active_walk.qnt"
+],
+"runtime": "DesignedNotBuilt",
+"subject": "F92"
+},
+{
+"axis": "Inhabitation",
+"basis": "F95",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F94"
+},
+{
+"axis": "PublicReachability",
+"basis": "F97",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F96"
+},
+{
+"axis": "Liveness",
+"basis": "F99",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F98"
+}
+],
+"constraints": [
+{
+"id": "K1",
+"text": "F30"
+},
+{
+"id": "K2",
+"text": "F31"
+},
+{
+"id": "K3",
+"text": "F15"
+},
+{
+"id": "K4",
+"text": "F16"
+},
+{
+"id": "K5",
+"text": "F17"
+},
+{
+"id": "K6",
+"text": "F18"
+}
+],
+"constructors": [
+{
+"name": "ItemsRightAboveTheTeamsBelowEach",
+"signature": "Task<IReadOnlyDictionary<int, IReadOnlyList<Feature>>>(IReadOnlyList<Feature> itemsAsLoaded)"
+},
+{
+"name": "FeatureListActiveWork.Of",
+"signature": "Task<ActiveWorkRead>(ClaimsPrincipal user, IReadOnlyCollection<Feature> features, CancellationToken ct); ActiveWorkRead = nested record (IReadOnlyList<LeafUnitAtWork> Teams, IReadOnlyList<string> ActiveThroughUnreadableTeams)"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"text": "F21"
+},
+{
+"id": "D2",
+"text": "F22"
+},
+{
+"id": "D3",
+"text": "F23"
+},
+{
+"id": "D4",
+"text": "F24"
+},
+{
+"id": "D5",
+"text": "F25"
+},
+{
+"id": "D6",
+"text": "F26"
+},
+{
+"id": "D7",
+"text": "F27"
+},
+{
+"id": "D8",
+"text": "F28"
+},
+{
+"id": "D9",
+"text": "F29"
+}
+],
+"equality": [
+{
+"definition": "F51",
+"under": "the two observations above"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IUpperItemOutlookReader.cs:22",
+"reason": "F38"
+}
+],
+"laws": [
+{
+"evidence": [
+"docs/feature/story-6922-active-work-on-any-level/model/active_walk.qnt"
+],
+"id": "L1",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "UpperItemOutlooks",
+"statement": "F52",
+"treatment": {
+"falsifier": "F60",
+"generator": {
+"depth_bound": "6",
+"domain": "F53",
+"must_include": [
+"F54",
+"F55",
+"F56",
+"F57"
+],
+"seed_policy": "fixed seed constant printed in every failure message; failing tree printed",
+"shrinking": "F58",
+"size_bound": "at most 8 trees of at most 40 items, fixed seed, case count that keeps the class under the default per-test budget"
+},
+"independent_observation": "F59",
+"kind": "Broad"
+}
+},
+{
+"evidence": [
+"docs/feature/story-6922-active-work-on-any-level/model/active_walk.qnt"
+],
+"id": "L2",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "FeatureListActiveWork",
+"statement": "F61",
+"treatment": {
+"falsifier": "F68",
+"generator": {
+"depth_bound": "6",
+"domain": "F62",
+"must_include": [
+"F63",
+"F64",
+"F65"
+],
+"seed_policy": "fixed seed constant printed in every failure message",
+"shrinking": "F66",
+"size_bound": "same as the walk property; one in-progress set per Team, at most 6 Teams"
+},
+"independent_observation": "F67",
+"kind": "Broad"
+}
+},
+{
+"id": "L3",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "FeatureListActiveWork",
+"statement": "F69",
+"treatment": {
+"cases": [
+"F70",
+"F71"
+],
+"kind": "Finite",
+"reason": "F72"
+}
+},
+{
+"id": "L4",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "ActiveWorkIndicator",
+"statement": "F73",
+"treatment": {
+"cases": [
+"F74",
+"F75",
+"F76"
+],
+"kind": "Finite",
+"reason": "F72"
+}
+}
+],
+"models": [
+{
+"assumptions": [
+"F89",
+"F90"
+],
+"atoms": [
+{
+"kind": "State",
+"name": "seen",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:119",
+"symbol": "seen (HashSet<int> in BelowThe)"
+},
+{
+"kind": "State",
+"name": "frontier",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:118",
+"symbol": "frontier (List<int> in BelowThe)"
+},
+{
+"kind": "Action",
+"name": "walk",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:121",
+"symbol": "one pass of the while loop in BelowThe"
+},
+{
+"kind": "State",
+"name": "atWork",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListActiveWork.cs:27",
+"symbol": "Feature.FeatureWork team ids with reference ids in progress (FeatureListActiveWork)"
+},
+{
+"kind": "State",
+"name": "links",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IFeatureWorkReader.cs:13",
+"symbol": "IFeatureWorkReader.ChildrenOf (parent links)"
+}
+],
+"language": "Quint",
+"mutants": [
+{
+"description": "F91",
+"id": "N1"
+}
+],
+"path": "docs/feature/story-6922-active-work-on-any-level/model/active_walk.qnt",
+"properties": [
+{
+"kind": "Invariant",
+"name": "noRevisit",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:115",
+"statement": "F86",
+"symbol": "UpperItemOutlooks.BelowThe"
+},
+{
+"kind": "Invariant",
+"name": "seenIsReachable",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:115",
+"statement": "F87",
+"symbol": "UpperItemOutlooks.BelowThe"
+},
+{
+"kind": "Invariant",
+"name": "endedIsComplete",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:115",
+"statement": "F88",
+"symbol": "ItemsRightAboveTheTeamsBelowEach"
+}
+]
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F48",
+"description": "F47",
+"result_type": "FeatureListDto {ActiveWork: [{teamId, featureReferenceIds}], ActiveThroughUnreadableTeams: [referenceId]}"
+},
+{
+"cannot_distinguish": "F50",
+"description": "F49",
+"result_type": "rendered text in ActiveWorkIndicator"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:115",
+"reason": "F32",
+"symbol": "BelowThe"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IUpperItemOutlookReader.cs:22",
+"reason": "F33",
+"symbol": "IUpperItemOutlookReader"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListActiveWork.cs:16",
+"reason": "F34",
+"symbol": "FeatureListActiveWork"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/ActiveWorkIndicator.tsx:27",
+"reason": "F35",
+"symbol": "ActiveWorkIndicator"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/LeafUnitAtWork.cs:4",
+"reason": "F36",
+"symbol": "LeafUnitAtWork"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:123",
+"reason": "F37",
+"symbol": "IsAboveTheItemsOfLeafUnits"
+}
+],
+"risks": [
+{
+"allowed": "F102",
+"forbidden": "F103",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "UpperItemOutlooks",
+"preserved": "F101",
+"residue": "F104",
+"source": "F100"
+},
+{
+"allowed": "F107",
+"forbidden": "F108",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "FeatureListActiveWork",
+"preserved": "F106",
+"residue": "F109",
+"source": "F105"
+},
+{
+"allowed": "F112",
+"forbidden": "F113",
+"id": "Y3",
+"kind": "Stressor",
+"owner": "UpperItemOutlooks",
+"preserved": "F111",
+"residue": "F114",
+"source": "F110"
+},
+{
+"allowed": "F117",
+"forbidden": "F118",
+"id": "Y4",
+"kind": "Bypass",
+"owner": "FeatureListRows",
+"preserved": "F116",
+"residue": "F119",
+"source": "F115"
+},
+{
+"allowed": "F122",
+"forbidden": "F123",
+"id": "Y5",
+"kind": "SinglePointOfFailure",
+"owner": "FeatureListService",
+"preserved": "F121",
+"residue": "F124",
+"source": "F120"
+}
+],
+"states": [
+{
+"kind": "Excluded",
+"owner": "FeatureListActiveWork",
+"state": "F82"
+},
+{
+"kind": "Excluded",
+"owner": "UpperItemOutlooks",
+"state": "F83"
+},
+{
+"kind": "Admitted",
+"owner": "UpperItemOutlooks",
+"state": "F84"
+},
+{
+"kind": "Unknown",
+"owner": "maintainer (known edge, accepted by keeping today's rule)",
+"state": "F85"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/ActiveWorkOnAnyLevelTest.cs",
+"public_oracle": {
+"expected": "F138",
+"falsifier": "F139",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P4"
+],
+"stimulus": "F137"
+},
+"records": {
+"agreement": [
+{
+"contract": "FeatureListDto JSON list answer (GET unit item list)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs:28",
+"party": "Producer",
+"reason": "F165"
+},
+{
+"contract": "FeatureListDto JSON list answer (GET unit item list)",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/models/FeatureList.ts:10",
+"party": "Consumer",
+"reason": "F166"
+},
+{
+"contract": "FeatureListDto JSON list answer (GET unit item list)",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitFeatureList.tsx:110",
+"party": "Consumer",
+"reason": "F167"
+},
+{
+"contract": "IUpperItemOutlookReader",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:13",
+"party": "Producer",
+"reason": "F168"
+},
+{
+"contract": "IUpperItemOutlookReader",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListActiveWork.cs:16",
+"party": "Consumer",
+"reason": "F169"
+},
+{
+"contract": "IUpperItemOutlookReader",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs:20",
+"party": "Consumer",
+"reason": "F170"
+},
+{
+"contract": "IUpperItemOutlookReader",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitEndpoints.cs:55",
+"party": "Consumer",
+"reason": "F171"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~ModuleBoundariesArchUnitTest|FullyQualifiedName~FlowMetricsInboundApplicationArchUnitTest|FullyQualifiedName~AccessModuleBoundariesArchUnitTest",
+"id": "T1",
+"obligation": "F174",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs"
+}
+],
+"decisions": [
+"F140",
+"F141"
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListActiveWork.cs:16",
+"reason": "F151"
+},
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IUpperItemOutlookReader.cs:22",
+"reason": "F152"
+},
+{
+"decision": "Changed",
+"kind": "record",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/FeatureListRead.cs:19",
+"reason": "F153"
+},
+{
+"decision": "Changed",
+"kind": "dto",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListDto.cs:15",
+"reason": "F154"
+},
+{
+"decision": "Changed",
+"kind": "mapper",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs:28",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "service",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListService.cs:44",
+"reason": "F156"
+},
+{
+"decision": "Changed",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:52",
+"reason": "F157"
+},
+{
+"decision": "Migrated",
+"kind": "consumer",
+"locator": "Lighthouse.Frontend/src/models/FeatureList.ts:10",
+"reason": "F158"
+},
+{
+"decision": "Changed",
+"kind": "consumer",
+"locator": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx:110",
+"reason": "F159"
+},
+{
+"decision": "Changed",
+"kind": "consumer",
+"locator": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/columns.tsx:197",
+"reason": "F160"
+},
+{
+"decision": "Changed",
+"kind": "consumer",
+"locator": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/FeatureListDataGrid.tsx:118",
+"reason": "F161"
+},
+{
+"decision": "Changed",
+"kind": "consumer",
+"locator": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/ActiveWorkIndicator.tsx:27",
+"reason": "F162"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "consumer",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitFeatureList.tsx:110",
+"reason": "F163"
+},
+{
+"decision": "Changed",
+"kind": "type",
+"locator": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/types.ts:53",
+"reason": "F164"
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F172"
+},
+{
+"analysis": "prefactoring",
+"reason": "F173"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListService.cs:44",
+"reason": "F142",
+"symbol": "FeatureListService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/FeatureListRead.cs:19",
+"reason": "F143",
+"symbol": "FeatureListRead"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListDto.cs:15",
+"reason": "F144",
+"symbol": "FeatureListDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs:28",
+"reason": "F145",
+"symbol": "FeatureListRows"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/models/FeatureList.ts:10",
+"reason": "F146",
+"symbol": "FeatureListSchema"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/columns.tsx:197",
+"reason": "F147",
+"symbol": "createActiveWorkColumn"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/types.ts:53",
+"reason": "F148",
+"symbol": "getActiveWorkTeams"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/FeatureListDataGrid.tsx:118",
+"reason": "F149",
+"symbol": "getActiveWorkTeams"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx:110",
+"reason": "F150",
+"symbol": "getActiveWorkTeams"
+}
+]
+},
+"supports": [
+"Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/ActiveWorkIndicator.test.tsx",
+"Lighthouse.Frontend/src/tests/FeatureListTestKit.tsx",
+"Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.activeWork.test.tsx"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IUpperItemOutlookReader.cs",
+"reason": "F125"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs",
+"reason": "F126"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListActiveWork.cs",
+"reason": "F127"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListService.cs",
+"reason": "F128"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/FeatureListRead.cs",
+"reason": "F129"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListDto.cs",
+"reason": "F129"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs",
+"reason": "F130"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/FeatureList.ts",
+"reason": "F131"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/ActiveWorkIndicator.tsx",
+"reason": "F132"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/columns.tsx",
+"reason": "F133"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/types.ts",
+"reason": "F134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/FeatureListDataGrid.tsx",
+"reason": "F135"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx",
+"reason": "F136"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~ActiveWorkOnAnyLevelTest --logger trx;LogFileName=active-work-any-level.trx",
+"pnpm --dir Lighthouse.Frontend exec vitest run src/components/Common/FeatureListDataGrid/ActiveWorkIndicator.test.tsx src/pages/Units/Detail/UpperUnitFeatureList.activeWork.test.tsx"
+]
+}
+}
 },
 "facts": {
 "F1": "Active Work on any level: an item is active when any item below it is (Story #6922, Epic 6455). Maintainer rule 2026-12-18: an item on any level is active when any of its children is active, walking down to the Teams that work on it, on any number of levels; the level-2 item keeps today's check; the tooltip names the Teams at work in the configured terms.",
 "F10": "The Active Work column and its tooltip on the item list of a unit page on any level above the Teams.",
+"F100": "Assumption: parent links form a forest",
+"F101": "The list answers and the walk ends",
+"F102": "A cycle's items are each visited once",
+"F103": "A loop, a double-counted Team, an exception",
+"F104": "Items on a cycle are active by any in-progress item on it; no check names the cycle to the reader",
+"F105": "Assumption: the reader may read every Team",
+"F106": "Items active through hidden Teams show active",
+"F107": "No names",
+"F108": "A hidden Team id or name in the answer; an idle hourglass for active work",
+"F109": "The reader can infer some hidden Team works there (maintainer D2/D4 accepted)",
 "F11": "Reuse of the existing walk below an item (any depth, cycle-safe); the readability filter of Teams stays.",
+"F110": "Assumption: trees are small enough to load full rows per depth",
+"F111": "The unit page answers",
+"F112": "Slower list read on large trees above level 2",
+"F113": "Per-item queries (N+1)",
+"F114": "Full rows loaded per depth, a second walk per list read; improve by sharing the outlook walk if the list read measures slow",
+"F115": "A caller reading FeatureListRead.ActiveWork without the new list",
+"F116": "Level-2 and Team-list answers",
+"F117": "None",
+"F118": "A second endpoint exposing Team ids of hidden Teams",
+"F119": "FeatureListRows.Of is the only mapper; the Team's own list keeps passing no flag",
 "F12": "Changing what counts as in progress for a Team (the work item states stay as they are).",
+"F120": "Second stressor set walked over the finished design: the structure read (StructureRead) is unavailable, a Team's metrics read throws, the walk's ChildrenOf read times out",
+"F121": "The unit page's other columns",
+"F122": "The list read fails as it does today (the list's could-not-load look)",
+"F123": "A partial list shown as complete, an item shown idle because the read failed",
+"F124": "Walkthrough only, not executed; failure is the whole list's failure, the owner is the list read",
+"F125": "ItemsRightAboveTheTeamsBelowEach",
+"F126": "implements it over BelowThe and RightAboveTheTeamsUnder",
+"F127": "walk-aware active work, readable and unreadable Teams, nested ActiveWorkRead",
+"F128": "passes both parts on",
+"F129": "ActiveThroughUnreadableTeams",
 "F13": "Docs prose and screenshots: deferred to the joint Epic 6455 + 6349 finalize (maintainer 2026-12-20).",
+"F130": "maps it",
+"F131": "schema and interface",
+"F132": "terminology words and active-without-names sentence",
+"F133": "predicate in the Active Work column",
+"F134": "optional predicate prop",
+"F135": "threads the predicate",
+"F136": "feeds the predicate from the list answer",
+"F137": "Backend: with Teams Atlas (readable) and Hidden (not readable), a level-3 unit whose items I1..I5 sit over level-2 items with Atlas or Hidden in progress on some level-2 item (I1: Atlas in progress two levels down; I2: only Hidden in progress; I3: Atlas and Hidden; I4: Teams hold the work but nothing in progress; I5: a level-2 child held by another unit that Atlas works on), plus a parent cycle, a reference id stored twice and an item without reference id, read through IFeatureListService.ForUpperUnitAsync mapped by FeatureListRows.Of (the application-service port of the unit page). Frontend: render UpperUnitFeatureList with that answer, item word 'Epic' and Team plural 'Squads', and hover each cell.",
+"F138": "I1 names Atlas only, once; I2 is in activeThroughUnreadableTeams with no Team naming it; I3 names Atlas and is in the unreadable list too; I4 and the item without reference id are in neither list; I5 names Atlas; the walk ends on the cycle; no Team id of Hidden appears in the answer; the level-2 items answer as before. Tooltips: 'This epic is actively being worked on by: Atlas' (a link), 'This epic is actively being worked on.' for I2 with no list, 'No squads are currently working on this epic' with the hourglass for I4; the Active Work column sorts active items first.",
+"F139": "Keep the one-level check (I1, I3 and I5 show idle); name the Hidden Team (I2 shows a name); drop the seen-set (the cycle loops or Atlas is named twice); read the item without a reference id as active; hard-code 'feature' and 'teams' in the sentences.",
 "F14": "A usage-data event (maintainer 2026-12-20: N/A, the indicator is passive).",
+"F140": "Expensive host tests (decided now, no timings needed): FastWithManyFeatures Slice04OneListPerOwnerScenarios (on HostUsersStillToMove) asserts the Teams working on level-2 items through TheTeamsWorkingOn; this slice changes the subject it asserts. The crafter moves its active-work rows to the new port-level oracle ActiveWorkOnAnyLevelTest (level-2 rows kept as a case there, in their own test commit) and takes the line off HostUsersStillToMove only if no other row of the class needs the host; otherwise leaves the class and says which rows keep it. FeatureListServiceTest and FeatureListRowsTest stay unit-level and keep their rows; the six acceptance classes that construct FeatureListActiveWork by hand compile unchanged.",
+"F141": "The slice is judged in one short review: one walk method, one list-read change, one column change; no split (the words are the same promise P2 on the same cell).",
+"F142": "The one caller of FeatureListActiveWork.Of; passes the new part on. No other service owns the list read.",
+"F143": "The record one list read hands to FeatureListRows; a trailing optional member beside ActiveWork.",
+"F144": "The one list answer; the new array sits beside ActiveWork.",
+"F145": "The only mapper of ActiveWork.",
+"F146": "The one zod schema of the list answer.",
+"F147": "Owns the column's value and cell.",
+"F148": "The grid's prop type; the optional predicate sits beside it.",
+"F149": "Builds the column from the prop; threads the predicate.",
 "F15": "D1 (maintainer 2026-12-20): keep today's tooltip sentences; only the words become configurable (item word of the level, Team-level word).",
+"F150": "Feeds the grid from the list answer; its Team names already come from upperUnit.involvedTeams at any depth.",
+"F151": "Gains optional IUpperItemOutlookReader? (null keeps today's one-level answer so the seven test constructions with four arguments compile and keep their meaning) and returns a nested ActiveWorkRead; FeatureListService is its only caller. Program.cs AddScoped<FeatureListActiveWork> resolves the registered reader.",
+"F152": "One method added; UpperItemOutlooks is the only implementer; Mock<IUpperItemOutlookReader> users compile unchanged.",
+"F153": "Trailing optional member ActiveThroughUnreadableTeams; positional constructions in FeatureListRowsTest and others stay valid.",
+"F154": "Additive ActiveThroughUnreadableTeams list of reference ids, mapped in FeatureListRows.Of.",
+"F155": "Maps the new list; the only mapper of ActiveWork.",
+"F156": "Takes ActiveWorkRead from activeWork.Of and passes both parts into FeatureListRead.",
+"F157": "Implements the added method over BelowThe; the existing methods and their callers are untouched.",
+"F158": "Zod schema gains activeThroughUnreadableTeams with default [] so an older answer still parses; IFeatureList gains the optional field.",
+"F159": "Passes isActiveThroughUnreadableTeams to the grid.",
 "F16": "D2/D4 (maintainer 2026-12-20): an item active only through Teams the reader may not see shows active; the tooltip lists only readable Teams and, when none, reads 'This {item word} is actively being worked on.'",
+"F160": "createActiveWorkColumn takes the optional predicate; value and cell follow it.",
+"F161": "Threads the optional predicate (and its type in types.ts) to the column.",
+"F162": "Terminology words and the active-without-names sentence; the only caller is the column.",
+"F163": "Passes no predicate; ActiveWork for items right above the Teams is today's answer; the words come from the terminology in scope.",
+"F164": "Optional prop isActiveThroughUnreadableTeams; other users of the grid pass nothing.",
+"F165": "Adds activeThroughUnreadableTeams and puts an upper item's reference id into a Team's featureReferenceIds.",
+"F166": "Reads the new array with a default; same deployable, same commit.",
+"F167": "Ignores the new array; entries for items right above the Teams are as today.",
+"F168": "Implements the new method.",
+"F169": "New consumer of the added method.",
 "F17": "D3 (maintainer 2026-12-20): the Team always decides; an item on any level is active when some Team has a work item in progress anywhere below it; no unit in between decides on its own.",
+"F170": "Uses OutlookOfEach only.",
+"F171": "Uses LeafUnitsWorkingOnTheItemsOf only.",
+"F172": "Producer (FeatureListRows) and consumer (FeatureListSchema in the frontend) ship in one deployable and change in the same commit; no persisted or released wire outlives the producer. The primary oracle and the frontend rows over the same answer shape cover it.",
+"F173": "Per touched file: FeatureListActiveWork.cs, FeatureListService.cs, FeatureListRead.cs, FeatureListDto.cs, FeatureListRows.cs, IUpperItemOutlookReader.cs, UpperItemOutlooks.cs each hold one top-level type (UpperItemOutlooks's ItemsBelow is its private nested helper): no move, nothing to split. ActiveWorkIndicator.tsx holds the indicator and its private TeamLinksList helper in one file, one concept: no move. columns.tsx, types.ts, FeatureList.ts, FeatureListDataGrid.tsx and UpperUnitFeatureList.tsx hold factories, one component or type groups of one schema, not several types; nothing moves. No preserving move eases the change.",
+"F174": "Work Items' list read reaches Forecasting only through its Contracts, Forecasting.Application gains no outward edge, and the Flow metrics inbound list and the Work Items stray-type lists stay as they are (no new top-level type is added: the carrier is a nested record).",
 "F18": "D5 (maintainer 2026-12-20): no usage-data event; no platform risk.",
 "F19": "A level-3 unit page shows each item active or idle by the in-progress work of the Teams anywhere below it, with the readable Teams named in the configured words, and active-without-names when none is readable.",
 "F2": "On a unit page of any level, the Active Work column tells which items are being worked on and by which Teams, instead of showing every row of level 3 and up as idle.",
 "F20": "The Active Work column is right on every level",
+"F21": "Paradigm object_oriented (repository evidence: classes with injected ports under Services/Implementation and Modules/Forecasting/Application). Decision owners: UpperItemOutlooks (Forecasting.Application) owns the walk below an item and which items sit right above the Teams; FeatureListActiveWork (Work Items list read) owns which listed item a Team is at work under today and which of those Teams the reader may see; Feature keeps owning its FeatureWork and ReferenceId. No decision about one item moves into the controller, FeatureListRows or the frontend.",
+"F22": "One walk, one owner: IUpperItemOutlookReader gains ItemsRightAboveTheTeamsBelowEach(IReadOnlyList<Feature> itemsAsLoaded), answered by UpperItemOutlooks.BelowThe (BFS, seen-set, ChildrenOf batched per depth) via ItemsBelow.RightAboveTheTeamsUnder. It returns, for each given item above the Teams, the distinct items right above the Teams anywhere below it; an item right above the Teams, or held by no unit, is absent from the answer. The level is decided by the structure (Feature.IsAboveTheItemsOfLeafUnits over StructureRead.IsRightAboveTheLeaf), never by a level number, as LeafUnitsWorkingOnEach does. No second walk is written in FeatureListActiveWork, the controller or the frontend.",
+"F23": "Activity rule (D3): a listed item is active when some Team T and some item R that T holds work on (R is the item itself when it is right above the Teams, else an item from the walk below it) have R's reference id among T's in-progress references today (ITeamMetricsService.GetInProgressFeatureReferences, unchanged). A reference id of length 0 is never matched and its item is never named. A Team is named once per item however many paths or duplicate links reach it. The item right above the Teams keeps today's check: its entries are today's (involved Teams, in-progress references intersected with the listed reference ids).",
+"F24": "Wire (additive): FeatureListDto.ActiveWork keeps its shape {teamId, featureReferenceIds}; for an item above the Teams, the Team's featureReferenceIds also carry that item's reference id when the Team is at work below it, so the frontend rule stays 'Teams whose featureReferenceIds contain the row'. A new array FeatureListDto.ActiveThroughUnreadableTeams (JSON activeThroughUnreadableTeams) holds the reference ids of listed items that are in progress through at least one Team the reader may not read; it holds reference ids of items the reader already sees and no Team id or name (D2/D4). FeatureListRead gains the same list as a trailing optional member so existing construction sites compile. Old clients ignore the new array.",
+"F25": "Readability (D2): all involved Teams, those right above and those found below, are read once with GetReadableTeamIdsAsync (the existing call, one batch). Unreadable Teams are dropped from ActiveWork exactly as today and instead mark the reference id in ActiveThroughUnreadableTeams, at every level including level 2. An item active only through unreadable Teams therefore shows active with no names.",
+"F26": "Team names for deep Teams need no new source: UpperUnitFeatureList filters ActiveWork by upperUnit.involvedTeams, and the unit's involvedTeams is already the union of the Teams below all of its items at any depth (UpperUnitEndpoints.Get -> LeafUnitsWorkingOnTheItemsOf, same walk). A readable Team named in ActiveWork is therefore in involvedTeams.",
+"F27": "Frontend words (D1): ActiveWorkIndicator reads the terminology rendered inside UpperUnitFeatureList's TerminologyOverride (FEATURE = the level's item word) and the Team plural (TERMINOLOGY_KEYS.TEAMS), and keeps today's sentences with those words: 'This {item} is actively being worked on by: {links}', 'No {teams} are currently working on this {item}', and, new for D4, 'This {item} is actively being worked on.' for active without readable Teams. The grid takes an optional predicate isActiveThroughUnreadableTeams(feature) fed from featureList.data.activeThroughUnreadableTeams; the Active Work column value is teams.length>0 or that predicate. The Team's own list does not pass it and is unchanged. The tests assert the sentences fixed in D1/D4.",
+"F28": "Loading and failure look: unchanged and inherited. The column renders from the same list answer (featureList.data) as every other column, so it shows the list's existing loading and could-not-load looks and never a stale or invented idle hourglass; no new fetch, request or state. Context map (ADR-270): touches Work Items (list read) reading Forecasting's Contracts (existing legal edge Work Items -> Forecasting) and Flow metrics (in-progress references, read only); no new concept, term, domain event or edge, so ADR-270 and ARCHITECTURE.md need no change. UI surface (ADR-271): the item list tab of a unit page, existing; no move.",
+"F29": "Claims and checkers: Quint (model/active_walk.qnt, quint run and quint verify) covers the walk on arbitrary parent links with cycles: it never revisits an item, finds only reachable items and, when it ends, exactly the reachable set, so the verdict equals an independent fixpoint. Type strength: C# nominal types, no proof assistant; construction is centralised in UpperItemOutlooks and FeatureListActiveWork, predicates are not proved. Property testing: one broad property over generated item forests. TLA+/TLC and Agda are not needed: no concurrency or protocol claim, the walk is a synchronous finite read.",
 "F3": "On a unit page of any level, an item shows as active when some Team has a work item in progress anywhere below it, at any depth; an item with nothing in progress below it shows the idle hourglass. The item right above the Teams keeps today's check (a Team has one of its work items in progress).",
+"F30": "Bounds: parent links, depth and item counts are unbounded by authority (any number of levels, any tree size); the design adds no bound. The walk is batched, one ChildrenOf query per depth, and loads full rows (known cost); on levels above 2 it runs once more per list read than the list's own outlook walk; on level 2 the reader answers without any ChildrenOf read. Narrower than authority: none. In-progress semantics and work item states are unchanged (scope out).",
+"F31": "Known edge kept: a reference id stored on two items is matched by reference id, so a Team in progress on 'X' is attributed to every item carrying 'X' that the Team holds work on (today's behaviour at level 2, not widened). Docs prose and screenshots are deferred to the joint Epic 6455 + 6349 finalize (maintainer 2026-12-20); no usage-data event (D5).",
+"F32": "The only any-depth, cycle-safe, per-depth batched walk below an item; LeafUnitsWorkingOnTheItemsOf and OutlookOfEach already call it. The new reader method calls it and ItemsBelow.RightAboveTheTeamsUnder.",
+"F33": "Already the published port for Teams working below items. LeafUnitsWorkingOnEach returns Team ids only, not the items whose reference ids a Team has in progress, so it cannot decide in-progress. One added method beside it.",
+"F34": "Existing owner of which Team is at work under which listed item and of the readability filter; a second class would decide the same fact twice.",
+"F35": "Owns the indicator and its tooltip sentences; gains terminology words and the active-without-names sentence.",
+"F36": "The wire carrier {Team, reference ids} fits the new rule unchanged; no second carrier.",
+"F37": "The structural test for an item above the Teams (no level-number branch).",
+"F38": "One method added; the only implementer is UpperItemOutlooks, test doubles of the interface get the method (compile-time).",
+"F39": "Application-service port IFeatureListService.ForUpperUnitAsync(user, upperUnitId) (read; the HTTP list endpoint is its driving adapter); frontend: UpperUnitFeatureList reading the list answer",
 "F4": "Hovering an active item names the Teams at work below it that the reader may see, as links, in today's sentence with the configured words: \"This {item word of the level} is actively being worked on by: {Teams}\"; an idle item says \"No {Team-level plural} are currently working on this {item word}\".",
+"F40": "IUpperItemOutlookReader.ItemsRightAboveTheTeamsBelowEach (Forecasting Contracts, driven by UpperItemOutlooks over IFeatureWorkReader.ChildrenOf)",
+"F41": "ITeamMetricsService.GetInProgressFeatureReferences (Flow metrics Contracts, unchanged)",
+"F42": "IRbacAdministrationService.GetReadableTeamIdsAsync (unchanged)",
+"F43": "IUnitReader.AllTeams (unchanged)",
+"F44": "Work Items list read (FeatureListActiveWork) -> Forecasting Contracts and Flow metrics Contracts and Access; Forecasting.Application -> Work Items Contracts (IFeatureWorkReader); frontend column -> list answer. Nothing points back.",
+"F45": "The walk or the metrics read fails for the list read",
+"F46": "The list request fails as a whole; the unit page shows its existing could-not-load look and retry, never an idle hourglass",
+"F47": "Per listed item: whether it is active, which readable Teams are named for it (ActiveWork entries whose featureReferenceIds contain its reference id), and whether it is active through a Team the reader may not read (its reference id in activeThroughUnreadableTeams)",
+"F48": "Which Team in progress below it, how deep it is, how many Teams are hidden, and a hidden Team's id or name; two items with the same reference id.",
+"F49": "The tooltip text and aria label of an Active Work cell, and the idle/active icon, for a given team list, hidden flag and terminology",
 "F5": "An item that is active only through Teams the reader may not see still shows as active, and its tooltip reads \"This {item word} is actively being worked on.\" with no list; no hidden Team is named.",
+"F50": "Which links order the Teams come in beyond the list order; hidden Teams.",
+"F51": "Two list answers are equal when, for every listed reference id, the set of readable Team ids naming it and its membership in activeThroughUnreadableTeams agree; array order and the Teams' extra reference ids for other rows are not observed.",
+"F52": "Walk: for any parent links over items on any levels (cycles, a reference id stored twice, a child held by another unit, items without reference id, fanout 0 to 4, depth 0 to 6), ItemsRightAboveTheTeamsBelowEach ends, lists each item right above the Teams below an item exactly once, and equals the independent reachable set from the item's children (Quint: noRevisit, seenIsReachable, endedIsComplete).",
+"F53": "Seeded random item forests over 2 to 5 levels from the existing generated-tree pattern, plus links forced into cycles, duplicate reference ids, cross-unit children and empty reference ids",
+"F54": "a cycle",
+"F55": "a duplicate reference id",
+"F56": "a child held by another unit",
+"F57": "an item without reference id",
+"F58": "No library: on failure the test re-runs the failing tree, dropping one item at a time until the assertion stops failing, and prints the smallest tree",
+"F59": "A plain fixpoint over the generated parent map written in the test, not the walk",
 "F6": "Odd parent links neither loop nor double-count",
+"F60": "Drop the seen-set (loops or double counts) or stop the walk at depth one (misses deep items)",
+"F61": "Verdict: an item is shown active iff some Team that holds work on an item right above the Teams in its subtree (itself at level 2) has that item's reference id in progress today; the Teams named for it are exactly the readable such Teams, each once; an item active only through hidden Teams is active, named by no Team and appears in activeThroughUnreadableTeams; no hidden Team id appears anywhere in the answer.",
+"F62": "Same forests, plus a random in-progress reference set per Team and a random hidden-Team set",
+"F63": "an item active only through a hidden Team",
+"F64": "an item active through a readable and a hidden Team",
+"F65": "an item with nothing in progress below it",
+"F66": "Same drop-one-item re-run as the walk property",
+"F67": "The expected set computed in the test from the generated forest and the generated in-progress and hidden sets by brute-force reachability",
+"F68": "Name a hidden Team, keep today's one-level check, or let an item active only through hidden Teams show idle",
+"F69": "Level-2 unchanged: for an item right above the Teams, ActiveWork entries are today's (involved Teams, in-progress references intersected with the listed reference ids), except an unreadable Team now marks the reference id in activeThroughUnreadableTeams instead of vanishing.",
 "F7": "parent links with a cycle, a reference id stored twice, a child held by another unit and an item without a reference id",
+"F70": "Existing FeatureListServiceTest rows (readable Team in progress; no Team in progress gives an empty reference list) keep passing unchanged",
+"F71": "A level-2 item whose only in-progress Team is unreadable is active without names",
+"F72": "A finite set of named cases; the broad law over generated forests covers the rest",
+"F73": "Words: the indicator renders today's three sentences with the item word and the Team plural from the terminology in scope, and the idle/active icon follows teams non-empty or the unreadable-Teams flag.",
+"F74": "teams [Atlas, Borealis], item word 'Epic': 'This epic is actively being worked on by: Atlas, Borealis' with links",
+"F75": "no teams, not flagged, Team plural 'Squads', item word 'Epic': 'No squads are currently working on this epic' and the hourglass",
+"F76": "no readable teams, flagged: 'This epic is actively being worked on.', no list, the active icon",
+"F77": "A hidden Team is never named or identified in the list answer; an item active through hidden Teams alone still shows active",
+"F78": "Disclosing a Team the reader may not read, or showing an item idle that is being worked on",
+"F79": "ClaimsPrincipal and the listed items as loaded; Team ids from FeatureWork",
 "F8": "the unit page reads its items' active work",
-"F9": "the walk ends, each Team is named once, the other unit's child counts, and the item without a reference id is not walked"
+"F80": "FeatureListDto.activeWork has only readable teamIds; activeThroughUnreadableTeams has reference ids only",
+"F81": "Another endpoint returning FeatureListRead.ActiveWork unfiltered: none found (FeatureListRows.Of is the only mapper); the unit page's involvedTeams has its own readable filter (UpperUnitEndpoints.Get), unchanged",
+"F82": "ActiveThroughUnreadableTeams holding a Team id or name: the member type is a list of reference-id strings",
+"F83": "A level-number branch deciding which items are checked at one level versus walked: the structure decides",
+"F84": "Parent links with cycles, repeated links, an item held by several units, a child held by another unit, items with empty reference id",
+"F85": "A reference id stored on two items of one Team's work, so an in-progress reference is attributed to both (today's level-2 behaviour); a Team's in-progress reference matching an item the Team holds no work on is excluded by the rule",
+"F86": "the frontier is always inside the seen set",
+"F87": "every seen item is reachable from the root",
+"F88": "when the walk has ended the seen set equals the reachable set and the activity verdict equals the reference fixpoint",
+"F89": "Five items, any parent relation, one root, one right-above-Teams set; the breadth-first step reads the children of the frontier and keeps the unseen ones",
+"F9": "the walk ends, each Team is named once, the other unit's child counts, and the item without a reference id is not walked",
+"F90": "Team readability, in-progress states and ChildrenOf batching are not modelled",
+"F91": "step never records the fresh items in seen: endedIsComplete fails (killed by quint run --invariant, counterexample found)",
+"F92": "walk below an item",
+"F93": "Quint noRevisit, seenIsReachable and endedIsComplete: quint run found no violation and quint verify (apalache, 7 steps) found none; the mutant dropping the seen update violates endedIsComplete",
+"F94": "active item on any level",
+"F95": "Input: items on any level with a Team in progress on an item right above the Teams below them. Constructor: FeatureListActiveWork.Of from ItemsRightAboveTheTeamsBelowEach. Consumer: FeatureListRows.Of -> FeatureListDto -> UpperUnitFeatureList -> ActiveWorkIndicator. The walk reaches a level-3 item with an in-progress level-2 item in the scenario of slice S1.",
+"F96": "list answer to the unit page cell",
+"F97": "IFeatureListService.ForUpperUnitAsync -> FeatureListRows.Of -> GET unit list endpoint -> useFeatureList -> getActiveWorkTeams and isActiveThroughUnreadableTeams -> createActiveWorkColumn; every hop exists today except the added members; no cycle.",
+"F98": "walk and verdict",
+"F99": "No liveness claim: the walk is a synchronous finite read; each pass either adds an unseen item from a finite set or ends. Safety, not progress under fairness, is the claim; no fairness assumption is used."
 },
 "product": {
 "decisions": [

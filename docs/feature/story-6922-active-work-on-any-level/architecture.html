@@ -156,13 +156,1268 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Paradigm</h2>
 
-<p>None.</p>
+<p>object_oriented</p>
 
 <h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>Paradigm object_oriented (repository evidence: classes with injected ports under Services/Implementation and Modules/Forecasting/Application). Decision owners: UpperItemOutlooks (Forecasting.Application) owns the walk below an item and which items sit right above the Teams; FeatureListActiveWork (Work Items list read) owns which listed item a Team is at work under today and which of those Teams the reader may see; Feature keeps owning its FeatureWork and ReferenceId. No decision about one item moves into the controller, FeatureListRows or the frontend.
+</code></pre>
+
+<h4>D2</h4>
+
+<pre><code>One walk, one owner: IUpperItemOutlookReader gains ItemsRightAboveTheTeamsBelowEach(IReadOnlyList&lt;Feature&gt; itemsAsLoaded), answered by UpperItemOutlooks.BelowThe (BFS, seen-set, ChildrenOf batched per depth) via ItemsBelow.RightAboveTheTeamsUnder. It returns, for each given item above the Teams, the distinct items right above the Teams anywhere below it; an item right above the Teams, or held by no unit, is absent from the answer. The level is decided by the structure (Feature.IsAboveTheItemsOfLeafUnits over StructureRead.IsRightAboveTheLeaf), never by a level number, as LeafUnitsWorkingOnEach does. No second walk is written in FeatureListActiveWork, the controller or the frontend.
+</code></pre>
+
+<h4>D3</h4>
+
+<pre><code>Activity rule (D3): a listed item is active when some Team T and some item R that T holds work on (R is the item itself when it is right above the Teams, else an item from the walk below it) have R&#x27;s reference id among T&#x27;s in-progress references today (ITeamMetricsService.GetInProgressFeatureReferences, unchanged). A reference id of length 0 is never matched and its item is never named. A Team is named once per item however many paths or duplicate links reach it. The item right above the Teams keeps today&#x27;s check: its entries are today&#x27;s (involved Teams, in-progress references intersected with the listed reference ids).
+</code></pre>
+
+<h4>D4</h4>
+
+<pre><code>Wire (additive): FeatureListDto.ActiveWork keeps its shape {teamId, featureReferenceIds}; for an item above the Teams, the Team&#x27;s featureReferenceIds also carry that item&#x27;s reference id when the Team is at work below it, so the frontend rule stays &#x27;Teams whose featureReferenceIds contain the row&#x27;. A new array FeatureListDto.ActiveThroughUnreadableTeams (JSON activeThroughUnreadableTeams) holds the reference ids of listed items that are in progress through at least one Team the reader may not read; it holds reference ids of items the reader already sees and no Team id or name (D2/D4). FeatureListRead gains the same list as a trailing optional member so existing construction sites compile. Old clients ignore the new array.
+</code></pre>
+
+<h4>D5</h4>
+
+<pre><code>Readability (D2): all involved Teams, those right above and those found below, are read once with GetReadableTeamIdsAsync (the existing call, one batch). Unreadable Teams are dropped from ActiveWork exactly as today and instead mark the reference id in ActiveThroughUnreadableTeams, at every level including level 2. An item active only through unreadable Teams therefore shows active with no names.
+</code></pre>
+
+<h4>D6</h4>
+
+<pre><code>Team names for deep Teams need no new source: UpperUnitFeatureList filters ActiveWork by upperUnit.involvedTeams, and the unit&#x27;s involvedTeams is already the union of the Teams below all of its items at any depth (UpperUnitEndpoints.Get -&gt; LeafUnitsWorkingOnTheItemsOf, same walk). A readable Team named in ActiveWork is therefore in involvedTeams.
+</code></pre>
+
+<h4>D7</h4>
+
+<pre><code>Frontend words (D1): ActiveWorkIndicator reads the terminology rendered inside UpperUnitFeatureList&#x27;s TerminologyOverride (FEATURE = the level&#x27;s item word) and the Team plural (TERMINOLOGY_KEYS.TEAMS), and keeps today&#x27;s sentences with those words: &#x27;This {item} is actively being worked on by: {links}&#x27;, &#x27;No {teams} are currently working on this {item}&#x27;, and, new for D4, &#x27;This {item} is actively being worked on.&#x27; for active without readable Teams. The grid takes an optional predicate isActiveThroughUnreadableTeams(feature) fed from featureList.data.activeThroughUnreadableTeams; the Active Work column value is teams.length&gt;0 or that predicate. The Team&#x27;s own list does not pass it and is unchanged. The tests assert the sentences fixed in D1/D4.
+</code></pre>
+
+<h4>D8</h4>
+
+<pre><code>Loading and failure look: unchanged and inherited. The column renders from the same list answer (featureList.data) as every other column, so it shows the list&#x27;s existing loading and could-not-load looks and never a stale or invented idle hourglass; no new fetch, request or state. Context map (ADR-270): touches Work Items (list read) reading Forecasting&#x27;s Contracts (existing legal edge Work Items -&gt; Forecasting) and Flow metrics (in-progress references, read only); no new concept, term, domain event or edge, so ADR-270 and ARCHITECTURE.md need no change. UI surface (ADR-271): the item list tab of a unit page, existing; no move.
+</code></pre>
+
+<h4>D9</h4>
+
+<pre><code>Claims and checkers: Quint (model/active_walk.qnt, quint run and quint verify) covers the walk on arbitrary parent links with cycles: it never revisits an item, finds only reachable items and, when it ends, exactly the reachable set, so the verdict equals an independent fixpoint. Type strength: C# nominal types, no proof assistant; construction is centralised in UpperItemOutlooks and FeatureListActiveWork, predicates are not proved. Property testing: one broad property over generated item forests. TLA+/TLC and Agda are not needed: no concurrency or protocol claim, the walk is a synchronous finite read.
+</code></pre>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>Bounds: parent links, depth and item counts are unbounded by authority (any number of levels, any tree size); the design adds no bound. The walk is batched, one ChildrenOf query per depth, and loads full rows (known cost); on levels above 2 it runs once more per list read than the list&#x27;s own outlook walk; on level 2 the reader answers without any ChildrenOf read. Narrower than authority: none. In-progress semantics and work item states are unchanged (scope out).
+</code></pre>
+
+<h4>K2</h4>
+
+<pre><code>Known edge kept: a reference id stored on two items is matched by reference id, so a Team in progress on &#x27;X&#x27; is attributed to every item carrying &#x27;X&#x27; that the Team holds work on (today&#x27;s behaviour at level 2, not widened). Docs prose and screenshots are deferred to the joint Epic 6455 + 6349 finalize (maintainer 2026-12-20); no usage-data event (D5).
+</code></pre>
+
+<h4>K3</h4>
+
+<pre><code>D1 (maintainer 2026-12-20): keep today&#x27;s tooltip sentences; only the words become configurable (item word of the level, Team-level word).
+</code></pre>
+
+<h4>K4</h4>
+
+<pre><code>D2/D4 (maintainer 2026-12-20): an item active only through Teams the reader may not see shows active; the tooltip lists only readable Teams and, when none, reads &#x27;This {item word} is actively being worked on.&#x27;
+</code></pre>
+
+<h4>K5</h4>
+
+<pre><code>D3 (maintainer 2026-12-20): the Team always decides; an item on any level is active when some Team has a work item in progress anywhere below it; no unit in between decides on its own.
+</code></pre>
+
+<h4>K6</h4>
+
+<pre><code>D5 (maintainer 2026-12-20): no usage-data event; no platform risk.
+</code></pre>
+
+<h3>Reuse</h3>
+
+<p>BelowThe</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:115</p>
+
+<p>Reuse</p>
+
+<pre><code>The only any-depth, cycle-safe, per-depth batched walk below an item; LeafUnitsWorkingOnTheItemsOf and OutlookOfEach already call it. The new reader method calls it and ItemsBelow.RightAboveTheTeamsUnder.
+</code></pre>
+
+<p>IUpperItemOutlookReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IUpperItemOutlookReader.cs:22</p>
+
+<p>Extend</p>
+
+<pre><code>Already the published port for Teams working below items. LeafUnitsWorkingOnEach returns Team ids only, not the items whose reference ids a Team has in progress, so it cannot decide in-progress. One added method beside it.
+</code></pre>
+
+<p>FeatureListActiveWork</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListActiveWork.cs:16</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of which Team is at work under which listed item and of the readability filter; a second class would decide the same fact twice.
+</code></pre>
+
+<p>ActiveWorkIndicator</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/ActiveWorkIndicator.tsx:27</p>
+
+<p>Extend</p>
+
+<pre><code>Owns the indicator and its tooltip sentences; gains terminology words and the active-without-names sentence.
+</code></pre>
+
+<p>LeafUnitAtWork</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/LeafUnitAtWork.cs:4</p>
+
+<p>Reuse</p>
+
+<pre><code>The wire carrier {Team, reference ids} fits the new rule unchanged; no second carrier.
+</code></pre>
+
+<p>IsAboveTheItemsOfLeafUnits</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:123</p>
+
+<p>Reuse</p>
+
+<pre><code>The structural test for an item above the Teams (no level-number branch).
+</code></pre>
+
+<h3>Impact</h3>
+
+<p>interface</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IUpperItemOutlookReader.cs:22</p>
+
+<p>Changed</p>
+
+<pre><code>One method added; the only implementer is UpperItemOutlooks, test doubles of the interface get the method (compile-time).
+</code></pre>
+
+<h3>Agreement</h3>
+
+<p>None.</p>
+
+<h3>Not applicable</h3>
+
+<p>None.</p>
+
+<h3>Boundaries</h3>
+
+<pre><code>Application-service port IFeatureListService.ForUpperUnitAsync(user, upperUnitId) (read; the HTTP list endpoint is its driving adapter); frontend: UpperUnitFeatureList reading the list answer
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>IUpperItemOutlookReader.ItemsRightAboveTheTeamsBelowEach (Forecasting Contracts, driven by UpperItemOutlooks over IFeatureWorkReader.ChildrenOf)
+</code></pre>
+
+<pre><code>ITeamMetricsService.GetInProgressFeatureReferences (Flow metrics Contracts, unchanged)
+</code></pre>
+
+<pre><code>IRbacAdministrationService.GetReadableTeamIdsAsync (unchanged)
+</code></pre>
+
+<pre><code>IUnitReader.AllTeams (unchanged)
+</code></pre>
+
+<pre><code>Work Items list read (FeatureListActiveWork) -&gt; Forecasting Contracts and Flow metrics Contracts and Access; Forecasting.Application -&gt; Work Items Contracts (IFeatureWorkReader); frontend column -&gt; list answer. Nothing points back.
+</code></pre>
+
+<h4>Failures</h4>
+
+<h5>B1</h5>
+
+<pre><code>The walk or the metrics read fails for the list read
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>The list request fails as a whole; the unit page shows its existing could-not-load look and retry, never an idle hourglass
+</code></pre>
+
+<h3>Observations</h3>
+
+<pre><code>Per listed item: whether it is active, which readable Teams are named for it (ActiveWork entries whose featureReferenceIds contain its reference id), and whether it is active through a Team the reader may not read (its reference id in activeThroughUnreadableTeams)
+</code></pre>
+
+<p>FeatureListDto {ActiveWork: [{teamId, featureReferenceIds}], ActiveThroughUnreadableTeams: [referenceId]}</p>
+
+<pre><code>Which Team in progress below it, how deep it is, how many Teams are hidden, and a hidden Team&#x27;s id or name; two items with the same reference id.
+</code></pre>
+
+<pre><code>The tooltip text and aria label of an Active Work cell, and the idle/active icon, for a given team list, hidden flag and terminology
+</code></pre>
+
+<p>rendered text in ActiveWorkIndicator</p>
+
+<pre><code>Which links order the Teams come in beyond the list order; hidden Teams.
+</code></pre>
+
+<h3>Equality</h3>
+
+<p>the two observations above</p>
+
+<pre><code>Two list answers are equal when, for every listed reference id, the set of readable Team ids naming it and its membership in activeThroughUnreadableTeams agree; array order and the Teams&#x27; extra reference ids for other rows are not observed.
+</code></pre>
+
+<h3>Constructors</h3>
+
+<p>ItemsRightAboveTheTeamsBelowEach</p>
+
+<p>Task&lt;IReadOnlyDictionary&lt;int, IReadOnlyList&lt;Feature&gt;&gt;&gt;(IReadOnlyList&lt;Feature&gt; itemsAsLoaded)</p>
+
+<p>FeatureListActiveWork.Of</p>
+
+<p>Task&lt;ActiveWorkRead&gt;(ClaimsPrincipal user, IReadOnlyCollection&lt;Feature&gt; features, CancellationToken ct); ActiveWorkRead = nested record (IReadOnlyList&lt;LeafUnitAtWork&gt; Teams, IReadOnlyList&lt;string&gt; ActiveThroughUnreadableTeams)</p>
+
+<h3>Laws</h3>
+
+<h4>L1</h4>
+
+<pre><code>Walk: for any parent links over items on any levels (cycles, a reference id stored twice, a child held by another unit, items without reference id, fanout 0 to 4, depth 0 to 6), ItemsRightAboveTheTeamsBelowEach ends, lists each item right above the Teams below an item exactly once, and equals the independent reachable set from the item&#x27;s children (Quint: noRevisit, seenIsReachable, endedIsComplete).
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>UpperItemOutlooks</p>
+
+<h5>Treatment</h5>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>Seeded random item forests over 2 to 5 levels from the existing generated-tree pattern, plus links forced into cycles, duplicate reference ids, cross-unit children and empty reference ids
+</code></pre>
+
+<p>at most 8 trees of at most 40 items, fixed seed, case count that keeps the class under the default per-test budget</p>
+
+<p>fixed seed constant printed in every failure message; failing tree printed</p>
+
+<h6>Must include</h6>
+
+<pre><code>a cycle
+</code></pre>
+
+<pre><code>a duplicate reference id
+</code></pre>
+
+<pre><code>a child held by another unit
+</code></pre>
+
+<pre><code>an item without reference id
+</code></pre>
+
+<p>6</p>
+
+<pre><code>No library: on failure the test re-runs the failing tree, dropping one item at a time until the assertion stops failing, and prints the smallest tree
+</code></pre>
+
+<pre><code>A plain fixpoint over the generated parent map written in the test, not the walk
+</code></pre>
+
+<pre><code>Drop the seen-set (loops or double counts) or stop the walk at depth one (misses deep items)
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>docs/feature/story-6922-active-work-on-any-level/model/active_walk.qnt</p>
+
+<h4>L2</h4>
+
+<pre><code>Verdict: an item is shown active iff some Team that holds work on an item right above the Teams in its subtree (itself at level 2) has that item&#x27;s reference id in progress today; the Teams named for it are exactly the readable such Teams, each once; an item active only through hidden Teams is active, named by no Team and appears in activeThroughUnreadableTeams; no hidden Team id appears anywhere in the answer.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>FeatureListActiveWork</p>
+
+<h5>Treatment</h5>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>Same forests, plus a random in-progress reference set per Team and a random hidden-Team set
+</code></pre>
+
+<p>same as the walk property; one in-progress set per Team, at most 6 Teams</p>
+
+<p>fixed seed constant printed in every failure message</p>
+
+<h6>Must include</h6>
+
+<pre><code>an item active only through a hidden Team
+</code></pre>
+
+<pre><code>an item active through a readable and a hidden Team
+</code></pre>
+
+<pre><code>an item with nothing in progress below it
+</code></pre>
+
+<p>6</p>
+
+<pre><code>Same drop-one-item re-run as the walk property
+</code></pre>
+
+<pre><code>The expected set computed in the test from the generated forest and the generated in-progress and hidden sets by brute-force reachability
+</code></pre>
+
+<pre><code>Name a hidden Team, keep today&#x27;s one-level check, or let an item active only through hidden Teams show idle
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>docs/feature/story-6922-active-work-on-any-level/model/active_walk.qnt</p>
+
+<h4>L3</h4>
+
+<pre><code>Level-2 unchanged: for an item right above the Teams, ActiveWork entries are today&#x27;s (involved Teams, in-progress references intersected with the listed reference ids), except an unreadable Team now marks the reference id in activeThroughUnreadableTeams instead of vanishing.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>FeatureListActiveWork</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>Existing FeatureListServiceTest rows (readable Team in progress; no Team in progress gives an empty reference list) keep passing unchanged
+</code></pre>
+
+<pre><code>A level-2 item whose only in-progress Team is unreadable is active without names
+</code></pre>
+
+<pre><code>A finite set of named cases; the broad law over generated forests covers the rest
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L4</h4>
+
+<pre><code>Words: the indicator renders today&#x27;s three sentences with the item word and the Team plural from the terminology in scope, and the idle/active icon follows teams non-empty or the unreadable-Teams flag.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>ActiveWorkIndicator</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>teams [Atlas, Borealis], item word &#x27;Epic&#x27;: &#x27;This epic is actively being worked on by: Atlas, Borealis&#x27; with links
+</code></pre>
+
+<pre><code>no teams, not flagged, Team plural &#x27;Squads&#x27;, item word &#x27;Epic&#x27;: &#x27;No squads are currently working on this epic&#x27; and the hourglass
+</code></pre>
+
+<pre><code>no readable teams, flagged: &#x27;This epic is actively being worked on.&#x27;, no list, the active icon
+</code></pre>
+
+<pre><code>A finite set of named cases; the broad law over generated forests covers the rest
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<p>None.</p>
+
+<h3>Claims</h3>
+
+<h4>C1</h4>
+
+<pre><code>A hidden Team is never named or identified in the list answer; an item active through hidden Teams alone still shows active
+</code></pre>
+
+<pre><code>Disclosing a Team the reader may not read, or showing an item idle that is being worked on
+</code></pre>
+
+<p>FeatureListActiveWork</p>
+
+<pre><code>ClaimsPrincipal and the listed items as loaded; Team ids from FeatureWork
+</code></pre>
+
+<p>FeatureListActiveWork.Of</p>
+
+<p>UpperUnitFeatureList.getActiveWorkTeams</p>
+
+<pre><code>FeatureListDto.activeWork has only readable teamIds; activeThroughUnreadableTeams has reference ids only
+</code></pre>
+
+<pre><code>Another endpoint returning FeatureListRead.ActiveWork unfiltered: none found (FeatureListRows.Of is the only mapper); the unit page&#x27;s involvedTeams has its own readable filter (UpperUnitEndpoints.Get), unchanged
+</code></pre>
+
+<h3>States</h3>
+
+<p>Excluded</p>
+
+<pre><code>ActiveThroughUnreadableTeams holding a Team id or name: the member type is a list of reference-id strings
+</code></pre>
+
+<p>FeatureListActiveWork</p>
+
+<p>Excluded</p>
+
+<pre><code>A level-number branch deciding which items are checked at one level versus walked: the structure decides
+</code></pre>
+
+<p>UpperItemOutlooks</p>
+
+<p>Admitted</p>
+
+<pre><code>Parent links with cycles, repeated links, an item held by several units, a child held by another unit, items with empty reference id
+</code></pre>
+
+<p>UpperItemOutlooks</p>
+
+<p>Unknown</p>
+
+<pre><code>A reference id stored on two items of one Team&#x27;s work, so an in-progress reference is attributed to both (today&#x27;s level-2 behaviour); a Team&#x27;s in-progress reference matching an item the Team holds no work on is excluded by the rule
+</code></pre>
+
+<p>maintainer (known edge, accepted by keeping today&#x27;s rule)</p>
+
+<h3>Models</h3>
+
+<p>Quint</p>
+
+<p>docs/feature/story-6922-active-work-on-any-level/model/active_walk.qnt</p>
+
+<h5>Properties</h5>
+
+<p>noRevisit</p>
+
+<p>Invariant</p>
+
+<pre><code>the frontier is always inside the seen set
+</code></pre>
+
+<p>UpperItemOutlooks.BelowThe</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:115</p>
+
+<p>seenIsReachable</p>
+
+<p>Invariant</p>
+
+<pre><code>every seen item is reachable from the root
+</code></pre>
+
+<p>UpperItemOutlooks.BelowThe</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:115</p>
+
+<p>endedIsComplete</p>
+
+<p>Invariant</p>
+
+<pre><code>when the walk has ended the seen set equals the reachable set and the activity verdict equals the reference fixpoint
+</code></pre>
+
+<p>ItemsRightAboveTheTeamsBelowEach</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:115</p>
+
+<h5>Atoms</h5>
+
+<p>State</p>
+
+<p>seen</p>
+
+<p>seen (HashSet&lt;int&gt; in BelowThe)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:119</p>
+
+<p>None.</p>
+
+<p>State</p>
+
+<p>frontier</p>
+
+<p>frontier (List&lt;int&gt; in BelowThe)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:118</p>
+
+<p>None.</p>
+
+<p>Action</p>
+
+<p>walk</p>
+
+<p>one pass of the while loop in BelowThe</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:121</p>
+
+<p>None.</p>
+
+<p>State</p>
+
+<p>atWork</p>
+
+<p>Feature.FeatureWork team ids with reference ids in progress (FeatureListActiveWork)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListActiveWork.cs:27</p>
+
+<p>None.</p>
+
+<p>State</p>
+
+<p>links</p>
+
+<p>IFeatureWorkReader.ChildrenOf (parent links)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IFeatureWorkReader.cs:13</p>
+
+<p>None.</p>
+
+<h5>Assumptions</h5>
+
+<pre><code>Five items, any parent relation, one root, one right-above-Teams set; the breadth-first step reads the children of the frontier and keeps the unseen ones
+</code></pre>
+
+<pre><code>Team readability, in-progress states and ChildrenOf batching are not modelled
+</code></pre>
+
+<h5>Mutants</h5>
+
+<h6>N1</h6>
+
+<pre><code>step never records the fresh items in seen: endedIsComplete fails (killed by quint run --invariant, counterexample found)
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<pre><code>walk below an item
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Quint noRevisit, seenIsReachable and endedIsComplete: quint run found no violation and quint verify (apalache, 7 steps) found none; the mutant dropping the seen update violates endedIsComplete
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>docs/feature/story-6922-active-work-on-any-level/model/active_walk.qnt</p>
+
+<pre><code>active item on any level
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Input: items on any level with a Team in progress on an item right above the Teams below them. Constructor: FeatureListActiveWork.Of from ItemsRightAboveTheTeamsBelowEach. Consumer: FeatureListRows.Of -&gt; FeatureListDto -&gt; UpperUnitFeatureList -&gt; ActiveWorkIndicator. The walk reaches a level-3 item with an in-progress level-2 item in the scenario of slice S1.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>list answer to the unit page cell
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>IFeatureListService.ForUpperUnitAsync -&gt; FeatureListRows.Of -&gt; GET unit list endpoint -&gt; useFeatureList -&gt; getActiveWorkTeams and isActiveThroughUnreadableTeams -&gt; createActiveWorkColumn; every hop exists today except the added members; no cycle.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>walk and verdict
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>No liveness claim: the walk is a synchronous finite read; each pass either adds an unseen item from a finite set or ends. Safety, not progress under fairness, is the claim; no fairness assumption is used.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<h4>Y1</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption: parent links form a forest
+</code></pre>
+
+<pre><code>The list answers and the walk ends
+</code></pre>
+
+<pre><code>A cycle&#x27;s items are each visited once
+</code></pre>
+
+<pre><code>A loop, a double-counted Team, an exception
+</code></pre>
+
+<pre><code>Items on a cycle are active by any in-progress item on it; no check names the cycle to the reader
+</code></pre>
+
+<p>UpperItemOutlooks</p>
+
+<h4>Y2</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption: the reader may read every Team
+</code></pre>
+
+<pre><code>Items active through hidden Teams show active
+</code></pre>
+
+<pre><code>No names
+</code></pre>
+
+<pre><code>A hidden Team id or name in the answer; an idle hourglass for active work
+</code></pre>
+
+<pre><code>The reader can infer some hidden Team works there (maintainer D2/D4 accepted)
+</code></pre>
+
+<p>FeatureListActiveWork</p>
+
+<h4>Y3</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption: trees are small enough to load full rows per depth
+</code></pre>
+
+<pre><code>The unit page answers
+</code></pre>
+
+<pre><code>Slower list read on large trees above level 2
+</code></pre>
+
+<pre><code>Per-item queries (N+1)
+</code></pre>
+
+<pre><code>Full rows loaded per depth, a second walk per list read; improve by sharing the outlook walk if the list read measures slow
+</code></pre>
+
+<p>UpperItemOutlooks</p>
+
+<h4>Y4</h4>
+
+<p>Bypass</p>
+
+<pre><code>A caller reading FeatureListRead.ActiveWork without the new list
+</code></pre>
+
+<pre><code>Level-2 and Team-list answers
+</code></pre>
+
+<pre><code>None
+</code></pre>
+
+<pre><code>A second endpoint exposing Team ids of hidden Teams
+</code></pre>
+
+<pre><code>FeatureListRows.Of is the only mapper; the Team&#x27;s own list keeps passing no flag
+</code></pre>
+
+<p>FeatureListRows</p>
+
+<h4>Y5</h4>
+
+<p>SinglePointOfFailure</p>
+
+<pre><code>Second stressor set walked over the finished design: the structure read (StructureRead) is unavailable, a Team&#x27;s metrics read throws, the walk&#x27;s ChildrenOf read times out
+</code></pre>
+
+<pre><code>The unit page&#x27;s other columns
+</code></pre>
+
+<pre><code>The list read fails as it does today (the list&#x27;s could-not-load look)
+</code></pre>
+
+<pre><code>A partial list shown as complete, an item shown idle because the read failed
+</code></pre>
+
+<pre><code>Walkthrough only, not executed; failure is the whole list&#x27;s failure, the owner is the list read
+</code></pre>
+
+<p>FeatureListService</p>
+
+<h3>Architectural tests</h3>
+
+<p>None.</p>
+
+<h3>Contract tests</h3>
 
 <p>None.</p>
 
 <h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IUpperItemOutlookReader.cs</p>
+
+<p>Extend</p>
+
+<pre><code>ItemsRightAboveTheTeamsBelowEach
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs</p>
+
+<p>Extend</p>
+
+<pre><code>implements it over BelowThe and RightAboveTheTeamsUnder
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListActiveWork.cs</p>
+
+<p>Extend</p>
+
+<pre><code>walk-aware active work, readable and unreadable Teams, nested ActiveWorkRead
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>passes both parts on
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/FeatureListRead.cs</p>
+
+<p>Extend</p>
+
+<pre><code>ActiveThroughUnreadableTeams
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>ActiveThroughUnreadableTeams
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs</p>
+
+<p>Extend</p>
+
+<pre><code>maps it
+</code></pre>
+
+<p>Lighthouse.Frontend/src/models/FeatureList.ts</p>
+
+<p>Extend</p>
+
+<pre><code>schema and interface
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/ActiveWorkIndicator.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>terminology words and active-without-names sentence
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/columns.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>predicate in the Active Work column
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/types.ts</p>
+
+<p>Extend</p>
+
+<pre><code>optional predicate prop
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/FeatureListDataGrid.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>threads the predicate
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>feeds the predicate from the list answer
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/ActiveWorkOnAnyLevelTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~ActiveWorkOnAnyLevelTest --logger trx;LogFileName=active-work-any-level.trx
+pnpm --dir Lighthouse.Frontend exec vitest run src/components/Common/FeatureListDataGrid/ActiveWorkIndicator.test.tsx src/pages/Units/Detail/UpperUnitFeatureList.activeWork.test.tsx
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/ActiveWorkIndicator.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/tests/FeatureListTestKit.tsx</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.activeWork.test.tsx</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Backend: with Teams Atlas (readable) and Hidden (not readable), a level-3 unit whose items I1..I5 sit over level-2 items with Atlas or Hidden in progress on some level-2 item (I1: Atlas in progress two levels down; I2: only Hidden in progress; I3: Atlas and Hidden; I4: Teams hold the work but nothing in progress; I5: a level-2 child held by another unit that Atlas works on), plus a parent cycle, a reference id stored twice and an item without reference id, read through IFeatureListService.ForUpperUnitAsync mapped by FeatureListRows.Of (the application-service port of the unit page). Frontend: render UpperUnitFeatureList with that answer, item word &#x27;Epic&#x27; and Team plural &#x27;Squads&#x27;, and hover each cell.
+</code></pre>
+
+<pre><code>I1 names Atlas only, once; I2 is in activeThroughUnreadableTeams with no Team naming it; I3 names Atlas and is in the unreadable list too; I4 and the item without reference id are in neither list; I5 names Atlas; the walk ends on the cycle; no Team id of Hidden appears in the answer; the level-2 items answer as before. Tooltips: &#x27;This epic is actively being worked on by: Atlas&#x27; (a link), &#x27;This epic is actively being worked on.&#x27; for I2 with no list, &#x27;No squads are currently working on this epic&#x27; with the hourglass for I4; the Active Work column sorts active items first.
+</code></pre>
+
+<pre><code>Keep the one-level check (I1, I3 and I5 show idle); name the Hidden Team (I2 shows a name); drop the seen-set (the cycle loops or Atlas is named twice); read the item without a reference id as active; hard-code &#x27;feature&#x27; and &#x27;teams&#x27; in the sentences.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<p>P4</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>Expensive host tests (decided now, no timings needed): FastWithManyFeatures Slice04OneListPerOwnerScenarios (on HostUsersStillToMove) asserts the Teams working on level-2 items through TheTeamsWorkingOn; this slice changes the subject it asserts. The crafter moves its active-work rows to the new port-level oracle ActiveWorkOnAnyLevelTest (level-2 rows kept as a case there, in their own test commit) and takes the line off HostUsersStillToMove only if no other row of the class needs the host; otherwise leaves the class and says which rows keep it. FeatureListServiceTest and FeatureListRowsTest stay unit-level and keep their rows; the six acceptance classes that construct FeatureListActiveWork by hand compile unchanged.
+</code></pre>
+
+<pre><code>The slice is judged in one short review: one walk method, one list-read change, one column change; no split (the words are the same promise P2 on the same cell).
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>FeatureListService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListService.cs:44</p>
+
+<p>Extend</p>
+
+<pre><code>The one caller of FeatureListActiveWork.Of; passes the new part on. No other service owns the list read.
+</code></pre>
+
+<p>FeatureListRead</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/FeatureListRead.cs:19</p>
+
+<p>Extend</p>
+
+<pre><code>The record one list read hands to FeatureListRows; a trailing optional member beside ActiveWork.
+</code></pre>
+
+<p>FeatureListDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListDto.cs:15</p>
+
+<p>Extend</p>
+
+<pre><code>The one list answer; the new array sits beside ActiveWork.
+</code></pre>
+
+<p>FeatureListRows</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs:28</p>
+
+<p>Extend</p>
+
+<pre><code>The only mapper of ActiveWork.
+</code></pre>
+
+<p>FeatureListSchema</p>
+
+<p>Lighthouse.Frontend/src/models/FeatureList.ts:10</p>
+
+<p>Extend</p>
+
+<pre><code>The one zod schema of the list answer.
+</code></pre>
+
+<p>createActiveWorkColumn</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/columns.tsx:197</p>
+
+<p>Extend</p>
+
+<pre><code>Owns the column&#x27;s value and cell.
+</code></pre>
+
+<p>getActiveWorkTeams</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/types.ts:53</p>
+
+<p>Extend</p>
+
+<pre><code>The grid&#x27;s prop type; the optional predicate sits beside it.
+</code></pre>
+
+<p>getActiveWorkTeams</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/FeatureListDataGrid.tsx:118</p>
+
+<p>Extend</p>
+
+<pre><code>Builds the column from the prop; threads the predicate.
+</code></pre>
+
+<p>getActiveWorkTeams</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx:110</p>
+
+<p>Extend</p>
+
+<pre><code>Feeds the grid from the list answer; its Team names already come from upperUnit.involvedTeams at any depth.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListActiveWork.cs:16</p>
+
+<p>Changed</p>
+
+<pre><code>Gains optional IUpperItemOutlookReader? (null keeps today&#x27;s one-level answer so the seven test constructions with four arguments compile and keep their meaning) and returns a nested ActiveWorkRead; FeatureListService is its only caller. Program.cs AddScoped&lt;FeatureListActiveWork&gt; resolves the registered reader.
+</code></pre>
+
+<p>interface</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IUpperItemOutlookReader.cs:22</p>
+
+<p>Changed</p>
+
+<pre><code>One method added; UpperItemOutlooks is the only implementer; Mock&lt;IUpperItemOutlookReader&gt; users compile unchanged.
+</code></pre>
+
+<p>record</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/FeatureListRead.cs:19</p>
+
+<p>Changed</p>
+
+<pre><code>Trailing optional member ActiveThroughUnreadableTeams; positional constructions in FeatureListRowsTest and others stay valid.
+</code></pre>
+
+<p>dto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListDto.cs:15</p>
+
+<p>Changed</p>
+
+<pre><code>Additive ActiveThroughUnreadableTeams list of reference ids, mapped in FeatureListRows.Of.
+</code></pre>
+
+<p>mapper</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs:28</p>
+
+<p>Changed</p>
+
+<pre><code>Maps the new list; the only mapper of ActiveWork.
+</code></pre>
+
+<p>service</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListService.cs:44</p>
+
+<p>Changed</p>
+
+<pre><code>Takes ActiveWorkRead from activeWork.Of and passes both parts into FeatureListRead.
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:52</p>
+
+<p>Changed</p>
+
+<pre><code>Implements the added method over BelowThe; the existing methods and their callers are untouched.
+</code></pre>
+
+<p>consumer</p>
+
+<p>Lighthouse.Frontend/src/models/FeatureList.ts:10</p>
+
+<p>Migrated</p>
+
+<pre><code>Zod schema gains activeThroughUnreadableTeams with default [] so an older answer still parses; IFeatureList gains the optional field.
+</code></pre>
+
+<p>consumer</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx:110</p>
+
+<p>Changed</p>
+
+<pre><code>Passes isActiveThroughUnreadableTeams to the grid.
+</code></pre>
+
+<p>consumer</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/columns.tsx:197</p>
+
+<p>Changed</p>
+
+<pre><code>createActiveWorkColumn takes the optional predicate; value and cell follow it.
+</code></pre>
+
+<p>consumer</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/FeatureListDataGrid.tsx:118</p>
+
+<p>Changed</p>
+
+<pre><code>Threads the optional predicate (and its type in types.ts) to the column.
+</code></pre>
+
+<p>consumer</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/ActiveWorkIndicator.tsx:27</p>
+
+<p>Changed</p>
+
+<pre><code>Terminology words and the active-without-names sentence; the only caller is the column.
+</code></pre>
+
+<p>consumer</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitFeatureList.tsx:110</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Passes no predicate; ActiveWork for items right above the Teams is today&#x27;s answer; the words come from the terminology in scope.
+</code></pre>
+
+<p>type</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/types.ts:53</p>
+
+<p>Changed</p>
+
+<pre><code>Optional prop isActiveThroughUnreadableTeams; other users of the grid pass nothing.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>FeatureListDto JSON list answer (GET unit item list)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs:28</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Adds activeThroughUnreadableTeams and puts an upper item&#x27;s reference id into a Team&#x27;s featureReferenceIds.
+</code></pre>
+
+<p>FeatureListDto JSON list answer (GET unit item list)</p>
+
+<p>Lighthouse.Frontend/src/models/FeatureList.ts:10</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Reads the new array with a default; same deployable, same commit.
+</code></pre>
+
+<p>FeatureListDto JSON list answer (GET unit item list)</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitFeatureList.tsx:110</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Ignores the new array; entries for items right above the Teams are as today.
+</code></pre>
+
+<p>IUpperItemOutlookReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs:13</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Implements the new method.
+</code></pre>
+
+<p>IUpperItemOutlookReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListActiveWork.cs:16</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>New consumer of the added method.
+</code></pre>
+
+<p>IUpperItemOutlookReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs:20</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Uses OutlookOfEach only.
+</code></pre>
+
+<p>IUpperItemOutlookReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitEndpoints.cs:55</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Uses LeafUnitsWorkingOnTheItemsOf only.
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>contract_tests</p>
+
+<pre><code>Producer (FeatureListRows) and consumer (FeatureListSchema in the frontend) ship in one deployable and change in the same commit; no persisted or released wire outlives the producer. The primary oracle and the frontend rows over the same answer shape cover it.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Per touched file: FeatureListActiveWork.cs, FeatureListService.cs, FeatureListRead.cs, FeatureListDto.cs, FeatureListRows.cs, IUpperItemOutlookReader.cs, UpperItemOutlooks.cs each hold one top-level type (UpperItemOutlooks&#x27;s ItemsBelow is its private nested helper): no move, nothing to split. ActiveWorkIndicator.tsx holds the indicator and its private TeamLinksList helper in one file, one concept: no move. columns.tsx, types.ts, FeatureList.ts, FeatureListDataGrid.tsx and UpperUnitFeatureList.tsx hold factories, one component or type groups of one schema, not several types; nothing moves. No preserving move eases the change.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T1</h6>
+
+<pre><code>Work Items&#x27; list read reaches Forecasting only through its Contracts, Forecasting.Application gains no outward edge, and the Flow metrics inbound list and the Work Items stray-type lists stay as they are (no new top-level type is added: the carrier is a nested record).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~ModuleBoundariesArchUnitTest|FullyQualifiedName~FlowMetricsInboundApplicationArchUnitTest|FullyQualifiedName~AccessModuleBoundariesArchUnitTest
+</code></pre>
+
+<h5>Contract tests</h5>
 
 <p>None.</p>
 

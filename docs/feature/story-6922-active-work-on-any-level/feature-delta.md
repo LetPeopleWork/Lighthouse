@@ -36,3 +36,22 @@ Parent: Epic 6455. Request: an item on any level is active when any item below i
 - Risks: duplicate ReferenceId across units (over-match, known warning); ChildrenOf loads full rows (perf on big trees); readability filter (GetReadableTeamIdsAsync) must stay; walk crosses unit boundaries.
 - Tests: no test anywhere covers a level-3 item with active work. Port-level: UpperItemTeamsAndSizeTest, UpperItemsReadTheirUnitsBelowTest, ItemsWithoutParentTest, UpperItemDatesAndProgressTest, OneHolderPerItemTest; unit: FeatureListServiceTest (builds FeatureListActiveWork by hand), FeatureListRowsTest; host: FastWithManyFeatures Slice04OneListPerOwnerScenarios (check whether it asserts active work); FE: ActiveWorkIndicator.test.tsx, UpperUnitFeatureList.*.test.tsx; E2E: no spec asserts it (PortfolioDetailPage.ts:44 locator only).
 
+
+## Wave: DESIGN (2026-12-20)
+
+Paradigm: object_oriented. Design recorded in nwdes (handoff.json, architecture.md); formal model: model/active_walk.qnt (Quint: the walk never revisits, finds exactly what is reachable on any parent links, cycles included).
+
+Decisions (the maintainer's D1 to D5 are carried unchanged):
+- One walk: IUpperItemOutlookReader gets ItemsRightAboveTheTeamsBelowEach, answered by the existing UpperItemOutlooks.BelowThe (cycle-safe, batched per depth). The level is found by the structure, never by a level number.
+- FeatureListActiveWork decides: a Team is at work under a listed item when it holds an item right above the Teams below it (the item itself at level 2) whose reference id it has in progress today. Level 2 keeps today's check.
+- Wire, additive: ActiveWork keeps {teamId, featureReferenceIds} (an upper item's reference id joins the Team's list); a new activeThroughUnreadableTeams lists the reference ids of items that are active through Teams the reader may not read. No hidden Team id or name travels.
+- Names of deep Teams come from upperUnit.involvedTeams, which already holds the Teams at any depth.
+- Frontend: the indicator uses the configured item word and Team plural in today's sentences and adds "This {item} is actively being worked on." for active without readable Teams. Loading and failure looks are the list's own; no new fetch.
+- Context map and ADR-270/ARCHITECTURE.md: no change (existing edge Work Items -> Forecasting Contracts; no new concept, event or surface).
+- Expensive host tests: FastWithManyFeatures Slice04OneListPerOwnerScenarios asserts active work on level 2; its active-work rows move to the new port-level scenario in the slice, and the class leaves HostUsersStillToMove if no other row needs the host.
+
+Slices:
+
+| Slice | Delivers |
+|---|---|
+| S1 | The Active Work column is right on every level: each item shows active or idle by what Teams anywhere below it have in progress, readable Teams are named in the configured words, and an item active only through hidden Teams shows active without names. |
