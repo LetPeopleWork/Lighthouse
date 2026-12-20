@@ -4,6 +4,7 @@ import { useCreateWizard } from "../../../hooks/useCreateWizard";
 import { useLevels } from "../../../hooks/useLevels";
 import { useLevelWords } from "../../../hooks/useLevelWords";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
+import { useTrackersFillingEveryLevel } from "../../../hooks/useTrackersFillingEveryLevel";
 import { getDefaultPortfolioSchema } from "../../../models/Common/DataRetrievalSchemaDefaults";
 import { freeLimitSentence } from "../../../models/Levels/freeLimitSentence";
 import { placeOfLevel } from "../../../models/Levels/Level";
@@ -36,10 +37,18 @@ const CreateUpperUnitWizard: React.FC<CreateUpperUnitWizardProps> = ({
 	const words = useLevelWords()(level);
 	const { unitSingular } = words;
 	const unitWord = unitSingular.toLowerCase();
-	const levels = useLevels().answer;
+	const levelsRead = useLevels();
+	const levels = levelsRead.answer;
+	const place =
+		levels === undefined ? null : (placeOfLevel(levels, level) ?? null);
+	// Without the level's place no list of connections can be right, so a levels read that failed, or that
+	// does not hold this level, looks like the connections that could not be loaded.
+	const placeUnreadable =
+		levelsRead.isFailed || (levels !== undefined && place === null);
+	const addable = useTrackersFillingEveryLevel();
 	const wizard = useCreateWizard<IPortfolioSettings>({
 		level,
-		place: levels === undefined ? undefined : placeOfLevel(levels, level),
+		place,
 		defaultName: `New ${unitSingular}`,
 		getConnections,
 		getSchema: getDefaultPortfolioSchema,
@@ -87,6 +96,8 @@ const CreateUpperUnitWizard: React.FC<CreateUpperUnitWizardProps> = ({
 	return (
 		<CreateWizardShell
 			{...wizard}
+			loading={(wizard.loading && !placeUnreadable) || !addable.settled}
+			connectionsLoadFailed={wizard.connectionsLoadFailed || placeUnreadable}
 			createLicenseGate={{
 				status,
 				allowed: canCreatePortfolio,
@@ -95,9 +106,10 @@ const CreateUpperUnitWizard: React.FC<CreateUpperUnitWizardProps> = ({
 			noConnectionCanFillText={noConnectionCanFillSentence(
 				wizard.configuredConnections,
 				unitSingular,
-				(place) =>
-					levels?.find((each) => each.ordinal === place)?.unitSingular ??
-					`level ${place}`,
+				(ordinal) =>
+					levels?.find((each) => each.ordinal === ordinal)?.unitSingular ??
+					`level ${ordinal}`,
+				addable.trackers,
 			)}
 			unitWord={unitWord}
 			nameLabel={`${unitSingular} Name`}

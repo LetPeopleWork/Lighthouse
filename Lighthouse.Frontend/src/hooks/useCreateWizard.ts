@@ -36,8 +36,11 @@ const offersAnyWizard = (
 interface UseCreateWizardOptions<TDto> {
 	/** The level of the unit being created; it decides which wizards and which connections are offered. */
 	level: number;
-	/** The place of that level, which decides the connections offered; the level's id stands in until the caller knows it. */
-	place?: number;
+	/**
+	 * The place of that level, which decides the connections offered. Null while the caller does not know it yet,
+	 * and then none is offered. Left out, the level stands in for it.
+	 */
+	place?: number | null;
 	/** What the name is until the person types one; it may change between renders as the level's words arrive. */
 	defaultName: string;
 	getConnections: () => Promise<IWorkTrackingSystemConnection[]>;
@@ -115,9 +118,11 @@ export function useCreateWizard<TDto>({
 	const [connectionsLoadFailed, setConnectionsLoadFailed] = useState(false);
 	const connections = useMemo(
 		() =>
-			configuredConnections.filter((connection) =>
-				fillsLevel(connection, place),
-			),
+			place === null
+				? []
+				: configuredConnections.filter((connection) =>
+						fillsLevel(connection, place),
+					),
 		[configuredConnections, place],
 	);
 	const [selectedConnection, setSelectedConnection] =
@@ -377,7 +382,7 @@ export function useCreateWizard<TDto>({
 	return {
 		// state
 		activeStep,
-		loading,
+		loading: loading || place === null,
 		connections,
 		configuredConnections,
 		connectionsLoadFailed,

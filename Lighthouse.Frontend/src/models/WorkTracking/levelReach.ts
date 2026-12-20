@@ -24,12 +24,13 @@ export const fillsLevel = (
 	connection.highestFillablePlace == null ||
 	connection.highestFillablePlace >= place;
 
-/** The trackers that fill every level, as they are written to a person who has none of them yet. */
-const TRACKERS_FILLING_EVERY_LEVEL: readonly WorkTrackingSystemType[] = [
-	"Jira",
-	"AzureDevOps",
-	"Csv",
-];
+/** The trackers, among the supported ones, whose connection fills every level. */
+export const trackersFillingEveryLevel = (
+	supported: readonly IWorkTrackingSystemConnection[],
+): WorkTrackingSystemType[] =>
+	supported
+		.filter((template) => template.highestFillablePlace == null)
+		.map((template) => template.workTrackingSystem);
 
 const nameOfTracker = (tracker: WorkTrackingSystemType): string => {
 	switch (tracker) {
@@ -50,12 +51,14 @@ const joinedWithOr = (names: readonly string[]): string =>
 /**
  * What the create form says when no configured connection can fill the level: which trackers reach how far, in
  * the words of the organisation's levels, and where to add one that reaches it. Only the trackers that are
- * configured are named as limited.
+ * configured are named as limited; the trackers to add are those the server says fill every level, and none are
+ * named while that is not known.
  */
 export const noConnectionCanFillSentence = (
 	configured: readonly IWorkTrackingSystemConnection[],
 	levelWord: string,
 	wordOfPlace: (place: number) => string,
+	trackersToAdd: readonly WorkTrackingSystemType[] | undefined,
 ): string => {
 	const reachOfTracker = new Map<WorkTrackingSystemType, number>();
 	for (const connection of configured) {
@@ -77,6 +80,7 @@ export const noConnectionCanFillSentence = (
 
 	const whatTheyFill =
 		reaches.length > 0 ? ` Of your trackers, ${reaches.join(" and ")}.` : "";
-	const toAdd = joinedWithOr(TRACKERS_FILLING_EVERY_LEVEL.map(nameOfTracker));
-	return `No connection can fill the ${levelWord} level.${whatTheyFill} Add a ${toAdd} connection under Settings > Connections.`;
+	const toAdd = joinedWithOr((trackersToAdd ?? []).map(nameOfTracker));
+	const whatToAdd = toAdd === "" ? "a" : `a ${toAdd}`;
+	return `No connection can fill the ${levelWord} level.${whatTheyFill} Add ${whatToAdd} connection under Settings > Connections.`;
 };

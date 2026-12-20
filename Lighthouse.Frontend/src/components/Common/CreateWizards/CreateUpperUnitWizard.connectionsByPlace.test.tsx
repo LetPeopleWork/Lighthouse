@@ -4,8 +4,14 @@ import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import type { ILevel } from "../../../models/Levels/Level";
 import type { UpperUnitLevel } from "../../../models/Mapping/UnitLevel";
-import { WorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
-import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
+import {
+	WorkTrackingSystemConnection,
+	type WorkTrackingSystemType,
+} from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import {
+	ApiServiceContext,
+	type IApiServiceContext,
+} from "../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
 import CreateUpperUnitWizard from "./CreateUpperUnitWizard";
@@ -49,7 +55,31 @@ const connections = [
 	connectionReaching(3, "Also reaches everywhere", null),
 ];
 
-const openTheWizardOn = (level: number) =>
+const templateReaching = (
+	workTrackingSystem: WorkTrackingSystemType,
+	highestFillablePlace: number | null,
+) =>
+	new WorkTrackingSystemConnection({
+		name: workTrackingSystem,
+		workTrackingSystem,
+		options: [],
+		highestFillablePlace,
+	});
+
+interface WizardOpening {
+	levelsAnswer?: Promise<ILevel[]>;
+	configured?: WorkTrackingSystemConnection[];
+	templates?: () => Promise<WorkTrackingSystemConnection[]>;
+}
+
+const openTheWizardOn = (
+	level: number,
+	{
+		levelsAnswer = Promise.resolve(levels),
+		configured = connections,
+		templates = () => Promise.resolve([]),
+	}: WizardOpening = {},
+) =>
 	render(
 		<QueryClientProvider
 			client={
@@ -59,13 +89,17 @@ const openTheWizardOn = (level: number) =>
 			<MemoryRouter>
 				<ApiServiceContext.Provider
 					value={createMockApiServiceContext({
-						levelService: { getLevels: vi.fn().mockResolvedValue(levels) },
+						levelService: { getLevels: vi.fn().mockReturnValue(levelsAnswer) },
+						workTrackingSystemService: {
+							getConfiguredWorkTrackingSystems: vi.fn(),
+							getWorkTrackingSystems: vi.fn().mockImplementation(templates),
+						} as unknown as IApiServiceContext["workTrackingSystemService"],
 					})}
 				>
 					<TerminologyProvider>
 						<CreateUpperUnitWizard
 							level={level as UpperUnitLevel}
-							getConnections={vi.fn().mockResolvedValue(connections)}
+							getConnections={vi.fn().mockResolvedValue(configured)}
 							validateUnitSettings={vi.fn().mockResolvedValue(true)}
 							saveUnitSettings={vi.fn().mockResolvedValue(undefined)}
 							onCancel={vi.fn()}
@@ -94,5 +128,57 @@ describe("the connections the create wizard offers, by the place of the level", 
 		expect(
 			screen.queryByRole("button", { name: "Reaches the second place" }),
 		).not.toBeInTheDocument();
+	});
+});
+
+describe("the create wizard while the levels are on their way", () => {
+	it("lists no connection and says nothing about the level until it knows the level's place", async () => {
+		const neverArrives = new Promise<ILevel[]>(() => {});
+
+		openTheWizardOn(5, {
+			levelsAnswer: neverArrives,
+			configured: [connectionReaching(2, "Reaches the second place", 2)],
+		});
+
+		await screen.findByRole("progressbar");
+		expect(
+			screen.queryByRole("button", { name: /Reaches/ }),
+		).not.toBeInTheDocument();
+		expect(
+			screen.queryByText(/No connection can fill/),
+		).not.toBeInTheDocument();
+	});
+});
+
+describe("what the create wizard suggests when no connection can fill the level", () => {
+	const onlyTheSecondPlaceConfigured = [
+		connectionReaching(2, "Reaches the second place", 2),
+	];
+
+	it("suggests the supported trackers that reach every place", async () => {
+		openTheWizardOn(5, {
+			configured: onlyTheSecondPlaceConfigured,
+			templates: () =>
+				Promise.resolve([
+					templateReaching("Jira", null),
+					templateReaching("Linear", 2),
+					templateReaching("Csv", null),
+				]),
+		});
+
+		expect(await screen.findByText(/No connection can fill/)).toHaveTextContent(
+			"Add a Jira or CSV connection under Settings > Connections.",
+		);
+	});
+
+	it("names no tracker when the supported trackers could not be read", async () => {
+		openTheWizardOn(5, {
+			configured: onlyTheSecondPlaceConfigured,
+			templates: () => Promise.reject(new Error("network down")),
+		});
+
+		expect(await screen.findByText(/No connection can fill/)).toHaveTextContent(
+			"Add a connection under Settings > Connections.",
+		);
 	});
 });
