@@ -21,9 +21,9 @@ import {
 	untickedSentence,
 } from "../../../models/Mapping/mappedTypes";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
+import { nameOfTracker } from "../../../models/WorkTracking/nameOfTracker";
 import type { WorkTrackingSystemType } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { useTerminology } from "../../../services/TerminologyContext";
-import { nameOfTracker } from "../ConnectionDefault/parentSources";
 import InputGroup from "../InputGroup/InputGroup";
 
 interface WorkItemTypesComponentProps {

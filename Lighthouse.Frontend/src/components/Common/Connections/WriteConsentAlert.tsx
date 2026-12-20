@@ -2,8 +2,8 @@ import {
 	type OAuthSignInCopy,
 	useOAuthSignIn,
 } from "../../../hooks/useOAuthSignIn";
+import { nameOfTracker } from "../../../models/WorkTracking/nameOfTracker";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
-import { nameOfTracker } from "../ConnectionDefault/parentSources";
 import SignInAlert from "./SignInAlert";
 
 interface WriteConsentAlertProps {

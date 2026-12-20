@@ -1,5 +1,6 @@
 import type { ParentSourceEntry } from "../../../models/Common/ParentSourceEntry";
 import type { IAdditionalFieldDefinition } from "../../../models/WorkTracking/AdditionalFieldDefinition";
+import { nameOfTracker } from "../../../models/WorkTracking/nameOfTracker";
 import type {
 	ParentSourcesDefaultName,
 	WorkTrackingSystemType,
@@ -137,15 +138,11 @@ const definitionOf = (
 		(candidate) => candidate.id === entry.additionalFieldDefinitionId,
 	);
 
-/** The tracker as a person writes it: "Azure DevOps", not the type's "AzureDevOps". */
-export const nameOfTracker = (tracker: WorkTrackingSystemType): string =>
-	tracker === "AzureDevOps" ? "Azure DevOps" : tracker;
-
 /** Whose parent the tracker's own entry reads, in words: "Jira's own", "Azure DevOps' own". */
 export const theTrackersOwn = (tracker: WorkTrackingSystemType): string =>
 	tracker === "AzureDevOps"
 		? `${nameOfTracker(tracker)}' own`
-		: `${tracker}'s own`;
+		: `${nameOfTracker(tracker)}'s own`;
 
 /** How a row reads: the field's name, "Parent (default)", or "Unknown field (id 12)". */
 export const nameOfParentSource = (

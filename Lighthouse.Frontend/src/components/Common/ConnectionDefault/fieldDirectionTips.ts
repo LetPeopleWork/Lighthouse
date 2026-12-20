@@ -1,10 +1,11 @@
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
+import { nameOfTracker } from "../../../models/WorkTracking/nameOfTracker";
 import type {
 	ConnectionDefaultName,
 	WorkTrackingSystemType,
 } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import type { FieldInfo } from "../FormSelectField/FormSelectField";
-import { nameOfParentSource, nameOfTracker } from "./parentSources";
+import { nameOfParentSource } from "./parentSources";
 
 /** The settings whose field is read off one end of a link, so the tip has to say which end. */
 type DirectionTipField = Extract<

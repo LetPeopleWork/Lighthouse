@@ -1,4 +1,5 @@
 import { LEAF_UNITS_PLACE } from "../Levels/Level";
+import { nameOfTracker } from "./nameOfTracker";
 import type {
 	IWorkTrackingSystemConnection,
 	WorkTrackingSystemType,
@@ -31,17 +32,6 @@ export const trackersFillingEveryLevel = (
 	supported
 		.filter((template) => template.highestFillablePlace == null)
 		.map((template) => template.workTrackingSystem);
-
-const nameOfTracker = (tracker: WorkTrackingSystemType): string => {
-	switch (tracker) {
-		case "AzureDevOps":
-			return "Azure DevOps";
-		case "Csv":
-			return "CSV";
-		default:
-			return tracker;
-	}
-};
 
 const joinedWithOr = (names: readonly string[]): string =>
 	names.length < 2
