@@ -389,3 +389,7 @@ The S1 acceptance designer raised four design points; none changes what a user s
 - H3: `level-not-filled-by-connector` answers **409 Conflict**, like the other refusals of a write the current state
   forbids. The wire row may pin 409.
 - H4: the oracle matches the new outcome by its declared name, so the RED is semantic.
+
+### Host rulings during the S2 slice review (2026-12-20)
+- H5: when the supported-tracker list cannot be loaded, the empty-list sentence names no tracker ("Add a connection under Settings > Connections.") rather than the DE4 load-failure look; DE4 stays the look for a failed load of the configured connections. No guessed list is ever shown.
+- H6: `useCreateWizard` keeps `place` defaulting to `level` only for the approved hook oracle, which passes `level` as the place; every production caller passes the level's place (or null while it loads, which offers nothing and shows no empty text). Removing the default would mean editing an approved oracle for no behaviour a user can see.
