@@ -1,0 +1,31 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/ConnectionMappingsController.cs",
+      "**/API/LevelsController.cs",
+      "**/API/Helpers/MappingRefusals.cs",
+      "**/API/DTO/WorkTrackingSystemConnectionDto.cs",
+      "**/API/DTO/WorkTrackingSystemConnectionSummaryDto.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.ConnectionMappingsControllerTest|FullyQualifiedName~.LevelsControllerTest|FullyQualifiedName~.LevelsControllerAddAnywhereTest|FullyQualifiedName~.LevelsControllerLevelAboveTest|FullyQualifiedName~.ConnectionWriteBackRefusalsTest|FullyQualifiedName~.HighestFillablePlaceDtoTest|FullyQualifiedName~.WorkTrackingSystemConnectionDtoTest|FullyQualifiedName~.ConnectionDefaultsDtoTest|FullyQualifiedName~.SettingsOwnerDtoRoundTripTest|FullyQualifiedName~.WriteBackMappingDefinitionDtoTest|FullyQualifiedName~.WorkTrackingSystemConnectionsControllerTest|FullyQualifiedName~.WorkTrackingSystemConnectionControllerTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

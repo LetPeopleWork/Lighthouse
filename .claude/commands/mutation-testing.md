@@ -76,6 +76,11 @@ dotnet stryker --config-file ../../docs/feature/<feature>/mutation/stryker.<id>.
   ranges. Consequence: if you changed 27 lines of a 1100-line file, mutating it buries your change's
   score under untouched code. Either accept that and report per-file, or exclude the file and say in
   `results.md` that you did, and why the change is covered another way.
+- **When an old file drags the whole-file score, score the changed lines from the report too.** Each mutant in
+  `StrykerOutput/<timestamp>/reports/mutation-report.json` carries `location.start.line`; keep those on the lines
+  `git diff -U0 <slice base> HEAD -- <file>` adds (`@@ ... +start,count @@`) and report that score beside the
+  whole-file one. Epic 6455 E S1: 77.91 % over 17 whole files, 93.33 % on the 45 mutants of the slice's own lines,
+  with a start-up migrator (8 changed lines of 191, 38 unkilled mutants in older failure paths) making the difference.
 - **Keep each run Story-sized: split a scope beyond about 15 files or one module into one run per
   module**, each with its own narrow test filter. `perTestInIsolation` starts a fresh test host per
   test while capturing coverage, so its cost grows with the number of tests the filter selects: a

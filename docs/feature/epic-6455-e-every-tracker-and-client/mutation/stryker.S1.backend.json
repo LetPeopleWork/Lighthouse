@@ -1,0 +1,41 @@
+{
+  "allowed-slow-classes": [
+    "ConnectionsFillOnlyTheirLevelsTest"
+  ],
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/TrackerIntegration/Contracts/LevelReach.cs",
+      "**/Modules/OrganisationSetup/Application/Mapping/LevelsInReach.cs",
+      "**/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingSweep.cs",
+      "**/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs",
+      "**/Modules/OrganisationSetup/Application/Mapping/MappingWriteOutcome.cs",
+      "**/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs",
+      "**/Modules/OrganisationSetup/Adapters/Persistence/ConnectionMappingStore.cs",
+      "**/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigrator.cs",
+      "**/Modules/OrganisationSetup/Application/Structure/OrganisationStructureMigrationPlan.cs",
+      "**/Modules/OrganisationSetup/Application/Structure/OrganisationStructureQuery.cs",
+      "**/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs",
+      "**/Modules/OrganisationSetup/Application/Structure/UpgradeNoteDismissalService.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.ConnectionsFillOnlyTheirLevelsTest|FullyQualifiedName~.ConnectionMappingAdministrationServiceTest|FullyQualifiedName~.ConnectionMappingStoreTest|FullyQualifiedName~.OrganisationStructureMigratorTest|FullyQualifiedName~.OrganisationStructureMigrationPlanTest|FullyQualifiedName~.OrganisationStructureQueryTest|FullyQualifiedName~.LevelAdministrationServiceTest|FullyQualifiedName~.LevelAddAnywhereServiceTest|FullyQualifiedName~.LevelAboveBeforeTheUpgradeTest|FullyQualifiedName~.UpgradeNoteDismissalServiceTest|FullyQualifiedName~.ConnectionMappingTest|FullyQualifiedName~.ConnectionMappingNarrowingTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
