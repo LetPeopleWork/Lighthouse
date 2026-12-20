@@ -240,6 +240,7 @@ export class WorkTrackingSystemService
 			requiresReconnect: workTrackingSystemConnection.requiresReconnect,
 			concurrencyToken: workTrackingSystemConnection.concurrencyToken,
 			usedBy: workTrackingSystemConnection.usedBy,
+			highestFillablePlace: workTrackingSystemConnection.highestFillablePlace,
 			...this.deserializeDefaults(workTrackingSystemConnection),
 		});
 	}

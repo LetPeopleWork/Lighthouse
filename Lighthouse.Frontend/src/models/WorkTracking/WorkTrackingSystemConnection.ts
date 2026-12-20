@@ -143,6 +143,8 @@ export interface IWorkTrackingSystemConnection {
 	usedBy?: IConnectionUsage;
 	defaults?: IConnectionDefaults;
 	supportedDefaults?: ConnectionDefaultName[];
+	/** The place of the highest level the connection's tracker fills; null or absent means every level. */
+	highestFillablePlace?: number | null;
 }
 
 export class WorkTrackingSystemConnection
@@ -164,6 +166,7 @@ export class WorkTrackingSystemConnection
 	usedBy?: IConnectionUsage;
 	defaults?: IConnectionDefaults;
 	supportedDefaults?: ConnectionDefaultName[];
+	highestFillablePlace?: number | null;
 
 	constructor(data: {
 		name: string;
@@ -182,6 +185,7 @@ export class WorkTrackingSystemConnection
 		usedBy?: IConnectionUsage;
 		defaults?: IConnectionDefaults;
 		supportedDefaults?: ConnectionDefaultName[];
+		highestFillablePlace?: number | null;
 	}) {
 		this.id = data.id ?? null;
 		this.name = data.name;
@@ -199,6 +203,7 @@ export class WorkTrackingSystemConnection
 		this.usedBy = data.usedBy;
 		this.defaults = data.defaults;
 		this.supportedDefaults = data.supportedDefaults;
+		this.highestFillablePlace = data.highestFillablePlace;
 	}
 
 	workTrackingSystemGetDataRetrievalDisplayName(): string {

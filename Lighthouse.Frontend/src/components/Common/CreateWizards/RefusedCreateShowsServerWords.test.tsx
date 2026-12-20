@@ -95,6 +95,8 @@ const SECOND_ENTRY = "The query must not be empty";
 const PLAIN_WORDS = "A Team named 'Platform Crew' already exists.";
 const PORTFOLIO_WORDS =
 	"A Portfolio named 'Platform Programme' already exists.";
+const LEVEL_NOT_FILLED_WORDS =
+	"My Jira is a Linear connection, which fills the levels up to the Initiative level only, so it cannot hold a Program.";
 const DETAIL_WORDS = "The throughput history must be at least 1 day.";
 
 const aConnection = (id: number, name: string) =>
@@ -270,6 +272,29 @@ describe("A refused create of a leaf unit", () => {
 			await user.click(screen.getByRole("button", { name: /Create/ }));
 
 			expect(await screen.findByText(DETAIL_WORDS)).toBeInTheDocument();
+		});
+
+		it("shows the words of a connection that cannot fill the level", async () => {
+			const user = await renderWizardAtNameAndCreate();
+			mockedAxios.client.post.mockRejectedValueOnce({
+				isAxiosError: true,
+				message: "Request failed with status code 409",
+				response: {
+					status: 409,
+					data: {
+						title: "Level not filled by the connection",
+						status: 409,
+						code: "level-not-filled-by-connection",
+						detail: LEVEL_NOT_FILLED_WORDS,
+					},
+				},
+			});
+
+			await user.click(screen.getByRole("button", { name: /Create/ }));
+
+			expect(
+				await screen.findByText(LEVEL_NOT_FILLED_WORDS),
+			).toBeInTheDocument();
 		});
 	});
 

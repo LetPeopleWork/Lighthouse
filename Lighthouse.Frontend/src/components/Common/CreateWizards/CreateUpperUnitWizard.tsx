@@ -1,6 +1,7 @@
 import type React from "react";
 import { useMappedTypesLoader } from "../../../hooks/useConnectionMapping";
 import { useCreateWizard } from "../../../hooks/useCreateWizard";
+import { useLevels } from "../../../hooks/useLevels";
 import { useLevelWords } from "../../../hooks/useLevelWords";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { getDefaultPortfolioSchema } from "../../../models/Common/DataRetrievalSchemaDefaults";
@@ -10,6 +11,7 @@ import {
 	DEFAULT_PERCENTILE_HISTORY_DAYS,
 	type IPortfolioSettings,
 } from "../../../models/Portfolio/PortfolioSettings";
+import { noConnectionCanFillSentence } from "../../../models/WorkTracking/levelReach";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import CreateWizardShell from "./CreateWizardShell";
 
@@ -33,6 +35,7 @@ const CreateUpperUnitWizard: React.FC<CreateUpperUnitWizardProps> = ({
 	const words = useLevelWords()(level);
 	const { unitSingular } = words;
 	const unitWord = unitSingular.toLowerCase();
+	const levels = useLevels().answer;
 	const wizard = useCreateWizard<IPortfolioSettings>({
 		level,
 		defaultName: `New ${unitSingular}`,
@@ -87,6 +90,13 @@ const CreateUpperUnitWizard: React.FC<CreateUpperUnitWizardProps> = ({
 				allowed: canCreatePortfolio,
 				premiumExtraInfo: freeLimitSentence(maxPortfoliosWithoutPremium, words),
 			}}
+			noConnectionCanFillText={noConnectionCanFillSentence(
+				wizard.configuredConnections,
+				unitSingular,
+				(place) =>
+					levels?.find((each) => each.ordinal === place)?.unitSingular ??
+					`level ${place}`,
+			)}
 			unitWord={unitWord}
 			nameLabel={`${unitSingular} Name`}
 			level={level}

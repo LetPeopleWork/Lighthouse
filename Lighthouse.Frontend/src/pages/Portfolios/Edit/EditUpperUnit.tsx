@@ -1,6 +1,6 @@
 import { Alert, Container, Link, Typography } from "@mui/material";
 import type React from "react";
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { Link as RouterLink, useNavigate, useParams } from "react-router";
 import { LICENSE_CHECK_FAILED_MESSAGE } from "../../../components/App/License/licenseCheckCopy";
 import CreateUpperUnitWizard from "../../../components/Common/CreateWizards/CreateUpperUnitWizard";
@@ -20,6 +20,10 @@ import {
 	unitAddress,
 	upperLevelOfAddress,
 } from "../../../models/Units/unitAddress";
+import {
+	CONNECTIONS_NOT_LOADED_MESSAGE,
+	fillsLevel,
+} from "../../../models/WorkTracking/levelReach";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useUsageDataReporter } from "../../../services/UsageData/usageDataReporter";
@@ -43,6 +47,8 @@ const EditUpperUnitOnItsLevel: React.FC<{
 	);
 	const hasCloneSource = !Number.isNaN(cloneFromId);
 	const useWizard = isNewUnit && !hasCloneSource;
+
+	const [connectionsLoadFailed, setConnectionsLoadFailed] = useState(false);
 
 	const navigate = useNavigate();
 	const { unitService, workTrackingSystemService } =
@@ -74,7 +80,16 @@ const EditUpperUnitOnItsLevel: React.FC<{
 	};
 
 	const getWorkTrackingSystems = async () => {
-		return await workTrackingSystemService.getConfiguredWorkTrackingSystems();
+		try {
+			const configured =
+				await workTrackingSystemService.getConfiguredWorkTrackingSystems();
+			return configured.filter((connection) =>
+				fillsLevel(connection, unitLevel),
+			);
+		} catch (error) {
+			setConnectionsLoadFailed(true);
+			throw error;
+		}
 	};
 
 	const validateProjectSettings = async (
@@ -140,6 +155,16 @@ const EditUpperUnitOnItsLevel: React.FC<{
 					<Link component={RouterLink} to="/">
 						Back to Overview
 					</Link>
+				</Alert>
+			</Container>
+		);
+	}
+
+	if (connectionsLoadFailed && !useWizard) {
+		return (
+			<Container maxWidth={false}>
+				<Alert severity="error" sx={{ mb: 2 }}>
+					{CONNECTIONS_NOT_LOADED_MESSAGE}
 				</Alert>
 			</Container>
 		);

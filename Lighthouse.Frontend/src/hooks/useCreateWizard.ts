@@ -10,6 +10,7 @@ import {
 import { partitionBoardTypes } from "../models/Mapping/mappedTypes";
 import { isUpperLevel } from "../models/Units/unitAddress";
 import type { WizardDtoBase } from "../models/Wizard/WizardDtoBase";
+import { fillsLevel } from "../models/WorkTracking/levelReach";
 import type { IWorkTrackingSystemConnection } from "../models/WorkTracking/WorkTrackingSystemConnection";
 import { ApiError } from "../services/Api/ApiError";
 import { useMappedTypesOnConnectionChange } from "./useMappedTypesOnConnectionChange";
@@ -33,7 +34,7 @@ const offersAnyWizard = (
 	);
 
 interface UseCreateWizardOptions<TDto> {
-	/** The level of the unit being created; it decides which wizards the connection offers. */
+	/** The level of the unit being created; it decides which wizards and which connections are offered. */
 	level: number;
 	/** What the name is until the person types one; it may change between renders as the level's words arrive. */
 	defaultName: string;
@@ -105,9 +106,17 @@ export function useCreateWizard<TDto>({
 }: UseCreateWizardOptions<TDto>) {
 	const [activeStep, setActiveStep] = useState(STEP_CHOOSE_CONNECTION);
 	const [loading, setLoading] = useState(true);
-	const [connections, setConnections] = useState<
+	const [configuredConnections, setConfiguredConnections] = useState<
 		IWorkTrackingSystemConnection[]
 	>([]);
+	const [connectionsLoadFailed, setConnectionsLoadFailed] = useState(false);
+	const connections = useMemo(
+		() =>
+			configuredConnections.filter((connection) =>
+				fillsLevel(connection, level),
+			),
+		[configuredConnections, level],
+	);
 	const [selectedConnection, setSelectedConnection] =
 		useState<IWorkTrackingSystemConnection | null>(null);
 
@@ -151,9 +160,13 @@ export function useCreateWizard<TDto>({
 	useEffect(() => {
 		const fetchConnections = async () => {
 			setLoading(true);
+			setConnectionsLoadFailed(false);
 			try {
 				const conns = await getConnections();
-				setConnections(conns);
+				setConfiguredConnections(conns);
+			} catch (error) {
+				setConnectionsLoadFailed(true);
+				throw error;
 			} finally {
 				setLoading(false);
 			}
@@ -363,6 +376,8 @@ export function useCreateWizard<TDto>({
 		activeStep,
 		loading,
 		connections,
+		configuredConnections,
+		connectionsLoadFailed,
 		selectedConnection,
 		dataRetrievalValue,
 		setDataRetrievalValue,

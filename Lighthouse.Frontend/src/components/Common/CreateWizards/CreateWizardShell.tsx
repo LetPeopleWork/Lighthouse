@@ -10,6 +10,7 @@ import {
 import type { LicenseCheckStatus } from "../../../hooks/useLicenseRestrictions";
 import type { IBoardInformation } from "../../../models/Boards/BoardInformation";
 import type { IDataRetrievalWizard } from "../../../models/DataRetrievalWizard/DataRetrievalWizard";
+import { CONNECTIONS_NOT_LOADED_MESSAGE } from "../../../models/WorkTracking/levelReach";
 import type {
 	IWorkTrackingSystemConnection,
 	WorkTrackingSystemType,
@@ -18,7 +19,22 @@ import QueryTextField from "../BaseSettings/QueryTextField";
 import StatesList from "../StatesList/StatesList";
 import WizardPickerButton from "../WizardPickerButton/WizardPickerButton";
 import WorkItemTypesComponent from "../WorkItemTypes/WorkItemTypesComponent";
+import ConnectionChoiceStep from "./ConnectionChoiceStep";
 import WizardStepperFrame from "./WizardStepperFrame";
+
+const errorShown = <TError,>(
+	settingsError: TError | null,
+	connectionsFailed: boolean | undefined,
+) =>
+	settingsError ??
+	(connectionsFailed ? { message: CONNECTIONS_NOT_LOADED_MESSAGE } : null);
+
+// An empty list says nothing until the connections have arrived, and nothing when they could not.
+const emptyListText = (
+	loading: boolean,
+	failed: boolean | undefined,
+	text: string | undefined,
+): string | undefined => (loading || failed ? undefined : text);
 
 const showsSettingsError = (step: number) =>
 	step === STEP_CONFIGURE || step === STEP_NAME_CREATE;
@@ -28,6 +44,10 @@ export interface CreateWizardShellProps {
 	loading: boolean;
 	connections: IWorkTrackingSystemConnection[];
 	onSelectConnection: (c: IWorkTrackingSystemConnection) => void;
+	/** The connection list could not be read, so an empty list does not mean none can be used. */
+	connectionsLoadFailed?: boolean;
+	/** What to say when no configured connection can fill the level; leave out where every connection can. */
+	noConnectionCanFillText?: string;
 	/** The lower-case word of the unit being created, used in the step sentences. */
 	unitWord: string;
 	// load data step
@@ -95,6 +115,8 @@ const CreateWizardShell: React.FC<CreateWizardShellProps> = ({
 	loading,
 	connections,
 	onSelectConnection,
+	connectionsLoadFailed,
+	noConnectionCanFillText,
 	unitWord,
 	availableWizards,
 	activeWizard,
@@ -204,24 +226,19 @@ const CreateWizardShell: React.FC<CreateWizardShellProps> = ({
 						}
 					: undefined
 			}
-			error={configureError}
+			error={errorShown(configureError, connectionsLoadFailed)}
 		>
 			{activeStep === STEP_CHOOSE_CONNECTION && (
-				<Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 2 }}>
-					<Typography variant="body1">
-						Select the connection to use for this {unitWord}:
-					</Typography>
-					{connections.map((connection) => (
-						<Button
-							key={connection.id}
-							variant="outlined"
-							onClick={() => onSelectConnection(connection)}
-							sx={{ justifyContent: "flex-start", textTransform: "none" }}
-						>
-							{connection.name}
-						</Button>
-					))}
-				</Box>
+				<ConnectionChoiceStep
+					connections={connections}
+					unitWord={unitWord}
+					noConnectionCanFillText={emptyListText(
+						loading,
+						connectionsLoadFailed,
+						noConnectionCanFillText,
+					)}
+					onSelectConnection={onSelectConnection}
+				/>
 			)}
 
 			{activeStep === STEP_LOAD_DATA && (
