@@ -21,6 +21,28 @@ namespace Lighthouse.Backend.Tests.Contracts.Connections
         private const int TeamScopeId = 11;
         private const int PortfolioScopeId = 22;
 
+        private static readonly string[] FieldsOfAConnection =
+        [
+            "id",
+            "name",
+            "workTrackingSystem",
+            "authenticationMethodKey",
+            "authenticationMethodDisplayName",
+            "availableAuthenticationMethods",
+            "options",
+            "additionalFieldDefinitions",
+            "writeBackMappingDefinitions",
+            "requiresReconnect",
+            "needsWriteConsent",
+            "concurrencyToken",
+            "defaults",
+            "supportedDefaults",
+            "highestFillablePlace",
+            "usedBy",
+        ];
+
+        private static readonly string[] FieldsOfAnOption = ["key", "value", "isSecret", "isOptional", "secretState"];
+
         protected override WebApplicationFactory<Program> AdjustTheHost(TestWebApplicationFactory<Program> unchanged)
             => TestWebApplicationFactory<Program>.WithTestAuthentication(unchanged);
 
@@ -47,6 +69,23 @@ namespace Lighthouse.Backend.Tests.Contracts.Connections
             {
                 Assert.That(secretOption.GetProperty("value").GetString(), Is.Empty);
                 Assert.That(nonSecretOption.GetProperty("value").GetString(), Is.EqualTo(NonSecretValue));
+            }
+        }
+
+        [Test]
+        public async Task SystemAdmin_GetFullList_CarriesExactlyTheFieldsOfAConnectionAndOfItsOptions()
+        {
+            Client.AsSystemAdmin();
+
+            var response = await Client.GetAsync(FullListPath);
+            using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            var connection = document.RootElement.EnumerateArray().Single(c => c.GetProperty("id").GetInt32() == SeededConnectionId);
+            var plainOption = connection.GetProperty("options").EnumerateArray().Single(o => o.GetProperty("key").GetString() == NonSecretKey);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(PropertyNames(connection), Is.EquivalentTo(FieldsOfAConnection));
+                Assert.That(PropertyNames(plainOption), Is.EquivalentTo(FieldsOfAnOption));
             }
         }
 
@@ -316,6 +355,8 @@ namespace Lighthouse.Backend.Tests.Contracts.Connections
                 .Where(field => field.IsPredefined)
                 .ToList();
         }
+
+        private static IEnumerable<string> PropertyNames(JsonElement element) => element.EnumerateObject().Select(property => property.Name);
 
         private static async Task AssertSummaryShape(HttpResponseMessage response)
         {

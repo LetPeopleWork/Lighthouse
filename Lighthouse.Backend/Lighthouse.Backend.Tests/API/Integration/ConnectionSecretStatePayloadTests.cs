@@ -24,32 +24,6 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
         private const string MissingKeyId = "k-not-on-this-ring";
 
-        private static readonly string[] ConnectionPropertiesToday =
-        [
-            "id",
-            "name",
-            "workTrackingSystem",
-            "authenticationMethodKey",
-            "authenticationMethodDisplayName",
-            "availableAuthenticationMethods",
-            "options",
-            "additionalFieldDefinitions",
-            "writeBackMappingDefinitions",
-            "requiresReconnect",
-            "needsWriteConsent",
-            "concurrencyToken",
-            "defaults",
-            "supportedDefaults",
-        ];
-
-        private static readonly string[] OptionPropertiesToday =
-        [
-            "key",
-            "value",
-            "isSecret",
-            "isOptional",
-        ];
-
         private TestWebApplicationFactory<Program> rootFactory = null!;
         private WebApplicationFactory<Program> factory = null!;
         private HttpClient client = null!;
@@ -186,22 +160,6 @@ namespace Lighthouse.Backend.Tests.API.Integration
             }
 
             Assert.That(refusedForRoles, Is.All.EqualTo(HttpStatusCode.Forbidden));
-        }
-
-        [Test]
-        public async Task GetConnections_AllCredentialsRead_PayloadIsOtherwiseUnchanged()
-        {
-            client.AsSystemAdmin();
-
-            var connections = await GetConnections("latest");
-            var connection = ConnectionWithId(connections, healthyConnectionId);
-            var option = OptionWithKey(connection, PlainOptionKey);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(PropertyNames(connection), Is.EquivalentTo(ConnectionPropertiesToday.Append("usedBy")));
-                Assert.That(PropertyNames(option), Is.EquivalentTo(OptionPropertiesToday.Append("secretState")));
-            }
         }
 
         [Test]
