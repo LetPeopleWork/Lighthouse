@@ -154,7 +154,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetWorkItemsForTeam_NoOptionalRows_LoadsCorrect()
         {
             var subject = CreateSubject();
-            var team = CreateTeam("team-valid-required-only.csv");
+            var team = CreateLeafUnit("team-valid-required-only.csv");
 
             var workItems = (await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ToList();
 
@@ -176,7 +176,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetWorkItemsForTeam_OptionalRows_LoadsCorrect()
         {
             var subject = CreateSubject();
-            var team = CreateTeam("team-valid-all-optional.csv");
+            var team = CreateLeafUnit("team-valid-all-optional.csv");
 
             var workItems = (await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ToList();
 
@@ -194,7 +194,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetWorkItemsForTeam_OptionalRows_OptionalColumnHeaderMissing_IgnoresMissing()
         {
             var subject = CreateSubject();
-            var team = CreateTeam("team-valid-all-optional.csv");
+            var team = CreateLeafUnit("team-valid-all-optional.csv");
 
             AdjustWorkTrackingSystemOption(team.StoredOn, CsvWorkTrackingOptionNames.CreatedDateHeader, string.Empty);
             AdjustWorkTrackingSystemOption(team.StoredOn, CsvWorkTrackingOptionNames.TagsHeader, string.Empty);
@@ -216,7 +216,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetWorkItemsForTeam_AdditionalFieldColumns_ReadsEachDefinedFieldAndSkipsEmptyCellsAndMissingColumns()
         {
             var subject = CreateSubject();
-            var team = CreateTeam("team-valid-additional-fields.csv");
+            var team = CreateLeafUnit("team-valid-additional-fields.csv");
             team.StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 7, DisplayName = "Story Points", Reference = "Story Points" });
             team.StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 8, DisplayName = "Risk", Reference = "Risk" });
 
@@ -234,7 +234,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetWorkItemsForTeam_SomeOptionalRows_LoadsCorrect()
         {
             var subject = CreateSubject();
-            var team = CreateTeam("team-valid-with-optional.csv");
+            var team = CreateLeafUnit("team-valid-with-optional.csv");
 
             var workItems = (await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ToList();
 
@@ -270,7 +270,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetFeaturesForPortfolio_NoOptionalRows_LoadsCorrect()
         {
             var subject = CreateSubject();
-            var project = CreateProject("project-valid-required-only.csv");
+            var project = CreateUpperUnit("project-valid-required-only.csv");
 
             var features = (await subject.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).ToList();
 
@@ -288,7 +288,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetFeaturesForPortfolio_OptionalRows_LoadsCorrect()
         {
             var subject = CreateSubject();
-            var project = CreateProject("project-valid-all-optional.csv");
+            var project = CreateUpperUnit("project-valid-all-optional.csv");
 
             var features = (await subject.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).ToList();
 
@@ -306,7 +306,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetFeaturesForPortfolio_DependsOnColumn_ReadsEveryReferenceTheRowNames()
         {
             var subject = CreateSubject();
-            var project = CreateProject("project-valid-depends-on.csv");
+            var project = CreateUpperUnit("project-valid-depends-on.csv");
 
             var features = (await subject.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).ToList();
 
@@ -323,7 +323,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetFeaturesForPortfolio_DependsOnColumnRead_ReferenceComesFromTheTrackersOwnLink()
         {
             var subject = CreateSubject();
-            var project = CreateProject("project-valid-depends-on.csv");
+            var project = CreateUpperUnit("project-valid-depends-on.csv");
 
             var features = (await subject.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).ToList();
 
@@ -334,7 +334,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetFeaturesForPortfolio_NoDependsOnColumnConfigured_ReadsNothingEvenWhenTheFileHasOne()
         {
             var subject = CreateSubject();
-            var project = CreateProject("project-valid-depends-on.csv");
+            var project = CreateUpperUnit("project-valid-depends-on.csv");
             AdjustWorkTrackingSystemOption(project.StoredOn, CsvWorkTrackingOptionNames.DependsOnHeader, string.Empty);
 
             var features = (await subject.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).ToList();
@@ -346,7 +346,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetFeaturesForPortfolio_SomeOptionalRows_LoadsCorrect()
         {
             var subject = CreateSubject();
-            var project = CreateProject("project-valid-with-optional.csv");
+            var project = CreateUpperUnit("project-valid-with-optional.csv");
 
             var features = (await subject.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).ToList();
 
@@ -378,7 +378,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetWorkItemsForTeam_StateEnteredDateConfigured_EmitsTransitionIntoMappedCurrentStateForInProgressItems()
         {
             var subject = CreateSubject();
-            var team = CreateTeam("team-valid-state-since.csv");
+            var team = CreateLeafUnit("team-valid-state-since.csv");
             team.StateMappings = [new StateMapping { Name = "Doing", States = ["In Progress"] }];
             team.DoingStates = ["Doing"];
             AdjustWorkTrackingSystemOption(team.StoredOn, CsvWorkTrackingOptionNames.StateEnteredDateHeader, "StateSince");
@@ -404,7 +404,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetWorkItemsForTeam_StateEnteredDateNotConfigured_EmitsNoTransitions()
         {
             var subject = CreateSubject();
-            var team = CreateTeam("team-valid-state-since.csv");
+            var team = CreateLeafUnit("team-valid-state-since.csv");
 
             var workItems = (await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ToList();
 
@@ -415,7 +415,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetWorkItemsForTeam_DemoJourneySynthesisEnabledForCompletedItem_SynthesizesInterpolatedExitChainEndingAtClosedDate()
         {
             var subject = CreateSubject();
-            var team = CreateInterpolatedDemoJourneyTeam();
+            var team = CreateInterpolatedDemoJourneyLeafUnit();
 
             var workItems = (await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ToList();
 
@@ -453,7 +453,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetWorkItemsForTeam_DemoJourneySynthesisDisabled_EmitsOnlyCurrentStateTransitionForInProgressItem()
         {
             var subject = CreateSubject();
-            var team = CreateInterpolatedDemoJourneyTeam();
+            var team = CreateInterpolatedDemoJourneyLeafUnit();
             AdjustWorkTrackingSystemOption(team.StoredOn, CsvWorkTrackingOptionNames.SynthesizeStateJourneyForDemo, bool.FalseString);
 
             var workItems = (await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ToList();
@@ -471,7 +471,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetWorkItemsForTeam_StateEnteredColumnUnconfigured_NeverSynthesizesJourney_EvenWhenSynthesisFlagOn()
         {
             var subject = CreateSubject();
-            var team = CreateInterpolatedDemoJourneyTeam();
+            var team = CreateInterpolatedDemoJourneyLeafUnit();
             AdjustWorkTrackingSystemOption(team.StoredOn, CsvWorkTrackingOptionNames.StateEnteredDateHeader, string.Empty);
 
             var workItems = (await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ToList();
@@ -486,7 +486,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetWorkItemsForTeam_SynthesisFlagOptionAbsentEntirely_DefaultsToNoSynthesis()
         {
             var subject = CreateSubject();
-            var team = CreateInterpolatedDemoJourneyTeam();
+            var team = CreateInterpolatedDemoJourneyLeafUnit();
             team.StoredOn.Options.RemoveAll(o => o.Key == CsvWorkTrackingOptionNames.SynthesizeStateJourneyForDemo);
 
             var workItems = (await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ToList();
@@ -497,9 +497,9 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 "A connection that never declares the synthesis option must default to no synthesis rather than failing.");
         }
 
-        private static Team CreateInterpolatedDemoJourneyTeam()
+        private static Team CreateInterpolatedDemoJourneyLeafUnit()
         {
-            var team = CreateTeam("team-valid-demo-journey-synthesis.csv");
+            var team = CreateLeafUnit("team-valid-demo-journey-synthesis.csv");
             team.ToDoStates = ["To Do"];
             team.DoingStates = ["In Progress", "Review", "Test"];
             team.DoneStates = ["Done"];
@@ -513,7 +513,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetWorkItemsForTeam_WrongType_Ignores()
         {
             var subject = CreateSubject();
-            var team = CreateTeam("team-valid-required-only.csv");
+            var team = CreateLeafUnit("team-valid-required-only.csv");
 
             team.WorkItemTypes.Remove("Task");
 
@@ -526,7 +526,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetWorkItemsForTeam_WrongState_Ignores()
         {
             var subject = CreateSubject();
-            var team = CreateTeam("team-valid-required-only.csv");
+            var team = CreateLeafUnit("team-valid-required-only.csv");
 
             team.ToDoStates = ["New"];
 
@@ -539,7 +539,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetFeaturesForPortfolio_WrongType_Ignores()
         {
             var subject = CreateSubject();
-            var project = CreateProject("project-valid-required-only.csv");
+            var project = CreateUpperUnit("project-valid-required-only.csv");
 
             project.WorkItemTypes.Remove("Feature");
 
@@ -552,7 +552,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task TaskGetFeaturesForPortfolio_WrongState_Ignores()
         {
             var subject = CreateSubject();
-            var project = CreateProject("project-valid-required-only.csv");
+            var project = CreateUpperUnit("project-valid-required-only.csv");
 
             project.ToDoStates = ["New"];
 
@@ -613,7 +613,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetWorkItemsForTeam_UploadHasNoHeaderRow_FailsRatherThanAnsweringWithNoItems(string upload)
         {
             var subject = CreateSubject();
-            var team = CreateTeam("team-valid-required-only.csv");
+            var team = CreateLeafUnit("team-valid-required-only.csv");
             team.DataRetrievalValue = upload;
 
             await Assert.ThrowsAsync<InvalidDataException>(() => subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None));
@@ -626,7 +626,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetWorkItemsForTeam_UploadHasMalformedQuoting_FailsRatherThanGuessingTheValue(string upload)
         {
             var subject = CreateSubject();
-            var team = CreateTeam("team-valid-required-only.csv");
+            var team = CreateLeafUnit("team-valid-required-only.csv");
             team.DataRetrievalValue = upload;
 
             await Assert.CatchAsync<Exception>(() => subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None));
@@ -640,7 +640,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetWorkItemsForTeam_AnyDelimiterTheConnectionNames_ReadsTheColumns(string delimiter)
         {
             var subject = CreateSubject();
-            var team = CreateTeam("team-valid-required-only.csv");
+            var team = CreateLeafUnit("team-valid-required-only.csv");
             team.DataRetrievalValue = team.DataRetrievalValue.Replace(",", delimiter);
             AdjustWorkTrackingSystemOption(team.StoredOn, CsvWorkTrackingOptionNames.Delimiter, delimiter);
 
@@ -658,7 +658,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetWorkItemsForTeam_RowStopsShortOfAnOptionalColumn_ReadsItAsNothing()
         {
             var subject = CreateSubject();
-            var team = CreateTeam("team-valid-required-only.csv");
+            var team = CreateLeafUnit("team-valid-required-only.csv");
             team.DataRetrievalValue = "ID,Name,State,Type,Started Date,Closed Date,Tags\nITEM-1,Short row,To Do,Task,,\n";
 
             var workItems = (await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ToList();
@@ -672,7 +672,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             return csvFileContent;
         }
 
-        private static Team CreateTeam(string csvFile)
+        private static Team CreateLeafUnit(string csvFile)
         {
             var team = new Team
             {
@@ -688,7 +688,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             return team;
         }
 
-        private static Portfolio CreateProject(string csvFile)
+        private static Portfolio CreateUpperUnit(string csvFile)
         {
             var project = new Portfolio
             {
