@@ -1017,4 +1017,100 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+not_examined
+
+```text
+No runtime surface admitted by probe; backend-tests probe killed at 120s; no public observation of this behaviour captured. Evidence-capture owner: host (needs a runnable instance or admitted probe).
+```
+
+### E2
+
+not_examined
+
+```text
+No runtime surface admitted by probe; backend-tests probe killed at 120s; no public observation of this behaviour captured. Evidence-capture owner: host (needs a runnable instance or admitted probe).
+```
+
+### E3
+
+not_examined
+
+```text
+No runtime surface admitted by probe; backend-tests probe killed at 120s; no public observation of this behaviour captured. Evidence-capture owner: host (needs a runnable instance or admitted probe).
+```
+
+### E4
+
+not_examined
+
+```text
+No runtime surface admitted by probe; backend-tests probe killed at 120s; no public observation of this behaviour captured. Evidence-capture owner: host (needs a runnable instance or admitted probe).
+```
+
+### E5
+
+not_examined
+
+```text
+No runtime surface admitted by probe; backend-tests probe killed at 120s; no public observation of this behaviour captured. Evidence-capture owner: host (needs a runnable instance or admitted probe).
+```
+
+### E6
+
+not_examined
+
+```text
+No runtime surface admitted by probe; backend-tests probe killed at 120s; no public observation of this behaviour captured. Evidence-capture owner: host (needs a runnable instance or admitted probe).
+```
+
+### E7
+
+not_examined
+
+```text
+No runtime surface admitted by probe; backend-tests probe killed at 120s; no public observation of this behaviour captured. Evidence-capture owner: host (needs a runnable instance or admitted probe).
+```
+
+### E8
+
+not_examined
+
+```text
+No runtime surface admitted by probe; backend-tests probe killed at 120s; no public observation of this behaviour captured. Evidence-capture owner: host (needs a runnable instance or admitted probe).
+```
+
+### E9
+
+not_examined
+
+```text
+No runtime surface admitted by probe; backend-tests probe killed at 120s; no public observation of this behaviour captured. Evidence-capture owner: host (needs a runnable instance or admitted probe).
+```
+
+### E10
+
+not_examined
+
+```text
+No runtime surface admitted by probe; backend-tests probe killed at 120s; no public observation of this behaviour captured. Evidence-capture owner: host (needs a runnable instance or admitted probe).
+```
+
+### E11
+
+not_examined
+
+```text
+No runtime surface admitted by probe; backend-tests probe killed at 120s; no public observation of this behaviour captured. Evidence-capture owner: host (needs a runnable instance or admitted probe).
+```
+
+### E12
+
+met
+
+#### Observations
+
+```text
+Read docs/concepts/worktrackingsystems/csv.md in the checkout: sections 'Items on Any Number of Levels' and 'Example with three levels' explain one type per level via Connection mapping, Parent Reference Id naming the parent one level up, same file for every level, roll-up on every level, and link to Settings > Structure & terms for level names. Type values such as Work Item, Feature, Release are literal CSV values.
+```

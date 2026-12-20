@@ -411,7 +411,7 @@
 "C": 1,
 "D": 7,
 "E": 12,
-"F": 353,
+"F": 355,
 "K": 14,
 "L": 7,
 "N": 3,
@@ -1670,6 +1670,58 @@
 }
 }
 },
+"examination": {
+"E1": {
+"reason": "F354",
+"verdict": "not_examined"
+},
+"E10": {
+"reason": "F354",
+"verdict": "not_examined"
+},
+"E11": {
+"reason": "F354",
+"verdict": "not_examined"
+},
+"E12": {
+"observations": [
+"F355"
+],
+"verdict": "met"
+},
+"E2": {
+"reason": "F354",
+"verdict": "not_examined"
+},
+"E3": {
+"reason": "F354",
+"verdict": "not_examined"
+},
+"E4": {
+"reason": "F354",
+"verdict": "not_examined"
+},
+"E5": {
+"reason": "F354",
+"verdict": "not_examined"
+},
+"E6": {
+"reason": "F354",
+"verdict": "not_examined"
+},
+"E7": {
+"reason": "F354",
+"verdict": "not_examined"
+},
+"E8": {
+"reason": "F354",
+"verdict": "not_examined"
+},
+"E9": {
+"reason": "F354",
+"verdict": "not_examined"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -2043,6 +2095,8 @@
 "F351": "The third-level unit holds only the two Release rows; the first Release lists its Feature as child and that Feature lists the two Work Items of the Squad unit",
 "F352": "A CSV unit on the third level shows its own rows, and each row opens to the items below it",
 "F353": "a unit that also reads rows of other levels but still lists the expected ones",
+"F354": "No runtime surface admitted by probe; backend-tests probe killed at 120s; no public observation of this behaviour captured. Evidence-capture owner: host (needs a runnable instance or admitted probe).",
+"F355": "Read docs/concepts/worktrackingsystems/csv.md in the checkout: sections 'Items on Any Number of Levels' and 'Example with three levels' explain one type per level via Connection mapping, Parent Reference Id naming the parent one level up, same file for every level, roll-up on every level, and link to Settings > Structure & terms for level names. Type values such as Work Item, Feature, Release are literal CSV values.",
 "F36": "no party changes apart for a changed field: the frontend ships in the same deployable, and the clients only gain an ignored additive field; the new refusal codes are pinned by the existing wire contract tests in the slices",
 "F37": "IConnectionMappingAdministration (Read, Add, Remove, Copy, CopyPreview), ILevelAdministration (AddLevelAbove, AddLevelOnTop, RemoveLevelAbove), IUnitLifecycle (CreateTeam, CreateUpperUnit) and IUnitSettings (SaveTeam, SavePortfolio), and the start-up ISeeder OrganisationStructureMigrator",
 "F38": "IConnectionMappingStore",
