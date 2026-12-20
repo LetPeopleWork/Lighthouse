@@ -5,6 +5,8 @@ using Lighthouse.Backend.Modules.OrganisationSetup;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Persistence;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Platform.Host;
@@ -351,6 +353,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
                 services.AddScoped<ITerminologyStore, TerminologyStore>();
                 services.AddScoped<TerminologySeeder>();
                 services.AddScoped<ITerminologyService, TerminologyService>();
+                services.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();
+                services.AddScoped<IConnectionReader, ConnectionReader>();
                 services.AddOrganisationStructure();
                 services.AddSingleton<IDomainEventDispatcher, DomainEventDispatcher>();
 
