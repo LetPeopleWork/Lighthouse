@@ -276,7 +276,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>The Active Work cell with Atlas at work, hovered, under the light theme and under the dark theme.
 </code></pre>
 
-<pre><code>The Team link inside the tooltip does not keep the theme&#x27;s link colour and is underlined, in both themes.
+<pre><code>The Team link inside the tooltip has the tooltip&#x27;s own text colour, not the theme&#x27;s link colour, and is underlined, in both themes.
 </code></pre>
 
 <pre><code>The Team names in the tooltip are readable in light and dark mode and still look like links.
@@ -290,7 +290,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>shows the Team links in the tooltip&#x27;s own text colour, underlined, in the light theme; ... in the dark theme</p>
 
-<pre><code>Any other colour than the theme&#x27;s primary one passes, also a different unreadable one; jsdom cannot judge contrast, so the crafter checks both themes by eye.
+<pre><code>A link in the tooltip&#x27;s colour on a tooltip whose own background is too light would pass; jsdom compares colours, not contrast, so the crafter checks both themes by eye.
 </code></pre>
 
 <h6>Obligations</h6>
@@ -302,10 +302,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P2</p>
 
-<pre><code>A level-3 unit page (item word Epic, Teams called Squads) lists Checkout, named for Atlas; Billing, marked active through hidden Squads only; Search, idle; each Active Work cell hovered, then the column sorted.
+<pre><code>A level-3 unit page (item word Epic, Teams called Squads) lists Checkout, named for Atlas; Billing, marked active through hidden Squads only; Search, idle; each Active Work cell hovered, then the column sorted with one click.
 </code></pre>
 
-<pre><code>Checkout: active icon, &#x27;This Epic is actively being worked on by: Atlas&#x27; with a link; Billing: active icon, &#x27;This Epic is actively being worked on.&#x27; with no link; Search: hourglass, &#x27;No Squads are currently working on this Epic&#x27;; sorted by Active Work, Search sits at one end and Billing with Checkout.
+<pre><code>Checkout: active icon, &#x27;This Epic is actively being worked on by: Atlas&#x27; with a link; Billing: active icon, &#x27;This Epic is actively being worked on.&#x27; with no link; Search: hourglass, &#x27;No Squads are currently working on this Epic&#x27;; sorted by Active Work, Search is first when ascending and last when descending, Billing with Checkout.
 </code></pre>
 
 <pre><code>An item worked on only by Teams the reader may not see shows as active without naming any Team, and sorts with the active items.
@@ -319,7 +319,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>shows each Epic active or idle, naming only the Squads the reader may see; sorts the Epics active through hidden Squads with the other active Epics</p>
 
-<pre><code>A page that shows the active icon for Billing but the named sentence with an empty list (&#x27;by: &#x27;) fails the exact sentence; a sort that ignores the marker fails the order row.
+<pre><code>The order of the two active Epics among themselves is not pinned, so a sort that swaps them still passes; that order is not promised.
 </code></pre>
 
 <h6>Obligations</h6>

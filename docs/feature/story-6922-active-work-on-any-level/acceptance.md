@@ -140,7 +140,7 @@ The Active Work cell with Atlas at work, hovered, under the light theme and unde
 ```
 
 ```text
-The Team link inside the tooltip does not keep the theme's link colour and is underlined, in both themes.
+The Team link inside the tooltip has the tooltip's own text colour, not the theme's link colour, and is underlined, in both themes.
 ```
 
 ```text
@@ -156,7 +156,7 @@ Lighthouse\.Frontend\/src\/components\/Common\/FeatureListDataGrid\/ActiveWorkIn
 shows the Team links in the tooltip\'s own text colour\, underlined\, in the light theme\; \.\.\. in the dark theme
 
 ```text
-Any other colour than the theme's primary one passes, also a different unreadable one; jsdom cannot judge contrast, so the crafter checks both themes by eye.
+A link in the tooltip's colour on a tooltip whose own background is too light would pass; jsdom compares colours, not contrast, so the crafter checks both themes by eye.
 ```
 
 ###### Obligations
@@ -169,11 +169,11 @@ P3
 P2
 
 ```text
-A level-3 unit page (item word Epic, Teams called Squads) lists Checkout, named for Atlas; Billing, marked active through hidden Squads only; Search, idle; each Active Work cell hovered, then the column sorted.
+A level-3 unit page (item word Epic, Teams called Squads) lists Checkout, named for Atlas; Billing, marked active through hidden Squads only; Search, idle; each Active Work cell hovered, then the column sorted with one click.
 ```
 
 ```text
-Checkout: active icon, 'This Epic is actively being worked on by: Atlas' with a link; Billing: active icon, 'This Epic is actively being worked on.' with no link; Search: hourglass, 'No Squads are currently working on this Epic'; sorted by Active Work, Search sits at one end and Billing with Checkout.
+Checkout: active icon, 'This Epic is actively being worked on by: Atlas' with a link; Billing: active icon, 'This Epic is actively being worked on.' with no link; Search: hourglass, 'No Squads are currently working on this Epic'; sorted by Active Work, Search is first when ascending and last when descending, Billing with Checkout.
 ```
 
 ```text
@@ -189,7 +189,7 @@ Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitFeatureList\.activeWor
 shows each Epic active or idle\, naming only the Squads the reader may see\; sorts the Epics active through hidden Squads with the other active Epics
 
 ```text
-A page that shows the active icon for Billing but the named sentence with an empty list ('by: ') fails the exact sentence; a sort that ignores the marker fails the order row.
+The order of the two active Epics among themselves is not pinned, so a sort that swaps them still passes; that order is not promised.
 ```
 
 ###### Obligations
