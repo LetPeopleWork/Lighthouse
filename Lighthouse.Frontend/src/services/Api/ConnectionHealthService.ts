@@ -7,10 +7,7 @@ import { BaseApiService } from "./BaseApiService";
  * mislead.
  */
 export type ConnectionHealthState =
-	| "Unknown"
-	| "Healthy"
-	| "Unreachable"
-	| "AuthenticationFailed";
+	"Unknown" | "Healthy" | "Unreachable" | "AuthenticationFailed";
 
 export interface IConnectionHealth {
 	connectionId: number;

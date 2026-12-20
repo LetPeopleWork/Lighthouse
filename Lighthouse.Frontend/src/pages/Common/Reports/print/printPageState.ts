@@ -6,11 +6,7 @@ import { isAFinalReadRefusal } from "../reportReadFailures";
  * or ready to print.
  */
 export type PrintPageState =
-	| "preparing"
-	| "failedRetryable"
-	| "failedPart"
-	| "failedFinal"
-	| "ready";
+	"preparing" | "failedRetryable" | "failedPart" | "failedFinal" | "ready";
 
 /** Where something the page asks the browser to load stands: still being asked for, in, or it could not be loaded. */
 export type PrintLoadState = "pending" | "loaded" | "failed";

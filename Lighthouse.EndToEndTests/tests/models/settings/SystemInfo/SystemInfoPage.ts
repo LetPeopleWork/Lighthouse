@@ -2,12 +2,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
 export type LogLevels =
-	| "Verbose"
-	| "Debug"
-	| "Information"
-	| "Warning"
-	| "Error"
-	| "Fatal";
+	"Verbose" | "Debug" | "Information" | "Warning" | "Error" | "Fatal";
 
 type BillOfMaterials = {
 	metadata?: { component?: { name?: string } };

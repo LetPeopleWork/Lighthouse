@@ -1,9 +1,5 @@
 export type ApiKeyScopeRole =
-	| "SystemAdmin"
-	| "TeamAdmin"
-	| "PortfolioAdmin"
-	| "UnitAdmin"
-	| "Viewer";
+	"SystemAdmin" | "TeamAdmin" | "PortfolioAdmin" | "UnitAdmin" | "Viewer";
 
 export type ApiKeyScopeType = "System" | "Team" | "Portfolio";
 

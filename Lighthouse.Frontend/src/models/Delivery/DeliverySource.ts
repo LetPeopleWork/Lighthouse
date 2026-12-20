@@ -54,9 +54,7 @@ export type DeliverySourcePreviewEmptyReason = z.infer<
  * be written for it.
  */
 export type DeliverySourceUnavailableReason =
-	| "SourceNotFound"
-	| "SourceHasNoDate"
-	| "CapabilityWithdrawn";
+	"SourceNotFound" | "SourceHasNoDate" | "CapabilityWithdrawn";
 
 const wireDate = z
 	.string()

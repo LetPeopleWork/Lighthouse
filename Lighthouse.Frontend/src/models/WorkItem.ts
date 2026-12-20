@@ -31,9 +31,7 @@ export interface IWorkItem {
 }
 
 export type StaleReasonKind =
-	| "TimeInState"
-	| "BlockedDuration"
-	| "TimeInStateWhileBlocked";
+	"TimeInState" | "BlockedDuration" | "TimeInStateWhileBlocked";
 
 export interface IStaleReason {
 	kind: StaleReasonKind;

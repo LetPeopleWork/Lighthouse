@@ -1,8 +1,5 @@
 export type OAuthPopupStatus =
-	| "success"
-	| "error"
-	| "cancelled"
-	| "popup_blocked";
+	"success" | "error" | "cancelled" | "popup_blocked";
 
 export interface OAuthPopupResult {
 	status: OAuthPopupStatus;

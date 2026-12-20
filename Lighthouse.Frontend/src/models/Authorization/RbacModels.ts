@@ -67,10 +67,7 @@ export interface RbacScopedMemberSummary {
 }
 
 export type GroupMappingScopeType =
-	| "System"
-	| "Team"
-	| "Portfolio"
-	| "AllUnits";
+	"System" | "Team" | "Portfolio" | "AllUnits";
 
 /** UnitAdmin with the AllUnits scope is Admin on all: admin on every unit of every level. */
 export type GroupMappingRole = "SystemAdmin" | ScopedRbacRole;

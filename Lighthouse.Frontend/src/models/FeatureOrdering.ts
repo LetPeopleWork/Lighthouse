@@ -25,11 +25,7 @@ export interface IFeatureOrdering {
  * on the client, because the natural client-side expression fails open twice.
  */
 export type FeatureMoveBlockReason =
-	| "not-premium"
-	| "policy-off"
-	| "sorted"
-	| "no-write"
-	| "orphan";
+	"not-premium" | "policy-off" | "sorted" | "no-write" | "orphan";
 
 export type FeatureMoveGate =
 	| { enabled: true }
@@ -42,8 +38,7 @@ export type FeatureMoveGate =
 
 /** Every move gesture, in the one shape the endpoint takes. */
 export type FeatureMoveTarget =
-	| { beforeFeatureId: number | null }
-	| { afterFeatureId: number };
+	{ beforeFeatureId: number | null } | { afterFeatureId: number };
 
 /** What the position column calls itself under each policy. */
 export const SOURCE_ORDER_COLUMN_LABEL = "#";

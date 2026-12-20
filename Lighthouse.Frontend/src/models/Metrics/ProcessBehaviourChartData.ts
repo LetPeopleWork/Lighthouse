@@ -1,15 +1,8 @@
 export type SpecialCauseType =
-	| "None"
-	| "LargeChange"
-	| "ModerateChange"
-	| "ModerateShift"
-	| "SmallShift";
+	"None" | "LargeChange" | "ModerateChange" | "ModerateShift" | "SmallShift";
 
 export type BaselineStatus =
-	| "BaselineMissing"
-	| "BaselineInvalid"
-	| "InsufficientData"
-	| "Ready";
+	"BaselineMissing" | "BaselineInvalid" | "InsufficientData" | "Ready";
 
 export type XAxisKind = "Date" | "DateTime";
 

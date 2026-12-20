@@ -5,8 +5,7 @@ import type {
 } from "./observedRunFromVitest.ts";
 
 export type FakeParent =
-	| { type: "module" }
-	| { type: "suite"; name: string; parent: FakeParent };
+	{ type: "module" } | { type: "suite"; name: string; parent: FakeParent };
 
 export type FakeCase = VitestTestCaseLike & { parent: FakeParent };
 
