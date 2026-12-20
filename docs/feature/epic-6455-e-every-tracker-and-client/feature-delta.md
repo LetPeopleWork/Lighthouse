@@ -376,3 +376,16 @@ levels (demo Teams and one Portfolio, plus a level-3 unit with its own report), 
   the demo Team), a Feature with a level-3 parent.
 - Outcome: E4 needs no code. Story #6860 is closed with this note.
 - DE7 (maintainer 2026-12-19): E3 (#6859) waits for tomorrow and most likely runs in parallel with E1/E2 (its own small lane or beside them): expected to be a port test of a three-level CSV unit plus the csv.md rewrite and the CsvWorkTrackingConnectorTest move-down, code only if the test finds a gap.
+
+## Wave: DELIVER / Host rulings on the S1 oracle (2026-12-20)
+
+The S1 acceptance designer raised four design points; none changes what a user sees, so the host rules:
+
+- H1: a write on a Linear connection keeps answering `connector-uses-no-item-types` first, on every level (D28: Linear's
+  mapping is read-only). The "level not filled" words are reached through ServiceNow; that is enough.
+- H2: a held level never changes place today: "add above the Teams" is refused while a level above exists, and add or
+  remove only change the top level. The sweep still runs after every level add and remove (it is cheap and keeps the
+  rule true if insertion is allowed later); the oracle pins it with a removed level that comes back.
+- H3: `level-not-filled-by-connector` answers **409 Conflict**, like the other refusals of a write the current state
+  forbids. The wire row may pin 409.
+- H4: the oracle matches the new outcome by its declared name, so the RED is semantic.

@@ -2,7 +2,388 @@
 
 ## Slices
 
+### S1
+
+##### Covers
+
+P1
+
+```text
+On an instance with ten levels, an admin opens Connection mapping for a ServiceNow, a Linear, a Jira, an Azure DevOps or a CSV connection
+```
+
+```text
+ServiceNow lists the Team level only, Linear the Team level and the level above it, Jira, Azure DevOps and CSV all ten levels, in place order
+```
+
+```text
+The admin is offered only the levels the tracker can fill
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/ConnectionsFillOnlyTheirLevelsTest\.cs
+
+Connection\_mapping\_lists\_only\_the\_levels\_the\_connection\_can\_fill
+
+```text
+a reach that stops at a fixed depth deeper than ten levels for Jira, Azure DevOps or CSV
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P1
+
+```text
+On three levels, an admin adds a type to the second or third level of a ServiceNow connection, removes one from its second level, adds to a level the instance does not hold, or adds to the third level of a Linear connection
+```
+
+```text
+The three ServiceNow writes on levels it cannot fill answer level not filled by connector; the level not held answers level not found; Linear answers that it uses no item types; none changes the stored mapping
+```
+
+```text
+A write on a level the tracker cannot fill is refused and nothing is stored
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/ConnectionsFillOnlyTheirLevelsTest\.cs
+
+A\_refused\_mapping\_write\_stores\_nothing
+
+```text
+a refusal whose words do not name the tracker or its highest level, which the wire row pins instead
+```
+
+###### Obligations
+
 None.
+
+##### Covers
+
+P1
+
+```text
+On three levels, an admin adds a type to the Team level of a ServiceNow connection and to the third level of a Jira connection
+```
+
+```text
+Both writes are done
+```
+
+```text
+Levels the tracker fills stay writable
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/ConnectionsFillOnlyTheirLevelsTest\.cs
+
+A\_mapping\_write\_on\_a\_level\_the\_connection\_fills\_is\_done
+
+```text
+a refusal applied wrongly to Azure DevOps or CSV on the third level
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+On three levels, a mapping with types on all three levels is copied onto a second ServiceNow or a second Jira connection
+```
+
+```text
+The copy is done; the ServiceNow target stores rows on the Team level only, the Jira target on all three levels
+```
+
+```text
+A copy carries only the levels the target can fill
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/ConnectionsFillOnlyTheirLevelsTest\.cs
+
+Copying\_a\_mapping\_carries\_only\_the\_levels\_the\_target\_fills
+
+```text
+a wrong narrowing for Linear targets, which refuse every copy before reach is asked
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+On three levels, a new ServiceNow, Jira, Azure DevOps or CSV connection gets its first type on the Team level
+```
+
+```text
+ServiceNow stores rows on the Team level only; the others on the Team level and the level above it
+```
+
+```text
+A new connection keeps its default types only on levels it can fill
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/ConnectionsFillOnlyTheirLevelsTest\.cs
+
+A\_new\_connection\_stores\_its\_defaults\_only\_on\_levels\_it\_fills
+
+```text
+wrong Linear defaults, since Linear takes no write and its defaults are never stored
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P2
+
+```text
+An instance with a ServiceNow and a Jira connection, each read by one Team, starts for the first time and builds its levels
+```
+
+```text
+ServiceNow stores rows on the Team level only; Jira on the Team level and the level above
+```
+
+```text
+After the upgrade ServiceNow keeps no row above the Teams
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/ConnectionsFillOnlyTheirLevelsTest\.cs
+
+The\_first\_start\_stores\_a\_ServiceNow\_connection\_on\_the\_Team\_level\_only
+
+```text
+an upgrade that writes the row and a sweep that deletes it within the same start
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+On three levels, rows were written directly on the second level of a ServiceNow connection and on all three levels of a Linear and a Jira connection; the instance starts again
+```
+
+```text
+ServiceNow keeps the Team level row only, Linear the first two, Jira all three
+```
+
+```text
+Stored rows on levels a connection cannot fill are gone after a start, the others stay
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/ConnectionsFillOnlyTheirLevelsTest\.cs
+
+A\_start\_deletes\_the\_rows\_on\_levels\_a\_connection\_cannot\_fill\_and\_keeps\_the\_others
+
+```text
+a sweep that also deletes rows on levels the instance no longer holds
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The same rows, after one start has swept them, and the instance starts again
+```
+
+```text
+ServiceNow keeps the Team level row only, Linear the first two, Jira all three
+```
+
+```text
+A second start deletes nothing more
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/ConnectionsFillOnlyTheirLevelsTest\.cs
+
+A\_second\_start\_deletes\_nothing\_more
+
+```text
+a sweep that goes wrong only on a third start
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P2
+
+```text
+With a ServiceNow and a Linear connection only, the third level is removed, a Linear row is left on it, and a level is added on top again
+```
+
+```text
+The add is done; the level comes back on place 3 and the Linear connection keeps rows on its first two levels only
+```
+
+```text
+Adding a level nobody can fill is allowed and leaves no row out of reach
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/ConnectionsFillOnlyTheirLevelsTest\.cs
+
+Adding\_a\_level\_no\_connection\_can\_fill\_is\_done\_and\_deletes\_the\_rows\_now\_out\_of\_reach
+
+```text
+a sweep that runs only after an add right above the Teams, which the product cannot do while a level above exists
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+On three levels, a ServiceNow row was written on the second level and a Jira connection holds the first two; the empty top level is removed
+```
+
+```text
+The removal is done; ServiceNow keeps the Team level row only, Jira both rows
+```
+
+```text
+A level removal leaves no row on a level the connection cannot fill
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/ConnectionsFillOnlyTheirLevelsTest\.cs
+
+Removing\_a\_level\_deletes\_the\_rows\_on\_levels\_a\_connection\_cannot\_fill
+
+```text
+a sweep after removal that skips connections without units
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Over the wire, a System Admin adds a type to level 2 of a new ServiceNow connection
+```
+
+```text
+A client error with code level-not-filled-by-connector whose words name ServiceNow and the Team level
+```
+
+```text
+The admin and the clients learn the write was refused, why, and which level the tracker reaches
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/ConnectionMappingWireContractTest\.cs
+
+Adding\_a\_type\_to\_a\_level\_a\_ServiceNow\_connection\_cannot\_fill\_is\_refused\_naming\_the\_tracker\_and\_its\_highest\_level
+
+```text
+any 4xx status, since the design names no status for this refusal
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+The architecture check of published context contracts runs over the backend
+```
+
+```text
+Level reach is a published shape of tracker integration, reached by organisation setup only through its contracts
+```
+
+```text
+One owner answers which levels a tracker fills
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ContextContractsMembershipArchUnitTest\.cs
+
+ContextContractsMembershipArchUnitTest
+
+```text
+the shape missing until the crafter creates and lists it
+```
+
+###### Obligations
+
 
 ## Expectations
 

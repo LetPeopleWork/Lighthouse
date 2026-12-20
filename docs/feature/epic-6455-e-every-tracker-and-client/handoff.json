@@ -1,10 +1,207 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F54",
+"L1/F55",
+"L1/F56"
+],
+"still_passes_if": "F242",
+"test": "Connection_mapping_lists_only_the_levels_the_connection_can_fill",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionsFillOnlyTheirLevelsTest.cs"
+},
+"expected": "F240",
+"stimulus": "F239",
+"user_result": "F241"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F246",
+"test": "A_refused_mapping_write_stores_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionsFillOnlyTheirLevelsTest.cs"
+},
+"expected": "F244",
+"stimulus": "F243",
+"user_result": "F245"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F250",
+"test": "A_mapping_write_on_a_level_the_connection_fills_is_done",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionsFillOnlyTheirLevelsTest.cs"
+},
+"expected": "F248",
+"stimulus": "F247",
+"user_result": "F249"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F254",
+"test": "Copying_a_mapping_carries_only_the_levels_the_target_fills",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionsFillOnlyTheirLevelsTest.cs"
+},
+"expected": "F252",
+"stimulus": "F251",
+"user_result": "F253"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F66",
+"L4/F67"
+],
+"still_passes_if": "F258",
+"test": "A_new_connection_stores_its_defaults_only_on_levels_it_fills",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionsFillOnlyTheirLevelsTest.cs"
+},
+"expected": "F256",
+"stimulus": "F255",
+"user_result": "F257"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F62"
+],
+"still_passes_if": "F262",
+"test": "The_first_start_stores_a_ServiceNow_connection_on_the_Team_level_only",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionsFillOnlyTheirLevelsTest.cs"
+},
+"expected": "F260",
+"stimulus": "F259",
+"user_result": "F261"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F62"
+],
+"still_passes_if": "F266",
+"test": "A_start_deletes_the_rows_on_levels_a_connection_cannot_fill_and_keeps_the_others",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionsFillOnlyTheirLevelsTest.cs"
+},
+"expected": "F264",
+"stimulus": "F263",
+"user_result": "F265"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F59",
+"L2/F60"
+],
+"still_passes_if": "F269",
+"test": "A_second_start_deletes_nothing_more",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionsFillOnlyTheirLevelsTest.cs"
+},
+"expected": "F264",
+"stimulus": "F267",
+"user_result": "F268"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F63"
+],
+"still_passes_if": "F273",
+"test": "Adding_a_level_no_connection_can_fill_is_done_and_deletes_the_rows_now_out_of_reach",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionsFillOnlyTheirLevelsTest.cs"
+},
+"expected": "F271",
+"stimulus": "F270",
+"user_result": "F272"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F277",
+"test": "Removing_a_level_deletes_the_rows_on_levels_a_connection_cannot_fill",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionsFillOnlyTheirLevelsTest.cs"
+},
+"expected": "F275",
+"stimulus": "F274",
+"user_result": "F276"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F281",
+"test": "Adding_a_type_to_a_level_a_ServiceNow_connection_cannot_fill_is_refused_naming_the_tracker_and_its_highest_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs"
+},
+"expected": "F279",
+"stimulus": "F278",
+"user_result": "F280"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F285",
+"test": "ContextContractsMembershipArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembershipArchUnitTest.cs"
+},
+"expected": "F283",
+"stimulus": "F282",
+"user_result": "F284"
+}
+]
+},
 "counters": {
 "B": 3,
 "C": 1,
 "D": 7,
 "E": 12,
-"F": 238,
+"F": 285,
 "K": 14,
 "L": 7,
 "N": 3,
@@ -1487,11 +1684,58 @@
 "F236": "Roll-up correctness across three or more levels is an end-to-end numeric result that a single-level check does not see.",
 "F237": "The CSV documentation explains this for any number of levels, using the configured terminology names rather than fixed words.",
 "F238": "Docs can be checked for presence but not for correctness with a renamed terminology or more than two levels.",
+"F239": "On an instance with ten levels, an admin opens Connection mapping for a ServiceNow, a Linear, a Jira, an Azure DevOps or a CSV connection",
 "F24": "ConnectionMapping gains ConnectionMapping OnlyOn(IReadOnlyCollection<LevelId> levels), which drops the rows of every other level. Create defaults (ConnectionMappingStore.CreateDefaultsOf and OrganisationStructureMigrationPlan) apply it with the structure levels the connection reach fills, so a new ServiceNow connection stores no row above the leaf level.",
+"F240": "ServiceNow lists the Team level only, Linear the Team level and the level above it, Jira, Azure DevOps and CSV all ten levels, in place order",
+"F241": "The admin is offered only the levels the tracker can fill",
+"F242": "a reach that stops at a fixed depth deeper than ten levels for Jira, Azure DevOps or CSV",
+"F243": "On three levels, an admin adds a type to the second or third level of a ServiceNow connection, removes one from its second level, adds to a level the instance does not hold, or adds to the third level of a Linear connection",
+"F244": "The three ServiceNow writes on levels it cannot fill answer level not filled by connector; the level not held answers level not found; Linear answers that it uses no item types; none changes the stored mapping",
+"F245": "A write on a level the tracker cannot fill is refused and nothing is stored",
+"F246": "a refusal whose words do not name the tracker or its highest level, which the wire row pins instead",
+"F247": "On three levels, an admin adds a type to the Team level of a ServiceNow connection and to the third level of a Jira connection",
+"F248": "Both writes are done",
+"F249": "Levels the tracker fills stay writable",
 "F25": "Wire: WorkTrackingSystemConnectionDto and WorkTrackingSystemConnectionSummaryDto gain highestFillablePlace (int, nullable): UpTo(h) answers h.Place, Every answers null. A plain place number as levels travel; additive, old clients ignore it. The frontend model IWorkTrackingSystemConnection gains highestFillablePlace?: number | null.",
+"F250": "a refusal applied wrongly to Azure DevOps or CSV on the third level",
+"F251": "On three levels, a mapping with types on all three levels is copied onto a second ServiceNow or a second Jira connection",
+"F252": "The copy is done; the ServiceNow target stores rows on the Team level only, the Jira target on all three levels",
+"F253": "A copy carries only the levels the target can fill",
+"F254": "a wrong narrowing for Linear targets, which refuse every copy before reach is asked",
+"F255": "On three levels, a new ServiceNow, Jira, Azure DevOps or CSV connection gets its first type on the Team level",
+"F256": "ServiceNow stores rows on the Team level only; the others on the Team level and the level above it",
+"F257": "A new connection keeps its default types only on levels it can fill",
+"F258": "wrong Linear defaults, since Linear takes no write and its defaults are never stored",
+"F259": "An instance with a ServiceNow and a Jira connection, each read by one Team, starts for the first time and builds its levels",
 "F26": "Checkers: the sweep and refusal state claim (no stored row on a held level its connection cannot fill once the sweep has run after the last level move) is a Quint model, checked exhaustively with quint verify --backend=tlc and mutant-tested with quint run; the Apalache backend did not finish within the shell limit, so TLC is the backend. LevelReach.Fills, LevelsFilledBy, OnlyOn and the sweep idempotence are pure functions over a finite domain: checked by finite example tables in the default suite, no Agda proof (no type-level claim; C# centralises construction but proves no predicate).",
+"F260": "ServiceNow stores rows on the Team level only; Jira on the Team level and the level above",
+"F261": "After the upgrade ServiceNow keeps no row above the Teams",
+"F262": "an upgrade that writes the row and a sweep that deletes it within the same start",
+"F263": "On three levels, rows were written directly on the second level of a ServiceNow connection and on all three levels of a Linear and a Jira connection; the instance starts again",
+"F264": "ServiceNow keeps the Team level row only, Linear the first two, Jira all three",
+"F265": "Stored rows on levels a connection cannot fill are gone after a start, the others stay",
+"F266": "a sweep that also deletes rows on levels the instance no longer holds",
+"F267": "The same rows, after one start has swept them, and the instance starts again",
+"F268": "A second start deletes nothing more",
+"F269": "a sweep that goes wrong only on a third start",
 "F27": "Carriers: decisions LevelReach (TrackerIntegration Contracts) and OrganisationStructure.LevelsFilledBy, ConnectionMapping.OnlyOn (OrganisationSetup Domain); effects ConnectionMappingSweep (OrganisationSetup Application.Mapping, deletes rows through IConnectionMappingStore); errors MappingWriteOutcome.LevelNotFilledByConnector and UnitSaveOutcome.LevelNotFilledByConnection; no per-process state.",
+"F270": "With a ServiceNow and a Linear connection only, the third level is removed, a Linear row is left on it, and a level is added on top again",
+"F271": "The add is done; the level comes back on place 3 and the Linear connection keeps rows on its first two levels only",
+"F272": "Adding a level nobody can fill is allowed and leaves no row out of reach",
+"F273": "a sweep that runs only after an add right above the Teams, which the product cannot do while a level above exists",
+"F274": "On three levels, a ServiceNow row was written on the second level and a Jira connection holds the first two; the empty top level is removed",
+"F275": "The removal is done; ServiceNow keeps the Team level row only, Jira both rows",
+"F276": "A level removal leaves no row on a level the connection cannot fill",
+"F277": "a sweep after removal that skips connections without units",
+"F278": "Over the wire, a System Admin adds a type to level 2 of a new ServiceNow connection",
+"F279": "A client error with code level-not-filled-by-connector whose words name ServiceNow and the Team level",
 "F28": "Layers. Domain: states are held levels with places and per-connection rows; operations Fills, LevelsFilledBy, OnlyOn, AddLevelAbove/AddLevelOnTop/RemoveLevelAbove (unchanged). Application: Read lists only fillable levels; Add/Remove refuse in order connection missing, connector uses no item types, level not held, level not filled; Copy copies only fillable levels; unit create and save refuse an unfillable level; the sweep runs at start-up and after each level add or remove. Adapter: two new wire refusal codes and one additive DTO field. Infrastructure: rows are deleted in the existing mapping table, no migration; a crash between a level move and its sweep is repaired by the next start-up sweep.",
+"F280": "The admin and the clients learn the write was refused, why, and which level the tracker reaches",
+"F281": "any 4xx status, since the design names no status for this refusal",
+"F282": "The architecture check of published context contracts runs over the backend",
+"F283": "Level reach is a published shape of tracker integration, reached by organisation setup only through its contracts",
+"F284": "One owner answers which levels a tracker fills",
+"F285": "the shape missing until the crafter creates and lists it",
 "F29": "DL13: no code, screen or test branches on a level number or id; place rules go through LevelPosition (backend) and the level ordinal compared with highestFillablePlace in one frontend function.",
 "F3": "Organization > Connection mapping shows, for each connection, only the levels its tracker can fill: a ServiceNow connection the Team level only, a Linear connection the first two levels, a Jira, Azure DevOps or CSV connection every level. Adding, removing or copying item types on a level the connection cannot fill is refused with a reason that names the tracker and the highest level it fills. A new connection stores default types only on levels it can fill.",
 "F30": "Bounds: LevelPosition place is an integer of 1 or more (LevelPosition.At refuses less); highestFillablePlace is null or an integer of 1 or more; the number of levels has no bound from this feature (LevelAllowance unchanged).",
