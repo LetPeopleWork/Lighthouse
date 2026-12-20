@@ -12,7 +12,7 @@ This page will give you an overview of the specifics to CSV data sources when us
 {:toc}
 
 # Why use CSV?
-You may wonder, why even use CSV if you can directly connect Lighthouse to your Work Tracking System. Indeed, if you can, we always encourage having a direct connection, as file based options like CSV have the draw back that the data will not automatically update. Instead, you'd need to manually update your teams and portfolios.
+You may wonder, why even use CSV if you can directly connect Lighthouse to your Work Tracking System. Indeed, if you can, we always encourage having a direct connection, as file based options like CSV have the draw back that the data will not automatically update. Instead, you'd need to manually update your units.
 
 However, there may be the following reasons why you opt for the CSV connection:
 - Your work tracking system is not supported by Lighthouse
@@ -51,9 +51,9 @@ Below is a table of available options for configuring CSV work tracking connecto
 | Parent Reference Id Column | Name of the column containing parent reference IDs.              | Parent Reference Id  | Optional                                |
 | Tags Column                | Name of the column containing tags.                              | Tags                 | Optional                                |
 | Url Column                 | Name of the column containing URLs.                              | Url                  | Optional                                |
-| Owning Team Column         | Name of the column containing owning team information.           | Owning Team          | Optional (only needed for portfolios)     |
-| Estimated Size Column      | Name of the column containing estimated size values.             | Estimated Size       | Optional (only needed for portfolios)     |
-| Depends On Column          | Name of the column listing the other Features a Feature waits on, separated by commas or semicolons. | Depends On           | Optional (only needed for portfolios)     |
+| Owning Team Column         | Name of the column containing owning team information.           | Owning Team          | Optional (only matters for the level right above the Teams)     |
+| Estimated Size Column      | Name of the column containing estimated size values.             | Estimated Size       | Optional (only matters for the level right above the Teams)     |
+| Depends On Column          | Name of the column listing the other Features a Feature waits on, separated by commas or semicolons. | Depends On           | Optional (only matters for the level right above the Teams)     |
 
 All required columns must be specified and be available in the CSV for Lighthouse to work. Optional columns can be skipped. Your csv can contain more information, Lighthouse will just use the columns that are specified above and ignore others.
 
@@ -65,60 +65,59 @@ For common systems, Lighthouse will add a pre-configured connector by default. T
 If you want to have a default connector added, please let us know!
 
 # File Upload
-If you use CSV as a data source, you will not specify any query when you create/edit a team or portfolio. Instead, you will have to upload a valid csv file that matches your [Configuration](#csv-work-tracking-options).
+If you use CSV as a data source, you will not specify any query when you create/edit a unit, whatever its level. Instead, you will have to upload a valid csv file that matches your [Configuration](#csv-work-tracking-options).
 
-If you want to update the data, simply edit the team/portfolio and upload a new file.
-
-# Team Backlog
-When you create a new team, you will have to upload a file that will contain the items that belong to the specific team backlog. The file will be filtered based on the *Work Item Types* and *States* that you configure to be valid for this team. For example, you can have items that are *Canceled* in your CSV file, and they will be ignored if you chose to not map the state within the team configuration.
-
-The file should only contain items for a specific team, as you will not have a way to filter this out. This means, if you have many teams, you will have to add multiple csv files - one for each team.
-
-{: .definition}
-The work items we look for on team level are the ones that you plan with on that level. Often this would be *User Stories* and *Bugs*. They should be delivering value and you should be able to consistently close them. *Tasks* tend to be too detailed and technical (so they do not deliver value), while *Epics* and *Features* may be too big (see [Portfolios](#portfolios) for more details on how to handle this). This is the general guidance, but your context might be different, so adjust this as needed.
-
-{: .note}
-Which item types count as Work Items, and which as Features, is chosen per connection on [Connection mapping](../../settings/connectionmapping.html). A Team ticks its types from that list.
-
-# Portfolios
-Portfolios are made up of items that have *child items* - in Lighthouse this is called a *Feature*. In many contexts this means either *Epics* or *Features*. But it could be other (custom) types as well. The types a Portfolio reads are chosen on [Connection mapping](../../settings/connectionmapping.html).
-
-For portfolios to work properly, the child items must be linked to these *Features*. This happens through the [Parent Column](#work-tracking-system-options). When you import a csv for a team, make sure that the parent item id is set if you want to make use the portfolio feature.
-
-Each feature can have optionally an *Estimated Size*, which would be a number of how many child items you would expect a *Feature* to have if you have not broken it down. On top of that, you could specify which team is *owning* a *Feature*. This would be used to assign the work of not broken down *Features* to a specific team. Specify this in the *Owning Team* column by providing the team name of the owning team.
-
-As with the [Teams](#team-backlog), you do **not** have to specify work item type and state in the query itself when defining the portfolio.
+If you want to update the data, simply edit the unit and upload a new file.
 
 # Items on Any Number of Levels
 Your organization can have more levels than Teams and Portfolios, see [Structure & terms](../../settings/terminology.html#levels). A CSV connection fills every one of them: the file may carry items of all levels, and each unit keeps the rows that belong to its own level.
 
 ## How a file carries the levels
-- **One type per level.** On [Connection mapping](../../settings/connectionmapping.html) you list, for the connection, which values of the *Type* column count on which level, for example `Work Item` on the Team level, `Feature` on the Portfolio level and `Release` on a third level. A unit ticks its types from the list of its own level.
-- **One parent, one level up.** The *Parent Reference Id* column of a row holds the ID of the item it belongs to. A `Work Item` names its `Feature`, a `Feature` names its `Release`. A row that names no parent, or a parent that is not in the file, simply sits under nothing.
+- **One type per level.** On [Connection mapping](../../settings/connectionmapping.html) you list, for the connection, which values of the *Type* column count on which level, for example `Work Item` on the Team level, `Feature` on the level above and `Release` on a third level. A unit ticks its types from the list of its own level.
+- **One parent, one level up.** The *Parent Reference Id* column of a row holds the ID of the item it belongs to. A `Work Item` names its `Feature`, a `Feature` names its `Release`. A row whose parent is empty or is not in the file is still read by its own unit, but no item lists it as a child.
 - **Same file for every level.** Each unit has its own upload, and the same file can go to the units of every level. Each unit reads only the rows whose type it ticked and whose state it knows, and ignores the rest. Mind the [date format](#work-tracking-system-options): one format has to fit every row of the file.
 
-The items of the level below roll up into the item whose ID their *Parent Reference Id* names, on every level. So a unit on the third level shows its Releases, each Release lists its Features, and each Feature lists the Work Items that name it.
+The items of a level roll up into the item whose ID their *Parent Reference Id* names, on every level. So a unit on the third level shows its Releases, each Release lists its Features, and each Feature lists the Work Items that name it.
+
+# Team Backlog
+A Team is the lowest level. When you create a new Team, you will have to upload a file that will contain the items that belong to the specific Team backlog. The file will be filtered based on the *Work Item Types* and *States* that you configure to be valid for this Team. For example, you can have items that are *Canceled* in your CSV file, and they will be ignored if you chose to not map the state within the Team configuration.
+
+The file should only contain items for a specific Team, as you will not have a way to filter this out. This means, if you have many Teams, you will have to add multiple csv files - one for each Team.
+
+{: .definition}
+The Work Items we look for on Team level are the ones that you plan with on that level. Often this would be *User Stories* and *Bugs*. They should be delivering value and you should be able to consistently close them. *Tasks* tend to be too detailed and technical (so they do not deliver value), while the items of the levels above may be too big (see [Levels above the Teams](#levels-above-the-teams) for more details on how to handle this). This is the general guidance, but your context might be different, so adjust this as needed.
 
 {: .note}
-The *Owning Team* and *Estimated Size* columns work the same on every level above the Teams: they are read for each row a unit keeps.
+Which item types count on which level is chosen per connection on [Connection mapping](../../settings/connectionmapping.html). A Team ticks its types from the list of its level.
+
+# Levels above the Teams
+Every unit above the Teams, the Portfolios and any further level, is made up of items that have *child items* on the level below. On the level right above the Teams these are the *Features*, and their children are the Work Items of the Teams. On a higher level, the items are the ones your organization names for it, and their children are the items of the level below. The types a unit reads are chosen on [Connection mapping](../../settings/connectionmapping.html).
+
+For these units to work properly, the child items must be linked to their parent. This happens through the [Parent Reference Id column](#work-tracking-system-options): set the parent's ID on every row that belongs to one, on every level.
+
+As with the [Teams](#team-backlog), you do **not** have to specify item type and state in a query when defining the unit.
+
+Each item can have an *Estimated Size* and an *Owning Team*. Lighthouse reads both columns for the rows of every unit above the Teams, but they matter only on the level right above the Teams:
+- The *Estimated Size* is a number of how many Work Items you expect a Feature to have if you have not broken it down. It is used for a Feature that has no Work Items yet. Higher levels have no default size.
+- The *Owning Team* is shown as the owner of the item. Which Team receives the work of a Feature that is not broken down is set on the unit, see its settings.
 
 ## Example with three levels
 The following file holds two Work Items under one Feature, a second Feature without a Release, and two Releases:
 
-| ID   | Name             | State       | Type      | Started Date | Closed Date | Parent Reference Id |
-|------|------------------|-------------|-----------|--------------|-------------|---------------------|
-| WI-1 | Draft the invoice | Done        | Work Item | 2026-11-02   | 2026-11-04  | FT-1                |
+| ID   | Name               | State       | Type      | Started Date | Closed Date | Parent Reference Id |
+|------|--------------------|-------------|-----------|--------------|-------------|---------------------|
+| WI-1 | Draft the invoice  | Done        | Work Item | 2026-11-02   | 2026-11-04  | FT-1                |
 | WI-2 | Send the reminders | In Progress | Work Item | 2026-11-05   |             | FT-1                |
-| FT-1 | Billing          | In Progress | Feature   | 2026-11-02   |             | RL-1                |
-| FT-2 | Reporting        | To Do       | Feature   |              |             |                     |
-| RL-1 | Autumn release   | In Progress | Release   | 2026-11-02   |             |                     |
-| RL-2 | Winter release   | To Do       | Release   |              |             |                     |
+| FT-1 | Billing            | In Progress | Feature   | 2026-11-02   |             | RL-1                |
+| FT-2 | Reporting          | To Do       | Feature   |              |             |                     |
+| RL-1 | Autumn release     | In Progress | Release   | 2026-11-02   |             |                     |
+| RL-2 | Winter release     | To Do       | Release   |              |             |                     |
 
-With `Work Item` mapped on the Team level, `Feature` on the Portfolio level and `Release` on the third level:
+With `Work Item` mapped on the Team level, `Feature` on the level above and `Release` on the third level:
 
 - the Team reads `WI-1` and `WI-2`,
-- the Portfolio reads `FT-1` and `FT-2`; `FT-1` holds both Work Items,
-- the third level unit reads `RL-1` and `RL-2`; `RL-1` holds `FT-1`, and `RL-2` holds nothing.
+- the unit right above the Teams reads `FT-1` and `FT-2`; `FT-1` lists both Work Items, `FT-2` lists none,
+- the third level unit reads `RL-1` and `RL-2`; `RL-1` lists `FT-1`, and `RL-2` lists nothing, because no Feature names it.
 
 # Feature Order
 The Order of Features (be it *Epics*, *Features*, or anything else) is based on the order they appear in the csv file. The higher up, the more important the feature is.
