@@ -70,9 +70,9 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Startup
             return new OrganisationStructureMigrator(
                 context,
                 store,
-                new ConnectionMappingStore(context),
+                new ConnectionMappingStore(context, store),
                 new LevelAddBack(store, new LevelTerminologyRows(rows.Object)),
-                new ConnectionMappingSweep(new ConnectionMappingStore(context), store, Mock.Of<IConnectionReader>(reader => reader.All() == new List<WorkTrackingSystemConnection>())),
+                new ConnectionMappingSweep(new ConnectionMappingStore(context, store), store, Mock.Of<IConnectionReader>(reader => reader.All() == new List<WorkTrackingSystemConnection>())),
                 services.GetRequiredService<ILighthouseClock>(),
                 NullLogger<OrganisationStructureMigrator>.Instance);
         }

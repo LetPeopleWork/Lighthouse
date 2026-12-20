@@ -371,6 +371,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneKindOfUnit
                     services.AddScoped<ILeafCapacityStore, Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.LeafCapacityStore>();
                     services.AddScoped<IUpdateQueueService>(provider => QueuedWork.RunningAtOnceOn(new FallbackServices(provider)));
                     services.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure.IConnectionMappingStore, Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.ConnectionMappingStore>();
+                    services.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure.IOrganisationStructureStore, Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.OrganisationStructureStore>();
                     services.AddSingleton(EveryoneReadsEverything());
                     services.AddSingleton(NoDependenciesAreWaitedOn());
                     services.AddSingleton(NoForecastsAreHeld());

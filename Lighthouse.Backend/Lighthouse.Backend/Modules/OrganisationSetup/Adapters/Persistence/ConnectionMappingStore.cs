@@ -7,7 +7,7 @@ using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
 {
-    public sealed class ConnectionMappingStore(LighthouseAppContext context) : IConnectionMappingStore
+    public sealed class ConnectionMappingStore(LighthouseAppContext context, IOrganisationStructureStore structureStore) : IConnectionMappingStore
     {
         public async Task<ConnectionMapping> ForConnection(int connectionId, CancellationToken cancellationToken)
         {
@@ -156,7 +156,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
                     $"Connection {connectionId} does not exist, so it has no item types to map. Ask for the mapping of a stored connection; "
                     + "the connections are listed under Settings, Connections.");
 
-            return LevelsInReach.Of(await new OrganisationStructureStore(context).Load(cancellationToken), connection.WorkTrackingSystem).CreateDefaultsOf(connection);
+            return LevelsInReach.Of(await structureStore.Load(cancellationToken), connection.WorkTrackingSystem).CreateDefaultsOf(connection);
         }
 
         // A row staged earlier in this unit of work, such as the create defaults a first need added, is not in the

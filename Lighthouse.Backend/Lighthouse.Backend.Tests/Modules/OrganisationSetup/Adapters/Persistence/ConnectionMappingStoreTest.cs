@@ -41,7 +41,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
         {
             using var scope = harness.NewScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            return await act(new ConnectionMappingStore(context), context);
+            return await act(new ConnectionMappingStore(context, new OrganisationStructureStore(context)), context);
         }
 
         private static ConnectionMapping Written(int connectionId, string[] team, string[]? portfolio = null)
