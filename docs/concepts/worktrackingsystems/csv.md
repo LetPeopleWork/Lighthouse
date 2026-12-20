@@ -89,6 +89,37 @@ Each feature can have optionally an *Estimated Size*, which would be a number of
 
 As with the [Teams](#team-backlog), you do **not** have to specify work item type and state in the query itself when defining the portfolio.
 
+# Items on Any Number of Levels
+Your organization can have more levels than Teams and Portfolios, see [Structure & terms](../../settings/terminology.html#levels). A CSV connection fills every one of them: the file may carry items of all levels, and each unit keeps the rows that belong to its own level.
+
+## How a file carries the levels
+- **One type per level.** On [Connection mapping](../../settings/connectionmapping.html) you list, for the connection, which values of the *Type* column count on which level, for example `Work Item` on the Team level, `Feature` on the Portfolio level and `Release` on a third level. A unit ticks its types from the list of its own level.
+- **One parent, one level up.** The *Parent Reference Id* column of a row holds the ID of the item it belongs to. A `Work Item` names its `Feature`, a `Feature` names its `Release`. A row that names no parent, or a parent that is not in the file, simply sits under nothing.
+- **Same file for every level.** Each unit has its own upload, and the same file can go to the units of every level. Each unit reads only the rows whose type it ticked and whose state it knows, and ignores the rest. Mind the [date format](#work-tracking-system-options): one format has to fit every row of the file.
+
+The items of the level below roll up into the item whose ID their *Parent Reference Id* names, on every level. So a unit on the third level shows its Releases, each Release lists its Features, and each Feature lists the Work Items that name it.
+
+{: .note}
+The *Owning Team* and *Estimated Size* columns work the same on every level above the Teams: they are read for each row a unit keeps.
+
+## Example with three levels
+The following file holds two Work Items under one Feature, a second Feature without a Release, and two Releases:
+
+| ID   | Name             | State       | Type      | Started Date | Closed Date | Parent Reference Id |
+|------|------------------|-------------|-----------|--------------|-------------|---------------------|
+| WI-1 | Draft the invoice | Done        | Work Item | 2026-11-02   | 2026-11-04  | FT-1                |
+| WI-2 | Send the reminders | In Progress | Work Item | 2026-11-05   |             | FT-1                |
+| FT-1 | Billing          | In Progress | Feature   | 2026-11-02   |             | RL-1                |
+| FT-2 | Reporting        | To Do       | Feature   |              |             |                     |
+| RL-1 | Autumn release   | In Progress | Release   | 2026-11-02   |             |                     |
+| RL-2 | Winter release   | To Do       | Release   |              |             |                     |
+
+With `Work Item` mapped on the Team level, `Feature` on the Portfolio level and `Release` on the third level:
+
+- the Team reads `WI-1` and `WI-2`,
+- the Portfolio reads `FT-1` and `FT-2`; `FT-1` holds both Work Items,
+- the third level unit reads `RL-1` and `RL-2`; `RL-1` holds `FT-1`, and `RL-2` holds nothing.
+
 # Feature Order
 The Order of Features (be it *Epics*, *Features*, or anything else) is based on the order they appear in the csv file. The higher up, the more important the feature is.
 
