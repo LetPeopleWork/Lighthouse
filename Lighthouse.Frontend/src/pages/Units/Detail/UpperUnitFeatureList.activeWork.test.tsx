@@ -166,18 +166,23 @@ describe("The Active Work column of a unit's items on a level above the Teams", 
 
 		await userEvent.click(header);
 
-		expect(
-			header,
-			"Clicking the Active Work header must sort the list by it.",
-		).toHaveAttribute(
-			"aria-sort",
-			expect.stringMatching(/ascending|descending/),
-		);
-
+		const direction = header.getAttribute("aria-sort");
 		const order = theOrderOfTheRows();
+		const idleAt = direction === "ascending" ? 0 : order.length - 1;
+
 		expect(
-			[order[0], order.at(-1)],
-			`The idle Epic Search (42) must sort to one end, with Billing (41) and Checkout (43) together as active; the rows came in the order ${order.join(", ")}.`,
-		).toContain("42");
+			{
+				direction,
+				idle: order[idleAt],
+				active: order
+					.filter((_, index) => index !== idleAt)
+					.sort((a, b) => a.localeCompare(b)),
+			},
+			`Sorted by Active Work, the idle Epic Search (42) must sit first when ascending and last when descending, with Billing (41) and Checkout (43) together as active; the rows came ${direction} in the order ${order.join(", ")}.`,
+		).toEqual({
+			direction: expect.stringMatching(/^(ascending|descending)$/),
+			idle: "42",
+			active: ["41", "43"],
+		});
 	});
 });

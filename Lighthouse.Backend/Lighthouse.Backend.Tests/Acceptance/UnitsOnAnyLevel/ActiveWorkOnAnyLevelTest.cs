@@ -157,12 +157,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         }
 
         /// <summary>
-        /// L1 and L2: over generated forests of items on levels 2 to 4, with loops of parent links (L1/F54), reference ids
-        /// stored twice (L1/F55), children another unit holds (L1/F56), items without a reference id (L1/F57), items active
-        /// only through a hidden Team (L2/F63), through a readable and a hidden one (L2/F64) and idle ones (L2/F65), every
-        /// listed item names exactly the readable Teams in progress on an item right above the Teams reachable below it
-        /// (the item itself on level 2, with today's check), each once, and is marked when a hidden Team is. The expected
-        /// answer is a plain fixpoint over the generated parent links, not the walk of the product. A failing forest is
+        /// Over generated forests of items on levels 2 to 4, with loops of parent links, reference ids stored twice,
+        /// children another unit holds, items without a reference id, items active only through a hidden Team, items
+        /// active through a readable and a hidden Team, and idle items: every listed item names exactly the readable Teams
+        /// in progress on an item right above the Teams reachable below it (the item itself on level 2, with today's
+        /// check), each once, and is marked when a hidden Team is. The expected answer is a plain fixpoint over the
+        /// generated parent links, not the walk of the product, so a shared mistake cannot hide. A failing forest is
         /// shrunk by dropping one item at a time while it still fails, and printed with the seed.
         /// </summary>
         [Test]

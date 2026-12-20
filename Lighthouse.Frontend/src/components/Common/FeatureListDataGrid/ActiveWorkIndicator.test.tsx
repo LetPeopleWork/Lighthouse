@@ -87,18 +87,26 @@ describe("The Active Work cell of an item", () => {
 			const tooltip = await theTooltipOf(
 				screen.getByTestId("active-work-indicator"),
 			);
+			const tooltipText = getComputedStyle(
+				tooltip.querySelector<HTMLElement>(".MuiTooltip-tooltip") ?? tooltip,
+			);
 			const link = getComputedStyle(
 				within(tooltip).getByRole("link", { name: "Atlas" }),
 			);
 
 			expect(
 				{
+					colour: link.color,
 					keepsTheThemesLinkColour:
 						link.color === asComputed(theme.palette.primary.main),
 					underlined: link.textDecoration.includes("underline"),
 				},
-				`A Team link on the tooltip must not keep the theme's link colour (${theme.palette.primary.main}, shown as ${link.color}), which cannot be read on the tooltip in the light theme; it takes the tooltip's text colour and is underlined so it still reads as a link.`,
-			).toEqual({ keepsTheThemesLinkColour: false, underlined: true });
+				`A Team link on the tooltip must take the tooltip's own text colour (${tooltipText.color}), not the theme's link colour (${theme.palette.primary.main}), and be underlined so it still reads as a link; in the ${mode} theme it shows ${link.color}.`,
+			).toEqual({
+				colour: tooltipText.color,
+				keepsTheThemesLinkColour: false,
+				underlined: true,
+			});
 		},
 	);
 });
