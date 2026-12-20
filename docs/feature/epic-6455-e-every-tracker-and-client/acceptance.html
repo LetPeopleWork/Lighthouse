@@ -688,10 +688,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P3</p>
 
-<pre><code>An existing upper unit&#x27;s edit form on level 3 asks for its connections
+<pre><code>An existing upper unit on level 3 is edited with Jira, Azure DevOps, Linear and ServiceNow connections configured, and the connection picker is opened
 </code></pre>
 
-<pre><code>Only Jira and Azure DevOps are offered
+<pre><code>The picker lists Jira and Azure DevOps and shows neither Linear nor ServiceNow
 </code></pre>
 
 <pre><code>The connection picker of an edit form offers only fillable connections
@@ -705,7 +705,88 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>offers an existing unit&#x27;s edit form only the connections that can fill its level</p>
 
-<pre><code>Only the create form is filtered
+<pre><code>The picker ignores the filtered list the page hands it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>An existing upper unit on level 3 is edited and the connection list fails to load
+</code></pre>
+
+<pre><code>The form shows Could not load the connections. Reload the page to try again. and no connection picker
+</code></pre>
+
+<pre><code>A failed load on the edit form says so instead of an empty list
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.test.tsx</p>
+
+<p>says the connections could not be loaded on an existing unit&#x27;s edit form instead of showing an empty list</p>
+
+<pre><code>The edit form shows a generic error or an empty picker
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>An admin creates an upper unit on level 3 with a Linear connection over the API
+</code></pre>
+
+<pre><code>409 Conflict with code level-not-filled-by-connection and no unit is stored
+</code></pre>
+
+<pre><code>The admin and the clients are told the connection cannot fill the level, and nothing is saved
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UnitsOnLevelsTheirConnectionCannotFillWireContractTest.cs</p>
+
+<p>Creating_an_upper_unit_on_a_level_its_connection_cannot_fill_is_answered_409_and_stores_nothing</p>
+
+<pre><code>The refusal is answered 400 or without its code
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A level-3 Jira unit is changed to a Linear connection over the API
+</code></pre>
+
+<pre><code>409 Conflict with code level-not-filled-by-connection and the unit stays on Jira
+</code></pre>
+
+<pre><code>A refused connection change leaves the unit as it was
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UnitsOnLevelsTheirConnectionCannotFillWireContractTest.cs</p>
+
+<p>Changing_an_upper_units_connection_to_one_that_cannot_fill_its_level_is_answered_409_and_keeps_its_connection</p>
+
+<pre><code>Only the create route refuses
 </code></pre>
 
 <h6>Obligations</h6>

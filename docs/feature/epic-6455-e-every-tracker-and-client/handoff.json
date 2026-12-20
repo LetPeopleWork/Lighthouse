@@ -326,13 +326,64 @@
 "obligations": [
 "L6"
 ],
-"still_passes_if": "F334",
+"still_passes_if": "F337",
 "test": "offers an existing unit's edit form only the connections that can fill its level",
 "test_path": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.test.tsx"
 },
-"expected": "F332",
-"stimulus": "F331",
+"expected": "F336",
+"stimulus": "F335",
 "user_result": "F333"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6"
+],
+"still_passes_if": "F341",
+"test": "says the connections could not be loaded on an existing unit's edit form instead of showing an empty list",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.test.tsx"
+},
+"expected": "F339",
+"stimulus": "F338",
+"user_result": "F340"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F345",
+"test": "Creating_an_upper_unit_on_a_level_its_connection_cannot_fill_is_answered_409_and_stores_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UnitsOnLevelsTheirConnectionCannotFillWireContractTest.cs"
+},
+"expected": "F343",
+"stimulus": "F342",
+"user_result": "F344"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F349",
+"test": "Changing_an_upper_units_connection_to_one_that_cannot_fill_its_level_is_answered_409_and_keeps_its_connection",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UnitsOnLevelsTheirConnectionCannotFillWireContractTest.cs"
+},
+"expected": "F347",
+"stimulus": "F346",
+"user_result": "F348"
 }
 ]
 },
@@ -341,7 +392,7 @@
 "C": 1,
 "D": 7,
 "E": 12,
-"F": 334,
+"F": 349,
 "K": 14,
 "L": 7,
 "N": 3,
@@ -1951,11 +2002,23 @@
 "F329": "A failed load says so instead of an empty list",
 "F33": "same field on the summary",
 "F330": "The failure is only logged and the list stays empty",
-"F331": "An existing upper unit's edit form on level 3 asks for its connections",
-"F332": "Only Jira and Azure DevOps are offered",
 "F333": "The connection picker of an edit form offers only fillable connections",
-"F334": "Only the create form is filtered",
+"F335": "An existing upper unit on level 3 is edited with Jira, Azure DevOps, Linear and ServiceNow connections configured, and the connection picker is opened",
+"F336": "The picker lists Jira and Azure DevOps and shows neither Linear nor ServiceNow",
+"F337": "The picker ignores the filtered list the page hands it",
+"F338": "An existing upper unit on level 3 is edited and the connection list fails to load",
+"F339": "The form shows Could not load the connections. Reload the page to try again. and no connection picker",
 "F34": "reads it to filter connections per level",
+"F340": "A failed load on the edit form says so instead of an empty list",
+"F341": "The edit form shows a generic error or an empty picker",
+"F342": "An admin creates an upper unit on level 3 with a Linear connection over the API",
+"F343": "409 Conflict with code level-not-filled-by-connection and no unit is stored",
+"F344": "The admin and the clients are told the connection cannot fill the level, and nothing is saved",
+"F345": "The refusal is answered 400 or without its code",
+"F346": "A level-3 Jira unit is changed to a Linear connection over the API",
+"F347": "409 Conflict with code level-not-filled-by-connection and the unit stays on Jira",
+"F348": "A refused connection change leaves the unit as it was",
+"F349": "Only the create route refuses",
 "F35": "additive field, the client parsers ignore unknown fields (E4 checked)",
 "F36": "no party changes apart for a changed field: the frontend ships in the same deployable, and the clients only gain an ignored additive field; the new refusal codes are pinned by the existing wire contract tests in the slices",
 "F37": "IConnectionMappingAdministration (Read, Add, Remove, Copy, CopyPreview), ILevelAdministration (AddLevelAbove, AddLevelOnTop, RemoveLevelAbove), IUnitLifecycle (CreateTeam, CreateUpperUnit) and IUnitSettings (SaveTeam, SavePortfolio), and the start-up ISeeder OrganisationStructureMigrator",

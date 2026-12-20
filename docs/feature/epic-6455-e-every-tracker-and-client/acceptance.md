@@ -611,11 +611,11 @@ The failure is only logged and the list stays empty
 P3
 
 ```text
-An existing upper unit's edit form on level 3 asks for its connections
+An existing upper unit on level 3 is edited with Jira, Azure DevOps, Linear and ServiceNow connections configured, and the connection picker is opened
 ```
 
 ```text
-Only Jira and Azure DevOps are offered
+The picker lists Jira and Azure DevOps and shows neither Linear nor ServiceNow
 ```
 
 ```text
@@ -631,7 +631,100 @@ Lighthouse\.Frontend\/src\/pages\/Portfolios\/Edit\/EditUpperUnit\.test\.tsx
 offers an existing unit\'s edit form only the connections that can fill its level
 
 ```text
-Only the create form is filtered
+The picker ignores the filtered list the page hands it
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+An existing upper unit on level 3 is edited and the connection list fails to load
+```
+
+```text
+The form shows Could not load the connections. Reload the page to try again. and no connection picker
+```
+
+```text
+A failed load on the edit form says so instead of an empty list
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Edit\/EditUpperUnit\.test\.tsx
+
+says the connections could not be loaded on an existing unit\'s edit form instead of showing an empty list
+
+```text
+The edit form shows a generic error or an empty picker
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+An admin creates an upper unit on level 3 with a Linear connection over the API
+```
+
+```text
+409 Conflict with code level-not-filled-by-connection and no unit is stored
+```
+
+```text
+The admin and the clients are told the connection cannot fill the level, and nothing is saved
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/UnitsOnLevelsTheirConnectionCannotFillWireContractTest\.cs
+
+Creating\_an\_upper\_unit\_on\_a\_level\_its\_connection\_cannot\_fill\_is\_answered\_409\_and\_stores\_nothing
+
+```text
+The refusal is answered 400 or without its code
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A level-3 Jira unit is changed to a Linear connection over the API
+```
+
+```text
+409 Conflict with code level-not-filled-by-connection and the unit stays on Jira
+```
+
+```text
+A refused connection change leaves the unit as it was
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/UnitsOnLevelsTheirConnectionCannotFillWireContractTest\.cs
+
+Changing\_an\_upper\_units\_connection\_to\_one\_that\_cannot\_fill\_its\_level\_is\_answered\_409\_and\_keeps\_its\_connection
+
+```text
+Only the create route refuses
 ```
 
 ###### Obligations
