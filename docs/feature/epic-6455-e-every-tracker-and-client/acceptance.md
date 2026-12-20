@@ -730,6 +730,39 @@ Only the create route refuses
 ###### Obligations
 
 
+### S3
+
+##### Covers
+
+P4
+
+```text
+One CSV file with Work Item, Feature and Release rows linked by Parent Reference Id is loaded into a Squad unit, an Initiative unit and a third-level unit, all three are refreshed, and the third-level unit's items and their children are read
+```
+
+```text
+The third-level unit holds only the two Release rows; the first Release lists its Feature as child and that Feature lists the two Work Items of the Squad unit
+```
+
+```text
+A CSV unit on the third level shows its own rows, and each row opens to the items below it
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/CsvItemsOnEveryLevelTest\.cs
+
+A\_third\_level\_unit\_reads\_only\_the\_rows\_of\_its\_level\_and\_every\_row\_rolls\_up\_what\_names\_it\_as\_parent
+
+```text
+a unit that also reads rows of other levels but still lists the expected ones
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

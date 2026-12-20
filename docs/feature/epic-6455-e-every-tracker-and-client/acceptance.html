@@ -792,6 +792,35 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>One CSV file with Work Item, Feature and Release rows linked by Parent Reference Id is loaded into a Squad unit, an Initiative unit and a third-level unit, all three are refreshed, and the third-level unit&#x27;s items and their children are read
+</code></pre>
+
+<pre><code>The third-level unit holds only the two Release rows; the first Release lists its Feature as child and that Feature lists the two Work Items of the Squad unit
+</code></pre>
+
+<pre><code>A CSV unit on the third level shows its own rows, and each row opens to the items below it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/CsvItemsOnEveryLevelTest.cs</p>
+
+<p>A_third_level_unit_reads_only_the_rows_of_its_level_and_every_row_rolls_up_what_names_it_as_parent</p>
+
+<pre><code>a unit that also reads rows of other levels but still lists the expected ones
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

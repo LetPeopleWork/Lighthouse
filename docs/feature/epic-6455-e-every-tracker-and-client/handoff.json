@@ -385,6 +385,25 @@
 "stimulus": "F346",
 "user_result": "F348"
 }
+],
+"S3": [
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F213"
+],
+"still_passes_if": "F353",
+"test": "A_third_level_unit_reads_only_the_rows_of_its_level_and_every_row_rolls_up_what_names_it_as_parent",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/CsvItemsOnEveryLevelTest.cs"
+},
+"expected": "F351",
+"stimulus": "F350",
+"user_result": "F352"
+}
 ]
 },
 "counters": {
@@ -392,7 +411,7 @@
 "C": 1,
 "D": 7,
 "E": 12,
-"F": 349,
+"F": 353,
 "K": 14,
 "L": 7,
 "N": 3,
@@ -2020,6 +2039,10 @@
 "F348": "A refused connection change leaves the unit as it was",
 "F349": "Only the create route refuses",
 "F35": "additive field, the client parsers ignore unknown fields (E4 checked)",
+"F350": "One CSV file with Work Item, Feature and Release rows linked by Parent Reference Id is loaded into a Squad unit, an Initiative unit and a third-level unit, all three are refreshed, and the third-level unit's items and their children are read",
+"F351": "The third-level unit holds only the two Release rows; the first Release lists its Feature as child and that Feature lists the two Work Items of the Squad unit",
+"F352": "A CSV unit on the third level shows its own rows, and each row opens to the items below it",
+"F353": "a unit that also reads rows of other levels but still lists the expected ones",
 "F36": "no party changes apart for a changed field: the frontend ships in the same deployable, and the clients only gain an ignored additive field; the new refusal codes are pinned by the existing wire contract tests in the slices",
 "F37": "IConnectionMappingAdministration (Read, Add, Remove, Copy, CopyPreview), ILevelAdministration (AddLevelAbove, AddLevelOnTop, RemoveLevelAbove), IUnitLifecycle (CreateTeam, CreateUpperUnit) and IUnitSettings (SaveTeam, SavePortfolio), and the start-up ISeeder OrganisationStructureMigrator",
 "F38": "IConnectionMappingStore",
