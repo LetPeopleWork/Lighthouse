@@ -87,7 +87,7 @@ namespace Lighthouse.Backend.Services.Implementation
             private static IEnumerable<Watch> WatchesBelow(Feature item, IReadOnlyList<Feature> rightAboveTheTeams)
                 => rightAboveTheTeams
                     .Where(below => below.ReferenceId.Length > 0)
-                    .SelectMany(below => below.FeatureWork.Select(work => new Watch(item.ReferenceId, work.TeamId, below.ReferenceId)));
+                    .SelectMany(below => Feature.LeafUnitIdsOf([below]).Select(teamId => new Watch(item.ReferenceId, teamId, below.ReferenceId)));
         }
     }
 }
