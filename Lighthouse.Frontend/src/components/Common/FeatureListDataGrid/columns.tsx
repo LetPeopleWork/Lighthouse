@@ -196,14 +196,21 @@ export const createWarningsColumn = (): DataGridColumn<
 
 export const createActiveWorkColumn = (
 	getTeams: (row: IFeature) => IEntityReference[],
+	isActiveThroughUnreadableTeams: (row: IFeature) => boolean = () => false,
 ): DataGridColumn<IFeature & GridValidRowModel> => ({
 	field: "activeWork",
 	headerName: "Active Work",
 	type: "boolean",
 	width: 110,
 	sortable: true,
-	valueGetter: (_, row) => getTeams(row).length > 0,
-	renderCell: ({ row }) => <ActiveWorkIndicator teams={getTeams(row)} />,
+	valueGetter: (_, row) =>
+		getTeams(row).length > 0 || isActiveThroughUnreadableTeams(row),
+	renderCell: ({ row }) => (
+		<ActiveWorkIndicator
+			teams={getTeams(row)}
+			activeThroughUnreadableTeams={isActiveThroughUnreadableTeams(row)}
+		/>
+	),
 });
 
 // Most Features wait on nothing, so the cell stays blank in that case, the same way a missing position

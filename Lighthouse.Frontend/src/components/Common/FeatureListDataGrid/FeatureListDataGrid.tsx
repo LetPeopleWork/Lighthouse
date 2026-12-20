@@ -45,6 +45,7 @@ const FeatureListDataGrid: React.FC<FeatureListDataGridProps> = ({
 	failureMessage,
 	onRetry,
 	getActiveWorkTeams,
+	isActiveThroughUnreadableTeams,
 	showPosition = false,
 	onOrderChanged,
 	enableExport = false,
@@ -116,7 +117,7 @@ const FeatureListDataGrid: React.FC<FeatureListDataGridProps> = ({
 	// every feature list carries are inserted around them here.
 	const [nameColumn, ...surfaceColumns] = columns;
 	const activeWorkColumn = getActiveWorkTeams
-		? createActiveWorkColumn(getActiveWorkTeams)
+		? createActiveWorkColumn(getActiveWorkTeams, isActiveThroughUnreadableTeams)
 		: null;
 	const gridColumns = [
 		...(showPosition ? [createPositionColumn(positionColumnLabel)] : []),

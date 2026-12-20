@@ -51,4 +51,6 @@ export interface FeatureListDataGridProps {
 	/** Called after a move lands, so the surface can re-read the order it just changed. */
 	onOrderChanged?: () => void | Promise<void>;
 	getActiveWorkTeams?: (feature: IFeature) => IEntityReference[];
+	/** Whether a Team the reader may not see is at work on the item; without it no item is active through such a Team. */
+	isActiveThroughUnreadableTeams?: (feature: IFeature) => boolean;
 }

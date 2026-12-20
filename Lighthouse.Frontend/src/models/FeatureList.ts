@@ -16,6 +16,7 @@ export const FeatureListSchema = z.object({
 		)
 		.default([]),
 	withoutParent: z.number().nullish(),
+	activeThroughUnreadableTeams: z.array(z.string()).default([]),
 });
 
 /** A parent the list's rows point at, named so the list does not have to read it separately. */
@@ -45,4 +46,6 @@ export interface IFeatureList {
 	heldElsewhere?: IItemHeldElsewhere[];
 	/** How many of the items have no parent on the next level up; absent while that is not known. */
 	withoutParent?: number | null;
+	/** The reference ids of the items a Team the reader may not see is working on; that Team is never named. */
+	activeThroughUnreadableTeams?: string[];
 }

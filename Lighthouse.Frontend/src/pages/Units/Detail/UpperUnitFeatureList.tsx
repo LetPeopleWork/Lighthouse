@@ -121,6 +121,14 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 		[upperUnit.involvedTeams, featureList.data],
 	);
 
+	const isActiveThroughUnreadableTeams = useCallback(
+		(row: IFeature) =>
+			(featureList.data?.activeThroughUnreadableTeams ?? []).includes(
+				row.referenceId,
+			),
+		[featureList.data],
+	);
+
 	return (
 		<TerminologyOverride terms={itemTerms}>
 			<ItemsHeldElsewhereNote
@@ -153,6 +161,7 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 				failureMessage={`The ${featuresTerm} couldn't be loaded.`}
 				onRetry={() => fireAndForget(featureList.refetch())}
 				getActiveWorkTeams={getActiveWorkTeams}
+				isActiveThroughUnreadableTeams={isActiveThroughUnreadableTeams}
 				showPosition
 				// A move renumbers the whole instance, so the places every row shows are re-read, not patched.
 				onOrderChanged={async () => {
