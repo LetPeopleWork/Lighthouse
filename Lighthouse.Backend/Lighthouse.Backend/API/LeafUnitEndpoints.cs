@@ -180,6 +180,7 @@ namespace Lighthouse.Backend.API
         private ActionResult<TeamSettingDto> AnswerTo(UnitSaveOutcome outcome, Team? savedLeafUnit, WorkTrackingSystemConnection storedOn, LeafCapacityView? capacity) => outcome switch
         {
             UnitSaveOutcome.ItemTypeNotMapped refused => this.ItemTypeNotOnLevel(UnitRefusals.TeamItemTypeNotOnLevel, refused),
+            UnitSaveOutcome.LevelNotFilledByConnection refused => this.LevelNotFilledByConnection(refused),
             UnitSaveOutcome.UnitSaved when savedLeafUnit is not null && capacity is not null => Ok(new TeamSettingDto(OnTheConnectionItIsStoredOn(savedLeafUnit, storedOn), capacity, clock.Today, refinementSettings.Of(savedLeafUnit.Id))),
             UnitSaveOutcome.ChangedMeanwhile => this.SavedByAnotherMeanwhile(),
             _ => NotFound(),

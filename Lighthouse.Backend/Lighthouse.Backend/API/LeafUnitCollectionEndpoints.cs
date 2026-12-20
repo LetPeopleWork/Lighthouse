@@ -154,9 +154,9 @@ namespace Lighthouse.Backend.API
                 return ownerSettingRefusals.FeatureWipRefused(this, featureWipRefused);
             }
 
-            if (await unitLifecycle.CreateTeam(newLeafUnit, cancellationToken) is UnitSaveOutcome.ItemTypeNotMapped refused)
+            if (this.RefusalOf(UnitRefusals.TeamItemTypeNotOnLevel, await unitLifecycle.CreateTeam(newLeafUnit, cancellationToken)) is { } unitRefusal)
             {
-                return this.ItemTypeNotOnLevel(UnitRefusals.TeamItemTypeNotOnLevel, refused);
+                return unitRefusal;
             }
 
             await rbacAdministrationService.EnsureCreatorTeamAdminAsync(User, newLeafUnit.Id, cancellationToken);
@@ -190,9 +190,9 @@ namespace Lighthouse.Backend.API
 
             leafUnitOnItsConnection.SyncTeamWithTeamSettings(leafUnitSettingDto);
 
-            if (await unitItemTypes.Validate(leafUnit, cancellationToken) is { } refused)
+            if (this.RefusalOf(UnitRefusals.TeamItemTypeNotOnLevel, await unitItemTypes.Validate(leafUnit, cancellationToken)) is { } refusal)
             {
-                return this.ItemTypeNotOnLevel(UnitRefusals.TeamItemTypeNotOnLevel, refused);
+                return refusal;
             }
 
             var workItemService = workTrackingConnectorFactory.GetWorkTrackingConnector(workTrackingSystem.WorkTrackingSystem);

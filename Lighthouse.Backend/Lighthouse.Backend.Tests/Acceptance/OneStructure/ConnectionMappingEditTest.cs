@@ -623,14 +623,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
     /// </summary>
     internal sealed class UnitItemTypesThatAnotherWriteOvertakes(IUnitItemTypes real, IServiceScopeFactory scopes, AnotherWriteInBetween another) : IUnitItemTypes
     {
-        public async Task<UnitSaveOutcome.ItemTypeNotMapped?> NarrowToItsLevel(Unit unit, CancellationToken cancellationToken)
+        public async Task<UnitSaveOutcome?> NarrowToItsLevel(Unit unit, CancellationToken cancellationToken)
         {
             var refused = await real.NarrowToItsLevel(unit, cancellationToken);
             await another.TakeATurn(scopes);
             return refused;
         }
 
-        public Task<UnitSaveOutcome.ItemTypeNotMapped?> Validate(Unit unit, CancellationToken cancellationToken)
+        public Task<UnitSaveOutcome?> Validate(Unit unit, CancellationToken cancellationToken)
             => real.Validate(unit, cancellationToken);
     }
 }

@@ -531,7 +531,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             return await scope.ServiceProvider.GetRequiredService<IUnitLifecycle>().CreatePortfolio(portfolio, CancellationToken.None);
         }
 
-        private async Task<UnitSaveOutcome.ItemTypeNotMapped?> WhenTheTeamsTypesAreChecked(Team team)
+        private async Task<UnitSaveOutcome?> WhenTheTeamsTypesAreChecked(Team team)
         {
             using var scope = harness.NewScope();
             return await scope.ServiceProvider.GetRequiredService<IUnitItemTypes>().Validate(team, CancellationToken.None);
@@ -685,7 +685,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         // --- Then ---
 
-        private static void ThenTheCheckAccepted(UnitSaveOutcome.ItemTypeNotMapped? outcome)
+        private static void ThenTheCheckAccepted(UnitSaveOutcome? outcome)
             => Assert.That(outcome, Is.Null,
                 $"Checking the Team's types answered {outcome}, expected them accepted. A connection still on its create defaults takes the types a unit names, and the check before a save answers as the save will.");
 

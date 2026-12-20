@@ -170,6 +170,7 @@ namespace Lighthouse.Backend.API
         private async Task<ActionResult<PortfolioSettingDto>> AnswerTo(UnitSaveOutcome outcome, Portfolio? savedUpperUnit, WorkTrackingSystemConnection storedOn, DefaultSizeGuessValues sizeGuess) => outcome switch
         {
             UnitSaveOutcome.ItemTypeNotMapped refused => this.ItemTypeNotOnLevel(UnitRefusals.PortfolioItemTypeNotOnLevel, refused),
+            UnitSaveOutcome.LevelNotFilledByConnection refused => this.LevelNotFilledByConnection(refused),
             UnitSaveOutcome.UnitSaved when savedUpperUnit is not null => Ok(await SettingDtoOf(OnTheConnectionItIsStoredOn(savedUpperUnit, storedOn), sizeGuess)),
             UnitSaveOutcome.ChangedMeanwhile => this.SavedByAnotherMeanwhile(),
             _ => NotFound(),

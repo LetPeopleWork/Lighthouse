@@ -1,5 +1,7 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 
@@ -10,15 +12,15 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
         IConnectionReader connections,
         IOrganisationStructureStore structureStore) : IUnitItemTypes
     {
-        public Task<UnitSaveOutcome.ItemTypeNotMapped?> NarrowToItsLevel(Unit unit, CancellationToken cancellationToken)
+        public Task<UnitSaveOutcome?> NarrowToItsLevel(Unit unit, CancellationToken cancellationToken)
             => Resolved(unit, mappingStore.ForConnection, KeepOrConfirm, cancellationToken);
 
-        public Task<UnitSaveOutcome.ItemTypeNotMapped?> Validate(Unit unit, CancellationToken cancellationToken)
+        public Task<UnitSaveOutcome?> Validate(Unit unit, CancellationToken cancellationToken)
             => Resolved(unit, mappingStore.Peek, (_, _, _, _) => Task.CompletedTask, cancellationToken);
 
         // A save and a check read the same list and get the same answer; only a save keeps a level it widened, or
         // confirms the level it read is still the same when it commits.
-        private async Task<UnitSaveOutcome.ItemTypeNotMapped?> Resolved(
+        private async Task<UnitSaveOutcome?> Resolved(
             Unit unit,
             Func<int, CancellationToken, Task<ConnectionMapping>> mappingOf,
             Func<ConnectionMapping, ConnectionMapping, LevelId, CancellationToken, Task> keepOrConfirm,
@@ -32,13 +34,23 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
             }
 
             var level = LevelId.Of(unit);
+
+            // A level the connection's tracker cannot fill has no list to read, so it is refused before any list is looked at.
+            // A level that is no longer held is refused by the create and the save themselves.
+            var structure = await structureStore.Load(cancellationToken);
+            var reach = LevelsInReach.Of(structure, connection.WorkTrackingSystem);
+            if (reach.Holds(level) && !reach.Fills(level))
+            {
+                return new UnitSaveOutcome.LevelNotFilledByConnection(connection.WorkTrackingSystem, connection.Name, UnitWordOf(structure, level), reach.HighestLevel);
+            }
+
             var mapping = await mappingOf(connection.Id, cancellationToken);
 
             var resolved = mapping.Resolve(level, unit.WorkItemTypes);
             switch (resolved)
             {
                 case ResolveOutcome.TypeNotMapped refused:
-                    return new UnitSaveOutcome.ItemTypeNotMapped(refused.Type, await UnitWordOf(level, cancellationToken), connection.Name);
+                    return new UnitSaveOutcome.ItemTypeNotMapped(refused.Type, UnitWordOf(structure, level), connection.Name);
                 case ResolveOutcome.MappedSubset subset:
                     await keepOrConfirm(mapping, subset.Mapping, level, cancellationToken);
                     unit.ReadOnly(subset.Types, ConnectionMapping.NeedsItemTypes(connection.WorkTrackingSystem, subset.Types));
@@ -56,11 +68,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
                 : mappingStore.Stage(resolved, cancellationToken);
 
         // The level is named as the organisation names its units, so the refusal reads in the person's own words.
-        private async Task<string> UnitWordOf(LevelId level, CancellationToken cancellationToken)
-        {
-            var structure = await structureStore.Load(cancellationToken);
-            return structure?.Levels.FirstOrDefault(candidate => candidate.Id == level)?.UnitName.Singular
+        private static string UnitWordOf(OrganisationStructure? structure, LevelId level)
+            => structure?.Levels.FirstOrDefault(candidate => candidate.Id == level)?.UnitName.Singular
                 ?? (level == LevelId.Team ? nameof(Team) : nameof(Portfolio));
-        }
     }
 }

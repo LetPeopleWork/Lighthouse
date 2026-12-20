@@ -22,6 +22,24 @@ namespace Lighthouse.Backend.API.Helpers
                 "Item type not on the level",
                 $"{refused.Type} is not on the {refused.LevelName} level of {refused.ConnectionName}. Pick item types from the ones that connection lists for the {refused.LevelName} level, and save again; nothing was saved.");
 
+        public const string LevelNotFilledByConnectionCode = "level-not-filled-by-connection";
+
+        /// <summary>The refusal a create or a validate answers when Organisation set-up refused the unit, or null when it did not.</summary>
+        public static ObjectResult? RefusalOf(this ControllerBase controller, string itemTypeCode, UnitSaveOutcome? outcome) => outcome switch
+        {
+            UnitSaveOutcome.ItemTypeNotMapped refused => controller.ItemTypeNotOnLevel(itemTypeCode, refused),
+            UnitSaveOutcome.LevelNotFilledByConnection refused => controller.LevelNotFilledByConnection(refused),
+            _ => null,
+        };
+
+        public static ObjectResult LevelNotFilledByConnection(this ControllerBase controller, UnitSaveOutcome.LevelNotFilledByConnection refused)
+            => controller.RefusedWithCode(
+                StatusCodes.Status409Conflict,
+                LevelNotFilledByConnectionCode,
+                "Level not filled by the connection",
+                $"{refused.ConnectionName} is a {refused.Tracker} connection, which fills the levels up to the {refused.HighestLevel} level only, so it cannot hold a {refused.LevelName}. "
+                + $"Pick a connection to a tracker that fills the {refused.LevelName} level, or add a unit on the {refused.HighestLevel} level or below; nothing was saved.");
+
         /// <param name="unitWord">The organisation's word for a unit of the removed level, such as Portfolio.</param>
         public static ObjectResult LevelRemoved(this ControllerBase controller, string unitWord)
             => controller.RefusedWithCode(

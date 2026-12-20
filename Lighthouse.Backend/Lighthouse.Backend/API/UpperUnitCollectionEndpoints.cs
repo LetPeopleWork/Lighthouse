@@ -145,9 +145,9 @@ namespace Lighthouse.Backend.API
             await defaultSizeGuessStore.StageForNewPortfolio(newUpperUnit, sizeGuess, cancellationToken);
 
             var outcome = await unitLifecycle.CreateUpperUnit(level, newUpperUnit, cancellationToken);
-            if (outcome is UnitSaveOutcome.ItemTypeNotMapped refused)
+            if (this.RefusalOf(UnitRefusals.PortfolioItemTypeNotOnLevel, outcome) is { } unitRefusal)
             {
-                return this.ItemTypeNotOnLevel(UnitRefusals.PortfolioItemTypeNotOnLevel, refused);
+                return unitRefusal;
             }
 
             if (outcome is UnitSaveOutcome.LevelNotFound or UnitSaveOutcome.LevelRemoved)
@@ -190,9 +190,9 @@ namespace Lighthouse.Backend.API
             upperUnitOnItsConnection.SyncWithPortfolioSettings(upperUnitSettingDto, unitReader);
             upperUnit.PlaceOnUpperLevel(level);
 
-            if (await unitItemTypes.Validate(upperUnit, cancellationToken) is { } refused)
+            if (this.RefusalOf(UnitRefusals.PortfolioItemTypeNotOnLevel, await unitItemTypes.Validate(upperUnit, cancellationToken)) is { } refusal)
             {
-                return this.ItemTypeNotOnLevel(UnitRefusals.PortfolioItemTypeNotOnLevel, refused);
+                return refusal;
             }
 
             var workItemService = workTrackingConnectorFactory.GetWorkTrackingConnector(workTrackingSystem.WorkTrackingSystem);

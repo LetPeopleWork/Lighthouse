@@ -9,12 +9,13 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
     public interface IUnitItemTypes
     {
         /// <returns>
-        /// Null once the unit reads its share of the list, in the list's spelling; otherwise the refusal naming the
-        /// first type the list does not hold, and the unit's types are left as they were asked for.
+        /// Null once the unit reads its share of the list, in the list's spelling; otherwise the refusal: the level its
+        /// connection's tracker cannot fill, or the first type the list does not hold. The unit's types are left as
+        /// they were asked for.
         /// </returns>
-        Task<UnitSaveOutcome.ItemTypeNotMapped?> NarrowToItsLevel(Unit unit, CancellationToken cancellationToken);
+        Task<UnitSaveOutcome?> NarrowToItsLevel(Unit unit, CancellationToken cancellationToken);
 
         /// <returns>The same answer as <see cref="NarrowToItsLevel"/>, staging and writing nothing.</returns>
-        Task<UnitSaveOutcome.ItemTypeNotMapped?> Validate(Unit unit, CancellationToken cancellationToken);
+        Task<UnitSaveOutcome?> Validate(Unit unit, CancellationToken cancellationToken);
     }
 }
