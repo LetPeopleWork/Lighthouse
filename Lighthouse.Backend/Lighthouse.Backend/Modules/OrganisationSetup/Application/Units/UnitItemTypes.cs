@@ -72,6 +72,6 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
         private const string UnitWithoutWord = "unit";
 
         private static string UnitWordOf(OrganisationStructure? structure, LevelId level)
-            => structure?.Levels.FirstOrDefault(candidate => candidate.Id == level)?.UnitName.Singular ?? UnitWithoutWord;
+            => LevelsInReach.HeldOrBeforeTheUpgrade(structure).Levels.FirstOrDefault(candidate => candidate.Id == level)?.UnitName.Singular ?? UnitWithoutWord;
     }
 }

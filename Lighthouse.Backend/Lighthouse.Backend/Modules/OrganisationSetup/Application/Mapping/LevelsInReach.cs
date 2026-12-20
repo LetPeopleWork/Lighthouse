@@ -32,7 +32,10 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
         // Before the upgrade has built the levels, the leaf level and the level right above it are the only places a
         // mapping knows, and they have no words yet, so their names stand in.
         public static LevelsInReach Of(OrganisationStructure? structure, WorkTrackingSystems tracker)
-            => new([.. (structure ?? BeforeTheUpgrade()).Levels.Select(OrganisationStructureQuery.ViewOf).OrderBy(level => level.Position)], LevelReach.For(tracker));
+            => new([.. HeldOrBeforeTheUpgrade(structure).Levels.Select(OrganisationStructureQuery.ViewOf).OrderBy(level => level.Position)], LevelReach.For(tracker));
+
+        /// <summary>The structure as stored, or the one the levels' names stand in for before the upgrade has built it.</summary>
+        public static OrganisationStructure HeldOrBeforeTheUpgrade(OrganisationStructure? structure) => structure ?? BeforeTheUpgrade();
 
         public bool Holds(LevelId level) => held.Any(each => each.Level == level);
 

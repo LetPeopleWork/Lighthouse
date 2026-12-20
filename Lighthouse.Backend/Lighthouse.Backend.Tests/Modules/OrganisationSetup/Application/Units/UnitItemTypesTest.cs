@@ -152,7 +152,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         }
 
         [Test]
-        public async Task Before_the_structure_is_stored_a_refusal_names_every_level_as_a_unit()
+        public async Task Before_the_structure_is_stored_a_refusal_names_the_levels_as_the_reach_does()
         {
             MappingIs(Filled("Story"));
             var portfolio = new Portfolio { Id = 4, WorkTrackingSystemConnectionId = ConnectionId, WorkItemTypes = ["Initiative"] };
@@ -162,8 +162,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(teamRefusal, Is.EqualTo(new UnitSaveOutcome.ItemTypeNotMapped("Bug", "unit", "Our Jira")));
-                Assert.That(portfolioRefusal, Is.EqualTo(new UnitSaveOutcome.ItemTypeNotMapped("Initiative", "unit", "Our Jira")));
+                Assert.That(teamRefusal, Is.EqualTo(new UnitSaveOutcome.ItemTypeNotMapped("Bug", "Team", "Our Jira")));
+                Assert.That(portfolioRefusal, Is.EqualTo(new UnitSaveOutcome.ItemTypeNotMapped("Initiative", "Portfolio", "Our Jira")));
             }
         }
     }
