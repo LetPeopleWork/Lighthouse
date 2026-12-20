@@ -455,7 +455,113 @@ None.
 
 ### Waivers
 
-None.
+#### E1
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T13:28:02Z
+```
+
+```text
+Observation gap only: no admitted examine probe runs the app or renders a unit page. Waived in advance by the maintainer on 2026-12-20 (decision D9) for observation-gap rows only.
+```
+
+```text
+Approved oracle ActiveWorkOnAnyLevelTest (15/15 GREEN, in-process service port, incl. hidden Teams, any depth, cycles), ActiveWorkIndicator and UpperUnitFeatureList active-work tests (GREEN, words, links, sort), mutation 93% / 91% on changed lines, E2E UnitOnAnyLevel + csv 4/4 on a throwaway instance at b15517e18, whole-candidate review accepted with no findings.
+```
+
+#### E2
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T13:28:03Z
+```
+
+```text
+Observation gap only: no admitted examine probe runs the app or renders a unit page. Waived in advance by the maintainer on 2026-12-20 (decision D9) for observation-gap rows only.
+```
+
+```text
+Approved oracle ActiveWorkOnAnyLevelTest (15/15 GREEN, in-process service port, incl. hidden Teams, any depth, cycles), ActiveWorkIndicator and UpperUnitFeatureList active-work tests (GREEN, words, links, sort), mutation 93% / 91% on changed lines, E2E UnitOnAnyLevel + csv 4/4 on a throwaway instance at b15517e18, whole-candidate review accepted with no findings.
+```
+
+#### E3
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T13:28:03Z
+```
+
+```text
+Observation gap only: no admitted examine probe runs the app or renders a unit page. Waived in advance by the maintainer on 2026-12-20 (decision D9) for observation-gap rows only.
+```
+
+```text
+Approved oracle ActiveWorkOnAnyLevelTest (15/15 GREEN, in-process service port, incl. hidden Teams, any depth, cycles), ActiveWorkIndicator and UpperUnitFeatureList active-work tests (GREEN, words, links, sort), mutation 93% / 91% on changed lines, E2E UnitOnAnyLevel + csv 4/4 on a throwaway instance at b15517e18, whole-candidate review accepted with no findings.
+```
+
+#### E4
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T13:28:03Z
+```
+
+```text
+Observation gap only: no admitted examine probe runs the app or renders a unit page. Waived in advance by the maintainer on 2026-12-20 (decision D9) for observation-gap rows only.
+```
+
+```text
+Approved oracle ActiveWorkOnAnyLevelTest (15/15 GREEN, in-process service port, incl. hidden Teams, any depth, cycles), ActiveWorkIndicator and UpperUnitFeatureList active-work tests (GREEN, words, links, sort), mutation 93% / 91% on changed lines, E2E UnitOnAnyLevel + csv 4/4 on a throwaway instance at b15517e18, whole-candidate review accepted with no findings.
+```
+
+#### E5
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T13:28:04Z
+```
+
+```text
+Observation gap only: no admitted examine probe runs the app or renders a unit page. Waived in advance by the maintainer on 2026-12-20 (decision D9) for observation-gap rows only.
+```
+
+```text
+Approved oracle ActiveWorkOnAnyLevelTest (15/15 GREEN, in-process service port, incl. hidden Teams, any depth, cycles), ActiveWorkIndicator and UpperUnitFeatureList active-work tests (GREEN, words, links, sort), mutation 93% / 91% on changed lines, E2E UnitOnAnyLevel + csv 4/4 on a throwaway instance at b15517e18, whole-candidate review accepted with no findings.
+```
+
+#### E6
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-20T13:28:04Z
+```
+
+```text
+Observation gap only: no admitted examine probe runs the app or renders a unit page. Waived in advance by the maintainer on 2026-12-20 (decision D9) for observation-gap rows only.
+```
+
+```text
+Approved oracle ActiveWorkOnAnyLevelTest (15/15 GREEN, in-process service port, incl. hidden Teams, any depth, cycles), ActiveWorkIndicator and UpperUnitFeatureList active-work tests (GREEN, words, links, sort), mutation 93% / 91% on changed lines, E2E UnitOnAnyLevel + csv 4/4 on a throwaway instance at b15517e18, whole-candidate review accepted with no findings.
+```
 
 ## Charter
 
