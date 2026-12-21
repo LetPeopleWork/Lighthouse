@@ -61,6 +61,11 @@ test("should be able to handle a team and portfolio defined in Azure DevOps", as
 		);
 
 		await workTrackingSystemCreationWizard.goToNextStep();
+		// The portfolio board lists Epics, which the proposal for Azure DevOps does not.
+		await workTrackingSystemCreationWizard.addItemTypeToLevel(
+			"Portfolio",
+			"Epic",
+		);
 		await workTrackingSystemCreationWizard.acceptTheProposedItemTypes();
 
 		await workTrackingSystemCreationWizard.setConnectionName(

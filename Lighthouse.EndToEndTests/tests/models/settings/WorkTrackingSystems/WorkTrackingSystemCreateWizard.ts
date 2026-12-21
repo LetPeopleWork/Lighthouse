@@ -35,6 +35,27 @@ export class WorkTrackingSystemCreateWizard {
 		await this.goToNextStep();
 	}
 
+	/** Adds a type to the named level of the "Item types per level" step, such as "Portfolio", when the board uses a type the proposal lacks. */
+	async addItemTypeToLevel(levelName: string, type: string): Promise<void> {
+		await this.page
+			.getByRole("heading", { name: "Item types per level" })
+			.waitFor();
+		const levelRow = this.page
+			.locator("div")
+			.filter({
+				has: this.page.getByText(`${levelName} level`, { exact: true }),
+			})
+			.filter({ has: this.page.getByRole("button", { name: "+ Add type" }) })
+			.last();
+		await levelRow.getByRole("button", { name: "+ Add type" }).click();
+		const dialog = this.page.getByRole("dialog", {
+			name: `Add a type to the ${levelName} level`,
+		});
+		await dialog.getByLabel("Type").fill(type);
+		await dialog.getByRole("button", { name: "Add", exact: true }).click();
+		await dialog.waitFor({ state: "hidden" });
+	}
+
 	async create(): Promise<OverviewPage> {
 		await this.page
 			.getByRole("button", { name: "Create", exact: true })
