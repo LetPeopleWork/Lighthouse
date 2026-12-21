@@ -76,7 +76,7 @@ const ConnectionMappingLevels: React.FC<ConnectionMappingLevelsProps> = ({
 						onAdd={() => onAdd(level)}
 						onRemove={(type) => onRemove(level, type)}
 					/>
-					{defaults && level.defaults && level.defaultsVersion && (
+					{defaults && level.defaults && (
 						<LevelDefaultsBlock
 							connectionId={mapping.connectionId}
 							level={level}

@@ -1643,6 +1643,69 @@ every save with a parent list is counted
 
 None.
 
+##### Covers
+
+P2
+
+```text
+An admin opens Connection mapping where the Value Stream level was added after the upgrade and holds no defaults yet, adds Epic Link to its parent sources and saves only
+```
+
+```text
+That level shows its Level defaults block like the others, and the save is sent for that level without a version
+```
+
+```text
+A level added later can be given its first defaults
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionMappingLevels\.levelAddedLater\.test\.tsx
+
+shows the level defaults of a level that holds none yet\, and saves its first defaults without a version
+
+```text
+the block shows but sends an invented version that the server then refuses as stale
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+A System Admin puts the first defaults of a level that holds none, without a version
+```
+
+```text
+204, and the level then answers a defaults version
+```
+
+```text
+First defaults of a new level or connection are accepted on the wire
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/ConnectionMappingWireContractTest\.cs
+
+A\_System\_Admin\_saves\_the\_first\_defaults\_of\_a\_level\_that\_holds\_none\_without\_a\_version
+
+```text
+a missing version is always refused as stale
+```
+
+###### Obligations
+
+
 ### S3
 
 ##### Covers

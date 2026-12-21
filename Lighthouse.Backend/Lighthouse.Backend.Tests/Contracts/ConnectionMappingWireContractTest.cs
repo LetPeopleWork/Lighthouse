@@ -375,6 +375,24 @@ namespace Lighthouse.Backend.Tests.Contracts
         }
 
         [Test]
+        public async Task A_System_Admin_saves_the_first_defaults_of_a_level_that_holds_none_without_a_version()
+        {
+            var connection = await AJiraConnectionWithNothingStored();
+
+            using var response = await Client.AsSystemAdmin().PutAsJsonAsync($"/api/latest/connection-mappings/{connection}/levels/1/defaults",
+                new { parentSources = new[] { new { kind = "TrackerParent" } }, startUpdates = false });
+            var after = LevelOf(await TheMappingOf(connection), 1);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NoContent),
+                    $"WHAT: a first PUT defaults without a version answered {(int)response.StatusCode} {await response.Content.ReadAsStringAsync()}. WHY: a level that holds no defaults yet has no version to send back, as a level added later or a connection made later. HOW: accept a missing version while the level holds no stored defaults.");
+                Assert.That(after["defaultsVersion"]?.GetValue<string>(), Is.Not.Null.And.Not.Empty,
+                    $"WHAT: after the first save the level reads {after.ToJsonString()}. WHY: the next save must send the version of what is now stored. HOW: answer the stored defaults' version.");
+            }
+        }
+
+        [Test]
         public async Task A_setting_the_level_does_not_hold_is_answered_400_level_default_not_offered()
         {
             var version = LevelOf(await TheMappingOf(jira), 1)["defaultsVersion"]?.GetValue<string>();

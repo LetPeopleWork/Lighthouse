@@ -57,7 +57,8 @@ const WHAT_CHANGES: Partial<Record<LevelDefaultSetting, WhatChanges>> = {
 interface LevelDefaultsBlockProps {
 	connectionId: number;
 	level: IMappedLevel;
-	version: string;
+	/** The version the level's defaults were read at; absent while nothing is stored for the level yet. */
+	version?: string;
 	fields: IAdditionalFieldDefinition[];
 	words: LevelWords;
 	/** The tracker the connection talks to, which names its own parent in the parent sources editor. */

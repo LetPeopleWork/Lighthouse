@@ -1589,6 +1589,61 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An admin opens Connection mapping where the Value Stream level was added after the upgrade and holds no defaults yet, adds Epic Link to its parent sources and saves only
+</code></pre>
+
+<pre><code>That level shows its Level defaults block like the others, and the save is sent for that level without a version
+</code></pre>
+
+<pre><code>A level added later can be given its first defaults
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingLevels.levelAddedLater.test.tsx</p>
+
+<p>shows the level defaults of a level that holds none yet, and saves its first defaults without a version</p>
+
+<pre><code>the block shows but sends an invented version that the server then refuses as stale
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A System Admin puts the first defaults of a level that holds none, without a version
+</code></pre>
+
+<pre><code>204, and the level then answers a defaults version
+</code></pre>
+
+<pre><code>First defaults of a new level or connection are accepted on the wire
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs</p>
+
+<p>A_System_Admin_saves_the_first_defaults_of_a_level_that_holds_none_without_a_version</p>
+
+<pre><code>a missing version is always refused as stale
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h3>S3</h3>
 
 <h5>Covers</h5>

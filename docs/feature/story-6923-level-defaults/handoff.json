@@ -859,6 +859,37 @@
 "expected": "F443",
 "stimulus": "F442",
 "user_result": "F444"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F477",
+"test": "shows the level defaults of a level that holds none yet, and saves its first defaults without a version",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingLevels.levelAddedLater.test.tsx"
+},
+"expected": "F475",
+"stimulus": "F474",
+"user_result": "F476"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T7"
+],
+"still_passes_if": "F481",
+"test": "A_System_Admin_saves_the_first_defaults_of_a_level_that_holds_none_without_a_version",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs"
+},
+"expected": "F479",
+"stimulus": "F478",
+"user_result": "F480"
 }
 ],
 "S3": [
@@ -965,7 +996,7 @@
 "C": 1,
 "D": 15,
 "E": 4,
-"F": 473,
+"F": 481,
 "K": 7,
 "L": 8,
 "N": 5,
@@ -3064,7 +3095,15 @@
 "F471": "The row of event 25 says a level default",
 "F472": "The docs say where the event now comes from",
 "F473": "Prose, verified by review as the design states",
+"F474": "An admin opens Connection mapping where the Value Stream level was added after the upgrade and holds no defaults yet, adds Epic Link to its parent sources and saves only",
+"F475": "That level shows its Level defaults block like the others, and the save is sent for that level without a version",
+"F476": "A level added later can be given its first defaults",
+"F477": "the block shows but sends an invented version that the server then refuses as stale",
+"F478": "A System Admin puts the first defaults of a level that holds none, without a version",
+"F479": "204, and the level then answers a defaults version",
 "F48": "defaults member kept one release, written in step.",
+"F480": "First defaults of a new level or connection are accepted on the wire",
+"F481": "a missing version is always refused as stale",
 "F49": "Regenerated with S2's wire change; frontend client follows.",
 "F5": "The defaults box is gone from the connection page, and unit settings tabs say 'Level default: ...' (never 'Connection default').",
 "F50": "ConnectionFetchShapeChanged payload unchanged; second publisher through FetchShapeWatch.",

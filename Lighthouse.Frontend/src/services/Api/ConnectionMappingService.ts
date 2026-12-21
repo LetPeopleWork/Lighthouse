@@ -61,12 +61,15 @@ export interface IConnectionMappingService {
 		sourceVersion: string,
 		confirmedUnits: IUnitKey[],
 	): Promise<void>;
-	/** Stores one level's defaults; `version` is the defaults version the mapping read answered for the level. */
+	/**
+	 * Stores one level's defaults; `version` is the defaults version the mapping read answered for the level, absent
+	 * while nothing is stored for the level yet.
+	 */
 	saveLevelDefaults(
 		connectionId: number,
 		level: number,
 		defaults: ILevelDefaultsEdit,
-		version: string,
+		version: string | undefined,
 		startUpdates: boolean,
 	): Promise<void>;
 }
@@ -190,13 +193,13 @@ export class ConnectionMappingService
 		connectionId: number,
 		level: number,
 		defaults: ILevelDefaultsEdit,
-		version: string,
+		version: string | undefined,
 		startUpdates: boolean,
 	): Promise<void> {
 		return this.withErrorHandling(async () => {
 			await this.apiService.put(`${levelPath(connectionId, level)}/defaults`, {
 				...defaults,
-				version,
+				...(version === undefined ? {} : { version }),
 				startUpdates,
 			});
 		});

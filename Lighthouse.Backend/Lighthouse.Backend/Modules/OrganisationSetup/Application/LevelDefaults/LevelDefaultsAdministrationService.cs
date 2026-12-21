@@ -61,6 +61,10 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.LevelDefaults
             var before = fetchShapeWatch.Before(connection);
             connection.SetDefaultsOn(level.Level, values);
             connectionStore.Update(connection);
+
+            // The connection page still sends the defaults per kind it was opened with; moving the connection's
+            // version makes a page opened before this save refuse to write them back over it.
+            connectionStore.ApplyConcurrencyTokenForEdit(connection, connection.ConcurrencyToken);
             await connectionStore.SaveChanges();
 
             var moved = fetchShapeWatch.MovedSince(before, connection);
