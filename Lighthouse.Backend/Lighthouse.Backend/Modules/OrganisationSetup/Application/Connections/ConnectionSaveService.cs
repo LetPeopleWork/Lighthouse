@@ -27,6 +27,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
 
         private static readonly ConnectionSaveOutcome Saved = new([]);
 
+        private readonly FetchShapeWatch fetchShapeWatch = new(unitReader);
+
         public Task<ConnectionSaveHandle?> Open(int connectionId, CancellationToken cancellationToken)
         {
             var connection = connectionReader.Find(connectionId);
@@ -35,17 +37,16 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
 
         private ConnectionSaveHandle HandleFor(WorkTrackingSystemConnection connection)
         {
-            var teams = TeamsOn(connection);
-            var portfolios = PortfoliosOn(connection);
+            var fetchShapes = fetchShapeWatch.Before(connection);
             return new ConnectionSaveHandle(connection)
             {
                 DefaultsBeforeSave = ConnectionFieldDefaults.All.ToDictionary(
                     fieldDefault => fieldDefault.Setting, fieldDefault => HeldOn(connection, fieldDefault)),
                 StoredFieldsBeforeSave = connection.AdditionalFieldDefinitions.ToDictionary(field => field.Id, field => field.DisplayName),
-                TeamFetchesBeforeSave = WhatEachFetches(teams),
-                PortfolioFetchesBeforeSave = WhatEachFetches(portfolios),
-                TeamParentSourcesBeforeSave = WhatEachReadsItsParentFrom(teams),
-                PortfolioParentSourcesBeforeSave = WhatEachReadsItsParentFrom(portfolios),
+                TeamFetchesBeforeSave = fetchShapes.TeamFetches,
+                PortfolioFetchesBeforeSave = fetchShapes.PortfolioFetches,
+                TeamParentSourcesBeforeSave = fetchShapes.TeamParentSources,
+                PortfolioParentSourcesBeforeSave = fetchShapes.PortfolioParentSources,
             };
         }
 
@@ -149,7 +150,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
 
             try
             {
-                var moved = OwnersTheSaveMoved(handle);
+                var moved = fetchShapeWatch.MovedSince(handle.FetchShapesBeforeSave, handle.Connection);
                 parentSourcesMoved = moved.ParentSources;
 
                 var fetchShapeChange = startUpdates ? FetchShapeChangeFor(handle, moved) : null;
@@ -275,39 +276,11 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
         // Kept synchronous so the architecture test sees this service build the event: in a Release build an
         // async method's body moves into a struct that the test cannot attribute to its owner.
         private static ConnectionFetchShapeChanged? FetchShapeChangeFor(ConnectionSaveHandle handle, OwnersMoved moved)
-            => moved.TeamFetches.Count == 0 && moved.PortfolioFetches.Count == 0
-                ? null
-                : new ConnectionFetchShapeChanged(handle.ConnectionId, moved.TeamFetches, moved.PortfolioFetches);
-
-        private OwnersMoved OwnersTheSaveMoved(ConnectionSaveHandle handle)
-        {
-            var teams = TeamsOn(handle.Connection);
-            var portfolios = PortfoliosOn(handle.Connection);
-            return new(
-                OwnersWhoseFetchMoved.Between(handle.TeamFetchesBeforeSave, WhatEachFetches(teams)),
-                OwnersWhoseFetchMoved.Between(handle.PortfolioFetchesBeforeSave, WhatEachFetches(portfolios)),
-                new ParentSourcesMoved(
-                    OwnersWhoseFetchMoved.Between(handle.TeamParentSourcesBeforeSave, WhatEachReadsItsParentFrom(teams)).Count,
-                    OwnersWhoseFetchMoved.Between(handle.PortfolioParentSourcesBeforeSave, WhatEachReadsItsParentFrom(portfolios)).Count));
-        }
+            => FetchShapeWatch.ChangeFor(handle.ConnectionId, moved);
 
         private IEnumerable<Unit> OwnersStoredOn(DefaultHeldFor heldFor, int connectionId)
             => heldFor == DefaultHeldFor.Teams
                 ? unitReader.TeamsStoredOnConnection(connectionId)
                 : unitReader.PortfoliosStoredOnConnection(connectionId);
-
-        // What the units fetch is worked out when the save is opened, before the caller edits the connection, and again
-        // once the edit is stored, so the one connection of this save answers for both.
-        private List<TeamOnItsConnection> TeamsOn(WorkTrackingSystemConnection connection)
-            => [.. unitReader.TeamsStoredOnConnection(connection.Id).Select(team => new TeamOnItsConnection(team, connection))];
-
-        private List<PortfolioOnItsConnection> PortfoliosOn(WorkTrackingSystemConnection connection)
-            => [.. unitReader.PortfoliosStoredOnConnection(connection.Id).Select(portfolio => new PortfolioOnItsConnection(portfolio, connection))];
-
-        private static Dictionary<int, string> WhatEachFetches(IEnumerable<UnitOnItsConnection> owners)
-            => owners.ToDictionary(owner => owner.Unit.Id, FetchFingerprint.For);
-
-        private static Dictionary<int, string> WhatEachReadsItsParentFrom(IEnumerable<UnitOnItsConnection> owners)
-            => owners.ToDictionary(owner => owner.Unit.Id, owner => FetchFingerprint.RenderParentSources(owner.TheEffectiveParentSources()));
     }
 }

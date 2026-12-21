@@ -16,7 +16,8 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private const string Because =
             "Telling every Team and Portfolio on a connection to update sets off a full re-download of each " +
-            "of them, so no sync path or other service may start it. Only the connection save, a System Admin's " +
+            "of them, so no sync path or other service may start it. Only the connection save, the watch that " +
+            "builds the event from what the units fetched before and after a change of the connection, a System Admin's " +
             "removal of a mapped item type (which re-downloads exactly the units it narrowed), the " +
             "event itself, its handler and the composition root that registers the handler may name the " +
             "event. The rule cannot tell which of the connection controller's requests calls the save, so it does not hold the settings " +
@@ -30,6 +31,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             Types().That()
                 .DoNotHaveFullNameMatching(TheTypeOrOneNestedInIt(typeof(ConnectionSaveService))).And()
+                .DoNotHaveFullNameMatching(TheTypeOrOneNestedInIt(typeof(FetchShapeWatch))).And()
                 .DoNotHaveFullNameMatching(TheTypeOrOneNestedInIt(typeof(ConnectionMappingAdministrationService))).And()
                 .DoNotHaveFullNameMatching(TheTypeOrOneNestedInIt(typeof(ConnectionFetchShapeChanged))).And()
                 .DoNotHaveFullNameMatching(TheTypeOrOneNestedInIt(typeof(ConnectionFetchShapeChangedUpdateTriggerHandler))).And()
@@ -46,6 +48,16 @@ namespace Lighthouse.Backend.Tests.Architecture
                 .HaveFullNameMatching(TheTypeOrOneNestedInIt(typeof(ConnectionSaveService)))
                 .Should().DependOnAny(Types().That().Are(typeof(ConnectionFetchShapeChanged)))
                 .Because("the rule above only means something while it can see the one save that does publish the event")
+                .Check(Architecture);
+        }
+
+        [Test]
+        public void TheFetchShapeWatch_IsSeenToBuildThatAConnectionsFetchShapeChanged()
+        {
+            Types().That()
+                .HaveFullNameMatching(TheTypeOrOneNestedInIt(typeof(FetchShapeWatch)))
+                .Should().DependOnAny(Types().That().Are(typeof(ConnectionFetchShapeChanged)))
+                .Because("the rule above only means something while it can see the watch that builds the event for the connection save")
                 .Check(Architecture);
         }
 

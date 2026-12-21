@@ -140,7 +140,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly string[] OutsideTypesReachingTheDomain =
         [
             "Lighthouse.Backend.API.Helpers.WorkTrackingSystemOptionsOwnerExtensions",
-            "Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.ConnectionSaveService",
+            "Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.FetchShapeWatch",
         ];
 
         // The outside types, besides the API, the composition root, Flow metrics, Forecasting, Refinement and Promises'

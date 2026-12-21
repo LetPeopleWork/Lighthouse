@@ -194,7 +194,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         [TestCase("JiraWorkTrackingConnector", "IDescriptionBlockMerger", true)]
         [TestCase("ConnectionHealthService", "ConnectionHealthVerdictRepository", true)]
-        [TestCase("ConnectionSaveService", "FetchFingerprint", true)]
+        [TestCase("FetchShapeWatch", "FetchFingerprint", true)]
         [TestCase("ConnectionSaveService", "ConnectionFetchShapeChanged", true)]
         [TestCase("ConnectionHealthService", "JiraWorkTrackingConnector", false)]
         public void AnEdgeNamedAtDesign_IsInTheCompiledCode(string dependent, string target, bool expected)

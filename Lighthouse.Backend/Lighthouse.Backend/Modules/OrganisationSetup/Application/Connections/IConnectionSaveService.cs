@@ -26,6 +26,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
 
         public IReadOnlyDictionary<int, string> PortfolioParentSourcesBeforeSave { get; init; } = new Dictionary<int, string>();
 
+        internal FetchShapes FetchShapesBeforeSave => new(TeamFetchesBeforeSave, PortfolioFetchesBeforeSave, TeamParentSourcesBeforeSave, PortfolioParentSourcesBeforeSave);
+
         // Kept by name as well as id, because the save may rename or remove the field a default named.
         public IReadOnlyDictionary<ConnectionDefaultSetting, NamedField> DefaultsBeforeSave { get; init; } = new Dictionary<ConnectionDefaultSetting, NamedField>();
 

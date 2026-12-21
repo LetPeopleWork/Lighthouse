@@ -34,9 +34,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             new(Architecture + "PromisesModuleBoundariesArchUnitTest.cs",
                 "Lighthouse.Backend.Services.Interfaces.IAppSettingService",
                 "Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IAppSettingService", MayLeave: true),
-            new(Architecture + "WorkItemsModuleBoundariesArchUnitTest.cs",
-                "Lighthouse.Backend.Services.Implementation.Connections.ConnectionSaveService",
-                "Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.ConnectionSaveService"),
 
             // Listed edges that leave their list once set-up's Application and Domain become legal targets by namespace.
             new(Architecture + "PromisesModuleBoundariesArchUnitTest.cs",
