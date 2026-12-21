@@ -11,6 +11,14 @@ export interface ILevelDefaultRow {
 
 export function rowsOfLevel(
 	_defaults: ILevelDefaults | undefined,
+	_fieldNames: Record<number, string>,
 ): ILevelDefaultRow[] {
 	return [];
+}
+
+export function savedSeveralParentSources(
+	_stored: ILevelDefaults | undefined,
+	_sent: ILevelDefaultsEdit,
+): boolean {
+	return false;
 }
