@@ -864,6 +864,73 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Examination</h2>
 
+<h3>E1</h3>
+
+<p>not_examined</p>
+
+<pre><code>Proposal half only: ServiceNow 1:Incident and nothing above (O1). Wizard step rows per organisation level not captured; no admitted public command renders the step.
+</code></pre>
+
+<h3>E2</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe 1 nwdes examine probe -- starting-types-show (stdout, lines quoted): proposal ServiceNow 1:Incident only; proposal Jira 1:Story,Bug and 2:Epic; proposal AzureDevOps 1:User Story,Bug and 2:Feature; proposal Linear 1: and 2: empty; proposal Csv 1: and 2: empty. No level 3 or higher row printed. Script self-labels lines as as expected; that label is not used, only the listed values.
+</code></pre>
+
+<h3>E3</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe 1 stdout line 2: chosen lists written Story on level 1 and Epic, Spike on level 2 (answer 204); line states Connection mapping shows 1:Story and 2:Epic,Spike as chosen.
+</code></pre>
+
+<pre><code>Probe 1 stdout line 3: second write over the stored list answered 409; same line states Connection mapping still shows 1:Incident and that the first write stands. Conflicts with line 2 (Connection mapping showed 1:Story after first write); the connection each line refers to is not named, so the two reports cannot be joined to one connection.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
 <p>None.</p>
+
+<h3>E4</h3>
+
+<p>not_examined</p>
+
+<pre><code>Step absence for Linear and CSV not captured; only empty proposals shown (O1). No admitted command renders the wizard.
+</code></pre>
+
+<h3>E5</h3>
+
+<p>not_examined</p>
+
+<pre><code>Spinner, Could not read and Try again need a wizard render or forced slow/failing read; no admitted public command (O4).
+</code></pre>
+
+<h3>E6</h3>
+
+<p>not_examined</p>
+
+<pre><code>Levels table marker needs the Organization UI or Levels query; no admitted public command (O4).
+</code></pre>
+
+<h3>E7</h3>
+
+<p>not_examined</p>
+
+<pre><code>Mapped-level no-marker needs the Levels table; no admitted public command (O4).
+</code></pre>
+
+<h3>E8</h3>
+
+<p>not_examined</p>
+
+<pre><code>Loading and failure states of Levels table need forced slow or failing read; no admitted public command (O4).
+</code></pre>
 
 </body></html>

@@ -806,4 +806,80 @@ None.
 
 ## Examination
 
+### E1
+
+not_examined
+
+```text
+Proposal half only: ServiceNow 1:Incident and nothing above (O1). Wizard step rows per organisation level not captured; no admitted public command renders the step.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+Probe 1 nwdes examine probe -- starting-types-show (stdout, lines quoted): proposal ServiceNow 1:Incident only; proposal Jira 1:Story,Bug and 2:Epic; proposal AzureDevOps 1:User Story,Bug and 2:Feature; proposal Linear 1: and 2: empty; proposal Csv 1: and 2: empty. No level 3 or higher row printed. Script self-labels lines as as expected; that label is not used, only the listed values.
+```
+
+### E3
+
+unmet
+
+#### Observations
+
+```text
+Probe 1 stdout line 2: chosen lists written Story on level 1 and Epic, Spike on level 2 (answer 204); line states Connection mapping shows 1:Story and 2:Epic,Spike as chosen.
+```
+
+```text
+Probe 1 stdout line 3: second write over the stored list answered 409; same line states Connection mapping still shows 1:Incident and that the first write stands. Conflicts with line 2 (Connection mapping showed 1:Story after first write); the connection each line refers to is not named, so the two reports cannot be joined to one connection.
+```
+
+observation_gap
+
+#### Waiver
+
 None.
+
+### E4
+
+not_examined
+
+```text
+Step absence for Linear and CSV not captured; only empty proposals shown (O1). No admitted command renders the wizard.
+```
+
+### E5
+
+not_examined
+
+```text
+Spinner, Could not read and Try again need a wizard render or forced slow/failing read; no admitted public command (O4).
+```
+
+### E6
+
+not_examined
+
+```text
+Levels table marker needs the Organization UI or Levels query; no admitted public command (O4).
+```
+
+### E7
+
+not_examined
+
+```text
+Mapped-level no-marker needs the Levels table; no admitted public command (O4).
+```
+
+### E8
+
+not_examined
+
+```text
+Loading and failure states of Levels table need forced slow or failing read; no admitted public command (O4).
+```

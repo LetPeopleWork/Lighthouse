@@ -65,7 +65,7 @@ Usage data: no new event (the connection event and the first Team event already 
 #### D10
 
 ```text
-Ruling, maintainer to confirm: the ServiceNow wizard step shows the leaf row only, because Connection mapping lists only the levels a mapping holds and ServiceNow holds only the leaf level; a row the mapping would refuse is wrong. This departs from the wording of P1 and sketch U5 (one row per level) for ServiceNow only; Jira and Azure DevOps keep one row per held level. Status: ruled by the orchestrator, awaiting the maintainer; if the maintainer overrules, the proposals answer and the step add the upper rows read-only.
+Ruling, confirmed by the maintainer, 2026-12-21: the ServiceNow wizard step shows the leaf row only, because Connection mapping lists only the levels a mapping holds and ServiceNow holds only the leaf level; a row the mapping would refuse is wrong. This departs from the wording of P1 and sketch U5 (one row per level) for ServiceNow only; Jira and Azure DevOps keep one row per held level.
 ```
 
 ### Constraints
