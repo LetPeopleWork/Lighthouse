@@ -242,6 +242,14 @@ EXAMINE probe for the source-blind examiner: backend-tests ConnectionReadIsReadO
 Oracle construction boundary: the acceptance oracle uses only public types that compile today: GET read-only through WorkTrackingSystemConnectionController (strict store), create registration through WorkTrackingSystemConnectionsController POST, and the ratchet ConnectionReadsWriteNothingArchitectureTest (oracle-owned). The members that do not exist yet (RegisterPredefinedFields, AdditionalFieldsAsServed, PredefinedAdditionalFieldsSeeder.Seed, the new ConnectionSaveService factory parameter) are exercised only by crafter-authored unit tests written TDD inside the slice in WorkTrackingSystemConnectionTest, ConnectionSaveServiceTest and PredefinedAdditionalFieldsSeederTest (all craft targets): the idempotence and no-duplicate property, the pure-projection property, serve-equals-register rows, save commit rows (PUT omitting the field keeps the id; drift corrected in place) and seeder rows (legacy row added once, second run no write). Those are not oracle obligations.
 ```
 
+```text
+Completion obligations outside the oracle: promise P2 names create, save and refresh. The oracle observes create and read only. Save (ConnectionSaveService.Commit registers before connectionStore.Update; PUT omitting the field keeps the same row and id; drift corrected in place) and start (PredefinedAdditionalFieldsSeeder.Seed adds a legacy missing row once, a second run writes nothing) are covered by crafter-authored unit tests written TDD inside the slice. The whole-candidate review must check that these tests exist, can fail (deliberate break) and pass; they are completion obligations of S1, not optional. Refresh needs no test of its own: it persists nothing by design.
+```
+
+```text
+Driving port ruling for this slice: the controller is the driving port. The GET and the POST hold the connection logic today and no application-service port exists for them; creating one is outside this behaviour-free improvement item. The oracle therefore drives WorkTrackingSystemConnectionController and WorkTrackingSystemConnectionsController directly with mocked driven ports, starting no host. The save path is already behind an application-service port (IConnectionSaveService) and its tests drive that port.
+```
+
 ##### Constraints
 
 ```text

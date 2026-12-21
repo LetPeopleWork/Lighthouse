@@ -129,7 +129,7 @@
 "B": 2,
 "C": 2,
 "E": 3,
-"F": 243,
+"F": 245,
 "L": 6,
 "N": 2,
 "P": 2,
@@ -342,7 +342,9 @@
 "F39",
 "F40",
 "F41",
-"F211"
+"F211",
+"F244",
+"F245"
 ],
 "equality": [
 {
@@ -1099,6 +1101,8 @@
 "F241": "None reaches Add, Update, Remove, ApplyConcurrencyTokenForEdit or SaveChanges of the connection store",
 "F242": "No future read can silently change stored connection data",
 "F243": "a write done outside the controller types, for example by a service a read calls, is not seen",
+"F244": "Completion obligations outside the oracle: promise P2 names create, save and refresh. The oracle observes create and read only. Save (ConnectionSaveService.Commit registers before connectionStore.Update; PUT omitting the field keeps the same row and id; drift corrected in place) and start (PredefinedAdditionalFieldsSeeder.Seed adds a legacy missing row once, a second run writes nothing) are covered by crafter-authored unit tests written TDD inside the slice. The whole-candidate review must check that these tests exist, can fail (deliberate break) and pass; they are completion obligations of S1, not optional. Refresh needs no test of its own: it persists nothing by design.",
+"F245": "Driving port ruling for this slice: the controller is the driving port. The GET and the POST hold the connection logic today and no application-service port exists for them; creating one is outside this behaviour-free improvement item. The oracle therefore drives WorkTrackingSystemConnectionController and WorkTrackingSystemConnectionsController directly with mocked driven ports, starting no host. The save path is already behind an application-service port (IConnectionSaveService) and its tests drive that port.",
 "F25": "Ratchet: classes fully moved come off",
 "F26": "GET one Jira connection through WorkTrackingSystemConnectionController.GetWorkTrackingSystemConnection when its predefined Flagged row is stored with a stale Reference and the connector resolves another, with a strict store that fails on any call",
 "F27": "The served connection shows Flagged once, as predefined, with the stored id and the connector-resolved Reference; the store received no call and the stored entity Reference, row count and ConcurrencyToken equal their values before the read",
