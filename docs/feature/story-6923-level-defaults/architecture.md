@@ -728,6 +728,12 @@ Extend
 list level-defaults-upgrade-show
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/LevelDefaults\/LevelDefaultsOnLevel\.cs
+
+Create
+
+None.
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/LevelDefaults\/LevelDefaultsUpgradeTest\.cs
 
 #### Verification
@@ -767,13 +773,45 @@ P1
 
 #### Prefactoring
 
-None.
+```text
+Signature step (L1, adds public types without behaviour, see S1 decision): LevelDefaults, WorkTrackingSystemConnection.DefaultsFor, SharedSetting, SharedSettingCatalogue, LevelDefaultsOnLevel, LevelDefaultsRead, ILevelDefaultsAdministration.Read, inert LevelDefaultsAdministrationService and LevelDefaultsSeeder registered, KernelCatalogue row; one commit before the acceptance designer so S1's oracle compiles and its RED is a behaviour RED. Touched existing files each hold one type (WorkTrackingSystemConnection.cs, OrganisationSetupModule.cs, KernelCatalogue.cs): nothing to split.
+```
+
+```text
+every existing test outcome; no behaviour reads the new types
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelCatalogueArchUnitTest\.cs
+
+##### Verification
+
+```text
+pwsh Lighthouse.Backend/Test-Fast.ps1
+```
 
 #### Records
 
 ##### Decisions
 
-None.
+```text
+S1 signature step (first craft commit of S1, before the acceptance designer; public types with no behaviour, so the existing suite stays green and the oracle's RED is an assertion RED). Exact C#:
+1. Lighthouse.Backend/Lighthouse.Backend/Models/LevelDefaults.cs, namespace Lighthouse.Backend.Models:
+   public sealed record LevelDefaults(ParentSources? ParentSources, EstimationBundle Estimation, int? DependencyFieldId, int? SizeEstimateFieldId, int? FeatureOwnerFieldId) { public static LevelDefaults Empty { get; } = new(null, EstimationBundle.None, null, null, null); }
+   Setting types: Parent sources = ParentSources? (null = the tracker's own parent), Estimation = EstimationBundle (EstimationBundle.None = no estimation field), the three fields = int? additional-field-definition id (null = none). Value equality (record; crafter overrides Equals for ParentSources content and EstimationBundle category list when behaviour lands).
+2. Models/WorkTrackingSystemConnection.cs gains: public LevelDefaults DefaultsFor(LevelId level) => LevelDefaults.Empty; (inert in this step).
+3. Modules/OrganisationSetup/Domain/SharedSetting.cs, namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain: public enum SharedSetting { ParentSources, Estimation, DependencyField, SizeEstimateField, FeatureOwnerField }
+4. Modules/OrganisationSetup/Domain/SharedSettingCatalogue.cs, same namespace: public static class SharedSettingCatalogue { public static IReadOnlySet<SharedSetting> OfferedOn(LevelPosition position, WorkTrackingSystems tracker) => new HashSet<SharedSetting>(); } (inert: empty set). LevelPosition from Lighthouse.Backend.Modules.OrganisationSetup.Contracts, WorkTrackingSystems from Lighthouse.Backend.Models.
+5. Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsOnLevel.cs, namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.LevelDefaults:
+   public sealed record LevelDefaultsOnLevel(LevelId Level, LevelPosition Position, IReadOnlySet<SharedSetting> Offered, LevelDefaults Values, Guid? Version);
+   Not offered = the setting is absent from Offered (its value in Values is ignored and is always empty). Offered and not set = in Offered with the empty value (null, EstimationBundle.None). Version null = no row stored for this connection and level; a stored empty row has a Version. Levels are listed leaf first, one entry per held level.
+6. Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsRead.cs, same namespace:
+   public abstract record LevelDefaultsRead { private LevelDefaultsRead() { } public sealed record Found(int ConnectionId, WorkTrackingSystems Tracker, IReadOnlyList<LevelDefaultsOnLevel> Levels) : LevelDefaultsRead; public sealed record ConnectionNotFound(int ConnectionId) : LevelDefaultsRead; }
+7. Modules/OrganisationSetup/Application/LevelDefaults/ILevelDefaultsAdministration.cs: public interface ILevelDefaultsAdministration { Task<LevelDefaultsRead> Read(int connectionId, CancellationToken cancellationToken); }
+8. Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsAdministrationService.cs: public sealed class LevelDefaultsAdministrationService(IConnectionReader connections, IOrganisationStructureStore structureStore) : ILevelDefaultsAdministration; Read returns Task.FromResult<LevelDefaultsRead>(new LevelDefaultsRead.ConnectionNotFound(connectionId)) in this step. Registered: services.AddScoped<ILevelDefaultsAdministration, LevelDefaultsAdministrationService>() in OrganisationSetupModule.AddOrganisationStructure.
+9. Modules/OrganisationSetup/Adapters/Startup/LevelDefaultsSeeder.cs, namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup: public sealed class LevelDefaultsSeeder(IConnectionReader connections, IConnectionStore store, IOrganisationStructureStore structureStore, ILogger<LevelDefaultsSeeder> logger) : ISeeder; Seed() returns Task.CompletedTask in this step. Registered services.AddScoped<ISeeder, LevelDefaultsSeeder>() in AddOrganisationStructure directly after the LevelFreshnessSeeder line (so after OrganisationStructureMigrator).
+10. KernelCatalogue.cs gains the row for LevelDefaults (Owned, OrganisationSetup, measured blockers) so the architecture suite stays green.
+The table, migration, EF mapping and every behaviour come after the oracle, in S1's implementation phase.
+```
 
 ##### Constraints
 
@@ -961,6 +999,16 @@ CreateNew
 no existing owner of this responsibility (shared reuse analysis); created here
 ```
 
+LevelDefaultsOnLevel
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/LevelDefaults\/LevelDefaultsOnLevel\.cs\:1
+
+CreateNew
+
+```text
+read model entry of one level; no existing owner
+```
+
 ##### Impact
 
 code
@@ -1143,41 +1191,21 @@ Changed
 target of this slice; consumers in the shared impact closure
 ```
 
+code
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/LevelDefaults\/LevelDefaultsOnLevel\.cs\:1
+
+Changed
+
+```text
+new public read type
+```
+
 ##### Agreement
 
 None.
 
 ##### Not applicable
-
-prefactoring
-
-```text
-Models/UnitOnItsConnection.cs holds one type; members change only
-```
-
-prefactoring
-
-```text
-Models/TeamOnItsConnection.cs holds one type; members change only
-```
-
-prefactoring
-
-```text
-Models/PortfolioOnItsConnection.cs holds one type; members change only
-```
-
-prefactoring
-
-```text
-Models/WorkTrackingSystemConnection.cs holds one type; members change only
-```
-
-prefactoring
-
-```text
-Data/LighthouseAppContext.cs, OrganisationSetupModule.cs, LevelAdministrationService.cs each hold one type; S1 adds a mapping, a registration and a row deletion
-```
 
 contract_tests
 
@@ -2045,6 +2073,18 @@ Extend
 list level-defaults-edit-show
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/LevelDefaults\/LevelDefaultValue\.cs
+
+Create
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/LevelDefaults\/LevelDefaultRefusal\.cs
+
+Create
+
+None.
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/LevelDefaults\/LevelDefaultsEditTest\.cs
 
 #### Verification
@@ -2089,11 +2129,11 @@ P2
 #### Prefactoring
 
 ```text
-L3 extract FetchShapeWatch from ConnectionSaveService (separate refactor commit first); split-now Application/Connections/ChangedConnectionDefault.cs (OwnerWords, PendingDefault, UpdatesQueued, ParentSourcesMoved, OwnersMoved, ChangedConnectionDefault each to its own file), Application/Connections/IConnectionSaveService.cs (interface, ConnectionSaveHandle, NamedField, ConnectionSaveOutcome), Domain/ConnectionFieldDefaults.cs (DefaultHeldFor.cs, ConnectionFieldDefault.cs), Models/SupportedConnectionDefaults.cs (ConnectionDefaultSetting.cs); behaviour unchanged; eases the level-defaults service reusing the refetch
+In separate refactor commits before the behaviour change: L3 extract FetchShapeWatch from ConnectionSaveService; split-now Application/Connections/ChangedConnectionDefault.cs (OwnerWords, PendingDefault, UpdatesQueued, ParentSourcesMoved, OwnersMoved, ChangedConnectionDefault each to its own file), Application/Connections/IConnectionSaveService.cs (interface, ConnectionSaveHandle, NamedField, ConnectionSaveOutcome), Domain/ConnectionFieldDefaults.cs (DefaultHeldFor.cs, ConnectionFieldDefault.cs), Models/SupportedConnectionDefaults.cs (ConnectionDefaultSetting.cs). Then the S2 signature step (see S2 decision): Set, LevelDefaultsEdit, LevelDefaultValue, LevelDefaultsWriteOutcome, LevelDefaultRefusal, LevelDefaultsDto and MappedLevelDto members, frontend schema members, saveLevelDefaults, levelDefaultsEdit.ts and LevelDefaultsBlock.tsx stubs, all without behaviour, before the acceptance designer. Eases the level-defaults service reusing the refetch and lets the oracle compile.
 ```
 
 ```text
-connection save outcomes, refusals and published refetch unchanged
+connection save outcomes, refusals and published refetch unchanged; every existing test outcome
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ConfigureOncePerConnection\/Slice06DefaultChangeUpdatesTheFollowersScenarios\.cs
@@ -2102,13 +2142,22 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ConfigureOnce
 
 ```text
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Slice06DefaultChangeUpdatesTheFollowersScenarios|FullyQualifiedName~Slice01SavesThatStartNothing|FullyQualifiedName~ConnectionSaveServiceTest
+pwsh Lighthouse.Backend/Test-Fast.ps1
 ```
 
 #### Records
 
 ##### Decisions
 
-None.
+```text
+S2 signature step (first craft commit of S2 after its prefactoring moves, before the acceptance designer; no behaviour). Exact C# and TypeScript:
+1. ILevelDefaultsAdministration gains: Task<LevelDefaultsWriteOutcome> Set(int connectionId, LevelId level, LevelDefaultsEdit edit, Guid? version, bool startUpdates, CancellationToken cancellationToken); service body returns new LevelDefaultsWriteOutcome.ConnectionNotFound().
+2. Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsEdit.cs: public sealed record LevelDefaultsEdit(IReadOnlyDictionary<SharedSetting, LevelDefaultValue> Sent); a setting absent from Sent is left as stored. Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultValue.cs: public abstract record LevelDefaultValue { private LevelDefaultValue() { } public sealed record OfParentSources(IReadOnlyList<ParentSourceEntry> Entries) : LevelDefaultValue; public sealed record OfEstimation(EstimationBundle Bundle) : LevelDefaultValue; public sealed record OfField(int? AdditionalFieldDefinitionId) : LevelDefaultValue; }
+3. Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsWriteOutcome.cs: public abstract record LevelDefaultsWriteOutcome { private LevelDefaultsWriteOutcome() { } public sealed record Done(IReadOnlyList<int> UnitsWhoseFetchMoved, int UpdatesQueued) : LevelDefaultsWriteOutcome; public sealed record ConnectionNotFound : LevelDefaultsWriteOutcome; public sealed record LevelNotFound : LevelDefaultsWriteOutcome; public sealed record Refused(IReadOnlyList<LevelDefaultRefusal> Refusals) : LevelDefaultsWriteOutcome; public sealed record ChangedMeanwhile : LevelDefaultsWriteOutcome; }
+4. Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultRefusal.cs: public abstract record LevelDefaultRefusal(SharedSetting Setting, string Message) { public sealed record NotOfferedOnLevel(SharedSetting Setting, string Message) : LevelDefaultRefusal(Setting, Message); public sealed record NotSupportedByTracker(SharedSetting Setting, string Message) : LevelDefaultRefusal(Setting, Message); public sealed record NamesNoFieldOfConnection(SharedSetting Setting, string Message) : LevelDefaultRefusal(Setting, Message); public sealed record ParentSourcesCannotBeKept(SharedSetting Setting, string Message) : LevelDefaultRefusal(Setting, Message); }
+5. API/DTO/LevelDefaultsDto.cs: public sealed record LevelDefaultsDto(IReadOnlyList<ParentSourceEntryDto>? ParentSources, EstimationDefaultDto? Estimation, int? DependencyField, int? SizeEstimateField, int? FeatureOwnerField) serialised with JsonIgnore(WhenWritingDefault) per member so a member not offered is absent and an offered unset one is null (crafter chooses the converter; the wire contract test pins absent versus null). MappedLevelDto gains LevelDefaultsDto? Defaults and string? DefaultsVersion (null in this step). The PUT body: public sealed record LevelDefaultsSaveDto(... same five optional members ..., string? Version, bool StartUpdates). The PUT action itself comes in the implementation phase; the wire contract names the route by its URL, so no controller stub is needed.
+6. Frontend: models/Mapping/ConnectionMapping.ts gains optional schema members defaults and defaultsVersion; IConnectionMappingService gains saveLevelDefaults(connectionId: number, level: number, defaults: ILevelDefaultsEdit, version: string, startUpdates: boolean): Promise<void> (body throws new Error("not built")); pages/Settings/Organization/levelDefaultsEdit.ts exports type ILevelDefaultsEdit and function rowsOfLevel(defaults) returning []; pages/Settings/Organization/LevelDefaultsBlock.tsx exports LevelDefaultsBlock(props: { connectionId: number; level: IMappedLevel; version: string }) returning null.
+```
 
 ##### Constraints
 
@@ -2254,6 +2303,26 @@ CreateNew
 
 ```text
 no existing owner of this responsibility (shared reuse analysis); created here
+```
+
+LevelDefaultValue
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/LevelDefaults\/LevelDefaultValue\.cs\:1
+
+CreateNew
+
+```text
+new closed type of the Set port; no existing owner
+```
+
+LevelDefaultRefusal
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/LevelDefaults\/LevelDefaultRefusal\.cs\:1
+
+CreateNew
+
+```text
+new closed type of the Set port; no existing owner
 ```
 
 ##### Impact
@@ -2406,6 +2475,26 @@ Changed
 
 ```text
 target of this slice; consumers in the shared impact closure
+```
+
+code
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/LevelDefaults\/LevelDefaultValue\.cs\:1
+
+Changed
+
+```text
+new public type
+```
+
+code
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/LevelDefaults\/LevelDefaultRefusal\.cs\:1
+
+Changed
+
+```text
+new public type
 ```
 
 ##### Agreement
