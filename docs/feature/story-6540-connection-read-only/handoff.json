@@ -129,7 +129,7 @@
 "B": 2,
 "C": 2,
 "E": 3,
-"F": 248,
+"F": 249,
 "L": 6,
 "N": 2,
 "P": 2,
@@ -939,6 +939,20 @@
 }
 }
 },
+"examination": {
+"E1": {
+"reason": "F249",
+"verdict": "not_examined"
+},
+"E2": {
+"reason": "F249",
+"verdict": "not_examined"
+},
+"E3": {
+"reason": "F249",
+"verdict": "not_examined"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -1107,6 +1121,7 @@
 "F246": "Amendment, rule-forced and not a new scope decision: the TrackerIntegration boundary rule (R-T4 in the ADR-270 rules, enforced by TrackerIntegrationModuleBoundariesArchUnitTest) forbids OrganisationSetup code reaching the connector factory, so the earlier statement that ConnectionSaveService gains IWorkTrackingConnectorFactory is replaced. TrackerIntegration publishes the port IPredefinedAdditionalFields in its Contracts, implemented in TrackerIntegration.Application (resolves the wanted list from the connector and calls RegisterPredefinedFields); ConnectionSaveService and the two connection controllers use that port. PredefinedAdditionalFieldsSeeder lives in TrackerIntegration.Adapters.Startup, not OrganisationSetup, because it needs the connector and the OrganisationSetup test harnesses compose no TrackerIntegration. The port is not counted as an R-T4 edge. The membership and published-port allowlists, ARCHITECTURE.md and the ADR-270 R-T4 line change with it. The ADR-270 line is an update of an existing rule table, not a new ADR. All other decisions, laws, oracle obligations and the behaviour-free guarantee are unchanged.",
 "F247": "The controller private get-or-create-and-save method is gone; the GET action now only builds the DTO from the served fields.",
 "F248": "The connector in-memory twin loop is gone; this sync call site now registers through the entity method, keeping one dedup key.",
+"F249": "No public GET or Jira connection surface reachable: public workspace empty (O1); admitted probes do not exercise connection read or predefined Flagged field (O2). Prerequisite: a public HTTP or UI capture of GET one Jira connection against a fixture with stale Flagged Reference, owner: evidence-capture owner (acceptance/producer harness exposure of a public probe).",
 "F25": "Ratchet: classes fully moved come off",
 "F26": "GET one Jira connection through WorkTrackingSystemConnectionController.GetWorkTrackingSystemConnection when its predefined Flagged row is stored with a stale Reference and the connector resolves another, with a strict store that fails on any call",
 "F27": "The served connection shows Flagged once, as predefined, with the stored id and the connector-resolved Reference; the store received no call and the stored entity Reference, row count and ConcurrencyToken equal their values before the read",
