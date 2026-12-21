@@ -1422,3 +1422,11 @@ enough).
     Consequence: matches "not set up yet" (M24); the admin sets them on Connection mapping.
   - B: a new level copies the level below. Consequence: fewer clicks; may copy a value that does not fit the new level.
 - **Question**: Does a new level start empty?
+
+## Wave: DESIGN / [REF] Maintainer answers (2026-12-21, DESIGN questions)
+
+- M29 (DQ1): **accepted**: a unit on level 3 or higher reads no Dependency, Size Estimate or Feature Owner field unless it owns one (follows M27).
+- M30 (DQ2): the wizard proposes **no type** on level 2 for ServiceNow.
+- M31 (DQ3): connection page copy as proposed: the token field stays empty and optional; after an address change Save and Validate stay disabled until the token is typed, with "The address changed. Enter the token again."; OAuth: "Saving signs this connection out. Sign in again after saving."
+- M32 (DQ4): **no line** under the level-2 write-back block about the levels above (DS14 otherwise unchanged).
+- M33 (DQ5, not asked, taken as recommended in AFK mode): a level added later starts with no shared settings.
