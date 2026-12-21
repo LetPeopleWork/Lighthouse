@@ -29,13 +29,13 @@ Behaviour-free for callers: the fields a System Admin sees stay the same.
 
 ## Wave: DISCUSS / [REF] Improvement checklist
 
-- [ ] Ratchet in the same change: a rule that fails when a GET action on a connection writes (design decides the form)
-- [ ] Behaviour-free: routes, DTO shapes and served fields unchanged; existing API tests green unmodified except those that move with the code
+- [x] Ratchet in the same change: a rule that fails when a GET action on a connection writes (design decides the form)
+- [x] Behaviour-free: routes, DTO shapes and served fields unchanged; existing API tests green unmodified except those that move with the code
 - [ ] Mutation score in the touched area does not drop (root runs it last, on frozen code)
-- [ ] Moves separate from edits
-- [ ] ARCHITECTURE.md updated in the same change where a decision changes
-- [ ] Terminology: no tracker-specific words in docs
-- [ ] Cross-cutting re-check: RBAC (GET guard unchanged), Lighthouse-Clients (no API change), Website (none), usage-data event, UI sketch (no UI)
+- [x] Moves separate from edits
+- [x] ARCHITECTURE.md updated in the same change where a decision changes
+- [x] Terminology: no tracker-specific words in docs
+- [x] Cross-cutting re-check: RBAC (GET guard unchanged), Lighthouse-Clients (no API change), Website (none), usage-data event, UI sketch (no UI)
 - [ ] Touched host tests moved down a layer where possible; lines come off `HostUsersStillToMove`
 
 ## Wave: DEVOPS
@@ -59,3 +59,11 @@ longer moves on the first read. Ratchet: an architecture rule that no GET action
 write. Model: `model/connection_read_only.qnt`. Full record: `brief.md`, `architecture.md`.
 
 Examiner probe: `backend-tests` with fragments `ConnectionReadIsReadOnly`, `PredefinedAdditionalFields`, `Slice05PredefinedField`; `architecture-rules ConnectionReadsWriteNothing`.
+
+## Delivery notes (for the maintainer)
+
+- Decision to confirm: the boundary rule between modules forbids OrganisationSetup from reaching the connector factory, so the save service reaches the connector's predefined fields through a new published port `IPredefinedAdditionalFields` (TrackerIntegration contracts), and the start-up seeder lives in TrackerIntegration (the acceptance harnesses compose no TrackerIntegration). Rule-forced, recorded in the design; the AFK run proceeded on it. Say so if you want another shape.
+- Tests that pinned the removed behaviour moved with it: wire row S2 of `ConnectionReadWireContractTest` (GET no longer reconciles by writing; it serves the reconciled field) and one scenario of `Slice01SavesThatStartNothingScenarios` (deleted).
+- Mutation: left to the root, last, on frozen code.
+- Checklist cross-cutting answers: RBAC unchanged (GET guard stays), Lighthouse-Clients none (no API change), Website none, usage data N/A, UI sketch none.
+- `HostUsersStillToMove` unchanged: `Slice05PredefinedFieldTest` still starts a host for wire rows that only a host proves (other trackers, PUT, inbound-only, slot count). One redundant host row was deleted.
