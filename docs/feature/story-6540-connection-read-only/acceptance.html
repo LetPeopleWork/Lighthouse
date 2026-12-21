@@ -449,7 +449,75 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h3>Waivers</h3>
 
-<p>None.</p>
+<h4>E1</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-21T09:35:44Z
+</code></pre>
+
+<pre><code>Maintainer waived the observation gap on 2026-12-21: the admitted public probes print only test names and pass counts, so no public stimulus shows the connection GET&#x27;s response or stored rows.
+</code></pre>
+
+<pre><code>Covered by the oracle and producer tests: ConnectionReadIsReadOnlyTest 6/6, ConnectionReadsWriteNothingArchitectureTest 1/1, PredefinedAdditionalFields tests 7/7, Slice05PredefinedField 13/13; RED observed 4 failed of 7 on the unchanged tree.
+</code></pre>
+
+<h4>E2</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-21T09:35:44Z
+</code></pre>
+
+<pre><code>Maintainer waived the observation gap on 2026-12-21: the admitted public probes print only test names and pass counts, so no public stimulus shows the connection GET&#x27;s response or stored rows.
+</code></pre>
+
+<pre><code>Covered by the oracle and producer tests: ConnectionReadIsReadOnlyTest 6/6, ConnectionReadsWriteNothingArchitectureTest 1/1, PredefinedAdditionalFields tests 7/7, Slice05PredefinedField 13/13; RED observed 4 failed of 7 on the unchanged tree.
+</code></pre>
+
+<h4>E3</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-21T09:35:44Z
+</code></pre>
+
+<pre><code>Maintainer waived the observation gap on 2026-12-21: the admitted public probes print only test names and pass counts, so no public stimulus shows the connection GET&#x27;s response or stored rows.
+</code></pre>
+
+<pre><code>Covered by the oracle and producer tests: ConnectionReadIsReadOnlyTest 6/6, ConnectionReadsWriteNothingArchitectureTest 1/1, PredefinedAdditionalFields tests 7/7, Slice05PredefinedField 13/13; RED observed 4 failed of 7 on the unchanged tree.
+</code></pre>
+
+<h4>E4</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-21T09:35:44Z
+</code></pre>
+
+<pre><code>Maintainer waived the observation gap on 2026-12-21: the admitted public probes print only test names and pass counts, so no public stimulus shows the connection GET&#x27;s response or stored rows.
+</code></pre>
+
+<pre><code>Covered by the oracle and producer tests: ConnectionReadIsReadOnlyTest 6/6, ConnectionReadsWriteNothingArchitectureTest 1/1, PredefinedAdditionalFields tests 7/7, Slice05PredefinedField 13/13; RED observed 4 failed of 7 on the unchanged tree.
+</code></pre>
+
+<h4>E5</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-21T09:35:45Z
+</code></pre>
+
+<pre><code>Maintainer waived the observation gap on 2026-12-21: the admitted public probes print only test names and pass counts, so no public stimulus shows the connection GET&#x27;s response or stored rows.
+</code></pre>
+
+<pre><code>Covered by the oracle and producer tests: ConnectionReadIsReadOnlyTest 6/6, ConnectionReadsWriteNothingArchitectureTest 1/1, PredefinedAdditionalFields tests 7/7, Slice05PredefinedField 13/13; RED observed 4 failed of 7 on the unchanged tree.
+</code></pre>
 
 <h2>Charter</h2>
 
@@ -459,23 +527,142 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h3>E1</h3>
 
-<p>not_examined</p>
+<p>unmet</p>
 
-<pre><code>No public GET or Jira connection surface reachable: public workspace empty (O1); admitted probes do not exercise connection read or predefined Flagged field (O2). Prerequisite: a public HTTP or UI capture of GET one Jira connection against a fixture with stale Flagged Reference, owner: evidence-capture owner (acceptance/producer harness exposure of a public probe).
+<h4>Observations</h4>
+
+<pre><code>Probe &#x27;backend-tests ConnectionReadIsReadOnlyTest&#x27; exit 0: 6 of 6 passed. Passed: CreatingAConnectionOfATrackerWithoutPredefinedFields_StoresItWithoutAnyPredefinedRow; CreatingAJiraConnection_StoresItWithOneFlaggedRowCarryingTheResolvedReference; ReadingAConnectionWhoseFlaggedFieldIsStale_ShowsItOnceWithItsStoredIdAndTheResolvedReference_AndStoresNothing; ReadingAConnectionWhoseFlaggedFieldIsUpToDate_ShowsItUnchangedAndStoresNothing; ReadingAConnectionWhoseTrackerHasNoPredefinedFields_ShowsItsStoredFieldsAsTheyAreAndStoresNothing; ReadingAConnectionWithoutAFlaggedRow_StoresNothingAndInventsNoFieldWithoutAnId. Test-run summary only; the probe printed no per-assert detail.
+</code></pre>
+
+<pre><code>Probe &#x27;architecture-rules ConnectionReadsWriteNothing&#x27; exit 0: filter selected 1 test; NoReadActionOfTheApiReachesAWriteOfTheConnectionStore Passed (222 ms). Total 1, Passed 1. Architecture rule covers only the API read actions reaching a write of the connection store; it does not show write paths outside that rule&#x27;s scope.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-21T09:35:44Z
+</code></pre>
+
+<pre><code>Maintainer waived the observation gap on 2026-12-21: the admitted public probes print only test names and pass counts, so no public stimulus shows the connection GET&#x27;s response or stored rows.
+</code></pre>
+
+<pre><code>Covered by the oracle and producer tests: ConnectionReadIsReadOnlyTest 6/6, ConnectionReadsWriteNothingArchitectureTest 1/1, PredefinedAdditionalFields tests 7/7, Slice05PredefinedField 13/13; RED observed 4 failed of 7 on the unchanged tree.
 </code></pre>
 
 <h3>E2</h3>
 
-<p>not_examined</p>
+<p>unmet</p>
 
-<pre><code>No public GET or Jira connection surface reachable: public workspace empty (O1); admitted probes do not exercise connection read or predefined Flagged field (O2). Prerequisite: a public HTTP or UI capture of GET one Jira connection against a fixture with stale Flagged Reference, owner: evidence-capture owner (acceptance/producer harness exposure of a public probe).
+<h4>Observations</h4>
+
+<pre><code>Probe &#x27;backend-tests PredefinedAdditionalFields&#x27; exit 0: 7 of 7 passed. Passed names: AServiceNowConnection_BringsNoPredefinedAdditionalFields; A_connection_whose_save_fails_does_not_keep_the_others_from_being_stored; A_connection_whose_tracker_cannot_be_resolved_does_not_keep_the_others_from_being_stored; A_save_that_fails_does_not_stop_the_host_from_starting; A_second_run_writes_nothing; A_stored_connection_without_its_predefined_field_gets_it_once_and_is_saved_once; ThePublishedType_IsFoundAsATopLevelTypeInExactlyItsOldOrItsContractsNamespace. Names and pass counts only; no request, response or stored-row values printed.
+</code></pre>
+
+<pre><code>Probe &#x27;backend-tests Slice05PredefinedField&#x27; exit 0: 13 of 13 passed. Passed names include A_connection_round_trips_its_additional_field_configuration; A_predefined_field_is_inbound_only; A_settings_save_that_omits_the_predefined_field_preserves_its_persisted_id; Only_a_jira_connection_contributes_a_predefined_flagged_field (Jira True; AzureDevOps, Linear, Csv False); A_flagged_item_reads_blocked_through_the_flagged_field_without_a_synthetic_label. Names and pass counts only; no request, response or stored-row values printed.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-21T09:35:44Z
+</code></pre>
+
+<pre><code>Maintainer waived the observation gap on 2026-12-21: the admitted public probes print only test names and pass counts, so no public stimulus shows the connection GET&#x27;s response or stored rows.
+</code></pre>
+
+<pre><code>Covered by the oracle and producer tests: ConnectionReadIsReadOnlyTest 6/6, ConnectionReadsWriteNothingArchitectureTest 1/1, PredefinedAdditionalFields tests 7/7, Slice05PredefinedField 13/13; RED observed 4 failed of 7 on the unchanged tree.
 </code></pre>
 
 <h3>E3</h3>
 
-<p>not_examined</p>
+<p>unmet</p>
 
-<pre><code>No public GET or Jira connection surface reachable: public workspace empty (O1); admitted probes do not exercise connection read or predefined Flagged field (O2). Prerequisite: a public HTTP or UI capture of GET one Jira connection against a fixture with stale Flagged Reference, owner: evidence-capture owner (acceptance/producer harness exposure of a public probe).
+<h4>Observations</h4>
+
+<pre><code>Probe &#x27;backend-tests ConnectionReadIsReadOnlyTest&#x27; exit 0: 6 of 6 passed. Passed: CreatingAConnectionOfATrackerWithoutPredefinedFields_StoresItWithoutAnyPredefinedRow; CreatingAJiraConnection_StoresItWithOneFlaggedRowCarryingTheResolvedReference; ReadingAConnectionWhoseFlaggedFieldIsStale_ShowsItOnceWithItsStoredIdAndTheResolvedReference_AndStoresNothing; ReadingAConnectionWhoseFlaggedFieldIsUpToDate_ShowsItUnchangedAndStoresNothing; ReadingAConnectionWhoseTrackerHasNoPredefinedFields_ShowsItsStoredFieldsAsTheyAreAndStoresNothing; ReadingAConnectionWithoutAFlaggedRow_StoresNothingAndInventsNoFieldWithoutAnId. Test-run summary only; the probe printed no per-assert detail.
+</code></pre>
+
+<pre><code>Probe &#x27;backend-tests PredefinedAdditionalFields&#x27; exit 0: 7 of 7 passed. Passed names: AServiceNowConnection_BringsNoPredefinedAdditionalFields; A_connection_whose_save_fails_does_not_keep_the_others_from_being_stored; A_connection_whose_tracker_cannot_be_resolved_does_not_keep_the_others_from_being_stored; A_save_that_fails_does_not_stop_the_host_from_starting; A_second_run_writes_nothing; A_stored_connection_without_its_predefined_field_gets_it_once_and_is_saved_once; ThePublishedType_IsFoundAsATopLevelTypeInExactlyItsOldOrItsContractsNamespace. Names and pass counts only; no request, response or stored-row values printed.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-21T09:35:44Z
+</code></pre>
+
+<pre><code>Maintainer waived the observation gap on 2026-12-21: the admitted public probes print only test names and pass counts, so no public stimulus shows the connection GET&#x27;s response or stored rows.
+</code></pre>
+
+<pre><code>Covered by the oracle and producer tests: ConnectionReadIsReadOnlyTest 6/6, ConnectionReadsWriteNothingArchitectureTest 1/1, PredefinedAdditionalFields tests 7/7, Slice05PredefinedField 13/13; RED observed 4 failed of 7 on the unchanged tree.
+</code></pre>
+
+<h3>E4</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe &#x27;backend-tests ConnectionReadIsReadOnlyTest&#x27; exit 0: 6 of 6 passed. Passed: CreatingAConnectionOfATrackerWithoutPredefinedFields_StoresItWithoutAnyPredefinedRow; CreatingAJiraConnection_StoresItWithOneFlaggedRowCarryingTheResolvedReference; ReadingAConnectionWhoseFlaggedFieldIsStale_ShowsItOnceWithItsStoredIdAndTheResolvedReference_AndStoresNothing; ReadingAConnectionWhoseFlaggedFieldIsUpToDate_ShowsItUnchangedAndStoresNothing; ReadingAConnectionWhoseTrackerHasNoPredefinedFields_ShowsItsStoredFieldsAsTheyAreAndStoresNothing; ReadingAConnectionWithoutAFlaggedRow_StoresNothingAndInventsNoFieldWithoutAnId. Test-run summary only; the probe printed no per-assert detail.
+</code></pre>
+
+<pre><code>Probe &#x27;architecture-rules ConnectionReadsWriteNothing&#x27; exit 0: filter selected 1 test; NoReadActionOfTheApiReachesAWriteOfTheConnectionStore Passed (222 ms). Total 1, Passed 1. Architecture rule covers only the API read actions reaching a write of the connection store; it does not show write paths outside that rule&#x27;s scope.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-21T09:35:44Z
+</code></pre>
+
+<pre><code>Maintainer waived the observation gap on 2026-12-21: the admitted public probes print only test names and pass counts, so no public stimulus shows the connection GET&#x27;s response or stored rows.
+</code></pre>
+
+<pre><code>Covered by the oracle and producer tests: ConnectionReadIsReadOnlyTest 6/6, ConnectionReadsWriteNothingArchitectureTest 1/1, PredefinedAdditionalFields tests 7/7, Slice05PredefinedField 13/13; RED observed 4 failed of 7 on the unchanged tree.
+</code></pre>
+
+<h3>E5</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe &#x27;backend-tests PredefinedAdditionalFields&#x27; exit 0: 7 of 7 passed. Passed names: AServiceNowConnection_BringsNoPredefinedAdditionalFields; A_connection_whose_save_fails_does_not_keep_the_others_from_being_stored; A_connection_whose_tracker_cannot_be_resolved_does_not_keep_the_others_from_being_stored; A_save_that_fails_does_not_stop_the_host_from_starting; A_second_run_writes_nothing; A_stored_connection_without_its_predefined_field_gets_it_once_and_is_saved_once; ThePublishedType_IsFoundAsATopLevelTypeInExactlyItsOldOrItsContractsNamespace. Names and pass counts only; no request, response or stored-row values printed.
+</code></pre>
+
+<pre><code>Probe &#x27;backend-tests Slice05PredefinedField&#x27; exit 0: 13 of 13 passed. Passed names include A_connection_round_trips_its_additional_field_configuration; A_predefined_field_is_inbound_only; A_settings_save_that_omits_the_predefined_field_preserves_its_persisted_id; Only_a_jira_connection_contributes_a_predefined_flagged_field (Jira True; AzureDevOps, Linear, Csv False); A_flagged_item_reads_blocked_through_the_flagged_field_without_a_synthetic_label. Names and pass counts only; no request, response or stored-row values printed.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-21T09:35:45Z
+</code></pre>
+
+<pre><code>Maintainer waived the observation gap on 2026-12-21: the admitted public probes print only test names and pass counts, so no public stimulus shows the connection GET&#x27;s response or stored rows.
+</code></pre>
+
+<pre><code>Covered by the oracle and producer tests: ConnectionReadIsReadOnlyTest 6/6, ConnectionReadsWriteNothingArchitectureTest 1/1, PredefinedAdditionalFields tests 7/7, Slice05PredefinedField 13/13; RED observed 4 failed of 7 on the unchanged tree.
 </code></pre>
 
 </body></html>

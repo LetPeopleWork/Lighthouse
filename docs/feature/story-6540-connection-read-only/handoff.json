@@ -129,7 +129,7 @@
 "B": 2,
 "C": 2,
 "E": 5,
-"F": 255,
+"F": 264,
 "L": 6,
 "N": 2,
 "P": 2,
@@ -941,16 +941,74 @@
 },
 "examination": {
 "E1": {
-"reason": "F249",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F256",
+"F257"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F260",
+"coverage": "F263",
+"reason": "F262",
+"waived_at": "F261"
+}
 },
 "E2": {
-"reason": "F249",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F258",
+"F259"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F260",
+"coverage": "F263",
+"reason": "F262",
+"waived_at": "F261"
+}
 },
 "E3": {
-"reason": "F249",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F256",
+"F258"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F260",
+"coverage": "F263",
+"reason": "F262",
+"waived_at": "F261"
+}
+},
+"E4": {
+"class": "observation_gap",
+"observations": [
+"F256",
+"F257"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F260",
+"coverage": "F263",
+"reason": "F262",
+"waived_at": "F261"
+}
+},
+"E5": {
+"class": "observation_gap",
+"observations": [
+"F258",
+"F259"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F260",
+"coverage": "F263",
+"reason": "F262",
+"waived_at": "F264"
+}
 }
 },
 "expectations": {
@@ -997,7 +1055,39 @@
 ],
 "text": "F253"
 }
-]
+],
+"waivers": {
+"E1": {
+"by": "F260",
+"coverage": "F263",
+"reason": "F262",
+"waived_at": "F261"
+},
+"E2": {
+"by": "F260",
+"coverage": "F263",
+"reason": "F262",
+"waived_at": "F261"
+},
+"E3": {
+"by": "F260",
+"coverage": "F263",
+"reason": "F262",
+"waived_at": "F261"
+},
+"E4": {
+"by": "F260",
+"coverage": "F263",
+"reason": "F262",
+"waived_at": "F261"
+},
+"E5": {
+"by": "F260",
+"coverage": "F263",
+"reason": "F262",
+"waived_at": "F264"
+}
+}
 },
 "facts": {
 "F1": "ADO Story #6540: Reading one connection no longer writes. GET on a single connection (WorkTrackingSystemConnectionController) also registers predefined additional fields that have drifted, so a read changes stored data. Move that write out of the read, to where a connection is saved or refreshed, so the GET only reads. Behaviour-free for callers: the fields a System Admin sees stay the same.",
@@ -1139,7 +1229,6 @@
 "F246": "Amendment, rule-forced and not a new scope decision: the TrackerIntegration boundary rule (R-T4 in the ADR-270 rules, enforced by TrackerIntegrationModuleBoundariesArchUnitTest) forbids OrganisationSetup code reaching the connector factory, so the earlier statement that ConnectionSaveService gains IWorkTrackingConnectorFactory is replaced. TrackerIntegration publishes the port IPredefinedAdditionalFields in its Contracts, implemented in TrackerIntegration.Application (resolves the wanted list from the connector and calls RegisterPredefinedFields); ConnectionSaveService and the two connection controllers use that port. PredefinedAdditionalFieldsSeeder lives in TrackerIntegration.Adapters.Startup, not OrganisationSetup, because it needs the connector and the OrganisationSetup test harnesses compose no TrackerIntegration. The port is not counted as an R-T4 edge. The membership and published-port allowlists, ARCHITECTURE.md and the ADR-270 R-T4 line change with it. The ADR-270 line is an update of an existing rule table, not a new ADR. All other decisions, laws, oracle obligations and the behaviour-free guarantee are unchanged.",
 "F247": "The controller private get-or-create-and-save method is gone; the GET action now only builds the DTO from the served fields.",
 "F248": "The connector in-memory twin loop is gone; this sync call site now registers through the entity method, keeping one dedup key.",
-"F249": "No public GET or Jira connection surface reachable: public workspace empty (O1); admitted probes do not exercise connection read or predefined Flagged field (O2). Prerequisite: a public HTTP or UI capture of GET one Jira connection against a fixture with stale Flagged Reference, owner: evidence-capture owner (acceptance/producer harness exposure of a public probe).",
 "F25": "Ratchet: classes fully moved come off",
 "F250": "A GET of one connection shows its predefined Flagged field and changes nothing stored for that connection.",
 "F251": "Sees only the connection as the read returns it and the architecture rule verdict; does not see writes to other tables, logs or audit records caused by the read, nor a write path outside the rule's scope.",
@@ -1147,7 +1236,16 @@
 "F253": "After a Jira connection is created, saved or started, a read shows its predefined Flagged field exactly once, with a stable id and the Reference the connector resolves.",
 "F254": "Sees the field only as the served connection shows it; does not see the stored record's field count directly, a reload after an unrelated change, or a field edited outside Lighthouse.",
 "F255": "backend-tests PredefinedAdditionalFields; backend-tests Slice05PredefinedField",
+"F256": "Probe 'backend-tests ConnectionReadIsReadOnlyTest' exit 0: 6 of 6 passed. Passed: CreatingAConnectionOfATrackerWithoutPredefinedFields_StoresItWithoutAnyPredefinedRow; CreatingAJiraConnection_StoresItWithOneFlaggedRowCarryingTheResolvedReference; ReadingAConnectionWhoseFlaggedFieldIsStale_ShowsItOnceWithItsStoredIdAndTheResolvedReference_AndStoresNothing; ReadingAConnectionWhoseFlaggedFieldIsUpToDate_ShowsItUnchangedAndStoresNothing; ReadingAConnectionWhoseTrackerHasNoPredefinedFields_ShowsItsStoredFieldsAsTheyAreAndStoresNothing; ReadingAConnectionWithoutAFlaggedRow_StoresNothingAndInventsNoFieldWithoutAnId. Test-run summary only; the probe printed no per-assert detail.",
+"F257": "Probe 'architecture-rules ConnectionReadsWriteNothing' exit 0: filter selected 1 test; NoReadActionOfTheApiReachesAWriteOfTheConnectionStore Passed (222 ms). Total 1, Passed 1. Architecture rule covers only the API read actions reaching a write of the connection store; it does not show write paths outside that rule's scope.",
+"F258": "Probe 'backend-tests PredefinedAdditionalFields' exit 0: 7 of 7 passed. Passed names: AServiceNowConnection_BringsNoPredefinedAdditionalFields; A_connection_whose_save_fails_does_not_keep_the_others_from_being_stored; A_connection_whose_tracker_cannot_be_resolved_does_not_keep_the_others_from_being_stored; A_save_that_fails_does_not_stop_the_host_from_starting; A_second_run_writes_nothing; A_stored_connection_without_its_predefined_field_gets_it_once_and_is_saved_once; ThePublishedType_IsFoundAsATopLevelTypeInExactlyItsOldOrItsContractsNamespace. Names and pass counts only; no request, response or stored-row values printed.",
+"F259": "Probe 'backend-tests Slice05PredefinedField' exit 0: 13 of 13 passed. Passed names include A_connection_round_trips_its_additional_field_configuration; A_predefined_field_is_inbound_only; A_settings_save_that_omits_the_predefined_field_preserves_its_persisted_id; Only_a_jira_connection_contributes_a_predefined_flagged_field (Jira True; AzureDevOps, Linear, Csv False); A_flagged_item_reads_blocked_through_the_flagged_field_without_a_synthetic_label. Names and pass counts only; no request, response or stored-row values printed.",
 "F26": "GET one Jira connection through WorkTrackingSystemConnectionController.GetWorkTrackingSystemConnection when its predefined Flagged row is stored with a stale Reference and the connector resolves another, with a strict store that fails on any call",
+"F260": "Benjamin Huser-Berta (maintainer)",
+"F261": "2026-12-21T09:35:44Z",
+"F262": "Maintainer waived the observation gap on 2026-12-21: the admitted public probes print only test names and pass counts, so no public stimulus shows the connection GET's response or stored rows.",
+"F263": "Covered by the oracle and producer tests: ConnectionReadIsReadOnlyTest 6/6, ConnectionReadsWriteNothingArchitectureTest 1/1, PredefinedAdditionalFields tests 7/7, Slice05PredefinedField 13/13; RED observed 4 failed of 7 on the unchanged tree.",
+"F264": "2026-12-21T09:35:45Z",
 "F27": "The served connection shows Flagged once, as predefined, with the stored id and the connector-resolved Reference; the store received no call and the stored entity Reference, row count and ConcurrencyToken equal their values before the read",
 "F28": "A GET that calls the store Update or SaveChanges, mutates the tracked row, adds a row, serves id 0 or two Flagged rows, or serves the stale Reference",
 "F29": "L2 extract: move the body of the controller private EnsurePredefinedAdditionalFieldsRegistered unchanged into WorkTrackingSystemConnection.RegisterPredefinedFields (returns changed) and let the controller call it, as a separate commit before GET stops writing; no file touched holds several types (controller, creation controller, entity, save service, connector, DTO each hold one top-level type), so no file split applies; it makes the follow-up change (GET reads only, writes at create, save, start) a call-site change",
