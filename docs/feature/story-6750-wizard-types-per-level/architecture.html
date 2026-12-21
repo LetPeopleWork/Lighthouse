@@ -156,13 +156,1796 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Paradigm</h2>
 
-<p>None.</p>
+<p>object_oriented</p>
 
 <h2>Shared records</h2>
 
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>Checker per claim: Quint (quint run plus quint verify) covers the fixed proposal table shape and the one-shot starting-types write against an admin edit (model docs/feature/story-6750-wizard-types-per-level/design/models/starting_types.qnt). Agda not used: no proof over types beyond the finite table. TLA+/TLC not used: no fairness or progress claim, every call is a synchronous request. Liveness is not applicable. Type strength: C# sealed records and enums, so a proposal is a value that cannot name a level or tracker outside the closed sets; item type names stay free strings checked by ItemTypeName at the boundary.
+</code></pre>
+
+<h4>D2</h4>
+
+<pre><code>Wire, three additive routes and no change to an existing payload: GET connection-mappings/proposals?tracker=X (signed in) answers the proposed lists for the levels the tracker fills; PUT connection-mappings/{connectionId}/starting-types (System Admin) stores the chosen lists of a connection with nothing stored yet; GET levels/mapped-on (signed in) answers, per held level, the names of the connections that map it. Deviation from the Epic design, which put levelTypes on POST worktrackingsystemconnections: the OAuth path of the wizard saves its connection earlier and finishes with an update, so only a separate call after the save covers every path, and old clients are untouched. Second deviation: the Epic design put mappedOn on GET levels; the approved sketch must keep the Levels table visible while the mapping read fails, so the mapping is its own read.
+</code></pre>
+
+<h4>D3</h4>
+
+<pre><code>Origin of the lists the wizard stores is the existing WrittenByAdmin, not a new enum value: the admin chose them, so a unit may not widen them silently (deviation from the Epic design naming Wizard). No persistence change, no migration.
+</code></pre>
+
+<h4>D4</h4>
+
+<pre><code>Rows follow the reach of the tracker, the levels Connection mapping offers for it (LevelsInReach). Jira and Azure DevOps fill every held level, so the wizard shows one row per level; ServiceNow fills only the leaf level, so its step shows that one row, because a type on a level the tracker cannot fill is refused on Connection mapping too. This narrows the wording of promise P1 (a row for every level) for ServiceNow only; owner: the maintainer, to confirm.
+</code></pre>
+
+<h4>D5</h4>
+
+<pre><code>Layers. Domain: ProposedItemTypes (value object, pure table of tracker and level place to type names, owner of the fixed list) and ConnectionMapping.IsMappedOn (the mapped rule: the connector uses no item types, or the level lists at least one). Application: IConnectionMappingAdministration.Proposals and SetStartingTypes (outcomes reuse MappingWriteOutcome) and IOrganisationStructureQuery.ConnectionsMappingEachLevel (read side, reach from LevelsInReach). Adapters: ConnectionMappingsController and LevelsController routes with request and response DTOs; frontend step ItemTypesPerLevelStep and the Mapped column of LevelsBox. Infrastructure: none, the existing mapping store and its version check are reused, no EF change.
+</code></pre>
+
+<h4>D6</h4>
+
+<pre><code>Loading and failure looks. Wizard step: lone spinner while the proposals and the levels load (keyed by tracker); on failure the text Could not read the levels. Try again. with a Try again action and Next disabled. Levels table: the table shows at once; the Mapped cell shows no marker while the mapping loads, Could not read with Try again when it fails, never not set up yet by mistake. A refused or failed starting-types call after the connection is saved shows the existing save error alert and leaves the connection with its create defaults, to be edited on Connection mapping.
+</code></pre>
+
+<h4>D7</h4>
+
+<pre><code>Expensive tests of the area: the only host-starting class on HostUsersStillToMove near the subject is ServiceNowConnectionAcceptanceTest (6 tests, 0.6 s in CI), which tests the wizard catalogue and validation, not the mapping, so it stays. No host-starting class tests the mapping, the levels read or the create route; the new scenarios drive IConnectionMappingAdministration and IOrganisationStructureQuery on the in-process SQLite harness and start no host. No derogation requested.
+</code></pre>
+
+<h4>D8</h4>
+
+<pre><code>Examine probe: a public command starting-types-show, declared in .nwave/examine.json and built by Scripts/examine/build-examine-commands into Scripts/examine/bin, runs the checkout backend in process on a fresh database through the public API only: it prints the proposed types per tracker and level (Jira, Azure DevOps, ServiceNow, Linear, CSV), stores a chosen list for a new connection and prints Connection mapping after it, and prints the mapped-on answer before and after, ending with a VERDICT line. Small: one driver file reusing the existing probe pieces.
+</code></pre>
+
+<h4>D9</h4>
+
+<pre><code>Usage data: no new event (the connection event and the first Team event already count it). Comments: plain language, no feature ids. Terms: level names come from the terminology hook, tracker type names in the proposal are literal tracker values.
+</code></pre>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>Authority: M17 fixed list (leaf: ServiceNow Incident, Jira Story and Bug, Azure DevOps User Story and Bug; right above: Jira Epic, Azure DevOps Feature; ServiceNow none; higher levels none), M24 marker, M30 ServiceNow level above the leaf empty, M33 added levels start empty, M42 sketch U5 as approved. No bound on the number of levels or types per level is stated; the write accepts any number of held levels and types the existing ItemTypeName accepts, and an empty list is a valid list.
+</code></pre>
+
+<h4>K2</h4>
+
+<pre><code>Copy is pinned as approved: step title Item types per level; hint (proposed for TRACKER; change them now or later on Connection mapping); failure Could not read the levels. Try again.; Levels table column Mapped, marker not set up yet, link Set up in Connection mapping with a chevron, Could not read with Try again. Linear and CSV skip the step.
+</code></pre>
+
+<h4>K3</h4>
+
+<pre><code>The committed OpenAPI document is regenerated with the new routes; lighthouse-clients (CLI and MCP) read none of them and stay compatible; EF migrations: none.
+</code></pre>
+
+<h3>Reuse</h3>
+
 <p>None.</p>
 
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>GET connection-mappings/proposals and PUT connection-mappings/{id}/starting-types (new)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ConnectionMappingsController.cs:1</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>New routes on the controller that already owns the mapping API; additive.
+</code></pre>
+
+<p>GET connection-mappings/proposals and PUT connection-mappings/{id}/starting-types (new)</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ConnectionMappingService.ts:1</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Gains getProposals and setStartingTypes with zod-parsed answers; the wizard is the only caller.
+</code></pre>
+
+<p>GET levels/mapped-on (new)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/LevelsController.cs:1</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>New route beside GET levels; the levels answer and LevelDto are unchanged.
+</code></pre>
+
+<p>GET levels/mapped-on (new)</p>
+
+<p>Lighthouse.Frontend/src/services/Api/LevelService.ts:1</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Gains getLevelsMappedOn; LevelsBox is the only caller.
+</code></pre>
+
+<p>Committed OpenAPI document</p>
+
+<p>Lighthouse.Backend/openapi/v1.json:1</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Regenerated with every wire change; the contract gate compares it with the running API.
+</code></pre>
+
+<p>lighthouse-clients CLI and MCP</p>
+
+<p>Lighthouse.Backend/openapi/v1.json:1</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>They read connection names and options and team cycle-time settings only; the change adds routes and changes none.
+</code></pre>
+
+<h3>Not applicable</h3>
+
+<p>None.</p>
+
+<h3>Boundaries</h3>
+
+<pre><code>ConnectionMappingsController (proposals, starting-types), LevelsController (mapped-on), CreateConnectionWizard step, LevelsBox Mapped column
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>IConnectionMappingStore
+</code></pre>
+
+<pre><code>IOrganisationStructureStore
+</code></pre>
+
+<pre><code>IConnectionReader
+</code></pre>
+
+<pre><code>Controllers call the application services IConnectionMappingAdministration and IOrganisationStructureQuery; both use the domain (ProposedItemTypes, ConnectionMapping, LevelsInReach) and the driven ports; the domain depends on nothing outside Models and the OrganisationSetup domain.
+</code></pre>
+
+<h4>Failures</h4>
+
+<h5>B1</h5>
+
+<pre><code>The levels or proposals cannot be read in the wizard step
+</code></pre>
+
+<p>Retry</p>
+
+<pre><code>Could not read the levels. Try again. with Try again; Next disabled; nothing saved.
+</code></pre>
+
+<h5>B2</h5>
+
+<pre><code>The mapping cannot be read for the Levels table
+</code></pre>
+
+<p>Retry</p>
+
+<pre><code>The table shows; the Mapped cell reads Could not read with Try again; no marker.
+</code></pre>
+
+<h5>B3</h5>
+
+<pre><code>The starting-types call is refused after the connection is saved (a level added or removed meanwhile, mapping already stored)
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>The existing save error alert names the refusal; the connection exists with its create defaults and is edited on Connection mapping.
+</code></pre>
+
+<h3>Observations</h3>
+
+<pre><code>Domain: the proposed type names for a tracker and a level place; whether a connection maps a level.
+</code></pre>
+
+<p>IReadOnlyList&lt;string&gt;; bool</p>
+
+<pre><code>Which tracker order the names came from beyond their list order; why a level is unmapped (no types or out of reach).
+</code></pre>
+
+<pre><code>Application: the outcome of SetStartingTypes (Done, ConnectionNotFound, LevelNotFound, TypeMissing, ChangedMeanwhile, ConnectorUsesNoItemTypes, LevelNotFilledByConnector) and the mapping Read after it.
+</code></pre>
+
+<p>MappingWriteOutcome; MappingRead</p>
+
+<pre><code>A write that stored the lists from one whose lists equal the create defaults.
+</code></pre>
+
+<pre><code>Adapter: HTTP status and JSON of the three routes; the wizard step and the Mapped cell as rendered text and controls.
+</code></pre>
+
+<p>HTTP response; DOM</p>
+
+<pre><code>Two connections with the same name in the mapped-on answer.
+</code></pre>
+
+<h3>Equality</h3>
+
+<p>Proposals and mapped-on answers</p>
+
+<pre><code>Two answers are equal when they list the same levels in place order with the same type names in order, or the same connection names per level in name order.
+</code></pre>
+
+<h3>Constructors</h3>
+
+<p>ProposedItemTypes.For</p>
+
+<p>For(WorkTrackingSystems tracker, LevelPosition position) -&gt; IReadOnlyList&lt;string&gt;</p>
+
+<p>ConnectionMapping.IsMappedOn</p>
+
+<p>IsMappedOn(LevelId level, bool connectorUsesItemTypes) -&gt; bool</p>
+
+<p>IConnectionMappingAdministration.SetStartingTypes</p>
+
+<p>SetStartingTypes(int connectionId, IReadOnlyList&lt;LevelTypes&gt; levels) -&gt; Task&lt;MappingWriteOutcome&gt;</p>
+
+<h3>Laws</h3>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<p>None.</p>
+
+<h3>Claims</h3>
+
+<p>None.</p>
+
+<h3>States</h3>
+
+<p>Admitted</p>
+
+<pre><code>A connection with nothing stored receives lists for any levels its tracker fills, each list empty or of valid type names.
+</code></pre>
+
+<p>ConnectionMappingAdministrationService</p>
+
+<p>Excluded</p>
+
+<pre><code>Lists written for a level the tracker cannot fill, a blank type name, or a second wizard write over stored lists: refused with the existing outcomes.
+</code></pre>
+
+<p>ConnectionMappingAdministrationService</p>
+
+<p>Excluded</p>
+
+<pre><code>A level shown as not set up yet while the mapping is loading or unreadable: the cell has no marker then.
+</code></pre>
+
+<p>LevelsBox</p>
+
+<p>Unknown</p>
+
+<pre><code>Whether a stored connection without level rows (create defaults only) should count as mapping its levels: counted as mapped on the levels its create defaults list, as Connection mapping shows them; maintainer may overrule.
+</code></pre>
+
+<p>maintainer</p>
+
+<h3>Models</h3>
+
+<p>Quint</p>
+
+<p>docs/feature/story-6750-wizard-types-per-level/design/models/starting_types.qnt</p>
+
+<h5>Properties</h5>
+
+<p>AdminEditsSurvive</p>
+
+<p>Invariant</p>
+
+<pre><code>A starting-types write never replaces lists an admin stored.
+</code></pre>
+
+<p>ConnectionMappingAdministrationService.SetStartingTypes</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs:1</p>
+
+<p>WizardWritesAtMostOnce</p>
+
+<p>Invariant</p>
+
+<pre><code>The wizard stores the lists of one connection at most once.
+</code></pre>
+
+<p>ConnectionMappingStore.TakeIfUnchanged</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/ConnectionMappingStore.cs:1</p>
+
+<p>ProposalShape</p>
+
+<p>Invariant</p>
+
+<pre><code>Above the level right above the leaf the proposal is empty for every tracker; ServiceNow proposes nothing above the leaf; Linear and CSV propose nothing; the leaf of Jira, Azure DevOps and ServiceNow is never empty.
+</code></pre>
+
+<p>ProposedItemTypes.For</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ProposedItemTypes.cs:1</p>
+
+<h5>Atoms</h5>
+
+<p>Action</p>
+
+<p>wizardWrite</p>
+
+<p>ConnectionMappingAdministrationService.SetStartingTypes</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs:1</p>
+
+<p>None.</p>
+
+<p>Action</p>
+
+<p>adminEdit</p>
+
+<p>ConnectionMappingAdministrationService.Add</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs:1</p>
+
+<p>None.</p>
+
+<p>State</p>
+
+<p>stored</p>
+
+<p>MappingForChange.Version</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/MappingForChange.cs:1</p>
+
+<p>None.</p>
+
+<p>Constant</p>
+
+<p>proposed</p>
+
+<p>ProposedItemTypes.For</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ProposedItemTypes.cs:1</p>
+
+<p>None.</p>
+
+<h5>Assumptions</h5>
+
+<pre><code>Places above 4 behave as place 3 and higher
+</code></pre>
+
+<h5>Mutants</h5>
+
+<h6>N1</h6>
+
+<pre><code>The guard that the write is taken only while nothing is stored is removed, so a write after an admin edit replaces the admin lists.
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<pre><code>Starting types: proposal and one-shot write
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>quint verify of AdminEditsSurvive, WizardWritesAtMostOnce and ProposalShape passed; the mutant without the guard violates the invariant under quint run.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>docs/feature/story-6750-wizard-types-per-level/design/models/starting_types.qnt</p>
+
+<pre><code>Starting types: proposal and one-shot write
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>A Jira connection with a stored lists of Story and Bug on the leaf and Epic above is constructible from the proposal through SetStartingTypes and readable through Read.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>Starting types and mapped-on markers
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Wizard Next on Configuration reaches the step, Create stores through PUT starting-types, Connection mapping reads it; Levels table reads GET levels/mapped-on; every route is on a controller with a named guard.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>Starting types and mapped-on markers
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Not applicable: every call is a synchronous request and response with no background progress or fairness assumption; failures end in a visible retry.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<h4>Y1</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption: the connection is created by one POST. Negated: the OAuth path saves a draft first and finishes by update.
+</code></pre>
+
+<pre><code>The chosen types are stored for the connection on every path.
+</code></pre>
+
+<pre><code>Two calls instead of one; a failed second call leaves create defaults.
+</code></pre>
+
+<pre><code>Types dropped silently on the OAuth path.
+</code></pre>
+
+<pre><code>Second call can fail after the first succeeded; the admin sees the error and edits on Connection mapping.
+</code></pre>
+
+<p>CreateConnectionWizard</p>
+
+<h4>Y2</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption: nothing else writes the new mapping meanwhile. Negated: an admin edits Connection mapping between the save and the write.
+</code></pre>
+
+<pre><code>An admin edit is never lost.
+</code></pre>
+
+<pre><code>The wizard write is refused as changed meanwhile.
+</code></pre>
+
+<pre><code>The wizard replaces the admin lists.
+</code></pre>
+
+<pre><code>None: the version check takes the rows with nothing stored; covered by the model and the broad law.
+</code></pre>
+
+<p>ConnectionMappingAdministrationService</p>
+
+<h4>Y3</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption: the held levels do not change during the wizard. Negated: a level is added or removed after the proposals were read.
+</code></pre>
+
+<pre><code>No list is stored for a level that is not held.
+</code></pre>
+
+<pre><code>LevelNotFound refusal; shown in the alert.
+</code></pre>
+
+<pre><code>A list stored under a missing level.
+</code></pre>
+
+<pre><code>A level added meanwhile has no row and reads as not set up yet, which is the intended marker (M33).
+</code></pre>
+
+<p>ConnectionMappingAdministrationService</p>
+
+<h4>Y4</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption: one tracker name maps to one proposal table. Negated: a new tracker kind is added to WorkTrackingSystems.
+</code></pre>
+
+<pre><code>Every tracker has a declared proposal.
+</code></pre>
+
+<pre><code>Compile-time or construction refusal naming the tracker.
+</code></pre>
+
+<pre><code>A silent empty proposal for an unknown tracker.
+</code></pre>
+
+<pre><code>ProposedItemTypes.For throws for an undeclared tracker as LevelReach.For does; the model covers the five declared trackers.
+</code></pre>
+
+<p>ProposedItemTypes</p>
+
+<h4>Y5</h4>
+
+<p>Bypass</p>
+
+<pre><code>Outside writers: a client calling PUT connection-mappings/{id}/levels/{l}/types directly, or an old client creating without the new call.
+</code></pre>
+
+<pre><code>The mapping stays valid under the existing version check.
+</code></pre>
+
+<pre><code>Old clients get the create defaults as today.
+</code></pre>
+
+<pre><code>Bypass of the System Admin guard or of ItemTypeName.
+</code></pre>
+
+<pre><code>Old clients on ServiceNow still need Incident added by hand; no change from today.
+</code></pre>
+
+<p>ConnectionMappingsController</p>
+
+<h4>Y6</h4>
+
+<p>SinglePointOfFailure</p>
+
+<pre><code>Second stressor walk: the Levels read fails while the wizard is open; the licence limits the levels; the browser is slow.
+</code></pre>
+
+<pre><code>The wizard never shows a stale proposal as current and never blanks to look empty.
+</code></pre>
+
+<pre><code>Lone spinner then the failure text; the keyed query keeps a late answer for another tracker out.
+</code></pre>
+
+<pre><code>Rows from another tracker; Next enabled over a failed read.
+</code></pre>
+
+<pre><code>Walkthrough only, not executed against a browser.
+</code></pre>
+
+<p>ItemTypesPerLevelStep</p>
+
+<h3>Architectural tests</h3>
+
+<h4>T1</h4>
+
+<pre><code>No new test starts a web host except a named wire contract; the starting-types and mapped-on scenarios drive the application services on the in-process harness, and ServiceNowConnectionAcceptanceTest stays the only host user near the subject.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~TestHostUseGuardTest
+</code></pre>
+
+<h3>Contract tests</h3>
+
+<h4>T2</h4>
+
+<pre><code>The new routes answer the promised shapes and refusals to the real consumer, signed in or System Admin as designed.
+</code></pre>
+
+<p>connection-mappings proposals and starting-types, levels mapped-on</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ConnectionMappingsController.cs and LevelsController.cs</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ConnectionMappingService.ts and LevelService.ts</p>
+
+<pre><code>The wire contract test reads each new route through the host as a signed-in viewer and as an admin and checks status and JSON member names
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~ConnectionMappingWireContractTest
+</code></pre>
+
 <h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ProposedItemTypes.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/LevelTypes.cs</p>
+
+<p>Create</p>
+
+<pre><code>Record of a level and its lists, the input of SetStartingTypes.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ProposedLevel.cs</p>
+
+<p>Create</p>
+
+<pre><code>Record of a level and its proposed types, the answer of Proposals.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/IConnectionMappingAdministration.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ConnectionMappingsController.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/ProposedLevelDto.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/StartingTypesRequest.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/openapi/v1.json</p>
+
+<p>Extend</p>
+
+<pre><code>Regenerated, not hand edited.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/ConnectionMappingService.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/models/Mapping/ProposedLevel.ts</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/ItemTypesPerLevelStep.tsx</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingLevels.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.EndToEndTests/tests/specs/servicenow/servicenow.spec.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.EndToEndTests/tests/models/settings/WorkTrackingSystems/WorkTrackingSystemCreateWizard.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Scripts/examine/starting-types-show.cs</p>
+
+<p>Create</p>
+
+<pre><code>Probe driver.
+</code></pre>
+
+<p>Scripts/examine/build-examine-commands</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>.nwave/examine.json</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/StartingTypesAtTheServicePortTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~StartingTypesAtTheServicePortTest
+pnpm --dir Lighthouse.Frontend test CreateConnectionWizard.itemTypesStep
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.itemTypesStep.test.tsx</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Through IConnectionMappingAdministration on the in-process harness: Proposals for each tracker, then SetStartingTypes for a new connection with the admin lists, then Read; in the wizard, choose ServiceNow and reach the step.
+</code></pre>
+
+<pre><code>Proposals: ServiceNow Incident on level 1 and no row above, Jira Story and Bug then Epic then none, Azure DevOps User Story and Bug then Feature then none, Linear and CSV none; Read after the write shows exactly the lists kept or changed; the step shows the title, hint, a lone spinner while loading and Could not read the levels. Try again. with Next disabled on failure.
+</code></pre>
+
+<pre><code>Giving every tracker the create defaults, or storing the proposal instead of the admin chosen lists, or a write over an admin edit, fails it.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Per touched file. ConnectionMappingLevels.tsx: holds one component, one helper and a private LevelRow, no several types: export LevelRow unchanged so the wizard step reuses it (L1), in a separate commit before the step. Every other touched file holds one type or is new: not applicable for it, nothing moves.
+</code></pre>
+
+<pre><code>Connection mapping renders the same chips and Add type buttons.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingLevels.test.ts</p>
+
+<h5>Verification</h5>
+
+<pre><code>pnpm test --changed
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>LevelsInReach</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/LevelsInReach.cs:14</p>
+
+<p>Reuse</p>
+
+<pre><code>Already owns which held levels a tracker fills; proposals and the write use it.
+</code></pre>
+
+<p>ConnectionMappingAdministrationService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs:15</p>
+
+<p>Extend</p>
+
+<pre><code>Owns mapping writes with the version check (Committed); gains Proposals and SetStartingTypes beside Add and Remove.
+</code></pre>
+
+<p>ProposedItemTypes</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ProposedItemTypes.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No owner of a per-tracker proposal exists; WithCreateDefaults gives the same types to every tracker and is the cause of the ServiceNow block, and it stays for old clients.
+</code></pre>
+
+<p>ConnectionMappingsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ConnectionMappingsController.cs:15</p>
+
+<p>Extend</p>
+
+<pre><code>Owns every connection-mapping route and its refusal mapping (Answer).
+</code></pre>
+
+<p>LevelRow</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingLevels.tsx:46</p>
+
+<p>Extend</p>
+
+<pre><code>The type chips and Add type button of Connection mapping; exported so the wizard step shows the same chips.
+</code></pre>
+
+<p>CreateConnectionWizard</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.tsx:77</p>
+
+<p>Extend</p>
+
+<pre><code>Owns the steps and the save; gains the step and the call after save.
+</code></pre>
+
+<p>ItemTypesPerLevelStep</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/ItemTypesPerLevelStep.tsx:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>The wizard file is already 657 lines; the step with its keyed queries, loading and failure looks is its own component.
+</code></pre>
+
+<p>From</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs:57</p>
+
+<p>Reuse</p>
+
+<pre><code>Builds a mapping from lists with an origin per level; used with WrittenByAdmin.
+</code></pre>
+
+<p>LevelTypes</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/LevelTypes.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No record carries a level and its lists as input; MappedLevel carries units and flags and is an answer.
+</code></pre>
+
+<p>ProposedLevel</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ProposedLevel.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Answer record of Proposals; no existing record pairs a level with proposed types.
+</code></pre>
+
+<p>IConnectionMappingAdministration</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/IConnectionMappingAdministration.cs:5</p>
+
+<p>Extend</p>
+
+<pre><code>The port of every mapping write and read; gains two members.
+</code></pre>
+
+<p>ProposedLevelDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/ProposedLevelDto.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Wire shape of the proposals; ConnectionMappingDto is the mapping with units and versions and does not fit.
+</code></pre>
+
+<p>StartingTypesRequest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/StartingTypesRequest.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Request body next to ItemTypeAddRequest, which carries one type and a version.
+</code></pre>
+
+<p>paths</p>
+
+<p>Lighthouse.Backend/openapi/v1.json:1</p>
+
+<p>Extend</p>
+
+<pre><code>Generated contract document, regenerated by the existing writer.
+</code></pre>
+
+<p>ConnectionMappingService</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ConnectionMappingService.ts:41</p>
+
+<p>Extend</p>
+
+<pre><code>Owns the mapping calls of the frontend.
+</code></pre>
+
+<p>ProposedLevel.ts</p>
+
+<p>Lighthouse.Frontend/src/models/Mapping/ProposedLevel.ts:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Zod schema of the proposals answer beside ConnectionMapping.ts.
+</code></pre>
+
+<p>BOARD_NAME</p>
+
+<p>Lighthouse.EndToEndTests/tests/specs/servicenow/servicenow.spec.ts:11</p>
+
+<p>Extend</p>
+
+<pre><code>The existing ServiceNow end-to-end test; the API work-around goes.
+</code></pre>
+
+<p>WorkTrackingSystemCreateWizard</p>
+
+<p>Lighthouse.EndToEndTests/tests/models/settings/WorkTrackingSystems/WorkTrackingSystemCreateWizard.ts:26</p>
+
+<p>Extend</p>
+
+<pre><code>The page object of the wizard; gains the step.
+</code></pre>
+
+<p>starting-types-show</p>
+
+<p>Scripts/examine/starting-types-show.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing probe shows proposals and mapping; it reuses the probe project header and runner of the other drivers.
+</code></pre>
+
+<p>build-examine-commands</p>
+
+<p>Scripts/examine/build-examine-commands:1046</p>
+
+<p>Extend</p>
+
+<pre><code>Builds every examine command; gains one block.
+</code></pre>
+
+<p>commands</p>
+
+<p>.nwave/examine.json:2</p>
+
+<p>Extend</p>
+
+<pre><code>Declares every examine command; gains one entry.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>wire</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ConnectionMappingsController.cs:15</p>
+
+<p>Changed</p>
+
+<pre><code>Two new routes.
+</code></pre>
+
+<p>wire</p>
+
+<p>Lighthouse.Backend/openapi/v1.json:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Regenerated.
+</code></pre>
+
+<p>port</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/IConnectionMappingAdministration.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Two members added; implemented only by ConnectionMappingAdministrationService; test doubles found by the compiler.
+</code></pre>
+
+<p>consumer</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ConnectionMappingService.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>Two methods and their zod schemas; the mock service used by tests gains them.
+</code></pre>
+
+<p>consumer</p>
+
+<p>Lighthouse.EndToEndTests/tests/specs/servicenow/servicenow.spec.ts:54</p>
+
+<p>Migrated</p>
+
+<pre><code>Drops the API work-around that adds Incident; accepts the proposal in the wizard step.
+</code></pre>
+
+<p>consumer</p>
+
+<p>Lighthouse.EndToEndTests/tests/models/settings/WorkTrackingSystems/WorkTrackingSystemCreateWizard.ts:26</p>
+
+<p>Migrated</p>
+
+<pre><code>The page object gains the step; the Jira and Azure DevOps specs and the any-level unit spec that run the wizard pass it.
+</code></pre>
+
+<p>consumer</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.test.tsx:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Existing wizard tests walk the new step for typed trackers.
+</code></pre>
+
+<p>build</p>
+
+<p>.nwave/examine.json:1</p>
+
+<p>Changed</p>
+
+<pre><code>Declares the starting-types-show probe.
+</code></pre>
+
+<p>build</p>
+
+<p>Scripts/examine/build-examine-commands:1812</p>
+
+<p>Changed</p>
+
+<pre><code>Builds the probe from its driver.
+</code></pre>
+
+<p>domain</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ProposedItemTypes.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New pure table.
+</code></pre>
+
+<p>application</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/LevelTypes.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New record.
+</code></pre>
+
+<p>application</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ProposedLevel.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New record.
+</code></pre>
+
+<p>application</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs:15</p>
+
+<p>Changed</p>
+
+<pre><code>Gains Proposals and SetStartingTypes; Add, Remove and Copy unchanged.
+</code></pre>
+
+<p>wire</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/ProposedLevelDto.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New DTO.
+</code></pre>
+
+<p>wire</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/StartingTypesRequest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New request DTO.
+</code></pre>
+
+<p>consumer</p>
+
+<p>Lighthouse.Frontend/src/models/Mapping/ProposedLevel.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>New schema.
+</code></pre>
+
+<p>consumer</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/ItemTypesPerLevelStep.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>New step component.
+</code></pre>
+
+<p>consumer</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.tsx:77</p>
+
+<p>Changed</p>
+
+<pre><code>Gains the step and the call after the save; EditConnection passes the same props.
+</code></pre>
+
+<p>consumer</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingLevels.tsx:46</p>
+
+<p>Changed</p>
+
+<pre><code>LevelRow exported; behaviour unchanged.
+</code></pre>
+
+<p>probe</p>
+
+<p>Scripts/examine/starting-types-show.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New probe driver.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<pre><code>IConnectionMappingAdministration (Proposals, SetStartingTypes, Read) on the in-process SQLite harness; ConnectionMappingsController routes; CreateConnectionWizard step
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>IConnectionMappingStore
+</code></pre>
+
+<pre><code>IOrganisationStructureStore
+</code></pre>
+
+<pre><code>IConnectionReader
+</code></pre>
+
+<pre><code>Controller to application service to domain and driven ports; the wizard calls the route after the connection is saved.
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L1</h6>
+
+<pre><code>The proposal for a tracker and level place is the fixed table: leaf ServiceNow Incident, Jira Story and Bug, Azure DevOps User Story and Bug; right above the leaf Jira Epic, Azure DevOps Feature; everything else empty.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>ProposedItemTypes</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>ServiceNow places 1 and 2
+</code></pre>
+
+<pre><code>Jira places 1 2 3
+</code></pre>
+
+<pre><code>Azure DevOps places 1 2 3
+</code></pre>
+
+<pre><code>Linear and CSV place 1
+</code></pre>
+
+<pre><code>Closed finite domain of five trackers and three place classes; an exhaustive loop checks every member.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>docs/feature/story-6750-wizard-types-per-level/design/models/starting_types.qnt</p>
+
+<h6>L2</h6>
+
+<pre><code>For any sequence of starting-types writes and admin type edits on one connection, the stored lists after an admin edit are never replaced by a wizard write, and the wizard stores at most once.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>ConnectionMappingAdministrationService</p>
+
+<h6>Treatment</h6>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>Sequences of WizardWrite(levels in reach, lists of valid type names), AdminAdd and AdminRemove on one new connection of any tracker
+</code></pre>
+
+<p>sequence length 1 to 8, up to 4 held levels, up to 4 types per list</p>
+
+<p>seed printed on failure and replayable; fixed seed in the default suite</p>
+
+<h6>Must include</h6>
+
+<pre><code>a wizard write first; a wizard write after an admin edit; two wizard writes in a row
+</code></pre>
+
+<p>length 8</p>
+
+<pre><code>native shrinking of the command sequence toward the shortest failing one
+</code></pre>
+
+<pre><code>A pure model of the stored lists (a dictionary updated only by the first wizard write and by admin edits) compared with Read after each step
+</code></pre>
+
+<pre><code>Remove the nothing-stored check in SetStartingTypes; a sequence admin edit then wizard write fails.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>docs/feature/story-6750-wizard-types-per-level/design/models/starting_types.qnt</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<h6>C1</h6>
+
+<pre><code>A new ServiceNow, Jira or Azure DevOps connection starts with its tracker types on the levels the tracker fills and Connection mapping shows what the admin kept or changed.
+</code></pre>
+
+<pre><code>A ServiceNow board finds no Incident items and the first Team cannot be created without a visit to Connection mapping.
+</code></pre>
+
+<p>ProposedItemTypes</p>
+
+<pre><code>a tracker kind and the admin chosen lists per held level
+</code></pre>
+
+<p>ProposedItemTypes.For and IConnectionMappingAdministration.SetStartingTypes</p>
+
+<p>CreateConnectionWizard and Connection mapping read</p>
+
+<pre><code>Read of the mapping after SetStartingTypes; the step rows in the wizard
+</code></pre>
+
+<pre><code>An old client creates without the call and keeps the create defaults; a direct type add on Connection mapping.
+</code></pre>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelMappedOn.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IOrganisationStructureQuery.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/OrganisationStructureQuery.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/LevelsController.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/LevelMappedOnDto.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/openapi/v1.json</p>
+
+<p>Extend</p>
+
+<pre><code>Regenerated, not hand edited.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/LevelService.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/models/Levels/LevelMappedOn.ts</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LevelsMappedOnTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~LevelsMappedOnTest
+pnpm --dir Lighthouse.Frontend test LevelsBox.mappedOn
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.mappedOn.test.tsx</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Through IOrganisationStructureQuery.ConnectionsMappingEachLevel on the in-process harness with one Jira connection mapping level 1 only; in LevelsBox read the Levels table while the route is pending, failing and answered.
+</code></pre>
+
+<pre><code>Level 1 lists the connection name, level 2 lists none; the table shows at once; the Mapped cell has no marker while loading, shows Could not read with Try again on failure, shows not set up yet with the link Set up in Connection mapping for level 2 and no marker for level 1.
+</code></pre>
+
+<pre><code>Marking a mapped level, or marking any level while loading or failed, or counting an empty list as mapped, fails it.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>OrganisationStructureQuery</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/OrganisationStructureQuery.cs:8</p>
+
+<p>Extend</p>
+
+<pre><code>Read-side port of the structure and mappings (ADR-298); gains the per-level connection names.
+</code></pre>
+
+<p>LevelsInReach</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/LevelsInReach.cs:14</p>
+
+<p>Reuse</p>
+
+<pre><code>Decides which levels a connection tracker fills.
+</code></pre>
+
+<p>LevelsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/LevelsController.cs:20</p>
+
+<p>Extend</p>
+
+<pre><code>Owns every levels route.
+</code></pre>
+
+<p>LevelsBox</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.tsx:139</p>
+
+<p>Extend</p>
+
+<pre><code>The Levels table; gains the Mapped column and its keyed query.
+</code></pre>
+
+<p>LevelMappedOn</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelMappedOn.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Read model of one level and its connection names; LevelView stays unchanged for its many callers.
+</code></pre>
+
+<p>IOrganisationStructureQuery</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IOrganisationStructureQuery.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>The read-side port; gains one member.
+</code></pre>
+
+<p>LevelMappedOnDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/LevelMappedOnDto.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Wire shape of the mapped-on answer; LevelDto stays unchanged.
+</code></pre>
+
+<p>paths</p>
+
+<p>Lighthouse.Backend/openapi/v1.json:1</p>
+
+<p>Extend</p>
+
+<pre><code>Generated contract document, regenerated by the existing writer.
+</code></pre>
+
+<p>LevelService</p>
+
+<p>Lighthouse.Frontend/src/services/Api/LevelService.ts:28</p>
+
+<p>Extend</p>
+
+<pre><code>Owns the levels calls of the frontend.
+</code></pre>
+
+<p>LevelMappedOn.ts</p>
+
+<p>Lighthouse.Frontend/src/models/Levels/LevelMappedOn.ts:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Zod schema of the mapped-on answer beside Level.ts.
+</code></pre>
+
+<p>ConnectionMapping</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs:11</p>
+
+<p>Extend</p>
+
+<pre><code>The mapping owns its lists and UsesItemTypes; the mapped rule belongs there, not in the query.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>wire</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/LevelsController.cs:49</p>
+
+<p>Changed</p>
+
+<pre><code>One new route; GET levels and LevelDto unchanged.
+</code></pre>
+
+<p>port</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IOrganisationStructureQuery.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>One member added; one implementation; doubles found by the compiler.
+</code></pre>
+
+<p>consumer</p>
+
+<p>Lighthouse.Frontend/src/services/Api/LevelService.ts:18</p>
+
+<p>Changed</p>
+
+<pre><code>One method and schema; the LevelsBox tests mock it.
+</code></pre>
+
+<p>wire</p>
+
+<p>Lighthouse.Backend/openapi/v1.json:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Regenerated.
+</code></pre>
+
+<p>domain</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs:31</p>
+
+<p>Changed</p>
+
+<pre><code>Gains IsMappedOn; existing members unchanged.
+</code></pre>
+
+<p>application</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelMappedOn.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New read model.
+</code></pre>
+
+<p>application</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/OrganisationStructureQuery.cs:8</p>
+
+<p>Changed</p>
+
+<pre><code>Gains ConnectionsMappingEachLevel and takes IConnectionReader by constructor injection; registered by the module container.
+</code></pre>
+
+<p>wire</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/LevelMappedOnDto.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New DTO.
+</code></pre>
+
+<p>consumer</p>
+
+<p>Lighthouse.Frontend/src/models/Levels/LevelMappedOn.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>New schema.
+</code></pre>
+
+<p>consumer</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.tsx:139</p>
+
+<p>Changed</p>
+
+<pre><code>Gains the Mapped column; the other columns and tests unchanged.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>LevelsBox.tsx holds one table component with small private row components and no several types; no move makes the Mapped column easier. Every other touched file holds one type or is new.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<pre><code>IOrganisationStructureQuery.ConnectionsMappingEachLevel on the in-process harness; LevelsController GET levels/mapped-on; LevelsBox
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>IConnectionMappingStore
+</code></pre>
+
+<pre><code>IConnectionReader
+</code></pre>
+
+<pre><code>IOrganisationStructureStore
+</code></pre>
+
+<pre><code>Controller to read-side query to domain and driven ports.
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L3</h6>
+
+<pre><code>A level lists exactly the connections whose tracker fills it and whose connector uses no item types or whose mapping lists at least one type on it; a connection with no stored rows counts by its create defaults.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>OrganisationStructureQuery</p>
+
+<h6>Treatment</h6>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>Sets of connections with tracker, optional stored lists per held level, over 1 to 4 held levels
+</code></pre>
+
+<p>up to 5 connections, 4 levels, 3 types per list</p>
+
+<p>seed printed on failure and replayable; fixed seed in the default suite</p>
+
+<h6>Must include</h6>
+
+<pre><code>a Linear connection; a ServiceNow connection; a level with only empty lists; a connection with nothing stored
+</code></pre>
+
+<p>one query per generated world</p>
+
+<pre><code>native shrinking of the connection set and the lists
+</code></pre>
+
+<pre><code>A reference function written from the rule in the statement over the generated world, not the production query
+</code></pre>
+
+<pre><code>Count a stored empty list as mapped; a generated world with an empty list fails.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<h6>C2</h6>
+
+<pre><code>The Levels table marks not set up yet only for a level that no connection maps and never while the mapping is unread.
+</code></pre>
+
+<pre><code>An admin is told a level needs setting up when it is mapped, or is not told when units find no items.
+</code></pre>
+
+<p>OrganisationStructureQuery</p>
+
+<pre><code>the held levels and every connection with its mapping
+</code></pre>
+
+<p>IOrganisationStructureQuery.ConnectionsMappingEachLevel</p>
+
+<p>LevelsBox Mapped column</p>
+
+<pre><code>Connection names per level in the answer; the cell text
+</code></pre>
+
+<pre><code>None: the cell reads only the new route.
+</code></pre>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
 
 <p>None.</p>
 
