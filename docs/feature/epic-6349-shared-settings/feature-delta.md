@@ -1431,3 +1431,65 @@ enough).
 - M32 (DQ4): **no line** under the level-2 write-back block about the levels above (DS14 otherwise unchanged).
 - M33 (DQ5, not asked, taken as recommended in AFK mode): a level added later starts with no shared settings.
 - M34 (maintainer 2026-12-21, replaces DS14's "units on levels 3+ still write back with the level-2 mappings"): **units on level 3 and higher write nothing back**, until the follow-up Epic #6927 brings write-back per level. Condition checked in the code: all write-back of upper units goes through one private method, `WriteBackTriggerService.ResolvePortfolioWriteBack` (both callers, `UpperUnitUpdater` and `ForecastUpdater`, end there), and the existing check `IsRightAboveTheLeaf` of the organization structure (already used by `UpperItemOutlooks`, `RemainingWorkRefresh`, `DefaultSizeGuessStore`) says whether a unit's level is the one right above the Teams. The guard is that one check in that one method. Delivered as its own slice S3.2 in Story S3 (#6925). Levels 3+ are not released, so no customer loses write-back.
+## Wave: DEVOPS / [REF] Upgrade and usage data (2026-12-21)
+
+Only S1 changes how Lighthouse is run: it adds the table `ConnectionLevelDefaults` and a start-up seeder (DS1, DS3).
+S2 to S5 add no table, no service, no environment and no set-up step. No chart or workflow change is needed for this
+Epic. Facts below were read in the code; nothing was run. AFK propose mode: the decisions are proposals until the
+maintainer agrees; DVQ1 and DVQ2 are the open questions.
+
+### The upgrade (S1)
+
+| # | Found | Decided |
+|---|---|---|
+| DV1 | Lighthouse has **two** database providers, SQLite and PostgreSQL (`Data/DatabaseConfigurator.cs:27-29, 47-74`); there is no third. The Helm chart is PostgreSQL only (`chart/templates/configmap.yaml:10`). SQLite runs in Docker, a plain install and the Standalone desktop app, always as one process. `Create-Migration.ps1` builds the migration for both (`:70-94`). CI starts the app on each provider (`ci_verifysqlite.yml`, `ci_verifypostgres.yml`). | One expand-only migration per provider that only creates the table (DS8). Nothing is dropped or renamed. No CI change. |
+| DV2 | The migration and every seeder run before the web server starts (`Program.cs:116`, `Program.cs:1476-1489`), so no health check answers meanwhile. Kubernetes allows 30 minutes to start since 6455 DO1 (`chart/templates/deployment-api.yaml:96-101`: 360 tries, 5 seconds apart). This Epic creates one empty table and writes one row per connection and level: tens of rows. | No material risk. No chart change. |
+| DV3 | **The seeder runs on every start, not once.** `SeedDatabase` runs at each start (`Program.cs:1488`) and again after every restore or clear of the database (`Platform/DatabaseManagement/DatabaseManagementService.cs:135, 215, 244-256`). Design §2.5 says the seeder "inserts only missing rows". A level added after the upgrade has no row, so the next restart fills it with today's Portfolio values. That breaks M33 and DS3 ("a level added later starts empty"). It also contradicts design §14 ("the seeder runs at the upgrade only"). | **Design finding for the solution architect, to fix in S1.1:** the seeder fills a connection only when that connection has no level row yet. It then writes a row for **every** level that exists, also when all its values are empty. The row itself then shows that the connection was filled. A connection made after the upgrade has empty old default columns, so filling it later writes empty rows, which changes nothing. The seeder is registered after `OrganisationStructureMigrator` (`Modules/OrganisationSetup/OrganisationSetupModule.cs:63-64`), because it needs the levels. |
+| DV4 | **Two replicas.** The chart allows `replicaCount > 1` when Redis is set (`chart/templates/_helpers.tpl:235-238`). With `Recreate` (`deployment-api.yaml:17-18`) all new pods start together. Only the migration runs under the PostgreSQL advisory lock (`DatabaseConfigurator.cs:103-106, 112-140`). The seeders run outside it (`:150-161`). Two pods can insert the same row (primary key `ConnectionId, LevelKey`). One insert fails, that pod's start fails, Kubernetes starts it again, and the second start finds the rows and writes nothing. The data stays correct. The seeders that exist today have the same race. | Accept: it heals itself with one restart. No code. See DVQ1 for the alternative. |
+| DV5 | **Going back one release.** This Epic ships in the same release as Epic 6455 (joint finalize). The previous release, v26.11.28.7, is older than 6455. Going back to it needs the backup restored anyway (6455 DO3). DS8 (the old default columns are still written for the leaf level and the level right above) therefore protects only builds of `main` between slices: the `dev-latest` image (`.github/workflows/ci_docker.yml:67`) and the demo environment. An edit made on the older build is not carried into the new table (design §2.5 point 5, accepted). Restoring an older backup into the new release works: the restore migrates and runs the seeders again (`DatabaseManagementService.cs:244-256`), and DV3's rule still fills a connection that has no rows. | Documentation only, at the joint finalize: the 6455 text "go back, then restore the backup at once" also covers this Epic. The reminder Story (DS13) that drops the old columns says the same in its release note, because going back past it needs a restore. |
+| DV6 | K3 ("no unit's value changes") has the in-process SQLite test of design §2.5 point 6 and a manual check. | S1.1 runs the manual check like 6455 DL1: the curated dev backup (`Restore-DbBackup.ps1`), copied out of the checkout, migrated on SQLite and on the shared PostgreSQL, timed, and each unit's fetch compared before and after. How to tell it worked after an upgrade: `/health/ready` answers, and Connection mapping shows each level with the values the connection page showed before. Lighthouse has no central monitoring of installations. |
+| DV7 | S4 changes an API answer: a save or validate that changes the address without the secret gets 400 (DS12). The `lh` client passes the payload through (`lighthouse-clients/packages/client/src/index.ts:2370-2382`), so the 400 reaches its user as it is. | No platform change. The doc-comment patch of design §8 covers the client. S2, S3 and S5 bring no platform change. |
+
+### Usage data
+
+| # | Story | Decided |
+|---|---|---|
+| DV8 | S1 | **New event `LevelDefaultsSaved` = 37, name-only, sent in S1.2.** The browser sends it after the server accepted a save of a level's shared settings on Connection mapping (204). Not sent on a 400 or a 409, and not for the old connection `PUT` with `defaults` during the release that still accepts it. It carries nothing: not which connection, not which level, not which setting, not the value. It shows that admins set the shared defaults in their new place (K1). 37 is the next free number (`Models/UsageData/UsageDataEventName.cs`: `LevelAdded = 36` is the last); checked on `main` and every live worktree on 2026-12-21. S1.2 adds the row to `docs/settings/usagedata.md` and updates the "other thirty-six events" counts in the field table (7 places). |
+| DV9 | S1 | **The existing `ParentSourcesSavedWithSeveralEntries` (25) moves with the box.** Today the connection page sends it when a connection default gets several parent sources (`Lighthouse.Frontend/src/pages/Connections/Edit/EditConnection.tsx:147-156`). S1.2 sends it from the level-defaults save on the same terms. S1.3 removes the call from the connection page together with the box. The docs row ("a Team, a Portfolio or a connection default", `usagedata.md:70`) says "a level default" from S1.3. Otherwise the count drops without anyone noticing. |
+| DV10 | S1 | K6 ("share of units following, per setting") is **N/A as usage data**: a share is a count of units, and usage data never carries counts or ids. A unit's Settings tab shows who differs (K2). |
+| DV11 | S2 | **No new event; `WorkTrackingSystemFieldsChanged` (19) moves with the fields.** S2.1 sends it from the new additional-fields save after the question about updates was answered, with `Now` or `Later` as today. The call in `EditConnection.tsx:138-145` goes when the fields leave the connection page. The docs row (`usagedata.md:65`) names the new place. |
+| DV12 | S3 | N/A, because write-back moves as it is and no event counts write-back today. Counting an existing Premium feature is a new question, not part of this Epic. |
+| DV13 | S4 | N/A, because the refusal is a safeguard, not a use. A refused save is never reported. K4 is measured by acceptance tests and the security review. |
+| DV14 | S5 | N/A, because `WorkTrackingSystemConnected` (7, with the tracker kind) is already sent when a connection is set up (`EditConnection.tsx:118-126`), and `TeamCreated` (2) counts the first Team. A property "proposed types kept or changed" was rejected: K5 is measured by the E2E test. The "not set up yet" marker is a hint, not a use. |
+
+## Questions for the maintainer (DEVOPS)
+
+**DVQ1. Two pods fill the new table at the same time.**
+- **Context**: With two or more replicas, all pods start together after an upgrade. The migration waits for a database
+  lock, but the seeders do not. Two pods can write the same row; one start then fails, and Kubernetes starts it again.
+  The data stays correct. The seeders we have today have the same race. Only installations with Redis and more than one
+  replica can see it.
+- **Recommendation**: A.
+- **Options**:
+  - **A (recommended)**: accept. Consequence: no code; one pod may restart once after this upgrade, with an error in its log.
+  - B: run all seeders under the same PostgreSQL lock as the migration. Consequence: about five lines in
+    `DatabaseConfigurator`, outside this Epic's scope; it also removes the race for the seeders we have today.
+- **Question**: Do we accept the one restart?
+
+**DVQ2. Count the new place of the shared settings.**
+- **Context**: Today no event counts a save of the connection defaults, only a parent-source list with several entries.
+  After S1 the defaults are set per level on Connection mapping.
+- **Recommendation**: A.
+- **Options**:
+  - **A (recommended)**: new name-only event `LevelDefaultsSaved` = 37, sent in S1.2 (DV8). Consequence: we see whether
+    admins use the new place; one more row in the usage-data page.
+  - B: like A, plus the level's place as a plain number (as `LevelAdded`). Consequence: we see whether levels 3 and up
+    get their own defaults; a second exception to "closed list, never a count".
+  - C: no new event. Consequence: only event 25 (moved, DV9) tells us anything about the new place.
+- **Question**: Which one?
+
+**Host ruling on DV3 (2026-12-21), amends DS3; the S1 design step confirms it before S1.1:** the seeder fills a connection only when that connection has **no** level-defaults row yet, and then writes a row for **every** existing level, an empty one included. A level added later therefore never gets Portfolio values on a restart (M33 holds). A connection created after the upgrade gets its rows when it is saved. The seeder is registered after `OrganisationStructureMigrator`, because it needs the levels.
+
+**Maintainer answers (2026-12-21, DEVOPS questions):**
+- M35 (DVQ1): **accept** the one-time pod restart when several replicas start together; no code.
+- M36 (DVQ2): **no new event** for a level-defaults save; DV8 falls away (`LevelDefaultsSaved` = 37 is not added). The moved events stay: 25 `ParentSourcesSavedWithSeveralEntries` moves to the level-defaults save in S1.2 (DV9), 19 `WorkTrackingSystemFieldsChanged` moves to the additional-fields save in S2.1 (DV11).
