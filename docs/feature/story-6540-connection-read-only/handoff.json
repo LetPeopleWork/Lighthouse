@@ -129,7 +129,7 @@
 "B": 2,
 "C": 2,
 "E": 3,
-"F": 245,
+"F": 248,
 "L": 6,
 "N": 2,
 "P": 2,
@@ -344,7 +344,8 @@
 "F41",
 "F211",
 "F244",
-"F245"
+"F245",
+"F246"
 ],
 "equality": [
 {
@@ -659,15 +660,15 @@
 },
 {
 "decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:48",
-"reason": "F46",
-"symbol": "EnsurePredefinedAdditionalFieldsRegistered"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:39",
+"reason": "F247",
+"symbol": "GetWorkTrackingSystemConnection"
 },
 {
 "decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/Jira/JiraWorkTrackingConnector.cs:248",
-"reason": "F47",
-"symbol": "EnsurePredefinedAdditionalFieldsRegistered"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/Jira/JiraWorkTrackingConnector.cs:286",
+"reason": "F248",
+"symbol": "CreateWorkItemsFromIssues"
 },
 {
 "decision": "Reuse",
@@ -1103,6 +1104,9 @@
 "F243": "a write done outside the controller types, for example by a service a read calls, is not seen",
 "F244": "Completion obligations outside the oracle: promise P2 names create, save and refresh. The oracle observes create and read only. Save (ConnectionSaveService.Commit registers before connectionStore.Update; PUT omitting the field keeps the same row and id; drift corrected in place) and start (PredefinedAdditionalFieldsSeeder.Seed adds a legacy missing row once, a second run writes nothing) are covered by crafter-authored unit tests written TDD inside the slice. The whole-candidate review must check that these tests exist, can fail (deliberate break) and pass; they are completion obligations of S1, not optional. Refresh needs no test of its own: it persists nothing by design.",
 "F245": "Driving port ruling for this slice: the controller is the driving port. The GET and the POST hold the connection logic today and no application-service port exists for them; creating one is outside this behaviour-free improvement item. The oracle therefore drives WorkTrackingSystemConnectionController and WorkTrackingSystemConnectionsController directly with mocked driven ports, starting no host. The save path is already behind an application-service port (IConnectionSaveService) and its tests drive that port.",
+"F246": "Amendment, rule-forced and not a new scope decision: the TrackerIntegration boundary rule (R-T4 in the ADR-270 rules, enforced by TrackerIntegrationModuleBoundariesArchUnitTest) forbids OrganisationSetup code reaching the connector factory, so the earlier statement that ConnectionSaveService gains IWorkTrackingConnectorFactory is replaced. TrackerIntegration publishes the port IPredefinedAdditionalFields in its Contracts, implemented in TrackerIntegration.Application (resolves the wanted list from the connector and calls RegisterPredefinedFields); ConnectionSaveService and the two connection controllers use that port. PredefinedAdditionalFieldsSeeder lives in TrackerIntegration.Adapters.Startup, not OrganisationSetup, because it needs the connector and the OrganisationSetup test harnesses compose no TrackerIntegration. The port is not counted as an R-T4 edge. The membership and published-port allowlists, ARCHITECTURE.md and the ADR-270 R-T4 line change with it. The ADR-270 line is an update of an existing rule table, not a new ADR. All other decisions, laws, oracle obligations and the behaviour-free guarantee are unchanged.",
+"F247": "The controller private get-or-create-and-save method is gone; the GET action now only builds the DTO from the served fields.",
+"F248": "The connector in-memory twin loop is gone; this sync call site now registers through the entity method, keeping one dedup key.",
 "F25": "Ratchet: classes fully moved come off",
 "F26": "GET one Jira connection through WorkTrackingSystemConnectionController.GetWorkTrackingSystemConnection when its predefined Flagged row is stored with a stale Reference and the connector resolves another, with a strict store that fails on any call",
 "F27": "The served connection shows Flagged once, as predefined, with the stored id and the connector-resolved Reference; the store received no call and the stored entity Reference, row count and ConcurrencyToken equal their values before the read",
@@ -1126,8 +1130,6 @@
 "F43": "Input bounds: no new input. The predefined list comes from the connector (Jira: exactly one, Flagged; Azure DevOps, Linear, Csv, ServiceNow: none). Connection ids are positive for stored rows and 0 only for an unsaved POST body. No bound on the number of connections the seeder visits; it reads them once per start and saves once, only when something changed.",
 "F44": "Behaviour-free: existing API, wire-contract and E2E tests stay green unmodified except tests that move with their code (listed in impact). Moves stay separate commits from edits. ARCHITECTURE.md is updated only if it names the GET auto-registration (the crafter checks). No ADR: no cross-context contract or edge changes (OrganisationSetup already depends on TrackerIntegration.Contracts, which holds IWorkTrackingConnectorFactory).",
 "F45": "Already owns AdditionalFieldDefinitions, HoldsStoredField and DisplayNameOfField; the predefined-field get-or-create and the served projection are decisions about its own data, so they live here as RegisterPredefinedFields and AdditionalFieldsAsServed.",
-"F46": "Controller private method decides a connection data rule and persists on GET; removed. The loop body moves unchanged into the entity (moved first as a behaviour-preserving prefactoring, then GET stops writing).",
-"F47": "In-memory twin of the same rule with the same key; the call site at line 320 calls the entity method so one dedup key exists. GetPredefinedAdditionalFields and the static FieldNames cache stay in the connector.",
 "F48": "Port that names what each tracker contributes; the single source of the wanted list for read, create, save and start.",
 "F49": "The one place a connection edit is committed; it gains IWorkTrackingConnectorFactory (already in TrackerIntegration.Contracts, which OrganisationSetup uses) and registers the predefined fields before connectionStore.Update.",
 "F5": "a Jira connection whose predefined Flagged field is missing or carries a drifted Reference",

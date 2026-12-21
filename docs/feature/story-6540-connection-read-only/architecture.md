@@ -250,6 +250,10 @@ Completion obligations outside the oracle: promise P2 names create, save and ref
 Driving port ruling for this slice: the controller is the driving port. The GET and the POST hold the connection logic today and no application-service port exists for them; creating one is outside this behaviour-free improvement item. The oracle therefore drives WorkTrackingSystemConnectionController and WorkTrackingSystemConnectionsController directly with mocked driven ports, starting no host. The save path is already behind an application-service port (IConnectionSaveService) and its tests drive that port.
 ```
 
+```text
+Amendment, rule-forced and not a new scope decision: the TrackerIntegration boundary rule (R-T4 in the ADR-270 rules, enforced by TrackerIntegrationModuleBoundariesArchUnitTest) forbids OrganisationSetup code reaching the connector factory, so the earlier statement that ConnectionSaveService gains IWorkTrackingConnectorFactory is replaced. TrackerIntegration publishes the port IPredefinedAdditionalFields in its Contracts, implemented in TrackerIntegration.Application (resolves the wanted list from the connector and calls RegisterPredefinedFields); ConnectionSaveService and the two connection controllers use that port. PredefinedAdditionalFieldsSeeder lives in TrackerIntegration.Adapters.Startup, not OrganisationSetup, because it needs the connector and the OrganisationSetup test harnesses compose no TrackerIntegration. The port is not counted as an R-T4 edge. The membership and published-port allowlists, ARCHITECTURE.md and the ADR-270 R-T4 line change with it. The ADR-270 line is an update of an existing rule table, not a new ADR. All other decisions, laws, oracle obligations and the behaviour-free guarantee are unchanged.
+```
+
 ##### Constraints
 
 ```text
@@ -276,24 +280,24 @@ Extend
 Already owns AdditionalFieldDefinitions, HoldsStoredField and DisplayNameOfField; the predefined-field get-or-create and the served projection are decisions about its own data, so they live here as RegisterPredefinedFields and AdditionalFieldsAsServed.
 ```
 
-EnsurePredefinedAdditionalFieldsRegistered
+GetWorkTrackingSystemConnection
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/API\/WorkTrackingSystemConnectionController\.cs\:48
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/WorkTrackingSystemConnectionController\.cs\:39
 
 Replace
 
 ```text
-Controller private method decides a connection data rule and persists on GET; removed. The loop body moves unchanged into the entity (moved first as a behaviour-preserving prefactoring, then GET stops writing).
+The controller private get-or-create-and-save method is gone; the GET action now only builds the DTO from the served fields.
 ```
 
-EnsurePredefinedAdditionalFieldsRegistered
+CreateWorkItemsFromIssues
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/Jira\/JiraWorkTrackingConnector\.cs\:248
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/Jira\/JiraWorkTrackingConnector\.cs\:286
 
 Replace
 
 ```text
-In-memory twin of the same rule with the same key; the call site at line 320 calls the entity method so one dedup key exists. GetPredefinedAdditionalFields and the static FieldNames cache stay in the connector.
+The connector in-memory twin loop is gone; this sync call site now registers through the entity method, keeping one dedup key.
 ```
 
 GetPredefinedAdditionalFields
