@@ -2,8 +2,8 @@
 "counters": {
 "B": 6,
 "C": 1,
-"D": 12,
-"F": 218,
+"D": 13,
+"F": 219,
 "K": 7,
 "L": 8,
 "N": 5,
@@ -13,13 +13,6 @@
 "Y": 6
 },
 "design": {
-"adrs": [
-{
-"key": "017",
-"status": "Accepted",
-"title": "A shared setting's default is held per connection and level"
-}
-],
 "paradigm": "object_oriented",
 "shared": {
 "agreement": [
@@ -206,6 +199,10 @@
 {
 "id": "D12",
 "text": "F25"
+},
+{
+"id": "D13",
+"text": "F219"
 }
 ],
 "equality": [
@@ -1739,6 +1736,7 @@
 "F216": "unit settings answer and connection page in the frontend",
 "F217": "unit tab says Level default",
 "F218": "unit settings answer *DefaultName -> radio label",
+"F219": "ADR evidence: docs/feature/epic-6349-shared-settings/design/adr-299-a-shared-setting-default-is-held-per-connection-and-level.md (number 299 reserved). At finalize it is promoted to docs/product/architecture/ with Status Accepted and two amendments from this design: LevelDefaults lives in the shared kernel (Models), and removing a level deletes its defaults rows. nwdes declares no ADR here because it writes only upper-case ADR-NNN file names.",
 "F22": "Checkers: EffectivePreserved and NoSourceFlip by Quint (simulator and Apalache) on docs/feature/epic-6349-shared-settings/design/models/level_default_rekey.qnt; the every-start seeding rule (LaterLevelStartsEmpty, UpgradeKeepsTheKindDefault) by Quint on docs/feature/story-6923-level-defaults/models/level_defaults_seeding.qnt, because restarts, level add/remove and admin edits interleave over several steps. Offer table: finite, no model, exhaustive example table. No liveness claim: the refetch after a save is the unchanged ConnectionFetchShapeChanged handler. Each invariant gets a default-suite projection on the pure core.",
 "F23": "Usage data: no new event (M36). Event 25 ParentSourcesSavedWithSeveralEntries is sent by the level-defaults save from S2 on the same terms; S3 removes the connection page call and the docs row says a level default. UI copy: block heading Level defaults (M37), unit radio Level default: ... (M20); configurable terms through the terminology hook.",
 "F24": "Test substrate: NUnit 4.6 at the application-service port on ServicePortHarness under Tests/Acceptance/LevelDefaults (namespace Tests.Acceptance.LevelDefaults, named in the mutation config); the seeder driven directly on a harness scope, no host. Wire: ConnectionMappingWireContractTest extended in S2. Frontend: Vitest + RTL at the lowest layer. Budgets: the test-writing skill's limits win; no derogation.",
