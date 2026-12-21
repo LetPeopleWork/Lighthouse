@@ -160,6 +160,82 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>After the upgrade, every unit shows and fetches exactly the same values and items as before; a unit that follows its level&#x27;s defaults shows the level&#x27;s shared value, and each connection keeps one set of defaults per level.
+</code></pre>
+
+<pre><code>The oracle sees stored rows and values, not what a user sees on unit pages or in fetched items across several levels and connections.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>An admin edits a level&#x27;s shared defaults on Connection mapping: all invalid fields are reported together in one refusal, and a stale edit is refused while the current saved value stays visible and unchanged.
+</code></pre>
+
+<pre><code>The oracle does not see whether the admin gets every error at once or sees the current value after a conflict.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>After a level default change that moves what a unit fetches, the admin is offered a refetch for exactly the affected units, and a field in use by a level default cannot be removed from the connection (the admin is told why).
+</code></pre>
+
+<pre><code>The oracle does not see which units are offered or whether removal is blocked in the real UI.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>The connection page no longer shows a defaults box, and unit settings tabs read &#x27;Level default: ...&#x27; and never &#x27;Connection default&#x27;.
+</code></pre>
+
+<pre><code>The oracle does not see all visible screens and wording in the running app, including units at every level.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>

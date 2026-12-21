@@ -3,7 +3,8 @@
 "B": 6,
 "C": 1,
 "D": 13,
-"F": 219,
+"E": 4,
+"F": 227,
 "K": 7,
 "L": 8,
 "N": 5,
@@ -1602,6 +1603,42 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F221",
+"promises": [
+"P1"
+],
+"text": "F220"
+},
+{
+"id": "E2",
+"lacuna": "F223",
+"promises": [
+"P2"
+],
+"text": "F222"
+},
+{
+"id": "E3",
+"lacuna": "F225",
+"promises": [
+"P2"
+],
+"text": "F224"
+},
+{
+"id": "E4",
+"lacuna": "F227",
+"promises": [
+"P3"
+],
+"text": "F226"
+}
+]
+},
 "facts": {
 "F1": "Epic 6349 Story S1 (ADO #6923): Shared defaults live on Connection mapping, by level. Authorities: docs/feature/epic-6349-shared-settings/feature-delta.md (M1-M44), design/design.md S1, adr-299, models/level_default_rekey.qnt",
 "F10": "An admin edits a level's defaults on Connection mapping with every refusal, the refetch question and the field-in-use check; usage event 25 moves to this save",
@@ -1738,6 +1775,14 @@
 "F218": "unit settings answer *DefaultName -> radio label",
 "F219": "ADR evidence: docs/feature/epic-6349-shared-settings/design/adr-299-a-shared-setting-default-is-held-per-connection-and-level.md (number 299 reserved). At finalize it is promoted to docs/product/architecture/ with Status Accepted and two amendments from this design: LevelDefaults lives in the shared kernel (Models), and removing a level deletes its defaults rows. nwdes declares no ADR here because it writes only upper-case ADR-NNN file names.",
 "F22": "Checkers: EffectivePreserved and NoSourceFlip by Quint (simulator and Apalache) on docs/feature/epic-6349-shared-settings/design/models/level_default_rekey.qnt; the every-start seeding rule (LaterLevelStartsEmpty, UpgradeKeepsTheKindDefault) by Quint on docs/feature/story-6923-level-defaults/models/level_defaults_seeding.qnt, because restarts, level add/remove and admin edits interleave over several steps. Offer table: finite, no model, exhaustive example table. No liveness claim: the refetch after a save is the unchanged ConnectionFetchShapeChanged handler. Each invariant gets a default-suite projection on the pure core.",
+"F220": "After the upgrade, every unit shows and fetches exactly the same values and items as before; a unit that follows its level's defaults shows the level's shared value, and each connection keeps one set of defaults per level.",
+"F221": "The oracle sees stored rows and values, not what a user sees on unit pages or in fetched items across several levels and connections.",
+"F222": "An admin edits a level's shared defaults on Connection mapping: all invalid fields are reported together in one refusal, and a stale edit is refused while the current saved value stays visible and unchanged.",
+"F223": "The oracle does not see whether the admin gets every error at once or sees the current value after a conflict.",
+"F224": "After a level default change that moves what a unit fetches, the admin is offered a refetch for exactly the affected units, and a field in use by a level default cannot be removed from the connection (the admin is told why).",
+"F225": "The oracle does not see which units are offered or whether removal is blocked in the real UI.",
+"F226": "The connection page no longer shows a defaults box, and unit settings tabs read 'Level default: ...' and never 'Connection default'.",
+"F227": "The oracle does not see all visible screens and wording in the running app, including units at every level.",
 "F23": "Usage data: no new event (M36). Event 25 ParentSourcesSavedWithSeveralEntries is sent by the level-defaults save from S2 on the same terms; S3 removes the connection page call and the docs row says a level default. UI copy: block heading Level defaults (M37), unit radio Level default: ... (M20); configurable terms through the terminology hook.",
 "F24": "Test substrate: NUnit 4.6 at the application-service port on ServicePortHarness under Tests/Acceptance/LevelDefaults (namespace Tests.Acceptance.LevelDefaults, named in the mutation config); the seeder driven directly on a harness scope, no host. Wire: ConnectionMappingWireContractTest extended in S2. Frontend: Vitest + RTL at the lowest layer. Budgets: the test-writing skill's limits win; no derogation.",
 "F25": "Examine probes (built by Scripts/examine/build-examine-commands, listed in committed .nwave/examine.json): level-defaults-upgrade-show (S1, driver Scripts/examine/level-defaults-upgrade-show.cs): starts the backend in-process on a fresh SQLite database, stores a connection in the previous shape (kind defaults set, no level rows) with units on levels 1-3 following and owning, prints each unit's effective values computed by the previous rule from the stored columns, restarts (seeders run), prints each level's defaults through ILevelDefaultsAdministration.Read and each unit's effective values through the unit settings port, adds a level on top, restarts again, prints its empty defaults; VERDICT UNCHANGED exit 0 only when every compared value matches and the new level is empty. level-defaults-edit-show (S2, driver Scripts/examine/level-defaults-edit-show.cs): on the same kind of database calls ILevelDefaultsAdministration.Set with a valid edit, an edit with three independent defects, a stale version and an unknown level, and prints each outcome, its refusals and the units whose fetch moved; then removes a field a level-3 default uses through IConnectionSaveService and prints the refusal; VERDICT OBSERVED exit 0 when each expected outcome appears.",
