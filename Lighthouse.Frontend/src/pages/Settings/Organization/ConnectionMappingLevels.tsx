@@ -41,7 +41,7 @@ export const typesOnBothLevels = (
 		});
 };
 
-const LevelRow: React.FC<{
+export const LevelRow: React.FC<{
 	level: IMappedLevel;
 	words: LevelWords;
 	onAdd: () => void;
