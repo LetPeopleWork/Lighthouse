@@ -16,6 +16,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router";
 import { useBaseUrl } from "../../../hooks/useBaseUrl";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
+import { connectionMappingPathFor } from "../../../models/Settings/settingsAreas";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IAdditionalFieldDefinition } from "../../../models/WorkTracking/AdditionalFieldDefinition";
 import type { IConnectionValidationResult } from "../../../models/WorkTracking/ConnectionValidationResult";
@@ -438,7 +439,7 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 	// The defaults are edited per level on Connection mapping; this page only points there.
 	const connectionMappingPath =
 		isEditMode && selectedWorkTrackingSystem?.id != null
-			? `/settings/organization/connection-mapping?connection=${selectedWorkTrackingSystem.id}`
+			? connectionMappingPathFor(selectedWorkTrackingSystem.id)
 			: undefined;
 
 	return (

@@ -253,3 +253,7 @@ export const newConnectionPath = (): string => NEW_CONNECTION_ROUTE;
 export const editConnectionPath = (
 	connectionId: number | string | null,
 ): string => `${connectionsTabPath()}/${connectionId}/edit`;
+
+/** Connection mapping with one connection already chosen, where that connection's level defaults are edited. */
+export const connectionMappingPathFor = (connectionId: number): string =>
+	`${settingsTabPath("organization", "connection-mapping")}?connection=${connectionId}`;
