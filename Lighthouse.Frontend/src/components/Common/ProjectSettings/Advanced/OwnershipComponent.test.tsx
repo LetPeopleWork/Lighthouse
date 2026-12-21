@@ -168,7 +168,7 @@ describe("OwnershipComponent", () => {
 				});
 
 				expect(theFeatureOwnerField()).toHaveTextContent(
-					/^Connection default \(Lead Developer\)$/,
+					/^Level default \(Lead Developer\)$/,
 				);
 				expect(
 					screen.getByText(`Set on the ${says} connection.`),
@@ -178,7 +178,7 @@ describe("OwnershipComponent", () => {
 					"option",
 				);
 				expect(entries.map((entry) => entry.textContent)).toEqual([
-					"Connection default (Lead Developer)",
+					"Level default (Lead Developer)",
 					"None",
 					"Feature Owner",
 					"Lead Developer",
@@ -216,7 +216,7 @@ describe("OwnershipComponent", () => {
 				fireEvent.mouseDown(theFeatureOwnerField());
 				fireEvent.click(
 					within(screen.getByRole("listbox")).getByText(
-						"Connection default (Lead Developer)",
+						"Level default (Lead Developer)",
 					),
 				);
 
@@ -238,9 +238,7 @@ describe("OwnershipComponent", () => {
 				);
 
 				expect(
-					within(screen.getByRole("listbox")).queryByText(
-						/^Connection default/,
-					),
+					within(screen.getByRole("listbox")).queryByText(/^Level default/),
 				).not.toBeInTheDocument();
 			});
 		},
@@ -255,7 +253,7 @@ describe("OwnershipComponent", () => {
 		fireEvent.mouseDown(theFeatureOwnerField());
 
 		expect(
-			within(screen.getByRole("listbox")).queryByText(/^Connection default/),
+			within(screen.getByRole("listbox")).queryByText(/^Level default/),
 		).not.toBeInTheDocument();
 	});
 

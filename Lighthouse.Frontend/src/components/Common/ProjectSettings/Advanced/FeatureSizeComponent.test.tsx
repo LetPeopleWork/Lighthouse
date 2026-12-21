@@ -204,14 +204,14 @@ describe("FeatureSizeComponent", () => {
 			});
 
 			expect(screen.getByRole("combobox")).toHaveTextContent(
-				"Connection default (Story Points)",
+				"Level default (Story Points)",
 			);
 			expect(
 				screen.getByText("Set on the Jira connection."),
 			).toBeInTheDocument();
 			const entries = openTheSizeEstimateFieldList().getAllByRole("option");
 			expect(entries.map((entry) => entry.textContent)).toEqual([
-				"Connection default (Story Points)",
+				"Level default (Story Points)",
 				"None",
 				"Size Estimate",
 				"Story Points",
@@ -225,7 +225,7 @@ describe("FeatureSizeComponent", () => {
 			});
 
 			expect(screen.getByRole("combobox")).toHaveTextContent(
-				"Connection default (None)",
+				"Level default (None)",
 			);
 		});
 
@@ -258,7 +258,7 @@ describe("FeatureSizeComponent", () => {
 
 			fireEvent.click(
 				openTheSizeEstimateFieldList().getByText(
-					"Connection default (Story Points)",
+					"Level default (Story Points)",
 				),
 			);
 
@@ -299,7 +299,7 @@ describe("FeatureSizeComponent", () => {
 			fireEvent.click(screen.getByLabelText("toggle"));
 
 			expect(screen.getByRole("combobox")).toHaveTextContent(
-				"Connection default (Size Estimate)",
+				"Level default (Size Estimate)",
 			);
 			expect(
 				screen.getByText("Set on the Azure DevOps connection."),
@@ -322,7 +322,7 @@ describe("FeatureSizeComponent", () => {
 		fireEvent.click(screen.getByLabelText("toggle"));
 
 		expect(
-			openTheSizeEstimateFieldList().queryByText(/^Connection default/),
+			openTheSizeEstimateFieldList().queryByText(/^Level default/),
 		).not.toBeInTheDocument();
 	});
 

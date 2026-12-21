@@ -6,6 +6,7 @@ import Tabs from "@mui/material/Tabs";
 import Typography from "@mui/material/Typography";
 import type React from "react";
 import { useContext, useState } from "react";
+import { useSearchParams } from "react-router";
 import AddItemTypeDialog from "../../../components/Common/ConnectionMapping/AddItemTypeDialog";
 import { COULD_NOT_LOAD_THE_MAPPING } from "../../../components/Common/ConnectionMapping/connectionMappingWords";
 import InputGroup from "../../../components/Common/InputGroup/InputGroup";
@@ -171,7 +172,12 @@ const MappingSection: React.FC<{ children: React.ReactNode }> = ({
 const ConnectionMappingTab: React.FC = () => {
 	const connections = useConfiguredConnections();
 	const forgetConnections = useForgetConfiguredConnections();
-	const [selectedId, setSelectedId] = useState<number | undefined>(undefined);
+	// A link from a connection's page names that connection, so its sub-tab opens first.
+	const [searchParams] = useSearchParams();
+	const [selectedId, setSelectedId] = useState<number | undefined>(() => {
+		const named = Number(searchParams.get("connection"));
+		return Number.isInteger(named) && named > 0 ? named : undefined;
+	});
 
 	if (connections.status === "failed" || connections.status === "refused") {
 		return (

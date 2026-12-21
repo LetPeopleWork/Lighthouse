@@ -1643,6 +1643,220 @@ every save with a parent list is counted
 
 None.
 
+### S3
+
+##### Covers
+
+P3
+
+```text
+A Team that follows its level's parent sources opens its Settings tab
+```
+
+```text
+The follow choice reads Level default: Is caused by, then Parent (default) and is checked
+```
+
+```text
+The unit page names where the followed value comes from as the level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/AdvancedInputs\/AdvancedInputs\.parentSources\.test\.tsx
+
+shows a follower the default in words\, with nothing to edit
+
+```text
+the radio is renamed but the follower is no longer checked
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+A Team that keeps its own list switches to its level's default
+```
+
+```text
+A choice named Level default: Is caused by, then Parent (default) is offered and choosing it makes the Team follow
+```
+
+```text
+The admin can go back to the level default
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/AdvancedInputs\/AdvancedInputs\.parentSources\.test\.tsx
+
+lets a Team that keeps its own list follow its level\'s default
+
+```text
+the choice is offered under the old name
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+A unit follows its level's parent sources
+```
+
+```text
+No text on its settings says Connection default
+```
+
+```text
+The old wording is gone everywhere on the unit page
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/AdvancedInputs\/AdvancedInputs\.parentSources\.test\.tsx
+
+never calls the parent sources it follows a connection default
+
+```text
+only one of several labels is renamed
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+A Portfolio follows its level's Estimation, Dependency, Size Estimate and Feature Owner fields
+```
+
+```text
+Each field shows Level default with the followed field Lead Developer, and nowhere Connection default
+```
+
+```text
+Every shared setting says Level default
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/AdvancedInputs\/AdvancedInputs\.parentSources\.test\.tsx
+
+shows its \%s as the level default it follows\, never as a connection default
+
+```text
+the parent sources radio is renamed but the field lists keep the old wording
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+An admin opens the connection page of a Jira connection that holds defaults
+```
+
+```text
+No Defaults for Teams and Portfolios box; a link Mapping and level defaults: Organization › Connection mapping to that connection's Connection mapping tab; no Connection default text
+```
+
+```text
+Level defaults are edited in one place, reached from the connection page
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/ModifyConnectionSettings\.test\.tsx
+
+shows no defaults box and links to the Connection mapping tab of this connection for the level defaults
+
+```text
+the link points to the tab without selecting this connection
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+An admin saves the connection page
+```
+
+```text
+The connection page sends no event for several parent sources; only the level-defaults save does
+```
+
+```text
+Event 25 is counted once, from the new place
+```
+
+##### Disposition
+
+NotTested
+
+```text
+Once the box is gone the connection page offers no way to change a parent list, so no stimulus through it can reach the old call; its removal is checked in review together with the box
+```
+
+crafter and reviewer
+
+##### Covers
+
+P3
+
+```text
+A reader opens the usage-data page of the docs
+```
+
+```text
+The row of event 25 says a level default
+```
+
+```text
+The docs say where the event now comes from
+```
+
+##### Disposition
+
+NotTested
+
+```text
+Prose, verified by review as the design states
+```
+
+reviewer
+
 ## Expectations
 
 ### Rows

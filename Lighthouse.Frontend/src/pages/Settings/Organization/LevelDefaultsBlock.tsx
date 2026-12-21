@@ -8,8 +8,16 @@ import UpdateQuestion, {
 	type WhatChanges,
 	type WhyUpdate,
 } from "../../../components/Common/Connection/UpdateQuestion";
+import {
+	directionTip,
+	directionTipTermsFrom,
+	parentSourcesTip,
+} from "../../../components/Common/ConnectionDefault/fieldDirectionTips";
 import ParentSourcesList from "../../../components/Common/ConnectionDefault/ParentSourcesList";
-import FormSelectField from "../../../components/Common/FormSelectField/FormSelectField";
+import FormSelectField, {
+	type FieldInfo,
+} from "../../../components/Common/FormSelectField/FormSelectField";
+import InfoPopoverButton from "../../../components/Common/InfoPopoverButton/InfoPopoverButton";
 import type { ParentSourceEntry } from "../../../models/Common/ParentSourceEntry";
 import type { LevelWords } from "../../../models/Levels/LevelWords";
 import type { IMappedLevel } from "../../../models/Mapping/ConnectionMapping";
@@ -131,6 +139,23 @@ export function LevelDefaultsBlock({
 		getTerm(TERMINOLOGY_KEYS.FEATURE),
 	);
 
+	// Only the settings whose field is read off one end of a link say which end; the Teams read the leaf level's tip.
+	const tipTerms = directionTipTermsFrom(getTerm);
+	const tipOf = (member: LevelDefaultSetting): FieldInfo | undefined => {
+		if (member === "parentSources") {
+			return parentSourcesTip(
+				level.level === 1
+					? "parentOverrideForTeams"
+					: "parentOverrideForPortfolios",
+				tracker,
+				tipTerms,
+			);
+		}
+		return member === "dependencyField"
+			? directionTip("dependencyFieldForPortfolios", tracker, tipTerms)
+			: undefined;
+	};
+
 	const startEditing = (member: LevelDefaultSetting) => {
 		setRefusal(undefined);
 		setEditing({
@@ -181,6 +206,7 @@ export function LevelDefaultsBlock({
 					tracker={tracker}
 					additionalFieldDefinitions={fields}
 					onChange={(list) => edit({ parentSources: [...list] })}
+					info={tipOf("parentSources")}
 				/>
 			);
 		}
@@ -206,20 +232,29 @@ export function LevelDefaultsBlock({
 					label: field.displayName,
 				}))}
 				onChange={(fieldId) => edit({ [member]: fieldId })}
+				info={tipOf(member)}
 			/>
 		);
 	};
 
 	const rowOf = (row: ILevelDefaultRow) => {
+		const tip = tipOf(row.member);
 		if (editing?.member !== row.member) {
 			return (
 				<Box
 					key={row.member}
 					sx={{ display: "flex", alignItems: "center", gap: 2, py: 0.5 }}
 				>
-					<Typography variant="body2" sx={{ minWidth: 140 }}>
-						{row.setting}
-					</Typography>
+					<Box sx={{ display: "flex", alignItems: "center", minWidth: 180 }}>
+						<Typography variant="body2">{row.setting}</Typography>
+						{tip && (
+							<InfoPopoverButton
+								label={`About ${row.setting}`}
+								text={tip.text}
+								learnMoreUrl={tip.learnMoreUrl}
+							/>
+						)}
+					</Box>
 					<Typography variant="body2" sx={{ flex: 1 }}>
 						{row.value}
 					</Typography>

@@ -10,23 +10,20 @@ import {
 	Typography,
 } from "@mui/material";
 import Grid from "@mui/material/Grid";
+import Link from "@mui/material/Link";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link as RouterLink } from "react-router";
 import { useBaseUrl } from "../../../hooks/useBaseUrl";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
-import type { ParentSourceEntry } from "../../../models/Common/ParentSourceEntry";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IAdditionalFieldDefinition } from "../../../models/WorkTracking/AdditionalFieldDefinition";
 import type { IConnectionValidationResult } from "../../../models/WorkTracking/ConnectionValidationResult";
-import {
-	type ConnectionDefaultName,
-	type IAuthenticationMethod,
-	type IConnectionDefaults,
-	type IConnectionUsage,
-	type IEstimationDefault,
-	type IWorkTrackingSystemConnection,
-	type ParentSourcesDefaultName,
-	ParentSourcesListOfDefault,
+import type {
+	IAuthenticationMethod,
+	IConnectionDefaults,
+	IConnectionUsage,
+	IWorkTrackingSystemConnection,
 } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import type { IWorkTrackingSystemOption } from "../../../models/WorkTracking/WorkTrackingSystemOption";
 import type { IWriteBackMappingDefinition } from "../../../models/WorkTracking/WriteBackMappingDefinition";
@@ -41,9 +38,7 @@ import WriteConsentAlert from "../Connections/WriteConsentAlert";
 import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
 import ValidationActions from "../ValidationActions/ValidationActions";
 import ConnectionAuthSection from "./ConnectionAuthSection";
-import ConnectionDefaultsSection from "./ConnectionDefaultsSection";
 import { isOAuthMethod } from "./connectionFormRules";
-import { defaultsKeepingOnlyFields } from "./defaultsKeepingOnlyFields";
 import OAuthPremiumNotice from "./OAuthPremiumNotice";
 import SecretHandlingNotice, {
 	containsSecretField,
@@ -440,39 +435,11 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 		isEditMode && selectedAuthMethod?.key === originalAuthMethodKey
 			? selectedWorkTrackingSystem?.grantedRights
 			: undefined;
-	const supportedDefaults = isEditMode
-		? (selectedWorkTrackingSystem?.supportedDefaults ?? [])
-		: [];
-
-	const handleDefaultChange = (
-		name: ConnectionDefaultName,
-		value: number | IEstimationDefault | null,
-	) => {
-		clearValidationFeedback();
-		setDefaults((previous) => ({ ...previous, [name]: value }));
-	};
-
-	const handleParentSourcesChange = (
-		name: ParentSourcesDefaultName,
-		list: readonly ParentSourceEntry[],
-	) => {
-		clearValidationFeedback();
-		setDefaults((previous) => ({
-			...previous,
-			[ParentSourcesListOfDefault[name]]: list,
-		}));
-	};
-
-	const handleAdditionalFieldsChange = (
-		fields: IAdditionalFieldDefinition[],
-	) => {
-		setAdditionalFields(fields);
-		setDefaults((previous) =>
-			previous === undefined
-				? previous
-				: defaultsKeepingOnlyFields(previous, fields),
-		);
-	};
+	// The defaults are edited per level on Connection mapping; this page only points there.
+	const connectionMappingPath =
+		isEditMode && selectedWorkTrackingSystem?.id != null
+			? `/settings/organization/connection-mapping?connection=${selectedWorkTrackingSystem.id}`
+			: undefined;
 
 	return (
 		<LoadingAnimation isLoading={loading} hasError={false}>
@@ -589,22 +556,18 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 									: null
 							}
 							fields={additionalFields}
-							onChange={handleAdditionalFieldsChange}
+							onChange={setAdditionalFields}
 						/>
 					</Grid>
 
-					{supportedDefaults.length > 0 && (
+					{connectionMappingPath && (
 						<Grid size={{ xs: 12 }}>
-							<ConnectionDefaultsSection
-								supportedDefaults={supportedDefaults}
-								defaults={defaults ?? {}}
-								additionalFields={additionalFields}
-								onChange={handleDefaultChange}
-								onEstimationChange={handleDefaultChange}
-								onParentSourcesChange={handleParentSourcesChange}
-								savedFieldIds={new Set(loadedFields.map((field) => field.id))}
-								tracker={selectedWorkTrackingSystem?.workTrackingSystem}
-							/>
+							<Typography variant="body2">
+								<Link component={RouterLink} to={connectionMappingPath}>
+									Mapping and level defaults: Organization › Connection mapping
+									›
+								</Link>
+							</Typography>
 						</Grid>
 					)}
 

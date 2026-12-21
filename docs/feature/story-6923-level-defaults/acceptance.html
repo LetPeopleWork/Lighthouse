@@ -1589,6 +1589,192 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A Team that follows its level&#x27;s parent sources opens its Settings tab
+</code></pre>
+
+<pre><code>The follow choice reads Level default: Is caused by, then Parent (default) and is checked
+</code></pre>
+
+<pre><code>The unit page names where the followed value comes from as the level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/AdvancedInputs/AdvancedInputs.parentSources.test.tsx</p>
+
+<p>shows a follower the default in words, with nothing to edit</p>
+
+<pre><code>the radio is renamed but the follower is no longer checked
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A Team that keeps its own list switches to its level&#x27;s default
+</code></pre>
+
+<pre><code>A choice named Level default: Is caused by, then Parent (default) is offered and choosing it makes the Team follow
+</code></pre>
+
+<pre><code>The admin can go back to the level default
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/AdvancedInputs/AdvancedInputs.parentSources.test.tsx</p>
+
+<p>lets a Team that keeps its own list follow its level&#x27;s default</p>
+
+<pre><code>the choice is offered under the old name
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A unit follows its level&#x27;s parent sources
+</code></pre>
+
+<pre><code>No text on its settings says Connection default
+</code></pre>
+
+<pre><code>The old wording is gone everywhere on the unit page
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/AdvancedInputs/AdvancedInputs.parentSources.test.tsx</p>
+
+<p>never calls the parent sources it follows a connection default</p>
+
+<pre><code>only one of several labels is renamed
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A Portfolio follows its level&#x27;s Estimation, Dependency, Size Estimate and Feature Owner fields
+</code></pre>
+
+<pre><code>Each field shows Level default with the followed field Lead Developer, and nowhere Connection default
+</code></pre>
+
+<pre><code>Every shared setting says Level default
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/AdvancedInputs/AdvancedInputs.parentSources.test.tsx</p>
+
+<p>shows its %s as the level default it follows, never as a connection default</p>
+
+<pre><code>the parent sources radio is renamed but the field lists keep the old wording
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>An admin opens the connection page of a Jira connection that holds defaults
+</code></pre>
+
+<pre><code>No Defaults for Teams and Portfolios box; a link Mapping and level defaults: Organization › Connection mapping to that connection&#x27;s Connection mapping tab; no Connection default text
+</code></pre>
+
+<pre><code>Level defaults are edited in one place, reached from the connection page
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.test.tsx</p>
+
+<p>shows no defaults box and links to the Connection mapping tab of this connection for the level defaults</p>
+
+<pre><code>the link points to the tab without selecting this connection
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>An admin saves the connection page
+</code></pre>
+
+<pre><code>The connection page sends no event for several parent sources; only the level-defaults save does
+</code></pre>
+
+<pre><code>Event 25 is counted once, from the new place
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>Once the box is gone the connection page offers no way to change a parent list, so no stimulus through it can reach the old call; its removal is checked in review together with the box
+</code></pre>
+
+<p>crafter and reviewer</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A reader opens the usage-data page of the docs
+</code></pre>
+
+<pre><code>The row of event 25 says a level default
+</code></pre>
+
+<pre><code>The docs say where the event now comes from
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>Prose, verified by review as the design states
+</code></pre>
+
+<p>reviewer</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

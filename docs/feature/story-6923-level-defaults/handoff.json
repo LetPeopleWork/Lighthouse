@@ -860,6 +860,104 @@
 "stimulus": "F442",
 "user_result": "F444"
 }
+],
+"S3": [
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F449",
+"test": "shows a follower the default in words, with nothing to edit",
+"test_path": "Lighthouse.Frontend/src/pages/Common/AdvancedInputs/AdvancedInputs.parentSources.test.tsx"
+},
+"expected": "F447",
+"stimulus": "F446",
+"user_result": "F448"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F453",
+"test": "lets a Team that keeps its own list follow its level's default",
+"test_path": "Lighthouse.Frontend/src/pages/Common/AdvancedInputs/AdvancedInputs.parentSources.test.tsx"
+},
+"expected": "F451",
+"stimulus": "F450",
+"user_result": "F452"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F457",
+"test": "never calls the parent sources it follows a connection default",
+"test_path": "Lighthouse.Frontend/src/pages/Common/AdvancedInputs/AdvancedInputs.parentSources.test.tsx"
+},
+"expected": "F455",
+"stimulus": "F454",
+"user_result": "F456"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F461",
+"test": "shows its %s as the level default it follows, never as a connection default",
+"test_path": "Lighthouse.Frontend/src/pages/Common/AdvancedInputs/AdvancedInputs.parentSources.test.tsx"
+},
+"expected": "F459",
+"stimulus": "F458",
+"user_result": "F460"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F465",
+"test": "shows no defaults box and links to the Connection mapping tab of this connection for the level defaults",
+"test_path": "Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.test.tsx"
+},
+"expected": "F463",
+"stimulus": "F462",
+"user_result": "F464"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "crafter and reviewer",
+"reason": "F469"
+},
+"expected": "F467",
+"stimulus": "F466",
+"user_result": "F468"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "reviewer",
+"reason": "F473"
+},
+"expected": "F471",
+"stimulus": "F470",
+"user_result": "F472"
+}
 ]
 },
 "counters": {
@@ -867,7 +965,7 @@
 "C": 1,
 "D": 15,
 "E": 4,
-"F": 445,
+"F": 473,
 "K": 7,
 "L": 8,
 "N": 5,
@@ -2935,9 +3033,37 @@
 "F443": "Not counted",
 "F444": "Event 25 is not inflated by saves that add nothing",
 "F445": "every save with a parent list is counted",
+"F446": "A Team that follows its level's parent sources opens its Settings tab",
+"F447": "The follow choice reads Level default: Is caused by, then Parent (default) and is checked",
+"F448": "The unit page names where the followed value comes from as the level",
+"F449": "the radio is renamed but the follower is no longer checked",
 "F45": "New owned table ConnectionLevelDefaults, migrations for both providers.",
+"F450": "A Team that keeps its own list switches to its level's default",
+"F451": "A choice named Level default: Is caused by, then Parent (default) is offered and choosing it makes the Team follow",
+"F452": "The admin can go back to the level default",
+"F453": "the choice is offered under the old name",
+"F454": "A unit follows its level's parent sources",
+"F455": "No text on its settings says Connection default",
+"F456": "The old wording is gone everywhere on the unit page",
+"F457": "only one of several labels is renamed",
+"F458": "A Portfolio follows its level's Estimation, Dependency, Size Estimate and Feature Owner fields",
+"F459": "Each field shows Level default with the followed field Lead Developer, and nowhere Connection default",
 "F46": "Each new Models type (LevelDefaults, its row type) needs exactly one Owned row with measured blockers.",
+"F460": "Every shared setting says Level default",
+"F461": "the parent sources radio is renamed but the field lists keep the old wording",
+"F462": "An admin opens the connection page of a Jira connection that holds defaults",
+"F463": "No Defaults for Teams and Portfolios box; a link Mapping and level defaults: Organization › Connection mapping to that connection's Connection mapping tab; no Connection default text",
+"F464": "Level defaults are edited in one place, reached from the connection page",
+"F465": "the link points to the tab without selecting this connection",
+"F466": "An admin saves the connection page",
+"F467": "The connection page sends no event for several parent sources; only the level-defaults save does",
+"F468": "Event 25 is counted once, from the new place",
+"F469": "Once the box is gone the connection page offers no way to change a parent list, so no stimulus through it can reach the old call; its removal is checked in review together with the box",
 "F47": "S2: levels[].defaults and defaultsVersion, additive.",
+"F470": "A reader opens the usage-data page of the docs",
+"F471": "The row of event 25 says a level default",
+"F472": "The docs say where the event now comes from",
+"F473": "Prose, verified by review as the design states",
 "F48": "defaults member kept one release, written in step.",
 "F49": "Regenerated with S2's wire change; frontend client follows.",
 "F5": "The defaults box is gone from the connection page, and unit settings tabs say 'Level default: ...' (never 'Connection default').",

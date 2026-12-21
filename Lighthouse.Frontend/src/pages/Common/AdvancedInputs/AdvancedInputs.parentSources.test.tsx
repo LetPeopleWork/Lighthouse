@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
+import ConnectionDefaultFieldSelect from "../../../components/Common/ConnectionDefault/ConnectionDefaultFieldSelect";
 import { parentSourcesAreOffered } from "../../../components/Common/ConnectionDefault/parentSources";
 import { useModifySettings } from "../../../hooks/useModifySettings";
 import type { IBaseSettings } from "../../../models/Common/BaseSettings";
@@ -14,6 +15,7 @@ import type { ParentSourceEntry } from "../../../models/Common/ParentSourceEntry
 import type { ITeamSettings } from "../../../models/Team/TeamSettings";
 import type { IAdditionalFieldDefinition } from "../../../models/WorkTracking/AdditionalFieldDefinition";
 import type {
+	ConnectionDefaultName,
 	IWorkTrackingSystemConnection,
 	WorkTrackingSystemType,
 } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
@@ -92,7 +94,7 @@ describe("a Team's Advanced Configuration", () => {
 		]);
 	});
 
-	it("shows a Team that follows an unset connection default the tracker's own parent as its one source", () => {
+	it("shows a Team that follows an unset level default the tracker's own parent as its one source", () => {
 		openTheSettingsPageOf(
 			Object.assign(aTeamOn("Jira"), {
 				parentOverrideSource: "ConnectionDefault",
@@ -102,7 +104,7 @@ describe("a Team's Advanced Configuration", () => {
 		);
 
 		expect(
-			screen.getByText(/^Connection default: Parent \(default\)$/),
+			screen.getByText(/^Level default: Parent \(default\)$/),
 		).toBeInTheDocument();
 		expect(screen.getAllByText("Parent sources")).toHaveLength(1);
 	});
@@ -180,13 +182,13 @@ describe("a Team's Advanced Configuration", () => {
 		expect(screen.getByText("Parent (default)")).toBeInTheDocument();
 	});
 
-	it("offers no Connection default while the connection holds no list and the Team does not follow it", () => {
+	it("offers no level default while the level holds no list and the Team does not follow it", () => {
 		openTheSettingsPageOf(aTeamOn("Jira"));
 
 		expect(screen.queryByRole("radio")).not.toBeInTheDocument();
 	});
 
-	it("lets a Team that keeps its own list follow the connection's default", () => {
+	it("lets a Team that keeps its own list follow its level's default", () => {
 		const onSettingsChange = openTheSettingsPageOf(
 			Object.assign(aTeamOn("Jira"), {
 				parentSourcesDefault: IsCausedByThenOwnParent,
@@ -198,7 +200,7 @@ describe("a Team's Advanced Configuration", () => {
 
 		fireEvent.click(
 			screen.getByRole("radio", {
-				name: "Connection default: Is caused by, then Parent (default)",
+				name: "Level default: Is caused by, then Parent (default)",
 			}),
 		);
 
@@ -213,7 +215,7 @@ describe("a Team's Advanced Configuration", () => {
 
 		expect(
 			screen.getByRole("radio", {
-				name: "Connection default: Is caused by, then Parent (default)",
+				name: "Level default: Is caused by, then Parent (default)",
 			}),
 		).toBeChecked();
 		expect(screen.queryAllByRole("listitem")).toHaveLength(0);
@@ -287,7 +289,7 @@ describe("a Team's Advanced Configuration", () => {
 		render(<ThePageHoldingItsEdits />);
 		fireEvent.click(screen.getByLabelText("toggle"));
 		const theDefault = {
-			name: "Connection default: Parent (default)",
+			name: "Level default: Parent (default)",
 		};
 
 		fireEvent.click(screen.getByRole("radio", { name: "Override" }));
@@ -302,7 +304,7 @@ describe("a Team's Advanced Configuration", () => {
 		expect(screen.queryAllByRole("listitem")).toHaveLength(0);
 	});
 
-	it("once another Jira connection is chosen, follows that connection's default", () => {
+	it("once another Jira connection is chosen, follows that connection's level default", () => {
 		render(
 			<AdvancedInputsComponent
 				settings={aFollower([{ kind: "TrackerParent" }])}
@@ -320,9 +322,7 @@ describe("a Team's Advanced Configuration", () => {
 		fireEvent.click(screen.getByLabelText("toggle"));
 
 		expect(
-			screen.getByText(
-				/^Connection default: Program Ref, then Parent \(default\)$/,
-			),
+			screen.getByText(/^Level default: Program Ref, then Parent \(default\)$/),
 		).toBeInTheDocument();
 	});
 
@@ -382,4 +382,41 @@ describe("a Team's Advanced Configuration", () => {
 			{ kind: "TrackerParent" },
 		]);
 	});
+});
+
+describe("a unit that follows its level's defaults", () => {
+	it("never calls the parent sources it follows a connection default", () => {
+		openTheSettingsPageOf(aFollower(IsCausedByThenOwnParent));
+
+		expect(screen.queryByText(/Connection default/)).not.toBeInTheDocument();
+	});
+
+	it.each<[string, ConnectionDefaultName]>([
+		["Estimation Field", "estimationForPortfolios"],
+		["Dependency Field", "dependencyFieldForPortfolios"],
+		["Size Estimate Field", "sizeEstimateFieldForPortfolios"],
+		["Feature Owner Field", "featureOwnerFieldForPortfolios"],
+	])(
+		"shows its %s as the level default it follows, never as a connection default",
+		(label, theDefault) => {
+			render(
+				<ConnectionDefaultFieldSelect
+					label={label}
+					settings={{ ...aTeamOn("Jira"), workTrackingSystem: "Jira" }}
+					connection={null}
+					theDefault={theDefault}
+					defaultNameTheSettingsCarry="Lead Developer"
+					source="ConnectionDefault"
+					ownField={null}
+					additionalFieldDefinitions={TheFields}
+					onFollow={vi.fn()}
+					onOwn={vi.fn()}
+				/>,
+			);
+
+			const field = screen.getByRole("combobox", { name: label });
+			expect(field).toHaveTextContent(/^Level default\b.*Lead Developer/);
+			expect(screen.queryByText(/Connection default/)).not.toBeInTheDocument();
+		},
+	);
 });

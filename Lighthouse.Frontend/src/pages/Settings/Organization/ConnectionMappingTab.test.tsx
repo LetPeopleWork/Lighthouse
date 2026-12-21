@@ -148,7 +148,10 @@ const theWords = (): ITerminology[] =>
 /** A person opens Organization, Connection mapping; the mapping service answers as the scenario says. */
 const openConnectionMapping = (
 	mappings: Partial<IConnectionMappingService>,
-	{ isSystemAdmin = true } = {},
+	{
+		isSystemAdmin = true,
+		path = "/settings/organization/connection-mapping",
+	} = {},
 ) => {
 	const rbacService = createMockRbacService();
 	rbacService.getAuthorizationSummary = vi.fn().mockResolvedValue({
@@ -186,9 +189,7 @@ const openConnectionMapping = (
 			})}
 		>
 			<TerminologyProvider>
-				<MemoryRouter
-					initialEntries={["/settings/organization/connection-mapping"]}
-				>
+				<MemoryRouter initialEntries={[path]}>
 					<Suspense fallback={null}>
 						<Routes>{settingsRoutes()}</Routes>
 					</Suspense>
@@ -337,6 +338,23 @@ describe("Organization, Connection mapping", () => {
 			]),
 		);
 		expect(getReaders).toHaveBeenCalledWith(JIRA, 1, "Spike");
+	});
+
+	it("opens the sub-tab of the connection a link names", async () => {
+		openConnectionMapping(
+			{ getMapping: vi.fn(mappingOf) },
+			{
+				path: `/settings/organization/connection-mapping?connection=${LINEAR}`,
+			},
+		);
+
+		expect(
+			await screen.findByText("Linear does not use types; nothing to map."),
+		).toBeVisible();
+		expect(screen.getByRole("tab", { name: "Linear" })).toHaveAttribute(
+			"aria-selected",
+			"true",
+		);
 	});
 
 	it("says a Linear connection has nothing to map, with no chips and no + Add type", async () => {

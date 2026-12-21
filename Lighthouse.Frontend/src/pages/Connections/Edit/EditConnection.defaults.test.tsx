@@ -79,24 +79,11 @@ vi.mock(
 
 const JiraDcPayments = "Jira DC – Payments";
 const JiraDcTreasury = "Jira DC – Treasury";
-const TheCouldNotLoadLook = "Could not load this connection.";
 const CausedBy = "Caused by";
 const ParentLink = "Parent Link";
 const StoryPoints = "Story Points";
 
-const TheSection = "Defaults for Teams and Portfolios";
-const TheIntro =
-	"Teams and Portfolios on this connection use these unless they set their own.";
-
-const TheUpdateQuestion = "Update 3 Teams and 0 Portfolios?";
-const TheUpdateQuestionSays =
-	"3 Teams follow the Parent sources default. Their parents change only once they have been updated. Save only: they change at their next scheduled update.";
 const TheFieldsQuestion = "Update 4 Teams and 2 Portfolios?";
-const TheFieldsQuestionSays =
-	"You changed the Additional Fields. Their values only fill in once each Team and Portfolio on this connection has been updated. Save only: they fill in with the next scheduled update instead.";
-const TheEstimationQuestion = "Change the Estimation default?";
-const TheEstimationQuestionSays =
-	"4 Teams follow it; they show the new estimation the next time their pages load.";
 
 type Words = {
 	team: string;
@@ -114,15 +101,6 @@ const TheDefaultWords: Words = {
 	portfolios: "Portfolios",
 	feature: "Feature",
 	features: "Features",
-};
-
-const SquadsProgramsAndEpics: Words = {
-	team: "Squad",
-	teams: "Squads",
-	portfolio: "Program",
-	portfolios: "Programs",
-	feature: "Epic",
-	features: "Epics",
 };
 
 type Followers = Partial<Record<DefaultMember, number>>;
@@ -224,8 +202,6 @@ const jiraDcPayments = ({
 // Each read of the connections answers with the next of these; the last one answers every later read.
 type Answers = Promise<IWorkTrackingSystemConnection[]>[];
 
-let reopenThePage: (() => void) | undefined;
-
 const givenPriyaOpensJiraDcPayments = async ({
 	connection = jiraDcPayments(),
 	words = TheDefaultWords,
@@ -288,8 +264,7 @@ const givenPriyaOpensJiraDcPayments = async ({
 			</ThemeProvider>
 		</QueryClientProvider>
 	);
-	const { rerender } = render(thePage);
-	reopenThePage = () => rerender(thePage);
+	render(thePage);
 
 	if (loading === undefined && answers === undefined) {
 		await screen.findByDisplayValue(JiraDcPayments);
@@ -306,49 +281,10 @@ const givenPriyaOpensJiraDcPayments = async ({
 
 // --- Where things are on the page ---
 
-const theSection = (name = TheSection) => screen.getByRole("region", { name });
-
-const theGroup = (name: string, section = theSection()) =>
-	within(section).getByRole("group", { name });
-
-const expectTheRows = (group: HTMLElement, settings: string[]) => {
-	expect(within(group).getAllByRole("combobox")).toHaveLength(settings.length);
-	for (const setting of settings) {
-		expect(
-			within(group).getByRole("combobox", { name: setting }),
-		).toBeInTheDocument();
-	}
-};
-
 const theQuestion = (title: string) =>
 	screen.findByRole("dialog", { name: title });
 
 // --- What Priya does ---
-
-const whenPriyaPicks = async (
-	group: string,
-	setting: string,
-	field: string,
-) => {
-	fireEvent.mouseDown(
-		within(theGroup(group)).getByRole("combobox", { name: setting }),
-	);
-	fireEvent.click(
-		within(await screen.findByRole("listbox")).getByRole("option", {
-			name: field,
-		}),
-	);
-};
-
-// Adding a field to the Teams' list changes the default whatever it held before.
-const whenPriyaSetsTheTeamsParentOverrideDefault = (field: string) =>
-	whenPriyaPicks("Teams", "Add a source", field);
-
-/** Priya follows a link from one connection's page to another's, as the Overview's connection list offers. */
-const whenPriyaOpensTheConnection = (id: number) => {
-	route.id = `${id}`;
-	reopenThePage?.();
-};
 
 const whenPriyaPressesSave = () =>
 	fireEvent.click(screen.getByRole("button", { name: /^Save$/ }));
@@ -379,222 +315,13 @@ const theSaveIsSent = (
 		expect(server.updateWorkTrackingSystemConnection).toHaveBeenCalledTimes(1),
 	);
 
-const theFieldsChangedEventsSent = () =>
-	reportUsage.mock.calls
-		.map(([use]) => use as { name: string })
-		.filter((use) => use.name === "WorkTrackingSystemFieldsChanged");
-
 describe("defaults set once on the connection", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		route.id = "7";
 	});
 
-	describe("the section on the connection page", () => {
-		it("a Jira connection shows a Defaults for Teams and Portfolios section with the settings Jira honours for each", async () => {
-			await givenPriyaOpensJiraDcPayments();
-
-			const section = theSection();
-			expect(within(section).getByText(TheIntro)).toBeInTheDocument();
-			expectTheRows(theGroup("Teams"), ["Add a source", "Estimation Field"]);
-			expect(
-				within(theGroup("Teams")).getByText("Parent sources"),
-			).toBeInTheDocument();
-			expectTheRows(theGroup("Portfolios"), [
-				"Add a source",
-				"Dependency Field",
-				"Size Estimate Field",
-				"Feature Owner Field",
-				"Estimation Field",
-			]);
-		});
-
-		it("a CSV connection offers only the Feature Owner and Estimation defaults", async () => {
-			await givenPriyaOpensJiraDcPayments({
-				connection: jiraDcPayments({ tracker: "Csv" }),
-			});
-
-			expectTheRows(theGroup("Teams"), ["Estimation Field"]);
-			expectTheRows(theGroup("Portfolios"), [
-				"Feature Owner Field",
-				"Estimation Field",
-			]);
-		});
-
-		it.each(["Linear", "ServiceNow"] as const)(
-			"a %s connection shows no defaults section",
-			async (tracker) => {
-				await givenPriyaOpensJiraDcPayments({
-					connection: jiraDcPayments({ tracker }),
-				});
-
-				expect(
-					screen.queryByRole("region", { name: TheSection }),
-				).not.toBeInTheDocument();
-			},
-		);
-
-		it("the section speaks in the words this instance uses", async () => {
-			await givenPriyaOpensJiraDcPayments({ words: SquadsProgramsAndEpics });
-
-			const section = await screen.findByRole("region", {
-				name: "Defaults for Squads and Programs",
-			});
-			expect(
-				within(section).getByText(
-					"Squads and Programs on this connection use these unless they set their own.",
-				),
-			).toBeInTheDocument();
-			expect(
-				within(theGroup("Programs", section)).getByRole("combobox", {
-					name: "Epic Owner Field",
-				}),
-			).toBeInTheDocument();
-		});
-
-		it("a connection that offers only Teams defaults shows no Portfolios group", async () => {
-			await givenPriyaOpensJiraDcPayments({
-				connection: Object.assign(jiraDcPayments(), {
-					supportedDefaults: ["parentOverrideForTeams", "estimationForTeams"],
-				}),
-			});
-
-			expectTheRows(theGroup("Teams"), ["Add a source", "Estimation Field"]);
-			expect(
-				within(theSection()).queryByRole("group", { name: "Portfolios" }),
-			).not.toBeInTheDocument();
-		});
-
-		it.each([
-			["no list", {}, "Parent (default)"],
-			[
-				"a field the connection does not list",
-				{
-					parentSourcesForTeams: [
-						{ kind: "AdditionalField", additionalFieldDefinitionId: 99 },
-					],
-				},
-				"Unknown field (id 99)",
-			],
-		] as const)(
-			"a default with %s lists just that source",
-			async (_, defaults, source) => {
-				await givenPriyaOpensJiraDcPayments({
-					connection: jiraDcPayments({
-						defaults: defaults as unknown as IConnectionDefaults,
-					}),
-				});
-
-				expect(within(theGroup("Teams")).getAllByRole("listitem")).toHaveLength(
-					1,
-				);
-				expect(within(theGroup("Teams")).getByText(source)).toBeInTheDocument();
-			},
-		);
-
-		it("Try again loads the connection that could not be loaded, with its section", async () => {
-			await givenPriyaOpensJiraDcPayments({
-				answers: [
-					Promise.reject(new Error("The server could not be reached")),
-					Promise.resolve([jiraDcPayments()]),
-				],
-			});
-
-			fireEvent.click(
-				await screen.findByRole("button", { name: /^Try again$/ }),
-			);
-
-			expect(
-				await screen.findByRole("region", { name: TheSection }),
-			).toBeInTheDocument();
-			expect(screen.queryByText(TheCouldNotLoadLook)).not.toBeInTheDocument();
-		});
-
-		it("the page never says how many follow a default", async () => {
-			await givenPriyaOpensJiraDcPayments();
-
-			expect(
-				within(theSection()).queryByText(/follow/i),
-			).not.toBeInTheDocument();
-			expect(within(theSection()).queryByText(/\b3\b/)).not.toBeInTheDocument();
-		});
-
-		it("while the connection is on its way the page shows its loading look, and the section once it arrives", async () => {
-			let answer: (connections: IWorkTrackingSystemConnection[]) => void =
-				() => {};
-			await givenPriyaOpensJiraDcPayments({
-				loading: new Promise((resolve) => {
-					answer = resolve;
-				}),
-			});
-
-			expect(await screen.findByRole("progressbar")).toBeInTheDocument();
-			expect(
-				screen.queryByRole("region", { name: TheSection }),
-			).not.toBeInTheDocument();
-			expect(screen.queryByText("Parent sources")).not.toBeInTheDocument();
-
-			answer([jiraDcPayments()]);
-
-			expect(
-				await screen.findByRole("region", { name: TheSection }),
-			).toBeInTheDocument();
-			expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
-		});
-
-		it("an answer for the connection Priya has left is dropped, and the one she opened shows its own defaults", async () => {
-			let answerForPayments: (
-				connections: IWorkTrackingSystemConnection[],
-			) => void = () => {};
-			const payments = jiraDcPayments({
-				defaults: { parentSourcesForTeams: sourcesOf(11) },
-			});
-			const treasury = jiraDcPayments({
-				id: 8,
-				name: JiraDcTreasury,
-				defaults: { parentSourcesForTeams: sourcesOf(12) },
-			});
-			await givenPriyaOpensJiraDcPayments({
-				answers: [
-					new Promise((resolve) => {
-						answerForPayments = resolve;
-					}),
-					Promise.resolve([payments, treasury]),
-				],
-			});
-
-			whenPriyaOpensTheConnection(8);
-			await screen.findByDisplayValue(JiraDcTreasury);
-			answerForPayments([payments, treasury]);
-
-			await waitFor(() =>
-				expect(
-					within(theGroup("Teams")).getByText(ParentLink),
-				).toBeInTheDocument(),
-			);
-			expect(screen.getByDisplayValue(JiraDcTreasury)).toBeInTheDocument();
-			expect(
-				screen.queryByDisplayValue(JiraDcPayments),
-			).not.toBeInTheDocument();
-		});
-
-		it("when the connection cannot be loaded the page says so, and no section pretends it has no defaults", async () => {
-			await givenPriyaOpensJiraDcPayments({
-				loading: Promise.reject(new Error("The server could not be reached")),
-			});
-
-			expect(await screen.findByText(TheCouldNotLoadLook)).toBeInTheDocument();
-			expect(
-				screen.getByRole("button", { name: /^Try again$/ }),
-			).toBeInTheDocument();
-			expect(
-				screen.queryByRole("region", { name: TheSection }),
-			).not.toBeInTheDocument();
-			expect(screen.queryByText("Parent sources")).not.toBeInTheDocument();
-		});
-	});
-
-	describe("saving a changed default", () => {
+	describe("a save on the connection page, where the defaults are no longer edited", () => {
 		it("a save that changes neither a default nor a field sends the defaults as they were and asks nothing", async () => {
 			const server = await givenPriyaOpensJiraDcPayments({
 				connection: jiraDcPayments({
@@ -614,7 +341,7 @@ describe("defaults set once on the connection", () => {
 			});
 		});
 
-		it("removing the field an Estimation default names clears that default in the save, and leaves the others as they were", async () => {
+		it("removing the field an Estimation default names leaves every default as it stands, so the refusal can name it", async () => {
 			const server = await givenPriyaOpensJiraDcPayments({
 				connection: jiraDcPayments({
 					defaults: {
@@ -639,7 +366,7 @@ describe("defaults set once on the connection", () => {
 			await theSaveIsSent(server);
 			expect(theSave(server).defaults).toEqual({
 				parentSourcesForTeams: sourcesOf(11),
-				estimationForTeams: null,
+				estimationForTeams: StoryPointsInPoints,
 			});
 		});
 
@@ -665,13 +392,6 @@ describe("defaults set once on the connection", () => {
 				.getByText(CausedBy, { selector: ".MuiListItemText-primary" })
 				.closest("li") as HTMLElement;
 			fireEvent.click(within(causedBy).getByRole("button", { name: "delete" }));
-
-			expect(
-				within(theGroup("Teams")).getByText("Unknown field (id 11)"),
-			).toBeInTheDocument();
-			expect(
-				within(theGroup("Teams")).getByText(ParentLink),
-			).toBeInTheDocument();
 
 			whenPriyaPressesSave();
 			await whenSheAnswers(TheFieldsQuestion, "Save only");
@@ -718,327 +438,6 @@ describe("defaults set once on the connection", () => {
 			expect((body as { defaults?: unknown }).defaults).toEqual({
 				parentSourcesForPortfolios: sourcesOf(12),
 			});
-		});
-	});
-
-	describe("the save dialog for a changed default that is read when updating", () => {
-		it("asks whether to update the 3 Teams that follow it, and Save and update says so", async () => {
-			const server = await givenPriyaOpensJiraDcPayments({
-				connection: jiraDcPayments({
-					defaults: { parentSourcesForTeams: sourcesOf(11) },
-				}),
-			});
-
-			await whenPriyaSetsTheTeamsParentOverrideDefault(ParentLink);
-			whenPriyaPressesSave();
-
-			const question = await theQuestion(TheUpdateQuestion);
-			expect(question).toHaveTextContent(TheUpdateQuestionSays);
-			expect(
-				within(question)
-					.getAllByRole("button")
-					.map((button) => button.textContent),
-			).toEqual(["Cancel", "Save only", "Save and update"]);
-
-			await whenSheAnswers(TheUpdateQuestion, "Save and update");
-			await theSaveIsSent(server);
-			expect(theSave(server).defaults).toEqual({
-				parentSourcesForTeams: sourcesOf(11, 12),
-			});
-			expect(theSave(server).choice).toEqual({
-				startUpdates: true,
-				additionalFieldsChanged: false,
-			});
-		});
-
-		it("Save only sends the default without starting any update", async () => {
-			const server = await givenPriyaOpensJiraDcPayments();
-
-			await whenPriyaSetsTheTeamsParentOverrideDefault(ParentLink);
-			whenPriyaPressesSave();
-			await whenSheAnswers(TheUpdateQuestion, "Save only");
-
-			await theSaveIsSent(server);
-			expect(theSave(server).choice).toEqual({
-				startUpdates: false,
-				additionalFieldsChanged: false,
-			});
-		});
-
-		it.each([
-			[
-				"featureOwnerFieldForPortfolios",
-				"Feature Owner Field",
-				"Features' owners",
-			],
-		] as const)(
-			"a changed %s default 2 Portfolios follow asks whether to update them",
-			async (name, setting, whatChanges) => {
-				await givenPriyaOpensJiraDcPayments({
-					connection: jiraDcPayments({ followers: { [name]: 2 } }),
-				});
-
-				await whenPriyaPicks("Portfolios", setting, ParentLink);
-				whenPriyaPressesSave();
-
-				const question = await theQuestion("Update 0 Teams and 2 Portfolios?");
-				expect(question).toHaveTextContent(
-					`2 Portfolios follow the ${setting} default. Their ${whatChanges} change only once they have been updated.`,
-				);
-			},
-		);
-
-		it("changing a default clears the refusal the last save got", async () => {
-			const server = await givenPriyaOpensJiraDcPayments();
-			vi.mocked(
-				server.validateWorkTrackingSystemConnection,
-			).mockResolvedValueOnce({
-				isValid: false,
-				message: "The Url cannot be reached.",
-			});
-			whenPriyaPressesSave();
-			expect(
-				await screen.findByText("The Url cannot be reached."),
-			).toBeInTheDocument();
-
-			await whenPriyaSetsTheTeamsParentOverrideDefault(ParentLink);
-
-			await waitFor(() =>
-				expect(
-					screen.queryByText("The Url cannot be reached."),
-				).not.toBeInTheDocument(),
-			);
-		});
-
-		it("the dialog never names who follows", async () => {
-			await givenPriyaOpensJiraDcPayments();
-
-			await whenPriyaSetsTheTeamsParentOverrideDefault(CausedBy);
-			whenPriyaPressesSave();
-
-			const question = await theQuestion(TheUpdateQuestion);
-			expect(question).not.toHaveTextContent(
-				/Fraud Signals|Ops Tooling|Mobile Wallet/,
-			);
-		});
-
-		it("a default nobody follows saves without asking anything", async () => {
-			const server = await givenPriyaOpensJiraDcPayments({
-				connection: jiraDcPayments({ followers: {} }),
-			});
-
-			await whenPriyaSetsTheTeamsParentOverrideDefault(CausedBy);
-			whenPriyaPressesSave();
-
-			await theSaveIsSent(server);
-			expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-			expect(theSave(server).choice).toBeUndefined();
-		});
-
-		it("a followed Estimation default left as it was asks nothing when another default changes", async () => {
-			const server = await givenPriyaOpensJiraDcPayments({
-				connection: jiraDcPayments({
-					followers: { estimationForTeams: 4 },
-					defaults: { estimationForTeams: StoryPointsInPoints },
-				}),
-			});
-
-			await whenPriyaSetsTheTeamsParentOverrideDefault(CausedBy);
-			whenPriyaPressesSave();
-
-			await theSaveIsSent(server);
-			expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-		});
-
-		it("Cancel saves nothing and keeps Priya's choice on the page", async () => {
-			const server = await givenPriyaOpensJiraDcPayments();
-
-			await whenPriyaSetsTheTeamsParentOverrideDefault(CausedBy);
-			whenPriyaPressesSave();
-			await whenSheAnswers(TheUpdateQuestion, "Cancel");
-
-			await waitFor(() =>
-				expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
-			);
-			expect(server.updateWorkTrackingSystemConnection).not.toHaveBeenCalled();
-			expect(within(theGroup("Teams")).getByText(CausedBy)).toBeInTheDocument();
-		});
-
-		// A changed Additional Field updates everyone on the connection, which already covers whoever
-		// follows the changed default, so one save asks one question: the Additional Fields one.
-		it("an Additional Field and a followed default changed in one save ask only the Additional Fields question", async () => {
-			const server = await givenPriyaOpensJiraDcPayments({
-				connection: jiraDcPayments({
-					defaults: { parentSourcesForTeams: sourcesOf(11) },
-				}),
-			});
-
-			await whenPriyaSetsTheTeamsParentOverrideDefault(ParentLink);
-			const storyPoints = screen
-				.getByText(StoryPoints, { selector: ".MuiListItemText-primary" })
-				.closest("li") as HTMLElement;
-			fireEvent.click(
-				within(storyPoints).getByRole("button", { name: "delete" }),
-			);
-			whenPriyaPressesSave();
-
-			const question = await theQuestion(TheFieldsQuestion);
-			expect(question).toHaveTextContent(TheFieldsQuestionSays);
-			expect(screen.getAllByRole("dialog")).toHaveLength(1);
-
-			await whenSheAnswers(TheFieldsQuestion, "Save and update");
-			await theSaveIsSent(server);
-			expect(theSave(server).choice).toEqual({
-				startUpdates: true,
-				additionalFieldsChanged: true,
-			});
-			await waitFor(() =>
-				expect(mockNavigate).toHaveBeenCalledWith(
-					"/settings/system/connections",
-				),
-			);
-			expect(theFieldsChangedEventsSent()).toHaveLength(1);
-		});
-
-		// A default is not an Additional Field: counting it as a field change would report that fields
-		// changed when none did.
-		it("answering the question about a default does not report that Additional Fields changed", async () => {
-			const server = await givenPriyaOpensJiraDcPayments();
-
-			await whenPriyaSetsTheTeamsParentOverrideDefault(ParentLink);
-			whenPriyaPressesSave();
-			await whenSheAnswers(TheUpdateQuestion, "Save and update");
-
-			await theSaveIsSent(server);
-			await waitFor(() =>
-				expect(mockNavigate).toHaveBeenCalledWith(
-					"/settings/system/connections",
-				),
-			);
-			expect(theFieldsChangedEventsSent()).toEqual([]);
-		});
-	});
-
-	describe("the usage event for a default of several parent sources", () => {
-		const theParentSourcesEventsSent = () =>
-			reportUsage.mock.calls
-				.map(([use]) => use as { name: string })
-				.filter((use) => use.name === "ParentSourcesSavedWithSeveralEntries");
-
-		it("a changed default of two entries sends the event once, after the server accepts", async () => {
-			const server = await givenPriyaOpensJiraDcPayments({
-				connection: jiraDcPayments({
-					defaults: { parentSourcesForTeams: sourcesOf(11) },
-				}),
-			});
-
-			await whenPriyaSetsTheTeamsParentOverrideDefault(ParentLink);
-			whenPriyaPressesSave();
-			await whenSheAnswers(TheUpdateQuestion, "Save only");
-
-			await theSaveIsSent(server);
-			await waitFor(() =>
-				expect(mockNavigate).toHaveBeenCalledWith(
-					"/settings/system/connections",
-				),
-			);
-			expect(theParentSourcesEventsSent()).toEqual([
-				{ name: "ParentSourcesSavedWithSeveralEntries" },
-			]);
-		});
-
-		it("a default of two entries that is saved as it was sends nothing", async () => {
-			const server = await givenPriyaOpensJiraDcPayments({
-				connection: jiraDcPayments({
-					defaults: { parentSourcesForTeams: sourcesOf(11, 12) },
-				}),
-			});
-
-			whenPriyaPressesSave();
-
-			await theSaveIsSent(server);
-			await waitFor(() =>
-				expect(mockNavigate).toHaveBeenCalledWith(
-					"/settings/system/connections",
-				),
-			);
-			expect(theParentSourcesEventsSent()).toEqual([]);
-		});
-	});
-
-	describe("the Estimation default", () => {
-		it("a changed Estimation default 4 Teams follow asks only to save, because nothing needs updating", async () => {
-			const server = await givenPriyaOpensJiraDcPayments({
-				connection: jiraDcPayments({ followers: { estimationForTeams: 4 } }),
-			});
-
-			await whenPriyaPicks("Teams", "Estimation Field", StoryPoints);
-			fireEvent.change(
-				within(theGroup("Teams")).getByLabelText("Estimation Unit"),
-				{ target: { value: "Points" } },
-			);
-			whenPriyaPressesSave();
-
-			const question = await theQuestion(TheEstimationQuestion);
-			expect(question).toHaveTextContent(TheEstimationQuestionSays);
-			expect(
-				within(question)
-					.getAllByRole("button")
-					.map((button) => button.textContent),
-			).toEqual(["Cancel", "Save"]);
-
-			await whenSheAnswers(TheEstimationQuestion, "Save");
-			await theSaveIsSent(server);
-			expect(theSave(server).defaults).toMatchObject({
-				estimationForTeams: {
-					additionalFieldDefinitionId: 13,
-					unit: "Points",
-				},
-			});
-			expect(theSave(server).choice).toEqual({
-				startUpdates: true,
-				additionalFieldsChanged: false,
-			});
-		});
-
-		it("a save that also changes a default read when updating asks only the update question, and still sends the Estimation default", async () => {
-			const server = await givenPriyaOpensJiraDcPayments({
-				connection: jiraDcPayments({
-					followers: { parentOverrideForTeams: 3, estimationForTeams: 4 },
-				}),
-			});
-
-			await whenPriyaSetsTheTeamsParentOverrideDefault(ParentLink);
-			await whenPriyaPicks("Teams", "Estimation Field", StoryPoints);
-			fireEvent.change(
-				within(theGroup("Teams")).getByLabelText("Estimation Unit"),
-				{ target: { value: "Points" } },
-			);
-			whenPriyaPressesSave();
-
-			const question = await theQuestion(TheUpdateQuestion);
-			expect(question).toHaveTextContent(TheUpdateQuestionSays);
-			expect(
-				screen.queryByRole("dialog", { name: TheEstimationQuestion }),
-			).not.toBeInTheDocument();
-
-			await whenSheAnswers(TheUpdateQuestion, "Save only");
-			await theSaveIsSent(server);
-			expect(theSave(server).defaults).toMatchObject({
-				parentSourcesForTeams: [{ kind: "TrackerParent" }, ...sourcesOf(12)],
-				estimationForTeams: {
-					additionalFieldDefinitionId: 13,
-					unit: "Points",
-				},
-			});
-		});
-
-		it("the Estimation default stays collapsed to its field until a field is chosen", async () => {
-			await givenPriyaOpensJiraDcPayments();
-
-			expect(
-				within(theGroup("Teams")).queryByLabelText("Estimation Unit"),
-			).not.toBeInTheDocument();
 		});
 	});
 });
