@@ -2,7 +2,417 @@
 
 ## Slices
 
+### S1
+
+##### Covers
+
+P1
+
+```text
+An admin asks for the proposed types of ServiceNow, Jira and Azure DevOps on an organisation with four levels
+```
+
+```text
+ServiceNow Incident on the level where the work is done and no row above; Jira Story and Bug, then Epic, then none; Azure DevOps User Story and Bug, then Feature, then none
+```
+
+```text
+A new connection starts with the types its tracker is known for
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/StartingTypesAtTheServicePortTest\.cs
+
+A\_tracker\_that\_uses\_types\_proposes\_its\_fixed\_list\_for\_each\_level\_it\_fills
+
+```text
+Every tracker gets the same create defaults, or ServiceNow also gets a row above the leaf
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P1
+
+```text
+An admin asks for the proposed types of Linear and CSV
+```
+
+```text
+No type on any level
+```
+
+```text
+Trackers without item types start with nothing to map
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/StartingTypesAtTheServicePortTest\.cs
+
+A\_tracker\_without\_item\_types\_proposes\_no\_type
+
+```text
+Linear or CSV proposes the Jira list
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+A new connection stores the lists the admin kept, changed or emptied, then Connection mapping is read
+```
+
+```text
+Connection mapping shows exactly the stored lists per level, not the proposal
+```
+
+```text
+Connection mapping shows what the admin kept or changed after Save
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/StartingTypesAtTheServicePortTest\.cs
+
+Connection\_mapping\_shows\_the\_lists\_the\_admin\_kept\_or\_changed
+
+```text
+The proposal is stored instead of the admin's lists, or an emptied level keeps its proposal
+```
+
+###### Obligations
+
 None.
+
+##### Covers
+
+P1
+
+```text
+The wizard stores lists with a list on a level the tracker cannot fill, a Linear connection, a blank type beside a valid list, or a level not held
+```
+
+```text
+The write is refused with its own reason and Connection mapping shows what it showed before
+```
+
+```text
+A refused wizard write leaves the connection with its create defaults and the admin is told why
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/StartingTypesAtTheServicePortTest\.cs
+
+A\_refused\_starting\_write\_stores\_nothing
+
+```text
+Valid lists beside the refused one are stored, or the refusal reason is wrong
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+The wizard stores lists for a connection that does not exist
+```
+
+```text
+Refused as connection not found
+```
+
+```text
+The wizard reports the connection is gone
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/StartingTypesAtTheServicePortTest\.cs
+
+A\_starting\_write\_for\_a\_connection\_that\_does\_not\_exist\_is\_refused\_as\_not\_found
+
+```text
+The write answers done for a missing connection
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Generated sequences of wizard writes and admin adds and removals on one new connection of any tracker, with a write first, a write after an admin edit and two writes in a row
+```
+
+```text
+Connection mapping always equals a model where only the first wizard write and the admin edits change the lists
+```
+
+```text
+An admin's edits are never lost to the wizard and the wizard stores at most once
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/StartingTypesAtTheServicePortTest\.cs
+
+A\_starting\_write\_never\_replaces\_lists\_an\_admin\_stored\_whatever\_the\_order\_of\_writes\_and\_edits
+
+```text
+The wizard write replaces lists an admin stored, or a second wizard write replaces the first
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+```text
+An admin chooses ServiceNow and reaches the step after Configuration
+```
+
+```text
+The step shows its title, the hint proposed for ServiceNow, the Team row with Incident and no row above, and Next enabled
+```
+
+```text
+The admin sees the tracker's proposed types before creating the connection
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/CreateConnectionWizard\.itemTypesStep\.test\.tsx
+
+proposes ServiceNow\'s Incident on the level where the work is done and no row above\, and asks the proposals for the chosen tracker
+
+```text
+The step shows Jira's types or a Portfolio row for ServiceNow
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+The levels are still being read when the step opens
+```
+
+```text
+A lone spinner, no rows, no failure text
+```
+
+```text
+The admin never sees an empty area that looks like no data
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/CreateConnectionWizard\.itemTypesStep\.test\.tsx
+
+shows a lone spinner and no rows while the levels are being read
+
+```text
+The step shows an empty row list or the failure text while loading
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+The proposals cannot be read, or the levels cannot be read, then the admin presses Try again
+```
+
+```text
+Could not read the levels with Try again and Next disabled; after Try again the rows show and Next is enabled
+```
+
+```text
+The admin can retry and never goes on over a failed read
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/CreateConnectionWizard\.itemTypesStep\.test\.tsx
+
+says the levels could not be read when \%s cannot be read\, keeps Next disabled and shows the rows after Try again
+
+```text
+Next stays enabled over a failed read or only one of the two reads is guarded
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+The admin removes Bug from the Team row of a Jira proposal and creates the connection
+```
+
+```text
+The connection is saved first, then its id and the kept lists per level are stored
+```
+
+```text
+Connection mapping shows the types the admin kept after Save
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/CreateConnectionWizard\.itemTypesStep\.test\.tsx
+
+stores the types the admin kept or changed for the saved connection\, after the connection is saved
+
+```text
+The unedited proposal is stored or the lists are stored before the connection exists
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+The saved connection's types are refused as the levels changed meanwhile
+```
+
+```text
+The save error alert names the refusal and the wizard does not finish
+```
+
+```text
+The admin is told the types were not stored and edits them on Connection mapping
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/CreateConnectionWizard\.itemTypesStep\.test\.tsx
+
+names the refusal in the save error and does not finish when the types are refused after the connection is saved
+
+```text
+The refusal is swallowed and the wizard finishes
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+An admin creates a Linear connection
+```
+
+```text
+The step is skipped and no proposals are asked for
+```
+
+```text
+Trackers without item types go straight to naming the connection
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/CreateConnectionWizard\.itemTypesStep\.test\.tsx
+
+skips the step for a tracker without item types and asks for no proposals
+
+```text
+The step shows for Linear
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+The wizard and Connection mapping routes for proposals and starting types are called by a signed-in viewer and an admin
+```
+
+```text
+Status and JSON member names as designed
+```
+
+```text
+The wizard's calls reach the product in the promised shape
+```
+
+##### Disposition
+
+NotTested
+
+```text
+The wire contract rows for the new routes belong to the wire contract oracle the design names, which is not among this slice's writable files; the existing wire contract test still passes
+```
+
+design
 
 ## Expectations
 

@@ -1,10 +1,207 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F163",
+"L1/F164",
+"L1/F165"
+],
+"still_passes_if": "F216",
+"test": "A_tracker_that_uses_types_proposes_its_fixed_list_for_each_level_it_fills",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/StartingTypesAtTheServicePortTest.cs"
+},
+"expected": "F214",
+"stimulus": "F213",
+"user_result": "F215"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F166"
+],
+"still_passes_if": "F220",
+"test": "A_tracker_without_item_types_proposes_no_type",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/StartingTypesAtTheServicePortTest.cs"
+},
+"expected": "F218",
+"stimulus": "F217",
+"user_result": "F219"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F224",
+"test": "Connection_mapping_shows_the_lists_the_admin_kept_or_changed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/StartingTypesAtTheServicePortTest.cs"
+},
+"expected": "F222",
+"stimulus": "F221",
+"user_result": "F223"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F228",
+"test": "A_refused_starting_write_stores_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/StartingTypesAtTheServicePortTest.cs"
+},
+"expected": "F226",
+"stimulus": "F225",
+"user_result": "F227"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F232",
+"test": "A_starting_write_for_a_connection_that_does_not_exist_is_refused_as_not_found",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/StartingTypesAtTheServicePortTest.cs"
+},
+"expected": "F230",
+"stimulus": "F229",
+"user_result": "F231"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2",
+"L2/F170"
+],
+"still_passes_if": "F236",
+"test": "A_starting_write_never_replaces_lists_an_admin_stored_whatever_the_order_of_writes_and_edits",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/StartingTypesAtTheServicePortTest.cs"
+},
+"expected": "F234",
+"stimulus": "F233",
+"user_result": "F235"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F240",
+"test": "proposes ServiceNow's Incident on the level where the work is done and no row above, and asks the proposals for the chosen tracker",
+"test_path": "Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.itemTypesStep.test.tsx"
+},
+"expected": "F238",
+"stimulus": "F237",
+"user_result": "F239"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F244",
+"test": "shows a lone spinner and no rows while the levels are being read",
+"test_path": "Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.itemTypesStep.test.tsx"
+},
+"expected": "F242",
+"stimulus": "F241",
+"user_result": "F243"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F248",
+"test": "says the levels could not be read when %s cannot be read, keeps Next disabled and shows the rows after Try again",
+"test_path": "Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.itemTypesStep.test.tsx"
+},
+"expected": "F246",
+"stimulus": "F245",
+"user_result": "F247"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F252",
+"test": "stores the types the admin kept or changed for the saved connection, after the connection is saved",
+"test_path": "Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.itemTypesStep.test.tsx"
+},
+"expected": "F250",
+"stimulus": "F249",
+"user_result": "F251"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F256",
+"test": "names the refusal in the save error and does not finish when the types are refused after the connection is saved",
+"test_path": "Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.itemTypesStep.test.tsx"
+},
+"expected": "F254",
+"stimulus": "F253",
+"user_result": "F255"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F260",
+"test": "skips the step for a tracker without item types and asks for no proposals",
+"test_path": "Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.itemTypesStep.test.tsx"
+},
+"expected": "F258",
+"stimulus": "F257",
+"user_result": "F259"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "design",
+"reason": "F264"
+},
+"expected": "F262",
+"stimulus": "F261",
+"user_result": "F263"
+}
+]
+},
 "counters": {
 "B": 3,
 "C": 2,
 "D": 9,
 "E": 8,
-"F": 212,
+"F": 264,
 "K": 3,
 "L": 3,
 "N": 1,
@@ -1269,11 +1466,63 @@
 "F210": "the held levels and every connection with its mapping",
 "F211": "Connection names per level in the answer; the cell text",
 "F212": "None: the cell reads only the new route.",
+"F213": "An admin asks for the proposed types of ServiceNow, Jira and Azure DevOps on an organisation with four levels",
+"F214": "ServiceNow Incident on the level where the work is done and no row above; Jira Story and Bug, then Epic, then none; Azure DevOps User Story and Bug, then Feature, then none",
+"F215": "A new connection starts with the types its tracker is known for",
+"F216": "Every tracker gets the same create defaults, or ServiceNow also gets a row above the leaf",
+"F217": "An admin asks for the proposed types of Linear and CSV",
+"F218": "No type on any level",
+"F219": "Trackers without item types start with nothing to map",
 "F22": "Does not show the marker when several connections exist or when a mapping is removed without reloading the table.",
+"F220": "Linear or CSV proposes the Jira list",
+"F221": "A new connection stores the lists the admin kept, changed or emptied, then Connection mapping is read",
+"F222": "Connection mapping shows exactly the stored lists per level, not the proposal",
+"F223": "Connection mapping shows what the admin kept or changed after Save",
+"F224": "The proposal is stored instead of the admin's lists, or an emptied level keeps its proposal",
+"F225": "The wizard stores lists with a list on a level the tracker cannot fill, a Linear connection, a blank type beside a valid list, or a level not held",
+"F226": "The write is refused with its own reason and Connection mapping shows what it showed before",
+"F227": "A refused wizard write leaves the connection with its create defaults and the admin is told why",
+"F228": "Valid lists beside the refused one are stored, or the refusal reason is wrong",
+"F229": "The wizard stores lists for a connection that does not exist",
 "F23": "A level mapped on a connection shows no marker in the Levels table.",
+"F230": "Refused as connection not found",
+"F231": "The wizard reports the connection is gone",
+"F232": "The write answers done for a missing connection",
+"F233": "Generated sequences of wizard writes and admin adds and removals on one new connection of any tracker, with a write first, a write after an admin edit and two writes in a row",
+"F234": "Connection mapping always equals a model where only the first wizard write and the admin edits change the lists",
+"F235": "An admin's edits are never lost to the wizard and the wizard stores at most once",
+"F236": "The wizard write replaces lists an admin stored, or a second wizard write replaces the first",
+"F237": "An admin chooses ServiceNow and reaches the step after Configuration",
+"F238": "The step shows its title, the hint proposed for ServiceNow, the Team row with Incident and no row above, and Next enabled",
+"F239": "The admin sees the tracker's proposed types before creating the connection",
 "F24": "Does not show a level mapped on a second connection with a different tracker, nor the state after its mapping is deleted.",
+"F240": "The step shows Jira's types or a Portfolio row for ServiceNow",
+"F241": "The levels are still being read when the step opens",
+"F242": "A lone spinner, no rows, no failure text",
+"F243": "The admin never sees an empty area that looks like no data",
+"F244": "The step shows an empty row list or the failure text while loading",
+"F245": "The proposals cannot be read, or the levels cannot be read, then the admin presses Try again",
+"F246": "Could not read the levels with Try again and Next disabled; after Try again the rows show and Next is enabled",
+"F247": "The admin can retry and never goes on over a failed read",
+"F248": "Next stays enabled over a failed read or only one of the two reads is guarded",
+"F249": "The admin removes Bug from the Team row of a Jira proposal and creates the connection",
 "F25": "The Levels table shows no marker while the mapping is loading, shows \"Could not read\" with Try again when the mapping cannot be read, and never shows \"not set up yet\" during loading or failure.",
+"F250": "The connection is saved first, then its id and the kept lists per level are stored",
+"F251": "Connection mapping shows the types the admin kept after Save",
+"F252": "The unedited proposal is stored or the lists are stored before the connection exists",
+"F253": "The saved connection's types are refused as the levels changed meanwhile",
+"F254": "The save error alert names the refusal and the wizard does not finish",
+"F255": "The admin is told the types were not stored and edits them on Connection mapping",
+"F256": "The refusal is swallowed and the wizard finishes",
+"F257": "An admin creates a Linear connection",
+"F258": "The step is skipped and no proposals are asked for",
+"F259": "Trackers without item types go straight to naming the connection",
 "F26": "Relies on forcing a slow or failing mapping read; does not show whether Try again recovers the table or a late answer overwrites a retry.",
+"F260": "The step shows for Linear",
+"F261": "The wizard and Connection mapping routes for proposals and starting types are called by a signed-in viewer and an admin",
+"F262": "Status and JSON member names as designed",
+"F263": "The wizard's calls reach the product in the promised shape",
+"F264": "The wire contract rows for the new routes belong to the wire contract oracle the design names, which is not among this slice's writable files; the existing wire contract test still passes",
 "F27": "Checker per claim: Quint (quint run plus quint verify) covers the fixed proposal table shape and the one-shot starting-types write against an admin edit (model docs/feature/story-6750-wizard-types-per-level/design/models/starting_types.qnt). Agda not used: no proof over types beyond the finite table. TLA+/TLC not used: no fairness or progress claim, every call is a synchronous request. Liveness is not applicable. Type strength: C# sealed records and enums, so a proposal is a value that cannot name a level or tracker outside the closed sets; item type names stay free strings checked by ItemTypeName at the boundary.",
 "F28": "Wire, three additive routes and no change to an existing payload: GET connection-mappings/proposals?tracker=X (signed in) answers the proposed lists for the levels the tracker fills; PUT connection-mappings/{connectionId}/starting-types (System Admin) stores the chosen lists of a connection with nothing stored yet; GET levels/mapped-on (signed in) answers, per held level, the names of the connections that map it. Deviation from the Epic design, which put levelTypes on POST worktrackingsystemconnections: the OAuth path of the wizard saves its connection earlier and finishes with an update, so only a separate call after the save covers every path, and old clients are untouched. Second deviation: the Epic design put mappedOn on GET levels; the approved sketch must keep the Levels table visible while the mapping read fails, so the mapping is its own read.",
 "F29": "Origin of the lists the wizard stores is the existing WrittenByAdmin, not a new enum value: the admin chose them, so a unit may not widen them silently (deviation from the Epic design naming Wizard). No persistence change, no migration.",

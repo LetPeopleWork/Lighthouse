@@ -156,7 +156,365 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>An admin asks for the proposed types of ServiceNow, Jira and Azure DevOps on an organisation with four levels
+</code></pre>
+
+<pre><code>ServiceNow Incident on the level where the work is done and no row above; Jira Story and Bug, then Epic, then none; Azure DevOps User Story and Bug, then Feature, then none
+</code></pre>
+
+<pre><code>A new connection starts with the types its tracker is known for
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/StartingTypesAtTheServicePortTest.cs</p>
+
+<p>A_tracker_that_uses_types_proposes_its_fixed_list_for_each_level_it_fills</p>
+
+<pre><code>Every tracker gets the same create defaults, or ServiceNow also gets a row above the leaf
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>An admin asks for the proposed types of Linear and CSV
+</code></pre>
+
+<pre><code>No type on any level
+</code></pre>
+
+<pre><code>Trackers without item types start with nothing to map
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/StartingTypesAtTheServicePortTest.cs</p>
+
+<p>A_tracker_without_item_types_proposes_no_type</p>
+
+<pre><code>Linear or CSV proposes the Jira list
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A new connection stores the lists the admin kept, changed or emptied, then Connection mapping is read
+</code></pre>
+
+<pre><code>Connection mapping shows exactly the stored lists per level, not the proposal
+</code></pre>
+
+<pre><code>Connection mapping shows what the admin kept or changed after Save
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/StartingTypesAtTheServicePortTest.cs</p>
+
+<p>Connection_mapping_shows_the_lists_the_admin_kept_or_changed</p>
+
+<pre><code>The proposal is stored instead of the admin&#x27;s lists, or an emptied level keeps its proposal
+</code></pre>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The wizard stores lists with a list on a level the tracker cannot fill, a Linear connection, a blank type beside a valid list, or a level not held
+</code></pre>
+
+<pre><code>The write is refused with its own reason and Connection mapping shows what it showed before
+</code></pre>
+
+<pre><code>A refused wizard write leaves the connection with its create defaults and the admin is told why
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/StartingTypesAtTheServicePortTest.cs</p>
+
+<p>A_refused_starting_write_stores_nothing</p>
+
+<pre><code>Valid lists beside the refused one are stored, or the refusal reason is wrong
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The wizard stores lists for a connection that does not exist
+</code></pre>
+
+<pre><code>Refused as connection not found
+</code></pre>
+
+<pre><code>The wizard reports the connection is gone
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/StartingTypesAtTheServicePortTest.cs</p>
+
+<p>A_starting_write_for_a_connection_that_does_not_exist_is_refused_as_not_found</p>
+
+<pre><code>The write answers done for a missing connection
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Generated sequences of wizard writes and admin adds and removals on one new connection of any tracker, with a write first, a write after an admin edit and two writes in a row
+</code></pre>
+
+<pre><code>Connection mapping always equals a model where only the first wizard write and the admin edits change the lists
+</code></pre>
+
+<pre><code>An admin&#x27;s edits are never lost to the wizard and the wizard stores at most once
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/StartingTypesAtTheServicePortTest.cs</p>
+
+<p>A_starting_write_never_replaces_lists_an_admin_stored_whatever_the_order_of_writes_and_edits</p>
+
+<pre><code>The wizard write replaces lists an admin stored, or a second wizard write replaces the first
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>An admin chooses ServiceNow and reaches the step after Configuration
+</code></pre>
+
+<pre><code>The step shows its title, the hint proposed for ServiceNow, the Team row with Incident and no row above, and Next enabled
+</code></pre>
+
+<pre><code>The admin sees the tracker&#x27;s proposed types before creating the connection
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.itemTypesStep.test.tsx</p>
+
+<p>proposes ServiceNow&#x27;s Incident on the level where the work is done and no row above, and asks the proposals for the chosen tracker</p>
+
+<pre><code>The step shows Jira&#x27;s types or a Portfolio row for ServiceNow
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The levels are still being read when the step opens
+</code></pre>
+
+<pre><code>A lone spinner, no rows, no failure text
+</code></pre>
+
+<pre><code>The admin never sees an empty area that looks like no data
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.itemTypesStep.test.tsx</p>
+
+<p>shows a lone spinner and no rows while the levels are being read</p>
+
+<pre><code>The step shows an empty row list or the failure text while loading
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The proposals cannot be read, or the levels cannot be read, then the admin presses Try again
+</code></pre>
+
+<pre><code>Could not read the levels with Try again and Next disabled; after Try again the rows show and Next is enabled
+</code></pre>
+
+<pre><code>The admin can retry and never goes on over a failed read
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.itemTypesStep.test.tsx</p>
+
+<p>says the levels could not be read when %s cannot be read, keeps Next disabled and shows the rows after Try again</p>
+
+<pre><code>Next stays enabled over a failed read or only one of the two reads is guarded
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The admin removes Bug from the Team row of a Jira proposal and creates the connection
+</code></pre>
+
+<pre><code>The connection is saved first, then its id and the kept lists per level are stored
+</code></pre>
+
+<pre><code>Connection mapping shows the types the admin kept after Save
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.itemTypesStep.test.tsx</p>
+
+<p>stores the types the admin kept or changed for the saved connection, after the connection is saved</p>
+
+<pre><code>The unedited proposal is stored or the lists are stored before the connection exists
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The saved connection&#x27;s types are refused as the levels changed meanwhile
+</code></pre>
+
+<pre><code>The save error alert names the refusal and the wizard does not finish
+</code></pre>
+
+<pre><code>The admin is told the types were not stored and edits them on Connection mapping
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.itemTypesStep.test.tsx</p>
+
+<p>names the refusal in the save error and does not finish when the types are refused after the connection is saved</p>
+
+<pre><code>The refusal is swallowed and the wizard finishes
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>An admin creates a Linear connection
+</code></pre>
+
+<pre><code>The step is skipped and no proposals are asked for
+</code></pre>
+
+<pre><code>Trackers without item types go straight to naming the connection
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.itemTypesStep.test.tsx</p>
+
+<p>skips the step for a tracker without item types and asks for no proposals</p>
+
+<pre><code>The step shows for Linear
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The wizard and Connection mapping routes for proposals and starting types are called by a signed-in viewer and an admin
+</code></pre>
+
+<pre><code>Status and JSON member names as designed
+</code></pre>
+
+<pre><code>The wizard&#x27;s calls reach the product in the promised shape
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>The wire contract rows for the new routes belong to the wire contract oracle the design names, which is not among this slice&#x27;s writable files; the existing wire contract test still passes
+</code></pre>
+
+<p>design</p>
 
 <h2>Expectations</h2>
 
