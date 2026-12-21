@@ -16,42 +16,31 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Startup
     {
         public async Task Seed()
         {
-            var changed = connections.All().Where(RegisteredNewly).ToList();
-            if (changed.Count == 0)
+            foreach (var connection in connections.All())
             {
-                return;
-            }
-
-            foreach (var connection in changed)
-            {
-                store.Update(connection);
-            }
-
-            try
-            {
-                await store.SaveChanges();
-            }
-#pragma warning disable CA1031 // A start-up step that cannot save must not keep the host from starting; the next start or save repairs the rows.
-            catch (Exception exception)
-#pragma warning restore CA1031
-            {
-                logger.LogWarning(exception, "The predefined additional fields of connections {ConnectionIds} could not be stored; the next start or save of the connection stores them", string.Join(", ", changed.Select(connection => connection.Id)));
+                await Reconcile(connection);
             }
         }
 
-        private bool RegisteredNewly(WorkTrackingSystemConnection connection)
+        // One save per connection, so a connection that cannot be stored does not take the others with it.
+#pragma warning disable CA1031 // A start-up step must not keep the host from starting; the next start or save of the connection stores the rows.
+        private async Task Reconcile(WorkTrackingSystemConnection connection)
         {
             try
             {
-                return connection.RegisterPredefinedFields(predefinedAdditionalFields.For(connection));
+                if (!connection.RegisterPredefinedFields(predefinedAdditionalFields.For(connection)))
+                {
+                    return;
+                }
+
+                store.Update(connection);
+                await store.SaveChanges();
             }
-#pragma warning disable CA1031 // One connection that cannot be reconciled must not keep the others from being reconciled.
             catch (Exception exception)
-#pragma warning restore CA1031
             {
-                logger.LogWarning(exception, "The predefined additional fields of connection {ConnectionId} could not be worked out; the next start or save of the connection stores them", connection.Id);
-                return false;
+                logger.LogWarning(exception, "The predefined additional fields of connection {ConnectionId} could not be stored; the next start or save of the connection stores them", connection.Id);
             }
         }
+#pragma warning restore CA1031
     }
 }

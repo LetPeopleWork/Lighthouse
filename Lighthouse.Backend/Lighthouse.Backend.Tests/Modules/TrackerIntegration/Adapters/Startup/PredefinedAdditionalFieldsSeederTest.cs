@@ -10,6 +10,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Startup
     [TestFixture]
     public class PredefinedAdditionalFieldsSeederTest
     {
+        private static readonly int[] TheConnectionsAroundTheFailingOne = [1, 3];
+
         private Mock<IConnectionReader> reader = null!;
         private Mock<IConnectionStore> store = null!;
         private Mock<IPredefinedAdditionalFields> predefined = null!;
@@ -72,6 +74,32 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Startup
 
             store.Verify(x => x.Update(legacy), Times.Once);
             store.Verify(x => x.Update(broken), Times.Never);
+        }
+
+        [Test]
+        public async Task A_connection_whose_save_fails_does_not_keep_the_others_from_being_stored()
+        {
+            var first = AConnection(1, WorkTrackingSystems.Jira);
+            var second = AConnection(2, WorkTrackingSystems.Jira);
+            var third = AConnection(3, WorkTrackingSystems.Jira);
+            reader.Setup(x => x.All()).Returns([first, second, third]);
+            var saved = new List<int>();
+            WorkTrackingSystemConnection? updating = null;
+            store.Setup(x => x.Update(It.IsAny<WorkTrackingSystemConnection>())).Callback<WorkTrackingSystemConnection>(connection => updating = connection);
+            store.Setup(x => x.SaveChanges()).Returns(() =>
+            {
+                if (updating == second)
+                {
+                    throw new InvalidOperationException("database is down");
+                }
+
+                saved.Add(updating!.Id);
+                return Task.CompletedTask;
+            });
+
+            await Subject().Seed();
+
+            Assert.That(saved, Is.EqualTo(TheConnectionsAroundTheFailingOne));
         }
 
         [Test]
