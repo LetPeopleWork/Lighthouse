@@ -397,7 +397,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             CatalogueRow.Owned("StoredFeatures", "WorkItems", Shared, KernelBlocker.HeldBy, KernelBlocker.Shared, KernelBlocker.InfraReached),
             CatalogueRow.Owned("StoredSetting", "OrganisationSetup", Held, KernelBlocker.HeldBy),
             CatalogueRow.Owned("StoredUnitKind", "Access", Held, KernelBlocker.HeldBy, KernelBlocker.Shared),
-            CatalogueRow.Owned("SupportedConnectionDefaults", "OrganisationSetup", MovesWithItsFile, KernelBlocker.SharesAFile),
+            CatalogueRow.Owned("SupportedConnectionDefaults", "OrganisationSetup", Reached, KernelBlocker.ReachedFromOutsideItsModule),
             CatalogueRow.Owned("SyncMode", "WorkItems", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy),
             CatalogueRow.Owned("SyncOutcome", "WorkItems", Reached, KernelBlocker.ReachedFromOutsideItsModule),
             CatalogueRow.Owned("SystemInfo", "Platform", Wire, KernelBlocker.Wire),
