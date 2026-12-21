@@ -246,6 +246,31 @@ namespace Lighthouse.Backend.Tests.Models
             Assert.That(served.Single().Reference, Is.EqualTo("customfield_user"));
         }
 
+        [Test]
+        public void AdditionalFieldsAsServed_TwoStoredRowsOfAPredefinedName_OnlyTheFirstFollowsTheTracker()
+        {
+            var subject = new WorkTrackingSystemConnection();
+            subject.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 7, DisplayName = "Flagged", Reference = "stale_first", IsPredefined = true });
+            subject.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 8, DisplayName = "Flagged", Reference = "stale_second", IsPredefined = true });
+
+            var served = subject.AdditionalFieldsAsServed([Wanted("Flagged", "customfield_1")]);
+
+            Assert.That(served.Select(field => field.Reference), Is.EqualTo(TheFirstFollowsTheTrackerTheSecondKeepsItsOwn));
+        }
+
+        [Test]
+        public void AdditionalFieldsAsServed_PredefinedRowTheTrackerDoesNotResolve_KeepsItsStoredReference()
+        {
+            var subject = new WorkTrackingSystemConnection();
+            subject.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 7, DisplayName = "Flagged", Reference = "stored", IsPredefined = true });
+
+            var served = subject.AdditionalFieldsAsServed([Wanted("Other", "customfield_9")]);
+
+            Assert.That(served.Single().Reference, Is.EqualTo("stored"));
+        }
+
+        private static readonly string[] TheFirstFollowsTheTrackerTheSecondKeepsItsOwn = ["customfield_1", "stale_second"];
+
         private static AdditionalFieldDefinition Wanted(string displayName, string reference)
             => new() { DisplayName = displayName, Reference = reference, IsPredefined = true };
 
