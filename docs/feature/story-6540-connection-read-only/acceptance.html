@@ -160,6 +160,64 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>Reading one connection with GET leaves the stored connection exactly as it was: the same fields and no new or changed record afterwards.
+</code></pre>
+
+<pre><code>Checks only the connection as the user reads it; does not see writes to other tables, logs or audit records caused by the read.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>After the connection is created, saved or refreshed, the System Admin sees the predefined Flagged field exactly once, not duplicated or missing.
+</code></pre>
+
+<pre><code>Covers the three named triggers only; does not cover a reload after an unrelated change or a connection whose field was edited outside Lighthouse.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>The predefined Flagged field shows the same stable id on every read and the Reference the connector resolves, including when the stored Reference had drifted.
+</code></pre>
+
+<pre><code>Cannot see the connector&#x27;s resolution logic; observes only the displayed id and Reference, not whether the Jira field lookup itself is correct.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>

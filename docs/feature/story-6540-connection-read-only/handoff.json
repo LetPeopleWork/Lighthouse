@@ -2,7 +2,8 @@
 "counters": {
 "B": 2,
 "C": 2,
-"F": 204,
+"E": 3,
+"F": 210,
 "L": 5,
 "N": 2,
 "P": 2,
@@ -884,6 +885,34 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F206",
+"promises": [
+"P1"
+],
+"text": "F205"
+},
+{
+"id": "E2",
+"lacuna": "F208",
+"promises": [
+"P2"
+],
+"text": "F207"
+},
+{
+"id": "E3",
+"lacuna": "F210",
+"promises": [
+"P2"
+],
+"text": "F209"
+}
+]
+},
 "facts": {
 "F1": "ADO Story #6540: Reading one connection no longer writes. GET on a single connection (WorkTrackingSystemConnectionController) also registers predefined additional fields that have drifted, so a read changes stored data. Move that write out of the read, to where a connection is saved or refreshed, so the GET only reads. Behaviour-free for callers: the fields a System Admin sees stay the same.",
 "F10": "A connection read leaves stored data untouched while the predefined fields it shows stay the same",
@@ -1003,7 +1032,13 @@
 "F202": "Any read-triggered write",
 "F203": "Walkthrough only, not executed: reads take no store path so none of them can interact with the writers; saves keep EF optimistic concurrency; owner: WorkTrackingSystemConnectionController",
 "F204": "No HttpGet action, nor any method of its controller reachable from it, references IConnectionStore.Add, Update, Remove, ApplyConcurrencyTokenForEdit or SaveChanges; inline empty baseline that may not grow",
+"F205": "Reading one connection with GET leaves the stored connection exactly as it was: the same fields and no new or changed record afterwards.",
+"F206": "Checks only the connection as the user reads it; does not see writes to other tables, logs or audit records caused by the read.",
+"F207": "After the connection is created, saved or refreshed, the System Admin sees the predefined Flagged field exactly once, not duplicated or missing.",
+"F208": "Covers the three named triggers only; does not cover a reload after an unrelated change or a connection whose field was edited outside Lighthouse.",
+"F209": "The predefined Flagged field shows the same stable id on every read and the Reference the connector resolves, including when the stored Reference had drifted.",
 "F21": "Persisted-after-GET rows move down",
+"F210": "Cannot see the connector's resolution logic; observes only the displayed id and Reference, not whether the Jira field lookup itself is correct.",
 "F22": "New constructor parameter and the predefined commit rows",
 "F23": "Construction site of ConnectionSaveService",
 "F24": "Seeder unit tests",
