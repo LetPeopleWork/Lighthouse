@@ -42,6 +42,8 @@ Lighthouse maps the full Linear hierarchy:
 
 Issues are associated with the project they belong to. If an issue does not have a direct project association, Lighthouse checks the issue's parent chain to find the project. Projects linked to initiatives will display the initiative as a parent feature with its name, status, and URL fetched from the Linear API.
 
+A Linear connection fills the first two levels only: Teams (issues) and the level above (projects). A Linear initiative is not a level of its own, so a third level cannot read from Linear; use a Jira, Azure DevOps or CSV connection for it. See [Connection mapping](../../settings/connectionmapping.html#only-the-levels-a-tracker-can-fill).
+
 # States
 The states correspond to **Issue statuses** in Linear. Make sure to specify all statuses you care about. As an example, if you have the following states:
 - Backlog

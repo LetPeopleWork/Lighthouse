@@ -29,6 +29,8 @@ In order for Lighthouse to get the data it needs for forecasting, it needs to co
 
 When creating or modifying both Teams or Portfolios, you can either choose an existing connection or create a new one.
 
+The list offers only the connections that can fill the level of the unit you create or edit: a ServiceNow connection fills the Team level only, a Linear connection the first two levels, and Jira, Azure DevOps and CSV connections every level. See [Only the levels a tracker can fill](../settings/connectionmapping.html#only-the-levels-a-tracker-can-fill). If no connection can fill the level, the form says so, for example *No connection can fill the Strategy level. Of your trackers, ServiceNow fills only the Team level and Linear up to the Portfolio level. Add a Jira, Azure DevOps or CSV connection under Settings > Connections.* If the list of connections cannot be loaded, the form says *Could not load the connections. Reload the page to try again.* instead of showing an empty list. The server refuses a connection that cannot fill the level, too.
+
 Each connection has a specific name and a type. Depending on the type, different configuration options have to be specified. Check the detailed pages on [Jira](../../concepts/worktrackingsystems/jira.html#work-tracking-system-connection), [Azure DevOps](../../concepts/worktrackingsystems/azuredevops.html#work-tracking-system-connection) or [Csv](../../concepts/worktrackingsystems/csv.html) for details.
 
 ## Work Item Query
