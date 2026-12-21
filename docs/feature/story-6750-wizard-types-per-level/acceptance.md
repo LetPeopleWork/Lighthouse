@@ -440,6 +440,198 @@ A live Playwright observation of the ServiceNow end-to-end spec on the implement
 
 root
 
+### S2
+
+##### Covers
+
+P2
+
+```text
+A signed-in viewer asks the product which connections map each level
+```
+
+```text
+One entry per held level with its number and the names of the connections that map it, in the promised JSON names
+```
+
+```text
+The Levels table's call reaches the product in the promised shape
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/ConnectionMappingWireContractTest\.cs
+
+A\_signed\_in\_user\_who\_is\_no\_admin\_reads\_which\_connections\_map\_each\_level
+
+```text
+An answer with other member names, a missing level, or a route that refuses a viewer
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+An admin asks which connections map each level when one Jira connection lists a type on level 1 only and stores an empty list on level 2
+```
+
+```text
+Level 1 names the connection, level 2 names none
+```
+
+```text
+The admin can tell level 2 needs setting up and level 1 does not
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/LevelsMappedOnTest\.cs
+
+A\_level\_no\_connection\_lists\_a\_type\_on\_names\_no\_connection\_while\_the\_level\_one\_connection\_maps\_names\_it
+
+```text
+A stored empty list counted as mapped, or a level reported without its connection names
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+An admin asks which connections map each level over generated sets of up to five connections of every tracker, with stored lists, empty lists, or nothing stored
+```
+
+```text
+Each level names exactly the connections whose tracker fills it and that read no item types or list a type on it
+```
+
+```text
+A level is never reported as set up when no unit there finds items, nor as not set up when a connection maps it
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/LevelsMappedOnTest\.cs
+
+L3\_a\_level\_names\_exactly\_the\_connections\_that\_map\_it\_in\_every\_generated\_world
+
+```text
+A Linear or ServiceNow connection counted on a level its tracker cannot fill, or a connection with nothing stored ignored
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P2
+
+```text
+The admin opens the Levels table while the mapping is still loading
+```
+
+```text
+The table shows at once with a Mapped column and no marker and no could-not-read text
+```
+
+```text
+A level never reads not set up yet by mistake
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LevelsBox\.mappedOn\.test\.tsx
+
+shows the table at once and marks no level while the mapping is on its way
+
+```text
+A marker shown for every level until the mapping arrives
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+The admin opens the Levels table when the mapping cannot be read, then presses Try again
+```
+
+```text
+Could not read with Try again, table kept, no marker; after the retry the unmapped level is marked
+```
+
+```text
+The admin is told the mapping could not be read, never that a level is not set up
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LevelsBox\.mappedOn\.test\.tsx
+
+says could not read with Try again\, keeps the table and marks no level\, then marks the unmapped level once the retry answers
+
+```text
+Not set up yet shown on failure, or Try again that does not ask again
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+The admin opens the Levels table once the mapping is read, level 1 mapped on a connection and level 2 on none
+```
+
+```text
+Level 1 names the connection with no marker; only level 2 reads not set up yet with a link Set up in Connection mapping to the Connection mapping tab
+```
+
+```text
+The admin sees which level needs setting up and can go there
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LevelsBox\.mappedOn\.test\.tsx
+
+names the connection on a mapped level\, marks only the unmapped level and links it to Connection mapping
+
+```text
+The marker on the mapped level, or a link to the wrong place
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

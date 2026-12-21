@@ -1594,6 +1594,8 @@ pnpm --dir Lighthouse.Frontend test LevelsBox.mappedOn
 
 Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LevelsBox\.mappedOn\.test\.tsx
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/ConnectionMappingWireContractTest\.cs
+
 None.
 
 None.

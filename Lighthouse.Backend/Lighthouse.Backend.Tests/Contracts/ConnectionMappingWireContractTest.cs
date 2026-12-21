@@ -47,6 +47,8 @@ namespace Lighthouse.Backend.Tests.Contracts
 
         private static readonly string[] TheLevelNumbers = ["1", "2"];
 
+        private static readonly string[] TheNamesOfAMappedOnEntry = ["level", "mappedOn"];
+
         private static readonly string[] StoryBugSpike = ["Story", "Bug", "Spike"];
 
         private static readonly string[] StoryBugSpikeTask = ["Story", "Bug", "Spike", "Task"];
@@ -244,6 +246,26 @@ namespace Lighthouse.Backend.Tests.Contracts
                     $"WHAT: the proposal came as {body}. WHY: the wizard reads the level number and the types of each row. HOW: serialise each level with level and types.");
                 Assert.That(levels.Select(level => $"{level!["level"]}:{string.Join(",", level["types"]!.AsArray().Select(type => type!.GetValue<string>()))}"), Is.EqualTo(JiraProposal),
                     $"WHAT: the proposal came as {body}. WHY: a Jira connection starts with Story and Bug where the work is done and Epic above, addressed by level number. HOW: answer the levels in place order, by number.");
+            }
+        }
+
+        [Test]
+        public async Task A_signed_in_user_who_is_no_admin_reads_which_connections_map_each_level()
+        {
+            using var response = await Client.AsViewer().GetAsync("/api/latest/levels/mapped-on");
+            var body = await response.Content.ReadAsStringAsync();
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK),
+                $"WHAT: GET levels/mapped-on answered {(int)response.StatusCode} {body} to a signed-in viewer. WHY: the Levels table asks which connections map each level to mark the ones nobody maps. HOW: answer the read to any signed-in user.");
+            var levels = JsonNode.Parse(body)!.AsArray();
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(levels.Select(level => level!["level"]!.ToJsonString()), Is.EqualTo(TheLevelNumbers),
+                    $"WHAT: the answer came as {body}. WHY: the table matches each entry to a level by its number. HOW: answer one entry for each held level, by level number.");
+                Assert.That(levels.Select(level => level!.AsObject().Select(member => member.Key)), Has.All.SupersetOf(TheNamesOfAMappedOnEntry),
+                    $"WHAT: the answer came as {body}. WHY: the table reads the level and the names of the connections that map it. HOW: serialise each entry with level and mappedOn.");
+                Assert.That(levels.Select(level => level!["mappedOn"]!.AsArray().Count), Has.Some.GreaterThan(0),
+                    $"WHAT: the answer came as {body}. WHY: the stored Jira connection lists types on the Team level, so that level is mapped. HOW: name every connection that maps the level.");
             }
         }
 

@@ -538,6 +538,174 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>root</p>
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A signed-in viewer asks the product which connections map each level
+</code></pre>
+
+<pre><code>One entry per held level with its number and the names of the connections that map it, in the promised JSON names
+</code></pre>
+
+<pre><code>The Levels table&#x27;s call reaches the product in the promised shape
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs</p>
+
+<p>A_signed_in_user_who_is_no_admin_reads_which_connections_map_each_level</p>
+
+<pre><code>An answer with other member names, a missing level, or a route that refuses a viewer
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An admin asks which connections map each level when one Jira connection lists a type on level 1 only and stores an empty list on level 2
+</code></pre>
+
+<pre><code>Level 1 names the connection, level 2 names none
+</code></pre>
+
+<pre><code>The admin can tell level 2 needs setting up and level 1 does not
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LevelsMappedOnTest.cs</p>
+
+<p>A_level_no_connection_lists_a_type_on_names_no_connection_while_the_level_one_connection_maps_names_it</p>
+
+<pre><code>A stored empty list counted as mapped, or a level reported without its connection names
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An admin asks which connections map each level over generated sets of up to five connections of every tracker, with stored lists, empty lists, or nothing stored
+</code></pre>
+
+<pre><code>Each level names exactly the connections whose tracker fills it and that read no item types or list a type on it
+</code></pre>
+
+<pre><code>A level is never reported as set up when no unit there finds items, nor as not set up when a connection maps it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LevelsMappedOnTest.cs</p>
+
+<p>L3_a_level_names_exactly_the_connections_that_map_it_in_every_generated_world</p>
+
+<pre><code>A Linear or ServiceNow connection counted on a level its tracker cannot fill, or a connection with nothing stored ignored
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The admin opens the Levels table while the mapping is still loading
+</code></pre>
+
+<pre><code>The table shows at once with a Mapped column and no marker and no could-not-read text
+</code></pre>
+
+<pre><code>A level never reads not set up yet by mistake
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.mappedOn.test.tsx</p>
+
+<p>shows the table at once and marks no level while the mapping is on its way</p>
+
+<pre><code>A marker shown for every level until the mapping arrives
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The admin opens the Levels table when the mapping cannot be read, then presses Try again
+</code></pre>
+
+<pre><code>Could not read with Try again, table kept, no marker; after the retry the unmapped level is marked
+</code></pre>
+
+<pre><code>The admin is told the mapping could not be read, never that a level is not set up
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.mappedOn.test.tsx</p>
+
+<p>says could not read with Try again, keeps the table and marks no level, then marks the unmapped level once the retry answers</p>
+
+<pre><code>Not set up yet shown on failure, or Try again that does not ask again
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The admin opens the Levels table once the mapping is read, level 1 mapped on a connection and level 2 on none
+</code></pre>
+
+<pre><code>Level 1 names the connection with no marker; only level 2 reads not set up yet with a link Set up in Connection mapping to the Connection mapping tab
+</code></pre>
+
+<pre><code>The admin sees which level needs setting up and can go there
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.mappedOn.test.tsx</p>
+
+<p>names the connection on a mapped level, marks only the unmapped level and links it to Connection mapping</p>
+
+<pre><code>The marker on the mapped level, or a link to the wrong place
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
