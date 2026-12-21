@@ -106,8 +106,9 @@ describe("LevelsBox Mapped column", () => {
 		await screen.findByText(NOT_SET_UP_YET);
 
 		expect(screen.getAllByText(NOT_SET_UP_YET)).toHaveLength(1);
-		expect(within(rowOf("Squad")).getByText(/Azure prod/)).toBeInTheDocument();
-		expect(within(rowOf("Squad")).getByText(/Jira prod/)).toBeInTheDocument();
+		expect(
+			within(rowOf("Squad")).getByText("Azure prod, Jira prod"),
+		).toBeInTheDocument();
 		expect(within(rowOf("Squad")).queryByText(NOT_SET_UP_YET)).toBeNull();
 		expect(
 			within(rowOf("Squad")).queryByRole("link", { name: LINK_TEXT }),
@@ -121,5 +122,20 @@ describe("LevelsBox Mapped column", () => {
 			"href",
 			settingsTabPath("organization", "connection-mapping"),
 		);
+	});
+
+	it("marks no level the answer does not list", async () => {
+		openTheLevelsBox(
+			vi.fn().mockResolvedValue([{ level: 1, mappedOn: ["Jira prod"] }]),
+		);
+
+		await within(await screen.findByRole("row", { name: /Squad/ })).findByText(
+			"Jira prod",
+		);
+
+		expect(within(rowOf("Portfolio")).queryByText(NOT_SET_UP_YET)).toBeNull();
+		expect(
+			within(rowOf("Portfolio")).queryByRole("link", { name: LINK_TEXT }),
+		).toBeNull();
 	});
 });

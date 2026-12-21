@@ -332,6 +332,43 @@ describe("CreateConnectionWizard item types step", () => {
 		);
 	});
 
+	it("adds a type the admin names to the level it was asked on, closes the dialog and stores it with the others", async () => {
+		const getProposals = vi.fn().mockResolvedValue(JIRA_PROPOSALS);
+		const setStartingTypes = vi.fn().mockResolvedValue(undefined);
+		const user = userEvent.setup();
+		const { onComplete } = renderWizard(JIRA, {
+			getProposals,
+			setStartingTypes,
+		});
+		await chooseAndConfigure(user, "Jira");
+		await screen.findByRole("heading", { name: STEP_TITLE });
+
+		await user.click(screen.getAllByRole("button", { name: "+ Add type" })[1]);
+		await user.type(
+			screen.getByRole("textbox", { name: "Type" }),
+			"Initiative",
+		);
+		await user.click(screen.getByRole("button", { name: "Add" }));
+
+		await waitFor(() =>
+			expect(screen.queryByRole("textbox", { name: "Type" })).toBeNull(),
+		);
+		expect(chipOf("Initiative")).toBeInTheDocument();
+		await user.click(nextButton());
+		await user.type(
+			await screen.findByLabelText("Connection Name"),
+			"Jira prod",
+		);
+		await user.click(screen.getByRole("button", { name: /^Create$/ }));
+
+		await waitFor(() => expect(onComplete).toHaveBeenCalled());
+		const [, lists] = setStartingTypes.mock.calls[0] as [number, Proposals];
+		expect([...lists].sort((a, b) => a.level - b.level)).toEqual([
+			{ level: 1, types: ["Story", "Bug"] },
+			{ level: 2, types: ["Epic", "Initiative"] },
+		]);
+	});
+
 	it("names the refusal in the save error and does not finish when the types are refused after the connection is saved", async () => {
 		const getProposals = vi.fn().mockResolvedValue(JIRA_PROPOSALS);
 		const setStartingTypes = vi
@@ -362,10 +399,11 @@ describe("CreateConnectionWizard item types step", () => {
 		"skips the step for %s, a tracker without item types, and asks for no proposals",
 		async (name) => {
 			const getProposals = vi.fn().mockResolvedValue([]);
+			const setStartingTypes = vi.fn().mockResolvedValue(undefined);
 			const user = userEvent.setup();
-			renderWizard(
+			const { onComplete } = renderWizard(
 				name === "Linear" ? aLinearSystem() : aSystem("CSV", "Csv"),
-				{ getProposals },
+				{ getProposals, setStartingTypes },
 			);
 
 			if (name === "Linear") {
@@ -385,6 +423,15 @@ describe("CreateConnectionWizard item types step", () => {
 				screen.queryByRole("heading", { name: STEP_TITLE }),
 			).not.toBeInTheDocument();
 			expect(getProposals).not.toHaveBeenCalled();
+
+			await user.type(
+				screen.getByLabelText("Connection Name"),
+				"My connection",
+			);
+			await user.click(screen.getByRole("button", { name: /^Create$/ }));
+
+			await waitFor(() => expect(onComplete).toHaveBeenCalled());
+			expect(setStartingTypes).not.toHaveBeenCalled();
 		},
 	);
 });

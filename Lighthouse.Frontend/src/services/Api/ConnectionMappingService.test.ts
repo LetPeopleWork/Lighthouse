@@ -150,4 +150,39 @@ describe("ConnectionMappingService", () => {
 
 		await expect(service.copyMapping(4, 9, "t", "s", [])).rejects.toThrow();
 	});
+
+	it("reads the types a new connection of a tracker starts with, asking for the tracker as a query", async () => {
+		mockedAxios.get.mockResolvedValueOnce({
+			data: [
+				{ level: 1, types: ["Story", "Bug"] },
+				{ level: 2, types: ["Epic"] },
+			],
+		});
+
+		expect(await service.getProposals("Jira")).toEqual([
+			{ level: 1, types: ["Story", "Bug"] },
+			{ level: 2, types: ["Epic"] },
+		]);
+		expect(mockedAxios.get).toHaveBeenCalledWith(
+			"/connection-mappings/proposals",
+			{ params: { tracker: "Jira" } },
+		);
+	});
+
+	it("refuses proposals that are not a list of levels with types", async () => {
+		mockedAxios.get.mockResolvedValueOnce({ data: [{ level: 1 }] });
+
+		await expect(service.getProposals("Jira")).rejects.toThrow();
+	});
+
+	it("sends the lists the admin kept for a connection as its starting types", async () => {
+		mockedAxios.put.mockResolvedValueOnce({ data: undefined });
+
+		await service.setStartingTypes(4, [{ level: 1, types: ["Story"] }]);
+
+		expect(mockedAxios.put).toHaveBeenCalledWith(
+			"/connection-mappings/4/starting-types",
+			{ levels: [{ level: 1, types: ["Story"] }] },
+		);
+	});
 });

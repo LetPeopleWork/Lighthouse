@@ -198,4 +198,25 @@ describe("LevelService upgrade notes", () => {
 			{ connectionId: 3, type: "Epic" },
 		);
 	});
+
+	it("reads which connections map each level, by the level's number", async () => {
+		mockedAxios.get.mockResolvedValueOnce({
+			data: [
+				{ level: 1, mappedOn: ["Jira prod"] },
+				{ level: 2, mappedOn: [] },
+			],
+		});
+
+		expect(await levelService.getLevelsMappedOn()).toEqual([
+			{ level: 1, mappedOn: ["Jira prod"] },
+			{ level: 2, mappedOn: [] },
+		]);
+		expect(mockedAxios.get).toHaveBeenCalledWith("/levels/mapped-on");
+	});
+
+	it("refuses an answer of mapped levels that is not a list of levels with names", async () => {
+		mockedAxios.get.mockResolvedValueOnce({ data: [{ level: 1 }] });
+
+		await expect(levelService.getLevelsMappedOn()).rejects.toThrow();
+	});
 });
