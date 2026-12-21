@@ -1326,3 +1326,99 @@ answers.**
 Open for DESIGN: the start values of levels 3+ (nothing changes for their units), whether the top level shows Parent sources, ServiceNow's level-2 default type, the S1-S4 order (proposed S1, S2, S3, S4; S5 independent).
 
 - M28 (maintainer 2026-12-19, replaces "on every save and validate" of M11 for #6926 / S4): **the backend enforces it**: a save or validate that changes the connection's URL is refused unless the tracker secret is sent with it (OAuth: a new sign-in, M19). Edits that do not change the URL, such as an additional field, save without the secret. The UI will separate those edits anyway; the rule lives in the backend, not only in the UI.
+
+---
+
+## Wave: DESIGN / [REF] Design decisions (2026-12-21, AFK propose mode)
+
+Full design: `design/design.md`. Draft ADRs: `design/adr-299-…`, `design/adr-300-…` (numbers 299 and 300 reserved).
+Models: `design/models/level_default_rekey.qnt`, `design/models/secret_on_url_change.qnt`. Engineering choices were
+taken as recommended (AFK); anything a user sees or that DISCUSS did not settle is a question below (DQ1–DQ5).
+
+| Id | Decision | Follows |
+|---|---|---|
+| DS1 | The defaults live in a new table `ConnectionLevelDefaults`, one typed row per (connection, level id), carried by the connection as an owned collection; written only by `LevelDefaultsAdministrationService` and the upgrade seeder. Rejected: a key/value row per setting, typed columns on `ConnectionLevelMappings` (ADR-299). | M5, M8, M25 |
+| DS2 | Which setting a level offers is one domain rule, `SharedSettingCatalogue`, asked by `LevelPosition`: Parent sources and Estimation on every level; Dependency, Size Estimate and Feature Owner field on the level right above the leaf. Tracker support (`SupportedConnectionDefaults`) stays a separate rule. | M25, M27, C6 |
+| DS3 | Upgrade = plain re-key by a start-up seeder before requests: leaf level ← today's Team defaults; every existing upper level ← today's Portfolio Parent sources and Estimation; the level right above the leaf ← also the three field defaults. No unit row is written. A level added after the upgrade starts empty. (Open point "start values of levels 3+" decided: they start with what their units read today.) | M25 ("nobody switches"), M27, K3 |
+| DS4 | A following unit reads its level's default; a setting its level does not offer reads as no value; an own value always wins. Consequence (found by the model): a level-3+ unit following the Portfolio Dependency/Size/Owner default reads none after the upgrade. Levels 3+ are unreleased, so no customer is affected → DQ1. | M27, M1 |
+| DS5 | The top level shows Parent sources (open point decided). A two-level organisation's top level is level 2, whose Parent sources default exists and is used today; hiding it would remove a working setting. | M25 ("every level", "move what exists") |
+| DS6 | New routes: `PUT connection-mappings/{c}/levels/{l}/defaults` (S1), `GET/PUT worktrackingsystemconnections/{id}/additional-fields` (S2), `…/write-back-mappings` (S3), `GET connection-mappings/proposals?tracker=` (S5); additive members on `GET connection-mappings/{c}` (`defaults`), `POST worktrackingsystemconnections` (`levelTypes`), `GET levels` (`mappedOn`). | M5, M25 |
+| DS7 | `SettingSource.ConnectionDefault` keeps its name (enums go out as strings); only the UI says "Level default". | M20 |
+| DS8 | Expand-only: the kind columns stay and are written for the leaf level and the level right above for one release; the connection DTO keeps `defaults`, `additionalFieldDefinitions`, `writeBackMappingDefinitions` for that release. | C12, project rule |
+| DS9 | The level default shown on a unit's Settings tab comes in the unit settings answer, so the unit page has no separate loading or failure state for it (the DISCUSS sketch's "Could not read the level default" state does not exist). Every new block on the Connection mapping tab reuses `WidgetBody` and keyed TanStack queries (design §7). | CLAUDE.md loading/failure rule |
+| DS10 | No new domain event. The level-default save and the fields save publish the existing `ConnectionFetchShapeChanged` for exactly the units whose fetch moved. The OAuth grant drop stays inside Tracker integration. | DISCUSS proposal, C10 |
+| DS11 | The "default changed → find followers → publish refetch" knowledge is extracted from `ConnectionSaveService` into `FetchShapeWatch` (a `refactor` commit before S1.2), and used by both services. | semantic-duplicate check |
+| DS12 | S4 rule: a save or validate of an existing connection whose address (Jira Url, Azure DevOps Url, ServiceNow Instance Url; none for Linear, CSV) differs after normalization is refused with 400 unless every secret option of its method is sent; an OAuth connection loses its grant on such a save; validate never fills a stored secret for a changed address. One pure rule, `CredentialReentry` (ADR-300). | M28, M19, M21 (no tracker text added) |
+| DS13 | A reminder Story, one release after S3 ships, drops the kind columns and the three DTO members. | DS8 |
+| DS14 | Write-back moves "as it is": the leaf level shows `AppliesTo = Team` mappings, the level right above shows `AppliesTo = Portfolio`; levels 3+ show no block, while their units still write back with the Portfolio mappings (unchanged, for #6927) → DQ4. | M25 S3, M26 |
+| DS15 | S5: the fixed proposal list is backend domain (`ProposedItemTypes`, by tracker and level place); the create request carries the chosen types; the Levels table's marker reads `mappedOn` from the levels answer. | M17, M24 |
+| DS16 | Order: S1, S2, S3, S4; S5 independent (open point decided as proposed). | M13 order kept by M25 |
+| DS17 | Slices: S1 = S1.1 read per level (walking skeleton), S1.2 edit on Connection mapping, S1.3 off the connection page + "Level default"; S2 = S2.1; S3 = S3.1; S4 = S4.1 API rule, S4.2 OAuth, S4.3 connection page; S5 = S5.1 wizard, S5.2 marker. | M25, ≤5 slices per Story |
+| DS18 | Improvement items: #6387 unrelated; #6380 unrelated, unless S4.2 must add a collaborator to `OAuthService` or `ConnectionHealthService`, in which case #6380's split for that class runs first. #6540, #6869 before (assumed results in design §1). | M12 |
+| DS19 | Expensive tests: 17 host-starting classes listed with CI cost and a move-down plan (design §11); the costliest, `ConnectionFieldChange.Slice01FieldChangeUpdatesItsOwnersTest` (43.9 s), moves down inside S2.1. | CLAUDE.md |
+
+**Patterns weighed**: value object `LevelDefaults` (chosen: one owner of a level's defaults and its validity); domain
+catalogue/specification `SharedSettingCatalogue` (chosen: the one place for "where does a setting apply"); keep ADR-241's
+explicit follow/own flag (chosen; dropping the flag rejected, against M1); typed table vs key/value vs JSON column (typed
+chosen: fixed set, no second serialization); domain event for "defaults changed" (rejected: the existing
+`ConnectionFetchShapeChanged` already carries the only fact a reader needs); start-up seeder vs SQL data migration (seeder
+chosen: no second owner of the place rule); optimistic concurrency per row (chosen, as the mapping); compatibility shim
+for one release (chosen, expand-only); strategy per tracker for the address (rejected: a lookup of the option name is
+enough).
+
+## Questions for the maintainer (DESIGN)
+
+**DQ1. Units on level 3 and higher, and the three fields that exist only on level 2.**
+- **Context**: Today every unit above the {Teams} reads the {Portfolio} defaults, also on level 3, for Dependency, Size
+  Estimate and {Feature} Owner. After S1, only level 2 has these three (M27). A level-3 unit that follows them reads
+  nothing. Levels 3+ are not released yet, so only demo and test data change.
+- **Recommendation**: A — accept it.
+- **Options**:
+  - **A (recommended)**: a level-3+ unit reads no Dependency, Size Estimate or {Feature} Owner field unless it owns one.
+    Consequence: matches M27 and DL33 (not shown on level 3+); the demo data's level-3 units may read fewer dependencies.
+  - B: level 3+ keeps reading level 2's value for these three, hidden. Consequence: nothing changes now; a hidden link
+    between two levels that nobody can see or edit.
+  - C: give level 3+ these three settings too. Consequence: against M27; more to show and test.
+- **Question**: Do you accept that level-3+ units stop reading the three level-2 fields?
+
+**DQ2. ServiceNow on level 2 in the wizard.**
+- **Context**: M17 names no ServiceNow type for level 2. ServiceNow has no stock type that Lighthouse reads as the parent
+  of an Incident.
+- **Recommendation**: A.
+- **Options**:
+  - **A (recommended)**: level 2 starts empty for ServiceNow. Consequence: the admin adds a type on Connection mapping when
+    they need {Portfolios}; nothing wrong is proposed.
+  - B: propose "Problem". Consequence: a common ServiceNow record, but not a parent of Incident in Lighthouse.
+  - C: propose "Epic" (Agile Development). Consequence: fits shops that use that plugin; wrong for incident-only shops.
+- **Question**: Which type, if any, does the wizard propose on level 2 for ServiceNow?
+
+**DQ3. What the connection page says when the secret is needed (S4).**
+- **Context**: M28 replaces "the secret on every save and validate": the secret is needed only when the address changes.
+  The DISCUSS sketch U4 still shows the old rule.
+- **Recommendation**: A.
+- **Options**:
+  - **A (recommended)**: the token field stays empty and optional. When the address is changed, Save and Validate are
+    disabled until the token is typed, with "The address changed. Enter the token again." For OAuth, changing the address
+    shows "Saving signs this connection out. Sign in again after saving." Consequence: no retyping for a rename.
+  - B: always ask for the token on the connection page (UI stricter than the backend). Consequence: more typing; the
+    backend rule is the same.
+- **Question**: Is copy A what an admin sees?
+
+**DQ4. Write-back under the level-2 block (S3).**
+- **Context**: Units on level 3 and higher still write back with the level-2 mappings today (6455 DD27). S3 moves the
+  editor "as it is" and shows it only under levels 1 and 2.
+- **Recommendation**: A.
+- **Options**:
+  - **A (recommended)**: one line under the level-2 block: "Also used by the levels above until per-level write-back
+    comes." Consequence: true and visible; removed by #6927.
+  - B: no line. Consequence: simpler; an admin may not know level-3 units write back too.
+- **Question**: Do we show that line?
+
+**DQ5. A new level's shared settings.**
+- **Context**: S1 copies today's values to the levels that exist at the upgrade. A level added later has no units yet.
+- **Recommendation**: A.
+- **Options**:
+  - **A (recommended)**: a new level starts with no shared settings (the tracker's own parent, no estimation field).
+    Consequence: matches "not set up yet" (M24); the admin sets them on Connection mapping.
+  - B: a new level copies the level below. Consequence: fewer clicks; may copy a value that does not fit the new level.
+- **Question**: Does a new level start empty?
