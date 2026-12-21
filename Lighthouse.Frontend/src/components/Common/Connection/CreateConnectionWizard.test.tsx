@@ -252,6 +252,15 @@ const mockLinearSystem = new WorkTrackingSystemConnection({
 	authenticationMethodKey: "linear.apikey",
 });
 
+const passTheItemTypesStep = async (
+	user: ReturnType<typeof userEvent.setup>,
+) => {
+	await waitFor(() => {
+		expect(screen.getByRole("button", { name: /^Next$/ })).toBeEnabled();
+	});
+	await user.click(screen.getByRole("button", { name: /^Next$/ }));
+};
+
 const createQueryClient = () =>
 	new QueryClient({
 		defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -337,6 +346,10 @@ const renderWizard = (options: RenderOptions = {}) => {
 		portfolioService: mockPortfolioService,
 		oauthService,
 		workTrackingSystemService: mockWorkTrackingSystemService,
+		connectionMappingService: {
+			getProposals: vi.fn().mockResolvedValue([{ level: 1, types: ["Story"] }]),
+			setStartingTypes: vi.fn().mockResolvedValue(undefined),
+		},
 	});
 
 	render(
@@ -559,6 +572,7 @@ describe("CreateConnectionWizard", () => {
 			);
 			await user.type(screen.getByLabelText("Access Token"), "my-token");
 			await user.click(screen.getByRole("button", { name: /Next/i }));
+			await passTheItemTypesStep(user);
 			await waitFor(() => {
 				expect(screen.getByLabelText("Connection Name")).toBeInTheDocument();
 			});
@@ -807,6 +821,7 @@ describe("CreateConnectionWizard", () => {
 					"https://auth.atlassian.com/authorize?state=xyz",
 				);
 			});
+			await passTheItemTypesStep(user);
 
 			expect(
 				await screen.findByLabelText(/Connection Name/i),
@@ -1116,7 +1131,7 @@ describe("CreateConnectionWizard", () => {
 
 	describe("Step 3: Name & Create", () => {
 		const goToStep3 = async (
-			saveConnection = vi.fn().mockResolvedValue(undefined),
+			saveConnection = vi.fn().mockResolvedValue({ id: 1 }),
 		) => {
 			const user = userEvent.setup();
 			const validateConnection = vi.fn().mockResolvedValue({ isValid: true });
@@ -1141,6 +1156,7 @@ describe("CreateConnectionWizard", () => {
 			);
 			await user.type(screen.getByLabelText("Access Token"), "my-token");
 			await user.click(screen.getByRole("button", { name: /Next/i }));
+			await passTheItemTypesStep(user);
 			// Step 3 — Name & Create
 			await waitFor(() => {
 				expect(screen.getByLabelText("Connection Name")).toBeInTheDocument();
@@ -1209,6 +1225,7 @@ describe("CreateConnectionWizard", () => {
 		it("shows Back button that returns to Configuration step", async () => {
 			const { user } = await goToStep3();
 			await user.click(screen.getByRole("button", { name: /Back/i }));
+			await user.click(await screen.findByRole("button", { name: /Back/i }));
 			await waitFor(() => {
 				expect(screen.getByLabelText("Organization URL")).toBeInTheDocument();
 			});
@@ -1268,7 +1285,7 @@ describe("CreateConnectionWizard", () => {
 				.mockRejectedValueOnce(
 					new ApiError(400, "A connection with this name already exists."),
 				)
-				.mockResolvedValueOnce(undefined);
+				.mockResolvedValueOnce({ id: 1 });
 			const { user, onComplete } = await goToStep3(saveConnection);
 
 			await user.click(screen.getByRole("button", { name: /^Create$/ }));
@@ -1477,6 +1494,7 @@ describe("CreateConnectionWizard", () => {
 			await user.type(screen.getByLabelText("Access Token"), "a-token");
 
 			await user.click(screen.getByRole("button", { name: /^Next$/i }));
+			await passTheItemTypesStep(user);
 
 			await waitFor(() => {
 				expect(screen.getByLabelText("Connection Name")).toBeInTheDocument();

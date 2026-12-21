@@ -31,6 +31,27 @@ namespace Lighthouse.Backend.API
             };
         }
 
+        [SignedInOnly("The types a new connection of a tracker starts with are the same for everybody and name no Team or Portfolio.")]
+        [HttpGet("proposals")]
+        public async Task<ActionResult<IReadOnlyList<ProposedLevelDto>>> GetProposals([FromQuery] WorkTrackingSystems? tracker)
+        {
+            if (tracker is null || !Enum.IsDefined(tracker.Value))
+            {
+                return BadRequest("WHAT: the proposals were asked for without a known tracker. WHY: each tracker proposes its own item types. HOW: add the query tracker with the name of a work tracking system, such as Jira.");
+            }
+
+            var proposed = await mappingAdministration.Proposals(tracker.Value);
+            return Ok(proposed.Select(ProposedLevelDto.From).ToList());
+        }
+
+        [RbacGuard(RbacGuardRequirement.SystemAdmin)]
+        [HttpPut("{connectionId:int}/starting-types")]
+        public async Task<ActionResult> SetStartingTypes(int connectionId, [FromBody] StartingTypesRequest request)
+        {
+            var outcome = await mappingAdministration.SetStartingTypes(connectionId, request.ToLevelTypes());
+            return Answer(outcome, connectionId, request.Levels is { Count: > 0 } entries ? entries[0].Level ?? 0 : 0);
+        }
+
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         [HttpGet("{connectionId:int}/levels/{level:int}/readers")]
         public async Task<ActionResult<IReadOnlyList<UnitReadingDto>>> GetReaders(int connectionId, int level, [FromQuery] string? type)

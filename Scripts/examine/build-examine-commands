@@ -1064,6 +1064,25 @@ EOF
 sed 's/@NAME@/forecast-triggers-show/g' "$pieces/probe-runner.sh" >> "$out/forecast-triggers-show"
 chmod +x "$out/forecast-triggers-show"
 
+# The starting-types probe is committed next to this script; the copy in bin names this checkout's backend.
+sed "s|@BACKEND@|$repo/Lighthouse.Backend|" "$repo/Scripts/examine/starting-types-show.cs" > "$out/starting-types-show.cs"
+cat > "$out/starting-types-show" <<EOF
+#!/usr/bin/env bash
+# Shows, through the public API on a fresh database, what a new connection starts with: (1) the item types proposed
+# for Jira, Azure DevOps, ServiceNow, Linear and CSV on each level the tracker fills, (2) that the lists an admin
+# chose for a new Jira connection are what Connection mapping shows afterwards, and (3) that a second write over
+# stored lists is refused and leaves the first standing. It starts this checkout's backend in-process.
+# Prints one line per observation and a last VERDICT line; exit 0 and "OBSERVED" only when all three were seen.
+# Usage: starting-types-show   (takes about 1 minute)
+set -uo pipefail
+# The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
+export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+repo="$repo"
+driver="$out/starting-types-show.cs"
+EOF
+sed 's/@NAME@/starting-types-show/g' "$pieces/probe-runner.sh" >> "$out/starting-types-show"
+chmod +x "$out/starting-types-show"
+
 # The reactions probe is put together like the comparison drivers; the copy in bin names this checkout's backend.
 {
   cat "$pieces/project.cs"

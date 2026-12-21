@@ -61,6 +61,7 @@ test("should be able to handle a team and portfolio defined in Azure DevOps", as
 		);
 
 		await workTrackingSystemCreationWizard.goToNextStep();
+		await workTrackingSystemCreationWizard.acceptTheProposedItemTypes();
 
 		await workTrackingSystemCreationWizard.setConnectionName(
 			workTrackingSystem.name,

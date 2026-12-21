@@ -86,6 +86,46 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
             };
         }
 
+        public async Task<IReadOnlyList<ProposedLevel>> Proposals(WorkTrackingSystems tracker)
+            => LevelsInReach.Of(await structureStore.Load(CancellationToken.None), tracker).Proposal(tracker);
+
+        public async Task<MappingWriteOutcome> SetStartingTypes(int connectionId, IReadOnlyList<LevelTypes> levels)
+        {
+            if (ConnectionRefusalOf(connectionId) is { } notUsable)
+            {
+                return notUsable;
+            }
+
+            foreach (var each in levels)
+            {
+                if (await RefusalOf(connectionId, each.Level) is { } refused)
+                {
+                    return refused;
+                }
+            }
+
+            var chosen = new List<(LevelId Level, IReadOnlyList<ItemTypeName> Types)>();
+            foreach (var each in levels)
+            {
+                var names = each.Types.Select(ItemTypeName.From).OfType<ItemTypeNameOutcome.Named>().Select(named => named.Name).ToList();
+                if (names.Count != each.Types.Count)
+                {
+                    return new MappingWriteOutcome.TypeMissing();
+                }
+
+                chosen.Add((each.Level, names));
+            }
+
+            var read = await mappingStore.LoadForChange(connectionId, CancellationToken.None);
+            if (read.Mapping.StartWith(chosen) is not MappingEditOutcome.Changed changed)
+            {
+                return new MappingWriteOutcome.ChangedMeanwhile();
+            }
+
+            var reach = LevelsInReach.Of(await structureStore.Load(CancellationToken.None), connections.Find(connectionId)!.WorkTrackingSystem);
+            return await Committed(changed.Mapping, reach.Levels(), read.Version, () => true);
+        }
+
         public async Task<CopyPreviewRead> CopyPreview(int targetConnectionId, int sourceConnectionId)
         {
             switch (CopyRefusalOf(targetConnectionId, sourceConnectionId))
@@ -279,7 +319,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
                 : [.. unitReader.PortfoliosStoredOnConnection(changed.ConnectionId).Where(portfolio => LevelId.Of(portfolio) == level).OrderBy(portfolio => portfolio.Id).Select(portfolio => NarrowingOf(portfolio, UnitId.Of(portfolio)))];
         }
 
-        private async Task<MappingWriteOutcome?> RefusalOf(int connectionId, LevelId level)
+        private MappingWriteOutcome? ConnectionRefusalOf(int connectionId)
         {
             var connection = connections.Find(connectionId);
             if (connection is null)
@@ -287,11 +327,17 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
                 return new MappingWriteOutcome.ConnectionNotFound();
             }
 
-            if (!ConnectionMapping.UsesItemTypes(connection.WorkTrackingSystem))
+            return ConnectionMapping.UsesItemTypes(connection.WorkTrackingSystem) ? null : new MappingWriteOutcome.ConnectorUsesNoItemTypes();
+        }
+
+        private async Task<MappingWriteOutcome?> RefusalOf(int connectionId, LevelId level)
+        {
+            if (ConnectionRefusalOf(connectionId) is { } notUsable)
             {
-                return new MappingWriteOutcome.ConnectorUsesNoItemTypes();
+                return notUsable;
             }
 
+            var connection = connections.Find(connectionId)!;
             var reach = LevelsInReach.Of(await structureStore.Load(CancellationToken.None), connection.WorkTrackingSystem);
             if (!reach.Holds(level))
             {

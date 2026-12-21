@@ -4218,6 +4218,41 @@
         }
       }
     },
+    "/api/v1/connection-mappings/proposals": {
+      "get": {
+        "tags": [
+          "ConnectionMappings"
+        ],
+        "parameters": [
+          {
+            "name": "tracker",
+            "in": "query",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkTrackingSystems"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProposedLevelDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/connection-mappings/{connectionId}": {
       "get": {
         "tags": [
@@ -4502,6 +4537,60 @@
                 "allOf": [
                   {
                     "$ref": "#/components/schemas/ItemTypeAddRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/connection-mappings/{connectionId}/starting-types": {
+      "put": {
+        "tags": [
+          "ConnectionMappings"
+        ],
+        "parameters": [
+          {
+            "name": "connectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/StartingTypesRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/StartingTypesRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/StartingTypesRequest"
                   }
                 ]
               }
@@ -16002,6 +16091,24 @@
         },
         "additionalProperties": false
       },
+      "LevelEntry": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "LevelReading": {
         "enum": [
           "SometimesHeld",
@@ -17640,6 +17747,26 @@
           "yValue": {
             "type": "number",
             "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProposedLevelDto": {
+        "required": [
+          "level",
+          "types"
+        ],
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -20192,6 +20319,19 @@
           "TimeInStateWhileBlocked"
         ],
         "type": "string"
+      },
+      "StartingTypesRequest": {
+        "type": "object",
+        "properties": {
+          "levels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LevelEntry"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
       },
       "StateCategories": {
         "enum": [

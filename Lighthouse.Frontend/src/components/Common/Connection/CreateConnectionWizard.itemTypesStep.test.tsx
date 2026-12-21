@@ -10,7 +10,10 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ILicenseStatus } from "../../../models/ILicenseStatus";
-import { WorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import {
+	WorkTrackingSystemConnection,
+	type WorkTrackingSystemType,
+} from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IConnectionMappingService } from "../../../services/Api/ConnectionMappingService";
@@ -31,7 +34,7 @@ vi.mock("../../../pages/Settings/Connections/AdditionalFieldsEditor", () => ({
 const STEP_TITLE = "Item types per level";
 const COULD_NOT_READ = "Could not read the levels. Try again.";
 
-const aSystem = (name: string, workTrackingSystem: string) =>
+const aSystem = (name: string, workTrackingSystem: WorkTrackingSystemType) =>
 	new WorkTrackingSystemConnection({
 		id: 0,
 		name,
@@ -229,7 +232,12 @@ describe("CreateConnectionWizard item types step", () => {
 
 		await chooseAndConfigure(user, "ServiceNow");
 
-		expect(await screen.findByText(STEP_TITLE)).toBeInTheDocument();
+		expect(
+			await screen.findByRole("heading", { name: STEP_TITLE }),
+		).toBeInTheDocument();
+		expect(
+			screen.getByText(STEP_TITLE, { selector: ".MuiStepLabel-label" }),
+		).toBeInTheDocument();
 		expect(
 			screen.getByText(
 				"(proposed for ServiceNow; change them now or later on Connection mapping)",
@@ -298,7 +306,7 @@ describe("CreateConnectionWizard item types step", () => {
 			setStartingTypes,
 		});
 		await chooseAndConfigure(user, "Jira");
-		await screen.findByText(STEP_TITLE);
+		await screen.findByRole("heading", { name: STEP_TITLE });
 
 		await user.click(within(chipOf("Bug")).getByTestId("CancelIcon"));
 		await user.click(nextButton());
@@ -335,7 +343,7 @@ describe("CreateConnectionWizard item types step", () => {
 			setStartingTypes,
 		});
 		await chooseAndConfigure(user, "Jira");
-		await screen.findByText(STEP_TITLE);
+		await screen.findByRole("heading", { name: STEP_TITLE });
 
 		await user.click(nextButton());
 		await user.type(
@@ -373,7 +381,9 @@ describe("CreateConnectionWizard item types step", () => {
 			expect(
 				await screen.findByLabelText("Connection Name"),
 			).toBeInTheDocument();
-			expect(screen.queryByText(STEP_TITLE)).not.toBeInTheDocument();
+			expect(
+				screen.queryByRole("heading", { name: STEP_TITLE }),
+			).not.toBeInTheDocument();
 			expect(getProposals).not.toHaveBeenCalled();
 		},
 	);

@@ -34,6 +34,7 @@ test("should be able to handle a team and portfolio defined in Jira", async ({
 		);
 
 		await workTrackingSystemCreationWizard.goToNextStep();
+		await workTrackingSystemCreationWizard.acceptTheProposedItemTypes();
 
 		await workTrackingSystemCreationWizard.setConnectionName(
 			workTrackingSystem.name,

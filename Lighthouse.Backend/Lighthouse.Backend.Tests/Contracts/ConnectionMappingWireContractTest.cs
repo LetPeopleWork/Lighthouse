@@ -33,6 +33,16 @@ namespace Lighthouse.Backend.Tests.Contracts
 
         private static readonly string[] TheNamesOfAReader = ["level", "id", "name"];
 
+        private static readonly string[] TheNamesOfAProposedLevel = ["level", "types"];
+
+        private static readonly string[] StoryOnly = ["Story"];
+
+        private static readonly string[] JiraProposal = ["1:Story,Bug", "2:Epic"];
+
+        private static readonly object StoryOnTeamsEpicAbove = new { levels = new[] { new { level = 1, types = StoryOnly }, new { level = 2, types = new[] { "Epic" } } } };
+
+        private static readonly object TaskOnTeams = new { levels = new[] { new { level = 1, types = new[] { "Task" } } } };
+
         private static readonly string[] TheLevelNumbers = ["1", "2"];
 
         private static readonly string[] StoryBugSpike = ["Story", "Bug", "Spike"];
@@ -218,6 +228,71 @@ namespace Lighthouse.Backend.Tests.Contracts
         }
 
         [Test]
+        public async Task A_signed_in_user_who_is_no_admin_reads_the_proposed_types_of_a_tracker_by_level_number()
+        {
+            using var response = await Client.AsViewer().GetAsync("/api/latest/connection-mappings/proposals?tracker=Jira");
+            var body = await response.Content.ReadAsStringAsync();
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK),
+                $"WHAT: GET proposals answered {(int)response.StatusCode} {body} to a signed-in viewer. WHY: the create-connection wizard asks for the proposal of the chosen tracker. HOW: answer the proposal to any signed-in user.");
+            var levels = JsonNode.Parse(body)!.AsArray();
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(levels.Select(level => level!.AsObject().Select(member => member.Key)), Has.All.SupersetOf(TheNamesOfAProposedLevel),
+                    $"WHAT: the proposal came as {body}. WHY: the wizard reads the level number and the types of each row. HOW: serialise each level with level and types.");
+                Assert.That(levels.Select(level => $"{level!["level"]}:{string.Join(",", level["types"]!.AsArray().Select(type => type!.GetValue<string>()))}"), Is.EqualTo(JiraProposal),
+                    $"WHAT: the proposal came as {body}. WHY: a Jira connection starts with Story and Bug where the work is done and Epic above, addressed by level number. HOW: answer the levels in place order, by number.");
+            }
+        }
+
+        [Test]
+        public async Task A_proposal_asked_for_without_a_tracker_is_answered_400()
+        {
+            using var response = await Client.AsViewer().GetAsync("/api/latest/connection-mappings/proposals");
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest),
+                $"WHAT: GET proposals without a tracker answered {(int)response.StatusCode}. WHY: each tracker proposes its own types, so a missing one must not read as the first tracker. HOW: refuse a missing or unknown tracker with 400.");
+        }
+
+        [Test]
+        public async Task A_System_Admin_stores_the_starting_types_of_a_new_connection_and_is_answered_no_content()
+        {
+            var connection = await AJiraConnectionWithNothingStored();
+
+            using var response = await Client.AsSystemAdmin().PutAsJsonAsync($"/api/latest/connection-mappings/{connection}/starting-types",
+                StoryOnTeamsEpicAbove);
+            var after = await TheMappingOf(connection);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NoContent),
+                    $"WHAT: PUT starting-types answered {(int)response.StatusCode} {await response.Content.ReadAsStringAsync()}. WHY: the wizard finishes when the types are stored. HOW: answer 204 for stored lists; the body names levels with level and types.");
+                Assert.That(TypesOnTheTeamLevel(after), Is.EqualTo(StoryOnly), $"WHAT: after the write the Team level lists [{string.Join(", ", TypesOnTheTeamLevel(after))}]. WHY: the admin kept Story only. HOW: store the lists of the body.");
+            }
+        }
+
+        [Test]
+        public async Task A_starting_write_over_stored_lists_is_answered_409_mapping_changed_meanwhile()
+        {
+            using var response = await Client.AsSystemAdmin().PutAsJsonAsync($"/api/latest/connection-mappings/{jira}/starting-types",
+                TaskOnTeams);
+
+            await ThenTheRefusalIs(response, HttpStatusCode.Conflict, "mapping-changed-meanwhile");
+        }
+
+        [Test]
+        public async Task A_signed_in_user_who_is_no_admin_cannot_store_starting_types()
+        {
+            var connection = await AJiraConnectionWithNothingStored();
+
+            using var response = await Client.AsViewer().PutAsJsonAsync($"/api/latest/connection-mappings/{connection}/starting-types",
+                TaskOnTeams);
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden),
+                $"WHAT: a viewer's PUT starting-types answered {(int)response.StatusCode}. WHY: only a System Admin maps item types. HOW: guard the write for System Admins.");
+        }
+
+        [Test]
         public async Task A_signed_in_user_who_is_no_admin_cannot_change_a_mapping()
         {
             var version = await TheVersionOf(jira);
@@ -243,6 +318,16 @@ namespace Lighthouse.Backend.Tests.Contracts
                 Assert.That(problem?["code"]?.GetValue<string>(), Is.EqualTo(code), $"WHAT: the refusal carries code {problem?["code"]?.ToJsonString() ?? "none"}. WHY: the dialog and the clients tell refusals apart by code. HOW: set code {code}.");
                 Assert.That(problem?["detail"]?.GetValue<string>(), Is.Not.Null.And.Not.Empty, $"WHAT: the refusal reads {body}. WHY: the person learns what went wrong and what to do. HOW: say what, why and how in detail.");
             }
+        }
+
+        private async Task<int> AJiraConnectionWithNothingStored()
+        {
+            using var scope = NewScope();
+            var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            var connection = AConnection(WorkTrackingSystems.Jira, "new.atlassian.net");
+            dbContext.WorkTrackingSystemConnections.Add(connection);
+            await dbContext.SaveChangesAsync();
+            return connection.Id;
         }
 
         private async Task<int> AServiceNowConnectionIsAdded()

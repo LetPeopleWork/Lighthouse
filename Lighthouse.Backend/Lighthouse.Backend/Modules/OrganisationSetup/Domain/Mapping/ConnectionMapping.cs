@@ -128,6 +128,21 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping
             return new MappingEditOutcome.Changed(WrittenByAdmin(level, [.. TypesOn(level).Where(listed => !ItemTypeSpelling.AreSame(listed, type.Value))]));
         }
 
+        /// <summary>
+        /// The lists an admin chose when the connection was created, written on their levels. Taken only while no level
+        /// was written by anybody, so lists an admin stored are never replaced.
+        /// </summary>
+        public MappingEditOutcome StartWith(IEnumerable<(LevelId Level, IReadOnlyList<ItemTypeName> Types)> chosen)
+        {
+            if (originByLevel.Values.Any(origin => origin != MappingOrigin.CreateDefaults))
+            {
+                return new MappingEditOutcome.AlreadyStored();
+            }
+
+            var started = chosen.Aggregate(this, (mapping, each) => mapping.WrittenByAdmin(each.Level, [.. each.Types.Select(type => type.Value)]));
+            return new MappingEditOutcome.Changed(started);
+        }
+
         /// <summary>Takes the source's list on each of the levels, in the source's order and spelling.</summary>
         public MappingCopy CopyFrom(ConnectionMapping source, IReadOnlyCollection<LevelId> levels)
         {

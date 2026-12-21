@@ -27,6 +27,14 @@ export class WorkTrackingSystemCreateWizard {
 		await this.page.getByRole("button", { name: "Next", exact: true }).click();
 	}
 
+	/** Keeps the types the step proposes for the tracker and moves on, once the levels are read. */
+	async acceptTheProposedItemTypes(): Promise<void> {
+		await this.page
+			.getByText("Item types per level", { exact: true })
+			.waitFor();
+		await this.goToNextStep();
+	}
+
 	async create(): Promise<OverviewPage> {
 		await this.page
 			.getByRole("button", { name: "Create", exact: true })

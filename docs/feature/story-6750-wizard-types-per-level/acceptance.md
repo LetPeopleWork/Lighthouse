@@ -205,7 +205,7 @@ An admin chooses ServiceNow and reaches the step after Configuration
 ```
 
 ```text
-The step shows its title, the hint proposed for ServiceNow, the Team row with Incident and no row above, and Next enabled
+The stepper labels the step Item types per level, and the step shows its title, the hint proposed for ServiceNow, the Team row with Incident and no row above, and Next enabled
 ```
 
 ```text
@@ -221,7 +221,7 @@ Lighthouse\.Frontend\/src\/components\/Common\/Connection\/CreateConnectionWizar
 proposes ServiceNow\'s Incident on the level where the work is done and no row above\, and asks the proposals for the chosen tracker
 
 ```text
-The step shows Jira's types or a Portfolio row for ServiceNow
+The step shows Jira's types, a Portfolio row for ServiceNow, or the stepper label is shortened
 ```
 
 ###### Obligations
