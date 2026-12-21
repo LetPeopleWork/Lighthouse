@@ -1064,6 +1064,30 @@ EOF
 sed 's/@NAME@/forecast-triggers-show/g' "$pieces/probe-runner.sh" >> "$out/forecast-triggers-show"
 chmod +x "$out/forecast-triggers-show"
 
+# The upgrade probe is committed next to this script; the copy in bin names this checkout's backend.
+sed "s|@BACKEND@|$repo/Lighthouse.Backend|" "$repo/Scripts/examine/level-defaults-upgrade-show.cs" > "$out/level-defaults-upgrade-show.cs"
+cat > "$out/level-defaults-upgrade-show" <<EOF
+#!/usr/bin/env bash
+# Shows that moving the shared defaults from one per kind of unit to one per connection and level changes nothing a
+# unit reads. It starts this checkout's backend in-process on a fresh database, stores a Jira connection as the
+# previous release kept it (Teams' and Portfolios' defaults set, no defaults per level) with units on levels 1 to 3
+# that follow or own every setting, and prints what each unit read by the previous rule. It restarts (the start-up
+# steps run), prints each level's defaults and what each unit reads now, adds a level on top, restarts again and
+# prints that level's defaults. A follower on level 3 reads no dependency, size estimate or feature owner field,
+# because only the level right above the leaf offers them.
+# Prints one line per observation and a last VERDICT line; exit 0 and "UNCHANGED" only when every unit reads what it
+# read before and the level added later holds no defaults. Adding levels is premium, so it needs the premium licence
+# file the backend tests use.
+# Usage: level-defaults-upgrade-show   (takes about 1 to 3 minutes)
+set -uo pipefail
+# The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
+export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+repo="$repo"
+driver="$out/level-defaults-upgrade-show.cs"
+EOF
+sed 's/@NAME@/level-defaults-upgrade-show/g' "$pieces/probe-runner.sh" >> "$out/level-defaults-upgrade-show"
+chmod +x "$out/level-defaults-upgrade-show"
+
 # The reactions probe is put together like the comparison drivers; the copy in bin names this checkout's backend.
 {
   cat "$pieces/project.cs"

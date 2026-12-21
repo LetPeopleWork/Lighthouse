@@ -764,6 +764,7 @@ namespace Lighthouse.Backend.Data
                 .Metadata.SetValueComparer(cycleTimeDefinitionsComparer);
 
             ConfigureParentSources(modelBuilder);
+            ConfigureLevelDefaults(modelBuilder);
             ConfigureRefinementSettings(modelBuilder);
             ConfigureSizingLog(modelBuilder);
             ConfigureReports(modelBuilder);
@@ -853,14 +854,8 @@ namespace Lighthouse.Backend.Data
         // quietly change where parents come from. The list is immutable, so a snapshot is the value itself.
         private static void ConfigureParentSources(ModelBuilder modelBuilder)
         {
-            var converter = new ValueConverter<ParentSources?, string?>(
-                list => list!.ToStoredText(),
-                text => string.IsNullOrWhiteSpace(text) ? null : ParentSources.FromStoredText(text));
-
-            var comparer = new ValueComparer<ParentSources?>(
-                (left, right) => (left == null ? null : left.ToStoredText()) == (right == null ? null : right.ToStoredText()),
-                list => list == null ? 0 : list.ToStoredText().GetHashCode(),
-                list => list);
+            var converter = ParentSourcesConverter();
+            var comparer = ParentSourcesComparer();
 
             modelBuilder.Entity<Unit>()
                 .Property(unit => unit.ParentSources)
@@ -876,6 +871,39 @@ namespace Lighthouse.Backend.Data
                 .Property(connection => connection.ParentSourcesForPortfolios)
                 .HasConversion(converter)
                 .Metadata.SetValueComparer(comparer);
+        }
+
+        private static ValueConverter<ParentSources?, string?> ParentSourcesConverter()
+            => new(
+                list => list!.ToStoredText(),
+                text => string.IsNullOrWhiteSpace(text) ? null : ParentSources.FromStoredText(text));
+
+        private static ValueComparer<ParentSources?> ParentSourcesComparer()
+            => new(
+                (left, right) => (left == null ? null : left.ToStoredText()) == (right == null ? null : right.ToStoredText()),
+                list => list == null ? 0 : list.ToStoredText().GetHashCode(),
+                list => list);
+
+        // One row per connection and level, owned by the connection so it is loaded, saved and deleted with it.
+        private static void ConfigureLevelDefaults(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<WorkTrackingSystemConnection>(connection =>
+            {
+                connection.OwnsMany(owner => owner.DefaultsByLevel, defaults =>
+                {
+                    defaults.ToTable("ConnectionLevelDefaults");
+                    defaults.WithOwner().HasForeignKey("ConnectionId");
+                    defaults.HasKey("ConnectionId", nameof(StoredLevelDefaults.LevelKey));
+                    defaults.Property(stored => stored.LevelKey).ValueGeneratedNever();
+                    defaults.Property(stored => stored.ConcurrencyToken).IsConcurrencyToken();
+                    defaults.Property(stored => stored.ParentSources)
+                        .HasConversion(ParentSourcesConverter())
+                        .Metadata.SetValueComparer(ParentSourcesComparer());
+                    defaults.Ignore(stored => stored.Level);
+                    defaults.Ignore(stored => stored.Values);
+                });
+                connection.Navigation(owner => owner.DefaultsByLevel).UsePropertyAccessMode(PropertyAccessMode.Field);
+            });
         }
 
         // A row written before findings were recorded holds no value at all, and reads back as having none.

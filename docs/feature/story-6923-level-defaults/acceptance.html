@@ -156,7 +156,556 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
-<p>None.</p>
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A Jira connection kept as the previous release stored it, with every default set for the Teams and for the Portfolios, on an organisation of two or three levels; the installation starts after the upgrade.
+</code></pre>
+
+<pre><code>The connection shows one set of defaults per level: the Team level holds the Teams&#x27; parent sources and estimation, the level right above holds the Portfolios&#x27; five defaults, and a third level holds only the Portfolios&#x27; parent sources and estimation; every set is stored.
+</code></pre>
+
+<pre><code>An admin sees each level&#x27;s shared defaults equal to what the Teams and Portfolios used before the upgrade.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsUpgradeTest.cs</p>
+
+<p>Each_level_held_at_the_upgrade_shows_the_default_of_the_kind_its_units_followed</p>
+
+<pre><code>a level-3 set that also carries the Portfolio dependency, size and owner values while the read reports them as not offered would fail, because the stored values are compared too; it would still pass if the level rows were written on every start, which the later-start scenario catches
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A CSV connection kept as the previous release stored it, with every old default column filled, on three levels; the installation starts.
+</code></pre>
+
+<pre><code>Each level holds only what a CSV upload supports: estimation on every level and the feature owner field right above the Team level; parent sources, dependency and size estimate are neither offered nor held.
+</code></pre>
+
+<pre><code>An admin of a CSV connection sees only the shared defaults a CSV upload can use, per level.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsUpgradeTest.cs</p>
+
+<p>A_CSV_connection_holds_on_each_level_only_the_settings_a_CSV_upload_supports</p>
+
+<pre><code>a set that keeps an unsupported value while the read reports it not offered fails, since not-offered values must read none
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>On three levels, each level has a unit that follows every default and one that owns every value; the installation starts after the upgrade.
+</code></pre>
+
+<pre><code>Every unit keeps what it follows and owns; owners read their own values; followers read their level&#x27;s default, which equals the old kind default, except that a follower on level 3 reads no dependency, size estimate or feature owner field; each unit&#x27;s fetch matches what it reads.
+</code></pre>
+
+<pre><code>After the upgrade every unit shows and fetches what it did before; a third-level unit no longer uses the dependency, size and owner fields that only the level right above offers.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsUpgradeTest.cs</p>
+
+<p>Every_unit_keeps_what_it_follows_or_owns_and_what_it_reads_when_the_installation_is_upgraded</p>
+
+<pre><code>units that keep reading the old kind columns would pass for every unit except the level-3 follower, which fails; a unit with mixed follow and own choices is covered only by the generated laws
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>After the upgraded start, a level is added on top with a following unit on it, and the installation starts again.
+</code></pre>
+
+<pre><code>The added level offers parent sources and estimation but holds no defaults and no stored row; the levels held at the upgrade keep their values and versions; the start writes no level defaults; the new unit reads no default.
+</code></pre>
+
+<pre><code>A level added after the upgrade starts with no shared defaults, and restarts never fill or rewrite defaults.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsUpgradeTest.cs</p>
+
+<p>A_level_added_after_the_upgrade_starts_empty_and_a_later_start_writes_no_defaults</p>
+
+<pre><code>a start that rewrites identical rows through a connection the harness does not log would pass the statement check, but the unchanged versions still catch it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>After the upgraded start on three levels, the empty top level is removed, a level is added on top in its place, and the installation starts again.
+</code></pre>
+
+<pre><code>The new level, which takes the removed level&#x27;s id, holds no defaults and no stored row.
+</code></pre>
+
+<pre><code>Removing a level and adding one back never brings back the old level&#x27;s defaults.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsUpgradeTest.cs</p>
+
+<p>A_level_added_where_a_removed_level_held_defaults_starts_empty</p>
+
+<pre><code>a removal that keeps the rows fails here because the id is reused; a read that hides rows of levels not held is not distinguished
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>After the upgraded start, the old per-kind default columns are changed in the database as a build one release back would after a downgrade.
+</code></pre>
+
+<pre><code>Followers on every level keep reading their level&#x27;s stored default, not the changed columns; sources and fetches are unchanged.
+</code></pre>
+
+<pre><code>A unit&#x27;s values come only from its level&#x27;s defaults; the old columns no longer move them.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsUpgradeTest.cs</p>
+
+<p>A_following_unit_keeps_its_levels_default_when_the_old_default_columns_change</p>
+
+<pre><code>a read that falls back to the old columns only when a level&#x27;s row is empty is not exercised here
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>After the upgraded start on three levels, an admin saves the connection with changed Team and Portfolio defaults through the connection save.
+</code></pre>
+
+<pre><code>The save is not refused; the Team level and the level right above take the saved values; the third level keeps the values it held.
+</code></pre>
+
+<pre><code>The connection page&#x27;s defaults still save for one release and change only the two lowest levels.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsUpgradeTest.cs</p>
+
+<p>Saving_the_connections_defaults_moves_the_leaf_and_right_above_levels_and_keeps_the_levels_above</p>
+
+<pre><code>a save that rewrites the third level with the values it already held would pass; values that differ make it fail
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>After the upgraded start, a new Jira connection with no defaults is stored and then saved with every default set.
+</code></pre>
+
+<pre><code>The new connection holds stored defaults on the Team level and the level right above; the third level holds none and has no stored row.
+</code></pre>
+
+<pre><code>A connection created after the upgrade gets its level defaults when it is first saved.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsUpgradeTest.cs</p>
+
+<p>A_connection_made_after_the_upgrade_gets_its_leaf_and_right_above_defaults_on_its_first_save</p>
+
+<pre><code>a save that also writes an empty stored row for the third level fails on the stored flag; none known that passes
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Two Jira connections in the previous shape; the database refuses every write for one of them during the start.
+</code></pre>
+
+<pre><code>The start completes; the other connection holds its defaults on every level; the refused connection shows every level not stored and empty; a warning is logged.
+</code></pre>
+
+<pre><code>One connection that cannot be upgraded does not stop Lighthouse from starting or the other connections from being upgraded, and the log says so.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsUpgradeTest.cs</p>
+
+<p>A_connection_whose_defaults_cannot_be_stored_leaves_the_others_filled_and_the_start_logs_a_warning</p>
+
+<pre><code>any warning passes, also one about something else; the wording is not pinned
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A start could not store one connection&#x27;s defaults; the database accepts writes again and the installation starts once more.
+</code></pre>
+
+<pre><code>The connection now holds its defaults on every level, filled from the old kind defaults.
+</code></pre>
+
+<pre><code>The next start completes an upgrade that failed for a connection.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsUpgradeTest.cs</p>
+
+<p>The_next_start_fills_a_connection_whose_defaults_could_not_be_stored</p>
+
+<pre><code>a seeder that marks a connection as done before its save succeeds fails here; none known that passes
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The level defaults of a connection id nobody stored are read.
+</code></pre>
+
+<pre><code>The read answers that the connection is not found, naming the id asked for.
+</code></pre>
+
+<pre><code>The mapping page can tell a missing connection from one with empty defaults.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsUpgradeTest.cs</p>
+
+<p>Reading_the_level_defaults_of_a_connection_nobody_stored_answers_that_it_is_not_found</p>
+
+<pre><code>a read that answers not found for every connection passes this row; the other rows require a found answer
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Each level place (Team level, right above, third, fourth) is asked which shared settings it offers on Jira, Azure DevOps, ServiceNow, Linear and CSV.
+</code></pre>
+
+<pre><code>Parent sources and estimation on every place, dependency, size estimate and feature owner only right above the Team level, each only where the tracker supports it: CSV estimation everywhere and feature owner right above; Linear and ServiceNow none.
+</code></pre>
+
+<pre><code>Each level offers exactly the shared settings that apply to its place and tracker.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsUpgradeTest.cs</p>
+
+<p>A_level_offers_the_settings_its_place_and_its_tracker_allow</p>
+
+<pre><code>none in the finite table: every place and tracker combination is compared as a whole set
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Generated installations from a fixed seed, plus one fixed installation with a level-3 unit following the Dependency default: up to six units on up to four levels, each setting followed or owned, kind defaults from a small field pool including none; the installation starts after the upgrade.
+</code></pre>
+
+<pre><code>No unit follows a setting it owned or owns one it followed; on failure the smallest installation and the seed are printed.
+</code></pre>
+
+<pre><code>The upgrade never changes whether a unit follows or owns any setting.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsUpgradeTest.cs</p>
+
+<p>No_unit_changes_what_it_follows_or_owns_when_the_installation_is_upgraded</p>
+
+<pre><code>a seeder that rewrites unit rows but keeps their sources passes this law; the values are checked by the next row
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The same generated installations, with a level-3 follower of the Portfolio parent sources and estimation always included; the installation starts after the upgrade.
+</code></pre>
+
+<pre><code>Every setting a unit holds and its level offers reads the value the previous release computed from the unit&#x27;s own value or the kind default, and each unit fetches what it reads; on failure the smallest installation and the seed are printed.
+</code></pre>
+
+<pre><code>After the upgrade every unit reads and fetches the same values for every setting its level offers.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsUpgradeTest.cs</p>
+
+<p>Every_unit_reads_the_values_it_read_before_the_upgrade_for_every_setting_its_level_offers</p>
+
+<pre><code>a level-3 follower still reading a Portfolio field default fails on its fetch, not on its value, since level 3 does not offer the field
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The compiled shared kernel types, including the level defaults value and the unit on its connection, are checked against the kernel catalogue.
+</code></pre>
+
+<pre><code>No shared kernel type depends on a module, and every new kernel type has its catalogue row.
+</code></pre>
+
+<pre><code>The level defaults stay readable by every module without tying the kernel to Organisation set-up.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs</p>
+
+<p>KernelCatalogueArchUnitTest</p>
+
+<pre><code>an existing architecture rule that does not list the new types by name would pass for them; the rule must scan every type it governs
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The compiled Organisation set-up module, with its level defaults read, catalogue and start-up step, is checked against the module&#x27;s layer rules.
+</code></pre>
+
+<pre><code>Each new type sits in its layer and reaches only what its layer may reach.
+</code></pre>
+
+<pre><code>The level defaults are owned by Organisation set-up and reached only through its ports.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs</p>
+
+<p>OrganisationSetupModuleBoundariesArchUnitTest</p>
+
+<pre><code>an existing architecture rule that does not list the new types by name would pass for them; the rule must scan every type it governs
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The compiled code is searched for comparisons of level places.
+</code></pre>
+
+<pre><code>Only the level position type compares places; the setting catalogue asks it and compares no numbers.
+</code></pre>
+
+<pre><code>Which settings a level offers follows its place, also when levels are added.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyLevelPositionComparesPositionsArchUnitTest.cs</p>
+
+<p>OnlyLevelPositionComparesPositionsArchUnitTest</p>
+
+<pre><code>an existing architecture rule that does not list the new types by name would pass for them; the rule must scan every type it governs
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The compiled code is searched for every builder of the fetch-changed event.
+</code></pre>
+
+<pre><code>The event is built only by its declared publishers, synchronously.
+</code></pre>
+
+<pre><code>Units whose fetch moved are refreshed once, by the one owner of that decision.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionFetchShapeChangedSinglePublisherArchUnitTest.cs</p>
+
+<p>ConnectionFetchShapeChangedSinglePublisherArchUnitTest</p>
+
+<pre><code>an existing architecture rule that does not list the new types by name would pass for them; the rule must scan every type it governs
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The migrations of both database providers are read.
+</code></pre>
+
+<pre><code>The new migration only adds; nothing is dropped or renamed.
+</code></pre>
+
+<pre><code>A downgrade to the previous release keeps working on the upgraded database.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ExpandOnlyMigrationGuardTest.cs</p>
+
+<p>ExpandOnlyMigrationGuardTest</p>
+
+<pre><code>an existing architecture rule that does not list the new types by name would pass for them; the rule must scan every type it governs
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The test assembly is searched for types that start a web host.
+</code></pre>
+
+<pre><code>No new test starts a host, and touched host classes leave the list of host users still to move.
+</code></pre>
+
+<pre><code>The test suite stays fast.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.cs</p>
+
+<p>TestHostUseGuardTest</p>
+
+<pre><code>an existing architecture rule that does not list the new types by name would pass for them; the rule must scan every type it governs
+</code></pre>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 

@@ -1,10 +1,363 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7",
+"L7/F146"
+],
+"still_passes_if": "F244",
+"test": "Each_level_held_at_the_upgrade_shows_the_default_of_the_kind_its_units_followed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsUpgradeTest.cs"
+},
+"expected": "F242",
+"stimulus": "F241",
+"user_result": "F243"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7",
+"L7/F147"
+],
+"still_passes_if": "F248",
+"test": "A_CSV_connection_holds_on_each_level_only_the_settings_a_CSV_upload_supports",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsUpgradeTest.cs"
+},
+"expected": "F246",
+"stimulus": "F245",
+"user_result": "F247"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4",
+"L4/F131",
+"L5",
+"L5/F137"
+],
+"still_passes_if": "F252",
+"test": "Every_unit_keeps_what_it_follows_or_owns_and_what_it_reads_when_the_installation_is_upgraded",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsUpgradeTest.cs"
+},
+"expected": "F250",
+"stimulus": "F249",
+"user_result": "F251"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6",
+"L6/F142",
+"L6/F144"
+],
+"still_passes_if": "F256",
+"test": "A_level_added_after_the_upgrade_starts_empty_and_a_later_start_writes_no_defaults",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsUpgradeTest.cs"
+},
+"expected": "F254",
+"stimulus": "F253",
+"user_result": "F255"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6",
+"L6/F143"
+],
+"still_passes_if": "F260",
+"test": "A_level_added_where_a_removed_level_held_defaults_starts_empty",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsUpgradeTest.cs"
+},
+"expected": "F258",
+"stimulus": "F257",
+"user_result": "F259"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F264",
+"test": "A_following_unit_keeps_its_levels_default_when_the_old_default_columns_change",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsUpgradeTest.cs"
+},
+"expected": "F262",
+"stimulus": "F261",
+"user_result": "F263"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7"
+],
+"still_passes_if": "F268",
+"test": "Saving_the_connections_defaults_moves_the_leaf_and_right_above_levels_and_keeps_the_levels_above",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsUpgradeTest.cs"
+},
+"expected": "F266",
+"stimulus": "F265",
+"user_result": "F267"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7"
+],
+"still_passes_if": "F272",
+"test": "A_connection_made_after_the_upgrade_gets_its_leaf_and_right_above_defaults_on_its_first_save",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsUpgradeTest.cs"
+},
+"expected": "F270",
+"stimulus": "F269",
+"user_result": "F271"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7"
+],
+"still_passes_if": "F276",
+"test": "A_connection_whose_defaults_cannot_be_stored_leaves_the_others_filled_and_the_start_logs_a_warning",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsUpgradeTest.cs"
+},
+"expected": "F274",
+"stimulus": "F273",
+"user_result": "F275"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6"
+],
+"still_passes_if": "F280",
+"test": "The_next_start_fills_a_connection_whose_defaults_could_not_be_stored",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsUpgradeTest.cs"
+},
+"expected": "F278",
+"stimulus": "F277",
+"user_result": "F279"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7"
+],
+"still_passes_if": "F284",
+"test": "Reading_the_level_defaults_of_a_connection_nobody_stored_answers_that_it_is_not_found",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsUpgradeTest.cs"
+},
+"expected": "F282",
+"stimulus": "F281",
+"user_result": "F283"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8",
+"L8/F149"
+],
+"still_passes_if": "F288",
+"test": "A_level_offers_the_settings_its_place_and_its_tracker_allow",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsUpgradeTest.cs"
+},
+"expected": "F286",
+"stimulus": "F285",
+"user_result": "F287"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4"
+],
+"still_passes_if": "F292",
+"test": "No_unit_changes_what_it_follows_or_owns_when_the_installation_is_upgraded",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsUpgradeTest.cs"
+},
+"expected": "F290",
+"stimulus": "F289",
+"user_result": "F291"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F296",
+"test": "Every_unit_reads_the_values_it_read_before_the_upgrade_for_every_setting_its_level_offers",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsUpgradeTest.cs"
+},
+"expected": "F294",
+"stimulus": "F293",
+"user_result": "F295"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F300",
+"test": "KernelCatalogueArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs"
+},
+"expected": "F298",
+"stimulus": "F297",
+"user_result": "F299"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F300",
+"test": "OrganisationSetupModuleBoundariesArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F302",
+"stimulus": "F301",
+"user_result": "F303"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F300",
+"test": "OnlyLevelPositionComparesPositionsArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyLevelPositionComparesPositionsArchUnitTest.cs"
+},
+"expected": "F305",
+"stimulus": "F304",
+"user_result": "F306"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F300",
+"test": "ConnectionFetchShapeChangedSinglePublisherArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionFetchShapeChangedSinglePublisherArchUnitTest.cs"
+},
+"expected": "F308",
+"stimulus": "F307",
+"user_result": "F309"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"still_passes_if": "F300",
+"test": "ExpandOnlyMigrationGuardTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ExpandOnlyMigrationGuardTest.cs"
+},
+"expected": "F311",
+"stimulus": "F310",
+"user_result": "F312"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F300",
+"test": "TestHostUseGuardTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.cs"
+},
+"expected": "F314",
+"stimulus": "F313",
+"user_result": "F315"
+}
+]
+},
 "counters": {
 "B": 6,
 "C": 1,
 "D": 13,
 "E": 4,
-"F": 240,
+"F": 315,
 "K": 7,
 "L": 8,
 "N": 5,
@@ -1834,14 +2187,89 @@
 "F239": "no existing owner of the offer rule by level place (shared reuse analysis); in Application because it needs LevelPosition from Contracts",
 "F24": "Test substrate: NUnit 4.6 at the application-service port on ServicePortHarness under Tests/Acceptance/LevelDefaults (namespace Tests.Acceptance.LevelDefaults, named in the mutation config); the seeder driven directly on a harness scope, no host. Wire: ConnectionMappingWireContractTest extended in S2. Frontend: Vitest + RTL at the lowest layer. Budgets: the test-writing skill's limits win; no derogation.",
 "F240": "Offer rule: SharedSettingCatalogue in Modules/OrganisationSetup/Application/LevelDefaults (the set-up Domain may not reach the module's Contracts, where LevelPosition lives), OfferedOn(LevelPosition, WorkTrackingSystems): Parent sources and Estimation on every level (top included, DS5); Dependency, Size Estimate, Feature Owner only on LevelPosition.RightAboveTheLeaf; intersected with SupportedConnectionDefaults. The enum SharedSetting stays in Modules/OrganisationSetup/Domain (no dependency). Every writer decides through the catalogue, so a row never holds a setting its level does not offer; UnitOnItsConnection (Models) reads the row as stored. Valid because levels are only added on top and removed from the top, so a level id keeps its place (OrganisationStructure.AddLevelOnTop/RemoveLevelAbove).",
+"F241": "A Jira connection kept as the previous release stored it, with every default set for the Teams and for the Portfolios, on an organisation of two or three levels; the installation starts after the upgrade.",
+"F242": "The connection shows one set of defaults per level: the Team level holds the Teams' parent sources and estimation, the level right above holds the Portfolios' five defaults, and a third level holds only the Portfolios' parent sources and estimation; every set is stored.",
+"F243": "An admin sees each level's shared defaults equal to what the Teams and Portfolios used before the upgrade.",
+"F244": "a level-3 set that also carries the Portfolio dependency, size and owner values while the read reports them as not offered would fail, because the stored values are compared too; it would still pass if the level rows were written on every start, which the later-start scenario catches",
+"F245": "A CSV connection kept as the previous release stored it, with every old default column filled, on three levels; the installation starts.",
+"F246": "Each level holds only what a CSV upload supports: estimation on every level and the feature owner field right above the Team level; parent sources, dependency and size estimate are neither offered nor held.",
+"F247": "An admin of a CSV connection sees only the shared defaults a CSV upload can use, per level.",
+"F248": "a set that keeps an unsupported value while the read reports it not offered fails, since not-offered values must read none",
+"F249": "On three levels, each level has a unit that follows every default and one that owns every value; the installation starts after the upgrade.",
 "F25": "Examine probes (built by Scripts/examine/build-examine-commands, listed in committed .nwave/examine.json): level-defaults-upgrade-show (S1, driver Scripts/examine/level-defaults-upgrade-show.cs): starts the backend in-process on a fresh SQLite database, stores a connection in the previous shape (kind defaults set, no level rows) with units on levels 1-3 following and owning, prints each unit's effective values computed by the previous rule from the stored columns, restarts (seeders run), prints each level's defaults through ILevelDefaultsAdministration.Read and each unit's effective values through the unit settings port, adds a level on top, restarts again, prints its empty defaults; VERDICT UNCHANGED exit 0 only when every compared value matches and the new level is empty. level-defaults-edit-show (S2, driver Scripts/examine/level-defaults-edit-show.cs): on the same kind of database calls ILevelDefaultsAdministration.Set with a valid edit, an edit with three independent defects, a stale version and an unknown level, and prints each outcome, its refusals and the units whose fetch moved; then removes a field a level-3 default uses through IConnectionSaveService and prints the refusal; VERDICT OBSERVED exit 0 when each expected outcome appears.",
+"F250": "Every unit keeps what it follows and owns; owners read their own values; followers read their level's default, which equals the old kind default, except that a follower on level 3 reads no dependency, size estimate or feature owner field; each unit's fetch matches what it reads.",
+"F251": "After the upgrade every unit shows and fetches what it did before; a third-level unit no longer uses the dependency, size and owner fields that only the level right above offers.",
+"F252": "units that keep reading the old kind columns would pass for every unit except the level-3 follower, which fails; a unit with mixed follow and own choices is covered only by the generated laws",
+"F253": "After the upgraded start, a level is added on top with a following unit on it, and the installation starts again.",
+"F254": "The added level offers parent sources and estimation but holds no defaults and no stored row; the levels held at the upgrade keep their values and versions; the start writes no level defaults; the new unit reads no default.",
+"F255": "A level added after the upgrade starts with no shared defaults, and restarts never fill or rewrite defaults.",
+"F256": "a start that rewrites identical rows through a connection the harness does not log would pass the statement check, but the unchanged versions still catch it",
+"F257": "After the upgraded start on three levels, the empty top level is removed, a level is added on top in its place, and the installation starts again.",
+"F258": "The new level, which takes the removed level's id, holds no defaults and no stored row.",
+"F259": "Removing a level and adding one back never brings back the old level's defaults.",
 "F26": "Key is (connection id, level id); level id is the fixed internal id, never a position number in stored data.",
+"F260": "a removal that keeps the rows fails here because the id is reused; a read that hides rows of levels not held is not distinguished",
+"F261": "After the upgraded start, the old per-kind default columns are changed in the database as a build one release back would after a downgrade.",
+"F262": "Followers on every level keep reading their level's stored default, not the changed columns; sources and fetches are unchanged.",
+"F263": "A unit's values come only from its level's defaults; the old columns no longer move them.",
+"F264": "a read that falls back to the old columns only when a level's row is empty is not exercised here",
+"F265": "After the upgraded start on three levels, an admin saves the connection with changed Team and Portfolio defaults through the connection save.",
+"F266": "The save is not refused; the Team level and the level right above take the saved values; the third level keeps the values it held.",
+"F267": "The connection page's defaults still save for one release and change only the two lowest levels.",
+"F268": "a save that rewrites the third level with the values it already held would pass; values that differ make it fail",
+"F269": "After the upgraded start, a new Jira connection with no defaults is stored and then saved with every default set.",
 "F27": "Settings per level (M25, M27, M29): every level Parent sources and Estimation; only the level right above the leaf Dependency, Size Estimate, Feature Owner field; levels 3+ never offer those three. Parent sources list: no new bound; the existing ParentSources rules apply (same refusal texts naming the level). Estimation category values: no new bound beyond EstimationBundle's.",
+"F270": "The new connection holds stored defaults on the Team level and the level right above; the third level holds none and has no stored row.",
+"F271": "A connection created after the upgrade gets its level defaults when it is first saved.",
+"F272": "a save that also writes an empty stored row for the third level fails on the stored flag; none known that passes",
+"F273": "Two Jira connections in the previous shape; the database refuses every write for one of them during the start.",
+"F274": "The start completes; the other connection holds its defaults on every level; the refused connection shows every level not stored and empty; a warning is logged.",
+"F275": "One connection that cannot be upgraded does not stop Lighthouse from starting or the other connections from being upgraded, and the log says so.",
+"F276": "any warning passes, also one about something else; the wording is not pinned",
+"F277": "A start could not store one connection's defaults; the database accepts writes again and the installation starts once more.",
+"F278": "The connection now holds its defaults on every level, filled from the old kind defaults.",
+"F279": "The next start completes an upgrade that failed for a connection.",
 "F28": "M33: a level added after the upgrade starts with no level defaults, across any number of restarts and database restores.",
+"F280": "a seeder that marks a connection as done before its save succeeds fails here; none known that passes",
+"F281": "The level defaults of a connection id nobody stored are read.",
+"F282": "The read answers that the connection is not found, naming the id asked for.",
+"F283": "The mapping page can tell a missing connection from one with empty defaults.",
+"F284": "a read that answers not found for every connection passes this row; the other rows require a found answer",
+"F285": "Each level place (Team level, right above, third, fourth) is asked which shared settings it offers on Jira, Azure DevOps, ServiceNow, Linear and CSV.",
+"F286": "Parent sources and estimation on every place, dependency, size estimate and feature owner only right above the Team level, each only where the tracker supports it: CSV estimation everywhere and feature owner right above; Linear and ServiceNow none.",
+"F287": "Each level offers exactly the shared settings that apply to its place and tracker.",
+"F288": "none in the finite table: every place and tracker combination is compared as a whole set",
+"F289": "Generated installations from a fixed seed, plus one fixed installation with a level-3 unit following the Dependency default: up to six units on up to four levels, each setting followed or owned, kind defaults from a small field pool including none; the installation starts after the upgrade.",
 "F29": "Expand-only migration through Lighthouse.Backend/Create-Migration.ps1 for SQLite and PostgreSQL; nothing dropped or renamed; old kind columns and DTO members kept until Story #6937 (M44). Build the backend before the migration projects (HintPath references).",
+"F290": "No unit follows a setting it owned or owns one it followed; on failure the smallest installation and the seed are printed.",
+"F291": "The upgrade never changes whether a unit follows or owns any setting.",
+"F292": "a seeder that rewrites unit rows but keeps their sources passes this law; the values are checked by the next row",
+"F293": "The same generated installations, with a level-3 follower of the Portfolio parent sources and estimation always included; the installation starts after the upgrade.",
+"F294": "Every setting a unit holds and its level offers reads the value the previous release computed from the unit's own value or the kind default, and each unit fetches what it reads; on failure the smallest installation and the seed are printed.",
+"F295": "After the upgrade every unit reads and fetches the same values for every setting its level offers.",
+"F296": "a level-3 follower still reading a Portfolio field default fails on its fetch, not on its value, since level 3 does not offer the field",
+"F297": "The compiled shared kernel types, including the level defaults value and the unit on its connection, are checked against the kernel catalogue.",
+"F298": "No shared kernel type depends on a module, and every new kernel type has its catalogue row.",
+"F299": "The level defaults stay readable by every module without tying the kernel to Organisation set-up.",
 "F3": "Every connection holds its shared defaults per level (one row per connection and level); a unit that follows reads its level's default, and after the upgrade no unit's effective value or fetch changes.",
 "F30": "RBAC: writes RbacGuard SystemAdmin; GET connection-mappings stays SignedInOnly; unit settings guard unchanged.",
+"F300": "an existing architecture rule that does not list the new types by name would pass for them; the rule must scan every type it governs",
+"F301": "The compiled Organisation set-up module, with its level defaults read, catalogue and start-up step, is checked against the module's layer rules.",
+"F302": "Each new type sits in its layer and reaches only what its layer may reach.",
+"F303": "The level defaults are owned by Organisation set-up and reached only through its ports.",
+"F304": "The compiled code is searched for comparisons of level places.",
+"F305": "Only the level position type compares places; the setting catalogue asks it and compares no numbers.",
+"F306": "Which settings a level offers follows its place, also when levels are added.",
+"F307": "The compiled code is searched for every builder of the fetch-changed event.",
+"F308": "The event is built only by its declared publishers, synchronously.",
+"F309": "Units whose fetch moved are refreshed once, by the one owner of that decision.",
 "F31": "Loading/failure looks (DS9, M37): tab lone spinner until mapping and defaults are read; Could not load the mapping. with Try again; saving row dims under a small spinner; 409 Someone changed this meanwhile. Reload to see the current value. keeping typed input; invalid -> helper text in error colour; refetch ask via UpdateQuestion.",
+"F310": "The migrations of both database providers are read.",
+"F311": "The new migration only adds; nothing is dropped or renamed.",
+"F312": "A downgrade to the previous release keeps working on the upgraded database.",
+"F313": "The test assembly is searched for types that start a web host.",
+"F314": "No new test starts a host, and touched host classes leave the list of host users still to move.",
+"F315": "The test suite stays fast.",
 "F32": "Comments rare, plain-language why, no internal ids; tests carry no nWave scenario tags; new tests start no host or container.",
 "F33": "Owner of the effective setting a unit reads; now reads its level's defaults instead of kind columns.",
 "F34": "Carries the level rows as it carries the kind columns; gains DefaultsFor and the in-step mirror.",

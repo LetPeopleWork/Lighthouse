@@ -21,6 +21,10 @@
       "path": "Scripts/examine/bin/forecast-triggers-show"
     },
     {
+      "name": "level-defaults-upgrade-show",
+      "path": "Scripts/examine/bin/level-defaults-upgrade-show"
+    },
+    {
       "name": "refresh-answers-compare",
       "path": "Scripts/examine/bin/refresh-answers-compare"
     },

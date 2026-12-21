@@ -5,6 +5,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
 {
@@ -14,7 +15,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
         ILevelUnitCount unitCount,
         LevelTerminologyRows terminologyRows,
         LevelAddBack levelAddBack,
-        ConnectionMappingSweep sweep) : ILevelAdministration
+        ConnectionMappingSweep sweep,
+        IConnectionReader connections) : ILevelAdministration
     {
         public async Task<LevelWriteOutcome> Rename(LevelId level, LevelNames names)
         {
@@ -100,9 +102,18 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
             return SavedAndAnnounced(read, new LevelRenamed(level));
         }
 
-        // The rows of a removed level stay as they are, so a previous release rolled back to still finds words in them.
+        // The terminology rows of a removed level stay as they are, so a previous release rolled back to still finds words
+        // in them. Its defaults go with it, in the same transaction as the removal, so a level that later takes its id
+        // starts with none.
         private Task<LevelWriteOutcome> SaveTheRemoval(StructureForChange read, LevelId level)
-            => SavedAndAnnounced(read, new LevelRemoved(level));
+        {
+            foreach (var connection in connections.All())
+            {
+                connection.ForgetDefaultsOn(level);
+            }
+
+            return SavedAndAnnounced(read, new LevelRemoved(level));
+        }
 
         // The announcement goes out only once the compare-and-set has saved, so a lost save announces nothing.
         private async Task<LevelWriteOutcome> SavedAndAnnounced<TEvent>(StructureForChange read, TEvent announcement)

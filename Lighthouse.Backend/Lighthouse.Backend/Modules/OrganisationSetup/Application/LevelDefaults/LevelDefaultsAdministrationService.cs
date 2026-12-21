@@ -1,15 +1,32 @@
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.LevelDefaults
 {
-#pragma warning disable CS9113 // The read of the stored defaults is not built yet; these are the collaborators it reads through.
     public sealed class LevelDefaultsAdministrationService(
         IConnectionReader connections,
         IOrganisationStructureStore structureStore) : ILevelDefaultsAdministration
-#pragma warning restore CS9113
     {
-        public Task<LevelDefaultsRead> Read(int connectionId, CancellationToken cancellationToken)
-            => Task.FromResult<LevelDefaultsRead>(new LevelDefaultsRead.ConnectionNotFound(connectionId));
+        public async Task<LevelDefaultsRead> Read(int connectionId, CancellationToken cancellationToken)
+        {
+            if (connections.Find(connectionId) is not { } connection)
+            {
+                return new LevelDefaultsRead.ConnectionNotFound(connectionId);
+            }
+
+            // Before the first start has built the levels there is no level to hold a default.
+            var levels = (await structureStore.Load(cancellationToken))?.Levels.Select(OrganisationStructureQuery.ViewOf) ?? [];
+            return new LevelDefaultsRead.Found(connection.Id, connection.WorkTrackingSystem, [.. levels.Select(level => OnLevel(connection, level))]);
+        }
+
+        private static LevelDefaultsOnLevel OnLevel(WorkTrackingSystemConnection connection, LevelView level)
+            => new(
+                level.Level,
+                level.Position,
+                SharedSettingCatalogue.OfferedOn(level.Position, connection.WorkTrackingSystem),
+                SharedSettingCatalogue.KeptOn(level.Position, connection.WorkTrackingSystem, connection.DefaultsFor(level.Level)),
+                connection.VersionOfDefaultsOn(level.Level));
     }
 }

@@ -70,7 +70,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
                 Mock.Of<ILevelUnitCount>(),
                 rows,
                 new LevelAddBack(structureStore.Object, rows),
-                new ConnectionMappingSweep(Mock.Of<IConnectionMappingStore>(), structureStore.Object, Mock.Of<IConnectionReader>()));
+                new ConnectionMappingSweep(Mock.Of<IConnectionMappingStore>(), structureStore.Object, Mock.Of<IConnectionReader>()), Mock.Of<IConnectionReader>());
         }
     }
 }

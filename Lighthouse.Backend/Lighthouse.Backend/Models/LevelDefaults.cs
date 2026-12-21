@@ -12,5 +12,19 @@ namespace Lighthouse.Backend.Models
         int? FeatureOwnerFieldId)
     {
         public static LevelDefaults Empty { get; } = new(null, EstimationBundle.None, null, null, null);
+
+        // Two parent lists with the same entries in the same order are the same default, whichever object holds them.
+        public bool Equals(LevelDefaults? other)
+            => other is not null
+               && ParentSourcesText == other.ParentSourcesText
+               && Estimation.Equals(other.Estimation)
+               && DependencyFieldId == other.DependencyFieldId
+               && SizeEstimateFieldId == other.SizeEstimateFieldId
+               && FeatureOwnerFieldId == other.FeatureOwnerFieldId;
+
+        public override int GetHashCode()
+            => HashCode.Combine(ParentSourcesText, Estimation, DependencyFieldId, SizeEstimateFieldId, FeatureOwnerFieldId);
+
+        private string? ParentSourcesText => ParentSources?.ToStoredText();
     }
 }

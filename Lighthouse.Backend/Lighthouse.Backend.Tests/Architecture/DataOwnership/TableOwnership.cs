@@ -43,6 +43,7 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             TableOwnershipEntry.Of<UpgradeNoteDismissalRecord>(OrganisationSetup, "Organisation structure"),
             TableOwnershipEntry.Of<ConnectionMappingRecord>(OrganisationSetup, "Connection mapping"),
             TableOwnershipEntry.Of<ConnectionLevelMappingRecord>(OrganisationSetup, "Connection level mapping"),
+            TableOwnershipEntry.Of<StoredLevelDefaults>(OrganisationSetup, "Level defaults"),
 
             // Tracker integration
             TableOwnershipEntry.Of<WorkTrackingSystemConnection>(TrackerIntegration, "Connection"),
