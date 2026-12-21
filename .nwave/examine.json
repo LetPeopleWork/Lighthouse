@@ -25,6 +25,10 @@
       "path": "Scripts/examine/bin/level-defaults-upgrade-show"
     },
     {
+      "name": "level-defaults-edit-show",
+      "path": "Scripts/examine/bin/level-defaults-edit-show"
+    },
+    {
       "name": "starting-types-show",
       "path": "Scripts/examine/bin/starting-types-show"
     },

@@ -986,7 +986,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
 
             teamRepositoryMock.AnswersUnitReadsFrom(() => teams);
 
-            return new(connectionReaderMock.Object, connectionStoreMock.Object, predefinedFieldsMock.Object, new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()), domainEventDispatcherMock.Object, terminologyServiceMock.Object, log);
+            return new(connectionReaderMock.Object, connectionStoreMock.Object, predefinedFieldsMock.Object, new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()), domainEventDispatcherMock.Object, new Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.DefaultsNamingFields(terminologyServiceMock.Object, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()), log);
         }
 
         private WorkTrackingSystemConnection GivenTheOwnedConnection()
@@ -1056,7 +1056,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
                 .Callback<ConnectionFetchShapeChanged, CancellationToken>((change, _) => published.Add(change))
                 .Returns(Task.CompletedTask);
             var log = new RecordingLogger<ConnectionSaveService>();
-            var subject = new ConnectionSaveService(connectionReaderMock.Object, connectionStoreMock.Object, predefinedFieldsMock.Object, new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()), domainEventDispatcherMock.Object, terminologyServiceMock.Object, log);
+            var subject = new ConnectionSaveService(connectionReaderMock.Object, connectionStoreMock.Object, predefinedFieldsMock.Object, new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()), domainEventDispatcherMock.Object, new Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.DefaultsNamingFields(terminologyServiceMock.Object, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()), log);
             var handle = await OpenTheOwnedConnection(subject);
             switch (which)
             {
@@ -1204,6 +1204,6 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
                 Times.Never);
 
         private ConnectionSaveService CreateSubject()
-            => new(connectionReaderMock.Object, connectionStoreMock.Object, predefinedFieldsMock.Object, new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()), domainEventDispatcherMock.Object, terminologyServiceMock.Object, loggerMock.Object);
+            => new(connectionReaderMock.Object, connectionStoreMock.Object, predefinedFieldsMock.Object, new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()), domainEventDispatcherMock.Object, new Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.DefaultsNamingFields(terminologyServiceMock.Object, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()), loggerMock.Object);
     }
 }

@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.LevelDefaults;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping;
 
 namespace Lighthouse.Backend.API.DTO
@@ -13,5 +14,12 @@ namespace Lighthouse.Backend.API.DTO
         public string? DefaultsVersion { get; init; }
 
         public static MappedLevelDto From(MappedLevel level) => new(level.Level.ToNumber(), level.UnitCount, level.Types);
+
+        public static MappedLevelDto From(MappedLevel level, LevelDefaultsOnLevel? defaults)
+            => From(level) with
+            {
+                Defaults = defaults is null ? null : LevelDefaultsDto.From(defaults),
+                DefaultsVersion = defaults?.Version?.ToString(),
+            };
     }
 }

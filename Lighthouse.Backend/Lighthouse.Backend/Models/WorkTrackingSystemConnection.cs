@@ -57,6 +57,30 @@ namespace Lighthouse.Backend.Models
             defaultsByLevel.Add(new StoredLevelDefaults(level, values));
         }
 
+        /// <summary>
+        /// An admin's edit of one level's defaults. The Teams' and the Portfolios' defaults a build one release back
+        /// reads are written in step for the two levels that keep their ids; a level above them has no such defaults.
+        /// </summary>
+        public void SetDefaultsOn(LevelId level, LevelDefaults values)
+        {
+            ArgumentNullException.ThrowIfNull(values);
+            if (level == LevelId.Team)
+            {
+                (ParentSourcesForTeams, parentOverrideForTeams) = (values.ParentSources, values.ParentSources?.ToTheLegacyField());
+                EstimationForTeams = values.Estimation;
+            }
+
+            if (level == LevelId.Portfolio)
+            {
+                (ParentSourcesForPortfolios, parentOverrideForPortfolios) = (values.ParentSources, values.ParentSources?.ToTheLegacyField());
+                (dependencyFieldForPortfolios, sizeEstimateFieldForPortfolios, featureOwnerFieldForPortfolios)
+                    = (values.DependencyFieldId, values.SizeEstimateFieldId, values.FeatureOwnerFieldId);
+                EstimationForPortfolios = values.Estimation;
+            }
+
+            HoldDefaultsOn(level, values);
+        }
+
         /// <summary>Drops the level's stored defaults, so a level that later takes its id starts with none.</summary>
         public void ForgetDefaultsOn(LevelId level) => defaultsByLevel.RemoveAll(stored => stored.Level == level);
 

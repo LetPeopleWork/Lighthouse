@@ -1107,6 +1107,26 @@ EOF
 sed 's/@NAME@/starting-types-show/g' "$pieces/probe-runner.sh" >> "$out/starting-types-show"
 chmod +x "$out/starting-types-show"
 
+# The level-defaults edit probe is committed next to this script; the copy in bin names this checkout's backend.
+sed "s|@BACKEND@|$repo/Lighthouse.Backend|" "$repo/Scripts/examine/level-defaults-edit-show.cs" > "$out/level-defaults-edit-show.cs"
+cat > "$out/level-defaults-edit-show" <<EOF
+#!/usr/bin/env bash
+# Shows, through the public API on a fresh database, how an admin edits one level's defaults on Connection mapping:
+# each level answers only the defaults it holds, a save shows afterwards, a save on an outdated version is refused
+# (409) and keeps the stored value, a setting the level does not hold and a field the connection does not have are
+# refused together (400), and a level the organisation does not hold is not found (404). It starts this checkout's
+# backend in-process.
+# Prints one line per observation and a last VERDICT line; exit 0 and "OBSERVED" only when all five were seen.
+# Usage: level-defaults-edit-show   (takes about 1 minute)
+set -uo pipefail
+# The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
+export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+repo="$repo"
+driver="$out/level-defaults-edit-show.cs"
+EOF
+sed 's/@NAME@/level-defaults-edit-show/g' "$pieces/probe-runner.sh" >> "$out/level-defaults-edit-show"
+chmod +x "$out/level-defaults-edit-show"
+
 # The reactions probe is put together like the comparison drivers; the copy in bin names this checkout's backend.
 {
   cat "$pieces/project.cs"

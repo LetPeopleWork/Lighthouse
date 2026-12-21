@@ -707,6 +707,888 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An admin changes the Teams&#x27; parent list to Epic Link then the own parent and chooses to update now
+</code></pre>
+
+<pre><code>The edit is stored; exactly the two following Teams are named as moved and told to update; the owning Team, the Portfolio and the Value Stream are not
+</code></pre>
+
+<pre><code>Only the Teams that follow the changed list download again
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsEditTest.cs</p>
+
+<p>Only_the_Teams_that_follow_a_changed_parent_list_are_told_to_update_when_the_admin_updates_now</p>
+
+<pre><code>the owner or another level&#x27;s followers are also told to update
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The same parent-list change answered with Save only
+</code></pre>
+
+<pre><code>The edit is stored; the two moved Teams are named; nobody is told to update
+</code></pre>
+
+<pre><code>Save only changes nothing until the next scheduled update
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsEditTest.cs</p>
+
+<p>A_changed_parent_list_saved_only_names_the_Teams_whose_fetch_moved_and_tells_none_to_update</p>
+
+<pre><code>updates start whatever the admin answered
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An admin sets the Portfolios&#x27; dependency field to Blocked By and updates now
+</code></pre>
+
+<pre><code>Only the following Portfolio is told to update; the Value Stream, whose level holds no dependency field, is not
+</code></pre>
+
+<pre><code>Only units on the edited level refetch
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsEditTest.cs</p>
+
+<p>Only_the_following_Portfolio_is_told_to_update_when_the_Portfolios_dependency_field_changes</p>
+
+<pre><code>followers of every level are told to update
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An admin sends the Teams the parent list they already hold
+</code></pre>
+
+<pre><code>Stored as done; nobody named as moved; nobody told to update
+</code></pre>
+
+<pre><code>An edit that changes nothing starts no download
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsEditTest.cs</p>
+
+<p>An_edit_that_sends_the_parent_list_the_Teams_already_hold_tells_nobody_to_update</p>
+
+<pre><code>every follower is told to update on any save
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An admin changes the Teams&#x27; estimation to Effort and updates now
+</code></pre>
+
+<pre><code>The estimation is stored; nobody is told to update, because estimation is not part of what a unit fetches
+</code></pre>
+
+<pre><code>An estimation change shows on the next page load without a download
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsEditTest.cs</p>
+
+<p>A_changed_estimation_is_stored_and_tells_nobody_to_update</p>
+
+<pre><code>the estimation is not stored but Done is answered
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An admin edits the Teams&#x27; estimation and the Portfolios&#x27; feature owner field
+</code></pre>
+
+<pre><code>The defaults the previous release reads for Teams and Portfolios show the new values
+</code></pre>
+
+<pre><code>Going back one build keeps the admin&#x27;s edit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsEditTest.cs</p>
+
+<p>An_edit_of_the_Teams_and_of_the_Portfolios_also_writes_the_defaults_the_previous_release_reads</p>
+
+<pre><code>only the level row is written
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An admin edits the Value Streams&#x27; parent list
+</code></pre>
+
+<pre><code>The following Value Stream is named as moved; the defaults the previous release reads stay as they were
+</code></pre>
+
+<pre><code>Editing a level above the Portfolios never changes what the previous build reads for Portfolios
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsEditTest.cs</p>
+
+<p>An_edit_of_the_Value_Streams_leaves_the_defaults_the_previous_release_reads_as_they_were</p>
+
+<pre><code>the Portfolio kind default is overwritten by any upper level
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An admin sends a dependency field for the Value Streams
+</code></pre>
+
+<pre><code>Refused as not held by that level; nothing written
+</code></pre>
+
+<pre><code>Levels above the Portfolios never hold a dependency field
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsEditTest.cs</p>
+
+<p>A_dependency_field_sent_for_the_Value_Streams_is_refused_as_not_held_by_that_level</p>
+
+<pre><code>the field is stored and ignored
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An admin sends a Teams parent list naming Epic Link twice
+</code></pre>
+
+<pre><code>Refused as a parent list that cannot be kept; nothing written
+</code></pre>
+
+<pre><code>A broken list is never stored
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsEditTest.cs</p>
+
+<p>A_parent_list_naming_a_source_twice_is_refused_and_nothing_is_written</p>
+
+<pre><code>the duplicate is silently dropped and stored
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An admin saves the Teams&#x27; estimation with a version the level no longer holds
+</code></pre>
+
+<pre><code>Answered as changed meanwhile; the stored value kept; nothing written or published
+</code></pre>
+
+<pre><code>A stale edit never overwrites someone else&#x27;s change
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsEditTest.cs</p>
+
+<p>An_edit_made_on_an_outdated_version_is_refused_and_the_stored_value_kept</p>
+
+<pre><code>the version is ignored and the edit stored
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>On a CSV connection&#x27;s Value Stream level an admin sends a feature owner field, an estimation naming no field of the connection and a parent list in one edit
+</code></pre>
+
+<pre><code>One refusal answer with three refusals (not held by the level, names no field, not supported by the tracker); nothing written; nobody told to update
+</code></pre>
+
+<pre><code>The admin sees every problem at once and nothing changed
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsEditTest.cs</p>
+
+<p>Every_reason_an_edit_cannot_be_stored_is_answered_at_once_and_nothing_is_written</p>
+
+<pre><code>only the first refusal is answered, or a write happens before refusing
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An admin edits defaults of a connection that does not exist
+</code></pre>
+
+<pre><code>Answered connection not found
+</code></pre>
+
+<pre><code>The admin learns the connection is gone
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsEditTest.cs</p>
+
+<p>An_edit_of_a_connection_that_does_not_exist_is_answered_as_not_found</p>
+
+<pre><code>any edit answers not found; the inert step already answers so, so this row passes before craft
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An admin edits defaults of level 4 on a three-level organisation
+</code></pre>
+
+<pre><code>Answered level not found
+</code></pre>
+
+<pre><code>The admin learns the level does not exist
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsEditTest.cs</p>
+
+<p>An_edit_of_a_level_the_organisation_does_not_hold_is_answered_as_not_found</p>
+
+<pre><code>a missing level is answered as a missing connection
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An admin saves the connection without the field Effort, which only the Value Streams&#x27; estimation default names
+</code></pre>
+
+<pre><code>The save is refused naming the Value Streams level&#x27;s default; Effort stays on the connection
+</code></pre>
+
+<pre><code>A field a level default uses cannot be removed
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsEditTest.cs</p>
+
+<p>A_field_only_the_Value_Streams_estimation_default_names_cannot_be_removed_from_the_connection</p>
+
+<pre><code>the field-in-use check reads only the Teams&#x27; and Portfolios&#x27; old defaults
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A signed-in user reads a connection&#x27;s mapping
+</code></pre>
+
+<pre><code>Each level carries defaults with only the settings it holds (Teams: parentSources and estimation; Portfolios: all five), null when not set, and a defaultsVersion
+</code></pre>
+
+<pre><code>The tab and the clients read each level&#x27;s defaults
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs</p>
+
+<p>A_signed_in_user_reads_each_levels_defaults_leaving_out_what_the_level_does_not_hold</p>
+
+<pre><code>every member is written on every level
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A System Admin puts a Team-level parent list with its version
+</code></pre>
+
+<pre><code>204, and the mapping then shows the stored list
+</code></pre>
+
+<pre><code>The edit closes on success
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs</p>
+
+<p>A_System_Admin_saves_a_levels_defaults_and_is_answered_no_content</p>
+
+<pre><code>204 without storing
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A System Admin puts a dependency field for the Team level
+</code></pre>
+
+<pre><code>400 with code level-default-not-offered and a detail
+</code></pre>
+
+<pre><code>Callers tell the refusal apart
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs</p>
+
+<p>A_setting_the_level_does_not_hold_is_answered_400_level_default_not_offered</p>
+
+<pre><code>the refusal carries another code
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A System Admin puts defaults with an outdated version
+</code></pre>
+
+<pre><code>409 with code mapping-changed-meanwhile
+</code></pre>
+
+<pre><code>A stale save is refused on the wire
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs</p>
+
+<p>A_defaults_save_on_an_outdated_version_is_answered_409_mapping_changed_meanwhile</p>
+
+<pre><code>the save is stored
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A System Admin puts defaults for level 9
+</code></pre>
+
+<pre><code>404 with code level-not-found
+</code></pre>
+
+<pre><code>A missing level is told apart
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs</p>
+
+<p>A_defaults_save_for_a_level_that_is_not_held_is_answered_404_level_not_found</p>
+
+<pre><code>answered as connection-not-found
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A System Admin puts defaults for a connection that does not exist
+</code></pre>
+
+<pre><code>404 with code connection-not-found
+</code></pre>
+
+<pre><code>A missing connection is told apart
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs</p>
+
+<p>A_defaults_save_for_a_connection_that_does_not_exist_is_answered_404_connection_not_found</p>
+
+<pre><code>a bare 404 without a code
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A signed-in user who is no admin puts a level&#x27;s defaults
+</code></pre>
+
+<pre><code>403
+</code></pre>
+
+<pre><code>Only System Admins set level defaults
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs</p>
+
+<p>A_signed_in_user_who_is_no_admin_cannot_save_a_levels_defaults</p>
+
+<pre><code>the route is unguarded
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A level&#x27;s defaults are turned into rows for the tab
+</code></pre>
+
+<pre><code>A row per held setting in the order Parent sources, Estimation, Size Estimate, Feature Owner, Dependency, each value named by its field; no row for a setting the level does not hold
+</code></pre>
+
+<pre><code>The Level defaults block shows what each level holds
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/levelDefaultsEdit.test.ts</p>
+
+<p>shows a row for every setting the level holds, in the order of the Connection mapping tab, each value named by its field</p>
+
+<pre><code>rows chosen by level number rather than by the members present
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A save of a parent list is judged for the usage data
+</code></pre>
+
+<pre><code>Counted only when it now lists several sources different from the stored ones
+</code></pre>
+
+<pre><code>Event 25 counts several-source lists saved on the new place
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/levelDefaultsEdit.test.ts</p>
+
+<p>counts a save that now lists several parent sources where the level listed fewer or other ones</p>
+
+<pre><code>every save is counted
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The Portfolio level&#x27;s block is shown
+</code></pre>
+
+<pre><code>Heading Level defaults and an Edit per held setting
+</code></pre>
+
+<pre><code>The admin finds each level&#x27;s defaults on Connection mapping
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelDefaultsBlock.test.tsx</p>
+
+<p>shows the level defaults under their heading with an edit for each setting the level holds</p>
+
+<pre><code>the heading says Shared settings
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An admin changes the Portfolio feature owner and answers Save and update, or Save only
+</code></pre>
+
+<pre><code>The save carries the chosen field, the defaults version and updates on or off as answered
+</code></pre>
+
+<pre><code>The admin decides whether the followers update now
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelDefaultsBlock.test.tsx</p>
+
+<p>asks whether to update the following units now, and saves with updates when the admin says so</p>
+
+<pre><code>the save always updates
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A save is on its way
+</code></pre>
+
+<pre><code>A small spinner shows over the saving row
+</code></pre>
+
+<pre><code>The admin sees the save is in progress
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelDefaultsBlock.test.tsx</p>
+
+<p>dims the row it saves under a small spinner until the save is answered</p>
+
+<pre><code>nothing shows while saving
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A save is refused as stale
+</code></pre>
+
+<pre><code>Someone changed this meanwhile. Reload to see the current value. and the chosen field stays selected
+</code></pre>
+
+<pre><code>Nothing typed is lost
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelDefaultsBlock.test.tsx</p>
+
+<p>says someone changed the level meanwhile and keeps what the admin chose when the save is refused as stale</p>
+
+<pre><code>the editor resets to the stored value
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A save is refused as invalid
+</code></pre>
+
+<pre><code>The refusal shows under the setting in the error colour
+</code></pre>
+
+<pre><code>The admin sees what to fix
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelDefaultsBlock.test.tsx</p>
+
+<p>shows the refusal under the setting in the error colour when the save is refused as invalid</p>
+
+<pre><code>the refusal shows as a plain line
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An admin saves the Portfolios&#x27; parent list with Epic Link added
+</code></pre>
+
+<pre><code>Usage event ParentSourcesSavedWithSeveralEntries is sent
+</code></pre>
+
+<pre><code>The new place is counted like the old
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelDefaultsBlock.test.tsx</p>
+
+<p>counts a saved list of several parent sources in the usage data</p>
+
+<pre><code>the event is sent only from the connection page
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An admin changes the Portfolio feature owner and answers Save only
+</code></pre>
+
+<pre><code>The save carries the chosen field and the defaults version with updates off
+</code></pre>
+
+<pre><code>Save only leaves the followers to their next scheduled update
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelDefaultsBlock.test.tsx</p>
+
+<p>saves without updates when the admin answers save only</p>
+
+<pre><code>Save only also starts updates
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The Team level&#x27;s defaults, which hold only parent sources and estimation, both not set, are turned into rows
+</code></pre>
+
+<pre><code>Exactly the rows Parent sources and Estimation; no row for the three field settings
+</code></pre>
+
+<pre><code>A level shows only the settings it can hold, also when they are not set
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/levelDefaultsEdit.test.ts</p>
+
+<p>shows no row for a setting the level does not hold, and a row for a held one that is not set</p>
+
+<pre><code>a held setting that is not set is left out, or a not-held one is shown
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A save that lists one source, sends the same several sources again, or sends no parent list is judged for the usage data
+</code></pre>
+
+<pre><code>Not counted
+</code></pre>
+
+<pre><code>Event 25 is not inflated by saves that add nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/levelDefaultsEdit.test.ts</p>
+
+<p>does not count a save that lists one source, or that sends the same several sources again, or sends no list</p>
+
+<pre><code>every save with a parent list is counted
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

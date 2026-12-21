@@ -15,7 +15,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
         IPredefinedAdditionalFields predefinedAdditionalFields,
         IUnitReader unitReader,
         IDomainEventDispatcher domainEventDispatcher,
-        ITerminologyService terminologyService,
+        DefaultsNamingFields defaultsNamingFields,
         ILogger<ConnectionSaveService> logger)
         : IConnectionSaveService
     {
@@ -53,7 +53,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
         public async Task<ConnectionSaveOutcome> Commit(ConnectionSaveHandle handle, Guid? concurrencyToken, bool startUpdates, CancellationToken cancellationToken)
         {
             var connection = handle.Connection;
-            var fieldsInUse = FieldsStillInUseAmong(handle.RemovedFields(), connection);
+            var fieldsInUse = await FieldsStillInUseAmong(handle.RemovedFields(), connection, cancellationToken);
             if (fieldsInUse.Count > 0)
             {
                 return new ConnectionSaveOutcome(fieldsInUse);
@@ -84,18 +84,15 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
         // holds no value of its own, so only the owners that chose the field themselves are found here. A list
         // is stored as text and the old column holds only its first field, so neither can be filtered on: every
         // owner of the connection is read, and the removed fields are matched against them in memory.
-        private List<AdditionalFieldInUse> FieldsStillInUseAmong(List<RemovedAdditionalField> removed, WorkTrackingSystemConnection connection)
+        private async Task<List<AdditionalFieldInUse>> FieldsStillInUseAmong(List<RemovedAdditionalField> removed, WorkTrackingSystemConnection connection, CancellationToken cancellationToken)
         {
             if (removed.Count == 0)
             {
                 return [];
             }
 
-            var terms = OwnerTerms.From(terminologyService.GetAll());
-            var defaults = ConnectionFieldDefaults.All.SelectMany(fieldDefault => fieldDefault.FieldsOn(connection).Select(field => new DefaultNamingAField(
-                $"{OwnerTerms.PossessiveOfPlural(terms.PluralFor(fieldDefault.HeldFor))} {fieldDefault.NameIn(terms)}", field)));
             return AdditionalFieldInUse.AmongTheRemoved(
-                removed, defaults, [.. WhatEachTeamOwnsOn(connection.Id), .. WhatEachPortfolioOwnsOn(connection.Id)]);
+                removed, await defaultsNamingFields.On(connection, cancellationToken), [.. WhatEachTeamOwnsOn(connection.Id), .. WhatEachPortfolioOwnsOn(connection.Id)]);
         }
 
         private List<OwnerNamingFields> WhatEachTeamOwnsOn(int connectionId)

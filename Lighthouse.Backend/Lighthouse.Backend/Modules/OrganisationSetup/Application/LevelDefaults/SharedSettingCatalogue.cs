@@ -18,7 +18,14 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.LevelDefaults
         public static IReadOnlySet<SharedSetting> OfferedOn(LevelPosition position, WorkTrackingSystems tracker)
         {
             ArgumentNullException.ThrowIfNull(position);
-            return Every.Where(setting => PlaceOffers(position, setting) && SupportedConnectionDefaults.Honours(tracker, TrackerSupportOf(position, setting))).ToHashSet();
+            return Every.Where(setting => PlaceOffers(position, setting) && TrackerHonours(position, tracker, setting)).ToHashSet();
+        }
+
+        /// <summary>Whether the tracker can read the setting for a level on this place.</summary>
+        public static bool TrackerHonours(LevelPosition position, WorkTrackingSystems tracker, SharedSetting setting)
+        {
+            ArgumentNullException.ThrowIfNull(position);
+            return SupportedConnectionDefaults.Honours(tracker, TrackerSupportOf(position, setting));
         }
 
         /// <summary>The values a level can hold: each setting it does not offer is emptied, so a row never keeps what nobody can see or edit.</summary>
@@ -34,7 +41,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.LevelDefaults
                 offered.Contains(SharedSetting.FeatureOwnerField) ? values.FeatureOwnerFieldId : null);
         }
 
-        private static bool PlaceOffers(LevelPosition position, SharedSetting setting)
+        /// <summary>Whether a level on this place holds the setting at all, whatever the tracker.</summary>
+        public static bool PlaceOffers(LevelPosition position, SharedSetting setting)
             => setting is SharedSetting.ParentSources or SharedSetting.Estimation || position.IsRightAboveTheLeaf;
 
         // A tracker's support was recorded per kind of unit: the leaf level reads what the Teams could hold, every level

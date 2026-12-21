@@ -90,6 +90,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
             services.AddSingleton<ICryptoService, CryptoService>();
             services.AddSingleton(new Mock<IDomainEventDispatcher>().Object);
             services.AddSingleton(new Mock<ITerminologyService>().Object);
+            services.AddScoped<DefaultsNamingFields>();
             services.AddScoped<IConnectionSaveService, ConnectionSaveService>();
         }
 

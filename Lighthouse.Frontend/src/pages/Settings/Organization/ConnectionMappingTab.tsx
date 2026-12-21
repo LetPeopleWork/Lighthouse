@@ -99,6 +99,11 @@ const ConnectionMappingPanel: React.FC<{
 				onCopy={
 					sources.length > 0 ? () => setEditing({ kind: "copying" }) : undefined
 				}
+				defaults={{
+					fields: connection.additionalFieldDefinitions ?? [],
+					tracker: connection.workTrackingSystem,
+					onSaved: mapping.askAgain,
+				}}
 			/>
 			{editing?.kind === "copying" && (
 				<CopyMappingDialog

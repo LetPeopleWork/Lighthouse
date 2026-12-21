@@ -350,6 +350,516 @@
 "stimulus": "F313",
 "user_result": "F315"
 }
+],
+"S2": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2",
+"L2/F105"
+],
+"still_passes_if": "F321",
+"test": "Only_the_Teams_that_follow_a_changed_parent_list_are_told_to_update_when_the_admin_updates_now",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsEditTest.cs"
+},
+"expected": "F319",
+"stimulus": "F318",
+"user_result": "F320"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F325",
+"test": "A_changed_parent_list_saved_only_names_the_Teams_whose_fetch_moved_and_tells_none_to_update",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsEditTest.cs"
+},
+"expected": "F323",
+"stimulus": "F322",
+"user_result": "F324"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F329",
+"test": "Only_the_following_Portfolio_is_told_to_update_when_the_Portfolios_dependency_field_changes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsEditTest.cs"
+},
+"expected": "F327",
+"stimulus": "F326",
+"user_result": "F328"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F106"
+],
+"still_passes_if": "F333",
+"test": "An_edit_that_sends_the_parent_list_the_Teams_already_hold_tells_nobody_to_update",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsEditTest.cs"
+},
+"expected": "F331",
+"stimulus": "F330",
+"user_result": "F332"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F337",
+"test": "A_changed_estimation_is_stored_and_tells_nobody_to_update",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsEditTest.cs"
+},
+"expected": "F335",
+"stimulus": "F334",
+"user_result": "F336"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F341",
+"test": "An_edit_of_the_Teams_and_of_the_Portfolios_also_writes_the_defaults_the_previous_release_reads",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsEditTest.cs"
+},
+"expected": "F339",
+"stimulus": "F338",
+"user_result": "F340"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F345",
+"test": "An_edit_of_the_Value_Streams_leaves_the_defaults_the_previous_release_reads_as_they_were",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsEditTest.cs"
+},
+"expected": "F343",
+"stimulus": "F342",
+"user_result": "F344"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F102"
+],
+"still_passes_if": "F349",
+"test": "A_dependency_field_sent_for_the_Value_Streams_is_refused_as_not_held_by_that_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsEditTest.cs"
+},
+"expected": "F347",
+"stimulus": "F346",
+"user_result": "F348"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F353",
+"test": "A_parent_list_naming_a_source_twice_is_refused_and_nothing_is_written",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsEditTest.cs"
+},
+"expected": "F351",
+"stimulus": "F350",
+"user_result": "F352"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F101"
+],
+"still_passes_if": "F357",
+"test": "An_edit_made_on_an_outdated_version_is_refused_and_the_stored_value_kept",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsEditTest.cs"
+},
+"expected": "F355",
+"stimulus": "F354",
+"user_result": "F356"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F100"
+],
+"still_passes_if": "F361",
+"test": "Every_reason_an_edit_cannot_be_stored_is_answered_at_once_and_nothing_is_written",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsEditTest.cs"
+},
+"expected": "F359",
+"stimulus": "F358",
+"user_result": "F360"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F365",
+"test": "An_edit_of_a_connection_that_does_not_exist_is_answered_as_not_found",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsEditTest.cs"
+},
+"expected": "F363",
+"stimulus": "F362",
+"user_result": "F364"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F369",
+"test": "An_edit_of_a_level_the_organisation_does_not_hold_is_answered_as_not_found",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsEditTest.cs"
+},
+"expected": "F367",
+"stimulus": "F366",
+"user_result": "F368"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3",
+"L3/F108"
+],
+"still_passes_if": "F373",
+"test": "A_field_only_the_Value_Streams_estimation_default_names_cannot_be_removed_from_the_connection",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsEditTest.cs"
+},
+"expected": "F371",
+"stimulus": "F370",
+"user_result": "F372"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T7"
+],
+"still_passes_if": "F377",
+"test": "A_signed_in_user_reads_each_levels_defaults_leaving_out_what_the_level_does_not_hold",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs"
+},
+"expected": "F375",
+"stimulus": "F374",
+"user_result": "F376"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T7"
+],
+"still_passes_if": "F381",
+"test": "A_System_Admin_saves_a_levels_defaults_and_is_answered_no_content",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs"
+},
+"expected": "F379",
+"stimulus": "F378",
+"user_result": "F380"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T7"
+],
+"still_passes_if": "F385",
+"test": "A_setting_the_level_does_not_hold_is_answered_400_level_default_not_offered",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs"
+},
+"expected": "F383",
+"stimulus": "F382",
+"user_result": "F384"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T7"
+],
+"still_passes_if": "F389",
+"test": "A_defaults_save_on_an_outdated_version_is_answered_409_mapping_changed_meanwhile",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs"
+},
+"expected": "F387",
+"stimulus": "F386",
+"user_result": "F388"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T7"
+],
+"still_passes_if": "F393",
+"test": "A_defaults_save_for_a_level_that_is_not_held_is_answered_404_level_not_found",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs"
+},
+"expected": "F391",
+"stimulus": "F390",
+"user_result": "F392"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T7"
+],
+"still_passes_if": "F397",
+"test": "A_defaults_save_for_a_connection_that_does_not_exist_is_answered_404_connection_not_found",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs"
+},
+"expected": "F395",
+"stimulus": "F394",
+"user_result": "F396"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T7"
+],
+"still_passes_if": "F401",
+"test": "A_signed_in_user_who_is_no_admin_cannot_save_a_levels_defaults",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs"
+},
+"expected": "F399",
+"stimulus": "F398",
+"user_result": "F400"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F405",
+"test": "shows a row for every setting the level holds, in the order of the Connection mapping tab, each value named by its field",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/levelDefaultsEdit.test.ts"
+},
+"expected": "F403",
+"stimulus": "F402",
+"user_result": "F404"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F409",
+"test": "counts a save that now lists several parent sources where the level listed fewer or other ones",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/levelDefaultsEdit.test.ts"
+},
+"expected": "F407",
+"stimulus": "F406",
+"user_result": "F408"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F413",
+"test": "shows the level defaults under their heading with an edit for each setting the level holds",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelDefaultsBlock.test.tsx"
+},
+"expected": "F411",
+"stimulus": "F410",
+"user_result": "F412"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F417",
+"test": "asks whether to update the following units now, and saves with updates when the admin says so",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelDefaultsBlock.test.tsx"
+},
+"expected": "F415",
+"stimulus": "F414",
+"user_result": "F416"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F421",
+"test": "dims the row it saves under a small spinner until the save is answered",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelDefaultsBlock.test.tsx"
+},
+"expected": "F419",
+"stimulus": "F418",
+"user_result": "F420"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F425",
+"test": "says someone changed the level meanwhile and keeps what the admin chose when the save is refused as stale",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelDefaultsBlock.test.tsx"
+},
+"expected": "F423",
+"stimulus": "F422",
+"user_result": "F424"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F429",
+"test": "shows the refusal under the setting in the error colour when the save is refused as invalid",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelDefaultsBlock.test.tsx"
+},
+"expected": "F427",
+"stimulus": "F426",
+"user_result": "F428"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F433",
+"test": "counts a saved list of several parent sources in the usage data",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelDefaultsBlock.test.tsx"
+},
+"expected": "F431",
+"stimulus": "F430",
+"user_result": "F432"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F437",
+"test": "saves without updates when the admin answers save only",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelDefaultsBlock.test.tsx"
+},
+"expected": "F435",
+"stimulus": "F434",
+"user_result": "F436"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F441",
+"test": "shows no row for a setting the level does not hold, and a row for a held one that is not set",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/levelDefaultsEdit.test.ts"
+},
+"expected": "F439",
+"stimulus": "F438",
+"user_result": "F440"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F445",
+"test": "does not count a save that lists one source, or that sends the same several sources again, or sends no list",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/levelDefaultsEdit.test.ts"
+},
+"expected": "F443",
+"stimulus": "F442",
+"user_result": "F444"
+}
 ]
 },
 "counters": {
@@ -357,7 +867,7 @@
 "C": 1,
 "D": 15,
 "E": 4,
-"F": 317,
+"F": 445,
 "K": 7,
 "L": 8,
 "N": 5,
@@ -2283,20 +2793,148 @@
 "F315": "The test suite stays fast.",
 "F316": "Query budget: keep the ConnectionLevelDefaults table and accept one more split-query statement per connection load. New budgets: AUnitKnowsItsConnectionByIdTest 4 -> 5, settings save 12 -> 15, forecast 5 -> 6, move-unit save 16/17 -> 20. Why: the statement reads a few rows by the connection's primary-key prefix (one row per level, tens of rows in total), on per-request and per-refresh connection loads, not per work item. A JSON column on the connections table (ToJson owned) was rejected. It would merge every level under the connection's single concurrency token, so an edit on one level would refuse a concurrent edit on another and S2's per-level compare-and-set would be lost. It would also add a second serialization of the estimation bundle and parent list, which ADR-299 rejects. And it would redo S1's migration, mapping and seeder on both providers for one statement. AutoInclude(false) leaves the defaults unread and AsSingleQuery multiplies rows, so neither keeps the old count.",
 "F317": "S2 prefactoring, architecture edge lists: extracting FetchShapeWatch renames the existing edge ConnectionSaveService -> WorkItems.Domain.FetchFingerprint to FetchShapeWatch -> FetchFingerprint. The rename applies in the three lists that hold that edge: ContextContractsArchUnitTest, the OutsideTypesReachingTheDomain list, and TrackerIntegrationMembershipArchUnitTest. The edge points at the same target and is counted the same, so no list grows and this is not a new entry.",
+"F318": "An admin changes the Teams' parent list to Epic Link then the own parent and chooses to update now",
+"F319": "The edit is stored; exactly the two following Teams are named as moved and told to update; the owning Team, the Portfolio and the Value Stream are not",
 "F32": "Comments rare, plain-language why, no internal ids; tests carry no nWave scenario tags; new tests start no host or container.",
+"F320": "Only the Teams that follow the changed list download again",
+"F321": "the owner or another level's followers are also told to update",
+"F322": "The same parent-list change answered with Save only",
+"F323": "The edit is stored; the two moved Teams are named; nobody is told to update",
+"F324": "Save only changes nothing until the next scheduled update",
+"F325": "updates start whatever the admin answered",
+"F326": "An admin sets the Portfolios' dependency field to Blocked By and updates now",
+"F327": "Only the following Portfolio is told to update; the Value Stream, whose level holds no dependency field, is not",
+"F328": "Only units on the edited level refetch",
+"F329": "followers of every level are told to update",
 "F33": "Owner of the effective setting a unit reads; now reads its level's defaults instead of kind columns.",
+"F330": "An admin sends the Teams the parent list they already hold",
+"F331": "Stored as done; nobody named as moved; nobody told to update",
+"F332": "An edit that changes nothing starts no download",
+"F333": "every follower is told to update on any save",
+"F334": "An admin changes the Teams' estimation to Effort and updates now",
+"F335": "The estimation is stored; nobody is told to update, because estimation is not part of what a unit fetches",
+"F336": "An estimation change shows on the next page load without a download",
+"F337": "the estimation is not stored but Done is answered",
+"F338": "An admin edits the Teams' estimation and the Portfolios' feature owner field",
+"F339": "The defaults the previous release reads for Teams and Portfolios show the new values",
 "F34": "Carries the level rows as it carries the kind columns; gains DefaultsFor and the in-step mirror.",
+"F340": "Going back one build keeps the admin's edit",
+"F341": "only the level row is written",
+"F342": "An admin edits the Value Streams' parent list",
+"F343": "The following Value Stream is named as moved; the defaults the previous release reads stay as they were",
+"F344": "Editing a level above the Portfolios never changes what the previous build reads for Portfolios",
+"F345": "the Portfolio kind default is overwritten by any upper level",
+"F346": "An admin sends a dependency field for the Value Streams",
+"F347": "Refused as not held by that level; nothing written",
+"F348": "Levels above the Portfolios never hold a dependency field",
+"F349": "the field is stored and ignored",
 "F35": "Nothing owns one level's defaults; value object in Models because Models may not depend on modules.",
+"F350": "An admin sends a Teams parent list naming Epic Link twice",
+"F351": "Refused as a parent list that cannot be kept; nothing written",
+"F352": "A broken list is never stored",
+"F353": "the duplicate is silently dropped and stored",
+"F354": "An admin saves the Teams' estimation with a version the level no longer holds",
+"F355": "Answered as changed meanwhile; the stored value kept; nothing written or published",
+"F356": "A stale edit never overwrites someone else's change",
+"F357": "the version is ignored and the edit stored",
+"F358": "On a CSV connection's Value Stream level an admin sends a feature owner field, an estimation naming no field of the connection and a parent list in one edit",
+"F359": "One refusal answer with three refusals (not held by the level, names no field, not supported by the tracker); nothing written; nobody told to update",
 "F36": "Keys defaults by kind (DefaultHeldFor); replaced by SharedSettingCatalogue keyed by LevelPosition.",
+"F360": "The admin sees every problem at once and nothing changed",
+"F361": "only the first refusal is answered, or a write happens before refusing",
+"F362": "An admin edits defaults of a connection that does not exist",
+"F363": "Answered connection not found",
+"F364": "The admin learns the connection is gone",
+"F365": "any edit answers not found; the inert step already answers so, so this row passes before craft",
+"F366": "An admin edits defaults of level 4 on a three-level organisation",
+"F367": "Answered level not found",
+"F368": "The admin learns the level does not exist",
+"F369": "a missing level is answered as a missing connection",
 "F37": "Sole owner of a level's place; the catalogue asks it, never a number.",
+"F370": "An admin saves the connection without the field Effort, which only the Value Streams' estimation default names",
+"F371": "The save is refused naming the Value Streams level's default; Effort stays on the connection",
+"F372": "A field a level default uses cannot be removed",
+"F373": "the field-in-use check reads only the Teams' and Portfolios' old defaults",
+"F374": "A signed-in user reads a connection's mapping",
+"F375": "Each level carries defaults with only the settings it holds (Teams: parentSources and estimation; Portfolios: all five), null when not set, and a defaultsVersion",
+"F376": "The tab and the clients read each level's defaults",
+"F377": "every member is written on every level",
+"F378": "A System Admin puts a Team-level parent list with its version",
+"F379": "204, and the mapping then shows the stored list",
 "F38": "Pattern and module place for a per-level start-up seeder.",
+"F380": "The edit closes on success",
+"F381": "204 without storing",
+"F382": "A System Admin puts a dependency field for the Team level",
+"F383": "400 with code level-default-not-offered and a detail",
+"F384": "Callers tell the refusal apart",
+"F385": "the refusal carries another code",
+"F386": "A System Admin puts defaults with an outdated version",
+"F387": "409 with code mapping-changed-meanwhile",
+"F388": "A stale save is refused on the wire",
+"F389": "the save is stored",
 "F39": "Pattern: one save per connection, failure logged, start never blocked.",
+"F390": "A System Admin puts defaults for level 9",
+"F391": "404 with code level-not-found",
+"F392": "A missing level is told apart",
+"F393": "answered as connection-not-found",
+"F394": "A System Admin puts defaults for a connection that does not exist",
+"F395": "404 with code connection-not-found",
+"F396": "A missing connection is told apart",
+"F397": "a bare 404 without a code",
+"F398": "A signed-in user who is no admin puts a level's defaults",
+"F399": "403",
 "F4": "An admin edits a level's shared defaults on Connection mapping; every refusal is reported at once, a stale edit is refused with the current value kept, the units whose fetch moved are offered a refetch, and a field a level default uses cannot be removed from the connection.",
 "F40": "Observation of what a unit fetches, before and after.",
+"F400": "Only System Admins set level defaults",
+"F401": "the route is unguarded",
+"F402": "A level's defaults are turned into rows for the tab",
+"F403": "A row per held setting in the order Parent sources, Estimation, Size Estimate, Feature Owner, Dependency, each value named by its field; no row for a setting the level does not hold",
+"F404": "The Level defaults block shows what each level holds",
+"F405": "rows chosen by level number rather than by the members present",
+"F406": "A save of a parent list is judged for the usage data",
+"F407": "Counted only when it now lists several sources different from the stored ones",
+"F408": "Event 25 counts several-source lists saved on the new place",
+"F409": "every save is counted",
 "F41": "Diff of fetches; used by FetchShapeWatch.",
+"F410": "The Portfolio level's block is shown",
+"F411": "Heading Level defaults and an Edit per held setting",
+"F412": "The admin finds each level's defaults on Connection mapping",
+"F413": "the heading says Shared settings",
+"F414": "An admin changes the Portfolio feature owner and answers Save and update, or Save only",
+"F415": "The save carries the chosen field, the defaults version and updates on or off as answered",
+"F416": "The admin decides whether the followers update now",
+"F417": "the save always updates",
+"F418": "A save is on its way",
+"F419": "A small spinner shows over the saving row",
 "F42": "Keeps fields-in-use and refetch; loses default bookkeeping to FetchShapeWatch and the level-defaults service.",
+"F420": "The admin sees the save is in progress",
+"F421": "nothing shows while saving",
+"F422": "A save is refused as stale",
+"F423": "Someone changed this meanwhile. Reload to see the current value. and the chosen field stays selected",
+"F424": "Nothing typed is lost",
+"F425": "the editor resets to the stored value",
+"F426": "A save is refused as invalid",
+"F427": "The refusal shows under the setting in the error colour",
+"F428": "The admin sees what to fix",
+"F429": "the refusal shows as a plain line",
 "F43": "Mapping API stays in one controller: GET gains defaults, new PUT levels/{l}/defaults.",
+"F430": "An admin saves the Portfolios' parent list with Epic Link added",
+"F431": "Usage event ParentSourcesSavedWithSeveralEntries is sent",
+"F432": "The new place is counted like the old",
+"F433": "the event is sent only from the connection page",
+"F434": "An admin changes the Portfolio feature owner and answers Save only",
+"F435": "The save carries the chosen field and the defaults version with updates off",
+"F436": "Save only leaves the followers to their next scheduled update",
+"F437": "Save only also starts updates",
+"F438": "The Team level's defaults, which hold only parent sources and estimation, both not set, are turned into rows",
+"F439": "Exactly the rows Parent sources and Estimation; no row for the three field settings",
 "F44": "Port-level acceptance substrate.",
+"F440": "A level shows only the settings it can hold, also when they are not set",
+"F441": "a held setting that is not set is left out, or a not-held one is shown",
+"F442": "A save that lists one source, sends the same several sources again, or sends no parent list is judged for the usage data",
+"F443": "Not counted",
+"F444": "Event 25 is not inflated by saves that add nothing",
+"F445": "every save with a parent list is counted",
 "F45": "New owned table ConnectionLevelDefaults, migrations for both providers.",
 "F46": "Each new Models type (LevelDefaults, its row type) needs exactly one Owned row with measured blockers.",
 "F47": "S2: levels[].defaults and defaultsVersion, additive.",

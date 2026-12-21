@@ -254,30 +254,13 @@ namespace Lighthouse.Backend.API
         private ObjectResult RefusedAsParentSourcesThatCannotBeKept(ConnectionFieldDefault row, IReadOnlyList<ParentSourcesViolation> violations)
         {
             var owners = row.HeldFor == DefaultHeldFor.Teams ? "Teams" : "Portfolios";
-            var why = WhyTheListCannotBeKept(violations);
+            var why = ParentSourcesOutcome.ReasonOf(violations);
 
             return this.RefusedWithCode(
                 StatusCodes.Status400BadRequest,
                 "connection-parent-sources-refused",
                 title: $"The {owners}' default names parent sources that cannot be kept.",
                 detail: $"{why}. Nothing was saved.");
-        }
-
-        private static string WhyTheListCannotBeKept(IReadOnlyList<ParentSourcesViolation> violations)
-        {
-            if (violations.Contains(ParentSourcesViolation.FieldWithoutAnId))
-            {
-                return "A source is the own Parent or one Additional Field";
-            }
-
-            if (violations.Contains(ParentSourcesViolation.Empty))
-            {
-                return "A list needs at least one source";
-            }
-
-            return violations.Contains(ParentSourcesViolation.TooMany)
-                ? $"A list holds at most {ParentSources.Maximum} sources"
-                : "A source is listed twice";
         }
 
         private ObjectResult RefusedAsNamingNoFieldOfTheConnection(ConnectionDefaultSetting namingNoField)

@@ -4397,6 +4397,69 @@
         }
       }
     },
+    "/api/v1/connection-mappings/{connectionId}/levels/{level}/defaults": {
+      "put": {
+        "tags": [
+          "ConnectionMappings"
+        ],
+        "parameters": [
+          {
+            "name": "connectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "level",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/LevelDefaultsSaveDto"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/LevelDefaultsSaveDto"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/LevelDefaultsSaveDto"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/connection-mappings/{connectionId}/levels/{level}/readers": {
       "get": {
         "tags": [
@@ -16075,6 +16138,13 @@
         "additionalProperties": false
       },
       "LevelDefaultsDto": {
+        "required": [
+          "dependencyField",
+          "estimation",
+          "featureOwnerField",
+          "parentSources",
+          "sizeEstimateField"
+        ],
         "type": "object",
         "properties": {
           "dependencyField": {
@@ -16105,6 +16175,50 @@
           "sizeEstimateField": {
             "type": "integer",
             "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LevelDefaultsSaveDto": {
+        "type": "object",
+        "properties": {
+          "dependencyField": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "estimation": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EstimationDefaultDto"
+              }
+            ],
+            "nullable": true
+          },
+          "featureOwnerField": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "parentSources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ParentSourceEntryDto"
+            },
+            "nullable": true
+          },
+          "sizeEstimateField": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "startUpdates": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "version": {
+            "type": "string",
             "nullable": true
           }
         },

@@ -187,12 +187,18 @@ export class ConnectionMappingService
 	}
 
 	public saveLevelDefaults(
-		_connectionId: number,
-		_level: number,
-		_defaults: ILevelDefaultsEdit,
-		_version: string,
-		_startUpdates: boolean,
+		connectionId: number,
+		level: number,
+		defaults: ILevelDefaultsEdit,
+		version: string,
+		startUpdates: boolean,
 	): Promise<void> {
-		throw new Error("not built");
+		return this.withErrorHandling(async () => {
+			await this.apiService.put(`${levelPath(connectionId, level)}/defaults`, {
+				...defaults,
+				version,
+				startUpdates,
+			});
+		});
 	}
 }

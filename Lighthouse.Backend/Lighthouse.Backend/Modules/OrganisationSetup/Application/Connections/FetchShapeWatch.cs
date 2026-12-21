@@ -2,6 +2,7 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 using Lighthouse.Backend.Modules.WorkItems.Domain;
+using Lighthouse.Backend.Platform.DomainEvents;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
 {
@@ -42,6 +43,19 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
             => moved.TeamFetches.Count == 0 && moved.PortfolioFetches.Count == 0
                 ? null
                 : new ConnectionFetchShapeChanged(connectionId, moved.TeamFetches, moved.PortfolioFetches);
+
+        /// <summary>Tells the units whose fetch moved to update now; answers how many were told, none when nothing moved.</summary>
+        public static async Task<int> TellToUpdate(IDomainEventDispatcher dispatcher, int connectionId, OwnersMoved moved, CancellationToken cancellationToken)
+        {
+            ArgumentNullException.ThrowIfNull(dispatcher);
+            if (ChangeFor(connectionId, moved) is not { } change)
+            {
+                return 0;
+            }
+
+            await dispatcher.PublishAsync(change, cancellationToken);
+            return change.TeamIds.Count + change.PortfolioIds.Count;
+        }
 
         private List<TeamOnItsConnection> TeamsOn(WorkTrackingSystemConnection connection)
             => [.. unitReader.TeamsStoredOnConnection(connection.Id).Select(team => new TeamOnItsConnection(team, connection))];

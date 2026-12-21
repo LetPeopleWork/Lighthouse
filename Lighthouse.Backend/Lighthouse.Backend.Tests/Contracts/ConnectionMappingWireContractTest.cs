@@ -55,6 +55,12 @@ namespace Lighthouse.Backend.Tests.Contracts
 
         private static readonly string[] StoryBug = ["Story", "Bug"];
 
+        private static readonly string[] TheDefaultsOfTheTeams = ["parentSources", "estimation"];
+
+        private static readonly string[] TheDefaultsOfThePortfolios = ["parentSources", "estimation", "dependencyField", "sizeEstimateField", "featureOwnerField"];
+
+        private static readonly string[] TrackerParentOnly = ["TrackerParent"];
+
         private int jira;
 
         private int linear;
@@ -331,6 +337,93 @@ namespace Lighthouse.Backend.Tests.Contracts
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden),
                 $"WHAT: a viewer's PUT starting-types answered {(int)response.StatusCode}. WHY: only a System Admin maps item types. HOW: guard the write for System Admins.");
         }
+
+        [Test]
+        public async Task A_signed_in_user_reads_each_levels_defaults_leaving_out_what_the_level_does_not_hold()
+        {
+            var mapping = await TheMappingOf(jira);
+
+            var teams = LevelOf(mapping, 1);
+            var portfolios = LevelOf(mapping, 2);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(teams["defaults"]?.AsObject().Select(member => member.Key) ?? [], Is.EquivalentTo(TheDefaultsOfTheTeams),
+                    $"WHAT: the Team level's defaults came as {teams.ToJsonString()}. WHY: the tab shows a row for each setting the level holds and none for the others. HOW: write parentSources and estimation, null when not set, and leave out what the level does not hold.");
+                Assert.That(portfolios["defaults"]?.AsObject().Select(member => member.Key) ?? [], Is.EquivalentTo(TheDefaultsOfThePortfolios),
+                    $"WHAT: the Portfolio level's defaults came as {portfolios.ToJsonString()}. WHY: the level right above the Teams also holds the dependency, size estimate and feature owner fields. HOW: write all five members.");
+                Assert.That(portfolios["defaults"]?["dependencyField"], Is.Null, $"WHAT: an unset dependency field came as {portfolios["defaults"]?["dependencyField"]?.ToJsonString()}. WHY: a held setting that is not set reads as null. HOW: write null.");
+                Assert.That(teams["defaultsVersion"]?.GetValue<string>(), Is.Not.Null.And.Not.Empty, $"WHAT: the Team level came as {teams.ToJsonString()}. WHY: a defaults save sends the version back. HOW: answer defaultsVersion as a string.");
+            }
+        }
+
+        [Test]
+        public async Task A_System_Admin_saves_a_levels_defaults_and_is_answered_no_content()
+        {
+            var version = LevelOf(await TheMappingOf(jira), 1)["defaultsVersion"]?.GetValue<string>();
+
+            using var response = await Client.AsSystemAdmin().PutAsJsonAsync($"/api/latest/connection-mappings/{jira}/levels/1/defaults",
+                new { parentSources = new[] { new { kind = "TrackerParent" } }, version, startUpdates = false });
+            var after = LevelOf(await TheMappingOf(jira), 1);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NoContent),
+                    $"WHAT: PUT defaults answered {(int)response.StatusCode} {await response.Content.ReadAsStringAsync()}. WHY: the tab closes the edit on success. HOW: read parentSources, version and startUpdates from the body and answer 204.");
+                Assert.That(after["defaults"]?["parentSources"]?.AsArray().Select(entry => entry!["kind"]!.GetValue<string>()), Is.EqualTo(TrackerParentOnly),
+                    $"WHAT: after the save the Team level reads {after.ToJsonString()}. WHY: the saved list is what its Teams follow. HOW: store the sent list.");
+            }
+        }
+
+        [Test]
+        public async Task A_setting_the_level_does_not_hold_is_answered_400_level_default_not_offered()
+        {
+            var version = LevelOf(await TheMappingOf(jira), 1)["defaultsVersion"]?.GetValue<string>();
+
+            using var response = await Client.AsSystemAdmin().PutAsJsonAsync($"/api/latest/connection-mappings/{jira}/levels/1/defaults",
+                new { dependencyField = 1, version, startUpdates = false });
+
+            await ThenTheRefusalIs(response, HttpStatusCode.BadRequest, "level-default-not-offered");
+        }
+
+        [Test]
+        public async Task A_defaults_save_on_an_outdated_version_is_answered_409_mapping_changed_meanwhile()
+        {
+            using var response = await Client.AsSystemAdmin().PutAsJsonAsync($"/api/latest/connection-mappings/{jira}/levels/1/defaults",
+                new { parentSources = new[] { new { kind = "TrackerParent" } }, version = Guid.NewGuid().ToString(), startUpdates = false });
+
+            await ThenTheRefusalIs(response, HttpStatusCode.Conflict, "mapping-changed-meanwhile");
+        }
+
+        [Test]
+        public async Task A_defaults_save_for_a_level_that_is_not_held_is_answered_404_level_not_found()
+        {
+            using var response = await Client.AsSystemAdmin().PutAsJsonAsync($"/api/latest/connection-mappings/{jira}/levels/9/defaults",
+                new { version = Guid.NewGuid().ToString(), startUpdates = false });
+
+            await ThenTheRefusalIs(response, HttpStatusCode.NotFound, "level-not-found");
+        }
+
+        [Test]
+        public async Task A_defaults_save_for_a_connection_that_does_not_exist_is_answered_404_connection_not_found()
+        {
+            using var response = await Client.AsSystemAdmin().PutAsJsonAsync("/api/latest/connection-mappings/987654/levels/1/defaults",
+                new { version = Guid.NewGuid().ToString(), startUpdates = false });
+
+            await ThenTheRefusalIs(response, HttpStatusCode.NotFound, "connection-not-found");
+        }
+
+        [Test]
+        public async Task A_signed_in_user_who_is_no_admin_cannot_save_a_levels_defaults()
+        {
+            using var response = await Client.AsViewer().PutAsJsonAsync($"/api/latest/connection-mappings/{jira}/levels/1/defaults",
+                new { parentSources = new[] { new { kind = "TrackerParent" } }, version = Guid.NewGuid().ToString(), startUpdates = false });
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden),
+                $"WHAT: a viewer's PUT defaults answered {(int)response.StatusCode}. WHY: only a System Admin sets a level's defaults. HOW: guard the write for System Admins.");
+        }
+
+        private static JsonObject LevelOf(JsonObject mapping, int level)
+            => mapping["levels"]!.AsArray().First(each => each!["level"]!.GetValue<int>() == level)!.AsObject();
 
         [Test]
         public async Task A_signed_in_user_who_is_no_admin_cannot_change_a_mapping()
