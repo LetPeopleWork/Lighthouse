@@ -26,6 +26,10 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
         /// <summary>The leaf level is always one of them, since every tracker fills it.</summary>
         public IReadOnlyList<LevelId> Levels() => [.. Filled().Select(level => level.Level)];
 
+        /// <summary>What a new connection of the tracker starts with on each level it fills.</summary>
+        public IReadOnlyList<ProposedLevel> Proposal(WorkTrackingSystems tracker)
+            => [.. Filled().Select(level => new ProposedLevel(level.Level, ProposedItemTypes.For(tracker, PlaceOf(level.Position))))];
+
         /// <summary>The word of the highest level the tracker fills, so a refusal can say where its reach ends.</summary>
         public string HighestLevel => Filled().Last().UnitSingular;
 
@@ -53,6 +57,16 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
         {
             ArgumentNullException.ThrowIfNull(mapping);
             return [.. mapping.MappedLevels.Where(level => Holds(level) && !Fills(level))];
+        }
+
+        private static ProposalPlace PlaceOf(LevelPosition position)
+        {
+            if (position.IsLeaf)
+            {
+                return ProposalPlace.Leaf;
+            }
+
+            return position.IsRightAboveTheLeaf ? ProposalPlace.RightAboveTheLeaf : ProposalPlace.Higher;
         }
 
         private IEnumerable<LevelView> Filled() => held.Where(level => reach.Fills(level.Position));

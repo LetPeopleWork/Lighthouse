@@ -219,6 +219,12 @@ const givenPriyaOpensTheConnectionPage = ({
 						value={createMockApiServiceContext({
 							workTrackingSystemService: server,
 							terminologyService: terminology,
+							connectionMappingService: {
+								getProposals: vi
+									.fn()
+									.mockResolvedValue([{ level: 1, types: ["Story"] }]),
+								setStartingTypes: vi.fn().mockResolvedValue(undefined),
+							},
 						})}
 					>
 						<TerminologyProvider>
@@ -256,6 +262,10 @@ const givenPriyaSetsUpANewJiraConnection = async () => {
 	fireEvent.change(screen.getByLabelText(/^Url/), {
 		target: { value: "https://jira.nordwind.example" },
 	});
+	fireEvent.click(screen.getByRole("button", { name: "Next" }));
+	await waitFor(() =>
+		expect(screen.getByRole("button", { name: "Next" })).toBeEnabled(),
+	);
 	fireEvent.click(screen.getByRole("button", { name: "Next" }));
 	return server;
 };

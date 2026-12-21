@@ -331,7 +331,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         {
             yield return Refused("adding bug next to Bug", (admin, jira, _, version) => admin.Add(jira, TeamLevel, "bug", version), new MappingWriteOutcome.AlreadyOnLevel("Bug"));
             yield return Refused("adding a blank type", (admin, jira, _, version) => admin.Add(jira, TeamLevel, "   ", version), new MappingWriteOutcome.TypeMissing());
-            yield return Refused("adding to a level the structure does not hold", (admin, jira, _, version) => admin.Add(jira, new LevelId(3), "Task", version), new MappingWriteOutcome.LevelNotFound());
+            yield return Refused("adding to a level the structure does not hold", (admin, jira, _, version) => admin.Add(jira, new LevelId(3), "Task", version), new MappingWriteOutcome.LevelNotFound(new LevelId(3)));
             yield return Refused("adding to a connection that does not exist", (admin, _, missing, version) => admin.Add(missing, TeamLevel, "Task", version), new MappingWriteOutcome.ConnectionNotFound());
             yield return Refused("removing a type the level does not list", (admin, jira, _, version) => admin.Remove(jira, TeamLevel, "Task", version, []), new MappingWriteOutcome.NotOnLevel("Task"));
         }

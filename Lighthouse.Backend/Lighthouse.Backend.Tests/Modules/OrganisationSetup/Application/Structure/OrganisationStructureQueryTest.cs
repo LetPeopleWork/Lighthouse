@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
@@ -29,7 +30,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
         }
 
         private OrganisationStructureQuery Subject()
-            => new(structureStore.Object, mappingStore.Object, noteSources.Object, dismissalStore.Object, NoUnits());
+            => new(structureStore.Object, mappingStore.Object, noteSources.Object, dismissalStore.Object, NoUnits(), Mock.Of<IConnectionReader>());
 
         private static ILevelUnitCount NoUnits() => Mock.Of<ILevelUnitCount>();
 
@@ -60,7 +61,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
             var counts = new Mock<ILevelUnitCount>();
             counts.Setup(count => count.UnitsOn(It.IsAny<LevelId>(), It.IsAny<CancellationToken>())).ReturnsAsync(2);
 
-            var read = await new OrganisationStructureQuery(structureStore.Object, mappingStore.Object, noteSources.Object, dismissalStore.Object, counts.Object).Structure(CancellationToken.None);
+            var read = await new OrganisationStructureQuery(structureStore.Object, mappingStore.Object, noteSources.Object, dismissalStore.Object, counts.Object, Mock.Of<IConnectionReader>()).Structure(CancellationToken.None);
 
             counts.Verify(count => count.UnitsOn(It.IsAny<LevelId>(), It.IsAny<CancellationToken>()), Times.Never);
             Assert.That(await read.UnitCountOf(LevelId.Portfolio, CancellationToken.None), Is.EqualTo(2));
@@ -75,7 +76,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
             counts.Setup(count => count.UnitsOn(LevelId.Team, It.IsAny<CancellationToken>())).ReturnsAsync(3);
             counts.Setup(count => count.UnitsOn(LevelId.Portfolio, It.IsAny<CancellationToken>())).ReturnsAsync(5);
 
-            var read = await new OrganisationStructureQuery(structureStore.Object, mappingStore.Object, noteSources.Object, dismissalStore.Object, counts.Object).Structure(CancellationToken.None);
+            var read = await new OrganisationStructureQuery(structureStore.Object, mappingStore.Object, noteSources.Object, dismissalStore.Object, counts.Object, Mock.Of<IConnectionReader>()).Structure(CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -116,6 +117,64 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
                 Assert.That(view.TypesByLevel["Team"], Is.EqualTo(Values("Story", "Epic")));
                 Assert.That(view.TypesByLevel["Portfolio"], Is.EqualTo(Values("Epic")));
                 Assert.That(view.TypesOnBothLevels, Is.EqualTo(Values("Epic")));
+            }
+        }
+
+        [Test]
+        public async Task Before_the_first_upgrade_no_level_is_mapped_by_any_connection()
+        {
+            structureStore.Setup(store => store.Load(It.IsAny<CancellationToken>())).ReturnsAsync((OrganisationStructure?)null);
+
+            Assert.That(await Subject().ConnectionsMappingEachLevel(CancellationToken.None), Is.Empty);
+        }
+
+        [Test]
+        public async Task Each_level_reads_in_its_order_with_the_names_of_the_connections_that_map_it_in_alphabetical_order()
+        {
+            GivenTheLevelsAreBuilt();
+            var connections = new Mock<IConnectionReader>();
+            connections.Setup(reader => reader.All()).Returns(
+            [
+                new WorkTrackingSystemConnection { Id = 1, Name = "Zeta", WorkTrackingSystem = WorkTrackingSystems.Jira },
+                new WorkTrackingSystemConnection { Id = 2, Name = "Alpha", WorkTrackingSystem = WorkTrackingSystems.Jira },
+            ]);
+            GivenTheConnections(new Dictionary<int, string>(), [],
+                ConnectionMapping.From(1, new Dictionary<LevelId, IReadOnlyList<string>> { [LevelId.Team] = ["Story"], [LevelId.Portfolio] = ["Epic"] }),
+                ConnectionMapping.From(2, new Dictionary<LevelId, IReadOnlyList<string>> { [LevelId.Team] = ["Story"], [LevelId.Portfolio] = ["Epic"] }));
+            var subject = new OrganisationStructureQuery(structureStore.Object, mappingStore.Object, noteSources.Object, dismissalStore.Object, NoUnits(), connections.Object);
+
+            var read = await subject.ConnectionsMappingEachLevel(CancellationToken.None);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(read.Select(level => level.Level), Is.EqualTo(new[] { LevelId.Team, LevelId.Portfolio }));
+                Assert.That(read[0].ConnectionNames, Is.EqualTo(Values("Alpha", "Zeta")));
+                Assert.That(read[1].ConnectionNames, Is.EqualTo(Values("Alpha", "Zeta")));
+            }
+        }
+
+        [Test]
+        public async Task A_level_lists_only_the_connections_that_fill_it_and_map_types_on_it_and_one_without_a_stored_mapping_counts_by_its_defaults()
+        {
+            GivenTheLevelsAreBuilt();
+            var connections = new Mock<IConnectionReader>();
+            connections.Setup(reader => reader.All()).Returns(
+            [
+                new WorkTrackingSystemConnection { Id = 1, Name = "Stored on Teams only", WorkTrackingSystem = WorkTrackingSystems.Jira },
+                new WorkTrackingSystemConnection { Id = 2, Name = "Fresh", WorkTrackingSystem = WorkTrackingSystems.Jira },
+                new WorkTrackingSystemConnection { Id = 3, Name = "Service desk", WorkTrackingSystem = WorkTrackingSystems.ServiceNow },
+            ]);
+            GivenTheConnections(new Dictionary<int, string>(), [],
+                ConnectionMapping.From(1, new Dictionary<LevelId, IReadOnlyList<string>> { [LevelId.Team] = ["Story"] }),
+                ConnectionMapping.From(3, new Dictionary<LevelId, IReadOnlyList<string>> { [LevelId.Team] = ["Incident"], [LevelId.Portfolio] = ["Problem"] }));
+            var subject = new OrganisationStructureQuery(structureStore.Object, mappingStore.Object, noteSources.Object, dismissalStore.Object, NoUnits(), connections.Object);
+
+            var read = await subject.ConnectionsMappingEachLevel(CancellationToken.None);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(read[0].ConnectionNames, Is.EqualTo(Values("Fresh", "Service desk", "Stored on Teams only")));
+                Assert.That(read[1].ConnectionNames, Is.EqualTo(Values("Fresh")));
             }
         }
 
@@ -189,7 +248,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
             counts.Setup(count => count.UnitsOn(LevelId.Team, It.IsAny<CancellationToken>())).ReturnsAsync(3);
             counts.Setup(count => count.UnitsOn(LevelId.Portfolio, It.IsAny<CancellationToken>())).ReturnsAsync(5);
 
-            var read = await new OrganisationStructureQuery(structureStore.Object, mappingStore.Object, noteSources.Object, dismissalStore.Object, counts.Object).Structure(CancellationToken.None);
+            var read = await new OrganisationStructureQuery(structureStore.Object, mappingStore.Object, noteSources.Object, dismissalStore.Object, counts.Object, Mock.Of<IConnectionReader>()).Structure(CancellationToken.None);
 
             Assert.That((read as StructureRead.Migrated)?.Structure.Levels.Select(level => level.UnitCount), Is.EqualTo(Values(3, 5)));
         }

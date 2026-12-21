@@ -1,4 +1,6 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
@@ -10,7 +12,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
         IConnectionMappingStore mappingStore,
         IUpgradeNoteSources noteSources,
         IUpgradeNoteDismissalStore dismissalStore,
-        ILevelUnitCount unitCount) : IOrganisationStructureQuery
+        ILevelUnitCount unitCount,
+        IConnectionReader connections) : IOrganisationStructureQuery
     {
         public async Task<StructureRead> Structure(CancellationToken cancellationToken)
         {
@@ -42,6 +45,29 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
                 mapping.ConnectionId,
                 mapping.MappedLevels.ToDictionary(level => level.ToString(), mapping.TypesOn, StringComparer.Ordinal),
                 mapping.TypesOnBothLevels()))];
+        }
+
+        public async Task<IReadOnlyList<LevelMappedOn>> ConnectionsMappingEachLevel(CancellationToken cancellationToken)
+        {
+            var structure = await structureStore.Load(cancellationToken);
+            if (structure is null)
+            {
+                return [];
+            }
+
+            var stored = (await mappingStore.All(cancellationToken)).ToDictionary(mapping => mapping.ConnectionId);
+            var held = connections.All().Select(connection =>
+            {
+                var reach = LevelsInReach.Of(structure, connection.WorkTrackingSystem);
+                return (Connection: connection, Reach: reach, Mapping: stored.GetValueOrDefault(connection.Id) ?? reach.CreateDefaultsOf(connection));
+            }).ToList();
+
+            return [.. structure.Levels.Select(ViewOf).OrderBy(level => level.Position).Select(level => new LevelMappedOn(
+                level.Level,
+                [.. held
+                    .Where(each => each.Reach.Fills(level.Level) && each.Mapping.IsMappedOn(level.Level, each.Connection.WorkTrackingSystem))
+                    .Select(each => each.Connection.Name)
+                    .Order(StringComparer.Ordinal)]))];
         }
 
         public async Task<UpgradeNotesView> UpgradeNotes(CancellationToken cancellationToken)

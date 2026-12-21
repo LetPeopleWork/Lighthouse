@@ -1,5 +1,9 @@
 import { z } from "zod";
 import { type ILevel, LevelSchema } from "../../models/Levels/Level";
+import {
+	type ILevelMappedOn,
+	LevelMappedOnSchema,
+} from "../../models/Levels/LevelMappedOn";
 import type { ILevelNames } from "../../models/Levels/LevelNames";
 import {
 	type IUpgradeNotes,
@@ -17,6 +21,8 @@ export interface IUpgradeNotesService {
 /** The levels of the organisation's structure, and what the upgrade left for a System Admin to act on. */
 export interface ILevelService extends IUpgradeNotesService {
 	getLevels(): Promise<ILevel[]>;
+	/** The connections that map each level, by the level's id; a level no connection maps has none. */
+	getLevelsMappedOn(): Promise<ILevelMappedOn[]>;
 	/** Renames the level with the id `level` to the four names given. */
 	renameLevel(level: number, names: ILevelNames): Promise<void>;
 	/** Removes the top level, by default the one above the level where the work is done; it must hold no unit. */
@@ -30,6 +36,13 @@ export class LevelService extends BaseApiService implements ILevelService {
 		return this.withErrorHandling(async () => {
 			const response = await this.apiService.get<unknown>("/levels");
 			return BaseApiService.parse(z.array(LevelSchema), response.data);
+		});
+	}
+
+	public getLevelsMappedOn(): Promise<ILevelMappedOn[]> {
+		return this.withErrorHandling(async () => {
+			const response = await this.apiService.get<unknown>("/levels/mapped-on");
+			return BaseApiService.parse(z.array(LevelMappedOnSchema), response.data);
 		});
 	}
 

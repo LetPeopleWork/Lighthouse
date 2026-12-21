@@ -6,9 +6,9 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
 import type React from "react";
 import { useId, useState } from "react";
+import { COULD_NOT_SAVE } from "../../../components/Common/ConnectionMapping/couldNotSave";
 import type { ILevel } from "../../../models/Levels/Level";
 import { fireAndForget } from "../../../utils/fireAndForget";
-import { COULD_NOT_SAVE } from "./couldNotSave";
 import { removeLevelQuestion } from "./removeLevelQuestion";
 
 interface RemoveLevelDialogProps {

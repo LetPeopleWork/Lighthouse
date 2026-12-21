@@ -6,6 +6,7 @@ import Typography from "@mui/material/Typography";
 import type React from "react";
 import { useContext, useState } from "react";
 import { Link as RouterLink } from "react-router";
+import { COULD_NOT_SAVE } from "../../../components/Common/ConnectionMapping/couldNotSave";
 import InputGroup from "../../../components/Common/InputGroup/InputGroup";
 import { usePageFreshQuery } from "../../../hooks/usePageFreshQuery";
 import { useRbac } from "../../../hooks/useRbac";
@@ -20,7 +21,6 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IUpgradeNotesService } from "../../../services/Api/LevelService";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { fireAndForget } from "../../../utils/fireAndForget";
-import { COULD_NOT_SAVE } from "./couldNotSave";
 import { movedItemSentence } from "./movedItemSentence";
 import { needsItemTypesSentence } from "./needsItemTypesSentence";
 

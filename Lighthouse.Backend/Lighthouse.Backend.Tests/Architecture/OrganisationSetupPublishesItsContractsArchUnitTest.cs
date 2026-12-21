@@ -33,6 +33,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "OrganisationSetup:IUnitReader",
             "OrganisationSetup:IUnitStore",
             "OrganisationSetup:LevelAboveUnit",
+            "OrganisationSetup:LevelMappedOn",
             "OrganisationSetup:LevelPosition",
             "OrganisationSetup:LevelView",
             "OrganisationSetup:MovedItemNote",

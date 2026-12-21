@@ -21,6 +21,15 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
         /// <param name="confirmedUnits">The units the admin was shown as reading the type; the removal is refused when they differ from the units found.</param>
         Task<MappingWriteOutcome> Remove(int connectionId, LevelId level, string type, string version, IReadOnlyList<UnitId> confirmedUnits);
 
+        /// <summary>The types a new connection of this tracker starts with, one list for each held level the tracker fills.</summary>
+        Task<IReadOnlyList<ProposedLevel>> Proposals(WorkTrackingSystems tracker);
+
+        /// <summary>
+        /// Stores the lists the admin chose for a new connection, once and only while nothing is stored for it.
+        /// Every list is checked before any is stored.
+        /// </summary>
+        Task<MappingWriteOutcome> SetStartingTypes(int connectionId, IReadOnlyList<LevelTypes> levels);
+
         /// <summary>What copying the source's mapping onto the target would change, and which units would stop reading a type.</summary>
         Task<CopyPreviewRead> CopyPreview(int targetConnectionId, int sourceConnectionId);
 

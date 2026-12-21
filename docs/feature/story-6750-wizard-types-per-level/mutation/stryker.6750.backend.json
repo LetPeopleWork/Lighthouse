@@ -1,0 +1,38 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": ["Lighthouse.Backend.Tests.csproj"],
+    "mutate": [
+      "**/API/ConnectionMappingsController.cs",
+      "**/API/LevelsController.cs",
+      "**/API/WorkTrackingSystemConnectionController.cs",
+      "**/API/WorkTrackingSystemConnectionsController.cs",
+      "**/API/DTO/LevelMappedOnDto.cs",
+      "**/API/DTO/ProposedLevelDto.cs",
+      "**/API/DTO/StartingTypesRequest.cs",
+      "**/API/DTO/WorkTrackingSystemConnectionDto.cs",
+      "**/Models/WorkTrackingSystemConnection.cs",
+      "**/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs",
+      "**/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs",
+      "**/Modules/OrganisationSetup/Application/Mapping/LevelTypes.cs",
+      "**/Modules/OrganisationSetup/Application/Mapping/LevelsInReach.cs",
+      "**/Modules/OrganisationSetup/Application/Mapping/ProposedLevel.cs",
+      "**/Modules/OrganisationSetup/Application/Structure/OrganisationStructureQuery.cs",
+      "**/Modules/OrganisationSetup/Contracts/LevelMappedOn.cs",
+      "**/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs",
+      "**/Modules/OrganisationSetup/Domain/Mapping/ProposalPlace.cs",
+      "**/Modules/OrganisationSetup/Domain/Mapping/ProposedItemTypes.cs",
+      "**/Modules/TrackerIntegration/Adapters/Startup/PredefinedAdditionalFieldsSeeder.cs",
+      "**/Modules/TrackerIntegration/Application/PredefinedAdditionalFields.cs"
+    ],
+    "thresholds": { "high": 80, "low": 70, "break": 0 },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.ConnectionMappingsControllerTest|FullyQualifiedName~.LevelsControllerTest|FullyQualifiedName~.LevelsControllerAddAnywhereTest|FullyQualifiedName~.LevelsControllerLevelAboveTest|FullyQualifiedName~.WorkTrackingSystemConnectionControllerTest|FullyQualifiedName~.WorkTrackingSystemConnectionsControllerTest|FullyQualifiedName~.WorkTrackingSystemConnectionTest|FullyQualifiedName~.ConnectionSaveServiceTest|FullyQualifiedName~.ConnectionMappingAdministrationServiceTest|FullyQualifiedName~.LevelsInReachTest|FullyQualifiedName~.OrganisationStructureQueryTest|FullyQualifiedName~.ConnectionMappingTest|FullyQualifiedName~.ConnectionMappingNarrowingTest|FullyQualifiedName~.PredefinedAdditionalFieldsSeederTest|FullyQualifiedName~.ConnectionReadIsReadOnlyTest|FullyQualifiedName~.WorkTrackingSystemConnectionControllerWriteBackTest|FullyQualifiedName~.StartingTypesAtTheServicePortTest|FullyQualifiedName~.LevelsMappedOnTest|FullyQualifiedName~.ConnectionMappingEditTest)&FullyQualifiedName!~API.Integration",
+    "reporters": ["progress", "json", "cleartext"],
+    "concurrency": 2,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  },
+  "allowed-slow-classes": ["StartingTypesAtTheServicePortTest", "LevelsMappedOnTest", "ConnectionMappingEditTest"]
+}

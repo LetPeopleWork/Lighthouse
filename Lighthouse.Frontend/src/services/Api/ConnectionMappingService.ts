@@ -10,6 +10,10 @@ import {
 	type IMappingCopyPreview,
 	MappingCopyPreviewSchema,
 } from "../../models/Mapping/MappingCopyPreview";
+import {
+	type IProposedLevel,
+	ProposedLevelSchema,
+} from "../../models/Mapping/ProposedLevel";
 import { BaseApiService } from "./BaseApiService";
 
 /** How each connection's item types are mapped onto the levels, and the System Admin's changes to it. */
@@ -35,6 +39,13 @@ export interface IConnectionMappingService {
 		type: string,
 		version: string,
 		confirmedUnits: IUnitKey[],
+	): Promise<void>;
+	/** The types a new connection of the tracker starts with, one list for each level the tracker fills. */
+	getProposals(tracker: string): Promise<IProposedLevel[]>;
+	/** Stores the lists the admin chose for a new connection, once and only while nothing is stored for it. */
+	setStartingTypes(
+		connectionId: number,
+		levels: IProposedLevel[],
 	): Promise<void>;
 	/** What copying the source connection's mapping onto the target would change. */
 	getCopyPreview(
@@ -108,6 +119,28 @@ export class ConnectionMappingService
 				version,
 				confirmedUnits,
 			});
+		});
+	}
+
+	public getProposals(tracker: string): Promise<IProposedLevel[]> {
+		return this.withErrorHandling(async () => {
+			const response = await this.apiService.get<unknown>(
+				"/connection-mappings/proposals",
+				{ params: { tracker } },
+			);
+			return BaseApiService.parse(z.array(ProposedLevelSchema), response.data);
+		});
+	}
+
+	public setStartingTypes(
+		connectionId: number,
+		levels: IProposedLevel[],
+	): Promise<void> {
+		return this.withErrorHandling(async () => {
+			await this.apiService.put(
+				`/connection-mappings/${connectionId}/starting-types`,
+				{ levels },
+			);
 		});
 	}
 

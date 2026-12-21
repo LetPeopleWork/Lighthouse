@@ -240,6 +240,8 @@ export const createMockConnectionMappingService =
 			getReaders: vi.fn(),
 			addType: vi.fn(),
 			removeType: vi.fn(),
+			getProposals: vi.fn(),
+			setStartingTypes: vi.fn(),
 			getCopyPreview: vi.fn(),
 			copyMapping: vi.fn(),
 		};
@@ -274,6 +276,10 @@ export const createMockLevelService = (): ILevelService => {
 				itemPlural: "Features",
 				unitCount: 0,
 			},
+		]),
+		getLevelsMappedOn: vi.fn().mockResolvedValue([
+			{ level: 1, mappedOn: ["Jira prod"] },
+			{ level: 2, mappedOn: ["Jira prod"] },
 		]),
 		getUpgradeNotes: vi.fn().mockResolvedValue({
 			needsItemTypes: [],

@@ -8,9 +8,9 @@ import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import type React from "react";
 import { useId, useState } from "react";
+import { COULD_NOT_SAVE } from "../../../components/Common/ConnectionMapping/couldNotSave";
 import type { ILevelNames } from "../../../models/Levels/LevelNames";
 import { fireAndForget } from "../../../utils/fireAndForget";
-import { COULD_NOT_SAVE } from "./couldNotSave";
 import { ITEM_NAME_TIP, NAME_TIP } from "./levelNameTips";
 
 const NEEDS_A_NAME = "Needs a name";

@@ -175,6 +175,92 @@ namespace Lighthouse.Backend.Tests.API
             Assert.That(response.TheProblem()?.Detail, Does.StartWith("There is no connection 9,"));
         }
 
+        [Test]
+        public async Task Proposals_asked_without_a_known_tracker_are_refused_with_how_to_ask()
+        {
+            var administration = new Mock<IConnectionMappingAdministration>();
+            var subject = Subject(administration);
+
+            var unnamed = await subject.GetProposals(null);
+            var unknown = await subject.GetProposals((WorkTrackingSystems)999);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(unnamed.Result, Is.TypeOf<BadRequestObjectResult>());
+                Assert.That(unknown.Result, Is.TypeOf<BadRequestObjectResult>());
+                Assert.That(((BadRequestObjectResult)unnamed.Result!).Value, Is.EqualTo("WHAT: the proposals were asked for without a known tracker. WHY: each tracker proposes its own item types. HOW: add the query tracker with the name of a work tracking system, such as Jira."));
+            }
+
+            administration.Verify(each => each.Proposals(It.IsAny<WorkTrackingSystems>()), Times.Never);
+        }
+
+        [Test]
+        public async Task Proposals_for_a_tracker_answer_each_level_with_its_number_and_types()
+        {
+            var administration = new Mock<IConnectionMappingAdministration>();
+            administration.Setup(each => each.Proposals(WorkTrackingSystems.Jira)).ReturnsAsync(
+            [
+                new ProposedLevel(LevelId.Team, ["Story", "Bug"]),
+                new ProposedLevel(LevelId.Portfolio, ["Epic"]),
+            ]);
+
+            var response = await Subject(administration).GetProposals(WorkTrackingSystems.Jira);
+
+            var levels = (List<ProposedLevelDto>)((OkObjectResult)response.Result!).Value!;
+            Assert.That(levels, Is.EqualTo(new[] { new ProposedLevelDto(1, ["Story", "Bug"]), new ProposedLevelDto(2, ["Epic"]) }).Using<ProposedLevelDto>(
+                (left, right) => left.Level == right.Level && left.Types.SequenceEqual(right.Types)));
+        }
+
+        [Test]
+        public async Task Starting_types_hand_the_mapping_each_level_with_its_types_and_name_a_missing_level_by_the_first_entry()
+        {
+            var administration = new Mock<IConnectionMappingAdministration>();
+            administration.Setup(each => each.SetStartingTypes(ConnectionId, It.Is<IReadOnlyList<LevelTypes>>(levels =>
+                levels.Count == 2 && levels[0].Level == LevelId.Team && levels[0].Types.Count == 1 && levels[0].Types[0] == "Story" && levels[1].Level == new LevelId(2) && levels[1].Types.Count == 0)))
+                .ReturnsAsync(new MappingWriteOutcome.LevelNotFound());
+            var request = new StartingTypesRequest([new StartingTypesRequest.LevelEntry(1, ["Story"]), new StartingTypesRequest.LevelEntry(2, null)]);
+
+            var response = await Subject(administration).SetStartingTypes(ConnectionId, request);
+
+            Assert.That(response.TheProblem()?.Detail, Does.StartWith("There is no level 1,"));
+        }
+
+        [Test]
+        public async Task Starting_types_without_levels_are_handed_over_as_no_levels_and_a_missing_level_is_named_zero()
+        {
+            var administration = new Mock<IConnectionMappingAdministration>();
+            administration.Setup(each => each.SetStartingTypes(ConnectionId, It.Is<IReadOnlyList<LevelTypes>>(levels => levels.Count == 0)))
+                .ReturnsAsync(new MappingWriteOutcome.LevelNotFound());
+
+            var response = await Subject(administration).SetStartingTypes(ConnectionId, new StartingTypesRequest(null));
+
+            Assert.That(response.TheProblem()?.Detail, Does.StartWith("There is no level 0,"));
+        }
+
+        [Test]
+        public void A_starting_types_entry_without_a_level_or_types_reads_as_level_zero_with_no_types()
+        {
+            var levels = new StartingTypesRequest([new StartingTypesRequest.LevelEntry(null, null)]).ToLevelTypes();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(levels.Single().Level, Is.EqualTo(new LevelId(0)));
+                Assert.That(levels.Single().Types, Is.Empty);
+            }
+        }
+
+        [Test]
+        public async Task A_missing_level_is_named_by_the_one_the_mapping_names_rather_than_the_first_entry()
+        {
+            var administration = new Mock<IConnectionMappingAdministration>();
+            administration.Setup(each => each.SetStartingTypes(ConnectionId, It.IsAny<IReadOnlyList<LevelTypes>>()))
+                .ReturnsAsync(new MappingWriteOutcome.LevelNotFound(new LevelId(7)));
+
+            var response = await Subject(administration).SetStartingTypes(ConnectionId, new StartingTypesRequest([new StartingTypesRequest.LevelEntry(1, [])]));
+
+            Assert.That(response.TheProblem()?.Detail, Does.StartWith("There is no level 7,"));
+        }
+
         private static ConnectionMappingsController Subject(Mock<IConnectionMappingAdministration> administration)
             => new ConnectionMappingsController(administration.Object).AnsweringWithProblemDetails();
     }

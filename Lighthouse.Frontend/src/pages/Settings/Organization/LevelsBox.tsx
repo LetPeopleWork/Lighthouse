@@ -1,3 +1,4 @@
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
@@ -10,10 +11,13 @@ import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 import type React from "react";
 import { useContext, useState } from "react";
+import { Link as RouterLink } from "react-router";
 import { LicenseTooltip } from "../../../components/App/License/LicenseToolTip";
+import { COULD_NOT_SAVE } from "../../../components/Common/ConnectionMapping/couldNotSave";
 import InputGroup from "../../../components/Common/InputGroup/InputGroup";
 import { TERMINOLOGY_PREMIUM_EXPLANATION } from "../../../components/TerminologyConfiguration";
 import { useLevels } from "../../../hooks/useLevels";
+import { useLevelsMappedOn } from "../../../hooks/useLevelsMappedOn";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { useRbac } from "../../../hooks/useRbac";
 import {
@@ -23,6 +27,7 @@ import {
 	PLACE_RIGHT_ABOVE_THE_LEAF_UNITS,
 } from "../../../models/Levels/Level";
 import type { ILevelNames } from "../../../models/Levels/LevelNames";
+import { settingsTabPath } from "../../../models/Settings/settingsAreas";
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
@@ -30,7 +35,6 @@ import { useTerminology } from "../../../services/TerminologyContext";
 import { useUsageDataReporter } from "../../../services/UsageData/usageDataReporter";
 import { WidgetBody } from "../../Common/MetricsView/WidgetShell";
 import AddLevelOnTopButton from "./AddLevelOnTopButton";
-import { COULD_NOT_SAVE } from "./couldNotSave";
 import LevelNamesDialog from "./LevelNamesDialog";
 import LevelNameTipButton from "./LevelNameTipButton";
 import { ITEM_NAME_TIP, NAME_TIP } from "./levelNameTips";
@@ -115,6 +119,56 @@ const EditLevel: React.FC<{
 	</LicenseTooltip>
 );
 
+const CONNECTION_MAPPING_PATH = settingsTabPath(
+	"organization",
+	"connection-mapping",
+);
+
+const NotSetUpYet: React.FC = () => (
+	<Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
+		<Typography variant="body2" color="text.secondary">
+			not set up yet
+		</Typography>
+		<Button
+			size="small"
+			component={RouterLink}
+			to={CONNECTION_MAPPING_PATH}
+			endIcon={<ChevronRightIcon />}
+		>
+			Set up in Connection mapping
+		</Button>
+	</Box>
+);
+
+// Nothing is said while the mapping is on its way, and a level the answer does not list is not marked either:
+// only an answer that names the level with no connection tells the admin it needs setting up.
+const MappedCell: React.FC<{ level: ILevel }> = ({ level }) => {
+	const mappedOn = useLevelsMappedOn();
+	if (mappedOn.isFailed) {
+		return (
+			<Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+				<Typography variant="body2" color="text.secondary">
+					Could not read
+				</Typography>
+				<Button size="small" onClick={mappedOn.askAgain}>
+					Try again
+				</Button>
+			</Box>
+		);
+	}
+	const names = mappedOn.answer?.find(
+		(entry) => entry.level === level.level,
+	)?.mappedOn;
+	if (names === undefined) {
+		return null;
+	}
+	return names.length === 0 ? (
+		<NotSetUpYet />
+	) : (
+		<Typography variant="body2">{names.join(", ")}</Typography>
+	);
+};
+
 const LevelRow: React.FC<{
 	level: ILevel;
 	isTop: boolean;
@@ -125,6 +179,9 @@ const LevelRow: React.FC<{
 		<TableCell>{level.ordinal}</TableCell>
 		<TableCell>{`${level.unitSingular} · ${level.unitPlural}`}</TableCell>
 		<TableCell>{`${level.itemSingular} · ${level.itemPlural}`}</TableCell>
+		<TableCell>
+			<MappedCell level={level} />
+		</TableCell>
 		{renaming && (
 			<TableCell align="right">
 				<EditLevel level={level} renaming={renaming} />
@@ -153,6 +210,7 @@ const LevelTable: React.FC<{
 					Item name
 					<LevelNameTipButton column="Item name" tip={ITEM_NAME_TIP} />
 				</TableCell>
+				<TableCell>{levels.length > 0 ? "Mapped" : null}</TableCell>
 				{renaming && <TableCell />}
 			</TableRow>
 		</TableHead>

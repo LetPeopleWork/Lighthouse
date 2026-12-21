@@ -1,7 +1,5 @@
 import { TestConfig } from "../../../playwright.config";
 import { expect, test } from "../../fixutres/LighthouseFixture";
-import { addMappedType } from "../../helpers/api/connectionMappings";
-import { findWorkTrackingSystemConnectionId } from "../../helpers/api/workTrackingSystemConnections";
 import { generateRandomName } from "../../helpers/names";
 import { takeDialogScreenshot } from "../../helpers/screenshots";
 import { TeamDetailPage } from "../../models/teams/TeamDetailPage";
@@ -12,7 +10,6 @@ const BOARD_NAME = "Incidents Kanban";
 
 test("should be able to handle a team defined by a ServiceNow Visual Task Board", async ({
 	overviewPage,
-	request,
 }) => {
 	const workTrackingSystem = {
 		name: generateRandomName(),
@@ -43,22 +40,13 @@ test("should be able to handle a team defined by a ServiceNow Visual Task Board"
 		);
 
 		await workTrackingSystemCreationWizard.goToNextStep();
+		await workTrackingSystemCreationWizard.acceptTheProposedItemTypes();
 
 		await workTrackingSystemCreationWizard.setConnectionName(
 			workTrackingSystem.name,
 		);
 
 		await workTrackingSystemCreationWizard.create();
-	});
-
-	await test.step("Map Incident on the Team level of the connection", async () => {
-		// A new connection starts with User Story and Bug on the Team level, and the board holds
-		// Incidents; as a System Admin would, add Incident before the board fills the team's types.
-		const connectionId = await findWorkTrackingSystemConnectionId(
-			request,
-			workTrackingSystem.name,
-		);
-		await addMappedType(request, connectionId, 1, "Incident");
 	});
 
 	await test.step("Create ServiceNow Team from a Visual Task Board", async () => {

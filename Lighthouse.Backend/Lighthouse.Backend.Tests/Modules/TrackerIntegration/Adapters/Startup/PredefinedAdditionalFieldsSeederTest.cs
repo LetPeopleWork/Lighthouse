@@ -1,6 +1,7 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Startup;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 
@@ -109,6 +110,23 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Startup
             store.Setup(x => x.SaveChanges()).ThrowsAsync(new InvalidOperationException("database is down"));
 
             await Assert.DoesNotThrowAsync(async () => await Subject().Seed());
+        }
+
+        [Test]
+        public async Task A_save_that_fails_is_logged_with_the_connection_so_it_can_be_found()
+        {
+            reader.Setup(x => x.All()).Returns([AConnection(7, WorkTrackingSystems.Jira)]);
+            store.Setup(x => x.SaveChanges()).ThrowsAsync(new InvalidOperationException("database is down"));
+            var logger = new Mock<ILogger<PredefinedAdditionalFieldsSeeder>>();
+
+            await new PredefinedAdditionalFieldsSeeder(reader.Object, store.Object, predefined.Object, logger.Object).Seed();
+
+            logger.Verify(x => x.Log(
+                LogLevel.Warning,
+                It.IsAny<EventId>(),
+                It.Is<It.IsAnyType>((state, _) => state.ToString()!.Contains("connection 7 could not be stored")),
+                It.IsAny<InvalidOperationException>(),
+                It.IsAny<Func<It.IsAnyType, Exception?, string>>()), Times.Once);
         }
 
         private PredefinedAdditionalFieldsSeeder Subject()

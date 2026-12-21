@@ -53,6 +53,11 @@ namespace Lighthouse.Backend.API
             return levels is null ? NotBuilt() : Ok(levels.Select(LevelDto.From).ToList());
         }
 
+        [SignedInOnly("Which connections map each level, so any signed-in user sees which level still needs setting up; connection names are already readable to every signed-in user.")]
+        [HttpGet("mapped-on")]
+        public async Task<ActionResult<IReadOnlyList<LevelMappedOnDto>>> GetLevelsMappedOn(CancellationToken cancellationToken)
+            => Ok((await structureQuery.ConnectionsMappingEachLevel(cancellationToken)).Select(LevelMappedOnDto.From).ToList());
+
         [HttpDelete("{level:int}")]
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         public async Task<ActionResult> RemoveLevel(int level, CancellationToken cancellationToken)

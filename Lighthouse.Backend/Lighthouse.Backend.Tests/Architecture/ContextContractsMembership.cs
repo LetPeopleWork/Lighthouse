@@ -101,6 +101,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Seed("IDataFreshnessPolicy", "OrganisationSetup", "Application"),
             Seed("IOrganisationStructureQuery", "OrganisationSetup", "Application.Structure"),
             Closure("ConnectionMappingView", "OrganisationSetup", "Application.Structure"),
+            Closure("LevelMappedOn", "OrganisationSetup", "Application.Structure"),
             Seed("LevelView", "OrganisationSetup", "Application.Structure"),
             Seed("OrganisationStructureView", "OrganisationSetup", "Application.Structure"),
             Seed("StructureRead", "OrganisationSetup", "Application.Structure"),

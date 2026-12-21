@@ -16,6 +16,7 @@ import { useBaseUrl } from "../../../hooks/useBaseUrl";
 import { useForgetConfiguredConnections } from "../../../hooks/useConfiguredConnections";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { useOAuthPopup } from "../../../hooks/useOAuthPopup";
+import type { IProposedLevel } from "../../../models/Mapping/ProposedLevel";
 import { settingsTabPath } from "../../../models/Settings/settingsAreas";
 import type { IConnectionValidationResult } from "../../../models/WorkTracking/ConnectionValidationResult";
 import type {
@@ -28,6 +29,7 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import ActionButton from "../ActionButton/ActionButton";
 import AuthMethodDropdown from "../Connections/AuthMethodDropdown";
 import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
+import ItemTypesPerLevelStep from "./ItemTypesPerLevelStep";
 import SecretHandlingNotice, {
 	containsSecretField,
 } from "./SecretHandlingNotice";
@@ -60,7 +62,17 @@ const buildOAuthCallbackUrl = (baseUrl: string | null): string => {
 	return `${root}/api/oauth/callback`;
 };
 
-const STEPS = ["Choose Type", "Configuration", "Name & Create"];
+type Stage = "choose" | "configuration" | "itemTypes" | "name";
+
+const STAGE_LABELS: Record<Stage, string> = {
+	choose: "Choose Type",
+	configuration: "Configuration",
+	itemTypes: "Item types per level",
+	name: "Name & Create",
+};
+
+/** These trackers read no item types the admin could choose, so the step is not shown for them. */
+const TRACKERS_WITHOUT_ITEM_TYPES = new Set(["Linear", "Csv"]);
 
 interface CreateConnectionWizardProps {
 	getSupportedSystems: () => Promise<IWorkTrackingSystemConnection[]>;
@@ -113,7 +125,9 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 	const [inlineMessage, setInlineMessage] = useState<InlineMessage | null>(
 		null,
 	);
-	const { oauthService, workTrackingSystemService } =
+	const [chosenTypes, setChosenTypes] = useState<IProposedLevel[] | null>(null);
+	const [itemTypesReady, setItemTypesReady] = useState(false);
+	const { oauthService, workTrackingSystemService, connectionMappingService } =
 		useContext(ApiServiceContext);
 	const { openOAuthPopup } = useOAuthPopup();
 
@@ -123,6 +137,15 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 	const callbackUrl = buildOAuthCallbackUrl(baseUrl);
 	const isOAuthSelected = isOAuthMethod(selectedAuthMethod);
 	const hasBaseUrl = Boolean(baseUrl && baseUrl.length > 0);
+
+	const hasItemTypesStep =
+		selectedSystem !== null &&
+		!TRACKERS_WITHOUT_ITEM_TYPES.has(selectedSystem.workTrackingSystem);
+	const stages: Stage[] = hasItemTypesStep
+		? ["choose", "configuration", "itemTypes", "name"]
+		: ["choose", "configuration", "name"];
+	const stage = stages[activeStep];
+	const goToNextStep = () => setActiveStep((previous) => previous + 1);
 
 	const getAllAuthOptionKeys = useCallback(
 		(connection: IWorkTrackingSystemConnection | null): Set<string> => {
@@ -161,6 +184,8 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 
 	const selectSystem = (system: IWorkTrackingSystemConnection) => {
 		setSelectedSystem(system);
+		setChosenTypes(null);
+		setItemTypesReady(false);
 		setConnectionName(system.name);
 		clearValidationFeedback();
 
@@ -272,13 +297,30 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 			return validateConnection(dto);
 		}, [buildConnectionDto, validateConnection]);
 
+	// The connection exists by now; a refusal leaves it with its create defaults, to be edited on Connection mapping.
+	const storeChosenTypes = async (connectionId: number | null) => {
+		if (!hasItemTypesStep || chosenTypes === null || connectionId === null) {
+			return;
+		}
+		try {
+			await connectionMappingService.setStartingTypes(
+				connectionId,
+				chosenTypes,
+			);
+		} catch (error) {
+			setDraftConnectionId(connectionId);
+			throw error;
+		}
+	};
+
 	const handleCreate = async () => {
 		const dto = buildConnectionDto();
 		if (!dto) return;
 		setSaving(true);
 		clearValidationFeedback();
 		try {
-			await saveConnection(dto);
+			const saved = await saveConnection(dto);
+			await storeChosenTypes(saved.id);
 			onComplete?.();
 		} catch (error) {
 			if (error instanceof ApiError && error.code !== 403) {
@@ -347,7 +389,7 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 			const result = await openOAuthPopup(authorizationUrl);
 			switch (result.status) {
 				case "success":
-					setActiveStep(2);
+					goToNextStep();
 					return;
 				case "popup_blocked":
 					setInlineMessage({ severity: "error", text: POPUP_BLOCKED_COPY });
@@ -380,7 +422,12 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 	};
 
 	const handleNext = async () => {
-		if (activeStep !== 1) {
+		if (stage === "itemTypes") {
+			goToNextStep();
+			return;
+		}
+
+		if (stage !== "configuration") {
 			return;
 		}
 
@@ -394,7 +441,7 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 		try {
 			const validation = await runValidation();
 			if (validation.isValid) {
-				setActiveStep(2);
+				goToNextStep();
 			} else {
 				// A refusal that came as a verdict explains itself just as a thrown one does; the
 				// branch below already shows that explanation, and this one used to talk over it.
@@ -581,13 +628,26 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 		</Box>
 	);
 
+	const renderItemTypesStep = () =>
+		selectedSystem ? (
+			<ItemTypesPerLevelStep
+				tracker={selectedSystem.workTrackingSystem}
+				trackerName={selectedSystem.name}
+				chosen={chosenTypes}
+				onChosenChange={setChosenTypes}
+				onReadyChange={setItemTypesReady}
+			/>
+		) : null;
+
 	const renderStepContent = () => {
-		switch (activeStep) {
-			case 0:
+		switch (stage) {
+			case "choose":
 				return renderStep1();
-			case 1:
+			case "configuration":
 				return renderStep2();
-			case 2:
+			case "itemTypes":
+				return renderItemTypesStep();
+			case "name":
 				return renderStep3();
 			default:
 				return null;
@@ -595,7 +655,8 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 	};
 
 	const isNextDisabled = () => {
-		if (activeStep === 1) return !configInputsValid || validating;
+		if (stage === "configuration") return !configInputsValid || validating;
+		if (stage === "itemTypes") return !itemTypesReady;
 		return false;
 	};
 
@@ -603,9 +664,9 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 		<LoadingAnimation isLoading={loading} hasError={false}>
 			<Box sx={{ width: "100%", p: 3 }}>
 				<Stepper activeStep={activeStep} alternativeLabel>
-					{STEPS.map((label) => (
-						<Step key={label}>
-							<StepLabel>{label}</StepLabel>
+					{stages.map((each) => (
+						<Step key={each}>
+							<StepLabel>{STAGE_LABELS[each]}</StepLabel>
 						</Step>
 					))}
 				</Stepper>
@@ -630,17 +691,19 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 						</Button>
 					)}
 
-					{activeStep === 1 && (
+					{(stage === "configuration" || stage === "itemTypes") && (
 						<Button
 							variant="contained"
 							onClick={handleNext}
 							disabled={isNextDisabled()}
 						>
-							{validating ? "Validating..." : "Next"}
+							{validating && stage === "configuration"
+								? "Validating..."
+								: "Next"}
 						</Button>
 					)}
 
-					{activeStep === 2 && (
+					{stage === "name" && (
 						<ActionButton
 							buttonText="Create"
 							onClickHandler={handleCreate}

@@ -25,6 +25,10 @@
       "path": "Scripts/examine/bin/level-defaults-upgrade-show"
     },
     {
+      "name": "starting-types-show",
+      "path": "Scripts/examine/bin/starting-types-show"
+    },
+    {
       "name": "refresh-answers-compare",
       "path": "Scripts/examine/bin/refresh-answers-compare"
     },
