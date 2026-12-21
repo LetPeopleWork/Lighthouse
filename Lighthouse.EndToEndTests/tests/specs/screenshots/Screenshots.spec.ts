@@ -851,8 +851,8 @@ testWithDemo(
 	},
 );
 
-// The CSV connection is the only connection the demo data seeds, so its defaults section lists the
-// Teams' Estimation and the Portfolios' Feature Owner Field and Estimation.
+// The CSV connection is the only connection the demo data seeds, so its level defaults blocks on
+// Connection mapping list the Teams' Estimation and the Portfolios' Feature Owner Field and Estimation.
 const DEMO_CONNECTION = "Demo Data CSV Connector";
 const ESTIMATING_TEAM = "Team Zenith";
 
@@ -862,31 +862,32 @@ testWithDemo(
 		expect(testData.teams.map((team) => team.name)).toContain(ESTIMATING_TEAM);
 
 		await overviewPage.lightHousePage.goToOverview();
-		const systemConnections =
-			await overviewPage.lighthousePage.goToConnections();
-		const connection = await systemConnections.editConnection(DEMO_CONNECTION);
-		await expect(connection.defaultsSection).toBeVisible();
-		await connection.setTheTeamsEstimationDefault("Story Points", "Points");
+		const settingsPage = await overviewPage.lightHousePage.goToSettings();
+		const mapping = await settingsPage.goToConnectionMapping();
+		await mapping.openConnection(DEMO_CONNECTION);
+		await expect(mapping.levelDefaults("Team")).toBeVisible();
+		await mapping.setTheTeamsEstimationDefault("Story Points", "Points");
 
 		await takeElementScreenshot(
-			connection.defaultsSection,
+			mapping.levelDefaults("Team"),
 			"settings/worktrackingsystems/connection-defaults.png",
 		);
 	},
 );
 
 testWithDemo(
-	"Take @screenshot of a Team following the connection's Estimation default",
+	"Take @screenshot of a Team following the level's Estimation default",
 	async ({ request, testData, overviewPage }) => {
 		expect(testData.teams.map((team) => team.name)).toContain(ESTIMATING_TEAM);
 		await followTheConnectionsEstimation(request, ESTIMATING_TEAM);
 
 		await overviewPage.lightHousePage.goToOverview();
-		const systemConnections =
-			await overviewPage.lighthousePage.goToConnections();
-		const connection = await systemConnections.editConnection(DEMO_CONNECTION);
-		await connection.setTheTeamsEstimationDefault("Story Points", "Points");
-		const afterTheSave = await connection.saveAnswering(
+		const settingsPage = await overviewPage.lightHousePage.goToSettings();
+		const mapping = await settingsPage.goToConnectionMapping();
+		await mapping.openConnection(DEMO_CONNECTION);
+		await mapping.setTheTeamsEstimationDefault("Story Points", "Points");
+		const afterTheSave = await mapping.saveLevelDefaultAnswering(
+			"Team",
 			"Change the Estimation default?",
 		);
 
@@ -894,7 +895,7 @@ testWithDemo(
 		const settings = await team.editTeam();
 		await settings.openEstimationSettings();
 		await expect(settings.estimationFieldCombobox).toHaveText(
-			"Connection default (Story Points, Points)",
+			"Level default (Story Points, Points)",
 		);
 
 		await takeElementScreenshot(

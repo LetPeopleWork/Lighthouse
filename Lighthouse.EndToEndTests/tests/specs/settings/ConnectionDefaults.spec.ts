@@ -13,7 +13,7 @@ const THE_DEMO_PORTFOLIO = "Project Apollo";
 // The only Additional Field the CSV demo connection defines.
 const A_FIELD_OF_THE_CONNECTION = "Story Points";
 
-test("an admin sets the Teams' Estimation once on the connection and a Team that follows it shows it", async ({
+test("an admin sets the Teams' Estimation once on its level and a Team that follows it shows it", async ({
 	request,
 	overviewPage,
 }) => {
@@ -22,11 +22,13 @@ test("an admin sets the Teams' Estimation once on the connection and a Team that
 	await followTheConnectionsEstimation(request, THE_DEMO_TEAM);
 
 	const overview = await overviewPage.lighthousePage.open();
-	const systemConnections = await overview.lighthousePage.goToConnections();
-	const connection = await systemConnections.editConnection(DEMO_CONNECTION);
-	await expect(connection.defaultsSection).toBeVisible();
-	await connection.setTheTeamsEstimationDefault("Story Points", "Points");
-	const afterTheSave = await connection.saveAnswering(
+	const settingsPage = await overview.lighthousePage.goToSettings();
+	const mapping = await settingsPage.goToConnectionMapping();
+	await mapping.openConnection(DEMO_CONNECTION);
+	await expect(mapping.levelDefaults("Team")).toBeVisible();
+	await mapping.setTheTeamsEstimationDefault("Story Points", "Points");
+	const afterTheSave = await mapping.saveLevelDefaultAnswering(
+		"Team",
 		"Change the Estimation default?",
 	);
 
@@ -35,11 +37,11 @@ test("an admin sets the Teams' Estimation once on the connection and a Team that
 	await settings.openEstimationSettings();
 
 	await expect(settings.estimationFieldCombobox).toHaveText(
-		"Connection default (Story Points, Points)",
+		"Level default (Story Points, Points)",
 	);
 });
 
-test("an admin sets the Portfolios' Feature Owner Field once on the connection and a Portfolio that follows it shows it", async ({
+test("an admin sets the Portfolios' Feature Owner Field once on its level and a Portfolio that follows it shows it", async ({
 	request,
 	overviewPage,
 }) => {
@@ -48,12 +50,14 @@ test("an admin sets the Portfolios' Feature Owner Field once on the connection a
 	await followTheConnectionsFeatureOwnerField(request, THE_DEMO_PORTFOLIO);
 
 	const overview = await overviewPage.lighthousePage.open();
-	const systemConnections = await overview.lighthousePage.goToConnections();
-	const connection = await systemConnections.editConnection(DEMO_CONNECTION);
-	await connection.setThePortfoliosFeatureOwnerFieldDefault(
+	const settingsPage = await overview.lighthousePage.goToSettings();
+	const mapping = await settingsPage.goToConnectionMapping();
+	await mapping.openConnection(DEMO_CONNECTION);
+	await mapping.setThePortfoliosFeatureOwnerFieldDefault(
 		A_FIELD_OF_THE_CONNECTION,
 	);
-	const afterTheSave = await connection.saveAnswering(
+	const afterTheSave = await mapping.saveLevelDefaultAnswering(
+		"Portfolio",
 		"Update 0 Teams and 1 Portfolio?",
 		"Save only",
 	);
@@ -63,6 +67,6 @@ test("an admin sets the Portfolios' Feature Owner Field once on the connection a
 	await settings.openOwnershipSettings();
 
 	await expect(settings.featureOwnerFieldCombobox).toHaveText(
-		`Connection default (${A_FIELD_OF_THE_CONNECTION})`,
+		`Level default (${A_FIELD_OF_THE_CONNECTION})`,
 	);
 });
