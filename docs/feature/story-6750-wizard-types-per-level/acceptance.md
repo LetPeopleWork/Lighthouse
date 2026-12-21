@@ -269,7 +269,7 @@ The proposals cannot be read, or the levels cannot be read, then the admin press
 ```
 
 ```text
-Could not read the levels with Try again and Next disabled; after Try again the rows show and Next is enabled
+The exact sentence Could not read the levels. Try again. with Try again and Next disabled; after Try again the rows show and Next is enabled
 ```
 
 ```text
@@ -285,7 +285,7 @@ Lighthouse\.Frontend\/src\/components\/Common\/Connection\/CreateConnectionWizar
 says the levels could not be read when \%s cannot be read\, keeps Next disabled and shows the rows after Try again
 
 ```text
-Next stays enabled over a failed read or only one of the two reads is guarded
+Next stays enabled over a failed read, only one of the two reads is guarded, or the sentence differs
 ```
 
 ###### Obligations
@@ -361,7 +361,7 @@ None.
 P1
 
 ```text
-An admin creates a Linear connection
+An admin creates a Linear or a CSV connection
 ```
 
 ```text
@@ -378,10 +378,10 @@ Tested
 
 Lighthouse\.Frontend\/src\/components\/Common\/Connection\/CreateConnectionWizard\.itemTypesStep\.test\.tsx
 
-skips the step for a tracker without item types and asks for no proposals
+skips the step for \%s\, a tracker without item types\, and asks for no proposals
 
 ```text
-The step shows for Linear
+The step shows for Linear or for CSV
 ```
 
 ###### Obligations
@@ -413,6 +413,32 @@ The wire contract rows for the new routes belong to the wire contract oracle the
 ```
 
 design
+
+##### Covers
+
+P1
+
+```text
+A new ServiceNow connection is created through the wizard in the browser and the first Team is created on it
+```
+
+```text
+The board finds Incident items with no API work-around adding the type
+```
+
+```text
+A new ServiceNow connection is usable at once
+```
+
+##### Disposition
+
+NotTested
+
+```text
+A live Playwright observation of the ServiceNow end-to-end spec on the implemented candidate, run by the root; it needs the product and demo data and is no oracle row
+```
+
+root
 
 ## Expectations
 

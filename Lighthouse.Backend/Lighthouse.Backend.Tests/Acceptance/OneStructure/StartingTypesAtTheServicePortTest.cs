@@ -144,7 +144,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             for (var index = 0; index < patterns.Length * SequencesPerPattern; index++)
             {
                 var seed = FirstSeed + index;
-                var run = new SequenceRun(seed, patterns[index % patterns.Length], trackers[index % trackers.Length]);
+                var run = new SequenceRun(seed, patterns[index % patterns.Length], trackers[index % trackers.Length], index == 0);
                 var connection = await GivenANewConnection(run.Tracker, $"{Fresh} {index}");
                 run.StartsFrom(await ListsShownFor(connection), (await HeldLevels()).ToDictionary(level => level.Position.Place, level => level.Level));
                 await ThenTheSequenceKeepsToItsModel(run, connection);
@@ -385,13 +385,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             private int issued;
             private bool stored;
 
-            public SequenceRun(int seed, Pattern pattern, WorkTrackingSystems tracker)
+            public SequenceRun(int seed, Pattern pattern, WorkTrackingSystems tracker, bool longest)
             {
                 random = new Random(seed);
                 this.pattern = pattern;
                 Tracker = tracker;
                 Seed = seed;
-                Length = random.Next(3, 9);
+                Length = longest ? 8 : Math.Max(random.Next(1, 9), pattern switch { Pattern.WriteFirst => 1, Pattern.EditsThenWrite => 2 + (seed % 3), Pattern.WriteTwice => 2, _ => 1 });
             }
 
             public WorkTrackingSystems Tracker { get; }
@@ -402,7 +402,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
             public void StartsFrom(IReadOnlyDictionary<int, string[]> shown, Dictionary<int, LevelId> levelOfPlace)
             {
-                foreach (var (place, types) in shown.OrderBy(pair => pair.Key))
+                // ServiceNow fills only the leaf level, so a write or an add on any other level is refused and never generated.
+                foreach (var (place, types) in shown.Where(pair => Tracker != WorkTrackingSystems.ServiceNow || pair.Key == 1).OrderBy(pair => pair.Key))
                 {
                     var level = levelOfPlace[place];
                     reach.Add(level);

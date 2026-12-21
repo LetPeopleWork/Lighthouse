@@ -389,7 +389,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>The proposals cannot be read, or the levels cannot be read, then the admin presses Try again
 </code></pre>
 
-<pre><code>Could not read the levels with Try again and Next disabled; after Try again the rows show and Next is enabled
+<pre><code>The exact sentence Could not read the levels. Try again. with Try again and Next disabled; after Try again the rows show and Next is enabled
 </code></pre>
 
 <pre><code>The admin can retry and never goes on over a failed read
@@ -403,7 +403,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>says the levels could not be read when %s cannot be read, keeps Next disabled and shows the rows after Try again</p>
 
-<pre><code>Next stays enabled over a failed read or only one of the two reads is guarded
+<pre><code>Next stays enabled over a failed read, only one of the two reads is guarded, or the sentence differs
 </code></pre>
 
 <h6>Obligations</h6>
@@ -470,7 +470,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>An admin creates a Linear connection
+<pre><code>An admin creates a Linear or a CSV connection
 </code></pre>
 
 <pre><code>The step is skipped and no proposals are asked for
@@ -485,9 +485,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.itemTypesStep.test.tsx</p>
 
-<p>skips the step for a tracker without item types and asks for no proposals</p>
+<p>skips the step for %s, a tracker without item types, and asks for no proposals</p>
 
-<pre><code>The step shows for Linear
+<pre><code>The step shows for Linear or for CSV
 </code></pre>
 
 <h6>Obligations</h6>
@@ -515,6 +515,28 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 </code></pre>
 
 <p>design</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A new ServiceNow connection is created through the wizard in the browser and the first Team is created on it
+</code></pre>
+
+<pre><code>The board finds Incident items with no API work-around adding the type
+</code></pre>
+
+<pre><code>A new ServiceNow connection is usable at once
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>A live Playwright observation of the ServiceNow end-to-end spec on the implemented candidate, run by the root; it needs the product and demo data and is no oracle row
+</code></pre>
+
+<p>root</p>
 
 <h2>Expectations</h2>
 

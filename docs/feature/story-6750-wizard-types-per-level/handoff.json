@@ -131,11 +131,11 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F248",
+"still_passes_if": "F266",
 "test": "says the levels could not be read when %s cannot be read, keeps Next disabled and shows the rows after Try again",
 "test_path": "Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.itemTypesStep.test.tsx"
 },
-"expected": "F246",
+"expected": "F265",
 "stimulus": "F245",
 "user_result": "F247"
 },
@@ -173,12 +173,12 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F260",
-"test": "skips the step for a tracker without item types and asks for no proposals",
+"still_passes_if": "F268",
+"test": "skips the step for %s, a tracker without item types, and asks for no proposals",
 "test_path": "Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.itemTypesStep.test.tsx"
 },
 "expected": "F258",
-"stimulus": "F257",
+"stimulus": "F267",
 "user_result": "F259"
 },
 {
@@ -193,6 +193,19 @@
 "expected": "F262",
 "stimulus": "F261",
 "user_result": "F263"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "root",
+"reason": "F272"
+},
+"expected": "F270",
+"stimulus": "F269",
+"user_result": "F271"
 }
 ]
 },
@@ -201,7 +214,7 @@
 "C": 2,
 "D": 9,
 "E": 8,
-"F": 264,
+"F": 272,
 "K": 3,
 "L": 3,
 "N": 1,
@@ -1502,9 +1515,7 @@
 "F243": "The admin never sees an empty area that looks like no data",
 "F244": "The step shows an empty row list or the failure text while loading",
 "F245": "The proposals cannot be read, or the levels cannot be read, then the admin presses Try again",
-"F246": "Could not read the levels with Try again and Next disabled; after Try again the rows show and Next is enabled",
 "F247": "The admin can retry and never goes on over a failed read",
-"F248": "Next stays enabled over a failed read or only one of the two reads is guarded",
 "F249": "The admin removes Bug from the Team row of a Jira proposal and creates the connection",
 "F25": "The Levels table shows no marker while the mapping is loading, shows \"Could not read\" with Try again when the mapping cannot be read, and never shows \"not set up yet\" during loading or failure.",
 "F250": "The connection is saved first, then its id and the kept lists per level are stored",
@@ -1514,16 +1525,22 @@
 "F254": "The save error alert names the refusal and the wizard does not finish",
 "F255": "The admin is told the types were not stored and edits them on Connection mapping",
 "F256": "The refusal is swallowed and the wizard finishes",
-"F257": "An admin creates a Linear connection",
 "F258": "The step is skipped and no proposals are asked for",
 "F259": "Trackers without item types go straight to naming the connection",
 "F26": "Relies on forcing a slow or failing mapping read; does not show whether Try again recovers the table or a late answer overwrites a retry.",
-"F260": "The step shows for Linear",
 "F261": "The wizard and Connection mapping routes for proposals and starting types are called by a signed-in viewer and an admin",
 "F262": "Status and JSON member names as designed",
 "F263": "The wizard's calls reach the product in the promised shape",
 "F264": "The wire contract rows for the new routes belong to the wire contract oracle the design names, which is not among this slice's writable files; the existing wire contract test still passes",
+"F265": "The exact sentence Could not read the levels. Try again. with Try again and Next disabled; after Try again the rows show and Next is enabled",
+"F266": "Next stays enabled over a failed read, only one of the two reads is guarded, or the sentence differs",
+"F267": "An admin creates a Linear or a CSV connection",
+"F268": "The step shows for Linear or for CSV",
+"F269": "A new ServiceNow connection is created through the wizard in the browser and the first Team is created on it",
 "F27": "Checker per claim: Quint (quint run plus quint verify) covers the fixed proposal table shape and the one-shot starting-types write against an admin edit (model docs/feature/story-6750-wizard-types-per-level/design/models/starting_types.qnt). Agda not used: no proof over types beyond the finite table. TLA+/TLC not used: no fairness or progress claim, every call is a synchronous request. Liveness is not applicable. Type strength: C# sealed records and enums, so a proposal is a value that cannot name a level or tracker outside the closed sets; item type names stay free strings checked by ItemTypeName at the boundary.",
+"F270": "The board finds Incident items with no API work-around adding the type",
+"F271": "A new ServiceNow connection is usable at once",
+"F272": "A live Playwright observation of the ServiceNow end-to-end spec on the implemented candidate, run by the root; it needs the product and demo data and is no oracle row",
 "F28": "Wire, three additive routes and no change to an existing payload: GET connection-mappings/proposals?tracker=X (signed in) answers the proposed lists for the levels the tracker fills; PUT connection-mappings/{connectionId}/starting-types (System Admin) stores the chosen lists of a connection with nothing stored yet; GET levels/mapped-on (signed in) answers, per held level, the names of the connections that map it. Deviation from the Epic design, which put levelTypes on POST worktrackingsystemconnections: the OAuth path of the wizard saves its connection earlier and finishes with an update, so only a separate call after the save covers every path, and old clients are untouched. Second deviation: the Epic design put mappedOn on GET levels; the approved sketch must keep the Levels table visible while the mapping read fails, so the mapping is its own read.",
 "F29": "Origin of the lists the wizard stores is the existing WrittenByAdmin, not a new enum value: the admin chose them, so a unit may not widen them silently (deviation from the Epic design naming Wizard). No persistence change, no migration.",
 "F3": "The create-connection wizard proposes a fixed list of item types per level for the chosen tracker (level 1: ServiceNow Incident, Jira Story and Bug, Azure DevOps User Story and Bug; the level right above: Jira Epic, Azure DevOps Feature, ServiceNow none; higher levels none), shows one row for every level the organisation has, and saves the types the admin keeps or changes so that Connection mapping shows them after Save. Linear and CSV skip the step. While the levels load the step shows a lone spinner; when they cannot be read it shows 'Could not read the levels. Try again.' with Try again and Next disabled.",

@@ -29,7 +29,7 @@ vi.mock("../../../pages/Settings/Connections/AdditionalFieldsEditor", () => ({
 }));
 
 const STEP_TITLE = "Item types per level";
-const COULD_NOT_READ = /Could not read the levels\./;
+const COULD_NOT_READ = "Could not read the levels. Try again.";
 
 const aSystem = (name: string, workTrackingSystem: string) =>
 	new WorkTrackingSystemConnection({
@@ -350,17 +350,31 @@ describe("CreateConnectionWizard item types step", () => {
 		expect(onComplete).not.toHaveBeenCalled();
 	});
 
-	it("skips the step for a tracker without item types and asks for no proposals", async () => {
-		const getProposals = vi.fn().mockResolvedValue([]);
-		const user = userEvent.setup();
-		renderWizard(aLinearSystem(), { getProposals });
+	it.each(["Linear", "CSV"])(
+		"skips the step for %s, a tracker without item types, and asks for no proposals",
+		async (name) => {
+			const getProposals = vi.fn().mockResolvedValue([]);
+			const user = userEvent.setup();
+			renderWizard(
+				name === "Linear" ? aLinearSystem() : aSystem("CSV", "Csv"),
+				{ getProposals },
+			);
 
-		await user.click(await screen.findByRole("button", { name: /Linear/i }));
-		await user.type(await screen.findByLabelText("API Key"), "k");
-		await user.click(screen.getByRole("button", { name: /^Next$/ }));
+			if (name === "Linear") {
+				await user.click(
+					await screen.findByRole("button", { name: /Linear/i }),
+				);
+				await user.type(await screen.findByLabelText("API Key"), "k");
+				await user.click(screen.getByRole("button", { name: /^Next$/ }));
+			} else {
+				await chooseAndConfigure(user, "CSV");
+			}
 
-		expect(await screen.findByLabelText("Connection Name")).toBeInTheDocument();
-		expect(screen.queryByText(STEP_TITLE)).not.toBeInTheDocument();
-		expect(getProposals).not.toHaveBeenCalled();
-	});
+			expect(
+				await screen.findByLabelText("Connection Name"),
+			).toBeInTheDocument();
+			expect(screen.queryByText(STEP_TITLE)).not.toBeInTheDocument();
+			expect(getProposals).not.toHaveBeenCalled();
+		},
+	);
 });
