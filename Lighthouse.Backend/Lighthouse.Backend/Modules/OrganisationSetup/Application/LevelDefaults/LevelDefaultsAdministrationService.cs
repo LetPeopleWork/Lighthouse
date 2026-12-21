@@ -21,6 +21,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.LevelDefaults
             return new LevelDefaultsRead.Found(connection.Id, connection.WorkTrackingSystem, [.. levels.Select(level => OnLevel(connection, level))]);
         }
 
+        public Task<LevelDefaultsWriteOutcome> Set(int connectionId, LevelId level, LevelDefaultsEdit edit, Guid? version, bool startUpdates, CancellationToken cancellationToken)
+            => Task.FromResult<LevelDefaultsWriteOutcome>(new LevelDefaultsWriteOutcome.ConnectionNotFound());
+
         private static LevelDefaultsOnLevel OnLevel(WorkTrackingSystemConnection connection, LevelView level)
             => new(
                 level.Level,

@@ -14,6 +14,7 @@ import {
 	type IProposedLevel,
 	ProposedLevelSchema,
 } from "../../models/Mapping/ProposedLevel";
+import type { ILevelDefaultsEdit } from "../../pages/Settings/Organization/levelDefaultsEdit";
 import { BaseApiService } from "./BaseApiService";
 
 /** How each connection's item types are mapped onto the levels, and the System Admin's changes to it. */
@@ -59,6 +60,14 @@ export interface IConnectionMappingService {
 		targetVersion: string,
 		sourceVersion: string,
 		confirmedUnits: IUnitKey[],
+	): Promise<void>;
+	/** Stores one level's defaults; `version` is the defaults version the mapping read answered for the level. */
+	saveLevelDefaults(
+		connectionId: number,
+		level: number,
+		defaults: ILevelDefaultsEdit,
+		version: string,
+		startUpdates: boolean,
 	): Promise<void>;
 }
 
@@ -175,5 +184,15 @@ export class ConnectionMappingService
 				},
 			);
 		});
+	}
+
+	public saveLevelDefaults(
+		_connectionId: number,
+		_level: number,
+		_defaults: ILevelDefaultsEdit,
+		_version: string,
+		_startUpdates: boolean,
+	): Promise<void> {
+		throw new Error("not built");
 	}
 }

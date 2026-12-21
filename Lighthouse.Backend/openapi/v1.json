@@ -16074,6 +16074,42 @@
         },
         "additionalProperties": false
       },
+      "LevelDefaultsDto": {
+        "type": "object",
+        "properties": {
+          "dependencyField": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "estimation": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EstimationDefaultDto"
+              }
+            ],
+            "nullable": true
+          },
+          "featureOwnerField": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "parentSources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ParentSourceEntryDto"
+            },
+            "nullable": true
+          },
+          "sizeEstimateField": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "LevelDto": {
         "required": [
           "itemPlural",
@@ -16376,6 +16412,18 @@
         ],
         "type": "object",
         "properties": {
+          "defaults": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LevelDefaultsDto"
+              }
+            ],
+            "nullable": true
+          },
+          "defaultsVersion": {
+            "type": "string",
+            "nullable": true
+          },
           "level": {
             "type": "integer",
             "format": "int32"

@@ -244,6 +244,7 @@ export const createMockConnectionMappingService =
 			setStartingTypes: vi.fn(),
 			getCopyPreview: vi.fn(),
 			copyMapping: vi.fn(),
+			saveLevelDefaults: vi.fn(),
 		};
 	};
 
