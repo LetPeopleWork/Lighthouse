@@ -240,6 +240,10 @@ const anInstanceWhere = (
 		terminologyService: theirTerminology(),
 		rbacService,
 		oauthService,
+		connectionMappingService: {
+			getProposals: vi.fn().mockResolvedValue([{ level: 1, types: ["Story"] }]),
+			setStartingTypes: vi.fn().mockResolvedValue(undefined),
+		},
 		...context,
 	});
 };
@@ -293,6 +297,14 @@ const whenTheyPickJiraAndFillItIn = async () => {
 	fireEvent.change(screen.getByLabelText(/^Url/), {
 		target: { value: "https://jira.northwind.example" },
 	});
+	fireEvent.click(screen.getByRole("button", { name: "Next" }));
+	await passTheItemTypesStep();
+};
+
+const passTheItemTypesStep = async () => {
+	await waitFor(() =>
+		expect(screen.getByRole("button", { name: "Next" })).toBeEnabled(),
+	);
 	fireEvent.click(screen.getByRole("button", { name: "Next" }));
 };
 
@@ -465,6 +477,7 @@ describe("every way to a connection leads to System, Connections", () => {
 				target: { value: "secret" },
 			});
 			fireEvent.click(screen.getByRole("button", { name: "Next" }));
+			await passTheItemTypesStep();
 			await screen.findByLabelText(/Connection Name/i);
 			await whenTheyCancelTheWizard();
 

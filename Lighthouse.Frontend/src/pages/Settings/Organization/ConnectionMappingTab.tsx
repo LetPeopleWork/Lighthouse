@@ -6,6 +6,8 @@ import Tabs from "@mui/material/Tabs";
 import Typography from "@mui/material/Typography";
 import type React from "react";
 import { useContext, useState } from "react";
+import AddItemTypeDialog from "../../../components/Common/ConnectionMapping/AddItemTypeDialog";
+import { COULD_NOT_LOAD_THE_MAPPING } from "../../../components/Common/ConnectionMapping/connectionMappingWords";
 import InputGroup from "../../../components/Common/InputGroup/InputGroup";
 import {
 	useConfiguredConnections,
@@ -17,10 +19,8 @@ import type { IMappedLevel } from "../../../models/Mapping/ConnectionMapping";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { WidgetBody } from "../../Common/MetricsView/WidgetShell";
-import AddItemTypeDialog from "./AddItemTypeDialog";
 import ConnectionMappingLevels from "./ConnectionMappingLevels";
 import CopyMappingDialog from "./CopyMappingDialog";
-import { COULD_NOT_LOAD_THE_MAPPING } from "./connectionMappingWords";
 import RemoveItemTypeDialog from "./RemoveItemTypeDialog";
 
 const CouldNotLoad: React.FC<{ onTryAgain: () => void }> = ({ onTryAgain }) => (

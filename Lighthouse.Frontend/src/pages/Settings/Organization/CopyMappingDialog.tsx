@@ -12,6 +12,7 @@ import Typography from "@mui/material/Typography";
 import { useQuery } from "@tanstack/react-query";
 import type React from "react";
 import { useContext, useId, useState } from "react";
+import { typeOnBothLevelsLine } from "../../../components/Common/ConnectionMapping/connectionMappingWords";
 import { useLevels } from "../../../hooks/useLevels";
 import { useLevelWords } from "../../../hooks/useLevelWords";
 import type { LevelWords } from "../../../models/Levels/LevelWords";
@@ -22,7 +23,6 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { fireAndForget } from "../../../utils/fireAndForget";
 import { typesOnBothLevels } from "./ConnectionMappingLevels";
-import { typeOnBothLevelsLine } from "./connectionMappingWords";
 import { needsItemTypesSentence } from "./needsItemTypesSentence";
 
 interface CopyMappingDialogProps {

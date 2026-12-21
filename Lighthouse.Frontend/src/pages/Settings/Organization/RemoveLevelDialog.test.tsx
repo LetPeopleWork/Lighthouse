@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { COULD_NOT_SAVE } from "../../../components/Common/ConnectionMapping/couldNotSave";
 import type { ILevel } from "../../../models/Levels/Level";
-import { COULD_NOT_SAVE } from "./couldNotSave";
 import RemoveLevelDialog from "./RemoveLevelDialog";
 
 const initiatives: ILevel = {

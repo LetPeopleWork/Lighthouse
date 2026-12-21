@@ -9,14 +9,14 @@ import DialogTitle from "@mui/material/DialogTitle";
 import { useQuery } from "@tanstack/react-query";
 import type React from "react";
 import { useContext, useId, useState } from "react";
+import { tickItAgainLine } from "../../../components/Common/ConnectionMapping/connectionMappingWords";
+import { COULD_NOT_SAVE } from "../../../components/Common/ConnectionMapping/couldNotSave";
 import type {
 	IUnitKey,
 	IUnitReading,
 } from "../../../models/Mapping/ConnectionMapping";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { fireAndForget } from "../../../utils/fireAndForget";
-import { tickItAgainLine } from "./connectionMappingWords";
-import { COULD_NOT_SAVE } from "./couldNotSave";
 
 interface RemoveItemTypeDialogProps {
 	readonly connectionId: number;

@@ -293,6 +293,12 @@ const renderTheApp = ({
 					teamService,
 					systemInfoService,
 					updateSubscriptionService: createMockUpdateSubscriptionService(),
+					connectionMappingService: {
+						getProposals: vi
+							.fn()
+							.mockResolvedValue([{ level: 1, types: ["Story"] }]),
+						setStartingTypes: vi.fn().mockResolvedValue(undefined),
+					},
 				})}
 			>
 				<TerminologyProvider>
@@ -565,6 +571,10 @@ describe("the connections live in System, Connections", () => {
 			target: { value: "a-token" },
 		});
 		await user.click(screen.getByRole("button", { name: /Next/ }));
+		await waitFor(() =>
+			expect(screen.getByRole("button", { name: /^Next$/ })).toBeEnabled(),
+		);
+		await user.click(screen.getByRole("button", { name: /^Next$/ }));
 		await user.click(await screen.findByRole("button", { name: /^Create$/ }));
 		await waitFor(() =>
 			expect(whereWeAre()).toBe("/settings/system/connections"),

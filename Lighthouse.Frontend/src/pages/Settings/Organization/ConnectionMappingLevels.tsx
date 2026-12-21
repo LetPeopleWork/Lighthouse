@@ -1,17 +1,16 @@
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import Chip from "@mui/material/Chip";
-import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type React from "react";
+import { typeOnBothLevelsLine } from "../../../components/Common/ConnectionMapping/connectionMappingWords";
+import LevelRow from "../../../components/Common/ConnectionMapping/LevelRow";
 import type { LevelWords } from "../../../models/Levels/LevelWords";
 import {
 	type IConnectionMapping,
 	type IMappedLevel,
 	itemTypeSpellingKey,
 } from "../../../models/Mapping/ConnectionMapping";
-import { typeOnBothLevelsLine } from "./connectionMappingWords";
 
 interface ConnectionMappingLevelsProps {
 	readonly mapping: IConnectionMapping;
@@ -40,33 +39,6 @@ export const typesOnBothLevels = (
 			return true;
 		});
 };
-
-export const LevelRow: React.FC<{
-	level: IMappedLevel;
-	words: LevelWords;
-	onAdd: () => void;
-	onRemove: (type: string) => void;
-}> = ({ level, words, onAdd, onRemove }) => (
-	<Box sx={{ mb: 2 }}>
-		<Typography variant="subtitle2" sx={{ mb: 1 }}>
-			{`${words.unitSingular} level`}
-		</Typography>
-		<Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
-			{level.types.map((type) => (
-				<Chip
-					key={type.name}
-					label={type.name}
-					icon={type.onBothLevels ? <WarningAmberIcon /> : undefined}
-					color={type.onBothLevels ? "warning" : "default"}
-					onDelete={() => onRemove(type.name)}
-				/>
-			))}
-			<Button size="small" onClick={onAdd}>
-				+ Add type
-			</Button>
-		</Stack>
-	</Box>
-);
 
 /** A row of type chips per level of one connection, and a warning line per type both levels list. */
 const ConnectionMappingLevels: React.FC<ConnectionMappingLevelsProps> = ({

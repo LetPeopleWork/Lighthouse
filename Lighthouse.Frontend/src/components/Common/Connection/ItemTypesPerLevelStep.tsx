@@ -11,10 +11,10 @@ import { useContext, useEffect, useState } from "react";
 import { useLevels } from "../../../hooks/useLevels";
 import { useLevelWords } from "../../../hooks/useLevelWords";
 import type { IProposedLevel } from "../../../models/Mapping/ProposedLevel";
-import AddItemTypeDialog from "../../../pages/Settings/Organization/AddItemTypeDialog";
-import { LevelRow } from "../../../pages/Settings/Organization/ConnectionMappingLevels";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { fireAndForget } from "../../../utils/fireAndForget";
+import AddItemTypeDialog from "../ConnectionMapping/AddItemTypeDialog";
+import LevelRow from "../ConnectionMapping/LevelRow";
 
 const COULD_NOT_READ_COPY = "Could not read the levels. Try again.";
 
