@@ -62,6 +62,12 @@ Examine probe: a public command starting-types-show, declared in .nwave/examine.
 Usage data: no new event (the connection event and the first Team event already count it). Comments: plain language, no feature ids. Terms: level names come from the terminology hook, tracker type names in the proposal are literal tracker values.
 ```
 
+#### D10
+
+```text
+Ruling, maintainer to confirm: the ServiceNow wizard step shows the leaf row only, because Connection mapping lists only the levels a mapping holds and ServiceNow holds only the leaf level; a row the mapping would refuse is wrong. This departs from the wording of P1 and sketch U5 (one row per level) for ServiceNow only; Jira and Azure DevOps keep one row per held level. Status: ruled by the orchestrator, awaiting the maintainer; if the maintainer overrules, the proposals answer and the step add the upper rows read-only.
+```
+
 ### Constraints
 
 #### K1
@@ -1436,7 +1442,7 @@ a wizard write first; a wizard write after an admin edit; two wizard writes in a
 length 8
 
 ```text
-native shrinking of the command sequence toward the shortest failing one
+none: a failure is reproduced by replaying its printed seed; no shrinking is claimed
 ```
 
 ```text
@@ -1927,7 +1933,7 @@ a Linear connection; a ServiceNow connection; a level with only empty lists; a c
 one query per generated world
 
 ```text
-native shrinking of the connection set and the lists
+none: a failure is reproduced by replaying its printed seed; no shrinking is claimed
 ```
 
 ```text

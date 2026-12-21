@@ -20,33 +20,34 @@ module starting_types {
   type Writer = NoOne | Wizard | Admin
   var stored: Writer
   var wizardWrites: int
-  var lostAdminEdits: int
+  var adminEdited: bool
 
-  action init = all { stored' = NoOne, wizardWrites' = 0, lostAdminEdits' = 0 }
+  action init = all { stored' = NoOne, wizardWrites' = 0, adminEdited' = false }
 
   // the guard: the wizard write is taken only against the version "nothing stored"
   action wizardWrite = all {
     stored == NoOne,
     stored' = Wizard,
     wizardWrites' = wizardWrites + 1,
-    lostAdminEdits' = lostAdminEdits,
+    adminEdited' = adminEdited,
   }
   action adminEdit = all {
     stored' = Admin,
     wizardWrites' = wizardWrites,
-    lostAdminEdits' = lostAdminEdits,
+    adminEdited' = true,
   }
   // a second wizard write, such as a retry or a second tab, after something is stored
   action wizardWriteAgain = all {
     stored != NoOne,
     stored' = stored,
     wizardWrites' = wizardWrites,
-    lostAdminEdits' = lostAdminEdits,
+    adminEdited' = adminEdited,
   }
   action step = any { wizardWrite, adminEdit, wizardWriteAgain }
 
   // the wizard never replaces what an admin stored, and writes at most once
-  val AdminEditsSurvive = stored != Admin or lostAdminEdits == 0
+  // once an admin edit happened, the stored lists are never the wizard's again
+  val AdminEditsSurvive = not(adminEdited and stored == Wizard)
   val WizardWritesAtMostOnce = wizardWrites <= 1
   // a tracker above the leaf proposes nothing but the level right above; the leaf of a typed tracker is never empty
   val ProposalShape =

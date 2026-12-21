@@ -207,6 +207,11 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Usage data: no new event (the connection event and the first Team event already count it). Comments: plain language, no feature ids. Terms: level names come from the terminology hook, tracker type names in the proposal are literal tracker values.
 </code></pre>
 
+<h4>D10</h4>
+
+<pre><code>Ruling, maintainer to confirm: the ServiceNow wizard step shows the leaf row only, because Connection mapping lists only the levels a mapping holds and ServiceNow holds only the leaf level; a row the mapping would refuse is wrong. This departs from the wording of P1 and sketch U5 (one row per level) for ServiceNow only; Jira and Azure DevOps keep one row per held level. Status: ruled by the orchestrator, awaiting the maintainer; if the maintainer overrules, the proposals answer and the step add the upper rows read-only.
+</code></pre>
+
 <h3>Constraints</h3>
 
 <h4>K1</h4>
@@ -1435,7 +1440,7 @@ pnpm --dir Lighthouse.Frontend test CreateConnectionWizard.itemTypesStep
 
 <p>length 8</p>
 
-<pre><code>native shrinking of the command sequence toward the shortest failing one
+<pre><code>none: a failure is reproduced by replaying its printed seed; no shrinking is claimed
 </code></pre>
 
 <pre><code>A pure model of the stored lists (a dictionary updated only by the first wizard write and by admin edits) compared with Read after each step
@@ -1883,7 +1888,7 @@ pnpm --dir Lighthouse.Frontend test LevelsBox.mappedOn
 
 <p>one query per generated world</p>
 
-<pre><code>native shrinking of the connection set and the lists
+<pre><code>none: a failure is reproduced by replaying its printed seed; no shrinking is claimed
 </code></pre>
 
 <pre><code>A reference function written from the rule in the statement over the generated world, not the production query

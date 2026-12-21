@@ -212,9 +212,9 @@
 "counters": {
 "B": 3,
 "C": 2,
-"D": 9,
+"D": 10,
 "E": 8,
-"F": 272,
+"F": 274,
 "K": 3,
 "L": 3,
 "N": 1,
@@ -416,6 +416,10 @@
 {
 "id": "D9",
 "text": "F35"
+},
+{
+"id": "D10",
+"text": "F273"
 }
 ],
 "equality": [
@@ -793,7 +797,7 @@
 "F170"
 ],
 "seed_policy": "seed printed on failure and replayable; fixed seed in the default suite",
-"shrinking": "F171",
+"shrinking": "F274",
 "size_bound": "sequence length 1 to 8, up to 4 held levels, up to 4 types per list"
 },
 "independent_observation": "F172",
@@ -1131,7 +1135,7 @@
 "F204"
 ],
 "seed_policy": "seed printed on failure and replayable; fixed seed in the default suite",
-"shrinking": "F205",
+"shrinking": "F274",
 "size_bound": "up to 5 connections, 4 levels, 3 types per list"
 },
 "independent_observation": "F206",
@@ -1432,7 +1436,6 @@
 "F169": "Sequences of WizardWrite(levels in reach, lists of valid type names), AdminAdd and AdminRemove on one new connection of any tracker",
 "F17": "Creating a Linear or CSV connection skips the Item types per level step entirely.",
 "F170": "a wizard write first; a wizard write after an admin edit; two wizard writes in a row",
-"F171": "native shrinking of the command sequence toward the shortest failing one",
 "F172": "A pure model of the stored lists (a dictionary updated only by the first wizard write and by admin edits) compared with Read after each step",
 "F173": "Remove the nothing-stored check in SetStartingTypes; a sequence admin edit then wizard write fails.",
 "F174": "A new ServiceNow, Jira or Azure DevOps connection starts with its tracker types on the levels the tracker fills and Connection mapping shows what the admin kept or changed.",
@@ -1470,7 +1473,6 @@
 "F202": "A level lists exactly the connections whose tracker fills it and whose connector uses no item types or whose mapping lists at least one type on it; a connection with no stored rows counts by its create defaults.",
 "F203": "Sets of connections with tracker, optional stored lists per held level, over 1 to 4 held levels",
 "F204": "a Linear connection; a ServiceNow connection; a level with only empty lists; a connection with nothing stored",
-"F205": "native shrinking of the connection set and the lists",
 "F206": "A reference function written from the rule in the statement over the generated world, not the production query",
 "F207": "Count a stored empty list as mapped; a generated world with an empty list fails.",
 "F208": "The Levels table marks not set up yet only for a level that no connection maps and never while the mapping is unread.",
@@ -1541,6 +1543,8 @@
 "F270": "The board finds Incident items with no API work-around adding the type",
 "F271": "A new ServiceNow connection is usable at once",
 "F272": "A live Playwright observation of the ServiceNow end-to-end spec on the implemented candidate, run by the root; it needs the product and demo data and is no oracle row",
+"F273": "Ruling, maintainer to confirm: the ServiceNow wizard step shows the leaf row only, because Connection mapping lists only the levels a mapping holds and ServiceNow holds only the leaf level; a row the mapping would refuse is wrong. This departs from the wording of P1 and sketch U5 (one row per level) for ServiceNow only; Jira and Azure DevOps keep one row per held level. Status: ruled by the orchestrator, awaiting the maintainer; if the maintainer overrules, the proposals answer and the step add the upper rows read-only.",
+"F274": "none: a failure is reproduced by replaying its printed seed; no shrinking is claimed",
 "F28": "Wire, three additive routes and no change to an existing payload: GET connection-mappings/proposals?tracker=X (signed in) answers the proposed lists for the levels the tracker fills; PUT connection-mappings/{connectionId}/starting-types (System Admin) stores the chosen lists of a connection with nothing stored yet; GET levels/mapped-on (signed in) answers, per held level, the names of the connections that map it. Deviation from the Epic design, which put levelTypes on POST worktrackingsystemconnections: the OAuth path of the wizard saves its connection earlier and finishes with an update, so only a separate call after the save covers every path, and old clients are untouched. Second deviation: the Epic design put mappedOn on GET levels; the approved sketch must keep the Levels table visible while the mapping read fails, so the mapping is its own read.",
 "F29": "Origin of the lists the wizard stores is the existing WrittenByAdmin, not a new enum value: the admin chose them, so a unit may not widen them silently (deviation from the Epic design naming Wizard). No persistence change, no migration.",
 "F3": "The create-connection wizard proposes a fixed list of item types per level for the chosen tracker (level 1: ServiceNow Incident, Jira Story and Bug, Azure DevOps User Story and Bug; the level right above: Jira Epic, Azure DevOps Feature, ServiceNow none; higher levels none), shows one row for every level the organisation has, and saves the types the admin keeps or changes so that Connection mapping shows them after Save. Linear and CSV skip the step. While the levels load the step shows a lone spinner; when they cannot be read it shows 'Could not read the levels. Try again.' with Try again and Next disabled.",
