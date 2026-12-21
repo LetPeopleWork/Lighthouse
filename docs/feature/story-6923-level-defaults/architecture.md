@@ -92,6 +92,13 @@ ADR evidence: docs/feature/epic-6349-shared-settings/design/adr-299-a-shared-set
 Query budget: keep the ConnectionLevelDefaults table and accept one more split-query statement per connection load. New budgets: AUnitKnowsItsConnectionByIdTest 4 -> 5, settings save 12 -> 15, forecast 5 -> 6, move-unit save 16/17 -> 20. Why: the statement reads a few rows by the connection's primary-key prefix (one row per level, tens of rows in total), on per-request and per-refresh connection loads, not per work item. A JSON column on the connections table (ToJson owned) was rejected. It would merge every level under the connection's single concurrency token, so an edit on one level would refuse a concurrent edit on another and S2's per-level compare-and-set would be lost. It would also add a second serialization of the estimation bundle and parent list, which ADR-299 rejects. And it would redo S1's migration, mapping and seeder on both providers for one statement. AutoInclude(false) leaves the defaults unread and AsSingleQuery multiplies rows, so neither keeps the old count.
 ```
 
+#### D15
+
+```text
+S2 prefactoring, architecture edge lists: extracting FetchShapeWatch renames the existing edge ConnectionSaveService -> WorkItems.Domain.FetchFingerprint to FetchShapeWatch -> FetchFingerprint. The rename applies in the three lists that hold that edge: ContextContractsArchUnitTest, the OutsideTypesReachingTheDomain list, and TrackerIntegrationMembershipArchUnitTest. The edge points at the same target and is counted the same, so no list grows and this is not a new entry.
+```
+Governed slices: S2
+
 ### Constraints
 
 #### K1
