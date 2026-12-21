@@ -798,7 +798,113 @@ None.
 
 ### Waivers
 
-None.
+#### E1
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-21T12:50:01Z
+```
+
+```text
+Maintainer waived the observation gap on 2026-12-21 (M46): the admitted public commands print proposals and stored mappings but cannot render the wizard step or the Levels table, so the examiner could not observe this row.
+```
+
+```text
+Covered by the slice oracles: CreateConnectionWizard.itemTypesStep.test.tsx (wizard rows, Linear and CSV skip, spinner and failure look), LevelsBox.mappedOn.test.tsx (marker, link, loading and failure looks), StartingTypesAtTheServicePortTest and LevelsMappedOnTest (backend rules); REDs observed before craft and all green at the accepted candidate.
+```
+
+#### E4
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-21T12:50:01Z
+```
+
+```text
+Maintainer waived the observation gap on 2026-12-21 (M46): the admitted public commands print proposals and stored mappings but cannot render the wizard step or the Levels table, so the examiner could not observe this row.
+```
+
+```text
+Covered by the slice oracles: CreateConnectionWizard.itemTypesStep.test.tsx (wizard rows, Linear and CSV skip, spinner and failure look), LevelsBox.mappedOn.test.tsx (marker, link, loading and failure looks), StartingTypesAtTheServicePortTest and LevelsMappedOnTest (backend rules); REDs observed before craft and all green at the accepted candidate.
+```
+
+#### E5
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-21T12:50:01Z
+```
+
+```text
+Maintainer waived the observation gap on 2026-12-21 (M46): the admitted public commands print proposals and stored mappings but cannot render the wizard step or the Levels table, so the examiner could not observe this row.
+```
+
+```text
+Covered by the slice oracles: CreateConnectionWizard.itemTypesStep.test.tsx (wizard rows, Linear and CSV skip, spinner and failure look), LevelsBox.mappedOn.test.tsx (marker, link, loading and failure looks), StartingTypesAtTheServicePortTest and LevelsMappedOnTest (backend rules); REDs observed before craft and all green at the accepted candidate.
+```
+
+#### E6
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-21T12:50:02Z
+```
+
+```text
+Maintainer waived the observation gap on 2026-12-21 (M46): the admitted public commands print proposals and stored mappings but cannot render the wizard step or the Levels table, so the examiner could not observe this row.
+```
+
+```text
+Covered by the slice oracles: CreateConnectionWizard.itemTypesStep.test.tsx (wizard rows, Linear and CSV skip, spinner and failure look), LevelsBox.mappedOn.test.tsx (marker, link, loading and failure looks), StartingTypesAtTheServicePortTest and LevelsMappedOnTest (backend rules); REDs observed before craft and all green at the accepted candidate.
+```
+
+#### E7
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-21T12:50:02Z
+```
+
+```text
+Maintainer waived the observation gap on 2026-12-21 (M46): the admitted public commands print proposals and stored mappings but cannot render the wizard step or the Levels table, so the examiner could not observe this row.
+```
+
+```text
+Covered by the slice oracles: CreateConnectionWizard.itemTypesStep.test.tsx (wizard rows, Linear and CSV skip, spinner and failure look), LevelsBox.mappedOn.test.tsx (marker, link, loading and failure looks), StartingTypesAtTheServicePortTest and LevelsMappedOnTest (backend rules); REDs observed before craft and all green at the accepted candidate.
+```
+
+#### E8
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-21T12:50:02Z
+```
+
+```text
+Maintainer waived the observation gap on 2026-12-21 (M46): the admitted public commands print proposals and stored mappings but cannot render the wizard step or the Levels table, so the examiner could not observe this row.
+```
+
+```text
+Covered by the slice oracles: CreateConnectionWizard.itemTypesStep.test.tsx (wizard rows, Linear and CSV skip, spinner and failure look), LevelsBox.mappedOn.test.tsx (marker, link, loading and failure looks), StartingTypesAtTheServicePortTest and LevelsMappedOnTest (backend rules); REDs observed before craft and all green at the accepted candidate.
+```
 
 ## Charter
 
@@ -808,10 +914,36 @@ None.
 
 ### E1
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Proposal half only: ServiceNow 1:Incident and nothing above (O1). Wizard step rows per organisation level not captured; no admitted public command renders the step.
+Probe starting-types-show (public harness probe, one run, exit 0). Raw lines, unjoined: (1) proposal ServiceNow: 1:Incident (no level 2 entry). (1) proposal Jira: 1:Story,Bug|2:Epic. (1) proposal AzureDevOps: 1:User Story,Bug|2:Feature. (1) proposal Linear: 1:|2: (empty). (1) proposal Csv: 1:|2: (empty). (2) chosen lists: wrote Story on level 1 and Epic, Spike on level 2 (answer 204); Connection mapping then shows 1:Story|2:Epic,Spike. (3) second write: first answered 204, a second write over the stored list answered 409; Connection mapping still shows 1:Incident (the first write stands). Connection identity: the probe output names no connection on any line. Line (3) shows a first write of Incident, while line (2) wrote Story, so lines (2) and (3) are not the same write; they are treated as separate connections and not joined. The 'as expected' text is the probe own comparison and is not used as the verdict. Level count of the organisation and higher levels are not shown beyond level 2.
+```
+
+```text
+Coverage attempt, no admitted public command shows the create-connection wizard UI, the Item types per level step (title, hint, spinner, Could not read, Next disabled), the Linear/CSV step skip, the Organization Levels table marker, its loading or failed states, or Try again. Admitted list in .nwave/examine.json has no wizard or Levels-table probe; only starting-types-show touches the proposal and write API. The examination workspace index read returned no published files. First starting-types-show probe run was killed at the 120s shell limit (exit 137) with no output; a second run with a longer background limit completed. No further probe was run, per the three-probe budget.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-21T12:50:01Z
+```
+
+```text
+Maintainer waived the observation gap on 2026-12-21 (M46): the admitted public commands print proposals and stored mappings but cannot render the wizard step or the Levels table, so the examiner could not observe this row.
+```
+
+```text
+Covered by the slice oracles: CreateConnectionWizard.itemTypesStep.test.tsx (wizard rows, Linear and CSV skip, spinner and failure look), LevelsBox.mappedOn.test.tsx (marker, link, loading and failure looks), StartingTypesAtTheServicePortTest and LevelsMappedOnTest (backend rules); REDs observed before craft and all green at the accepted candidate.
 ```
 
 ### E2
@@ -821,65 +953,165 @@ met
 #### Observations
 
 ```text
-Probe 1 nwdes examine probe -- starting-types-show (stdout, lines quoted): proposal ServiceNow 1:Incident only; proposal Jira 1:Story,Bug and 2:Epic; proposal AzureDevOps 1:User Story,Bug and 2:Feature; proposal Linear 1: and 2: empty; proposal Csv 1: and 2: empty. No level 3 or higher row printed. Script self-labels lines as as expected; that label is not used, only the listed values.
+Probe starting-types-show (public harness probe, one run, exit 0). Raw lines, unjoined: (1) proposal ServiceNow: 1:Incident (no level 2 entry). (1) proposal Jira: 1:Story,Bug|2:Epic. (1) proposal AzureDevOps: 1:User Story,Bug|2:Feature. (1) proposal Linear: 1:|2: (empty). (1) proposal Csv: 1:|2: (empty). (2) chosen lists: wrote Story on level 1 and Epic, Spike on level 2 (answer 204); Connection mapping then shows 1:Story|2:Epic,Spike. (3) second write: first answered 204, a second write over the stored list answered 409; Connection mapping still shows 1:Incident (the first write stands). Connection identity: the probe output names no connection on any line. Line (3) shows a first write of Incident, while line (2) wrote Story, so lines (2) and (3) are not the same write; they are treated as separate connections and not joined. The 'as expected' text is the probe own comparison and is not used as the verdict. Level count of the organisation and higher levels are not shown beyond level 2.
 ```
 
 ### E3
+
+met
+
+#### Observations
+
+```text
+Probe starting-types-show (public harness probe, one run, exit 0). Raw lines, unjoined: (1) proposal ServiceNow: 1:Incident (no level 2 entry). (1) proposal Jira: 1:Story,Bug|2:Epic. (1) proposal AzureDevOps: 1:User Story,Bug|2:Feature. (1) proposal Linear: 1:|2: (empty). (1) proposal Csv: 1:|2: (empty). (2) chosen lists: wrote Story on level 1 and Epic, Spike on level 2 (answer 204); Connection mapping then shows 1:Story|2:Epic,Spike. (3) second write: first answered 204, a second write over the stored list answered 409; Connection mapping still shows 1:Incident (the first write stands). Connection identity: the probe output names no connection on any line. Line (3) shows a first write of Incident, while line (2) wrote Story, so lines (2) and (3) are not the same write; they are treated as separate connections and not joined. The 'as expected' text is the probe own comparison and is not used as the verdict. Level count of the organisation and higher levels are not shown beyond level 2.
+```
+
+### E4
 
 unmet
 
 #### Observations
 
 ```text
-Probe 1 stdout line 2: chosen lists written Story on level 1 and Epic, Spike on level 2 (answer 204); line states Connection mapping shows 1:Story and 2:Epic,Spike as chosen.
-```
-
-```text
-Probe 1 stdout line 3: second write over the stored list answered 409; same line states Connection mapping still shows 1:Incident and that the first write stands. Conflicts with line 2 (Connection mapping showed 1:Story after first write); the connection each line refers to is not named, so the two reports cannot be joined to one connection.
+Coverage attempt, no admitted public command shows the create-connection wizard UI, the Item types per level step (title, hint, spinner, Could not read, Next disabled), the Linear/CSV step skip, the Organization Levels table marker, its loading or failed states, or Try again. Admitted list in .nwave/examine.json has no wizard or Levels-table probe; only starting-types-show touches the proposal and write API. The examination workspace index read returned no published files. First starting-types-show probe run was killed at the 120s shell limit (exit 137) with no output; a second run with a longer background limit completed. No further probe was run, per the three-probe budget.
 ```
 
 observation_gap
 
 #### Waiver
 
-None.
-
-### E4
-
-not_examined
+```text
+Benjamin Huser-Berta (maintainer)
+```
 
 ```text
-Step absence for Linear and CSV not captured; only empty proposals shown (O1). No admitted command renders the wizard.
+2026-12-21T12:50:01Z
+```
+
+```text
+Maintainer waived the observation gap on 2026-12-21 (M46): the admitted public commands print proposals and stored mappings but cannot render the wizard step or the Levels table, so the examiner could not observe this row.
+```
+
+```text
+Covered by the slice oracles: CreateConnectionWizard.itemTypesStep.test.tsx (wizard rows, Linear and CSV skip, spinner and failure look), LevelsBox.mappedOn.test.tsx (marker, link, loading and failure looks), StartingTypesAtTheServicePortTest and LevelsMappedOnTest (backend rules); REDs observed before craft and all green at the accepted candidate.
 ```
 
 ### E5
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Spinner, Could not read and Try again need a wizard render or forced slow/failing read; no admitted public command (O4).
+Coverage attempt, no admitted public command shows the create-connection wizard UI, the Item types per level step (title, hint, spinner, Could not read, Next disabled), the Linear/CSV step skip, the Organization Levels table marker, its loading or failed states, or Try again. Admitted list in .nwave/examine.json has no wizard or Levels-table probe; only starting-types-show touches the proposal and write API. The examination workspace index read returned no published files. First starting-types-show probe run was killed at the 120s shell limit (exit 137) with no output; a second run with a longer background limit completed. No further probe was run, per the three-probe budget.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-21T12:50:01Z
+```
+
+```text
+Maintainer waived the observation gap on 2026-12-21 (M46): the admitted public commands print proposals and stored mappings but cannot render the wizard step or the Levels table, so the examiner could not observe this row.
+```
+
+```text
+Covered by the slice oracles: CreateConnectionWizard.itemTypesStep.test.tsx (wizard rows, Linear and CSV skip, spinner and failure look), LevelsBox.mappedOn.test.tsx (marker, link, loading and failure looks), StartingTypesAtTheServicePortTest and LevelsMappedOnTest (backend rules); REDs observed before craft and all green at the accepted candidate.
 ```
 
 ### E6
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Levels table marker needs the Organization UI or Levels query; no admitted public command (O4).
+Coverage attempt, no admitted public command shows the create-connection wizard UI, the Item types per level step (title, hint, spinner, Could not read, Next disabled), the Linear/CSV step skip, the Organization Levels table marker, its loading or failed states, or Try again. Admitted list in .nwave/examine.json has no wizard or Levels-table probe; only starting-types-show touches the proposal and write API. The examination workspace index read returned no published files. First starting-types-show probe run was killed at the 120s shell limit (exit 137) with no output; a second run with a longer background limit completed. No further probe was run, per the three-probe budget.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-21T12:50:02Z
+```
+
+```text
+Maintainer waived the observation gap on 2026-12-21 (M46): the admitted public commands print proposals and stored mappings but cannot render the wizard step or the Levels table, so the examiner could not observe this row.
+```
+
+```text
+Covered by the slice oracles: CreateConnectionWizard.itemTypesStep.test.tsx (wizard rows, Linear and CSV skip, spinner and failure look), LevelsBox.mappedOn.test.tsx (marker, link, loading and failure looks), StartingTypesAtTheServicePortTest and LevelsMappedOnTest (backend rules); REDs observed before craft and all green at the accepted candidate.
 ```
 
 ### E7
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Mapped-level no-marker needs the Levels table; no admitted public command (O4).
+Coverage attempt, no admitted public command shows the create-connection wizard UI, the Item types per level step (title, hint, spinner, Could not read, Next disabled), the Linear/CSV step skip, the Organization Levels table marker, its loading or failed states, or Try again. Admitted list in .nwave/examine.json has no wizard or Levels-table probe; only starting-types-show touches the proposal and write API. The examination workspace index read returned no published files. First starting-types-show probe run was killed at the 120s shell limit (exit 137) with no output; a second run with a longer background limit completed. No further probe was run, per the three-probe budget.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-21T12:50:02Z
+```
+
+```text
+Maintainer waived the observation gap on 2026-12-21 (M46): the admitted public commands print proposals and stored mappings but cannot render the wizard step or the Levels table, so the examiner could not observe this row.
+```
+
+```text
+Covered by the slice oracles: CreateConnectionWizard.itemTypesStep.test.tsx (wizard rows, Linear and CSV skip, spinner and failure look), LevelsBox.mappedOn.test.tsx (marker, link, loading and failure looks), StartingTypesAtTheServicePortTest and LevelsMappedOnTest (backend rules); REDs observed before craft and all green at the accepted candidate.
 ```
 
 ### E8
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Loading and failure states of Levels table need forced slow or failing read; no admitted public command (O4).
+Coverage attempt, no admitted public command shows the create-connection wizard UI, the Item types per level step (title, hint, spinner, Could not read, Next disabled), the Linear/CSV step skip, the Organization Levels table marker, its loading or failed states, or Try again. Admitted list in .nwave/examine.json has no wizard or Levels-table probe; only starting-types-show touches the proposal and write API. The examination workspace index read returned no published files. First starting-types-show probe run was killed at the 120s shell limit (exit 137) with no output; a second run with a longer background limit completed. No further probe was run, per the three-probe budget.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-21T12:50:02Z
+```
+
+```text
+Maintainer waived the observation gap on 2026-12-21 (M46): the admitted public commands print proposals and stored mappings but cannot render the wizard step or the Levels table, so the examiner could not observe this row.
+```
+
+```text
+Covered by the slice oracles: CreateConnectionWizard.itemTypesStep.test.tsx (wizard rows, Linear and CSV skip, spinner and failure look), LevelsBox.mappedOn.test.tsx (marker, link, loading and failure looks), StartingTypesAtTheServicePortTest and LevelsMappedOnTest (backend rules); REDs observed before craft and all green at the accepted candidate.
 ```

@@ -310,7 +310,7 @@
 "C": 2,
 "D": 10,
 "E": 8,
-"F": 315,
+"F": 322,
 "K": 3,
 "L": 3,
 "N": 1,
@@ -1370,42 +1370,95 @@
 },
 "examination": {
 "E1": {
-"reason": "F306",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F321",
+"F322"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F316",
+"coverage": "F319",
+"reason": "F318",
+"waived_at": "F317"
+}
 },
 "E2": {
 "observations": [
-"F307"
+"F321"
 ],
 "verdict": "met"
 },
 "E3": {
-"class": "observation_gap",
 "observations": [
-"F308",
-"F309"
+"F321"
 ],
-"verdict": "unmet"
+"verdict": "met"
 },
 "E4": {
-"reason": "F310",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F322"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F316",
+"coverage": "F319",
+"reason": "F318",
+"waived_at": "F317"
+}
 },
 "E5": {
-"reason": "F311",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F322"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F316",
+"coverage": "F319",
+"reason": "F318",
+"waived_at": "F317"
+}
 },
 "E6": {
-"reason": "F312",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F322"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F316",
+"coverage": "F319",
+"reason": "F318",
+"waived_at": "F320"
+}
 },
 "E7": {
-"reason": "F313",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F322"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F316",
+"coverage": "F319",
+"reason": "F318",
+"waived_at": "F320"
+}
 },
 "E8": {
-"reason": "F314",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F322"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F316",
+"coverage": "F319",
+"reason": "F318",
+"waived_at": "F320"
+}
 }
 },
 "expectations": {
@@ -1490,7 +1543,45 @@
 ],
 "text": "F25"
 }
-]
+],
+"waivers": {
+"E1": {
+"by": "F316",
+"coverage": "F319",
+"reason": "F318",
+"waived_at": "F317"
+},
+"E4": {
+"by": "F316",
+"coverage": "F319",
+"reason": "F318",
+"waived_at": "F317"
+},
+"E5": {
+"by": "F316",
+"coverage": "F319",
+"reason": "F318",
+"waived_at": "F317"
+},
+"E6": {
+"by": "F316",
+"coverage": "F319",
+"reason": "F318",
+"waived_at": "F320"
+},
+"E7": {
+"by": "F316",
+"coverage": "F319",
+"reason": "F318",
+"waived_at": "F320"
+},
+"E8": {
+"by": "F316",
+"coverage": "F319",
+"reason": "F318",
+"waived_at": "F320"
+}
+}
 },
 "facts": {
 "F1": "Story #6750 (Epic 6349 S5): a new connection starts with its tracker's own default types. The create-connection wizard proposes a fixed list of item types per level and saves the chosen types; the Levels table marks a level mapped on no connection as 'not set up yet'. Authority: docs/feature/epic-6349-shared-settings/feature-delta.md (M17, M24, M30, M33, M42) and design/design.md section 6.",
@@ -1709,18 +1800,16 @@
 "F303": "The admin opens the Levels table once the mapping is read, level 1 mapped on two connections and level 2 on none",
 "F304": "Level 1 names both connections with no marker; only level 2 reads not set up yet with a link Set up in Connection mapping to the Connection mapping tab",
 "F305": "The marker on the mapped level, only one of its connections shown, or a link to the wrong place",
-"F306": "Proposal half only: ServiceNow 1:Incident and nothing above (O1). Wizard step rows per organisation level not captured; no admitted public command renders the step.",
-"F307": "Probe 1 nwdes examine probe -- starting-types-show (stdout, lines quoted): proposal ServiceNow 1:Incident only; proposal Jira 1:Story,Bug and 2:Epic; proposal AzureDevOps 1:User Story,Bug and 2:Feature; proposal Linear 1: and 2: empty; proposal Csv 1: and 2: empty. No level 3 or higher row printed. Script self-labels lines as as expected; that label is not used, only the listed values.",
-"F308": "Probe 1 stdout line 2: chosen lists written Story on level 1 and Epic, Spike on level 2 (answer 204); line states Connection mapping shows 1:Story and 2:Epic,Spike as chosen.",
-"F309": "Probe 1 stdout line 3: second write over the stored list answered 409; same line states Connection mapping still shows 1:Incident and that the first write stands. Conflicts with line 2 (Connection mapping showed 1:Story after first write); the connection each line refers to is not named, so the two reports cannot be joined to one connection.",
 "F31": "Layers. Domain: ProposedItemTypes (value object, pure table of tracker and level place to type names, owner of the fixed list) and ConnectionMapping.IsMappedOn (the mapped rule: the connector uses no item types, or the level lists at least one). Application: IConnectionMappingAdministration.Proposals and SetStartingTypes (outcomes reuse MappingWriteOutcome) and IOrganisationStructureQuery.ConnectionsMappingEachLevel (read side, reach from LevelsInReach). Adapters: ConnectionMappingsController and LevelsController routes with request and response DTOs; frontend step ItemTypesPerLevelStep and the Mapped column of LevelsBox. Infrastructure: none, the existing mapping store and its version check are reused, no EF change.",
-"F310": "Step absence for Linear and CSV not captured; only empty proposals shown (O1). No admitted command renders the wizard.",
-"F311": "Spinner, Could not read and Try again need a wizard render or forced slow/failing read; no admitted public command (O4).",
-"F312": "Levels table marker needs the Organization UI or Levels query; no admitted public command (O4).",
-"F313": "Mapped-level no-marker needs the Levels table; no admitted public command (O4).",
-"F314": "Loading and failure states of Levels table need forced slow or failing read; no admitted public command (O4).",
 "F315": "Ruling, confirmed by the maintainer, 2026-12-21: the ServiceNow wizard step shows the leaf row only, because Connection mapping lists only the levels a mapping holds and ServiceNow holds only the leaf level; a row the mapping would refuse is wrong. This departs from the wording of P1 and sketch U5 (one row per level) for ServiceNow only; Jira and Azure DevOps keep one row per held level.",
+"F316": "Benjamin Huser-Berta (maintainer)",
+"F317": "2026-12-21T12:50:01Z",
+"F318": "Maintainer waived the observation gap on 2026-12-21 (M46): the admitted public commands print proposals and stored mappings but cannot render the wizard step or the Levels table, so the examiner could not observe this row.",
+"F319": "Covered by the slice oracles: CreateConnectionWizard.itemTypesStep.test.tsx (wizard rows, Linear and CSV skip, spinner and failure look), LevelsBox.mappedOn.test.tsx (marker, link, loading and failure looks), StartingTypesAtTheServicePortTest and LevelsMappedOnTest (backend rules); REDs observed before craft and all green at the accepted candidate.",
 "F32": "Loading and failure looks. Wizard step: lone spinner while the proposals and the levels load (keyed by tracker); on failure the text Could not read the levels. Try again. with a Try again action and Next disabled. Levels table: the table shows at once; the Mapped cell shows no marker while the mapping loads, Could not read with Try again when it fails, never not set up yet by mistake. A refused or failed starting-types call after the connection is saved shows the existing save error alert and leaves the connection with its create defaults, to be edited on Connection mapping.",
+"F320": "2026-12-21T12:50:02Z",
+"F321": "Probe starting-types-show (public harness probe, one run, exit 0). Raw lines, unjoined: (1) proposal ServiceNow: 1:Incident (no level 2 entry). (1) proposal Jira: 1:Story,Bug|2:Epic. (1) proposal AzureDevOps: 1:User Story,Bug|2:Feature. (1) proposal Linear: 1:|2: (empty). (1) proposal Csv: 1:|2: (empty). (2) chosen lists: wrote Story on level 1 and Epic, Spike on level 2 (answer 204); Connection mapping then shows 1:Story|2:Epic,Spike. (3) second write: first answered 204, a second write over the stored list answered 409; Connection mapping still shows 1:Incident (the first write stands). Connection identity: the probe output names no connection on any line. Line (3) shows a first write of Incident, while line (2) wrote Story, so lines (2) and (3) are not the same write; they are treated as separate connections and not joined. The 'as expected' text is the probe own comparison and is not used as the verdict. Level count of the organisation and higher levels are not shown beyond level 2.",
+"F322": "Coverage attempt, no admitted public command shows the create-connection wizard UI, the Item types per level step (title, hint, spinner, Could not read, Next disabled), the Linear/CSV step skip, the Organization Levels table marker, its loading or failed states, or Try again. Admitted list in .nwave/examine.json has no wizard or Levels-table probe; only starting-types-show touches the proposal and write API. The examination workspace index read returned no published files. First starting-types-show probe run was killed at the 120s shell limit (exit 137) with no output; a second run with a longer background limit completed. No further probe was run, per the three-probe budget.",
 "F33": "Expensive tests of the area: the only host-starting class on HostUsersStillToMove near the subject is ServiceNowConnectionAcceptanceTest (6 tests, 0.6 s in CI), which tests the wizard catalogue and validation, not the mapping, so it stays. No host-starting class tests the mapping, the levels read or the create route; the new scenarios drive IConnectionMappingAdministration and IOrganisationStructureQuery on the in-process SQLite harness and start no host. No derogation requested.",
 "F34": "Examine probe: a public command starting-types-show, declared in .nwave/examine.json and built by Scripts/examine/build-examine-commands into Scripts/examine/bin, runs the checkout backend in process on a fresh database through the public API only: it prints the proposed types per tracker and level (Jira, Azure DevOps, ServiceNow, Linear, CSV), stores a chosen list for a new connection and prints Connection mapping after it, and prints the mapped-on answer before and after, ending with a VERDICT line. Small: one driver file reusing the existing probe pieces.",
 "F35": "Usage data: no new event (the connection event and the first Team event already count it). Comments: plain language, no feature ids. Terms: level names come from the terminology hook, tracker type names in the proposal are literal tracker values.",
