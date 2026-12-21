@@ -359,6 +359,9 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <pre><code>EXAMINE probe for the source-blind examiner: backend-tests ConnectionReadIsReadOnly, backend-tests PredefinedAdditionalFields and backend-tests Slice05PredefinedField (fast, deterministic), plus architecture-rules ConnectionReadsWriteNothing. No new examine command is needed; .nwave/examine.json already declares both commands.
 </code></pre>
 
+<pre><code>Oracle construction boundary: the acceptance oracle uses only public types that compile today: GET read-only through WorkTrackingSystemConnectionController (strict store), create registration through WorkTrackingSystemConnectionsController POST, and the ratchet ConnectionReadsWriteNothingArchitectureTest (oracle-owned). The members that do not exist yet (RegisterPredefinedFields, AdditionalFieldsAsServed, PredefinedAdditionalFieldsSeeder.Seed, the new ConnectionSaveService factory parameter) are exercised only by crafter-authored unit tests written TDD inside the slice in WorkTrackingSystemConnectionTest, ConnectionSaveServiceTest and PredefinedAdditionalFieldsSeederTest (all craft targets): the idempotence and no-duplicate property, the pure-projection property, serve-equals-register rows, save commit rows (PUT omitting the field keeps the id; drift corrected in place) and seeder rows (legacy row added once, second run no write). Those are not oracle obligations.
+</code></pre>
+
 <h5>Constraints</h5>
 
 <pre><code>Scope out: frontend, DTO shapes, routes and the Bug 6534 System Admin guard on GET are unchanged. The DTO gains only a constructor overload that takes the served field list; the JSON shape is identical. No schema change, no EF migration.
@@ -931,145 +934,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 
 <h5>Laws</h5>
 
-<h6>L1</h6>
-
-<pre><code>RegisterPredefinedFields is idempotent and never duplicates: for any stored fields and any wanted list, after one call a second call returns false and changes nothing, and at most one predefined row per DisplayName exists; a user field with the same DisplayName is left alone; an existing predefined row keeps its Id and has the wanted Reference.
-</code></pre>
-
-<p>Invariant</p>
-
-<p>Domain</p>
-
-<p>WorkTrackingSystemConnection</p>
-
-<h6>Treatment</h6>
-
-<p>Broad</p>
-
-<h6>Generator</h6>
-
-<pre><code>Connections with 0..6 stored fields (mixed predefined and user, same and different DisplayNames, any Reference text) and wanted lists of 0..3 fields with random References
-</code></pre>
-
-<p>at most 6 stored and 3 wanted, 200 cases</p>
-
-<p>fixed seed per run printed on failure, System.Random</p>
-
-<h6>Must include</h6>
-
-<pre><code>no predefined row
-</code></pre>
-
-<pre><code>predefined row with stale Reference
-</code></pre>
-
-<pre><code>user field sharing the predefined DisplayName
-</code></pre>
-
-<pre><code>already identical row
-</code></pre>
-
-<p>None.</p>
-
-<pre><code>drop one stored field at a time then one wanted field until the failure no longer reproduces
-</code></pre>
-
-<pre><code>A reference model that rebuilds the expected list from the wanted fields keyed on (IsPredefined, DisplayName), compared to the actual stored list and the returned flag
-</code></pre>
-
-<pre><code>An add-only registration keyed on Reference, a delete-and-recreate registration, or one that returns true on a second call
-</code></pre>
-
-<h6>Evidence</h6>
-
-<p>docs/feature/story-6540-connection-read-only/model/connection_read_only.qnt</p>
-
-<h6>L2</h6>
-
-<pre><code>AdditionalFieldsAsServed is pure: the entity is unchanged after the call, served ids equal stored ids for stored rows, every served predefined Reference equals the wanted one, and non-predefined fields are served as stored.
-</code></pre>
-
-<p>Invariant</p>
-
-<p>Domain</p>
-
-<p>WorkTrackingSystemConnection</p>
-
-<h6>Treatment</h6>
-
-<p>Broad</p>
-
-<h6>Generator</h6>
-
-<pre><code>Same connections and wanted lists as the registration law
-</code></pre>
-
-<p>at most 6 stored and 3 wanted, 200 cases</p>
-
-<p>fixed seed per run printed on failure</p>
-
-<h6>Must include</h6>
-
-<pre><code>stale Reference
-</code></pre>
-
-<pre><code>no predefined row
-</code></pre>
-
-<p>None.</p>
-
-<pre><code>drop one field at a time
-</code></pre>
-
-<pre><code>Deep copy of the entity taken before the call compared field by field after it
-</code></pre>
-
-<pre><code>A projection that assigns the resolved Reference onto the tracked row, or one that invents a row with id 0
-</code></pre>
-
-<h6>Evidence</h6>
-
-<p>docs/feature/story-6540-connection-read-only/model/connection_read_only.qnt</p>
-
-<h6>L3</h6>
-
-<pre><code>Serving equals registering: for any connection, the fields AdditionalFieldsAsServed returns equal the stored fields that RegisterPredefinedFields would leave on a copy, except that a missing predefined row is not served.
-</code></pre>
-
-<p>Refinement</p>
-
-<p>Domain</p>
-
-<p>WorkTrackingSystemConnection</p>
-
-<h6>Treatment</h6>
-
-<p>Finite</p>
-
-<h6>Cases</h6>
-
-<pre><code>stored row stale: served Reference resolved, id stored
-</code></pre>
-
-<pre><code>stored row identical: served equal to stored
-</code></pre>
-
-<pre><code>two reads in a row: equal lists
-</code></pre>
-
-<pre><code>user field same name: both served, user Reference untouched
-</code></pre>
-
-<pre><code>non-Jira tracker, empty wanted: stored fields served as stored
-</code></pre>
-
-<pre><code>Five singular states cover the branches; the broad domain is covered by the two entity properties above
-</code></pre>
-
-<h6>Evidence</h6>
-
-<p>docs/feature/story-6540-connection-read-only/model/connection_read_only.qnt</p>
-
 <h6>L4</h6>
 
 <pre><code>A GET reaches no store member and persists nothing: with a strict store mock any call fails and the stored connection is identical before and after.
@@ -1106,16 +970,16 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 
 <p>docs/feature/story-6540-connection-read-only/model/connection_read_only.qnt</p>
 
-<h6>L5</h6>
+<h6>L6</h6>
 
-<pre><code>Create, save and start each leave exactly one predefined row for a Jira connection with a stable id: a PUT that omits the field keeps the same persisted row and Id; a PUT after a sync corrects the Reference in place; the seeder on a legacy connection adds the row once and a second run changes nothing.
+<pre><code>Creating a Jira connection through POST stores exactly one predefined Flagged row with the connector-resolved Reference before the connection is added to the store; a non-Jira create stores none.
 </code></pre>
 
-<p>RoundTrip</p>
+<p>Invariant</p>
 
-<p>Application</p>
+<p>Adapter</p>
 
-<p>ConnectionSaveService</p>
+<p>WorkTrackingSystemConnectionsController</p>
 
 <h6>Treatment</h6>
 
@@ -1123,22 +987,13 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 
 <h6>Cases</h6>
 
-<pre><code>create then GET: one row, id from create
+<pre><code>Jira create: the connection passed to store.Add holds one predefined Flagged row
 </code></pre>
 
-<pre><code>PUT omitting the predefined field: same id, one row
+<pre><code>Csv create: no predefined row
 </code></pre>
 
-<pre><code>PUT after sync to resolved key: same id, resolved Reference
-</code></pre>
-
-<pre><code>legacy row-less connection: seeder adds one row; second run no write
-</code></pre>
-
-<pre><code>non-Jira connection: nothing added anywhere
-</code></pre>
-
-<pre><code>Singular operation sequences over a closed set of three write places
+<pre><code>Closed set of two trackers observable through the existing POST controller with a store mock
 </code></pre>
 
 <h6>Evidence</h6>

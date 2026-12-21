@@ -238,6 +238,10 @@ Fast-lane plan: host-starting classes whose subject changes are Slice05Predefine
 EXAMINE probe for the source-blind examiner: backend-tests ConnectionReadIsReadOnly, backend-tests PredefinedAdditionalFields and backend-tests Slice05PredefinedField (fast, deterministic), plus architecture-rules ConnectionReadsWriteNothing. No new examine command is needed; .nwave/examine.json already declares both commands.
 ```
 
+```text
+Oracle construction boundary: the acceptance oracle uses only public types that compile today: GET read-only through WorkTrackingSystemConnectionController (strict store), create registration through WorkTrackingSystemConnectionsController POST, and the ratchet ConnectionReadsWriteNothingArchitectureTest (oracle-owned). The members that do not exist yet (RegisterPredefinedFields, AdditionalFieldsAsServed, PredefinedAdditionalFieldsSeeder.Seed, the new ConnectionSaveService factory parameter) are exercised only by crafter-authored unit tests written TDD inside the slice in WorkTrackingSystemConnectionTest, ConnectionSaveServiceTest and PredefinedAdditionalFieldsSeederTest (all craft targets): the idempotence and no-duplicate property, the pure-projection property, serve-equals-register rows, save commit rows (PUT omitting the field keeps the id; drift corrected in place) and seeder rows (legacy row added once, second run no write). Those are not oracle obligations.
+```
+
 ##### Constraints
 
 ```text
@@ -878,168 +882,6 @@ Task PredefinedAdditionalFieldsSeeder\.Seed\(\)
 
 ##### Laws
 
-###### L1
-
-```text
-RegisterPredefinedFields is idempotent and never duplicates: for any stored fields and any wanted list, after one call a second call returns false and changes nothing, and at most one predefined row per DisplayName exists; a user field with the same DisplayName is left alone; an existing predefined row keeps its Id and has the wanted Reference.
-```
-
-Invariant
-
-Domain
-
-WorkTrackingSystemConnection
-
-###### Treatment
-
-Broad
-
-###### Generator
-
-```text
-Connections with 0..6 stored fields (mixed predefined and user, same and different DisplayNames, any Reference text) and wanted lists of 0..3 fields with random References
-```
-
-at most 6 stored and 3 wanted\, 200 cases
-
-fixed seed per run printed on failure\, System\.Random
-
-###### Must include
-
-```text
-no predefined row
-```
-
-```text
-predefined row with stale Reference
-```
-
-```text
-user field sharing the predefined DisplayName
-```
-
-```text
-already identical row
-```
-
-None.
-
-```text
-drop one stored field at a time then one wanted field until the failure no longer reproduces
-```
-
-```text
-A reference model that rebuilds the expected list from the wanted fields keyed on (IsPredefined, DisplayName), compared to the actual stored list and the returned flag
-```
-
-```text
-An add-only registration keyed on Reference, a delete-and-recreate registration, or one that returns true on a second call
-```
-
-###### Evidence
-
-docs\/feature\/story\-6540\-connection\-read\-only\/model\/connection\_read\_only\.qnt
-
-###### L2
-
-```text
-AdditionalFieldsAsServed is pure: the entity is unchanged after the call, served ids equal stored ids for stored rows, every served predefined Reference equals the wanted one, and non-predefined fields are served as stored.
-```
-
-Invariant
-
-Domain
-
-WorkTrackingSystemConnection
-
-###### Treatment
-
-Broad
-
-###### Generator
-
-```text
-Same connections and wanted lists as the registration law
-```
-
-at most 6 stored and 3 wanted\, 200 cases
-
-fixed seed per run printed on failure
-
-###### Must include
-
-```text
-stale Reference
-```
-
-```text
-no predefined row
-```
-
-None.
-
-```text
-drop one field at a time
-```
-
-```text
-Deep copy of the entity taken before the call compared field by field after it
-```
-
-```text
-A projection that assigns the resolved Reference onto the tracked row, or one that invents a row with id 0
-```
-
-###### Evidence
-
-docs\/feature\/story\-6540\-connection\-read\-only\/model\/connection\_read\_only\.qnt
-
-###### L3
-
-```text
-Serving equals registering: for any connection, the fields AdditionalFieldsAsServed returns equal the stored fields that RegisterPredefinedFields would leave on a copy, except that a missing predefined row is not served.
-```
-
-Refinement
-
-Domain
-
-WorkTrackingSystemConnection
-
-###### Treatment
-
-Finite
-
-###### Cases
-
-```text
-stored row stale: served Reference resolved, id stored
-```
-
-```text
-stored row identical: served equal to stored
-```
-
-```text
-two reads in a row: equal lists
-```
-
-```text
-user field same name: both served, user Reference untouched
-```
-
-```text
-non-Jira tracker, empty wanted: stored fields served as stored
-```
-
-```text
-Five singular states cover the branches; the broad domain is covered by the two entity properties above
-```
-
-###### Evidence
-
-docs\/feature\/story\-6540\-connection\-read\-only\/model\/connection\_read\_only\.qnt
-
 ###### L4
 
 ```text
@@ -1082,17 +924,17 @@ Finite stored states; the whole-scope guarantee for future actions is the archit
 
 docs\/feature\/story\-6540\-connection\-read\-only\/model\/connection\_read\_only\.qnt
 
-###### L5
+###### L6
 
 ```text
-Create, save and start each leave exactly one predefined row for a Jira connection with a stable id: a PUT that omits the field keeps the same persisted row and Id; a PUT after a sync corrects the Reference in place; the seeder on a legacy connection adds the row once and a second run changes nothing.
+Creating a Jira connection through POST stores exactly one predefined Flagged row with the connector-resolved Reference before the connection is added to the store; a non-Jira create stores none.
 ```
 
-RoundTrip
+Invariant
 
-Application
+Adapter
 
-ConnectionSaveService
+WorkTrackingSystemConnectionsController
 
 ###### Treatment
 
@@ -1101,27 +943,15 @@ Finite
 ###### Cases
 
 ```text
-create then GET: one row, id from create
+Jira create: the connection passed to store.Add holds one predefined Flagged row
 ```
 
 ```text
-PUT omitting the predefined field: same id, one row
+Csv create: no predefined row
 ```
 
 ```text
-PUT after sync to resolved key: same id, resolved Reference
-```
-
-```text
-legacy row-less connection: seeder adds one row; second run no write
-```
-
-```text
-non-Jira connection: nothing added anywhere
-```
-
-```text
-Singular operation sequences over a closed set of three write places
+Closed set of two trackers observable through the existing POST controller with a store mock
 ```
 
 ###### Evidence

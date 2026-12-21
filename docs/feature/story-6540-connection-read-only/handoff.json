@@ -3,8 +3,8 @@
 "B": 2,
 "C": 2,
 "E": 3,
-"F": 210,
-"L": 5,
+"F": 215,
+"L": 6,
 "N": 2,
 "P": 2,
 "S": 1,
@@ -215,7 +215,8 @@
 "F38",
 "F39",
 "F40",
-"F41"
+"F41",
+"F211"
 ],
 "equality": [
 {
@@ -366,79 +367,6 @@
 "evidence": [
 "docs/feature/story-6540-connection-read-only/model/connection_read_only.qnt"
 ],
-"id": "L1",
-"kind": "Invariant",
-"layer": "Domain",
-"owner": "WorkTrackingSystemConnection",
-"statement": "F109",
-"treatment": {
-"falsifier": "F117",
-"generator": {
-"domain": "F110",
-"must_include": [
-"F111",
-"F112",
-"F113",
-"F114"
-],
-"seed_policy": "fixed seed per run printed on failure, System.Random",
-"shrinking": "F115",
-"size_bound": "at most 6 stored and 3 wanted, 200 cases"
-},
-"independent_observation": "F116",
-"kind": "Broad"
-}
-},
-{
-"evidence": [
-"docs/feature/story-6540-connection-read-only/model/connection_read_only.qnt"
-],
-"id": "L2",
-"kind": "Invariant",
-"layer": "Domain",
-"owner": "WorkTrackingSystemConnection",
-"statement": "F118",
-"treatment": {
-"falsifier": "F123",
-"generator": {
-"domain": "F119",
-"must_include": [
-"F120",
-"F111"
-],
-"seed_policy": "fixed seed per run printed on failure",
-"shrinking": "F121",
-"size_bound": "at most 6 stored and 3 wanted, 200 cases"
-},
-"independent_observation": "F122",
-"kind": "Broad"
-}
-},
-{
-"evidence": [
-"docs/feature/story-6540-connection-read-only/model/connection_read_only.qnt"
-],
-"id": "L3",
-"kind": "Refinement",
-"layer": "Domain",
-"owner": "WorkTrackingSystemConnection",
-"statement": "F124",
-"treatment": {
-"cases": [
-"F125",
-"F126",
-"F127",
-"F128",
-"F129"
-],
-"kind": "Finite",
-"reason": "F130"
-}
-},
-{
-"evidence": [
-"docs/feature/story-6540-connection-read-only/model/connection_read_only.qnt"
-],
 "id": "L4",
 "kind": "Invariant",
 "layer": "Adapter",
@@ -459,21 +387,18 @@
 "evidence": [
 "docs/feature/story-6540-connection-read-only/model/connection_read_only.qnt"
 ],
-"id": "L5",
-"kind": "RoundTrip",
-"layer": "Application",
-"owner": "ConnectionSaveService",
-"statement": "F135",
+"id": "L6",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "WorkTrackingSystemConnectionsController",
+"statement": "F212",
 "treatment": {
 "cases": [
-"F136",
-"F137",
-"F138",
-"F139",
-"F140"
+"F213",
+"F214"
 ],
 "kind": "Finite",
-"reason": "F141"
+"reason": "F215"
 }
 }
 ],
@@ -925,43 +850,16 @@
 "F106": "The order of rows and the order of the operations that produced them",
 "F107": "Two served fields are equal when id, displayName, reference and isPredefined are equal; list order is the stored order. Reference equality is under the connector resolution in force at the read, not the stored Reference.",
 "F108": "Equal when every stored column, child row and the ConcurrencyToken are equal before and after the read.",
-"F109": "RegisterPredefinedFields is idempotent and never duplicates: for any stored fields and any wanted list, after one call a second call returns false and changes nothing, and at most one predefined row per DisplayName exists; a user field with the same DisplayName is left alone; an existing predefined row keeps its Id and has the wanted Reference.",
 "F11": "RegisterPredefinedFields and AdditionalFieldsAsServed",
-"F110": "Connections with 0..6 stored fields (mixed predefined and user, same and different DisplayNames, any Reference text) and wanted lists of 0..3 fields with random References",
 "F111": "no predefined row",
-"F112": "predefined row with stale Reference",
-"F113": "user field sharing the predefined DisplayName",
-"F114": "already identical row",
-"F115": "drop one stored field at a time then one wanted field until the failure no longer reproduces",
-"F116": "A reference model that rebuilds the expected list from the wanted fields keyed on (IsPredefined, DisplayName), compared to the actual stored list and the returned flag",
-"F117": "An add-only registration keyed on Reference, a delete-and-recreate registration, or one that returns true on a second call",
-"F118": "AdditionalFieldsAsServed is pure: the entity is unchanged after the call, served ids equal stored ids for stored rows, every served predefined Reference equals the wanted one, and non-predefined fields are served as stored.",
-"F119": "Same connections and wanted lists as the registration law",
 "F12": "GET reads only; remove the write",
 "F120": "stale Reference",
-"F121": "drop one field at a time",
-"F122": "Deep copy of the entity taken before the call compared field by field after it",
-"F123": "A projection that assigns the resolved Reference onto the tracked row, or one that invents a row with id 0",
-"F124": "Serving equals registering: for any connection, the fields AdditionalFieldsAsServed returns equal the stored fields that RegisterPredefinedFields would leave on a copy, except that a missing predefined row is not served.",
-"F125": "stored row stale: served Reference resolved, id stored",
-"F126": "stored row identical: served equal to stored",
-"F127": "two reads in a row: equal lists",
-"F128": "user field same name: both served, user Reference untouched",
-"F129": "non-Jira tracker, empty wanted: stored fields served as stored",
 "F13": "Create registers predefined fields",
-"F130": "Five singular states cover the branches; the broad domain is covered by the two entity properties above",
 "F131": "A GET reaches no store member and persists nothing: with a strict store mock any call fails and the stored connection is identical before and after.",
 "F132": "identical row",
 "F133": "non-Jira connection",
 "F134": "Finite stored states; the whole-scope guarantee for future actions is the architecture rule",
-"F135": "Create, save and start each leave exactly one predefined row for a Jira connection with a stable id: a PUT that omits the field keeps the same persisted row and Id; a PUT after a sync corrects the Reference in place; the seeder on a legacy connection adds the row once and a second run changes nothing.",
-"F136": "create then GET: one row, id from create",
-"F137": "PUT omitting the predefined field: same id, one row",
-"F138": "PUT after sync to resolved key: same id, resolved Reference",
-"F139": "legacy row-less connection: seeder adds one row; second run no write",
 "F14": "Constructor overload taking the served fields",
-"F140": "non-Jira connection: nothing added anywhere",
-"F141": "Singular operation sequences over a closed set of three write places",
 "F142": "A read of one connection changes no stored byte and serves the same additional fields as before.",
 "F143": "A read that persists changes data without an actor, races with saves and can duplicate or churn predefined rows that rules and write-back reference by id.",
 "F144": "GET with a stored connection id of any tracker and any stored predefined state (missing, stale, identical)",
@@ -1039,6 +937,11 @@
 "F209": "The predefined Flagged field shows the same stable id on every read and the Reference the connector resolves, including when the stored Reference had drifted.",
 "F21": "Persisted-after-GET rows move down",
 "F210": "Cannot see the connector's resolution logic; observes only the displayed id and Reference, not whether the Jira field lookup itself is correct.",
+"F211": "Oracle construction boundary: the acceptance oracle uses only public types that compile today: GET read-only through WorkTrackingSystemConnectionController (strict store), create registration through WorkTrackingSystemConnectionsController POST, and the ratchet ConnectionReadsWriteNothingArchitectureTest (oracle-owned). The members that do not exist yet (RegisterPredefinedFields, AdditionalFieldsAsServed, PredefinedAdditionalFieldsSeeder.Seed, the new ConnectionSaveService factory parameter) are exercised only by crafter-authored unit tests written TDD inside the slice in WorkTrackingSystemConnectionTest, ConnectionSaveServiceTest and PredefinedAdditionalFieldsSeederTest (all craft targets): the idempotence and no-duplicate property, the pure-projection property, serve-equals-register rows, save commit rows (PUT omitting the field keeps the id; drift corrected in place) and seeder rows (legacy row added once, second run no write). Those are not oracle obligations.",
+"F212": "Creating a Jira connection through POST stores exactly one predefined Flagged row with the connector-resolved Reference before the connection is added to the store; a non-Jira create stores none.",
+"F213": "Jira create: the connection passed to store.Add holds one predefined Flagged row",
+"F214": "Csv create: no predefined row",
+"F215": "Closed set of two trackers observable through the existing POST controller with a store mock",
 "F22": "New constructor parameter and the predefined commit rows",
 "F23": "Construction site of ConnectionSaveService",
 "F24": "Seeder unit tests",
