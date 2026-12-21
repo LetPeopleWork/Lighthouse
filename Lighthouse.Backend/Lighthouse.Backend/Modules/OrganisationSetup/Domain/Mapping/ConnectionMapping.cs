@@ -88,6 +88,13 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping
             return new ResolveOutcome.MappedSubset([.. mapping.TypesOn(level).Where(type => wanted.Contains(type, ItemTypeSpelling.Comparer))], mapping);
         }
 
+        /// <summary>
+        /// Whether a unit on the level can find items through this connection: a tracker without item types reads
+        /// whatever its query returns, any other needs at least one type listed.
+        /// </summary>
+        public bool IsMappedOn(LevelId level, WorkTrackingSystems tracker)
+            => !UsesItemTypes(tracker) || TypesOn(level).Count > 0;
+
         public bool Lists(LevelId level, string type) => TypesOn(level).Contains(type, ItemTypeSpelling.Comparer);
 
         public IReadOnlyList<string> TypesOn(LevelId level)

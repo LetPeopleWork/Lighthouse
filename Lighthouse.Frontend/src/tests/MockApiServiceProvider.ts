@@ -277,6 +277,10 @@ export const createMockLevelService = (): ILevelService => {
 				unitCount: 0,
 			},
 		]),
+		getLevelsMappedOn: vi.fn().mockResolvedValue([
+			{ level: 1, mappedOn: ["Jira prod"] },
+			{ level: 2, mappedOn: ["Jira prod"] },
+		]),
 		getUpgradeNotes: vi.fn().mockResolvedValue({
 			needsItemTypes: [],
 			typesOnBothLevels: [],

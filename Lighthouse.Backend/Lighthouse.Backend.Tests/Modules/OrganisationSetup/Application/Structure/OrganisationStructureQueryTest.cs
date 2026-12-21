@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
@@ -29,7 +30,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
         }
 
         private OrganisationStructureQuery Subject()
-            => new(structureStore.Object, mappingStore.Object, noteSources.Object, dismissalStore.Object, NoUnits());
+            => new(structureStore.Object, mappingStore.Object, noteSources.Object, dismissalStore.Object, NoUnits(), Mock.Of<IConnectionReader>());
 
         private static ILevelUnitCount NoUnits() => Mock.Of<ILevelUnitCount>();
 
@@ -60,7 +61,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
             var counts = new Mock<ILevelUnitCount>();
             counts.Setup(count => count.UnitsOn(It.IsAny<LevelId>(), It.IsAny<CancellationToken>())).ReturnsAsync(2);
 
-            var read = await new OrganisationStructureQuery(structureStore.Object, mappingStore.Object, noteSources.Object, dismissalStore.Object, counts.Object).Structure(CancellationToken.None);
+            var read = await new OrganisationStructureQuery(structureStore.Object, mappingStore.Object, noteSources.Object, dismissalStore.Object, counts.Object, Mock.Of<IConnectionReader>()).Structure(CancellationToken.None);
 
             counts.Verify(count => count.UnitsOn(It.IsAny<LevelId>(), It.IsAny<CancellationToken>()), Times.Never);
             Assert.That(await read.UnitCountOf(LevelId.Portfolio, CancellationToken.None), Is.EqualTo(2));
@@ -75,7 +76,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
             counts.Setup(count => count.UnitsOn(LevelId.Team, It.IsAny<CancellationToken>())).ReturnsAsync(3);
             counts.Setup(count => count.UnitsOn(LevelId.Portfolio, It.IsAny<CancellationToken>())).ReturnsAsync(5);
 
-            var read = await new OrganisationStructureQuery(structureStore.Object, mappingStore.Object, noteSources.Object, dismissalStore.Object, counts.Object).Structure(CancellationToken.None);
+            var read = await new OrganisationStructureQuery(structureStore.Object, mappingStore.Object, noteSources.Object, dismissalStore.Object, counts.Object, Mock.Of<IConnectionReader>()).Structure(CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -189,7 +190,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
             counts.Setup(count => count.UnitsOn(LevelId.Team, It.IsAny<CancellationToken>())).ReturnsAsync(3);
             counts.Setup(count => count.UnitsOn(LevelId.Portfolio, It.IsAny<CancellationToken>())).ReturnsAsync(5);
 
-            var read = await new OrganisationStructureQuery(structureStore.Object, mappingStore.Object, noteSources.Object, dismissalStore.Object, counts.Object).Structure(CancellationToken.None);
+            var read = await new OrganisationStructureQuery(structureStore.Object, mappingStore.Object, noteSources.Object, dismissalStore.Object, counts.Object, Mock.Of<IConnectionReader>()).Structure(CancellationToken.None);
 
             Assert.That((read as StructureRead.Migrated)?.Structure.Levels.Select(level => level.UnitCount), Is.EqualTo(Values(3, 5)));
         }

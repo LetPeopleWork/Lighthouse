@@ -10,5 +10,7 @@ namespace Lighthouse.Backend.Tests.TestDoubles
         public Task<IReadOnlyList<ConnectionMappingView>> Mappings(CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<ConnectionMappingView>>([]);
 
         public Task<UpgradeNotesView> UpgradeNotes(CancellationToken cancellationToken) => Task.FromResult(new UpgradeNotesView([], [], []));
+
+        public Task<IReadOnlyList<LevelMappedOn>> ConnectionsMappingEachLevel(CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<LevelMappedOn>>([]);
     }
 }
