@@ -30,7 +30,7 @@ export class WorkTrackingSystemCreateWizard {
 	/** Keeps the types the step proposes for the tracker and moves on, once the levels are read. */
 	async acceptTheProposedItemTypes(): Promise<void> {
 		await this.page
-			.getByText("Item types per level", { exact: true })
+			.getByRole("heading", { name: "Item types per level" })
 			.waitFor();
 		await this.goToNextStep();
 	}

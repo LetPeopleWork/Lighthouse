@@ -123,7 +123,7 @@ namespace Lighthouse.Backend.API
             {
                 MappingWriteOutcome.Done => NoContent(),
                 MappingWriteOutcome.ConnectionNotFound => this.ConnectionNotFound(connectionId),
-                MappingWriteOutcome.LevelNotFound => this.LevelNotFound(level),
+                MappingWriteOutcome.LevelNotFound notFound => this.LevelNotFound(notFound.Level?.ToNumber() ?? level),
                 MappingWriteOutcome.TypeMissing => this.ItemTypeMissing(),
                 MappingWriteOutcome.AlreadyOnLevel already => this.ItemTypeAlreadyOnLevel(already.Type),
                 MappingWriteOutcome.NotOnLevel notOnLevel => this.ItemTypeNotOnLevel(notOnLevel.Type),

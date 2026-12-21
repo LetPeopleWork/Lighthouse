@@ -341,7 +341,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
             var reach = LevelsInReach.Of(await structureStore.Load(CancellationToken.None), connection.WorkTrackingSystem);
             if (!reach.Holds(level))
             {
-                return new MappingWriteOutcome.LevelNotFound();
+                return new MappingWriteOutcome.LevelNotFound(level);
             }
 
             return reach.Fills(level) ? null : new MappingWriteOutcome.LevelNotFilledByConnector(connection.WorkTrackingSystem, reach.HighestLevel);

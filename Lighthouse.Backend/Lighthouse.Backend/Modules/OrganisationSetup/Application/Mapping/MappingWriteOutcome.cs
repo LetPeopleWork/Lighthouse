@@ -12,7 +12,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
 
         public sealed record ConnectionNotFound : MappingWriteOutcome;
 
-        public sealed record LevelNotFound : MappingWriteOutcome;
+        /// <param name="Level">The level the write named that is not held, when the write named several.</param>
+        public sealed record LevelNotFound(LevelId? Level = null) : MappingWriteOutcome;
 
         /// <summary>The type was empty or blank.</summary>
         public sealed record TypeMissing : MappingWriteOutcome;

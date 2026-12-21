@@ -41,6 +41,8 @@ namespace Lighthouse.Backend.Tests.Contracts
 
         private static readonly object StoryOnTeamsEpicAbove = new { levels = new[] { new { level = 1, types = StoryOnly }, new { level = 2, types = new[] { "Epic" } } } };
 
+        private static readonly object StoryOnTeamsEpicOnAMissingLevel = new { levels = new[] { new { level = 1, types = StoryOnly }, new { level = 99, types = new[] { "Epic" } } } };
+
         private static readonly object TaskOnTeams = new { levels = new[] { new { level = 1, types = new[] { "Task" } } } };
 
         private static readonly string[] TheLevelNumbers = ["1", "2"];
@@ -278,6 +280,22 @@ namespace Lighthouse.Backend.Tests.Contracts
                 TaskOnTeams);
 
             await ThenTheRefusalIs(response, HttpStatusCode.Conflict, "mapping-changed-meanwhile");
+        }
+
+        [Test]
+        public async Task A_starting_write_naming_a_level_that_is_not_held_is_answered_404_naming_that_level_and_not_the_first()
+        {
+            var connection = await AJiraConnectionWithNothingStored();
+
+            using var response = await Client.AsSystemAdmin().PutAsJsonAsync($"/api/latest/connection-mappings/{connection}/starting-types", StoryOnTeamsEpicOnAMissingLevel);
+            var body = await response.Content.ReadAsStringAsync();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound), $"WHAT: a write naming level 99 answered {(int)response.StatusCode} {body}. WHY: a level that is not held cannot take a list. HOW: answer 404 level-not-found.");
+                Assert.That(JsonNode.Parse(body)!["detail"]!.GetValue<string>(), Does.Contain("level 99"),
+                    $"WHAT: the refusal reads {body}. WHY: the admin must learn which level is missing, not the first one named. HOW: name the offending level in the detail.");
+            }
         }
 
         [Test]
