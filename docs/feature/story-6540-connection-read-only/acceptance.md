@@ -289,6 +289,50 @@ None.
 
 None.
 
+#### E4
+
+##### Promises
+
+P1
+
+```text
+A GET of one connection shows its predefined Flagged field and changes nothing stored for that connection.
+```
+
+```text
+Sees only the connection as the read returns it and the architecture rule verdict; does not see writes to other tables, logs or audit records caused by the read, nor a write path outside the rule's scope.
+```
+
+None.
+
+None.
+
+```text
+backend-tests ConnectionReadIsReadOnlyTest; architecture-rules ConnectionReadsWriteNothing
+```
+
+#### E5
+
+##### Promises
+
+P2
+
+```text
+After a Jira connection is created, saved or started, a read shows its predefined Flagged field exactly once, with a stable id and the Reference the connector resolves.
+```
+
+```text
+Sees the field only as the served connection shows it; does not see the stored record's field count directly, a reload after an unrelated change, or a field edited outside Lighthouse.
+```
+
+None.
+
+None.
+
+```text
+backend-tests PredefinedAdditionalFields; backend-tests Slice05PredefinedField
+```
+
 ### Waivers
 
 None.

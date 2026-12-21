@@ -409,6 +409,44 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>A GET of one connection shows its predefined Flagged field and changes nothing stored for that connection.
+</code></pre>
+
+<pre><code>Sees only the connection as the read returns it and the architecture rule verdict; does not see writes to other tables, logs or audit records caused by the read, nor a write path outside the rule&#x27;s scope.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<pre><code>backend-tests ConnectionReadIsReadOnlyTest; architecture-rules ConnectionReadsWriteNothing
+</code></pre>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>After a Jira connection is created, saved or started, a read shows its predefined Flagged field exactly once, with a stable id and the Reference the connector resolves.
+</code></pre>
+
+<pre><code>Sees the field only as the served connection shows it; does not see the stored record&#x27;s field count directly, a reload after an unrelated change, or a field edited outside Lighthouse.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<pre><code>backend-tests PredefinedAdditionalFields; backend-tests Slice05PredefinedField
+</code></pre>
+
 <h3>Waivers</h3>
 
 <p>None.</p>

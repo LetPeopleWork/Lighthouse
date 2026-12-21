@@ -128,8 +128,8 @@
 "counters": {
 "B": 2,
 "C": 2,
-"E": 3,
-"F": 249,
+"E": 5,
+"F": 255,
 "L": 6,
 "N": 2,
 "P": 2,
@@ -978,6 +978,24 @@
 "P2"
 ],
 "text": "F209"
+},
+{
+"id": "E4",
+"lacuna": "F251",
+"needs": "F252",
+"promises": [
+"P1"
+],
+"text": "F250"
+},
+{
+"id": "E5",
+"lacuna": "F254",
+"needs": "F255",
+"promises": [
+"P2"
+],
+"text": "F253"
 }
 ]
 },
@@ -1123,6 +1141,12 @@
 "F248": "The connector in-memory twin loop is gone; this sync call site now registers through the entity method, keeping one dedup key.",
 "F249": "No public GET or Jira connection surface reachable: public workspace empty (O1); admitted probes do not exercise connection read or predefined Flagged field (O2). Prerequisite: a public HTTP or UI capture of GET one Jira connection against a fixture with stale Flagged Reference, owner: evidence-capture owner (acceptance/producer harness exposure of a public probe).",
 "F25": "Ratchet: classes fully moved come off",
+"F250": "A GET of one connection shows its predefined Flagged field and changes nothing stored for that connection.",
+"F251": "Sees only the connection as the read returns it and the architecture rule verdict; does not see writes to other tables, logs or audit records caused by the read, nor a write path outside the rule's scope.",
+"F252": "backend-tests ConnectionReadIsReadOnlyTest; architecture-rules ConnectionReadsWriteNothing",
+"F253": "After a Jira connection is created, saved or started, a read shows its predefined Flagged field exactly once, with a stable id and the Reference the connector resolves.",
+"F254": "Sees the field only as the served connection shows it; does not see the stored record's field count directly, a reload after an unrelated change, or a field edited outside Lighthouse.",
+"F255": "backend-tests PredefinedAdditionalFields; backend-tests Slice05PredefinedField",
 "F26": "GET one Jira connection through WorkTrackingSystemConnectionController.GetWorkTrackingSystemConnection when its predefined Flagged row is stored with a stale Reference and the connector resolves another, with a strict store that fails on any call",
 "F27": "The served connection shows Flagged once, as predefined, with the stored id and the connector-resolved Reference; the store received no call and the stored entity Reference, row count and ConcurrencyToken equal their values before the read",
 "F28": "A GET that calls the store Update or SaveChanges, mutates the tracked row, adds a row, serves id 0 or two Flagged rows, or serves the stale Reference",
