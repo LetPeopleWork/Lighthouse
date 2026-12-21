@@ -33,6 +33,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "TrackerIntegration:IFeatureSource",
             "TrackerIntegration:IIncrementalSource",
             "TrackerIntegration:IOAuthCredentialReader",
+            "TrackerIntegration:IPredefinedAdditionalFields",
             "TrackerIntegration:IWorkTrackingConnector",
             "TrackerIntegration:IWorkTrackingConnectorFactory",
             "TrackerIntegration:IWriteBackTarget",

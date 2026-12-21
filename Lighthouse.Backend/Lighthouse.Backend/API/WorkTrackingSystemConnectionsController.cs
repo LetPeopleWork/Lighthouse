@@ -117,6 +117,9 @@ namespace Lighthouse.Backend.API
                 return StatusCode(StatusCodes.Status403Forbidden, null);
             }
 
+            connection.RegisterPredefinedFields(
+                workTrackingConnectorFactory.GetWorkTrackingConnector(connection.WorkTrackingSystem).GetPredefinedAdditionalFields(connection));
+
             store.Add(connection);
             await store.SaveChanges();
 

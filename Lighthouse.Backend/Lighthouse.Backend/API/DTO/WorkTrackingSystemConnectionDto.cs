@@ -29,10 +29,27 @@ namespace Lighthouse.Backend.API.DTO
         {
         }
 
+        /// <summary>A connection shown with the additional fields a reader is meant to see, instead of the stored ones.</summary>
+        public WorkTrackingSystemConnectionDto(
+            WorkTrackingSystemConnection workTrackingSystemConnection,
+            IEnumerable<AdditionalFieldDefinition> additionalFieldsAsServed)
+            : this(workTrackingSystemConnection, oAuthCredential: null, secretReader: null, additionalFieldsAsServed)
+        {
+        }
+
         public WorkTrackingSystemConnectionDto(
             WorkTrackingSystemConnection workTrackingSystemConnection,
             OAuthCredential? oAuthCredential,
             ICryptoService? secretReader)
+            : this(workTrackingSystemConnection, oAuthCredential, secretReader, workTrackingSystemConnection.AdditionalFieldDefinitions)
+        {
+        }
+
+        private WorkTrackingSystemConnectionDto(
+            WorkTrackingSystemConnection workTrackingSystemConnection,
+            OAuthCredential? oAuthCredential,
+            ICryptoService? secretReader,
+            IEnumerable<AdditionalFieldDefinition> additionalFields)
         {
             Id = workTrackingSystemConnection.Id;
             Name = workTrackingSystemConnection.Name;
@@ -46,8 +63,7 @@ namespace Lighthouse.Backend.API.DTO
                 .Select(AuthenticationMethodDto.FromSchema)
                 .ToList();
             Options.AddRange(workTrackingSystemConnection.Options.Select(o => new WorkTrackingSystemConnectionOptionDto(o, secretReader)));
-            AdditionalFieldDefinitions.AddRange(
-                workTrackingSystemConnection.AdditionalFieldDefinitions.Select(f => new AdditionalFieldDefinitionDto(f)));
+            AdditionalFieldDefinitions.AddRange(additionalFields.Select(f => new AdditionalFieldDefinitionDto(f)));
             WriteBackMappingDefinitions.AddRange(
                 workTrackingSystemConnection.WriteBackMappingDefinitions.Select(m => new WriteBackMappingDefinitionDto(m)));
 

@@ -240,34 +240,6 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
             return DefaultFlaggedFieldReference;
         }
 
-        // Idempotent get-or-create of the connector's predefined additional field(s) on the connection's
-        // in-memory definitions — mirrors WorkTrackingSystemConnectionController.EnsurePredefinedAdditionalFieldsRegistered
-        // (minus persistence, which the sync path neither owns nor needs). Matching on IsPredefined keeps the
-        // resolved Reference authoritative across syncs and prevents a duplicate when a stale default-Reference
-        // definition was persisted before the flagged field key was first resolved.
-        private void EnsurePredefinedAdditionalFieldsRegistered(WorkTrackingSystemConnection connection)
-        {
-            foreach (var predefined in GetPredefinedAdditionalFields(connection))
-            {
-                var existing = connection.AdditionalFieldDefinitions
-                    .FirstOrDefault(field => field.IsPredefined && field.DisplayName == predefined.DisplayName);
-
-                if (existing is null)
-                {
-                    connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
-                    {
-                        DisplayName = predefined.DisplayName,
-                        Reference = predefined.Reference,
-                        IsPredefined = true,
-                    });
-                }
-                else
-                {
-                    existing.Reference = predefined.Reference;
-                }
-            }
-        }
-
         public async Task<IEnumerable<WorkItem>> GetWorkItemsForTeam(TeamOnItsConnection team, CancellationToken cancellationToken)
         {
             var workItems = new List<WorkItem>();
@@ -317,7 +289,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
             // GetWorkItemsForTeam does not pass through the controller, so the predefined field must be
             // registered on the connection here — after GetIssuesByQuery has resolved the flagged field key
             // (SetStoredFieldKeys) — so PopulateAdditionalFieldValues picks it up with the resolved Reference.
-            EnsurePredefinedAdditionalFieldsRegistered(team.Connection);
+            team.Connection.RegisterPredefinedFields(GetPredefinedAdditionalFields(team.Connection));
 
             var resolution = await ResolveTheAdditionalFieldReferences(team.Connection, LinkTypesMayAnswer.WhatAnAdministratorTyped);
 

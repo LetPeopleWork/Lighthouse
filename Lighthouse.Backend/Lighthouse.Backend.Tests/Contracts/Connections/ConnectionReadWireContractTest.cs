@@ -257,7 +257,7 @@ namespace Lighthouse.Backend.Tests.Contracts.Connections
         }
 
         [Test]
-        public async Task S2_SystemAdmin_GetSingleConnection_ReconcilesADriftedPredefinedField()
+        public async Task S2_SystemAdmin_GetSingleConnection_ServesTheResolvedReferenceOfADriftedPredefinedFieldAndStoresNothing()
         {
             await GivenThePredefinedFieldHasDrifted();
             Client.AsSystemAdmin();
@@ -265,11 +265,15 @@ namespace Lighthouse.Backend.Tests.Contracts.Connections
             var response = await Client.GetAsync(SeededConnectionPath);
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            using var served = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            var servedReference = served.RootElement.GetProperty("additionalFieldDefinitions").EnumerateArray()
+                .Single(field => field.GetProperty("isPredefined").GetBoolean()).GetProperty("reference").GetString();
             var predefinedFields = StoredPredefinedFields();
             using (Assert.EnterMultipleScope())
             {
+                Assert.That(servedReference, Is.Not.EqualTo(DriftedPredefinedFieldReference));
                 Assert.That(predefinedFields, Has.Count.EqualTo(1));
-                Assert.That(predefinedFields[0].Reference, Is.Not.EqualTo(DriftedPredefinedFieldReference));
+                Assert.That(predefinedFields[0].Reference, Is.EqualTo(DriftedPredefinedFieldReference));
             }
         }
 

@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 using static Lighthouse.Backend.Tests.API.Integration.BlockedItems.BlockedItemsJson;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 
 namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
 {
@@ -49,6 +50,9 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
                     Reference = reference,
                 });
             }
+
+            // Stored the way a create stores it: a read no longer registers the predefined fields.
+            connection.RegisterPredefinedFields(sp.GetRequiredService<IWorkTrackingConnectorFactory>().GetWorkTrackingConnector(system).GetPredefinedAdditionalFields(connection));
 
             var repository = sp.GetRequiredService<IRepository<WorkTrackingSystemConnection>>();
             repository.Add(connection);

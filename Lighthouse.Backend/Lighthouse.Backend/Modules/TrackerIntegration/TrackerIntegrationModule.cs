@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Startup;
+using Lighthouse.Backend.Platform.Seeding;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Persistence;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Background;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Auth;
@@ -48,6 +50,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration
             serviceCollection.AddScoped<IOAuthCredentialReader, OAuthCredentialReader>();
             serviceCollection.AddScoped<IOAuthCredentialStore, OAuthCredentialStore>();
             serviceCollection.AddScoped<IConnectionReader, ConnectionReader>();
+            serviceCollection.AddScoped<IPredefinedAdditionalFields, PredefinedAdditionalFields>();
+            serviceCollection.AddScoped<ISeeder, PredefinedAdditionalFieldsSeeder>();
             serviceCollection.AddScoped<IConnectionStore, ConnectionStore>();
             serviceCollection.AddScoped<ConnectionHealthCadence>();
             serviceCollection.AddScoped<ConnectionInUsePolicy>();

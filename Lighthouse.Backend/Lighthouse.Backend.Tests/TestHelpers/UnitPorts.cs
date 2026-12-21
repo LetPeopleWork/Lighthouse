@@ -112,13 +112,22 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             services.AddScoped<IRepository<Portfolio>>(provider => provider.GetRequiredService<PortfolioRepository>());
             services.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();
             services.AddSingleton(new Moq.Mock<ILicenseService>().Object);
-            services.AddSingleton(new Moq.Mock<IWorkTrackingConnectorFactory>().Object);
+            services.AddSingleton(AFactoryWhoseConnectorsContributeNoPredefinedFields());
             services.AddSingleton(new Moq.Mock<IConnectionSaveService>().Object);
 
             Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery, Lighthouse.Backend.Tests.TestDoubles.StructureNotBuilt>(services);
 
             services.AddScoped<IUnitReader, UnitReader>();
             services.AddScoped<IUnitStore, UnitStore>();
+        }
+
+        private static IWorkTrackingConnectorFactory AFactoryWhoseConnectorsContributeNoPredefinedFields()
+        {
+            var connector = new Moq.Mock<IWorkTrackingConnector>();
+            connector.Setup(x => x.GetPredefinedAdditionalFields(Moq.It.IsAny<WorkTrackingSystemConnection>())).Returns([]);
+            var factory = new Moq.Mock<IWorkTrackingConnectorFactory>();
+            factory.Setup(x => x.GetWorkTrackingConnector(Moq.It.IsAny<WorkTrackingSystems>())).Returns(connector.Object);
+            return factory.Object;
         }
 
         public sealed record OptionSpec(string Key, string Value, bool IsSecret);

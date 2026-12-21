@@ -194,7 +194,17 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
                 [typeof(IConnectionReader)] = reader.Object,
                 [typeof(ILicenseService)] = licence.Object,
                 [typeof(IConnectionSaveService)] = saveService.Object,
+                [typeof(IWorkTrackingConnectorFactory)] = ConnectorFactoryWithoutPredefinedFields(),
             });
+
+        private static IWorkTrackingConnectorFactory ConnectorFactoryWithoutPredefinedFields()
+        {
+            var connector = new Mock<IWorkTrackingConnector>();
+            connector.Setup(x => x.GetPredefinedAdditionalFields(It.IsAny<WorkTrackingSystemConnection>())).Returns([]);
+            var factory = new Mock<IWorkTrackingConnectorFactory>();
+            factory.Setup(x => x.GetWorkTrackingConnector(It.IsAny<WorkTrackingSystems>())).Returns(connector.Object);
+            return factory.Object;
+        }
 
         private static IReadOnlyList<string> BodyOf(ActionResult<WorkTrackingSystemConnectionDto> result)
         {
