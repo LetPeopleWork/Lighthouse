@@ -526,7 +526,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/LevelsMappedOnTest\.cs
 
-L3\_a\_level\_names\_exactly\_the\_connections\_that\_map\_it\_in\_every\_generated\_world
+A\_level\_names\_exactly\_the\_connections\_that\_map\_it\_in\_every\_generated\_world
 
 ```text
 A Linear or ServiceNow connection counted on a level its tracker cannot fill, or a connection with nothing stored ignored
@@ -577,7 +577,7 @@ The admin opens the Levels table when the mapping cannot be read, then presses T
 ```
 
 ```text
-Could not read with Try again, table kept, no marker; after the retry the unmapped level is marked
+The Mapped cell of the level row reads Could not read with Try again, table kept, no marker; after the retry the unmapped level is marked
 ```
 
 ```text
@@ -593,7 +593,7 @@ Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LevelsBox\.mappedOn\.t
 says could not read with Try again\, keeps the table and marks no level\, then marks the unmapped level once the retry answers
 
 ```text
-Not set up yet shown on failure, or Try again that does not ask again
+Not set up yet shown on failure, a page-level message instead of the cell, or Try again that does not ask again
 ```
 
 ###### Obligations
@@ -605,11 +605,11 @@ None.
 P2
 
 ```text
-The admin opens the Levels table once the mapping is read, level 1 mapped on a connection and level 2 on none
+The admin opens the Levels table once the mapping is read, level 1 mapped on two connections and level 2 on none
 ```
 
 ```text
-Level 1 names the connection with no marker; only level 2 reads not set up yet with a link Set up in Connection mapping to the Connection mapping tab
+Level 1 names both connections with no marker; only level 2 reads not set up yet with a link Set up in Connection mapping to the Connection mapping tab
 ```
 
 ```text
@@ -622,10 +622,10 @@ Tested
 
 Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LevelsBox\.mappedOn\.test\.tsx
 
-names the connection on a mapped level\, marks only the unmapped level and links it to Connection mapping
+names every connection on a mapped level\, marks only the unmapped level and links it to Connection mapping
 
 ```text
-The marker on the mapped level, or a link to the wrong place
+The marker on the mapped level, only one of its connections shown, or a link to the wrong place
 ```
 
 ###### Obligations

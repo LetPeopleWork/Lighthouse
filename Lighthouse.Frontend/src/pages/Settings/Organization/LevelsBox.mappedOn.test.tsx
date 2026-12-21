@@ -34,7 +34,7 @@ const theTwoLevels = [
 ];
 
 const jiraProdMapsOnlyTheFirstLevel = [
-	{ level: 1, mappedOn: ["Jira prod"] },
+	{ level: 1, mappedOn: ["Azure prod", "Jira prod"] },
 	{ level: 2, mappedOn: [] },
 ];
 
@@ -83,17 +83,16 @@ describe("LevelsBox Mapped column", () => {
 			.mockResolvedValue(jiraProdMapsOnlyTheFirstLevel);
 		openTheLevelsBox(getLevelsMappedOn);
 
-		await screen.findByText(/Could not read/);
+		await within(await screen.findByRole("row", { name: /Squad/ })).findByText(
+			/Could not read/,
+		);
 
 		expect(screen.getByRole("row", { name: /Squad/ })).toBeInTheDocument();
 		expect(screen.getByRole("row", { name: /Portfolio/ })).toBeInTheDocument();
 		expect(screen.queryByText(NOT_SET_UP_YET)).toBeNull();
 
 		await userEvent.click(
-			within(screen.getByRole("table", { name: "Levels" })).getByRole(
-				"button",
-				{ name: "Try again" },
-			),
+			within(rowOf("Squad")).getByRole("button", { name: "Try again" }),
 		);
 
 		expect(await screen.findByText(NOT_SET_UP_YET)).toBeInTheDocument();
@@ -101,13 +100,14 @@ describe("LevelsBox Mapped column", () => {
 		expect(screen.queryByText(/Could not read/)).toBeNull();
 	});
 
-	it("names the connection on a mapped level, marks only the unmapped level and links it to Connection mapping", async () => {
+	it("names every connection on a mapped level, marks only the unmapped level and links it to Connection mapping", async () => {
 		openTheLevelsBox(vi.fn().mockResolvedValue(jiraProdMapsOnlyTheFirstLevel));
 
 		await screen.findByText(NOT_SET_UP_YET);
 
 		expect(screen.getAllByText(NOT_SET_UP_YET)).toHaveLength(1);
-		expect(within(rowOf("Squad")).getByText("Jira prod")).toBeInTheDocument();
+		expect(within(rowOf("Squad")).getByText(/Azure prod/)).toBeInTheDocument();
+		expect(within(rowOf("Squad")).getByText(/Jira prod/)).toBeInTheDocument();
 		expect(within(rowOf("Squad")).queryByText(NOT_SET_UP_YET)).toBeNull();
 		expect(
 			within(rowOf("Squad")).queryByRole("link", { name: LINK_TEXT }),

@@ -613,7 +613,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LevelsMappedOnTest.cs</p>
 
-<p>L3_a_level_names_exactly_the_connections_that_map_it_in_every_generated_world</p>
+<p>A_level_names_exactly_the_connections_that_map_it_in_every_generated_world</p>
 
 <pre><code>A Linear or ServiceNow connection counted on a level its tracker cannot fill, or a connection with nothing stored ignored
 </code></pre>
@@ -657,7 +657,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>The admin opens the Levels table when the mapping cannot be read, then presses Try again
 </code></pre>
 
-<pre><code>Could not read with Try again, table kept, no marker; after the retry the unmapped level is marked
+<pre><code>The Mapped cell of the level row reads Could not read with Try again, table kept, no marker; after the retry the unmapped level is marked
 </code></pre>
 
 <pre><code>The admin is told the mapping could not be read, never that a level is not set up
@@ -671,7 +671,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>says could not read with Try again, keeps the table and marks no level, then marks the unmapped level once the retry answers</p>
 
-<pre><code>Not set up yet shown on failure, or Try again that does not ask again
+<pre><code>Not set up yet shown on failure, a page-level message instead of the cell, or Try again that does not ask again
 </code></pre>
 
 <h6>Obligations</h6>
@@ -682,10 +682,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P2</p>
 
-<pre><code>The admin opens the Levels table once the mapping is read, level 1 mapped on a connection and level 2 on none
+<pre><code>The admin opens the Levels table once the mapping is read, level 1 mapped on two connections and level 2 on none
 </code></pre>
 
-<pre><code>Level 1 names the connection with no marker; only level 2 reads not set up yet with a link Set up in Connection mapping to the Connection mapping tab
+<pre><code>Level 1 names both connections with no marker; only level 2 reads not set up yet with a link Set up in Connection mapping to the Connection mapping tab
 </code></pre>
 
 <pre><code>The admin sees which level needs setting up and can go there
@@ -697,9 +697,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.mappedOn.test.tsx</p>
 
-<p>names the connection on a mapped level, marks only the unmapped level and links it to Connection mapping</p>
+<p>names every connection on a mapped level, marks only the unmapped level and links it to Connection mapping</p>
 
-<pre><code>The marker on the mapped level, or a link to the wrong place
+<pre><code>The marker on the mapped level, only one of its connections shown, or a link to the wrong place
 </code></pre>
 
 <h6>Obligations</h6>

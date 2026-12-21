@@ -57,13 +57,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         }
 
         /// <summary>
-        /// L3: a level lists exactly the connections whose tracker fills it and whose connector uses no item types or
+        /// A level lists exactly the connections whose tracker fills it and whose connector uses no item types or
         /// whose mapping lists at least one type on it; a connection with no stored rows counts by its create defaults.
         /// Each world holds up to five connections over four levels with up to three types a list; the seed is printed
         /// on failure and replays the world.
         /// </summary>
         [Test]
-        public async Task L3_a_level_names_exactly_the_connections_that_map_it_in_every_generated_world()
+        public async Task A_level_names_exactly_the_connections_that_map_it_in_every_generated_world()
         {
             for (var index = 0; index < Worlds; index++)
             {
