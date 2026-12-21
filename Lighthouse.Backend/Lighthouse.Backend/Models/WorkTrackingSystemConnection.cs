@@ -30,6 +30,11 @@ namespace Lighthouse.Backend.Models
         public WorkItemRights NeededWorkItemRights
             => WriteBackMappingDefinitions.Count > 0 ? WorkItemRights.ReadAndWrite : WorkItemRights.Read;
 
+        /// <summary>The defaults every unit of the given level on this connection follows.</summary>
+#pragma warning disable S2325 // Answers from this connection's stored level rows once they exist, so it stays an instance member.
+        public LevelDefaults DefaultsFor(LevelId level) => LevelDefaults.Empty;
+#pragma warning restore S2325
+
         /// <summary>Deprecated: the first field of <see cref="ParentSourcesForTeams"/>, kept for a build one release back.</summary>
         public int? ParentOverrideForTeams
         {

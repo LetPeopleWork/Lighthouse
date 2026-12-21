@@ -245,6 +245,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             CatalogueRow.Owned("InvalidValueException", "OrganisationSetup", Held, KernelBlocker.HeldBy),
             CatalogueRow.Owned("InvalidValuesException", "OrganisationSetup", Held, KernelBlocker.HeldBy),
             CatalogueRow.Owned("LegacyListShape", "OrganisationSetup", Held, KernelBlocker.HeldBy),
+            CatalogueRow.Owned("LevelDefaults", "OrganisationSetup", Held, KernelBlocker.HeldBy),
             CatalogueRow.Owned("LicenseInformation", "Licensing", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.InfraReached),
             CatalogueRow.Owned("LighthouseRelease", "Platform", Wire, KernelBlocker.Wire),
             CatalogueRow.Owned("LighthouseReleaseAsset", "Platform", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy),

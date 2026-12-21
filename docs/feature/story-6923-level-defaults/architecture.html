@@ -169,7 +169,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>D2</h4>
 
-<pre><code>Offer rule: SharedSettingCatalogue in Modules/OrganisationSetup/Domain, OfferedOn(LevelPosition, WorkTrackingSystems): Parent sources and Estimation on every level (top included, DS5); Dependency, Size Estimate, Feature Owner only on LevelPosition.RightAboveTheLeaf; intersected with SupportedConnectionDefaults. Every writer decides through it, so a row never holds a setting its level does not offer; UnitOnItsConnection (Models) reads the row as stored. Valid because levels are only added on top and removed from the top, so a level id keeps its place (OrganisationStructure.AddLevelOnTop/RemoveLevelAbove).
+<pre><code>Offer rule: SharedSettingCatalogue in Modules/OrganisationSetup/Application/LevelDefaults (the set-up Domain may not reach the module&#x27;s Contracts, where LevelPosition lives), OfferedOn(LevelPosition, WorkTrackingSystems): Parent sources and Estimation on every level (top included, DS5); Dependency, Size Estimate, Feature Owner only on LevelPosition.RightAboveTheLeaf; intersected with SupportedConnectionDefaults. The enum SharedSetting stays in Modules/OrganisationSetup/Domain (no dependency). Every writer decides through the catalogue, so a row never holds a setting its level does not offer; UnitOnItsConnection (Models) reads the row as stored. Valid because levels are only added on top and removed from the top, so a level id keeps its place (OrganisationStructure.AddLevelOnTop/RemoveLevelAbove).
 </code></pre>
 
 <h4>D3</h4>
@@ -696,7 +696,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/SharedSettingCatalogue.cs</p>
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/SharedSettingCatalogue.cs</p>
 
 <p>Create</p>
 
@@ -872,7 +872,7 @@ bash Scripts/examine/bin/level-defaults-upgrade-show
    Setting types: Parent sources = ParentSources? (null = the tracker&#x27;s own parent), Estimation = EstimationBundle (EstimationBundle.None = no estimation field), the three fields = int? additional-field-definition id (null = none). Value equality (record; crafter overrides Equals for ParentSources content and EstimationBundle category list when behaviour lands).
 2. Models/WorkTrackingSystemConnection.cs gains: public LevelDefaults DefaultsFor(LevelId level) =&gt; LevelDefaults.Empty; (inert in this step).
 3. Modules/OrganisationSetup/Domain/SharedSetting.cs, namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain: public enum SharedSetting { ParentSources, Estimation, DependencyField, SizeEstimateField, FeatureOwnerField }
-4. Modules/OrganisationSetup/Domain/SharedSettingCatalogue.cs, same namespace: public static class SharedSettingCatalogue { public static IReadOnlySet&lt;SharedSetting&gt; OfferedOn(LevelPosition position, WorkTrackingSystems tracker) =&gt; new HashSet&lt;SharedSetting&gt;(); } (inert: empty set). LevelPosition from Lighthouse.Backend.Modules.OrganisationSetup.Contracts, WorkTrackingSystems from Lighthouse.Backend.Models.
+4. Modules/OrganisationSetup/Application/LevelDefaults/SharedSettingCatalogue.cs, namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.LevelDefaults (not the Domain: the set-up Domain may reach only the shared kernel and the base library, and LevelPosition lives in the module&#x27;s Contracts): public static class SharedSettingCatalogue { public static IReadOnlySet&lt;SharedSetting&gt; OfferedOn(LevelPosition position, WorkTrackingSystems tracker) =&gt; new HashSet&lt;SharedSetting&gt;(); } (inert: empty set). LevelPosition from Lighthouse.Backend.Modules.OrganisationSetup.Contracts, WorkTrackingSystems from Lighthouse.Backend.Models, SharedSetting from Lighthouse.Backend.Modules.OrganisationSetup.Domain.
 5. Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsOnLevel.cs, namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.LevelDefaults:
    public sealed record LevelDefaultsOnLevel(LevelId Level, LevelPosition Position, IReadOnlySet&lt;SharedSetting&gt; Offered, LevelDefaults Values, Guid? Version);
    Not offered = the setting is absent from Offered (its value in Values is ignored and is always empty). Offered and not set = in Offered with the empty value (null, EstimationBundle.None). Version null = no row stored for this connection and level; a stored empty row has a Version. Levels are listed leaf first, one entry per held level.
@@ -974,11 +974,11 @@ The table, migration, EF mapping and every behaviour come after the oracle, in S
 
 <p>SharedSettingCatalogue</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/SharedSettingCatalogue.cs:1</p>
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/SharedSettingCatalogue.cs:1</p>
 
 <p>CreateNew</p>
 
-<pre><code>no existing owner of this responsibility (shared reuse analysis); created here
+<pre><code>no existing owner of the offer rule by level place (shared reuse analysis); in Application because it needs LevelPosition from Contracts
 </code></pre>
 
 <p>SharedSetting</p>
@@ -1156,7 +1156,7 @@ The table, migration, EF mapping and every behaviour come after the oracle, in S
 
 <p>code</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/SharedSettingCatalogue.cs:1</p>
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/SharedSettingCatalogue.cs:1</p>
 
 <p>Changed</p>
 

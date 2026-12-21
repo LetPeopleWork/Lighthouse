@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.LevelDefaults;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures;
@@ -53,6 +54,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup
             services.AddScoped<IUpgradeNoteDismissal, UpgradeNoteDismissalService>();
             services.AddScoped<IDemoLevels, DemoLevels>();
             services.AddScoped<IConnectionMappingAdministration, ConnectionMappingAdministrationService>();
+            services.AddScoped<ILevelDefaultsAdministration, LevelDefaultsAdministrationService>();
             services.AddScoped<LevelAddBack>();
             services.AddScoped<ConnectionMappingSweep>();
             services.AddScoped<LevelTerminologyRows>();
@@ -62,6 +64,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup
             services.AddScoped<IUpgradeNoteSources, UpgradeNoteSources>();
             services.AddScoped<ISeeder, OrganisationStructureMigrator>();
             services.AddScoped<ISeeder, LevelFreshnessSeeder>();
+            services.AddScoped<ISeeder, LevelDefaultsSeeder>();
             services.AddScoped<LevelFreshnessService>();
             services.AddScoped<ILevelFreshnessSettings>(provider => provider.GetRequiredService<LevelFreshnessService>());
             services.AddScoped<IDataFreshnessPolicy>(provider => provider.GetRequiredService<LevelFreshnessService>());
