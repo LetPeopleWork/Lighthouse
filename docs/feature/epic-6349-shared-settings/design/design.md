@@ -45,7 +45,7 @@ their own small API (S2, S3). S4 adds one backend rule. S5 adds one wizard step 
 | Migrations | Through `Create-Migration.ps1` on every provider; expand-only (§2.5). | CLAUDE.md |
 | RBAC | Writes `RbacGuard SystemAdmin` (as the mapping and the connection page today). Reads: GET connection mapping stays `SignedInOnly`. Follow/own on a unit: the unchanged unit-settings guard. No new permission. | DISCUSS RBAC table |
 | Comments | Plain-language why, no feature ids (CLAUDE.md). | |
-| Prerequisites (M12) | **#6540** lands first. Assumed result: `GET worktrackingsystemconnections/{id}` no longer writes; predefined additional fields are registered by a non-GET writer (create, connector sync). S2's field list reads them as stored. **#6869** lands first. Assumed result: the throughput window and rule-set checks live in a service the unit settings save calls; S1 touches only where a unit reads its default (`UnitOnItsConnection`), not that save path. If either lands differently, the first slice of S1/S2 re-reads the touched files before its RED. | M12 |
+| Prerequisites (M12) | **#6540** lands first. Assumed result: `GET worktrackingsystemconnections/{id}` no longer writes; predefined additional fields are registered by a non-GET writer (create, connector sync). S2's field list reads them as stored. **#6869** was removed (M38): its checks already live in shared API helpers that all four unit save routes call. S1 touches only where a unit reads its default (`UnitOnItsConnection`), not that save path. If #6540 lands differently, the first slice of S1/S2 re-reads the touched files before its RED. | M12 |
 
 ## 2. S1 (#6923) — the shared defaults move to Connection mapping, keyed by level
 
@@ -392,7 +392,7 @@ Source: CI artifact `test-timings-backend` of run 50634952435 (2026-12-20), fetc
 |---|---|---|
 | #6387 S12b split wide controllers (`DeliveriesController`, `FeaturesController`, `PortfolioController`, `PortfoliosController`) | **Unrelated** | No slice changes those controllers; the unit settings save runs through `UnitController` and the unit endpoints. |
 | #6380 S07d S107 on `ConnectionHealthService`, `OAuthService` | **Unrelated, conditional During for S4.2** | S4.2 drops the grant through `IOAuthCredentialStore` and needs no new collaborator in either class. If the crafter finds it must add one, it runs #6380's split for that class first, as its own improvement item. |
-| #6540, #6869 | **Before** (M12) | Assumed results in §1. |
+| #6540 | **Before** (M12) | Assumed result in §1. #6869 removed (M38). |
 
 ## 13. Context map, glossary, events, UI surface
 

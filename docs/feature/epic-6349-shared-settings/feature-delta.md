@@ -1493,3 +1493,12 @@ maintainer agrees; DVQ1 and DVQ2 are the open questions.
 **Maintainer answers (2026-12-21, DEVOPS questions):**
 - M35 (DVQ1): **accept** the one-time pod restart when several replicas start together; no code.
 - M36 (DVQ2): **no new event** for a level-defaults save; DV8 falls away (`LevelDefaultsSaved` = 37 is not added). The moved events stay: 25 `ParentSourcesSavedWithSeveralEntries` moves to the level-defaults save in S1.2 (DV9), 19 `WorkTrackingSystemFieldsChanged` moves to the additional-fields save in S2.1 (DV11).
+
+## Wave: DELIVER / [REF] Sketch walk-through with the maintainer (2026-12-21)
+
+- M37 (U1): sketch U1 approved as shown (levels top-down, Parent sources on the top level too, DS5). The block under each level is headed **"Level defaults"**, not "Shared settings", matching "Level default: …" on unit pages.
+- M38: improvement Story **#6869 removed** (set to Removed in ADO): its checks already live in the shared helpers `TeamSettingsChecks`, `PortfolioSettingsChecks`, `RuleSetValidation` and `ThroughputHistoryValidator` (`API/Helpers/`), which all four save routes call; a further move would add a service and remove no code. It is no longer a prerequisite of S1 (amends M12). ADR-291 rows 8 and 10 get the current place and this reason.
+- M39 (U2): sketch U2 approved as shown: the additional fields block sits **on top** of the connection's tab, above the levels (the maintainer first said below, then went back to on top).
+- M40 (U3): sketch U3 approved as shown: write-back as today under the Team and Portfolio levels, after their Level defaults; no block on level 3 and higher (M34).
+- M41 (U4): sketch U4 approved as shown: the token is asked only after an address change, Save and Validate stay disabled until it is typed (M31 copy); OAuth shows the sign-out note; the page links "Mapping and level defaults: Organization › Connection mapping ›"; a caller that skips the UI gets 400 "Enter the secret again to save this connection."
+- M42 (U5): sketch U5 approved as shown: the wizard step "Item types per level" with the fixed proposals (levels 3 and higher start empty), and the "not set up yet · Set up in Connection mapping ›" marker in a "Mapped" column of the Levels table.
