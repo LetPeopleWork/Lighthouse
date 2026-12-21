@@ -122,7 +122,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
         private CapturedLogMessages whatWasLogged = null!;
         private SerilogLoggerFactory theLog = null!;
         private readonly Mock<ILicenseService> licence = new();
-        private Func<Task>? meanwhileBeforeTheSaveCommits;
         private int lastHistoryEntryBeforeTheSave;
         private int logLinesBeforeTheSave;
 
@@ -206,8 +205,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
 
                     services.RemoveAll<ILoggerFactory>();
                     services.AddSingleton<ILoggerFactory>(log);
-
-                    LetAnotherSaveLandBeforeTheConnectionSaveCommits(services);
                 });
             });
 
@@ -225,7 +222,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
             whatTheTrackerWasAskedToRead.Clear();
             theSizeEveryFeatureHoldsIn.Clear();
             theOwnerEveryFeatureNamesIn.Clear();
-            meanwhileBeforeTheSaveCommits = null;
             lastHistoryEntryBeforeTheSave = 0;
             logLinesBeforeTheSave = 0;
             SaveAnswer = default;
@@ -337,23 +333,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
 
         /// <summary>The connection as an admin's page read it, kept to be saved later by that admin.</summary>
         protected Task<JsonObject> GivenAnAdminOpenedTheConnection() => TheConnectionAsThePageReadsIt(JiraDcPayments);
-
-        /// <summary>
-        /// While the admin's connection save is open and before it commits, someone else's save lands. Needs the
-        /// connection save to go through <see cref="IConnectionSaveService"/>; without it, nothing lands and the
-        /// scenario fails on what it expects.
-        /// </summary>
-        protected void GivenWhileTheConnectionSaveIsOpen(string team, string startsUsing)
-            => meanwhileBeforeTheSaveCommits = async () =>
-            {
-                using var teamAdmin = Factory.CreateClient().AsSystemAdmin("ops-tooling-admin");
-                var settings = await TheSettingsOf(team);
-                SetTheOwnersValue(settings, OwnerSetting.ParentOverrideField, await TheFieldId(JiraDcPayments, startsUsing), Source.Own);
-                using var content = AsJson(settings);
-                using var response = await teamAdmin.PutAsync(new Uri(TheOwnersRoute(team), UriKind.Relative), content);
-
-                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), await response.Content.ReadAsStringAsync());
-            };
 
         // --- When: the System Admin saves the connection ---
 
@@ -1179,40 +1158,5 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
 
         protected async Task TheQueueGoesIdle()
             => await SharedHostCleanup.WaitUntilTheQueueIsIdleOrFail(Factory.Services, LongEnoughForAnyUpdateToFinish);
-
-        // --- The gap between opening a connection save and committing it ---
-
-        private void LetAnotherSaveLandBeforeTheConnectionSaveCommits(IServiceCollection services)
-        {
-            var registered = services.LastOrDefault(descriptor => descriptor.ServiceType == typeof(IConnectionSaveService));
-            if (registered?.ImplementationType is null)
-            {
-                return;
-            }
-
-            var implementation = registered.ImplementationType;
-            services.Remove(registered);
-            services.Add(new ServiceDescriptor(implementation, implementation, registered.Lifetime));
-            services.Add(new ServiceDescriptor(
-                typeof(IConnectionSaveService),
-                provider => new ASaveLandsInTheGap((IConnectionSaveService)provider.GetRequiredService(implementation), () => meanwhileBeforeTheSaveCommits),
-                registered.Lifetime));
-        }
-
-        private sealed class ASaveLandsInTheGap(IConnectionSaveService inner, Func<Func<Task>?> meanwhile) : IConnectionSaveService
-        {
-            public Task<ConnectionSaveHandle?> Open(int connectionId, CancellationToken cancellationToken) => inner.Open(connectionId, cancellationToken);
-
-            public async Task<ConnectionSaveOutcome> Commit(ConnectionSaveHandle handle, Guid? concurrencyToken, bool startUpdates, CancellationToken cancellationToken)
-            {
-                var landsFirst = meanwhile();
-                if (landsFirst is not null)
-                {
-                    await landsFirst();
-                }
-
-                return await inner.Commit(handle, concurrencyToken, startUpdates, cancellationToken);
-            }
-        }
     }
 }
