@@ -1,0 +1,99 @@
+{
+"counters": {
+"F": 13,
+"P": 3,
+"S": 3
+},
+"facts": {
+"F1": "Epic 6349 Story S1 (ADO #6923): Shared defaults live on Connection mapping, by level. Authorities: docs/feature/epic-6349-shared-settings/feature-delta.md (M1-M44), design/design.md S1, adr-299, models/level_default_rekey.qnt",
+"F10": "An admin edits a level's defaults on Connection mapping with every refusal, the refetch question and the field-in-use check; usage event 25 moves to this save",
+"F11": "Admin edits level defaults",
+"F12": "The defaults box leaves the connection page and unit Settings tabs say 'Level default: ...'",
+"F13": "One place, consistent wording",
+"F2": "An admin sets the shared defaults once per connection and level on Connection mapping; units follow their level's default; the upgrade changes no unit's effective value",
+"F3": "Every connection holds its shared defaults per level (one row per connection and level); a unit that follows reads its level's default, and after the upgrade no unit's effective value or fetch changes.",
+"F4": "An admin edits a level's shared defaults on Connection mapping; every refusal is reported at once, a stale edit is refused with the current value kept, the units whose fetch moved are offered a refetch, and a field a level default uses cannot be removed from the connection.",
+"F5": "The defaults box is gone from the connection page, and unit settings tabs say 'Level default: ...' (never 'Connection default').",
+"F6": "S1 of Epic 6349 per design.md section 2 and maintainer decisions M1-M44",
+"F7": "Additional fields, write-back, credential re-entry, wizard step (Stories S2-S5 of the Epic)",
+"F8": "Walking skeleton: new per-connection-per-level defaults table, start-up seeder re-keying today's defaults, units read their level's default; nothing visible changes",
+"F9": "Defaults held per level"
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+}
+],
+"scope_in": [
+"F6"
+],
+"scope_out": [
+"F7"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F8",
+"promises": [
+"P1"
+],
+"work": {
+"size": "L",
+"value": "F9"
+}
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S2",
+"observation": "F10",
+"promises": [
+"P2"
+],
+"work": {
+"size": "L",
+"value": "F11"
+}
+},
+{
+"depends_on": [
+"S2"
+],
+"id": "S3",
+"observation": "F12",
+"promises": [
+"P3"
+],
+"work": {
+"size": "M",
+"value": "F13"
+}
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6923-level-defaults",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "L",
+"value": "F2"
+}
+}
