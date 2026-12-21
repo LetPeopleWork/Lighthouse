@@ -94,7 +94,7 @@ namespace Lighthouse.Backend.API.DTO
         internal static LevelDefaultsDto ReadFrom(JsonElement element, JsonSerializerOptions options)
         {
             var sent = LevelDefaultsDto.MemberNames
-                .Where(member => TryMember(element, member.Value, out _))
+                .Where(member => MemberNamed(element, member.Value) is not null)
                 .Select(member => member.Key)
                 .ToHashSet();
             return new LevelDefaultsDto(
@@ -109,15 +109,11 @@ namespace Lighthouse.Backend.API.DTO
         }
 
         private static T? MemberAs<T>(JsonElement element, SharedSetting setting, JsonSerializerOptions options)
-            => TryMember(element, LevelDefaultsDto.MemberNames[setting], out var member) ? member.Deserialize<T>(options) : default;
+            => MemberNamed(element, LevelDefaultsDto.MemberNames[setting]) is { } member ? member.Deserialize<T>(options) : default;
 
-        // Names are matched without regard to case, as the rest of the API reads its bodies.
-        private static bool TryMember(JsonElement element, string name, out JsonElement member)
-        {
-            var found = element.EnumerateObject().Where(property => string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase)).Select(property => (JsonElement?)property.Value).FirstOrDefault();
-            member = found ?? default;
-            return found is not null;
-        }
+        /// <summary>The member of the object with this name, matched without regard to case as the rest of the API reads its bodies; null when it is not there.</summary>
+        internal static JsonElement? MemberNamed(JsonElement element, string name)
+            => element.EnumerateObject().Where(property => string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase)).Select(property => (JsonElement?)property.Value).FirstOrDefault();
 
 #pragma warning disable CS8524 // Every named setting has an arm; an int cast outside the enum is not a setting.
         private static object? MemberOf(LevelDefaultsDto value, SharedSetting setting) => setting switch

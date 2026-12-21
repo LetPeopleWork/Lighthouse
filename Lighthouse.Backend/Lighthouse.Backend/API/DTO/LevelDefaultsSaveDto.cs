@@ -47,8 +47,8 @@ namespace Lighthouse.Backend.API.DTO
                 sent.DependencyField,
                 sent.SizeEstimateField,
                 sent.FeatureOwnerField,
-                Member(root, "version") is { ValueKind: JsonValueKind.String } version ? version.GetString() : null,
-                Member(root, "startUpdates") is { ValueKind: JsonValueKind.True })
+                LevelDefaultsDtoConverter.MemberNamed(root, "version") is { ValueKind: JsonValueKind.String } version ? version.GetString() : null,
+                LevelDefaultsDtoConverter.MemberNamed(root, "startUpdates") is { ValueKind: JsonValueKind.True })
             {
                 Sent = sent,
             };
@@ -62,8 +62,5 @@ namespace Lighthouse.Backend.API.DTO
             writer.WriteBoolean("startUpdates", value.StartUpdates ?? false);
             writer.WriteEndObject();
         }
-
-        private static JsonElement? Member(JsonElement element, string name)
-            => element.EnumerateObject().Where(property => string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase)).Select(property => (JsonElement?)property.Value).FirstOrDefault();
     }
 }
