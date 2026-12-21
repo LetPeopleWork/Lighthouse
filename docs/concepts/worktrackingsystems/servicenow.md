@@ -277,6 +277,8 @@ The reason is in the data, not in Lighthouse. ITSM tables carry no parent record
 - `task.parent` exists in the schema but sits **empty in practice** — measured as populated on 0 of 94 records on a demo instance.
 - The project, portfolio and demand tables are not exposed to reporting-grade credentials, so even where a hierarchy exists, the account you would give Lighthouse cannot read it.
 
+The same holds for every level above the Teams: a ServiceNow connection fills the Team level only, so [Connection mapping](../../settings/connectionmapping.html#only-the-levels-a-tracker-can-fill) shows no other level for it and the create form of a unit on a higher level does not offer it.
+
 If you need portfolio-level forecasting, point the portfolio at another work tracking system. Teams on ServiceNow still contribute their throughput and forecasts.
 
 # Additional Fields

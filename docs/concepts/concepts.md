@@ -53,7 +53,7 @@ The Work Tracking System is the place where your backlog lives. Lighthouse is de
 Currently supported are [Jira](./worktrackingsystems/jira.html), [Azure DevOps](./worktrackingsystems/azuredevops.html), [Linear](./worktrackingsystems/linear.html), [ServiceNow](./worktrackingsystems/servicenow.html) and [CSV](./worktrackingsystems/csv.html).
 
 {: .note}
-ServiceNow is supported at **team level only** — portfolios are not available for it. See the [ServiceNow page](./worktrackingsystems/servicenow.html#portfolios) for the reason.
+ServiceNow is supported at **team level only** — portfolios are not available for it. See the [ServiceNow page](./worktrackingsystems/servicenow.html#portfolios) for the reason. Linear fills the first two levels, Teams and the level above. Jira, Azure DevOps and CSV fill every level. Each connection offers only the levels its tracker can fill, see [Connection mapping](../settings/connectionmapping.html#only-the-levels-a-tracker-can-fill).
 
 The general workflow is the same for any Work Tracking System, the difference is in the information required to connect to the system and how to write the [queries](#query).
 

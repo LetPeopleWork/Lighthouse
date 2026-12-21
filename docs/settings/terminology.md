@@ -44,7 +44,7 @@ A System Administrator adds a level with the one button above the table, **+ Add
 
 A new level always goes on top. You cannot put a level between two levels. To get a level in between, add a level on top, [rename the levels](#rename-a-level) so that their words fit, and move the item types to the level where they belong on [Connection mapping](connectionmapping.html). The units then tick their types again. This is a one-time set-up.
 
-The new level reads no item types yet. Add its types on [Connection mapping](connectionmapping.html), then create its units on the Overview.
+The new level reads no item types yet. Add its types on [Connection mapping](connectionmapping.html), then create its units on the Overview. Adding a level is allowed even if none of your connections can fill it: ServiceNow fills the Team level only and Linear the first two levels, see [Only the levels a tracker can fill](connectionmapping.html#only-the-levels-a-tracker-can-fill). Then the create form of a unit on the new level tells you which connection to add.
 
 The second level is free. The third level and every level above it need a [Premium license](../licensing/licensing.html#licensed-features). Without one, the button is disabled when your organization already has two levels, and its tooltip names Premium.
 

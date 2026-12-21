@@ -84,7 +84,7 @@ The item each Feature hangs under in your work tracking system — for example a
 
 Three further columns say something about every row:
 - **Warnings** carries one icon per Feature — a green check when there is nothing to say, an amber triangle when there is. Hover it to read every reason at once: a Feature marked done that still has open Work Items, one using the *Default Feature Size* because it isn't broken down yet (or, with default Feature sizing off, one that has no child Work Items yet and counts as 0), or a dependency Lighthouse can't take into account. See [Warnings](../features/features.html#warnings).
-- **Active Work** shows whether any involved team currently has child items of this Feature in a [Doing State](./edit.html#states), and names the teams.
+- **Active Work** shows whether any involved team currently has child items of this Feature in a [Doing State](./edit.html#states), and names the teams. See [Active Work on every level](#active-work-on-every-level).
 - **Dependencies** lists the other Features this one is waiting on, read from your work tracking system. See [Dependencies](../features/features.html#dependencies).
 
 {: .recommendation}
@@ -93,10 +93,15 @@ If features towards the bottom are in progress, you may focus on the wrong thing
 > 
 > Use Lighthouse to make such things transparent and trigger a discussion around what to focus on!
 
+### Active Work on Every Level
+The **Active Work** column works the same on a unit of any level. An item is active when some Team has a Work Item in a Doing State anywhere below it, however many levels sit in between: a Strategy's Initiative is active while a Team works on a Work Item of one of its Features. Hover the icon to read the tooltip. It says *This Feature is actively being worked on by:* and links the Teams, in your words for the item and the Teams: on a third level the sentence names that level's item, for example *This Initiative is actively being worked on by:*. An item that no Team works on shows an hourglass and says *No Teams are currently working on this Initiative*.
+
+The tooltip names only the Teams you may see. If an item is active only through Teams you may not see, it still shows as active, without names: *This Initiative is actively being worked on.* The same holds on the Portfolio level.
+
 ### Feature Progress
 In the progress column, you can see how many items are done and how many are pending for this feature. This is split by the total amount for the feature and a more detailed view for every involved team.
 
-On a level above the Portfolios, the column shows one bar without team rows. It counts the items of the level directly below, as *done of total*, and shows *-* when the item has none.
+On a level above the Portfolios, the column works the same, one level up. It counts the items of the level directly below, as *done of total*, and shows *-* when the item has none. In place of the Teams, it lists the units on the level below that hold those items: an Initiative of a Strategy shows one row for each Portfolio that carries some of its Features, and the row's name opens that Portfolio. With one such unit the column shows only its bar. With several it shows *Overall Progress* first and one row for each unit. A unit you may not open gets no row and no name, and its items count in *Overall Progress* only. The details icon on *Overall Progress*, or on the single unit, lists the item's own children, one level down.
 
 {: .note}
 If a team is working solo on a feature, both bars will show the same numbers.

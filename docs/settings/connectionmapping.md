@@ -23,6 +23,17 @@ Each level of your organization shows its types as chips, for example *Team leve
 
 A connection whose tracker uses no item types, such as Linear, has nothing to map. Its sub-tab says *Linear does not use types; nothing to map.*
 
+## Only the levels a tracker can fill
+Not every tracker can fill every level. A sub-tab lists only the levels its tracker can fill; the others do not show, and no hint says they are missing.
+
+| Tracker | Levels it can fill |
+|---|---|
+| Jira, Azure DevOps, CSV | Every level |
+| Linear | The first two levels (Teams and the level above) |
+| ServiceNow | The first level (Teams) only |
+
+A Jira connection shows every level of your organization, while a ServiceNow connection shows the Team level only. Types that a connection held on a level its tracker cannot fill are removed without a message. Adding a type through the API on such a level is refused with a *Level not filled by the connector* answer (status 409) that names the highest level the tracker fills. Adding a level to your organization is never blocked by this: see [Structure & terms](terminology.html#levels). When you create a unit on a level, only the connections that can fill it are offered; see [Work Tracking System](../portfolios/edit.html#work-tracking-system).
+
 ## Add a type
 1. Select **+ Add type** on the level.
 2. Enter the type as your tracker spells it.

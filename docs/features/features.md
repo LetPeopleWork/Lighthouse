@@ -1,12 +1,12 @@
 ---
-title: Features
+title: Features Ranking
 layout: home
 nav_order: 25
 ---
 
-# Features
+# Features Ranking
 
-The Features page lists every Feature Lighthouse knows about, across all your Portfolios, in the order it forecasts them. You reach it from the top navigation, between *Overview* and *Settings*.
+The Features page lists every Feature Lighthouse knows about, across all your Portfolios, in the order it forecasts them. You reach it from the top navigation, where it reads *Features Ranking*, between *Overview* and *Reports*. The first word follows your word for Features on [Structure & terms](../settings/terminology.html), for example *Epics Ranking*. If your organization works with [Teams only](../settings/terminology.html#work-with-teams-only), the page is not shown. The page lists the items of the level right above the Teams. Items on levels above them are not ranked: the Teams always work in the order this page shows.
 
 Every other list in Lighthouse shows you a slice: the Features of one Portfolio, or the Features one Team contributes to. This page shows the whole backlog in one place, which is the only view that matches how forecasting actually works — Lighthouse always takes all Features of all Portfolios into account. See [Why the Backlog Order Matters](../concepts/howlighthouseforecasts.html#why-the-backlog-order-matters).
 
