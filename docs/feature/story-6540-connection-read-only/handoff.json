@@ -1,9 +1,135 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6",
+"L6/F213"
+],
+"still_passes_if": "F219",
+"test": "CreatingAJiraConnection_StoresItWithOneFlaggedRowCarryingTheResolvedReference",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionReadIsReadOnlyTest.cs"
+},
+"expected": "F217",
+"stimulus": "F216",
+"user_result": "F218"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F214"
+],
+"still_passes_if": "F223",
+"test": "CreatingAConnectionOfATrackerWithoutPredefinedFields_StoresItWithoutAnyPredefinedRow",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionReadIsReadOnlyTest.cs"
+},
+"expected": "F221",
+"stimulus": "F220",
+"user_result": "F222"
+},
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4",
+"L4/F120"
+],
+"still_passes_if": "F227",
+"test": "ReadingAConnectionWhoseFlaggedFieldIsStale_ShowsItOnceWithItsStoredIdAndTheResolvedReference_AndStoresNothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionReadIsReadOnlyTest.cs"
+},
+"expected": "F225",
+"stimulus": "F224",
+"user_result": "F226"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F111"
+],
+"still_passes_if": "F231",
+"test": "ReadingAConnectionWithoutAFlaggedRow_StoresNothingAndInventsNoFieldWithoutAnId",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionReadIsReadOnlyTest.cs"
+},
+"expected": "F229",
+"stimulus": "F228",
+"user_result": "F230"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F132"
+],
+"still_passes_if": "F235",
+"test": "ReadingAConnectionWhoseFlaggedFieldIsUpToDate_ShowsItUnchangedAndStoresNothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionReadIsReadOnlyTest.cs"
+},
+"expected": "F233",
+"stimulus": "F232",
+"user_result": "F234"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F133"
+],
+"still_passes_if": "F239",
+"test": "ReadingAConnectionWhoseTrackerHasNoPredefinedFields_ShowsItsStoredFieldsAsTheyAreAndStoresNothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionReadIsReadOnlyTest.cs"
+},
+"expected": "F237",
+"stimulus": "F236",
+"user_result": "F238"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F243",
+"test": "NoReadActionOfTheApiReachesAWriteOfTheConnectionStore",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionReadsWriteNothingArchitectureTest.cs"
+},
+"expected": "F241",
+"stimulus": "F240",
+"user_result": "F242"
+}
+]
+},
 "counters": {
 "B": 2,
 "C": 2,
 "E": 3,
-"F": 215,
+"F": 243,
 "L": 6,
 "N": 2,
 "P": 2,
@@ -942,9 +1068,37 @@
 "F213": "Jira create: the connection passed to store.Add holds one predefined Flagged row",
 "F214": "Csv create: no predefined row",
 "F215": "Closed set of two trackers observable through the existing POST controller with a store mock",
+"F216": "A System Admin creates a Jira connection",
+"F217": "The connection handed to storage holds exactly one predefined Flagged row with the tracker-resolved reference",
+"F218": "A new Jira connection shows its Flagged field from the first read",
+"F219": "a create that adds the row after storing it, or a duplicate row, is only partly seen",
 "F22": "New constructor parameter and the predefined commit rows",
+"F220": "A System Admin creates a connection of a tracker without predefined fields",
+"F221": "No predefined row is stored",
+"F222": "Other trackers get no invented field",
+"F223": "a create that adds a row for every tracker would be rejected",
+"F224": "A System Admin reads a Jira connection whose stored Flagged field has an out-of-date reference while the tracker resolves another",
+"F225": "Flagged is shown once as predefined with its stored id and the tracker-resolved reference; no save or update was requested and the stored row, row count and concurrency token are unchanged",
+"F226": "The admin sees the same Flagged field as before and reading it changes nothing in storage",
+"F227": "a read that serves the resolved reference but persists it, or serves the stale reference, or serves two Flagged rows or id 0",
+"F228": "A System Admin reads a Jira connection that has no stored Flagged row",
+"F229": "No row is added, nothing is saved, no field without a stored id is shown, token unchanged",
 "F23": "Construction site of ConnectionSaveService",
+"F230": "Reading a legacy connection does not create data",
+"F231": "a read that serves an invented id-0 Flagged field is rejected by the id check",
+"F232": "A System Admin reads a Jira connection whose stored Flagged field already matches the tracker",
+"F233": "Flagged is shown with the stored id and reference; nothing is stored",
+"F234": "An up-to-date connection reads exactly as before",
+"F235": "a read that serves the right field but saves needlessly is rejected only by the no-store-call check",
+"F236": "A System Admin reads a connection of a tracker with no predefined fields",
+"F237": "Stored fields are shown as stored; nothing is stored",
+"F238": "Other trackers show unchanged fields",
+"F239": "a read that adds a predefined row for a tracker that has none is rejected by the row comparison",
 "F24": "Seeder unit tests",
+"F240": "Every read action of the API controllers is inspected in the compiled code, helpers and async parts included",
+"F241": "None reaches Add, Update, Remove, ApplyConcurrencyTokenForEdit or SaveChanges of the connection store",
+"F242": "No future read can silently change stored connection data",
+"F243": "a write done outside the controller types, for example by a service a read calls, is not seen",
 "F25": "Ratchet: classes fully moved come off",
 "F26": "GET one Jira connection through WorkTrackingSystemConnectionController.GetWorkTrackingSystemConnection when its predefined Flagged row is stored with a stale Reference and the connector resolves another, with a strict store that fails on any call",
 "F27": "The served connection shows Flagged once, as predefined, with the stored id and the connector-resolved Reference; the store received no call and the stored entity Reference, row count and ConcurrencyToken equal their values before the read",

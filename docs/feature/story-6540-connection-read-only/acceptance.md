@@ -2,7 +2,228 @@
 
 ## Slices
 
-None.
+### S1
+
+##### Covers
+
+P2
+
+```text
+A System Admin creates a Jira connection
+```
+
+```text
+The connection handed to storage holds exactly one predefined Flagged row with the tracker-resolved reference
+```
+
+```text
+A new Jira connection shows its Flagged field from the first read
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/ConnectionReadIsReadOnlyTest\.cs
+
+CreatingAJiraConnection\_StoresItWithOneFlaggedRowCarryingTheResolvedReference
+
+```text
+a create that adds the row after storing it, or a duplicate row, is only partly seen
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P2
+
+```text
+A System Admin creates a connection of a tracker without predefined fields
+```
+
+```text
+No predefined row is stored
+```
+
+```text
+Other trackers get no invented field
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/ConnectionReadIsReadOnlyTest\.cs
+
+CreatingAConnectionOfATrackerWithoutPredefinedFields\_StoresItWithoutAnyPredefinedRow
+
+```text
+a create that adds a row for every tracker would be rejected
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P2
+
+```text
+A System Admin reads a Jira connection whose stored Flagged field has an out-of-date reference while the tracker resolves another
+```
+
+```text
+Flagged is shown once as predefined with its stored id and the tracker-resolved reference; no save or update was requested and the stored row, row count and concurrency token are unchanged
+```
+
+```text
+The admin sees the same Flagged field as before and reading it changes nothing in storage
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/ConnectionReadIsReadOnlyTest\.cs
+
+ReadingAConnectionWhoseFlaggedFieldIsStale\_ShowsItOnceWithItsStoredIdAndTheResolvedReference\_AndStoresNothing
+
+```text
+a read that serves the resolved reference but persists it, or serves the stale reference, or serves two Flagged rows or id 0
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+```text
+A System Admin reads a Jira connection that has no stored Flagged row
+```
+
+```text
+No row is added, nothing is saved, no field without a stored id is shown, token unchanged
+```
+
+```text
+Reading a legacy connection does not create data
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/ConnectionReadIsReadOnlyTest\.cs
+
+ReadingAConnectionWithoutAFlaggedRow\_StoresNothingAndInventsNoFieldWithoutAnId
+
+```text
+a read that serves an invented id-0 Flagged field is rejected by the id check
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A System Admin reads a Jira connection whose stored Flagged field already matches the tracker
+```
+
+```text
+Flagged is shown with the stored id and reference; nothing is stored
+```
+
+```text
+An up-to-date connection reads exactly as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/ConnectionReadIsReadOnlyTest\.cs
+
+ReadingAConnectionWhoseFlaggedFieldIsUpToDate\_ShowsItUnchangedAndStoresNothing
+
+```text
+a read that serves the right field but saves needlessly is rejected only by the no-store-call check
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A System Admin reads a connection of a tracker with no predefined fields
+```
+
+```text
+Stored fields are shown as stored; nothing is stored
+```
+
+```text
+Other trackers show unchanged fields
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/ConnectionReadIsReadOnlyTest\.cs
+
+ReadingAConnectionWhoseTrackerHasNoPredefinedFields\_ShowsItsStoredFieldsAsTheyAreAndStoresNothing
+
+```text
+a read that adds a predefined row for a tracker that has none is rejected by the row comparison
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Every read action of the API controllers is inspected in the compiled code, helpers and async parts included
+```
+
+```text
+None reaches Add, Update, Remove, ApplyConcurrencyTokenForEdit or SaveChanges of the connection store
+```
+
+```text
+No future read can silently change stored connection data
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ConnectionReadsWriteNothingArchitectureTest\.cs
+
+NoReadActionOfTheApiReachesAWriteOfTheConnectionStore
+
+```text
+a write done outside the controller types, for example by a service a read calls, is not seen
+```
+
+###### Obligations
+
 
 ## Expectations
 
