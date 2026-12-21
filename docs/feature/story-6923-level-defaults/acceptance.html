@@ -1942,6 +1942,72 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Examination</h2>
 
-<p>None.</p>
+<h3>E1</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe level-defaults-upgrade-show (exit 0): seeded 3-level Jira connection, restarted. Level rows stored per level: L1 Team values, L2 Portfolio values incl dependency/size/owner, L3 parent sources+estimation only. Every unit&#x27;s parent sources and estimation identical before/after; level-2 units keep dependency/size/owner; level-3 followers&#x27; dependency/size/owner print as none after vs a stored kind value before (expected by the slice: those fields do not apply on level 3; probe&#x27;s own verdict UNCHANGED). Level added later (L4) reads empty, not stored. Not observed: real UI pages or fetched items.
+</code></pre>
+
+<h3>E2</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe level-defaults-edit-show (exit 0): save of level 1 parent sources 204 and shown; stale version 409 mapping-changed-meanwhile, value kept; edit with a Dependency field plus an unknown estimation field 400 with both refusals in one answer, nothing saved; level 9 404. Not observed: refetch offer, field-in-use removal refusal, UI.
+</code></pre>
+
+<h3>E3</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Admitted probe commands tried/listed: level-defaults-upgrade-show, level-defaults-edit-show. None shows the refetch offer for affected units, the refusal to remove a field a level default uses (E3), nor the connection page or unit tab wording (E4); frontend-tests/backend-tests are producer test runs, not public observation.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-21T17:06:56Z
+</code></pre>
+
+<pre><code>Maintainer waived the observation gap on 2026-12-21: the admitted public commands print stored defaults and save outcomes but cannot render the connection page, the unit Settings tab, the refetch offer or the field-in-use refusal, so the examiner could not observe this row.
+</code></pre>
+
+<pre><code>Covered by the slice oracles, RED observed before craft and green at the accepted candidate: LevelDefaultsEditTest and AFieldInUseCannotBeRemovedTest (refetch offer, field-in-use refusal), LevelDefaultsBlock.test.tsx, AdvancedInputs.parentSources.test.tsx and ModifyConnectionSettings.test.tsx (box gone, Level default wording).
+</code></pre>
+
+<h3>E4</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Admitted probe commands tried/listed: level-defaults-upgrade-show, level-defaults-edit-show. None shows the refetch offer for affected units, the refusal to remove a field a level default uses (E3), nor the connection page or unit tab wording (E4); frontend-tests/backend-tests are producer test runs, not public observation.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-21T17:06:56Z
+</code></pre>
+
+<pre><code>Maintainer waived the observation gap on 2026-12-21: the admitted public commands print stored defaults and save outcomes but cannot render the connection page, the unit Settings tab, the refetch offer or the field-in-use refusal, so the examiner could not observe this row.
+</code></pre>
+
+<pre><code>Covered by the slice oracles, RED observed before craft and green at the accepted candidate: LevelDefaultsEditTest and AFieldInUseCannotBeRemovedTest (refetch offer, field-in-use refusal), LevelDefaultsBlock.test.tsx, AdvancedInputs.parentSources.test.tsx and ModifyConnectionSettings.test.tsx (box gone, Level default wording).
+</code></pre>
 
 </body></html>

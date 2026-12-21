@@ -996,7 +996,7 @@
 "C": 1,
 "D": 15,
 "E": 4,
-"F": 485,
+"F": 488,
 "K": 7,
 "L": 8,
 "N": 5,
@@ -2649,6 +2649,46 @@
 }
 }
 },
+"examination": {
+"E1": {
+"observations": [
+"F486"
+],
+"verdict": "met"
+},
+"E2": {
+"observations": [
+"F487"
+],
+"verdict": "met"
+},
+"E3": {
+"class": "observation_gap",
+"observations": [
+"F488"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F482",
+"coverage": "F485",
+"reason": "F484",
+"waived_at": "F483"
+}
+},
+"E4": {
+"class": "observation_gap",
+"observations": [
+"F488"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F482",
+"coverage": "F485",
+"reason": "F484",
+"waived_at": "F483"
+}
+}
+},
 "expectations": {
 "rows": [
 {
@@ -3122,6 +3162,9 @@
 "F483": "2026-12-21T17:06:56Z",
 "F484": "Maintainer waived the observation gap on 2026-12-21: the admitted public commands print stored defaults and save outcomes but cannot render the connection page, the unit Settings tab, the refetch offer or the field-in-use refusal, so the examiner could not observe this row.",
 "F485": "Covered by the slice oracles, RED observed before craft and green at the accepted candidate: LevelDefaultsEditTest and AFieldInUseCannotBeRemovedTest (refetch offer, field-in-use refusal), LevelDefaultsBlock.test.tsx, AdvancedInputs.parentSources.test.tsx and ModifyConnectionSettings.test.tsx (box gone, Level default wording).",
+"F486": "Probe level-defaults-upgrade-show (exit 0): seeded 3-level Jira connection, restarted. Level rows stored per level: L1 Team values, L2 Portfolio values incl dependency/size/owner, L3 parent sources+estimation only. Every unit's parent sources and estimation identical before/after; level-2 units keep dependency/size/owner; level-3 followers' dependency/size/owner print as none after vs a stored kind value before (expected by the slice: those fields do not apply on level 3; probe's own verdict UNCHANGED). Level added later (L4) reads empty, not stored. Not observed: real UI pages or fetched items.",
+"F487": "Probe level-defaults-edit-show (exit 0): save of level 1 parent sources 204 and shown; stale version 409 mapping-changed-meanwhile, value kept; edit with a Dependency field plus an unknown estimation field 400 with both refusals in one answer, nothing saved; level 9 404. Not observed: refetch offer, field-in-use removal refusal, UI.",
+"F488": "Admitted probe commands tried/listed: level-defaults-upgrade-show, level-defaults-edit-show. None shows the refetch offer for affected units, the refusal to remove a field a level default uses (E3), nor the connection page or unit tab wording (E4); frontend-tests/backend-tests are producer test runs, not public observation.",
 "F49": "Regenerated with S2's wire change; frontend client follows.",
 "F5": "The defaults box is gone from the connection page, and unit settings tabs say 'Level default: ...' (never 'Connection default').",
 "F50": "ConnectionFetchShapeChanged payload unchanged; second publisher through FetchShapeWatch.",
