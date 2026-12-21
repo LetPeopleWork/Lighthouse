@@ -12,6 +12,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
     public class ConnectionSaveService(
         IConnectionReader connectionReader,
         IConnectionStore connectionStore,
+        IPredefinedAdditionalFields predefinedAdditionalFields,
         IUnitReader unitReader,
         IDomainEventDispatcher domainEventDispatcher,
         ITerminologyService terminologyService,
@@ -56,6 +57,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
             {
                 return new ConnectionSaveOutcome(fieldsInUse);
             }
+
+            connection.RegisterPredefinedFields(predefinedAdditionalFields.For(connection));
 
             connectionStore.Update(connection);
 

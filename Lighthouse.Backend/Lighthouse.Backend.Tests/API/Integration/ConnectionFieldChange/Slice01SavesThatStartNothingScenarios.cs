@@ -138,40 +138,21 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConnectionFieldChange
             await ThenTheUpdateOfDownloadedEverything(Atlas);
         }
 
-        // Reading a connection registers the tracker's own fields on it. Nobody pressed Save, so nobody
+        // Reading a connection stores nothing, not even the tracker's own fields. Nobody pressed Save, so nobody
         // asked for downloads.
         [Test]
         [Category("us-01")]
         [Category("driving_port")]
         [Category("error")]
         [Category("contract-shape:unbounded-preservation")]
-        public async Task Looking_up_a_connection_that_registers_the_trackers_own_field_starts_no_update()
+        public async Task Looking_up_a_connection_stores_none_of_the_trackers_own_fields_and_starts_no_update()
         {
             await GivenNordwindsConnectionsTeamsAndPortfolios();
             GivenTheTrackerOffersAFieldOfItsOwn(Releases, ReleasesReference);
 
             await WhenSomeoneLooksUpTheConnection(NordwindJiraDc);
 
-            await ThenTheConnectionReads(NordwindJiraDc, StoryPoints, Releases);
-            await ThenNoTeamOrPortfolioIsUpdated();
-        }
-
-        // Starts where the scenario above ends: a later save that only renames the connection does not count
-        // the field registered by the lookup as a change of its own.
-        [Test]
-        [Category("us-01")]
-        [Category("driving_port")]
-        [Category("error")]
-        [Category("contract-shape:unbounded-preservation")]
-        public async Task A_field_registered_by_a_lookup_does_not_make_the_next_save_start_updates()
-        {
-            await GivenNordwindsConnectionsTeamsAndPortfolios();
-            GivenTheTrackerOffersAFieldOfItsOwn(Releases, ReleasesReference);
-            await GivenSomeoneHasLookedUpTheConnection(NordwindJiraDc);
-
-            await WhenPriyaSaves(NordwindJiraDc, EditThatChangesNothingFetched.NewConnectionName);
-
-            ThenTheSaveIsAccepted();
+            await ThenTheConnectionReads(NordwindJiraDc, StoryPoints);
             await ThenNoTeamOrPortfolioIsUpdated();
         }
     }

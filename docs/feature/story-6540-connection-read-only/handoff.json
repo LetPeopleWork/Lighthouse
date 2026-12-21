@@ -1,0 +1,1372 @@
+{
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6",
+"L6/F213"
+],
+"still_passes_if": "F219",
+"test": "CreatingAJiraConnection_StoresItWithOneFlaggedRowCarryingTheResolvedReference",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionReadIsReadOnlyTest.cs"
+},
+"expected": "F217",
+"stimulus": "F216",
+"user_result": "F218"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F214"
+],
+"still_passes_if": "F223",
+"test": "CreatingAConnectionOfATrackerWithoutPredefinedFields_StoresItWithoutAnyPredefinedRow",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionReadIsReadOnlyTest.cs"
+},
+"expected": "F221",
+"stimulus": "F220",
+"user_result": "F222"
+},
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4",
+"L4/F120"
+],
+"still_passes_if": "F227",
+"test": "ReadingAConnectionWhoseFlaggedFieldIsStale_ShowsItOnceWithItsStoredIdAndTheResolvedReference_AndStoresNothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionReadIsReadOnlyTest.cs"
+},
+"expected": "F225",
+"stimulus": "F224",
+"user_result": "F226"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F111"
+],
+"still_passes_if": "F231",
+"test": "ReadingAConnectionWithoutAFlaggedRow_StoresNothingAndInventsNoFieldWithoutAnId",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionReadIsReadOnlyTest.cs"
+},
+"expected": "F229",
+"stimulus": "F228",
+"user_result": "F230"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F132"
+],
+"still_passes_if": "F235",
+"test": "ReadingAConnectionWhoseFlaggedFieldIsUpToDate_ShowsItUnchangedAndStoresNothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionReadIsReadOnlyTest.cs"
+},
+"expected": "F233",
+"stimulus": "F232",
+"user_result": "F234"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F133"
+],
+"still_passes_if": "F239",
+"test": "ReadingAConnectionWhoseTrackerHasNoPredefinedFields_ShowsItsStoredFieldsAsTheyAreAndStoresNothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionReadIsReadOnlyTest.cs"
+},
+"expected": "F237",
+"stimulus": "F236",
+"user_result": "F238"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F243",
+"test": "NoReadActionOfTheApiReachesAWriteOfTheConnectionStore",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionReadsWriteNothingArchitectureTest.cs"
+},
+"expected": "F241",
+"stimulus": "F240",
+"user_result": "F242"
+}
+]
+},
+"counters": {
+"B": 2,
+"C": 2,
+"E": 5,
+"F": 264,
+"L": 6,
+"N": 2,
+"P": 2,
+"S": 1,
+"T": 1,
+"Y": 6
+},
+"design": {
+"paradigm": "object_oriented",
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionReadIsReadOnlyTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WorkTrackingSystemConnectionControllerTest.cs",
+"move": "F29",
+"preserved": "F30",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~WorkTrackingSystemConnectionControllerTest|FullyQualifiedName~Slice05PredefinedField"
+]
+},
+"public_oracle": {
+"expected": "F27",
+"falsifier": "F28",
+"promises": [
+"P1",
+"P2"
+],
+"stimulus": "F26"
+},
+"records": {
+"agreement": [
+{
+"contract": "Served additional field row of a connection (id, displayName, reference, isPredefined)",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:39",
+"party": "Producer",
+"reason": "F84"
+},
+{
+"contract": "Served additional field row of a connection (id, displayName, reference, isPredefined)",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs:123",
+"party": "Producer",
+"reason": "F85"
+},
+{
+"contract": "Served additional field row of a connection (id, displayName, reference, isPredefined)",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:136",
+"party": "Producer",
+"reason": "F86"
+},
+{
+"contract": "Served additional field row of a connection (id, displayName, reference, isPredefined)",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs:55",
+"party": "Consumer",
+"reason": "F87"
+},
+{
+"contract": "Predefined field dedup key (IsPredefined, DisplayName) and in-place Reference update",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemConnection.cs:125",
+"party": "Producer",
+"reason": "F88"
+},
+{
+"contract": "Predefined field dedup key (IsPredefined, DisplayName) and in-place Reference update",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/Jira/JiraWorkTrackingConnector.cs:320",
+"party": "Consumer",
+"reason": "F89"
+},
+{
+"contract": "Predefined field dedup key (IsPredefined, DisplayName) and in-place Reference update",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs:51",
+"party": "Consumer",
+"reason": "F90"
+},
+{
+"contract": "Persisted predefined row id used by rules, defaults and write-back (additionalField.{id})",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs:51",
+"party": "Consumer",
+"reason": "F91"
+},
+{
+"contract": "Frontend and Lighthouse-Clients read of the connection DTO",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/WorkTrackingSystemConnectionDto.cs:20",
+"party": "Consumer",
+"reason": "F92"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~ConnectionReadsWriteNothingArchitectureTest",
+"id": "T1",
+"obligation": "F204",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionReadsWriteNothingArchitectureTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F96",
+"driven_ports": [
+"F95"
+],
+"driving_port": "F94",
+"failures": [
+{
+"condition": "F97",
+"id": "B1",
+"observation": "F98",
+"outcome": "Retry"
+},
+{
+"condition": "F99",
+"id": "B2",
+"observation": "F100",
+"outcome": "Refusal"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F144",
+"bypass": "F146",
+"constructor": "AdditionalFieldsAsServed",
+"consumer": "Connection settings page, Lighthouse-Clients, rules keyed on additionalField.{id}",
+"harm": "F143",
+"id": "C1",
+"owner": "WorkTrackingSystemConnectionController",
+"proposition": "F142",
+"public_observation": "F145"
+},
+{
+"admitted_input": "F149",
+"bypass": "F151",
+"constructor": "RegisterPredefinedFields",
+"consumer": "GET, list endpoint, sync path",
+"harm": "F148",
+"id": "C2",
+"owner": "WorkTrackingSystemConnection",
+"proposition": "F147",
+"public_observation": "F150"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F168",
+"design": "Pass",
+"evidence": [
+"docs/feature/story-6540-connection-read-only/model/connection_read_only.qnt"
+],
+"runtime": "DesignedNotBuilt",
+"subject": "F167"
+},
+{
+"axis": "Inhabitation",
+"basis": "F170",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F169"
+},
+{
+"axis": "PublicReachability",
+"basis": "F171",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F169"
+},
+{
+"axis": "Liveness",
+"basis": "F173",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F172"
+}
+],
+"constraints": [
+"F42",
+"F43",
+"F44"
+],
+"constructors": [
+{
+"name": "RegisterPredefinedFields",
+"signature": "bool WorkTrackingSystemConnection.RegisterPredefinedFields(IEnumerable<AdditionalFieldDefinition> wanted)"
+},
+{
+"name": "AdditionalFieldsAsServed",
+"signature": "IReadOnlyList<AdditionalFieldDefinition> WorkTrackingSystemConnection.AdditionalFieldsAsServed(IEnumerable<AdditionalFieldDefinition> wanted)"
+},
+{
+"name": "PredefinedAdditionalFieldsSeeder.Seed",
+"signature": "Task PredefinedAdditionalFieldsSeeder.Seed()"
+}
+],
+"decisions": [
+"F31",
+"F32",
+"F33",
+"F34",
+"F35",
+"F36",
+"F37",
+"F38",
+"F39",
+"F40",
+"F41",
+"F211",
+"F244",
+"F245",
+"F246"
+],
+"equality": [
+{
+"definition": "F107",
+"under": "served connection additional fields"
+},
+{
+"definition": "F108",
+"under": "stored connection after a read"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:39",
+"reason": "F63"
+},
+{
+"decision": "Changed",
+"kind": "controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs:120",
+"reason": "F64"
+},
+{
+"decision": "Changed",
+"kind": "application-service",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs:12",
+"reason": "F65"
+},
+{
+"decision": "Changed",
+"kind": "entity",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemConnection.cs:125",
+"reason": "F66"
+},
+{
+"decision": "Changed",
+"kind": "connector",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/Jira/JiraWorkTrackingConnector.cs:320",
+"reason": "F67"
+},
+{
+"decision": "Changed",
+"kind": "dto",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/WorkTrackingSystemConnectionDto.cs:20",
+"reason": "F68"
+},
+{
+"decision": "Changed",
+"kind": "module-registration",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:64",
+"reason": "F69"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "demo-data",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/DemoData/DemoDataService.cs:390",
+"reason": "F70"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "connector-port",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IWorkTrackingConnector.cs:15",
+"reason": "F71"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "list-endpoint",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs:55",
+"reason": "F72"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WorkTrackingSystemConnectionControllerTest.cs:542",
+"reason": "F73"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/Slice05PredefinedFieldEnforcementTests.cs:34",
+"reason": "F74"
+},
+{
+"decision": "Changed",
+"kind": "test-support",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/Slice05PredefinedFieldSpecifications.cs:32",
+"reason": "F75"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ConnectionFieldChange/ConnectionFieldChangeAcceptanceTest.cs:1",
+"reason": "F76"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ConfigureOncePerConnection/NamedDependencyLinkAcceptanceTest.cs:1",
+"reason": "F77"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Connections/ConnectionReadWireContractTest.cs:16",
+"reason": "F78"
+},
+{
+"decision": "Changed",
+"kind": "host-test-ratchet",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs:35",
+"reason": "F79"
+},
+{
+"decision": "Changed",
+"kind": "startup-seeder",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/PredefinedAdditionalFieldsSeeder.cs:1",
+"reason": "F80"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/WorkTrackingSystemConnectionTest.cs:1",
+"reason": "F81"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/ConnectionSaveServiceTest.cs:19",
+"reason": "F82"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/ConnectionSaveAtThePortTest.cs:1",
+"reason": "F82"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Startup/PredefinedAdditionalFieldsSeederTest.cs:1",
+"reason": "F83"
+}
+],
+"laws": [
+{
+"evidence": [
+"docs/feature/story-6540-connection-read-only/model/connection_read_only.qnt"
+],
+"id": "L4",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "WorkTrackingSystemConnectionController",
+"statement": "F131",
+"treatment": {
+"cases": [
+"F111",
+"F120",
+"F132",
+"F133"
+],
+"kind": "Finite",
+"reason": "F134"
+}
+},
+{
+"evidence": [
+"docs/feature/story-6540-connection-read-only/model/connection_read_only.qnt"
+],
+"id": "L6",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "WorkTrackingSystemConnectionsController",
+"statement": "F212",
+"treatment": {
+"cases": [
+"F213",
+"F214"
+],
+"kind": "Finite",
+"reason": "F215"
+}
+}
+],
+"models": [
+{
+"assumptions": [
+"F162",
+"F163",
+"F164"
+],
+"atoms": [
+{
+"kind": "State",
+"name": "rows",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemConnection.cs:21",
+"symbol": "WorkTrackingSystemConnection.AdditionalFieldDefinitions"
+},
+{
+"kind": "State",
+"name": "cache",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/Jira/JiraWorkTrackingConnector.cs:33",
+"symbol": "JiraWorkTrackingConnector.FieldNames"
+},
+{
+"kind": "Action",
+"name": "reconcile",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemConnection.cs:125",
+"symbol": "WorkTrackingSystemConnection.RegisterPredefinedFields"
+},
+{
+"kind": "Action",
+"name": "sync",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/Jira/JiraWorkTrackingConnector.cs:1758",
+"symbol": "JiraWorkTrackingConnector.SetStoredFieldKeys"
+},
+{
+"kind": "Action",
+"name": "readOne",
+"site": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:39",
+"symbol": "WorkTrackingSystemConnectionController.GetWorkTrackingSystemConnection"
+}
+],
+"language": "Quint",
+"mutants": [
+{
+"description": "F165",
+"id": "N1",
+"kills": [
+"atMostOneRow",
+"idStable"
+]
+},
+{
+"description": "F166",
+"id": "N2",
+"kills": [
+"noReadWrites"
+]
+}
+],
+"path": "docs/feature/story-6540-connection-read-only/model/connection_read_only.qnt",
+"properties": [
+{
+"kind": "Invariant",
+"name": "atMostOneRow",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemConnection.cs:125",
+"statement": "F157",
+"symbol": "WorkTrackingSystemConnection.RegisterPredefinedFields"
+},
+{
+"kind": "Invariant",
+"name": "idStable",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemConnection.cs:125",
+"statement": "F158",
+"symbol": "WorkTrackingSystemConnection.RegisterPredefinedFields"
+},
+{
+"kind": "Invariant",
+"name": "noReadWrites",
+"site": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:39",
+"statement": "F159",
+"symbol": "WorkTrackingSystemConnectionController.GetWorkTrackingSystemConnection"
+},
+{
+"kind": "Invariant",
+"name": "createdMeansRow",
+"site": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs:94",
+"statement": "F160",
+"symbol": "WorkTrackingSystemConnectionsController.CreateNewWorkTrackingSystemConnectionAsync"
+},
+{
+"kind": "Invariant",
+"name": "servedHasRowId",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemConnection.cs:125",
+"statement": "F161",
+"symbol": "WorkTrackingSystemConnection.AdditionalFieldsAsServed"
+}
+]
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F93"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F102",
+"description": "F101",
+"result_type": "List of AdditionalFieldDefinitionDto"
+},
+{
+"cannot_distinguish": "F104",
+"description": "F103",
+"result_type": "WorkTrackingSystemConnection snapshot"
+},
+{
+"cannot_distinguish": "F106",
+"description": "F105",
+"result_type": "List of AdditionalFieldDefinition where IsPredefined"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemConnection.cs:7",
+"reason": "F45",
+"symbol": "WorkTrackingSystemConnection"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:39",
+"reason": "F247",
+"symbol": "GetWorkTrackingSystemConnection"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/Jira/JiraWorkTrackingConnector.cs:286",
+"reason": "F248",
+"symbol": "CreateWorkItemsFromIssues"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IWorkTrackingConnector.cs:15",
+"reason": "F48",
+"symbol": "GetPredefinedAdditionalFields"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs:51",
+"reason": "F49",
+"symbol": "Commit"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs:94",
+"reason": "F50",
+"symbol": "CreateNewWorkTrackingSystemConnectionAsync"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/WorkTrackingSystemConnectionDto.cs:20",
+"reason": "F51",
+"symbol": "WorkTrackingSystemConnectionDto"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/LevelFreshnessSeeder.cs:15",
+"reason": "F52",
+"symbol": "LevelFreshnessSeeder"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionSaveArchitectureTest.cs:14",
+"reason": "F53",
+"symbol": "ConnectionSaveArchitectureTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:64",
+"reason": "F54",
+"symbol": "AddOrganisationStructure"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/PredefinedAdditionalFieldsSeeder.cs:1",
+"reason": "F55",
+"symbol": "PredefinedAdditionalFieldsSeeder"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/WorkTrackingSystemConnectionTest.cs:1",
+"reason": "F56",
+"symbol": "WorkTrackingSystemConnectionTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WorkTrackingSystemConnectionControllerTest.cs:28",
+"reason": "F57",
+"symbol": "WorkTrackingSystemConnectionControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/Slice05PredefinedFieldEnforcementTests.cs:34",
+"reason": "F58",
+"symbol": "Slice05PredefinedFieldTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/ConnectionSaveServiceTest.cs:19",
+"reason": "F59",
+"symbol": "ConnectionSaveServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/ConnectionSaveAtThePortTest.cs:1",
+"reason": "F60",
+"symbol": "ConnectionSaveAtThePortTest"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Startup/PredefinedAdditionalFieldsSeederTest.cs:1",
+"reason": "F61",
+"symbol": "PredefinedAdditionalFieldsSeederTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs:35",
+"reason": "F62",
+"symbol": "HostUsersStillToMove"
+}
+],
+"risks": [
+{
+"allowed": "F176",
+"forbidden": "F177",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "WorkTrackingSystemConnection",
+"preserved": "F175",
+"residue": "F178",
+"source": "F174"
+},
+{
+"allowed": "F181",
+"forbidden": "F182",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "PredefinedAdditionalFieldsSeeder",
+"preserved": "F180",
+"residue": "F183",
+"source": "F179"
+},
+{
+"allowed": "F186",
+"forbidden": "F187",
+"id": "Y3",
+"kind": "Stressor",
+"owner": "JiraWorkTrackingConnector",
+"preserved": "F185",
+"residue": "F188",
+"source": "F184"
+},
+{
+"allowed": "F191",
+"forbidden": "F192",
+"id": "Y4",
+"kind": "SinglePointOfFailure",
+"owner": "PredefinedAdditionalFieldsSeeder",
+"preserved": "F190",
+"residue": "F193",
+"source": "F189"
+},
+{
+"allowed": "F196",
+"forbidden": "F197",
+"id": "Y5",
+"kind": "Bypass",
+"owner": "ConnectionSaveService",
+"preserved": "F195",
+"residue": "F198",
+"source": "F194"
+},
+{
+"allowed": "F201",
+"forbidden": "F202",
+"id": "Y6",
+"kind": "Stressor",
+"owner": "WorkTrackingSystemConnectionController",
+"preserved": "F200",
+"residue": "F203",
+"source": "F199"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"owner": "WorkTrackingSystemConnection",
+"state": "F152"
+},
+{
+"kind": "Admitted",
+"owner": "WorkTrackingSystemConnection",
+"state": "F153"
+},
+{
+"kind": "Excluded",
+"owner": "WorkTrackingSystemConnection",
+"state": "F154"
+},
+{
+"kind": "Excluded",
+"owner": "WorkTrackingSystemConnectionController",
+"state": "F155"
+},
+{
+"kind": "Unknown",
+"owner": "WorkTrackingSystemConnection",
+"state": "F156"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/Slice05PredefinedFieldSpecifications.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemConnection.cs",
+"reason": "F11"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs",
+"reason": "F12"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs",
+"reason": "F13"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/WorkTrackingSystemConnectionDto.cs",
+"reason": "F14"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs",
+"reason": "F15"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/Jira/JiraWorkTrackingConnector.cs",
+"reason": "F16"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs",
+"reason": "F17"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/PredefinedAdditionalFieldsSeeder.cs",
+"reason": "F18"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/WorkTrackingSystemConnectionTest.cs",
+"reason": "F19"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WorkTrackingSystemConnectionControllerTest.cs",
+"reason": "F20"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/Slice05PredefinedFieldEnforcementTests.cs",
+"reason": "F21"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/ConnectionSaveServiceTest.cs",
+"reason": "F22"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/ConnectionSaveAtThePortTest.cs",
+"reason": "F23"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Startup/PredefinedAdditionalFieldsSeederTest.cs",
+"reason": "F24"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs",
+"reason": "F25"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~ConnectionReadIsReadOnlyTest",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~WorkTrackingSystemConnectionTest|FullyQualifiedName~PredefinedAdditionalFieldsSeederTest|FullyQualifiedName~ConnectionSaveServiceTest|FullyQualifiedName~WorkTrackingSystemConnectionControllerTest",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~Slice05PredefinedField|FullyQualifiedName~ConnectionReadWireContractTest|FullyQualifiedName~ConnectionReadsWriteNothingArchitectureTest|FullyQualifiedName~TestHostUseGuardTest"
+]
+}
+}
+},
+"examination": {
+"E1": {
+"class": "observation_gap",
+"observations": [
+"F256",
+"F257"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F260",
+"coverage": "F263",
+"reason": "F262",
+"waived_at": "F261"
+}
+},
+"E2": {
+"class": "observation_gap",
+"observations": [
+"F258",
+"F259"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F260",
+"coverage": "F263",
+"reason": "F262",
+"waived_at": "F261"
+}
+},
+"E3": {
+"class": "observation_gap",
+"observations": [
+"F256",
+"F258"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F260",
+"coverage": "F263",
+"reason": "F262",
+"waived_at": "F261"
+}
+},
+"E4": {
+"class": "observation_gap",
+"observations": [
+"F256",
+"F257"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F260",
+"coverage": "F263",
+"reason": "F262",
+"waived_at": "F261"
+}
+},
+"E5": {
+"class": "observation_gap",
+"observations": [
+"F258",
+"F259"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F260",
+"coverage": "F263",
+"reason": "F262",
+"waived_at": "F264"
+}
+}
+},
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F206",
+"promises": [
+"P1"
+],
+"text": "F205"
+},
+{
+"id": "E2",
+"lacuna": "F208",
+"promises": [
+"P2"
+],
+"text": "F207"
+},
+{
+"id": "E3",
+"lacuna": "F210",
+"promises": [
+"P2"
+],
+"text": "F209"
+},
+{
+"id": "E4",
+"lacuna": "F251",
+"needs": "F252",
+"promises": [
+"P1"
+],
+"text": "F250"
+},
+{
+"id": "E5",
+"lacuna": "F254",
+"needs": "F255",
+"promises": [
+"P2"
+],
+"text": "F253"
+}
+],
+"waivers": {
+"E1": {
+"by": "F260",
+"coverage": "F263",
+"reason": "F262",
+"waived_at": "F261"
+},
+"E2": {
+"by": "F260",
+"coverage": "F263",
+"reason": "F262",
+"waived_at": "F261"
+},
+"E3": {
+"by": "F260",
+"coverage": "F263",
+"reason": "F262",
+"waived_at": "F261"
+},
+"E4": {
+"by": "F260",
+"coverage": "F263",
+"reason": "F262",
+"waived_at": "F261"
+},
+"E5": {
+"by": "F260",
+"coverage": "F263",
+"reason": "F262",
+"waived_at": "F264"
+}
+}
+},
+"facts": {
+"F1": "ADO Story #6540: Reading one connection no longer writes. GET on a single connection (WorkTrackingSystemConnectionController) also registers predefined additional fields that have drifted, so a read changes stored data. Move that write out of the read, to where a connection is saved or refreshed, so the GET only reads. Behaviour-free for callers: the fields a System Admin sees stay the same.",
+"F10": "A connection read leaves stored data untouched while the predefined fields it shows stay the same",
+"F100": "Same NotFound or error response as before; nothing is stored",
+"F101": "The connection DTO served by GET: its additional field rows (id, displayName, reference, isPredefined)",
+"F102": "Whether the Reference came from the stored row or from the connector-resolved value, and whether a row was stored first; both give the same served value",
+"F103": "Stored state after a GET: rows of the connection and its ConcurrencyToken as read back through the repository",
+"F104": "Nothing about the served value; this observation exists to prove the read changed no stored byte",
+"F105": "Stored predefined rows after create, save or start",
+"F106": "The order of rows and the order of the operations that produced them",
+"F107": "Two served fields are equal when id, displayName, reference and isPredefined are equal; list order is the stored order. Reference equality is under the connector resolution in force at the read, not the stored Reference.",
+"F108": "Equal when every stored column, child row and the ConcurrencyToken are equal before and after the read.",
+"F11": "RegisterPredefinedFields and AdditionalFieldsAsServed",
+"F111": "no predefined row",
+"F12": "GET reads only; remove the write",
+"F120": "stale Reference",
+"F13": "Create registers predefined fields",
+"F131": "A GET reaches no store member and persists nothing: with a strict store mock any call fails and the stored connection is identical before and after.",
+"F132": "identical row",
+"F133": "non-Jira connection",
+"F134": "Finite stored states; the whole-scope guarantee for future actions is the architecture rule",
+"F14": "Constructor overload taking the served fields",
+"F142": "A read of one connection changes no stored byte and serves the same additional fields as before.",
+"F143": "A read that persists changes data without an actor, races with saves and can duplicate or churn predefined rows that rules and write-back reference by id.",
+"F144": "GET with a stored connection id of any tracker and any stored predefined state (missing, stale, identical)",
+"F145": "GET response body and repository snapshot before and after",
+"F146": "A future controller or service that adds an IConnectionStore call to an HttpGet path; caught by the architecture rule. A missing predefined row served as absent: possible only for rows created outside create, save and start (test seeds, direct SQL).",
+"F147": "Every Jira connection reachable in production has exactly one predefined row with a stable id before it is read.",
+"F148": "A row-less connection would serve no flagged field, hiding the blocked-item flag source.",
+"F149": "A new connection from POST, a PUT save, any stored connection at process start",
+"F15": "Commit registers predefined fields",
+"F150": "Stored predefined rows after create, save and start",
+"F151": "Direct database writes, a restore while running, or a connection created by a future path that skips the entity method; the next save or start repairs it.",
+"F152": "Jira connection with one predefined row, Reference equal or stale versus the resolved one",
+"F153": "Non-Jira connection with no predefined row",
+"F154": "Two predefined rows with the same DisplayName on one connection",
+"F155": "A GET that changes any stored byte",
+"F156": "Jira connection with no predefined row between a bypassing writer and the next save or start; served as no flagged field, never as id 0",
+"F157": "At most one predefined row is stored",
+"F158": "Only one row id is ever issued, so a save never churns the id",
+"F159": "A read never writes stored state",
+"F16": "Twin removed, entity method called",
+"F160": "Once created or saved, exactly one row exists",
+"F161": "A served predefined field carries an id that was issued by a stored row",
+"F162": "One Jira connection with one predefined name",
+"F163": "The cache resolves default first and the real key after the first sync",
+"F164": "Requests and the start step are serialised; concurrent saves are covered by existing EF optimistic concurrency",
+"F165": "reconcile adds a second row instead of updating in place (add-only keyed on Reference)",
+"F166": "the read writes (flag set by readOne)",
+"F167": "Read of one connection writes nothing",
+"F168": "Quint invariants noReadWrites, atMostOneRow, idStable hold in quint run (2000 samples, 12 steps) and the two mutants are killed; the architecture rule makes the HttpGet path unable to reach IConnectionStore",
+"F169": "Served predefined field of a connection",
+"F17": "Register the seeder",
+"F170": "Input POST body or stored connection -> RegisterPredefinedFields (create, Commit, PredefinedAdditionalFieldsSeeder.Seed) -> stored row with id -> AdditionalFieldsAsServed -> GET body; no cycle",
+"F171": "Public ports: GET api/latest/worktrackingsystemconnections/{id} for the read, POST and PUT of the same resource for the writes, process start for the seeder; entity methods are reached from each in the files named in impact",
+"F172": "Read and register operations",
+"F173": "Not applicable: every operation is one synchronous request or one start step that returns; there is no waiting or retry state to make progress in, so no temporal or fairness claim exists",
+"F174": "Assumption: the connector resolution is the same at read time as at the last save (negated: a sync resolved the real key after the last save)",
+"F175": "GET serves the resolved Reference with the stored id",
+"F176": "The stored Reference lags until the next save or start; the list endpoint shows the stored one as it always did",
+"F177": "A GET that writes the corrected Reference; a duplicate row; a changed id",
+"F178": "Persisted Reference is a cache that can lag; owner: the entity method on next save or start",
+"F179": "Assumption: every connection comes through create, save or start (negated: a row-less Jira connection from a restore, direct SQL or a test seed)",
+"F18": "Start-time reconcile of stored connections",
+"F180": "Nothing is written by the read",
+"F181": "Served with no flagged field until the next save or start repairs it",
+"F182": "A computed id-0 field; a write at read time",
+"F183": "A bypassing writer leaves a visible gap; owner: PredefinedAdditionalFieldsSeeder at the next start",
+"F184": "Assumption: the process lives long enough to hold its resolution cache (negated: restart between sync and read)",
+"F185": "GET shows the stable default Reference then, as it did before this change",
+"F186": "Reference flips between default and resolved with the cache, as before",
+"F187": "A persisted flip caused by a read",
+"F188": "Existing behaviour, unchanged; owner: JiraWorkTrackingConnector.FieldNames",
+"F189": "The seeder runs once per start and a failure there must not stop the host",
+"F19": "Entity unit and property tests moved down from host and controller rows",
+"F190": "The host starts and serves",
+"F191": "Rows stay missing until the next save or start; logged",
+"F192": "A failed seed that aborts start or half-writes a connection",
+"F193": "Seeder wraps each connection in its own try and one SaveChanges per connection; owner: PredefinedAdditionalFieldsSeeder",
+"F194": "PUT payload creating a predefined row through UpdateAdditionalFieldDefinitions (client sends IsPredefined true with id 0)",
+"F195": "One predefined row per name",
+"F196": "The entity method dedups on the same Commit before store.Update",
+"F197": "Two rows after the save",
+"F198": "Order matters: Commit registers after the controller merged fields; the entity key collapses a client-added predefined row only if it matches an existing one; owner: ConnectionSaveService",
+"F199": "Second stressor set walked over the finished design: two admins read while a third saves, a restore at runtime, a Csv-to-Jira switch, a read racing the seeder at start",
+"F2": "A System Admin reading a connection never changes stored data, and sees exactly the same fields as before",
+"F20": "Four GET write rows move to the entity tests",
+"F200": "Each read serves a consistent view",
+"F201": "A read at start may precede the seeder run; it serves the stored rows",
+"F202": "Any read-triggered write",
+"F203": "Walkthrough only, not executed: reads take no store path so none of them can interact with the writers; saves keep EF optimistic concurrency; owner: WorkTrackingSystemConnectionController",
+"F204": "No HttpGet action, nor any method of its controller reachable from it, references IConnectionStore.Add, Update, Remove, ApplyConcurrencyTokenForEdit or SaveChanges; inline empty baseline that may not grow",
+"F205": "Reading one connection with GET leaves the stored connection exactly as it was: the same fields and no new or changed record afterwards.",
+"F206": "Checks only the connection as the user reads it; does not see writes to other tables, logs or audit records caused by the read.",
+"F207": "After the connection is created, saved or refreshed, the System Admin sees the predefined Flagged field exactly once, not duplicated or missing.",
+"F208": "Covers the three named triggers only; does not cover a reload after an unrelated change or a connection whose field was edited outside Lighthouse.",
+"F209": "The predefined Flagged field shows the same stable id on every read and the Reference the connector resolves, including when the stored Reference had drifted.",
+"F21": "Persisted-after-GET rows move down",
+"F210": "Cannot see the connector's resolution logic; observes only the displayed id and Reference, not whether the Jira field lookup itself is correct.",
+"F211": "Oracle construction boundary: the acceptance oracle uses only public types that compile today: GET read-only through WorkTrackingSystemConnectionController (strict store), create registration through WorkTrackingSystemConnectionsController POST, and the ratchet ConnectionReadsWriteNothingArchitectureTest (oracle-owned). The members that do not exist yet (RegisterPredefinedFields, AdditionalFieldsAsServed, PredefinedAdditionalFieldsSeeder.Seed, the new ConnectionSaveService factory parameter) are exercised only by crafter-authored unit tests written TDD inside the slice in WorkTrackingSystemConnectionTest, ConnectionSaveServiceTest and PredefinedAdditionalFieldsSeederTest (all craft targets): the idempotence and no-duplicate property, the pure-projection property, serve-equals-register rows, save commit rows (PUT omitting the field keeps the id; drift corrected in place) and seeder rows (legacy row added once, second run no write). Those are not oracle obligations.",
+"F212": "Creating a Jira connection through POST stores exactly one predefined Flagged row with the connector-resolved Reference before the connection is added to the store; a non-Jira create stores none.",
+"F213": "Jira create: the connection passed to store.Add holds one predefined Flagged row",
+"F214": "Csv create: no predefined row",
+"F215": "Closed set of two trackers observable through the existing POST controller with a store mock",
+"F216": "A System Admin creates a Jira connection",
+"F217": "The connection handed to storage holds exactly one predefined Flagged row with the tracker-resolved reference",
+"F218": "A new Jira connection shows its Flagged field from the first read",
+"F219": "a create that adds the row after storing it, or a duplicate row, is only partly seen",
+"F22": "New constructor parameter and the predefined commit rows",
+"F220": "A System Admin creates a connection of a tracker without predefined fields",
+"F221": "No predefined row is stored",
+"F222": "Other trackers get no invented field",
+"F223": "a create that adds a row for every tracker would be rejected",
+"F224": "A System Admin reads a Jira connection whose stored Flagged field has an out-of-date reference while the tracker resolves another",
+"F225": "Flagged is shown once as predefined with its stored id and the tracker-resolved reference; no save or update was requested and the stored row, row count and concurrency token are unchanged",
+"F226": "The admin sees the same Flagged field as before and reading it changes nothing in storage",
+"F227": "a read that serves the resolved reference but persists it, or serves the stale reference, or serves two Flagged rows or id 0",
+"F228": "A System Admin reads a Jira connection that has no stored Flagged row",
+"F229": "No row is added, nothing is saved, no field without a stored id is shown, token unchanged",
+"F23": "Construction site of ConnectionSaveService",
+"F230": "Reading a legacy connection does not create data",
+"F231": "a read that serves an invented id-0 Flagged field is rejected by the id check",
+"F232": "A System Admin reads a Jira connection whose stored Flagged field already matches the tracker",
+"F233": "Flagged is shown with the stored id and reference; nothing is stored",
+"F234": "An up-to-date connection reads exactly as before",
+"F235": "a read that serves the right field but saves needlessly is rejected only by the no-store-call check",
+"F236": "A System Admin reads a connection of a tracker with no predefined fields",
+"F237": "Stored fields are shown as stored; nothing is stored",
+"F238": "Other trackers show unchanged fields",
+"F239": "a read that adds a predefined row for a tracker that has none is rejected by the row comparison",
+"F24": "Seeder unit tests",
+"F240": "Every read action of the API controllers is inspected in the compiled code, helpers and async parts included",
+"F241": "None reaches Add, Update, Remove, ApplyConcurrencyTokenForEdit or SaveChanges of the connection store",
+"F242": "No future read can silently change stored connection data",
+"F243": "a write done outside the controller types, for example by a service a read calls, is not seen",
+"F244": "Completion obligations outside the oracle: promise P2 names create, save and refresh. The oracle observes create and read only. Save (ConnectionSaveService.Commit registers before connectionStore.Update; PUT omitting the field keeps the same row and id; drift corrected in place) and start (PredefinedAdditionalFieldsSeeder.Seed adds a legacy missing row once, a second run writes nothing) are covered by crafter-authored unit tests written TDD inside the slice. The whole-candidate review must check that these tests exist, can fail (deliberate break) and pass; they are completion obligations of S1, not optional. Refresh needs no test of its own: it persists nothing by design.",
+"F245": "Driving port ruling for this slice: the controller is the driving port. The GET and the POST hold the connection logic today and no application-service port exists for them; creating one is outside this behaviour-free improvement item. The oracle therefore drives WorkTrackingSystemConnectionController and WorkTrackingSystemConnectionsController directly with mocked driven ports, starting no host. The save path is already behind an application-service port (IConnectionSaveService) and its tests drive that port.",
+"F246": "Amendment, rule-forced and not a new scope decision: the TrackerIntegration boundary rule (R-T4 in the ADR-270 rules, enforced by TrackerIntegrationModuleBoundariesArchUnitTest) forbids OrganisationSetup code reaching the connector factory, so the earlier statement that ConnectionSaveService gains IWorkTrackingConnectorFactory is replaced. TrackerIntegration publishes the port IPredefinedAdditionalFields in its Contracts, implemented in TrackerIntegration.Application (resolves the wanted list from the connector and calls RegisterPredefinedFields); ConnectionSaveService and the two connection controllers use that port. PredefinedAdditionalFieldsSeeder lives in TrackerIntegration.Adapters.Startup, not OrganisationSetup, because it needs the connector and the OrganisationSetup test harnesses compose no TrackerIntegration. The port is not counted as an R-T4 edge. The membership and published-port allowlists, ARCHITECTURE.md and the ADR-270 R-T4 line change with it. The ADR-270 line is an update of an existing rule table, not a new ADR. All other decisions, laws, oracle obligations and the behaviour-free guarantee are unchanged.",
+"F247": "The controller private get-or-create-and-save method is gone; the GET action now only builds the DTO from the served fields.",
+"F248": "The connector in-memory twin loop is gone; this sync call site now registers through the entity method, keeping one dedup key.",
+"F25": "Ratchet: classes fully moved come off",
+"F250": "A GET of one connection shows its predefined Flagged field and changes nothing stored for that connection.",
+"F251": "Sees only the connection as the read returns it and the architecture rule verdict; does not see writes to other tables, logs or audit records caused by the read, nor a write path outside the rule's scope.",
+"F252": "backend-tests ConnectionReadIsReadOnlyTest; architecture-rules ConnectionReadsWriteNothing",
+"F253": "After a Jira connection is created, saved or started, a read shows its predefined Flagged field exactly once, with a stable id and the Reference the connector resolves.",
+"F254": "Sees the field only as the served connection shows it; does not see the stored record's field count directly, a reload after an unrelated change, or a field edited outside Lighthouse.",
+"F255": "backend-tests PredefinedAdditionalFields; backend-tests Slice05PredefinedField",
+"F256": "Probe 'backend-tests ConnectionReadIsReadOnlyTest' exit 0: 6 of 6 passed. Passed: CreatingAConnectionOfATrackerWithoutPredefinedFields_StoresItWithoutAnyPredefinedRow; CreatingAJiraConnection_StoresItWithOneFlaggedRowCarryingTheResolvedReference; ReadingAConnectionWhoseFlaggedFieldIsStale_ShowsItOnceWithItsStoredIdAndTheResolvedReference_AndStoresNothing; ReadingAConnectionWhoseFlaggedFieldIsUpToDate_ShowsItUnchangedAndStoresNothing; ReadingAConnectionWhoseTrackerHasNoPredefinedFields_ShowsItsStoredFieldsAsTheyAreAndStoresNothing; ReadingAConnectionWithoutAFlaggedRow_StoresNothingAndInventsNoFieldWithoutAnId. Test-run summary only; the probe printed no per-assert detail.",
+"F257": "Probe 'architecture-rules ConnectionReadsWriteNothing' exit 0: filter selected 1 test; NoReadActionOfTheApiReachesAWriteOfTheConnectionStore Passed (222 ms). Total 1, Passed 1. Architecture rule covers only the API read actions reaching a write of the connection store; it does not show write paths outside that rule's scope.",
+"F258": "Probe 'backend-tests PredefinedAdditionalFields' exit 0: 7 of 7 passed. Passed names: AServiceNowConnection_BringsNoPredefinedAdditionalFields; A_connection_whose_save_fails_does_not_keep_the_others_from_being_stored; A_connection_whose_tracker_cannot_be_resolved_does_not_keep_the_others_from_being_stored; A_save_that_fails_does_not_stop_the_host_from_starting; A_second_run_writes_nothing; A_stored_connection_without_its_predefined_field_gets_it_once_and_is_saved_once; ThePublishedType_IsFoundAsATopLevelTypeInExactlyItsOldOrItsContractsNamespace. Names and pass counts only; no request, response or stored-row values printed.",
+"F259": "Probe 'backend-tests Slice05PredefinedField' exit 0: 13 of 13 passed. Passed names include A_connection_round_trips_its_additional_field_configuration; A_predefined_field_is_inbound_only; A_settings_save_that_omits_the_predefined_field_preserves_its_persisted_id; Only_a_jira_connection_contributes_a_predefined_flagged_field (Jira True; AzureDevOps, Linear, Csv False); A_flagged_item_reads_blocked_through_the_flagged_field_without_a_synthetic_label. Names and pass counts only; no request, response or stored-row values printed.",
+"F26": "GET one Jira connection through WorkTrackingSystemConnectionController.GetWorkTrackingSystemConnection when its predefined Flagged row is stored with a stale Reference and the connector resolves another, with a strict store that fails on any call",
+"F260": "Benjamin Huser-Berta (maintainer)",
+"F261": "2026-12-21T09:35:44Z",
+"F262": "Maintainer waived the observation gap on 2026-12-21: the admitted public probes print only test names and pass counts, so no public stimulus shows the connection GET's response or stored rows.",
+"F263": "Covered by the oracle and producer tests: ConnectionReadIsReadOnlyTest 6/6, ConnectionReadsWriteNothingArchitectureTest 1/1, PredefinedAdditionalFields tests 7/7, Slice05PredefinedField 13/13; RED observed 4 failed of 7 on the unchanged tree.",
+"F264": "2026-12-21T09:35:45Z",
+"F27": "The served connection shows Flagged once, as predefined, with the stored id and the connector-resolved Reference; the store received no call and the stored entity Reference, row count and ConcurrencyToken equal their values before the read",
+"F28": "A GET that calls the store Update or SaveChanges, mutates the tracked row, adds a row, serves id 0 or two Flagged rows, or serves the stale Reference",
+"F29": "L2 extract: move the body of the controller private EnsurePredefinedAdditionalFieldsRegistered unchanged into WorkTrackingSystemConnection.RegisterPredefinedFields (returns changed) and let the controller call it, as a separate commit before GET stops writing; no file touched holds several types (controller, creation controller, entity, save service, connector, DTO each hold one top-level type), so no file split applies; it makes the follow-up change (GET reads only, writes at create, save, start) a call-site change",
+"F3": "Reading one connection (GET) stores nothing: no row is added or changed by the read",
+"F30": "GET still writes exactly as before; same served fields; the four controller rows and the Slice05 host rows pass unmodified",
+"F31": "Paradigm object_oriented (repo evidence: entities with behaviour, ports-and-adapters). Owner of the predefined-field rule is the entity WorkTrackingSystemConnection (EXTEND): it already owns AdditionalFieldDefinitions, HoldsStoredField and DisplayNameOfField. It gets two methods sharing ONE dedup key (IsPredefined, DisplayName): RegisterPredefinedFields(wanted) returns whether it changed anything and adds a missing row or corrects a drifted Reference in place, never duplicating; AdditionalFieldsAsServed(wanted) returns a detached list of the stored fields with each predefined Reference replaced by the resolved one and mutates nothing. No decision about one connection data lives in a controller or application service.",
+"F32": "Read: GET one connection builds its DTO from AdditionalFieldsAsServed(connector.GetPredefinedAdditionalFields(connection)). It calls no IConnectionStore member and mutates no tracked entity, so no later SaveChanges in the request scope can persist anything. The served id of a predefined field is the stored id; the served Reference is the connector-resolved one, exactly as today.",
+"F33": "Write places, all calling the same entity method: (1) POST create, after the licence checks and before store.Add; (2) ConnectionSaveService.Commit, before connectionStore.Update, so the PUT that omits the predefined field keeps the same persisted row and a drifted Reference is corrected in place; (3) a new startup seeder PredefinedAdditionalFieldsSeeder (ISeeder, registered in OrganisationSetupModule next to LevelFreshnessSeeder, not in Program.cs) that reconciles every stored connection once per start, so legacy and restored rows have a row with a stable id before anyone reads them. The Jira sync path keeps its in-memory effect but calls the same entity method instead of its twin loop, so one dedup key exists. The demo data connection is Csv and has no predefined field, so DemoDataService is unchanged.",
+"F34": "\"Refreshed\" in this code means the Jira sync path resolving the real flagged field key (SetStoredFieldKeys, then the in-memory registration in CreateWorkItemsFromIssues). It does NOT persist: a driven connector adapter must not write OrganisationSetup data, the resolved key lives in an in-process static cache that a restart empties, and the persisted Reference is therefore only a cache. This is safe because every read serves the resolved Reference by projection and every save and every start reconciles the stored row to it. The persisted Reference may lag the resolved one between a sync and the next save or start; no consumer reads it directly except the list endpoint, which already served stored data before this change.",
+"F35": "Rejected alternative: project a missing row as a computed field with id 0. Ids matter: rules key on additionalField.{id}, defaults and write-back name fields by id and 0 means none, and a client round-trip of an id-0 predefined field would add a duplicate row on PUT. A missing row is therefore made unreachable in production (create, save, start all reconcile) rather than papered over at read time. Rejected alternative: persist at sync (the adapter writes OrganisationSetup rows and races with saves). Rejected alternative: keep the write in GET behind a flag (the story forbids it).",
+"F36": "Test seams that bypass the producers: host tests seed Jira connections straight through the repository with no predefined row and relied on the GET writing it. Those seeds are not production paths. The acceptance support that seeds connections (SeedConnection in Slice05PredefinedFieldSpecifications and the equivalent seeds named in impact) registers the predefined field the way create does, by calling the entity method. Assertions that read the PERSISTED row after a GET move to assert it after create or save, or at entity and seeder unit level. Visible production behaviour is unchanged; ConcurrencyToken no longer moves on the first GET (a write that GET used to do), which can only remove a spurious stale-token conflict.",
+"F37": "Ratchet: new architecture test ConnectionReadsWriteNothingArchitectureTest, read from compiled code with Mono.Cecil like ConnectionSaveArchitectureTest (async state machines and lambdas included): no [HttpGet] action of the API controllers, nor any method of the same controller reachable from it, may reference a member of IConnectionStore (Add, Update, Remove, ApplyConcurrencyTokenForEdit, SaveChanges). Baseline is an inline empty list; nothing may be added to it. The Delete and Put actions legitimately use the store and are not HttpGet.",
+"F38": "Verification claims and checkers: the stored-row state machine (create, save, sync, read) has no concurrency or fairness claim beyond existing EF optimistic concurrency, so Quint covers its safety invariants (at most one predefined row, stable id, read writes nothing, created implies a row) with quint run, with mutants killed for add-only reconcile and a writing read. TLA+/TLC and Agda are not needed: no temporal or fairness claim and no proof beyond the model. Liveness is not applicable: every operation is a synchronous request or a one-shot start step with no waiting state. Runtime behaviour is DESIGNED_NOT_BUILT until the crafter builds it.",
+"F39": "Type strength: C# with nullable annotations and TreatWarningsAsErrors; the invalid state (two predefined rows with one DisplayName, or a read that writes) is not excluded by the type system. Constructive exclusion is the single entity method keyed on (IsPredefined, DisplayName), the projection returning detached values, and the architecture rule for the read path. Bypass left open: any code that adds an AdditionalFieldDefinition with IsPredefined=true directly (the PUT payload path creates fields from DTOs, including a client-sent predefined one); the entity method dedups later, and UpdateAdditionalFieldDefinitions already never touches an existing predefined id. Property tests use NUnit with seeded System.Random generators (no PBT library in the test project) and shrink by dropping rows.",
+"F4": "Predefined fields shown stay the same",
+"F40": "Fast-lane plan: host-starting classes whose subject changes are Slice05PredefinedFieldTest (on HostUsersStillToMove, also holds the Enforcement rows) and the connection tests named in impact. Rows that move down: the four GET rows of WorkTrackingSystemConnectionControllerTest (missing row added, drifted reference in place, identical reference no write, user field with same name left alone) become unit tests of the entity RegisterPredefinedFields in WorkTrackingSystemConnectionTest; the persisted-after-GET rows of Slice05PredefinedFieldEnforcementTests (stale reference reconciled in place, repeated registration one row, id stable across omitting PUT) become unit tests of RegisterPredefinedFields plus a ConnectionSaveService commit test. Only rows that drive GET or PUT over the wire and need real storage stay host-level. The slice refactor removes from HostUsersStillToMove every class it fully moves.",
+"F41": "EXAMINE probe for the source-blind examiner: backend-tests ConnectionReadIsReadOnly, backend-tests PredefinedAdditionalFields and backend-tests Slice05PredefinedField (fast, deterministic), plus architecture-rules ConnectionReadsWriteNothing. No new examine command is needed; .nwave/examine.json already declares both commands.",
+"F42": "Scope out: frontend, DTO shapes, routes and the Bug 6534 System Admin guard on GET are unchanged. The DTO gains only a constructor overload that takes the served field list; the JSON shape is identical. No schema change, no EF migration.",
+"F43": "Input bounds: no new input. The predefined list comes from the connector (Jira: exactly one, Flagged; Azure DevOps, Linear, Csv, ServiceNow: none). Connection ids are positive for stored rows and 0 only for an unsaved POST body. No bound on the number of connections the seeder visits; it reads them once per start and saves once, only when something changed.",
+"F44": "Behaviour-free: existing API, wire-contract and E2E tests stay green unmodified except tests that move with their code (listed in impact). Moves stay separate commits from edits. ARCHITECTURE.md is updated only if it names the GET auto-registration (the crafter checks). No ADR: no cross-context contract or edge changes (OrganisationSetup already depends on TrackerIntegration.Contracts, which holds IWorkTrackingConnectorFactory).",
+"F45": "Already owns AdditionalFieldDefinitions, HoldsStoredField and DisplayNameOfField; the predefined-field get-or-create and the served projection are decisions about its own data, so they live here as RegisterPredefinedFields and AdditionalFieldsAsServed.",
+"F48": "Port that names what each tracker contributes; the single source of the wanted list for read, create, save and start.",
+"F49": "The one place a connection edit is committed; it gains IWorkTrackingConnectorFactory (already in TrackerIntegration.Contracts, which OrganisationSetup uses) and registers the predefined fields before connectionStore.Update.",
+"F5": "a Jira connection whose predefined Flagged field is missing or carries a drifted Reference",
+"F50": "Create already holds IWorkTrackingConnectorFactory and the store; it registers the predefined fields on the new connection before store.Add.",
+"F51": "Gains a constructor overload taking the served additional field list so GET can serve resolved references without touching the entity; JSON shape unchanged.",
+"F52": "No existing seeder reconciles connections. PredefinedAdditionalFieldsSeeder follows the LevelFreshnessSeeder shape (ISeeder in OrganisationSetup.Adapters.Startup, registered in OrganisationSetupModule line 64 area); CategoryListNormalisationSeeder is a data normaliser of another aggregate and cannot own this.",
+"F53": "Same Mono.Cecil technique (reads compiled code, sees async state machines) but a different law: HttpGet actions reach no IConnectionStore member. The existing rule forbids event publishing by the controller and cannot be extended without mixing two laws.",
+"F54": "Composition point where the sibling startup seeder is registered.",
+"F55": "No existing seeder reconciles connections; shape follows LevelFreshnessSeeder.",
+"F56": "Existing entity test fixture; receives the moved rows.",
+"F57": "Existing controller fixture; four write rows leave, read-only rows stay.",
+"F58": "Host fixture whose persisted-after-GET rows move down.",
+"F59": "Existing save-service fixture; gains the factory parameter and commit rows.",
+"F6": "the System Admin reads the connection, after it was created, saved or refreshed",
+"F60": "Constructs ConnectionSaveService; gains the factory parameter.",
+"F61": "No seeder test exists; follows the pattern of the other startup seeder tests.",
+"F62": "Ratchet list; moved classes come off.",
+"F63": "GET drops EnsurePredefinedAdditionalFieldsRegistered and builds the DTO from the served list; connectionStore stays injected for Delete.",
+"F64": "Create registers predefined fields before store.Add.",
+"F65": "Constructor gains IWorkTrackingConnectorFactory; Commit registers predefined fields. Every construction site changes: ConnectionSaveServiceTest, ConnectionSaveAtThePortTest and the DI registration (resolved by the container, unchanged).",
+"F66": "Two new public methods; no property, column or EF mapping changes, so no migration and ef-model-unchanged stays clean.",
+"F67": "Call site uses the entity method; the private twin is deleted. Sync-path in-memory effect identical (add missing, set Reference).",
+"F68": "Constructor overload added; existing constructors and JSON shape unchanged (ConnectionReadWireContractTest stays green).",
+"F69": "Registers the new seeder next to LevelFreshnessSeeder. Program.cs is untouched; seeders run from DatabaseConfigurator.SeedDatabase.",
+"F7": "the connection shows its predefined Flagged field once, with a stable id and the Reference the connector resolves",
+"F70": "The demo connection is Csv; Csv contributes no predefined field, so nothing is registered and nothing changes.",
+"F71": "Port signature unchanged; Azure DevOps, Linear, Csv and ServiceNow implementations return none.",
+"F72": "GET all serves stored rows and never reconciled; unchanged. After startup reconcile its predefined row always exists.",
+"F73": "The four GET rows that assert Update and SaveChanges on GET move to entity unit tests in Models/WorkTrackingSystemConnectionTest.cs; the helper JiraConnectionWithPredefinedFields stays for the new read-only rows.",
+"F74": "Rows that read the persisted row after a GET move to entity and save-commit unit tests; remaining wire rows keep driving GET and PUT with the seed support registering the row.",
+"F75": "SeedConnection registers the predefined field through the entity method, as create does; SeedJiraConnectionWithPredefinedField in the Enforcement file already seeds a row.",
+"F76": "Mentions predefined fields; the crafter checks whether its Jira seed has no predefined row and reads one over GET. If so it registers the row like the Slice05 seed; otherwise unchanged.",
+"F77": "Same check as the previous row.",
+"F78": "Wire shape of the connection read is unchanged and the test must stay green unmodified.",
+"F79": "Slice05PredefinedFieldTest and any class the slice fully moves come off the list in the same change.",
+"F8": "Move the predefined-field write out of GET; reconcile it where a connection is created, saved or refreshed",
+"F80": "New file; runs from DatabaseConfigurator.SeedDatabase, no consumer besides the host.",
+"F81": "Receives entity unit and property tests.",
+"F82": "Construction site gains the factory parameter.",
+"F83": "New seeder tests.",
+"F84": "GET serves the same rows with the stored id and the connector-resolved Reference, now by projection.",
+"F85": "POST response now carries the predefined row with its stored id, which a later GET used to add; the first GET after create is identical.",
+"F86": "PUT response is built from the saved entity, which holds the reconciled row.",
+"F87": "List endpoint reads stored rows; the startup reconcile and the write places guarantee the row exists; the Reference may lag a sync, as before.",
+"F88": "One owner of the key replaces the controller loop and the connector twin.",
+"F89": "Sync path calls the entity method.",
+"F9": "Frontend, DTO shapes, routes and the Bug 6534 System Admin guard: unchanged",
+"F90": "Commit calls the entity method.",
+"F91": "The reconcile updates the row in place and never deletes or recreates it, so referenced ids stay valid.",
+"F92": "JSON shape and values unchanged; the ConcurrencyToken no longer moves on a first read, which a PUT with the read token only benefits from.",
+"F93": "No wire or persisted shape changes, and producer and consumer ship in one deployable and one commit; the existing ConnectionReadWireContractTest keeps the shape and the slice oracle covers the behaviour. The Clients repo reads an unchanged DTO.",
+"F94": "GET api/latest/worktrackingsystemconnections/{id} (WorkTrackingSystemConnectionController.GetWorkTrackingSystemConnection), plus POST create, PUT save and the startup seed run",
+"F95": "IConnectionReader (read), IConnectionStore (create, save, start only), IWorkTrackingConnectorFactory and IWorkTrackingConnector.GetPredefinedAdditionalFields (the wanted list)",
+"F96": "API and OrganisationSetup.Application and OrganisationSetup.Adapters.Startup depend on the entity (Models) and on TrackerIntegration.Contracts; the connector adapter depends on the entity only; no adapter writes through IConnectionStore on a read path; the entity depends on nothing outward",
+"F97": "Seeder cannot read or save one connection at start",
+"F98": "Warning in the log naming the connection id; the host starts; the next start or the next save repairs the row",
+"F99": "GET for an unknown connection id or a tracker the factory does not know"
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"given": "F5",
+"id": "P2",
+"kind": "Scenario",
+"then": "F7",
+"title": "F4",
+"when": "F6"
+}
+],
+"scope_in": [
+"F8"
+],
+"scope_out": [
+"F9"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F10",
+"promises": [
+"P1",
+"P2"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6540-connection-read-only",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "M",
+"value": "F2"
+}
+}

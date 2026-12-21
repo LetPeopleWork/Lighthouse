@@ -125,6 +125,68 @@ namespace Lighthouse.Backend.Models
         public bool HoldsStoredField(int additionalFieldDefinitionId)
             => additionalFieldDefinitionId > 0 && AdditionalFieldDefinitions.Exists(field => field.Id == additionalFieldDefinitionId);
 
+        /// <summary>
+        /// Stores the predefined fields the tracker contributes: adds a missing row, and corrects the Reference of a
+        /// stored one in place so its id stays what rules and defaults refer to. A predefined field is told apart by
+        /// its display name alone, because a Reference that was resolved late would otherwise add a second row.
+        /// </summary>
+        /// <returns>Whether any stored row was added or changed.</returns>
+        public bool RegisterPredefinedFields(IEnumerable<AdditionalFieldDefinition> wanted)
+        {
+            var changed = false;
+            foreach (var predefined in wanted)
+            {
+                var existing = StoredPredefinedFieldNamed(predefined.DisplayName);
+                if (existing is null)
+                {
+                    AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
+                    {
+                        DisplayName = predefined.DisplayName,
+                        Reference = predefined.Reference,
+                        IsPredefined = true,
+                    });
+                    changed = true;
+                }
+                else if (existing.Reference != predefined.Reference)
+                {
+                    existing.Reference = predefined.Reference;
+                    changed = true;
+                }
+            }
+
+            return changed;
+        }
+
+        /// <summary>
+        /// The stored fields as a reader sees them: each predefined one carries the Reference the tracker resolves now.
+        /// Copies, so showing them changes nothing stored; a predefined field with no stored row is not shown, because
+        /// it would have no id to refer to.
+        /// </summary>
+        public IReadOnlyList<AdditionalFieldDefinition> AdditionalFieldsAsServed(IEnumerable<AdditionalFieldDefinition> wanted)
+        {
+            var resolved = wanted.ToList();
+            return
+            [
+                .. AdditionalFieldDefinitions.Select(field => new AdditionalFieldDefinition
+                {
+                    Id = field.Id,
+                    DisplayName = field.DisplayName,
+                    Reference = field.IsPredefined ? ResolvedReferenceOf(field, resolved) : field.Reference,
+                    IsPredefined = field.IsPredefined,
+                    WorkTrackingSystemConnectionId = field.WorkTrackingSystemConnectionId,
+                }),
+            ];
+        }
+
+        private AdditionalFieldDefinition? StoredPredefinedFieldNamed(string displayName)
+            => AdditionalFieldDefinitions.FirstOrDefault(field => field.IsPredefined && field.DisplayName == displayName);
+
+        // The first stored row of a name is the one RegisterPredefinedFields keeps, so it is the one that follows the tracker.
+        private string ResolvedReferenceOf(AdditionalFieldDefinition stored, List<AdditionalFieldDefinition> resolved)
+            => ReferenceEquals(StoredPredefinedFieldNamed(stored.DisplayName), stored)
+                ? resolved.FirstOrDefault(predefined => predefined.DisplayName == stored.DisplayName)?.Reference ?? stored.Reference
+                : stored.Reference;
+
         public string GetWorkTrackingSystemConnectionOptionByKey(string key)
         {
             var workTrackingOption = Options.SingleOrDefault(x => x.Key == key);

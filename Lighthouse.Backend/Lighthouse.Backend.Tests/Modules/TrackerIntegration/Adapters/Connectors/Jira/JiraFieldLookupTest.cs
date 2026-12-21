@@ -329,6 +329,19 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             Assert.That(workItems.Select(workItem => workItem.ReferenceId), Is.EquivalentTo(TheIssueOnThePage));
         }
 
+        [Test]
+        public async Task GetWorkItemsForTeam_ReadingTheTeam_RegistersTheFlaggedFieldOnItsConnection()
+        {
+            var team = JiraConnectorTestSetup.ATeamOnJiraCloud();
+            var connector = JiraConnectorTestSetup.AConnectorOver(AHandlerServing(AFieldListOf(CloudFieldList)));
+
+            await connector.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
+
+            Assert.That(
+                team.StoredOn.AdditionalFieldDefinitions,
+                Has.One.Matches<AdditionalFieldDefinition>(field => field.IsPredefined && field.DisplayName == JiraFieldNames.FlaggedName));
+        }
+
         private static List<string> UrlsReaching(List<string> requestedUrls, string path)
             => requestedUrls.Where(url => url.Contains(path, StringComparison.Ordinal)).ToList();
 

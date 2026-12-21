@@ -115,6 +115,165 @@ namespace Lighthouse.Backend.Tests.Models
             Assert.That(subject.HoldsStoredField(0), Is.False);
         }
 
+        [Test]
+        public void RegisterPredefinedFields_FieldMissing_AddsItAsPredefinedAndReportsAChange()
+        {
+            var subject = new WorkTrackingSystemConnection();
+
+            var changed = subject.RegisterPredefinedFields([Wanted("Flagged", "customfield_1")]);
+
+            var added = subject.AdditionalFieldDefinitions.Single();
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(changed, Is.True);
+                Assert.That(added.IsPredefined, Is.True);
+                Assert.That(added.DisplayName, Is.EqualTo("Flagged"));
+                Assert.That(added.Reference, Is.EqualTo("customfield_1"));
+            }
+        }
+
+        [Test]
+        public void RegisterPredefinedFields_DriftedReference_CorrectsTheStoredRowInPlace()
+        {
+            var subject = new WorkTrackingSystemConnection();
+            var stored = new AdditionalFieldDefinition { Id = 7, DisplayName = "Flagged", Reference = "stale", IsPredefined = true };
+            subject.AdditionalFieldDefinitions.Add(stored);
+
+            var changed = subject.RegisterPredefinedFields([Wanted("Flagged", "customfield_1")]);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(changed, Is.True);
+                Assert.That(subject.AdditionalFieldDefinitions.Single(), Is.SameAs(stored));
+                Assert.That(stored.Id, Is.EqualTo(7));
+                Assert.That(stored.Reference, Is.EqualTo("customfield_1"));
+            }
+        }
+
+        [Test]
+        public void RegisterPredefinedFields_IdenticalReference_ChangesNothing()
+        {
+            var subject = new WorkTrackingSystemConnection();
+            subject.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 7, DisplayName = "Flagged", Reference = "customfield_1", IsPredefined = true });
+
+            var changed = subject.RegisterPredefinedFields([Wanted("Flagged", "customfield_1")]);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(changed, Is.False);
+                Assert.That(subject.AdditionalFieldDefinitions, Has.Count.EqualTo(1));
+            }
+        }
+
+        [Test]
+        public void RegisterPredefinedFields_UserFieldSharesTheDisplayName_AddsAPredefinedRowAndLeavesTheUserFieldAlone()
+        {
+            var subject = new WorkTrackingSystemConnection();
+            var userField = new AdditionalFieldDefinition { Id = 7, DisplayName = "Flagged", Reference = "customfield_user" };
+            subject.AdditionalFieldDefinitions.Add(userField);
+
+            subject.RegisterPredefinedFields([Wanted("Flagged", "customfield_1")]);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(subject.AdditionalFieldDefinitions, Has.Count.EqualTo(2));
+                Assert.That(userField.Reference, Is.EqualTo("customfield_user"));
+                Assert.That(userField.IsPredefined, Is.False);
+            }
+        }
+
+        [Test]
+        public void RegisterPredefinedFields_AnyNumberOfRunsAndReferences_NeverHoldsMoreThanOneRowAndKeepsItsId()
+        {
+            var random = new Random(6540);
+            var subject = new WorkTrackingSystemConnection();
+            subject.RegisterPredefinedFields([Wanted("Flagged", "customfield_0")]);
+            subject.AdditionalFieldDefinitions.Single().Id = 42;
+
+            for (var run = 0; run < 50; run++)
+            {
+                subject.RegisterPredefinedFields([Wanted("Flagged", $"customfield_{random.Next(5)}")]);
+            }
+
+            var predefined = subject.AdditionalFieldDefinitions.Where(field => field.IsPredefined).ToList();
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(predefined, Has.Count.EqualTo(1));
+                Assert.That(predefined.Single().Id, Is.EqualTo(42));
+            }
+        }
+
+        [Test]
+        public void AdditionalFieldsAsServed_StaleStoredReference_ShowsTheResolvedOneWithTheStoredIdAndStoresNothing()
+        {
+            var subject = new WorkTrackingSystemConnection();
+            var stored = new AdditionalFieldDefinition { Id = 7, DisplayName = "Flagged", Reference = "stale", IsPredefined = true };
+            subject.AdditionalFieldDefinitions.Add(stored);
+
+            var served = subject.AdditionalFieldsAsServed([Wanted("Flagged", "customfield_1")]);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(served.Single().Id, Is.EqualTo(7));
+                Assert.That(served.Single().Reference, Is.EqualTo("customfield_1"));
+                Assert.That(served.Single(), Is.Not.SameAs(stored));
+                Assert.That(stored.Reference, Is.EqualTo("stale"));
+            }
+        }
+
+        [Test]
+        public void AdditionalFieldsAsServed_NoStoredRow_InventsNoField()
+        {
+            var subject = new WorkTrackingSystemConnection();
+
+            var served = subject.AdditionalFieldsAsServed([Wanted("Flagged", "customfield_1")]);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(served, Is.Empty);
+                Assert.That(subject.AdditionalFieldDefinitions, Is.Empty);
+            }
+        }
+
+        [Test]
+        public void AdditionalFieldsAsServed_UserFieldWithTheSameNameAsAPredefinedOne_KeepsItsOwnReference()
+        {
+            var subject = new WorkTrackingSystemConnection();
+            subject.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 7, DisplayName = "Flagged", Reference = "customfield_user" });
+
+            var served = subject.AdditionalFieldsAsServed([Wanted("Flagged", "customfield_1")]);
+
+            Assert.That(served.Single().Reference, Is.EqualTo("customfield_user"));
+        }
+
+        [Test]
+        public void AdditionalFieldsAsServed_TwoStoredRowsOfAPredefinedName_OnlyTheFirstFollowsTheTracker()
+        {
+            var subject = new WorkTrackingSystemConnection();
+            subject.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 7, DisplayName = "Flagged", Reference = "stale_first", IsPredefined = true });
+            subject.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 8, DisplayName = "Flagged", Reference = "stale_second", IsPredefined = true });
+
+            var served = subject.AdditionalFieldsAsServed([Wanted("Flagged", "customfield_1")]);
+
+            Assert.That(served.Select(field => field.Reference), Is.EqualTo(TheFirstFollowsTheTrackerTheSecondKeepsItsOwn));
+        }
+
+        [Test]
+        public void AdditionalFieldsAsServed_PredefinedRowTheTrackerDoesNotResolve_KeepsItsStoredReference()
+        {
+            var subject = new WorkTrackingSystemConnection();
+            subject.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 7, DisplayName = "Flagged", Reference = "stored", IsPredefined = true });
+
+            var served = subject.AdditionalFieldsAsServed([Wanted("Other", "customfield_9")]);
+
+            Assert.That(served.Single().Reference, Is.EqualTo("stored"));
+        }
+
+        private static readonly string[] TheFirstFollowsTheTrackerTheSecondKeepsItsOwn = ["customfield_1", "stale_second"];
+
+        private static AdditionalFieldDefinition Wanted(string displayName, string reference)
+            => new() { DisplayName = displayName, Reference = reference, IsPredefined = true };
+
         private WorkTrackingSystemConnection CreateSubject()
         {
             var subject = new WorkTrackingSystemConnection();

@@ -38,52 +38,12 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         public async Task<ActionResult<WorkTrackingSystemConnectionDto>> GetWorkTrackingSystemConnection(int workTrackingSystemConnectionId)
         {
-            return await this.GetEntityByIdAnExecuteAction(connectionReader, workTrackingSystemConnectionId, async connection =>
+            return await this.GetEntityByIdAnExecuteAction(connectionReader, workTrackingSystemConnectionId, connection =>
             {
-                await EnsurePredefinedAdditionalFieldsRegistered(connection);
-                return new WorkTrackingSystemConnectionDto(connection);
+                var connector = workTrackingConnectorFactory.GetWorkTrackingConnector(connection.WorkTrackingSystem);
+                var served = connection.AdditionalFieldsAsServed(connector.GetPredefinedAdditionalFields(connection));
+                return Task.FromResult(new WorkTrackingSystemConnectionDto(connection, served));
             });
-        }
-
-        private async Task EnsurePredefinedAdditionalFieldsRegistered(WorkTrackingSystemConnection connection)
-        {
-            var connector = workTrackingConnectorFactory.GetWorkTrackingConnector(connection.WorkTrackingSystem);
-
-            // Get-or-create keyed on (IsPredefined, DisplayName) — mirrors the connector sync-path
-            // (JiraWorkTrackingConnector.EnsurePredefinedAdditionalFieldsRegistered) so the two writers use
-            // ONE dedup key. Matching on the resolved Reference instead would be add-only: a drifted Reference
-            // (default resolved before the flagged field key was known, real one after) would append a SECOND
-            // predefined row rather than reconcile it. Update the Reference in place; never duplicate.
-            var changed = false;
-            foreach (var predefined in connector.GetPredefinedAdditionalFields(connection))
-            {
-                var existing = connection.AdditionalFieldDefinitions
-                    .FirstOrDefault(field => field.IsPredefined && field.DisplayName == predefined.DisplayName);
-
-                if (existing is null)
-                {
-                    connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
-                    {
-                        DisplayName = predefined.DisplayName,
-                        Reference = predefined.Reference,
-                        IsPredefined = true,
-                    });
-                    changed = true;
-                }
-                else if (existing.Reference != predefined.Reference)
-                {
-                    existing.Reference = predefined.Reference;
-                    changed = true;
-                }
-            }
-
-            if (!changed)
-            {
-                return;
-            }
-
-            connectionStore.Update(connection);
-            await connectionStore.SaveChanges();
         }
 
         [HttpPut]

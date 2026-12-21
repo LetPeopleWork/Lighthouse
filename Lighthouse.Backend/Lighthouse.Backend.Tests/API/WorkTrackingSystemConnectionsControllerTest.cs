@@ -48,6 +48,9 @@ namespace Lighthouse.Backend.Tests.API
             readerMock = new Mock<IConnectionReader>();
             storeMock = new Mock<IConnectionStore>();
             workTrackingConnectorFactoryMock = new Mock<IWorkTrackingConnectorFactory>();
+            var connectorWithoutPredefinedFields = new Mock<IWorkTrackingConnector>();
+            connectorWithoutPredefinedFields.Setup(x => x.GetPredefinedAdditionalFields(It.IsAny<WorkTrackingSystemConnection>())).Returns([]);
+            workTrackingConnectorFactoryMock.Setup(x => x.GetWorkTrackingConnector(It.IsAny<WorkTrackingSystems>())).Returns(connectorWithoutPredefinedFields.Object);
             cryptoServiceMock = new Mock<ICryptoService>();
             licenseServiceMock = new Mock<ILicenseService>();
             oAuthCredentialRepositoryMock = new Mock<IOAuthCredentialReader>();

@@ -345,7 +345,7 @@ sequenceDiagram
 
 ## 8. Persistence
 
-- **Connection access goes through two ports.** `IConnectionReader` and `IConnectionStore` hand out answers only (no `IQueryable`, expression or delegate); reads stay tracked, and `SaveChanges` awaits the scoped context's `SaveChangesAsync`, so secret encryption and the concurrency-token check (§7) act on the same save path as before.
+- **Connection access goes through two ports.** (A third published port, `IPredefinedAdditionalFields`, hands out the additional fields a connection's tracker contributes by itself, so Organisation set-up registers them on save without reaching a connector; a start-up seeder in Tracker integration stores them on connections that lack them, and a read of one connection stores nothing.) `IConnectionReader` and `IConnectionStore` hand out answers only (no `IQueryable`, expression or delegate); reads stay tracked, and `SaveChanges` awaits the scoped context's `SaveChangesAsync`, so secret encryption and the concurrency-token check (§7) act on the same save path as before.
 
 - **EF Core**, provider-switched in `DatabaseConfigurator`: `UseSqlite` (default; WAL mode) or `UseNpgsql` (server), chosen from the `Database:Provider` config string.
 - **Two migration assemblies** — `Lighthouse.Migrations.Sqlite` and `Lighthouse.Migrations.Postgres`. Generate migrations only via the **`Create-Migration.ps1`** script (spins up an ephemeral Docker Postgres for the Postgres half) — never `dotnet ef migrations add` directly.

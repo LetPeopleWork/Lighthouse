@@ -120,20 +120,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
             }
         }
 
-        // (Auto-registration idempotency — re-reading a Jira connection surfaces exactly one
-        // predefined field, never a duplicate and never a =true sentinel)
-        [Test]
-        public async Task A_jira_connection_surfaces_exactly_one_predefined_field_stably()
-        {
-            var connectionId = GivenAJiraConnection();
-
-            var first = await WhenTheConnectionConfigurationIsRead(connectionId);
-            ThenExactlyOnePredefinedFlaggedFieldIsSurfaced(first);
-
-            var second = await WhenTheConnectionConfigurationIsRead(connectionId);
-            ThenExactlyOnePredefinedFlaggedFieldIsSurfaced(second);
-        }
-
         // (Write-back exclusion + Reference immutability — a predefined field is inbound-only:
         // its Reference cannot be changed by a settings save, and it is never persisted as a write-back target)
         [Test]

@@ -44,6 +44,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
             "Connection Connection changed the Portfolios' Parent sources default from none to Caused by; 1 Portfolio follows it: Card Issuing; 1 update queued; parent sources moved 1 Portfolio.",
         ];
 
+        private static readonly string[] UpdateAfterTheFieldIsStored = ["update-with-field"];
+
         private static readonly string[] PortfoliosOwningCausedByInCreationOrder = ["Parent Override", "Dependency", "Size", "Feature Owner", "Estimation"];
 
         private Mock<IConnectionReader> connectionReaderMock;
@@ -53,6 +55,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
         private Mock<IDomainEventDispatcher> domainEventDispatcherMock;
         private Mock<ILogger<ConnectionSaveService>> loggerMock;
         private Mock<ITerminologyService> terminologyServiceMock;
+        private Mock<IPredefinedAdditionalFields> predefinedFieldsMock;
 
         [SetUp]
         public void Setup()
@@ -64,6 +67,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
             domainEventDispatcherMock = new Mock<IDomainEventDispatcher>();
             loggerMock = new Mock<ILogger<ConnectionSaveService>>();
             terminologyServiceMock = new Mock<ITerminologyService>();
+            predefinedFieldsMock = new Mock<IPredefinedAdditionalFields>();
+            predefinedFieldsMock.Setup(x => x.For(It.IsAny<WorkTrackingSystemConnection>())).Returns([]);
         }
 
         [Test]
@@ -74,6 +79,49 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
             var handle = await subject.Open(OwnedConnectionId, CancellationToken.None);
 
             Assert.That(handle, Is.Null);
+        }
+
+        [Test]
+        public async Task Saving_AJiraConnectionWithoutItsPredefinedField_StoresItBeforeTheUpdate()
+        {
+            var calls = new List<string>();
+            var connection = GivenTheOwnedConnection();
+            connection.WorkTrackingSystem = WorkTrackingSystems.Jira;
+            predefinedFieldsMock.Setup(x => x.For(connection))
+                .Returns([new AdditionalFieldDefinition { DisplayName = "Flagged", Reference = "customfield_1", IsPredefined = true }]);
+            connectionStoreMock.Setup(x => x.Update(connection)).Callback(() => calls.Add(connection.AdditionalFieldDefinitions.Count == 1 ? "update-with-field" : "update-without-field"));
+            teamRepositoryMock.AnswersUnitReadsFrom(() => new List<Team>());
+            portfolioRepositoryMock.AnswersUnitReadsFrom(() => new List<Portfolio>());
+            var subject = CreateSubject();
+            var handle = await OpenTheOwnedConnection(subject);
+
+            await subject.Commit(handle, concurrencyToken: null, startUpdates: true, CancellationToken.None);
+
+            Assert.That(calls, Is.EqualTo(UpdateAfterTheFieldIsStored));
+        }
+
+        [Test]
+        public async Task Saving_APredefinedFieldWithADriftedReference_CorrectsItInPlaceKeepingItsId()
+        {
+            var connection = GivenTheOwnedConnection();
+            connection.WorkTrackingSystem = WorkTrackingSystems.Jira;
+            var stored = new AdditionalFieldDefinition { Id = 9, DisplayName = "Flagged", Reference = "stale", IsPredefined = true };
+            connection.AdditionalFieldDefinitions.Add(stored);
+            predefinedFieldsMock.Setup(x => x.For(connection))
+                .Returns([new AdditionalFieldDefinition { DisplayName = "Flagged", Reference = "customfield_1", IsPredefined = true }]);
+            teamRepositoryMock.AnswersUnitReadsFrom(() => new List<Team>());
+            portfolioRepositoryMock.AnswersUnitReadsFrom(() => new List<Portfolio>());
+            var subject = CreateSubject();
+            var handle = await OpenTheOwnedConnection(subject);
+
+            await subject.Commit(handle, concurrencyToken: null, startUpdates: true, CancellationToken.None);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(connection.AdditionalFieldDefinitions.Single(), Is.SameAs(stored));
+                Assert.That(stored.Id, Is.EqualTo(9));
+                Assert.That(stored.Reference, Is.EqualTo("customfield_1"));
+            }
         }
 
         [Test]
@@ -938,7 +986,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
 
             teamRepositoryMock.AnswersUnitReadsFrom(() => teams);
 
-            return new(connectionReaderMock.Object, connectionStoreMock.Object, new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()), domainEventDispatcherMock.Object, terminologyServiceMock.Object, log);
+            return new(connectionReaderMock.Object, connectionStoreMock.Object, predefinedFieldsMock.Object, new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()), domainEventDispatcherMock.Object, terminologyServiceMock.Object, log);
         }
 
         private WorkTrackingSystemConnection GivenTheOwnedConnection()
@@ -1008,7 +1056,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
                 .Callback<ConnectionFetchShapeChanged, CancellationToken>((change, _) => published.Add(change))
                 .Returns(Task.CompletedTask);
             var log = new RecordingLogger<ConnectionSaveService>();
-            var subject = new ConnectionSaveService(connectionReaderMock.Object, connectionStoreMock.Object, new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()), domainEventDispatcherMock.Object, terminologyServiceMock.Object, log);
+            var subject = new ConnectionSaveService(connectionReaderMock.Object, connectionStoreMock.Object, predefinedFieldsMock.Object, new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()), domainEventDispatcherMock.Object, terminologyServiceMock.Object, log);
             var handle = await OpenTheOwnedConnection(subject);
             switch (which)
             {
@@ -1156,6 +1204,6 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
                 Times.Never);
 
         private ConnectionSaveService CreateSubject()
-            => new(connectionReaderMock.Object, connectionStoreMock.Object, new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()), domainEventDispatcherMock.Object, terminologyServiceMock.Object, loggerMock.Object);
+            => new(connectionReaderMock.Object, connectionStoreMock.Object, predefinedFieldsMock.Object, new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()), domainEventDispatcherMock.Object, terminologyServiceMock.Object, loggerMock.Object);
     }
 }

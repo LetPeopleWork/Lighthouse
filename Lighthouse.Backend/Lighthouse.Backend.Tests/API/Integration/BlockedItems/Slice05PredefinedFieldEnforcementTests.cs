@@ -25,7 +25,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
     /// references and rule <c>additionalField.{id}</c> keys. This suite asserts the PERSISTED row identity
     /// directly (read back through the repository, before any re-registering GET), which the black-box cannot.
     ///
-    /// These are the HTTP/seam checks (#1 id-stability, #3 inbound-only persisted, #4 idempotency persisted)
+    /// These are the HTTP/seam checks (#1 id-stability, #3 inbound-only persisted; idempotency and drift
+    /// reconcile moved to the entity's unit tests)
     /// that reuse the connection GET/PUT driving-port helpers on <see cref="Slice05PredefinedFieldTest"/>.
     /// The pure-unit checks (#2 slot-count, #5 DTO camelCase) live in the sibling fixtures below.
     /// </summary>
@@ -86,69 +87,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
                 Assert.That(targetsPredefined, Is.False,
                     "a predefined field is inbound-only — it must never be persisted as a write-back mapping target.");
             }
-        }
-
-        // #4 — Auto-registration is get-or-create at the PERSISTENCE level: repeated reads must never leave a
-        // duplicate predefined row in the database. The black-box counterpart reads the served JSON twice; this
-        // pins the persisted row count, catching a duplicate the serializer could otherwise dedupe or mask.
-        [Test]
-        public async Task Repeated_registration_persists_exactly_one_predefined_row()
-        {
-            var connectionId = GivenAJiraConnection();
-
-            await WhenTheConnectionConfigurationIsRead(connectionId);
-            await WhenTheConnectionConfigurationIsRead(connectionId);
-            await WhenTheConnectionConfigurationIsRead(connectionId);
-
-            var persisted = ReadPersistedConnection(connectionId);
-            Assert.That(persisted.AdditionalFieldDefinitions.Count(f => f.IsPredefined), Is.EqualTo(1),
-                "auto-registration is get-or-create: repeated reads must never persist a duplicate predefined row.");
-        }
-
-        // #6 (drift reconcile — mutation-hardening of EnsurePredefinedAdditionalFieldsRegistered) — a predefined
-        // row persisted with a STALE Reference (the stable default resolved before the flagged field key was known)
-        // must be RECONCILED IN PLACE to the connector-resolved Reference on the next GET: never duplicated, never
-        // left stale. This pins the get-or-create UPDATE branch. An add-only dedup (match on Reference) would append
-        // a SECOND predefined row here, orphaning write-back and rule additionalField.{id} references.
-        [Test]
-        public async Task A_predefined_field_with_a_stale_reference_is_reconciled_in_place_not_duplicated()
-        {
-            var connectionId = SeedJiraConnectionWithPredefinedField("Flagged", "customfield_stale");
-
-            await WhenTheConnectionConfigurationIsRead(connectionId);
-
-            var persisted = ReadPersistedConnection(connectionId);
-            var predefined = persisted.AdditionalFieldDefinitions.Where(f => f.IsPredefined).ToList();
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(predefined, Has.Count.EqualTo(1),
-                    "a stale predefined row must be reconciled IN PLACE — never duplicated by an add-only registration.");
-                Assert.That(predefined[0].Reference, Is.EqualTo("customfield_10001"),
-                    "the predefined field's Reference must be updated to the connector-resolved value on registration.");
-            }
-        }
-
-        private int SeedJiraConnectionWithPredefinedField(string displayName, string reference)
-        {
-            using var scope = Factory.Services.CreateScope();
-            var repository = scope.ServiceProvider.GetRequiredService<IRepository<WorkTrackingSystemConnection>>();
-
-            var connection = new WorkTrackingSystemConnection
-            {
-                Name = $"Connection {Guid.NewGuid():N}",
-                WorkTrackingSystem = WorkTrackingSystems.Jira,
-                AuthenticationMethodKey = AuthenticationMethodKeys.GetDefaultForSystem(WorkTrackingSystems.Jira),
-            };
-            connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
-            {
-                DisplayName = displayName,
-                Reference = reference,
-                IsPredefined = true,
-            });
-
-            repository.Add(connection);
-            repository.Save().GetAwaiter().GetResult();
-            return connection.Id;
         }
 
         private WorkTrackingSystemConnection ReadPersistedConnection(int connectionId)

@@ -1,0 +1,24 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": ["Lighthouse.Backend.Tests.csproj"],
+    "mutate": [
+      "**/Models/WorkTrackingSystemConnection.cs",
+      "**/API/DTO/WorkTrackingSystemConnectionDto.cs",
+      "**/API/WorkTrackingSystemConnectionController.cs",
+      "**/API/WorkTrackingSystemConnectionsController.cs",
+      "**/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs",
+      "**/Modules/TrackerIntegration/Adapters/Connectors/Jira/JiraWorkTrackingConnector.cs",
+      "**/Modules/TrackerIntegration/Adapters/Startup/PredefinedAdditionalFieldsSeeder.cs",
+      "**/Modules/TrackerIntegration/Application/PredefinedAdditionalFields.cs"
+    ],
+    "thresholds": { "high": 80, "low": 70, "break": 0 },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.WorkTrackingSystemConnectionTest|FullyQualifiedName~.WorkTrackingSystemConnectionDtoTest|FullyQualifiedName~.WorkTrackingSystemConnectionControllerTest|FullyQualifiedName~.WorkTrackingSystemConnectionsControllerTest|FullyQualifiedName~.WorkTrackingSystemConnectionControllerWriteBackTest|FullyQualifiedName~.WriteBackLicenseGateTest|FullyQualifiedName~.ConnectionReadIsReadOnlyTest|FullyQualifiedName~.ConnectionSaveServiceTest|FullyQualifiedName~.PredefinedAdditionalFieldsSeederTest|FullyQualifiedName~.JiraIncrementalSyncTest|FullyQualifiedName~.JiraFieldLookupTest|FullyQualifiedName~.JiraParentReadingsTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Dogfood",
+    "reporters": ["progress", "json", "cleartext"],
+    "concurrency": 2,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
