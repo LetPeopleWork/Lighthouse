@@ -996,7 +996,7 @@
 "C": 1,
 "D": 15,
 "E": 4,
-"F": 481,
+"F": 485,
 "K": 7,
 "L": 8,
 "N": 5,
@@ -2683,7 +2683,21 @@
 ],
 "text": "F226"
 }
-]
+],
+"waivers": {
+"E3": {
+"by": "F482",
+"coverage": "F485",
+"reason": "F484",
+"waived_at": "F483"
+},
+"E4": {
+"by": "F482",
+"coverage": "F485",
+"reason": "F484",
+"waived_at": "F483"
+}
+}
 },
 "facts": {
 "F1": "Epic 6349 Story S1 (ADO #6923): Shared defaults live on Connection mapping, by level. Authorities: docs/feature/epic-6349-shared-settings/feature-delta.md (M1-M44), design/design.md S1, adr-299, models/level_default_rekey.qnt",
@@ -3104,6 +3118,10 @@
 "F48": "defaults member kept one release, written in step.",
 "F480": "First defaults of a new level or connection are accepted on the wire",
 "F481": "a missing version is always refused as stale",
+"F482": "Benjamin Huser-Berta (maintainer)",
+"F483": "2026-12-21T17:06:56Z",
+"F484": "Maintainer waived the observation gap on 2026-12-21: the admitted public commands print stored defaults and save outcomes but cannot render the connection page, the unit Settings tab, the refetch offer or the field-in-use refusal, so the examiner could not observe this row.",
+"F485": "Covered by the slice oracles, RED observed before craft and green at the accepted candidate: LevelDefaultsEditTest and AFieldInUseCannotBeRemovedTest (refetch offer, field-in-use refusal), LevelDefaultsBlock.test.tsx, AdvancedInputs.parentSources.test.tsx and ModifyConnectionSettings.test.tsx (box gone, Level default wording).",
 "F49": "Regenerated with S2's wire change; frontend client follows.",
 "F5": "The defaults box is gone from the connection page, and unit settings tabs say 'Level default: ...' (never 'Connection default').",
 "F50": "ConnectionFetchShapeChanged payload unchanged; second publisher through FetchShapeWatch.",

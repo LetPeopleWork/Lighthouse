@@ -2006,7 +2006,41 @@ None.
 
 ### Waivers
 
-None.
+#### E3
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-21T17:06:56Z
+```
+
+```text
+Maintainer waived the observation gap on 2026-12-21: the admitted public commands print stored defaults and save outcomes but cannot render the connection page, the unit Settings tab, the refetch offer or the field-in-use refusal, so the examiner could not observe this row.
+```
+
+```text
+Covered by the slice oracles, RED observed before craft and green at the accepted candidate: LevelDefaultsEditTest and AFieldInUseCannotBeRemovedTest (refetch offer, field-in-use refusal), LevelDefaultsBlock.test.tsx, AdvancedInputs.parentSources.test.tsx and ModifyConnectionSettings.test.tsx (box gone, Level default wording).
+```
+
+#### E4
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-21T17:06:56Z
+```
+
+```text
+Maintainer waived the observation gap on 2026-12-21: the admitted public commands print stored defaults and save outcomes but cannot render the connection page, the unit Settings tab, the refetch offer or the field-in-use refusal, so the examiner could not observe this row.
+```
+
+```text
+Covered by the slice oracles, RED observed before craft and green at the accepted candidate: LevelDefaultsEditTest and AFieldInUseCannotBeRemovedTest (refetch offer, field-in-use refusal), LevelDefaultsBlock.test.tsx, AdvancedInputs.parentSources.test.tsx and ModifyConnectionSettings.test.tsx (box gone, Level default wording).
+```
 
 ## Charter
 
