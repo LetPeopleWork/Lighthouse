@@ -125,6 +125,12 @@ are reviewed is complete.
          Renovate bump), and the heartbeat reported "agent running" all along.
       2. `git fetch` and check `origin/main`. If it moved and the push would need a rebase or merge,
          that is a stop ("Trunk moved"), unless it is the second of this run's own lanes (see "Hard rules").
+         When `Lighthouse.Backend/openapi/v1.json` changed, the API contract check has to run before the push:
+         `node .github/scripts/openapi-contract.mjs --before origin/main --head HEAD`. The push hook runs it too, but
+         without the `oasdiff` tool it only prints a WARNING and lets the push through, and CI then goes red (Story
+         6924). Without the tool, fetch the version and checksum `ci_checks.yml` names and point `OASDIFF_BIN` at it.
+         A deliberate break needs the trailer `API-Breaking-Change: <reason>` in a commit of that push. Making a
+         member of a shared save-and-answer DTO optional counts as one, because the answer becomes nullable too.
       3. Push, move the slice's Story to Resolved (`/ado-sync`), and start watching the CI run in the
          background by invoking `/clean-ci` and following its Step 3: a silent 5-minute cron check
          (`ci-poll-round.sh <id> --once`) that speaks only when the run has an answer. Never
