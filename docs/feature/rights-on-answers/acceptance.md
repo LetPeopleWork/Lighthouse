@@ -1465,6 +1465,677 @@ The reader is not told that there was another owner before.
 ###### Obligations
 
 
+### S3
+
+##### Covers
+
+P6
+
+P7
+
+```text
+A Team works on five Features and the reader may open three of them: one in a unit they may open, one in no unit, one in both an open and a closed unit. They read the Features worked on, and the Features of the size chart.
+```
+
+```text
+Each answer lists exactly those three and says two were left out. No name, reference, size, remaining work or date of the two stands anywhere in the answer, and the rights are asked at most twice.
+```
+
+```text
+The reader sees the Features they may open and learns only how many others there are.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/TeamItemsTheReaderMayOpenTest\.cs
+
+The\_answer\_lists\_only\_the\_Features\_the\_reader\_may\_open\_counts\_the\_rest\_and\_tells\_nothing\_else\_about\_them
+
+```text
+The two Features of the closed unit are listed or left a trace, the count is missing, or a Feature with one open unit or no unit is left out.
+```
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P6
+
+P7
+
+```text
+A Team works only on two Features of a unit the reader may not open; both Team lists are read.
+```
+
+```text
+An empty list and a count of two in each.
+```
+
+```text
+The reader learns that the Team works on two Features, not that it works on none.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/TeamItemsTheReaderMayOpenTest\.cs
+
+When\_the\_reader\_may\_open\_none\_of\_the\_Features\_the\_list\_is\_empty\_and\_the\_count\_is\_all\_of\_them
+
+```text
+The two are listed, or the answer cannot be told from a Team with no Features.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+P7
+
+```text
+The same five Features while access rules are off; both Team lists are read.
+```
+
+```text
+All five are listed and the count is zero.
+```
+
+```text
+An installation without access rules shows what it showed before.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/TeamItemsTheReaderMayOpenTest\.cs
+
+With\_access\_rules\_off\_every\_Feature\_is\_listed\_and\_none\_is\_counted\_as\_left\_out
+
+```text
+A Feature is missing or the answer does not say zero.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+The only Feature the Team closed in the window is one the reader may not open; the size percentiles are read.
+```
+
+```text
+All four percentiles are the size of that Feature.
+```
+
+```text
+The percentile lines are the Team's own numbers, the same for every reader.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/TeamItemsTheReaderMayOpenTest\.cs
+
+The\_size\_percentiles\_count\_every\_Feature\_the\_Team\_closed\_whatever\_the\_reader\_may\_open
+
+```text
+The percentiles are worked out from the Features the reader may open, so they are empty or zero.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+Four Features have open work of the Team, one of them in a unit the reader may not open; the forecast candidates are read.
+```
+
+```text
+The three open ones are offered with their remaining work; five Work Items in progress and seven not done are counted; the answer has no trace of the fourth and no new field.
+```
+
+```text
+The reader picks only among Features they may open, and the Team's own counts stay as they are.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/TeamItemsTheReaderMayOpenTest\.cs
+
+The\_forecast\_offers\_only\_the\_Features\_the\_reader\_may\_open\_and\_counts\_all\_of\_the\_Teams\_own\_work
+
+```text
+The fourth is offered, named or counted, or the Team's counts shrink.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+Every Feature with open work of the Team is in a unit the reader may not open; the forecast candidates are read.
+```
+
+```text
+No Feature is offered; five in progress and seven not done are still counted.
+```
+
+```text
+The reader can still forecast the Team's own work.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/TeamItemsTheReaderMayOpenTest\.cs
+
+When\_the\_reader\_may\_open\_no\_candidate\_the\_forecast\_offers\_none\_and\_still\_counts\_the\_Teams\_own\_work
+
+```text
+A closed Feature is offered, or the Team's counts drop.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+The same four Features while access rules are off; the forecast candidates are read.
+```
+
+```text
+All four are offered.
+```
+
+```text
+An installation without access rules offers what it offered before.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/TeamItemsTheReaderMayOpenTest\.cs
+
+With\_access\_rules\_off\_the\_forecast\_offers\_every\_Feature\_with\_open\_work\_of\_the\_Team
+
+```text
+A Feature is left out although no rule limits anyone.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+One of the two units of a Feature counts work in progress as blocked; both Team lists are read.
+```
+
+```text
+That Feature reads blocked.
+```
+
+```text
+A blocked Feature is shown as blocked, whichever of its units says so.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/TeamItemsTheReaderMayOpenTest\.cs
+
+A\_Feature\_blocked\_in\_only\_one\_of\_its\_units\_reads\_blocked\_on\_the\_Team
+
+```text
+All units together must agree before the Feature reads blocked.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+The server lists three Features worked on and says two were left out; the limit is four. The reader opens the metrics and the list behind the tile.
+```
+
+```text
+The tile shows 5 and its status speaks of 5 Features over the limit of 4; the list holds the three and ends with: 2 more Features you can't open.
+```
+
+```text
+The number is the Team's own, and the reader knows why the list is shorter.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamMetricsView\.hiddenFeatures\.test\.tsx
+
+counts all 5 Features in the tile and its status\, and ends its View data list with \"2 more Features you can\'t open\"
+
+```text
+The tile or its status counts the three listed, or the line is missing or says items.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+The server lists no Feature and says one was left out; the reader opens the list behind the tile.
+```
+
+```text
+The tile shows 1; the list is still offered and holds only: 1 more Feature you can't open.
+```
+
+```text
+A list with nothing the reader may open is not mistaken for an empty one.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamMetricsView\.hiddenFeatures\.test\.tsx
+
+shows only \"1 more Feature you can\'t open\" in the View data list when the one Feature worked on cannot be opened
+
+```text
+The list is not offered, says there are no items, or uses the plural for one.
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P7
+
+```text
+The server lists all five and says none was left out.
+```
+
+```text
+The tile shows 5, the list holds five and has no such line.
+```
+
+```text
+A reader who may open everything sees what they saw before.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamMetricsView\.hiddenFeatures\.test\.tsx
+
+shows the tile and its list without such a line to a reader who may open every Feature
+
+```text
+A line about zero Features appears or the tile changes.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+P7
+
+```text
+The size chart gets three Features and a count of two left out.
+```
+
+```text
+Three dots in all, the line below the chart and at the end of the list behind it: 2 more Features you can't open.
+```
+
+```text
+The reader sees the chart is not complete and how much is missing.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamMetricsView\.hiddenFeatures\.test\.tsx
+
+draws a dot only for the Features the reader may open\, and says \"2 more Features you can\'t open\" below the chart and at the end of its View data list
+
+```text
+The line stands in only one of the two places, or a dot is drawn for a Feature left out.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+The chart gets three Features of usual size and a count of two left out.
+```
+
+```text
+The status says all active Features are within the expected size range.
+```
+
+```text
+The status never points at a Feature the reader cannot find in the chart.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamMetricsView\.hiddenFeatures\.test\.tsx
+
+judges only the Features the reader may open\: \"All active Features are within the expected size range\" while a larger one cannot be opened
+
+```text
+The status warns about, or counts, a Feature that was left out.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+All five Features are listed, one of them open and far larger than the others; none is left out.
+```
+
+```text
+The status warns of one Feature above the 85th percentile, and there is no line.
+```
+
+```text
+A reader who may open everything sees the chart as before.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamMetricsView\.hiddenFeatures\.test\.tsx
+
+shows no such line to a reader who may open every Feature\, and its status warns of the larger one\: \"1 Feature\(s\) exceed the 85th percentile\"
+
+```text
+The warning is lost for everybody, or a line about zero Features appears.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+The instance calls Features Epics; the chart gets none and one was left out.
+```
+
+```text
+1 more Epic you can't open stands on the chart and in the list behind it, and nothing says there are none to show.
+```
+
+```text
+The line speaks the instance's own word and an all-closed chart does not look empty.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamMetricsView\.hiddenFeatures\.test\.tsx
+
+says \"1 more Epic you can\'t open\"\, in the instance\'s own word\, instead of an empty chart when the reader may open none
+
+```text
+The line says Feature or item, or the chart says there is nothing to show.
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P7
+
+```text
+The Team has no Features and none was left out.
+```
+
+```text
+The chart says: No Features to show, without a line.
+```
+
+```text
+A Team with no Features looks as before.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamMetricsView\.hiddenFeatures\.test\.tsx
+
+still says \"No Features to show\.\" without such a line when the Team has no Features
+
+```text
+The empty look is dropped for everybody.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+The chart shows its line; the reader moves to earlier dates and the server then fails.
+```
+
+```text
+The line is gone as soon as the chart loads, and stays away beside the message that the chart couldn't be loaded.
+```
+
+```text
+No count is shown that belongs to other dates.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamMetricsView\.hiddenFeatures\.test\.tsx
+
+takes the line away while other dates load and when they cannot be loaded
+
+```text
+The old count stays while loading or after the failure.
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P7
+
+```text
+The server answers with a bare list and no count.
+```
+
+```text
+The chart says it couldn't be loaded.
+```
+
+```text
+A missing count is never read as nothing left out.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamMetricsView\.hiddenFeatures\.test\.tsx
+
+says \"This chart couldn\'t be loaded\" when the answer does not say how many Features were left out
+
+```text
+The page takes the bare list and shows no line.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+Two of the three Features the reader may open are closed and two were left out; the reader opens the list behind the size percentiles.
+```
+
+```text
+The two closed ones are listed and there is no line.
+```
+
+```text
+The reader is not told a count that does not belong to closed Features.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamMetricsView\.hiddenFeatures\.test\.tsx
+
+lists the closed Features the reader may open in View data\, without a line about the others
+
+```text
+The line of the chart is repeated here although its count covers other Features.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+The code of every metrics controller is read, the two that answer the Team lists included.
+```
+
+```text
+Each still gathers the forecasts of its Features through the one shared port.
+```
+
+```text
+Forecasts on a shorter list read the same as everywhere else in the product.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/MetricsControllersHoldOnlyHttpConcernsArchUnitTest\.cs
+
+EveryMetricsControllerGathersFeatureForecastsThroughTheFeatureForecastContext
+
+```text
+A controller gathers forecasts by a way of its own that the check does not name.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+P7
+
+P8
+
+```text
+The description of the public interface is built from the code and compared with the committed one.
+```
+
+```text
+Both are equal, so the committed one describes the two new answers and leaves the forecast candidates as they are.
+```
+
+```text
+Someone who reads the interface description finds the shape the server really answers.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/OpenApiCommittedDocumentTest\.cs
+
+Committed\_document\_equals\_the\_document\_the\_code\_builds
+
+```text
+The code and the committed description are both changed to the same wrong shape.
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

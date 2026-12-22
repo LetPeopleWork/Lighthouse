@@ -788,6 +788,377 @@
 "stimulus": "F556",
 "user_result": "F558"
 }
+],
+"S3": [
+{
+"covers": [
+"P6",
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F670",
+"L6/F671",
+"L6/F672",
+"L6/F673"
+],
+"still_passes_if": "F746",
+"test": "The_answer_lists_only_the_Features_the_reader_may_open_counts_the_rest_and_tells_nothing_else_about_them",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/TeamItemsTheReaderMayOpenTest.cs"
+},
+"expected": "F744",
+"stimulus": "F743",
+"user_result": "F745"
+},
+{
+"covers": [
+"P6",
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F674"
+],
+"still_passes_if": "F750",
+"test": "When_the_reader_may_open_none_of_the_Features_the_list_is_empty_and_the_count_is_all_of_them",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/TeamItemsTheReaderMayOpenTest.cs"
+},
+"expected": "F748",
+"stimulus": "F747",
+"user_result": "F749"
+},
+{
+"covers": [
+"P6",
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F160"
+],
+"still_passes_if": "F754",
+"test": "With_access_rules_off_every_Feature_is_listed_and_none_is_counted_as_left_out",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/TeamItemsTheReaderMayOpenTest.cs"
+},
+"expected": "F752",
+"stimulus": "F751",
+"user_result": "F753"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6"
+],
+"still_passes_if": "F758",
+"test": "The_size_percentiles_count_every_Feature_the_Team_closed_whatever_the_reader_may_open",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/TeamItemsTheReaderMayOpenTest.cs"
+},
+"expected": "F756",
+"stimulus": "F755",
+"user_result": "F757"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F677"
+],
+"still_passes_if": "F762",
+"test": "The_forecast_offers_only_the_Features_the_reader_may_open_and_counts_all_of_the_Teams_own_work",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/TeamItemsTheReaderMayOpenTest.cs"
+},
+"expected": "F760",
+"stimulus": "F759",
+"user_result": "F761"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F678"
+],
+"still_passes_if": "F766",
+"test": "When_the_reader_may_open_no_candidate_the_forecast_offers_none_and_still_counts_the_Teams_own_work",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/TeamItemsTheReaderMayOpenTest.cs"
+},
+"expected": "F764",
+"stimulus": "F763",
+"user_result": "F765"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F160"
+],
+"still_passes_if": "F770",
+"test": "With_access_rules_off_the_forecast_offers_every_Feature_with_open_work_of_the_Team",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/TeamItemsTheReaderMayOpenTest.cs"
+},
+"expected": "F768",
+"stimulus": "F767",
+"user_result": "F769"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F672"
+],
+"still_passes_if": "F774",
+"test": "A_Feature_blocked_in_only_one_of_its_units_reads_blocked_on_the_Team",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/TeamItemsTheReaderMayOpenTest.cs"
+},
+"expected": "F772",
+"stimulus": "F771",
+"user_result": "F773"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F682"
+],
+"still_passes_if": "F778",
+"test": "counts all 5 Features in the tile and its status, and ends its View data list with \"2 more Features you can't open\"",
+"test_path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx"
+},
+"expected": "F776",
+"stimulus": "F775",
+"user_result": "F777"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F165",
+"L8/F683"
+],
+"still_passes_if": "F782",
+"test": "shows only \"1 more Feature you can't open\" in the View data list when the one Feature worked on cannot be opened",
+"test_path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx"
+},
+"expected": "F780",
+"stimulus": "F779",
+"user_result": "F781"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F681"
+],
+"still_passes_if": "F786",
+"test": "shows the tile and its list without such a line to a reader who may open every Feature",
+"test_path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx"
+},
+"expected": "F784",
+"stimulus": "F783",
+"user_result": "F785"
+},
+{
+"covers": [
+"P6",
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F682"
+],
+"still_passes_if": "F790",
+"test": "draws a dot only for the Features the reader may open, and says \"2 more Features you can't open\" below the chart and at the end of its View data list",
+"test_path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx"
+},
+"expected": "F788",
+"stimulus": "F787",
+"user_result": "F789"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F682"
+],
+"still_passes_if": "F794",
+"test": "judges only the Features the reader may open: \"All active Features are within the expected size range\" while a larger one cannot be opened",
+"test_path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx"
+},
+"expected": "F792",
+"stimulus": "F791",
+"user_result": "F793"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F681"
+],
+"still_passes_if": "F798",
+"test": "shows no such line to a reader who may open every Feature, and its status warns of the larger one: \"1 Feature(s) exceed the 85th percentile\"",
+"test_path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx"
+},
+"expected": "F796",
+"stimulus": "F795",
+"user_result": "F797"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F165",
+"L8/F683"
+],
+"still_passes_if": "F802",
+"test": "says \"1 more Epic you can't open\", in the instance's own word, instead of an empty chart when the reader may open none",
+"test_path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx"
+},
+"expected": "F800",
+"stimulus": "F799",
+"user_result": "F801"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F681"
+],
+"still_passes_if": "F806",
+"test": "still says \"No Features to show.\" without such a line when the Team has no Features",
+"test_path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx"
+},
+"expected": "F804",
+"stimulus": "F803",
+"user_result": "F805"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F168",
+"L8/F169"
+],
+"still_passes_if": "F810",
+"test": "takes the line away while other dates load and when they cannot be loaded",
+"test_path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx"
+},
+"expected": "F808",
+"stimulus": "F807",
+"user_result": "F809"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F169"
+],
+"still_passes_if": "F814",
+"test": "says \"This chart couldn't be loaded\" when the answer does not say how many Features were left out",
+"test_path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx"
+},
+"expected": "F812",
+"stimulus": "F811",
+"user_result": "F813"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F682"
+],
+"still_passes_if": "F818",
+"test": "lists the closed Features the reader may open in View data, without a line about the others",
+"test_path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx"
+},
+"expected": "F816",
+"stimulus": "F815",
+"user_result": "F817"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"still_passes_if": "F822",
+"test": "EveryMetricsControllerGathersFeatureForecastsThroughTheFeatureForecastContext",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs"
+},
+"expected": "F820",
+"stimulus": "F819",
+"user_result": "F821"
+},
+{
+"covers": [
+"P6",
+"P7",
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F826",
+"test": "Committed_document_equals_the_document_the_code_builds",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiCommittedDocumentTest.cs"
+},
+"expected": "F824",
+"stimulus": "F823",
+"user_result": "F825"
+}
 ]
 },
 "counters": {
@@ -795,7 +1166,7 @@
 "C": 3,
 "D": 7,
 "E": 10,
-"F": 742,
+"F": 826,
 "K": 5,
 "L": 8,
 "N": 14,
@@ -4678,15 +5049,99 @@
 "F740": "A check of the offered list does not show the picker as rendered, or whether a previously chosen item the reader may no longer open still appears by name.",
 "F741": "In the Feature picker of a Team's forecast, the counts of the Team's own work are the same for a reader who may not open every item as for one who may.",
 "F742": "Chosen data does not show that every count in the picker was compared, in particular a count that belongs to an item left out of the offer.",
+"F743": "A Team works on five Features and the reader may open three of them: one in a unit they may open, one in no unit, one in both an open and a closed unit. They read the Features worked on, and the Features of the size chart.",
+"F744": "Each answer lists exactly those three and says two were left out. No name, reference, size, remaining work or date of the two stands anywhere in the answer, and the rights are asked at most twice.",
+"F745": "The reader sees the Features they may open and learns only how many others there are.",
+"F746": "The two Features of the closed unit are listed or left a trace, the count is missing, or a Feature with one open unit or no unit is left out.",
+"F747": "A Team works only on two Features of a unit the reader may not open; both Team lists are read.",
+"F748": "An empty list and a count of two in each.",
+"F749": "The reader learns that the Team works on two Features, not that it works on none.",
 "F75": "Names shown today to readers of everything",
+"F750": "The two are listed, or the answer cannot be told from a Team with no Features.",
+"F751": "The same five Features while access rules are off; both Team lists are read.",
+"F752": "All five are listed and the count is zero.",
+"F753": "An installation without access rules shows what it showed before.",
+"F754": "A Feature is missing or the answer does not say zero.",
+"F755": "The only Feature the Team closed in the window is one the reader may not open; the size percentiles are read.",
+"F756": "All four percentiles are the size of that Feature.",
+"F757": "The percentile lines are the Team's own numbers, the same for every reader.",
+"F758": "The percentiles are worked out from the Features the reader may open, so they are empty or zero.",
+"F759": "Four Features have open work of the Team, one of them in a unit the reader may not open; the forecast candidates are read.",
 "F76": "None",
+"F760": "The three open ones are offered with their remaining work; five Work Items in progress and seven not done are counted; the answer has no trace of the fourth and no new field.",
+"F761": "The reader picks only among Features they may open, and the Team's own counts stay as they are.",
+"F762": "The fourth is offered, named or counted, or the Team's counts shrink.",
+"F763": "Every Feature with open work of the Team is in a unit the reader may not open; the forecast candidates are read.",
+"F764": "No Feature is offered; five in progress and seven not done are still counted.",
+"F765": "The reader can still forecast the Team's own work.",
+"F766": "A closed Feature is offered, or the Team's counts drop.",
+"F767": "The same four Features while access rules are off; the forecast candidates are read.",
+"F768": "All four are offered.",
+"F769": "An installation without access rules offers what it offered before.",
 "F77": "A constructor or factory that names units and still has a default for the rights",
+"F770": "A Feature is left out although no rule limits anyone.",
+"F771": "One of the two units of a Feature counts work in progress as blocked; both Team lists are read.",
+"F772": "That Feature reads blocked.",
+"F773": "A blocked Feature is shown as blocked, whichever of its units says so.",
+"F774": "All units together must agree before the Feature reads blocked.",
+"F775": "The server lists three Features worked on and says two were left out; the limit is four. The reader opens the metrics and the list behind the tile.",
+"F776": "The tile shows 5 and its status speaks of 5 Features over the limit of 4; the list holds the three and ends with: 2 more Features you can't open.",
+"F777": "The number is the Team's own, and the reader knows why the list is shorter.",
+"F778": "The tile or its status counts the three listed, or the line is missing or says items.",
+"F779": "The server lists no Feature and says one was left out; the reader opens the list behind the tile.",
 "F78": "Someone may pass unitReader.NamesOf(...) by hand into a new kind of answer; review has to catch that",
+"F780": "The tile shows 1; the list is still offered and holds only: 1 more Feature you can't open.",
+"F781": "A list with nothing the reader may open is not mistaken for an empty one.",
+"F782": "The list is not offered, says there are no items, or uses the plural for one.",
+"F783": "The server lists all five and says none was left out.",
+"F784": "The tile shows 5, the list holds five and has no such line.",
+"F785": "A reader who may open everything sees what they saw before.",
+"F786": "A line about zero Features appears or the tile changes.",
+"F787": "The size chart gets three Features and a count of two left out.",
+"F788": "Three dots in all, the line below the chart and at the end of the list behind it: 2 more Features you can't open.",
+"F789": "The reader sees the chart is not complete and how much is missing.",
 "F79": "Assumption negated: the reader's rights change while a page is open",
+"F790": "The line stands in only one of the two places, or a dot is drawn for a Feature left out.",
+"F791": "The chart gets three Features of usual size and a count of two left out.",
+"F792": "The status says all active Features are within the expected size range.",
+"F793": "The status never points at a Feature the reader cannot find in the chart.",
+"F794": "The status warns about, or counts, a Feature that was left out.",
+"F795": "All five Features are listed, one of them open and far larger than the others; none is left out.",
+"F796": "The status warns of one Feature above the 85th percentile, and there is no line.",
+"F797": "A reader who may open everything sees the chart as before.",
+"F798": "The warning is lost for everybody, or a line about zero Features appears.",
+"F799": "The instance calls Features Epics; the chart gets none and one was left out.",
 "F8": "Connection names in the levels overview stay readable to every signed-in user.",
 "F80": "The next read answers with the new rights",
+"F800": "1 more Epic you can't open stands on the chart and in the list behind it, and nothing says there are none to show.",
+"F801": "The line speaks the instance's own word and an all-closed chart does not look empty.",
+"F802": "The line says Feature or item, or the chart says there is nothing to show.",
+"F803": "The Team has no Features and none was left out.",
+"F804": "The chart says: No Features to show, without a line.",
+"F805": "A Team with no Features looks as before.",
+"F806": "The empty look is dropped for everybody.",
+"F807": "The chart shows its line; the reader moves to earlier dates and the server then fails.",
+"F808": "The line is gone as soon as the chart loads, and stays away beside the message that the chart couldn't be loaded.",
+"F809": "No count is shown that belongs to other dates.",
 "F81": "A list already on screen keeps what it shows until it is read again",
+"F810": "The old count stays while loading or after the failure.",
+"F811": "The server answers with a bare list and no count.",
+"F812": "The chart says it couldn't be loaded.",
+"F813": "A missing count is never read as nothing left out.",
+"F814": "The page takes the bare list and shows no line.",
+"F815": "Two of the three Features the reader may open are closed and two were left out; the reader opens the list behind the size percentiles.",
+"F816": "The two closed ones are listed and there is no line.",
+"F817": "The reader is not told a count that does not belong to closed Features.",
+"F818": "The line of the chart is repeated here although its count covers other Features.",
+"F819": "The code of every metrics controller is read, the two that answer the Team lists included.",
 "F82": "A cached answer of one reader handed to another; there is no output or response cache in the backend today (text search)",
+"F820": "Each still gathers the forecasts of its Features through the one shared port.",
+"F821": "Forecasts on a shorter list read the same as everywhere else in the product.",
+"F822": "A controller gathers forecasts by a way of its own that the check does not name.",
+"F823": "The description of the public interface is built from the code and compared with the committed one.",
+"F824": "Both are equal, so the committed one describes the two new answers and leaves the forecast candidates as they are.",
+"F825": "Someone who reads the interface description finds the shape the server really answers.",
+"F826": "The code and the committed description are both changed to the same wrong shape.",
 "F83": "The page on screen",
 "F84": "Second set, walked through, not run: a unit with 100 items whose Teams the reader may not read",
 "F85": "Counts of Teams, one rights call for Teams and one for upper units",

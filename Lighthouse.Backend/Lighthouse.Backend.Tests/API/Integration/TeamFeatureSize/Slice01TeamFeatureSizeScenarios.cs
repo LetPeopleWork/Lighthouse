@@ -94,35 +94,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.TeamFeatureSize
             ThenTheseFeaturesAreNotShown(SizedByThePortfolioDefault);
         }
 
-        // OR-001 sits in Orion, a Portfolio this reader may not read and Gravity is no part of. It
-        // still counts on Gravity, but the answer does not tell this reader what Orion is called.
-        [Test]
-        [Category("us-04")]
-        [Category("contract-shape:pure-function")]
-        public async Task A_reader_of_the_Team_sees_its_part_of_a_Feature_from_a_Portfolio_they_cannot_read_without_learning_its_name()
-        {
-            GivenTheOceanExplorerPortfolioAndTheTeamsThatWorkOnIt();
-
-            await WhenSomeoneWhoReadsTheTeamAndOceanExplorerAsksForItsFeatureSizes(Gravity);
-
-            ThenTheFeatureReads(OrionsFeature, 2);
-            ThenTheFeatureNamesThePortfolios(OrionsFeature);
-            ThenTheFeatureNamesThePortfolios(CoralReefRestoration, OceanExplorer);
-        }
-
-        [Test]
-        [Category("us-04")]
-        [Category("contract-shape:pure-function")]
-        public async Task Someone_who_may_read_every_Portfolio_sees_each_Feature_name_the_Portfolio_it_comes_from()
-        {
-            GivenTheOceanExplorerPortfolioAndTheTeamsThatWorkOnIt();
-
-            await WhenTheFeatureSizesAreAskedFor(Gravity);
-
-            ThenTheFeatureNamesThePortfolios(OrionsFeature, Orion);
-            ThenTheFeatureNamesThePortfolios(CoralReefRestoration, OceanExplorer);
-        }
-
         // Turned away the way every Team metric turns away a reader: told there is no such Team, so
         // the answer does not even confirm the Team exists.
         [TestCase(AllFeaturesForSizeChart)]
@@ -213,22 +184,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.TeamFeatureSize
             await WhenGravityIsAskedForTheSingleDay(SizePercentiles, daysAgo: 3);
 
             ThenTheSizePercentilesAre(3, 3, 3, 3);
-        }
-
-        // A Feature can sit in several Portfolios, and each decides for itself what blocked means.
-        // Ocean Explorer counts a Feature in progress as blocked and Orion does not, so a Feature in
-        // both is blocked: blocked in any one of its Portfolios is enough.
-        [TestCase(AllFeaturesForSizeChart)]
-        [TestCase(FeaturesInProgress)]
-        [Category("us-01")]
-        [Category("contract-shape:pure-function")]
-        public async Task A_Feature_blocked_in_only_one_of_its_Portfolios_reads_blocked_on_the_Team(string list)
-        {
-            GivenGravityIsWorkingOnAFeatureOnlyOneOfItsPortfoliosCountsAsBlocked();
-
-            await WhenGravityIsAskedForItsFeatures(list);
-
-            ThenTheFeatureIsBlocked(InTwoPortfolios);
         }
 
         // Lighthouse tracks only the Features some Portfolio loads. A Team with no Work Item at all
