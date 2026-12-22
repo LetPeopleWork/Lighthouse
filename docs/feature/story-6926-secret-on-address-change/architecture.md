@@ -113,7 +113,7 @@ API document: the one change is the added read-only member isAddress on the sign
 #### D18
 
 ```text
-Options on WorkTrackingSystemConnectionDto gains JsonRequired, as Id and AuthenticationMethodKey have. Left out, it is read as an empty list today, which drops the stored address and would sign an OAuth connection out. The document already lists it as required.
+Options on WorkTrackingSystemConnectionDto stays optional, without JsonRequired, so a create, or a save of a connection that has no address, may leave it out as today. A save that leaves it out is refused with 400 and no code when the stored connection has an address: read as an empty list, it would drop that address and sign an OAuth connection out. The route refuses it after the stale-copy 409 and before it changes anything. The document lists options as required, as before.
 ```
 
 #### D19
@@ -1280,9 +1280,9 @@ None.
 
 ##### Reuse
 
-PatchWorkTrackingSystemConnectionSecretsIfNeeded
+ValidateConnection
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/API\/WorkTrackingSystemConnectionsController\.cs\:197
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/WorkTrackingSystemConnectionsController\.cs\:135
 
 Replace
 
@@ -1537,7 +1537,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/WorkTrackingSystemConnection
 Extend
 
 ```text
-options must be sent
+options stay optional; it says whether the body left them out
 ```
 
 ##### Impact
@@ -1849,7 +1849,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/WorkTrackingSystemConnection
 Changed
 
 ```text
-a body without options is 400
+tells options left out from an empty list; a save without options is 400 only when the stored connection has an address
 ```
 
 port
