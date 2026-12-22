@@ -1,6 +1,6 @@
-export const CANNOT_FORECAST_SHORT = "Cannot forecast";
-
 import type { IOutlookReason } from "../../models/OutlookReason";
+
+export const CANNOT_FORECAST_SHORT = "Cannot forecast";
 
 export type CannotForecastInput = {
 	teamsWithoutForecast?: string[];
@@ -9,7 +9,7 @@ export type CannotForecastInput = {
 
 /**
  * A feature is done only when every contributing team is done, so a team with no throughput history
- * leaves no honest distribution to forecast from (ADR-112). This outranks the insufficient-data
+ * leaves no honest distribution to forecast from. This outranks the insufficient-data
  * signal: that one says the forecast rests on thin history, this one says there is no forecast.
  */
 export function cannotBeForecast({
