@@ -77,7 +77,7 @@ Validate: new IConnectionValidationService in Modules/TrackerIntegration/Applica
 #### D12
 
 ```text
-Save refusal: 400 problem details with code secret-required-for-address-change and detail 'Enter the secret again to save this connection.' Validate refusal: 400 ConnectionValidationResult with code secret_required, message 'The address changed. Enter the token again.' and the first missing option as fieldName; for OAuth code sign_in_required, message 'The address changed. Sign in again.' An old client gets the same bodies.
+Save refusal: 400 problem details with code secret-required-for-address-change and detail 'Enter the secret again to save this connection.' Validate refusal: 400 ConnectionValidationResult with code secret_required, message 'The address changed. Enter the {display name of the option} again.' and the first missing option as fieldName; the display name is the one that option has in the sign-in method being checked, and for an unknown method key in the tracker's first method that needs a secret. For OAuth code sign_in_required, message 'The address changed. Sign in again.' An old client gets the same bodies.
 ```
 
 #### D13
@@ -157,7 +157,7 @@ A refusal stores nothing and makes no call to any address.
 #### K4
 
 ```text
-Page copy, exact: 'The address changed. Enter the token again.', 'Saving signs this connection out. Sign in again after saving.', 'Mapping and level defaults: Organization › Connection mapping ›'.
+Page copy, exact: 'The address changed. Enter the {display name of the option} again.', for example 'Enter the API Token again.', 'Enter the Personal Access Token again.' or 'Enter the Password again.'; 'Saving signs this connection out. Sign in again after saving.'; 'Mapping and level defaults: Organization › Connection mapping ›'.
 ```
 
 #### K5
@@ -565,7 +565,7 @@ None.
 Admitted
 
 ```text
-Token connection whose unused method has no stored secret: switching to it asks for the secret as a new one
+Connection with a typed secret whose unused method has no stored secret: switching to it asks for the secret as a new one
 ```
 
 None.
@@ -1237,7 +1237,7 @@ Through IConnectionSaveService and IConnectionValidationService, and over PUT an
 ```
 
 ```text
-Without the secret: 400 with the fixed code and text, stored connection equal, no request at the new address. With it: stored and valid, and the new address receives only the newly typed secret. Same address: stored and valid without the secret. After a method switch with a new address no former secret is stored. The second of two overlapping saves is refused
+Without the secret: 400 with the fixed code and text, where a check names the missing secret by its display name, stored connection equal, no request at the new address. With it: stored and valid, and the new address receives only the newly typed secret. Same address: stored and valid without the secret. After a method switch with a new address no former secret is stored. The second of two overlapping saves is refused
 ```
 
 ```text
@@ -2635,15 +2635,15 @@ None.
 #### Public oracle
 
 ```text
-On the connection page of a stored token connection: open it; change the name; change the address; type the token; clear it; type the old address back; save after someone else saved. On an OAuth connection: change the address and save. Let a save answer 400. Follow the mapping link. In the create wizard: sign in with OAuth, go back, change the address, sign in again and finish
+On the connection page of a stored connection with a typed secret, once for each name that secret has: open it; change the name; change the address; type the secret; clear it; type the old address back; save after someone else saved. On an OAuth connection: change the address and save. Let a save answer 400. Follow the mapping link. In the create wizard: sign in with OAuth, go back, change the address, sign in again and finish
 ```
 
 ```text
-The token field starts empty and optional. Only after the address differs: 'The address changed. Enter the token again.' and Save and Validate disabled until the token is typed. The old address typed back removes the hint and enables them. The save carries the token of the loaded copy, and a 409 shows the conflict text. OAuth shows 'Saving signs this connection out. Sign in again after saving.', asks no secret and saves without a validate. A 400 shows its text in the alert and keeps what was typed. The link reads 'Mapping and level defaults: Organization › Connection mapping ›' and opens the tab of this connection. The wizard stores the changed address before the second sign-in starts
+The secret field starts empty and optional. Only after the address differs: 'The address changed. Enter the {display name of the option} again.', with the same name as the label of the field, for example API Token, Personal Access Token or Password, and Save and Validate disabled until the secret is typed. The old address typed back removes the hint and enables them. The save carries the concurrency token of the loaded copy, and a 409 shows the conflict text. OAuth shows 'Saving signs this connection out. Sign in again after saving.', asks no secret and saves without a validate. A 400 shows its text in the alert and keeps what was typed. The link reads 'Mapping and level defaults: Organization › Connection mapping ›' and opens the tab of this connection. The wizard stores the changed address before the second sign-in starts
 ```
 
 ```text
-A rename asks for the token, a changed address can be saved without it, the hint stays after typing the address back, an OAuth address change is blocked by the refused validate, a save leaves the concurrency token out, or the wizard changes the address after its sign-in
+A rename asks for the secret, the text names the field by another word than its label, a changed address can be saved without the secret, the hint stays after typing the address back, an OAuth address change is blocked by the refused validate, a save leaves the concurrency token out, or the wizard changes the address after its sign-in
 ```
 
 ##### Promises
@@ -2685,11 +2685,15 @@ The edit page has only Save, which validates first; Validate exists where the sh
 ```
 
 ```text
-The save sends the concurrency token of the copy the form was filled from. The loaded address and that token are taken together at the first load and are not replaced when the connection is read again after a sign-in. If someone else changed the address meanwhile, the save is a conflict and not a request for the token. After the write-back Story the page and its save hook hold no Additional Fields or write-back input beyond what the validate still sends.
+The save sends the concurrency token of the copy the form was filled from. The loaded address and that token are taken together at the first load and are not replaced when the connection is read again after a sign-in. If someone else changed the address meanwhile, the save is a conflict and not a request for the secret. After the write-back Story the page and its save hook hold no Additional Fields or write-back input beyond what the validate still sends.
 ```
 
 ```text
 The create wizard keeps a stored draft of an OAuth connection. Going back and changing its address must store the draft before the sign-in starts, not after it, or finishing the wizard would sign the new connection out: ensureDraftConnectionId saves an existing draft again before it returns its id.
+```
+
+```text
+The name in the text after an address change is the display name of the sign-in option the page already holds: the first secret of the selected method that is not typed yet. An unknown method key uses the tracker's first method that needs a secret, as the page selects it today. One rule in connectionFormRules gives this name to the field label and to the text; there is no second list of names.
 ```
 
 ##### Constraints
@@ -2907,19 +2911,19 @@ Finite
 ###### Cases
 
 ```text
-same address, no token
+same address, no secret
 ```
 
 ```text
-changed, no token
+changed, no secret
 ```
 
 ```text
-changed, token typed
+changed, secret typed
 ```
 
 ```text
-changed and back, no token
+changed and back, no secret
 ```
 
 ```text
