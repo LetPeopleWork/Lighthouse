@@ -12,11 +12,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
     {
         public async Task<ConnectionValidationResult> Validate(WorkTrackingSystemConnection proposed)
         {
-            if (proposed.Id == 0)
-            {
-                connectionCredentials.EncryptTyped(proposed);
-            }
-            else if (connectionReader.Find(proposed.Id) is { } stored)
+            if (proposed.Id != 0 && connectionReader.Find(proposed.Id) is { } stored)
             {
                 switch (connectionCredentials.Judge(stored, proposed))
                 {
@@ -29,7 +25,17 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
                     case CredentialReentry.AddressKept:
                         connectionCredentials.Fill(stored, proposed);
                         break;
+                    case CredentialReentry.EnteredAgain:
+                        // A sign-in is stored under the connection's id. At another address only what was typed
+                        // may be used, so the check goes out as one of a connection that is not stored yet.
+                        proposed.Id = 0;
+                        break;
                 }
+            }
+
+            if (proposed.Id == 0)
+            {
+                connectionCredentials.EncryptTyped(proposed);
             }
 
             // Sending a credential the instance can no longer read would have the work tracking system answer by
