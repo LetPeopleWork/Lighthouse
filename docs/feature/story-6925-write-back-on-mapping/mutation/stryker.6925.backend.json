@@ -1,0 +1,44 @@
+{
+  "allowed-slow-classes": [
+    "WriteBackMappingsEditTest",
+    "ConnectionWriteBackMappingsWireContractTest"
+  ],
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/ConnectionWriteBackMappingsController.cs",
+      "**/API/DTO/ConnectionWriteBackMappingsDto.cs",
+      "**/API/DTO/ConnectionWriteBackMappingsSaveDto.cs",
+      "**/API/DTO/MappedLevelDto.cs",
+      "**/API/DTO/WorkTrackingSystemConnectionDto.cs",
+      "**/API/Helpers/NewAdditionalFieldTargets.cs",
+      "**/API/WorkTrackingSystemConnectionController.cs",
+      "**/API/WorkTrackingSystemConnectionsController.cs",
+      "**/Models/WorkTrackingSystemConnection.cs",
+      "**/Models/WriteBack/WriteBackMappings.cs",
+      "**/Modules/OrganisationSetup/Application/Connections/WriteBackMappingsAdministrationService.cs",
+      "**/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs",
+      "**/Modules/OrganisationSetup/Application/Mapping/LevelsInReach.cs",
+      "**/Modules/OrganisationSetup/Application/Mapping/MappedLevel.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.WriteBackMappingsEditTest|FullyQualifiedName~.ConnectionWriteBackMappingsWireContractTest|FullyQualifiedName~.WorkTrackingSystemConnectionControllerTest|FullyQualifiedName~.WorkTrackingSystemConnectionsControllerTest|FullyQualifiedName~.WorkTrackingSystemConnectionControllerWriteBackTest|FullyQualifiedName~.ConnectionWriteBackRefusalsTest|FullyQualifiedName~.WriteBackLicenseGateTest|FullyQualifiedName~.Models.WorkTrackingSystemConnectionTest|FullyQualifiedName~.ConnectionMappingAdministrationServiceTest|FullyQualifiedName~.ConnectionSaveServiceTest|FullyQualifiedName~.LevelsInReachTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 2,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

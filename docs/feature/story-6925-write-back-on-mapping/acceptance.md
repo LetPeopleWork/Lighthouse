@@ -1259,7 +1259,7 @@ None.
 P6
 
 ```text
-Publish the forecast of a switched-on Delivery of a level 3 unit
+Report a finished forecast for a level 3 unit that has a switched-on Delivery
 ```
 
 ```text
@@ -1279,7 +1279,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WriteBackOnMapping\
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WriteBackOnMapping\/UpperUnitsWriteNothingTest\.cs
 
 ```text
-A level check sits in an updater or event reaction before the publishing service is reached
+A level check sits in the forecast run, before it reports that the forecast is finished
 ```
 
 ###### Obligations

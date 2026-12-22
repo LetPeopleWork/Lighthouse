@@ -603,12 +603,12 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F484",
+"still_passes_if": "F487",
 "test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/UpperUnitsWriteNothingTest.cs",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/UpperUnitsWriteNothingTest.cs"
 },
 "expected": "F482",
-"stimulus": "F481",
+"stimulus": "F486",
 "user_result": "F483"
 },
 {
@@ -635,7 +635,7 @@
 "C": 3,
 "D": 19,
 "E": 11,
-"F": 485,
+"F": 487,
 "K": 6,
 "L": 4,
 "P": 6,
@@ -2445,11 +2445,11 @@
 "F479": "A failure to read the levels overwrites nothing and can be found in the log",
 "F48": "awaits",
 "F480": "The logged message names neither the unit nor the cause",
-"F481": "Publish the forecast of a switched-on Delivery of a level 3 unit",
 "F482": "The forecast text is written to the Delivery's release once",
 "F483": "Publishing a Delivery forecast to its release works on a higher level as before",
-"F484": "A level check sits in an updater or event reaction before the publishing service is reached",
 "F485": "Only the forecast pass is broken before the levels are built; the sibling forecast cases in the same file cover it",
+"F486": "Report a finished forecast for a level 3 unit that has a switched-on Delivery",
+"F487": "A level check sits in the forecast run, before it reports that the forecast is finished",
 "F49": "awaits the feature pass; constructor argument optional",
 "F50": "mock returns a Task",
 "F51": "level check in the one portfolio method",
