@@ -66,3 +66,36 @@ Without these the controller has no mutant left that the Story's tests miss.
 48 of the 62 are on lines this Story did not write: level defaults and write-back rights in
 `WorkTrackingSystemConnection.cs`, option merging and secret patching in the two connection controllers, default strings
 and the Azure DevOps sign-in branch in the DTOs. They were left as they are.
+
+## Frontend
+
+First run: 80.11 % (447 of 558; 98 survived, 13 with no coverage, 1 runtime error).
+
+Score after the kill round: to be filled in from the re-run on the touched files.
+
+### Closed by this pass
+
+Each new row was seen failing with its mutant applied.
+
+| area | what a row now proves |
+| --- | --- |
+| the fields block | one heading while loading and when loaded; a 403 says the plan allows no more; the next change drops the old refusal, saves with updates and reads the connections again; a refusal that is no conflict goes away with the dialog |
+| the field editor | no `Add Field` on Csv and ServiceNow; the stored values are back after a cancelled edit |
+| copy mapping | the dialog closes and the mapping is read again after a copy |
+| the connection save | an old check message goes away; only a 403 falls back to the plan sentence and its details show; nothing is checked without a sign-in method |
+| the update question | a level with no Team and no Portfolio names none |
+
+`CopyMappingDialog.test.tsx` already proved opening the dialog and offering no source; it was added to the mutation run.
+
+### Code removed because nothing needs it
+
+- the dialog's clearing of its two inputs when it closes (they are filled again on each open)
+- the range check on the connection number in the address (an unusable number matches no connection)
+- the update question's own saving state (both callers take the question away as soon as it is answered)
+- a second clearing of the check details on a conflict
+
+### Accepted survivors
+
+- styling and layout values
+- default values of props and of initial state that the first render or an effect replaces
+- labels and keys that nothing a user sees depends on
