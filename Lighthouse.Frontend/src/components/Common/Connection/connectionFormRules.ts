@@ -92,6 +92,8 @@ export const addressOf = (
 export interface LoadedSignIn {
 	methodKey: string;
 	address: string | undefined;
+	/** The version the form was filled from, so that a change by someone else since then is a conflict. */
+	concurrencyToken?: string;
 }
 
 export interface ConnectionForm {
@@ -116,6 +118,17 @@ const addressDiffers = ({ method, options, loaded }: SignInForm): boolean =>
 /** Such a save drops the stored sign-in, so nothing is left to check the connection with first. */
 export const savingSignsOut = (form: SignInForm): boolean =>
 	isOAuthMethod(form.method) && addressDiffers(form);
+
+const ADDRESS_CHANGED_CODES: ReadonlySet<string | undefined> = new Set([
+	"secret_required",
+	"sign_in_required",
+]);
+
+/** The server saw another address than the one it stores, and it was not this form that changed it. */
+export const addressChangedElsewhere = (
+	form: SignInForm,
+	refusalCode: string | undefined,
+): boolean => !addressDiffers(form) && ADDRESS_CHANGED_CODES.has(refusalCode);
 
 /** Whether a secret left empty keeps the stored one, which was entered for the loaded method and address. */
 export const keepsStoredSecrets = (form: SignInForm): boolean =>

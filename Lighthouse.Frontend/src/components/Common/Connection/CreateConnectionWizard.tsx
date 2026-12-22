@@ -178,7 +178,7 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 		setValidationTechnicalDetails(null);
 	};
 
-	const selectSystem = (system: IWorkTrackingSystemConnection) => {
+	const selectSystem = async (system: IWorkTrackingSystemConnection) => {
 		setSelectedSystem(system);
 		setChosenTypes(null);
 		setItemTypesReady(false);
@@ -217,6 +217,14 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 		setOptionalOtherOptions(nonAuthOptions.filter((opt) => opt.isOptional));
 
 		setActiveStep(1);
+
+		// A stored connection cannot become one of another tracker, so the next sign-in needs a new draft.
+		if (
+			draftConnectionId !== null &&
+			system.workTrackingSystem !== selectedSystem?.workTrackingSystem
+		) {
+			await discardDraftConnection(draftConnectionId);
+		}
 	};
 
 	const handleAuthMethodChange = (key: string) => {
@@ -347,6 +355,8 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 	const discardDraftConnection = async (
 		connectionId: number,
 	): Promise<void> => {
+		// Forgotten first, so that a slow deletion cannot hand the draft to the next sign-in.
+		setDraftConnectionId(null);
 		try {
 			await workTrackingSystemService.deleteWorkTrackingSystemConnection(
 				connectionId,
@@ -355,7 +365,6 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 			// If deletion fails the draft is left behind; the user can retry.
 		}
 		forgetConfiguredConnections();
-		setDraftConnectionId(null);
 	};
 
 	const startOAuthHandshake = async () => {

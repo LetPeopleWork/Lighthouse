@@ -9,7 +9,13 @@ import type {
 import type { IWorkTrackingSystemOption } from "../../../models/WorkTracking/WorkTrackingSystemOption";
 import { ApiError } from "../../../services/Api/ApiError";
 import { useTerminology } from "../../../services/TerminologyContext";
-import { CONNECTION_COPY, unexplainedRefusalCopy } from "./connectionFormRules";
+import {
+	addressChangedElsewhere,
+	CONNECTION_COPY,
+	type LoadedSignIn,
+	savingSignsOut,
+	unexplainedRefusalCopy,
+} from "./connectionFormRules";
 
 const REFUSED_STATUS = 400;
 const CONFLICT_STATUS = 409;
@@ -43,10 +49,8 @@ interface ConnectionSaveInputs {
 	selectedAuthMethod: IAuthenticationMethod | null;
 	allOptions: IWorkTrackingSystemOption[];
 	additionalFields: IAdditionalFieldDefinition[];
-	/** The version the form was filled from, so that a change by someone else since then is a conflict. */
-	concurrencyToken?: string;
-	/** Whether the save drops the sign-in that a check before it would need. */
-	signsOut?: boolean;
+	/** What the form was first filled from; absent while a connection is being created. */
+	loaded?: LoadedSignIn;
 	validateConnectionSettings: (
 		connection: IWorkTrackingSystemConnection,
 	) => Promise<IConnectionValidationResult>;
@@ -61,8 +65,7 @@ export const useConnectionSave = ({
 	selectedAuthMethod,
 	allOptions,
 	additionalFields,
-	concurrencyToken,
-	signsOut = false,
+	loaded,
 	validateConnectionSettings,
 	saveConnectionSettings,
 }: ConnectionSaveInputs) => {
@@ -76,6 +79,12 @@ export const useConnectionSave = ({
 		string | null
 	>(null);
 
+	const signInForm = {
+		method: selectedAuthMethod,
+		options: allOptions,
+		loaded,
+	};
+
 	const clearValidationFeedback = () => {
 		setValidationErrorMessage(null);
 		setValidationTechnicalDetails(null);
@@ -84,6 +93,18 @@ export const useConnectionSave = ({
 	const showRefusal = (message: string, details: string | null) => {
 		setValidationErrorMessage(message);
 		setValidationTechnicalDetails(details);
+	};
+
+	const showCheckRefusal = (
+		message: string,
+		details: string | null,
+		code: string | undefined,
+	) => {
+		if (addressChangedElsewhere(signInForm, code)) {
+			showRefusal(CONNECTION_COPY.concurrencyConflict, null);
+			return;
+		}
+		showRefusal(message, details);
 	};
 
 	const passesTheCheck = async (
@@ -95,9 +116,10 @@ export const useConnectionSave = ({
 				// The connector knows which field it could not find, which credential was refused,
 				// what the work tracking system answered. Saying our own sentence over the top of
 				// that leaves the person with nothing to act on.
-				showRefusal(
+				showCheckRefusal(
 					verdict.message ?? unexplainedRefusalCopy(workTrackingSystemTerm),
 					verdict.technicalDetails ?? null,
+					verdict.code,
 				);
 			}
 			return verdict.isValid;
@@ -106,7 +128,11 @@ export const useConnectionSave = ({
 				error,
 				workTrackingSystemTerm,
 			);
-			showRefusal(message, details);
+			showCheckRefusal(
+				message,
+				details,
+				error instanceof ApiError ? error.problemCode : undefined,
+			);
 			return false;
 		}
 	};
@@ -143,10 +169,10 @@ export const useConnectionSave = ({
 			workTrackingSystemGetDataRetrievalDisplayName:
 				selectedWorkTrackingSystem.workTrackingSystemGetDataRetrievalDisplayName,
 			additionalFieldDefinitions: additionalFields,
-			concurrencyToken,
+			concurrencyToken: loaded?.concurrencyToken,
 		};
 
-		if (signsOut || (await passesTheCheck(connection))) {
+		if (savingSignsOut(signInForm) || (await passesTheCheck(connection))) {
 			await save(connection);
 		}
 	};

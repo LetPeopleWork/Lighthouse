@@ -38,7 +38,6 @@ import {
 	judgeConnectionForm,
 	keepsStoredSecrets,
 	type LoadedSignIn,
-	savingSignsOut,
 } from "./connectionFormRules";
 import OAuthPremiumNotice from "./OAuthPremiumNotice";
 import SecretHandlingNotice, {
@@ -75,9 +74,7 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 		useState<IWorkTrackingSystemConnection | null>(null);
 	const [selectedAuthMethod, setSelectedAuthMethod] =
 		useState<IAuthenticationMethod | null>(null);
-	const [loaded, setLoaded] = useState<
-		LoadedSignIn & { concurrencyToken?: string }
-	>();
+	const [loaded, setLoaded] = useState<LoadedSignIn>();
 	const [authOptions, setAuthOptions] = useState<IWorkTrackingSystemOption[]>(
 		[],
 	);
@@ -293,8 +290,7 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 		selectedAuthMethod,
 		allOptions,
 		additionalFields,
-		concurrencyToken: loaded?.concurrencyToken,
-		signsOut: savingSignsOut(signInForm),
+		loaded,
 		validateConnectionSettings,
 		saveConnectionSettings,
 	});
