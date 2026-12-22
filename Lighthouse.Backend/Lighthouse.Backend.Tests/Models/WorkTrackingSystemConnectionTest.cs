@@ -5,6 +5,17 @@ namespace Lighthouse.Backend.Tests.Models
     public class WorkTrackingSystemConnectionTest
     {
         [Test]
+        public void The_Portfolios_size_estimate_and_estimation_defaults_move_their_levels_defaults_in_step()
+        {
+            var subject = new WorkTrackingSystemConnection { SizeEstimateFieldForPortfolios = 5 };
+            Assert.That(subject.DefaultsFor(LevelId.Portfolio).SizeEstimateFieldId, Is.EqualTo(5));
+
+            var inPoints = new EstimationBundle(6, "points", false, []);
+            subject.EstimationForPortfolios = inPoints;
+            Assert.That(subject.DefaultsFor(LevelId.Portfolio).Estimation, Is.EqualTo(inPoints));
+        }
+
+        [Test]
         public void GetWorkTrackingSystemConnectionOptionByKey_NoOptionWithKey_Throws()
         {
             var subject = CreateSubject();

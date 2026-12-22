@@ -185,4 +185,34 @@ describe("ConnectionMappingService", () => {
 			{ levels: [{ level: 1, types: ["Story"] }] },
 		);
 	});
+
+	it.each([
+		{
+			when: "with the version it read",
+			version: "v-1",
+			sentVersion: { version: "v-1" },
+		},
+		{
+			when: "without a version while the level holds nothing yet",
+			version: undefined,
+			sentVersion: {},
+		},
+	])("saves one level's defaults $when", async ({ version, sentVersion }) => {
+		mockedAxios.put.mockResolvedValueOnce({ data: undefined });
+
+		await service.saveLevelDefaults(
+			4,
+			2,
+			{ dependencyField: 13 },
+			version,
+			true,
+		);
+
+		expect(mockedAxios.put.mock.calls).toStrictEqual([
+			[
+				"/connection-mappings/4/levels/2/defaults",
+				{ dependencyField: 13, ...sentVersion, startUpdates: true },
+			],
+		]);
+	});
 });

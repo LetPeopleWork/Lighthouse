@@ -151,6 +151,7 @@ const openConnectionMapping = (
 	{
 		isSystemAdmin = true,
 		path = "/settings/organization/connection-mapping",
+		connections = theConnections(),
 	} = {},
 ) => {
 	const rbacService = createMockRbacService();
@@ -163,7 +164,7 @@ const openConnectionMapping = (
 	const workTrackingSystemService = createMockWorkTrackingSystemService();
 	workTrackingSystemService.getConfiguredWorkTrackingSystems = vi
 		.fn()
-		.mockResolvedValue(theConnections());
+		.mockResolvedValue(connections);
 	const connectionMappingService = {
 		...createMockConnectionMappingService(),
 		...mappings,
@@ -238,6 +239,10 @@ describe("Organization, Connection mapping", () => {
 		openConnectionMapping({ getMapping: vi.fn(mappingOf) });
 
 		await theWholeMappingIsShown();
+		expect(
+			screen.queryByRole("heading", { name: "Level defaults" }),
+			"a level the server sends no defaults for has none to show",
+		).toBeNull();
 		const organizationTabs = screen
 			.getAllByRole("tab")
 			.map((tab) => tab.textContent);
@@ -355,6 +360,31 @@ describe("Organization, Connection mapping", () => {
 			"aria-selected",
 			"true",
 		);
+	});
+
+	it("offers the connection's own Additional Fields for a level default, and reads the mapping again once it is saved", async () => {
+		const [jira] = theConnections();
+		jira.additionalFieldDefinitions = [
+			{ id: 31, displayName: "Blocked by", reference: "customfield_31" },
+		];
+		const getMapping = vi.fn().mockResolvedValue({
+			...theJiraMapping,
+			levels: [
+				theJiraMapping.levels[0],
+				{ ...theJiraMapping.levels[1], defaults: { dependencyField: null } },
+			],
+		});
+		openConnectionMapping({ getMapping }, { connections: [jira] });
+
+		fireEvent.click(
+			await screen.findByRole("button", { name: "Edit Dependency" }),
+		);
+		fireEvent.mouseDown(screen.getByRole("combobox", { name: "Dependency" }));
+		fireEvent.click(await screen.findByRole("option", { name: "Blocked by" }));
+		fireEvent.click(screen.getByRole("button", { name: "Save" }));
+		fireEvent.click(await screen.findByRole("button", { name: "Save only" }));
+
+		await waitFor(() => expect(getMapping).toHaveBeenCalledTimes(2));
 	});
 
 	it("says a Linear connection has nothing to map, with no chips and no + Add type", async () => {

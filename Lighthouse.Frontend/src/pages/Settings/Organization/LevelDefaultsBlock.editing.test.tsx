@@ -1,0 +1,351 @@
+import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type {
+	ILevelDefaults,
+	IMappedLevel,
+} from "../../../models/Mapping/ConnectionMapping";
+import { ApiError } from "../../../services/Api/ApiError";
+import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
+import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
+import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
+import { LevelDefaultsBlock } from "./LevelDefaultsBlock";
+
+const { reportUsage } = vi.hoisted(() => ({ reportUsage: vi.fn() }));
+vi.mock("../../../services/UsageData/usageDataReporter", async (original) => ({
+	...(await original()),
+	useUsageDataReporter: () => reportUsage,
+}));
+
+const fields = [
+	{ id: 11, displayName: "Epic Link", reference: "customfield_11" },
+	{ id: 12, displayName: "Points", reference: "customfield_12" },
+];
+
+const nothingSet: ILevelDefaults = {
+	parentSources: null,
+	estimation: null,
+	dependencyField: null,
+	sizeEstimateField: null,
+	featureOwnerField: null,
+};
+
+const aLevel = (
+	level: number,
+	defaults: Partial<ILevelDefaults>,
+): IMappedLevel => ({
+	level,
+	unitCount: 3,
+	types: [],
+	defaults: { ...nothingSet, ...defaults },
+});
+
+const saveLevelDefaults = vi.fn();
+const onSaved = vi.fn();
+
+const renderTheBlockOf = (level: IMappedLevel) =>
+	renderWithQueryClient(
+		<ApiServiceContext.Provider
+			value={createMockApiServiceContext({
+				connectionMappingService: { saveLevelDefaults },
+			})}
+		>
+			<LevelDefaultsBlock
+				connectionId={7}
+				level={level}
+				fields={fields}
+				words={
+					level.level === 1
+						? { unitSingular: "Team", unitPlural: "Teams" }
+						: { unitSingular: "Portfolio", unitPlural: "Portfolios" }
+				}
+				onSaved={onSaved}
+			/>
+		</ApiServiceContext.Provider>,
+	);
+
+const press = (name: string) =>
+	userEvent.click(screen.getByRole("button", { name }));
+
+const pick = async (list: string, option: string) => {
+	await userEvent.click(screen.getByRole("combobox", { name: list }));
+	await userEvent.click(await screen.findByRole("option", { name: option }));
+};
+
+const whatWasSent = () => saveLevelDefaults.mock.calls[0]?.[2];
+
+describe("Editing a level's defaults", () => {
+	beforeEach(() => {
+		saveLevelDefaults.mockReset();
+		saveLevelDefaults.mockResolvedValue(undefined);
+		onSaved.mockReset();
+		reportUsage.mockReset();
+	});
+
+	it.each([
+		{
+			setting: "Parent sources",
+			level: 1,
+			who: "3 Teams follow the Teams level's Parent sources default.",
+			what: "Their parents change",
+		},
+		{
+			setting: "Dependency",
+			level: 2,
+			who: "3 Portfolios follow the Portfolios level's Dependency default.",
+			what: "Their dependencies change",
+		},
+		{
+			setting: "Size Estimate",
+			level: 2,
+			who: "3 Portfolios follow the Portfolios level's Size Estimate default.",
+			what: "Their Features' sizes change",
+		},
+		{
+			setting: "Feature Owner",
+			level: 2,
+			who: "3 Portfolios follow the Portfolios level's Feature Owner default.",
+			what: "Their Features' owners change",
+		},
+	])(
+		"asks about $setting naming who follows it and what an update changes",
+		async ({ setting, level, who, what }) => {
+			renderTheBlockOf(aLevel(level, {}));
+
+			await press(`Edit ${setting}`);
+			await press("Save");
+
+			expect(screen.getByRole("dialog")).toHaveTextContent(`${who} ${what}`);
+		},
+	);
+
+	it("changes an estimation part by part, keeping the parts not touched, and offers no update for it", async () => {
+		renderTheBlockOf(
+			aLevel(2, {
+				estimation: {
+					additionalFieldDefinitionId: 12,
+					unit: "days",
+					useNonNumericEstimation: true,
+					estimationCategoryValues: ["S", "M"],
+				},
+			}),
+		);
+
+		await press("Edit Estimation");
+		expect(
+			screen.getByRole("combobox", { name: "Estimation Field" }),
+		).toHaveTextContent("Points");
+		await userEvent.type(screen.getByLabelText("Estimation Unit"), "!");
+		await press("Save");
+
+		expect(screen.getByRole("dialog")).toHaveTextContent(
+			/^Change the Estimation default\?3 Portfolios follow it;/,
+		);
+		await userEvent.click(screen.getAllByRole("button", { name: "Save" })[0]);
+		await waitFor(() =>
+			expect(whatWasSent()).toEqual({
+				estimation: {
+					additionalFieldDefinitionId: 12,
+					unit: "days!",
+					useNonNumericEstimation: true,
+					estimationCategoryValues: ["S", "M"],
+				},
+			}),
+		);
+	});
+
+	it("starts an estimation of only a field with no unit, numbers and no categories", async () => {
+		renderTheBlockOf(
+			aLevel(2, {
+				estimation: { additionalFieldDefinitionId: 12 },
+			} as Partial<ILevelDefaults>),
+		);
+
+		await press("Edit Estimation");
+		await pick("Estimation Field", "Epic Link");
+		await press("Save");
+		await userEvent.click(screen.getAllByRole("button", { name: "Save" })[0]);
+
+		await waitFor(() =>
+			expect(whatWasSent()).toEqual({
+				estimation: {
+					additionalFieldDefinitionId: 11,
+					unit: null,
+					useNonNumericEstimation: false,
+					estimationCategoryValues: [],
+				},
+			}),
+		);
+	});
+
+	it("starts the parent sources from the tracker's own parent", async () => {
+		renderTheBlockOf(aLevel(1, {}));
+
+		await press("Edit Parent sources");
+		await pick("Add a source", "Epic Link");
+		await press("Save");
+		await press("Save only");
+
+		await waitFor(() =>
+			expect(whatWasSent()).toEqual({
+				parentSources: [
+					{ kind: "TrackerParent" },
+					{ kind: "AdditionalField", additionalFieldDefinitionId: 11 },
+				],
+			}),
+		);
+	});
+
+	it.each([
+		{ level: 1, says: "Work Items whose only parent is", loses: "Feature." },
+		{ level: 2, says: "Features whose only parent is", loses: "parent." },
+	])(
+		"warns on level $level in that level's own words once the tracker's own parent is off the list",
+		async ({ level, says, loses }) => {
+			renderTheBlockOf(
+				aLevel(level, {
+					parentSources: [
+						{ kind: "AdditionalField", additionalFieldDefinitionId: 11 },
+					],
+				}),
+			);
+
+			await press("Edit Parent sources");
+
+			const warning = screen.getByText(/^Not in the list:/);
+			expect(warning).toHaveTextContent(says);
+			expect(warning.textContent?.endsWith(`get no ${loses}`)).toBe(true);
+		},
+	);
+
+	it("edits one setting at a time, and Cancel puts the row back without a save", async () => {
+		renderTheBlockOf(aLevel(2, {}));
+
+		await press("Edit Dependency");
+		expect(
+			screen.getByRole("button", { name: "Edit Size Estimate" }),
+		).toBeDisabled();
+		await press("Cancel");
+
+		expect(
+			screen.getByRole("button", { name: "Edit Dependency" }),
+		).toBeEnabled();
+		expect(saveLevelDefaults).not.toHaveBeenCalled();
+	});
+
+	it("cancelling the question keeps the editor open and saves nothing", async () => {
+		renderTheBlockOf(aLevel(2, {}));
+
+		await press("Edit Dependency");
+		await press("Save");
+		await userEvent.click(screen.getAllByRole("button", { name: "Cancel" })[0]);
+
+		await waitFor(() =>
+			expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+		);
+		expect(
+			screen.getByRole("combobox", { name: "Dependency" }),
+		).toBeInTheDocument();
+		expect(saveLevelDefaults).not.toHaveBeenCalled();
+	});
+
+	it("closes the editor once saved and has the tab read the level again", async () => {
+		renderTheBlockOf(aLevel(2, {}));
+
+		await press("Edit Dependency");
+		await pick("Dependency", "Epic Link");
+		await press("Save");
+		await press("Save only");
+
+		expect(
+			await screen.findByRole("button", { name: "Edit Dependency" }),
+		).toBeEnabled();
+		expect(onSaved).toHaveBeenCalledTimes(1);
+		expect(
+			reportUsage,
+			"only a list of several parent sources is counted",
+		).not.toHaveBeenCalled();
+	});
+
+	it("takes the last refusal away while the next save is on its way", async () => {
+		saveLevelDefaults
+			.mockRejectedValueOnce("offline")
+			.mockReturnValueOnce(new Promise(() => {}));
+		renderTheBlockOf(aLevel(2, {}));
+
+		await press("Edit Dependency");
+		await press("Save");
+		await press("Save only");
+		expect(await screen.findByText("offline")).toBeInTheDocument();
+		await waitFor(() =>
+			expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+		);
+		await press("Save");
+		await press("Save only");
+
+		expect(await screen.findByRole("progressbar")).toBeInTheDocument();
+		expect(screen.queryByText("offline")).not.toBeInTheDocument();
+	});
+
+	it("starts an estimation where none is set", async () => {
+		renderTheBlockOf(aLevel(2, {}));
+
+		await press("Edit Estimation");
+		await pick("Estimation Field", "Points");
+		await press("Save");
+		await userEvent.click(screen.getAllByRole("button", { name: "Save" })[0]);
+
+		await waitFor(() =>
+			expect(whatWasSent()?.estimation?.additionalFieldDefinitionId).toBe(12),
+		);
+	});
+
+	it.each([
+		{ level: 1, reads: /^Read on each Work Item,/ },
+		{ level: 2, reads: /^Read on each Feature,/ },
+	])(
+		"the tip of level $level's Parent sources speaks of the items that level reads",
+		async ({ level, reads }) => {
+			renderTheBlockOf(aLevel(level, {}));
+
+			await press("About Parent sources");
+
+			expect(await screen.findByText(reads)).toBeInTheDocument();
+		},
+	);
+
+	it("says in its own words that the level changed meanwhile, and forgets it when the edit is cancelled and begun again", async () => {
+		saveLevelDefaults.mockRejectedValue(new ApiError(409, "Conflict"));
+		renderTheBlockOf(aLevel(2, {}));
+
+		await press("Edit Dependency");
+		await press("Save");
+		await press("Save only");
+		const theRefusal =
+			"Someone changed this meanwhile. Reload to see the current value.";
+		expect(await screen.findByText(theRefusal)).toBeInTheDocument();
+
+		await press("Cancel");
+		await press("Edit Dependency");
+		expect(screen.queryByText(theRefusal)).not.toBeInTheDocument();
+	});
+
+	it("shows any other failure in the failure's own words", async () => {
+		saveLevelDefaults.mockRejectedValue("offline");
+		renderTheBlockOf(aLevel(2, {}));
+
+		await press("Edit Dependency");
+		await press("Save");
+		await press("Save only");
+
+		expect(await screen.findByText("offline")).toBeInTheDocument();
+	});
+
+	it("is a region named after the level's unit", () => {
+		renderTheBlockOf(aLevel(2, {}));
+
+		expect(
+			screen.getByRole("region", { name: "Portfolio level defaults" }),
+		).toBeInTheDocument();
+	});
+});
