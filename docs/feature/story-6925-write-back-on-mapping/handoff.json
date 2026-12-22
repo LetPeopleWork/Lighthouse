@@ -544,6 +544,90 @@
 "stimulus": "F462",
 "user_result": "F458"
 }
+],
+"S2": [
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F472",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F470",
+"stimulus": "F469",
+"user_result": "F471"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F63",
+"L1/F64",
+"L1/F65",
+"L1/F66"
+],
+"still_passes_if": "F476",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/UpperUnitsWriteNothingTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/UpperUnitsWriteNothingTest.cs"
+},
+"expected": "F474",
+"stimulus": "F473",
+"user_result": "F475"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F480",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/UpperUnitsWriteNothingTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/UpperUnitsWriteNothingTest.cs"
+},
+"expected": "F478",
+"stimulus": "F477",
+"user_result": "F479"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F484",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/UpperUnitsWriteNothingTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/UpperUnitsWriteNothingTest.cs"
+},
+"expected": "F482",
+"stimulus": "F481",
+"user_result": "F483"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F67"
+],
+"still_passes_if": "F485",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs"
+},
+"expected": "F466",
+"stimulus": "F465",
+"user_result": "F467"
+}
 ]
 },
 "counters": {
@@ -551,7 +635,7 @@
 "C": 3,
 "D": 19,
 "E": 11,
-"F": 464,
+"F": 485,
 "K": 6,
 "L": 4,
 "P": 6,
@@ -2344,8 +2428,28 @@
 "F462": "A mapping with a value source this page does not know is saved",
 "F463": "Refused with a message that says write-back mapping",
 "F464": "the message reaches no screen",
+"F465": "Ask what a data update would write back for a Portfolio before the levels are built",
+"F466": "The size is written for every item",
+"F467": "A Portfolio keeps writing back on an installation without built levels",
+"F469": "Check which modules Forecasting depends on",
 "F47": "already awaits the forecast entry; an empty list is staged",
+"F470": "The organisation structure is reached only through its contracts",
+"F471": "No change a user sees; the module boundary holds",
+"F472": "The structure is read through a contract but the place is compared as a number",
+"F473": "Ask what a data update and what a forecast would write back for an item of a unit on level 2, 3 and 4, each with the same Portfolio write-back entries and Premium",
+"F474": "Level 2 gets exactly the size after a data update and the date after a forecast; levels 3 and 4 get nothing",
+"F475": "A unit on level 3 or higher never overwrites a tracker field",
+"F476": "The rule compares the level's stored number with the Portfolio level instead of its place; the two differ in no structure the levels port can build here",
+"F477": "Ask for a level 2 unit's write-back after a data update and after a forecast while the levels cannot be read",
+"F478": "Nothing is resolved, the refresh goes on and one error is logged",
+"F479": "A failure to read the levels overwrites nothing and can be found in the log",
 "F48": "awaits",
+"F480": "The logged message names neither the unit nor the cause",
+"F481": "Publish the forecast of a switched-on Delivery of a level 3 unit",
+"F482": "The forecast text is written to the Delivery's release once",
+"F483": "Publishing a Delivery forecast to its release works on a higher level as before",
+"F484": "A level check sits in an updater or event reaction before the publishing service is reached",
+"F485": "Only the forecast pass is broken before the levels are built; the sibling forecast cases in the same file cover it",
 "F49": "awaits the feature pass; constructor argument optional",
 "F50": "mock returns a Task",
 "F51": "level check in the one portfolio method",

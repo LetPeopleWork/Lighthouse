@@ -1155,6 +1155,168 @@ the message reaches no screen
 
 None.
 
+### S2
+
+##### Covers
+
+P6
+
+```text
+Check which modules Forecasting depends on
+```
+
+```text
+The organisation structure is reached only through its contracts
+```
+
+```text
+No change a user sees; the module boundary holds
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastingModuleBoundariesArchUnitTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastingModuleBoundariesArchUnitTest\.cs
+
+```text
+The structure is read through a contract but the place is compared as a number
+```
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+Ask what a data update and what a forecast would write back for an item of a unit on level 2, 3 and 4, each with the same Portfolio write-back entries and Premium
+```
+
+```text
+Level 2 gets exactly the size after a data update and the date after a forecast; levels 3 and 4 get nothing
+```
+
+```text
+A unit on level 3 or higher never overwrites a tracker field
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WriteBackOnMapping\/UpperUnitsWriteNothingTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WriteBackOnMapping\/UpperUnitsWriteNothingTest\.cs
+
+```text
+The rule compares the level's stored number with the Portfolio level instead of its place; the two differ in no structure the levels port can build here
+```
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P6
+
+```text
+Ask for a level 2 unit's write-back after a data update and after a forecast while the levels cannot be read
+```
+
+```text
+Nothing is resolved, the refresh goes on and one error is logged
+```
+
+```text
+A failure to read the levels overwrites nothing and can be found in the log
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WriteBackOnMapping\/UpperUnitsWriteNothingTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WriteBackOnMapping\/UpperUnitsWriteNothingTest\.cs
+
+```text
+The logged message names neither the unit nor the cause
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+Publish the forecast of a switched-on Delivery of a level 3 unit
+```
+
+```text
+The forecast text is written to the Delivery's release once
+```
+
+```text
+Publishing a Delivery forecast to its release works on a higher level as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WriteBackOnMapping\/UpperUnitsWriteNothingTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WriteBackOnMapping\/UpperUnitsWriteNothingTest\.cs
+
+```text
+A level check sits in an updater or event reaction before the publishing service is reached
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+Ask what a data update would write back for a Portfolio before the levels are built
+```
+
+```text
+The size is written for every item
+```
+
+```text
+A Portfolio keeps writing back on an installation without built levels
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/WriteBack\/WriteBackTriggerServiceTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/WriteBack\/WriteBackTriggerServiceTest\.cs
+
+```text
+Only the forecast pass is broken before the levels are built; the sibling forecast cases in the same file cover it
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

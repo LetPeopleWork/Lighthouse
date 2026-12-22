@@ -1165,6 +1165,148 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Check which modules Forecasting depends on
+</code></pre>
+
+<pre><code>The organisation structure is reached only through its contracts
+</code></pre>
+
+<pre><code>No change a user sees; the module boundary holds
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs</p>
+
+<pre><code>The structure is read through a contract but the place is compared as a number
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Ask what a data update and what a forecast would write back for an item of a unit on level 2, 3 and 4, each with the same Portfolio write-back entries and Premium
+</code></pre>
+
+<pre><code>Level 2 gets exactly the size after a data update and the date after a forecast; levels 3 and 4 get nothing
+</code></pre>
+
+<pre><code>A unit on level 3 or higher never overwrites a tracker field
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/UpperUnitsWriteNothingTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/UpperUnitsWriteNothingTest.cs</p>
+
+<pre><code>The rule compares the level&#x27;s stored number with the Portfolio level instead of its place; the two differ in no structure the levels port can build here
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Ask for a level 2 unit&#x27;s write-back after a data update and after a forecast while the levels cannot be read
+</code></pre>
+
+<pre><code>Nothing is resolved, the refresh goes on and one error is logged
+</code></pre>
+
+<pre><code>A failure to read the levels overwrites nothing and can be found in the log
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/UpperUnitsWriteNothingTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/UpperUnitsWriteNothingTest.cs</p>
+
+<pre><code>The logged message names neither the unit nor the cause
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Publish the forecast of a switched-on Delivery of a level 3 unit
+</code></pre>
+
+<pre><code>The forecast text is written to the Delivery&#x27;s release once
+</code></pre>
+
+<pre><code>Publishing a Delivery forecast to its release works on a higher level as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/UpperUnitsWriteNothingTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/UpperUnitsWriteNothingTest.cs</p>
+
+<pre><code>A level check sits in an updater or event reaction before the publishing service is reached
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Ask what a data update would write back for a Portfolio before the levels are built
+</code></pre>
+
+<pre><code>The size is written for every item
+</code></pre>
+
+<pre><code>A Portfolio keeps writing back on an installation without built levels
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs</p>
+
+<pre><code>Only the forecast pass is broken before the levels are built; the sibling forecast cases in the same file cover it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
