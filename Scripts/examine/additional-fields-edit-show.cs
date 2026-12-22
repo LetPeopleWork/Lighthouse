@@ -11,9 +11,13 @@
 // Additional Fields on their own: (1) a read answers the list and the version, (2) a save is answered 200 and shows
 // afterwards, (3) a save on an outdated version is answered 409 and stores nothing, (4) a second field of the admin's own
 // is refused for the free plan with 403, (5) fields a tracker does not accept are answered 400 and not stored, and
-// (6) a connection that does not exist is answered 404.
-// Arguments: <work-folder> <result-file> [licence-file, unused]
-// Writes one line per observation and a last VERDICT line to the result file; exit 0 only when all six are observed.
+// (6) a connection that does not exist is answered 404. Then how one level's write-back mappings are edited on their own:
+// (7) without a licence adding one is answered 403 and stores nothing, (8) with one, each level's save shows and keeps the
+// other level's mappings, (9) a save on an outdated version is answered 409, (10) a field the connection does not hold is
+// answered 400, (11) a connection save without the mapping list keeps the mappings, and (12) with the licence removed again
+// a save that only removes is accepted.
+// Arguments: <work-folder> <result-file> <licence-file>
+// Writes one line per observation and a last VERDICT line to the result file; exit 0 only when all twelve are observed.
 using System.Net;
 using System.Text;
 using System.Text.Json.Nodes;
@@ -73,9 +77,11 @@ try
     var missingSeen = missing.StatusCode == HttpStatusCode.NotFound;
     report.Line($"(6) a read of connection 987654 answered {(int)missing.StatusCode}");
 
-    var observed = readSeen && saveSeen && staleSeen && licenceSeen && refusedSeen && missingSeen;
+    var writeBackSeen = await ObserveWriteBack(csv);
+
+    var observed = readSeen && saveSeen && staleSeen && licenceSeen && refusedSeen && missingSeen && writeBackSeen;
     report.Verdict(observed, observed
-        ? "the fields are read and saved on their own, and a stale, an unlicensed and an unconfirmed save store nothing"
+        ? "the fields and each level's write-back are read and saved on their own, and every refused save stores nothing"
         : "at least one observation failed; the lines above say which. " + Rerun);
     return observed ? 0 : 1;
 }
@@ -85,6 +91,68 @@ catch (Exception failure)
         "Check that the backend starts from the checkout; " + Rerun);
     return 1;
 }
+
+async Task<bool> ObserveWriteBack(int connection)
+{
+    var field = (await Fields(connection))["fields"]!.AsArray().First(each => each!["isPredefined"]?.GetValue<bool>() != true)!["id"]!.GetValue<int>();
+
+    var unlicensed = await PutMappings(connection, "Team", Version(await Mappings(connection)), Mapping(field));
+    var unlicensedSeen = unlicensed.Status == HttpStatusCode.Forbidden && Held(await Mappings(connection)) == "";
+    report.Line($"(7) adding a write-back mapping without a licence answered {(int)unlicensed.Status}; the connection holds [{Held(await Mappings(connection))}]");
+
+    using (var form = new MultipartFormDataContent())
+    {
+        form.Add(new ByteArrayContent(await File.ReadAllBytesAsync(args[2])), "file", "licence.json");
+        var imported = await client.PostAsync("/api/v1/license/import", form);
+        report.Line($"licence: premium licence imported ({(int)imported.StatusCode})");
+    }
+
+    var teams = await PutMappings(connection, "Team", Version(await Mappings(connection)), Mapping(field));
+    var portfolios = await PutMappings(connection, "Portfolio", Version(await Mappings(connection)), Mapping(field));
+    const string both = "Portfolio,Team";
+    var bothSeen = teams.Status == HttpStatusCode.OK && portfolios.Status == HttpStatusCode.OK && Held(await Mappings(connection)) == both;
+    report.Line($"(8) saving the Team level answered {(int)teams.Status} and the level above {(int)portfolios.Status}; mappings are held for [{Held(await Mappings(connection))}]");
+
+    var stale = await PutMappings(connection, "Team", Guid.NewGuid().ToString());
+    var staleSeen = stale.Status == HttpStatusCode.Conflict && Held(await Mappings(connection)) == both;
+    report.Line($"(9) a write-back save on an outdated version answered {(int)stale.Status}; mappings are held for [{Held(await Mappings(connection))}]");
+
+    var unknown = await PutMappings(connection, "Team", Version(await Mappings(connection)), Mapping(987654));
+    var unknownSeen = unknown.Status == HttpStatusCode.BadRequest && Held(await Mappings(connection)) == both;
+    report.Line($"(10) a mapping onto field 987654 answered {(int)unknown.Status} {unknown.Body}");
+
+    var whole = JsonNode.Parse(await client.GetStringAsync($"/api/v1/worktrackingsystemconnections/{connection}"))!.AsObject();
+    whole.Remove("writeBackMappingDefinitions");
+    whole.Remove("additionalFieldDefinitions");
+    using var wholeBody = new StringContent(whole.ToJsonString(), Encoding.UTF8, "application/json");
+    var renamed = await client.PutAsync($"/api/v1/worktrackingsystemconnections/{connection}?startUpdates=false", wholeBody);
+    var keptSeen = renamed.StatusCode == HttpStatusCode.OK && Held(await Mappings(connection)) == both;
+    report.Line($"(11) a connection save without the mapping list answered {(int)renamed.StatusCode}; mappings are held for [{Held(await Mappings(connection))}]");
+
+    await client.DeleteAsync("/api/v1/license");
+    var removed = await PutMappings(connection, "Team", Version(await Mappings(connection)));
+    var removedSeen = removed.Status == HttpStatusCode.OK && Held(await Mappings(connection)) == "Portfolio";
+    report.Line($"(12) removing the Team mapping with the licence removed answered {(int)removed.Status}; mappings are held for [{Held(await Mappings(connection))}]");
+
+    return unlicensedSeen && bothSeen && staleSeen && unknownSeen && keptSeen && removedSeen;
+}
+
+async Task<JsonObject> Mappings(int id)
+    => JsonNode.Parse(await client.GetStringAsync($"/api/v1/worktrackingsystemconnections/{id}/write-back-mappings"))!.AsObject();
+
+async Task<(HttpStatusCode Status, string Body)> PutMappings(int id, string level, string? version, params JsonNode[] mappings)
+{
+    var body = new JsonObject { ["mappings"] = new JsonArray(mappings), ["concurrencyToken"] = version };
+    using var content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");
+    var answer = await client.PutAsync($"/api/v1/worktrackingsystemconnections/{id}/write-back-mappings/{level}", content);
+    return (answer.StatusCode, await answer.Content.ReadAsStringAsync());
+}
+
+static JsonNode Mapping(int field)
+    => new JsonObject { ["id"] = 0, ["valueSource"] = "WorkItemAgeCycleTime", ["additionalFieldDefinitionId"] = field, ["targetValueType"] = "Date" };
+
+static string Held(JsonObject read)
+    => string.Join(",", read["mappings"]!.AsArray().Select(each => each!["appliesTo"]!.GetValue<string>()).Order(StringComparer.Ordinal));
 
 async Task<int> AddConnection(string system, string name)
 {

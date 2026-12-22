@@ -1131,11 +1131,14 @@ chmod +x "$out/level-defaults-edit-show"
 sed "s|@BACKEND@|$repo/Lighthouse.Backend|" "$repo/Scripts/examine/additional-fields-edit-show.cs" > "$out/additional-fields-edit-show.cs"
 cat > "$out/additional-fields-edit-show" <<EOF
 #!/usr/bin/env bash
-# Shows, through the public API on a fresh database, how an admin edits a connection's Additional Fields on their own:
+# Shows, through the public API on a fresh database, how an admin edits a connection's Additional Fields and each
+# level's write-back mappings on their own. The fields:
 # the list is read with its version, a save shows afterwards, a save on an outdated version (409), a second field on the
 # free plan (403) and fields the tracker does not accept (400) store nothing, and an unknown connection is not found
-# (404). It starts this checkout's backend in-process.
-# Prints one line per observation and a last VERDICT line; exit 0 and "OBSERVED" only when all six were seen.
+# (404). The write-back: adding without a licence (403), a save per level that keeps the other level, a stale save
+# (409), an unknown field (400), a connection save without the list, and removing without a licence.
+# It starts this checkout's backend in-process.
+# Prints one line per observation and a last VERDICT line; exit 0 and "OBSERVED" only when all twelve were seen.
 # Usage: additional-fields-edit-show   (takes about 1 minute)
 set -uo pipefail
 # The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
