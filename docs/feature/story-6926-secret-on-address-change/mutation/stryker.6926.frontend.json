@@ -1,0 +1,59 @@
+{
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "vitest": {
+    "configFile": "vitest.stryker.mutation.ts"
+  },
+  "reporters": [
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "coverageAnalysis": "perTest",
+  "concurrency": 4,
+  "timeoutMS": 120000,
+  "inPlace": true,
+  "incremental": true,
+  "disableTypeChecks": false,
+  "ignorePatterns": [
+    "/dist",
+    "/coverage",
+    "/playwright-report",
+    "/reports",
+    "/src-tauri/target"
+  ],
+  "incrementalFile": "reports/mutation/stryker-incremental-6926.json",
+  "mutate": [
+    "src/components/Common/Connection/connectionFormRules.ts",
+    "src/components/Common/Connection/useConnectionSave.ts",
+    "src/components/Common/Connection/ConnectionAuthSection.tsx:48-84",
+    "src/components/Common/Connection/CreateConnectionWizard.tsx:181-181",
+    "src/components/Common/Connection/CreateConnectionWizard.tsx:220-227",
+    "src/components/Common/Connection/CreateConnectionWizard.tsx:346-346",
+    "src/components/Common/Connection/CreateConnectionWizard.tsx:358-359",
+    "src/components/Common/Connection/CreateConnectionWizard.tsx:567-578",
+    "src/components/Common/Connection/ModifyConnectionSettings.tsx:77-77",
+    "src/components/Common/Connection/ModifyConnectionSettings.tsx:90-90",
+    "src/components/Common/Connection/ModifyConnectionSettings.tsx:165-169",
+    "src/components/Common/Connection/ModifyConnectionSettings.tsx:200-200",
+    "src/components/Common/Connection/ModifyConnectionSettings.tsx:275-280",
+    "src/components/Common/Connection/ModifyConnectionSettings.tsx:293-293",
+    "src/components/Common/Connection/ModifyConnectionSettings.tsx:386-386",
+    "src/components/Common/Connection/ModifyConnectionSettings.tsx:484-484",
+    "src/components/Common/Connection/ModifyConnectionSettings.tsx:486-486",
+    "src/components/Common/Connection/ModifyConnectionSettings.tsx:530-540",
+    "src/components/Common/Connection/ModifyConnectionSettings.tsx:570-570"
+  ],
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 0
+  },
+  "jsonReporter": {
+    "fileName": "stryker-6926-frontend.json"
+  },
+  "tempDirName": ".stryker-tmp-6926"
+}
