@@ -13,7 +13,7 @@ import {
 	within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { RunChartData } from "../../../models/Metrics/RunChartData";
@@ -208,14 +208,17 @@ vi.mock(
 	() => ({
 		default: ({
 			sizeDataPoints,
+			hiddenCount,
 			estimationData,
 		}: {
 			sizeDataPoints: unknown[];
+			hiddenCount: number | null;
 			estimationData?: unknown;
 		}) => (
 			<div
 				data-testid="feature-size-chart"
 				data-features-handed={sizeDataPoints.length}
+				data-left-out-handed={hiddenCount ?? "unknown"}
 				data-estimate-handed={String(estimationData !== undefined)}
 			/>
 		),
@@ -360,6 +363,10 @@ function openTheDashboard(
 		terms?: Record<string, string>;
 		/** Whether the team's Doing columns have arrived; the dashboard assumes they have when absent. */
 		doingStatesStatus?: WidgetStatus;
+		/** The Features being worked on; null while they have not arrived, none when absent. */
+		featuresInProgress?:
+			| ComponentProps<typeof BaseMetricsView>["featuresInProgress"]
+			| null;
 	} = {},
 ): void {
 	held = createHeldMetricsService(owner);
@@ -394,7 +401,11 @@ function openTheDashboard(
 			doingStates={["In Progress"]}
 			doingStatesStatus={options.doingStatesStatus}
 			hasForecastFilter
-			featuresInProgress={{ items: [], hiddenCount: 0 }}
+			featuresInProgress={
+				options.featuresInProgress === null
+					? undefined
+					: (options.featuresInProgress ?? { items: [], hiddenCount: 0 })
+			}
 		/>
 	);
 
@@ -1539,6 +1550,25 @@ describe("Feature Size on a Team's and a Portfolio's dashboard", () => {
 		},
 	);
 
+	it.each([
+		{ owner: "team", leftOut: "unknown" },
+		{ owner: "portfolio", leftOut: "0" },
+	] as const)(
+		"while a new window loads, the number of Features left out of a $owner's Feature Size is $leftOut",
+		async ({ owner, leftOut }) => {
+			openTheDashboard(owner, "portfolio");
+			await everythingHasLoaded();
+
+			theReaderPicks("Last 90 days");
+
+			expect(statusOf("featureSize")).toBe("loading");
+			expect(theChartIsHanded()).toHaveAttribute(
+				"data-left-out-handed",
+				leftOut,
+			);
+		},
+	);
+
 	it("a Team's Feature Size says it couldn't be loaded when its Features cannot be loaded", async () => {
 		openTheDashboard("team", "portfolio");
 
@@ -1629,6 +1659,33 @@ describe("Feature Size on a Team's and a Portfolio's dashboard", () => {
 				/^Feature sizes on a scatter plot, filterable by state, to spot size\/cycle-time correlations\.$/,
 			),
 		).toBeInTheDocument();
+	});
+});
+
+describe("the Features a Team works on, on its Flow Overview", () => {
+	const theCount = () =>
+		within(frameOf("featuresWorkedOnOverview")).queryByTestId(
+			"features-worked-on-count",
+		);
+
+	it("counts them under the instance's own word", async () => {
+		openTheDashboard("team", "flow-overview", {
+			terms: { features: "Epics" },
+			featuresInProgress: { items: [], hiddenCount: 2 },
+		});
+		await everythingHasLoaded();
+
+		expect(theCount()).toHaveTextContent(/^2$/);
+		expect(frameOf("featuresWorkedOnOverview")).toHaveTextContent(
+			"Epics being Worked On",
+		);
+	});
+
+	it("shows no count while they have not arrived", async () => {
+		openTheDashboard("team", "flow-overview", { featuresInProgress: null });
+		await everythingHasLoaded();
+
+		expect(theCount()).toBeNull();
 	});
 });
 

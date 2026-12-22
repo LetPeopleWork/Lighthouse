@@ -115,6 +115,21 @@ describe("a dialog whose items are still on their way", () => {
 		RENDER_HEAVY,
 	);
 
+	it.each(["loading", "error"] as const)(
+		"counts no items the reader can't open while the items are not in (%s)",
+		(status) => {
+			openTheDialog({
+				context: "featureChildren",
+				items: [],
+				status,
+				hiddenCount: 3,
+			});
+
+			expect(within(theDialog()).queryByText(/can't open/)).toBeNull();
+		},
+		RENDER_HEAVY,
+	);
+
 	it(
 		"the could-not-load message uses the instance's word for Work Items",
 		() => {
