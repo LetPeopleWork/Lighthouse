@@ -1,0 +1,56 @@
+{
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "vitest": {
+    "configFile": "vitest.stryker.mutation.ts"
+  },
+  "reporters": [
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "coverageAnalysis": "perTest",
+  "concurrency": 2,
+  "timeoutMS": 120000,
+  "inPlace": true,
+  "incremental": true,
+  "disableTypeChecks": false,
+  "ignorePatterns": [
+    "/dist",
+    "/coverage",
+    "/playwright-report",
+    "/reports",
+    "/src-tauri/target"
+  ],
+  "incrementalFile": "reports/mutation/stryker-incremental-6924.json",
+  "mutate": [
+    "src/components/Common/Connection/UpdateQuestion.tsx",
+    "src/components/Common/Connection/useConnectionSave.ts",
+    "src/hooks/useConnectionAdditionalFields.ts",
+    "src/hooks/useConfiguredConnections.ts",
+    "src/pages/Connections/Edit/EditConnection.tsx",
+    "src/pages/Connections/Edit/UnderBackToConnections.tsx",
+    "src/pages/Settings/Connections/AdditionalFieldsEditor.tsx",
+    "src/pages/Settings/Connections/FieldEditDialog.tsx",
+    "src/pages/Settings/Organization/ConnectionAdditionalFields.tsx",
+    "src/pages/Settings/Organization/ConnectionMappingPanel.tsx",
+    "src/pages/Settings/Organization/ConnectionMappingTab.tsx",
+    "src/pages/Settings/Organization/CouldNotLoad.tsx",
+    "src/pages/Settings/Organization/LevelSectionLabel.tsx",
+    "src/pages/Settings/Organization/LoneSpinner.tsx",
+    "src/pages/Settings/Organization/MappingSection.tsx",
+    "src/services/Api/WorkTrackingSystemService.ts"
+  ],
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 0
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/stryker-6924-frontend.json"
+  },
+  "tempDirName": ".stryker-tmp-6924"
+}
