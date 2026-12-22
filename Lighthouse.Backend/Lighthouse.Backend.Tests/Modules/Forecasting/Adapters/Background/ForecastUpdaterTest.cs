@@ -994,7 +994,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
 
             await WaitUntilVerified(() => forecastServiceMock.Verify(x => x.UpdateForecastsForPortfolio(portfolio, It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()), Times.Once));
             await WaitUntilVerified(() => domainEventDispatcherMock.Verify(x => x.PublishAsync(It.IsAny<PortfolioForecastsUpdated>(), It.IsAny<CancellationToken>()), Times.Once));
-            await WaitUntilVerified(() => Assert.That(updateQueue.IsHeld(forecastKey), Is.True));
+            await Eventually.Holds(() => updateQueue.IsHeld(forecastKey), "The automatic forecast was never left waiting for the Portfolio's own refresh.");
+            await Eventually.Holds(() => automaticForecastWasWaitingWhenTheForecastRan is not null, "The forecasts-updated event was never handled.");
 
             using (Assert.EnterMultipleScope())
             {
