@@ -721,7 +721,7 @@
 "C": 2,
 "D": 21,
 "E": 10,
-"F": 538,
+"F": 546,
 "K": 7,
 "L": 4,
 "N": 6,
@@ -2291,6 +2291,71 @@
 }
 }
 },
+"examination": {
+"E1": {
+"observations": [
+"F539",
+"F540",
+"F541"
+],
+"verdict": "met"
+},
+"E10": {
+"observations": [
+"F544"
+],
+"verdict": "met"
+},
+"E2": {
+"observations": [
+"F539",
+"F542",
+"F541"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F543",
+"F544",
+"F541"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F543",
+"F541"
+],
+"verdict": "met"
+},
+"E5": {
+"observations": [
+"F542",
+"F541"
+],
+"verdict": "met"
+},
+"E6": {
+"observations": [
+"F542",
+"F541"
+],
+"verdict": "met"
+},
+"E8": {
+"observations": [
+"F545"
+],
+"verdict": "met"
+},
+"E9": {
+"observations": [
+"F546"
+],
+"verdict": "met"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -2340,14 +2405,6 @@
 "P3"
 ],
 "text": "F26"
-},
-{
-"id": "E7",
-"lacuna": "F29",
-"promises": [
-"P4"
-],
-"text": "F28"
 },
 {
 "id": "E8",
@@ -2550,7 +2607,6 @@
 "F276": "Validate: new IConnectionValidationService in Modules/TrackerIntegration/Application with IConnectionReader, IConnectionCredentials and the existing IConnectionCheck, which already asks the connector of the connection's tracker. It judges, then fills, then checks readability, then calls the check. The controller maps the DTO and keeps the licence checks, which make no call; it also keeps ICryptoService for the secret state on the list and IWorkTrackingConnectorFactory for the predefined fields of a new connection.",
 "F277": "API document: the one change is the added read-only member isAddress on the sign-in option. No existing member becomes optional or nullable and no response code is documented today, so no API-Breaking-Change trailer is needed; if the contract check says otherwise, stop and return to DESIGN.",
 "F279": "Who else sends the stored secret: boards and previews, refreshes, write-back, forecast publishing, the health check, and the check before an Additional Fields save. All read address and secret from the stored connection or from CopyWithAdditionalFields, which copies both, so they need no judgement. Azure DevOps and Jira sign-in and renewal send the client secret only to the fixed identity host; the tenant changes only its path. No other option decides a host, and nothing imports or copies a stored connection. A new sender that takes an address from a request must go through IConnectionCredentials.",
-"F28": "After a change of address on the connection page, Save and Validate stay disabled until the token field is typed into, and the page shows the text: The address changed. Enter the token again.",
 "F280": "Host-starting tests of this subject. Move down and take off HostUsersStillToMove in S1: ConnectionValidationUnreadableSecretTests, ConnectionSecretStatePayloadTests, and WorkTrackingSystemConnectionConcurrencyTokenIntegrationTest (both rows to IConnectionSaveService on SQLite, the 409 to the wire contract). Stay, subject unchanged and cheap: ServiceNowConnectionAcceptanceTest, OAuthControllerIntegrationTest, OAuthCallbackCsrfIntegrationTest, OAuthProviderAbstractionIntegrationTest, WorkTrackingSystemConnectionRepositoryTest. The TaskManager health scenarios always store a sign-in row, so the new state gets its rows in ConnectionHealthServiceTest.",
 "F281": "Architecture lists: no action is added, so TheMeasuredNumberOfGuardedActions stays as the write-back Story leaves it. Lines are added only for the new types in ContextContractsMembership, TrackerIntegrationMembership and the published list; three lines leave HostUsersStillToMove.",
 "F282": "A page call typed undefined or a promise is awaited or ended with ?.catch. No frontend production file passes 1000 lines; the largest target, CreateConnectionWizard.tsx, is at about 720. JiraWorkTrackingConnector.cs is far larger and has no limit; its change stays a few lines.",
@@ -2561,7 +2617,6 @@
 "F287": "A database restore or a direct database edit. The restore route takes a backup whose address was edited outside Lighthouse, and this instance can still read the secret in it",
 "F288": "nothing in this Story judges a restored database",
 "F289": "a restored connection works as it is in the backup",
-"F29": "Does not show the page before the address is changed, nor whether the disabled controls look disabled; no browser is available.",
 "F290": "a connection route that writes only the address",
 "F291": "a System Admin can move the address without the secret through backup and restore; the maintainer decides whether that is closed later",
 "F292": "keeps tracker, method and option values as opened",
@@ -2803,7 +2858,15 @@
 "F536": "The field is no longer marked as an error",
 "F537": "On the connection page the secret field is empty and optional; after an address change Save and Validate stay disabled until the secret is typed, and the text names the field as the page shows it, for example: \"The address changed. Enter the API Token again.\", and for ServiceNow: \"The address changed. Enter the Password again.\"",
 "F538": "No browser is available, so it does not show what a user sees on the rendered page: whether the text names the same label as the field beside it, whether the disabled controls look disabled, or connection types other than those the captured checks exercise.",
+"F539": "API against own instance built from HEAD d67d35ade (own fresh sqlite, fake local trackers 127.0.0.1:5392 stored / 5393 new that log every request). Fresh connections ado.pat, jira.cloud, jira.datacenter, jira.scopedtoken, servicenow.basic: change address (5393, localhost, extra path, trailing slash) with secret absent or empty: PUT 400 secret-required-for-address-change, POST validate 400 secret_required 'The address changed. Enter the <API Token|Personal Access Token|Scoped Access Token|Password> again.', GET shows connection, secret row and token unchanged, zero requests at either server. Also refused with zero requests: two address options in either order on validate, address option key in other casing, naming another tracker (ADO, ServiceNow), switching method (cloud/datacenter), unknown or missing method. PUT with two address options old-first then new: 400; new-first then old: 200 but stored address stays old.",
 "F54": "Page tests, unit tests and port tests start no host. New host use is only the wire contract under Tests/Contracts/Connections.",
+"F540": "API: switch jira.datacenter to jira.oauth with a new address removes the former Api Token row; switching back keeps the new address and no former token is stored; validate then sends an empty Bearer only. Edge: a whitespace-only secret of three spaces with a changed address is taken as a typed secret (PUT 200; the stored secret is replaced by the blanks, the former secret is never sent).",
+"F541": "nwdes examine probe -- address-change-show: rename without secret 200; other address without secret 400, new address asked 0 times; with secret saved; signed-in OAuth connection saved with other address: list asks for sign-in, health AuthenticationFailed; validate of other address 400 'The address changed. Sign in again.'; before new sign-in reading boards 400, boards and test asked new address 0 times; after new sign-in test asked it once. VERDICT: OBSERVED.",
+"F542": "OAuth, own fixture: jira.oauth and ado.oauth connections with a sign-in row inserted into my own db. Rename PUT 200 keeps the row. POST validate with new address: 400 sign_in_required 'The address changed. Sign in again.', zero requests, row kept. PUT new address: 200, sign-in row deleted, zero requests.",
+"F543": "API same address: rename PUT without the secret option answers 200, secret kept; validate with the secret field empty (the form the page sends) answers 200 valid and sends the stored secret to the stored address (jira cloud, datacenter). Validate that OMITS the secret option entirely at the same address answers 400 'Key Api Token not found' (ServiceNow: 500), no call made. With the new secret sent, changed address: PUT 200 for all five methods, stored address is new; jira cloud and datacenter validate 200 valid, new server receives only the typed secret. (ado, scopedtoken, servicenow validate answered failures caused by the minimal fake tracker.)",
+"F544": "Headless Chromium (Playwright) on the edit page of my instance, frontend built from HEAD. ado PAT, jira cloud, datacenter, scopedtoken, servicenow: secret field opens empty, not marked required; a name change keeps Save enabled with no hint; new address shows 'The address changed. Enter the <field label> again.' with label API Token / Personal Access Token / Scoped Access Token / Password and disables Save (the only save/validate button on the page); typing enables, clearing disables, old address back removes hint and enables. Three spaces also enable Save. Save with typed token sends validate; when validation fails the error text shows and the typed value stays.",
+"F545": "Chromium, licensed with the repo test licence: jira.oauth and ado.oauth edit pages show no hint on open or rename; a new address shows 'Saving signs this connection out. Sign in again after saving.', old address back removes it; Save sends PUT only (no validate) and the reload shows the new address. Without a premium licence these pages show only a Premium upsell and no address field.",
+"F546": "Chromium: edit page shows link 'Mapping and level defaults: Organization › Connection mapping ›' with href /settings/organization/connection-mapping?connection=35; clicking it opens the Connection mapping tab with the sub-tab ui-jdc (that connection) selected. A save after someone else saved: PUT 409 and alert 'This connection was changed by someone else since you opened it. Reload to get the latest values, then re-apply your change.'",
 "F55": "Lists of allowed architecture edges only shrink; only the published ports list grows, by IConnectionCredentials and CredentialReentry.",
 "F56": "IConnectionSaveService and IConnectionValidationService, reached by PUT worktrackingsystemconnections/{id} and POST worktrackingsystemconnections/validate; the connection page",
 "F57": "IConnectionStore",
