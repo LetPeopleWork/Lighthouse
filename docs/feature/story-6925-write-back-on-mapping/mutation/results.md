@@ -1,6 +1,6 @@
 # Mutation testing — 6925 (write-back mappings on Connection mapping)
 
-Run 2026-12-22. Gate is 80 % kill rate on each stack. This file holds the frontend part.
+Run 2026-12-22. Gate is 80 % kill rate on each stack. The backend figures cover the first slice, before its one replace method was split in two.
 
 ## Frontend
 
@@ -60,3 +60,40 @@ unhandled. It is back in `ConnectionWriteBack.test.tsx`.
 | `useConnectionWriteBackMappings.ts` 22 (5) | equivalent: the panel is rebuilt for another connection |
 | `useConnectionWriteBackMappings.ts` 58 (19) | differs only while another connection's mappings are being saved; a test would pin little |
 | `ConnectionAdditionalFields.tsx` 51 (268) | initial state: the question is only drawn once it is set open |
+
+## Backend
+
+One run over whole files with the unit and application-service tests, 8 m 44 s: **72.45 %** (305 of 421). On the lines
+this Story changed: **86.30 %** (63 of 73), above the gate. The difference is older code in the shared connection files,
+part of whose tests start a web host and were left out of the run.
+
+| file | whole file | changed lines |
+| --- | --- | --- |
+| `WriteBackMappingsAdministrationService.cs` | 17 / 18 | 17 / 18 |
+| `WorkTrackingSystemConnection.cs` | 84 / 112 | 28 / 30 |
+| `LevelsInReach.cs` | 15 / 25 | 8 / 9 |
+| `WorkTrackingSystemConnectionController.cs` | 65 / 73 | 6 / 6 |
+| `WorkTrackingSystemConnectionsController.cs` | 49 / 61 | 2 / 2 |
+| `WriteBackMappings.cs` | 33 / 36 | 2 / 2 |
+| `ConnectionWriteBackMappingsController.cs` | 0 / 5 | 0 / 5 |
+| `ConnectionWriteBackMappingsSaveDto.cs` | 0 / 1 | 0 / 1 |
+
+`ConnectionMappingAdministrationService.cs` (32 / 68), `WorkTrackingSystemConnectionDto.cs` (4 / 11),
+`NewAdditionalFieldTargets.cs` (6 / 8) and `MappedLevelDto.cs` (0 / 3) hold no survivor on a changed line.
+
+### Closed by this pass
+
+Two assertions in `ConnectionWriteBackMappingsWireContractTest`, seen failing with their line broken: a mapping sent back
+keeps its id, and a save on an old copy is refused with the code `connection-changed-meanwhile`. That class starts a
+host, so the run above cannot see it, and no second run was made.
+
+### Accepted survivors on changed lines
+
+| place | reason |
+| --- | --- |
+| controller 26 | a missing body is refused before the method runs |
+| controller 46, 47, 50 | wording of the refusal, and of an error for an answer that never comes |
+| service 54 (`startUpdates`) | equivalent: only a moved field starts an update, and this save moves none |
+| connection 330 (`id >= 0`) | a field id of 0 is not stored yet and is refused by the other check |
+| connection 367 (`onlyOf` left out) | equivalent: every caller that names a level has already put it on each mapping |
+| `LevelsInReach.cs` 48 (`First`) | differs only for a level that was removed between two reads |
