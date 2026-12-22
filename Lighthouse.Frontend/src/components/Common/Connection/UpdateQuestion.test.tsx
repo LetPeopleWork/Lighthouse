@@ -20,7 +20,6 @@ const TheDefaultWords = {
 	teams: "Teams",
 	portfolio: "Portfolio",
 	portfolios: "Portfolios",
-	features: "Features",
 };
 
 const SquadsAndPrograms = {
@@ -30,17 +29,8 @@ const SquadsAndPrograms = {
 	portfolios: "Programs",
 };
 
-const UntilUpdated =
-	"Their parents change only once they have been updated. Save only: they change at their next scheduled update.";
-
-const UntilDependenciesUpdated =
-	"Their dependencies change only once they have been updated. Save only: they change at their next scheduled update.";
-
-const UntilSizesUpdated =
-	"Their Features' sizes change only once they have been updated. Save only: they change at their next scheduled update.";
-
-const UntilOwnersUpdated =
-	"Their Features' owners change only once they have been updated. Save only: they change at their next scheduled update.";
+const UntilNextUpdate =
+	"Save only: they change at their next scheduled update.";
 
 const askBecause = (why: WhyUpdate) => {
 	const answers = {
@@ -53,11 +43,17 @@ const askBecause = (why: WhyUpdate) => {
 };
 
 const theDefaultsChanged = (
-	teams: number,
-	portfolios: number,
+	units: string,
 	setting = "Parent sources",
 	change: WhatChanges = "parents",
-): WhyUpdate => ({ because: "defaults", teams, portfolios, setting, change });
+	items = "Features",
+): WhyUpdate => ({
+	because: "defaults",
+	units,
+	items,
+	setting: `${units} level's ${setting}`,
+	change,
+});
 
 describe("UpdateQuestion", () => {
 	beforeEach(() => {
@@ -67,97 +63,53 @@ describe("UpdateQuestion", () => {
 	describe("when a followed default changed", () => {
 		it.each([
 			{
-				case: "one Team",
-				terms: TheDefaultWords,
-				why: theDefaultsChanged(1, 0),
-				title: "Update 1 Team and 0 Portfolios?",
-				says: `1 Team follows the Parent sources default. ${UntilUpdated}`,
+				why: theDefaultsChanged("Teams"),
+				title: "Update the Teams that follow this default?",
+				says: `This updates the Teams that follow the Teams level's Parent sources default. Their parents change only once they have been updated. ${UntilNextUpdate}`,
 			},
 			{
-				case: "one Portfolio",
-				terms: TheDefaultWords,
-				why: theDefaultsChanged(0, 1),
-				title: "Update 0 Teams and 1 Portfolio?",
-				says: `1 Portfolio follows the Parent sources default. ${UntilUpdated}`,
+				why: theDefaultsChanged("Portfolios", "Dependency", "dependencies"),
+				title: "Update the Portfolios that follow this default?",
+				says: `This updates the Portfolios that follow the Portfolios level's Dependency default. Their dependencies change only once they have been updated. ${UntilNextUpdate}`,
 			},
 			{
-				case: "three Portfolios",
-				terms: TheDefaultWords,
-				why: theDefaultsChanged(0, 3),
-				title: "Update 0 Teams and 3 Portfolios?",
-				says: `3 Portfolios follow the Parent sources default. ${UntilUpdated}`,
+				why: theDefaultsChanged("Teams", "Size Estimate", "sizes"),
+				title: "Update the Teams that follow this default?",
+				says: `This updates the Teams that follow the Teams level's Size Estimate default. Their Features' sizes change only once they have been updated. ${UntilNextUpdate}`,
 			},
 			{
-				case: "the Dependency Field default",
-				terms: TheDefaultWords,
-				why: theDefaultsChanged(0, 2, "Dependency Field", "dependencies"),
-				title: "Update 0 Teams and 2 Portfolios?",
-				says: `2 Portfolios follow the Dependency Field default. ${UntilDependenciesUpdated}`,
+				why: theDefaultsChanged(
+					"Strategies",
+					"Size Estimate",
+					"sizes",
+					"Initiatives",
+				),
+				title: "Update the Strategies that follow this default?",
+				says: `This updates the Strategies that follow the Strategies level's Size Estimate default. Their Initiatives' sizes change only once they have been updated. ${UntilNextUpdate}`,
 			},
 			{
-				case: "the Size Estimate Field default",
-				terms: TheDefaultWords,
-				why: theDefaultsChanged(0, 2, "Size Estimate Field", "sizes"),
-				title: "Update 0 Teams and 2 Portfolios?",
-				says: `2 Portfolios follow the Size Estimate Field default. ${UntilSizesUpdated}`,
+				why: theDefaultsChanged("Programs", "Epic Owner", "owners", "Staff"),
+				title: "Update the Programs that follow this default?",
+				says: `This updates the Programs that follow the Programs level's Epic Owner default. Their Staff's owners change only once they have been updated. ${UntilNextUpdate}`,
 			},
 			{
-				case: "the Size Estimate Field default, with renamed Features",
-				terms: { ...SquadsAndPrograms, features: "Epics" },
-				why: theDefaultsChanged(0, 1, "Size Estimate Field", "sizes"),
-				title: "Update 0 Squads and 1 Program?",
-				says: `1 Program follows the Size Estimate Field default. Their Epics' sizes change only once they have been updated. Save only: they change at their next scheduled update.`,
-			},
-			{
-				case: "the Feature Owner Field default",
-				terms: TheDefaultWords,
-				why: theDefaultsChanged(0, 2, "Feature Owner Field", "owners"),
-				title: "Update 0 Teams and 2 Portfolios?",
-				says: `2 Portfolios follow the Feature Owner Field default. ${UntilOwnersUpdated}`,
-			},
-			{
-				case: "the Feature Owner Field default, with renamed Features",
-				terms: { ...SquadsAndPrograms, features: "Epics" },
-				why: theDefaultsChanged(0, 1, "Epic Owner Field", "owners"),
-				title: "Update 0 Squads and 1 Program?",
-				says: `1 Program follows the Epic Owner Field default. Their Epics' owners change only once they have been updated. Save only: they change at their next scheduled update.`,
-			},
-			{
-				case: "renamed Teams",
-				terms: SquadsAndPrograms,
-				why: theDefaultsChanged(2, 0),
-				title: "Update 2 Squads and 0 Programs?",
-				says: `2 Squads follow the Parent sources default. ${UntilUpdated}`,
-			},
-			{
-				case: "the Feature Owner Field default, with Features renamed to a plural without an s",
-				terms: { ...TheDefaultWords, features: "Staff" },
-				why: theDefaultsChanged(0, 1, "Staff Owner Field", "owners"),
-				title: "Update 0 Teams and 1 Portfolio?",
-				says: `1 Portfolio follows the Staff Owner Field default. Their Staff's owners change only once they have been updated. Save only: they change at their next scheduled update.`,
-			},
-			{
-				case: "one Estimation default",
-				terms: TheDefaultWords,
-				why: { because: "estimation", teams: 2, portfolios: 0 },
+				why: {
+					because: "estimation",
+					units: "Squads",
+				} satisfies WhyUpdate,
 				title: "Change the Estimation default?",
-				says: "2 Teams follow it; they show the new estimation the next time their pages load.",
+				says: "The Squads that follow it show the new estimation the next time their pages load.",
 			},
-		] as {
-			case: string;
-			terms: Record<string, string>;
-			why: WhyUpdate;
-			title: string;
-			says: string;
-		}[])("$case: asks $title", ({ terms, why, title, says }) => {
-			words.current = terms;
+		] as { why: WhyUpdate; title: string; says: string }[])(
+			"asks $title and says $says",
+			({ why, title, says }) => {
+				askBecause(why);
 
-			askBecause(why);
-
-			expect(
-				screen.getByRole("dialog", { name: title }),
-			).toHaveAccessibleDescription(says);
-		});
+				expect(
+					screen.getByRole("dialog", { name: title }),
+				).toHaveAccessibleDescription(says);
+			},
+		);
 	});
 
 	describe("when an Additional Field changed", () => {
@@ -222,7 +174,7 @@ describe("UpdateQuestion", () => {
 			{ answer: "Save only", called: "onSaveOnly" },
 			{ answer: "Save and update", called: "onUpdate" },
 		] as const)("$answer calls $called alone", async ({ answer, called }) => {
-			const answers = askBecause(theDefaultsChanged(3, 0));
+			const answers = askBecause(theDefaultsChanged("Teams"));
 
 			fireEvent.click(
 				screen.getByRole("button", { name: new RegExp(`^${answer}$`) }),
@@ -235,13 +187,5 @@ describe("UpdateQuestion", () => {
 				}
 			}
 		});
-	});
-
-	it("names no follower for a level that holds no Team or Portfolio yet", () => {
-		askBecause({ because: "estimation", teams: 0, portfolios: 0 });
-
-		expect(screen.getByRole("dialog")).toHaveAccessibleDescription(
-			/^follow it;/,
-		);
 	});
 });

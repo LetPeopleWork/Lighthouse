@@ -1,6 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { LevelWords } from "../../../models/Levels/LevelWords";
 import type {
 	ILevelDefaults,
 	IMappedLevel,
@@ -40,6 +41,24 @@ const aLevel = (
 	defaults: { ...nothingSet, ...defaults },
 });
 
+const wordsOfLevel: Record<number, LevelWords> = {
+	1: { unitSingular: "Team", unitPlural: "Teams" },
+	2: { unitSingular: "Portfolio", unitPlural: "Portfolios" },
+	3: { unitSingular: "Strategy", unitPlural: "Strategies" },
+};
+
+const theLevels = [
+	{ level: 1, items: ["Work Item", "Work Items"] },
+	{ level: 2, items: ["Feature", "Features"] },
+	{ level: 3, items: ["Initiative", "Initiatives"] },
+].map(({ level, items: [itemSingular, itemPlural] }) => ({
+	level,
+	ordinal: level,
+	...wordsOfLevel[level],
+	itemSingular,
+	itemPlural,
+}));
+
 const saveLevelDefaults = vi.fn();
 const onSaved = vi.fn();
 
@@ -47,6 +66,7 @@ const theBlockOf = (level: IMappedLevel, version?: string) => (
 	<ApiServiceContext.Provider
 		value={createMockApiServiceContext({
 			connectionMappingService: { saveLevelDefaults },
+			levelService: { getLevels: vi.fn().mockResolvedValue(theLevels) },
 		})}
 	>
 		<LevelDefaultsBlock
@@ -54,11 +74,7 @@ const theBlockOf = (level: IMappedLevel, version?: string) => (
 			level={level}
 			version={version}
 			fields={fields}
-			words={
-				level.level === 1
-					? { unitSingular: "Team", unitPlural: "Teams" }
-					: { unitSingular: "Portfolio", unitPlural: "Portfolios" }
-			}
+			words={wordsOfLevel[level.level]}
 			onSaved={onSaved}
 		/>
 	</ApiServiceContext.Provider>
@@ -89,42 +105,61 @@ describe("Editing a level's defaults", () => {
 		{
 			setting: "Parent sources",
 			level: 1,
-			who: "3 Teams follow the Teams level's Parent sources default.",
+			units: "Teams",
 			what: "Their parents change",
+		},
+		{
+			setting: "Size Estimate",
+			level: 1,
+			units: "Teams",
+			what: "Their Features' sizes change",
 		},
 		{
 			setting: "Dependency",
 			level: 2,
-			who: "3 Portfolios follow the Portfolios level's Dependency default.",
+			units: "Portfolios",
 			what: "Their dependencies change",
 		},
 		{
 			setting: "Size Estimate",
 			level: 2,
-			who: "3 Portfolios follow the Portfolios level's Size Estimate default.",
+			units: "Portfolios",
 			what: "Their Features' sizes change",
 		},
 		{
 			setting: "Feature Owner",
 			level: 2,
-			who: "3 Portfolios follow the Portfolios level's Feature Owner default.",
+			units: "Portfolios",
 			what: "Their Features' owners change",
 		},
+		{
+			setting: "Parent sources",
+			level: 3,
+			units: "Strategies",
+			what: "Their parents change",
+		},
+		{
+			setting: "Size Estimate",
+			level: 3,
+			units: "Strategies",
+			what: "Their Initiatives' sizes change",
+		},
 	])(
-		"asks about $setting naming who follows it and what an update changes",
-		async ({ setting, level, who, what }) => {
+		"asks about level $level's $setting in that level's own words, without a count",
+		async ({ setting, level, units, what }) => {
 			renderTheBlockOf(aLevel(level, {}));
 
 			await press(`Edit ${setting}`);
 			await press("Save");
 
-			// The level holds one kind of unit, so the other kind is counted as none.
-			expect(screen.getByRole("dialog")).toHaveAccessibleName(
-				level === 1
-					? "Update 3 Teams and 0 Portfolios?"
-					: "Update 0 Teams and 3 Portfolios?",
+			const question = screen.getByRole("dialog", {
+				name: `Update the ${units} that follow this default?`,
+			});
+			await waitFor(() =>
+				expect(question).toHaveAccessibleDescription(
+					`This updates the ${units} that follow the ${units} level's ${setting} default. ${what} only once they have been updated. Save only: they change at their next scheduled update.`,
+				),
 			);
-			expect(screen.getByRole("dialog")).toHaveTextContent(`${who} ${what}`);
 		},
 	);
 
@@ -147,8 +182,8 @@ describe("Editing a level's defaults", () => {
 		await userEvent.type(screen.getByLabelText("Estimation Unit"), "!");
 		await press("Save");
 
-		expect(screen.getByRole("dialog")).toHaveTextContent(
-			/^Change the Estimation default\?3 Portfolios follow it;/,
+		expect(screen.getByRole("dialog")).toHaveAccessibleDescription(
+			"The Portfolios that follow it show the new estimation the next time their pages load.",
 		);
 		await userEvent.click(screen.getAllByRole("button", { name: "Save" })[0]);
 		await waitFor(() =>
