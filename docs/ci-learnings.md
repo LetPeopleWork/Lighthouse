@@ -89,8 +89,9 @@ pnpm:settings-in-package-json ::: json ::: ^\s*"pnpm"\s*:\s*\{ ::: pnpm settings
   complexity.
 - **Promise handling that Biome cannot see (S9383, S6544)**: Biome does not recognise react-router's
   `navigate(...)` as a promise, and it misses a promise-returning function assigned to a `void`-typed
-  slot. Fix: send every `navigate(...)` through `reportFailedNavigation` (or await it), and declare
-  side-effect functions to return `void`. Not automated because: Biome's type inference is shallower
+  slot, and a call whose type is `undefined | Promise<…>` (an `onChange` prop that may save). Fix: send
+  every `navigate(...)` through `reportFailedNavigation` (or await it), declare side-effect functions to
+  return `void`, and await such a prop's call or end it with `?.catch(...)`. Not automated because: Biome's type inference is shallower
   than Sonar's. (A bare TanStack `refetch()` is caught by the `no-floating-refetch` plugin.)
 
 ### Tests (Vitest, React Testing Library)

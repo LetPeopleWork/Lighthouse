@@ -124,7 +124,8 @@ class PushedHistory {
 			existsSync(SCRIPT),
 			'WHAT: the contract script does not exist. WHY: a pushed contract break would reach main unseen. HOW: create .github/scripts/openapi-contract.mjs.',
 		);
-		const { CI, GITHUB_ACTIONS, ...env } = process.env;
+		// The made-up breaks stay off the summary page of the CI run, where they would look like real ones.
+		const { CI, GITHUB_ACTIONS, GITHUB_STEP_SUMMARY, ...env } = process.env;
 		const result = spawnSync(process.execPath, [SCRIPT, '--before', before, '--head', head], {
 			cwd: this.root,
 			encoding: 'utf8',

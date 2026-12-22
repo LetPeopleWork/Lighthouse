@@ -83,7 +83,10 @@ const AdditionalFieldsEditor: React.FC<AdditionalFieldsEditorProps> = ({
 	};
 
 	const handleDeleteField = (fieldToDelete: IAdditionalFieldDefinition) => {
-		onChange(fields.filter((f) => f.id !== fieldToDelete.id));
+		// The owner of the list says itself why a save failed.
+		onChange(fields.filter((f) => f.id !== fieldToDelete.id))?.catch(
+			() => undefined,
+		);
 	};
 
 	const handleSaveField = async (savedField: IAdditionalFieldDefinition) => {
