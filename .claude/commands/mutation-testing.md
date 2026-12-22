@@ -164,7 +164,7 @@ pnpm exec stryker run docs/feature/<feature>/mutation/stryker.<id>.frontend.json
 }
 ```
 
-Four frontend-specific traps:
+Frontend-specific traps:
 
 - **The frontend vitest config is gitignored (`**/vitest.stryker*.ts`).** Keep the committed copy beside the Stryker config
   under `docs/feature/<feature>/mutation/` and copy it into `Lighthouse.Frontend/` before the run (Epic 6455 E S2). A kill round
@@ -186,7 +186,11 @@ Four frontend-specific traps:
   `docs/feature/servicenow-multi-table-work-item-types/mutation/vitest.stryker.mutation.ts` and swap
   the `include` list. It carries `// @ts-nocheck` at the top on purpose — it is not a source file.
 
-`mutate` **does** support line ranges here (`file.ts:56-66`), so scope tightly to the changed lines.
+- **Set `onUnhandledError` in the vitest config copy.** A mutant can leave a rejection that nobody handles, and that
+  ends the whole run. `docs/feature/story-6925-write-back-on-mapping/mutation/vitest.stryker.mutation.ts` has the form.
+
+`mutate` **does** support line ranges here (`file.ts:56-66`), so scope tightly to the changed lines. In a large file
+list one entry per changed range; give only new or small files whole.
 
 ---
 

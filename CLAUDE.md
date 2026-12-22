@@ -98,6 +98,11 @@ and EXAMINE carry the TDD discipline, so no reviewer may approve a slice whose R
   decisions from `feature-delta.md`; the fast loop; the long-command rule under "Quality Gates" (copy it in
   verbatim, because a subagent ignores it when it is only referenced). Where nWave's own test rules disagree (its nine-run
   per-test timing, its PBT density), the test-writing skill wins; say so in the context.
+- **An approved oracle file that changes later refuses the close** with `OracleChanged`. Renew its approval before the
+  whole-candidate review closes. Tests of a mutation kill round go into classes that are not declared oracle files.
+- **Tell the examiner how to classify.** A waiver applies only to a row judged unmet with class `observation_gap`. A row
+  with class `expectation_defect` is removed after the first EXAMINE, and a `not_examined` row makes the outcome
+  indeterminate.
 - Features delivered before 2026-11-08 keep their `deliver/roadmap.json`; they are history, not something
   to resume.
 
