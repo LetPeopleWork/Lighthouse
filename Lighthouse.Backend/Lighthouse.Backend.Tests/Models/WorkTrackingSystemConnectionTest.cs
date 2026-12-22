@@ -215,6 +215,36 @@ namespace Lighthouse.Backend.Tests.Models
         }
 
         [Test]
+        public void CopyWithAdditionalFields_AStoredConnection_CarriesWhatTheTrackerIsAskedWith()
+        {
+            var subject = new WorkTrackingSystemConnection
+            {
+                Id = 7,
+                Name = "Jira prod",
+                WorkTrackingSystem = WorkTrackingSystems.Jira,
+                AuthenticationMethodKey = "jira.datacenter",
+            };
+            subject.Options.Add(new WorkTrackingSystemConnectionOption
+            {
+                Key = "ApiToken",
+                Value = "stored-secret",
+                IsSecret = true,
+                IsOptional = true,
+                WorkTrackingSystemConnectionId = 7,
+            });
+
+            var copy = subject.CopyWithAdditionalFields([]);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That((copy.Id, copy.Name, copy.WorkTrackingSystem, copy.AuthenticationMethodKey),
+                    Is.EqualTo((7, "Jira prod", WorkTrackingSystems.Jira, "jira.datacenter")));
+                Assert.That(copy.Options.Select(option => (option.Key, option.Value, option.IsSecret, option.IsOptional, option.WorkTrackingSystemConnectionId)),
+                    Is.EqualTo(new[] { ("ApiToken", "stored-secret", true, true, 7) }.AsEnumerable()));
+            }
+        }
+
+        [Test]
         public void AdditionalFieldsAsServed_StaleStoredReference_ShowsTheResolvedOneWithTheStoredIdAndStoresNothing()
         {
             var subject = new WorkTrackingSystemConnection();

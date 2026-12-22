@@ -298,9 +298,6 @@ namespace Lighthouse.Backend.Models
                 WorkTrackingSystemConnectionId = option.WorkTrackingSystemConnectionId,
             }));
             copy.AdditionalFieldDefinitions.AddRange(AdditionalFieldDefinitions.Select(field => field.Copy()));
-
-            // What the tracker has to let the connection do depends on whether it writes back.
-            copy.WriteBackMappingDefinitions.AddRange(WriteBackMappingDefinitions);
             copy.ChangeAdditionalFields(wanted.Select(field => field.Copy()).ToList());
             return copy;
         }
@@ -350,7 +347,7 @@ namespace Lighthouse.Backend.Models
                 .. AdditionalFieldDefinitions.Select(field =>
                 {
                     var served = field.Copy();
-                    served.Reference = field.IsPredefined ? ResolvedReferenceOf(field, resolved) : field.Reference;
+                    served.Reference = ResolvedReferenceOf(field, resolved);
                     return served;
                 }),
             ];
