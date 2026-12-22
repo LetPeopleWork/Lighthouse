@@ -81,15 +81,15 @@ const whyUpdateFor = (
 	// The units of the leaf level are the Teams; every level above holds Portfolios.
 	const teams = level.level === 1 ? level.unitCount : 0;
 	const portfolios = level.level === 1 ? 0 : level.unitCount;
-	const changes = WHAT_CHANGES[editing.member];
-	return changes === undefined
-		? { because: "estimation", teams, portfolios, defaults: 1 }
+	const change = WHAT_CHANGES[editing.member];
+	return change === undefined
+		? { because: "estimation", teams, portfolios }
 		: {
 				because: "defaults",
 				teams,
 				portfolios,
-				defaults: [`${words.unitPlural} level's ${setting}`],
-				changes: [changes],
+				setting: `${words.unitPlural} level's ${setting}`,
+				change,
 			};
 };
 

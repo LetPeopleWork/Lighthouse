@@ -176,13 +176,7 @@ export const useConnectionSave = ({
 			return;
 		}
 		try {
-			await save(connectionAwaitingAnswer, {
-				startUpdates,
-				additionalFieldsChanged: fieldsChangedSince(
-					loadedFields,
-					additionalFields,
-				),
-			});
+			await save(connectionAwaitingAnswer, { startUpdates });
 		} finally {
 			setConnectionAwaitingAnswer(null);
 		}

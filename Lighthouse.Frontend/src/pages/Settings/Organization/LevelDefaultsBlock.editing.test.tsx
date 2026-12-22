@@ -115,6 +115,12 @@ describe("Editing a level's defaults", () => {
 			await press(`Edit ${setting}`);
 			await press("Save");
 
+			// The level holds one kind of unit, so the other kind is counted as none.
+			expect(screen.getByRole("dialog")).toHaveAccessibleName(
+				level === 1
+					? "Update 3 Teams and 0 Portfolios?"
+					: "Update 0 Teams and 3 Portfolios?",
+			);
 			expect(screen.getByRole("dialog")).toHaveTextContent(`${who} ${what}`);
 		},
 	);

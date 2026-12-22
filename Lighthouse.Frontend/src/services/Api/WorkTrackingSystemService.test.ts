@@ -836,7 +836,7 @@ describe("WorkTrackingSystemService", () => {
 
 			await workTrackingSystemService.updateWorkTrackingSystemConnection(
 				nordwindJiraDc,
-				{ startUpdates: false, additionalFieldsChanged: true },
+				{ startUpdates: false },
 			);
 
 			expect(theStartUpdatesTheSaveAskedFor()).toEqual({
@@ -850,7 +850,7 @@ describe("WorkTrackingSystemService", () => {
 
 			await workTrackingSystemService.updateWorkTrackingSystemConnection(
 				nordwindJiraDc,
-				{ startUpdates: true, additionalFieldsChanged: true },
+				{ startUpdates: true },
 			);
 
 			expect(theStartUpdatesTheSaveAskedFor()).toEqual({

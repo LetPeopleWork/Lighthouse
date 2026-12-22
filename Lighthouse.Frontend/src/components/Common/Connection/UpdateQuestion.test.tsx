@@ -42,9 +42,6 @@ const UntilSizesUpdated =
 const UntilOwnersUpdated =
 	"Their Features' owners change only once they have been updated. Save only: they change at their next scheduled update.";
 
-const UntilWhatTheyReadUpdated =
-	"What they read changes only once they have been updated. Save only: they change at their next scheduled update.";
-
 const askBecause = (why: WhyUpdate) => {
 	const answers = {
 		onUpdate: vi.fn(async () => {}),
@@ -58,9 +55,9 @@ const askBecause = (why: WhyUpdate) => {
 const theDefaultsChanged = (
 	teams: number,
 	portfolios: number,
-	defaults = ["Parent sources"],
-	changes: WhatChanges[] = ["parents"],
-): WhyUpdate => ({ because: "defaults", teams, portfolios, defaults, changes });
+	setting = "Parent sources",
+	change: WhatChanges = "parents",
+): WhyUpdate => ({ because: "defaults", teams, portfolios, setting, change });
 
 describe("UpdateQuestion", () => {
 	beforeEach(() => {
@@ -91,117 +88,60 @@ describe("UpdateQuestion", () => {
 				says: `3 Portfolios follow the Parent sources default. ${UntilUpdated}`,
 			},
 			{
-				case: "Teams and Portfolios",
-				terms: TheDefaultWords,
-				why: theDefaultsChanged(3, 2),
-				title: "Update 3 Teams and 2 Portfolios?",
-				says: `3 Teams and 2 Portfolios follow the Parent sources default. ${UntilUpdated}`,
-			},
-			{
 				case: "the Dependency Field default",
 				terms: TheDefaultWords,
-				why: theDefaultsChanged(0, 2, ["Dependency Field"], ["dependencies"]),
+				why: theDefaultsChanged(0, 2, "Dependency Field", "dependencies"),
 				title: "Update 0 Teams and 2 Portfolios?",
 				says: `2 Portfolios follow the Dependency Field default. ${UntilDependenciesUpdated}`,
 			},
 			{
 				case: "the Size Estimate Field default",
 				terms: TheDefaultWords,
-				why: theDefaultsChanged(0, 2, ["Size Estimate Field"], ["sizes"]),
+				why: theDefaultsChanged(0, 2, "Size Estimate Field", "sizes"),
 				title: "Update 0 Teams and 2 Portfolios?",
 				says: `2 Portfolios follow the Size Estimate Field default. ${UntilSizesUpdated}`,
 			},
 			{
 				case: "the Size Estimate Field default, with renamed Features",
 				terms: { ...SquadsAndPrograms, features: "Epics" },
-				why: theDefaultsChanged(0, 1, ["Size Estimate Field"], ["sizes"]),
+				why: theDefaultsChanged(0, 1, "Size Estimate Field", "sizes"),
 				title: "Update 0 Squads and 1 Program?",
 				says: `1 Program follows the Size Estimate Field default. Their Epics' sizes change only once they have been updated. Save only: they change at their next scheduled update.`,
 			},
 			{
-				case: "the Size Estimate Field and the Dependency Field defaults",
-				terms: TheDefaultWords,
-				why: theDefaultsChanged(
-					0,
-					3,
-					["Dependency Field", "Size Estimate Field"],
-					["dependencies", "sizes"],
-				),
-				title: "Update 0 Teams and 3 Portfolios?",
-				says: `3 Portfolios follow the Dependency Field and Size Estimate Field defaults. ${UntilWhatTheyReadUpdated}`,
-			},
-			{
 				case: "the Feature Owner Field default",
 				terms: TheDefaultWords,
-				why: theDefaultsChanged(0, 2, ["Feature Owner Field"], ["owners"]),
+				why: theDefaultsChanged(0, 2, "Feature Owner Field", "owners"),
 				title: "Update 0 Teams and 2 Portfolios?",
 				says: `2 Portfolios follow the Feature Owner Field default. ${UntilOwnersUpdated}`,
 			},
 			{
 				case: "the Feature Owner Field default, with renamed Features",
 				terms: { ...SquadsAndPrograms, features: "Epics" },
-				why: theDefaultsChanged(0, 1, ["Epic Owner Field"], ["owners"]),
+				why: theDefaultsChanged(0, 1, "Epic Owner Field", "owners"),
 				title: "Update 0 Squads and 1 Program?",
 				says: `1 Program follows the Epic Owner Field default. Their Epics' owners change only once they have been updated. Save only: they change at their next scheduled update.`,
 			},
 			{
-				case: "the Feature Owner Field and the Size Estimate Field defaults",
-				terms: TheDefaultWords,
-				why: theDefaultsChanged(
-					0,
-					3,
-					["Size Estimate Field", "Feature Owner Field"],
-					["sizes", "owners"],
-				),
-				title: "Update 0 Teams and 3 Portfolios?",
-				says: `3 Portfolios follow the Size Estimate Field and Feature Owner Field defaults. ${UntilWhatTheyReadUpdated}`,
-			},
-			{
-				case: "two defaults",
-				terms: TheDefaultWords,
-				why: theDefaultsChanged(
-					0,
-					2,
-					["Parent sources", "Dependency Field"],
-					["parents", "dependencies"],
-				),
-				title: "Update 0 Teams and 2 Portfolios?",
-				says: `2 Portfolios follow the Parent sources and Dependency Field defaults. ${UntilWhatTheyReadUpdated}`,
-			},
-			{
-				case: "the Teams' and the Portfolios' Parent sources defaults",
-				terms: TheDefaultWords,
-				why: theDefaultsChanged(1, 2, ["Parent sources"], ["parents"]),
-				title: "Update 1 Team and 2 Portfolios?",
-				says: `1 Team and 2 Portfolios follow the Parent sources default. ${UntilUpdated}`,
-			},
-			{
-				case: "renamed Teams and Portfolios",
+				case: "renamed Teams",
 				terms: SquadsAndPrograms,
-				why: theDefaultsChanged(1, 2),
-				title: "Update 1 Squad and 2 Programs?",
-				says: `1 Squad and 2 Programs follow the Parent sources default. ${UntilUpdated}`,
+				why: theDefaultsChanged(2, 0),
+				title: "Update 2 Squads and 0 Programs?",
+				says: `2 Squads follow the Parent sources default. ${UntilUpdated}`,
 			},
 			{
 				case: "the Feature Owner Field default, with Features renamed to a plural without an s",
 				terms: { ...TheDefaultWords, features: "Staff" },
-				why: theDefaultsChanged(0, 1, ["Staff Owner Field"], ["owners"]),
+				why: theDefaultsChanged(0, 1, "Staff Owner Field", "owners"),
 				title: "Update 0 Teams and 1 Portfolio?",
 				says: `1 Portfolio follows the Staff Owner Field default. Their Staff's owners change only once they have been updated. Save only: they change at their next scheduled update.`,
 			},
 			{
 				case: "one Estimation default",
 				terms: TheDefaultWords,
-				why: { because: "estimation", teams: 2, portfolios: 0, defaults: 1 },
+				why: { because: "estimation", teams: 2, portfolios: 0 },
 				title: "Change the Estimation default?",
 				says: "2 Teams follow it; they show the new estimation the next time their pages load.",
-			},
-			{
-				case: "both Estimation defaults",
-				terms: TheDefaultWords,
-				why: { because: "estimation", teams: 1, portfolios: 1, defaults: 2 },
-				title: "Change the Estimation defaults?",
-				says: "1 Team and 1 Portfolio follow them; they show the new estimation the next time their pages load.",
 			},
 		] as {
 			case: string;

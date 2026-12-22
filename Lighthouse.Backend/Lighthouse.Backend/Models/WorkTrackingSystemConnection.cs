@@ -248,6 +248,32 @@ namespace Lighthouse.Backend.Models
             => additionalFieldDefinitionId > 0 && AdditionalFieldDefinitions.Exists(field => field.Id == additionalFieldDefinitionId);
 
         /// <summary>
+        /// Makes the admin's own fields match the wanted list: a stored one keeps its id and takes the wanted name and
+        /// reference, one not stored is added, and one not listed is removed. A predefined field is never removed or
+        /// changed, because the tracker supplies it and a save that leaves it out must keep it.
+        /// </summary>
+        public void ChangeAdditionalFields(IReadOnlyCollection<AdditionalFieldDefinition> wanted)
+        {
+            var storedById = AdditionalFieldDefinitions.ToDictionary(field => field.Id);
+            var listedIds = wanted.Where(field => field.Id != 0).Select(field => field.Id).ToHashSet();
+
+            AdditionalFieldDefinitions.RemoveAll(field => !field.IsPredefined && !listedIds.Contains(field.Id));
+
+            foreach (var field in wanted)
+            {
+                if (field.Id == 0 || !storedById.TryGetValue(field.Id, out var stored))
+                {
+                    AdditionalFieldDefinitions.Add(field);
+                }
+                else if (!stored.IsPredefined)
+                {
+                    stored.DisplayName = field.DisplayName;
+                    stored.Reference = field.Reference;
+                }
+            }
+        }
+
+        /// <summary>
         /// Stores the predefined fields the tracker contributes: adds a missing row, and corrects the Reference of a
         /// stored one in place so its id stays what rules and defaults refer to. A predefined field is told apart by
         /// its display name alone, because a Reference that was resolved late would otherwise add a second row.

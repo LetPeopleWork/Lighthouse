@@ -1,4 +1,4 @@
-import { Alert, Box, Button, Container, Link, Typography } from "@mui/material";
+import { Alert, Button, Container, Link, Typography } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
 import type React from "react";
 import { useCallback, useContext } from "react";
@@ -22,21 +22,7 @@ import {
 	useUsageDataReporter,
 } from "../../../services/UsageData/usageDataReporter";
 import { reportFailedNavigation } from "../../../utils/navigation";
-
-// One block for the whole page: the app's main area is a flex row and would put the link beside the page.
-const UnderBackToConnections: React.FC<{
-	connectionsTerm: string;
-	children: React.ReactNode;
-}> = ({ connectionsTerm, children }) => (
-	<Box sx={{ width: "100%" }}>
-		<Container maxWidth={false} sx={{ mb: 1 }}>
-			<Link component={RouterLink} to={connectionsTabPath()}>
-				{`Back to ${connectionsTerm}`}
-			</Link>
-		</Container>
-		{children}
-	</Box>
-);
+import UnderBackToConnections from "./UnderBackToConnections";
 
 const EditConnectionPage: React.FC = () => {
 	const { id } = useParams<{ id?: string }>();
@@ -121,7 +107,7 @@ const EditConnectionPage: React.FC = () => {
 		await saveConnectionSettings(connection, choice);
 		forgetConfiguredConnections();
 		// A save that asked nothing reports nothing.
-		if (choice?.additionalFieldsChanged) {
+		if (choice) {
 			reportUsage({
 				name: UsageDataEventName.WorkTrackingSystemFieldsChanged,
 				updates: choice.startUpdates

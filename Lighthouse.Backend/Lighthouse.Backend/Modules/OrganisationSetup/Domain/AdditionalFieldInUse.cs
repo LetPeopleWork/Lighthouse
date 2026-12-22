@@ -1,15 +1,5 @@
-using Lighthouse.Backend.Models;
-
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain
 {
-    public sealed record RemovedAdditionalField(int Id, string DisplayName);
-
-    /// <param name="Name">How the admin knows the default, for example "Teams' Parent sources".</param>
-    public sealed record DefaultNamingAField(string Name, int? FieldId);
-
-    /// <param name="OwnFieldIds">The fields the Team or Portfolio chose itself, one per setting; a setting that follows a default is not among them.</param>
-    public sealed record OwnerNamingFields(string Name, IReadOnlyCollection<int?> OwnFieldIds);
-
     /// <summary>
     /// A field a save removes while a default or a Team or Portfolio still reads it. Removing it would leave
     /// them reading a field that is not there, so the whole save is refused and says who uses it.

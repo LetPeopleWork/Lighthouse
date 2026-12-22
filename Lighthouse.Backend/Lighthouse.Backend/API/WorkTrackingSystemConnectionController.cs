@@ -79,7 +79,7 @@ namespace Lighthouse.Backend.API
 
             MergeOptions(existingConnection, updatedConnection.Options);
             var newFields = new NewAdditionalFieldTargets();
-            UpdateAdditionalFieldDefinitions(existingConnection, updatedConnection.AdditionalFieldDefinitions, newFields);
+            existingConnection.ChangeAdditionalFields(updatedConnection.AdditionalFieldDefinitions.Select(newFields.CreateField).ToList());
             UpdateWriteBackMappingDefinitions(existingConnection, updatedConnection.WriteBackMappingDefinitions, newFields);
 
             if (updatedConnection.Defaults is { } defaults)
@@ -321,45 +321,6 @@ namespace Lighthouse.Backend.API
                 else
                 {
                     existingConnection.WriteBackMappingDefinitions.Add(newFields.CreateMapping(mappingDto));
-                }
-            }
-        }
-
-        private static void UpdateAdditionalFieldDefinitions(
-            WorkTrackingSystemConnection existingConnection,
-            List<AdditionalFieldDefinitionDto> updatedFields,
-            NewAdditionalFieldTargets newFields)
-        {
-            var existingById = existingConnection.AdditionalFieldDefinitions.ToDictionary(f => f.Id);
-            var updatedIds = new HashSet<int>(updatedFields.Where(f => f.Id != 0).Select(f => f.Id));
-
-            // Predefined (system-owned) fields are auto-registered and inbound-only: they are never candidates
-            // for removal and are never mutated by the incoming user payload (a settings save that omits them
-            // must preserve them, and their DisplayName/Reference are owned by auto-registration).
-            var toRemove = existingConnection.AdditionalFieldDefinitions
-                .Where(f => !f.IsPredefined && !updatedIds.Contains(f.Id))
-                .ToList();
-            foreach (var field in toRemove)
-            {
-                existingConnection.AdditionalFieldDefinitions.Remove(field);
-            }
-
-            foreach (var fieldDto in updatedFields)
-            {
-                if (fieldDto.Id != 0 && existingById.TryGetValue(fieldDto.Id, out var existingField))
-                {
-                    if (existingField.IsPredefined)
-                    {
-                        continue;
-                    }
-
-                    // Update existing field (preserve Id)
-                    existingField.DisplayName = fieldDto.DisplayName;
-                    existingField.Reference = fieldDto.Reference;
-                }
-                else
-                {
-                    existingConnection.AdditionalFieldDefinitions.Add(newFields.CreateField(fieldDto));
                 }
             }
         }
