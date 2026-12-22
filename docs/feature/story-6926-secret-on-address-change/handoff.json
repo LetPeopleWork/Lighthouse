@@ -106,6 +106,7 @@
 },
 {
 "covers": [
+"P1",
 "P2"
 ],
 "disposition": {
@@ -114,9 +115,9 @@
 "test": "A_check_at_a_changed_address_with_the_secret_typed_sends_only_that_secret_there; A_check_that_keeps_the_address_uses_the_stored_secret; A_connection_being_created_is_checked_with_what_was_typed",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressNeedsTheSecretTest.cs"
 },
-"expected": "F343",
-"stimulus": "F342",
-"user_result": "F344"
+"expected": "F416",
+"stimulus": "F415",
+"user_result": "F417"
 },
 {
 "covers": [
@@ -252,7 +253,7 @@
 "C": 2,
 "D": 21,
 "E": 9,
-"F": 414,
+"F": 417,
 "K": 7,
 "L": 4,
 "N": 6,
@@ -2132,9 +2133,6 @@
 "F34": "The stored connection is the authority. A proposed connection keeps the address only when it names the same tracker and its single address option, normalized the same way on both sides, is ordinally equal. A missing, renamed, repeated-and-different or whitespace-different address counts as changed.",
 "F340": "Two admins cannot mix one address with the other secret",
 "F341": "Any other way of raising the same conflict",
-"F342": "Check another address with the secret typed, the stored address without it, and a connection being created",
-"F343": "Each is valid and the tracker receives exactly the address with the secret that belongs to it",
-"F344": "Checking works as before when nothing has to be entered again",
 "F345": "Handing the typed secret of a new connection on unencrypted inside the process; the existing controller rows pin that",
 "F346": "Check a stored connection whose secret can no longer be read, with its address kept",
 "F347": "Refused under its own code and exact text, naming the secret, and nothing is sent",
@@ -2198,6 +2196,9 @@
 "F412": "The admin reads: The address changed. Enter the API Token again. On Jira Data Center and Azure DevOps it says Personal Access Token, on ServiceNow Password; for a method the tracker does not have, the name in its first method that needs a secret",
 "F413": "Compare address pairs, sign-in methods and ways to send the secret; name methods the tracker does not have, with every secret stored, with only a sign-in stored, and with every secret typed",
 "F414": "A changed address without its secret names that secret and with it is accepted, a sign-in method of the tracker asks for a sign-in, a method the tracker does not have always asks for the secret of its first method that needs one, a tracker with one method uses that one whatever was sent, and an equal address asks for nothing",
+"F415": "Check another address with the secret typed, also as another tracker than the stored one while a sign-in is stored; check the stored address without typing; and check a connection being created",
+"F416": "Each is valid. At a changed address the tracker is handed a new connection: no id of the stored one and only what was typed. At the kept address it is handed the stored id and the stored secret",
+"F417": "A check at another address tests only what was typed, and checking an unchanged connection works as before",
 "F42": "Commit always compares and sets on a version: the caller's token, else the version read at Open. Two saves without a token can then not combine the new address of one with the old-address secret of the other.",
 "F43": "An accepted address change removes every stored secret that is sent to the tracker and was not entered in the same save, also of a method the connection no longer uses. Otherwise switching back later would send it to the new address.",
 "F46": "Sign-out deletes the OAuthCredential row; it does not blank it. A renewal that is already running then finds no row to update and stores nothing; a blanked row would be written back as valid. IConnectionStore gains a staged SignOut(connectionId) that runs in the same SaveChanges as the address.",

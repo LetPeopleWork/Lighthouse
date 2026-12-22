@@ -197,18 +197,20 @@ Any other way of raising the same conflict
 
 ##### Covers
 
+P1
+
 P2
 
 ```text
-Check another address with the secret typed, the stored address without it, and a connection being created
+Check another address with the secret typed, also as another tracker than the stored one while a sign-in is stored; check the stored address without typing; and check a connection being created
 ```
 
 ```text
-Each is valid and the tracker receives exactly the address with the secret that belongs to it
+Each is valid. At a changed address the tracker is handed a new connection: no id of the stored one and only what was typed. At the kept address it is handed the stored id and the stored secret
 ```
 
 ```text
-Checking works as before when nothing has to be entered again
+A check at another address tests only what was typed, and checking an unchanged connection works as before
 ```
 
 ##### Disposition
