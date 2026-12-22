@@ -57,6 +57,5 @@ the reader of an OAuth connection "Saving signs this connection out. Sign in aga
 - Positive: the same rule holds for the page, the API and every client.
 - Negative: a client that changes an address without the secret gets 400; a cosmetic address difference that the
   normalization does not remove asks for the secret once more.
-- Accepted: a backup whose connection was edited by hand is outside this rule; a later Story adds an integrity check for
-  backups (M65). An OAuth sign-in started before an address change that completes after it counts as the new sign-in
-  (M66).
+- Accepted: backups are not part of this decision; a later Story adds an integrity check for them (M65). An OAuth
+  sign-in that was already under way when the address changed counts as the new sign-in (M66).
