@@ -238,7 +238,7 @@
 "C": 2,
 "D": 21,
 "E": 9,
-"F": 375,
+"F": 378,
 "K": 7,
 "L": 4,
 "N": 6,
@@ -437,7 +437,7 @@
 },
 {
 "id": "D18",
-"text": "F278"
+"text": "F376"
 },
 {
 "id": "D19",
@@ -1017,7 +1017,7 @@
 "decision": "Changed",
 "kind": "wire",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/WorkTrackingSystemConnectionDto.cs:103",
-"reason": "F300"
+"reason": "F378"
 },
 {
 "decision": "UnchangedCompatible",
@@ -1053,9 +1053,9 @@
 "reuse": [
 {
 "decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs:197",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs:135",
 "reason": "F188",
-"symbol": "PatchWorkTrackingSystemConnectionSecretsIfNeeded"
+"symbol": "ValidateConnection"
 },
 {
 "decision": "Extend",
@@ -1204,7 +1204,7 @@
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/WorkTrackingSystemConnectionDto.cs:103",
-"reason": "F295",
+"reason": "F377",
 "symbol": "WorkTrackingSystemConnectionDto"
 }
 ]
@@ -2063,7 +2063,6 @@
 "F275": "Save: ConnectionSaveService.Commit judges before any other check or write; ConnectionSaveHandle keeps the tracker, method and option values as they were at Open, copied, because the controller edits the opened connection. The refusal travels in ConnectionSaveOutcome beside FieldsInUse, and Refused is true for either. The services that save Additional Fields and write-back mappings commit with untouched options, so they always get AddressKept and keep their own mapping of the outcome. The stale-copy 409 of the route stays first.",
 "F276": "Validate: new IConnectionValidationService in Modules/TrackerIntegration/Application with IConnectionReader, IConnectionCredentials and the existing IConnectionCheck, which already asks the connector of the connection's tracker. It judges, then fills, then checks readability, then calls the check. The controller maps the DTO and keeps the licence checks, which make no call; it also keeps ICryptoService for the secret state on the list and IWorkTrackingConnectorFactory for the predefined fields of a new connection.",
 "F277": "API document: the one change is the added read-only member isAddress on the sign-in option. No existing member becomes optional or nullable and no response code is documented today, so no API-Breaking-Change trailer is needed; if the contract check says otherwise, stop and return to DESIGN.",
-"F278": "Options on WorkTrackingSystemConnectionDto gains JsonRequired, as Id and AuthenticationMethodKey have. Left out, it is read as an empty list today, which drops the stored address and would sign an OAuth connection out. The document already lists it as required.",
 "F279": "Who else sends the stored secret: boards and previews, refreshes, write-back, forecast publishing, the health check, and the check before an Additional Fields save. All read address and secret from the stored connection or from CopyWithAdditionalFields, which copies both, so they need no judgement. Azure DevOps and Jira sign-in and renewal send the client secret only to the fixed identity host; the tenant changes only its path. No other option decides a host, and nothing imports or copies a stored connection. A new sender that takes an address from a request must go through IConnectionCredentials.",
 "F28": "After a change of address on the connection page, Save and Validate stay disabled until the token field is typed into, and the page shows the text: The address changed. Enter the token again.",
 "F280": "Host-starting tests of this subject. Move down and take off HostUsersStillToMove in S1: ConnectionValidationUnreadableSecretTests, ConnectionSecretStatePayloadTests, and WorkTrackingSystemConnectionConcurrencyTokenIntegrationTest (both rows to IConnectionSaveService on SQLite, the 409 to the wire contract). Stay, subject unchanged and cheap: ServiceNowConnectionAcceptanceTest, OAuthControllerIntegrationTest, OAuthCallbackCsrfIntegrationTest, OAuthProviderAbstractionIntegrationTest, WorkTrackingSystemConnectionRepositoryTest. The TaskManager health scenarios always store a sign-in row, so the new state gets its rows in ConnectionHealthServiceTest.",
@@ -2089,7 +2088,6 @@
 "F299": "asks the connector of the tracker whether a connection works",
 "F3": "Saving or validating an existing connection with a changed address is refused by the backend unless every secret of its sign-in method is sent with it; nothing is saved and no call with the stored secret leaves Lighthouse.",
 "F30": "Changing the address of an OAuth connection on the connection page shows the text: Saving signs this connection out. Sign in again after saving.",
-"F300": "a body without options is 400",
 "F301": "Open and Commit keep their signatures",
 "F302": "commits with untouched options and a token; the write-back service of the previous Story does the same",
 "F303": "registers the tracker ports by hand; a line for IConnectionCredentials",
@@ -2169,6 +2167,9 @@
 "F373": "The list marks that secret as unreadable",
 "F374": "The admin sees in the list which secret was lost",
 "F375": "The list marking a readable secret too; the list payload row pins that",
+"F376": "Options on WorkTrackingSystemConnectionDto stays optional, without JsonRequired, so a create, or a save of a connection that has no address, may leave it out as today. A save that leaves it out is refused with 400 and no code when the stored connection has an address: read as an empty list, it would drop that address and sign an OAuth connection out. The route refuses it after the stale-copy 409 and before it changes anything. The document lists options as required, as before.",
+"F377": "options stay optional; it says whether the body left them out",
+"F378": "tells options left out from an empty list; a save without options is 400 only when the stored connection has an address",
 "F38": "CredentialReentry is a closed result in Modules/TrackerIntegration/Contracts, like LevelReach: AddressKept, EnteredAgain, SecretMissing(option keys), SignInNeeded. It lives in Contracts, not Domain, because Organisation set-up and the API read it.",
 "F4": "An edit that keeps the address, such as a new name, saves and validates without the secret being entered again; with the secret sent, a changed address saves and validates.",
 "F40": "A secret counts as sent when its value is not empty and is not the stored encrypted value. So the save port can judge from the connection as opened and as committed, and no caller has to declare anything.",
