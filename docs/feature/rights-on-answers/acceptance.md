@@ -607,6 +607,707 @@ A description that matches the code but explains the answer badly.
 ###### Obligations
 
 
+### S2
+
+##### Covers
+
+P4
+
+P5
+
+```text
+The reader opens each answer that lists items: work in progress, cycle times and size chart of a higher unit, work in progress and size chart of a Team, both Delivery previews, the item lists on three levels, the details of an item, an active and an archived Delivery.
+```
+
+```text
+Each names Atlas and the readable higher unit where it carries one, never Comet or the other higher unit, and each Team reason counts 2 and names Atlas.
+```
+
+```text
+Readers learn no unit name they may not read and still learn how many Teams hold an item back.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/NamesTheReaderMayReadTest\.cs
+
+An\_answer\_that\_lists\_items\_names\_only\_what\_the\_reader\_may\_read\_and\_counts\_every\_Team\_without\_history
+
+```text
+An answer reveals a hidden unit by its number only.
+```
+
+###### Obligations
+
+
+
+
+
+
+##### Covers
+
+P3
+
+```text
+The reader saves the settings of a unit that Comet owns as they were opened, and creates a unit owned by Comet.
+```
+
+```text
+Neither answer names Comet; the saved settings still name Atlas.
+```
+
+```text
+Saving settings shows no more names than opening them.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/NamesTheReaderMayReadTest\.cs
+
+The\_answer\_to\_saving\_settings\_does\_not\_name\_a\_Team\_the\_reader\_may\_not\_read
+
+```text
+The answer reveals the owning Team by its number only.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+The reader saves the settings of a unit whose owning Team they may not read.
+```
+
+```text
+The unit still stores Comet as its owning Team.
+```
+
+```text
+A save never clears an owner the person saving could not see.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/NamesTheReaderMayReadTest\.cs
+
+Saving\_the\_settings\_keeps\_an\_owning\_Team\_the\_reader\_may\_not\_read
+
+```text
+A reader who may read the owner can no longer clear it.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+P4
+
+P5
+
+```text
+With access rules off, the same answers are read, settings included.
+```
+
+```text
+Every answer names both Teams and both higher units as before, and every Team reason counts 2 and names both.
+```
+
+```text
+Without access rules nothing disappears from any answer.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/NamesTheReaderMayReadTest\.cs
+
+Every\_answer\_shows\_every\_name\_when\_access\_rules\_are\_off
+
+```text
+A single field that repeats a name found elsewhere in the same answer is empty.
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P4
+
+```text
+A system admin reads the work in progress of a higher unit, then a key of theirs limited to Atlas and that unit reads it.
+```
+
+```text
+The admin sees every name; the key sees Atlas and that unit only.
+```
+
+```text
+A limited key is no way around the names its limits hide.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/NamesTheReaderMayReadTest\.cs
+
+A\_key\_limited\_to\_Atlas\_and\_Storefront\_is\_shown\_no\_other\_name\_although\_its\_owner\_may\_read\_everything
+
+```text
+Another answer asks for the rights of someone other than the caller through a path the reader rows do not take.
+```
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P4
+
+```text
+The reader opens a size chart with two items.
+```
+
+```text
+The rights are asked once or twice in total.
+```
+
+```text
+Long lists stay quick to open.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/NamesTheReaderMayReadTest\.cs
+
+The\_readers\_rights\_are\_asked\_at\_most\_twice\_however\_many\_items\_are\_listed
+
+```text
+A different answer asks once per item.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Atlas has a forecast and only Comet has none; the reader opens the Delivery.
+```
+
+```text
+The Delivery and its item each count 1 Team and name none.
+```
+
+```text
+Readers still learn that a Team holds the item back.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/NamesTheReaderMayReadTest\.cs
+
+An\_item\_of\_a\_Delivery\_held\_back\_only\_by\_a\_Team\_the\_reader\_may\_not\_read\_still\_says\_that\_one\_Team\_does
+
+```text
+The reason is lost on an archived Delivery only.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+The rights refuse Comet, the only Team without history of an item in the list.
+```
+
+```text
+The row counts 1 Team and names none.
+```
+
+```text
+The list tells a reader why there is no date without naming the Team.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UpperItemDatesAndProgressTest\.cs
+
+A\_Team\_the\_reader\_may\_not\_read\_counts\_on\_an\_Epic\_row\_but\_is\_not\_named
+
+```text
+Only a row with several Teams names a hidden one.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+The rights refuse Comet, the only Team without history of a Delivery.
+```
+
+```text
+The Delivery counts 1 Team and names none.
+```
+
+```text
+The Delivery tells a reader why there is no date without naming the Team.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UpperItemDatesAndProgressTest\.cs
+
+A\_Team\_the\_reader\_may\_not\_read\_counts\_on\_the\_Delivery\_but\_is\_not\_named
+
+```text
+Only a Delivery with several Teams names a hidden one.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+An archived Delivery stored only Comet.
+```
+
+```text
+It counts 1 Team and names none.
+```
+
+```text
+Old records reveal no hidden Team.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/NamesTheReaderMayReadTest\.cs
+
+An\_archived\_Delivery\_counts\_a\_stored\_Team\_the\_reader\_may\_not\_read\_without\_naming\_it
+
+```text
+The hidden name appears once a readable name is stored beside it.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+An archived Delivery stored Atlas and Nova; no Team is called Nova any more.
+```
+
+```text
+It counts 2 Teams and names Atlas.
+```
+
+```text
+A name nobody can check rights for is counted, not shown.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/NamesTheReaderMayReadTest\.cs
+
+An\_archived\_Delivery\_counts\_a\_stored\_Team\_that\_no\_longer\_exists\_without\_naming\_it
+
+```text
+Names are compared without regard to upper and lower case.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+Someone who may read every Team opens the archived Delivery that stored Atlas and Nova.
+```
+
+```text
+It counts 2 Teams and names both.
+```
+
+```text
+Those who may read everything keep the full record.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/NamesTheReaderMayReadTest\.cs
+
+An\_archived\_Delivery\_names\_a\_stored\_Team\_that\_no\_longer\_exists\_to\_a\_reader\_of\_every\_Team
+
+```text
+Reading every Team is recognised only while access rules are off.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+An archived Delivery stored no Team.
+```
+
+```text
+Its list of reasons is there and empty.
+```
+
+```text
+A Delivery that closed with a forecast does not read as one without.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/NamesTheReaderMayReadTest\.cs
+
+An\_archived\_Delivery\_that\_stored\_no\_Team\_gives\_no\_reason
+
+```text
+A stored empty list is treated differently from no list.
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P5
+
+```text
+The reader archives a Delivery that waits on Atlas and Comet.
+```
+
+```text
+The stored record holds both names.
+```
+
+```text
+Later readers with more rights still see the full record.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/NamesTheReaderMayReadTest\.cs
+
+Archiving\_a\_Delivery\_stores\_every\_Team\_without\_history\_also\_those\_the\_reader\_may\_not\_read
+
+```text
+Reading the archived Delivery rewrites the record.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+The page shows an item in the start column, the likelihood and the timeline, and an archived Delivery, that wait on 2 Teams, none of which may be named.
+```
+
+```text
+Each still says there is no forecast and explains it with "No throughput history for 2 Teams."
+```
+
+```text
+No blank tooltip, no start date and no bar for an item that cannot be forecast.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/teamsTheReaderMayNotRead\.test\.tsx
+
+says \"\$says\" in the \$place and \"No throughput history for 2 Teams\.\" when no Team may be named
+
+```text
+The explanation is on the page but not reachable by keyboard.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+The same places show 3 Teams of which only Atlas may be named.
+```
+
+```text
+Each says "No throughput history for Atlas and 2 more Teams."
+```
+
+```text
+The reader does not take Atlas for the only Team without history.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/teamsTheReaderMayNotRead\.test\.tsx
+
+says \"No throughput history for Atlas and 2 more Teams\.\" in the \$place when only Atlas may be named
+
+```text
+Two or more named Teams are joined wrongly with the number of the others.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+The organisation calls its Teams Crews; Atlas and 1 or 2 more are without history.
+```
+
+```text
+The words are "Atlas and 1 more Crew" and "Atlas and 2 more Crews".
+```
+
+```text
+The sentence uses the words of the organisation, one or many.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/teamsTheReaderMayNotRead\.test\.tsx
+
+are \"\%s\" where Teams are called Crews
+
+```text
+Two or more named Teams are joined wrongly with the number of the others.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+A Delivery with an item that waits on 2 Teams, none of which may be named, is exported.
+```
+
+```text
+All four forecast dates of the item read "Cannot forecast".
+```
+
+```text
+An exported report shows no unexplained empty dates.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/teamsTheReaderMayNotRead\.test\.tsx
+
+exports \"Cannot forecast\" for each forecast date
+
+```text
+The likelihood of the item is exported wrongly.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+The start column shows an item whose only reason is that it has no Work Items.
+```
+
+```text
+It keeps its forecast start and does not say "Cannot forecast".
+```
+
+```text
+Only Teams without history take a start date away.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/teamsTheReaderMayNotRead\.test\.tsx
+
+keeps the forecast start of an item that only has no Work Items yet
+
+```text
+The same item is treated wrongly on the timeline.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+The code that builds the view of an archived Delivery is checked for what it can reach.
+```
+
+```text
+It reaches nothing it could work a number out from again.
+```
+
+```text
+An archived Delivery keeps saying what it said on the day it closed.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ArchivedDeliveryReadPathArchUnitTest\.cs
+
+ArchivedReadPath\_CannotReachAnythingItCouldRecalculateFrom
+
+```text
+The view reads the current names of the Teams through what it is handed.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+The entry points of the metrics are checked for how they gather forecasts.
+```
+
+```text
+Each still gathers them through the one shared read.
+```
+
+```text
+Every metrics list shows the same forecast for the same item.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/MetricsControllersHoldOnlyHttpConcernsArchUnitTest\.cs
+
+EveryMetricsControllerGathersFeatureForecastsThroughTheFeatureForecastContext
+
+```text
+An entry point also asks for forecasts a second way.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+The published description of the interface is compared with the one the code builds.
+```
+
+```text
+They are the same, the two added fields included.
+```
+
+```text
+Whoever builds on the interface reads what it really answers.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/OpenApiCommittedDocumentTest\.cs
+
+Committed\_document\_equals\_the\_document\_the\_code\_builds
+
+```text
+The fields were never added; the rows about item reasons and archived Deliveries fail then.
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

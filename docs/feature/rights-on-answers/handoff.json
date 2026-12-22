@@ -315,6 +315,392 @@
 "stimulus": "F448",
 "user_result": "F450"
 }
+],
+"S2": [
+{
+"covers": [
+"P4",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F339",
+"L3/F340",
+"L3/F341",
+"L3/F343",
+"L4/F350"
+],
+"still_passes_if": "F455",
+"test": "An_answer_that_lists_items_names_only_what_the_reader_may_read_and_counts_every_Team_without_history",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs"
+},
+"expected": "F453",
+"stimulus": "F452",
+"user_result": "F454"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F342"
+],
+"still_passes_if": "F459",
+"test": "The_answer_to_saving_settings_does_not_name_a_Team_the_reader_may_not_read",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs"
+},
+"expected": "F457",
+"stimulus": "F456",
+"user_result": "F458"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F342"
+],
+"still_passes_if": "F463",
+"test": "Saving_the_settings_keeps_an_owning_Team_the_reader_may_not_read",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs"
+},
+"expected": "F461",
+"stimulus": "F460",
+"user_result": "F462"
+},
+{
+"covers": [
+"P3",
+"P4",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F160",
+"L4/F348",
+"L5/F353"
+],
+"still_passes_if": "F467",
+"test": "Every_answer_shows_every_name_when_access_rules_are_off",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs"
+},
+"expected": "F465",
+"stimulus": "F464",
+"user_result": "F466"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F344",
+"L3/F339",
+"L3/F340",
+"L3/F341"
+],
+"still_passes_if": "F471",
+"test": "A_key_limited_to_Atlas_and_Storefront_is_shown_no_other_name_although_its_owner_may_read_everything",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs"
+},
+"expected": "F469",
+"stimulus": "F468",
+"user_result": "F470"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F475",
+"test": "The_readers_rights_are_asked_at_most_twice_however_many_items_are_listed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs"
+},
+"expected": "F473",
+"stimulus": "F472",
+"user_result": "F474"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F349"
+],
+"still_passes_if": "F479",
+"test": "An_item_of_a_Delivery_held_back_only_by_a_Team_the_reader_may_not_read_still_says_that_one_Team_does",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs"
+},
+"expected": "F477",
+"stimulus": "F476",
+"user_result": "F478"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F349"
+],
+"still_passes_if": "F483",
+"test": "A_Team_the_reader_may_not_read_counts_on_an_Epic_row_but_is_not_named",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemDatesAndProgressTest.cs"
+},
+"expected": "F481",
+"stimulus": "F480",
+"user_result": "F482"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F349"
+],
+"still_passes_if": "F487",
+"test": "A_Team_the_reader_may_not_read_counts_on_the_Delivery_but_is_not_named",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemDatesAndProgressTest.cs"
+},
+"expected": "F485",
+"stimulus": "F484",
+"user_result": "F486"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F354"
+],
+"still_passes_if": "F491",
+"test": "An_archived_Delivery_counts_a_stored_Team_the_reader_may_not_read_without_naming_it",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs"
+},
+"expected": "F489",
+"stimulus": "F488",
+"user_result": "F490"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F355"
+],
+"still_passes_if": "F495",
+"test": "An_archived_Delivery_counts_a_stored_Team_that_no_longer_exists_without_naming_it",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs"
+},
+"expected": "F493",
+"stimulus": "F492",
+"user_result": "F494"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F356"
+],
+"still_passes_if": "F499",
+"test": "An_archived_Delivery_names_a_stored_Team_that_no_longer_exists_to_a_reader_of_every_Team",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs"
+},
+"expected": "F497",
+"stimulus": "F496",
+"user_result": "F498"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F357",
+"L4/F347"
+],
+"still_passes_if": "F503",
+"test": "An_archived_Delivery_that_stored_no_Team_gives_no_reason",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs"
+},
+"expected": "F501",
+"stimulus": "F500",
+"user_result": "F502"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F507",
+"test": "Archiving_a_Delivery_stores_every_Team_without_history_also_those_the_reader_may_not_read",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs"
+},
+"expected": "F505",
+"stimulus": "F504",
+"user_result": "F506"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F349"
+],
+"still_passes_if": "F511",
+"test": "says \"$says\" in the $place and \"No throughput history for 2 Teams.\" when no Team may be named",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/teamsTheReaderMayNotRead.test.tsx"
+},
+"expected": "F509",
+"stimulus": "F508",
+"user_result": "F510"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F350"
+],
+"still_passes_if": "F515",
+"test": "says \"No throughput history for Atlas and 2 more Teams.\" in the $place when only Atlas may be named",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/teamsTheReaderMayNotRead.test.tsx"
+},
+"expected": "F513",
+"stimulus": "F512",
+"user_result": "F514"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F350"
+],
+"still_passes_if": "F515",
+"test": "are \"%s\" where Teams are called Crews",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/teamsTheReaderMayNotRead.test.tsx"
+},
+"expected": "F517",
+"stimulus": "F516",
+"user_result": "F518"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F349"
+],
+"still_passes_if": "F522",
+"test": "exports \"Cannot forecast\" for each forecast date",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/teamsTheReaderMayNotRead.test.tsx"
+},
+"expected": "F520",
+"stimulus": "F519",
+"user_result": "F521"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F347"
+],
+"still_passes_if": "F526",
+"test": "keeps the forecast start of an item that only has no Work Items yet",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/teamsTheReaderMayNotRead.test.tsx"
+},
+"expected": "F524",
+"stimulus": "F523",
+"user_result": "F525"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F530",
+"test": "ArchivedReadPath_CannotReachAnythingItCouldRecalculateFrom",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ArchivedDeliveryReadPathArchUnitTest.cs"
+},
+"expected": "F528",
+"stimulus": "F527",
+"user_result": "F529"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F534",
+"test": "EveryMetricsControllerGathersFeatureForecastsThroughTheFeatureForecastContext",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs"
+},
+"expected": "F532",
+"stimulus": "F531",
+"user_result": "F533"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F536",
+"test": "Committed_document_equals_the_document_the_code_builds",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiCommittedDocumentTest.cs"
+},
+"expected": "F535",
+"stimulus": "F448",
+"user_result": "F450"
+}
 ]
 },
 "counters": {
@@ -322,7 +708,7 @@
 "C": 2,
 "D": 7,
 "E": 5,
-"F": 451,
+"F": 536,
 "K": 5,
 "L": 5,
 "N": 8,
@@ -2846,15 +3232,100 @@
 "F45": "An answer that names units and was built without the reader's rights",
 "F450": "Whoever builds on the interface reads what it really answers.",
 "F451": "A description that matches the code but explains the answer badly.",
+"F452": "The reader opens each answer that lists items: work in progress, cycle times and size chart of a higher unit, work in progress and size chart of a Team, both Delivery previews, the item lists on three levels, the details of an item, an active and an archived Delivery.",
+"F453": "Each names Atlas and the readable higher unit where it carries one, never Comet or the other higher unit, and each Team reason counts 2 and names Atlas.",
+"F454": "Readers learn no unit name they may not read and still learn how many Teams hold an item back.",
+"F455": "An answer reveals a hidden unit by its number only.",
+"F456": "The reader saves the settings of a unit that Comet owns as they were opened, and creates a unit owned by Comet.",
+"F457": "Neither answer names Comet; the saved settings still name Atlas.",
+"F458": "Saving settings shows no more names than opening them.",
+"F459": "The answer reveals the owning Team by its number only.",
 "F46": "Every listed child is one the reader may open.",
+"F460": "The reader saves the settings of a unit whose owning Team they may not read.",
+"F461": "The unit still stores Comet as its owning Team.",
+"F462": "A save never clears an owner the person saving could not see.",
+"F463": "A reader who may read the owner can no longer clear it.",
+"F464": "With access rules off, the same answers are read, settings included.",
+"F465": "Every answer names both Teams and both higher units as before, and every Team reason counts 2 and names both.",
+"F466": "Without access rules nothing disappears from any answer.",
+"F467": "A single field that repeats a name found elsewhere in the same answer is empty.",
+"F468": "A system admin reads the work in progress of a higher unit, then a key of theirs limited to Atlas and that unit reads it.",
+"F469": "The admin sees every name; the key sees Atlas and that unit only.",
 "F47": "Every child left out is one the reader may not open.",
+"F470": "A limited key is no way around the names its limits hide.",
+"F471": "Another answer asks for the rights of someone other than the caller through a path the reader rows do not take.",
+"F472": "The reader opens a size chart with two items.",
+"F473": "The rights are asked once or twice in total.",
+"F474": "Long lists stay quick to open.",
+"F475": "A different answer asks once per item.",
+"F476": "Atlas has a forecast and only Comet has none; the reader opens the Delivery.",
+"F477": "The Delivery and its item each count 1 Team and name none.",
+"F478": "Readers still learn that a Team holds the item back.",
+"F479": "The reason is lost on an archived Delivery only.",
 "F48": "Listed children and hidden count add up to all children.",
+"F480": "The rights refuse Comet, the only Team without history of an item in the list.",
+"F481": "The row counts 1 Team and names none.",
+"F482": "The list tells a reader why there is no date without naming the Team.",
+"F483": "Only a row with several Teams names a hidden one.",
+"F484": "The rights refuse Comet, the only Team without history of a Delivery.",
+"F485": "The Delivery counts 1 Team and names none.",
+"F486": "The Delivery tells a reader why there is no date without naming the Team.",
+"F487": "Only a Delivery with several Teams names a hidden one.",
+"F488": "An archived Delivery stored only Comet.",
+"F489": "It counts 1 Team and names none.",
 "F49": "An item with children never falls through to Team work items, also when all children are hidden.",
+"F490": "Old records reveal no hidden Team.",
+"F491": "The hidden name appears once a readable name is stored beside it.",
+"F492": "An archived Delivery stored Atlas and Nova; no Team is called Nova any more.",
+"F493": "It counts 2 Teams and names Atlas.",
+"F494": "A name nobody can check rights for is counted, not shown.",
+"F495": "Names are compared without regard to upper and lower case.",
+"F496": "Someone who may read every Team opens the archived Delivery that stored Atlas and Nova.",
+"F497": "It counts 2 Teams and names both.",
+"F498": "Those who may read everything keep the full record.",
+"F499": "Reading every Team is recognised only while access rules are off.",
 "F5": "Saving a unit's settings answers with the names of only those Teams the reader may read, as reading the settings does.",
 "F50": "The dialog says there are no items only when nothing was hidden.",
+"F500": "An archived Delivery stored no Team.",
+"F501": "Its list of reasons is there and empty.",
+"F502": "A Delivery that closed with a forecast does not read as one without.",
+"F503": "A stored empty list is treated differently from no list.",
+"F504": "The reader archives a Delivery that waits on Atlas and Comet.",
+"F505": "The stored record holds both names.",
+"F506": "Later readers with more rights still see the full record.",
+"F507": "Reading the archived Delivery rewrites the record.",
+"F508": "The page shows an item in the start column, the likelihood and the timeline, and an archived Delivery, that wait on 2 Teams, none of which may be named.",
+"F509": "Each still says there is no forecast and explains it with \"No throughput history for 2 Teams.\"",
 "F51": "Every Team named is one the reader may read.",
+"F510": "No blank tooltip, no start date and no bar for an item that cannot be forecast.",
+"F511": "The explanation is on the page but not reachable by keyboard.",
+"F512": "The same places show 3 Teams of which only Atlas may be named.",
+"F513": "Each says \"No throughput history for Atlas and 2 more Teams.\"",
+"F514": "The reader does not take Atlas for the only Team without history.",
+"F515": "Two or more named Teams are joined wrongly with the number of the others.",
+"F516": "The organisation calls its Teams Crews; Atlas and 1 or 2 more are without history.",
+"F517": "The words are \"Atlas and 1 more Crew\" and \"Atlas and 2 more Crews\".",
+"F518": "The sentence uses the words of the organisation, one or many.",
+"F519": "A Delivery with an item that waits on 2 Teams, none of which may be named, is exported.",
 "F52": "The page says not forecastable exactly when some Team has no forecast, whoever reads.",
+"F520": "All four forecast dates of the item read \"Cannot forecast\".",
+"F521": "An exported report shows no unexplained empty dates.",
+"F522": "The likelihood of the item is exported wrongly.",
+"F523": "The start column shows an item whose only reason is that it has no Work Items.",
+"F524": "It keeps its forecast start and does not say \"Cannot forecast\".",
+"F525": "Only Teams without history take a start date away.",
+"F526": "The same item is treated wrongly on the timeline.",
+"F527": "The code that builds the view of an archived Delivery is checked for what it can reach.",
+"F528": "It reaches nothing it could work a number out from again.",
+"F529": "An archived Delivery keeps saying what it said on the day it closed.",
 "F53": "A reader of everything sees all children, all names and no hidden line.",
+"F530": "The view reads the current names of the Teams through what it is handed.",
+"F531": "The entry points of the metrics are checked for how they gather forecasts.",
+"F532": "Each still gathers them through the one shared read.",
+"F533": "Every metrics list shows the same forecast for the same item.",
+"F534": "An entry point also asks for forecasts a second way.",
+"F535": "They are the same, the two added fields included.",
+"F536": "The fields were never added; the rows about item reasons and archived Deliveries fail then.",
 "F54": "One request builds one answer from one read of the rights.",
 "F55": "At most 3 children, 2 upper units and 3 Teams: the rules treat ids alike, so larger sets add no new case; this is an argument, not a checked claim.",
 "F56": "The rights service answers for the reader and moment of the request; its own correctness is outside the model.",
