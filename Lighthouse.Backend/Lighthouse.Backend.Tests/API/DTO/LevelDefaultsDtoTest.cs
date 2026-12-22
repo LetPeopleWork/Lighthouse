@@ -58,6 +58,16 @@ namespace Lighthouse.Backend.Tests.API.DTO
         }
 
         [Test]
+        public void A_null_where_a_parent_source_belongs_is_left_for_the_list_to_refuse()
+        {
+            var sent = EditOf("""{"parentSources":[null]}""").ToEdit().Sent;
+
+            var outcome = ParentSources.Of(((LevelDefaultValue.OfParentSources)sent[SharedSetting.ParentSources]).Entries);
+
+            Assert.That(outcome.List, Is.Null);
+        }
+
+        [Test]
         public void The_version_and_the_choice_to_update_now_are_read_beside_the_settings()
         {
             var version = Guid.NewGuid();

@@ -43,7 +43,7 @@ namespace Lighthouse.Backend.API.DTO
 #pragma warning disable CS8524 // Every named setting has an arm; an int cast outside the enum is not a setting.
         private LevelDefaultValue ValueOf(SharedSetting setting) => setting switch
         {
-            SharedSetting.ParentSources => new LevelDefaultValue.OfParentSources([.. (ParentSources ?? [ParentSourceEntryDtoForTheOwnParent]).Select(entry => entry.ToEntry()!)]),
+            SharedSetting.ParentSources => new LevelDefaultValue.OfParentSources([.. (ParentSources ?? [ParentSourceEntryDtoForTheOwnParent]).Select(entry => entry?.ToEntry()!)]),
             SharedSetting.Estimation => new LevelDefaultValue.OfEstimation(Estimation?.ToBundle() ?? Models.EstimationBundle.None),
             SharedSetting.DependencyField => new LevelDefaultValue.OfField(DependencyField),
             SharedSetting.SizeEstimateField => new LevelDefaultValue.OfField(SizeEstimateField),
