@@ -1,0 +1,53 @@
+{
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "vitest": {
+    "configFile": "vitest.stryker.mutation.ts"
+  },
+  "reporters": [
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "coverageAnalysis": "perTest",
+  "concurrency": 4,
+  "timeoutMS": 120000,
+  "inPlace": true,
+  "incremental": true,
+  "disableTypeChecks": false,
+  "ignorePatterns": [
+    "/dist",
+    "/coverage",
+    "/playwright-report",
+    "/reports",
+    "/src-tauri/target"
+  ],
+  "incrementalFile": "reports/mutation/stryker-incremental-6925.json",
+  "mutate": [
+    "src/hooks/useConnectionWriteBackMappings.ts",
+    "src/pages/Settings/Connections/MappingEditDialog.tsx",
+    "src/pages/Settings/Connections/WriteBackMappingsEditor.tsx",
+    "src/pages/Settings/Organization/ConnectionWriteBack.tsx",
+    "src/pages/Settings/Organization/savedOnItsOwn.ts",
+    "src/pages/Settings/Organization/ConnectionAdditionalFields.tsx:40-80",
+    "src/pages/Settings/Organization/ConnectionMappingLevels.tsx:60-100",
+    "src/pages/Settings/Organization/ConnectionMappingPanel.tsx:33-110",
+    "src/services/Api/WorkTrackingSystemService.ts:124-126",
+    "src/services/Api/WorkTrackingSystemService.ts:223-270",
+    "src/services/Api/WorkTrackingSystemService.ts:288-296",
+    "src/services/Api/WorkTrackingSystemService.ts:344-345",
+    "src/services/Api/WorkTrackingSystemService.ts:399-425"
+  ],
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 0
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/stryker-6925-frontend.json"
+  },
+  "tempDirName": ".stryker-tmp-6925"
+}
