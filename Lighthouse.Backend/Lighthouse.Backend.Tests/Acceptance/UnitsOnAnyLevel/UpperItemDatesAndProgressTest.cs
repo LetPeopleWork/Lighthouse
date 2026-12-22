@@ -69,13 +69,16 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
 
         private ServicePortHarness harness = null!;
 
-        private List<Team> readableTeams = [];
+        private List<Team> teams = [];
+
+        private bool theReaderMayReadComet;
 
         private TheOrganisation organisation = null!;
 
         [SetUp]
         public void GiveTheScenarioItsOwnDatabase()
         {
+            theReaderMayReadComet = true;
             harness = new ServicePortHarness(RegisterTheReads);
             organisation = GivenTheDigitalProgramAndTheCheckoutInitiative();
         }
@@ -145,7 +148,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         public async Task A_Change_is_dated_as_all_the_Epics_beneath_it_blended_directly()
         {
             var rows = await WhenTheItemsOfTheProgramAreRead();
-            var delivery = await WhenADeliveryHoldingIsRead(TheReadableTeams, "EP-41", "EP-42", "EP-43");
+            var delivery = await WhenADeliveryHoldingIsRead("EP-41", "EP-42", "EP-43");
 
             var roadmap = rows["CH-4"].Forecasts.Where(forecast => TheShownPercentiles.Contains(forecast.Probability))
                 .ToDictionary(forecast => forecast.Probability, forecast => forecast.ExpectedDate);
@@ -164,7 +167,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         [Test]
         public async Task An_Epic_shows_the_Work_Items_done_and_in_total_as_its_progress()
         {
-            var rows = await WhenTheItemsOfTheInitiativeAreRead(TheReadableTeams);
+            var rows = await WhenTheItemsOfTheInitiativeAreRead();
 
             using (Assert.EnterMultipleScope())
             {
@@ -177,8 +180,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         [Test]
         public async Task The_Delivery_gives_the_same_reasons_as_the_rows_of_the_Epics_it_holds()
         {
-            var rows = await WhenTheItemsOfTheInitiativeAreRead(TheReadableTeams);
-            var delivery = await WhenADeliveryHoldingIsRead(TheReadableTeams, "EP-91", "EP-92");
+            var rows = await WhenTheItemsOfTheInitiativeAreRead();
+            var delivery = await WhenADeliveryHoldingIsRead("EP-91", "EP-92");
 
             using (Assert.EnterMultipleScope())
             {
@@ -192,7 +195,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         [Test]
         public async Task A_Team_the_reader_may_not_read_counts_on_an_Epic_row_but_is_not_named()
         {
-            var rows = await WhenTheItemsOfTheInitiativeAreRead(TheReadableTeams.Where(team => team.Name != "Comet").ToList());
+            theReaderMayReadComet = false;
+
+            var rows = await WhenTheItemsOfTheInitiativeAreRead();
 
             using (Assert.EnterMultipleScope())
             {
@@ -204,7 +209,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         [Test]
         public async Task A_Team_the_reader_may_not_read_counts_on_the_Delivery_but_is_not_named()
         {
-            var delivery = await WhenADeliveryHoldingIsRead(TheReadableTeams.Where(team => team.Name != "Comet").ToList(), "EP-92");
+            theReaderMayReadComet = false;
+
+            var delivery = await WhenADeliveryHoldingIsRead("EP-92");
 
             using (Assert.EnterMultipleScope())
             {
@@ -337,7 +344,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         public async Task The_wire_carries_the_reasons_and_the_progress_under_the_names_the_page_reads()
         {
             var rows = await WhenTheItemsOfTheProgramAreRead();
-            var delivery = await WhenADeliveryHoldingIsRead(TheReadableTeams, "EP-92");
+            var delivery = await WhenADeliveryHoldingIsRead("EP-92");
 
             using var row = JsonDocument.Parse(JsonSerializer.Serialize(rows["CH-3"], JsonSerializerOptions.Web));
             using var chip = JsonDocument.Parse(JsonSerializer.Serialize(delivery, JsonSerializerOptions.Web));
@@ -384,7 +391,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             services.AddScoped(_ => blackouts.Object);
             services.AddScoped(_ => Mock.Of<IBlockedItemService>());
             services.AddSingleton<ILighthouseClock>(new FakeLighthouseClock(new DateTimeOffset(2026, 10, 2, 9, 0, 0, TimeSpan.Zero)));
-            services.AddScoped(_ => UnitsOfTheTeams.Of(readableTeams));
+            services.AddScoped(_ => UnitsOfTheTeams.Of(teams));
+            services.AddScoped(_ => TheReadersRights());
         }
 
         private TheOrganisation GivenTheDigitalProgramAndTheCheckoutInitiative()
@@ -443,7 +451,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
                 ACompletionForecast(Id(epics, "EP-43"), atlas.Id, 2, AtlasQuickRuns));
             context.SaveChanges();
 
-            readableTeams = [atlas, borealis, comet];
+            teams = [atlas, borealis, comet];
 
             return new TheOrganisation(checkout.Id, digital.Id, byReference);
         }
@@ -453,15 +461,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         private async Task<Dictionary<string, FeatureListRowDto>> WhenTheItemsOfTheProgramAreRead()
             => await RowsOf(organisation.Digital, [.. organisation.Items.Where(item => item.Key.StartsWith("CH-", StringComparison.Ordinal)).Select(item => item.Value)]);
 
-        private async Task<Dictionary<string, FeatureListRowDto>> WhenTheItemsOfTheInitiativeAreRead(List<Team> teamsTheReaderMayRead)
-        {
-            readableTeams = teamsTheReaderMayRead;
-            return await RowsOf(organisation.Checkout, [.. organisation.Items.Where(item => item.Key.StartsWith("EP-", StringComparison.Ordinal)).Select(item => item.Value)]);
-        }
+        private async Task<Dictionary<string, FeatureListRowDto>> WhenTheItemsOfTheInitiativeAreRead()
+            => await RowsOf(organisation.Checkout, [.. organisation.Items.Where(item => item.Key.StartsWith("EP-", StringComparison.Ordinal)).Select(item => item.Value)]);
 
-        private async Task<DeliveryWithLikelihoodDto> WhenADeliveryHoldingIsRead(List<Team> teamsTheReaderMayRead, params string[] epics)
+        private async Task<DeliveryWithLikelihoodDto> WhenADeliveryHoldingIsRead(params string[] epics)
         {
-            readableTeams = teamsTheReaderMayRead;
             using var scope = harness.NewScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
             var delivery = new Delivery("Q4 release", TwentyFiveDaysOn, organisation.Checkout);
@@ -480,13 +484,16 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         {
             var constructor = typeof(DeliveriesController).GetConstructors().Single();
             var arguments = constructor.GetParameters()
-                .Select(parameter => services.GetService(parameter.ParameterType) ?? ADoubleOf(parameter.ParameterType))
+                .Select(parameter => services.GetService(parameter.ParameterType) ?? ADoubleOf(parameter.ParameterType, services))
                 .ToArray();
 
             return (DeliveriesController)constructor.Invoke(arguments);
         }
 
-        private static object ADoubleOf(Type type) => ((Mock)Activator.CreateInstance(typeof(Mock<>).MakeGenericType(type))!).Object;
+        private static object ADoubleOf(Type type, IServiceProvider services)
+            => type.IsInterface || type.IsAbstract
+                ? ((Mock)Activator.CreateInstance(typeof(Mock<>).MakeGenericType(type))!).Object
+                : ActivatorUtilities.CreateInstance(services, type);
 
         private async Task<Dictionary<string, FeatureListRowDto>> RowsOf(int unitId, int[] itemIds)
         {
@@ -506,13 +513,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             return metrics.Object;
         }
 
-        // The unit feature list service of the product; the rights, the order and the Teams' active work are doubles that allow everything.
-        private FeatureListService TheFeatureListService(IServiceProvider services)
+        // The unit feature list service of the product; the order, the moves and the Teams' active work are doubles that allow everything.
+        private static FeatureListService TheFeatureListService(IServiceProvider services)
         {
             var listReader = services.GetRequiredService<IFeatureListReader>();
-            var rights = new Mock<IRbacAdministrationService>();
-            rights.Setup(service => service.GetReadableTeamIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> ids, CancellationToken _) => ids.ToArray());
+            var rights = services.GetRequiredService<IRbacAdministrationService>();
             var positions = new Mock<IFeaturePositionMap>();
             positions.Setup(map => map.GetAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new Dictionary<int, int>());
             var moves = new Mock<IFeatureMoveAuthorization>();
@@ -523,12 +528,24 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
 
             return new FeatureListService(
                 listReader,
-                rights.Object,
+                rights,
                 positions.Object,
                 moves.Object,
-                new FeatureDependencyRendering(listReader, rights.Object, decision, services.GetRequiredService<IItemForecastReader>()),
-                new FeatureListActiveWork(NoOneIsAtWork(), rights.Object, services.GetRequiredService<ILighthouseClock>(), units),
+                new FeatureDependencyRendering(listReader, rights, decision, services.GetRequiredService<IItemForecastReader>()),
+                new FeatureListActiveWork(NoOneIsAtWork(), rights, services.GetRequiredService<ILighthouseClock>(), units),
                 new FeatureListOwners(units));
+        }
+
+        // The reader may read every unit and every Team, or every Team but Comet.
+        private IRbacAdministrationService TheReadersRights()
+        {
+            var rights = new Mock<IRbacAdministrationService>();
+            rights.Setup(service => service.GetReadableTeamIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> asked, CancellationToken _) =>
+                    [.. asked.Where(id => theReaderMayReadComet || id != teams.Single(team => team.Name == "Comet").Id)]);
+            rights.Setup(service => service.GetReadableUpperUnitIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> asked, CancellationToken _) => [.. asked]);
+            return rights.Object;
         }
 
         // --- Then ---
@@ -621,8 +638,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
                 HasSufficientData = true,
                 CreationTime = Today.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc),
             };
-
-        private List<Team> TheReadableTeams => [.. readableTeams];
 
         // --- Generated trees and Features ---
 
