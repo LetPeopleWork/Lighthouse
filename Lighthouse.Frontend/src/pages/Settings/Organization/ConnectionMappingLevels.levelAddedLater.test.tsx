@@ -86,9 +86,9 @@ describe("Connection mapping with a level added after the upgrade", () => {
 	it("shows the level defaults of a level that holds none yet, and saves its first defaults without a version", async () => {
 		openTheConnectionMappingTab();
 
-		expect(
-			screen.getAllByRole("heading", { name: "Defaults" }),
-		).toHaveLength(2);
+		expect(screen.getAllByRole("heading", { name: "Defaults" })).toHaveLength(
+			2,
+		);
 
 		const parentSourceEdits = screen.getAllByRole("button", {
 			name: "Edit Parent sources",

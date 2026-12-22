@@ -33,6 +33,7 @@ import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { useUsageDataReporter } from "../../../services/UsageData/usageDataReporter";
 import { WidgetBody } from "../../Common/MetricsView/WidgetShell";
+import LevelSectionLabel from "./LevelSectionLabel";
 import {
 	type ILevelDefaultRow,
 	type ILevelDefaultsEdit,
@@ -40,7 +41,6 @@ import {
 	rowsOfLevel,
 	savedSeveralParentSources,
 } from "./levelDefaultsEdit";
-import LevelSectionLabel from "./LevelSectionLabel";
 
 export const CHANGED_MEANWHILE =
 	"Someone changed this meanwhile. Reload to see the current value.";
