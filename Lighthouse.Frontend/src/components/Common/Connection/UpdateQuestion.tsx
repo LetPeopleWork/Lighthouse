@@ -7,7 +7,7 @@ import {
 	DialogTitle,
 } from "@mui/material";
 import type React from "react";
-import { useId, useState } from "react";
+import { useId } from "react";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { useTerminology } from "../../../services/TerminologyContext";
 import ActionButton from "../ActionButton/ActionButton";
@@ -101,7 +101,6 @@ const UpdateQuestion: React.FC<UpdateQuestionProps> = ({
 }) => {
 	const titleId = useId();
 	const descriptionId = useId();
-	const [saving, setSaving] = useState(false);
 	const { getTerm } = useTerminology();
 	const words: Words = {
 		team: getTerm(TERMINOLOGY_KEYS.TEAM),
@@ -114,19 +113,10 @@ const UpdateQuestion: React.FC<UpdateQuestionProps> = ({
 	// An Estimation default is read when a page loads, so there is no update to offer, only the save.
 	const asksToUpdate = why.because !== "estimation";
 
-	const whileSaving = (answer: () => Promise<void>) => async () => {
-		setSaving(true);
-		try {
-			await answer();
-		} finally {
-			setSaving(false);
-		}
-	};
-
 	return (
 		<Dialog
 			open={open}
-			onClose={saving ? undefined : onCancel}
+			onClose={onCancel}
 			aria-labelledby={titleId}
 			aria-describedby={descriptionId}
 		>
@@ -137,22 +127,20 @@ const UpdateQuestion: React.FC<UpdateQuestionProps> = ({
 				</DialogContentText>
 			</DialogContent>
 			<DialogActions>
-				<Button onClick={onCancel} color="primary" disabled={saving}>
+				<Button onClick={onCancel} color="primary">
 					Cancel
 				</Button>
 				{asksToUpdate && (
 					<ActionButton
 						buttonText="Save only"
-						onClickHandler={whileSaving(onSaveOnly)}
+						onClickHandler={onSaveOnly}
 						buttonVariant="text"
-						disabled={saving}
 					/>
 				)}
 				<ActionButton
 					buttonText={asksToUpdate ? "Save and update" : "Save"}
-					onClickHandler={whileSaving(onUpdate)}
+					onClickHandler={onUpdate}
 					buttonVariant="text"
-					disabled={saving}
 					autoFocus
 				/>
 			</DialogActions>

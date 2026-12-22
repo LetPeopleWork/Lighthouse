@@ -65,9 +65,6 @@ const FieldEditDialog: React.FC<FieldEditDialogProps> = ({
 		if (field) {
 			setDisplayName(field.displayName);
 			setReference(field.reference);
-		} else {
-			setDisplayName("");
-			setReference("");
 		}
 	}, [field]);
 

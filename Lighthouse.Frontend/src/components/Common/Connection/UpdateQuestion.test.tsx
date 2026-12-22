@@ -236,4 +236,12 @@ describe("UpdateQuestion", () => {
 			}
 		});
 	});
+
+	it("names no follower for a level that holds no Team or Portfolio yet", () => {
+		askBecause({ because: "estimation", teams: 0, portfolios: 0 });
+
+		expect(screen.getByRole("dialog")).toHaveAccessibleDescription(
+			/^follow it;/,
+		);
+	});
 });

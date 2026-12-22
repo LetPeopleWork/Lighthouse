@@ -1077,4 +1077,45 @@ describe("AdditionalFieldsEditor", () => {
 			expect(addButton).toBeDisabled();
 		});
 	});
+
+	describe("A tracker whose fields cannot be filled, and a dialog opened again", () => {
+		it.each(["Csv", "ServiceNow"] as const)(
+			"offers no 'Add Field' on %s",
+			(tracker) => {
+				render(
+					<AdditionalFieldsEditor
+						workTrackingSystemType={tracker}
+						fields={[]}
+						onChange={mockOnChange}
+					/>,
+				);
+
+				expect(
+					screen.getByRole("button", { name: /add field/i }),
+				).toBeDisabled();
+			},
+		);
+
+		it("shows the stored values again after typing was cancelled", async () => {
+			const user = userEvent.setup();
+			render(
+				<AdditionalFieldsEditor
+					workTrackingSystemType="Jira"
+					fields={[{ id: 1, displayName: "Team", reference: "team" }]}
+					onChange={mockOnChange}
+				/>,
+			);
+			await user.click(screen.getByRole("button", { name: "edit" }));
+			await user.type(screen.getByLabelText("Display Name"), " abandoned");
+			await user.click(screen.getByRole("button", { name: "Cancel" }));
+			await waitFor(() =>
+				expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+			);
+
+			await user.click(screen.getByRole("button", { name: "edit" }));
+
+			expect(screen.getByLabelText("Display Name")).toHaveValue("Team");
+			expect(screen.getByLabelText("Field Reference")).toHaveValue("team");
+		});
+	});
 });

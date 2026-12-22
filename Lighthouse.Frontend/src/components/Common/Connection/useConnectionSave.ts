@@ -125,7 +125,6 @@ export const useConnectionSave = ({
 		} catch (error_) {
 			if (error_ instanceof ApiError && error_.code === CONFLICT_STATUS) {
 				setValidationErrorMessage(CONNECTION_COPY.concurrencyConflict);
-				setValidationTechnicalDetails(null);
 				return;
 			}
 			throw error_;

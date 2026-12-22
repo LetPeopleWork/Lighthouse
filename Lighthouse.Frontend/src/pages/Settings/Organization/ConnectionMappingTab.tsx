@@ -20,10 +20,10 @@ const ConnectionMappingTab: React.FC = () => {
 	const forgetConnections = useForgetConfiguredConnections();
 	// A link from a connection's page names that connection, so its sub-tab opens first.
 	const [searchParams] = useSearchParams();
-	const [selectedId, setSelectedId] = useState<number | undefined>(() => {
-		const named = Number(searchParams.get("connection"));
-		return Number.isInteger(named) && named > 0 ? named : undefined;
-	});
+	// A number that names no connection, or none at all, leaves the first one open.
+	const [selectedId, setSelectedId] = useState<number>(() =>
+		Number(searchParams.get("connection")),
+	);
 
 	if (connections.status === "failed" || connections.status === "refused") {
 		return (

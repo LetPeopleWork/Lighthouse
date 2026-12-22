@@ -515,5 +515,17 @@ describe("Organization, Connection mapping, Copy mapping from…", () => {
 			}),
 		).toBeVisible();
 		await waitFor(() => expect(getCopyPreview).toHaveBeenCalledWith(1, 2));
+
+		await thePreviewIsShown();
+		const readsBeforeTheCopy =
+			connectionMappingService.getMapping.mock.calls.length;
+		fireEvent.click(theCopyButton());
+
+		await waitFor(() =>
+			expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+		);
+		expect(
+			connectionMappingService.getMapping.mock.calls.length,
+		).toBeGreaterThan(readsBeforeTheCopy);
 	});
 });

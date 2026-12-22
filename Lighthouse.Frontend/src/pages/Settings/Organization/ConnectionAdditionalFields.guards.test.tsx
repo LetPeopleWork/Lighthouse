@@ -23,9 +23,7 @@ const fields = [
 ];
 
 /** Two connections that nobody uses, so a change is saved without a question. */
-const openTheTab = (
-	saveAdditionalFields: () => Promise<never>,
-): { saveAdditionalFields: ReturnType<typeof vi.fn> } => {
+const openTheTab = (saveAdditionalFields: () => Promise<unknown>) => {
 	const service = createMockWorkTrackingSystemService();
 	const save = vi.fn(saveAdditionalFields);
 	vi.mocked(service.getConfiguredWorkTrackingSystems).mockResolvedValue(
@@ -39,7 +37,7 @@ const openTheTab = (
 		fields,
 		concurrencyToken: "token-1",
 	});
-	service.saveAdditionalFields = save;
+	service.saveAdditionalFields = save as typeof service.saveAdditionalFields;
 
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
@@ -52,8 +50,13 @@ const openTheTab = (
 			</MemoryRouter>
 		</ApiServiceContext.Provider>,
 	);
-	return { saveAdditionalFields: save };
+	return { saveAdditionalFields: save, service };
 };
+
+const refusedWith = (status: number, message: string, code?: string) =>
+	new ApiError(status, message, undefined, undefined, code);
+
+const headings = () => screen.getAllByText("Additional fields (all levels)");
 
 const rowButtons = (name: "edit" | "delete") =>
 	screen.getAllByRole("button", { name });
@@ -105,11 +108,81 @@ describe("Guards on a connection's Additional Fields", () => {
 			target: { value: "Estimate" },
 		});
 		const save = within(dialog).getByRole("button", { name: "Save" });
+		expect(within(dialog).queryByRole("alert")).not.toBeInTheDocument();
 
 		fireEvent.click(save);
 
 		await waitFor(() => expect(save).toBeDisabled());
 		fireEvent.click(save);
 		expect(saveAdditionalFields).toHaveBeenCalledTimes(1);
+	});
+
+	it("heads the block once, while the fields are on their way and when they are shown", async () => {
+		openTheTab(() => Promise.resolve({}));
+
+		await screen.findByRole("region", {
+			name: "Additional fields (all levels)",
+		});
+		expect(headings()).toHaveLength(1);
+		await screen.findByText("Caused by");
+		expect(headings()).toHaveLength(1);
+	});
+
+	it("says the plan allows no more when a save is answered 403", async () => {
+		openTheTab(() => Promise.reject(refusedWith(403, "")));
+		await screen.findByText("Caused by");
+
+		fireEvent.click(rowButtons("delete")[1]);
+
+		expect(
+			await screen.findByText(
+				"You've exceeded the number of additional fields allowed on your plan.",
+			),
+		).toBeInTheDocument();
+	});
+
+	it("takes an old refusal away on the next change, saves it with updates and reads the connections again", async () => {
+		const { saveAdditionalFields, service } = openTheTab(() =>
+			Promise.resolve({}),
+		);
+		saveAdditionalFields.mockRejectedValueOnce(
+			refusedWith(409, InUse, "additional-field-in-use"),
+		);
+		await screen.findByText("Caused by");
+		fireEvent.click(rowButtons("delete")[1]);
+		await screen.findByText(InUse);
+		expect(service.getConfiguredWorkTrackingSystems).toHaveBeenCalledTimes(1);
+
+		fireEvent.click(rowButtons("delete")[1]);
+
+		await waitFor(() =>
+			expect(service.getConfiguredWorkTrackingSystems).toHaveBeenCalledTimes(2),
+		);
+		expect(screen.queryByText(InUse)).not.toBeInTheDocument();
+		expect(saveAdditionalFields).toHaveBeenLastCalledWith(
+			1,
+			expect.objectContaining({ startUpdates: true }),
+		);
+	});
+
+	it("keeps the list as read after a refusal that is no conflict, and drops the refusal with the dialog", async () => {
+		const { service } = openTheTab(() =>
+			Promise.reject(refusedWith(400, "Jira knows no such field.")),
+		);
+		await screen.findByText("Caused by");
+		fireEvent.click(rowButtons("edit")[0]);
+		const dialog = await screen.findByRole("dialog", { name: "Edit Field" });
+		fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+		await within(dialog).findByRole("alert");
+		expect(service.getAdditionalFields).toHaveBeenCalledTimes(1);
+
+		fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+
+		await waitFor(() =>
+			expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+		);
+		expect(
+			screen.queryByText("Jira knows no such field."),
+		).not.toBeInTheDocument();
 	});
 });

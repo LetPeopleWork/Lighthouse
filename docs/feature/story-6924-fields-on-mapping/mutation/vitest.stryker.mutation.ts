@@ -32,6 +32,7 @@ export default defineConfig({
 			"src/pages/Settings/Organization/ConnectionAdditionalFields.guards.test.tsx",
 			"src/pages/Settings/Organization/ConnectionAdditionalFields.test.tsx",
 			"src/pages/Settings/Organization/ConnectionMappingTab.states.test.tsx",
+			"src/pages/Settings/Organization/CopyMappingDialog.test.tsx",
 			"src/pages/Settings/Organization/ConnectionMappingTab.test.tsx",
 			"src/services/Api/WorkTrackingSystemService.test.ts",
 		],
