@@ -1494,6 +1494,11 @@ maintainer agrees; DVQ1 and DVQ2 are the open questions.
 - M35 (DVQ1): **accept** the one-time pod restart when several replicas start together; no code.
 - M36 (DVQ2): **no new event** for a level-defaults save; DV8 falls away (`LevelDefaultsSaved` = 37 is not added). The moved events stay: 25 `ParentSourcesSavedWithSeveralEntries` moves to the level-defaults save in S1.2 (DV9), 19 `WorkTrackingSystemFieldsChanged` moves to the additional-fields save in S2.1 (DV11).
 
+## Wave: DELIVER / [REF] Maintainer answers (2026-12-22)
+
+- M48 (#6924): each add, edit and delete of an additional field on Connection mapping **saves at once**; there is no block Save button. A change that moves what units fetch still asks first, and a field in use is still refused. Deleting an unused field is one click with no undo (accepted).
+- M49 (#6924, #6925, #6926): the EXAMINE observations that only a rendered browser can show (the blocks themselves, the update question, the loading and failure looks) are **waived**; component tests cover them. Everything a public command can show is still examined.
+
 ## Wave: DELIVER / [REF] Sketch walk-through with the maintainer (2026-12-21)
 
 - M37 (U1): sketch U1 approved as shown (levels top-down, Parent sources on the top level too, DS5). The block under each level is headed **"Level defaults"**, not "Shared settings", matching "Level default: …" on unit pages.
