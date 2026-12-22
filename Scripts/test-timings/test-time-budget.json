@@ -126,11 +126,6 @@
         "ceiling_seconds": 184
       },
       {
-        "unit": "Lighthouse.Backend.Tests.API.Integration.ConnectionFieldChange.Slice01FieldChangeUpdatesItsOwnersTest",
-        "reason": "boots the app in a test host and creates and seeds a database for every scenario",
-        "ceiling_seconds": 101
-      },
-      {
         "unit": "Lighthouse.Backend.Tests.Integration.Containers.ConnectionDefaultsUpgradeMigrationTests",
         "reason": "starts a fresh Postgres container and applies every migration to prove the schema on a real provider",
         "ceiling_seconds": 86

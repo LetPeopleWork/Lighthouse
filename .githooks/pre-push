@@ -44,6 +44,17 @@ while read -r _local_ref local_sha _remote_ref remote_sha; do
   fi
 done <<< "$pushes"
 
+# The test-time budget names slow test classes; one that was deleted or renamed has to leave the list too, or CI fails.
+BUDGET_TESTS="$(git rev-parse --show-toplevel)/Scripts/test-timings/tests"
+if [ -f "$BUDGET_TESTS/test_check_budget_time_budgets.py" ] && command -v python3 >/dev/null 2>&1; then
+  if ! budget_output="$(cd "$BUDGET_TESTS" && python3 -m unittest test_check_budget_time_budgets.TheShippedBudgetFileObeysItsOwnRules 2>&1)"; then
+    echo "$budget_output" >&2
+    echo "" >&2
+    echo "Push blocked: Scripts/test-timings/test-time-budget.json does not match the tests, see above. Bypass once with: git push --no-verify" >&2
+    exit 1
+  fi
+fi
+
 if ! command -v sonar >/dev/null 2>&1; then
   if [ -x "$HOME/.local/share/sonarqube-cli/bin/sonar" ]; then
     export PATH="$PATH:$HOME/.local/share/sonarqube-cli/bin"
