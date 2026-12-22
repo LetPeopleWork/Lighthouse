@@ -83,31 +83,40 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         [TestCase(WorkTrackingSystems.Jira, AuthenticationMethodKeys.JiraCloud, "Api Token")]
         [TestCase(WorkTrackingSystems.Jira, AuthenticationMethodKeys.JiraDataCenter, "Api Token")]
         [TestCase(WorkTrackingSystems.Jira, AuthenticationMethodKeys.JiraScopedToken, "Api Token")]
-        [TestCase(WorkTrackingSystems.Jira, "", "Api Token")]
-        [TestCase(WorkTrackingSystems.Jira, "jira.no-longer-known", "Api Token")]
-        [TestCase(WorkTrackingSystems.Jira, "jira.no-longer-known.oauth", "Api Token")]
-        [TestCase(WorkTrackingSystems.Jira, AuthenticationMethodKeys.AzureDevOpsOAuth, "Api Token")]
         [TestCase(WorkTrackingSystems.Jira, AuthenticationMethodKeys.JiraOAuth, null)]
         [TestCase(WorkTrackingSystems.AzureDevOps, AuthenticationMethodKeys.AzureDevOpsPat, "Personal Access Token")]
-        [TestCase(WorkTrackingSystems.AzureDevOps, "", "Personal Access Token")]
         [TestCase(WorkTrackingSystems.AzureDevOps, AuthenticationMethodKeys.AzureDevOpsOAuth, null)]
         [TestCase(WorkTrackingSystems.ServiceNow, AuthenticationMethodKeys.ServiceNowBasic, ServiceNowWorkTrackingOptionNames.Password)]
-        [TestCase(WorkTrackingSystems.ServiceNow, "", ServiceNowWorkTrackingOptionNames.Password)]
         [TestCase(WorkTrackingSystems.ServiceNow, "servicenow.oauth", ServiceNowWorkTrackingOptionNames.Password)]
         public void Each_sign_in_method_needs_its_own_secret_again_at_another_address(WorkTrackingSystems tracker, string method, string? secret)
         {
-            var addressOption = tracker switch
-            {
-                WorkTrackingSystems.Jira => JiraUrl,
-                WorkTrackingSystems.AzureDevOps => AzureUrl,
-                _ => ServiceNowWorkTrackingOptionNames.InstanceUrl,
-            };
-            var stored = OnTracker(tracker, AnotherMethodThan(tracker, method), (addressOption, "https://former.example.org"));
-            stored.Options.AddRange([Secret(ApiToken, "stored"), Secret(AccessToken, "stored"), Secret(ServiceNowWorkTrackingOptionNames.Password, "stored"), Secret(OAuthWorkTrackingOptionNames.ClientSecret, "stored")]);
+            var stored = At("https://former.example.org", tracker, AnotherMethodThan(tracker, method), EverySecret("stored"));
+            var proposed = At("https://new.example.org", tracker, method);
 
-            var verdict = Judge(stored, OnTracker(tracker, method, (addressOption, "https://new.example.org")));
+            var verdict = Judge(stored, proposed);
+            proposed.Options.Add(Secret(secret ?? OAuthWorkTrackingOptionNames.ClientSecret, "typed-again"));
+            var verdictWithTheSecret = Judge(stored, proposed);
 
-            Assert.That(verdict, Is.EqualTo(secret is null ? SignIn : Missing(secret)), "WHAT: something else is asked for. WHY: the admin must enter what is sent to the tracker's address, and no more; the client secret never goes there. HOW: read it from the options of the method being saved, or from the stored secrets of the tracker when the tracker does not know the method, whatever its key looks like.");
+            using var _ = Assert.EnterMultipleScope();
+            Assert.That(verdict, Is.EqualTo(secret is null ? SignIn : Missing(secret)), "WHAT: something else is asked for. WHY: the admin must enter what is sent to the tracker's address, and no more; the client secret never goes there. HOW: read it from the options of the method being saved; a tracker with one method uses that one, whatever key was sent.");
+            Assert.That(verdictWithTheSecret, Is.EqualTo(secret is null ? SignIn : Entered), "WHAT: with that secret typed it was judged otherwise. WHY: its own secret is all a method needs, and no typed secret replaces a sign-in. HOW: accept the secret of the method; a tracker with one method uses that one, whatever key was sent.");
+        }
+
+        [TestCase(WorkTrackingSystems.Jira, "", "Api Token")]
+        [TestCase(WorkTrackingSystems.Jira, "jira.no-longer-known.oauth", "Api Token")]
+        [TestCase(WorkTrackingSystems.Jira, AuthenticationMethodKeys.AzureDevOpsOAuth, "Api Token")]
+        [TestCase(WorkTrackingSystems.AzureDevOps, AuthenticationMethodKeys.JiraOAuth, "Personal Access Token")]
+        public void A_sign_in_method_the_tracker_does_not_know_is_never_enough_at_another_address(WorkTrackingSystems tracker, string method, string secret)
+        {
+            var proposed = At("https://new.example.org", tracker, method);
+            var withEverythingTyped = At("https://new.example.org", tracker, method, EverySecret("typed-again"));
+            var withEverySecret = At("https://former.example.org", tracker, AnotherMethodThan(tracker, method), EverySecret("stored"));
+            var withOnlyASignIn = At("https://former.example.org", tracker, AnotherMethodThan(tracker, method), Secret(OAuthWorkTrackingOptionNames.ClientSecret, "stored"));
+
+            using var _ = Assert.EnterMultipleScope();
+            Assert.That(Judge(withEverySecret, proposed), Is.EqualTo(Missing(secret)), "WHAT: with every secret stored it was judged otherwise. WHY: nobody can say what such a method sends. HOW: ask for the secret of the tracker's first method that needs one.");
+            Assert.That(Judge(withOnlyASignIn, proposed), Is.EqualTo(Missing(secret)), "WHAT: with only a sign-in stored it was judged otherwise. WHY: the stored sign-in belongs to the former address as well. HOW: do not let what is stored decide; ask for the secret of the tracker's first method that needs one.");
+            Assert.That(Judge(withEverySecret, withEverythingTyped), Is.EqualTo(Missing(secret)), "WHAT: typed secrets were accepted. WHY: they do not say how the connection would sign in. HOW: accept a changed address only with a method of the tracker.");
         }
 
         [TestCase("", TestName = "A secret sent empty is not entered again")]
@@ -141,7 +150,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             (WorkTrackingSystems.Jira, _) => AuthenticationMethodKeys.JiraOAuth,
             (WorkTrackingSystems.AzureDevOps, AuthenticationMethodKeys.AzureDevOpsOAuth) => AuthenticationMethodKeys.AzureDevOpsPat,
             (WorkTrackingSystems.AzureDevOps, _) => AuthenticationMethodKeys.AzureDevOpsOAuth,
-            (_, "") => AuthenticationMethodKeys.ServiceNowBasic,
             _ => string.Empty,
         };
 
@@ -150,6 +158,22 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
         private static TestCaseData Another(string proposal, WorkTrackingSystemConnection stored, WorkTrackingSystemConnection proposed, string? secret = null)
             => new TestCaseData(stored, proposed, Missing(secret ?? ApiToken), secret ?? ApiToken).SetName($"The secret is needed again for {proposal}");
+
+        private static WorkTrackingSystemConnectionOption[] EverySecret(string value)
+            => [Secret(ApiToken, value), Secret(AccessToken, value), Secret(ServiceNowWorkTrackingOptionNames.Password, value), Secret(OAuthWorkTrackingOptionNames.ClientSecret, value)];
+
+        private static WorkTrackingSystemConnection At(string address, WorkTrackingSystems tracker, string method, params WorkTrackingSystemConnectionOption[] secrets)
+        {
+            var addressOption = tracker switch
+            {
+                WorkTrackingSystems.Jira => JiraUrl,
+                WorkTrackingSystems.AzureDevOps => AzureUrl,
+                _ => ServiceNowWorkTrackingOptionNames.InstanceUrl,
+            };
+            var connection = OnTracker(tracker, method, (addressOption, address));
+            connection.Options.AddRange(secrets);
+            return connection;
+        }
 
         private static WorkTrackingSystemConnection Jira(params (string Key, string? Value)[] options)
             => OnTracker(WorkTrackingSystems.Jira, AuthenticationMethodKeys.JiraCloud, options);

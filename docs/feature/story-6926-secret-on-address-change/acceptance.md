@@ -41,15 +41,15 @@ A refusal that does not say which secret is missing; the verdict table pins that
 P1
 
 ```text
-Check a stored connection with another address, no address, another tracker, or the encrypted secret sent back, on Jira Cloud, Jira Data Center, ServiceNow and Jira with a sign-in method nobody knows
+Check a stored connection with another address, no address, another tracker, or the encrypted secret sent back, on Jira Cloud, Jira Data Center and ServiceNow; and check a Jira and an Azure DevOps connection that only signs in, at another address with a method the tracker does not have
 ```
 
 ```text
-Refused with the agreed code and a text that names the missing secret as the page shows it, and no tracker receives anything
+Refused with the agreed code and a text that names the missing secret as the page shows it, and the check never goes on to the tracker, which is also where a stored sign-in is read and renewed
 ```
 
 ```text
-The admin reads: The address changed. Enter the API Token again. On Jira Data Center it says Personal Access Token, on ServiceNow Password, and for an unknown method the name in the first method of the tracker that needs a secret
+The admin reads: The address changed. Enter the API Token again. On Jira Data Center and Azure DevOps it says Personal Access Token, on ServiceNow Password; for a method the tracker does not have, the name in its first method that needs a secret
 ```
 
 ##### Disposition
@@ -58,7 +58,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/SecretOnAddressChange\/ChangedAddressNeedsTheSecretTest\.cs
 
-A\_check\_at\_a\_changed\_address\_without\_the\_secret\_is\_refused\; A\_check\_at\_a\_changed\_address\_names\_the\_missing\_secret\_as\_the\_page\_shows\_it
+A\_check\_at\_a\_changed\_address\_without\_the\_secret\_is\_refused\; A\_check\_at\_a\_changed\_address\_names\_the\_missing\_secret\_as\_the\_page\_shows\_it\; The\_sign\_in\_of\_a\_connection\_stays\_with\_its\_address\_when\_the\_check\_names\_a\_method\_the\_tracker\_does\_not\_have
 
 ```text
 A route that does not go through this port; the wire row for the check pins the route
@@ -266,11 +266,11 @@ P1
 P2
 
 ```text
-Compare address pairs, sign-in methods and ways to send the secret, with keys the tracker does not know, also ones that look like a sign-in or belong to another tracker
+Compare address pairs, sign-in methods and ways to send the secret; name methods the tracker does not have, with every secret stored, with only a sign-in stored, and with every secret typed
 ```
 
 ```text
-A changed address without its secret names that secret, with it it is accepted, a sign-in method of the tracker asks for a sign-in, an unknown key asks for the tracker's secret, and an equal address asks for nothing
+A changed address without its secret names that secret and with it is accepted, a sign-in method of the tracker asks for a sign-in, a method the tracker does not have always asks for the secret of its first method that needs one, a tracker with one method uses that one whatever was sent, and an equal address asks for nothing
 ```
 
 ```text
@@ -283,7 +283,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/ConnectionCredentialsTest\.cs
 
-A\_secret\_is\_needed\_again\_only\_for\_another\_address\; Each\_sign\_in\_method\_needs\_its\_own\_secret\_again\_at\_another\_address\; Only\_a\_newly\_typed\_secret\_counts\_as\_entered
+A\_secret\_is\_needed\_again\_only\_for\_another\_address\; Each\_sign\_in\_method\_needs\_its\_own\_secret\_again\_at\_another\_address\; Only\_a\_newly\_typed\_secret\_counts\_as\_entered\; A\_sign\_in\_method\_the\_tracker\_does\_not\_know\_is\_never\_enough\_at\_another\_address
 
 ```text
 An interaction of one address form with one method outside the rows

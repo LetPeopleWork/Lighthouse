@@ -220,7 +220,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.SecretOnAddressChange
 
         // Jira Data Center keeps its token under the same option as Jira Cloud and shows it under another name.
         [TestCase(WorkTrackingSystems.Jira, AuthenticationMethodKeys.JiraDataCenter, "Jira Url", "Api Token", "The address changed. Enter the Personal Access Token again.", TestName = "Checking another address of a Jira Data Center connection is refused with \"The address changed. Enter the Personal Access Token again.\"")]
-        [TestCase(WorkTrackingSystems.Jira, "jira.no-longer-known", "Jira Url", "Api Token", "The address changed. Enter the API Token again.", TestName = "Checking another address of a Jira connection with an unknown sign-in method is refused with \"The address changed. Enter the API Token again.\"")]
         [TestCase(WorkTrackingSystems.ServiceNow, AuthenticationMethodKeys.ServiceNowBasic, ServiceNowWorkTrackingOptionNames.InstanceUrl, ServiceNowWorkTrackingOptionNames.Password, "The address changed. Enter the Password again.", TestName = "Checking another address of a ServiceNow connection is refused with \"The address changed. Enter the Password again.\"")]
         public async Task A_check_at_a_changed_address_names_the_missing_secret_as_the_page_shows_it(WorkTrackingSystems tracker, string method, string addressOption, string secretOption, string text)
         {
@@ -230,7 +229,22 @@ namespace Lighthouse.Backend.Tests.Acceptance.SecretOnAddressChange
 
             var answer = await Check(proposed);
 
-            Assert.That(answer.Message, Is.EqualTo(text), "WHAT: the text differs. WHY: the admin looks for the field by the name the page shows. HOW: name the missing secret as the sign-in method of the connection displays it, not by the name it is stored under; for a method the tracker does not know, take its first method that needs a secret, as the page does.");
+            Assert.That(answer.Message, Is.EqualTo(text), "WHAT: the text differs. WHY: the admin looks for the field by the name the page shows. HOW: name the missing secret as the sign-in method of the connection displays it, not by the name it is stored under.");
+        }
+
+        [TestCase(WorkTrackingSystems.Jira, AuthenticationMethodKeys.JiraOAuth, "jira.no-longer-known.oauth", "Jira Url", "The address changed. Enter the API Token again.", TestName = "The sign-in of a Jira connection stays with its address when the check names a method Jira does not have, and the check says \"The address changed. Enter the API Token again.\"")]
+        [TestCase(WorkTrackingSystems.AzureDevOps, AuthenticationMethodKeys.AzureDevOpsOAuth, "ado.no-longer-known.oauth", "Azure DevOps Url", "The address changed. Enter the Personal Access Token again.", TestName = "The sign-in of an Azure DevOps connection stays with its address when the check names a method Azure DevOps does not have, and the check says \"The address changed. Enter the Personal Access Token again.\"")]
+        public async Task The_sign_in_of_a_connection_stays_with_its_address_when_the_check_names_a_method_the_tracker_does_not_have(WorkTrackingSystems tracker, string storedMethod, string sentMethod, string addressOption, string text)
+        {
+            var connectionId = await GivenAConnection(tracker, storedMethod, (addressOption, "https://former.example.org", false), (OAuthWorkTrackingOptionNames.ClientSecret, StoredClientSecret, true));
+            var proposed = AConnection(tracker, sentMethod, (addressOption, "https://new.example.org", false));
+            proposed.Id = connectionId;
+
+            var answer = await Check(proposed);
+
+            using var _ = Assert.EnterMultipleScope();
+            Assert.That(sent, Is.Empty, "WHAT: the check went on to the tracker, which reads and renews the stored sign-in. WHY: a sign-in belongs to its address. HOW: refuse a changed address with a method the tracker does not have before asking the tracker.");
+            Assert.That((answer.IsValid, answer.Code, answer.Message), Is.EqualTo((false, "secret_required", text)), "WHAT: the check answered otherwise. WHY: the admin must learn what to do. HOW: ask for the secret of the tracker's first method that needs one, as the page shows it.");
         }
 
         [Test]

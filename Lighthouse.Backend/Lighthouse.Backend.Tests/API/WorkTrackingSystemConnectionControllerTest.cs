@@ -237,9 +237,10 @@ namespace Lighthouse.Backend.Tests.API
 
             var subject = CreateSubject();
 
-            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Connection", WorkTrackingSystem = workTrackingSystem };
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Connection", WorkTrackingSystem = workTrackingSystem, AuthenticationMethodKey = AuthenticationMethodKeys.JiraCloud };
             connectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = JiraWorkTrackingOptionNames.Url, Value = enteredUrl });
             connectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = JiraWorkTrackingOptionNames.Username, Value = enteredUrl });
+            connectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = JiraWorkTrackingOptionNames.ApiToken, Value = "typed-again", IsSecret = true });
 
             await subject.UpdateWorkTrackingSystemConnectionAsync(12, connectionDto);
 
