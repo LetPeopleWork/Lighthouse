@@ -1518,6 +1518,7 @@ maintainer agrees; DVQ1 and DVQ2 are the open questions.
 - M61 (2026-12-22): "Features Worked On" showing 0 when its data could not be loaded stays as it is; no Bug.
 - M62 (#6924, 2026-12-22, after trying the level defaults): on the Connection mapping tab each level sits in its own outlined box and the level's name is its only heading. "Level defaults" becomes a small grey section label that says **"Defaults"**. Later sections of a level (write-back in #6925, additional fields per level after this Epic) use the same label style in the same box.
 - M63 (2026-12-22): "Copy mapping from…" keeps copying the types only, and its dialog stays as it is, without a line about it. Copying defaults, write-back and fields per level is noted on the follow-up Epic #6927.
+- M64 (#6925, 2026-12-22): without Premium, write-back mappings left over from a Premium time can be deleted, but not added or changed.
 
 ## Wave: DELIVER / [REF] Sketch walk-through with the maintainer (2026-12-21)
 
