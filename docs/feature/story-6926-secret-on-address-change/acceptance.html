@@ -977,10 +977,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P4</p>
 
-<pre><code>For Jira Cloud, Jira Data Center, Azure DevOps and ServiceNow, a stored connection shows another address, first without and then with its secret typed
+<pre><code>For Jira Cloud, Jira Data Center, a scoped Jira token, Azure DevOps, ServiceNow and a tracker with an invented name for its secret, a stored connection shows another address, first without and then with its secret typed
 </code></pre>
 
-<pre><code>The text names the secret as the field does: API Token, Personal Access Token, Personal Access Token, Password. It cannot be saved until the secret is typed; then it can and the text is gone
+<pre><code>The text names the secret as its sign-in method does, also the invented name. It cannot be saved until the secret is typed; then it can and the text is gone
 </code></pre>
 
 <pre><code>The admin reads which field to fill in, in the words of the page
@@ -994,7 +994,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>for %s, another address says &quot;%s&quot; and cannot be saved until it is typed</p>
 
-<pre><code>A sign-in method outside these four gets another word than its field label
+<pre><code>A method with two secrets names the second one first
 </code></pre>
 
 <h6>Obligations</h6>
@@ -1307,6 +1307,88 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 </code></pre>
 
 <p>none declared</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Another way to sign in than the stored one is picked, the address stays, first without and then with its secret typed
+</code></pre>
+
+<pre><code>It cannot be saved until the secret is typed, and nothing says that the address changed
+</code></pre>
+
+<pre><code>The admin cannot save a sign-in method without its secret
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/connectionFormRules.test.ts</p>
+
+<p>another way to sign in at the same address needs its own secret</p>
+
+<pre><code>The page hands over the picked method as the stored one
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A changed address is saved with its password typed
+</code></pre>
+
+<pre><code>The save carries the new address, the password and the version of the copy first loaded
+</code></pre>
+
+<pre><code>The connection is stored with its new address
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.addressChange.test.tsx</p>
+
+<p>saves a changed address with its password and names the version that was first loaded</p>
+
+<pre><code>A save that keeps the address leaves the version out
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The stored password can no longer be read, and the address is changed
+</code></pre>
+
+<pre><code>The text about the changed address replaces the one about the unreadable password
+</code></pre>
+
+<pre><code>The admin reads the reason that matters for this save
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.addressChange.test.tsx</p>
+
+<p>says &quot;The address changed. Enter the Password again.&quot; also at a stored password that can no longer be read</p>
+
+<pre><code>The field is no longer marked as an error
+</code></pre>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 

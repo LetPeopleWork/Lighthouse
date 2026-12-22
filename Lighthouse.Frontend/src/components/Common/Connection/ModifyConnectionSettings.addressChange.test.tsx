@@ -8,6 +8,10 @@ import {
 	type IWorkTrackingSystemConnection,
 	WorkTrackingSystemConnection,
 } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import {
+	type SecretState,
+	SecretStates,
+} from "../../../models/WorkTracking/WorkTrackingSystemOption";
 import { ApiError } from "../../../services/Api/ApiError";
 import { renderWithTerms } from "../../../tests/FieldTipsTestKit";
 import { inSequence } from "../../../tests/inSequence";
@@ -66,6 +70,7 @@ interface StoredConnection {
 	address: string;
 	version: string;
 	requiresReconnect?: boolean;
+	secretState?: SecretState;
 }
 
 const valueShownFor = (
@@ -84,6 +89,7 @@ const readOf = ({
 	address,
 	version,
 	requiresReconnect,
+	secretState,
 }: StoredConnection) =>
 	new WorkTrackingSystemConnection({
 		id: 7,
@@ -96,6 +102,7 @@ const readOf = ({
 			value: valueShownFor(option, address),
 			isSecret: option.isSecret,
 			isOptional: option.isOptional,
+			secretState: option.isSecret ? secretState : null,
 		})),
 		concurrencyToken: version,
 		requiresReconnect,
@@ -201,6 +208,45 @@ describe("changing the address on the connection page", () => {
 
 		await fillIn("ServiceNow Instance URL", LOADED);
 		nothingIsAsked();
+	});
+
+	it('says "The address changed. Enter the Password again." also at a stored password that can no longer be read', async () => {
+		await openThePage({
+			method: serviceNow,
+			address: LOADED,
+			version: "v1",
+			secretState: SecretStates.Unreadable,
+		});
+		expect(screen.getByLabelText("Password")).toHaveAccessibleDescription(
+			/cannot be read with the current encryption key/,
+		);
+
+		await fillIn("ServiceNow Instance URL", ANOTHER);
+
+		expect(screen.getByLabelText("Password")).toHaveAccessibleDescription(
+			"The address changed. Enter the Password again.",
+		);
+	});
+
+	it("saves a changed address with its password and names the version that was first loaded", async () => {
+		const server = await openThePage({
+			method: serviceNow,
+			address: LOADED,
+			version: "v1",
+		});
+		await fillIn("ServiceNow Instance URL", ANOTHER);
+		await fillIn("Password", "typed");
+
+		await pressSave();
+
+		await waitFor(() => expect(server.saved).toHaveLength(1));
+		expect(server.saved[0]).toMatchObject({
+			concurrencyToken: "v1",
+			options: expect.arrayContaining([
+				expect.objectContaining({ key: "Instance Url", value: ANOTHER }),
+				expect.objectContaining({ key: "Password", value: "typed" }),
+			]),
+		});
 	});
 
 	it('of a connection that signs in with OAuth shows "Saving signs this connection out. Sign in again after saving.", asks for no secret and saves without a check first', async () => {

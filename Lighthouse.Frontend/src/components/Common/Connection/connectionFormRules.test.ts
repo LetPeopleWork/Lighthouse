@@ -89,6 +89,21 @@ describe("a connection form whose address may have changed", () => {
 			"The address changed. Enter the Password again.",
 			aMethod("servicenow.basic", "Instance Url", "Password", "Password"),
 		],
+		[
+			"a scoped Jira token",
+			"The address changed. Enter the Scoped Access Token again.",
+			aMethod(
+				"jira.scopedtoken",
+				"Jira Url",
+				"Api Token",
+				"Scoped Access Token",
+			),
+		],
+		[
+			"a tracker with a word of its own",
+			"The address changed. Enter the Harbour Pass again.",
+			aMethod("harbour.pass", "Harbour Url", "Pass", "Harbour Pass"),
+		],
 	])(
 		'for %s, another address says "%s" and cannot be saved until it is typed',
 		(_tracker, note, method) => {
@@ -129,6 +144,16 @@ describe("a connection form whose address may have changed", () => {
 			},
 			{ canSave: true },
 		]);
+	});
+
+	it("another way to sign in at the same address needs its own secret", () => {
+		const switchedTo = (typedSecret: string) => ({
+			...theForm(jiraCloud, LOADED, typedSecret),
+			loaded: { methodKey: "jira.datacenter", address: LOADED },
+		});
+
+		expect(judgeConnectionForm(switchedTo(""))).toEqual({ canSave: false });
+		expect(judgeConnectionForm(switchedTo("typed"))).toEqual({ canSave: true });
 	});
 
 	it("a connection being created has no earlier address, so nothing is said to have changed", () => {

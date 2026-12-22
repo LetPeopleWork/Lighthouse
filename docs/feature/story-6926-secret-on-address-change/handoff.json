@@ -486,12 +486,12 @@
 "L4/F407",
 "L4/F408"
 ],
-"still_passes_if": "F477",
+"still_passes_if": "F524",
 "test": "for %s, another address says \"%s\" and cannot be saved until it is typed",
 "test_path": "Lighthouse.Frontend/src/components/Common/Connection/connectionFormRules.test.ts"
 },
-"expected": "F475",
-"stimulus": "F474",
+"expected": "F523",
+"stimulus": "F522",
 "user_result": "F476"
 },
 {
@@ -665,6 +665,54 @@
 "expected": "F519",
 "stimulus": "F518",
 "user_result": "F520"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F528",
+"test": "another way to sign in at the same address needs its own secret",
+"test_path": "Lighthouse.Frontend/src/components/Common/Connection/connectionFormRules.test.ts"
+},
+"expected": "F526",
+"stimulus": "F525",
+"user_result": "F527"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F408"
+],
+"still_passes_if": "F532",
+"test": "saves a changed address with its password and names the version that was first loaded",
+"test_path": "Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.addressChange.test.tsx"
+},
+"expected": "F530",
+"stimulus": "F529",
+"user_result": "F531"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F407"
+],
+"still_passes_if": "F536",
+"test": "says \"The address changed. Enter the Password again.\" also at a stored password that can no longer be read",
+"test_path": "Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.addressChange.test.tsx"
+},
+"expected": "F534",
+"stimulus": "F533",
+"user_result": "F535"
 }
 ]
 },
@@ -673,7 +721,7 @@
 "C": 2,
 "D": 21,
 "E": 9,
-"F": 521,
+"F": 536,
 "K": 7,
 "L": 4,
 "N": 6,
@@ -2679,10 +2727,7 @@
 "F471": "Check another address with the secret typed, also as another tracker than the stored one while a sign-in is stored; check the stored address without typing; and check a connection being created",
 "F472": "Each is valid. At a changed address the tracker is handed a new connection: no id of the stored one and only what was typed. At the kept address it is handed the stored id and the stored secret",
 "F473": "A check at another address tests only what was typed, and checking an unchanged connection works as before",
-"F474": "For Jira Cloud, Jira Data Center, Azure DevOps and ServiceNow, a stored connection shows another address, first without and then with its secret typed",
-"F475": "The text names the secret as the field does: API Token, Personal Access Token, Personal Access Token, Password. It cannot be saved until the secret is typed; then it can and the text is gone",
 "F476": "The admin reads which field to fill in, in the words of the page",
-"F477": "A sign-in method outside these four gets another word than its field label",
 "F478": "The address goes from the loaded one to another one, to the loaded one with a slash at the end, and back, with no secret typed",
 "F479": "Nothing is asked, the API Token is asked twice, nothing is asked again",
 "F48": "Checker: Quint for the save, validate, renewal and sign-in state model, with an inductive check in Apalache for all numbers of steps within the counters. No TLA+ (no liveness claim) and no Agda (finite carriers). Address equality and per-method secrets are finite tables, covered by native tests.",
@@ -2733,6 +2778,21 @@
 "F52": "A refusal stores nothing and makes no call to any address.",
 "F520": "The connection page offers no Validate button, so only Save can be seen disabled there",
 "F521": "The connection page shows only Save, which checks first. The shared buttons take one answer for Save and Validate, and that answer is tested",
+"F522": "For Jira Cloud, Jira Data Center, a scoped Jira token, Azure DevOps, ServiceNow and a tracker with an invented name for its secret, a stored connection shows another address, first without and then with its secret typed",
+"F523": "The text names the secret as its sign-in method does, also the invented name. It cannot be saved until the secret is typed; then it can and the text is gone",
+"F524": "A method with two secrets names the second one first",
+"F525": "Another way to sign in than the stored one is picked, the address stays, first without and then with its secret typed",
+"F526": "It cannot be saved until the secret is typed, and nothing says that the address changed",
+"F527": "The admin cannot save a sign-in method without its secret",
+"F528": "The page hands over the picked method as the stored one",
+"F529": "A changed address is saved with its password typed",
+"F530": "The save carries the new address, the password and the version of the copy first loaded",
+"F531": "The connection is stored with its new address",
+"F532": "A save that keeps the address leaves the version out",
+"F533": "The stored password can no longer be read, and the address is changed",
+"F534": "The text about the changed address replaces the one about the unreadable password",
+"F535": "The admin reads the reason that matters for this save",
+"F536": "The field is no longer marked as an error",
 "F54": "Page tests, unit tests and port tests start no host. New host use is only the wire contract under Tests/Contracts/Connections.",
 "F55": "Lists of allowed architecture edges only shrink; only the published ports list grows, by IConnectionCredentials and CredentialReentry.",
 "F56": "IConnectionSaveService and IConnectionValidationService, reached by PUT worktrackingsystemconnections/{id} and POST worktrackingsystemconnections/validate; the connection page",

@@ -940,11 +940,11 @@ Raw database access to the sign-in from set-up, which names no type of Tracker i
 P4
 
 ```text
-For Jira Cloud, Jira Data Center, Azure DevOps and ServiceNow, a stored connection shows another address, first without and then with its secret typed
+For Jira Cloud, Jira Data Center, a scoped Jira token, Azure DevOps, ServiceNow and a tracker with an invented name for its secret, a stored connection shows another address, first without and then with its secret typed
 ```
 
 ```text
-The text names the secret as the field does: API Token, Personal Access Token, Personal Access Token, Password. It cannot be saved until the secret is typed; then it can and the text is gone
+The text names the secret as its sign-in method does, also the invented name. It cannot be saved until the secret is typed; then it can and the text is gone
 ```
 
 ```text
@@ -960,7 +960,7 @@ Lighthouse\.Frontend\/src\/components\/Common\/Connection\/connectionFormRules\.
 for \%s\, another address says \"\%s\" and cannot be saved until it is typed
 
 ```text
-A sign-in method outside these four gets another word than its field label
+A method with two secrets names the second one first
 ```
 
 ###### Obligations
@@ -1317,6 +1317,100 @@ The connection page shows only Save, which checks first. The shared buttons take
 ```
 
 none declared
+
+##### Covers
+
+P4
+
+```text
+Another way to sign in than the stored one is picked, the address stays, first without and then with its secret typed
+```
+
+```text
+It cannot be saved until the secret is typed, and nothing says that the address changed
+```
+
+```text
+The admin cannot save a sign-in method without its secret
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/connectionFormRules\.test\.ts
+
+another way to sign in at the same address needs its own secret
+
+```text
+The page hands over the picked method as the stored one
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+A changed address is saved with its password typed
+```
+
+```text
+The save carries the new address, the password and the version of the copy first loaded
+```
+
+```text
+The connection is stored with its new address
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/ModifyConnectionSettings\.addressChange\.test\.tsx
+
+saves a changed address with its password and names the version that was first loaded
+
+```text
+A save that keeps the address leaves the version out
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+The stored password can no longer be read, and the address is changed
+```
+
+```text
+The text about the changed address replaces the one about the unreadable password
+```
+
+```text
+The admin reads the reason that matters for this save
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/ModifyConnectionSettings\.addressChange\.test\.tsx
+
+says \"The address changed\. Enter the Password again\.\" also at a stored password that can no longer be read
+
+```text
+The field is no longer marked as an error
+```
+
+###### Obligations
+
 
 ## Expectations
 
