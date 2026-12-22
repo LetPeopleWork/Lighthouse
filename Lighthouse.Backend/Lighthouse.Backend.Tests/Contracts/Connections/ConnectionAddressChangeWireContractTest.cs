@@ -74,7 +74,7 @@ namespace Lighthouse.Backend.Tests.Contracts.Connections
             Assert.That(Stored().Address, Is.EqualTo(StoredAddress), "WHAT: the refused save moved the connection. WHY: a refused save writes nothing. HOW: refuse before storing.");
         }
 
-        [TestCase(TestName = "Checking a changed address without the secret answers 400 with \"The address changed. Enter the token again.\" and asks no tracker")]
+        [TestCase(TestName = "Checking a changed address without the secret answers 400 with \"The address changed. Enter the API Token again.\" and asks no tracker")]
         public async Task A_check_of_a_changed_address_and_no_secret_is_refused()
         {
             var body = await ReadTheConnection();
@@ -86,7 +86,7 @@ namespace Lighthouse.Backend.Tests.Contracts.Connections
             Assert.That(status, Is.EqualTo(HttpStatusCode.BadRequest), $"WHAT: the check answered {(int)status} {answer}. WHY: a changed address needs the secret again. HOW: answer 400.");
             Assert.That(answer["isValid"]?.GetValue<bool>(), Is.False, $"WHAT: the check answered {answer}. WHY: the page reads isValid. HOW: answer it false.");
             Assert.That(answer["code"]?.GetValue<string>(), Is.EqualTo("secret_required"), $"WHAT: the check answered {answer}. WHY: a client tells refusals apart by their code. HOW: answer the agreed code.");
-            Assert.That(answer["message"]?.GetValue<string>(), Is.EqualTo("The address changed. Enter the token again."), $"WHAT: the check answered {answer}. WHY: a client of any version shows this text. HOW: answer the agreed text.");
+            Assert.That(answer["message"]?.GetValue<string>(), Is.EqualTo("The address changed. Enter the API Token again."), $"WHAT: the check answered {answer}. WHY: a client of any version shows this text. HOW: answer the agreed text.");
             Assert.That(answer["fieldName"]?.GetValue<string>(), Is.EqualTo(JiraWorkTrackingOptionNames.ApiToken), $"WHAT: the check answered {answer}. WHY: the page points at the field to fill. HOW: name the missing secret.");
             Assert.That(addressesAsked, Is.Empty, "WHAT: the tracker was asked. WHY: nothing leaves Lighthouse before the secret was entered again. HOW: refuse first.");
         }

@@ -191,14 +191,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.SecretOnAddressChange
 
         private static IEnumerable<TestCaseData> ChecksWithoutTheSecret()
         {
-            yield return Refused(TheChange.AnotherAddress, JiraWorkTrackingOptionNames.ApiToken, "another address");
-            yield return Refused(TheChange.NoAddressAtAll, JiraWorkTrackingOptionNames.ApiToken, "a connection sent without its address");
-            yield return Refused(TheChange.AnotherTracker, AzureDevOpsWorkTrackingOptionNames.PersonalAccessToken, "another tracker at the same address");
-            yield return Refused(TheChange.AnotherAddressWithTheStoredEncryptedSecretSentBack, JiraWorkTrackingOptionNames.ApiToken, "another address with the encrypted secret sent back as it is stored");
+            yield return Refused(TheChange.AnotherAddress, JiraWorkTrackingOptionNames.ApiToken, "The address changed. Enter the API Token again.", "another address");
+            yield return Refused(TheChange.NoAddressAtAll, JiraWorkTrackingOptionNames.ApiToken, "The address changed. Enter the API Token again.", "a connection sent without its address");
+            yield return Refused(TheChange.AnotherTracker, AzureDevOpsWorkTrackingOptionNames.PersonalAccessToken, "The address changed. Enter the Personal Access Token again.", "another tracker at the same address");
+            yield return Refused(TheChange.AnotherAddressWithTheStoredEncryptedSecretSentBack, JiraWorkTrackingOptionNames.ApiToken, "The address changed. Enter the API Token again.", "another address with the encrypted secret sent back as it is stored");
         }
 
         [TestCaseSource(nameof(ChecksWithoutTheSecret))]
-        public async Task A_check_at_a_changed_address_without_the_secret_is_refused(TheChange change, string field)
+        public async Task A_check_at_a_changed_address_without_the_secret_is_refused(TheChange change, string field, string text)
         {
             var connectionId = await GivenAJiraConnection();
             var proposed = AJiraConnection(connectionId, FormerAddress, token: string.Empty);
@@ -214,8 +214,23 @@ namespace Lighthouse.Backend.Tests.Acceptance.SecretOnAddressChange
             using var _ = Assert.EnterMultipleScope();
             Assert.That(sent, Is.Empty, "WHAT: the changed address received a request. WHY: nothing may leave Lighthouse before the secret was entered again. HOW: judge the address before asking the tracker.");
             Assert.That((answer.IsValid, answer.Code), Is.EqualTo((false, "secret_required")), "WHAT: the check answered otherwise. WHY: the page tells this refusal by its code. HOW: answer secret_required.");
-            Assert.That(answer.Message, Is.EqualTo("The address changed. Enter the token again."), "WHAT: the text differs. WHY: the admin must learn what to do. HOW: answer the agreed text.");
+            Assert.That(answer.Message, Is.EqualTo(text), "WHAT: the text differs. WHY: the admin looks for the field by the name the page shows. HOW: name the missing secret as the sign-in method that was sent displays it.");
             Assert.That(answer.FieldName, Is.EqualTo(field), "WHAT: another field is named. WHY: the page points at the field to fill. HOW: name the first missing secret of the sign-in method that was sent.");
+        }
+
+        // Jira Data Center keeps its token under the same option as Jira Cloud and shows it under another name.
+        [TestCase(WorkTrackingSystems.Jira, AuthenticationMethodKeys.JiraDataCenter, "Jira Url", "Api Token", "The address changed. Enter the Personal Access Token again.", TestName = "Checking another address of a Jira Data Center connection is refused with \"The address changed. Enter the Personal Access Token again.\"")]
+        [TestCase(WorkTrackingSystems.Jira, "jira.no-longer-known", "Jira Url", "Api Token", "The address changed. Enter the API Token again.", TestName = "Checking another address of a Jira connection with an unknown sign-in method is refused with \"The address changed. Enter the API Token again.\"")]
+        [TestCase(WorkTrackingSystems.ServiceNow, AuthenticationMethodKeys.ServiceNowBasic, ServiceNowWorkTrackingOptionNames.InstanceUrl, ServiceNowWorkTrackingOptionNames.Password, "The address changed. Enter the Password again.", TestName = "Checking another address of a ServiceNow connection is refused with \"The address changed. Enter the Password again.\"")]
+        public async Task A_check_at_a_changed_address_names_the_missing_secret_as_the_page_shows_it(WorkTrackingSystems tracker, string method, string addressOption, string secretOption, string text)
+        {
+            var connectionId = await GivenAConnection(tracker, method, (addressOption, "https://former.example.org", false), (secretOption, FormerToken, true));
+            var proposed = AConnection(tracker, method, (addressOption, "https://new.example.org", false), (secretOption, string.Empty, true));
+            proposed.Id = connectionId;
+
+            var answer = await Check(proposed);
+
+            Assert.That(answer.Message, Is.EqualTo(text), "WHAT: the text differs. WHY: the admin looks for the field by the name the page shows. HOW: name the missing secret as the sign-in method of the connection displays it, not by the name it is stored under; for a method the tracker does not know, take its first method that needs a secret, as the page does.");
         }
 
         [Test]
@@ -270,8 +285,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.SecretOnAddressChange
         private static TestCaseData Kept(WorkTrackingSystems tracker, string method, string addressOption, string address, string secretOption, string connection)
             => new TestCaseData(tracker, method, addressOption, address, secretOption).SetName($"A new name for {connection} is saved without the secret");
 
-        private static TestCaseData Refused(TheChange change, string field, string proposal)
-            => new TestCaseData(change, field).SetName($"Checking {proposal} is refused with \"The address changed. Enter the token again.\"");
+        private static TestCaseData Refused(TheChange change, string field, string text, string proposal)
+            => new TestCaseData(change, field, text).SetName($"Checking {proposal} is refused with \"{text}\"");
 
         private static void Make(TheChange change, WorkTrackingSystemConnection connection)
         {

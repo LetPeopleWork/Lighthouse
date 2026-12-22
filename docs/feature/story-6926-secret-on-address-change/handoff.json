@@ -29,13 +29,13 @@
 "L1/F78",
 "L1/F80"
 ],
-"still_passes_if": "F325",
-"test": "A_check_at_a_changed_address_without_the_secret_is_refused",
+"still_passes_if": "F396",
+"test": "A_check_at_a_changed_address_without_the_secret_is_refused; A_check_at_a_changed_address_names_the_missing_secret_as_the_page_shows_it",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressNeedsTheSecretTest.cs"
 },
-"expected": "F323",
-"stimulus": "F322",
-"user_result": "F324"
+"expected": "F391",
+"stimulus": "F394",
+"user_result": "F395"
 },
 {
 "covers": [
@@ -252,7 +252,7 @@
 "C": 2,
 "D": 21,
 "E": 9,
-"F": 389,
+"F": 396,
 "K": 7,
 "L": 4,
 "N": 6,
@@ -2125,10 +2125,6 @@
 "F32": "The connection page links to the connection's own tab, labelled as supplied in the promise: Mapping and level defaults: Organization › Connection mapping ›",
 "F320": "The connection stays as it was and its secret stays with its address",
 "F321": "A refusal that does not say which secret is missing; the verdict table pins that",
-"F322": "Check a stored connection with another address, no address, another tracker, or the encrypted secret sent back",
-"F323": "Refused with the agreed code and text, naming the missing secret, and no tracker receives anything",
-"F324": "The admin reads: The address changed. Enter the token again.",
-"F325": "A route that does not go through this port; the wire row for the check pins the route",
 "F326": "Save another address with the secret typed, then check it without typing",
 "F327": "Both are stored, the client secret stays, and the new address receives only the typed secret",
 "F328": "An admin moves a connection by entering its secret once",
@@ -2192,6 +2188,10 @@
 "F387": "On the connection page the secret field is empty and optional; after an address change Save and Validate stay disabled until the secret is typed, with a text that names the field as the page shows it, for example: The address changed. Enter the API Token again. For ServiceNow: The address changed. Enter the Password again.",
 "F388": "Maintainer, 2026-12-22, answering the host's proposal in chat: yep makes sense",
 "F389": "The host proposed that the message uses the name of the field in question, because ServiceNow has a password and not a token; the maintainer agreed.",
+"F391": "Refused with the agreed code and a text that names the missing secret as the page shows it, and no tracker receives anything",
+"F394": "Check a stored connection with another address, no address, another tracker, or the encrypted secret sent back, on Jira Cloud, Jira Data Center, ServiceNow and Jira with a sign-in method nobody knows",
+"F395": "The admin reads: The address changed. Enter the API Token again. On Jira Data Center it says Personal Access Token, on ServiceNow Password, and for an unknown method the name in the first method of the tracker that needs a secret",
+"F396": "A route that does not go through this port; the wire row for the check pins the route",
 "F4": "An edit that keeps the address, such as a new name, saves and validates without the secret being entered again; with the secret sent, a changed address saves and validates.",
 "F40": "A secret counts as sent when its value is not empty and is not the stored encrypted value. So the save port can judge from the connection as opened and as committed, and no caller has to declare anything.",
 "F42": "Commit always compares and sets on a version: the caller's token, else the version read at Open. Two saves without a token can then not combine the new address of one with the old-address secret of the other.",

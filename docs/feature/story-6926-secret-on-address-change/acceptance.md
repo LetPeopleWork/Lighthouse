@@ -41,15 +41,15 @@ A refusal that does not say which secret is missing; the verdict table pins that
 P1
 
 ```text
-Check a stored connection with another address, no address, another tracker, or the encrypted secret sent back
+Check a stored connection with another address, no address, another tracker, or the encrypted secret sent back, on Jira Cloud, Jira Data Center, ServiceNow and Jira with a sign-in method nobody knows
 ```
 
 ```text
-Refused with the agreed code and text, naming the missing secret, and no tracker receives anything
+Refused with the agreed code and a text that names the missing secret as the page shows it, and no tracker receives anything
 ```
 
 ```text
-The admin reads: The address changed. Enter the token again.
+The admin reads: The address changed. Enter the API Token again. On Jira Data Center it says Personal Access Token, on ServiceNow Password, and for an unknown method the name in the first method of the tracker that needs a secret
 ```
 
 ##### Disposition
@@ -58,7 +58,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/SecretOnAddressChange\/ChangedAddressNeedsTheSecretTest\.cs
 
-A\_check\_at\_a\_changed\_address\_without\_the\_secret\_is\_refused
+A\_check\_at\_a\_changed\_address\_without\_the\_secret\_is\_refused\; A\_check\_at\_a\_changed\_address\_names\_the\_missing\_secret\_as\_the\_page\_shows\_it
 
 ```text
 A route that does not go through this port; the wire row for the check pins the route

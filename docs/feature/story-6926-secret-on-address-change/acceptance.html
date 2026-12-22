@@ -190,13 +190,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>Check a stored connection with another address, no address, another tracker, or the encrypted secret sent back
+<pre><code>Check a stored connection with another address, no address, another tracker, or the encrypted secret sent back, on Jira Cloud, Jira Data Center, ServiceNow and Jira with a sign-in method nobody knows
 </code></pre>
 
-<pre><code>Refused with the agreed code and text, naming the missing secret, and no tracker receives anything
+<pre><code>Refused with the agreed code and a text that names the missing secret as the page shows it, and no tracker receives anything
 </code></pre>
 
-<pre><code>The admin reads: The address changed. Enter the token again.
+<pre><code>The admin reads: The address changed. Enter the API Token again. On Jira Data Center it says Personal Access Token, on ServiceNow Password, and for an unknown method the name in the first method of the tracker that needs a secret
 </code></pre>
 
 <h5>Disposition</h5>
@@ -205,7 +205,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressNeedsTheSecretTest.cs</p>
 
-<p>A_check_at_a_changed_address_without_the_secret_is_refused</p>
+<p>A_check_at_a_changed_address_without_the_secret_is_refused; A_check_at_a_changed_address_names_the_missing_secret_as_the_page_shows_it</p>
 
 <pre><code>A route that does not go through this port; the wire row for the check pins the route
 </code></pre>
