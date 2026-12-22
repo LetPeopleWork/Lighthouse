@@ -89,7 +89,7 @@ const ConnectionMappingPanel: React.FC<{
 						readWriteBackAgain();
 					},
 				}}
-				writeBack={(scope) => (
+				renderWriteBack={(scope) => (
 					<ConnectionWriteBack
 						connection={connection}
 						appliesTo={WriteBackAppliesTo[scope]}
