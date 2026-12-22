@@ -1596,6 +1596,26 @@ None.
 
 None.
 
+#### E10
+
+##### Promises
+
+P4
+
+```text
+On the connection page the secret field is empty and optional; after an address change Save and Validate stay disabled until the secret is typed, and the text names the field as the page shows it, for example: "The address changed. Enter the API Token again.", and for ServiceNow: "The address changed. Enter the Password again."
+```
+
+```text
+No browser is available, so it does not show what a user sees on the rendered page: whether the text names the same label as the field beside it, whether the disabled controls look disabled, or connection types other than those the captured checks exercise.
+```
+
+None.
+
+None.
+
+None.
+
 ### Waivers
 
 None.
