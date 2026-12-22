@@ -933,6 +933,391 @@ Raw database access to the sign-in from set-up, which names no type of Tracker i
 ###### Obligations
 
 
+### S3
+
+##### Covers
+
+P4
+
+```text
+For Jira Cloud, Jira Data Center, Azure DevOps and ServiceNow, a stored connection shows another address, first without and then with its secret typed
+```
+
+```text
+The text names the secret as the field does: API Token, Personal Access Token, Personal Access Token, Password. It cannot be saved until the secret is typed; then it can and the text is gone
+```
+
+```text
+The admin reads which field to fill in, in the words of the page
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/connectionFormRules\.test\.ts
+
+for \%s\, another address says \"\%s\" and cannot be saved until it is typed
+
+```text
+A sign-in method outside these four gets another word than its field label
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P4
+
+```text
+The address goes from the loaded one to another one, to the loaded one with a slash at the end, and back, with no secret typed
+```
+
+```text
+Nothing is asked, the API Token is asked twice, nothing is asked again
+```
+
+```text
+Typing the old address back makes the form as it was
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/connectionFormRules\.test\.ts
+
+asks for the secret while the address differs in any character\, and for nothing once the old address is back
+
+```text
+An address that differs only in spaces is treated as unchanged
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P5
+
+```text
+A connection that signs in with OAuth shows another address and then the old one
+```
+
+```text
+The sign-out text shows only for the other address, no secret is asked and it can be saved each time
+```
+
+```text
+The admin knows that a new sign-in follows
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/connectionFormRules\.test\.ts
+
+for a connection that signs in with OAuth\, another address says \"Saving signs this connection out\. Sign in again after saving\.\" and asks for no secret
+
+```text
+An OAuth method of another tracker is not recognised as one
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A connection being created gets its first address, and a connection of a tracker without an address is shown
+```
+
+```text
+Neither is told that the address changed; the second can be saved without its secret
+```
+
+```text
+Nothing is asked again where there was no earlier address
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/connectionFormRules\.test\.ts
+
+a connection being created has no earlier address\, so nothing is said to have changed\; a tracker without an address never asks for its secret again
+
+```text
+The page hands over a loaded address for a connection that is being created
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+On the page of a ServiceNow connection: open it, change the name, change the address, type the password, clear it, type the old address back
+```
+
+```text
+The Password field starts empty; the text stands at that field and Save is disabled only while the address differs and no password is typed
+```
+
+```text
+The admin types the password only when the address changed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/ModifyConnectionSettings\.addressChange\.test\.tsx
+
+shows \"The address changed\. Enter the Password again\.\" at the Password field and keeps Save disabled only while the address differs and no password is typed
+
+```text
+The text also stands a second time somewhere else on the page
+```
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P5
+
+```text
+On the page of an OAuth connection the address is changed and saved while the server would refuse a check of it
+```
+
+```text
+The address can be typed, the sign-out text shows, no secret is asked, and the save goes out with the new address and the version of the loaded copy; Client ID and Client Secret stay locked
+```
+
+```text
+The admin can move an OAuth connection and is told to sign in again
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/ModifyConnectionSettings\.addressChange\.test\.tsx
+
+of a connection that signs in with OAuth shows \"Saving signs this connection out\. Sign in again after saving\.\"\, asks for no secret and saves without a check first
+
+```text
+The sign-out text stands far away from the address field
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+P5
+
+```text
+A changed address with its password, and a new name of an OAuth connection, are saved while the tracker cannot be reached
+```
+
+```text
+The failed check is shown and nothing is saved
+```
+
+```text
+Only the save that signs out skips the check
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/ModifyConnectionSettings\.addressChange\.test\.tsx
+
+\%s is still checked with the tracker\, and a failed check saves nothing
+
+```text
+A plain rename of a connection with a typed secret skips the check
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+P5
+
+```text
+Someone else changes the address after the page was opened; the admin signs in again on the page, types that same new address and saves
+```
+
+```text
+The page still compares with the address it first loaded, shows the sign-out text, and the save is refused as a conflict with the conflict text
+```
+
+```text
+The change of the other person is not overwritten unseen
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/ModifyConnectionSettings\.addressChange\.test\.tsx
+
+after someone else changed the connection\, a save shows \"This connection was changed by someone else since you opened it\. Reload to get the latest values\, then re\-apply your change\.\"\, also when it was signed in again in between
+
+```text
+The conflict text shows but the form was emptied
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+A save with a new name, a new address and a typed password is refused with 400
+```
+
+```text
+The words of the refusal, and its details, are shown and the three fields keep what was typed; any other failure is passed on and blames nobody
+```
+
+```text
+The admin reads why it was refused and need not type everything again
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/ModifyConnectionSettings\.addressChange\.test\.tsx
+
+a refused save shows \"Enter the secret again to save this connection\.\" and keeps what was typed\; useConnectionSave\.test\.ts\: a save refused with \%i shows \"\%s\"\; a save that fails for another reason is passed on and blames nobody
+
+```text
+The refusal is shown without marking the field it is about
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+The page of a stored connection, once with further options and once without; and the form of a connection being created
+```
+
+```text
+The link stands after the last field and right before Save and leads to the tab of this connection; while creating there is no link
+```
+
+```text
+The admin finds the level defaults of this connection below all options
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/ModifyConnectionSettings\.mappingLink\.test\.tsx
+
+shows \"Mapping and level defaults\: Organization › Connection mapping ›\" \%s\, right before Save\, and opens the tab of this connection\; shows no way to the level defaults while the connection is being created
+
+```text
+An alert stands between the link and Save
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+In the create wizard: sign in with OAuth, go back, change the address, sign in again and finish
+```
+
+```text
+One connection exists, it holds the new address and is signed in at the new address
+```
+
+```text
+A finished new connection does not ask for another sign-in
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/CreateConnectionWizard\.test\.tsx
+
+an address changed after the sign\-in is stored before the next sign\-in starts\, so the finished connection stays signed in
+
+```text
+The draft is stored again although nothing changed
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+A changed address without the secret where the form offers Validate
+```
+
+```text
+Validate is disabled like Save
+```
+
+```text
+The connection page offers no Validate button, so only Save can be seen disabled there
+```
+
+##### Disposition
+
+NotTested
+
+```text
+The connection page shows only Save, which checks first. The shared buttons take one answer for Save and Validate, and that answer is tested
+```
+
+none declared
+
 ## Expectations
 
 ### Rows

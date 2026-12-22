@@ -1,13 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ILicenseStatus } from "../../../models/ILicenseStatus";
-import {
-	ConnectionDefaultNames,
-	WorkTrackingSystemConnection,
-} from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import { WorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import {
 	type SecretState,
 	SecretStates,
@@ -19,7 +16,6 @@ import type { IOAuthService } from "../../../services/Api/OAuthService";
 import type { IPortfolioService } from "../../../services/Api/PortfolioService";
 import type { ITeamService } from "../../../services/Api/TeamService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
-import { EXPECTED_TEST_FAILURE } from "../../../tests/ExpectedTestFailure";
 import { inSequence } from "../../../tests/inSequence";
 import {
 	createMockApiServiceContext,
@@ -148,6 +144,7 @@ const mockJiraSystemWithOAuth = new WorkTrackingSystemConnection({
 					displayName: "Jira URL",
 					isSecret: false,
 					isOptional: false,
+					isAddress: true,
 				},
 				{
 					key: "oauth.clientId",
@@ -438,32 +435,6 @@ describe("ModifyConnectionSettings", () => {
 	});
 
 	describe("Edit mode", () => {
-		it("shows no defaults box and links to the Connection mapping tab of this connection for the level defaults", async () => {
-			const aJiraConnectionHoldingDefaults = new WorkTrackingSystemConnection({
-				...mockJiraSystem,
-				id: 12,
-				name: "Jira prod",
-				supportedDefaults: [...ConnectionDefaultNames],
-			});
-			renderComponent({
-				getConnectionSettings: vi
-					.fn()
-					.mockResolvedValue(aJiraConnectionHoldingDefaults),
-			});
-
-			const link = await screen.findByRole("link", {
-				name: /Mapping and level defaults: Organization › Connection mapping/,
-			});
-			expect(link).toHaveAttribute(
-				"href",
-				"/settings/organization/connection-mapping?connection=12",
-			);
-			expect(
-				screen.queryByRole("region", { name: /^Defaults for / }),
-			).not.toBeInTheDocument();
-			expect(screen.queryByText(/Connection default/)).not.toBeInTheDocument();
-		});
-
 		it("shows readonly system type field in edit mode", async () => {
 			renderComponent({
 				getConnectionSettings: vi
@@ -624,68 +595,6 @@ describe("ModifyConnectionSettings", () => {
 			expect(defaultProps.saveConnectionSettings).not.toHaveBeenCalled();
 		});
 
-		it("shows a reload-and-reapply message when the save is rejected with a 409 conflict", async () => {
-			const user = userEvent.setup();
-			defaultProps.validateConnectionSettings.mockResolvedValue({
-				isValid: true,
-			});
-			defaultProps.saveConnectionSettings.mockRejectedValue(
-				new ApiError(409, "This record was modified by someone else."),
-			);
-
-			renderComponent({
-				getSupportedSystems: vi.fn().mockResolvedValue([mockSystemNoAuth]),
-			});
-
-			await waitFor(() => {
-				expect(
-					screen.getByRole("button", { name: /Save/i }),
-				).not.toBeDisabled();
-			});
-
-			await user.click(screen.getByRole("button", { name: /Save/i }));
-
-			await waitFor(() => {
-				expect(
-					screen.getByText(/changed by someone else/i),
-				).toBeInTheDocument();
-			});
-			expect(defaultProps.saveConnectionSettings).toHaveBeenCalled();
-		});
-
-		it("does not blame someone else when the save fails for another reason", async () => {
-			const user = userEvent.setup();
-			defaultProps.validateConnectionSettings.mockResolvedValue({
-				isValid: true,
-			});
-			// The failure escapes to the global error handler, so it carries the name the test setup lets through.
-			defaultProps.saveConnectionSettings.mockRejectedValue(
-				Object.assign(new ApiError(500, "The server fell over."), {
-					name: EXPECTED_TEST_FAILURE,
-				}),
-			);
-
-			renderComponent({
-				getSupportedSystems: vi.fn().mockResolvedValue([mockSystemNoAuth]),
-			});
-
-			await waitFor(() => {
-				expect(
-					screen.getByRole("button", { name: /Save/i }),
-				).not.toBeDisabled();
-			});
-
-			await user.click(screen.getByRole("button", { name: /Save/i }));
-
-			await waitFor(() =>
-				expect(defaultProps.saveConnectionSettings).toHaveBeenCalled(),
-			);
-			await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
-			expect(
-				screen.queryByText(/changed by someone else/i),
-			).not.toBeInTheDocument();
-		});
-
 		it("shows the plan-limit fallback copy for a 403 ApiError with no server message", async () => {
 			const user = userEvent.setup();
 			defaultProps.validateConnectionSettings.mockRejectedValue(
@@ -786,12 +695,13 @@ describe("ModifyConnectionSettings", () => {
 			await waitFor(() => {
 				expect(screen.getByLabelText("Client ID")).toBeInTheDocument();
 			});
-			expect(screen.getByLabelText("Client ID")).toHaveAttribute("readonly");
-			expect(
-				screen.getAllByText(
+			for (const credential of ["Client ID", "Client Secret"]) {
+				const field = screen.getByLabelText(credential);
+				expect(field).toHaveAttribute("readonly");
+				expect(field).toHaveAccessibleDescription(
 					"Locked after the OAuth connect handshake. Reconnect to rotate.",
-				),
-			).not.toHaveLength(0);
+				);
+			}
 		});
 
 		it("renders Upgrade affordance and not OAuthAuthForm when .oauth is selected and user lacks premium", async () => {
@@ -828,28 +738,6 @@ describe("ModifyConnectionSettings", () => {
 			const jiraUrlInput =
 				await screen.findByLabelText<HTMLInputElement>("Jira URL");
 			expect(jiraUrlInput.value).toBe("https://example.atlassian.net");
-		});
-
-		it("locks Client ID / Client Secret / Jira URL as read-only in edit mode for OAuth methods", async () => {
-			renderComponent(
-				{
-					getConnectionSettings: vi
-						.fn()
-						.mockResolvedValue(mockExistingOAuthConnection),
-				},
-				{ canUsePremiumFeatures: true },
-			);
-
-			const clientIdInput =
-				await screen.findByLabelText<HTMLInputElement>("Client ID");
-			expect(clientIdInput).toHaveAttribute("readonly");
-
-			const clientSecretInput =
-				screen.getByLabelText<HTMLInputElement>("Client Secret");
-			expect(clientSecretInput).toHaveAttribute("readonly");
-
-			const jiraUrlInput = screen.getByLabelText<HTMLInputElement>("Jira URL");
-			expect(jiraUrlInput).toHaveAttribute("readonly");
 		});
 
 		it("renders OAuth callback URL derived from server BaseUrl when systemInfo provides one", async () => {

@@ -53,3 +53,35 @@ const WORK_ITEM_RIGHTS_WORDING: Record<WorkItemRights, string> = {
 /** The one line that says what the connection's sign-in may do with work items. */
 export const describeGrantedRights = (rights: WorkItemRights): string =>
 	`Rights: ${WORK_ITEM_RIGHTS_WORDING[rights]}`;
+
+export interface ConnectionForm {
+	name: string;
+	method: IAuthenticationMethod | null;
+	options: IWorkTrackingSystemOption[];
+	/** What the form was first filled from; absent while a connection is being created. */
+	loaded?: { methodKey: string; address: string | undefined };
+}
+
+export interface ConnectionFormVerdict {
+	canSave: boolean;
+	/** What an address other than the loaded one asks of the person or does to the sign-in. */
+	addressNote?: string;
+}
+
+export const judgeConnectionForm = ({
+	name,
+	method,
+	options,
+	loaded,
+}: ConnectionForm): ConnectionFormVerdict => {
+	const keepsStoredSecrets =
+		loaded !== undefined && loaded.methodKey === method?.key;
+	const optionsValid = options.every(
+		(option) =>
+			option.isOptional ||
+			option.value !== "" ||
+			(keepsStoredSecrets && option.isSecret),
+	);
+
+	return { canSave: optionsValid && name !== "" };
+};
