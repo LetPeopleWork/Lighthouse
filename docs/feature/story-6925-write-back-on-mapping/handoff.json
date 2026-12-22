@@ -1,10 +1,517 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F314",
+"test": "shows 'Write-back' after the Defaults of the Team level and of the level above it, each with its own mappings, and on no higher level",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionWriteBack.test.tsx"
+},
+"expected": "F312",
+"stimulus": "F311",
+"user_result": "F313"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F318",
+"test": "Only_the_Team_level_and_the_level_right_above_it_are_told_which_write_back_they_hold",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/WriteBackMappingsEditTest.cs"
+},
+"expected": "F316",
+"stimulus": "F315",
+"user_result": "F317"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F322",
+"test": "offers 'Add write-back' on the Team level with its own values only, no 'Applies To' choice and no 'Sync with Source' heading",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Connections/WriteBackMappingsEditor.test.tsx"
+},
+"expected": "F320",
+"stimulus": "F319",
+"user_result": "F321"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F326",
+"test": "shows no write-back on the connection page and saves the connection without a mapping list",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionWriteBack.test.tsx"
+},
+"expected": "F324",
+"stimulus": "F323",
+"user_result": "F325"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F330",
+"test": "saves an added mapping at once with that level's list only, and the next save on the other level without 'Someone changed this meanwhile'",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionWriteBack.test.tsx"
+},
+"expected": "F328",
+"stimulus": "F327",
+"user_result": "F329"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F334",
+"test": "saves an edit and then a delete at once, keeping the rest of the level as it was",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionWriteBack.test.tsx"
+},
+"expected": "F332",
+"stimulus": "F331",
+"user_result": "F333"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F338",
+"test": "offers no field the tracker supplies itself as a target",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionWriteBack.test.tsx"
+},
+"expected": "F336",
+"stimulus": "F335",
+"user_result": "F337"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F151"
+],
+"still_passes_if": "F342",
+"test": "A_save_of_one_level_adds_changes_and_removes_its_mappings_and_leaves_the_other_level_s_as_they_were",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/WriteBackMappingsEditTest.cs"
+},
+"expected": "F340",
+"stimulus": "F339",
+"user_result": "F341"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F152"
+],
+"still_passes_if": "F346",
+"test": "Saving_an_empty_list_for_one_level_removes_only_that_level_s_mappings",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/WriteBackMappingsEditTest.cs"
+},
+"expected": "F344",
+"stimulus": "F343",
+"user_result": "F345"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F153"
+],
+"still_passes_if": "F350",
+"test": "An_entry_naming_a_mapping_of_the_other_level_is_added_and_that_mapping_stays",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/WriteBackMappingsEditTest.cs"
+},
+"expected": "F348",
+"stimulus": "F347",
+"user_result": "F349"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F354",
+"test": "A_mapping_without_a_usable_target_of_its_own_is_refused_with_a_reason_and_nothing_is_stored",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/WriteBackMappingsEditTest.cs"
+},
+"expected": "F352",
+"stimulus": "F351",
+"user_result": "F353"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F156",
+"L3/F157",
+"L3/F256"
+],
+"still_passes_if": "F358",
+"test": "Without_Premium_a_connection_save_that_sends_no_mapping_list_is_accepted_and_keeps_every_mapping",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionWriteBackMappingsWireContractTest.cs"
+},
+"expected": "F356",
+"stimulus": "F355",
+"user_result": "F357"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F257"
+],
+"still_passes_if": "F362",
+"test": "Without_Premium_a_connection_save_that_sends_mappings_is_refused_and_changes_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionWriteBackMappingsWireContractTest.cs"
+},
+"expected": "F360",
+"stimulus": "F359",
+"user_result": "F361"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F366",
+"test": "Creating_or_checking_a_connection_reads_a_null_mapping_list_as_none",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionWriteBackMappingsWireContractTest.cs"
+},
+"expected": "F364",
+"stimulus": "F363",
+"user_result": "F365"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F370",
+"test": "SavingOneLevelsWriteBack_LeavesStoringAndWhoToUpdateToTheConnectionSave",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionSaveArchitectureTest.cs"
+},
+"expected": "F368",
+"stimulus": "F367",
+"user_result": "F369"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F374",
+"test": "Each_refusal_of_a_level_s_save_has_its_status_and_stores_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionWriteBackMappingsWireContractTest.cs"
+},
+"expected": "F372",
+"stimulus": "F371",
+"user_result": "F373"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F285",
+"L4/F286",
+"L4/F287",
+"L4/F288",
+"L4/F289",
+"L4/F290",
+"L4/F291"
+],
+"still_passes_if": "F378",
+"test": "Without_Premium_a_save_is_stored_only_when_it_removes_or_keeps_and_never_when_it_adds_or_changes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/WriteBackMappingsEditTest.cs"
+},
+"expected": "F376",
+"stimulus": "F375",
+"user_result": "F377"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F382",
+"test": "without Premium offers no usable add or edit, says why with 'This feature requires a premium license.', and still deletes",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionWriteBack.test.tsx"
+},
+"expected": "F380",
+"stimulus": "F379",
+"user_result": "F381"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F386",
+"test": "says 'Write-back mappings are not available on your current plan' when the server refuses a save for the plan, keeping what was typed",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionWriteBack.test.tsx"
+},
+"expected": "F384",
+"stimulus": "F383",
+"user_result": "F385"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F390",
+"test": "shows 'Write-back needs more rights.' under a level that holds mappings when the sign-in may only read",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionWriteBack.test.tsx"
+},
+"expected": "F388",
+"stimulus": "F387",
+"user_result": "F389"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F394",
+"test": "Two_saves_in_a_row_on_the_two_levels_are_both_stored_when_the_second_names_the_version_the_first_answered",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/WriteBackMappingsEditTest.cs"
+},
+"expected": "F392",
+"stimulus": "F391",
+"user_result": "F393"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F398",
+"test": "A_save_on_an_outdated_copy_changes_nothing_and_the_same_change_on_a_fresh_copy_is_stored",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/WriteBackMappingsEditTest.cs"
+},
+"expected": "F396",
+"stimulus": "F395",
+"user_result": "F397"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F402",
+"test": "says 'Someone changed this meanwhile', keeps what was typed and then saves only that change onto the list read again",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionWriteBack.test.tsx"
+},
+"expected": "F400",
+"stimulus": "F399",
+"user_result": "F401"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F406",
+"test": "never sends the newer version with the older list when the list was read again while the dialog was open",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionWriteBack.test.tsx"
+},
+"expected": "F404",
+"stimulus": "F403",
+"user_result": "F405"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F410",
+"test": "saves without 'Someone changed this meanwhile' after",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionWriteBack.test.tsx"
+},
+"expected": "F408",
+"stimulus": "F407",
+"user_result": "F409"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F414",
+"test": "holds both levels' 'Add write-back' while one level is saving",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionWriteBack.test.tsx"
+},
+"expected": "F412",
+"stimulus": "F411",
+"user_result": "F413"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F418",
+"test": "lets a mapping be added while a background refresh runs",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionWriteBack.test.tsx"
+},
+"expected": "F416",
+"stimulus": "F415",
+"user_result": "F417"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F422",
+"test": "shows only a spinner in the block while the mappings are on their way, never 'No sync mappings configured.'",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionWriteBack.test.tsx"
+},
+"expected": "F420",
+"stimulus": "F419",
+"user_result": "F421"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F426",
+"test": "says 'Could not load the write-back mappings' with 'Try again', never an empty list, and reads again",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionWriteBack.test.tsx"
+},
+"expected": "F424",
+"stimulus": "F423",
+"user_result": "F425"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F430",
+"test": "says 'Could not load the write-back mappings' and drops the old list when reading them again fails",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionWriteBack.test.tsx"
+},
+"expected": "F428",
+"stimulus": "F427",
+"user_result": "F429"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F158"
+],
+"still_passes_if": "F434",
+"test": "Without_Premium_a_connection_save_that_sends_an_empty_mapping_list_still_removes_them",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionWriteBackMappingsWireContractTest.cs"
+},
+"expected": "F432",
+"stimulus": "F431",
+"user_result": "F433"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F283"
+],
+"still_passes_if": "F438",
+"test": "Without_Premium_a_connection_with_leftover_mappings_passes_the_check_when_no_list_is_sent",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionWriteBackMappingsWireContractTest.cs"
+},
+"expected": "F436",
+"stimulus": "F435",
+"user_result": "F437"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F442",
+"test": "A_save_without_the_list_or_the_version_is_refused_and_stores_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionWriteBackMappingsWireContractTest.cs"
+},
+"expected": "F440",
+"stimulus": "F439",
+"user_result": "F441"
+}
+]
+},
 "counters": {
 "B": 5,
 "C": 3,
 "D": 19,
 "E": 11,
-"F": 310,
+"F": 442,
 "K": 6,
 "L": 4,
 "P": 6,
@@ -1641,20 +2148,152 @@
 "F309": "Without Premium a write-back mapping left over from a Premium time can be deleted in the block, while adding or changing a mapping is not offered.",
 "F31": "Write-back stays Premium; AppliesTo stays Team or Portfolio; no migration; mappings stay per connection",
 "F310": "Does not show whether the deleted mapping stays gone after a page reload or what a live tracker receives; the page tests only quote the text a user reads.",
+"F311": "An admin opens Connection mapping with three levels",
+"F312": "Write-back appears after the Defaults of the Team level and the level right above it, each with its own mappings; nothing on the third",
+"F313": "The admin sees write-back beside the level it is written for",
+"F314": "the block is shown but its add button does nothing",
+"F315": "A third level is added and the connection mapping is read",
+"F316": "Only the Team level and the level right above it carry a write-back scope",
+"F317": "No write-back is offered higher up",
+"F318": "the answer on the wire spells the scope differently, which the wire row covers",
+"F319": "The add dialog is opened inside each block",
 "F32": "No new length or range bound on mappings or date format; today refusals (unique target per scope, target required, usable date format) are unchanged",
+"F320": "Only that level values, no Applies To choice, no scope text, no Sync with Source heading, button reads Add write-back",
+"F321": "The admin cannot pick the other level by mistake",
+"F322": "a value hidden from both levels is not noticed",
+"F323": "The connection page is opened for a connection that writes back and is saved",
+"F324": "No write-back and no consent notice; the save carries no mapping list",
+"F325": "Write-back is no longer on the connection page and saving it keeps the mappings",
+"F326": "the check before saving still sends the list",
+"F327": "A mapping is added under one level and then one under the other",
+"F328": "Each save carries only its level list and the current version; the second is not reported as changed meanwhile",
+"F329": "Adding under a level is saved at once",
 "F33": "RBAC: GET and PUT write-back-mappings are System Admin, as the connection routes are; no new permission; a read writes nothing",
+"F330": "the sent value type or date format of the new mapping is wrong",
+"F331": "A mapping is edited and another deleted",
+"F332": "Each is saved at once with the rest of the level unchanged",
+"F333": "Edit and delete need no page save",
+"F334": "only the target field of an edit is checked",
+"F335": "The target field list is opened",
+"F336": "Fields the tracker supplies itself are not offered",
+"F337": "Only usable targets are offered",
+"F338": "the empty field list wording is wrong",
+"F339": "One level is saved with a changed, an added and a removed mapping",
 "F34": "No line under the level 2 block about levels above; no write-back block on level 3 and higher; no usage event",
+"F340": "That level holds the sent list, the other level is equal with the same ids, the tracker is not asked",
+"F341": "Saving one level never changes what the other writes back",
+"F342": "a changed date format of an updated mapping is not stored",
+"F343": "An empty list is saved for one level",
+"F344": "Only that level is emptied",
+"F345": "Removing all of one level keeps the other",
+"F346": "none beyond the emptied level",
+"F347": "A save names the id of a mapping of the other level",
+"F348": "It is added as new and the other stays",
+"F349": "A save cannot reach the other level",
 "F35": "Built on Stories 6923 and 6924: nothing builds before both are on main. Locators of files that exist only after them name the nearest existing file. Committed OpenAPI document is regenerated; user docs wait for the joint finalize",
+"F350": "the added mapping carries wrong values",
+"F351": "A target is predefined, foreign, unknown, new, missing or used twice",
+"F352": "Refused with a reason and nothing stored",
+"F353": "Unusable mappings are not stored",
+"F354": "the reason text is unhelpful",
+"F355": "Without Premium the connection is saved over HTTP without the mapping list",
+"F356": "Accepted, renamed, mappings equal",
+"F357": "Saving the connection page changes no write-back",
+"F358": "the answer omits the mappings",
+"F359": "An older client sends an empty or a filled list without Premium",
 "F36": "Resolve IWriteBackTriggerService from the composed services on the in-process SQLite harness for a level 2 and a level 3 unit that both have items, with Portfolio mappings and Premium, feature and forecast passes",
+"F360": "Empty removes all; filled is refused and nothing changes",
+"F361": "Older clients keep their behaviour",
+"F362": "a filled list that only removes is accepted",
+"F363": "A connection is checked or created with a null list, or checked without one",
+"F364": "Read as no mappings and not refused for stored ones",
+"F365": "Connection checks keep working",
+"F366": "the created connection stores something",
+"F367": "The new route and service are inspected",
+"F368": "They leave storing and update publishing to the connection save",
+"F369": "One place decides what a save stores",
 "F37": "Level 2 resolves the same updates as before; level 3 resolves none in either pass",
+"F370": "the service saves through a type not named by the rule",
+"F371": "The mappings are read and saved over HTTP on both versions, refused in each way, and tried by a viewer",
+"F372": "Names and statuses as agreed, viewer forbidden, refusals store nothing",
+"F373": "The tab gets what it needs from the server",
+"F374": "a refusal body wording differs",
+"F375": "Without Premium a level list is saved that removes, keeps, adds or changes",
+"F376": "Only removing or keeping is stored; anything else stores nothing",
+"F377": "Leftover mappings can be deleted, none added or changed",
+"F378": "the port refusal is not turned into a forbidden answer, which the wire row covers",
+"F379": "Without Premium the block is used",
 "F38": "Level 3 resolves an update in either pass, or level 2 resolves none",
+"F380": "Premium notice, no usable add or edit, delete works",
+"F381": "The admin can clean up",
+"F382": "the server refusal is not worded, which another row covers",
+"F383": "The server refuses a save for the plan",
+"F384": "The plan message, typed values kept",
+"F385": "The admin learns why nothing was saved",
+"F386": "the list is not read again afterwards",
+"F387": "An OAuth connection without write consent is opened",
+"F388": "The consent notice under the level that holds mappings only",
+"F389": "The admin is asked to sign in again",
 "F39": "Refactor commit: ResolveFeatureWriteBackForPortfolio returns Task and UpperUnitUpdater awaits it. WriteBackTriggerService.cs, IWriteBackTriggerService.cs, UpperUnitUpdater.cs: not-applicable, one type each",
+"F390": "signing in again does not re-read the connections",
+"F391": "Two saves follow each other on the two levels",
+"F392": "Both stored",
+"F393": "Own saves never conflict",
+"F394": "the tab keeps the old version, covered by the page rows",
+"F395": "A save names an outdated version",
+"F396": "Refused, nothing stored, accepted on a fresh copy",
+"F397": "Another admin change is not overwritten",
+"F398": "the tab loses typed values, covered by the page row",
+"F399": "The page saves on an outdated copy and saves again",
 "F4": "For the units of those two levels, what is written back after the move is exactly what is written today, and saving the connection page changes no write-back mapping.",
 "F40": "Same updates for every unit",
+"F400": "Message shown, typed values kept, only that change applied to the fresh list",
+"F401": "Nothing typed is lost",
+"F402": "the delete path on a conflict shows nothing",
+"F403": "The list is read again while the add dialog is open and then saved",
+"F404": "The other admin mapping is never dropped",
+"F405": "The version belongs to the list that was changed",
+"F406": "the typed values are cleared after the refusal",
+"F407": "A level default, an additional field, a type or a copy is saved, then a mapping is deleted",
+"F408": "Accepted with the new version",
+"F409": "Own changes on the tab never conflict",
 "F41": "the one method every upper-unit write-back passes",
+"F410": "a type removal leaves the version old",
+"F411": "One level is saving",
+"F412": "Both add buttons are held",
+"F413": "A second save cannot use the old version",
+"F414": "edit and delete stay usable while saving",
+"F415": "A background refresh runs",
+"F416": "The block stays usable",
+"F417": "Write-back is not locked during refreshes",
+"F418": "a lock driven by a source the test does not report as running",
+"F419": "The mappings are on their way",
 "F42": "existing place rule",
+"F420": "A lone spinner, no empty-list wording",
+"F421": "Loading never looks empty",
+"F422": "another stale text shows beside the spinner",
+"F423": "Loading fails and Try again is pressed",
+"F424": "Could not load with Try again, then the list",
+"F425": "Failure is visible and recoverable",
+"F426": "only the Team box is inspected",
+"F427": "A later read fails",
+"F428": "The old list is dropped",
+"F429": "A stale list never looks current",
 "F43": "same port, feature resolution becomes asynchronous",
+"F430": "the other box keeps its old list",
+"F431": "Without Premium an older client saves the connection with an empty mapping list",
+"F432": "Accepted and the mappings are removed",
+"F433": "An empty list still means none",
+"F434": "the answer still lists the removed mappings",
+"F435": "Without Premium a connection with leftover mappings is checked without the list",
+"F436": "The check is not refused",
+"F437": "The connection page can still be saved",
+"F438": "the check stores something",
+"F439": "A level is saved without the list or without the version, left out or null",
 "F44": "awaits the resolution",
+"F440": "Refused as a bad request and nothing stored; only a present empty list removes",
+"F441": "An incomplete save never deletes write-back",
+"F442": "the refusal gives no reason",
 "F45": "feature resolution returns a Task",
 "F46": "awaits it",
 "F47": "already awaits the forecast entry; an empty list is staged",

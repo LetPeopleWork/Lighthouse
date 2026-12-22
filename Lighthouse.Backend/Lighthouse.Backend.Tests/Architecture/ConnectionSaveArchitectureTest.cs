@@ -1,4 +1,5 @@
 using Lighthouse.Backend.API;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
@@ -32,6 +33,20 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "which Teams and Portfolios a connection save sets updating is decided in one place, the connection " +
                 "save; a controller that compared fetch shapes or published events itself would be a second place " +
                 "for that decision to drift");
+        }
+
+        [TestCase("Lighthouse.Backend.API.ConnectionWriteBackMappingsController")]
+        [TestCase("Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.WriteBackMappingsAdministrationService")]
+        public void SavingOneLevelsWriteBack_LeavesStoringAndWhoToUpdateToTheConnectionSave(string name)
+        {
+            using var module = ModuleDefinition.ReadModule(typeof(WorkTrackingSystemConnectionController).Assembly.Location);
+            var type = module.GetType(name);
+            Assert.That(type, Is.Not.Null, $"{name} does not exist, so nothing is checked");
+
+            var forbidden = LeftToTheConnectionSave.Append(typeof(IConnectionStore)).Select(each => each.FullName!).ToHashSet(StringComparer.Ordinal);
+            var used = TheTypeAndEveryTypeNestedInIt(type).SelectMany(EveryTypeItNames).Where(forbidden.Contains).Distinct().ToList();
+
+            Assert.That(used, Is.Empty, "a level's write-back is stored through the connection save; storing it or publishing a fetch change here would be a second place for that to drift");
         }
 
         [TestCase("Lighthouse.Backend.API.WorkTrackingSystemConnectionController")]

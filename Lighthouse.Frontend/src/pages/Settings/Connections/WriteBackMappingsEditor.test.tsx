@@ -745,3 +745,70 @@ describe("WriteBackMappingsEditor", () => {
 		});
 	});
 });
+
+describe("WriteBackMappingsEditor inside one level's block", () => {
+	beforeEach(() => {
+		vi.mocked(useLicenseRestrictions).mockReturnValue({
+			licenseStatus: { canUsePremiumFeatures: true },
+		} as ReturnType<typeof useLicenseRestrictions>);
+	});
+
+	const openTheBlock = (appliesTo: WriteBackAppliesTo) => {
+		// Spread, so the block's own settings reach the editor whatever else it asks for.
+		const ofTheBlock = { appliesTo, busy: false };
+		render(
+			<WriteBackMappingsEditor
+				additionalFields={[
+					{ id: 1, displayName: "Target date", reference: "duedate" },
+				]}
+				mappings={[
+					{
+						id: 5,
+						valueSource: WriteBackValueSource.WorkItemAgeCycleTime,
+						appliesTo,
+						additionalFieldDefinitionId: 1,
+						targetValueType: WriteBackTargetValueType.Date,
+						dateFormat: null,
+					},
+				]}
+				onChange={vi.fn()}
+				workTrackingSystemType="AzureDevOps"
+				{...ofTheBlock}
+			/>,
+		);
+	};
+
+	it.each([
+		{
+			level: "the Team level",
+			appliesTo: WriteBackAppliesTo.Team,
+			offered: "SLE Risk",
+			notOffered: "Feature Size",
+		},
+		{
+			level: "the level above it",
+			appliesTo: WriteBackAppliesTo.Portfolio,
+			offered: "Feature Size",
+			notOffered: "SLE Risk",
+		},
+	])(
+		"offers 'Add write-back' on $level with its own values only, no 'Applies To' choice and no 'Sync with Source' heading",
+		async ({ appliesTo, offered, notOffered }) => {
+			const user = userEvent.setup();
+			openTheBlock(appliesTo);
+
+			expect(screen.queryByText("Sync with Source")).not.toBeInTheDocument();
+			expect(screen.getByRole("listitem")).not.toHaveTextContent(
+				/Team|Portfolio/,
+			);
+			await user.click(screen.getByRole("button", { name: "Add write-back" }));
+			expect(screen.queryByLabelText("Applies To")).not.toBeInTheDocument();
+			await user.click(screen.getByLabelText("Sync Value"));
+
+			expect(screen.getByRole("option", { name: offered })).toBeInTheDocument();
+			expect(
+				screen.queryByRole("option", { name: notOffered }),
+			).not.toBeInTheDocument();
+		},
+	);
+});
