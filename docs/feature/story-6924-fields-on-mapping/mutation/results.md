@@ -71,7 +71,8 @@ and the Azure DevOps sign-in branch in the DTOs. They were left as they are.
 
 First run: 80.11 % (447 of 558; 98 survived, 13 with no coverage, 1 runtime error).
 
-Score after the kill round: to be filled in from the re-run on the touched files.
+The frontend run was not repeated after the kill round, on the maintainer's decision: the gate (80 %) was met at
+80.11 % before it, and each new row was seen failing with its mutant applied.
 
 ### Closed by this pass
 
