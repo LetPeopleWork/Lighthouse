@@ -114,20 +114,28 @@ describe("ArchivedDeliveriesSection", () => {
 		);
 	});
 
-	it("still says why a Delivery that closed without a forecast has no number", async () => {
-		renderSection({
-			archived: [
-				makeArchived({
-					likelihoodPercentage: null,
-					teamsWithoutForecast: ["Team Alpha"],
-				}),
-			],
-		});
+	it.each([
+		{
+			why: "no likelihood was written down",
+			record: { likelihoodPercentage: null, teamsWithoutForecast: [] },
+		},
+		{
+			why: "a Team had no forecast, whatever number was written down",
+			record: {
+				likelihoodPercentage: 64,
+				teamsWithoutForecast: ["Team Alpha"],
+			},
+		},
+	])(
+		"shows Cannot forecast instead of a number when $why",
+		async ({ record }) => {
+			renderSection({ archived: [makeArchived(record)] });
 
-		await expand();
+			await expand();
 
-		expect(screen.getByText("Cannot forecast")).toBeInTheDocument();
-	});
+			expect(screen.getByText("Cannot forecast")).toBeInTheDocument();
+		},
+	);
 
 	it("keeps Delete available on a retired Delivery", async () => {
 		const onDelete = vi.fn();

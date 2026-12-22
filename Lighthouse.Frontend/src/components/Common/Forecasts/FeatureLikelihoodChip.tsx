@@ -15,28 +15,20 @@ export const FeatureLikelihoodChip: React.FC<FeatureLikelihoodChipProps> = ({
 	featureLikelihood,
 	hasRemainingWork,
 }) => {
-	const teamReasons = teamReasonsOf(featureLikelihood);
-
-	const chip = (
-		<Chip
-			label={featureLikelihoodLabel(featureLikelihood, hasRemainingWork)}
-			size="small"
-			sx={{
-				bgcolor: new ForecastLevel(featureLikelihood.likelihoodPercentage)
-					.color,
-				color: "#fff",
-				fontWeight: "bold",
-			}}
-		/>
-	);
-
-	if (teamReasons.length === 0) {
-		return chip;
-	}
-
 	return (
-		<CannotForecastTooltip outlookReasons={teamReasons}>
-			<span>{chip}</span>
+		<CannotForecastTooltip outlookReasons={teamReasonsOf(featureLikelihood)}>
+			<span>
+				<Chip
+					label={featureLikelihoodLabel(featureLikelihood, hasRemainingWork)}
+					size="small"
+					sx={{
+						bgcolor: new ForecastLevel(featureLikelihood.likelihoodPercentage)
+							.color,
+						color: "#fff",
+						fontWeight: "bold",
+					}}
+				/>
+			</span>
 		</CannotForecastTooltip>
 	);
 };

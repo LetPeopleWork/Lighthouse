@@ -206,15 +206,13 @@ const ArchivedDeliveryRow: React.FC<ArchivedDeliveryRowProps> = ({
 		useOutlookReasonWords(),
 	).join(" ");
 	const forecastLevel = new ForecastLevel(archived.likelihoodPercentage);
-	const deliveryCannotBeForecast =
-		teamReasons.length > 0 || archived.likelihoodPercentage === null;
 	const hasInsufficientData = isForecastDataInsufficient({
 		hasRemainingWork: archived.remainingWork > 0,
 		hasSufficientData: archived.hasSufficientData,
 	});
 
 	let likelihoodLabel: string;
-	if (deliveryCannotBeForecast || archived.likelihoodPercentage === null) {
+	if (teamReasons.length > 0 || archived.likelihoodPercentage === null) {
 		likelihoodLabel = CANNOT_FORECAST_SHORT;
 	} else if (hasInsufficientData) {
 		likelihoodLabel = INSUFFICIENT_FORECAST_DATA_SHORT;

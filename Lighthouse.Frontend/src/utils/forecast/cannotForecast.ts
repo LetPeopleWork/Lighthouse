@@ -30,7 +30,7 @@ export function teamReasonsOf({
 	outlookReasons = [],
 }: CannotForecastInput): IOutlookReason[] {
 	const sent = outlookReasons.filter(
-		(reason) => reason.kind === "TeamHasNoForecast" && reason.count > 0,
+		(reason) => reason.kind === "TeamHasNoForecast",
 	);
 	if (sent.length > 0 || teamsWithoutForecast.length === 0) {
 		return sent;
