@@ -616,7 +616,7 @@ P4
 P5
 
 ```text
-The reader opens each answer that lists items: work in progress, cycle times and size chart of a higher unit, work in progress and size chart of a Team, both Delivery previews, the item lists on three levels, the details of an item, an active and an archived Delivery.
+The reader opens each answer that lists items: work in progress, cycle times and size chart of a higher unit, work in progress and size chart of a Team, both Delivery previews, the item lists on three levels, the details of an item, of the item above it alone and of both together, an active and an archived Delivery.
 ```
 
 ```text
@@ -1116,7 +1116,7 @@ Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/
 says \"No throughput history for Atlas and 2 more Teams\.\" in the \$place when only Atlas may be named
 
 ```text
-Two or more named Teams are joined wrongly with the number of the others.
+Another place that explains a missing forecast uses other words.
 ```
 
 ###### Obligations
@@ -1147,7 +1147,7 @@ Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/
 are \"\%s\" where Teams are called Crews
 
 ```text
-Two or more named Teams are joined wrongly with the number of the others.
+The sentence for no named Team ignores the words of the organisation.
 ```
 
 ###### Obligations
@@ -1303,6 +1303,163 @@ Committed\_document\_equals\_the\_document\_the\_code\_builds
 
 ```text
 The fields were never added; the rows about item reasons and archived Deliveries fail then.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+The likelihood of an item waits on 3 Teams of which Atlas and Borealis may be named.
+```
+
+```text
+It says "No throughput history for Atlas, Borealis and 1 more Team."
+```
+
+```text
+The reader sees every name they may read and that one more Team is missing.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/teamsTheReaderMayNotRead\.test\.tsx
+
+says \"No throughput history for Atlas\, Borealis and 1 more Team\.\" for the likelihood when two of three Teams may be named
+
+```text
+Three or more named Teams are joined wrongly with the number of the others.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Atlas owns the unit; the reader opens its settings and saves them unchanged.
+```
+
+```text
+Both answers show Atlas as the only Team at work and as the owner.
+```
+
+```text
+The form looks the same after a save as before it.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/NamesTheReaderMayReadTest\.cs
+
+Saving\_the\_settings\_answers\_with\_the\_Teams\_and\_the\_owner\_the\_reader\_was\_shown
+
+```text
+A save that changes another setting answers with other Teams.
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+Comet owns the unit; the reader opens its settings and saves them unchanged.
+```
+
+```text
+Both answers show Atlas as the only Team at work and no owner.
+```
+
+```text
+A save shows no Team that opening the settings left out.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/NamesTheReaderMayReadTest\.cs
+
+Saving\_the\_settings\_answers\_without\_the\_owner\_the\_reader\_was\_not\_shown
+
+```text
+The answer to creating a unit differs from opening it afterwards.
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+Atlas owns the unit; the reader takes the owner away and saves.
+```
+
+```text
+The unit stores no owning Team.
+```
+
+```text
+Someone who sees the owner can still remove it.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/NamesTheReaderMayReadTest\.cs
+
+Saving\_the\_settings\_without\_an\_owning\_Team\_clears\_an\_owner\_the\_reader\_may\_read
+
+```text
+Clearing works only while access rules are on.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Comet owns the unit, which the reader is not shown; the reader chooses Atlas and saves.
+```
+
+```text
+The unit stores Atlas as its owning Team.
+```
+
+```text
+A chosen owner is always the one that is stored.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/NamesTheReaderMayReadTest\.cs
+
+Saving\_the\_settings\_with\_another\_owning\_Team\_stores\_it\_also\_over\_an\_owner\_the\_reader\_may\_not\_read
+
+```text
+The reader is not told that there was another owner before.
 ```
 
 ###### Obligations

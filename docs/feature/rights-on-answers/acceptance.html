@@ -693,7 +693,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P5</p>
 
-<pre><code>The reader opens each answer that lists items: work in progress, cycle times and size chart of a higher unit, work in progress and size chart of a Team, both Delivery previews, the item lists on three levels, the details of an item, an active and an archived Delivery.
+<pre><code>The reader opens each answer that lists items: work in progress, cycle times and size chart of a higher unit, work in progress and size chart of a Team, both Delivery previews, the item lists on three levels, the details of an item, of the item above it alone and of both together, an active and an archived Delivery.
 </code></pre>
 
 <pre><code>Each names Atlas and the readable higher unit where it carries one, never Comet or the other higher unit, and each Team reason counts 2 and names Atlas.
@@ -1130,7 +1130,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>says &quot;No throughput history for Atlas and 2 more Teams.&quot; in the $place when only Atlas may be named</p>
 
-<pre><code>Two or more named Teams are joined wrongly with the number of the others.
+<pre><code>Another place that explains a missing forecast uses other words.
 </code></pre>
 
 <h6>Obligations</h6>
@@ -1157,7 +1157,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>are &quot;%s&quot; where Teams are called Crews</p>
 
-<pre><code>Two or more named Teams are joined wrongly with the number of the others.
+<pre><code>The sentence for no named Team ignores the words of the organisation.
 </code></pre>
 
 <h6>Obligations</h6>
@@ -1293,6 +1293,143 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>Committed_document_equals_the_document_the_code_builds</p>
 
 <pre><code>The fields were never added; the rows about item reasons and archived Deliveries fail then.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The likelihood of an item waits on 3 Teams of which Atlas and Borealis may be named.
+</code></pre>
+
+<pre><code>It says &quot;No throughput history for Atlas, Borealis and 1 more Team.&quot;
+</code></pre>
+
+<pre><code>The reader sees every name they may read and that one more Team is missing.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/teamsTheReaderMayNotRead.test.tsx</p>
+
+<p>says &quot;No throughput history for Atlas, Borealis and 1 more Team.&quot; for the likelihood when two of three Teams may be named</p>
+
+<pre><code>Three or more named Teams are joined wrongly with the number of the others.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Atlas owns the unit; the reader opens its settings and saves them unchanged.
+</code></pre>
+
+<pre><code>Both answers show Atlas as the only Team at work and as the owner.
+</code></pre>
+
+<pre><code>The form looks the same after a save as before it.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs</p>
+
+<p>Saving_the_settings_answers_with_the_Teams_and_the_owner_the_reader_was_shown</p>
+
+<pre><code>A save that changes another setting answers with other Teams.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Comet owns the unit; the reader opens its settings and saves them unchanged.
+</code></pre>
+
+<pre><code>Both answers show Atlas as the only Team at work and no owner.
+</code></pre>
+
+<pre><code>A save shows no Team that opening the settings left out.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs</p>
+
+<p>Saving_the_settings_answers_without_the_owner_the_reader_was_not_shown</p>
+
+<pre><code>The answer to creating a unit differs from opening it afterwards.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Atlas owns the unit; the reader takes the owner away and saves.
+</code></pre>
+
+<pre><code>The unit stores no owning Team.
+</code></pre>
+
+<pre><code>Someone who sees the owner can still remove it.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs</p>
+
+<p>Saving_the_settings_without_an_owning_Team_clears_an_owner_the_reader_may_read</p>
+
+<pre><code>Clearing works only while access rules are on.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Comet owns the unit, which the reader is not shown; the reader chooses Atlas and saves.
+</code></pre>
+
+<pre><code>The unit stores Atlas as its owning Team.
+</code></pre>
+
+<pre><code>A chosen owner is always the one that is stored.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs</p>
+
+<p>Saving_the_settings_with_another_owning_Team_stores_it_also_over_an_owner_the_reader_may_not_read</p>
+
+<pre><code>The reader is not told that there was another owner before.
 </code></pre>
 
 <h6>Obligations</h6>

@@ -164,6 +164,16 @@ describe("an item held back by Teams the reader may not read", () => {
 		},
 	);
 
+	it('says "No throughput history for Atlas, Borealis and 1 more Team." for the likelihood when two of three Teams may be named', () => {
+		showTheLikelihood(teamsWithoutHistory(3, "Atlas", "Borealis"));
+
+		expect(
+			theExplanation(
+				"No throughput history for Atlas, Borealis and 1 more Team.",
+			),
+		).not.toHaveLength(0);
+	});
+
 	it('exports "Cannot forecast" for each forecast date', () => {
 		const delivery = Object.assign(new Delivery(), {
 			name: "Winter release",

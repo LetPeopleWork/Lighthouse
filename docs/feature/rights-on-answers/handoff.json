@@ -336,7 +336,7 @@
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs"
 },
 "expected": "F453",
-"stimulus": "F452",
+"stimulus": "F537",
 "user_result": "F454"
 },
 {
@@ -591,7 +591,7 @@
 "obligations": [
 "L4/F350"
 ],
-"still_passes_if": "F515",
+"still_passes_if": "F538",
 "test": "says \"No throughput history for Atlas and 2 more Teams.\" in the $place when only Atlas may be named",
 "test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/teamsTheReaderMayNotRead.test.tsx"
 },
@@ -608,7 +608,7 @@
 "obligations": [
 "L4/F350"
 ],
-"still_passes_if": "F515",
+"still_passes_if": "F539",
 "test": "are \"%s\" where Teams are called Crews",
 "test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/teamsTheReaderMayNotRead.test.tsx"
 },
@@ -700,6 +700,93 @@
 "expected": "F535",
 "stimulus": "F448",
 "user_result": "F450"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F350"
+],
+"still_passes_if": "F543",
+"test": "says \"No throughput history for Atlas, Borealis and 1 more Team.\" for the likelihood when two of three Teams may be named",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/teamsTheReaderMayNotRead.test.tsx"
+},
+"expected": "F541",
+"stimulus": "F540",
+"user_result": "F542"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F339",
+"L3/F340"
+],
+"still_passes_if": "F547",
+"test": "Saving_the_settings_answers_with_the_Teams_and_the_owner_the_reader_was_shown",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs"
+},
+"expected": "F545",
+"stimulus": "F544",
+"user_result": "F546"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F342",
+"L3/F340"
+],
+"still_passes_if": "F551",
+"test": "Saving_the_settings_answers_without_the_owner_the_reader_was_not_shown",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs"
+},
+"expected": "F549",
+"stimulus": "F548",
+"user_result": "F550"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F339"
+],
+"still_passes_if": "F555",
+"test": "Saving_the_settings_without_an_owning_Team_clears_an_owner_the_reader_may_read",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs"
+},
+"expected": "F553",
+"stimulus": "F552",
+"user_result": "F554"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F342"
+],
+"still_passes_if": "F559",
+"test": "Saving_the_settings_with_another_owning_Team_stores_it_also_over_an_owner_the_reader_may_not_read",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs"
+},
+"expected": "F557",
+"stimulus": "F556",
+"user_result": "F558"
 }
 ]
 },
@@ -708,7 +795,7 @@
 "C": 2,
 "D": 7,
 "E": 5,
-"F": 536,
+"F": 559,
 "K": 5,
 "L": 5,
 "N": 8,
@@ -3232,7 +3319,6 @@
 "F45": "An answer that names units and was built without the reader's rights",
 "F450": "Whoever builds on the interface reads what it really answers.",
 "F451": "A description that matches the code but explains the answer badly.",
-"F452": "The reader opens each answer that lists items: work in progress, cycle times and size chart of a higher unit, work in progress and size chart of a Team, both Delivery previews, the item lists on three levels, the details of an item, an active and an archived Delivery.",
 "F453": "Each names Atlas and the readable higher unit where it carries one, never Comet or the other higher unit, and each Team reason counts 2 and names Atlas.",
 "F454": "Readers learn no unit name they may not read and still learn how many Teams hold an item back.",
 "F455": "An answer reveals a hidden unit by its number only.",
@@ -3302,7 +3388,6 @@
 "F512": "The same places show 3 Teams of which only Atlas may be named.",
 "F513": "Each says \"No throughput history for Atlas and 2 more Teams.\"",
 "F514": "The reader does not take Atlas for the only Team without history.",
-"F515": "Two or more named Teams are joined wrongly with the number of the others.",
 "F516": "The organisation calls its Teams Crews; Atlas and 1 or 2 more are without history.",
 "F517": "The words are \"Atlas and 1 more Crew\" and \"Atlas and 2 more Crews\".",
 "F518": "The sentence uses the words of the organisation, one or many.",
@@ -3326,8 +3411,31 @@
 "F534": "An entry point also asks for forecasts a second way.",
 "F535": "They are the same, the two added fields included.",
 "F536": "The fields were never added; the rows about item reasons and archived Deliveries fail then.",
+"F537": "The reader opens each answer that lists items: work in progress, cycle times and size chart of a higher unit, work in progress and size chart of a Team, both Delivery previews, the item lists on three levels, the details of an item, of the item above it alone and of both together, an active and an archived Delivery.",
+"F538": "Another place that explains a missing forecast uses other words.",
+"F539": "The sentence for no named Team ignores the words of the organisation.",
 "F54": "One request builds one answer from one read of the rights.",
+"F540": "The likelihood of an item waits on 3 Teams of which Atlas and Borealis may be named.",
+"F541": "It says \"No throughput history for Atlas, Borealis and 1 more Team.\"",
+"F542": "The reader sees every name they may read and that one more Team is missing.",
+"F543": "Three or more named Teams are joined wrongly with the number of the others.",
+"F544": "Atlas owns the unit; the reader opens its settings and saves them unchanged.",
+"F545": "Both answers show Atlas as the only Team at work and as the owner.",
+"F546": "The form looks the same after a save as before it.",
+"F547": "A save that changes another setting answers with other Teams.",
+"F548": "Comet owns the unit; the reader opens its settings and saves them unchanged.",
+"F549": "Both answers show Atlas as the only Team at work and no owner.",
 "F55": "At most 3 children, 2 upper units and 3 Teams: the rules treat ids alike, so larger sets add no new case; this is an argument, not a checked claim.",
+"F550": "A save shows no Team that opening the settings left out.",
+"F551": "The answer to creating a unit differs from opening it afterwards.",
+"F552": "Atlas owns the unit; the reader takes the owner away and saves.",
+"F553": "The unit stores no owning Team.",
+"F554": "Someone who sees the owner can still remove it.",
+"F555": "Clearing works only while access rules are on.",
+"F556": "Comet owns the unit, which the reader is not shown; the reader chooses Atlas and saves.",
+"F557": "The unit stores Atlas as its owning Team.",
+"F558": "A chosen owner is always the one that is stored.",
+"F559": "The reader is not told that there was another owner before.",
 "F56": "The rights service answers for the reader and moment of the request; its own correctness is outside the model.",
 "F57": "Names stand for their ids; two Teams of the same name are treated in the design text, not in the model.",
 "F58": "K1: list every child",

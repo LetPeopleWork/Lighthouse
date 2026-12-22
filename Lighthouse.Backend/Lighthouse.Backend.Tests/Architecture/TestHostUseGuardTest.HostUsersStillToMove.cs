@@ -129,7 +129,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.API.Integration.PercentilesOverTime.Story6084TheFillRunsEverywhereTest",
             "Lighthouse.Backend.Tests.API.Integration.PortfolioConcurrencyTokenIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.PortfolioDeleteSerialisationTests",
-            "Lighthouse.Backend.Tests.API.Integration.PortfolioOwningTeamSaveIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.PortfolioStalenessThresholdSettingsIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.PortfolioTimeInStateReadApiIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.ProjectsControllerAuthorizationTests",

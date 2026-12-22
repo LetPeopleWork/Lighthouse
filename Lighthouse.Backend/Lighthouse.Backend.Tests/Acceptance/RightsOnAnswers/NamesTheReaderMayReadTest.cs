@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.Helpers;
@@ -61,6 +62,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.RightsOnAnswers
 
         private const string FinishedItem = "EP-2";
 
+        private const string ItemAboveTheTeams = "CH-1";
+
         private const string TheReader = "oidc|noor-haddad";
 
         private const string TheSystemAdmin = "oidc|alex-chen";
@@ -90,6 +93,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.RightsOnAnswers
             new(Answer.ItemListOfTheTeam, [Atlas, Storefront], [Comet, Lending], TeamReasons: 2),
             new(Answer.ItemListOfAUnitTwoLevelsAboveTheTeams, [Atlas, Storefront], [Comet, Lending], TeamReasons: 1),
             new(Answer.DetailsOfAnItem, [Atlas, Storefront], [Comet, Lending], TeamReasons: 1),
+            new(Answer.DetailsOfAnItemAboveTheTeams, [Atlas, Storefront, Digital], [Comet, Lending], TeamReasons: 1),
+            new(Answer.DetailsOfAnItemTogetherWithTheItemAboveIt, [Atlas, Storefront, Digital], [Comet, Lending], TeamReasons: 2),
             new(Answer.ActiveDelivery, [Atlas], [Comet], TeamReasons: 2),
             new(Answer.ArchivedDelivery, [Atlas], [Comet], TeamReasons: 1),
         ];
@@ -181,11 +186,46 @@ namespace Lighthouse.Backend.Tests.Acceptance.RightsOnAnswers
         {
             await WhenTheAnswerIsRead(Answer.SettingsAfterASave);
 
-            using var scope = harness.NewScope();
-            Assert.That(
-                scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Portfolios.Single(unit => unit.Name == Storefront).OwningTeamId,
-                Is.EqualTo(teams[Comet]),
-                "WHAT: the unit lost its owning Team when a reader who may not read that Team saved the settings. WHY: the reader is not shown the owner, so a save without one is not a wish to clear it. HOW: keep the stored owner when the caller may not read it.");
+            ThenTheOwningTeamStoredIs(Comet, "WHAT: the unit lost its owning Team when a reader who may not read that Team saved the settings. WHY: the reader is not shown the owner, so a save without one is not a wish to clear it. HOW: keep the stored owner when the caller may not read it.");
+        }
+
+        [Test]
+        public async Task Saving_the_settings_without_an_owning_Team_clears_an_owner_the_reader_may_read()
+        {
+            GivenStorefrontIsOwnedBy(Atlas);
+
+            await WhenTheSettingsAreSaved(settings => settings["owningTeam"] = null);
+
+            ThenTheOwningTeamStoredIs(null, "WHAT: the unit still has an owning Team after a reader who was shown the owner saved the settings without one. WHY: leaving out an owner you were shown is a wish to clear it. HOW: keep the stored owner only when the caller may not read it.");
+        }
+
+        [Test]
+        public async Task Saving_the_settings_with_another_owning_Team_stores_it_also_over_an_owner_the_reader_may_not_read()
+        {
+            await WhenTheSettingsAreSaved(settings => settings["owningTeam"] = new JsonObject { ["id"] = teams[Atlas], ["name"] = Atlas });
+
+            ThenTheOwningTeamStoredIs(Atlas, "WHAT: the owning Team the reader chose was not stored. WHY: a named owner is a choice, whether or not the reader was shown the one before. HOW: put the stored owner back only when the save names none.");
+        }
+
+        [TestCase(Atlas, Atlas, TestName = "Saving_the_settings_answers_with_the_Teams_and_the_owner_the_reader_was_shown")]
+        [TestCase(Comet, null, TestName = "Saving_the_settings_answers_without_the_owner_the_reader_was_not_shown")]
+        public async Task The_answer_to_a_save_shows_the_same_Teams_as_the_settings_that_were_read(string owner, string? shownAsOwner)
+        {
+            GivenStorefrontIsOwnedBy(owner);
+
+            var before = await WhenTheSettingsAreRead();
+            var saved = await WhenTheSettingsAreSaved(_ => { });
+
+            using (Assert.EnterMultipleScope())
+            {
+                foreach (var (moment, answer) in new[] { ("read", before), ("saved", saved) })
+                {
+                    Assert.That(
+                        TeamsInTheSettings(answer),
+                        Is.EqualTo((Atlas, shownAsOwner)),
+                        $"WHAT: the settings as {moment} do not show Atlas as the only Team at work and [{shownAsOwner}] as the owner. WHY: the form is filled from either answer, so a save must not add or lose a Team. HOW: name the readable Teams of the settings the same way for a read and for a save. The answer was {answer.Text}");
+                }
+            }
         }
 
         [Test]
@@ -367,9 +407,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.RightsOnAnswers
             var held = context.Portfolios.Where(unit => unit.Name == Storefront || unit.Name == Lending).ToList();
             var both = context.Teams.Where(team => BothTeams.Contains(team.Name)).ToList();
 
-            var change = AnItem("CH-1", "Portal relaunch", "Change", string.Empty, closed: null);
+            var change = AnItem(ItemAboveTheTeams, "Portal relaunch", "Change", string.Empty, closed: null);
             change.UpperUnits.Add(context.Portfolios.Single(unit => unit.Name == Digital));
-            var inProgress = AnItem(ItemInProgress, "Pay by invoice", "Epic", "CH-1", closed: null);
+            var inProgress = AnItem(ItemInProgress, "Pay by invoice", "Epic", ItemAboveTheTeams, closed: null);
             var finished = AnItem(FinishedItem, "Address search", "Epic", string.Empty, closed: Now.AddDays(-3));
             foreach (var item in new[] { inProgress, finished })
             {
@@ -392,6 +432,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.RightsOnAnswers
             });
             context.SaveChanges();
             StoredItemHolders.GiveEachClaimedItemItsHolderNow(context);
+        }
+
+        private void GivenStorefrontIsOwnedBy(string team)
+        {
+            using var scope = harness.NewScope();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            context.Portfolios.Single(unit => unit.Name == Storefront).OwningTeamId = teams[team];
+            context.SaveChanges();
         }
 
         private void GivenAtlasHasAForecastFor(string reference)
@@ -469,7 +517,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.RightsOnAnswers
                     await GivenADeliveryIsArchived();
                     return await WhenTheDeliveriesAreRead("archived");
                 case Answer.SettingsAfterASave:
-                    return await WhenTheSettingsAreSavedAsTheyWereRead();
+                    return await WhenTheSettingsAreSaved(_ => { });
                 case Answer.SettingsOfANewUnit:
                     return await WhenAUnitOwnedByCometIsCreated();
             }
@@ -492,6 +540,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.RightsOnAnswers
                 Answer.ItemListOfTheTeam => await Read<UnitController>(async unit => Of(await unit.Items(LevelId.Team.ToNumber(), teams[Atlas]))),
                 Answer.ItemListOfAUnitTwoLevelsAboveTheTeams => await Read<UnitController>(async unit => Of(await unit.Items(Programs.ToNumber(), units[Digital]))),
                 Answer.DetailsOfAnItem => await Read<FeaturesController>(async items => Of(await items.GetFeatureDetailsById([ItemId(ItemInProgress)]))),
+                Answer.DetailsOfAnItemAboveTheTeams => await Read<FeaturesController>(async items => Of(await items.GetFeatureDetailsById([ItemId(ItemAboveTheTeams)]))),
+                Answer.DetailsOfAnItemTogetherWithTheItemAboveIt => await Read<FeaturesController>(async items => Of(await items.GetFeatureDetailsById([ItemId(ItemInProgress), ItemId(ItemAboveTheTeams)]))),
                 _ => throw new ArgumentOutOfRangeException(nameof(answer), answer, "the scenario does not know how to read this answer"),
             };
         }
@@ -505,12 +555,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.RightsOnAnswers
             return new AnswerText(document.RootElement.GetProperty(part).GetRawText());
         }
 
-        private async Task<AnswerText> WhenTheSettingsAreSavedAsTheyWereRead()
+        private Task<AnswerText> WhenTheSettingsAreRead() => Read<UnitController>(unit => unit.Settings(LevelId.Portfolio.ToNumber(), units[Storefront]));
+
+        private async Task<AnswerText> WhenTheSettingsAreSaved(Action<JsonObject> change)
         {
-            var opened = await Read<UnitController>(unit => unit.Settings(LevelId.Portfolio.ToNumber(), units[Storefront]));
-            using var document = JsonDocument.Parse(opened.Text);
-            var settings = document.RootElement.Clone();
-            return await Read<UnitController>(unit => unit.Save(LevelId.Portfolio.ToNumber(), units[Storefront], settings));
+            var settings = JsonNode.Parse((await WhenTheSettingsAreRead()).Text)!.AsObject();
+            change(settings);
+            return await Read<UnitController>(unit => unit.Save(LevelId.Portfolio.ToNumber(), units[Storefront], JsonSerializer.SerializeToElement(settings)));
         }
 
         private async Task<AnswerText> WhenAUnitOwnedByCometIsCreated()
@@ -560,6 +611,22 @@ namespace Lighthouse.Backend.Tests.Acceptance.RightsOnAnswers
                 answer.TeamReasons(),
                 Is.EqualTo(Enumerable.Repeat($"{count} without history, named: {string.Join(", ", named)}", expected)),
                 $"WHAT: the answer does not hold {expected} Team reasons that each count {count} and name [{string.Join(", ", named)}]. WHY: whether an item can be forecast does not depend on who reads it, so the count holds every Team without history and only the names follow the reader's rights. HOW: count the Teams before the names are filtered, and answer with outlookReasons wherever an answer says what holds an item back. The answer was {answer.Text}");
+
+        private void ThenTheOwningTeamStoredIs(string? team, string message)
+        {
+            using var scope = harness.NewScope();
+            Assert.That(
+                scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Portfolios.Single(unit => unit.Name == Storefront).OwningTeamId,
+                Is.EqualTo(team is null ? (int?)null : teams[team]),
+                message);
+        }
+
+        private static (string AtWork, string? Owner) TeamsInTheSettings(AnswerText answer)
+        {
+            var settings = JsonNode.Parse(answer.Text)!;
+            var atWork = settings["involvedTeams"]!.AsArray().Select(team => team!["name"]!.GetValue<string>());
+            return (string.Join(", ", atWork), settings["owningTeam"]?["name"]?.GetValue<string>());
+        }
 
         // --- The services of the product and the reader's rights ---
 
@@ -720,6 +787,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.RightsOnAnswers
             ItemListOfTheTeam,
             ItemListOfAUnitTwoLevelsAboveTheTeams,
             DetailsOfAnItem,
+            DetailsOfAnItemAboveTheTeams,
+            DetailsOfAnItemTogetherWithTheItemAboveIt,
             ActiveDelivery,
             ArchivedDelivery,
             SettingsAfterASave,
