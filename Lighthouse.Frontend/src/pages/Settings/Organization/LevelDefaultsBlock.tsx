@@ -18,9 +18,11 @@ import FormSelectField, {
 	type FieldInfo,
 } from "../../../components/Common/FormSelectField/FormSelectField";
 import InfoPopoverButton from "../../../components/Common/InfoPopoverButton/InfoPopoverButton";
+import { useLevelItemWords } from "../../../hooks/useLevelItemWords";
 import type { ParentSourceEntry } from "../../../models/Common/ParentSourceEntry";
 import type { LevelWords } from "../../../models/Levels/LevelWords";
 import type { IMappedLevel } from "../../../models/Mapping/ConnectionMapping";
+import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IAdditionalFieldDefinition } from "../../../models/WorkTracking/AdditionalFieldDefinition";
 import type {
@@ -76,22 +78,19 @@ interface Editing {
 }
 
 const whyUpdateFor = (
-	editing: Editing,
-	level: IMappedLevel,
-	words: LevelWords,
+	member: LevelDefaultSetting,
 	setting: string,
+	units: string,
+	items: string,
 ): WhyUpdate => {
-	// The units of the leaf level are the Teams; every level above holds Portfolios.
-	const teams = level.level === 1 ? level.unitCount : 0;
-	const portfolios = level.level === 1 ? 0 : level.unitCount;
-	const change = WHAT_CHANGES[editing.member];
+	const change = WHAT_CHANGES[member];
 	return change === undefined
-		? { because: "estimation", teams, portfolios }
+		? { because: "estimation", units }
 		: {
 				because: "defaults",
-				teams,
-				portfolios,
-				setting: `${words.unitPlural} level's ${setting}`,
+				units,
+				items,
+				setting: `${units} level's ${setting}`,
 				change,
 			};
 };
@@ -129,6 +128,7 @@ export function LevelDefaultsBlock({
 	const { connectionMappingService } = useContext(ApiServiceContext);
 	const reportUsage = useUsageDataReporter();
 	const { getTerm } = useTerminology();
+	const itemWordsOf = useLevelItemWords();
 	const [editing, setEditing] = useState<Editing | undefined>(undefined);
 	const [asking, setAsking] = useState(false);
 	const [saving, setSaving] = useState(false);
@@ -159,6 +159,12 @@ export function LevelDefaultsBlock({
 			? directionTip("dependencyFieldForPortfolios", tracker, tipTerms)
 			: undefined;
 	};
+
+	// The Teams' items are Work Items, but what a Team level default sizes or owns is their Features.
+	const itemsItChanges =
+		level.level === TEAM_LEVEL
+			? getTerm(TERMINOLOGY_KEYS.FEATURES)
+			: itemWordsOf(level.level).itemPlural;
 
 	const startEditing = (member: LevelDefaultSetting) => {
 		setRefusal(undefined);
@@ -300,7 +306,12 @@ export function LevelDefaultsBlock({
 				{asking && (
 					<UpdateQuestion
 						open
-						why={whyUpdateFor(editing, level, words, row.setting)}
+						why={whyUpdateFor(
+							editing.member,
+							row.setting,
+							words.unitPlural,
+							itemsItChanges,
+						)}
 						onUpdate={save(editing, true)}
 						onSaveOnly={save(editing, false)}
 						onCancel={() => setAsking(false)}

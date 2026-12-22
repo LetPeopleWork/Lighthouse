@@ -117,6 +117,9 @@ describe("ConnectionMappingTab, when what it reads is late or missing", () => {
 		});
 
 		expect(await screen.findByText("Team level")).toBeInTheDocument();
+		expect(
+			screen.queryByRole("button", { name: "Copy mapping from…" }),
+		).not.toBeInTheDocument();
 		fireEvent.click(screen.getByRole("button", { name: "+ Add type" }));
 		expect(
 			screen.getByRole("heading", { name: "Add a type to the Team level" }),

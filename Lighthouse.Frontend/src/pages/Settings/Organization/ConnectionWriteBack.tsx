@@ -6,9 +6,10 @@ import { useRefreshConfiguredConnections } from "../../../hooks/useConfiguredCon
 import type { useConnectionAdditionalFields } from "../../../hooks/useConnectionAdditionalFields";
 import { useConnectionWriteBackMappings } from "../../../hooks/useConnectionWriteBackMappings";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
-import type {
-	IWriteBackMappingDefinition,
-	WriteBackAppliesTo,
+import {
+	type IWriteBackMappingDefinition,
+	takesWriteBack,
+	type WriteBackAppliesTo,
 } from "../../../models/WorkTracking/WriteBackMappingDefinition";
 import WriteBackMappingsEditor from "../Connections/WriteBackMappingsEditor";
 import CouldNotLoad from "./CouldNotLoad";
@@ -20,13 +21,18 @@ const COULD_NOT_LOAD_THE_MAPPINGS = "Could not load the write-back mappings";
 const NOT_ON_THIS_PLAN =
 	"Write-back mappings are not available on your current plan.";
 
-/** What one level of a connection writes back, inside that level's box, each change saved on its own. */
-const ConnectionWriteBack: React.FC<{
+interface ConnectionWriteBackProps {
 	connection: IWorkTrackingSystemConnection;
 	appliesTo: WriteBackAppliesTo;
 	/** The tab's own read of the fields a mapping can write into. */
 	fields: ReturnType<typeof useConnectionAdditionalFields>;
-}> = ({ connection, appliesTo, fields }) => {
+}
+
+const WriteBackBlock: React.FC<ConnectionWriteBackProps> = ({
+	connection,
+	appliesTo,
+	fields,
+}) => {
 	const connectionId = connection.id ?? 0;
 	const read = useConnectionWriteBackMappings(connectionId);
 	const refreshConnections = useRefreshConfiguredConnections();
@@ -104,6 +110,18 @@ const ConnectionWriteBack: React.FC<{
 			{content()}
 		</Box>
 	);
+};
+
+/** What one level of a connection writes back, inside that level's box, each change saved on its own. */
+const ConnectionWriteBack: React.FC<ConnectionWriteBackProps> = (props) => {
+	const { connection, appliesTo } = props;
+	// The API stores a mapping on any tracker, so one that cannot take write-back still has to let it be removed.
+	const shown =
+		takesWriteBack(connection.workTrackingSystem) ||
+		connection.writeBackMappingDefinitions?.some(
+			(mapping) => mapping.appliesTo === appliesTo,
+		);
+	return shown ? <WriteBackBlock {...props} /> : null;
 };
 
 export default ConnectionWriteBack;

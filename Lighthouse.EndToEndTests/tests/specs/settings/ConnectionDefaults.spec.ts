@@ -58,7 +58,7 @@ test("an admin sets the Portfolios' Feature Owner Field once on its level and a 
 	);
 	const afterTheSave = await mapping.saveLevelDefaultAnswering(
 		"Portfolio",
-		"Update 0 Teams and 1 Portfolio?",
+		"Update the Portfolios that follow this default?",
 		"Save only",
 	);
 

@@ -112,6 +112,7 @@ namespace Lighthouse.Backend.Tests.Contracts
             Assert.That(scopes, Is.EquivalentTo(TheTwoScopes), "WHAT: the scopes came otherwise. WHY: each block picks its own by name. HOW: answer the name.");
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), $"WHAT: the save answered {(int)response.StatusCode} {body}. WHY: nothing stands against it. HOW: store the level's list.");
             Assert.That(StoredMappings(), Is.EquivalentTo(WithAForecastOnTheTeams), "WHAT: the sent list was not stored beside the other level. WHY: that is the save. HOW: the route names the level.");
+            Assert.That(StoredTeamMappingIds(), Does.Contain(TeamMappingId(read)), "WHAT: the mapping sent back was stored under a new id. WHY: it is the same mapping. HOW: keep the id of a stored mapping.");
         }
 
         [TestCase(TheRefusal.SomeoneElseSavedFirst, HttpStatusCode.Conflict)]
@@ -143,6 +144,11 @@ namespace Lighthouse.Backend.Tests.Contracts
             if (refusal == TheRefusal.NoSuchField)
             {
                 Assert.That(body, Does.Contain("987654"), $"WHAT: the refusal reads '{body}'. WHY: the admin must learn what to change. HOW: answer the reasons.");
+            }
+
+            if (refusal == TheRefusal.SomeoneElseSavedFirst)
+            {
+                Assert.That(JsonNode.Parse(body)!["code"]?.GetValue<string>(), Is.EqualTo("connection-changed-meanwhile"), $"WHAT: the conflict reads '{body}'. WHY: a client tells this refusal by its code. HOW: answer the code of a changed connection.");
             }
 
             Assert.That(StoredMappings(), Is.EquivalentTo(AsSeeded), "WHAT: the refused save changed the mappings. WHY: a refused save writes nothing. HOW: decide before storing.");
@@ -360,6 +366,12 @@ namespace Lighthouse.Backend.Tests.Contracts
             using var content = new StringContent(connection.ToJsonString(), Encoding.UTF8, "application/json");
             return await Client.AsSystemAdmin().PostAsync(new Uri($"{Connections}{action}", UriKind.Relative), content);
         }
+
+        private static int TeamMappingId(JsonObject read)
+            => read["mappings"]!.AsArray().Single(mapping => mapping!["appliesTo"]!.GetValue<string>() == "Team")!["id"]!.GetValue<int>();
+
+        private List<int> StoredTeamMappingIds()
+            => Stored(connection => connection.WriteBackMappingDefinitions.Where(mapping => mapping.AppliesTo == WriteBackAppliesTo.Team).Select(mapping => mapping.Id).ToList());
 
         private int CausedById() => Stored(connection => connection.AdditionalFieldDefinitions.Single(field => field.DisplayName == "Caused by").Id);
 

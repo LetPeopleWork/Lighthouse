@@ -1,4 +1,9 @@
-import { type QueryClient, useQueryClient } from "@tanstack/react-query";
+import {
+	focusManager,
+	onlineManager,
+	type QueryClient,
+	useQueryClient,
+} from "@tanstack/react-query";
 import {
 	act,
 	fireEvent,
@@ -32,6 +37,13 @@ vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 	useLicenseRestrictions: () => ({
 		licenseStatus: { canUsePremiumFeatures: licence.premium },
 	}),
+}));
+
+const openOAuthPopupMock = vi.hoisted(() =>
+	vi.fn(() => Promise.resolve({ status: "success" })),
+);
+vi.mock("../../../hooks/useOAuthPopup", () => ({
+	useOAuthPopup: () => ({ openOAuthPopup: openOAuthPopupMock }),
 }));
 
 const AdditionalFieldsUrl =
@@ -176,11 +188,17 @@ const aServer = (mappings: Mapping[] = [ageOfTeams, dateOfPortfolios]) => {
 
 type Server = ReturnType<typeof aServer>;
 
-const openTheTab = ({ server = aServer(), needsWriteConsent = false } = {}) => {
+const openTheTab = ({
+	server = aServer(),
+	needsWriteConsent = false,
+	tracker = "Jira",
+} = {}) => {
 	const connection = (id: number, name: string) => ({
 		id,
 		name,
-		workTrackingSystem: "Jira",
+		workTrackingSystem: tracker,
+		// The list of connections carries each one's own mappings.
+		writeBackMappingDefinitions: id === 1 ? server.stored.mappings : [],
 		authenticationMethodKey: "jira.oauth",
 		options: [],
 		additionalFieldDefinitions: server.stored.fields,
@@ -237,6 +255,12 @@ const openTheTab = ({ server = aServer(), needsWriteConsent = false } = {}) => {
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
 				workTrackingSystemService: new WorkTrackingSystemService(),
+				oauthService: {
+					initiateConnect: vi
+						.fn()
+						.mockResolvedValue({ authorizationUrl: "https://sign.in" }),
+					disconnect: vi.fn(),
+				},
 				updateSubscriptionService,
 				connectionMappingService: {
 					...createMockConnectionMappingService(),
@@ -270,6 +294,18 @@ const openTheTab = ({ server = aServer(), needsWriteConsent = false } = {}) => {
 			await queryClient?.invalidateQueries();
 		});
 	return { server, readConnections, readEverythingAgain };
+};
+
+const whileWatchingForUnhandledFailures = () => {
+	const unhandled: unknown[] = [];
+	const remember = (reason: unknown) => {
+		unhandled.push(reason);
+	};
+	process.on("unhandledRejection", remember);
+	return {
+		unhandled,
+		stopWatching: () => process.off("unhandledRejection", remember),
+	};
 };
 
 /** The outlined box of the level that lists this type. */
@@ -348,6 +384,60 @@ describe("Write-back on a connection's Connection mapping tab", () => {
 		expect(
 			within(higher).queryByRole("button", { name: "Add write-back" }),
 		).not.toBeInTheDocument();
+	});
+
+	it.each(["Jira", "AzureDevOps"])(
+		"offers 'Add write-back' on a %s connection that holds no mapping yet",
+		async (tracker) => {
+			openTheTab({ server: aServer([]), tracker });
+			const teams = await levelBox("Story");
+
+			expect(
+				await within(teams).findByRole("button", { name: "Add write-back" }),
+			).toBeEnabled();
+		},
+	);
+
+	it.each(["Csv", "ServiceNow"])(
+		"shows no write-back on a %s connection that holds no mapping, and reads none",
+		async (tracker) => {
+			const { server } = openTheTab({ server: aServer([]), tracker });
+			const teams = await levelBox("Story");
+
+			// The defaults are on screen, so the levels are drawn in full.
+			expect(within(teams).getByText("Defaults")).toBeInTheDocument();
+			expect(screen.queryByText("Write-back")).not.toBeInTheDocument();
+			expect(server.readMappings).not.toHaveBeenCalled();
+		},
+	);
+
+	it("shows the mappings a CSV connection already holds for removal only, and the block goes with the last one", async () => {
+		const { server } = openTheTab({
+			server: aServer([ageOfTeams]),
+			tracker: "Csv",
+		});
+		const teams = await levelBox("Story");
+		await within(teams).findByText("Story Points");
+
+		expect(
+			within(await levelBox("Epic")).queryByText("Write-back"),
+		).not.toBeInTheDocument();
+		expect(
+			within(teams).queryByRole("button", { name: "Add write-back" }),
+		).not.toBeInTheDocument();
+		expect(
+			within(teams).queryByRole("button", { name: "edit" }),
+		).not.toBeInTheDocument();
+		fireEvent.click(rowButton(teams, "Story Points", "delete"));
+
+		await waitFor(() =>
+			expect(screen.queryByText("Write-back")).not.toBeInTheDocument(),
+		);
+		expect(sent(server)).toEqual({
+			scope: "Team",
+			token: "token-1",
+			mappings: [],
+		});
 	});
 
 	it("lets a mapping be added, edited and deleted while a background refresh runs", async () => {
@@ -600,6 +690,67 @@ describe("Write-back on a connection's Connection mapping tab", () => {
 				name: "Target Field",
 			}),
 		).toHaveTextContent("Caused by");
+		expect(server.readMappings).toHaveBeenCalledTimes(1);
+
+		fireEvent.click(
+			within(screen.getByRole("dialog")).getByRole("button", {
+				name: "Cancel",
+			}),
+		);
+		await noDialogIsLeft();
+		expect(screen.queryByText(NotOnThisPlan)).not.toBeInTheDocument();
+	});
+
+	it("drops the refusal of a delete with the next save", async () => {
+		const { server } = openTheTab();
+		const teams = await levelBox("Story");
+		await within(teams).findByText("Story Points");
+		server.saveMappings.mockImplementationOnce(() =>
+			Promise.reject(refused(403)),
+		);
+		fireEvent.click(rowButton(teams, "Story Points", "delete"));
+		expect(await within(teams).findByText(NotOnThisPlan)).toBeInTheDocument();
+
+		await waitFor(() =>
+			expect(rowButton(teams, "Story Points", "delete")).toBeEnabled(),
+		);
+		fireEvent.click(rowButton(teams, "Story Points", "delete"));
+
+		await waitFor(() =>
+			expect(within(teams).queryByText("Story Points")).not.toBeInTheDocument(),
+		);
+		expect(within(teams).queryByText(NotOnThisPlan)).not.toBeInTheDocument();
+	});
+
+	it("keeps the list it shows when the connection to the server comes back", async () => {
+		const { server } = openTheTab();
+		const teams = await levelBox("Story");
+		await within(teams).findByText("Story Points");
+
+		await act(async () => {
+			focusManager.setFocused(false);
+			focusManager.setFocused(true);
+			onlineManager.setOnline(false);
+			onlineManager.setOnline(true);
+			await Promise.resolve();
+		});
+		focusManager.setFocused(undefined);
+
+		expect(server.readMappings).toHaveBeenCalledTimes(1);
+	});
+
+	it("shows only a spinner in the block while the fields are still on their way", async () => {
+		const server = aServer();
+		server.readFields.mockImplementation(() => new Promise(() => {}));
+		openTheTab({ server });
+		const teams = await levelBox("Story");
+		await waitFor(() => expect(server.readMappings).toHaveBeenCalled());
+		await act(() => Promise.resolve());
+
+		expect(within(teams).getByRole("progressbar")).toBeInTheDocument();
+		expect(
+			within(teams).queryByRole("button", { name: "Add write-back" }),
+		).not.toBeInTheDocument();
 	});
 
 	it("without Premium offers no usable add or edit, says why with 'This feature requires a premium license.', and still deletes", async () => {
@@ -632,6 +783,32 @@ describe("Write-back on a connection's Connection mapping tab", () => {
 		expect(within(above).queryByText(NeedsMoreRights)).not.toBeInTheDocument();
 	});
 
+	it("no longer shows 'Write-back needs more rights.' as current when the connection cannot be read again after signing in", async () => {
+		const watch = whileWatchingForUnhandledFailures();
+		try {
+			const { readConnections } = openTheTab({
+				server: aServer([ageOfTeams]),
+				needsWriteConsent: true,
+			});
+			const teams = await levelBox("Story");
+			await within(teams).findByText(NeedsMoreRights);
+			readConnections.mockRejectedValue(refused(500));
+
+			fireEvent.click(
+				within(teams).getByRole("button", { name: "Sign in again" }),
+			);
+
+			expect(
+				await screen.findByText("Could not load the mapping."),
+			).toBeInTheDocument();
+			expect(screen.queryByText(NeedsMoreRights)).not.toBeInTheDocument();
+			expect(readConnections).toHaveBeenCalledTimes(2);
+			expect(watch.unhandled).toEqual([]);
+		} finally {
+			watch.stopWatching();
+		}
+	});
+
 	it("shows only a spinner in the block while the mappings are on their way, never 'No write-back configured.'", async () => {
 		const server = aServer();
 		server.readMappings.mockImplementation(() => new Promise(() => {}));
@@ -662,6 +839,7 @@ describe("Write-back on a connection's Connection mapping tab", () => {
 		fireEvent.click(within(teams).getByRole("button", { name: "Try again" }));
 
 		expect(await within(teams).findByText("Story Points")).toBeInTheDocument();
+		expect(server.readFields).toHaveBeenCalledTimes(2);
 	});
 
 	it("says 'Could not load the write-back mappings' and drops the old list when reading them again fails", async () => {
