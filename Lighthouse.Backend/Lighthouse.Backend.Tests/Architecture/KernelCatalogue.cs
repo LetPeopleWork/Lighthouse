@@ -440,7 +440,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             CatalogueRow.Owned("Unit", "OrganisationSetup", Shared, KernelBlocker.Entity, KernelBlocker.HeldBy, KernelBlocker.Shared, KernelBlocker.InfraReached, KernelBlocker.PathPinned),
             CatalogueRow.Owned("WorkTrackingSystems", "TrackerIntegration", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy, KernelBlocker.Shared, KernelBlocker.PathPinned),
             CatalogueRow.Owned("WriteBack.NotificationSuppression", "Forecasting", Shared, KernelBlocker.HeldBy, KernelBlocker.Shared),
-            CatalogueRow.Owned("WriteBack.WriteBackAppliesTo", "Forecasting", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy),
+            CatalogueRow.Owned("WriteBack.WriteBackAppliesTo", "Forecasting", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy, KernelBlocker.Shared),
             CatalogueRow.Owned("WriteBack.WriteBackFieldUpdate", "Forecasting", Shared, KernelBlocker.HeldBy, KernelBlocker.Shared),
             CatalogueRow.Owned("WriteBack.WriteBackItemResult", "Forecasting", Shared, KernelBlocker.HeldBy, KernelBlocker.Shared),
             CatalogueRow.Owned("WriteBack.WriteBackMappings", "TrackerIntegration", Held, KernelBlocker.HeldBy),

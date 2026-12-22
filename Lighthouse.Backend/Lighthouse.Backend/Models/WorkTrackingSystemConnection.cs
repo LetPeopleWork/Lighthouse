@@ -303,29 +303,76 @@ namespace Lighthouse.Backend.Models
         }
 
         /// <summary>
-        /// Makes the write-back mappings match the wanted list: a stored one is updated, any other is added, and one not
-        /// listed is removed. A predefined field is supplied by the tracker, so a mapping onto one is left out.
+        /// Whether the wanted list of one scope holds anything its stored mappings do not: a mapping of its own for
+        /// every entry, equal in all it writes. Removing is not a change of this kind.
         /// </summary>
-        public void ChangeWriteBackMappings(IReadOnlyCollection<WriteBackMappingDefinition> wanted)
+        public bool AddsOrChangesWriteBackMappings(WriteBackAppliesTo appliesTo, IReadOnlyCollection<WriteBackMappingDefinition> wanted)
+        {
+            var notTaken = WriteBackMappingDefinitions.Where(mapping => mapping.AppliesTo == appliesTo).ToDictionary(mapping => mapping.Id);
+
+            return !wanted.All(mapping => notTaken.Remove(mapping.Id, out var stored) && WritesTheSame(stored, mapping));
+        }
+
+        private static bool WritesTheSame(WriteBackMappingDefinition stored, WriteBackMappingDefinition wanted)
+            => stored.ValueSource == wanted.ValueSource
+                && stored.AdditionalFieldDefinitionId == wanted.AdditionalFieldDefinitionId
+                && stored.TargetValueType == wanted.TargetValueType
+                && stored.DateFormat == wanted.DateFormat;
+
+        /// <summary>
+        /// The wanted targets the tracker supplies itself or the connection does not hold. A mapping naming no field, or
+        /// a field not stored yet, is refused with the other mappings.
+        /// </summary>
+        public IReadOnlyList<string> WriteBackTargetRefusals(IReadOnlyCollection<WriteBackMappingDefinition> wanted)
+        {
+            var refusals = new List<string>();
+
+            foreach (var fieldId in wanted.Select(mapping => mapping.AdditionalFieldDefinitionId).OfType<int>().Where(id => id > 0).Distinct())
+            {
+                var field = AdditionalFieldDefinitions.Find(candidate => candidate.Id == fieldId);
+                if (field is null)
+                {
+                    refusals.Add($"The write-back mapping targets an unknown additional field (id: {fieldId}).");
+                }
+                else if (field.IsPredefined)
+                {
+                    refusals.Add($"The field '{field.DisplayName}' is supplied by the work tracking system, so nothing can be written into it.");
+                }
+            }
+
+            return refusals;
+        }
+
+        /// <summary>
+        /// Makes the write-back mappings match the wanted list: a stored one is updated, any other is added as new, and
+        /// one not listed is removed. A predefined field is supplied by the tracker, so a mapping onto one is left out.
+        /// Given a scope, only the mappings of that scope are replaced and every wanted one belongs to it.
+        /// </summary>
+        public void ChangeWriteBackMappings(IReadOnlyCollection<WriteBackMappingDefinition> wanted, WriteBackAppliesTo? onlyOf = null)
         {
             var predefinedFieldIds = AdditionalFieldDefinitions.Where(field => field.IsPredefined).Select(field => field.Id).ToHashSet();
             var kept = wanted
                 .Where(mapping => mapping.AdditionalFieldDefinitionId is not { } fieldId || !predefinedFieldIds.Contains(fieldId))
                 .ToList();
 
-            var storedById = WriteBackMappingDefinitions.ToDictionary(mapping => mapping.Id);
-            var listedIds = kept.Where(mapping => mapping.Id != 0).Select(mapping => mapping.Id).ToHashSet();
+            var replacedById = WriteBackMappingDefinitions
+                .Where(mapping => onlyOf is null || mapping.AppliesTo == onlyOf)
+                .ToDictionary(mapping => mapping.Id);
+            var listedIds = kept.Select(mapping => mapping.Id).ToHashSet();
 
-            WriteBackMappingDefinitions.RemoveAll(mapping => !listedIds.Contains(mapping.Id));
+            WriteBackMappingDefinitions.RemoveAll(mapping => replacedById.ContainsKey(mapping.Id) && !listedIds.Contains(mapping.Id));
 
             foreach (var mapping in kept)
             {
-                if (mapping.Id != 0 && storedById.TryGetValue(mapping.Id, out var stored))
+                mapping.AppliesTo = onlyOf ?? mapping.AppliesTo;
+
+                if (replacedById.TryGetValue(mapping.Id, out var stored))
                 {
                     Update(stored, mapping);
                 }
                 else
                 {
+                    mapping.Id = 0;
                     WriteBackMappingDefinitions.Add(mapping);
                 }
             }

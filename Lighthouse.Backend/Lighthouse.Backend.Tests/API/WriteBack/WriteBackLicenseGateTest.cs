@@ -52,6 +52,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
             var subject = CreateSubject();
             var dto = new WorkTrackingSystemConnectionDto
             {
+                WriteBackMappingDefinitions = [],
                 Name = "Connection",
                 WorkTrackingSystem = WorkTrackingSystems.AzureDevOps,
                 AuthenticationMethodKey = AuthenticationMethodKeys.AzureDevOpsPat,
@@ -82,6 +83,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
             var dto = new WorkTrackingSystemConnectionDto
             {
                 Name = "Connection",
+                WriteBackMappingDefinitions = [],
                 WorkTrackingSystem = WorkTrackingSystems.AzureDevOps,
                 AuthenticationMethodKey = AuthenticationMethodKeys.AzureDevOpsPat,
             };

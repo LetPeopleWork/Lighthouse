@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.WriteBack;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
@@ -40,6 +41,18 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
 
         /// <summary>The structure as stored, or the one the levels' names stand in for before the upgrade has built it.</summary>
         public static OrganisationStructure HeldOrBeforeTheUpgrade(OrganisationStructure? structure) => structure ?? BeforeTheUpgrade();
+
+        /// <summary>Teams write back for the leaf level and Portfolios for the level right above it; no other level writes back.</summary>
+        public WriteBackAppliesTo? WriteBackScopeOf(LevelId level)
+        {
+            var position = held.FirstOrDefault(each => each.Level == level)?.Position;
+            if (position?.IsLeaf == true)
+            {
+                return WriteBackAppliesTo.Team;
+            }
+
+            return position?.IsRightAboveTheLeaf == true ? WriteBackAppliesTo.Portfolio : null;
+        }
 
         public bool Holds(LevelId level) => held.Any(each => each.Level == level);
 

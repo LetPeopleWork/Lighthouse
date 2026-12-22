@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Lighthouse.Backend.Models.WriteBack;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.LevelDefaults;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping;
 
@@ -13,7 +14,11 @@ namespace Lighthouse.Backend.API.DTO
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? DefaultsVersion { get; init; }
 
-        public static MappedLevelDto From(MappedLevel level) => new(level.Level.ToNumber(), level.UnitCount, level.Types);
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public WriteBackAppliesTo? WriteBackScope { get; init; }
+
+        public static MappedLevelDto From(MappedLevel level)
+            => new(level.Level.ToNumber(), level.UnitCount, level.Types) { WriteBackScope = level.WriteBackScope };
 
         public static MappedLevelDto From(MappedLevel level, LevelDefaultsOnLevel? defaults)
             => From(level) with

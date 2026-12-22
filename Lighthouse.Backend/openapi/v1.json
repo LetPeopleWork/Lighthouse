@@ -12582,6 +12582,109 @@
         }
       }
     },
+    "/api/v1/worktrackingsystemconnections/{workTrackingSystemConnectionId}/write-back-mappings": {
+      "get": {
+        "tags": [
+          "ConnectionWriteBackMappings"
+        ],
+        "parameters": [
+          {
+            "name": "workTrackingSystemConnectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionWriteBackMappingsDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worktrackingsystemconnections/{workTrackingSystemConnectionId}/write-back-mappings/{appliesTo}": {
+      "put": {
+        "tags": [
+          "ConnectionWriteBackMappings"
+        ],
+        "parameters": [
+          {
+            "name": "appliesTo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WriteBackAppliesTo"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workTrackingSystemConnectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ConnectionWriteBackMappingsSaveDto"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ConnectionWriteBackMappingsSaveDto"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ConnectionWriteBackMappingsSaveDto"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionWriteBackMappingsDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/embed/enter": {
       "get": {
         "tags": [
@@ -13691,6 +13794,46 @@
           "technicalDetails": {
             "type": "string",
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ConnectionWriteBackMappingsDto": {
+        "required": [
+          "concurrencyToken",
+          "mappings"
+        ],
+        "type": "object",
+        "properties": {
+          "concurrencyToken": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mappings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WriteBackMappingDefinitionDto"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ConnectionWriteBackMappingsSaveDto": {
+        "required": [
+          "concurrencyToken",
+          "mappings"
+        ],
+        "type": "object",
+        "properties": {
+          "concurrencyToken": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mappings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScopedWriteBackMappingDto"
+            }
           }
         },
         "additionalProperties": false
@@ -16684,6 +16827,14 @@
           "unitCount": {
             "type": "integer",
             "format": "int32"
+          },
+          "writeBackScope": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WriteBackAppliesTo"
+              }
+            ],
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -20240,6 +20391,39 @@
         },
         "additionalProperties": false
       },
+      "ScopedWriteBackMappingDto": {
+        "type": "object",
+        "properties": {
+          "additionalFieldDefinitionId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "dateFormat": {
+            "type": "string",
+            "nullable": true
+          },
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "targetValueType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WriteBackTargetValueType"
+              }
+            ]
+          },
+          "valueSource": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WriteBackValueSource"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "SecretMoveOutcome": {
         "enum": [
           "Unmoved",
@@ -22818,7 +23002,8 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/WriteBackMappingDefinitionDto"
-            }
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -23070,6 +23255,9 @@
     },
     {
       "name": "ConnectionMappings"
+    },
+    {
+      "name": "ConnectionWriteBackMappings"
     },
     {
       "name": "DatabaseManagement"

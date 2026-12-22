@@ -37,6 +37,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup
             serviceCollection.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.DefaultsNamingFields>();
             serviceCollection.AddScoped<IConnectionSaveService, Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.ConnectionSaveService>();
             serviceCollection.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.IAdditionalFieldsAdministration, Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.AdditionalFieldsAdministrationService>();
+            serviceCollection.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.IWriteBackMappingsAdministration, Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.WriteBackMappingsAdministrationService>();
             serviceCollection.AddScoped<IUnitItemTypes, UnitItemTypes>();
             serviceCollection.AddScoped<IUnitLifecycle, UnitLifecycleService>();
             serviceCollection.AddScoped<IUnitSettings, UnitSettingsService>();

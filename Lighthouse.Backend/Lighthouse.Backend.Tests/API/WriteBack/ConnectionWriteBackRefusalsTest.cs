@@ -239,7 +239,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
 
         private static WorkTrackingSystemConnectionDto ConnectionHolding(AdditionalFieldDefinitionDto[] fields, params WriteBackMappingDefinition[] mappings)
         {
-            var dto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Connection" };
+            var dto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], WriteBackMappingDefinitions = [], Id = 12, Name = "Connection" };
             dto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = "Option", Value = "Value" });
             dto.AdditionalFieldDefinitions.AddRange(fields);
             dto.WriteBackMappingDefinitions.AddRange(mappings.Select(m => new WriteBackMappingDefinitionDto(m)));

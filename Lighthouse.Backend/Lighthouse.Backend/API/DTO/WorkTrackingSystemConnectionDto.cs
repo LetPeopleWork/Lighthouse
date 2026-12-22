@@ -64,8 +64,7 @@ namespace Lighthouse.Backend.API.DTO
                 .ToList();
             Options.AddRange(workTrackingSystemConnection.Options.Select(o => new WorkTrackingSystemConnectionOptionDto(o, secretReader)));
             AdditionalFieldDefinitions = [.. additionalFields.Select(f => new AdditionalFieldDefinitionDto(f))];
-            WriteBackMappingDefinitions.AddRange(
-                workTrackingSystemConnection.WriteBackMappingDefinitions.Select(m => new WriteBackMappingDefinitionDto(m)));
+            WriteBackMappingDefinitions = [.. workTrackingSystemConnection.WriteBackMappingDefinitions.Select(m => new WriteBackMappingDefinitionDto(m))];
 
             RequiresReconnect = oAuthCredential is
             {
@@ -105,7 +104,8 @@ namespace Lighthouse.Backend.API.DTO
         /// <summary>Absent or null on a save leaves every field as stored; a present list, empty included, is merged. An answer always carries it.</summary>
         public List<AdditionalFieldDefinitionDto>? AdditionalFieldDefinitions { get; set; }
 
-        public List<WriteBackMappingDefinitionDto> WriteBackMappingDefinitions { get; set; } = [];
+        /// <summary>Absent or null on a save leaves every mapping as stored; a present list, empty included, is merged. An answer always carries it.</summary>
+        public List<WriteBackMappingDefinitionDto>? WriteBackMappingDefinitions { get; set; }
 
         public bool? RequiresReconnect { get; set; }
 

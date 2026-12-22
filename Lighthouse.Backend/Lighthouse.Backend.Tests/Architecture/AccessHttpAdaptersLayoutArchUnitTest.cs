@@ -27,9 +27,9 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private const string FixtureHttpNamespace = "Lighthouse.Backend.Modules.AccessHttpFixtures.Http";
 
-        // Six guarded actions were added after the move: the proposals read, the starting-types write, the levels mapped-on read,
-        // the level-defaults write, and the additional fields read and write.
-        private const int TheMeasuredNumberOfGuardedActions = 292;
+        // Eight guarded actions were added after the move: the proposals read, the starting-types write, the levels mapped-on read,
+        // the level-defaults write, the additional fields read and write, and the write-back mappings read and write.
+        private const int TheMeasuredNumberOfGuardedActions = 294;
 
         private static readonly string[] TheFourAttributeNames = ["RbacGuardAttribute", "AccessMarkerAttribute", "SignedInOnlyAttribute", "CheckedInHandlerAttribute"];
 

@@ -521,6 +521,7 @@ namespace Lighthouse.Backend.Tests.API
             var newConnectionDto = new WorkTrackingSystemConnectionDto
             {
                 AdditionalFieldDefinitions = [],
+                WriteBackMappingDefinitions = [],
                 Name = "Connection",
                 WorkTrackingSystem = WorkTrackingSystems.Jira,
             };
@@ -581,7 +582,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private static WorkTrackingSystemConnectionDto NewConnectionWithMappingToUnsavedField(int fieldId, int mappingFieldId)
         {
-            var dto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira };
+            var dto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], WriteBackMappingDefinitions = [], Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira };
             dto.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinitionDto { Id = fieldId, DisplayName = "New", Reference = "customfield_1" });
             dto.WriteBackMappingDefinitions.Add(new WriteBackMappingDefinitionDto
             {

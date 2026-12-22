@@ -83,7 +83,11 @@ namespace Lighthouse.Backend.API
             {
                 existingConnection.ChangeAdditionalFields(sentFields.Select(newFields.CreateField).ToList());
             }
-            existingConnection.ChangeWriteBackMappings(updatedConnection.WriteBackMappingDefinitions.Select(newFields.CreateMapping).ToList());
+            if (updatedConnection.WriteBackMappingDefinitions is { } sentMappings)
+            {
+                existingConnection.ChangeWriteBackMappings(sentMappings.Select(newFields.CreateMapping).ToList());
+            }
+
 
             if (updatedConnection.Defaults is { } defaults)
             {
@@ -106,7 +110,10 @@ namespace Lighthouse.Backend.API
                 return BadRequest(mappingRefusals);
             }
 
-            if (!HasLicenseFor(existingConnection, fieldsSent: updatedConnection.AdditionalFieldDefinitions is not null))
+            if (!HasLicenseFor(
+                    existingConnection,
+                    fieldsSent: updatedConnection.AdditionalFieldDefinitions is not null,
+                    mappingsSent: updatedConnection.WriteBackMappingDefinitions is not null))
             {
                 return StatusCode(StatusCodes.Status403Forbidden, null);
             }
@@ -280,9 +287,10 @@ namespace Lighthouse.Backend.API
                 title: "An Additional Field this save removes is still in use.",
                 detail: AdditionalFieldInUse.Refusal(fieldsInUse));
 
-        // A save that sends no fields changes none, so a connection already over the plan's limit can still be renamed.
-        private bool HasLicenseFor(WorkTrackingSystemConnection connection, bool fieldsSent)
+        // A save that sends no fields or mappings changes none, so a connection holding more than the plan allows can
+        // still be renamed.
+        private bool HasLicenseFor(WorkTrackingSystemConnection connection, bool fieldsSent, bool mappingsSent)
             => (!fieldsSent || connection.AdditionalFieldDefinitions.SupportsAdditionalFields(licenseService))
-                && connection.WriteBackMappingDefinitions.SupportsWriteBackMappings(licenseService);
+                && (!mappingsSent || connection.WriteBackMappingDefinitions.SupportsWriteBackMappings(licenseService));
     }
 }

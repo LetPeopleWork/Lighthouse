@@ -353,7 +353,10 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
             return [.. reach.Levels().Select(level => new MappedLevel(
                 level,
                 unitReader.UnitCountOn(level, mapping.ConnectionId),
-                [.. mapping.TypesOn(level).Select(type => new MappedType(type, onBothLevels.Contains(type, ItemTypeSpelling.Comparer)))]))];
+                [.. mapping.TypesOn(level).Select(type => new MappedType(type, onBothLevels.Contains(type, ItemTypeSpelling.Comparer)))])
+            {
+                WriteBackScope = reach.WriteBackScopeOf(level),
+            })];
         }
     }
 }

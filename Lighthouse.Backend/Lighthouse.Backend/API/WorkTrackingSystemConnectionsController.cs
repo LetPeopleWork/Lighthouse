@@ -266,7 +266,7 @@ namespace Lighthouse.Backend.API
                 connection.AdditionalFieldDefinitions.Add(newFields.CreateField(fieldDto));
             }
 
-            foreach (var mappingDto in connectionDto.WriteBackMappingDefinitions)
+            foreach (var mappingDto in connectionDto.WriteBackMappingDefinitions ?? [])
             {
                 connection.WriteBackMappingDefinitions.Add(newFields.CreateMapping(mappingDto));
             }

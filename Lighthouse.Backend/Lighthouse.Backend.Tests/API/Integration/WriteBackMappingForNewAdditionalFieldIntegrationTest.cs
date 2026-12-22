@@ -124,6 +124,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var payload = new WorkTrackingSystemConnectionDto
             {
                 AdditionalFieldDefinitions = [],
+                WriteBackMappingDefinitions = [],
                 Name = "New connection",
                 WorkTrackingSystem = WorkTrackingSystems.Jira,
                 AuthenticationMethodKey = AuthenticationMethodKeys.GetDefaultForSystem(WorkTrackingSystems.Jira),
@@ -146,7 +147,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var connectionId = GivenAConnectionWithAMappingToAnExistingField();
             var payload = await ReadConnection(connectionId);
             payload.AdditionalFieldDefinitions.Add(ANewField());
-            payload.WriteBackMappingDefinitions.Single().AdditionalFieldDefinitionId = NewFieldPlaceholderId;
+            payload.WriteBackMappingDefinitions!.Single().AdditionalFieldDefinitionId = NewFieldPlaceholderId;
 
             var response = await client.PutAsJsonAsync($"/api/latest/worktrackingsystemconnections/{connectionId}", payload);
 
@@ -166,7 +167,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             {
                 Assert.That(newFieldId, Is.Positive);
                 Assert.That(persisted.WriteBackMappingDefinitions.Single().AdditionalFieldDefinitionId, Is.EqualTo(newFieldId));
-                Assert.That(served!.WriteBackMappingDefinitions.Single().AdditionalFieldDefinitionId, Is.EqualTo(newFieldId));
+                Assert.That(served!.WriteBackMappingDefinitions!.Single().AdditionalFieldDefinitionId, Is.EqualTo(newFieldId));
             }
         }
 
