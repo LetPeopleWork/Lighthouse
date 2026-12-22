@@ -24,7 +24,7 @@ Every decision M1 to M69 of `feature-delta.md` was compared with the code at `fc
 Where a later decision replaced an earlier one, the later one counts. Paths are shortened: `OS` is
 `Modules/OrganisationSetup` and `TI` is `Modules/TrackerIntegration` in the backend.
 
-**One departure is open: M37 (wording of one question).** The docs departed from M20 as well; fixed in this finalize.
+**No departure is open.** The maintainer kept the question before an update as it was built (M37, 2026-12-22). The docs departed from M20; fixed in this finalize.
 
 | Decision | Followed | Where seen |
 |---|---|---|
@@ -61,7 +61,7 @@ Where a later decision replaced an earlier one, the later one counts. Paths are 
 | M34 units further up write nothing back | yes | `WriteBackTriggerService.cs` asks `IsRightAboveTheLeaf` |
 | M35 one restart accepted | yes | no code |
 | M36 no new usage event; 25 and 19 move | yes | `UsageDataEventName.cs` ends at 36; `LevelDefaultsBlock.tsx`, `ConnectionAdditionalFields.tsx` |
-| **M37 sketch U1 as shown** | **mostly** | Levels from the top down, and Parent sources on the top level: yes. The heading was replaced by M62. The question before an update differs from the sketch: it gives no number of followers, and its buttons read "Cancel", "Save only", "Save and update". The number was taken out because it also counted units with an own value (`d9c4e53da`). For Estimation it offers no update, because none is needed (`UpdateQuestion.tsx`) |
+| M37 sketch U1 as shown | yes, with the question before an update as built (kept by the maintainer, 2026-12-22) | Levels from the top down, and Parent sources on the top level: yes. The heading was replaced by M62. The question before an update differs from the sketch: it gives no number of followers, and its buttons read "Cancel", "Save only", "Save and update". The number was taken out because it also counted units with an own value (`d9c4e53da`). For Estimation it offers no update, because none is needed (`UpdateQuestion.tsx`) |
 | M38 #6869 removed, reason in ADR-291 | yes | ADR-291 rows 8 and 10 |
 | M39 fields on top of the tab | yes | `ConnectionMappingPanel.tsx` |
 | M40 write-back under the defaults of the two lowest levels | yes | `ConnectionMappingLevels.tsx`, `LevelsInReach.WriteBackScopeOf` |
@@ -97,7 +97,7 @@ Where a later decision replaced an earlier one, the later one counts. Paths are 
 
 | Item | Answer |
 |---|---|
-| Maintainer decisions | See the table: M37 is left to the maintainer; M20 was fixed in the docs. |
+| Maintainer decisions | See the table: all followed. M37 was confirmed as built; M20 was fixed in the docs. |
 | Docs prose | Done for both Epics in the joint pass: `b94eb640c`, `4a0239962`, `0873047c8`, `5ce0823a5`. |
 | Screenshots | Done in `8114ac9f8`, also those Story 6750 and Epic 6455 had deferred. Not retaken: `rbac_systemwiderules_notice`, because it needs an instance with authentication, and the hand-made pictures of the create wizard. |
 | Demo data | No change needed: demo connections get their level defaults from the start-up step. |
@@ -111,7 +111,6 @@ Where a later decision replaced an earlier one, the later one counts. Paths are 
 
 ## Knowingly open
 
-- The departure M37.
 - Follow-up Epic #6927: additional fields, write-back and more settings per level; copying them (M26, M63).
 - Story #6937: drop the former default columns and the old members of the connection API one release later (M44).
 - Bug #6951 for the release after this one (M57).
