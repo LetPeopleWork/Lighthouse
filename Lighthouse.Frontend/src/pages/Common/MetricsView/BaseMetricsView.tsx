@@ -58,7 +58,7 @@ import WidgetShell, { type ViewDataPayload } from "./WidgetShell";
 import { buildWidgetFooters, computeMaxBlockedAgeDays } from "./widgetFooters";
 import { getWidgetInfo, type WidgetInfoOwner } from "./widgetInfoMetadata";
 import { buildWidgetNodes } from "./widgetNodes";
-import type { WidgetStatus } from "./widgetStatus";
+import { type WidgetStatus, widgetStatusFor } from "./widgetStatus";
 import { buildViewData } from "./widgetViewData";
 import { computeWorkItemAgePercentilesTrend } from "./workItemAgePercentilesTrend";
 import { buildWorkItemLookup } from "./workItemLookup";
@@ -393,10 +393,13 @@ export const BaseMetricsView = <
 		featuresInProgress &&
 		featuresInProgress.items.length + featuresInProgress.hiddenCount;
 
-	// While the reader steps to other dates, the count on hand belongs to the ones they are leaving.
-	const hiddenFeaturesInSizeChart = isCommitPending
-		? 0
-		: hiddenFeaturesForSizeChart;
+	// Until the selected dates have answered, nobody knows how many Features of the Team are left out.
+	// A higher unit never leaves one out.
+	const hiddenFeaturesInSizeChart =
+		ownerType === "team" &&
+		widgetStatusFor("featureSize", fetchStates, isCommitPending) !== "ready"
+			? null
+			: hiddenFeaturesForSizeChart;
 
 	const widgetNodes = buildWidgetNodes({
 		entity,

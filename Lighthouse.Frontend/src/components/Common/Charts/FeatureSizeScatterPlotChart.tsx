@@ -250,8 +250,11 @@ const groupFeatures = (
 
 interface FeatureSizeScatterPlotChartProps {
 	sizeDataPoints: IFeature[];
-	/** How many more Features there are that the reader may not open. */
-	hiddenCount?: number;
+	/**
+	 * How many more Features there are that the reader may not open; none when left out, null while
+	 * nobody knows. Only a known 0 lets the chart say that there are no Features.
+	 */
+	hiddenCount?: number | null;
 	sizePercentileValues?: IPercentileValue[];
 	estimationData?: IFeatureSizeEstimationResponse;
 	ownerKind: WorkItemsDialogOwnerKind;
@@ -840,7 +843,7 @@ const FeatureSizeScatterPlotChart: React.FC<
 							}}
 						/>
 					</ChartsContainer>
-					<HiddenItemsLine count={hiddenCount} word="feature" />
+					<HiddenItemsLine count={hiddenCount ?? 0} word="feature" />
 				</CardContent>
 			</Card>
 			{dialogOpen && selectedItems.length > 0 && (
@@ -865,7 +868,7 @@ const FeatureSizeScatterPlotChart: React.FC<
 						No {featuresTerm} to show.
 					</Typography>
 				)}
-				<HiddenItemsLine count={hiddenCount} word="feature" />
+				<HiddenItemsLine count={hiddenCount ?? 0} word="feature" />
 			</CardContent>
 		</Card>
 	);

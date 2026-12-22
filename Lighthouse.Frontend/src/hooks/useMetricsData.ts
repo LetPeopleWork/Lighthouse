@@ -99,7 +99,7 @@ export interface MetricsData<T> {
 	cumulativeStateTimeForScope: ICumulativeStateTimeResponse | null;
 	sizePercentileValues: IPercentileValue[];
 	allFeaturesForSizeChart: IFeature[];
-	/** How many more there are that the reader may not open; 0 while they load and when that failed. */
+	/** How many more there are that the reader may not open; counted for the same dates as the Features above. */
 	hiddenFeaturesForSizeChart: number;
 	predictabilityData: IForecastPredictabilityScore | null;
 	throughputPbcData: ProcessBehaviourChartData | null;
@@ -754,10 +754,7 @@ export function useMetricsData<
 			: null,
 		sizePercentileValues: listOf(sizePercentiles),
 		allFeaturesForSizeChart: featuresForSizeChart.answer?.items ?? [],
-		hiddenFeaturesForSizeChart:
-			fetchStates.featureSizeData?.status === "ready"
-				? (featuresForSizeChart.answer?.hiddenCount ?? 0)
-				: 0,
+		hiddenFeaturesForSizeChart: featuresForSizeChart.answer?.hiddenCount ?? 0,
 		predictabilityData: predictability.answer,
 		throughputPbcData: throughputPbc.answer,
 		wipPbcData: wipPbc.answer,

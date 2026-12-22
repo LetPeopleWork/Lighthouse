@@ -269,7 +269,8 @@ export function buildWidgetNodes(ctx: {
 	throughputData: RunChartData | null;
 	wipOverTimeData: RunChartData | null;
 	allFeaturesForSizeChart: IFeature[];
-	hiddenFeaturesForSizeChart: number;
+	/** Null while nobody knows. */
+	hiddenFeaturesForSizeChart: number | null;
 	sizePercentileValues: IPercentileValue[];
 	featureSizeEstimationData: IFeatureSizeEstimationResponse | null;
 	estimationVsCycleTimeData: IEstimationVsCycleTimeResponse | null;

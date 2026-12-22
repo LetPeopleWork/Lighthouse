@@ -37,7 +37,8 @@ type ViewDataInputs = {
 	readonly throughputData: RunChartData | null;
 	readonly wipOverTimeData: RunChartData | null;
 	readonly allFeaturesForSizeChart: IFeature[];
-	readonly hiddenFeaturesForSizeChart: number;
+	/** Null while nobody knows; the list then says nothing about them. */
+	readonly hiddenFeaturesForSizeChart: number | null;
 	readonly serviceLevelExpectation: IPercentileValue | null;
 	/**
 	 * The team's target in days, taken from the team rather than from the percentile above. That one
@@ -266,7 +267,7 @@ export function buildViewData(
 		featureSize: {
 			title: `${terms.features}`,
 			items: inputs.allFeaturesForSizeChart as unknown as IWorkItem[],
-			hiddenCount: inputs.hiddenFeaturesForSizeChart,
+			hiddenCount: inputs.hiddenFeaturesForSizeChart ?? 0,
 			hiddenWord: "feature",
 			...opens("featureSize"),
 		},
