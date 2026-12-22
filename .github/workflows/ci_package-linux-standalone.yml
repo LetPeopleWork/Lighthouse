@@ -54,18 +54,20 @@ jobs:
         with:
           fetch-depth: '0'
 
+      # The bare Ubuntu container has no Node, and the pnpm action installs pnpm through npm.
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: '.nvmrc'
+          package-manager-cache: false
+
       - name: Setup pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           package_json_file: Lighthouse.Frontend/package.json
           run_install: false
-
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: '.nvmrc'
-          cache: 'pnpm'
-          cache-dependency-path: './Lighthouse.Frontend/pnpm-lock.yaml'
+          cache: true
+          cache_dependency_path: Lighthouse.Frontend/pnpm-lock.yaml
 
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
@@ -137,23 +139,8 @@ jobs:
       - name: Find and rename AppImage
         id: find-appimage
         run: |
-          APPIMAGE=$(find ./Lighthouse.Frontend/src-tauri/target/release/bundle/appimage -name "*.AppImage" | head -1)
-          if [ -z "$APPIMAGE" ]; then
-            echo "ERROR: No AppImage found in Tauri build output"
-            ls -la ./Lighthouse.Frontend/src-tauri/target/release/bundle/ || true
-            exit 1
-          fi
-          echo "Found AppImage: ${APPIMAGE}"
-          cp "${APPIMAGE}" ./Lighthouse-standalone.AppImage
+          bash tools/linux-appimage/pick-appimage.sh ./Lighthouse.Frontend/src-tauri/target/release/bundle/appimage ./Lighthouse-standalone.AppImage
           echo "appimage_path=./Lighthouse-standalone.AppImage" >> "$GITHUB_OUTPUT"
-
-          APPIMAGE_SIG=$(find ./Lighthouse.Frontend/src-tauri/target/release/bundle/appimage -name "*.AppImage.sig" ! -name "*.tar.gz.sig" | head -1)
-          if [ -n "$APPIMAGE_SIG" ]; then
-            cp "$APPIMAGE_SIG" ./Lighthouse-standalone.AppImage.sig
-            echo "Copied updater signature: $(basename "$APPIMAGE_SIG")"
-          else
-            echo "WARN: No AppImage updater sig found"
-          fi
 
       - name: Run Tauri shell unit tests
         run: cargo test --manifest-path Lighthouse.Frontend/src-tauri/Cargo.toml --lib
@@ -168,6 +155,11 @@ jobs:
           cd "$RUNNER_TEMP"
           "$APPIMAGE_PATH" --appimage-extract > /dev/null
           EXTRACTED="$RUNNER_TEMP/squashfs-root"
+
+          if [ -z "$(find "$EXTRACTED" -type f -name 'Lighthouse.Backend*')" ]; then
+            echo "::error::the AppImage does not contain the Lighthouse backend, so it is not our app"
+            exit 1
+          fi
 
           # The backend's RUNPATH points into the AppImage's lib directory, so a bundled
           # libssl would replace the host's OpenSSL. A bundled libcrypto alone cannot reach it.

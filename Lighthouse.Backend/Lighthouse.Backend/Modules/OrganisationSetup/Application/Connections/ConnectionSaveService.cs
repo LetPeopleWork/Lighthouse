@@ -68,6 +68,10 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
             if (reentry is not CredentialReentry.AddressKept)
             {
                 connectionCredentials.ForgetFormerSecrets(handle.AsOpened, connection);
+
+                // Whatever the method in use: a connection switched to a token still holds its former sign-in,
+                // and switching back would use it at the new address.
+                connectionStore.SignOut(handle.ConnectionId);
             }
 
             additionalFields.KeepTheTrackersOwnOn(connection);

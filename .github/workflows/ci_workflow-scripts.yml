@@ -21,3 +21,7 @@ jobs:
       # module and dies with MODULE_NOT_FOUND. Naming the files survives that.
       - name: Run workflow script tests
         run: node --test .github/scripts/*.test.mjs
+
+      # Packaging runs only for a release, so its choice of file is proven on every push.
+      - name: Test the choice of the Linux AppImage
+        run: bash tools/linux-appimage/tests/test-pick-appimage.sh

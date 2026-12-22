@@ -21,6 +21,11 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Persistence
             context.OAuthCredentials.Update(credential);
         }
 
+        public void Remove(OAuthCredential credential)
+        {
+            context.OAuthCredentials.Remove(credential);
+        }
+
         public async Task Save()
         {
             await context.SaveChangesAsync();

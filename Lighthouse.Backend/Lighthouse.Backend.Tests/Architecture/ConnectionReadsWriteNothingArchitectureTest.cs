@@ -11,7 +11,7 @@ namespace Lighthouse.Backend.Tests.Architecture
     [TestFixture]
     public class ConnectionReadsWriteNothingArchitectureTest
     {
-        private static readonly string[] Writes = ["Add", "Update", "Remove", "ApplyConcurrencyTokenForEdit", "SaveChanges"];
+        private static readonly string[] Writes = ["Add", "Update", "Remove", "SignOut", "ApplyConcurrencyTokenForEdit", "SaveChanges"];
 
         private static readonly string[] KnownOffenders = [];
 

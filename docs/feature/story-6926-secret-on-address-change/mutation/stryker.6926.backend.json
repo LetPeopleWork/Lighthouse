@@ -1,0 +1,44 @@
+{
+  "allowed-slow-classes": [
+    "ChangedAddressNeedsTheSecretTest",
+    "ConnectionAddressChangeWireContractTest",
+    "ConnectionSaveAtThePortTest"
+  ],
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/DTO/AuthenticationMethodOptionDto.cs",
+      "**/API/DTO/WorkTrackingSystemConnectionDto.cs",
+      "**/API/WorkTrackingSystemConnectionController.cs",
+      "**/API/WorkTrackingSystemConnectionsController.cs",
+      "**/Models/WorkTrackingSystemConnection.cs",
+      "**/Modules/OrganisationSetup/Application/Connections/AdditionalFieldsInASave.cs",
+      "**/Modules/OrganisationSetup/Application/Connections/ConnectionSaveHandle.cs",
+      "**/Modules/OrganisationSetup/Application/Connections/ConnectionSaveOutcome.cs",
+      "**/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs",
+      "**/Modules/TrackerIntegration/Adapters/Connectors/ConnectionCredentials.cs",
+      "**/Modules/TrackerIntegration/Application/AuthenticationMethodOption.cs",
+      "**/Modules/TrackerIntegration/Application/AuthenticationMethodSchema.cs",
+      "**/Modules/TrackerIntegration/Application/ConnectionValidationService.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.ConnectionCredentialsTest|FullyQualifiedName~.WorkTrackingSystemConnectionDtoTest|FullyQualifiedName~.ConnectionDefaultsDtoTest|FullyQualifiedName~.WorkTrackingSystemConnectionControllerTest|FullyQualifiedName~.WorkTrackingSystemConnectionsControllerTest|FullyQualifiedName~.WorkTrackingSystemConnectionControllerWriteBackTest|FullyQualifiedName~.ConnectionReadIsReadOnlyTest|FullyQualifiedName~.ConnectionSaveServiceTest|FullyQualifiedName~.WriteBackLicenseGateTest|FullyQualifiedName~.AuthenticationMethodSchemaTest|FullyQualifiedName~.Models.WorkTrackingSystemConnectionTest|FullyQualifiedName~.ChangedAddressNeedsTheSecretTest|FullyQualifiedName~.ConnectionAddressChangeWireContractTest|FullyQualifiedName~.ConnectionSaveAtThePortTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 2,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

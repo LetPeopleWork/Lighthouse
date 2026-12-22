@@ -178,6 +178,9 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
         /// <summary>The client secret is the one secret that goes to the vendor's sign-in service instead.</summary>
         public static bool IsSentToTheTracker(string secretKey) => secretKey != OAuthWorkTrackingOptionNames.ClientSecret;
 
+        public static bool SignsInAtTheTracker(WorkTrackingSystemConnection connection)
+            => GetMethodInUse(connection.WorkTrackingSystem, connection.AuthenticationMethodKey) is { } method && SignsInAtTheTracker(method);
+
         public static bool SignsInAtTheTracker(AuthenticationMethod method) => method.Key.EndsWith(OAuthKeySuffix, StringComparison.Ordinal);
 
         /// <summary>

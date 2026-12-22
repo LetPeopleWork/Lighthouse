@@ -112,7 +112,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Background
                 leafSteps.Verify(x => x.TriggerUpdate(dueTeam.Id), Times.Once);
                 featureLevelSteps.Verify(x => x.TriggerUpdate(duePortfolio.Id), Times.Once);
             });
-            await WaitUntilVerified(() => Assert.That(Logged(LogLevel.Information), Does.Contain(WhatAScheduledCheckLogs[1])));
+            await Eventually.Holds(() => Logged(LogLevel.Information).Contains(WhatAScheduledCheckLogs[1]), "The scheduled check never logged its second line.");
             await subject.StopAsync(CancellationToken.None);
 
             using (Assert.EnterMultipleScope())

@@ -14,6 +14,9 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Contracts
 
         void Remove(int connectionId);
 
+        /// <summary>Removes the sign-in stored for the connection, in the same save as every other change.</summary>
+        void SignOut(int connectionId);
+
         void ApplyConcurrencyTokenForEdit(IConcurrencyTokenEntity connection, Guid clientToken);
 
         Task SaveChanges();

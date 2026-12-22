@@ -591,6 +591,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.LevelDefaults
 
             public void Remove(int connectionId) => stored.Remove(connectionId);
 
+            public void SignOut(int connectionId) => stored.SignOut(connectionId);
+
             public void ApplyConcurrencyTokenForEdit(IConcurrencyTokenEntity connection, Guid clientToken) => stored.ApplyConcurrencyTokenForEdit(connection, clientToken);
 
             public Task SaveChanges()

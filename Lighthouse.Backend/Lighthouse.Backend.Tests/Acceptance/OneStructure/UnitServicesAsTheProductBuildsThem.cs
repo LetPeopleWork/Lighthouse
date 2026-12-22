@@ -68,6 +68,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddScoped<IConnectionCheck, Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionCheck>();
             services.AddScoped<IConnectionCredentials, Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.ConnectionCredentials>();
             services.AddScoped<IConnectionStore, ConnectionStore>();
+            services.AddScoped<Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth.IOAuthCredentialStore, OAuthCredentialStore>();
             services.AddScoped<IApiKeyRepository, ApiKeyRepository>();
             services.AddScoped<TerminologySeeder>();
             services.AddScoped<Lighthouse.Backend.API.Helpers.OwnerSettingRefusals>();
