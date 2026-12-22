@@ -720,8 +720,8 @@
 "B": 3,
 "C": 2,
 "D": 21,
-"E": 9,
-"F": 536,
+"E": 10,
+"F": 538,
 "K": 7,
 "L": 4,
 "N": 6,
@@ -2364,6 +2364,14 @@
 "P6"
 ],
 "text": "F32"
+},
+{
+"id": "E10",
+"lacuna": "F538",
+"promises": [
+"P4"
+],
+"text": "F537"
 }
 ]
 },
@@ -2793,6 +2801,8 @@
 "F534": "The text about the changed address replaces the one about the unreadable password",
 "F535": "The admin reads the reason that matters for this save",
 "F536": "The field is no longer marked as an error",
+"F537": "On the connection page the secret field is empty and optional; after an address change Save and Validate stay disabled until the secret is typed, and the text names the field as the page shows it, for example: \"The address changed. Enter the API Token again.\", and for ServiceNow: \"The address changed. Enter the Password again.\"",
+"F538": "No browser is available, so it does not show what a user sees on the rendered page: whether the text names the same label as the field beside it, whether the disabled controls look disabled, or connection types other than those the captured checks exercise.",
 "F54": "Page tests, unit tests and port tests start no host. New host use is only the wire contract under Tests/Contracts/Connections.",
 "F55": "Lists of allowed architecture edges only shrink; only the published ports list grows, by IConnectionCredentials and CredentialReentry.",
 "F56": "IConnectionSaveService and IConnectionValidationService, reached by PUT worktrackingsystemconnections/{id} and POST worktrackingsystemconnections/validate; the connection page",
