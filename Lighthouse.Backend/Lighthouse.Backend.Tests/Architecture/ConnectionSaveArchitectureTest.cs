@@ -34,6 +34,37 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "for that decision to drift");
         }
 
+        [TestCase("Lighthouse.Backend.API.WorkTrackingSystemConnectionController")]
+        [TestCase("Lighthouse.Backend.API.ConnectionAdditionalFieldsController")]
+        public void NeitherSavingController_AddsRemovesOrEditsAnAdditionalFieldItself(string name)
+        {
+            using var module = ModuleDefinition.ReadModule(typeof(WorkTrackingSystemConnectionController).Assembly.Location);
+            var controller = module.GetType(name);
+            Assert.That(controller, Is.Not.Null, $"{name} does not exist, so nothing is checked");
+
+            var changes = TheTypeAndEveryTypeNestedInIt(controller)
+                .SelectMany(type => type.Methods)
+                .Where(method => method.HasBody)
+                .SelectMany(method => method.Body.Instructions)
+                .Select(instruction => instruction.Operand as MethodReference)
+                .OfType<MethodReference>()
+                .Where(ChangesAnAdditionalField)
+                .Select(method => method.FullName)
+                .Distinct()
+                .ToList();
+
+            Assert.That(changes, Is.Empty, "how a sent field list changes the stored one is decided on the connection, once; a controller that did it itself would be a second owner of that rule");
+        }
+
+        private static bool ChangesAnAdditionalField(MethodReference method)
+        {
+            const string Field = "Lighthouse.Backend.Models.AdditionalFieldDefinition";
+            var owner = method.DeclaringType.FullName;
+
+            return (owner == $"System.Collections.Generic.List`1<{Field}>" && (method.Name.StartsWith("Add", StringComparison.Ordinal) || method.Name.StartsWith("Remove", StringComparison.Ordinal)))
+                || (owner == Field && (method.Name == "set_DisplayName" || method.Name == "set_Reference"));
+        }
+
         private static IEnumerable<TypeDefinition> TheTypeAndEveryTypeNestedInIt(TypeDefinition type)
             => type.NestedTypes.SelectMany(TheTypeAndEveryTypeNestedInIt).Prepend(type);
 

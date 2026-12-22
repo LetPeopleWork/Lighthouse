@@ -156,7 +156,618 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>An admin adds, edits or deletes a field on the Connection mapping tab
+</code></pre>
+
+<pre><code>Each saves at once with the whole list and the version read, in a block above the levels
+</code></pre>
+
+<pre><code>Fields are edited where the settings that read them are
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionAdditionalFields.test.tsx</p>
+
+<p>saves an added field at once, edited field, deleted field; shows Additional fields (all levels) above the levels</p>
+
+<pre><code>the block is placed inside the level list but before the first level
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>An admin saves added, renamed and removed fields on their own
+</code></pre>
+
+<pre><code>Ids are kept, new fields get their own id, the trackers own fields stay, a foreign id is added as new
+</code></pre>
+
+<pre><code>The stored list is what the admin sent
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FieldsOnMapping/AdditionalFieldsEditTest.cs</p>
+
+<p>added, renamed and removed, supplied field, unknown id scenarios</p>
+
+<pre><code>a predefined field is reordered
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A field is added and a level default is opened
+</code></pre>
+
+<pre><code>The new field is offered at once
+</code></pre>
+
+<pre><code>No reload is needed to use a new field
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionAdditionalFields.test.tsx</p>
+
+<p>offers a field just added to the level defaults without opening the tab again</p>
+
+<pre><code>only one of the level editors reads the fields query
+</code></pre>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An admin opens the connection page and saves it
+</code></pre>
+
+<pre><code>No field block, the save sends no field list, validation still sends it, no usage event
+</code></pre>
+
+<pre><code>Saving the connection never changes a field
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Connections/Edit/EditConnection.fieldChange.test.tsx</p>
+
+<p>shows no Additional Fields and saves the connection without sending the list</p>
+
+<pre><code>the write-back editor loses the field names
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An older client saves the connection with no list, null, or an empty list
+</code></pre>
+
+<pre><code>Absent and null keep every field, empty removes the admins own
+</code></pre>
+
+<pre><code>Old and new clients both get what they asked for
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionAdditionalFieldsWireContractTest.cs</p>
+
+<p>connection save with no field list; with an empty field list</p>
+
+<pre><code>an old list no longer renames a field, which existing controller tests prove
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A connection is created or validated with a null field list
+</code></pre>
+
+<pre><code>It is read as none
+</code></pre>
+
+<pre><code>Creating a connection is not broken
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionAdditionalFieldsWireContractTest.cs</p>
+
+<p>Creating_or_checking_a_connection_reads_a_null_field_list_as_none</p>
+
+<pre><code>the created connection gains a field nobody sent
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A field in use is removed from the fields list
+</code></pre>
+
+<pre><code>Refused naming level default, unit and write-back mapping, nothing stored
+</code></pre>
+
+<pre><code>The admin learns where to look
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FieldsOnMapping/AdditionalFieldsEditTest.cs</p>
+
+<p>write-back only; level default, unit and write-back mapping</p>
+
+<pre><code>the refusal words the mapping in any sentence holding write-back
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>An older client removes a field together with the mapping writing to it
+</code></pre>
+
+<pre><code>Accepted
+</code></pre>
+
+<pre><code>Cleaning up both in one save still works
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionAdditionalFieldsWireContractTest.cs</p>
+
+<p>removes_a_field_together_with_the_mapping_writing_to_it_is_accepted</p>
+
+<pre><code>the mapping is kept pointing at nothing
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The server refuses a removal because the field is in use
+</code></pre>
+
+<pre><code>The block shows the server sentence and keeps the field listed
+</code></pre>
+
+<pre><code>The admin sees why
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionAdditionalFields.test.tsx</p>
+
+<p>shows where a field is still used when it cannot be deleted</p>
+
+<pre><code>the sentence stays after the next successful save
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>An admin adds, renames, changes or removes a field and chooses update now, save only, or changes order only
+</code></pre>
+
+<pre><code>Updates start only for update now, only for the units on that connection
+</code></pre>
+
+<pre><code>Units refetch only when asked
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FieldsOnMapping/AdditionalFieldsUpdatesTest.cs</p>
+
+<p>Updating_now_tells_exactly; Save_only_a_new_order_and_a_connection_nobody_uses</p>
+
+<pre><code>updates are queued twice by a second publisher the harness does not see
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>An admin answers Save and update, Save only or Cancel, or nobody uses the connection
+</code></pre>
+
+<pre><code>The choice is sent, Cancel sends nothing and keeps the typed values, the usage event follows only an answered question with Now or Later
+</code></pre>
+
+<pre><code>No surprise refetch
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionAdditionalFields.test.tsx</p>
+
+<p>Save and update, Save only, Cancel, nobody uses the connection</p>
+
+<pre><code>the question text is wrong for fields
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A save is made on an outdated copy, also after a level defaults save
+</code></pre>
+
+<pre><code>Refused and nothing stored; a fresh copy is accepted; level versions stay
+</code></pre>
+
+<pre><code>Nobody is overwritten
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FieldsOnMapping/AdditionalFieldsEditTest.cs</p>
+
+<p>outdated copy; level defaults save outdates the fields copy</p>
+
+<pre><code>the token is compared only after the tracker check
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The server refuses a save: stale, tracker, or plan
+</code></pre>
+
+<pre><code>The dialog keeps what was typed; after a stale one the list is read again and saving applies only that change
+</code></pre>
+
+<pre><code>Nothing typed is lost
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionAdditionalFields.test.tsx</p>
+
+<p>Someone changed this meanwhile; keeps what was typed when ...</p>
+
+<pre><code>the plan refusal shows no message at all
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A level default is saved on the tab
+</code></pre>
+
+<pre><code>The fields are read again, Add Field waits, the next save carries the new version
+</code></pre>
+
+<pre><code>No false someone-changed refusal
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionAdditionalFields.test.tsx</p>
+
+<p>reads the fields again after a level default is saved</p>
+
+<pre><code>edit and delete stay enabled while reading
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The free plan adds a second own field, a first one, or removes one of three
+</code></pre>
+
+<pre><code>Only the add beyond the limit is refused; a save that only removes is never refused
+</code></pre>
+
+<pre><code>A downgraded connection can be cleaned up
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FieldsOnMapping/AdditionalFieldsEditTest.cs</p>
+
+<p>free plan scenarios and removes only</p>
+
+<pre><code>a rename on a connection already over the limit, which nothing decides
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The tracker refuses the wanted fields or a stored secret cannot be read
+</code></pre>
+
+<pre><code>Refused with the trackers words or the secret name, nothing stored, no update
+</code></pre>
+
+<pre><code>A mistyped reference is not stored silently
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FieldsOnMapping/AdditionalFieldsEditTest.cs</p>
+
+<p>tracker check refuses; secret cannot be read</p>
+
+<pre><code>the check runs on a detached copy that lacks the stored options
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A System Admin or a viewer uses the fields route
+</code></pre>
+
+<pre><code>Fields and version with these names on v1 and latest; version and update choice required; refusals keep status and code; viewer gets 403
+</code></pre>
+
+<pre><code>Clients and the tab can tell outcomes apart
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionAdditionalFieldsWireContractTest.cs</p>
+
+<p>reads and saves; without the version; each refusal; no admin</p>
+
+<pre><code>the read also answers extra connection data
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The fields of a connection are read, or an unknown connection is used
+</code></pre>
+
+<pre><code>The read answers the stored list and version and writes nothing; unknown is not found
+</code></pre>
+
+<pre><code>Opening the tab changes nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FieldsOnMapping/AdditionalFieldsEditTest.cs</p>
+
+<p>Reading_answers...writes_nothing; unknown connection</p>
+
+<pre><code>a predefined field the tracker serves but has not stored is not answered
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A saving controller is compiled
+</code></pre>
+
+<pre><code>Neither adds, removes or edits an additional field itself
+</code></pre>
+
+<pre><code>One rule for both routes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionSaveArchitectureTest.cs</p>
+
+<p>NeitherSavingController_AddsRemovesOrEditsAnAdditionalFieldItself</p>
+
+<pre><code>a controller replaces the whole list through a property
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The fields are slow, fail to load, fail to reload, or the mapping is unavailable
+</code></pre>
+
+<pre><code>A lone spinner, then Could not load the additional fields with Try again, never an empty or old list, also beside a mapping with no types or a failed mapping
+</code></pre>
+
+<pre><code>No empty-looking answer
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionAdditionalFields.test.tsx</p>
+
+<p>spinner; Could not load; reading them again fails; beside a mapping</p>
+
+<pre><code>the spinner is drawn over the previous list during a reload
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A field only a level default or only a unit names is removed
+</code></pre>
+
+<pre><code>Refused naming that user
+</code></pre>
+
+<pre><code>The admin learns where to look
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/ConnectionSaveServiceTest.cs</p>
+
+<p>Commit_RemovingTheFieldOnlyTheTeamsDefaultNames_IsRefusedNamingThatDefault; Commit_RemovingAFieldATeamLists_IsRefusedNamingTheTeam</p>
+
+<pre><code>the fields route skips the shared commit, which the three-users scenario covers
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The new fields service is compiled
+</code></pre>
+
+<pre><code>It depends on no API, DTO or adapter type
+</code></pre>
+
+<pre><code>One owner of the rule behind both routes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ApplicationCoreRulesReachModulesArchUnitTest.cs</p>
+
+<p>dotnet test --filter FullyQualifiedName~ApplicationCoreRules</p>
+
+<pre><code>the service is placed outside the module the rule reads
+</code></pre>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 
