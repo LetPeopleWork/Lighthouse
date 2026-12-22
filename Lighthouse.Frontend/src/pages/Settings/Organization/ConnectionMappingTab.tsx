@@ -8,6 +8,7 @@ import {
 	useConfiguredConnections,
 	useForgetConfiguredConnections,
 } from "../../../hooks/useConfiguredConnections";
+import ConnectionAdditionalFields from "./ConnectionAdditionalFields";
 import ConnectionMappingPanel from "./ConnectionMappingPanel";
 import CouldNotLoad from "./CouldNotLoad";
 import LoneSpinner from "./LoneSpinner";
@@ -60,6 +61,10 @@ const ConnectionMappingTab: React.FC = () => {
 								/>
 							))}
 						</Tabs>
+						<ConnectionAdditionalFields
+							key={`fields-${selected.id}`}
+							connection={selected}
+						/>
 						<ConnectionMappingPanel
 							key={selected.id}
 							connection={selected}

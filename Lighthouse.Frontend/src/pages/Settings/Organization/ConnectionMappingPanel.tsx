@@ -3,6 +3,7 @@ import Typography from "@mui/material/Typography";
 import type React from "react";
 import { useContext, useState } from "react";
 import AddItemTypeDialog from "../../../components/Common/ConnectionMapping/AddItemTypeDialog";
+import { useConnectionAdditionalFields } from "../../../hooks/useConnectionAdditionalFields";
 import { useConnectionMapping } from "../../../hooks/useConnectionMapping";
 import { useLevelWords } from "../../../hooks/useLevelWords";
 import type { IMappedLevel } from "../../../models/Mapping/ConnectionMapping";
@@ -27,6 +28,7 @@ const ConnectionMappingPanel: React.FC<{
 }> = ({ connection, sources }) => {
 	const connectionId = connection.id ?? 0;
 	const mapping = useConnectionMapping(connectionId);
+	const additionalFields = useConnectionAdditionalFields(connectionId);
 	const { connectionMappingService } = useContext(ApiServiceContext);
 	const wordsOf = useLevelWords();
 	const [editing, setEditing] = useState<Editing | undefined>(undefined);
@@ -69,9 +71,16 @@ const ConnectionMappingPanel: React.FC<{
 					sources.length > 0 ? () => setEditing({ kind: "copying" }) : undefined
 				}
 				defaults={{
-					fields: connection.additionalFieldDefinitions ?? [],
+					fields:
+						additionalFields.data?.fields ??
+						connection.additionalFieldDefinitions ??
+						[],
 					tracker: connection.workTrackingSystem,
-					onSaved: mapping.askAgain,
+					// A level default can take a field into use, which changes the version a field save names.
+					onSaved: () => {
+						mapping.askAgain();
+						additionalFields.readAgain();
+					},
 				}}
 			/>
 			{editing?.kind === "copying" && (

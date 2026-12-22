@@ -32,10 +32,6 @@ vi.mock("../../../hooks/useRbacGate", () => ({
 	useRbacGate: () => mockRbacGate,
 }));
 
-vi.mock("../../../pages/Settings/Connections/AdditionalFieldsEditor", () => ({
-	default: () => <div data-testid="additional-fields-editor" />,
-}));
-
 vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 	useLicenseRestrictions: () => ({
 		canCreatePortfolio: true,

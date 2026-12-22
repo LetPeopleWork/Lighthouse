@@ -57,10 +57,6 @@ const createMockOAuthService = (): IOAuthService => ({
 	disconnect: vi.fn(),
 });
 
-vi.mock("../../../pages/Settings/Connections/AdditionalFieldsEditor", () => ({
-	default: () => <div data-testid="additional-fields-editor" />,
-}));
-
 const mockSystem = new WorkTrackingSystemConnection({
 	id: 0,
 	name: "Azure DevOps",
@@ -401,15 +397,6 @@ describe("ModifyConnectionSettings", () => {
 				const nameInput =
 					screen.getByLabelText<HTMLInputElement>("Connection Name");
 				expect(nameInput.value).toBe("Azure DevOps");
-			});
-		});
-
-		it("renders AdditionalFieldsEditor", async () => {
-			renderComponent();
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("additional-fields-editor"),
-				).toBeInTheDocument();
 			});
 		});
 

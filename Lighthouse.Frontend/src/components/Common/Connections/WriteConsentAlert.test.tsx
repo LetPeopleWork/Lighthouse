@@ -273,8 +273,8 @@ const thenTheRightsLineSitsInTheAuthenticationSection = (
 	);
 	thenItAppearsAbove(
 		rightsLine,
-		theHeading("Additional Fields"),
-		"the Rights line is not inside the Authentication section, before the Additional Fields section",
+		theHeading("Sync with Source"),
+		"the Rights line is not inside the Authentication section, before the Sync with Source section",
 	);
 };
 

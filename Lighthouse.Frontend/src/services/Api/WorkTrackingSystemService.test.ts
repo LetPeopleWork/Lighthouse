@@ -312,7 +312,10 @@ describe("WorkTrackingSystemService", () => {
 		);
 		expect(mockedAxios.put).toHaveBeenCalledWith(
 			"/worktrackingsystemconnections/1",
-			updatedConnection,
+			// The fields are saved on their own, so this save names none and keeps what is stored.
+			(({ additionalFieldDefinitions: _, ...connection }) => connection)(
+				updatedConnection,
+			),
 		);
 	});
 
@@ -706,22 +709,6 @@ describe("WorkTrackingSystemService", () => {
 			workTrackingSystemGetDataRetrievalDisplayName: () => "JQL Query",
 		};
 
-		const theStartUpdatesTheSaveAskedFor = () => {
-			const [url, , config] = mockedAxios.put.mock.calls[0] as [
-				string,
-				unknown,
-				{ params?: Record<string, unknown> } | undefined,
-			];
-			const query = new URLSearchParams(url.split("?")[1] ?? "");
-			for (const [key, value] of Object.entries(config?.params ?? {})) {
-				query.set(key, String(value));
-			}
-			return {
-				path: url.split("?")[0],
-				startUpdates: query.get("startUpdates"),
-			};
-		};
-
 		it("keeps how many Teams and Portfolios use each connection from the list of connections", async () => {
 			mockedAxios.get.mockResolvedValueOnce({
 				data: [{ ...nordwindJiraDc, usedBy: { teams: 4, portfolios: 2 } }],
@@ -828,34 +815,6 @@ describe("WorkTrackingSystemService", () => {
 					useNonNumericEstimation: false,
 					estimationCategoryValues: [],
 				},
-			});
-		});
-
-		it("saving only asks the server to leave the updates to their next scheduled run", async () => {
-			mockedAxios.put.mockResolvedValueOnce({ data: nordwindJiraDc });
-
-			await workTrackingSystemService.updateWorkTrackingSystemConnection(
-				nordwindJiraDc,
-				{ startUpdates: false },
-			);
-
-			expect(theStartUpdatesTheSaveAskedFor()).toEqual({
-				path: "/worktrackingsystemconnections/7",
-				startUpdates: "false",
-			});
-		});
-
-		it("saving and updating leaves the server to start the updates now", async () => {
-			mockedAxios.put.mockResolvedValueOnce({ data: nordwindJiraDc });
-
-			await workTrackingSystemService.updateWorkTrackingSystemConnection(
-				nordwindJiraDc,
-				{ startUpdates: true },
-			);
-
-			expect(theStartUpdatesTheSaveAskedFor()).toEqual({
-				path: "/worktrackingsystemconnections/7",
-				startUpdates: null,
 			});
 		});
 	});

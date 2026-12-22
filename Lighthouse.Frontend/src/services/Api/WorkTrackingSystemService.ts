@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { IAdditionalFieldDefinition } from "../../models/WorkTracking/AdditionalFieldDefinition";
 import {
 	type IConnectionValidationPayload,
 	type IConnectionValidationResult,
@@ -75,16 +76,23 @@ const ConnectionDefaultsSchema = z.object({
 	supportedDefaults: z.array(z.string()).nullable().optional(),
 });
 
-/**
- * The answer to the question asked before a save that changes what Teams and Portfolios fetch: update
- * them now, or leave them to their next scheduled update. A save that asked no question passes no
- * choice at all, which is how the two are told apart.
- */
-export interface ISaveConnectionChoice {
+export interface IConnectionAdditionalFields {
+	fields: IAdditionalFieldDefinition[];
+	concurrencyToken: string;
+}
+
+export interface ISaveAdditionalFields extends IConnectionAdditionalFields {
 	startUpdates: boolean;
 }
 
 export interface IWorkTrackingSystemService {
+	getAdditionalFields(
+		connectionId: number,
+	): Promise<IConnectionAdditionalFields>;
+	saveAdditionalFields(
+		connectionId: number,
+		save: ISaveAdditionalFields,
+	): Promise<IConnectionAdditionalFields>;
 	getWorkTrackingSystems(): Promise<IWorkTrackingSystemConnection[]>;
 	getConfiguredWorkTrackingSystems(): Promise<IWorkTrackingSystemConnection[]>;
 	getConnectionSummaries(): Promise<IWorkTrackingSystemConnection[]>;
@@ -93,13 +101,15 @@ export interface IWorkTrackingSystemService {
 	): Promise<IWorkTrackingSystemConnection>;
 	updateWorkTrackingSystemConnection(
 		modifiedConnection: IWorkTrackingSystemConnection,
-		choice?: ISaveConnectionChoice,
 	): Promise<IWorkTrackingSystemConnection>;
 	deleteWorkTrackingSystemConnection(connectionId: number): Promise<void>;
 	validateWorkTrackingSystemConnection(
 		workTrackingConnection: IWorkTrackingSystemConnection,
 	): Promise<IConnectionValidationResult>;
 }
+
+const additionalFieldsRoute = (connectionId: number): string =>
+	`/worktrackingsystemconnections/${connectionId}/additional-fields`;
 
 export class WorkTrackingSystemService
 	extends BaseApiService
@@ -171,6 +181,32 @@ export class WorkTrackingSystemService
 		});
 	}
 
+	getAdditionalFields(
+		connectionId: number,
+	): Promise<IConnectionAdditionalFields> {
+		return this.withErrorHandling(async () => {
+			const response = await this.apiService.get<IConnectionAdditionalFields>(
+				additionalFieldsRoute(connectionId),
+			);
+
+			return response.data;
+		});
+	}
+
+	saveAdditionalFields(
+		connectionId: number,
+		save: ISaveAdditionalFields,
+	): Promise<IConnectionAdditionalFields> {
+		return this.withErrorHandling(async () => {
+			const response = await this.apiService.put<IConnectionAdditionalFields>(
+				additionalFieldsRoute(connectionId),
+				save,
+			);
+
+			return response.data;
+		});
+	}
+
 	async addNewWorkTrackingSystemConnection(
 		newWorkTrackingSystemConnection: IWorkTrackingSystemConnection,
 	): Promise<IWorkTrackingSystemConnection> {
@@ -187,14 +223,14 @@ export class WorkTrackingSystemService
 
 	async updateWorkTrackingSystemConnection(
 		modifiedConnection: IWorkTrackingSystemConnection,
-		choice?: ISaveConnectionChoice,
 	): Promise<IWorkTrackingSystemConnection> {
-		const holdUpdatesBack =
-			choice?.startUpdates === false ? "?startUpdates=false" : "";
+		// The list is left out so that this save keeps what is stored: the fields are saved on their own.
+		const { additionalFieldDefinitions: _, ...connection } =
+			this.serializeConnectionForApi(modifiedConnection);
 		return await this.withErrorHandling(async () => {
 			const response = await this.apiService.put<IWorkTrackingSystemConnection>(
-				`/worktrackingsystemconnections/${modifiedConnection.id}${holdUpdatesBack}`,
-				this.serializeConnectionForApi(modifiedConnection),
+				`/worktrackingsystemconnections/${modifiedConnection.id}`,
+				connection,
 			);
 
 			return this.deserializeWorkTrackingSystemConnection(response.data);

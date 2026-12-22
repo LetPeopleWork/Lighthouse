@@ -405,7 +405,8 @@ describe("Organization, Connection mapping", () => {
 		openConnectionMapping({ getMapping });
 
 		await waitFor(() => expect(getMapping).toHaveBeenCalledWith(JIRA));
-		expect(screen.getByRole("progressbar")).toBeInTheDocument();
+		// One for the connection's Additional Fields, one for its mapping.
+		expect(screen.getAllByRole("progressbar")).toHaveLength(2);
 		expect(theAddTypeButtons()).toHaveLength(0);
 		expect(screen.queryByText(COULD_NOT_LOAD)).toBeNull();
 	});

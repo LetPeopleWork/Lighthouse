@@ -504,6 +504,8 @@ export const createMockWorkTrackingSystemService =
 		return {
 			getConfiguredWorkTrackingSystems: vi.fn().mockResolvedValue([{ id: 1 }]),
 			getConnectionSummaries: vi.fn().mockResolvedValue([{ id: 1 }]),
+			getAdditionalFields: vi.fn(() => new Promise<never>(() => {})),
+			saveAdditionalFields: vi.fn(),
 			getWorkTrackingSystems: vi.fn(),
 			addNewWorkTrackingSystemConnection: vi.fn(),
 			updateWorkTrackingSystemConnection: vi.fn(),

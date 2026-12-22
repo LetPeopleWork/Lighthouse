@@ -33,6 +33,16 @@ export const useForgetConfiguredConnections = (): (() => void) => {
 	}, [queryClient]);
 };
 
+/** Reads the list again while what is on screen stays, for a change that leaves the list's shape as it was. */
+export const useRefreshConfiguredConnections = (): (() => void) => {
+	const queryClient = useQueryClient();
+	return useCallback(() => {
+		queryClient
+			.invalidateQueries({ queryKey: CONFIGURED_CONNECTIONS_KEY })
+			.catch(() => undefined);
+	}, [queryClient]);
+};
+
 export const useConfiguredConnections = (): ConfiguredConnectionsState => {
 	const { workTrackingSystemService } = useContext(ApiServiceContext);
 	const list = useQuery({

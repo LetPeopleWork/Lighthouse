@@ -1,5 +1,6 @@
-import { Info as InfoIcon } from "@mui/icons-material";
+import InfoIcon from "@mui/icons-material/Info";
 import {
+	Alert,
 	Button,
 	Dialog,
 	DialogActions,
@@ -9,7 +10,7 @@ import {
 	TextField,
 } from "@mui/material";
 import type React from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import type { IAdditionalFieldDefinition } from "../../../models/WorkTracking/AdditionalFieldDefinition";
 import type { WorkTrackingSystemType } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 
@@ -18,6 +19,8 @@ interface FieldEditDialogProps {
 	field: IAdditionalFieldDefinition | null;
 	onSave: (field: IAdditionalFieldDefinition) => void;
 	onCancel: () => void;
+	/** Why the last attempt to save what is typed here was not stored. */
+	refusal?: string;
 	workTrackingSystemType: WorkTrackingSystemType | null;
 }
 
@@ -26,10 +29,12 @@ const FieldEditDialog: React.FC<FieldEditDialogProps> = ({
 	field,
 	onSave,
 	onCancel,
+	refusal,
 	workTrackingSystemType,
 }) => {
 	const [displayName, setDisplayName] = useState("");
 	const [reference, setReference] = useState("");
+	const titleId = useId();
 
 	const getFieldReferenceHelperText = (): string => {
 		switch (workTrackingSystemType) {
@@ -76,15 +81,25 @@ const FieldEditDialog: React.FC<FieldEditDialogProps> = ({
 	const isValid = displayName.trim() !== "" && reference.trim() !== "";
 
 	return (
-		<Dialog open={open} onClose={onCancel} maxWidth="sm" fullWidth>
+		<Dialog
+			open={open}
+			onClose={onCancel}
+			maxWidth="sm"
+			fullWidth
+			// The documentation link sits in the title bar but is no part of the dialog's name.
+			aria-labelledby={titleId}
+		>
 			<DialogTitle
+				id={`${titleId}-bar`}
 				sx={{
 					display: "flex",
 					justifyContent: "space-between",
 					alignItems: "center",
 				}}
 			>
-				{field && field.id > 0 ? "Edit Field" : "Add Field"}
+				<span id={titleId}>
+					{field && field.id > 0 ? "Edit Field" : "Add Field"}
+				</span>
 				{getInfoLink() !== "" && (
 					<IconButton
 						size="small"
@@ -98,6 +113,7 @@ const FieldEditDialog: React.FC<FieldEditDialogProps> = ({
 				)}{" "}
 			</DialogTitle>
 			<DialogContent>
+				{refusal && <Alert severity="error">{refusal}</Alert>}
 				<TextField
 					label="Display Name"
 					fullWidth

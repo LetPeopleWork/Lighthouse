@@ -22,14 +22,11 @@ import type { IAdditionalFieldDefinition } from "../../../models/WorkTracking/Ad
 import type { IConnectionValidationResult } from "../../../models/WorkTracking/ConnectionValidationResult";
 import type {
 	IAuthenticationMethod,
-	IConnectionUsage,
 	IWorkTrackingSystemConnection,
 } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import type { IWorkTrackingSystemOption } from "../../../models/WorkTracking/WorkTrackingSystemOption";
 import type { IWriteBackMappingDefinition } from "../../../models/WorkTracking/WriteBackMappingDefinition";
-import AdditionalFieldsEditor from "../../../pages/Settings/Connections/AdditionalFieldsEditor";
 import WriteBackMappingsEditor from "../../../pages/Settings/Connections/WriteBackMappingsEditor";
-import type { ISaveConnectionChoice } from "../../../services/Api/WorkTrackingSystemService";
 import { useTerminology } from "../../../services/TerminologyContext";
 import AuthMethodDropdown from "../Connections/AuthMethodDropdown";
 import OAuthAuthForm from "../Connections/OAuthAuthForm";
@@ -43,10 +40,7 @@ import OAuthPremiumNotice from "./OAuthPremiumNotice";
 import SecretHandlingNotice, {
 	containsSecretField,
 } from "./SecretHandlingNotice";
-import UpdateQuestion from "./UpdateQuestion";
 import { useConnectionSave } from "./useConnectionSave";
-
-const NOBODY: IConnectionUsage = { teams: 0, portfolios: 0 };
 
 interface ModifyConnectionSettingsProps {
 	title: string;
@@ -54,7 +48,6 @@ interface ModifyConnectionSettingsProps {
 	getConnectionSettings: () => Promise<IWorkTrackingSystemConnection | null>;
 	saveConnectionSettings: (
 		connection: IWorkTrackingSystemConnection,
-		choice?: ISaveConnectionChoice,
 	) => Promise<unknown>;
 	validateConnectionSettings: (
 		connection: IWorkTrackingSystemConnection,
@@ -98,10 +91,6 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 	>([]);
 	const [isEditMode, setIsEditMode] = useState(false);
 	const [inputsValid, setInputsValid] = useState(false);
-	const [loadedFields, setLoadedFields] = useState<
-		IAdditionalFieldDefinition[]
-	>([]);
-	const [usage, setUsage] = useState<IConnectionUsage>(NOBODY);
 	const { getTerm } = useTerminology();
 	const workTrackingSystemTerm = getTerm(TERMINOLOGY_KEYS.WORK_TRACKING_SYSTEM);
 	const { licenseStatus } = useLicenseRestrictions();
@@ -206,8 +195,6 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 					setAdditionalFields(
 						existingConnection.additionalFieldDefinitions ?? [],
 					);
-					setLoadedFields(existingConnection.additionalFieldDefinitions ?? []);
-					setUsage(existingConnection.usedBy ?? NOBODY);
 					setWriteBackMappings(
 						existingConnection.writeBackMappingDefinitions ?? [],
 					);
@@ -317,10 +304,6 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 		validationTechnicalDetails,
 		clearValidationFeedback,
 		handleSave,
-		whyAsked,
-		isAskingWhetherToUpdate,
-		saveAnswering,
-		cancelAnswer,
 	} = useConnectionSave({
 		name,
 		selectedWorkTrackingSystem,
@@ -328,9 +311,6 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 		allOptions,
 		additionalFields,
 		writeBackMappings,
-		loadedFields,
-		usage,
-		isEditMode,
 		validateConnectionSettings,
 		saveConnectionSettings,
 	});
@@ -539,19 +519,6 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 						</Grid>
 					)}
 
-					{/* Additional Fields */}
-					<Grid size={{ xs: 12 }}>
-						<AdditionalFieldsEditor
-							workTrackingSystemType={
-								selectedWorkTrackingSystem
-									? selectedWorkTrackingSystem.workTrackingSystem
-									: null
-							}
-							fields={additionalFields}
-							onChange={setAdditionalFields}
-						/>
-					</Grid>
-
 					{connectionMappingPath && (
 						<Grid size={{ xs: 12 }}>
 							<Typography variant="body2">
@@ -651,13 +618,6 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 						/>
 					</Grid>
 				</Grid>
-				<UpdateQuestion
-					open={isAskingWhetherToUpdate}
-					why={whyAsked}
-					onUpdate={() => saveAnswering(true)}
-					onSaveOnly={() => saveAnswering(false)}
-					onCancel={cancelAnswer}
-				/>
 			</Container>
 		</LoadingAnimation>
 	);
