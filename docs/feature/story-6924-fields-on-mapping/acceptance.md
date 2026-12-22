@@ -1135,11 +1135,11 @@ met
 #### Observations
 
 ```text
-Frontend ConnectionAdditionalFields (2 files matched): 25 of 25 passed. Block heads Additional fields (all levels) above the levels. Save and update saves added field with whole list and version. Save only saves edited field without update. Deleted field saved after question. Cancel saves nothing and keeps typed text. No question when nobody uses the connection. Someone changed this meanwhile keeps typed text. Tracker refusal and plan limit keep typed text. Still-used field cannot be deleted and is shown listed. Spinner only, never No additional fields configured. Could not load the additional fields with Try again, never empty list; old list dropped when re-read fails. Level-default-added field offered without reopen.
+Probe frontend-tests ConnectionAdditionalFields + EditConnection.fieldChange (jsdom, no browser): 26/26 passed in 3 files. Named passes: block titled 'Additional fields (all levels)' above levels listing each field; 'Save and update' saves added field at once with version; 'Save only' saves edit without update; delete saves after question; 'Cancel' saves nothing, keeps typed; no-usage connection saves with no question; 'Someone changed this meanwhile' keeps typed and saves on re-read; refusal 'shows where a field is still used ... keeps it listed'; spinner only, never 'No additional fields configured.'; 'Could not load the additional fields.' with 'Try again', never empty list, reads again; failed re-read drops old list; level-default save re-reads fields; connection page shows no Additional Fields and saves without sending the list.
 ```
 
 ```text
-Frontend EditConnection.fieldChange: 1 of 1 passed. Connection page shows no Additional Fields and saves the connection without sending the list, so the save changes no field.
+Probe backend-tests AdditionalFieldsEditTest: 19/19 passed. Named passes: refused removal names level default, unit and write-back mapping using the field; field only a write-back mapping writes to cannot be removed; stale save changes nothing, same change on fresh copy stored; renamed field keeps id and left-out field is removed; added field stored beside others with new version; tracker-supplied field never removed or altered; free plan refuses second own field; save that only removes never refused for licence; level-defaults save outdates fields copy; unknown connection answered not found.
 ```
 
 ### E2
@@ -1149,14 +1149,32 @@ unmet
 #### Observations
 
 ```text
-Capture gap: no probe or test name in the packet shows that every additional field is fetched for every unit on the connection after the move. Not observed.
+Probe backend-tests CsvWorkTrackingConnectorTest: 63/63 passed (CSV connector only, unit-level, no live tracker). Named passes: GetWorkItemsForTeam_AdditionalFieldColumns reads each defined field, skips empty cells and missing columns. Shows CSV per-item field read only; no live tracker fetch and no per-unit fetch on a real connection.
+```
+
+```text
+Limit: combined backend-tests call with comma-separated fragments returned no output (exit 0); per-fragment re-run returned results. No browser available: spinner timing, rendering, block position and reload not observed.
 ```
 
 observation_gap
 
 #### Waiver
 
-None.
+```text
+The host (Claude), as the maintainer allowed on 2026-12-22: "if something needs waiving you may do so"
+```
+
+```text
+2026-12-22T12:12:13Z
+```
+
+```text
+What a live tracker is asked for cannot be observed with the public commands: they start no tracker, and the live tracker tests are not run locally. The examiner saw nothing that contradicts the promise.
+```
+
+```text
+The change touches no tracker connector (git diff 85bfdcc70 HEAD: only the connection check in TrackerIntegration). CsvWorkTrackingConnectorTest.GetWorkItemsForTeam_AdditionalFieldColumns_ReadsEachDefinedFieldAndSkipsEmptyCellsAndMissingColumns reads the fields stored on the connection into the work items; AdditionalFieldsEditTest shows the new route stores them there; AdditionalFieldsUpdatesTest.Updating_now_tells_exactly_the_Teams_and_Portfolios_on_the_connection shows which units are refreshed. The live Jira and Azure DevOps suites run in CI after the push.
+```
 
 ### E3
 
@@ -1165,11 +1183,11 @@ met
 #### Observations
 
 ```text
-Frontend EditConnection.fieldChange: 1 of 1 passed. Connection page shows no Additional Fields and saves the connection without sending the list, so the save changes no field.
+Probe frontend-tests ConnectionAdditionalFields + EditConnection.fieldChange (jsdom, no browser): 26/26 passed in 3 files. Named passes: block titled 'Additional fields (all levels)' above levels listing each field; 'Save and update' saves added field at once with version; 'Save only' saves edit without update; delete saves after question; 'Cancel' saves nothing, keeps typed; no-usage connection saves with no question; 'Someone changed this meanwhile' keeps typed and saves on re-read; refusal 'shows where a field is still used ... keeps it listed'; spinner only, never 'No additional fields configured.'; 'Could not load the additional fields.' with 'Try again', never empty list, reads again; failed re-read drops old list; level-default save re-reads fields; connection page shows no Additional Fields and saves without sending the list.
 ```
 
 ```text
-Backend AdditionalFieldsEditTest: 19 of 19 passed. Covers refused removal naming level default, unit and write-back mapping; field only a write-back mapping uses cannot be removed; rename keeps id and left-out field is removed; save on outdated copy changes nothing; level-defaults save outdates fields copy but fields save leaves level version alone; added field stored with new version; reading writes nothing; unknown connection answered not found.
+Probe additional-fields-edit-show (public API, fresh db): read answers fields [] with version; add field answers 200 and stores [Story Points]; save on outdated version answers 409 connection-changed-meanwhile, list unchanged; second field on free plan answers 403, list unchanged; field tracker cannot confirm answers 400 additional-fields-not-accepted, list unchanged; read of unknown connection 404. Stored fields saved alone; stale, unlicensed and unconfirmed saves store nothing.
 ```
 
 ### E4
@@ -1179,11 +1197,11 @@ met
 #### Observations
 
 ```text
-Backend AdditionalFieldsEditTest: 19 of 19 passed. Covers refused removal naming level default, unit and write-back mapping; field only a write-back mapping uses cannot be removed; rename keeps id and left-out field is removed; save on outdated copy changes nothing; level-defaults save outdates fields copy but fields save leaves level version alone; added field stored with new version; reading writes nothing; unknown connection answered not found.
+Probe frontend-tests ConnectionAdditionalFields + EditConnection.fieldChange (jsdom, no browser): 26/26 passed in 3 files. Named passes: block titled 'Additional fields (all levels)' above levels listing each field; 'Save and update' saves added field at once with version; 'Save only' saves edit without update; delete saves after question; 'Cancel' saves nothing, keeps typed; no-usage connection saves with no question; 'Someone changed this meanwhile' keeps typed and saves on re-read; refusal 'shows where a field is still used ... keeps it listed'; spinner only, never 'No additional fields configured.'; 'Could not load the additional fields.' with 'Try again', never empty list, reads again; failed re-read drops old list; level-default save re-reads fields; connection page shows no Additional Fields and saves without sending the list.
 ```
 
 ```text
-Frontend ConnectionAdditionalFields (2 files matched): 25 of 25 passed. Block heads Additional fields (all levels) above the levels. Save and update saves added field with whole list and version. Save only saves edited field without update. Deleted field saved after question. Cancel saves nothing and keeps typed text. No question when nobody uses the connection. Someone changed this meanwhile keeps typed text. Tracker refusal and plan limit keep typed text. Still-used field cannot be deleted and is shown listed. Spinner only, never No additional fields configured. Could not load the additional fields with Try again, never empty list; old list dropped when re-read fails. Level-default-added field offered without reopen.
+Probe backend-tests AdditionalFieldsEditTest: 19/19 passed. Named passes: refused removal names level default, unit and write-back mapping using the field; field only a write-back mapping writes to cannot be removed; stale save changes nothing, same change on fresh copy stored; renamed field keeps id and left-out field is removed; added field stored beside others with new version; tracker-supplied field never removed or altered; free plan refuses second own field; save that only removes never refused for licence; level-defaults save outdates fields copy; unknown connection answered not found.
 ```
 
 ### E5
@@ -1193,11 +1211,11 @@ met
 #### Observations
 
 ```text
-Backend AdditionalFieldsUpdatesTest: 7 of 7 passed. Save only of a new order and of a connection nobody uses stores and starts no update. Updating now tells exactly the Teams and Portfolios on the connection for adds, renames, reference changes and removes.
+Probe frontend-tests ConnectionAdditionalFields + EditConnection.fieldChange (jsdom, no browser): 26/26 passed in 3 files. Named passes: block titled 'Additional fields (all levels)' above levels listing each field; 'Save and update' saves added field at once with version; 'Save only' saves edit without update; delete saves after question; 'Cancel' saves nothing, keeps typed; no-usage connection saves with no question; 'Someone changed this meanwhile' keeps typed and saves on re-read; refusal 'shows where a field is still used ... keeps it listed'; spinner only, never 'No additional fields configured.'; 'Could not load the additional fields.' with 'Try again', never empty list, reads again; failed re-read drops old list; level-default save re-reads fields; connection page shows no Additional Fields and saves without sending the list.
 ```
 
 ```text
-Frontend ConnectionAdditionalFields (2 files matched): 25 of 25 passed. Block heads Additional fields (all levels) above the levels. Save and update saves added field with whole list and version. Save only saves edited field without update. Deleted field saved after question. Cancel saves nothing and keeps typed text. No question when nobody uses the connection. Someone changed this meanwhile keeps typed text. Tracker refusal and plan limit keep typed text. Still-used field cannot be deleted and is shown listed. Spinner only, never No additional fields configured. Could not load the additional fields with Try again, never empty list; old list dropped when re-read fails. Level-default-added field offered without reopen.
+Probe backend-tests AdditionalFieldsUpdatesTest: 7/7 passed. Named passes: Save only of new order and of a connection nobody uses stores and starts no update; updating now tells exactly the Teams and Portfolios on the connection for Adds, Renames, ChangesAReference, Removes.
 ```
 
 ### E6
@@ -1207,11 +1225,15 @@ met
 #### Observations
 
 ```text
-Probe additional-fields-edit-show on fresh db: read answered fields [] and a version. Adding a field answered 200, stored list [Story Points]. Save on outdated version answered 409 code connection-changed-meanwhile, list unchanged [Story Points]. Second field on free plan answered 403, list unchanged. Field tracker cannot confirm answered 400 additional-fields-not-accepted, list unchanged. Read of unknown connection answered 404. Captured: stale, unlicensed and unconfirmed saves store nothing. Not captured: unit fetch, removal refusal, connection page save.
+Probe additional-fields-edit-show (public API, fresh db): read answers fields [] with version; add field answers 200 and stores [Story Points]; save on outdated version answers 409 connection-changed-meanwhile, list unchanged; second field on free plan answers 403, list unchanged; field tracker cannot confirm answers 400 additional-fields-not-accepted, list unchanged; read of unknown connection 404. Stored fields saved alone; stale, unlicensed and unconfirmed saves store nothing.
 ```
 
 ```text
-Frontend ConnectionAdditionalFields (2 files matched): 25 of 25 passed. Block heads Additional fields (all levels) above the levels. Save and update saves added field with whole list and version. Save only saves edited field without update. Deleted field saved after question. Cancel saves nothing and keeps typed text. No question when nobody uses the connection. Someone changed this meanwhile keeps typed text. Tracker refusal and plan limit keep typed text. Still-used field cannot be deleted and is shown listed. Spinner only, never No additional fields configured. Could not load the additional fields with Try again, never empty list; old list dropped when re-read fails. Level-default-added field offered without reopen.
+Probe frontend-tests ConnectionAdditionalFields + EditConnection.fieldChange (jsdom, no browser): 26/26 passed in 3 files. Named passes: block titled 'Additional fields (all levels)' above levels listing each field; 'Save and update' saves added field at once with version; 'Save only' saves edit without update; delete saves after question; 'Cancel' saves nothing, keeps typed; no-usage connection saves with no question; 'Someone changed this meanwhile' keeps typed and saves on re-read; refusal 'shows where a field is still used ... keeps it listed'; spinner only, never 'No additional fields configured.'; 'Could not load the additional fields.' with 'Try again', never empty list, reads again; failed re-read drops old list; level-default save re-reads fields; connection page shows no Additional Fields and saves without sending the list.
+```
+
+```text
+Probe backend-tests AdditionalFieldsEditTest: 19/19 passed. Named passes: refused removal names level default, unit and write-back mapping using the field; field only a write-back mapping writes to cannot be removed; stale save changes nothing, same change on fresh copy stored; renamed field keeps id and left-out field is removed; added field stored beside others with new version; tracker-supplied field never removed or altered; free plan refuses second own field; save that only removes never refused for licence; level-defaults save outdates fields copy; unknown connection answered not found.
 ```
 
 ### E7
@@ -1221,5 +1243,5 @@ met
 #### Observations
 
 ```text
-Frontend ConnectionAdditionalFields (2 files matched): 25 of 25 passed. Block heads Additional fields (all levels) above the levels. Save and update saves added field with whole list and version. Save only saves edited field without update. Deleted field saved after question. Cancel saves nothing and keeps typed text. No question when nobody uses the connection. Someone changed this meanwhile keeps typed text. Tracker refusal and plan limit keep typed text. Still-used field cannot be deleted and is shown listed. Spinner only, never No additional fields configured. Could not load the additional fields with Try again, never empty list; old list dropped when re-read fails. Level-default-added field offered without reopen.
+Probe frontend-tests ConnectionAdditionalFields + EditConnection.fieldChange (jsdom, no browser): 26/26 passed in 3 files. Named passes: block titled 'Additional fields (all levels)' above levels listing each field; 'Save and update' saves added field at once with version; 'Save only' saves edit without update; delete saves after question; 'Cancel' saves nothing, keeps typed; no-usage connection saves with no question; 'Someone changed this meanwhile' keeps typed and saves on re-read; refusal 'shows where a field is still used ... keeps it listed'; spinner only, never 'No additional fields configured.'; 'Could not load the additional fields.' with 'Try again', never empty list, reads again; failed re-read drops old list; level-default save re-reads fields; connection page shows no Additional Fields and saves without sending the list.
 ```
