@@ -194,6 +194,7 @@ const AdditionalFieldsEditor: React.FC<AdditionalFieldsEditorProps> = ({
 				field={editingField}
 				onSave={handleSaveField}
 				refusal={refusal}
+				busy={busy}
 				onCancel={handleCancelEdit}
 				workTrackingSystemType={workTrackingSystemType}
 			/>

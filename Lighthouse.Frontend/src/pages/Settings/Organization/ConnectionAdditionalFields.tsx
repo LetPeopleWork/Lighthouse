@@ -62,7 +62,7 @@ const ConnectionAdditionalFields: React.FC<{
 	const refreshConnections = useRefreshConfiguredConnections();
 	const reportUsage = useUsageDataReporter();
 	const [asking, setAsking] = useState<Asking | undefined>(undefined);
-	// Closing leaves the question rendered, so it fades out instead of vanishing.
+	// Cancel only hides the question, so it fades out; an answer takes it away at once.
 	const [questionOpen, setQuestionOpen] = useState(false);
 	const [saving, setSaving] = useState(false);
 	const [refusal, setRefusal] = useState<string | undefined>(undefined);

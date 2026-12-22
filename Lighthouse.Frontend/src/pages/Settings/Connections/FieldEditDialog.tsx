@@ -21,6 +21,8 @@ interface FieldEditDialogProps {
 	onCancel: () => void;
 	/** Why the last attempt to save what is typed here was not stored. */
 	refusal?: string;
+	/** A save is on its way, so what is typed cannot be sent a second time. */
+	busy?: boolean;
 	workTrackingSystemType: WorkTrackingSystemType | null;
 }
 
@@ -30,6 +32,7 @@ const FieldEditDialog: React.FC<FieldEditDialogProps> = ({
 	onSave,
 	onCancel,
 	refusal,
+	busy = false,
 	workTrackingSystemType,
 }) => {
 	const [displayName, setDisplayName] = useState("");
@@ -134,7 +137,11 @@ const FieldEditDialog: React.FC<FieldEditDialogProps> = ({
 			</DialogContent>
 			<DialogActions>
 				<Button onClick={onCancel}>Cancel</Button>
-				<Button onClick={handleSave} variant="contained" disabled={!isValid}>
+				<Button
+					onClick={handleSave}
+					variant="contained"
+					disabled={!isValid || busy}
+				>
 					Save
 				</Button>
 			</DialogActions>

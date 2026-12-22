@@ -168,6 +168,28 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
+        public async Task UpdateWorkTrackingSystemConnection_ARenameOnTheFreePlanThatSendsNoFields_StoresTheNameAndKeepsBothFields()
+        {
+            var existingConnection = new WorkTrackingSystemConnection { Name = "Boring Old Name" };
+            existingConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 1, Reference = "Ref", DisplayName = "Display" });
+            existingConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 2, Reference = "Other", DisplayName = "Other" });
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
+
+            var subject = CreateSubject();
+
+            var result = await subject.UpdateWorkTrackingSystemConnectionAsync(12, new WorkTrackingSystemConnectionDto { Id = 12, Name = "Fancy New Name" });
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result.Result, Is.InstanceOf<OkObjectResult>(), "A save that sends no fields changes none, so the plan's field limit has nothing to judge.");
+                Assert.That(existingConnection.Name, Is.EqualTo("Fancy New Name"));
+                Assert.That(existingConnection.AdditionalFieldDefinitions.Select(field => field.Id), Is.EquivalentTo(Enumerable.Range(1, 2)));
+            }
+
+            connectionStoreMock.Verify(x => x.SaveChanges(), Times.Once);
+        }
+
+        [Test]
         public async Task UpdateWorkTrackingSystemConnection_ConnectionDoesNotExist_ReturnsNotFoundAsync()
         {
             var subject = CreateSubject();

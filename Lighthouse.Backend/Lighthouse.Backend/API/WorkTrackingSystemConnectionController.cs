@@ -106,7 +106,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(mappingRefusals);
             }
 
-            if (!HasLicenseFor(existingConnection))
+            if (!HasLicenseFor(existingConnection, fieldsSent: updatedConnection.AdditionalFieldDefinitions is not null))
             {
                 return StatusCode(StatusCodes.Status403Forbidden, null);
             }
@@ -280,8 +280,9 @@ namespace Lighthouse.Backend.API
                 title: "An Additional Field this save removes is still in use.",
                 detail: AdditionalFieldInUse.Refusal(fieldsInUse));
 
-        private bool HasLicenseFor(WorkTrackingSystemConnection connection)
-            => connection.AdditionalFieldDefinitions.SupportsAdditionalFields(licenseService)
+        // A save that sends no fields changes none, so a connection already over the plan's limit can still be renamed.
+        private bool HasLicenseFor(WorkTrackingSystemConnection connection, bool fieldsSent)
+            => (!fieldsSent || connection.AdditionalFieldDefinitions.SupportsAdditionalFields(licenseService))
                 && connection.WriteBackMappingDefinitions.SupportsWriteBackMappings(licenseService);
 
         private static void UpdateWriteBackMappingDefinitions(
