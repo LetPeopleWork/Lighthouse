@@ -58,15 +58,13 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Dependencies
                 .GetReadableUpperUnitIdsAsync(user, requestedUpperUnitIds, cancellationToken)
                 .ConfigureAwait(false);
 
-            var readableUpperUnitIds = readable is { } ? readable.ToHashSet() : requestedUpperUnitIds.ToHashSet();
-
             var forecasts = await itemForecasts
                 .ForecastsOf([.. wholeGraph.Select(feature => feature.Id)], ForecastParts.CompletionWithoutHistograms)
                 .ConfigureAwait(false);
 
             var verdicts = VerdictsBy(dependencyDecision.About(wholeGraph, forecasts, positions));
 
-            return new DependenciesAsRead(blockers, readableUpperUnitIds, verdicts);
+            return new DependenciesAsRead(blockers, readable.ToHashSet(), verdicts);
         }
 
         // Two Features can carry the same tracker id across Portfolios; a dependency names an id, so the

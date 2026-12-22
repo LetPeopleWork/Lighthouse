@@ -77,6 +77,9 @@ namespace Lighthouse.Backend.Tests.API
             blackoutPeriodServiceMock.Setup(x => x.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns([]);
             rbacAdministrationServiceMock = new Mock<IRbacAdministrationService>();
             rbacAdministrationServiceMock
+                .Setup(x => x.GetReadableUpperUnitIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> upperUnitIds, CancellationToken _) => [.. upperUnitIds]);
+            rbacAdministrationServiceMock
                 .Setup(x => x.GetReadableTeamIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> ids, CancellationToken _) => ids.Distinct().ToArray());
             forecastFilterRuleServiceMock = new Mock<IForecastFilterRuleService>();

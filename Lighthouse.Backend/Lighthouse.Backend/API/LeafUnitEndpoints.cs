@@ -59,8 +59,7 @@ namespace Lighthouse.Backend.API
                 var readableUpperUnitIds = await rbacAdministrationService
                     .GetReadableUpperUnitIdsAsync(User, upperUnitIds, HttpContext?.RequestAborted ?? default)
                     .ConfigureAwait(false);
-                var readableUpperUnitIdSet = (readableUpperUnitIds ?? upperUnitIds)
-                    .ToHashSet();
+                var readableUpperUnitIdSet = readableUpperUnitIds.ToHashSet();
 
                 var capacity = await leafCapacityStore.ForTeam(UnitId.ForTeam(leafUnit.Id), HttpContext?.RequestAborted ?? default);
                 var leafUnitDto = leafUnit.CreateTeamDto(allUpperUnits, featureListReader.FeaturesOfUpperUnits([.. allUpperUnits.Select(p => p.Id)]), capacity, clock.Today, refinementSettings.HasRefinementStates(leafUnit.Id), readableUpperUnitIdSet);
