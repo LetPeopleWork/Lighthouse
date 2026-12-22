@@ -11,40 +11,22 @@ import {
 } from "../../../components/Common/Connection/whatASaveAsks";
 import { useRefreshConfiguredConnections } from "../../../hooks/useConfiguredConnections";
 import { useConnectionAdditionalFields } from "../../../hooks/useConnectionAdditionalFields";
+import { useReadWriteBackAgain } from "../../../hooks/useConnectionWriteBackMappings";
 import { UsageDataUpdates } from "../../../models/UsageData/UsageData";
 import type { IAdditionalFieldDefinition } from "../../../models/WorkTracking/AdditionalFieldDefinition";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
-import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useUsageDataReporter } from "../../../services/UsageData/usageDataReporter";
 import AdditionalFieldsEditor from "../Connections/AdditionalFieldsEditor";
 import CouldNotLoad from "./CouldNotLoad";
 import LoneSpinner from "./LoneSpinner";
+import { isStale, refusalOfASave } from "./savedOnItsOwn";
 
 const HEADING = "Additional fields (all levels)";
 const COULD_NOT_LOAD_THE_FIELDS = "Could not load the additional fields.";
-const CHANGED_MEANWHILE =
-	"Someone changed this meanwhile. Check the list and save again.";
 const OVER_THE_PLAN =
 	"You've exceeded the number of additional fields allowed on your plan.";
-// The server's own sentence names the field and who still uses it, so it is shown as it stands.
-const FIELD_STILL_IN_USE_CODE = "additional-field-in-use";
-
-const isStale = (error: unknown): boolean =>
-	error instanceof ApiError &&
-	error.code === 409 &&
-	error.problemCode !== FIELD_STILL_IN_USE_CODE;
-
-const refusalOf = (error: unknown): string => {
-	if (isStale(error)) {
-		return CHANGED_MEANWHILE;
-	}
-	if (error instanceof ApiError && error.code === 403) {
-		return OVER_THE_PLAN;
-	}
-	return error instanceof Error ? error.message : String(error);
-};
 
 interface Asking {
 	fields: IAdditionalFieldDefinition[];
@@ -60,6 +42,7 @@ const ConnectionAdditionalFields: React.FC<{
 }> = ({ connection }) => {
 	const connectionId = connection.id ?? 0;
 	const read = useConnectionAdditionalFields(connectionId);
+	const readWriteBackAgain = useReadWriteBackAgain(connectionId);
 	const { workTrackingSystemService } = useContext(ApiServiceContext);
 	const refreshConnections = useRefreshConfiguredConnections();
 	const reportUsage = useUsageDataReporter();
@@ -83,10 +66,11 @@ const ConnectionAdditionalFields: React.FC<{
 				startUpdates,
 			});
 			read.readAgain();
+			readWriteBackAgain();
 			refreshConnections();
 			return true;
 		} catch (error) {
-			setRefusal(refusalOf(error));
+			setRefusal(refusalOfASave(error, OVER_THE_PLAN));
 			if (isStale(error)) {
 				read.readAgain();
 			}

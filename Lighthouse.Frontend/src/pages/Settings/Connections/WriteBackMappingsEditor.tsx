@@ -5,269 +5,52 @@ import {
 } from "@mui/icons-material";
 import {
 	Alert,
-	Autocomplete,
 	Box,
 	Button,
-	Dialog,
-	DialogActions,
-	DialogContent,
-	DialogTitle,
-	FormControl,
 	IconButton,
-	InputLabel,
 	List,
 	ListItem,
 	ListItemText,
-	MenuItem,
-	Select,
-	type SelectChangeEvent,
-	TextField,
 	Typography,
 } from "@mui/material";
 import type React from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { LicenseTooltip } from "../../../components/App/License/LicenseToolTip";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import type { IAdditionalFieldDefinition } from "../../../models/WorkTracking/AdditionalFieldDefinition";
 import type { WorkTrackingSystemType } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import {
-	APPLIES_TO_DISPLAY_NAMES,
-	DATE_FORMAT_PRESETS,
 	FORECAST_SOURCES,
 	type IWriteBackMappingDefinition,
-	PORTFOLIO_ONLY_SOURCES,
-	TEAM_ONLY_SOURCES,
 	VALUE_SOURCE_DISPLAY_NAMES,
-	WriteBackAppliesTo,
+	type WriteBackAppliesTo,
 	WriteBackTargetValueType,
 	WriteBackValueSource,
 } from "../../../models/WorkTracking/WriteBackMappingDefinition";
+import MappingEditDialog from "./MappingEditDialog";
 
 interface WriteBackMappingsEditorProps {
 	additionalFields: IAdditionalFieldDefinition[];
 	mappings: IWriteBackMappingDefinition[];
-	onChange: (mappings: IWriteBackMappingDefinition[]) => void;
+	appliesTo: WriteBackAppliesTo;
+	/** Stores the wanted list; false leaves the dialog open with what was typed. */
+	onChange: (mappings: IWriteBackMappingDefinition[]) => Promise<boolean>;
 	workTrackingSystemType: WorkTrackingSystemType | null;
+	busy?: boolean;
+	refusal?: string;
+	onDialogCancelled?: () => void;
 }
 
-interface MappingEditDialogProps {
-	open: boolean;
-	mapping: IWriteBackMappingDefinition | null;
-	additionalFields: IAdditionalFieldDefinition[];
-	onSave: (mapping: IWriteBackMappingDefinition) => void;
-	onCancel: () => void;
-}
-
-const MappingEditDialog: React.FC<MappingEditDialogProps> = ({
-	open,
-	mapping,
-	additionalFields,
-	onSave,
-	onCancel,
-}) => {
-	const [additionalFieldDefinitionId, setAdditionalFieldDefinitionId] =
-		useState<number | null>(null);
-	const [valueSource, setValueSource] = useState<WriteBackValueSource>(
-		WriteBackValueSource.WorkItemAgeCycleTime,
-	);
-	const [appliesTo, setAppliesTo] = useState<WriteBackAppliesTo>(
-		WriteBackAppliesTo.Team,
-	);
-	const [targetValueType, setTargetValueType] =
-		useState<WriteBackTargetValueType>(WriteBackTargetValueType.Date);
-	const [dateFormat, setDateFormat] = useState<string>("");
-
-	useEffect(() => {
-		if (mapping) {
-			setAdditionalFieldDefinitionId(mapping.additionalFieldDefinitionId);
-			setValueSource(mapping.valueSource);
-			setAppliesTo(mapping.appliesTo);
-			setTargetValueType(mapping.targetValueType);
-			setDateFormat(mapping.dateFormat ?? "");
-		} else {
-			setAdditionalFieldDefinitionId(null);
-			setValueSource(WriteBackValueSource.WorkItemAgeCycleTime);
-			setAppliesTo(WriteBackAppliesTo.Team);
-			setTargetValueType(WriteBackTargetValueType.Date);
-			setDateFormat("");
-		}
-	}, [mapping]);
-
-	const isForecastSource = FORECAST_SOURCES.has(valueSource);
-	const showValueType = isForecastSource;
-	const showDateFormat =
-		isForecastSource &&
-		targetValueType === WriteBackTargetValueType.FormattedText;
-
-	const availableValueSources = useMemo(() => {
-		return Object.values(WriteBackValueSource)
-			.filter((v): v is WriteBackValueSource => typeof v === "number")
-			.filter((source) =>
-				appliesTo === WriteBackAppliesTo.Portfolio
-					? !TEAM_ONLY_SOURCES.has(source)
-					: !PORTFOLIO_ONLY_SOURCES.has(source),
-			);
-	}, [appliesTo]);
-
-	const handleAppliesToChange = (event: SelectChangeEvent<number>) => {
-		const newAppliesTo = event.target.value as WriteBackAppliesTo;
-		setAppliesTo(newAppliesTo);
-
-		// A source the new scope cannot answer would otherwise stay selected and be saved.
-		const stillAvailable =
-			newAppliesTo === WriteBackAppliesTo.Portfolio
-				? !TEAM_ONLY_SOURCES.has(valueSource)
-				: !PORTFOLIO_ONLY_SOURCES.has(valueSource);
-
-		if (!stillAvailable) {
-			setValueSource(WriteBackValueSource.WorkItemAgeCycleTime);
-			setTargetValueType(WriteBackTargetValueType.Date);
-			setDateFormat("");
-		}
-	};
-
-	const handleValueSourceChange = (event: SelectChangeEvent<number>) => {
-		const newSource = event.target.value as WriteBackValueSource;
-		setValueSource(newSource);
-
-		if (!FORECAST_SOURCES.has(newSource)) {
-			setTargetValueType(WriteBackTargetValueType.Date);
-			setDateFormat("");
-		}
-	};
-
-	const handleValueTypeChange = (event: SelectChangeEvent<number>) => {
-		const newType = event.target.value as WriteBackTargetValueType;
-		setTargetValueType(newType);
-
-		if (newType === WriteBackTargetValueType.Date) {
-			setDateFormat("");
-		}
-	};
-
-	const isValid =
-		additionalFieldDefinitionId !== null &&
-		(!showDateFormat || dateFormat.trim() !== "");
-
-	const handleSave = () => {
-		if (mapping) {
-			onSave({
-				...mapping,
-				additionalFieldDefinitionId,
-				valueSource,
-				appliesTo,
-				targetValueType,
-				dateFormat: showDateFormat ? dateFormat.trim() : null,
-			});
-		}
-	};
-
-	return (
-		<Dialog open={open} onClose={onCancel} maxWidth="sm" fullWidth>
-			<DialogTitle>
-				{mapping && mapping.id > 0 ? "Edit Sync Mapping" : "Add Sync Mapping"}
-			</DialogTitle>
-			<DialogContent>
-				<FormControl fullWidth margin="normal">
-					<InputLabel id="target-field-label">Target Field</InputLabel>
-					<Select
-						labelId="target-field-label"
-						label="Target Field"
-						value={additionalFieldDefinitionId ?? ""}
-						onChange={(e) => setAdditionalFieldDefinitionId(e.target.value)}
-					>
-						{additionalFields.map((field) => (
-							<MenuItem key={field.id} value={field.id}>
-								{field.displayName}
-							</MenuItem>
-						))}
-					</Select>
-				</FormControl>
-
-				<FormControl fullWidth margin="normal">
-					<InputLabel id="applies-to-label">Applies To</InputLabel>
-					<Select
-						labelId="applies-to-label"
-						label="Applies To"
-						value={appliesTo}
-						onChange={handleAppliesToChange}
-					>
-						{Object.values(WriteBackAppliesTo)
-							.filter((v): v is WriteBackAppliesTo => typeof v === "number")
-							.map((value) => (
-								<MenuItem key={value} value={value}>
-									{APPLIES_TO_DISPLAY_NAMES[value]}
-								</MenuItem>
-							))}
-					</Select>
-				</FormControl>
-
-				<FormControl fullWidth margin="normal">
-					<InputLabel id="value-source-label">Sync Value</InputLabel>
-					<Select
-						labelId="value-source-label"
-						label="Sync Value"
-						value={valueSource}
-						onChange={handleValueSourceChange}
-					>
-						{availableValueSources.map((source) => (
-							<MenuItem key={source} value={source}>
-								{VALUE_SOURCE_DISPLAY_NAMES[source]}
-							</MenuItem>
-						))}
-					</Select>
-				</FormControl>
-
-				{showValueType && (
-					<FormControl fullWidth margin="normal">
-						<InputLabel id="value-type-label">Value Type</InputLabel>
-						<Select
-							labelId="value-type-label"
-							label="Value Type"
-							value={targetValueType}
-							onChange={handleValueTypeChange}
-						>
-							<MenuItem value={WriteBackTargetValueType.Date}>Date</MenuItem>
-							<MenuItem value={WriteBackTargetValueType.FormattedText}>
-								Text
-							</MenuItem>
-						</Select>
-					</FormControl>
-				)}
-
-				{showDateFormat && (
-					<Autocomplete
-						freeSolo
-						options={[...DATE_FORMAT_PRESETS]}
-						value={dateFormat}
-						onInputChange={(_event, newValue) => setDateFormat(newValue)}
-						renderInput={(params) => (
-							<TextField
-								{...params}
-								label="Date Format"
-								margin="normal"
-								fullWidth
-								helperText="Select a preset or enter a custom date format"
-							/>
-						)}
-					/>
-				)}
-			</DialogContent>
-			<DialogActions>
-				<Button onClick={onCancel}>Cancel</Button>
-				<Button onClick={handleSave} variant="contained" disabled={!isValid}>
-					Save
-				</Button>
-			</DialogActions>
-		</Dialog>
-	);
-};
-
+/** What one level writes back. Each add, edit and delete is handed to the owner of the list at once. */
 const WriteBackMappingsEditor: React.FC<WriteBackMappingsEditorProps> = ({
 	additionalFields,
 	mappings,
+	appliesTo,
 	onChange,
 	workTrackingSystemType,
+	busy = false,
+	refusal,
+	onDialogCancelled,
 }) => {
 	const [editDialogOpen, setEditDialogOpen] = useState(false);
 	const [editingMapping, setEditingMapping] =
@@ -296,7 +79,7 @@ const WriteBackMappingsEditor: React.FC<WriteBackMappingsEditorProps> = ({
 		const newMapping: IWriteBackMappingDefinition = {
 			id: tempIdCounter,
 			valueSource: WriteBackValueSource.WorkItemAgeCycleTime,
-			appliesTo: WriteBackAppliesTo.Team,
+			appliesTo,
 			additionalFieldDefinitionId: null,
 			targetValueType: WriteBackTargetValueType.Date,
 			dateFormat: null,
@@ -314,25 +97,35 @@ const WriteBackMappingsEditor: React.FC<WriteBackMappingsEditorProps> = ({
 	const handleDeleteMapping = (
 		mappingToDelete: IWriteBackMappingDefinition,
 	) => {
-		onChange(mappings.filter((m) => m.id !== mappingToDelete.id));
+		// The owner of the list says itself why a save failed.
+		onChange(mappings.filter((m) => m.id !== mappingToDelete.id)).catch(
+			() => undefined,
+		);
 	};
 
-	const handleSaveMapping = (savedMapping: IWriteBackMappingDefinition) => {
-		const existingIndex = mappings.findIndex((m) => m.id === savedMapping.id);
-		if (existingIndex >= 0) {
-			const updatedMappings = [...mappings];
-			updatedMappings[existingIndex] = savedMapping;
-			onChange(updatedMappings);
-		} else {
-			onChange([...mappings, savedMapping]);
-		}
+	const closeDialog = () => {
 		setEditDialogOpen(false);
 		setEditingMapping(null);
+	};
+
+	// The dialog keeps what was typed until the change is stored.
+	const handleSaveMapping = async (
+		savedMapping: IWriteBackMappingDefinition,
+	) => {
+		const isListed = mappings.some((m) => m.id === savedMapping.id);
+		const accepted = await onChange(
+			isListed
+				? mappings.map((m) => (m.id === savedMapping.id ? savedMapping : m))
+				: [...mappings, savedMapping],
+		);
+		if (accepted) {
+			closeDialog();
+		}
 	};
 
 	const handleCancelEdit = () => {
-		setEditDialogOpen(false);
-		setEditingMapping(null);
+		closeDialog();
+		onDialogCancelled?.();
 	};
 
 	const getMappingSecondary = (
@@ -346,8 +139,6 @@ const WriteBackMappingsEditor: React.FC<WriteBackMappingsEditorProps> = ({
 		return (
 			<>
 				<span>{VALUE_SOURCE_DISPLAY_NAMES[mapping.valueSource]}</span>
-				{" · "}
-				<span>{APPLIES_TO_DISPLAY_NAMES[mapping.appliesTo]}</span>
 				{showFormat && (
 					<>
 						{" · "}
@@ -359,38 +150,8 @@ const WriteBackMappingsEditor: React.FC<WriteBackMappingsEditorProps> = ({
 	};
 
 	return (
-		<Box sx={{ mt: 2 }}>
-			<Box
-				sx={{
-					display: "flex",
-					justifyContent: "space-between",
-					alignItems: "center",
-					mb: 1,
-				}}
-			>
-				<Typography variant="subtitle2" color="text.secondary">
-					Sync with Source
-				</Typography>
-				{hasAdditionalFields && (
-					<LicenseTooltip
-						canUseFeature={canAddMapping}
-						defaultTooltip="Add a sync mapping"
-						premiumExtraInfo="Sync with Source requires a premium license."
-					>
-						<span>
-							<Button
-								startIcon={<AddIcon />}
-								size="small"
-								onClick={handleAddMapping}
-								variant="outlined"
-								disabled={!canAddMapping}
-							>
-								Add Sync Mapping
-							</Button>
-						</span>
-					</LicenseTooltip>
-				)}
-			</Box>
+		<Box>
+			{refusal && !editDialogOpen && <Alert severity="error">{refusal}</Alert>}
 
 			{!hasAdditionalFields && (
 				<Alert severity="info" sx={{ mt: 1 }}>
@@ -417,7 +178,7 @@ const WriteBackMappingsEditor: React.FC<WriteBackMappingsEditorProps> = ({
 										aria-label="edit"
 										onClick={() => handleEditMapping(mapping)}
 										size="small"
-										disabled={!isSupportedSystem}
+										disabled={busy || !canAddMapping}
 									>
 										<EditIcon fontSize="small" />
 									</IconButton>
@@ -427,7 +188,7 @@ const WriteBackMappingsEditor: React.FC<WriteBackMappingsEditorProps> = ({
 										onClick={() => handleDeleteMapping(mapping)}
 										size="small"
 										sx={{ ml: 1 }}
-										disabled={!isSupportedSystem}
+										disabled={busy || !isSupportedSystem}
 									>
 										<DeleteIcon fontSize="small" />
 									</IconButton>
@@ -445,11 +206,35 @@ const WriteBackMappingsEditor: React.FC<WriteBackMappingsEditorProps> = ({
 				</List>
 			)}
 
+			{hasAdditionalFields && (
+				<LicenseTooltip
+					canUseFeature={canAddMapping}
+					defaultTooltip="Add a sync mapping"
+					premiumExtraInfo="Write-back requires a premium license."
+				>
+					<span>
+						<Button
+							startIcon={<AddIcon />}
+							size="small"
+							onClick={handleAddMapping}
+							disabled={busy || !canAddMapping}
+						>
+							Add write-back
+						</Button>
+					</span>
+				</LicenseTooltip>
+			)}
+
 			<MappingEditDialog
 				open={editDialogOpen}
 				mapping={editingMapping}
+				appliesTo={appliesTo}
 				additionalFields={additionalFields}
-				onSave={handleSaveMapping}
+				busy={busy}
+				refusal={refusal}
+				onSave={(mapping) => {
+					handleSaveMapping(mapping).catch(() => undefined);
+				}}
 				onCancel={handleCancelEdit}
 			/>
 		</Box>

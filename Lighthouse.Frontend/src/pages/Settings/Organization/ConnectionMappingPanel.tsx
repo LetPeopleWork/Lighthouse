@@ -5,11 +5,14 @@ import { useContext, useState } from "react";
 import AddItemTypeDialog from "../../../components/Common/ConnectionMapping/AddItemTypeDialog";
 import { useConnectionAdditionalFields } from "../../../hooks/useConnectionAdditionalFields";
 import { useConnectionMapping } from "../../../hooks/useConnectionMapping";
+import { useReadWriteBackAgain } from "../../../hooks/useConnectionWriteBackMappings";
 import { useLevelWords } from "../../../hooks/useLevelWords";
 import type { IMappedLevel } from "../../../models/Mapping/ConnectionMapping";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import { WriteBackAppliesTo } from "../../../models/WorkTracking/WriteBackMappingDefinition";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import ConnectionMappingLevels from "./ConnectionMappingLevels";
+import ConnectionWriteBack from "./ConnectionWriteBack";
 import CopyMappingDialog from "./CopyMappingDialog";
 import CouldNotLoad from "./CouldNotLoad";
 import LoneSpinner from "./LoneSpinner";
@@ -29,6 +32,7 @@ const ConnectionMappingPanel: React.FC<{
 	const connectionId = connection.id ?? 0;
 	const mapping = useConnectionMapping(connectionId);
 	const additionalFields = useConnectionAdditionalFields(connectionId);
+	const readWriteBackAgain = useReadWriteBackAgain(connectionId);
 	const { connectionMappingService } = useContext(ApiServiceContext);
 	const wordsOf = useLevelWords();
 	const [editing, setEditing] = useState<Editing | undefined>(undefined);
@@ -48,12 +52,14 @@ const ConnectionMappingPanel: React.FC<{
 		);
 	}
 
-	// Every write, done or refused, reads the mapping again, so the next one is decided on what is stored now.
+	// Every write, done or refused, reads the mapping again, so the next one is decided on what is stored now. It can
+	// move the connection's version too, which the write-back blocks name.
 	const written = async (write: Promise<void>) => {
 		try {
 			await write;
 		} finally {
 			mapping.askAgain();
+			readWriteBackAgain();
 		}
 	};
 	const stopEditing = () => setEditing(undefined);
@@ -80,8 +86,16 @@ const ConnectionMappingPanel: React.FC<{
 					onSaved: () => {
 						mapping.askAgain();
 						additionalFields.readAgain();
+						readWriteBackAgain();
 					},
 				}}
+				writeBack={(scope) => (
+					<ConnectionWriteBack
+						connection={connection}
+						appliesTo={WriteBackAppliesTo[scope]}
+						fields={additionalFields}
+					/>
+				)}
 			/>
 			{editing?.kind === "copying" && (
 				<CopyMappingDialog
@@ -91,6 +105,7 @@ const ConnectionMappingPanel: React.FC<{
 					onClose={stopEditing}
 					onCopied={() => {
 						mapping.askAgain();
+						readWriteBackAgain();
 						stopEditing();
 					}}
 				/>

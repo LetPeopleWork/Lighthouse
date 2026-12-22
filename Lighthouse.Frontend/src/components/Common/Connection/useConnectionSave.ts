@@ -7,7 +7,6 @@ import type {
 	IWorkTrackingSystemConnection,
 } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import type { IWorkTrackingSystemOption } from "../../../models/WorkTracking/WorkTrackingSystemOption";
-import type { IWriteBackMappingDefinition } from "../../../models/WorkTracking/WriteBackMappingDefinition";
 import { ApiError } from "../../../services/Api/ApiError";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { CONNECTION_COPY, unexplainedRefusalCopy } from "./connectionFormRules";
@@ -43,7 +42,6 @@ interface ConnectionSaveInputs {
 	selectedAuthMethod: IAuthenticationMethod | null;
 	allOptions: IWorkTrackingSystemOption[];
 	additionalFields: IAdditionalFieldDefinition[];
-	writeBackMappings: IWriteBackMappingDefinition[];
 	validateConnectionSettings: (
 		connection: IWorkTrackingSystemConnection,
 	) => Promise<IConnectionValidationResult>;
@@ -58,7 +56,6 @@ export const useConnectionSave = ({
 	selectedAuthMethod,
 	allOptions,
 	additionalFields,
-	writeBackMappings,
 	validateConnectionSettings,
 	saveConnectionSettings,
 }: ConnectionSaveInputs) => {
@@ -90,7 +87,6 @@ export const useConnectionSave = ({
 				workTrackingSystemGetDataRetrievalDisplayName:
 					selectedWorkTrackingSystem.workTrackingSystemGetDataRetrievalDisplayName,
 				additionalFieldDefinitions: additionalFields,
-				writeBackMappingDefinitions: writeBackMappings,
 			};
 
 			try {

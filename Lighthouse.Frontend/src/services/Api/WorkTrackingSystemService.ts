@@ -9,6 +9,8 @@ import {
 	ConnectionDefaultNames,
 	type EstimationDefaultName,
 	type FieldDefaultName,
+	type IConnectionWriteBackMappings,
+	type ISaveWriteBackMappings,
 	type IWorkTrackingSystemConnection,
 	isConnectionDefaultName,
 	isEstimationDefaultName,
@@ -102,6 +104,14 @@ export interface IWorkTrackingSystemService {
 	updateWorkTrackingSystemConnection(
 		modifiedConnection: IWorkTrackingSystemConnection,
 	): Promise<IWorkTrackingSystemConnection>;
+	getWriteBackMappings(
+		connectionId: number,
+	): Promise<IConnectionWriteBackMappings>;
+	saveWriteBackMappings(
+		connectionId: number,
+		appliesTo: WriteBackAppliesTo,
+		save: ISaveWriteBackMappings,
+	): Promise<IConnectionWriteBackMappings>;
 	deleteWorkTrackingSystemConnection(connectionId: number): Promise<void>;
 	validateWorkTrackingSystemConnection(
 		workTrackingConnection: IWorkTrackingSystemConnection,
@@ -110,6 +120,9 @@ export interface IWorkTrackingSystemService {
 
 const additionalFieldsRoute = (connectionId: number): string =>
 	`/worktrackingsystemconnections/${connectionId}/additional-fields`;
+
+const writeBackMappingsRoute = (connectionId: number) =>
+	`/worktrackingsystemconnections/${connectionId}/write-back-mappings`;
 
 export class WorkTrackingSystemService
 	extends BaseApiService
@@ -207,6 +220,54 @@ export class WorkTrackingSystemService
 		});
 	}
 
+	getWriteBackMappings(
+		connectionId: number,
+	): Promise<IConnectionWriteBackMappings> {
+		return this.withErrorHandling(async () => {
+			const response = await this.apiService.get<IConnectionWriteBackMappings>(
+				writeBackMappingsRoute(connectionId),
+			);
+
+			return this.deserializeWriteBackMappings(response.data);
+		});
+	}
+
+	saveWriteBackMappings(
+		connectionId: number,
+		appliesTo: WriteBackAppliesTo,
+		save: ISaveWriteBackMappings,
+	): Promise<IConnectionWriteBackMappings> {
+		return this.withErrorHandling(async () => {
+			const response = await this.apiService.put<IConnectionWriteBackMappings>(
+				`${writeBackMappingsRoute(connectionId)}/${WriteBackAppliesTo[appliesTo]}`,
+				{
+					concurrencyToken: save.concurrencyToken,
+					// The route names the level, so no entry carries one.
+					mappings: save.mappings.map(({ appliesTo: _, ...mapping }) => ({
+						...mapping,
+						valueSource: this.nameOfValueSource(mapping.valueSource),
+						targetValueType: WriteBackTargetValueType[mapping.targetValueType],
+					})),
+				},
+			);
+
+			return this.deserializeWriteBackMappings(response.data);
+		});
+	}
+
+	private deserializeWriteBackMappings(
+		answer: IConnectionWriteBackMappings,
+	): IConnectionWriteBackMappings {
+		return {
+			concurrencyToken: answer.concurrencyToken,
+			mappings: answer.mappings.map((mapping) =>
+				this.deserializeWriteBackMapping(
+					mapping as unknown as Record<string, unknown>,
+				),
+			),
+		};
+	}
+
 	async addNewWorkTrackingSystemConnection(
 		newWorkTrackingSystemConnection: IWorkTrackingSystemConnection,
 	): Promise<IWorkTrackingSystemConnection> {
@@ -224,9 +285,15 @@ export class WorkTrackingSystemService
 	async updateWorkTrackingSystemConnection(
 		modifiedConnection: IWorkTrackingSystemConnection,
 	): Promise<IWorkTrackingSystemConnection> {
-		// The list is left out so that this save keeps what is stored: the fields are saved on their own.
-		const { additionalFieldDefinitions: _, ...connection } =
-			this.serializeConnectionForApi(modifiedConnection);
+		// Both lists are left out so that this save keeps what is stored: each is saved on its own.
+		const {
+			additionalFieldDefinitions: _,
+			writeBackMappingDefinitions: __,
+			...connection
+		} = this.serializeConnectionForApi({
+			...modifiedConnection,
+			writeBackMappingDefinitions: undefined,
+		});
 		return await this.withErrorHandling(async () => {
 			const response = await this.apiService.put<IWorkTrackingSystemConnection>(
 				`/worktrackingsystemconnections/${modifiedConnection.id}`,
@@ -274,6 +341,8 @@ export class WorkTrackingSystemService
 			requiresReconnect: workTrackingSystemConnection.requiresReconnect,
 			concurrencyToken: workTrackingSystemConnection.concurrencyToken,
 			usedBy: workTrackingSystemConnection.usedBy,
+			grantedRights: workTrackingSystemConnection.grantedRights,
+			needsWriteConsent: workTrackingSystemConnection.needsWriteConsent,
 			highestFillablePlace: workTrackingSystemConnection.highestFillablePlace,
 			...this.deserializeDefaults(workTrackingSystemConnection),
 		});
@@ -327,14 +396,14 @@ export class WorkTrackingSystemService
 	private serializeConnectionForApi(connection: IWorkTrackingSystemConnection) {
 		return {
 			...connection,
-			writeBackMappingDefinitions: (
-				connection.writeBackMappingDefinitions ?? []
-			).map((m) => ({
-				...m,
-				valueSource: this.nameOfValueSource(m.valueSource),
-				appliesTo: WriteBackAppliesTo[m.appliesTo],
-				targetValueType: WriteBackTargetValueType[m.targetValueType],
-			})),
+			writeBackMappingDefinitions: connection.writeBackMappingDefinitions?.map(
+				(m) => ({
+					...m,
+					valueSource: this.nameOfValueSource(m.valueSource),
+					appliesTo: WriteBackAppliesTo[m.appliesTo],
+					targetValueType: WriteBackTargetValueType[m.targetValueType],
+				}),
+			),
 		};
 	}
 

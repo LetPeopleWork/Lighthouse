@@ -18,8 +18,8 @@ import ModifyConnectionSettings from "../Connection/ModifyConnectionSettings";
 /**
  * Priya, System Admin, set up write-back on "Fabrikam ADO", an Azure DevOps OAuth connection whose sign-in
  * may only read work items. The connection's settings say which rights the sign-in holds, and a warning with
- * "Sign in again" sits above the write-back mappings and beside the connection on the connections list, so
- * she can give write consent without disconnecting first.
+ * "Sign in again" sits beside the connection on the connections list, so she can give write consent without
+ * disconnecting first.
  */
 
 const openOAuthPopupMock = vi.fn();
@@ -152,30 +152,6 @@ const givenPriyaOpensTheLoadedConnection = async (signIn: SignIn) => {
 	return opened;
 };
 
-const givenPriyaOpensTheConnectionWhoseReloadFails = async (signIn: SignIn) => {
-	let calls = 0;
-	const opened = await givenPriyaOpensTheConnection(() => {
-		calls += 1;
-		return calls === 1
-			? Promise.resolve(fabrikamWithWriteBack(signIn))
-			: Promise.reject(new Error("offline"));
-	});
-	await screen.findByDisplayValue(FABRIKAM);
-	return opened;
-};
-
-const whileWatchingForUnhandledFailures = () => {
-	const unhandled: unknown[] = [];
-	const remember = (reason: unknown) => {
-		unhandled.push(reason);
-	};
-	process.on("unhandledRejection", remember);
-	return {
-		unhandled,
-		stopWatching: () => process.off("unhandledRejection", remember),
-	};
-};
-
 const givenPriyaOpensTheConnectionsList = async (
 	service: IWorkTrackingSystemService,
 	oauthService: IOAuthService = anOAuthServiceThatSignsIn(),
@@ -271,11 +247,6 @@ const thenTheRightsLineSitsInTheAuthenticationSection = (
 		rightsLine,
 		"the Rights line is not below the Authentication heading",
 	);
-	thenItAppearsAbove(
-		rightsLine,
-		theHeading("Sync with Source"),
-		"the Rights line is not inside the Authentication section, before the Sync with Source section",
-	);
 };
 
 const theRightsLine = (text: string) => {
@@ -297,48 +268,17 @@ describe("A connection whose sign-in may only read asks for write consent once w
 		vi.clearAllMocks();
 	});
 
-	it("the connection page shows the read-only rights and a warning above the write-back mappings, and signing in again reloads the connection", async () => {
-		const { getConnectionSettings, oauthService } =
-			await givenPriyaOpensTheLoadedConnection(MAY_ONLY_READ);
+	it.each([
+		["read-only", MAY_ONLY_READ, READ_ONLY_RIGHTS],
+		["read and write", MAY_READ_AND_WRITE, READ_AND_WRITE_RIGHTS],
+	])(
+		"the connection page shows the %s rights",
+		async (_label, signIn, line) => {
+			await givenPriyaOpensTheLoadedConnection(signIn);
 
-		const warning = theWriteConsentWarning();
-		thenTheRightsLineSitsInTheAuthenticationSection(
-			theRightsLine(READ_ONLY_RIGHTS),
-		);
-		thenTheWarningSaysWhatIsMissingAndHowToFixIt(warning);
-		thenItAppearsAbove(
-			theHeading("Authentication"),
-			warning,
-			"the warning is not below the Authentication section",
-		);
-		thenItAppearsAbove(
-			warning,
-			theHeading("Sync with Source"),
-			"the warning is not directly above the write-back mappings",
-		);
-
-		await whenPriyaSignsInAgain(warning);
-
-		await thenTheSignInStartedWithoutDisconnecting(oauthService);
-		await waitFor(() =>
-			expect(
-				getConnectionSettings,
-				"WHAT: after a successful sign-in the connection was not loaded again. WHY: the new rights must replace the warning. HOW: reload the connection on success.",
-			).toHaveBeenCalledTimes(2),
-		);
-	});
-
-	it("the connection page shows read and write rights and no warning once write consent is given", async () => {
-		await givenPriyaOpensTheLoadedConnection(MAY_READ_AND_WRITE);
-
-		thenTheRightsLineSitsInTheAuthenticationSection(
-			theRightsLine(READ_AND_WRITE_RIGHTS),
-		);
-		expect(
-			theWriteConsentWarnings(),
-			"WHAT: a write-consent warning shows although the sign-in may write. HOW: render it only when needsWriteConsent is true.",
-		).toHaveLength(0);
-	});
+			thenTheRightsLineSitsInTheAuthenticationSection(theRightsLine(line));
+		},
+	);
 
 	it("while the connection loads, neither the rights nor the warning show", async () => {
 		await givenPriyaOpensTheConnection(() => new Promise(() => {}));
@@ -420,37 +360,5 @@ describe("A connection whose sign-in may only read asks for write consent once w
 			theWriteConsentWarnings(),
 			"WHAT: a write-consent warning shows beside the could-not-load message. WHY: a failed list says nothing about the sign-in's rights. HOW: show only the could-not-load look when the list fails.",
 		).toHaveLength(0);
-	});
-	it("when the connection page cannot load the connection again after signing in, the earlier rights and warning are not shown as current", async () => {
-		const watch = whileWatchingForUnhandledFailures();
-		try {
-			const { getConnectionSettings } =
-				await givenPriyaOpensTheConnectionWhoseReloadFails(MAY_ONLY_READ);
-
-			await whenPriyaSignsInAgain(theWriteConsentWarning());
-
-			await waitFor(() =>
-				expect(
-					getConnectionSettings,
-					"WHAT: after a successful sign-in the connection was not loaded again. HOW: reload the connection on success.",
-				).toHaveBeenCalledTimes(2),
-			);
-			await waitFor(() =>
-				expect(
-					theWriteConsentWarnings(),
-					"WHAT: the warning from before the sign-in still shows after the connection could not be loaded again. WHY: the sign-in may have given write consent, so the warning may no longer be true and must not look current. HOW: when the reload fails, drop the remembered rights and warning or show the page's could-not-load look.",
-				).toHaveLength(0),
-			);
-			expect(
-				screen.queryByText(/^Rights: /),
-				"WHAT: the Rights line from before the sign-in still shows after the connection could not be loaded again. WHY: the sign-in may have changed the rights, so the old line must not look current. HOW: when the reload fails, drop the remembered rights or show the page's could-not-load look.",
-			).not.toBeInTheDocument();
-			expect(
-				watch.unhandled,
-				"WHAT: the failed reload surfaced as an unhandled promise rejection. WHY: a failure nobody handles shows the admin nothing. HOW: catch the failed reload on the connection page and turn it into what the page shows.",
-			).toHaveLength(0);
-		} finally {
-			watch.stopWatching();
-		}
 	});
 });

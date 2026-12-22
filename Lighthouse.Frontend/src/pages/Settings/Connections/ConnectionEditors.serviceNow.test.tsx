@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ILicenseStatus } from "../../../models/ILicenseStatus";
+import { WriteBackAppliesTo } from "../../../models/WorkTracking/WriteBackMappingDefinition";
 import AdditionalFieldsEditor from "./AdditionalFieldsEditor";
 import WriteBackMappingsEditor from "./WriteBackMappingsEditor";
 
@@ -52,6 +53,7 @@ describe("Connection settings a ServiceNow administrator should not be offered",
 		// the only thing that can disable the button here.
 		render(
 			<WriteBackMappingsEditor
+				appliesTo={WriteBackAppliesTo.Team}
 				workTrackingSystemType="ServiceNow"
 				additionalFields={[
 					{ id: 1, displayName: "Forecast", reference: "u_forecast" },
@@ -62,7 +64,7 @@ describe("Connection settings a ServiceNow administrator should not be offered",
 		);
 
 		expect(
-			screen.getByRole("button", { name: /add sync mapping/i }),
+			screen.getByRole("button", { name: /add write-back/i }),
 		).toBeDisabled();
 	});
 });

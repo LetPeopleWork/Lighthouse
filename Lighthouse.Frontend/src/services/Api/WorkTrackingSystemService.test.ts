@@ -4,6 +4,7 @@ import {
 	type IWorkTrackingSystemConnection,
 	WorkTrackingSystemConnection,
 } from "../../models/WorkTracking/WorkTrackingSystemConnection";
+import type { IWriteBackMappingDefinition } from "../../models/WorkTracking/WriteBackMappingDefinition";
 import {
 	WriteBackAppliesTo,
 	WriteBackTargetValueType,
@@ -312,10 +313,12 @@ describe("WorkTrackingSystemService", () => {
 		);
 		expect(mockedAxios.put).toHaveBeenCalledWith(
 			"/worktrackingsystemconnections/1",
-			// The fields are saved on their own, so this save names none and keeps what is stored.
-			(({ additionalFieldDefinitions: _, ...connection }) => connection)(
-				updatedConnection,
-			),
+			// The fields and mappings are saved on their own, so this save names neither and keeps what is stored.
+			(({
+				additionalFieldDefinitions: _,
+				writeBackMappingDefinitions: __,
+				...connection
+			}) => connection)(updatedConnection),
 		);
 	});
 
@@ -412,7 +415,7 @@ describe("WorkTrackingSystemService", () => {
 			const systems =
 				await workTrackingSystemService.getConfiguredWorkTrackingSystems();
 
-			const mappings = systems[0].writeBackMappingDefinitions;
+			const mappings = systems[0].writeBackMappingDefinitions ?? [];
 			expect(mappings).toHaveLength(2);
 
 			expect(mappings[0].valueSource).toBe(WriteBackValueSource.FeatureSize);
@@ -427,63 +430,31 @@ describe("WorkTrackingSystemService", () => {
 			);
 		});
 
-		// A connection that carries no sync mappings at all - an older stored payload, or one saved before
-		// the field existed. It has to save as an empty list rather than throwing on the way out.
-		it("saves a connection whose sync mappings are missing entirely", async () => {
-			const connection = {
-				id: 1,
-				name: "ADO",
-				workTrackingSystem: "AzureDevOps",
-				options: [],
-				authenticationMethodKey: "ado.pat",
-				additionalFieldDefinitions: [],
-				workTrackingSystemGetDataRetrievalDisplayName: () => "WIQL",
-			} as unknown as IWorkTrackingSystemConnection;
-
-			mockedAxios.put.mockResolvedValueOnce({
-				data: { ...connection, writeBackMappingDefinitions: [] },
-			});
-
-			await workTrackingSystemService.updateWorkTrackingSystemConnection(
-				connection,
-			);
-
-			const sentPayload = mockedAxios.put.mock.calls[0][1] as {
-				writeBackMappingDefinitions: unknown[];
-			};
-
-			expect(sentPayload.writeBackMappingDefinitions).toEqual([]);
+		const aMapping = (
+			valueSource: WriteBackValueSource,
+		): IWriteBackMappingDefinition => ({
+			id: -1,
+			valueSource,
+			appliesTo: WriteBackAppliesTo.Portfolio,
+			additionalFieldDefinitionId: 10,
+			targetValueType: WriteBackTargetValueType.Date,
+			dateFormat: null,
 		});
 
 		// A tab left open across an upgrade holds a bundle that has never heard of a source the server
 		// added. Sending it as undefined would have JSON drop the field, and the server reads a missing
 		// value as the first member of the enum - so a field set up to receive a forecasted start date
-		// would begin receiving work item age, from an edit to something else on the same screen.
+		// would begin receiving work item age, from an edit to another mapping of the same level.
 		it("refuses to save a sync mapping whose source this build does not know", async () => {
-			const connection: IWorkTrackingSystemConnection = {
-				id: 1,
-				name: "ADO",
-				workTrackingSystem: "AzureDevOps",
-				options: [],
-				authenticationMethodKey: "ado.pat",
-				additionalFieldDefinitions: [],
-				writeBackMappingDefinitions: [
-					{
-						id: 7,
-						// A member number no released build has, standing in for one a later server added.
-						valueSource: 99 as WriteBackValueSource,
-						appliesTo: WriteBackAppliesTo.Portfolio,
-						additionalFieldDefinitionId: 10,
-						targetValueType: WriteBackTargetValueType.Date,
-						dateFormat: null,
-					},
-				],
-				workTrackingSystemGetDataRetrievalDisplayName: () => "WIQL",
-			};
-
 			await expect(
-				workTrackingSystemService.updateWorkTrackingSystemConnection(
-					connection,
+				workTrackingSystemService.saveWriteBackMappings(
+					1,
+					WriteBackAppliesTo.Portfolio,
+					{
+						// A member number no released build has, standing in for one a later server added.
+						mappings: [aMapping(99 as WriteBackValueSource)],
+						concurrencyToken: "token-1",
+					},
 				),
 			).rejects.toThrow(/does not recognise/i);
 
@@ -491,31 +462,11 @@ describe("WorkTrackingSystemService", () => {
 			expect(mockedAxios.put).not.toHaveBeenCalled();
 		});
 
-		it("should serialize numeric enum values to strings when sending to API", async () => {
-			const connection: IWorkTrackingSystemConnection = {
-				id: 1,
-				name: "ADO",
-				workTrackingSystem: "AzureDevOps",
-				options: [],
-				authenticationMethodKey: "ado.pat",
-				additionalFieldDefinitions: [],
-				writeBackMappingDefinitions: [
-					{
-						id: -1,
-						valueSource: WriteBackValueSource.FeatureSize,
-						appliesTo: WriteBackAppliesTo.Portfolio,
-						additionalFieldDefinitionId: 10,
-						targetValueType: WriteBackTargetValueType.Date,
-						dateFormat: null,
-					},
-				],
-				workTrackingSystemGetDataRetrievalDisplayName: () => "WIQL",
-			};
-
+		it("saves one level's mappings by name under that level's route, and reads the answer back", async () => {
 			mockedAxios.put.mockResolvedValueOnce({
 				data: {
-					...connection,
-					writeBackMappingDefinitions: [
+					concurrencyToken: "token-2",
+					mappings: [
 						{
 							id: 5,
 							valueSource: "FeatureSize",
@@ -528,27 +479,33 @@ describe("WorkTrackingSystemService", () => {
 				},
 			});
 
-			await workTrackingSystemService.updateWorkTrackingSystemConnection(
-				connection,
+			const stored = await workTrackingSystemService.saveWriteBackMappings(
+				1,
+				WriteBackAppliesTo.Portfolio,
+				{
+					mappings: [aMapping(WriteBackValueSource.FeatureSize)],
+					concurrencyToken: "token-1",
+				},
 			);
 
-			const sentPayload = mockedAxios.put.mock.calls[0][1] as {
-				writeBackMappingDefinitions: Array<{
-					valueSource: string;
-					appliesTo: string;
-					targetValueType: string;
-					dateFormat: string | null;
-				}>;
-			};
-			expect(sentPayload.writeBackMappingDefinitions[0].valueSource).toBe(
-				"FeatureSize",
+			expect(mockedAxios.put).toHaveBeenCalledWith(
+				"/worktrackingsystemconnections/1/write-back-mappings/Portfolio",
+				{
+					concurrencyToken: "token-1",
+					mappings: [
+						{
+							id: -1,
+							valueSource: "FeatureSize",
+							additionalFieldDefinitionId: 10,
+							targetValueType: "Date",
+							dateFormat: null,
+						},
+					],
+				},
 			);
-			expect(sentPayload.writeBackMappingDefinitions[0].appliesTo).toBe(
-				"Portfolio",
-			);
-			expect(sentPayload.writeBackMappingDefinitions[0].targetValueType).toBe(
-				"Date",
-			);
+			expect(stored.mappings).toEqual([
+				{ ...aMapping(WriteBackValueSource.FeatureSize), id: 5 },
+			]);
 		});
 
 		it("should serialize enums to strings for validate calls", async () => {
@@ -650,10 +607,10 @@ describe("WorkTrackingSystemService", () => {
 			expect(sentPayload.writeBackMappingDefinitions[0].appliesTo).toBe("Team");
 
 			// Verify response was deserialized back to numeric enums
-			expect(created.writeBackMappingDefinitions[0].valueSource).toBe(
+			expect(created.writeBackMappingDefinitions?.[0].valueSource).toBe(
 				WriteBackValueSource.WorkItemAgeCycleTime,
 			);
-			expect(created.writeBackMappingDefinitions[0].appliesTo).toBe(
+			expect(created.writeBackMappingDefinitions?.[0].appliesTo).toBe(
 				WriteBackAppliesTo.Team,
 			);
 		});
@@ -685,7 +642,7 @@ describe("WorkTrackingSystemService", () => {
 			const systems =
 				await workTrackingSystemService.getConfiguredWorkTrackingSystems();
 
-			const mapping = systems[0].writeBackMappingDefinitions[0];
+			const [mapping] = systems[0].writeBackMappingDefinitions ?? [];
 			expect(mapping.valueSource).toBe(WriteBackValueSource.FeatureSize);
 			expect(mapping.appliesTo).toBe(WriteBackAppliesTo.Portfolio);
 			expect(mapping.targetValueType).toBe(WriteBackTargetValueType.Date);

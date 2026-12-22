@@ -20,7 +20,7 @@ const { useLicenseRestrictions } = await import(
 );
 
 describe("WriteBackMappingsEditor", () => {
-	const mockOnChange = vi.fn();
+	const mockOnChange = vi.fn().mockResolvedValue(true);
 
 	const mockPremiumLicense: ILicenseStatus = {
 		hasLicense: true,
@@ -82,6 +82,7 @@ describe("WriteBackMappingsEditor", () => {
 					additionalFields={[]}
 					mappings={[]}
 					onChange={mockOnChange}
+					appliesTo={WriteBackAppliesTo.Team}
 					workTrackingSystemType="AzureDevOps"
 				/>,
 			);
@@ -97,6 +98,7 @@ describe("WriteBackMappingsEditor", () => {
 					additionalFields={sampleAdditionalFields}
 					mappings={[]}
 					onChange={mockOnChange}
+					appliesTo={WriteBackAppliesTo.Team}
 					workTrackingSystemType="AzureDevOps"
 				/>,
 			);
@@ -105,7 +107,7 @@ describe("WriteBackMappingsEditor", () => {
 				screen.getByText(/no sync mappings configured/i),
 			).toBeInTheDocument();
 			expect(
-				screen.getByRole("button", { name: /add sync mapping/i }),
+				screen.getByRole("button", { name: /add write-back/i }),
 			).toBeInTheDocument();
 		});
 
@@ -115,44 +117,30 @@ describe("WriteBackMappingsEditor", () => {
 					additionalFields={sampleAdditionalFields}
 					mappings={[sampleMapping]}
 					onChange={mockOnChange}
+					appliesTo={WriteBackAppliesTo.Team}
 					workTrackingSystemType="AzureDevOps"
 				/>,
 			);
 
 			expect(screen.getByText("Work Item Age Field")).toBeInTheDocument();
 			expect(screen.getByText("Work Item Age/Cycle Time")).toBeInTheDocument();
-			expect(screen.getByText("Team")).toBeInTheDocument();
-		});
-
-		it("should render section title as Sync with Source", () => {
-			render(
-				<WriteBackMappingsEditor
-					additionalFields={sampleAdditionalFields}
-					mappings={[]}
-					onChange={mockOnChange}
-					workTrackingSystemType="AzureDevOps"
-				/>,
-			);
-
-			expect(screen.getByText("Sync with Source")).toBeInTheDocument();
 		});
 	});
 
 	describe("Adding Mappings", () => {
-		it("should open dialog when Add Sync Mapping button is clicked", async () => {
+		it("should open dialog when Add write-back button is clicked", async () => {
 			const user = userEvent.setup();
 			render(
 				<WriteBackMappingsEditor
 					additionalFields={sampleAdditionalFields}
 					mappings={[]}
 					onChange={mockOnChange}
+					appliesTo={WriteBackAppliesTo.Team}
 					workTrackingSystemType="AzureDevOps"
 				/>,
 			);
 
-			await user.click(
-				screen.getByRole("button", { name: /add sync mapping/i }),
-			);
+			await user.click(screen.getByRole("button", { name: /add write-back/i }));
 
 			expect(screen.getByRole("dialog")).toBeInTheDocument();
 		});
@@ -164,13 +152,12 @@ describe("WriteBackMappingsEditor", () => {
 					additionalFields={sampleAdditionalFields}
 					mappings={[]}
 					onChange={mockOnChange}
+					appliesTo={WriteBackAppliesTo.Team}
 					workTrackingSystemType="AzureDevOps"
 				/>,
 			);
 
-			await user.click(
-				screen.getByRole("button", { name: /add sync mapping/i }),
-			);
+			await user.click(screen.getByRole("button", { name: /add write-back/i }));
 
 			// Select target field
 			const targetFieldSelect = screen.getByLabelText("Target Field");
@@ -208,13 +195,12 @@ describe("WriteBackMappingsEditor", () => {
 					additionalFields={sampleAdditionalFields}
 					mappings={[]}
 					onChange={mockOnChange}
+					appliesTo={WriteBackAppliesTo.Team}
 					workTrackingSystemType="AzureDevOps"
 				/>,
 			);
 
-			await user.click(
-				screen.getByRole("button", { name: /add sync mapping/i }),
-			);
+			await user.click(screen.getByRole("button", { name: /add write-back/i }));
 			expect(screen.getByRole("dialog")).toBeInTheDocument();
 
 			await user.click(screen.getByRole("button", { name: /cancel/i }));
@@ -236,6 +222,7 @@ describe("WriteBackMappingsEditor", () => {
 					additionalFields={sampleAdditionalFields}
 					mappings={mappings}
 					onChange={mockOnChange}
+					appliesTo={WriteBackAppliesTo.Portfolio}
 					workTrackingSystemType="AzureDevOps"
 				/>,
 			);
@@ -250,23 +237,21 @@ describe("WriteBackMappingsEditor", () => {
 		});
 	});
 
-	describe("Applies To filtering", () => {
-		it("should hide portfolio-only sources when AppliesTo is Team", async () => {
+	describe("Values offered to a level", () => {
+		it("should hide portfolio-only sources on the Team level", async () => {
 			const user = userEvent.setup();
 			render(
 				<WriteBackMappingsEditor
 					additionalFields={sampleAdditionalFields}
 					mappings={[]}
 					onChange={mockOnChange}
+					appliesTo={WriteBackAppliesTo.Team}
 					workTrackingSystemType="AzureDevOps"
 				/>,
 			);
 
-			await user.click(
-				screen.getByRole("button", { name: /add sync mapping/i }),
-			);
+			await user.click(screen.getByRole("button", { name: /add write-back/i }));
 
-			// Default AppliesTo should be Team
 			// Open value source dropdown
 			const valueSourceSelect = screen.getByLabelText("Sync Value");
 			await user.click(valueSourceSelect);
@@ -289,101 +274,19 @@ describe("WriteBackMappingsEditor", () => {
 
 		// --- Epic #4127 slice 04: the risk is a team question ---
 
-		it("offers the SLE risk to a team, whose target it is", async () => {
+		it("should show all sources on the level above it", async () => {
 			const user = userEvent.setup();
 			render(
 				<WriteBackMappingsEditor
 					additionalFields={sampleAdditionalFields}
 					mappings={[]}
 					onChange={mockOnChange}
+					appliesTo={WriteBackAppliesTo.Portfolio}
 					workTrackingSystemType="AzureDevOps"
 				/>,
 			);
 
-			await user.click(
-				screen.getByRole("button", { name: /add sync mapping/i }),
-			);
-			await user.click(screen.getByLabelText("Sync Value"));
-
-			expect(
-				screen.getByRole("option", { name: "SLE Risk" }),
-			).toBeInTheDocument();
-		});
-
-		it("does not offer the SLE risk to a portfolio, which has no single target", async () => {
-			// A feature sits in several portfolios, each with its own target and its own history, so
-			// there is no one answer to write.
-			const user = userEvent.setup();
-			render(
-				<WriteBackMappingsEditor
-					additionalFields={sampleAdditionalFields}
-					mappings={[]}
-					onChange={mockOnChange}
-					workTrackingSystemType="AzureDevOps"
-				/>,
-			);
-
-			await user.click(
-				screen.getByRole("button", { name: /add sync mapping/i }),
-			);
-			await user.click(screen.getByLabelText("Applies To"));
-			await user.click(screen.getByRole("option", { name: "Portfolio" }));
-			await user.click(screen.getByLabelText("Sync Value"));
-
-			expect(
-				screen.queryByRole("option", { name: "SLE Risk" }),
-			).not.toBeInTheDocument();
-		});
-
-		it("drops the SLE risk when the mapping is moved to a portfolio", async () => {
-			// Chosen for a team, then re-scoped. Left selected it would be saved against a scope
-			// that can never resolve it, and the field would simply never be written.
-			const user = userEvent.setup();
-			render(
-				<WriteBackMappingsEditor
-					additionalFields={sampleAdditionalFields}
-					mappings={[]}
-					onChange={mockOnChange}
-					workTrackingSystemType="AzureDevOps"
-				/>,
-			);
-
-			await user.click(
-				screen.getByRole("button", { name: /add sync mapping/i }),
-			);
-			await user.click(screen.getByLabelText("Sync Value"));
-			await user.click(screen.getByRole("option", { name: "SLE Risk" }));
-
-			await user.click(screen.getByLabelText("Applies To"));
-			await user.click(screen.getByRole("option", { name: "Portfolio" }));
-
-			expect(screen.getByLabelText("Sync Value")).toHaveTextContent(
-				"Work Item Age/Cycle Time",
-			);
-		});
-
-		it("should show all sources when AppliesTo is Portfolio", async () => {
-			const user = userEvent.setup();
-			render(
-				<WriteBackMappingsEditor
-					additionalFields={sampleAdditionalFields}
-					mappings={[]}
-					onChange={mockOnChange}
-					workTrackingSystemType="AzureDevOps"
-				/>,
-			);
-
-			await user.click(
-				screen.getByRole("button", { name: /add sync mapping/i }),
-			);
-
-			// Change AppliesTo to Portfolio
-			const appliesToSelect = screen.getByLabelText("Applies To");
-			await user.click(appliesToSelect);
-			const portfolioOption = await screen.findByRole("option", {
-				name: "Portfolio",
-			});
-			await user.click(portfolioOption);
+			await user.click(screen.getByRole("button", { name: /add write-back/i }));
 
 			// Open value source dropdown
 			const valueSourceSelect = screen.getByLabelText("Sync Value");
@@ -412,18 +315,12 @@ describe("WriteBackMappingsEditor", () => {
 					additionalFields={sampleAdditionalFields}
 					mappings={[]}
 					onChange={mockOnChange}
+					appliesTo={WriteBackAppliesTo.Portfolio}
 					workTrackingSystemType="AzureDevOps"
 				/>,
 			);
 
-			await user.click(
-				screen.getByRole("button", { name: /add sync mapping/i }),
-			);
-
-			await user.click(screen.getByLabelText("Applies To"));
-			await user.click(
-				await screen.findByRole("option", { name: "Portfolio" }),
-			);
+			await user.click(screen.getByRole("button", { name: /add write-back/i }));
 
 			await user.click(screen.getByLabelText("Sync Value"));
 
@@ -446,13 +343,12 @@ describe("WriteBackMappingsEditor", () => {
 					additionalFields={sampleAdditionalFields}
 					mappings={[]}
 					onChange={mockOnChange}
+					appliesTo={WriteBackAppliesTo.Team}
 					workTrackingSystemType="AzureDevOps"
 				/>,
 			);
 
-			await user.click(
-				screen.getByRole("button", { name: /add sync mapping/i }),
-			);
+			await user.click(screen.getByRole("button", { name: /add write-back/i }));
 
 			await user.click(screen.getByLabelText("Sync Value"));
 
@@ -478,20 +374,12 @@ describe("WriteBackMappingsEditor", () => {
 					additionalFields={sampleAdditionalFields}
 					mappings={[]}
 					onChange={mockOnChange}
+					appliesTo={WriteBackAppliesTo.Portfolio}
 					workTrackingSystemType="AzureDevOps"
 				/>,
 			);
 
-			await user.click(
-				screen.getByRole("button", { name: /add sync mapping/i }),
-			);
-
-			// Change to Portfolio
-			const appliesToSelect = screen.getByLabelText("Applies To");
-			await user.click(appliesToSelect);
-			await user.click(
-				await screen.findByRole("option", { name: "Portfolio" }),
-			);
+			await user.click(screen.getByRole("button", { name: /add write-back/i }));
 
 			// Select target field
 			const targetFieldSelect = screen.getByLabelText("Target Field");
@@ -525,13 +413,12 @@ describe("WriteBackMappingsEditor", () => {
 					additionalFields={sampleAdditionalFields}
 					mappings={[]}
 					onChange={mockOnChange}
+					appliesTo={WriteBackAppliesTo.Team}
 					workTrackingSystemType="AzureDevOps"
 				/>,
 			);
 
-			await user.click(
-				screen.getByRole("button", { name: /add sync mapping/i }),
-			);
+			await user.click(screen.getByRole("button", { name: /add write-back/i }));
 
 			// Select a non-forecast source
 			const valueSourceSelect = screen.getByLabelText("Sync Value");
@@ -552,20 +439,12 @@ describe("WriteBackMappingsEditor", () => {
 					additionalFields={sampleAdditionalFields}
 					mappings={[]}
 					onChange={mockOnChange}
+					appliesTo={WriteBackAppliesTo.Portfolio}
 					workTrackingSystemType="AzureDevOps"
 				/>,
 			);
 
-			await user.click(
-				screen.getByRole("button", { name: /add sync mapping/i }),
-			);
-
-			// Change to Portfolio
-			const appliesToSelect = screen.getByLabelText("Applies To");
-			await user.click(appliesToSelect);
-			await user.click(
-				await screen.findByRole("option", { name: "Portfolio" }),
-			);
+			await user.click(screen.getByRole("button", { name: /add write-back/i }));
 
 			// Select a forecast source
 			const valueSourceSelect = screen.getByLabelText("Sync Value");
@@ -589,12 +468,13 @@ describe("WriteBackMappingsEditor", () => {
 					additionalFields={sampleAdditionalFields}
 					mappings={[]}
 					onChange={mockOnChange}
+					appliesTo={WriteBackAppliesTo.Team}
 					workTrackingSystemType="Linear"
 				/>,
 			);
 
 			const addButton = screen.getByRole("button", {
-				name: /add sync mapping/i,
+				name: /add write-back/i,
 			});
 			expect(addButton).toBeDisabled();
 		});
@@ -605,12 +485,13 @@ describe("WriteBackMappingsEditor", () => {
 					additionalFields={sampleAdditionalFields}
 					mappings={[]}
 					onChange={mockOnChange}
+					appliesTo={WriteBackAppliesTo.Team}
 					workTrackingSystemType="Csv"
 				/>,
 			);
 
 			const addButton = screen.getByRole("button", {
-				name: /add sync mapping/i,
+				name: /add write-back/i,
 			});
 			expect(addButton).toBeDisabled();
 		});
@@ -621,12 +502,13 @@ describe("WriteBackMappingsEditor", () => {
 					additionalFields={sampleAdditionalFields}
 					mappings={[]}
 					onChange={mockOnChange}
+					appliesTo={WriteBackAppliesTo.Team}
 					workTrackingSystemType="Jira"
 				/>,
 			);
 
 			const addButton = screen.getByRole("button", {
-				name: /add sync mapping/i,
+				name: /add write-back/i,
 			});
 			expect(addButton).toBeEnabled();
 		});
@@ -650,12 +532,13 @@ describe("WriteBackMappingsEditor", () => {
 					additionalFields={sampleAdditionalFields}
 					mappings={[]}
 					onChange={mockOnChange}
+					appliesTo={WriteBackAppliesTo.Team}
 					workTrackingSystemType="AzureDevOps"
 				/>,
 			);
 
 			const addButton = screen.getByRole("button", {
-				name: /add sync mapping/i,
+				name: /add write-back/i,
 			});
 			expect(addButton).toBeDisabled();
 		});
@@ -666,12 +549,13 @@ describe("WriteBackMappingsEditor", () => {
 					additionalFields={sampleAdditionalFields}
 					mappings={[]}
 					onChange={mockOnChange}
+					appliesTo={WriteBackAppliesTo.Team}
 					workTrackingSystemType="AzureDevOps"
 				/>,
 			);
 
 			const addButton = screen.getByRole("button", {
-				name: /add sync mapping/i,
+				name: /add write-back/i,
 			});
 			expect(addButton).toBeEnabled();
 		});
@@ -685,6 +569,7 @@ describe("WriteBackMappingsEditor", () => {
 					additionalFields={sampleAdditionalFields}
 					mappings={[sampleMapping]}
 					onChange={mockOnChange}
+					appliesTo={WriteBackAppliesTo.Team}
 					workTrackingSystemType="AzureDevOps"
 				/>,
 			);
@@ -702,6 +587,7 @@ describe("WriteBackMappingsEditor", () => {
 					additionalFields={sampleAdditionalFields}
 					mappings={[sampleMapping]}
 					onChange={mockOnChange}
+					appliesTo={WriteBackAppliesTo.Team}
 					workTrackingSystemType="AzureDevOps"
 				/>,
 			);
@@ -709,11 +595,9 @@ describe("WriteBackMappingsEditor", () => {
 			const editButton = screen.getByLabelText("edit");
 			await user.click(editButton);
 
-			// Change applies to Portfolio
-			const appliesToSelect = screen.getByLabelText("Applies To");
-			await user.click(appliesToSelect);
+			await user.click(screen.getByLabelText("Target Field"));
 			await user.click(
-				await screen.findByRole("option", { name: "Portfolio" }),
+				await screen.findByRole("option", { name: "Forecast Date" }),
 			);
 
 			await user.click(screen.getByRole("button", { name: /save/i }));
@@ -721,7 +605,7 @@ describe("WriteBackMappingsEditor", () => {
 			expect(mockOnChange).toHaveBeenCalledTimes(1);
 			const updated = mockOnChange.mock.calls[0][0];
 			expect(updated).toHaveLength(1);
-			expect(updated[0].appliesTo).toBe(WriteBackAppliesTo.Portfolio);
+			expect(updated[0].additionalFieldDefinitionId).toBe(1);
 		});
 	});
 
@@ -732,6 +616,7 @@ describe("WriteBackMappingsEditor", () => {
 					additionalFields={sampleAdditionalFields}
 					mappings={[forecastMapping]}
 					onChange={mockOnChange}
+					appliesTo={WriteBackAppliesTo.Team}
 					workTrackingSystemType="AzureDevOps"
 				/>,
 			);
@@ -740,7 +625,6 @@ describe("WriteBackMappingsEditor", () => {
 			expect(
 				screen.getByText("Forecasted Completion (85th Percentile)"),
 			).toBeInTheDocument();
-			expect(screen.getByText("Portfolio")).toBeInTheDocument();
 			expect(screen.getByText(/yyyy-MM-dd/)).toBeInTheDocument();
 		});
 	});

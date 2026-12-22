@@ -61,7 +61,7 @@ const fabrikam = (grantedRights: WorkItemRights) =>
 			defaults: {},
 			supportedDefaults: [],
 		}),
-		{ grantedRights, needsWriteConsent: grantedRights === "Read" },
+		{ grantedRights, requiresReconnect: true },
 	);
 
 const openTheConnection = async (
@@ -87,7 +87,7 @@ const openTheConnection = async (
 				initiateConnect: vi.fn().mockResolvedValue({
 					authorizationUrl: "https://login.example.test",
 				}),
-				disconnect: vi.fn(),
+				disconnect: vi.fn().mockResolvedValue(undefined),
 			},
 		},
 	);
@@ -96,12 +96,11 @@ const openTheConnection = async (
 };
 
 const signInAgain = async (getConnectionSettings: ReturnType<typeof vi.fn>) => {
-	await userEvent.click(screen.getByRole("button", { name: "Sign in again" }));
+	await userEvent.click(screen.getByRole("button", { name: "Reconnect" }));
 	await waitFor(() => expect(getConnectionSettings).toHaveBeenCalledTimes(2));
 };
 
 const theRightsLine = () => screen.queryByText(/^Rights: /);
-const theWarning = () => screen.queryByText(/^Write-back needs more rights\./);
 
 describe("ModifyConnectionSettings: the saved sign-in's rights", () => {
 	beforeEach(() => {
@@ -124,21 +123,19 @@ describe("ModifyConnectionSettings: the saved sign-in's rights", () => {
 		expect(
 			await screen.findByText("Rights: Read and write work items"),
 		).toBeInTheDocument();
-		expect(theWarning()).not.toBeInTheDocument();
 	});
 
 	it.each([
 		["cannot be loaded", () => Promise.reject(new Error("offline"))],
 		["is no longer found", () => Promise.resolve(null)],
 	])(
-		"when the connection %s after signing in again, keeps the form but drops the rights and the warning",
+		"when the connection %s after signing in again, keeps the form but drops the rights",
 		async (_label, reload) => {
 			const getConnectionSettings = await openTheConnection(reload);
 
 			await signInAgain(getConnectionSettings);
 
 			await waitFor(() => expect(theRightsLine()).not.toBeInTheDocument());
-			expect(theWarning()).not.toBeInTheDocument();
 			expect(screen.getByDisplayValue(NAME)).toBeInTheDocument();
 			expect(
 				screen.getByRole("combobox", { name: /Authentication Method/ }),

@@ -119,7 +119,8 @@ export interface IWorkTrackingSystemConnection {
 	authenticationMethodDisplayName?: string;
 	availableAuthenticationMethods?: IAuthenticationMethod[];
 	additionalFieldDefinitions: IAdditionalFieldDefinition[];
-	writeBackMappingDefinitions: IWriteBackMappingDefinition[];
+	/** Left out of an update, which keeps what is stored: mappings are saved per level on their own. */
+	writeBackMappingDefinitions?: IWriteBackMappingDefinition[];
 	requiresReconnect?: boolean;
 	grantedRights?: WorkItemRights;
 	needsWriteConsent?: boolean;
@@ -130,6 +131,15 @@ export interface IWorkTrackingSystemConnection {
 	/** The place of the highest level the connection's tracker fills; null or absent means every level. */
 	highestFillablePlace?: number | null;
 }
+
+/** A connection's write-back mappings and the connection version a change to them has to name. */
+export interface IConnectionWriteBackMappings {
+	mappings: IWriteBackMappingDefinition[];
+	concurrencyToken: string;
+}
+
+/** The whole wanted list of one level and the version it was read at. */
+export type ISaveWriteBackMappings = IConnectionWriteBackMappings;
 
 export class WorkTrackingSystemConnection
 	implements IWorkTrackingSystemConnection
@@ -142,7 +152,7 @@ export class WorkTrackingSystemConnection
 	authenticationMethodDisplayName?: string;
 	availableAuthenticationMethods?: IAuthenticationMethod[];
 	additionalFieldDefinitions: IAdditionalFieldDefinition[];
-	writeBackMappingDefinitions: IWriteBackMappingDefinition[];
+	writeBackMappingDefinitions?: IWriteBackMappingDefinition[];
 	requiresReconnect?: boolean;
 	grantedRights?: WorkItemRights;
 	needsWriteConsent?: boolean;

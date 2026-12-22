@@ -29,6 +29,10 @@ interface ConnectionMappingLevelsProps {
 		readonly tracker?: WorkTrackingSystemType;
 		readonly onSaved: () => void;
 	};
+	/** The write-back block of a level that writes back, shown under its defaults. */
+	readonly writeBack?: (
+		scope: NonNullable<IMappedLevel["writeBackScope"]>,
+	) => React.ReactNode;
 }
 
 /** Each type on both levels once, in the spelling of the first level that lists it. */
@@ -58,6 +62,7 @@ const ConnectionMappingLevels: React.FC<ConnectionMappingLevelsProps> = ({
 	onRemove,
 	onCopy,
 	defaults,
+	writeBack,
 }) => {
 	const unitSingulars = mapping.levels.map(
 		(level) => wordsOf(level.level).unitSingular,
@@ -88,6 +93,7 @@ const ConnectionMappingLevels: React.FC<ConnectionMappingLevelsProps> = ({
 							onSaved={defaults.onSaved}
 						/>
 					)}
+					{level.writeBackScope && writeBack?.(level.writeBackScope)}
 				</Paper>
 			))}
 			{typesOnBothLevels(mapping).map((type) => (

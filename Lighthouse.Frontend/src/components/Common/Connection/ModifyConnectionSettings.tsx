@@ -25,13 +25,10 @@ import type {
 	IWorkTrackingSystemConnection,
 } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import type { IWorkTrackingSystemOption } from "../../../models/WorkTracking/WorkTrackingSystemOption";
-import type { IWriteBackMappingDefinition } from "../../../models/WorkTracking/WriteBackMappingDefinition";
-import WriteBackMappingsEditor from "../../../pages/Settings/Connections/WriteBackMappingsEditor";
 import { useTerminology } from "../../../services/TerminologyContext";
 import AuthMethodDropdown from "../Connections/AuthMethodDropdown";
 import OAuthAuthForm from "../Connections/OAuthAuthForm";
 import ReconnectBanner from "../Connections/ReconnectBanner";
-import WriteConsentAlert from "../Connections/WriteConsentAlert";
 import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
 import ValidationActions from "../ValidationActions/ValidationActions";
 import ConnectionAuthSection from "./ConnectionAuthSection";
@@ -82,9 +79,6 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 	);
 	const [additionalFields, setAdditionalFields] = useState<
 		IAdditionalFieldDefinition[]
-	>([]);
-	const [writeBackMappings, setWriteBackMappings] = useState<
-		IWriteBackMappingDefinition[]
 	>([]);
 	const [supportedSystems, setSupportedSystems] = useState<
 		IWorkTrackingSystemConnection[]
@@ -195,9 +189,6 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 					setAdditionalFields(
 						existingConnection.additionalFieldDefinitions ?? [],
 					);
-					setWriteBackMappings(
-						existingConnection.writeBackMappingDefinitions ?? [],
-					);
 				} else if (systems.length > 0) {
 					// Create mode — select the first system as default
 					setIsEditMode(false);
@@ -224,7 +215,6 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 						}));
 					setOtherOptions(nonAuthOptions);
 					setAdditionalFields(firstSystem.additionalFieldDefinitions ?? []);
-					setWriteBackMappings(firstSystem.writeBackMappingDefinitions ?? []);
 				}
 			} catch (error) {
 				console.error("Error fetching connection data:", error);
@@ -310,7 +300,6 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 		selectedAuthMethod,
 		allOptions,
 		additionalFields,
-		writeBackMappings,
 		validateConnectionSettings,
 		saveConnectionSettings,
 	});
@@ -341,7 +330,6 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 				}));
 			setOtherOptions(nonAuthOptions);
 			setAdditionalFields(system.additionalFieldDefinitions ?? []);
-			setWriteBackMappings(system.writeBackMappingDefinitions ?? []);
 		}
 	};
 
@@ -529,30 +517,6 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 							</Typography>
 						</Grid>
 					)}
-
-					{isEditMode &&
-						selectedWorkTrackingSystem?.needsWriteConsent === true && (
-							<Grid size={{ xs: 12 }}>
-								<WriteConsentAlert
-									connection={selectedWorkTrackingSystem}
-									onSignedIn={reloadConnection}
-								/>
-							</Grid>
-						)}
-
-					{/* Sync with Source (Write-Back Mappings) */}
-					<Grid size={{ xs: 12 }}>
-						<WriteBackMappingsEditor
-							additionalFields={additionalFields}
-							mappings={writeBackMappings}
-							onChange={setWriteBackMappings}
-							workTrackingSystemType={
-								selectedWorkTrackingSystem
-									? selectedWorkTrackingSystem.workTrackingSystem
-									: null
-							}
-						/>
-					</Grid>
 
 					{/* Other Options */}
 					{otherOptions.length > 0 && (

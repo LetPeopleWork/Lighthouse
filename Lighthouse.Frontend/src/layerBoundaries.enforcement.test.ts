@@ -17,7 +17,6 @@ const nodeRequire = createRequire(import.meta.url);
  * promise a leak the code no longer has.
  */
 const ALLOWED_LEAKS = [
-	"src/components/Common/Connection/ModifyConnectionSettings.tsx → src/pages/Settings/Connections/WriteBackMappingsEditor.tsx",
 	"src/components/Common/DataOverviewTable/ReportsChips.tsx → src/pages/Common/Reports/reportOwner.ts",
 	"src/components/Common/DataOverviewTable/ReportsChips.tsx → src/pages/Common/Reports/useOwnerReports.ts",
 	"src/components/Common/DateRangeSelector/DateRangePresets.tsx → src/pages/Common/MetricsView/dateWindow.ts",

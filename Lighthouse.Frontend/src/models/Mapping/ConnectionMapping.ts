@@ -42,6 +42,7 @@ export const MappedLevelSchema = z.object({
 	types: z.array(MappedTypeSchema),
 	defaults: LevelDefaultsSchema.optional(),
 	defaultsVersion: z.string().optional(),
+	writeBackScope: z.enum(["Team", "Portfolio"]).optional(),
 });
 
 /**
