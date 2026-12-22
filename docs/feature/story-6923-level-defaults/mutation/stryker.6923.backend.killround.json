@@ -1,0 +1,44 @@
+{
+  "allowed-slow-classes": [
+    "LevelDefaultsEditTest",
+    "AFieldInUseCannotBeRemovedTest",
+    "LevelDefaultsUpgradeTest"
+  ],
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultValue.cs",
+      "**/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsAdministrationService.cs",
+      "**/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsEdit.cs",
+      "**/Modules/OrganisationSetup/Application/LevelDefaults/LevelInEdit.cs",
+      "**/Modules/OrganisationSetup/Application/LevelDefaults/SharedSettingCatalogue.cs",
+      "**/Modules/OrganisationSetup/Adapters/Startup/LevelDefaultsSeeder.cs",
+      "**/Models/LevelDefaults.cs",
+      "**/API/DTO/LevelDefaultsDto.cs",
+      "**/API/DTO/LevelDefaultsSaveDto.cs",
+      "**/API/DTO/MappedLevelDto.cs",
+      "**/API/Helpers/LevelDefaultsRefusals.cs",
+      "**/API/ConnectionMappingsController.cs",
+      "**/Models/WorkTrackingSystemConnection.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.LevelDefaultsEditTest|FullyQualifiedName~.AFieldInUseCannotBeRemovedTest|FullyQualifiedName~.LevelDefaultsUpgradeTest|FullyQualifiedName~.LevelDefaultsSaveMovesTheConnectionVersionTest|FullyQualifiedName~.LevelDefaultValueTest|FullyQualifiedName~.LevelDefaultsEditOrderTest|FullyQualifiedName~.SharedSettingCatalogueTest|FullyQualifiedName~.LevelDefaultsAdministrationServiceTest|FullyQualifiedName~.LevelDefaultsTest|FullyQualifiedName~.LevelDefaultsSeederTest|FullyQualifiedName~.LevelDefaultsDtoTest|FullyQualifiedName~.ConnectionMappingsControllerLevelDefaultsTest|FullyQualifiedName~.ConnectionMappingsControllerTest|FullyQualifiedName~.Models.WorkTrackingSystemConnectionTest|FullyQualifiedName~.WorkTrackingSystemConnectionControllerTest|FullyQualifiedName~.ParentSourcesBridgeTest|FullyQualifiedName~.WorkTrackingSystemOptionsOwnerTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 2,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "allowed-slow-classes": [
+    "LevelDefaultsEditTest",
+    "AFieldInUseCannotBeRemovedTest",
+    "LevelDefaultsUpgradeTest"
+  ],
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/OrganisationSetup/Application/Connections/ChangedConnectionDefault.cs",
+      "**/Modules/OrganisationSetup/Application/Connections/ConnectionSaveHandle.cs",
+      "**/Modules/OrganisationSetup/Application/Connections/ConnectionSaveOutcome.cs",
+      "**/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs",
+      "**/Modules/OrganisationSetup/Application/Connections/DefaultsNamingFields.cs",
+      "**/Modules/OrganisationSetup/Application/Connections/FetchShapeWatch.cs",
+      "**/Modules/OrganisationSetup/Application/Connections/FetchShapes.cs",
+      "**/Modules/OrganisationSetup/Application/Connections/IConnectionSaveService.cs",
+      "**/Modules/OrganisationSetup/Application/Connections/NamedField.cs",
+      "**/Modules/OrganisationSetup/Application/Connections/OwnerWords.cs",
+      "**/Modules/OrganisationSetup/Application/Connections/OwnersMoved.cs",
+      "**/Modules/OrganisationSetup/Application/Connections/ParentSourcesMoved.cs",
+      "**/Modules/OrganisationSetup/Application/Connections/PendingDefault.cs",
+      "**/Modules/OrganisationSetup/Application/Connections/UpdatesQueued.cs",
+      "**/Modules/OrganisationSetup/Domain/ConnectionFieldDefault.cs",
+      "**/Modules/OrganisationSetup/Domain/ConnectionFieldDefaults.cs",
+      "**/Modules/OrganisationSetup/Domain/DefaultHeldFor.cs",
+      "**/Modules/OrganisationSetup/Domain/SharedSetting.cs",
+      "**/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs",
+      "**/Modules/OrganisationSetup/OrganisationSetupModule.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.LevelDefaultsEditTest|FullyQualifiedName~.AFieldInUseCannotBeRemovedTest|FullyQualifiedName~.LevelDefaultsUpgradeTest|FullyQualifiedName~.ConnectionSaveServiceTest|FullyQualifiedName~.ConnectionSaveAtThePortTest|FullyQualifiedName~.ParentSourcesBridgeTest|FullyQualifiedName~.OwnersWhoseFetchMovedTest|FullyQualifiedName~.LevelAdministrationServiceTest|FullyQualifiedName~.LevelAddAnywhereServiceTest|FullyQualifiedName~.LevelAboveBeforeTheUpgradeTest|FullyQualifiedName~.WorkTrackingSystemConnectionControllerTest|FullyQualifiedName~.ConnectionWriteBackRefusalsTest|FullyQualifiedName~.LevelDefaultsSaveMovesTheConnectionVersionTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 2,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
