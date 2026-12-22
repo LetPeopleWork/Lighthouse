@@ -128,7 +128,7 @@ const MappingEditDialog: React.FC<MappingEditDialogProps> = ({
 	return (
 		<Dialog open={open} onClose={onCancel} maxWidth="sm" fullWidth>
 			<DialogTitle>
-				{mapping && mapping.id > 0 ? "Edit Sync Mapping" : "Add Sync Mapping"}
+				{mapping && mapping.id > 0 ? "Edit write-back" : "Add write-back"}
 			</DialogTitle>
 			<DialogContent>
 				{refusal && <Alert severity="error">{refusal}</Alert>}
