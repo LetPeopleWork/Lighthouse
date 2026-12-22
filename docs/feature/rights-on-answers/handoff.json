@@ -1098,13 +1098,13 @@
 "obligations": [
 "L8/F169"
 ],
-"still_passes_if": "F814",
-"test": "says \"This chart couldn't be loaded\" when the answer does not say how many Features were left out",
+"still_passes_if": "F830",
+"test": "says \"This chart couldn't be loaded\" when the number of Features left out is missing: %s",
 "test_path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx"
 },
-"expected": "F812",
-"stimulus": "F811",
-"user_result": "F813"
+"expected": "F828",
+"stimulus": "F827",
+"user_result": "F829"
 },
 {
 "covers": [
@@ -1115,13 +1115,13 @@
 "obligations": [
 "L8/F682"
 ],
-"still_passes_if": "F818",
-"test": "lists the closed Features the reader may open in View data, without a line about the others",
+"still_passes_if": "F834",
+"test": "lists the closed Features the reader may open in View data without a line about the others, and its status says \"All active Features are within the expected size range\"",
 "test_path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx"
 },
-"expected": "F816",
-"stimulus": "F815",
-"user_result": "F817"
+"expected": "F832",
+"stimulus": "F831",
+"user_result": "F833"
 },
 {
 "covers": [
@@ -1158,6 +1158,23 @@
 "expected": "F824",
 "stimulus": "F823",
 "user_result": "F825"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F169"
+],
+"still_passes_if": "F837",
+"test": "shows 0 in the tile, as after a failed load, when the number of Features left out is missing: %s",
+"test_path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx"
+},
+"expected": "F835",
+"stimulus": "F827",
+"user_result": "F836"
 }
 ]
 },
@@ -1166,7 +1183,7 @@
 "C": 3,
 "D": 7,
 "E": 10,
-"F": 826,
+"F": 837,
 "K": 5,
 "L": 8,
 "N": 14,
@@ -5125,14 +5142,6 @@
 "F809": "No count is shown that belongs to other dates.",
 "F81": "A list already on screen keeps what it shows until it is read again",
 "F810": "The old count stays while loading or after the failure.",
-"F811": "The server answers with a bare list and no count.",
-"F812": "The chart says it couldn't be loaded.",
-"F813": "A missing count is never read as nothing left out.",
-"F814": "The page takes the bare list and shows no line.",
-"F815": "Two of the three Features the reader may open are closed and two were left out; the reader opens the list behind the size percentiles.",
-"F816": "The two closed ones are listed and there is no line.",
-"F817": "The reader is not told a count that does not belong to closed Features.",
-"F818": "The line of the chart is repeated here although its count covers other Features.",
 "F819": "The code of every metrics controller is read, the two that answer the Team lists included.",
 "F82": "A cached answer of one reader handed to another; there is no output or response cache in the backend today (text search)",
 "F820": "Each still gathers the forecasts of its Features through the one shared port.",
@@ -5142,7 +5151,18 @@
 "F824": "Both are equal, so the committed one describes the two new answers and leaves the forecast candidates as they are.",
 "F825": "Someone who reads the interface description finds the shape the server really answers.",
 "F826": "The code and the committed description are both changed to the same wrong shape.",
+"F827": "The server answers without the number of Features left out: once with a bare list, once with the listed Features and nothing else.",
+"F828": "The chart says it couldn't be loaded, both times.",
+"F829": "A missing number is never read as nothing left out.",
 "F83": "The page on screen",
+"F830": "The page takes a missing number for zero and shows the chart without a line.",
+"F831": "Two of the three Features the reader may open are closed and two were left out; the reader looks at the size percentiles and opens the list behind them.",
+"F832": "The two closed ones are listed, there is no line, and the status says all active Features are within the expected size range.",
+"F833": "The reader is not told a number that does not belong to closed Features, and the status speaks of Features they can find.",
+"F834": "The line of the chart is repeated here, or the status is judged on other Features than the chart's.",
+"F835": "The tile shows 0, both times, as it does after a failed load.",
+"F836": "The tile never shows a number that may be too small as if it were the Team's own.",
+"F837": "The page takes a missing number for zero and shows the three listed Features as all of them.",
 "F84": "Second set, walked through, not run: a unit with 100 items whose Teams the reader may not read",
 "F85": "Counts of Teams, one rights call for Teams and one for upper units",
 "F86": "Reasons that show only a count",

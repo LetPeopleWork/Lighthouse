@@ -2013,15 +2013,15 @@ The old count stays while loading or after the failure.
 P7
 
 ```text
-The server answers with a bare list and no count.
+The server answers without the number of Features left out: once with a bare list, once with the listed Features and nothing else.
 ```
 
 ```text
-The chart says it couldn't be loaded.
+The chart says it couldn't be loaded, both times.
 ```
 
 ```text
-A missing count is never read as nothing left out.
+A missing number is never read as nothing left out.
 ```
 
 ##### Disposition
@@ -2030,10 +2030,10 @@ Tested
 
 Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamMetricsView\.hiddenFeatures\.test\.tsx
 
-says \"This chart couldn\'t be loaded\" when the answer does not say how many Features were left out
+says \"This chart couldn\'t be loaded\" when the number of Features left out is missing\: \%s
 
 ```text
-The page takes the bare list and shows no line.
+The page takes a missing number for zero and shows the chart without a line.
 ```
 
 ###### Obligations
@@ -2044,15 +2044,15 @@ The page takes the bare list and shows no line.
 P7
 
 ```text
-Two of the three Features the reader may open are closed and two were left out; the reader opens the list behind the size percentiles.
+Two of the three Features the reader may open are closed and two were left out; the reader looks at the size percentiles and opens the list behind them.
 ```
 
 ```text
-The two closed ones are listed and there is no line.
+The two closed ones are listed, there is no line, and the status says all active Features are within the expected size range.
 ```
 
 ```text
-The reader is not told a count that does not belong to closed Features.
+The reader is not told a number that does not belong to closed Features, and the status speaks of Features they can find.
 ```
 
 ##### Disposition
@@ -2061,10 +2061,10 @@ Tested
 
 Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamMetricsView\.hiddenFeatures\.test\.tsx
 
-lists the closed Features the reader may open in View data\, without a line about the others
+lists the closed Features the reader may open in View data without a line about the others\, and its status says \"All active Features are within the expected size range\"
 
 ```text
-The line of the chart is repeated here although its count covers other Features.
+The line of the chart is repeated here, or the status is judged on other Features than the chart's.
 ```
 
 ###### Obligations
@@ -2131,6 +2131,37 @@ Committed\_document\_equals\_the\_document\_the\_code\_builds
 
 ```text
 The code and the committed description are both changed to the same wrong shape.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+The server answers without the number of Features left out: once with a bare list, once with the listed Features and nothing else.
+```
+
+```text
+The tile shows 0, both times, as it does after a failed load.
+```
+
+```text
+The tile never shows a number that may be too small as if it were the Team's own.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamMetricsView\.hiddenFeatures\.test\.tsx
+
+shows 0 in the tile\, as after a failed load\, when the number of Features left out is missing\: \%s
+
+```text
+The page takes a missing number for zero and shows the three listed Features as all of them.
 ```
 
 ###### Obligations

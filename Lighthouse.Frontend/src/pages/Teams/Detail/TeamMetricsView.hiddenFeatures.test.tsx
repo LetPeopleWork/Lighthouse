@@ -20,6 +20,7 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { ITeamMetricsService } from "../../../services/Api/MetricsService";
 import { TeamMetricsService } from "../../../services/Api/TeamMetricsService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
+import { actAndSettle } from "../../../tests/actAndSettle";
 import {
 	type MetricsMethod,
 	usualAnswer,
@@ -151,6 +152,14 @@ const creditCheck = aFeature(5, "Credit check", "Done", 7);
 
 const theThreeTheReaderMayOpen = [payByInvoice, addressSearch, sharedBasket];
 const allFive = [...theThreeTheReaderMayOpen, loanCalculator, creditCheck];
+
+const answersWithoutTheNumber: [string, unknown][] = [
+	["the answer is a bare list", theThreeTheReaderMayOpen],
+	[
+		"the answer holds the listed Features and nothing else",
+		{ items: theThreeTheReaderMayOpen },
+	],
+];
 
 const failed = () => Promise.reject(new Error("the server could not answer"));
 
@@ -294,6 +303,20 @@ describe("the Features a Team works on, for a reader who may not open all of the
 		expect(rowOrder()).toHaveLength(5);
 		expect(dialog).not.toHaveTextContent(ANY_HIDDEN_LINE);
 	});
+
+	it.each(answersWithoutTheNumber)(
+		"shows 0 in the tile, as after a failed load, when the number of Features left out is missing: %s",
+		async (_, answer) => {
+			theServerAnswersBothListsWith(() => Promise.resolve(answer));
+
+			await whenTheMetricsAreOpened(TILE);
+			await actAndSettle(() => undefined);
+
+			expect(screen.getByTestId("features-worked-on-count")).toHaveTextContent(
+				/^0$/,
+			);
+		},
+	);
 });
 
 describe("the Feature Size chart of a Team, for a reader who may not open all its Features", () => {
@@ -378,24 +401,28 @@ describe("the Feature Size chart of a Team, for a reader who may not open all it
 		expect(widget(CHART)).not.toHaveTextContent(ANY_HIDDEN_LINE);
 	});
 
-	it('says "This chart couldn\'t be loaded" when the answer does not say how many Features were left out', async () => {
-		theServerAnswersBothListsWith(() =>
-			Promise.resolve(theThreeTheReaderMayOpen),
-		);
+	it.each(answersWithoutTheNumber)(
+		'says "This chart couldn\'t be loaded" when the number of Features left out is missing: %s',
+		async (_, answer) => {
+			theServerAnswersBothListsWith(() => Promise.resolve(answer));
 
-		await whenTheMetricsAreOpened(CHART);
+			await whenTheMetricsAreOpened(CHART);
 
-		expect(widget(CHART)).toHaveTextContent(COULD_NOT_LOAD);
-	});
+			expect(widget(CHART)).toHaveTextContent(COULD_NOT_LOAD);
+		},
+	);
 });
 
 describe("the Feature Size Percentiles of a Team, for a reader who may not open all its Features", () => {
-	it("lists the closed Features the reader may open in View data, without a line about the others", async () => {
+	it('lists the closed Features the reader may open in View data without a line about the others, and its status says "All active Features are within the expected size range"', async () => {
 		theServerLists(theThreeTheReaderMayOpen, 2);
 
 		await whenTheMetricsAreOpened(PERCENTILES);
 
 		expect(statusOf(PERCENTILES)).toBe("ready");
+		expect(statusShown(PERCENTILES)).toContain(
+			"All active Features are within the expected size range",
+		);
 		const dialog = whenItsDataIsOpened(PERCENTILES);
 		expect(new Set(rowOrder())).toEqual(new Set(["EP-1", "EP-2"]));
 		expect(dialog).not.toHaveTextContent(ANY_HIDDEN_LINE);

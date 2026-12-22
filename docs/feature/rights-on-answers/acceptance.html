@@ -1914,13 +1914,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P7</p>
 
-<pre><code>The server answers with a bare list and no count.
+<pre><code>The server answers without the number of Features left out: once with a bare list, once with the listed Features and nothing else.
 </code></pre>
 
-<pre><code>The chart says it couldn&#x27;t be loaded.
+<pre><code>The chart says it couldn&#x27;t be loaded, both times.
 </code></pre>
 
-<pre><code>A missing count is never read as nothing left out.
+<pre><code>A missing number is never read as nothing left out.
 </code></pre>
 
 <h5>Disposition</h5>
@@ -1929,9 +1929,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx</p>
 
-<p>says &quot;This chart couldn&#x27;t be loaded&quot; when the answer does not say how many Features were left out</p>
+<p>says &quot;This chart couldn&#x27;t be loaded&quot; when the number of Features left out is missing: %s</p>
 
-<pre><code>The page takes the bare list and shows no line.
+<pre><code>The page takes a missing number for zero and shows the chart without a line.
 </code></pre>
 
 <h6>Obligations</h6>
@@ -1941,13 +1941,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P7</p>
 
-<pre><code>Two of the three Features the reader may open are closed and two were left out; the reader opens the list behind the size percentiles.
+<pre><code>Two of the three Features the reader may open are closed and two were left out; the reader looks at the size percentiles and opens the list behind them.
 </code></pre>
 
-<pre><code>The two closed ones are listed and there is no line.
+<pre><code>The two closed ones are listed, there is no line, and the status says all active Features are within the expected size range.
 </code></pre>
 
-<pre><code>The reader is not told a count that does not belong to closed Features.
+<pre><code>The reader is not told a number that does not belong to closed Features, and the status speaks of Features they can find.
 </code></pre>
 
 <h5>Disposition</h5>
@@ -1956,9 +1956,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx</p>
 
-<p>lists the closed Features the reader may open in View data, without a line about the others</p>
+<p>lists the closed Features the reader may open in View data without a line about the others, and its status says &quot;All active Features are within the expected size range&quot;</p>
 
-<pre><code>The line of the chart is repeated here although its count covers other Features.
+<pre><code>The line of the chart is repeated here, or the status is judged on other Features than the chart&#x27;s.
 </code></pre>
 
 <h6>Obligations</h6>
@@ -2017,6 +2017,33 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>Committed_document_equals_the_document_the_code_builds</p>
 
 <pre><code>The code and the committed description are both changed to the same wrong shape.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>The server answers without the number of Features left out: once with a bare list, once with the listed Features and nothing else.
+</code></pre>
+
+<pre><code>The tile shows 0, both times, as it does after a failed load.
+</code></pre>
+
+<pre><code>The tile never shows a number that may be too small as if it were the Team&#x27;s own.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx</p>
+
+<p>shows 0 in the tile, as after a failed load, when the number of Features left out is missing: %s</p>
+
+<pre><code>The page takes a missing number for zero and shows the three listed Features as all of them.
 </code></pre>
 
 <h6>Obligations</h6>
