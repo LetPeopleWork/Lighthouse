@@ -583,6 +583,394 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Save another address on a connection with a stored sign-in; remove its address; and do it after the connection was switched to a token
+</code></pre>
+
+<pre><code>The address is stored as sent, the sign-in is gone and the client secret stays
+</code></pre>
+
+<pre><code>Moving a connection signs it out, whichever method it uses now
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressSignsOutTest.cs</p>
+
+<p>A_save_that_changes_the_address_is_stored_and_removes_the_sign_in</p>
+
+<pre><code>The sign-in is removed in a second save after the address; the row about a sign-in that cannot be removed refuses that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Save a new name together with the same address written as a page of the site
+</code></pre>
+
+<pre><code>The sign-in stays valid
+</code></pre>
+
+<pre><code>An edit that keeps the address does not sign the connection out
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressSignsOutTest.cs</p>
+
+<p>A_new_name_and_the_same_address_written_as_a_page_of_the_site_keep_the_sign_in</p>
+
+<pre><code>A sign-in lost by an edit of additional fields; those saves keep the options and take the same path
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Save another address without the token that is needed, and save another address after someone else saved
+</code></pre>
+
+<pre><code>Nothing is stored and the sign-in stays valid
+</code></pre>
+
+<pre><code>A save that is not stored does not sign the connection out
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressSignsOutTest.cs</p>
+
+<p>A_save_that_is_not_stored_keeps_the_sign_in</p>
+
+<pre><code>A save that fails after the database committed it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Save another address while the database refuses to remove the sign-in
+</code></pre>
+
+<pre><code>The former address stays stored
+</code></pre>
+
+<pre><code>The new address and the former sign-in are never stored together
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressSignsOutTest.cs</p>
+
+<p>A_new_address_is_not_stored_when_the_sign_in_cannot_be_removed</p>
+
+<pre><code>The sign-in is removed first in a save of its own; the row about a save that comes too late refuses that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Start a token renewal, save another address while Atlassian has not answered, then let Atlassian answer
+</code></pre>
+
+<pre><code>No sign-in is stored after the renewal ended
+</code></pre>
+
+<pre><code>A renewal that was already running does not bring the sign-in back
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressSignsOutTest.cs</p>
+
+<p>A_token_renewal_that_ends_after_the_address_changed_does_not_bring_the_sign_in_back</p>
+
+<pre><code>The running renewal still answers its own caller, which reads the former address
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Check another address of a connection that signs in
+</code></pre>
+
+<pre><code>Refused with: The address changed. Sign in again. Nothing is asked of the new address
+</code></pre>
+
+<pre><code>The admin learns that signing in again is needed and the sign-in does not travel
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressSignsOutTest.cs</p>
+
+<p>A_check_at_a_new_address_asks_for_a_sign_in</p>
+
+<pre><code>Another status than 400 on the route; the wire contract of the first slice holds the status of a refused check
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>After another address was saved, fetch work items and test the connection without signing in
+</code></pre>
+
+<pre><code>No request is sent, neither to the new address nor to the gateway in front of it; the fetch ends with an error
+</code></pre>
+
+<pre><code>Nothing is fetched from the new address until someone signs in
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressSignsOutTest.cs</p>
+
+<p>Nothing_is_asked_of_a_new_address_before_someone_signed_in_again</p>
+
+<pre><code>The error of the fetch does not say that a sign-in is missing
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Test a connection as healthy, save another address, then read the connection list and the health
+</code></pre>
+
+<pre><code>The list asks for a sign-in; the health says: The authorisation for Payments is no longer valid. Reconnect it to restore access.
+</code></pre>
+
+<pre><code>The admin sees that the connection needs a sign-in
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressSignsOutTest.cs</p>
+
+<p>A_connection_at_a_new_address_is_listed_and_shown_as_needing_a_sign_in</p>
+
+<pre><code>The moment shown beside the health is that of the last test
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Save another address, sign in again, then fetch work items and test the connection
+</code></pre>
+
+<pre><code>The new address is looked up, only the token of the new sign-in is sent, the health is healthy and the list asks for no sign-in
+</code></pre>
+
+<pre><code>After signing in again the connection works at its new address
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressSignsOutTest.cs</p>
+
+<p>After_signing_in_again_the_new_address_is_fetched_with_the_new_sign_in_only</p>
+
+<pre><code>Work items that Jira answers are read wrongly; the made-up Jira has none
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Read the health of an Azure DevOps and of a Jira connection nobody signed in to yet
+</code></pre>
+
+<pre><code>Both are shown as needing a sign-in
+</code></pre>
+
+<pre><code>A connection without a sign-in is never shown as unknown
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthServiceTest.cs</p>
+
+<p>AConnectionThatSignsInAndHasNoSignInIsShownAsNeedingOne</p>
+
+<pre><code>Another text than for a lost sign-in; the row about the list and the health holds the text
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>List an Azure DevOps and a Jira connection without a sign-in, and one that uses a token
+</code></pre>
+
+<pre><code>The first two ask for a sign-in, the third does not
+</code></pre>
+
+<pre><code>The settings page offers the sign-in where one is missing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/WorkTrackingSystemConnectionDtoTest.cs</p>
+
+<p>TheConnectionListAsksForASignInWhereOneIsMissing</p>
+
+<pre><code>The list route does not say that it looked the sign-in up; the row about the list and the health goes through that route
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Read or save one connection that signs in, which does not look its sign-in up
+</code></pre>
+
+<pre><code>The answer does not claim that a sign-in is missing
+</code></pre>
+
+<pre><code>A connection that is signed in is not reported as signed out
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/WorkTrackingSystemConnectionDtoTest.cs</p>
+
+<p>AnAnswerThatDidNotLookTheSignInUpDoesNotAskForOne</p>
+
+<pre><code>The answer says nothing about the sign-in at all, which is what it does today
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Test a Jira connection that signs in and look at what each request carries
+</code></pre>
+
+<pre><code>Every request to the gateway carries the authorization and the lookup of the site carries none
+</code></pre>
+
+<pre><code>The sign-in goes only to the gateway
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/Jira/JiraWorkTrackingConnectorAuthDelegationTest.cs</p>
+
+<p>ValidateConnection_OAuth_SendsTheAuthorizationWithEveryGatewayRequestAndNeverWithTheSiteLookup</p>
+
+<pre><code>The site is looked up before the sign-in is read; the row about nothing being asked refuses that
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Read every type of the product that reaches the sign-in store of Tracker integration
+</code></pre>
+
+<pre><code>Only Tracker integration reaches it; set-up asks through the published store of connections
+</code></pre>
+
+<pre><code>The sign-in is written in one place
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs</p>
+
+<p>TrackerIntegrationModuleBoundariesArchUnitTest</p>
+
+<pre><code>Raw database access to the sign-in from set-up, which names no type of Tracker integration
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

@@ -105,17 +105,25 @@ namespace Lighthouse.Backend.Tests.API.DTO
             Assert.That(subject.AdditionalFieldDefinitions[0].Id, Is.EqualTo(123));
         }
 
-        [Test]
-        public void Create_RequiresReconnect_DefaultsToFalse()
+        [TestCase(AuthenticationMethodKeys.AzureDevOpsOAuth, true, TestName = "The connection list asks for a sign-in on an Azure DevOps connection nobody signed in to")]
+        [TestCase(AuthenticationMethodKeys.JiraOAuth, true, TestName = "The connection list asks for a sign-in on a Jira connection nobody signed in to")]
+        [TestCase(AuthenticationMethodKeys.AzureDevOpsPat, false, TestName = "The connection list asks for no sign-in on a connection that uses a token")]
+        public void TheConnectionListAsksForASignInWhereOneIsMissing(string authenticationMethodKey, bool expected)
         {
-            var workTrackingSystemConnection = new WorkTrackingSystemConnection
-            {
-                AuthenticationMethodKey = AuthenticationMethodKeys.JiraCloud
-            };
+            var wire = WhatTheListSends(AConnection(authenticationMethodKey, WriteBack.None), credential: null);
 
-            var subject = new WorkTrackingSystemConnectionDto(workTrackingSystemConnection);
+            Assert.That(wire["requiresReconnect"]?.GetValue<bool>(), Is.EqualTo(expected),
+                "The connection list must say requiresReconnect for a connection that signs in at its tracker and has no stored sign-in, and for no other, " +
+                "because the settings page offers the sign-in from it and a token connection has none to renew. Set it when the sign-in was looked up and is absent.");
+        }
 
-            Assert.That(subject.RequiresReconnect, Is.False);
+        [Test]
+        public void AnAnswerThatDidNotLookTheSignInUpDoesNotAskForOne()
+        {
+            var answer = new WorkTrackingSystemConnectionDto(AConnection(AuthenticationMethodKeys.JiraOAuth, WriteBack.None));
+
+            Assert.That(answer.RequiresReconnect, Is.False,
+                "Reading or saving one connection does not look its sign-in up, so the answer must not claim that it is missing. Ask for a sign-in only where it was looked up, which is the list.");
         }
 
         private static readonly string[] TheOptionsOfAConnectionWithALostSecret = ["Jira Url: 'https://example.test' null", "Api Token: '' Envelope", "Personal Access Token: '' Unreadable"];

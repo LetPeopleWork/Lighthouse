@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Text;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira;
 using Lighthouse.Backend.Models;
@@ -92,6 +93,27 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             }
         }
 
+        [Test]
+        public async Task ValidateConnection_OAuth_SendsTheAuthorizationWithEveryGatewayRequestAndNeverWithTheSiteLookup()
+        {
+            var sent = new List<(string, string?)>();
+            var connector = AConnectorAuthorizedWith(
+                "of-this-connection",
+                AJiraSite(TenantInfoAsJson, request => sent.Add((request.RequestUri!.Host, request.Headers.Authorization?.ToString()))));
+
+            await connector.ValidateConnection(CreateConnection(AuthenticationMethodKeys.JiraOAuth, "https://authorized-site.atlassian.net"));
+
+            Assert.That(sent.Distinct(), Is.EquivalentTo(TheLookupWithoutAndTheGatewayWithTheAuthorization),
+                "The gateway must get the connection's authorization with every request, and the lookup of the site, which anyone may ask, must get none. " +
+                "Read the authorization first, but put it only on the client that asks the gateway.");
+        }
+
+        private static readonly (string, string?)[] TheLookupWithoutAndTheGatewayWithTheAuthorization =
+        [
+            ("authorized-site.atlassian.net", null),
+            ("api.atlassian.com", "Bearer of-this-connection"),
+        ];
+
         private const string TheCloudId = "cloud-6401";
 
         private static HttpResponseMessage TenantInfoAsJson()
@@ -107,6 +129,9 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             };
 
         private static HttpMessageHandler AJiraSite(Func<HttpResponseMessage> tenantInfo, List<string> requestedUrls)
+            => AJiraSite(tenantInfo, request => requestedUrls.Add(request.RequestUri?.ToString() ?? string.Empty));
+
+        private static HttpMessageHandler AJiraSite(Func<HttpResponseMessage> tenantInfo, Action<HttpRequestMessage> remember)
         {
             var mock = new Mock<HttpMessageHandler>();
             mock.Protected()
@@ -117,7 +142,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 .Returns<HttpRequestMessage, CancellationToken>((request, _) =>
                 {
                     var url = request.RequestUri?.ToString() ?? string.Empty;
-                    requestedUrls.Add(url);
+                    remember(request);
 
                     return Task.FromResult(url.EndsWith("/_edge/tenant_info", StringComparison.Ordinal)
                         ? tenantInfo()
@@ -162,14 +187,25 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             return connection;
         }
 
-        private static JiraWorkTrackingConnector CreateSubject(IWorkTrackingAuthStrategyFactory factory)
+        private static JiraWorkTrackingConnector AConnectorAuthorizedWith(string token, HttpMessageHandler handler)
+        {
+            var strategy = new Mock<IWorkTrackingAuthStrategy>();
+            strategy
+                .Setup(s => s.ApplyAsync(It.IsAny<HttpRequestMessage>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<CancellationToken>()))
+                .Callback<HttpRequestMessage, WorkTrackingSystemConnection, CancellationToken>((request, _, _) => request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token))
+                .Returns(Task.CompletedTask);
+
+            return CreateSubject(Mock.Of<IWorkTrackingAuthStrategyFactory>(factory => factory.Resolve(It.IsAny<string>()) == strategy.Object), handler);
+        }
+
+        private static JiraWorkTrackingConnector CreateSubject(IWorkTrackingAuthStrategyFactory factory, HttpMessageHandler? handler = null)
         {
             return new JiraWorkTrackingConnector(
                 new IssueFactory(Mock.Of<ILogger<IssueFactory>>()),
                 Mock.Of<ILogger<JiraWorkTrackingConnector>>(),
                 factory,
                 new Lighthouse.Backend.Cache.Cache<string, object>(),
-                new DeliveryForecastBlockRenderer(), TimeProvider.System);
+                new DeliveryForecastBlockRenderer(), TimeProvider.System, handler);
         }
     }
 }

@@ -115,9 +115,9 @@
 "test": "A_check_at_a_changed_address_with_the_secret_typed_sends_only_that_secret_there; A_check_that_keeps_the_address_uses_the_stored_secret; A_connection_being_created_is_checked_with_what_was_typed",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressNeedsTheSecretTest.cs"
 },
-"expected": "F416",
-"stimulus": "F415",
-"user_result": "F417"
+"expected": "F472",
+"stimulus": "F471",
+"user_result": "F473"
 },
 {
 "covers": [
@@ -246,6 +246,234 @@
 "stimulus": "F383",
 "user_result": "F385"
 }
+],
+"S2": [
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F418",
+"test": "A_save_that_changes_the_address_is_stored_and_removes_the_sign_in",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressSignsOutTest.cs"
+},
+"expected": "F416",
+"stimulus": "F415",
+"user_result": "F417"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3",
+"L3/F92",
+"L3/F93"
+],
+"still_passes_if": "F422",
+"test": "A_new_name_and_the_same_address_written_as_a_page_of_the_site_keep_the_sign_in",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressSignsOutTest.cs"
+},
+"expected": "F420",
+"stimulus": "F419",
+"user_result": "F421"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F426",
+"test": "A_save_that_is_not_stored_keeps_the_sign_in",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressSignsOutTest.cs"
+},
+"expected": "F424",
+"stimulus": "F423",
+"user_result": "F425"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F430",
+"test": "A_new_address_is_not_stored_when_the_sign_in_cannot_be_removed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressSignsOutTest.cs"
+},
+"expected": "F428",
+"stimulus": "F427",
+"user_result": "F429"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2",
+"L2/F88"
+],
+"still_passes_if": "F434",
+"test": "A_token_renewal_that_ends_after_the_address_changed_does_not_bring_the_sign_in_back",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressSignsOutTest.cs"
+},
+"expected": "F432",
+"stimulus": "F431",
+"user_result": "F433"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F438",
+"test": "A_check_at_a_new_address_asks_for_a_sign_in",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressSignsOutTest.cs"
+},
+"expected": "F436",
+"stimulus": "F435",
+"user_result": "F437"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F442",
+"test": "Nothing_is_asked_of_a_new_address_before_someone_signed_in_again",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressSignsOutTest.cs"
+},
+"expected": "F440",
+"stimulus": "F439",
+"user_result": "F441"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F446",
+"test": "A_connection_at_a_new_address_is_listed_and_shown_as_needing_a_sign_in",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressSignsOutTest.cs"
+},
+"expected": "F444",
+"stimulus": "F443",
+"user_result": "F445"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F450",
+"test": "After_signing_in_again_the_new_address_is_fetched_with_the_new_sign_in_only",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressSignsOutTest.cs"
+},
+"expected": "F448",
+"stimulus": "F447",
+"user_result": "F449"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F454",
+"test": "AConnectionThatSignsInAndHasNoSignInIsShownAsNeedingOne",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthServiceTest.cs"
+},
+"expected": "F452",
+"stimulus": "F451",
+"user_result": "F453"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F458",
+"test": "TheConnectionListAsksForASignInWhereOneIsMissing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/WorkTrackingSystemConnectionDtoTest.cs"
+},
+"expected": "F456",
+"stimulus": "F455",
+"user_result": "F457"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F462",
+"test": "AnAnswerThatDidNotLookTheSignInUpDoesNotAskForOne",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/WorkTrackingSystemConnectionDtoTest.cs"
+},
+"expected": "F460",
+"stimulus": "F459",
+"user_result": "F461"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F466",
+"test": "ValidateConnection_OAuth_SendsTheAuthorizationWithEveryGatewayRequestAndNeverWithTheSiteLookup",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/Jira/JiraWorkTrackingConnectorAuthDelegationTest.cs"
+},
+"expected": "F464",
+"stimulus": "F463",
+"user_result": "F465"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F470",
+"test": "TrackerIntegrationModuleBoundariesArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F468",
+"stimulus": "F467",
+"user_result": "F469"
+}
 ]
 },
 "counters": {
@@ -253,7 +481,7 @@
 "C": 2,
 "D": 21,
 "E": 9,
-"F": 417,
+"F": 473,
 "K": 7,
 "L": 4,
 "N": 6,
@@ -2196,13 +2424,69 @@
 "F412": "The admin reads: The address changed. Enter the API Token again. On Jira Data Center and Azure DevOps it says Personal Access Token, on ServiceNow Password; for a method the tracker does not have, the name in its first method that needs a secret",
 "F413": "Compare address pairs, sign-in methods and ways to send the secret; name methods the tracker does not have, with every secret stored, with only a sign-in stored, and with every secret typed",
 "F414": "A changed address without its secret names that secret and with it is accepted, a sign-in method of the tracker asks for a sign-in, a method the tracker does not have always asks for the secret of its first method that needs one, a tracker with one method uses that one whatever was sent, and an equal address asks for nothing",
-"F415": "Check another address with the secret typed, also as another tracker than the stored one while a sign-in is stored; check the stored address without typing; and check a connection being created",
-"F416": "Each is valid. At a changed address the tracker is handed a new connection: no id of the stored one and only what was typed. At the kept address it is handed the stored id and the stored secret",
-"F417": "A check at another address tests only what was typed, and checking an unchanged connection works as before",
+"F415": "Save another address on a connection with a stored sign-in; remove its address; and do it after the connection was switched to a token",
+"F416": "The address is stored as sent, the sign-in is gone and the client secret stays",
+"F417": "Moving a connection signs it out, whichever method it uses now",
+"F418": "The sign-in is removed in a second save after the address; the row about a sign-in that cannot be removed refuses that",
+"F419": "Save a new name together with the same address written as a page of the site",
 "F42": "Commit always compares and sets on a version: the caller's token, else the version read at Open. Two saves without a token can then not combine the new address of one with the old-address secret of the other.",
+"F420": "The sign-in stays valid",
+"F421": "An edit that keeps the address does not sign the connection out",
+"F422": "A sign-in lost by an edit of additional fields; those saves keep the options and take the same path",
+"F423": "Save another address without the token that is needed, and save another address after someone else saved",
+"F424": "Nothing is stored and the sign-in stays valid",
+"F425": "A save that is not stored does not sign the connection out",
+"F426": "A save that fails after the database committed it",
+"F427": "Save another address while the database refuses to remove the sign-in",
+"F428": "The former address stays stored",
+"F429": "The new address and the former sign-in are never stored together",
 "F43": "An accepted address change removes every stored secret that is sent to the tracker and was not entered in the same save, also of a method the connection no longer uses. Otherwise switching back later would send it to the new address.",
+"F430": "The sign-in is removed first in a save of its own; the row about a save that comes too late refuses that",
+"F431": "Start a token renewal, save another address while Atlassian has not answered, then let Atlassian answer",
+"F432": "No sign-in is stored after the renewal ended",
+"F433": "A renewal that was already running does not bring the sign-in back",
+"F434": "The running renewal still answers its own caller, which reads the former address",
+"F435": "Check another address of a connection that signs in",
+"F436": "Refused with: The address changed. Sign in again. Nothing is asked of the new address",
+"F437": "The admin learns that signing in again is needed and the sign-in does not travel",
+"F438": "Another status than 400 on the route; the wire contract of the first slice holds the status of a refused check",
+"F439": "After another address was saved, fetch work items and test the connection without signing in",
+"F440": "No request is sent, neither to the new address nor to the gateway in front of it; the fetch ends with an error",
+"F441": "Nothing is fetched from the new address until someone signs in",
+"F442": "The error of the fetch does not say that a sign-in is missing",
+"F443": "Test a connection as healthy, save another address, then read the connection list and the health",
+"F444": "The list asks for a sign-in; the health says: The authorisation for Payments is no longer valid. Reconnect it to restore access.",
+"F445": "The admin sees that the connection needs a sign-in",
+"F446": "The moment shown beside the health is that of the last test",
+"F447": "Save another address, sign in again, then fetch work items and test the connection",
+"F448": "The new address is looked up, only the token of the new sign-in is sent, the health is healthy and the list asks for no sign-in",
+"F449": "After signing in again the connection works at its new address",
+"F450": "Work items that Jira answers are read wrongly; the made-up Jira has none",
+"F451": "Read the health of an Azure DevOps and of a Jira connection nobody signed in to yet",
+"F452": "Both are shown as needing a sign-in",
+"F453": "A connection without a sign-in is never shown as unknown",
+"F454": "Another text than for a lost sign-in; the row about the list and the health holds the text",
+"F455": "List an Azure DevOps and a Jira connection without a sign-in, and one that uses a token",
+"F456": "The first two ask for a sign-in, the third does not",
+"F457": "The settings page offers the sign-in where one is missing",
+"F458": "The list route does not say that it looked the sign-in up; the row about the list and the health goes through that route",
+"F459": "Read or save one connection that signs in, which does not look its sign-in up",
 "F46": "Sign-out deletes the OAuthCredential row; it does not blank it. A renewal that is already running then finds no row to update and stores nothing; a blanked row would be written back as valid. IConnectionStore gains a staged SignOut(connectionId) that runs in the same SaveChanges as the address.",
+"F460": "The answer does not claim that a sign-in is missing",
+"F461": "A connection that is signed in is not reported as signed out",
+"F462": "The answer says nothing about the sign-in at all, which is what it does today",
+"F463": "Test a Jira connection that signs in and look at what each request carries",
+"F464": "Every request to the gateway carries the authorization and the lookup of the site carries none",
+"F465": "The sign-in goes only to the gateway",
+"F466": "The site is looked up before the sign-in is read; the row about nothing being asked refuses that",
+"F467": "Read every type of the product that reaches the sign-in store of Tracker integration",
+"F468": "Only Tracker integration reaches it; set-up asks through the published store of connections",
+"F469": "The sign-in is written in one place",
 "F47": "OAuthService and ConnectionHealthService get no new collaborator, so splitting those services first is not needed.",
+"F470": "Raw database access to the sign-in from set-up, which names no type of Tracker integration",
+"F471": "Check another address with the secret typed, also as another tracker than the stored one while a sign-in is stored; check the stored address without typing; and check a connection being created",
+"F472": "Each is valid. At a changed address the tracker is handed a new connection: no id of the stored one and only what was typed. At the kept address it is handed the stored id and the stored secret",
+"F473": "A check at another address tests only what was typed, and checking an unchanged connection works as before",
 "F48": "Checker: Quint for the save, validate, renewal and sign-in state model, with an inductive check in Apalache for all numbers of steps within the counters. No TLA+ (no liveness claim) and no Agda (finite carriers). Address equality and per-method secrets are finite tables, covered by native tests.",
 "F49": "Nothing in this Story emits a usage-data event.",
 "F5": "Saving a changed address on an OAuth connection drops its stored sign-in, so nothing is fetched from the new address until someone signs in again; validating a changed address asks for a new sign-in.",
