@@ -251,7 +251,7 @@
 "obligations": [
 "L5/F145"
 ],
-"still_passes_if": "F269",
+"still_passes_if": "F297",
 "test": "free plan scenarios and removes only",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FieldsOnMapping/AdditionalFieldsEditTest.cs"
 },
@@ -375,6 +375,23 @@
 "expected": "F294",
 "stimulus": "F293",
 "user_result": "F295"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F145"
+],
+"still_passes_if": "F301",
+"test": "A_save_that_changes_a_field_and_adds_none_is_never_refused_for_the_licence",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FieldsOnMapping/AdditionalFieldsEditTest.cs"
+},
+"expected": "F299",
+"stimulus": "F298",
+"user_result": "F300"
 }
 ]
 },
@@ -382,7 +399,7 @@
 "B": 6,
 "C": 2,
 "E": 7,
-"F": 296,
+"F": 301,
 "L": 6,
 "P": 5,
 "S": 1,
@@ -1707,7 +1724,6 @@
 "F266": "The free plan adds a second own field, a first one, or removes one of three",
 "F267": "Only the add beyond the limit is refused; a save that only removes is never refused",
 "F268": "A downgraded connection can be cleaned up",
-"F269": "a rename on a connection already over the limit, which nothing decides",
 "F27": "Create-connection wizard unchanged: it does not use AdditionalFieldsEditor and posts an empty list to create; only the connection page's edit view used the editor",
 "F270": "The tracker refuses the wanted fields or a stored secret cannot be read",
 "F271": "Refused with the trackers words or the secret name, nothing stored, no update",
@@ -1738,8 +1754,13 @@
 "F294": "It depends on no API, DTO or adapter type",
 "F295": "One owner of the rule behind both routes",
 "F296": "the service is placed outside the module the rule reads",
+"F297": "the refusal is worded differently; a change that adds nothing is covered by its own row",
+"F298": "On the free plan, a connection holding three own fields renames one, or changes its reference",
+"F299": "The save is accepted and the change stored",
 "F3": "A System Admin adds, edits and removes a connection's additional fields in one block at the top of that connection's Connection mapping tab, above the levels, and the connection page no longer shows them.",
 "F30": "EXAMINE: no existing public command shows these promises (refresh-reactions-show only adds a field through the old PUT), so a new additional-fields-edit-show in Scripts/examine shows the backend ones: add, edit, remove on the new route; old PUT without the list keeps the fields; in-use 409; stale 409 and re-read after a level save; Save only against Update now. The block, the question dialog and the loading and failure looks have no public command; Vitest covers them",
+"F300": "A downgraded connection can still be corrected",
+"F301": "an add combined with a removal that leaves the count unchanged is judged either way",
 "F31": "Carriers: decisions on the connection entity and AdditionalFieldInUse; effects in the application service and ConnectionSaveService; errors as the outcome sum (backend) and ApiError codes (frontend); no new per-process state; client state is the fields query and the open dialog",
 "F32": "Display name and reference keep today's rules: no length bound and no new server-side text rule. Free plan: at most one user field (403); predefined fields do not count",
 "F33": "RBAC unchanged in kind: GET and PUT additional-fields are System Admin, as the connection page routes are; no new permission. A read writes nothing",

@@ -201,6 +201,32 @@ namespace Lighthouse.Backend.Tests.Acceptance.FieldsOnMapping
             Assert.That(outcome, Is.InstanceOf<AdditionalFieldsOutcome.Saved>(), $"WHAT: the first own field on the free plan answered {outcome}. WHY: the tracker's own fields do not count. HOW: count only fields that are not predefined.");
         }
 
+        [TestCase("name")]
+        [TestCase("reference")]
+        public async Task A_save_that_changes_a_field_and_adds_none_is_never_refused_for_the_licence(string changed)
+        {
+            await installation.HoldOnly("Story Points", "Caused by", "Severity");
+            installation.EndPremium();
+            var before = await installation.Read();
+            var fields = before.Fields.Select(AdditionalFieldsInstallation.Copy).ToList();
+            var field = fields.Single(candidate => candidate.Id == AdditionalFieldsInstallation.StoryPointsId);
+            if (changed == "name")
+            {
+                field.DisplayName = "Estimate";
+            }
+            else
+            {
+                field.Reference = "customfield_estimate";
+            }
+
+            var outcome = await installation.Set(fields, before.ConcurrencyToken);
+
+            using var _ = Assert.EnterMultipleScope();
+            Assert.That(outcome, Is.InstanceOf<AdditionalFieldsOutcome.Saved>(), $"WHAT: changing the {changed} of one of three fields after Premium ended answered {outcome}. WHY: a kept connection must stay correctable. HOW: apply the limit only to a save that adds a field.");
+            Assert.That(installation.Stored().Fields, Does.Contain(new FieldSeen(field.Id, field.DisplayName, field.Reference, false)),
+                "WHAT: the change was not stored. WHY: the admin asked for it. HOW: store the list.");
+        }
+
         [Test]
         public async Task A_save_that_only_removes_is_never_refused_for_the_licence_however_many_fields_remain()
         {

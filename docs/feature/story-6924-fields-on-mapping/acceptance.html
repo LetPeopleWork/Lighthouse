@@ -572,7 +572,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>free plan scenarios and removes only</p>
 
-<pre><code>a rename on a connection already over the limit, which nothing decides
+<pre><code>the refusal is worded differently; a change that adds nothing is covered by its own row
 </code></pre>
 
 <h6>Obligations</h6>
@@ -764,6 +764,33 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>dotnet test --filter FullyQualifiedName~ApplicationCoreRules</p>
 
 <pre><code>the service is placed outside the module the rule reads
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>On the free plan, a connection holding three own fields renames one, or changes its reference
+</code></pre>
+
+<pre><code>The save is accepted and the change stored
+</code></pre>
+
+<pre><code>A downgraded connection can still be corrected
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FieldsOnMapping/AdditionalFieldsEditTest.cs</p>
+
+<p>A_save_that_changes_a_field_and_adds_none_is_never_refused_for_the_licence</p>
+
+<pre><code>an add combined with a removal that leaves the count unchanged is judged either way
 </code></pre>
 
 <h6>Obligations</h6>
