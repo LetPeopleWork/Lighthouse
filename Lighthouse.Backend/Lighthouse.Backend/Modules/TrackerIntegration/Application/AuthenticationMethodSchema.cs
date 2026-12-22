@@ -155,14 +155,13 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
             return [.. GetMethodsForSystem(system).SelectMany(method => method.Options).Where(option => option.IsAddress).Select(option => option.Key)];
         }
 
-        /// <summary>
-        /// The secrets a connection sends to its tracker. The client secret goes to the sign-in service of the
-        /// tracker's vendor instead, so it is not one of them.
-        /// </summary>
         public static IEnumerable<string> GetKeysOfSecretsSentToTheTracker(AuthenticationMethod method)
         {
-            return method.Options.Where(option => option.IsSecret && option.Key != OAuthWorkTrackingOptionNames.ClientSecret).Select(option => option.Key);
+            return method.Options.Where(option => option.IsSecret && IsSentToTheTracker(option.Key)).Select(option => option.Key);
         }
+
+        /// <summary>The client secret is the one secret that goes to the vendor's sign-in service instead.</summary>
+        public static bool IsSentToTheTracker(string secretKey) => secretKey != OAuthWorkTrackingOptionNames.ClientSecret;
 
         public static bool SignsInAtTheTracker(string key) => key.EndsWith(OAuthKeySuffix, StringComparison.Ordinal);
 

@@ -1,6 +1,5 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira;
-using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.OAuth;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Platform.Encryption;
@@ -26,7 +25,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors
         }
 
         public void ForgetFormerSecrets(WorkTrackingSystemConnection stored, WorkTrackingSystemConnection moved)
-            => moved.Options.RemoveAll(option => option.IsSecret && option.Key != OAuthWorkTrackingOptionNames.ClientSecret && !IsEnteredAgain(option.Key, stored, moved));
+            => moved.Options.RemoveAll(option => option.IsSecret && AuthenticationMethodSchema.IsSentToTheTracker(option.Key) && !IsEnteredAgain(option.Key, stored, moved));
 
         public WorkTrackingSystemConnection Fill(WorkTrackingSystemConnection stored, WorkTrackingSystemConnection proposed)
         {
