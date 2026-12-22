@@ -297,25 +297,24 @@ namespace Lighthouse.Backend.API
         private async Task<List<FeatureDto>> FeatureDtosOf(
             IReadOnlyList<Feature> features, bool everyFeatureIsLoaded = false)
         {
-            var readableUpperUnitIdSet = await GetReadableUpperUnitIds(features.SelectMany(f => f.UpperUnits).Select(p => p.Id));
+            var upperFacts = await UpperItemFacts.OfTheUpperItemsAmong(features, upperItemOutlooks, structureQuery, RequestAborted);
+
+            // An item above the Teams lists neither the units nor the Teams beneath it, so they are asked about with the rest.
+            var openToReader = await unitsOpenToReader.For(
+                User,
+                features.SelectMany(f => f.UpperUnits).Select(p => p.Id).Concat(UpperItemFacts.UnitIdsBelowIn(upperFacts.Values)),
+                Feature.LeafUnitIdsOf(features).Concat(UpperItemFacts.LeafUnitsWithoutForecastBelow(upperFacts.Values)),
+                RequestAborted);
             var positions = await featurePositionMap.GetAsync(RequestAborted);
             var forecasts = await itemForecasts.ForecastsOf([.. features.Select(f => f.Id)], ForecastParts.CompletionAndStarts);
             var forecastWindowStart = clock.TodayAsUtcMidnight;
             var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
                 forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
 
-            var readable = features.Where(f => IsReadableBy(f, readableUpperUnitIdSet)).ToList();
-            var verdicts = await featureMoveAuthorization.GetVerdictsAsync(User, readable, readableUpperUnitIdSet, RequestAborted);
+            var readableUpperUnitIds = openToReader.UpperUnitIds.ToHashSet();
+            var readable = features.Where(f => IsReadableBy(f, readableUpperUnitIds)).ToList();
+            var verdicts = await featureMoveAuthorization.GetVerdictsAsync(User, readable, readableUpperUnitIds, RequestAborted);
             var dependencies = await dependencyRendering.WhatTheseFeaturesWaitOn(User, features, positions, everyFeatureIsLoaded, RequestAborted);
-
-            var upperFacts = await UpperItemFacts.OfTheUpperItemsAmong(readable, upperItemOutlooks, structureQuery, RequestAborted);
-
-            // An item above the Teams lists neither the units nor the Teams beneath it, so they are asked about with the rest.
-            var openToReader = await unitsOpenToReader.For(
-                User,
-                readableUpperUnitIdSet.Concat(UpperItemFacts.UnitIdsBelowIn(upperFacts.Values)),
-                Feature.LeafUnitIdsOf(readable).Concat(UpperItemFacts.LeafUnitsWithoutForecastBelow(upperFacts.Values)),
-                RequestAborted);
             var readings = new FeatureDtoReadings(blackoutPeriods, openToReader, positions, dependencies);
 
             return readable
@@ -364,14 +363,7 @@ namespace Lighthouse.Backend.API
             => FeatureReadability.IsReadableBy(feature, readableUpperUnitIds);
 
         private async Task<HashSet<int>> GetReadableUpperUnitIds(IEnumerable<int> upperUnitIds)
-        {
-            var requestedUpperUnitIds = upperUnitIds.Distinct().ToArray();
-            var readableUpperUnitIds = await rbacAdministrationService
-                .GetReadableUpperUnitIdsAsync(User, requestedUpperUnitIds, RequestAborted)
-                .ConfigureAwait(false);
-
-            return readableUpperUnitIds is { } ? readableUpperUnitIds.ToHashSet() : requestedUpperUnitIds.ToHashSet();
-        }
+            => [.. await rbacAdministrationService.GetReadableUpperUnitIdsAsync(User, [.. upperUnitIds.Distinct()], RequestAborted)];
 
         private CancellationToken RequestAborted => HttpContext?.RequestAborted ?? default;
     }

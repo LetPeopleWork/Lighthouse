@@ -244,22 +244,6 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         }
 
         [Test]
-        public async Task Where_nothing_limits_what_the_reader_may_read_the_parents_of_the_rows_are_all_named()
-        {
-            var checkout = AFeature(1, "NW-1", "Checkout redesign", parentReferenceId: "ST-1");
-            featureListReaderMock.Setup(r => r.FeaturesOfUpperUnit(Platform)).Returns([checkout]);
-            featureListReaderMock.Setup(r => r.ParentsOf(It.IsAny<IReadOnlyCollection<string>>())).Returns([
-                new FeatureParent("ST-1", "Platform 2027", "https://tracker.example/ST-1", [Strategy]),
-            ]);
-            rbacMock.Setup(rbac => rbac.GetReadableUpperUnitIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((IReadOnlyList<int>)null!);
-
-            var list = await TheListOfThePlatform();
-
-            Assert.That(list.Parents.Select(parent => parent.ReferenceId), Is.EqualTo(OnlyTheReadableParent));
-        }
-
-        [Test]
         public async Task A_Feature_without_a_reference_id_is_never_taken_for_one_a_Team_has_in_progress()
         {
             var unreferenced = AFeature(1, string.Empty, "Not yet in the tracker");

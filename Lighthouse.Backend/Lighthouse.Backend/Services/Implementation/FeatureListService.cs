@@ -93,12 +93,7 @@ namespace Lighthouse.Backend.Services.Implementation
         }
 
         private async Task<HashSet<int>> ReadableUpperUnitIds(ClaimsPrincipal user, IEnumerable<int> upperUnitIds, CancellationToken cancellationToken)
-        {
-            var requested = upperUnitIds.Distinct().ToArray();
-            var readable = await rbacAdministrationService.GetReadableUpperUnitIdsAsync(user, requested, cancellationToken).ConfigureAwait(false);
-
-            return readable is { } ? readable.ToHashSet() : requested.ToHashSet();
-        }
+            => [.. await rbacAdministrationService.GetReadableUpperUnitIdsAsync(user, [.. upperUnitIds.Distinct()], cancellationToken)];
 
         private async Task<HashSet<int>> ReadableTeamIds(ClaimsPrincipal user, IEnumerable<int> teamIds, CancellationToken cancellationToken)
             => [.. await rbacAdministrationService.GetReadableTeamIdsAsync(user, [.. teamIds.Distinct()], cancellationToken)];

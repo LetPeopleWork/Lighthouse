@@ -8,14 +8,17 @@ namespace Lighthouse.Backend.API
 {
     /// <summary>
     /// Asks which units an answer may name to its reader: once for all upper units and once for all Teams, however many
-    /// items are listed. That everyone may read everything while access rules are off is the rights service's answer.
+    /// items are listed, and not at all where there is nothing to ask about. That everyone may read everything while access
+    /// rules are off is the rights service's answer.
     /// </summary>
     public class UnitsOpenToReaderLookup(IRbacAdministrationService rbacAdministrationService, IUnitReader unitReader)
     {
         public async Task<UnitsOpenToReader> For(ClaimsPrincipal user, IEnumerable<int> upperUnitIds, IEnumerable<int> teamIds, CancellationToken cancellationToken)
         {
-            var readableUpperUnitIds = await rbacAdministrationService.GetReadableUpperUnitIdsAsync(user, [.. upperUnitIds.Distinct()], cancellationToken);
-            var readableTeamIds = await rbacAdministrationService.GetReadableTeamIdsAsync(user, [.. teamIds.Distinct()], cancellationToken);
+            var askedUpperUnitIds = upperUnitIds.Distinct().ToArray();
+            var askedTeamIds = teamIds.Distinct().ToArray();
+            var readableUpperUnitIds = askedUpperUnitIds.Length == 0 ? [] : await rbacAdministrationService.GetReadableUpperUnitIdsAsync(user, askedUpperUnitIds, cancellationToken);
+            var readableTeamIds = askedTeamIds.Length == 0 ? [] : await rbacAdministrationService.GetReadableTeamIdsAsync(user, askedTeamIds, cancellationToken);
 
             return new UnitsOpenToReader(readableUpperUnitIds.ToHashSet(), unitReader.NamesOf(readableTeamIds));
         }

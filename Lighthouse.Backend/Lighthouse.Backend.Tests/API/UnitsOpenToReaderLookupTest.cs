@@ -4,6 +4,7 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Access.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Tests.TestDoubles;
 using Moq;
 using static Lighthouse.Backend.Tests.Acceptance.SystemWideAccess.SystemWideAccessScenario;
 using SystemWideAccessScenario = Lighthouse.Backend.Tests.Acceptance.SystemWideAccess.SystemWideAccessScenario;
@@ -56,6 +57,16 @@ namespace Lighthouse.Backend.Tests.API
             var shown = await access.StoredTeamNamesShownTo(Noor_SignedIn(), TheTeamsStillStored((TeamZenith, "Zenith")), ["Zenith", "Comet"]);
 
             Assert.That(shown, Is.EquivalentTo(OnlyZenith));
+        }
+
+        [Test]
+        public async Task An_answer_without_units_asks_for_no_rights()
+        {
+            var rights = new Mock<IRbacAdministrationService>(MockBehavior.Strict);
+
+            var openToReader = await new UnitsOpenToReaderLookup(rights.Object, UnitsOfTheTeams.Of([])).For(new ClaimsPrincipal(), [], [], CancellationToken.None);
+
+            Assert.That(openToReader.NamesOfTeams([TeamZenith]), Is.Empty);
         }
 
         private static IUnitReader TheTeamsStillStored(params (int Id, string Name)[] teams)

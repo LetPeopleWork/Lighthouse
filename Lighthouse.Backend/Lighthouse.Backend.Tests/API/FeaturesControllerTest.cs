@@ -725,6 +725,10 @@ namespace Lighthouse.Backend.Tests.API
 
             var read = ((List<FeatureDto>)((OkObjectResult)response.Result!).Value!).Single();
             Assert.That(read.UnitsBelow.Select(unit => unit.Id), Is.EqualTo(new[] { openUnit }), "A unit the reader may not open is not named on an item read singly, and its items still count in the progress.");
+            rbacAdministrationServiceMock.Verify(
+                x => x.GetReadableUpperUnitIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()),
+                Times.Exactly(2),
+                "One question covers every unit the rows show; the other is about the units of everything the items could wait on.");
         }
 
         private FeaturesController CreateSubject() => CreateSubject(new ForecastsArrangedForTheFeatures());
