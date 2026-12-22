@@ -32,7 +32,12 @@ import ReconnectBanner from "../Connections/ReconnectBanner";
 import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
 import ValidationActions from "../ValidationActions/ValidationActions";
 import ConnectionAuthSection from "./ConnectionAuthSection";
-import { isOAuthMethod } from "./connectionFormRules";
+import {
+	addressOf,
+	isOAuthMethod,
+	judgeConnectionForm,
+	type LoadedSignIn,
+} from "./connectionFormRules";
 import OAuthPremiumNotice from "./OAuthPremiumNotice";
 import SecretHandlingNotice, {
 	containsSecretField,
@@ -68,9 +73,7 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 		useState<IWorkTrackingSystemConnection | null>(null);
 	const [selectedAuthMethod, setSelectedAuthMethod] =
 		useState<IAuthenticationMethod | null>(null);
-	const [originalAuthMethodKey, setOriginalAuthMethodKey] = useState<
-		string | null
-	>(null);
+	const [loaded, setLoaded] = useState<LoadedSignIn>();
 	const [authOptions, setAuthOptions] = useState<IWorkTrackingSystemOption[]>(
 		[],
 	);
@@ -83,8 +86,7 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 	const [supportedSystems, setSupportedSystems] = useState<
 		IWorkTrackingSystemConnection[]
 	>([]);
-	const [isEditMode, setIsEditMode] = useState(false);
-	const [inputsValid, setInputsValid] = useState(false);
+	const isEditMode = loaded !== undefined;
 	const { getTerm } = useTerminology();
 	const workTrackingSystemTerm = getTerm(TERMINOLOGY_KEYS.WORK_TRACKING_SYSTEM);
 	const { licenseStatus } = useLicenseRestrictions();
@@ -147,10 +149,8 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 
 				if (existingConnection) {
 					// Edit mode
-					setIsEditMode(true);
 					setName(existingConnection.name);
 					setSelectedWorkTrackingSystem(existingConnection);
-					setOriginalAuthMethodKey(existingConnection.authenticationMethodKey);
 
 					const availableMethods =
 						existingConnection.availableAuthenticationMethods ?? [];
@@ -161,6 +161,10 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 						availableMethods[0] ??
 						null;
 					setSelectedAuthMethod(initialMethod);
+					setLoaded({
+						methodKey: existingConnection.authenticationMethodKey,
+						address: addressOf(initialMethod, existingConnection.options),
+					});
 
 					const currentAuthKeys = getAuthOptionKeys(initialMethod);
 					const allAuthKeys = getAllAuthOptionKeys(existingConnection);
@@ -191,11 +195,10 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 					);
 				} else if (systems.length > 0) {
 					// Create mode — select the first system as default
-					setIsEditMode(false);
+					setLoaded(undefined);
 					const firstSystem = systems[0];
 					setSelectedWorkTrackingSystem(firstSystem);
 					setName(firstSystem.name);
-					setOriginalAuthMethodKey(null);
 
 					const availableMethods =
 						firstSystem.availableAuthenticationMethods ?? [];
@@ -267,27 +270,12 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 		}
 	}, [getConnectionSettings, forgetSignInRights]);
 
-	useEffect(() => {
-		const authMethodChanged =
-			isEditMode &&
-			originalAuthMethodKey !== null &&
-			selectedAuthMethod?.key !== originalAuthMethodKey;
-
-		const optionsValid = allOptions.every((option) => {
-			if (
-				isEditMode &&
-				option.isSecret &&
-				option.value === "" &&
-				!authMethodChanged
-			) {
-				return true;
-			}
-			return option.isOptional || option.value !== "";
-		});
-		const nameValid = name !== "";
-
-		setInputsValid(optionsValid && nameValid);
-	}, [name, allOptions, isEditMode, originalAuthMethodKey, selectedAuthMethod]);
+	const { canSave } = judgeConnectionForm({
+		name,
+		method: selectedAuthMethod,
+		options: allOptions,
+		loaded,
+	});
 
 	const {
 		validationErrorMessage,
@@ -392,7 +380,7 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 	const lockOAuthField = isEditMode && usesOAuth;
 	// The rights belong to the saved sign-in, so they say nothing once another method is picked.
 	const savedSignInRights =
-		isEditMode && selectedAuthMethod?.key === originalAuthMethodKey
+		selectedAuthMethod?.key === loaded?.methodKey
 			? selectedWorkTrackingSystem?.grantedRights
 			: undefined;
 	// The defaults are edited per level on Connection mapping; this page only points there.
@@ -575,7 +563,7 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 					>
 						<ValidationActions
 							onSave={handleSave}
-							inputsValid={inputsValid}
+							inputsValid={canSave}
 							validationFailedMessage={undefined}
 							disableSave={disableSave}
 							saveTooltip={saveTooltip}

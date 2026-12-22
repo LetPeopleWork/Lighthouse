@@ -54,12 +54,26 @@ const WORK_ITEM_RIGHTS_WORDING: Record<WorkItemRights, string> = {
 export const describeGrantedRights = (rights: WorkItemRights): string =>
 	`Rights: ${WORK_ITEM_RIGHTS_WORDING[rights]}`;
 
+/** The address this method signs in at; undefined for a tracker that has none. */
+export const addressOf = (
+	method: IAuthenticationMethod | null,
+	options: IWorkTrackingSystemOption[],
+): string | undefined => {
+	const addressKey = method?.options.find((option) => option.isAddress)?.key;
+	return options.find((option) => option.key === addressKey)?.value;
+};
+
+export interface LoadedSignIn {
+	methodKey: string;
+	address: string | undefined;
+}
+
 export interface ConnectionForm {
 	name: string;
 	method: IAuthenticationMethod | null;
 	options: IWorkTrackingSystemOption[];
 	/** What the form was first filled from; absent while a connection is being created. */
-	loaded?: { methodKey: string; address: string | undefined };
+	loaded?: LoadedSignIn;
 }
 
 export interface ConnectionFormVerdict {
