@@ -23,9 +23,9 @@ You can do so by clicking on the 🖊️ icon on the right side of the work trac
 To keep a stored secret, leave its field empty. You only enter it again to replace it, or when you change the address.
 
 {: .important}
-**Changing the address asks for the credentials again.** A change to the *Jira Url*, *Azure DevOps Url* or *Instance Url* does not send the stored token or password to the new address. **Save** and **Validate** stay disabled until you enter it, and the page says *The address changed. Enter the token again.* A connection that signs in with OAuth is signed out instead: the page says *Saving signs this connection out. Sign in again after saving.* Changes that keep the address, such as a new name, need no secret.
+**Changing the address asks for the credentials again.** A stored token or password is not sent to a new address. **Save** stays disabled until you enter it again, and the page names the field, for example *The address changed. Enter the API Token again.* A connection that signs in with OAuth is signed out instead: the page says *Saving signs this connection out. Sign in again after saving.* Changes that keep the address, such as a new name, need no secret.
 
-The item types, additional fields, level defaults and write-back of a connection are not on this page. They are on [Connection mapping](connectionmapping.html); the link *Mapping and level defaults* on the connection's page takes you to its sub-tab.
+The item types, additional fields, level defaults and write-back of a connection are not on this page. They are on [Connection mapping](connectionmapping.html); the link *Mapping and level defaults* at the bottom of the connection's page takes you there.
 
 ## Deleting Systems
 You can also delete Work Tracking Systems if they are not needed anymore. To do so, you can click on the 🗑️ icon on the right side of the work tracking system. This will permanently delete this work tracking system.
