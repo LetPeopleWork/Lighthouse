@@ -23,6 +23,7 @@ export default defineConfig({
 			"src/components/Common/Connections/WriteConsentAlert.test.tsx",
 			"src/components/Common/Connections/WriteConsentAlert.trackerName.test.tsx",
 			"src/pages/Settings/Connections/ConnectionEditors.serviceNow.test.tsx",
+			"src/pages/Settings/Connections/MappingEditDialog.test.tsx",
 			"src/pages/Settings/Connections/WriteBackMappingsEditor.test.tsx",
 			"src/pages/Settings/Organization/ConnectionAdditionalFields.guards.test.tsx",
 			"src/pages/Settings/Organization/ConnectionAdditionalFields.test.tsx",

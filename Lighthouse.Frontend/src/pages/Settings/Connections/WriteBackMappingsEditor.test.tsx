@@ -1,5 +1,12 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import {
+	fireEvent,
+	render,
+	screen,
+	waitFor,
+	within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ILicenseStatus } from "../../../models/ILicenseStatus";
 import type { IAdditionalFieldDefinition } from "../../../models/WorkTracking/AdditionalFieldDefinition";
@@ -695,4 +702,184 @@ describe("WriteBackMappingsEditor inside one level's block", () => {
 			).not.toBeInTheDocument();
 		},
 	);
+});
+
+describe("WriteBackMappingsEditor, what it shows and holds back", () => {
+	const fields = [{ id: 1, displayName: "Target date", reference: "duedate" }];
+	const age: IWriteBackMappingDefinition = {
+		id: 5,
+		valueSource: WriteBackValueSource.WorkItemAgeCycleTime,
+		appliesTo: WriteBackAppliesTo.Portfolio,
+		additionalFieldDefinitionId: 1,
+		targetValueType: WriteBackTargetValueType.Date,
+		dateFormat: null,
+	};
+	const forecast: IWriteBackMappingDefinition = {
+		...age,
+		id: 6,
+		valueSource: WriteBackValueSource.ForecastPercentile85,
+	};
+	const EMPTY = "No write-back configured.";
+	const REFUSAL = "Refused by the server.";
+
+	beforeEach(() => {
+		vi.mocked(useLicenseRestrictions).mockReturnValue({
+			licenseStatus: { canUsePremiumFeatures: true },
+		} as ReturnType<typeof useLicenseRestrictions>);
+	});
+
+	const editor = (
+		props: Partial<React.ComponentProps<typeof WriteBackMappingsEditor>> = {},
+	) => (
+		<WriteBackMappingsEditor
+			additionalFields={fields}
+			mappings={[age]}
+			appliesTo={WriteBackAppliesTo.Portfolio}
+			workTrackingSystemType="AzureDevOps"
+			onChange={vi.fn().mockResolvedValue(true)}
+			{...props}
+		/>
+	);
+
+	const addButtonOfTheBlock = () =>
+		screen.getByRole("button", { name: "Add write-back" });
+
+	it("shows the format only for a forecast written as text", () => {
+		render(
+			editor({
+				mappings: [
+					{
+						...forecast,
+						targetValueType: WriteBackTargetValueType.FormattedText,
+						dateFormat: "yyyy-MM-dd",
+					},
+					{ ...forecast, id: 7, dateFormat: "dd.MM.yyyy" },
+					{
+						...age,
+						targetValueType: WriteBackTargetValueType.FormattedText,
+						dateFormat: "MM/dd/yyyy",
+					},
+				],
+			}),
+		);
+
+		expect(
+			screen.getAllByRole("listitem").map((row) => row.textContent),
+		).toEqual([
+			"Target dateForecasted Completion (85th Percentile) · Format: yyyy-MM-dd",
+			"Target dateForecasted Completion (85th Percentile)",
+			"Target dateWork Item Age/Cycle Time",
+		]);
+		expect(screen.queryByText(EMPTY)).not.toBeInTheDocument();
+		expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+	});
+
+	it("shows neither a list nor the empty text without any field", () => {
+		const { rerender } = render(editor({ additionalFields: [] }));
+		expect(screen.queryByRole("list")).not.toBeInTheDocument();
+
+		rerender(editor({ additionalFields: [], mappings: [] }));
+		expect(screen.queryByText(EMPTY)).not.toBeInTheDocument();
+
+		rerender(editor({ mappings: [] }));
+		expect(screen.getByText(EMPTY)).toBeInTheDocument();
+		expect(screen.queryByRole("list")).not.toBeInTheDocument();
+	});
+
+	it("names a mapping whose field is gone by the field's number", () => {
+		render(editor({ mappings: [{ ...age, additionalFieldDefinitionId: 99 }] }));
+
+		expect(screen.getByRole("listitem")).toHaveTextContent(
+			"99Work Item Age/Cycle Time",
+		);
+	});
+
+	it("shows a refusal above the list, and only inside the dialog while that is open", () => {
+		render(editor({ refusal: REFUSAL }));
+		expect(screen.getByRole("alert")).toHaveTextContent(REFUSAL);
+
+		fireEvent.click(screen.getByRole("button", { name: "edit" }));
+
+		expect(screen.getAllByText(REFUSAL)).toHaveLength(1);
+		expect(
+			within(screen.getByRole("dialog")).getByText(REFUSAL),
+		).toBeInTheDocument();
+	});
+
+	it("shows the stored values again after a change was cancelled", async () => {
+		render(
+			editor({
+				additionalFields: [
+					...fields,
+					{ id: 2, displayName: "Due", reference: "due" },
+				],
+			}),
+		);
+		const targetField = () =>
+			screen.getByRole("combobox", { name: "Target Field" });
+
+		fireEvent.click(screen.getByRole("button", { name: "edit" }));
+		fireEvent.mouseDown(targetField());
+		fireEvent.click(screen.getByRole("option", { name: "Due" }));
+		fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+		await waitFor(() =>
+			expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+		);
+		fireEvent.click(screen.getByRole("button", { name: "edit" }));
+
+		expect(targetField()).toHaveTextContent("Target date");
+	});
+
+	it("tells two new mappings apart, both as not yet stored", async () => {
+		const onChange = vi.fn().mockResolvedValue(true);
+		render(editor({ mappings: [], onChange }));
+
+		const addOne = async () => {
+			fireEvent.click(addButtonOfTheBlock());
+			fireEvent.mouseDown(
+				screen.getByRole("combobox", { name: "Target Field" }),
+			);
+			fireEvent.click(screen.getByRole("option", { name: "Target date" }));
+			fireEvent.click(screen.getByRole("button", { name: "Save" }));
+			await waitFor(() =>
+				expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+			);
+		};
+		await addOne();
+		await addOne();
+
+		const [first, second] = onChange.mock.calls.map((call) => call[0][0].id);
+		expect(first).toBeLessThan(0);
+		expect(second).toBeLessThan(0);
+		expect(second).not.toBe(first);
+	});
+
+	it("holds add, edit and delete while a save is running", () => {
+		render(editor({ busy: true }));
+
+		expect(addButtonOfTheBlock()).toBeDisabled();
+		expect(screen.getByRole("button", { name: "edit" })).toBeDisabled();
+		expect(screen.getByRole("button", { name: "delete" })).toBeDisabled();
+	});
+
+	it.each(["Linear", "Csv", "ServiceNow", null] as const)(
+		"offers no usable add or delete for %s",
+		(tracker) => {
+			render(editor({ workTrackingSystemType: tracker }));
+
+			expect(addButtonOfTheBlock()).toBeDisabled();
+			expect(screen.getByRole("button", { name: "delete" })).toBeDisabled();
+		},
+	);
+
+	it("holds add and edit until the licence is known", () => {
+		vi.mocked(useLicenseRestrictions).mockReturnValue({
+			licenseStatus: null,
+		} as ReturnType<typeof useLicenseRestrictions>);
+
+		render(editor());
+
+		expect(addButtonOfTheBlock()).toBeDisabled();
+		expect(screen.getByRole("button", { name: "edit" })).toBeDisabled();
+	});
 });
