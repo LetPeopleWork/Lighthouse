@@ -1508,6 +1508,9 @@ maintainer agrees; DVQ1 and DVQ2 are the open questions.
 
 - Reading of DS12 for #6926 (host, follows M28 and sketch U4, not a new maintainer decision): on an OAuth connection an address change needs a new sign-in and **no typed secret**. The OAuth client secret goes only to the identity provider, never to the tracker address, so "every secret of its sign-in method" means every secret sent to the tracker.
 
+- M54 (#6950): a forecast reason of which the reader may read only some Teams says how many more there are: **"No throughput history for Atlas and 2 more Teams."**
+- M55 (#6950): the **Team work items** in the children dialog stay as released: not filtered by readable Team. Filtering would leave the dialog empty for most people whose role is on the Portfolio only.
+
 ## Wave: DELIVER / [REF] Sketch walk-through with the maintainer (2026-12-21)
 
 - M37 (U1): sketch U1 approved as shown (levels top-down, Parent sources on the top level too, DS5). The block under each level is headed **"Level defaults"**, not "Shared settings", matching "Level default: …" on unit pages.
