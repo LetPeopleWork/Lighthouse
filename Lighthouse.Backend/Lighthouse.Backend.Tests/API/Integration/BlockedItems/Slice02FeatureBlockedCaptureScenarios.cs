@@ -3,21 +3,14 @@ using NUnit.Framework;
 namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
 {
     /// <summary>
-    /// DISTILL acceptance scenarios (portfolio-blocked-history, ADO #5524) — Slice 02 / US-02:
-    /// capture feature blocked spells and surface blocked duration. Job: job-flow-coach-see-how-long-blocked.
-    /// Persona: flow-coach (Priya). Driving ports: the portfolio refresh service port
-    /// (IUpperUnitRefresh.UpdateFeaturesForPortfolio — real service, real EF, real dispatcher; only the
-    /// connector boundary is faked, per the project infrastructure policy) and the portfolio metrics
-    /// wip read port. Row-level spell semantics (open/close/re-block new spell, idempotent handlers,
-    /// id-timing second pass, departure sweep + empty-refresh guard) are DELIVER inner-loop unit tests
-    /// — see distill/wave-decisions.md.
+    /// What a reader sees of how long a Feature has been blocked, through the refresh of its unit and the unit's list of
+    /// work in progress. The refresh, the database and the events are the product's own; only the tracker is replaced.
     /// </summary>
     [TestFixture]
     [Category("acceptance")]
     [Category("portfolio-blocked-history")]
     public partial class Slice02FeatureBlockedCaptureTest
     {
-        // (US-02 AC1+AC3)
         [Test]
         [Category("walking_skeleton")]
         public async Task A_feature_that_becomes_blocked_shows_how_long_it_has_been_blocked()
@@ -30,7 +23,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
             await ThenTheFeatureExposesABlockedDuration(portfolio, "F-100");
         }
 
-        // (US-02 AC2 — leave clears the duration)
         [Test]
         public async Task A_feature_that_stops_matching_the_blocked_rules_no_longer_shows_a_duration()
         {
@@ -42,8 +34,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
             await ThenTheFeatureExposesNoBlockedDuration(portfolio, "F-100");
         }
 
-        // (US-02 AC4 — first-observation "—": a feature
-        // already blocked when capture first sees it opens NO spell and exposes no duration)
+        // Nobody saw when it became blocked, so any duration would be made up.
         [Test]
         public async Task A_feature_blocked_on_its_first_observation_shows_no_duration_until_a_baseline_exists()
         {
