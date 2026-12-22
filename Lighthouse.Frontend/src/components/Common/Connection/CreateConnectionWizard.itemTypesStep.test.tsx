@@ -247,7 +247,7 @@ describe("CreateConnectionWizard item types step", () => {
 		expect(screen.getByText("Incident")).toBeInTheDocument();
 		expect(screen.queryByText(/^Portfolio\b/)).not.toBeInTheDocument();
 		expect(getProposals).toHaveBeenCalledWith("ServiceNow");
-		expect(nextButton()).toBeEnabled();
+		await waitFor(() => expect(nextButton()).toBeEnabled());
 	});
 
 	it("shows a lone spinner and no rows while the levels are being read", async () => {
@@ -293,7 +293,7 @@ describe("CreateConnectionWizard item types step", () => {
 
 			expect(await screen.findByText("Incident")).toBeInTheDocument();
 			expect(screen.queryByText(COULD_NOT_READ)).not.toBeInTheDocument();
-			expect(nextButton()).toBeEnabled();
+			await waitFor(() => expect(nextButton()).toBeEnabled());
 		},
 	);
 
