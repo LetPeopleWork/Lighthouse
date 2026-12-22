@@ -791,18 +791,18 @@
 ]
 },
 "counters": {
-"B": 4,
-"C": 2,
+"B": 6,
+"C": 3,
 "D": 7,
 "E": 5,
-"F": 563,
+"F": 729,
 "K": 5,
-"L": 5,
-"N": 8,
-"P": 5,
-"S": 2,
-"T": 4,
-"Y": 4
+"L": 8,
+"N": 14,
+"P": 8,
+"S": 3,
+"T": 6,
+"Y": 8
 },
 "design": {
 "paradigm": "object_oriented",
@@ -2622,7 +2622,7 @@
 "decision": "Extend",
 "locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryExportTable.ts:15",
 "reason": "F267",
-"symbol": "cannotBeForecast"
+"symbol": "isHeldBackByATeam"
 },
 {
 "decision": "Extend",
@@ -2888,6 +2888,997 @@
 "pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail/Components/DeliveryGrid/teamsTheReaderMayNotRead.test.tsx",
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~OpenApiCommittedDocumentTest",
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter 'FullyQualifiedName~ArchivedDeliveryReadPathArchUnitTest|FullyQualifiedName~MetricsControllersHoldOnlyHttpConcernsArchUnitTest'"
+]
+},
+"S3": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/TeamItemsTheReaderMayOpenTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx",
+"move": "F593",
+"preserved": "F594",
+"verification": [
+"pnpm --dir Lighthouse.Frontend exec vitest run src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx"
+]
+},
+"public_oracle": {
+"expected": "F591",
+"falsifier": "F592",
+"promises": [
+"P6",
+"P7",
+"P8"
+],
+"stimulus": "F590"
+},
+"records": {
+"agreement": [
+{
+"contract": "GET /api/v1/teams/{teamId}/metrics/featuresInProgress and allFeaturesForSizeChart",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs",
+"party": "Producer",
+"reason": "F660"
+},
+{
+"contract": "GET /api/v1/teams/{teamId}/metrics/featuresInProgress and allFeaturesForSizeChart",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs",
+"party": "Producer",
+"reason": "F661"
+},
+{
+"contract": "GET /api/v1/teams/{teamId}/metrics/featuresInProgress and allFeaturesForSizeChart",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/services/Api/TeamMetricsService.ts",
+"party": "Consumer",
+"reason": "F133"
+},
+{
+"contract": "GET /api/v1/teams/{teamId}/metrics/forecastInputCandidates",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs",
+"party": "Producer",
+"reason": "F662"
+},
+{
+"contract": "GET /api/v1/teams/{teamId}/metrics/forecastInputCandidates",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.tsx",
+"party": "Consumer",
+"reason": "F663"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~MetricsControllersHoldOnlyHttpConcernsArchUnitTest",
+"id": "T5",
+"obligation": "F365",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F667",
+"driven_ports": [
+"F665",
+"F666"
+],
+"driving_port": "F664",
+"failures": [
+{
+"condition": "F334",
+"id": "B5",
+"observation": "F151",
+"outcome": "Refusal"
+},
+{
+"condition": "F668",
+"id": "B6",
+"observation": "F153",
+"outcome": "Refusal"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F687",
+"bypass": "F689",
+"constructor": "TeamFeaturesDto.OpenTo",
+"consumer": "TeamMetricsService.ts",
+"harm": "F686",
+"id": "C3",
+"owner": "TeamFeaturesDto",
+"proposition": "F685",
+"public_observation": "F688"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F705",
+"design": "Pass",
+"evidence": [
+"docs/feature/rights-on-answers/models/check_team_metric_lists.sh"
+],
+"runtime": "DesignedNotBuilt",
+"subject": "F704"
+},
+{
+"axis": "Inhabitation",
+"basis": "F707",
+"design": "Pass",
+"evidence": [
+"docs/feature/rights-on-answers/models/check_team_metric_lists.sh"
+],
+"runtime": "DesignedNotBuilt",
+"subject": "F706"
+},
+{
+"axis": "PublicReachability",
+"basis": "F709",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F708"
+},
+{
+"axis": "Liveness",
+"basis": "F73",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F710"
+}
+],
+"constraints": [
+"F613",
+"F614"
+],
+"constructors": [
+{
+"name": "TeamFeaturesDto",
+"signature": "record TeamFeaturesDto(IReadOnlyList<FeatureDto> Items, int HiddenCount)"
+},
+{
+"name": "TeamFeaturesDto.OpenTo",
+"signature": "static TeamFeaturesDto OpenTo(UnitsOpenToReader reader, IReadOnlyCollection<Feature> features, Func<Feature, FeatureDto> row)"
+},
+{
+"name": "ITeamMetricsService.GetFeaturesWithOpenWork",
+"signature": "IReadOnlyList<Feature> GetFeaturesWithOpenWork(Team team)"
+},
+{
+"name": "ITeamMetricsService.GetForecastInputCandidates",
+"signature": "ForecastInputCandidatesDto GetForecastInputCandidates(Team team, IReadOnlyCollection<Feature> features)"
+}
+],
+"contract_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~OpenApiCommittedDocumentTest",
+"consumer": "Lighthouse.Backend/openapi/v1.json",
+"contract": "GET /api/v1/teams/{teamId}/metrics/featuresInProgress and allFeaturesForSizeChart",
+"id": "T6",
+"obligation": "F729",
+"observation": "F151",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiCommittedDocumentTest.cs",
+"producer": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs"
+}
+],
+"decisions": [
+"F595",
+"F596",
+"F597",
+"F598",
+"F599",
+"F600",
+"F601",
+"F602",
+"F603",
+"F604",
+"F605",
+"F606",
+"F607",
+"F608",
+"F609",
+"F610",
+"F611",
+"F612"
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/TeamFeaturesDto.cs",
+"reason": "F569"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/FeatureReadability.cs",
+"reason": "F570"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs",
+"reason": "F571"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs",
+"reason": "F572"
+},
+{
+"decision": "Changed",
+"kind": "Interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ITeamMetricsService.cs",
+"reason": "F573"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs",
+"reason": "F574"
+},
+{
+"decision": "Changed",
+"kind": "Interface",
+"locator": "Lighthouse.Backend/openapi/v1.json",
+"reason": "F575"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/models/OpenToReader.ts",
+"reason": "F576"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/services/Api/FeatureSizeMetricsService.ts",
+"reason": "F577"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/services/Api/MetricsService.ts",
+"reason": "F578"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/services/Api/TeamMetricsService.ts",
+"reason": "F579"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/hooks/useMetricsData.ts",
+"reason": "F580"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.tsx",
+"reason": "F581"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.tsx",
+"reason": "F582"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/widgetNodes.tsx",
+"reason": "F583"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/widgetFooters.ts",
+"reason": "F584"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/widgetViewData.ts",
+"reason": "F585"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/WidgetShell.tsx",
+"reason": "F586"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/components/Common/WorkItemsDialog/HiddenItemsLine.tsx",
+"reason": "F587"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/components/Common/WorkItemsDialog/WorkItemsDialog.tsx",
+"reason": "F588"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/FeatureSizeScatterPlotChart.tsx",
+"reason": "F589"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "Consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs",
+"reason": "F638"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "Consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListService.cs",
+"reason": "F639"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "Consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs",
+"reason": "F640"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs",
+"reason": "F641"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceTests.cs",
+"reason": "F642"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FastWithManyFeatures/FeaturesListReadsTest.cs",
+"reason": "F124"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "Consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs",
+"reason": "F643"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TeamFeatureSize/Slice01TeamFeatureSizeSpecifications.cs",
+"reason": "F644"
+},
+{
+"decision": "Changed",
+"kind": "Consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TeamFeatureSize/Slice01TeamFeatureSizeScenarios.cs",
+"reason": "F645"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/WorkItemEstimateApiIntegrationTest.cs",
+"reason": "F646"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/Slice02FeatureBlockedCaptureSpecifications.cs",
+"reason": "F647"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Frontend/src/tests/HeldMetricsService.ts",
+"reason": "F648"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts",
+"reason": "F129"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Frontend/src/tests/FeatureListTestKit.tsx",
+"reason": "F649"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Frontend/src/services/Api/TeamMetricsService.test.ts",
+"reason": "F650"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Frontend/src/services/Api/MetricsService.test.ts",
+"reason": "F651"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Frontend/src/hooks/useMetricsData.test.ts",
+"reason": "F652"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.test.tsx",
+"reason": "F653"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.test.tsx",
+"reason": "F654"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/widgetViewData.test.ts",
+"reason": "F655"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "Consumer",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/workItemLookup.ts",
+"reason": "F656"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "Consumer",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/metricsApplicability.ts",
+"reason": "F657"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "Consumer",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.tsx",
+"reason": "F658"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "Consumer",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/ManualForecaster.tsx",
+"reason": "F659"
+}
+],
+"laws": [
+{
+"evidence": [
+"docs/feature/rights-on-answers/models/team_metric_lists.qnt"
+],
+"id": "L6",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "TeamFeaturesDto",
+"statement": "F669",
+"treatment": {
+"cases": [
+"F670",
+"F671",
+"F672",
+"F673",
+"F674",
+"F160"
+],
+"kind": "Finite",
+"reason": "F675"
+}
+},
+{
+"evidence": [
+"docs/feature/rights-on-answers/models/team_metric_lists.qnt"
+],
+"id": "L7",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "TeamMetricsController.GetForecastInputCandidates",
+"statement": "F676",
+"treatment": {
+"cases": [
+"F677",
+"F678",
+"F160"
+],
+"kind": "Finite",
+"reason": "F679"
+}
+},
+{
+"evidence": [
+"docs/feature/rights-on-answers/models/team_metric_lists.qnt"
+],
+"id": "L8",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "BaseMetricsView",
+"statement": "F680",
+"treatment": {
+"cases": [
+"F681",
+"F165",
+"F682",
+"F683",
+"F168",
+"F169"
+],
+"kind": "Finite",
+"reason": "F684"
+}
+}
+],
+"models": [
+{
+"assumptions": [
+"F696",
+"F56",
+"F697"
+],
+"atoms": [
+{
+"kind": "State",
+"name": "items",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ITeamMetricsService.cs",
+"symbol": "ITeamMetricsService.GetCurrentFeaturesInProgressForTeam and GetAllFeaturesForSizeChart"
+},
+{
+"kind": "State",
+"name": "unitsOf",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs",
+"symbol": "Feature.UpperUnits"
+},
+{
+"kind": "State",
+"name": "sizeOf",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs",
+"symbol": "Feature.SizeFor"
+},
+{
+"kind": "State",
+"name": "readableUnits",
+"site": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UnitsOpenToReader.cs",
+"symbol": "UnitsOpenToReader.UpperUnitIds"
+},
+{
+"kind": "State",
+"name": "seesAll",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs",
+"symbol": "RbacAdministrationService (rights off or system admin)"
+},
+{
+"kind": "State",
+"name": "page",
+"site": "Lighthouse.Frontend/src/hooks/useMetricsData.ts",
+"symbol": "useMetricsData (loading, failed, ready)"
+},
+{
+"kind": "State",
+"name": "sent",
+"site": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/TeamFeaturesDto.cs",
+"symbol": "TeamFeaturesDto.Items"
+},
+{
+"kind": "State",
+"name": "hiddenCount",
+"site": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/TeamFeaturesDto.cs",
+"symbol": "TeamFeaturesDto.HiddenCount"
+},
+{
+"atomicity": "F54",
+"kind": "Action",
+"name": "init",
+"site": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/TeamFeaturesDto.cs",
+"symbol": "TeamFeaturesDto.OpenTo"
+}
+],
+"language": "Quint",
+"mutants": [
+{
+"description": "F698",
+"id": "N9",
+"kills": [
+"NothingAboutAHiddenItemIsSent"
+]
+},
+{
+"description": "F699",
+"id": "N10",
+"kills": [
+"TheTeamNumberCountsEveryItem"
+]
+},
+{
+"description": "F700",
+"id": "N11",
+"kills": [
+"NoCountWhileLoadingOrFailed"
+]
+},
+{
+"description": "F701",
+"id": "N12",
+"kills": [
+"TheListIsOfferedWheneverThereIsAnItem"
+]
+},
+{
+"description": "F702",
+"id": "N13",
+"kills": [
+"NeverSaysNothingToShowWhenSomeAreHidden"
+]
+},
+{
+"description": "F703",
+"id": "N14",
+"kills": [
+"AsTodayWhenEverythingIsReadable"
+]
+}
+],
+"path": "docs/feature/rights-on-answers/models/team_metric_lists.qnt",
+"properties": [
+{
+"kind": "Invariant",
+"name": "NothingAboutAHiddenItemIsSent",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/FeatureReadability.cs",
+"statement": "F690",
+"symbol": "FeatureReadability.IsReadableBy"
+},
+{
+"kind": "Invariant",
+"name": "TheTeamNumberCountsEveryItem",
+"site": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/TeamFeaturesDto.cs",
+"statement": "F691",
+"symbol": "TeamFeaturesDto.HiddenCount"
+},
+{
+"kind": "Invariant",
+"name": "NoCountWhileLoadingOrFailed",
+"site": "Lighthouse.Frontend/src/hooks/useMetricsData.ts",
+"statement": "F692",
+"symbol": "useMetricsData"
+},
+{
+"kind": "Invariant",
+"name": "TheListIsOfferedWheneverThereIsAnItem",
+"site": "Lighthouse.Frontend/src/pages/Common/MetricsView/WidgetShell.tsx",
+"statement": "F693",
+"symbol": "viewDataWithItems"
+},
+{
+"kind": "Invariant",
+"name": "NeverSaysNothingToShowWhenSomeAreHidden",
+"site": "Lighthouse.Frontend/src/components/Common/Charts/FeatureSizeScatterPlotChart.tsx",
+"statement": "F694",
+"symbol": "FeatureSizeScatterPlotChart"
+},
+{
+"kind": "Invariant",
+"name": "AsTodayWhenEverythingIsReadable",
+"site": "Lighthouse.Backend/Lighthouse.Backend/API/UnitsOpenToReaderLookup.cs",
+"statement": "F695",
+"symbol": "UnitsOpenToReaderLookup.AmongTheUnitsOf"
+}
+]
+}
+],
+"reuse": [
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/TeamFeaturesDto.cs",
+"reason": "F615",
+"symbol": "TeamFeaturesDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/FeatureReadability.cs:13",
+"reason": "F616",
+"symbol": "IsReadableBy"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:28",
+"reason": "F617",
+"symbol": "TeamMetricsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs:26",
+"reason": "F618",
+"symbol": "TeamFeatureSizeMetricsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ITeamMetricsService.cs:7",
+"reason": "F619",
+"symbol": "ITeamMetricsService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs:76",
+"reason": "F620",
+"symbol": "GetForecastInputCandidates"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/openapi/v1.json:7",
+"reason": "F116",
+"symbol": "paths"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/models/OpenToReader.ts",
+"reason": "F621",
+"symbol": "OpenToReader"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/services/Api/FeatureSizeMetricsService.ts:9",
+"reason": "F622",
+"symbol": "IFeatureSizeMetricsService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/services/Api/MetricsService.ts:928",
+"reason": "F623",
+"symbol": "getAllFeaturesForSizeChart"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/services/Api/TeamMetricsService.ts:8",
+"reason": "F624",
+"symbol": "TeamMetricsService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/hooks/useMetricsData.ts:143",
+"reason": "F625",
+"symbol": "useMetricsData"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.tsx:33",
+"reason": "F626",
+"symbol": "TeamMetricsView"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.tsx:88",
+"reason": "F627",
+"symbol": "BaseMetricsView"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/widgetNodes.tsx:234",
+"reason": "F628",
+"symbol": "buildWidgetNodes"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/widgetFooters.ts:160",
+"reason": "F629",
+"symbol": "buildWidgetFooters"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/widgetViewData.ts:68",
+"reason": "F630",
+"symbol": "buildViewData"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/WidgetShell.tsx:107",
+"reason": "F631",
+"symbol": "viewDataWithItems"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/components/Common/WorkItemsDialog/HiddenItemsLine.tsx",
+"reason": "F632",
+"symbol": "HiddenItemsLine"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/WorkItemsDialog/WorkItemsDialog.tsx:128",
+"reason": "F633",
+"symbol": "WorkItemsDialog"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/FeatureSizeScatterPlotChart.tsx:383",
+"reason": "F634",
+"symbol": "FeatureSizeScatterPlotChart"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UnitsOpenToReaderLookup.cs:14",
+"reason": "F635",
+"symbol": "UnitsOpenToReaderLookup"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UnitsOpenToReader.cs:9",
+"reason": "F636",
+"symbol": "UnitsOpenToReader"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/ForecastInputCandidatesDto.cs:3",
+"reason": "F637",
+"symbol": "ForecastInputCandidatesDto"
+}
+],
+"risks": [
+{
+"allowed": "F713",
+"forbidden": "F714",
+"id": "Y5",
+"kind": "Stressor",
+"owner": "maintainer",
+"preserved": "F712",
+"residue": "F715",
+"source": "F711"
+},
+{
+"allowed": "F718",
+"forbidden": "F719",
+"id": "Y6",
+"kind": "Stressor",
+"owner": "nw-software-crafter",
+"preserved": "F717",
+"residue": "F76",
+"source": "F716"
+},
+{
+"allowed": "F76",
+"forbidden": "F722",
+"id": "Y7",
+"kind": "Bypass",
+"owner": "nw-software-crafter",
+"preserved": "F721",
+"residue": "F723",
+"source": "F720"
+},
+{
+"allowed": "F726",
+"forbidden": "F727",
+"id": "Y8",
+"kind": "Stressor",
+"owner": "maintainer",
+"preserved": "F725",
+"residue": "F728",
+"source": "F724"
+}
+]
+},
+"supports": [
+"Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/TeamFeaturesDto.cs",
+"reason": "F569"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/FeatureReadability.cs",
+"reason": "F570"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs",
+"reason": "F571"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs",
+"reason": "F572"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ITeamMetricsService.cs",
+"reason": "F573"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs",
+"reason": "F574"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/openapi/v1.json",
+"reason": "F575"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/models/OpenToReader.ts",
+"reason": "F576"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/FeatureSizeMetricsService.ts",
+"reason": "F577"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/MetricsService.ts",
+"reason": "F578"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/TeamMetricsService.ts",
+"reason": "F579"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/hooks/useMetricsData.ts",
+"reason": "F580"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.tsx",
+"reason": "F581"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.tsx",
+"reason": "F582"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Common/MetricsView/widgetNodes.tsx",
+"reason": "F583"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Common/MetricsView/widgetFooters.ts",
+"reason": "F584"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Common/MetricsView/widgetViewData.ts",
+"reason": "F585"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Common/MetricsView/WidgetShell.tsx",
+"reason": "F586"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/components/Common/WorkItemsDialog/HiddenItemsLine.tsx",
+"reason": "F587"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/WorkItemsDialog/WorkItemsDialog.tsx",
+"reason": "F588"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/Charts/FeatureSizeScatterPlotChart.tsx",
+"reason": "F589"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~Acceptance.RightsOnAnswers.TeamItemsTheReaderMayOpenTest",
+"pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter 'FullyQualifiedName~Acceptance.RightsOnAnswers|FullyQualifiedName~TeamMetricsControllerTest|FullyQualifiedName~TeamMetricsServiceTests|FullyQualifiedName~FeaturesListReadsTest'",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~OpenApiCommittedDocumentTest",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~MetricsControllersHoldOnlyHttpConcernsArchUnitTest"
 ]
 }
 }
@@ -3449,24 +4440,190 @@
 "F561": "Host-starting tests of the touched subjects, with the time in the latest CI timings: WorkItemEstimateApiIntegrationTest 13.7 s: move its remaining rows to the port in a test lane beside this slice; PortfolioOwningTeamSaveIntegrationTest 1.6 s: moved with the tests of this slice, its three cases now live at the port in NamesTheReaderMayReadTest and the class is deleted; RunChartPayloadContractIntegrationTest 17.0 s: stays, it pins the wire envelope of routes whose fields do not change; DeliveriesWireContractTest 3.5 s: stays, a named wire contract; ArchivedDeliveryReadStabilityIntegrationTest 3.1 s and DeliveriesControllerIntegrationTest 2.0 s: test lane, after the slice; DeliveryFeatureSelectionScopeIntegrationTest 2.0 s and PortfolioConcurrencyTokenIntegrationTest 0.7 s: not this subject, left alone. Moved classes leave HostUsersStillToMove.",
 "F562": "Already owns this responsibility. Hands the mandatory value to the unit answers it builds for tests",
 "F563": "Deleted: its three cases live at the port in NamesTheReaderMayReadTest",
+"F564": "A Team's Features Worked On list and Feature Size chart hold only items the reader may open; the others are left out without a trace of their name, size or timing.",
+"F565": "When items were left out there, the page says how many: \"2 more Features you can't open\" (\"1 more Feature you can't open\"), with the word the instance uses for a Feature; the Team's number, its footer and status and the percentile lines still count all items.",
+"F566": "The Feature picker of a Team's forecast offers only items the reader may open; the counts of the Team's own work in it stay the same.",
+"F567": "A Team's metrics list only items the reader may open and count the rest, and its forecast picker offers only those",
+"F568": "A reader of a Team never learns from its metrics or its forecast about items they may not open.",
+"F569": "The answer of both Team lists: items and hiddenCount, built by one factory",
 "F57": "Names stand for their ids; two Teams of the same name are treated in the design text, not in the model.",
+"F570": "IsReadableBy takes IReadOnlySet<int> instead of HashSet<int>, so it accepts the ids of UnitsOpenToReader; the rule does not change",
+"F571": "Items in progress and forecast candidates leave out what the reader may not open; the first counts the rest",
+"F572": "The size chart leaves out what the reader may not open and counts the rest; its comment that a hidden item may still be seen goes",
+"F573": "Reading the candidates and building their answer become two methods",
+"F574": "The same split; no cached answer changes",
+"F575": "Regenerated with LIGHTHOUSE_WRITE_OPENAPI=1; two answers turn from a list into an object, the candidates stay as they are",
+"F576": "Shape and strict reading of a list with a hidden count",
+"F577": "getAllFeaturesForSizeChart returns items and hiddenCount",
+"F578": "The shared call wraps the list of a higher unit with hiddenCount 0; the Team interface returns items and hiddenCount",
+"F579": "Reads both Team answers strictly; a bare list is a failed load",
 "F58": "K1: list every child",
+"F580": "Hands out the items and a hidden count that is 0 unless the answer is ready",
+"F581": "Holds items and hiddenCount of the items in progress and passes them on",
+"F582": "Works out the total once and hands that number to the tile and its footer",
+"F583": "The tile shows the total; the chart gets the hidden count",
+"F584": "Footer and status of Features Worked On take the total as a number",
+"F585": "The two View data lists carry the hidden count",
+"F586": "View data is offered when there are items or hidden ones, and the dialog gets the count",
+"F587": "The line, moved out of the dialog so that the chart can show it too, with the words item or Feature",
+"F588": "Uses the moved line and says which word it takes; without a word it says item, as S1 approved",
+"F589": "The line below the dots, and no 'No Features to show.' when only hidden ones exist",
 "F59": "K2: hide children that belong to no unit",
+"F590": "A reader may open Team Atlas and one of two higher units. Atlas works on five items: one in the readable unit, one in no unit, one in both units, two only in the other unit, one of those closed in the window. All but the closed one have open work of Atlas. The reader reads the items in progress, the size chart and the forecast candidates, and opens the Team's Metrics page. Repeat with one hidden item, with only hidden items, with none hidden, and with rights off.",
+"F591": "Both metric answers list the three items the reader may open and say hiddenCount 2; the candidates are those three with their remaining work, and currentWipCount and backlogCount are what a reader of everything gets. The size percentiles are the same for every reader. The page shows 5 on the Features Worked On tile, its footer and status, three dots in the chart, and ends the tile's list, the chart and the chart's list with: 2 more Features you can't open (1 more Feature you can't open for one). Only hidden items: empty lists with the full count, View data still offered, the line instead of 'No Features to show.', and no candidate. Nothing hidden or rights off: all items and no line.",
+"F592": "The name, reference, link, size or a date of a hidden item anywhere in the three answers; listed and hidden that do not add up to five; an item in no unit or in one readable unit left out; a tile, footer or status that counts fewer; percentiles, currentWipCount or backlogCount that depend on the reader; a line while the data is loading or after it could not be loaded; a count in the candidates; the children dialog saying Features; a rights call per item.",
+"F593": "split-now, WorkItemsDialog.tsx: the component HiddenItemsLine moves to its own file HiddenItemsLine.tsx in a commit of its own before the change, with its words as they are, so that the size chart can show the same line. No other touched file moves anything: TeamFeaturesDto.cs, OpenToReader.ts and HiddenItemsLine.tsx are new; v1.json is generated by OpenApiDocumentWriter; FeatureReadability.cs, TeamMetricsController.cs, TeamFeatureSizeMetricsController.cs, ITeamMetricsService.cs, TeamMetricsService.cs, FeatureSizeMetricsService.ts, TeamMetricsService.ts, TeamMetricsView.tsx, BaseMetricsView.tsx and useMetricsData.ts have one main type or component; MetricsService.ts, WidgetShell.tsx, widgetNodes.tsx, widgetFooters.ts, widgetViewData.ts and FeatureSizeScatterPlotChart.tsx hold helpers beside theirs, and moving those does not ease this change.",
+"F594": "The children dialog ends with the same line, '2 more items you can't open' or '1 more item you can't open', in the same states.",
+"F595": "M56 and M58: items the reader may not open are left out of both Team lists and counted in the answer itself, {items, hiddenCount}, as the children answer of S1 does. Rejected: grey dots without a name, which give away size and timing (M58); a header or a second request for the count, which could disagree with the list.",
+"F596": "The controllers filter, not the metrics service: it caches per Team and knows no reader. Rejected: a filter in the service, which would keep one reader's view for all or shrink the Team's totals.",
+"F597": "TeamFeaturesDto.OpenTo(UnitsOpenToReader, features, row) builds list and count from one filter, for both controllers. The rights come from the AmongTheUnitsOf call S2 already makes there. Rejected: the same lines in each controller; a generic answer type, whose name would show in the API document for two users.",
+"F598": "FeatureReadability.IsReadableBy takes an IReadOnlySet<int>, because UnitsOpenToReader holds its ids as one. Its callers with a HashSet do not change. Rejected: writing the rule a second time over HoldsUpperUnit, or copying the ids into a new set at each call.",
+"F599": "The size chart answer of a higher unit stays a list and the page wraps it with hiddenCount 0. Its items all sit in the unit the reader had to be allowed to open. Rejected: changing it too, a break nobody needs.",
 "F6": "Metrics of a Team or of any higher unit and the Delivery previews name only those other units of an item that the reader may open.",
 "F60": "K3: count hidden children with a second rule that forgets items in no unit",
+"F600": "M59: the forecast candidates leave out items the reader may not open, without a count and without a line in the picker; the answer keeps its shape and needs no trailer.",
+"F601": "ITeamMetricsService.GetForecastInputCandidates(team) returns finished rows of id and name, so nobody can filter them any more. It splits: GetFeaturesWithOpenWork(team) returns the Features, with today's read and rule; GetForecastInputCandidates(team, features) builds the answer from the Features it is given, with today's two counts. The controller filters in between and becomes async. It asks UnitsOpenToReaderLookup.For with upper units only, because the answer names no Team. None of this is cached today. Rejected: handing the reader or a filter to the service; reading the units again by id; unit ids in the answer, which would leak them.",
+"F602": "The hidden count is 0 on the page unless the answer is ready: no count while an older answer is dimmed or after a failure (M58). View data stays offered when only hidden items exist, or nothing would explain the number on the tile.",
+"F603": "The dialog and the line take a closed choice of word, item or Feature, and item is the default, so the wording approved for S1 stays. Feature uses the instance's own word. Rejected: passing sentences in.",
+"F604": "A bare list, or an answer without a count, is a failed load and never 'nothing hidden'.",
+"F605": "M60: the status of the Feature Size chart and of the Feature Size Percentiles tile judges only the Features the reader may open, because the page works it out from sizes and hidden sizes are not sent. Two readers can see a different status. The View data list of the Feature Size Percentiles tile gets no line: it lists closed Features only, and the count covers all states.",
+"F606": "M61: the Features Worked On tile shows 0 when its request fails, as today; not changed here.",
+"F607": "Other Team answers that hint at such items stay as they are and are only noted: the parent's reference on Work Items (WorkItemDto, RefinementRowDto) and the tracker's text owningTeam. They name no Lighthouse unit or item.",
+"F608": "The commit that changes the shape carries the trailer 'API-Breaking-Change: GET teams/{teamId}/metrics/featuresInProgress and GET teams/{teamId}/metrics/allFeaturesForSizeChart answer with items and hiddenCount instead of a list'.",
+"F609": "The oracle reads the answers as JSON from the controllers' results, so it compiles before TeamFeaturesDto exists. GetForecastInputCandidates is synchronous today and async afterwards: the oracle hands its return value to a helper that takes object and awaits it when it is a Task, so the same bytes compile before and after.",
 "F61": "K4: decide on the filtered list whether to answer with Team work items",
+"F610": "What can be seen without a browser: backend-tests TeamItemsTheReaderMayOpenTest and frontend-tests TeamMetricsView.hiddenFeatures print every test by name with its result. No show command prints these three answers and none is added. The page tests therefore quote what the reader sees in their titles: 'the Features Worked On tile shows 5 when 2 of the 5 cannot be opened'; 'its View data list ends with \"2 more Features you can't open\"'; '\"1 more Feature you can't open\"'; the chart and its View data list with the same line; 'not \"No Features to show.\"' with only hidden Features; '\"2 more Epics you can't open\"' for an instance that says Epic; no line while loading, after a failure or with nothing hidden.",
+"F611": "Backend tests: The_answer_names_only_the_items_the_reader_may_open_and_counts_the_rest; Nothing_about_a_hidden_item_is_in_the_answer; When_every_item_is_hidden_the_list_is_empty_and_the_count_is_the_total; With_the_access_rules_off_every_item_is_listed_and_none_is_counted; The_size_percentiles_are_the_same_whatever_the_reader_may_open (it holds today already and pins it); The_readers_rights_are_asked_once_for_all_items; The_forecast_offers_only_the_Features_the_reader_may_open; When_every_candidate_is_hidden_the_forecast_offers_none_and_still_counts_the_Teams_work. The acceptance designer may merge rows that no separate break would fail.",
+"F612": "Host-starting tests of the touched subjects: Slice01TeamFeatureSizeTest (32 cases, 24.9 s) loses the row the oracle replaces; the row of the blocked Feature and the row of the reader of every Portfolio move to the port in this slice, the rest of the class in a test lane beside it. WorkItemEstimateApiIntegrationTest (13.7 s) stays with the test lane S2 names. The row ThenTheTeamFeatureListReportsTheFeatureBlocked serves in Slice02FeatureBlockedCapture (5 cases, 5.3 s) can go to the port.",
+"F613": "The Team's totals do not depend on the reader: the number on the tile, its footer, status and trend, the percentile lines, currentWipCount and backlogCount.",
+"F614": "Loading and failure looks stay as they are; with nothing hidden, the tile, the chart and the lists look exactly as today.",
+"F615": "ItemChildrenDto holds WorkItemDto and means children; no answer holds FeatureDto rows with a count",
+"F616": "The one rule for whether a reader may open an item; only its parameter type gets wider",
+"F617": "Already owns both routes and holds the rights lookup since S2",
+"F618": "Already owns the route and holds the rights lookup since S2",
+"F619": "Already publishes the candidates",
 "F62": "K5: say 'No items to display' without looking at the hidden count",
+"F620": "Already owns the rule which Features have open work of the Team, and the two counts",
+"F621": "ItemChildren reads children rows; the envelope around Features has no shape of its own yet",
+"F622": "Already declares the call for Teams and higher units",
+"F623": "Already owns the shared call",
+"F624": "Already owns the Team calls",
+"F625": "Already owns what is loaded, loading or failed",
+"F626": "Already loads the items in progress",
+"F627": "Already distributes the data to the widgets",
+"F628": "Already builds both widgets",
+"F629": "Already owns the footers",
 "F63": "K6: name every Team without a forecast",
+"F630": "Already builds the View data lists",
+"F631": "Already decides whether View data is offered",
+"F632": "Not new code: the line of S1 moves here; the chart cannot use it while it is private to the dialog",
+"F633": "Already shows the line for children",
+"F634": "Already owns the chart and its empty look",
+"F635": "Asks for the reader's units once; AmongTheUnitsOf for the two lists, For with upper units only for the candidates",
+"F636": "Holds the ids of the readable upper units the filter needs",
+"F637": "The candidates keep their shape and place",
+"F638": "Hands a HashSet to IsReadableBy, which is an IReadOnlySet",
+"F639": "As above, with DependenciesAsReadExtensions",
 "F64": "K7: decide not forecastable on the names left after filtering",
+"F640": "The size chart of a higher unit stays a list: whoever may ask for it may open the unit every item sits in",
+"F641": "Reads the items of the new answer; its two tests of the candidates become async and follow the two calls. The one that then only repeats the mocks goes",
+"F642": "The count tests hand in no Features; the tests of which Features have open work ask GetFeaturesWithOpenWork",
+"F643": "Searches the answer as text; its items sit in a unit the reader may open",
+"F644": "SizesShown and TheFeature read the items of the answer",
+"F645": "A_reader_of_the_Team_sees_its_part_of_a_Feature_from_a_Portfolio_they_cannot_read_without_learning_its_name goes: it asks for what M56 forbids, and the oracle replaces it",
+"F646": "TeamFeaturesInProgress_HaveNoSingleOwnerToAsk_SoCarryNoEstimate reads the items of the answer",
+"F647": "ThenTheTeamFeatureListReportsTheFeatureBlocked reads the items of the answer; ItemByReference serves other answers too and stays",
+"F648": "The held answer of the size chart has items and hiddenCount",
+"F649": "The replaced items in progress have items and hiddenCount",
 "F65": "K8: filter names also for a reader of everything",
+"F650": "New shape; a bare list is refused",
+"F651": "New shape for Teams, a wrapped list for higher units",
+"F652": "New shape, with metricsDataModules.test.tsx",
+"F653": "New shape, with TeamMetricsView.agingColumns.test.tsx",
+"F654": "New shape, with BaseMetricsView.loading.test.tsx",
+"F655": "New shape, with withinSleFooterAndMetadata.test.ts",
+"F656": "Does not look at Features on a Team",
+"F657": "Only looks whether the call exists",
+"F658": "The candidates keep their shape; the list is only shorter",
+"F659": "Says 'No features available' when there is no candidate, as today",
 "F66": "Answers name only what the reader may open",
+"F660": "featuresInProgress answers with items and hiddenCount",
+"F661": "allFeaturesForSizeChart answers with items and hiddenCount",
+"F662": "Same shape, fewer Features",
+"F663": "Reads the same shape",
+"F664": "TeamMetricsController.GetFeaturesInProgress and GetForecastInputCandidates and TeamFeatureSizeMetricsController.GetAllFeaturesForSizeChart, in-process; on the page TeamMetricsView with the server's answers given as they travel.",
+"F665": "IRbacAdministrationService, through UnitsOpenToReaderLookup",
+"F666": "ITeamMetricsService",
+"F667": "The controllers read from ITeamMetricsService, ask UnitsOpenToReaderLookup and filter with FeatureReadability of Modules/Access. FlowMetrics learns nothing about the reader.",
+"F668": "The size chart answer cannot be read or is a bare list",
+"F669": "For every reader, the two Team lists hold exactly the items the reader may open, and listed plus hiddenCount is every item the Team works on.",
 "F67": "quint verify and quint run of All: no violation; all eight mutants violated their invariant. Runtime is not built.",
+"F670": "item in a readable unit",
+"F671": "item in no unit",
+"F672": "item in a readable and a not readable unit",
+"F673": "item only in a not readable unit",
+"F674": "all items hidden",
+"F675": "An item falls into one of these cases whatever its number; the Quint model covers all combinations of three items and two units.",
+"F676": "The forecast candidates are exactly the items with open work of the Team that the reader may open, and the two counts do not depend on the reader.",
+"F677": "some candidates hidden",
+"F678": "all candidates hidden",
+"F679": "The filter is the rule of the law before; the counts are read from Work Items and never meet the filter.",
 "F68": "A reader with some rights gets a list and a count, and a partly named reason",
+"F680": "The page shows the line exactly when the answer is ready and hiddenCount is above zero; then View data is offered and nothing says there is nothing to show.",
+"F681": "count 0",
+"F682": "count 2 with items",
+"F683": "count 2 without items",
+"F684": "Closed set of states of the two widgets.",
+"F685": "A list of the items a Team works on cannot be answered without saying how many were left out.",
+"F686": "A reader takes a shortened list for the whole, or learns of items they may not open.",
+"F687": "The items the Team works on and the units the reader may open",
+"F688": "The rows, the dots and the line below them",
+"F689": "The record's constructor is public, so code could pass a wrong count; the oracle checks the sum. The candidates have no count, so a controller that forgets the filter still compiles; the oracle checks their names.",
 "F69": "The witnesses NeverAllHidden and NeverPartlyNamed are violated as wanted, so both states can be reached.",
+"F690": "Every item sent with its size is one the reader may open.",
+"F691": "Sent items and hidden count add up to every item the Team works on.",
+"F692": "The page shows no count unless the answer is ready.",
+"F693": "View data is offered exactly when the Team works on an item, hidden or not.",
+"F694": "The chart says there is nothing to show only when nothing was hidden.",
+"F695": "A reader of everything gets every item and a count of 0.",
+"F696": "At most 3 items, 2 higher units and 3 sizes: the rules treat ids alike, so larger sets add no new case; this is an argument, not a checked claim.",
+"F697": "The forecast candidates are not modelled apart: they pass the same filter, and their two counts do not meet it.",
+"F698": "T1: send every item",
+"F699": "T2: show the number of sent items on the tile",
 "F7": "The reasons why an item or a Delivery cannot be forecast name only Teams the reader may read; the count of Teams stays, and the item or Delivery still reads as not forecastable everywhere it is shown.",
 "F70": "From the rights service through the answer to the page",
+"F700": "T3: show the count of an older answer while the next one loads",
+"F701": "T4: offer View data only when an item was sent",
+"F702": "T5: say there is nothing to show without looking at the hidden count",
+"F703": "T6: filter also for a reader of everything",
+"F704": "A Team's lists hold only what the reader may open, and the total stays",
+"F705": "check_team_metric_lists.sh on 2026-12-22 with Quint 0.33.1: typecheck ok, quint run of All with 20000 samples and quint verify of All without a violation; six of six mutants violated their invariant. Runtime is not built.",
+"F706": "A Team whose items are all hidden from the reader",
+"F707": "The witness NeverOnlyHidden is violated as wanted, so the state can be reached.",
+"F708": "From the rights service to the tile, the chart, the lists and the picker",
+"F709": "UnitsOpenToReaderLookup -> FeatureReadability -> TeamFeaturesDto.OpenTo -> TeamMetricsService.ts -> useMetricsData and TeamMetricsView -> widgets and dialog; for the picker UnitsOpenToReaderLookup -> GetForecastInputCandidates -> ManualForecaster. Each step exists or is a target of this slice.",
 "F71": "rights service -> UnitsOpenToReaderLookup.For / FeatureReadability -> answer types -> API service -> dialog, chips, timeline and export. Each step is an existing site or a target of S1 or S2.",
+"F710": "Eventual progress of the Team answers",
+"F711": "Assumption negated: enough items are listed. The only item closed in the window is hidden.",
+"F712": "The percentile lines count all items (M58)",
+"F713": "All four lines equal the size of the hidden item",
+"F714": "Its name, reference or dates",
+"F715": "A reader can guess the size of one hidden item; accepted with the sketch",
+"F716": "A Work Item names a parent Lighthouse does not hold: the items in progress show a placeholder that sits in no unit",
+"F717": "The placeholder stays listed, as today",
+"F718": "It is hidden once Lighthouse loads the item into a unit the reader may not open",
+"F719": "A placeholder counted as hidden",
 "F72": "Eventual progress",
+"F720": "An item is handed to the filter without its higher units loaded",
+"F721": "Items are read with their units (FeatureRepository.GetFeatures)",
+"F722": "An item without loaded units counts as open to everyone",
+"F723": "A new read without the units would leak without an error; the oracle runs on the real store",
+"F724": "Second set, walked through, not run: every candidate of the forecast is hidden",
+"F725": "The counts of the Team's own work",
+"F726": "The picker says 'No features available', as with no candidates today (M59)",
+"F727": "A count or a hint",
+"F728": "The reader is not told why the list is empty; accepted with M59",
+"F729": "The committed OpenAPI file describes the two new answers and leaves the candidates as they are.",
 "F73": "Not applicable: each answer is computed once inside its request; nothing has to happen later.",
 "F74": "A new answer type or call site that names a unit without asking for rights",
 "F75": "Names shown today to readers of everything",
@@ -3523,6 +4680,21 @@
 "id": "P5",
 "kind": "Outcome",
 "text": "F7"
+},
+{
+"id": "P6",
+"kind": "Outcome",
+"text": "F564"
+},
+{
+"id": "P7",
+"kind": "Outcome",
+"text": "F565"
+},
+{
+"id": "P8",
+"kind": "Outcome",
+"text": "F566"
 }
 ],
 "scope_out": [
@@ -3546,6 +4718,22 @@
 "P4",
 "P5"
 ]
+},
+{
+"depends_on": [
+"S2"
+],
+"id": "S3",
+"observation": "F567",
+"promises": [
+"P6",
+"P7",
+"P8"
+],
+"work": {
+"size": "M",
+"value": "F568"
+}
 }
 ]
 },

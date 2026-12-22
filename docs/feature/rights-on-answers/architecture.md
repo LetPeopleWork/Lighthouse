@@ -2437,7 +2437,7 @@ Extend
 Already owns this responsibility. Hands the reasons to the chip
 ```
 
-cannotBeForecast
+isHeldBackByATeam
 
 Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/deliveryExportTable\.ts\:15
 
@@ -3705,6 +3705,1802 @@ Lighthouse\.Backend\/openapi\/v1\.json
 
 ```text
 O4
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/OpenApiCommittedDocumentTest\.cs
+
+```text
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~OpenApiCommittedDocumentTest
+```
+
+### S3
+
+#### Targets
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/TeamFeaturesDto\.cs
+
+Create
+
+```text
+The answer of both Team lists: items and hiddenCount, built by one factory
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Domain\/FeatureReadability\.cs
+
+Extend
+
+```text
+IsReadableBy takes IReadOnlySet<int> instead of HashSet<int>, so it accepts the ids of UnitsOpenToReader; the rule does not change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamMetricsController\.cs
+
+Extend
+
+```text
+Items in progress and forecast candidates leave out what the reader may not open; the first counts the rest
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamFeatureSizeMetricsController\.cs
+
+Extend
+
+```text
+The size chart leaves out what the reader may not open and counts the rest; its comment that a hidden item may still be seen goes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Contracts\/ITeamMetricsService\.cs
+
+Extend
+
+```text
+Reading the candidates and building their answer become two methods
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/TeamMetricsService\.cs
+
+Extend
+
+```text
+The same split; no cached answer changes
+```
+
+Lighthouse\.Backend\/openapi\/v1\.json
+
+Extend
+
+```text
+Regenerated with LIGHTHOUSE_WRITE_OPENAPI=1; two answers turn from a list into an object, the candidates stay as they are
+```
+
+Lighthouse\.Frontend\/src\/models\/OpenToReader\.ts
+
+Create
+
+```text
+Shape and strict reading of a list with a hidden count
+```
+
+Lighthouse\.Frontend\/src\/services\/Api\/FeatureSizeMetricsService\.ts
+
+Extend
+
+```text
+getAllFeaturesForSizeChart returns items and hiddenCount
+```
+
+Lighthouse\.Frontend\/src\/services\/Api\/MetricsService\.ts
+
+Extend
+
+```text
+The shared call wraps the list of a higher unit with hiddenCount 0; the Team interface returns items and hiddenCount
+```
+
+Lighthouse\.Frontend\/src\/services\/Api\/TeamMetricsService\.ts
+
+Extend
+
+```text
+Reads both Team answers strictly; a bare list is a failed load
+```
+
+Lighthouse\.Frontend\/src\/hooks\/useMetricsData\.ts
+
+Extend
+
+```text
+Hands out the items and a hidden count that is 0 unless the answer is ready
+```
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamMetricsView\.tsx
+
+Extend
+
+```text
+Holds items and hiddenCount of the items in progress and passes them on
+```
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/BaseMetricsView\.tsx
+
+Extend
+
+```text
+Works out the total once and hands that number to the tile and its footer
+```
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/widgetNodes\.tsx
+
+Extend
+
+```text
+The tile shows the total; the chart gets the hidden count
+```
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/widgetFooters\.ts
+
+Extend
+
+```text
+Footer and status of Features Worked On take the total as a number
+```
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/widgetViewData\.ts
+
+Extend
+
+```text
+The two View data lists carry the hidden count
+```
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/WidgetShell\.tsx
+
+Extend
+
+```text
+View data is offered when there are items or hidden ones, and the dialog gets the count
+```
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemsDialog\/HiddenItemsLine\.tsx
+
+Create
+
+```text
+The line, moved out of the dialog so that the chart can show it too, with the words item or Feature
+```
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemsDialog\/WorkItemsDialog\.tsx
+
+Extend
+
+```text
+Uses the moved line and says which word it takes; without a word it says item, as S1 approved
+```
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/FeatureSizeScatterPlotChart\.tsx
+
+Extend
+
+```text
+The line below the dots, and no 'No Features to show.' when only hidden ones exist
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/TeamItemsTheReaderMayOpenTest\.cs
+
+#### Verification
+
+```text
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~Acceptance.RightsOnAnswers.TeamItemsTheReaderMayOpenTest
+pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter 'FullyQualifiedName~Acceptance.RightsOnAnswers|FullyQualifiedName~TeamMetricsControllerTest|FullyQualifiedName~TeamMetricsServiceTests|FullyQualifiedName~FeaturesListReadsTest'
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~OpenApiCommittedDocumentTest
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~MetricsControllersHoldOnlyHttpConcernsArchUnitTest
+```
+
+#### Supports
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamMetricsView\.hiddenFeatures\.test\.tsx
+
+None.
+
+None.
+
+#### Public oracle
+
+```text
+A reader may open Team Atlas and one of two higher units. Atlas works on five items: one in the readable unit, one in no unit, one in both units, two only in the other unit, one of those closed in the window. All but the closed one have open work of Atlas. The reader reads the items in progress, the size chart and the forecast candidates, and opens the Team's Metrics page. Repeat with one hidden item, with only hidden items, with none hidden, and with rights off.
+```
+
+```text
+Both metric answers list the three items the reader may open and say hiddenCount 2; the candidates are those three with their remaining work, and currentWipCount and backlogCount are what a reader of everything gets. The size percentiles are the same for every reader. The page shows 5 on the Features Worked On tile, its footer and status, three dots in the chart, and ends the tile's list, the chart and the chart's list with: 2 more Features you can't open (1 more Feature you can't open for one). Only hidden items: empty lists with the full count, View data still offered, the line instead of 'No Features to show.', and no candidate. Nothing hidden or rights off: all items and no line.
+```
+
+```text
+The name, reference, link, size or a date of a hidden item anywhere in the three answers; listed and hidden that do not add up to five; an item in no unit or in one readable unit left out; a tile, footer or status that counts fewer; percentiles, currentWipCount or backlogCount that depend on the reader; a line while the data is loading or after it could not be loaded; a count in the candidates; the children dialog saying Features; a rights call per item.
+```
+
+##### Promises
+
+P6
+
+P7
+
+P8
+
+#### Prefactoring
+
+```text
+split-now, WorkItemsDialog.tsx: the component HiddenItemsLine moves to its own file HiddenItemsLine.tsx in a commit of its own before the change, with its words as they are, so that the size chart can show the same line. No other touched file moves anything: TeamFeaturesDto.cs, OpenToReader.ts and HiddenItemsLine.tsx are new; v1.json is generated by OpenApiDocumentWriter; FeatureReadability.cs, TeamMetricsController.cs, TeamFeatureSizeMetricsController.cs, ITeamMetricsService.cs, TeamMetricsService.cs, FeatureSizeMetricsService.ts, TeamMetricsService.ts, TeamMetricsView.tsx, BaseMetricsView.tsx and useMetricsData.ts have one main type or component; MetricsService.ts, WidgetShell.tsx, widgetNodes.tsx, widgetFooters.ts, widgetViewData.ts and FeatureSizeScatterPlotChart.tsx hold helpers beside theirs, and moving those does not ease this change.
+```
+
+```text
+The children dialog ends with the same line, '2 more items you can't open' or '1 more item you can't open', in the same states.
+```
+
+Lighthouse\.Frontend\/src\/components\/Common\/FeatureListDataGrid\/featureChildItemsDialog\.hiddenItems\.test\.tsx
+
+##### Verification
+
+```text
+pnpm --dir Lighthouse.Frontend exec vitest run src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx
+```
+
+#### Records
+
+##### Decisions
+
+```text
+M56 and M58: items the reader may not open are left out of both Team lists and counted in the answer itself, {items, hiddenCount}, as the children answer of S1 does. Rejected: grey dots without a name, which give away size and timing (M58); a header or a second request for the count, which could disagree with the list.
+```
+
+```text
+The controllers filter, not the metrics service: it caches per Team and knows no reader. Rejected: a filter in the service, which would keep one reader's view for all or shrink the Team's totals.
+```
+
+```text
+TeamFeaturesDto.OpenTo(UnitsOpenToReader, features, row) builds list and count from one filter, for both controllers. The rights come from the AmongTheUnitsOf call S2 already makes there. Rejected: the same lines in each controller; a generic answer type, whose name would show in the API document for two users.
+```
+
+```text
+FeatureReadability.IsReadableBy takes an IReadOnlySet<int>, because UnitsOpenToReader holds its ids as one. Its callers with a HashSet do not change. Rejected: writing the rule a second time over HoldsUpperUnit, or copying the ids into a new set at each call.
+```
+
+```text
+The size chart answer of a higher unit stays a list and the page wraps it with hiddenCount 0. Its items all sit in the unit the reader had to be allowed to open. Rejected: changing it too, a break nobody needs.
+```
+
+```text
+M59: the forecast candidates leave out items the reader may not open, without a count and without a line in the picker; the answer keeps its shape and needs no trailer.
+```
+
+```text
+ITeamMetricsService.GetForecastInputCandidates(team) returns finished rows of id and name, so nobody can filter them any more. It splits: GetFeaturesWithOpenWork(team) returns the Features, with today's read and rule; GetForecastInputCandidates(team, features) builds the answer from the Features it is given, with today's two counts. The controller filters in between and becomes async. It asks UnitsOpenToReaderLookup.For with upper units only, because the answer names no Team. None of this is cached today. Rejected: handing the reader or a filter to the service; reading the units again by id; unit ids in the answer, which would leak them.
+```
+
+```text
+The hidden count is 0 on the page unless the answer is ready: no count while an older answer is dimmed or after a failure (M58). View data stays offered when only hidden items exist, or nothing would explain the number on the tile.
+```
+
+```text
+The dialog and the line take a closed choice of word, item or Feature, and item is the default, so the wording approved for S1 stays. Feature uses the instance's own word. Rejected: passing sentences in.
+```
+
+```text
+A bare list, or an answer without a count, is a failed load and never 'nothing hidden'.
+```
+
+```text
+M60: the status of the Feature Size chart and of the Feature Size Percentiles tile judges only the Features the reader may open, because the page works it out from sizes and hidden sizes are not sent. Two readers can see a different status. The View data list of the Feature Size Percentiles tile gets no line: it lists closed Features only, and the count covers all states.
+```
+
+```text
+M61: the Features Worked On tile shows 0 when its request fails, as today; not changed here.
+```
+
+```text
+Other Team answers that hint at such items stay as they are and are only noted: the parent's reference on Work Items (WorkItemDto, RefinementRowDto) and the tracker's text owningTeam. They name no Lighthouse unit or item.
+```
+
+```text
+The commit that changes the shape carries the trailer 'API-Breaking-Change: GET teams/{teamId}/metrics/featuresInProgress and GET teams/{teamId}/metrics/allFeaturesForSizeChart answer with items and hiddenCount instead of a list'.
+```
+
+```text
+The oracle reads the answers as JSON from the controllers' results, so it compiles before TeamFeaturesDto exists. GetForecastInputCandidates is synchronous today and async afterwards: the oracle hands its return value to a helper that takes object and awaits it when it is a Task, so the same bytes compile before and after.
+```
+
+```text
+What can be seen without a browser: backend-tests TeamItemsTheReaderMayOpenTest and frontend-tests TeamMetricsView.hiddenFeatures print every test by name with its result. No show command prints these three answers and none is added. The page tests therefore quote what the reader sees in their titles: 'the Features Worked On tile shows 5 when 2 of the 5 cannot be opened'; 'its View data list ends with "2 more Features you can't open"'; '"1 more Feature you can't open"'; the chart and its View data list with the same line; 'not "No Features to show."' with only hidden Features; '"2 more Epics you can't open"' for an instance that says Epic; no line while loading, after a failure or with nothing hidden.
+```
+
+```text
+Backend tests: The_answer_names_only_the_items_the_reader_may_open_and_counts_the_rest; Nothing_about_a_hidden_item_is_in_the_answer; When_every_item_is_hidden_the_list_is_empty_and_the_count_is_the_total; With_the_access_rules_off_every_item_is_listed_and_none_is_counted; The_size_percentiles_are_the_same_whatever_the_reader_may_open (it holds today already and pins it); The_readers_rights_are_asked_once_for_all_items; The_forecast_offers_only_the_Features_the_reader_may_open; When_every_candidate_is_hidden_the_forecast_offers_none_and_still_counts_the_Teams_work. The acceptance designer may merge rows that no separate break would fail.
+```
+
+```text
+Host-starting tests of the touched subjects: Slice01TeamFeatureSizeTest (32 cases, 24.9 s) loses the row the oracle replaces; the row of the blocked Feature and the row of the reader of every Portfolio move to the port in this slice, the rest of the class in a test lane beside it. WorkItemEstimateApiIntegrationTest (13.7 s) stays with the test lane S2 names. The row ThenTheTeamFeatureListReportsTheFeatureBlocked serves in Slice02FeatureBlockedCapture (5 cases, 5.3 s) can go to the port.
+```
+
+##### Constraints
+
+```text
+The Team's totals do not depend on the reader: the number on the tile, its footer, status and trend, the percentile lines, currentWipCount and backlogCount.
+```
+
+```text
+Loading and failure looks stay as they are; with nothing hidden, the tile, the chart and the lists look exactly as today.
+```
+
+##### Reuse
+
+TeamFeaturesDto
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/TeamFeaturesDto\.cs
+
+CreateNew
+
+```text
+ItemChildrenDto holds WorkItemDto and means children; no answer holds FeatureDto rows with a count
+```
+
+IsReadableBy
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Domain\/FeatureReadability\.cs\:13
+
+Extend
+
+```text
+The one rule for whether a reader may open an item; only its parameter type gets wider
+```
+
+TeamMetricsController
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamMetricsController\.cs\:28
+
+Extend
+
+```text
+Already owns both routes and holds the rights lookup since S2
+```
+
+TeamFeatureSizeMetricsController
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamFeatureSizeMetricsController\.cs\:26
+
+Extend
+
+```text
+Already owns the route and holds the rights lookup since S2
+```
+
+ITeamMetricsService
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Contracts\/ITeamMetricsService\.cs\:7
+
+Extend
+
+```text
+Already publishes the candidates
+```
+
+GetForecastInputCandidates
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/TeamMetricsService\.cs\:76
+
+Extend
+
+```text
+Already owns the rule which Features have open work of the Team, and the two counts
+```
+
+paths
+
+Lighthouse\.Backend\/openapi\/v1\.json\:7
+
+Extend
+
+```text
+The committed document is written by OpenApiDocumentWriter; no second description
+```
+
+OpenToReader
+
+Lighthouse\.Frontend\/src\/models\/OpenToReader\.ts
+
+CreateNew
+
+```text
+ItemChildren reads children rows; the envelope around Features has no shape of its own yet
+```
+
+IFeatureSizeMetricsService
+
+Lighthouse\.Frontend\/src\/services\/Api\/FeatureSizeMetricsService\.ts\:9
+
+Extend
+
+```text
+Already declares the call for Teams and higher units
+```
+
+getAllFeaturesForSizeChart
+
+Lighthouse\.Frontend\/src\/services\/Api\/MetricsService\.ts\:928
+
+Extend
+
+```text
+Already owns the shared call
+```
+
+TeamMetricsService
+
+Lighthouse\.Frontend\/src\/services\/Api\/TeamMetricsService\.ts\:8
+
+Extend
+
+```text
+Already owns the Team calls
+```
+
+useMetricsData
+
+Lighthouse\.Frontend\/src\/hooks\/useMetricsData\.ts\:143
+
+Extend
+
+```text
+Already owns what is loaded, loading or failed
+```
+
+TeamMetricsView
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamMetricsView\.tsx\:33
+
+Extend
+
+```text
+Already loads the items in progress
+```
+
+BaseMetricsView
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/BaseMetricsView\.tsx\:88
+
+Extend
+
+```text
+Already distributes the data to the widgets
+```
+
+buildWidgetNodes
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/widgetNodes\.tsx\:234
+
+Extend
+
+```text
+Already builds both widgets
+```
+
+buildWidgetFooters
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/widgetFooters\.ts\:160
+
+Extend
+
+```text
+Already owns the footers
+```
+
+buildViewData
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/widgetViewData\.ts\:68
+
+Extend
+
+```text
+Already builds the View data lists
+```
+
+viewDataWithItems
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/WidgetShell\.tsx\:107
+
+Extend
+
+```text
+Already decides whether View data is offered
+```
+
+HiddenItemsLine
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemsDialog\/HiddenItemsLine\.tsx
+
+CreateNew
+
+```text
+Not new code: the line of S1 moves here; the chart cannot use it while it is private to the dialog
+```
+
+WorkItemsDialog
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemsDialog\/WorkItemsDialog\.tsx\:128
+
+Extend
+
+```text
+Already shows the line for children
+```
+
+FeatureSizeScatterPlotChart
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/FeatureSizeScatterPlotChart\.tsx\:383
+
+Extend
+
+```text
+Already owns the chart and its empty look
+```
+
+UnitsOpenToReaderLookup
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/UnitsOpenToReaderLookup\.cs\:14
+
+Reuse
+
+```text
+Asks for the reader's units once; AmongTheUnitsOf for the two lists, For with upper units only for the candidates
+```
+
+UnitsOpenToReader
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/UnitsOpenToReader\.cs\:9
+
+Reuse
+
+```text
+Holds the ids of the readable upper units the filter needs
+```
+
+ForecastInputCandidatesDto
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Forecast\/ForecastInputCandidatesDto\.cs\:3
+
+Reuse
+
+```text
+The candidates keep their shape and place
+```
+
+##### Impact
+
+Implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/TeamFeaturesDto\.cs
+
+Changed
+
+```text
+The answer of both Team lists: items and hiddenCount, built by one factory
+```
+
+Implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Domain\/FeatureReadability\.cs
+
+Changed
+
+```text
+IsReadableBy takes IReadOnlySet<int> instead of HashSet<int>, so it accepts the ids of UnitsOpenToReader; the rule does not change
+```
+
+Implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamMetricsController\.cs
+
+Changed
+
+```text
+Items in progress and forecast candidates leave out what the reader may not open; the first counts the rest
+```
+
+Implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamFeatureSizeMetricsController\.cs
+
+Changed
+
+```text
+The size chart leaves out what the reader may not open and counts the rest; its comment that a hidden item may still be seen goes
+```
+
+Interface
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Contracts\/ITeamMetricsService\.cs
+
+Changed
+
+```text
+Reading the candidates and building their answer become two methods
+```
+
+Implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/TeamMetricsService\.cs
+
+Changed
+
+```text
+The same split; no cached answer changes
+```
+
+Interface
+
+Lighthouse\.Backend\/openapi\/v1\.json
+
+Changed
+
+```text
+Regenerated with LIGHTHOUSE_WRITE_OPENAPI=1; two answers turn from a list into an object, the candidates stay as they are
+```
+
+Implementation
+
+Lighthouse\.Frontend\/src\/models\/OpenToReader\.ts
+
+Changed
+
+```text
+Shape and strict reading of a list with a hidden count
+```
+
+Implementation
+
+Lighthouse\.Frontend\/src\/services\/Api\/FeatureSizeMetricsService\.ts
+
+Changed
+
+```text
+getAllFeaturesForSizeChart returns items and hiddenCount
+```
+
+Implementation
+
+Lighthouse\.Frontend\/src\/services\/Api\/MetricsService\.ts
+
+Changed
+
+```text
+The shared call wraps the list of a higher unit with hiddenCount 0; the Team interface returns items and hiddenCount
+```
+
+Implementation
+
+Lighthouse\.Frontend\/src\/services\/Api\/TeamMetricsService\.ts
+
+Changed
+
+```text
+Reads both Team answers strictly; a bare list is a failed load
+```
+
+Implementation
+
+Lighthouse\.Frontend\/src\/hooks\/useMetricsData\.ts
+
+Changed
+
+```text
+Hands out the items and a hidden count that is 0 unless the answer is ready
+```
+
+Implementation
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamMetricsView\.tsx
+
+Changed
+
+```text
+Holds items and hiddenCount of the items in progress and passes them on
+```
+
+Implementation
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/BaseMetricsView\.tsx
+
+Changed
+
+```text
+Works out the total once and hands that number to the tile and its footer
+```
+
+Implementation
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/widgetNodes\.tsx
+
+Changed
+
+```text
+The tile shows the total; the chart gets the hidden count
+```
+
+Implementation
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/widgetFooters\.ts
+
+Changed
+
+```text
+Footer and status of Features Worked On take the total as a number
+```
+
+Implementation
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/widgetViewData\.ts
+
+Changed
+
+```text
+The two View data lists carry the hidden count
+```
+
+Implementation
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/WidgetShell\.tsx
+
+Changed
+
+```text
+View data is offered when there are items or hidden ones, and the dialog gets the count
+```
+
+Implementation
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemsDialog\/HiddenItemsLine\.tsx
+
+Changed
+
+```text
+The line, moved out of the dialog so that the chart can show it too, with the words item or Feature
+```
+
+Implementation
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemsDialog\/WorkItemsDialog\.tsx
+
+Changed
+
+```text
+Uses the moved line and says which word it takes; without a word it says item, as S1 approved
+```
+
+Implementation
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/FeatureSizeScatterPlotChart\.tsx
+
+Changed
+
+```text
+The line below the dots, and no 'No Features to show.' when only hidden ones exist
+```
+
+Consumer
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/FeaturesController\.cs
+
+UnchangedCompatible
+
+```text
+Hands a HashSet to IsReadableBy, which is an IReadOnlySet
+```
+
+Consumer
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/FeatureListService\.cs
+
+UnchangedCompatible
+
+```text
+As above, with DependenciesAsReadExtensions
+```
+
+Consumer
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioMetricsController\.cs
+
+UnchangedCompatible
+
+```text
+The size chart of a higher unit stays a list: whoever may ask for it may open the unit every item sits in
+```
+
+Consumer
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamMetricsControllerTest\.cs
+
+Migrated
+
+```text
+Reads the items of the new answer; its two tests of the candidates become async and follow the two calls. The one that then only repeats the mocks goes
+```
+
+Consumer
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/TeamMetricsServiceTests\.cs
+
+Migrated
+
+```text
+The count tests hand in no Features; the tests of which Features have open work ask GetFeaturesWithOpenWork
+```
+
+Consumer
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FastWithManyFeatures\/FeaturesListReadsTest\.cs
+
+Migrated
+
+```text
+Reads the items of the new answer
+```
+
+Consumer
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/NamesTheReaderMayReadTest\.cs
+
+UnchangedCompatible
+
+```text
+Searches the answer as text; its items sit in a unit the reader may open
+```
+
+Consumer
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/TeamFeatureSize\/Slice01TeamFeatureSizeSpecifications\.cs
+
+Migrated
+
+```text
+SizesShown and TheFeature read the items of the answer
+```
+
+Consumer
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/TeamFeatureSize\/Slice01TeamFeatureSizeScenarios\.cs
+
+Changed
+
+```text
+A_reader_of_the_Team_sees_its_part_of_a_Feature_from_a_Portfolio_they_cannot_read_without_learning_its_name goes: it asks for what M56 forbids, and the oracle replaces it
+```
+
+Consumer
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/WorkItemEstimateApiIntegrationTest\.cs
+
+Migrated
+
+```text
+TeamFeaturesInProgress_HaveNoSingleOwnerToAsk_SoCarryNoEstimate reads the items of the answer
+```
+
+Consumer
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/BlockedItems\/Slice02FeatureBlockedCaptureSpecifications\.cs
+
+Migrated
+
+```text
+ThenTheTeamFeatureListReportsTheFeatureBlocked reads the items of the answer; ItemByReference serves other answers too and stays
+```
+
+Consumer
+
+Lighthouse\.Frontend\/src\/tests\/HeldMetricsService\.ts
+
+Migrated
+
+```text
+The held answer of the size chart has items and hiddenCount
+```
+
+Consumer
+
+Lighthouse\.Frontend\/src\/tests\/MockApiServiceProvider\.ts
+
+Migrated
+
+```text
+As above
+```
+
+Consumer
+
+Lighthouse\.Frontend\/src\/tests\/FeatureListTestKit\.tsx
+
+Migrated
+
+```text
+The replaced items in progress have items and hiddenCount
+```
+
+Consumer
+
+Lighthouse\.Frontend\/src\/services\/Api\/TeamMetricsService\.test\.ts
+
+Migrated
+
+```text
+New shape; a bare list is refused
+```
+
+Consumer
+
+Lighthouse\.Frontend\/src\/services\/Api\/MetricsService\.test\.ts
+
+Migrated
+
+```text
+New shape for Teams, a wrapped list for higher units
+```
+
+Consumer
+
+Lighthouse\.Frontend\/src\/hooks\/useMetricsData\.test\.ts
+
+Migrated
+
+```text
+New shape, with metricsDataModules.test.tsx
+```
+
+Consumer
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamMetricsView\.test\.tsx
+
+Migrated
+
+```text
+New shape, with TeamMetricsView.agingColumns.test.tsx
+```
+
+Consumer
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/BaseMetricsView\.test\.tsx
+
+Migrated
+
+```text
+New shape, with BaseMetricsView.loading.test.tsx
+```
+
+Consumer
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/widgetViewData\.test\.ts
+
+Migrated
+
+```text
+New shape, with withinSleFooterAndMetadata.test.ts
+```
+
+Consumer
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/workItemLookup\.ts
+
+UnchangedCompatible
+
+```text
+Does not look at Features on a Team
+```
+
+Consumer
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/metricsApplicability\.ts
+
+UnchangedCompatible
+
+```text
+Only looks whether the call exists
+```
+
+Consumer
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamForecastView\.tsx
+
+UnchangedCompatible
+
+```text
+The candidates keep their shape; the list is only shorter
+```
+
+Consumer
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/ManualForecaster\.tsx
+
+UnchangedCompatible
+
+```text
+Says 'No features available' when there is no candidate, as today
+```
+
+##### Agreement
+
+GET \/api\/v1\/teams\/\{teamId\}\/metrics\/featuresInProgress and allFeaturesForSizeChart
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamMetricsController\.cs
+
+Producer
+
+Migrated
+
+```text
+featuresInProgress answers with items and hiddenCount
+```
+
+GET \/api\/v1\/teams\/\{teamId\}\/metrics\/featuresInProgress and allFeaturesForSizeChart
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamFeatureSizeMetricsController\.cs
+
+Producer
+
+Migrated
+
+```text
+allFeaturesForSizeChart answers with items and hiddenCount
+```
+
+GET \/api\/v1\/teams\/\{teamId\}\/metrics\/featuresInProgress and allFeaturesForSizeChart
+
+Lighthouse\.Frontend\/src\/services\/Api\/TeamMetricsService\.ts
+
+Consumer
+
+Migrated
+
+```text
+Ships in the same release as the backend
+```
+
+GET \/api\/v1\/teams\/\{teamId\}\/metrics\/forecastInputCandidates
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamMetricsController\.cs
+
+Producer
+
+UnchangedCompatible
+
+```text
+Same shape, fewer Features
+```
+
+GET \/api\/v1\/teams\/\{teamId\}\/metrics\/forecastInputCandidates
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamForecastView\.tsx
+
+Consumer
+
+UnchangedCompatible
+
+```text
+Reads the same shape
+```
+
+##### Not applicable
+
+None.
+
+##### Boundaries
+
+```text
+TeamMetricsController.GetFeaturesInProgress and GetForecastInputCandidates and TeamFeatureSizeMetricsController.GetAllFeaturesForSizeChart, in-process; on the page TeamMetricsView with the server's answers given as they travel.
+```
+
+###### Driven ports
+
+```text
+IRbacAdministrationService, through UnitsOpenToReaderLookup
+```
+
+```text
+ITeamMetricsService
+```
+
+```text
+The controllers read from ITeamMetricsService, ask UnitsOpenToReaderLookup and filter with FeatureReadability of Modules/Access. FlowMetrics learns nothing about the reader.
+```
+
+###### Failures
+
+####### B5
+
+```text
+The rights service fails
+```
+
+Refusal
+
+```text
+O1
+```
+
+####### B6
+
+```text
+The size chart answer cannot be read or is a bare list
+```
+
+Refusal
+
+```text
+O2
+```
+
+##### Observations
+
+None.
+
+##### Equality
+
+None.
+
+##### Constructors
+
+TeamFeaturesDto
+
+record TeamFeaturesDto\(IReadOnlyList\<FeatureDto\> Items\, int HiddenCount\)
+
+TeamFeaturesDto\.OpenTo
+
+static TeamFeaturesDto OpenTo\(UnitsOpenToReader reader\, IReadOnlyCollection\<Feature\> features\, Func\<Feature\, FeatureDto\> row\)
+
+ITeamMetricsService\.GetFeaturesWithOpenWork
+
+IReadOnlyList\<Feature\> GetFeaturesWithOpenWork\(Team team\)
+
+ITeamMetricsService\.GetForecastInputCandidates
+
+ForecastInputCandidatesDto GetForecastInputCandidates\(Team team\, IReadOnlyCollection\<Feature\> features\)
+
+##### Laws
+
+###### L6
+
+```text
+For every reader, the two Team lists hold exactly the items the reader may open, and listed plus hiddenCount is every item the Team works on.
+```
+
+Invariant
+
+Application
+
+TeamFeaturesDto
+
+###### Treatment
+
+Finite
+
+###### Cases
+
+```text
+item in a readable unit
+```
+
+```text
+item in no unit
+```
+
+```text
+item in a readable and a not readable unit
+```
+
+```text
+item only in a not readable unit
+```
+
+```text
+all items hidden
+```
+
+```text
+rights off
+```
+
+```text
+An item falls into one of these cases whatever its number; the Quint model covers all combinations of three items and two units.
+```
+
+###### Evidence
+
+docs\/feature\/rights\-on\-answers\/models\/team\_metric\_lists\.qnt
+
+###### L7
+
+```text
+The forecast candidates are exactly the items with open work of the Team that the reader may open, and the two counts do not depend on the reader.
+```
+
+Invariant
+
+Application
+
+TeamMetricsController\.GetForecastInputCandidates
+
+###### Treatment
+
+Finite
+
+###### Cases
+
+```text
+some candidates hidden
+```
+
+```text
+all candidates hidden
+```
+
+```text
+rights off
+```
+
+```text
+The filter is the rule of the law before; the counts are read from Work Items and never meet the filter.
+```
+
+###### Evidence
+
+docs\/feature\/rights\-on\-answers\/models\/team\_metric\_lists\.qnt
+
+###### L8
+
+```text
+The page shows the line exactly when the answer is ready and hiddenCount is above zero; then View data is offered and nothing says there is nothing to show.
+```
+
+Invariant
+
+Adapter
+
+BaseMetricsView
+
+###### Treatment
+
+Finite
+
+###### Cases
+
+```text
+count 0
+```
+
+```text
+count 1
+```
+
+```text
+count 2 with items
+```
+
+```text
+count 2 without items
+```
+
+```text
+loading
+```
+
+```text
+failed
+```
+
+```text
+Closed set of states of the two widgets.
+```
+
+###### Evidence
+
+docs\/feature\/rights\-on\-answers\/models\/team\_metric\_lists\.qnt
+
+##### Refuted
+
+None.
+
+##### Claims
+
+###### C3
+
+```text
+A list of the items a Team works on cannot be answered without saying how many were left out.
+```
+
+```text
+A reader takes a shortened list for the whole, or learns of items they may not open.
+```
+
+TeamFeaturesDto
+
+```text
+The items the Team works on and the units the reader may open
+```
+
+TeamFeaturesDto\.OpenTo
+
+TeamMetricsService\.ts
+
+```text
+The rows, the dots and the line below them
+```
+
+```text
+The record's constructor is public, so code could pass a wrong count; the oracle checks the sum. The candidates have no count, so a controller that forgets the filter still compiles; the oracle checks their names.
+```
+
+##### States
+
+None.
+
+##### Models
+
+Quint
+
+docs\/feature\/rights\-on\-answers\/models\/team\_metric\_lists\.qnt
+
+###### Properties
+
+NothingAboutAHiddenItemIsSent
+
+Invariant
+
+```text
+Every item sent with its size is one the reader may open.
+```
+
+FeatureReadability\.IsReadableBy
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Domain\/FeatureReadability\.cs
+
+TheTeamNumberCountsEveryItem
+
+Invariant
+
+```text
+Sent items and hidden count add up to every item the Team works on.
+```
+
+TeamFeaturesDto\.HiddenCount
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/TeamFeaturesDto\.cs
+
+NoCountWhileLoadingOrFailed
+
+Invariant
+
+```text
+The page shows no count unless the answer is ready.
+```
+
+useMetricsData
+
+Lighthouse\.Frontend\/src\/hooks\/useMetricsData\.ts
+
+TheListIsOfferedWheneverThereIsAnItem
+
+Invariant
+
+```text
+View data is offered exactly when the Team works on an item, hidden or not.
+```
+
+viewDataWithItems
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/WidgetShell\.tsx
+
+NeverSaysNothingToShowWhenSomeAreHidden
+
+Invariant
+
+```text
+The chart says there is nothing to show only when nothing was hidden.
+```
+
+FeatureSizeScatterPlotChart
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/FeatureSizeScatterPlotChart\.tsx
+
+AsTodayWhenEverythingIsReadable
+
+Invariant
+
+```text
+A reader of everything gets every item and a count of 0.
+```
+
+UnitsOpenToReaderLookup\.AmongTheUnitsOf
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/UnitsOpenToReaderLookup\.cs
+
+###### Atoms
+
+State
+
+items
+
+ITeamMetricsService\.GetCurrentFeaturesInProgressForTeam and GetAllFeaturesForSizeChart
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Contracts\/ITeamMetricsService\.cs
+
+None.
+
+State
+
+unitsOf
+
+Feature\.UpperUnits
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Feature\.cs
+
+None.
+
+State
+
+sizeOf
+
+Feature\.SizeFor
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Feature\.cs
+
+None.
+
+State
+
+readableUnits
+
+UnitsOpenToReader\.UpperUnitIds
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/UnitsOpenToReader\.cs
+
+None.
+
+State
+
+seesAll
+
+RbacAdministrationService \(rights off or system admin\)
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/RbacAdministrationService\.cs
+
+None.
+
+State
+
+page
+
+useMetricsData \(loading\, failed\, ready\)
+
+Lighthouse\.Frontend\/src\/hooks\/useMetricsData\.ts
+
+None.
+
+State
+
+sent
+
+TeamFeaturesDto\.Items
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/TeamFeaturesDto\.cs
+
+None.
+
+State
+
+hiddenCount
+
+TeamFeaturesDto\.HiddenCount
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/TeamFeaturesDto\.cs
+
+None.
+
+Action
+
+init
+
+TeamFeaturesDto\.OpenTo
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/TeamFeaturesDto\.cs
+
+```text
+One request builds one answer from one read of the rights.
+```
+
+###### Assumptions
+
+```text
+At most 3 items, 2 higher units and 3 sizes: the rules treat ids alike, so larger sets add no new case; this is an argument, not a checked claim.
+```
+
+```text
+The rights service answers for the reader and moment of the request; its own correctness is outside the model.
+```
+
+```text
+The forecast candidates are not modelled apart: they pass the same filter, and their two counts do not meet it.
+```
+
+###### Mutants
+
+######## N9
+
+```text
+T1: send every item
+```
+
+###### Kills
+
+NothingAboutAHiddenItemIsSent
+
+######## N10
+
+```text
+T2: show the number of sent items on the tile
+```
+
+###### Kills
+
+TheTeamNumberCountsEveryItem
+
+######## N11
+
+```text
+T3: show the count of an older answer while the next one loads
+```
+
+###### Kills
+
+NoCountWhileLoadingOrFailed
+
+######## N12
+
+```text
+T4: offer View data only when an item was sent
+```
+
+###### Kills
+
+TheListIsOfferedWheneverThereIsAnItem
+
+######## N13
+
+```text
+T5: say there is nothing to show without looking at the hidden count
+```
+
+###### Kills
+
+NeverSaysNothingToShowWhenSomeAreHidden
+
+######## N14
+
+```text
+T6: filter also for a reader of everything
+```
+
+###### Kills
+
+AsTodayWhenEverythingIsReadable
+
+##### Closure
+
+```text
+A Team's lists hold only what the reader may open, and the total stays
+```
+
+Safety
+
+Pass
+
+DesignedNotBuilt
+
+```text
+check_team_metric_lists.sh on 2026-12-22 with Quint 0.33.1: typecheck ok, quint run of All with 20000 samples and quint verify of All without a violation; six of six mutants violated their invariant. Runtime is not built.
+```
+
+###### Evidence
+
+docs\/feature\/rights\-on\-answers\/models\/check\_team\_metric\_lists\.sh
+
+```text
+A Team whose items are all hidden from the reader
+```
+
+Inhabitation
+
+Pass
+
+DesignedNotBuilt
+
+```text
+The witness NeverOnlyHidden is violated as wanted, so the state can be reached.
+```
+
+###### Evidence
+
+docs\/feature\/rights\-on\-answers\/models\/check\_team\_metric\_lists\.sh
+
+```text
+From the rights service to the tile, the chart, the lists and the picker
+```
+
+PublicReachability
+
+Pass
+
+DesignedNotBuilt
+
+```text
+UnitsOpenToReaderLookup -> FeatureReadability -> TeamFeaturesDto.OpenTo -> TeamMetricsService.ts -> useMetricsData and TeamMetricsView -> widgets and dialog; for the picker UnitsOpenToReaderLookup -> GetForecastInputCandidates -> ManualForecaster. Each step exists or is a target of this slice.
+```
+
+###### Evidence
+
+None.
+
+```text
+Eventual progress of the Team answers
+```
+
+Liveness
+
+Pass
+
+DesignedNotBuilt
+
+```text
+Not applicable: each answer is computed once inside its request; nothing has to happen later.
+```
+
+###### Evidence
+
+None.
+
+##### Risks
+
+###### Y5
+
+Stressor
+
+```text
+Assumption negated: enough items are listed. The only item closed in the window is hidden.
+```
+
+```text
+The percentile lines count all items (M58)
+```
+
+```text
+All four lines equal the size of the hidden item
+```
+
+```text
+Its name, reference or dates
+```
+
+```text
+A reader can guess the size of one hidden item; accepted with the sketch
+```
+
+maintainer
+
+###### Y6
+
+Stressor
+
+```text
+A Work Item names a parent Lighthouse does not hold: the items in progress show a placeholder that sits in no unit
+```
+
+```text
+The placeholder stays listed, as today
+```
+
+```text
+It is hidden once Lighthouse loads the item into a unit the reader may not open
+```
+
+```text
+A placeholder counted as hidden
+```
+
+```text
+None
+```
+
+nw\-software\-crafter
+
+###### Y7
+
+Bypass
+
+```text
+An item is handed to the filter without its higher units loaded
+```
+
+```text
+Items are read with their units (FeatureRepository.GetFeatures)
+```
+
+```text
+None
+```
+
+```text
+An item without loaded units counts as open to everyone
+```
+
+```text
+A new read without the units would leak without an error; the oracle runs on the real store
+```
+
+nw\-software\-crafter
+
+###### Y8
+
+Stressor
+
+```text
+Second set, walked through, not run: every candidate of the forecast is hidden
+```
+
+```text
+The counts of the Team's own work
+```
+
+```text
+The picker says 'No features available', as with no candidates today (M59)
+```
+
+```text
+A count or a hint
+```
+
+```text
+The reader is not told why the list is empty; accepted with M59
+```
+
+maintainer
+
+##### Architectural tests
+
+###### T5
+
+```text
+The metrics controllers hold only HTTP concerns and still gather forecasts through the feature forecast context.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/MetricsControllersHoldOnlyHttpConcernsArchUnitTest\.cs
+
+```text
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~MetricsControllersHoldOnlyHttpConcernsArchUnitTest
+```
+
+##### Contract tests
+
+###### T6
+
+```text
+The committed OpenAPI file describes the two new answers and leaves the candidates as they are.
+```
+
+GET \/api\/v1\/teams\/\{teamId\}\/metrics\/featuresInProgress and allFeaturesForSizeChart
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamMetricsController\.cs
+
+Lighthouse\.Backend\/openapi\/v1\.json
+
+```text
+O1
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/OpenApiCommittedDocumentTest\.cs

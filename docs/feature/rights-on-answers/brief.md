@@ -80,6 +80,42 @@ The reasons why an item or a Delivery cannot be forecast name only Teams the rea
 
 None.
 
+### P6
+
+Outcome
+
+```text
+A Team's Features Worked On list and Feature Size chart hold only items the reader may open; the others are left out without a trace of their name, size or timing.
+```
+
+#### Amendment
+
+None.
+
+### P7
+
+Outcome
+
+```text
+When items were left out there, the page says how many: "2 more Features you can't open" ("1 more Feature you can't open"), with the word the instance uses for a Feature; the Team's number, its footer and status and the percentile lines still count all items.
+```
+
+#### Amendment
+
+None.
+
+### P8
+
+Outcome
+
+```text
+The Feature picker of a Team's forecast offers only items the reader may open; the counts of the Team's own work in it stay the same.
+```
+
+#### Amendment
+
+None.
+
 ## Scope
 
 None.
@@ -141,5 +177,35 @@ P5
 None.
 
 #### Slice work
+
+None.
+
+### S3
+
+```text
+A Team's metrics list only items the reader may open and count the rest, and its forecast picker offers only those
+```
+
+#### Promises
+
+P6
+
+P7
+
+P8
+
+#### Depends on
+
+S2
+
+#### Slice work
+
+M
+
+```text
+A reader of a Team never learns from its metrics or its forecast about items they may not open.
+```
+
+##### Rework
 
 None.
