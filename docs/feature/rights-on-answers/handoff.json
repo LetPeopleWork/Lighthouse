@@ -1,0 +1,2524 @@
+{
+"counters": {
+"B": 4,
+"C": 2,
+"D": 7,
+"F": 366,
+"K": 5,
+"L": 5,
+"N": 8,
+"P": 5,
+"S": 2,
+"T": 4,
+"Y": 4
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"boundaries": {
+"dependency_direction": "F28",
+"driven_ports": [
+"F25",
+"F26",
+"F27"
+],
+"driving_port": "F24"
+},
+"closure": [
+{
+"axis": "Safety",
+"basis": "F67",
+"design": "Pass",
+"evidence": [
+"docs/feature/rights-on-answers/models/check_models.sh"
+],
+"runtime": "DesignedNotBuilt",
+"subject": "F66"
+},
+{
+"axis": "Inhabitation",
+"basis": "F69",
+"design": "Pass",
+"evidence": [
+"docs/feature/rights-on-answers/models/check_models.sh"
+],
+"runtime": "DesignedNotBuilt",
+"subject": "F68"
+},
+{
+"axis": "PublicReachability",
+"basis": "F71",
+"design": "Pass",
+"evidence": [
+"docs/feature/rights-on-answers/models/check_models.sh"
+],
+"runtime": "DesignedNotBuilt",
+"subject": "F70"
+},
+{
+"axis": "Liveness",
+"basis": "F73",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F72"
+}
+],
+"constraints": [
+{
+"id": "K1",
+"text": "F19"
+},
+{
+"id": "K2",
+"text": "F20"
+},
+{
+"id": "K3",
+"text": "F21"
+},
+{
+"id": "K4",
+"text": "F22"
+},
+{
+"id": "K5",
+"text": "F23"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"text": "F12"
+},
+{
+"id": "D2",
+"text": "F13"
+},
+{
+"id": "D3",
+"text": "F14"
+},
+{
+"id": "D4",
+"text": "F15"
+},
+{
+"id": "D5",
+"text": "F16"
+},
+{
+"id": "D6",
+"text": "F17"
+},
+{
+"id": "D7",
+"text": "F18"
+}
+],
+"equality": [
+{
+"definition": "F37",
+"under": "O1, O2, O3, O4"
+}
+],
+"models": [
+{
+"assumptions": [
+"F55",
+"F56",
+"F57"
+],
+"atoms": [
+{
+"kind": "State",
+"name": "children",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IFeatureWorkReader.cs",
+"symbol": "IFeatureWorkReader.ChildrenOf"
+},
+{
+"kind": "State",
+"name": "unitsOf",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs",
+"symbol": "Feature.UpperUnits"
+},
+{
+"kind": "State",
+"name": "readableUnits",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/IRbacAdministrationService.cs",
+"symbol": "IRbacAdministrationService.GetReadableUpperUnitIdsAsync"
+},
+{
+"kind": "State",
+"name": "readableTeams",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/IRbacAdministrationService.cs",
+"symbol": "IRbacAdministrationService.GetReadableTeamIdsAsync"
+},
+{
+"kind": "State",
+"name": "everythingReadable",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs",
+"symbol": "RbacAdministrationService (rights off or system admin)"
+},
+{
+"kind": "State",
+"name": "teamsWithoutForecast",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ItemOutlook.cs",
+"symbol": "NoForecastReason.TeamHasNoForecast"
+},
+{
+"kind": "State",
+"name": "hasTeamWorkItems",
+"site": "Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs",
+"symbol": "WorkItemRepository.ItemsWithParent"
+},
+{
+"kind": "State",
+"name": "answer",
+"site": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/OutlookReasonDto.cs",
+"symbol": "ItemChildrenDto and OutlookReasonDto"
+},
+{
+"atomicity": "F54",
+"kind": "Action",
+"name": "init",
+"site": "Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs",
+"symbol": "FeaturesController.GetFeatureWorkItems and the answers built from UnitsOpenToReader"
+}
+],
+"language": "Quint",
+"mutants": [
+{
+"description": "F58",
+"id": "N1",
+"kills": [
+"ListsOnlyOpenable"
+]
+},
+{
+"description": "F59",
+"id": "N2",
+"kills": [
+"HidesOnlyWhatIsNotOpenable"
+]
+},
+{
+"description": "F60",
+"id": "N3",
+"kills": [
+"EveryChildIsListedOrCounted"
+]
+},
+{
+"description": "F61",
+"id": "N4",
+"kills": [
+"HiddenChildrenNeverBecomeTeamWork"
+]
+},
+{
+"description": "F62",
+"id": "N5",
+"kills": [
+"NeverSaysNoItemsWhenSomeAreHidden"
+]
+},
+{
+"description": "F63",
+"id": "N6",
+"kills": [
+"NamesOnlyReadableTeams"
+]
+},
+{
+"description": "F64",
+"id": "N7",
+"kills": [
+"StaysNotForecastable"
+]
+},
+{
+"description": "F65",
+"id": "N8",
+"kills": [
+"NothingHiddenWhenEverythingIsReadable"
+]
+}
+],
+"path": "docs/feature/rights-on-answers/models/rights_on_answers.qnt",
+"properties": [
+{
+"kind": "Invariant",
+"name": "ListsOnlyOpenable",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/FeatureReadability.cs",
+"statement": "F46",
+"symbol": "FeatureReadability.IsReadableBy"
+},
+{
+"kind": "Invariant",
+"name": "HidesOnlyWhatIsNotOpenable",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/FeatureReadability.cs",
+"statement": "F47",
+"symbol": "FeatureReadability.IsReadableBy"
+},
+{
+"kind": "Invariant",
+"name": "EveryChildIsListedOrCounted",
+"site": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/ItemChildrenDto.cs",
+"statement": "F48",
+"symbol": "ItemChildrenDto.HiddenCount"
+},
+{
+"kind": "Invariant",
+"name": "HiddenChildrenNeverBecomeTeamWork",
+"site": "Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs",
+"statement": "F49",
+"symbol": "FeaturesController.GetFeatureWorkItems"
+},
+{
+"kind": "Invariant",
+"name": "NeverSaysNoItemsWhenSomeAreHidden",
+"site": "Lighthouse.Frontend/src/components/Common/WorkItemsDialog/WorkItemsDialog.tsx",
+"statement": "F50",
+"symbol": "WorkItemsDialog"
+},
+{
+"kind": "Invariant",
+"name": "NamesOnlyReadableTeams",
+"site": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UnitsOpenToReader.cs",
+"statement": "F51",
+"symbol": "UnitsOpenToReader"
+},
+{
+"kind": "Invariant",
+"name": "StaysNotForecastable",
+"site": "Lighthouse.Frontend/src/utils/forecast/cannotForecast.ts",
+"statement": "F52",
+"symbol": "isHeldBackByATeam"
+},
+{
+"kind": "Invariant",
+"name": "NothingHiddenWhenEverythingIsReadable",
+"site": "Lighthouse.Backend/Lighthouse.Backend/API/UnitsOpenToReaderLookup.cs",
+"statement": "F53",
+"symbol": "UnitsOpenToReaderLookup.For"
+}
+]
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F30",
+"description": "F29",
+"result_type": "{items, hiddenCount}"
+},
+{
+"cannot_distinguish": "F32",
+"description": "F31",
+"result_type": "text or nothing"
+},
+{
+"cannot_distinguish": "F34",
+"description": "F33",
+"result_type": "set of names"
+},
+{
+"cannot_distinguish": "F36",
+"description": "F35",
+"result_type": "yes or no with a count"
+}
+],
+"refuted": [
+{
+"cause": "F39",
+"counterexample": "F40",
+"statement": "F38"
+}
+],
+"risks": [
+{
+"allowed": "F76",
+"forbidden": "F77",
+"id": "Y1",
+"kind": "Bypass",
+"owner": "nw-software-crafter",
+"preserved": "F75",
+"residue": "F78",
+"source": "F74"
+},
+{
+"allowed": "F81",
+"forbidden": "F82",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "maintainer",
+"preserved": "F80",
+"residue": "F83",
+"source": "F79"
+},
+{
+"allowed": "F86",
+"forbidden": "F87",
+"id": "Y3",
+"kind": "Stressor",
+"owner": "nw-software-crafter",
+"preserved": "F85",
+"residue": "F76",
+"source": "F84"
+},
+{
+"allowed": "F90",
+"forbidden": "F91",
+"id": "Y4",
+"kind": "Stressor",
+"owner": "maintainer",
+"preserved": "F89",
+"residue": "F92",
+"source": "F88"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"state": "F41"
+},
+{
+"kind": "Admitted",
+"state": "F42"
+},
+{
+"kind": "Admitted",
+"state": "F43"
+},
+{
+"kind": "Excluded",
+"state": "F44"
+},
+{
+"kind": "Excluded",
+"state": "F45"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/ChildrenTheReaderMayOpenTest.cs",
+"public_oracle": {
+"expected": "F103",
+"falsifier": "F104",
+"promises": [
+"P1",
+"P2"
+],
+"stimulus": "F102"
+},
+"records": {
+"agreement": [
+{
+"contract": "GET /api/v1/features/{featureId}/workitems",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs",
+"party": "Producer",
+"reason": "F132"
+},
+{
+"contract": "GET /api/v1/features/{featureId}/workitems",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/services/Api/FeatureService.ts",
+"party": "Consumer",
+"reason": "F133"
+}
+],
+"boundaries": {
+"dependency_direction": "F149",
+"driven_ports": [
+"F147",
+"F148"
+],
+"driving_port": "F146",
+"failures": [
+{
+"condition": "F150",
+"id": "B1",
+"observation": "F151",
+"outcome": "Refusal"
+},
+{
+"condition": "F152",
+"id": "B2",
+"observation": "F153",
+"outcome": "Refusal"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F173",
+"bypass": "F175",
+"constructor": "ItemChildrenDto(items, hiddenCount)",
+"consumer": "FeatureService.getFeatureWorkItems",
+"harm": "F172",
+"id": "C1",
+"owner": "ItemChildrenDto",
+"proposition": "F171",
+"public_observation": "F174"
+}
+],
+"constraints": [
+"F112"
+],
+"constructors": [
+{
+"name": "ItemChildrenDto",
+"signature": "record ItemChildrenDto(IReadOnlyList<WorkItemDto> Items, int HiddenCount)"
+}
+],
+"contract_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~OpenApiCommittedDocumentTest",
+"consumer": "Lighthouse.Backend/openapi/v1.json",
+"contract": "GET /api/v1/features/{featureId}/workitems",
+"id": "T1",
+"obligation": "F176",
+"observation": "F151",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiCommittedDocumentTest.cs",
+"producer": "Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs"
+}
+],
+"decisions": [
+"F105",
+"F106",
+"F107",
+"F108",
+"F109",
+"F110",
+"F111"
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/ItemChildrenDto.cs",
+"reason": "F93"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs",
+"reason": "F94"
+},
+{
+"decision": "Changed",
+"kind": "Interface",
+"locator": "Lighthouse.Backend/openapi/v1.json",
+"reason": "F95"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/models/ItemChildren.ts",
+"reason": "F96"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/services/Api/FeatureService.ts",
+"reason": "F97"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/components/Common/WorkItemsDialog/workItemsDialogRows.ts",
+"reason": "F98"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/useFeatureChildItems.ts",
+"reason": "F99"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/components/Common/WorkItemsDialog/WorkItemsDialog.tsx",
+"reason": "F100"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx",
+"reason": "F101"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx",
+"reason": "F101"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitFeatureList.tsx",
+"reason": "F101"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeaturesControllerTest.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs",
+"reason": "F124"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/CsvItemsOnEveryLevelTest.cs",
+"reason": "F124"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs",
+"reason": "F124"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/FeatureChildItemsShowTheInheritedEstimateTest.cs",
+"reason": "F125"
+},
+{
+"decision": "Changed",
+"kind": "Consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/WorkItemEstimateApiIntegrationTest.cs",
+"reason": "F126"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/featureChildItemsDialog.test.tsx",
+"reason": "F127"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.test.tsx",
+"reason": "F128"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitFeatureList.test.tsx",
+"reason": "F129"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.test.tsx",
+"reason": "F130"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "Consumer",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/useStateDrillDown.ts",
+"reason": "F131"
+}
+],
+"laws": [
+{
+"evidence": [
+"docs/feature/rights-on-answers/models/rights_on_answers.qnt"
+],
+"id": "L1",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "FeaturesController.GetFeatureWorkItems",
+"statement": "F154",
+"treatment": {
+"cases": [
+"F155",
+"F156",
+"F157",
+"F158",
+"F159",
+"F160"
+],
+"kind": "Finite",
+"reason": "F161"
+}
+},
+{
+"evidence": [
+"docs/feature/rights-on-answers/models/rights_on_answers.qnt"
+],
+"id": "L2",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "WorkItemsDialog",
+"statement": "F162",
+"treatment": {
+"cases": [
+"F163",
+"F164",
+"F165",
+"F166",
+"F167",
+"F168",
+"F169"
+],
+"kind": "Finite",
+"reason": "F170"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "architectural_tests",
+"reason": "F134"
+},
+{
+"analysis": "prefactoring",
+"reason": "F135"
+},
+{
+"analysis": "prefactoring",
+"reason": "F136"
+},
+{
+"analysis": "prefactoring",
+"reason": "F137"
+},
+{
+"analysis": "prefactoring",
+"reason": "F138"
+},
+{
+"analysis": "prefactoring",
+"reason": "F139"
+},
+{
+"analysis": "prefactoring",
+"reason": "F140"
+},
+{
+"analysis": "prefactoring",
+"reason": "F141"
+},
+{
+"analysis": "prefactoring",
+"reason": "F142"
+},
+{
+"analysis": "prefactoring",
+"reason": "F143"
+},
+{
+"analysis": "prefactoring",
+"reason": "F144"
+},
+{
+"analysis": "prefactoring",
+"reason": "F145"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/FeatureReadability.cs:13",
+"reason": "F113",
+"symbol": "IsReadableBy"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/ItemChildrenDto.cs",
+"reason": "F114",
+"symbol": "ItemChildrenDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs:28",
+"reason": "F115",
+"symbol": "FeaturesController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/openapi/v1.json:7",
+"reason": "F116",
+"symbol": "paths"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/models/ItemChildren.ts",
+"reason": "F117",
+"symbol": "ItemChildren"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/services/Api/FeatureService.ts:12",
+"reason": "F118",
+"symbol": "getFeatureWorkItems"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/WorkItemsDialog/workItemsDialogRows.ts:16",
+"reason": "F119",
+"symbol": "dialogRowsOf"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/useFeatureChildItems.ts:26",
+"reason": "F120",
+"symbol": "useFeatureChildItems"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/WorkItemsDialog/WorkItemsDialog.tsx:119",
+"reason": "F121",
+"symbol": "WorkItemsDialog"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx:81",
+"reason": "F122",
+"symbol": "DeliverySection"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx:40",
+"reason": "F122",
+"symbol": "UpperUnitFeatureList"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitFeatureList.tsx:35",
+"reason": "F122",
+"symbol": "LeafUnitFeatureList"
+}
+]
+},
+"supports": [
+"Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx",
+"Lighthouse.Frontend/src/services/Api/FeatureService.test.ts",
+"Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/ItemChildrenDto.cs",
+"reason": "F93"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs",
+"reason": "F94"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/openapi/v1.json",
+"reason": "F95"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/models/ItemChildren.ts",
+"reason": "F96"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/FeatureService.ts",
+"reason": "F97"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/WorkItemsDialog/workItemsDialogRows.ts",
+"reason": "F98"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/useFeatureChildItems.ts",
+"reason": "F99"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/WorkItemsDialog/WorkItemsDialog.tsx",
+"reason": "F100"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx",
+"reason": "F101"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx",
+"reason": "F101"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitFeatureList.tsx",
+"reason": "F101"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~Acceptance.RightsOnAnswers.ChildrenTheReaderMayOpenTest",
+"pnpm --dir Lighthouse.Frontend exec vitest run src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~OpenApiCommittedDocumentTest"
+]
+},
+"S2": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs",
+"public_oracle": {
+"expected": "F217",
+"falsifier": "F218",
+"promises": [
+"P3",
+"P4",
+"P5"
+],
+"stimulus": "F216"
+},
+"records": {
+"agreement": [
+{
+"contract": "FeatureLikelihoodDto and ArchivedDeliveryDto in the Delivery list",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs",
+"party": "Producer",
+"reason": "F285"
+},
+{
+"contract": "FeatureLikelihoodDto and ArchivedDeliveryDto in the Delivery list",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/models/Delivery/ArchivedDelivery.ts",
+"party": "Consumer",
+"reason": "F286"
+},
+{
+"contract": "FeatureLikelihoodDto and ArchivedDeliveryDto in the Delivery list",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/models/Delivery.ts",
+"party": "Consumer",
+"reason": "F287"
+},
+{
+"contract": "Stored closure record (TeamsWithoutForecastJson)",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs",
+"party": "Producer",
+"reason": "F288"
+},
+{
+"contract": "Stored closure record (TeamsWithoutForecastJson)",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/Archived/ArchivedDeliveryProjection.cs",
+"party": "Consumer",
+"reason": "F289"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~ArchivedDeliveryReadPathArchUnitTest",
+"id": "T2",
+"obligation": "F364",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ArchivedDeliveryReadPathArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~MetricsControllersHoldOnlyHttpConcernsArchUnitTest",
+"id": "T3",
+"obligation": "F365",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F333",
+"driven_ports": [
+"F331",
+"F332"
+],
+"driving_port": "F330",
+"failures": [
+{
+"condition": "F334",
+"id": "B3",
+"observation": "F335",
+"outcome": "Refusal"
+},
+{
+"condition": "F336",
+"id": "B4",
+"observation": "F337",
+"outcome": "Indeterminate"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F361",
+"bypass": "F363",
+"constructor": "UnitsOpenToReaderLookup.For",
+"consumer": "FeatureDto, FeatureListRowDto, DeliveryWithLikelihoodDto, PortfolioDto, PortfolioSettingDto",
+"harm": "F360",
+"id": "C2",
+"owner": "UnitsOpenToReader",
+"proposition": "F359",
+"public_observation": "F362"
+}
+],
+"constraints": [
+"F231"
+],
+"constructors": [
+{
+"name": "UnitsOpenToReader",
+"signature": "UnitsOpenToReader(IReadOnlySet<int> upperUnitIds, UnitNames namesOfReadableTeams)"
+},
+{
+"name": "UnitsOpenToReaderLookup.For",
+"signature": "Task<UnitsOpenToReader> For(ClaimsPrincipal user, IEnumerable<int> upperUnitIds, IEnumerable<int> teamIds, CancellationToken cancellationToken)"
+}
+],
+"contract_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~OpenApiCommittedDocumentTest",
+"consumer": "Lighthouse.Backend/openapi/v1.json",
+"contract": "FeatureLikelihoodDto and ArchivedDeliveryDto in the Delivery list",
+"id": "T4",
+"obligation": "F366",
+"observation": "F337",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiCommittedDocumentTest.cs",
+"producer": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs"
+}
+],
+"decisions": [
+"F219",
+"F220",
+"F221",
+"F222",
+"F223",
+"F224",
+"F225",
+"F226",
+"F227",
+"F228",
+"F229",
+"F230"
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UnitsOpenToReader.cs",
+"reason": "F177"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UnitsOpenToReaderLookup.cs",
+"reason": "F178"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs",
+"reason": "F179"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs",
+"reason": "F180"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs",
+"reason": "F181"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs",
+"reason": "F182"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureLikelihoodDto.cs",
+"reason": "F183"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/OutlookReasonDto.cs",
+"reason": "F184"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/Archived/ArchivedDeliveryDto.cs",
+"reason": "F185"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/Archived/ArchivedDeliveryProjection.cs",
+"reason": "F186"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DtoExtensions.cs",
+"reason": "F187"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs",
+"reason": "F180"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioSettingDto.cs",
+"reason": "F188"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs",
+"reason": "F181"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs",
+"reason": "F189"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureDtoReadings.cs",
+"reason": "F190"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs",
+"reason": "F191"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs",
+"reason": "F192"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/FeatureListRead.cs",
+"reason": "F193"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListService.cs",
+"reason": "F194"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitEndpoints.cs",
+"reason": "F195"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitCollectionEndpoints.cs",
+"reason": "F196"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs",
+"reason": "F197"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs",
+"reason": "F198"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs",
+"reason": "F198"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs",
+"reason": "F199"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs",
+"reason": "F200"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs",
+"reason": "F201"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/FeatureForecastContext.cs",
+"reason": "F202"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/FeatureForecastContextReader.cs",
+"reason": "F203"
+},
+{
+"decision": "Changed",
+"kind": "Interface",
+"locator": "Lighthouse.Backend/openapi/v1.json",
+"reason": "F204"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/utils/forecast/cannotForecast.ts",
+"reason": "F205"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/utils/forecast/featureLikelihoodLabel.ts",
+"reason": "F206"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/ForecastedStartCell.tsx",
+"reason": "F207"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/components/Common/Forecasts/FeatureLikelihoodChip.tsx",
+"reason": "F208"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryFeatureRow.tsx",
+"reason": "F209"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryExportTable.ts",
+"reason": "F210"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/timeline/deliveryTimelineModel.ts",
+"reason": "F211"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/timeline/DeliveryTimelineTab.tsx",
+"reason": "F212"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/ArchivedDeliveriesSection.tsx",
+"reason": "F213"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/models/Delivery.ts",
+"reason": "F214"
+},
+{
+"decision": "Changed",
+"kind": "Implementation",
+"locator": "Lighthouse.Frontend/src/models/Delivery/ArchivedDelivery.ts",
+"reason": "F215"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/UnitSettingsForms.cs",
+"reason": "F273"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListRowsTest.cs",
+"reason": "F274"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs",
+"reason": "F275"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs",
+"reason": "F275"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs",
+"reason": "F276"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRulesControllerTest.cs",
+"reason": "F275"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourcesControllerTest.cs",
+"reason": "F277"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoTest.cs",
+"reason": "F278"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/ArchivedDeliveryProjectionTest.cs",
+"reason": "F279"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/FeatureForecastContextReaderTest.cs",
+"reason": "F280"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/PortfolioOwningTeamSaveIntegrationTest.cs",
+"reason": "F281"
+},
+{
+"decision": "Migrated",
+"kind": "Consumer",
+"locator": "Lighthouse.Frontend/src/tests/ArchivedDeliveryFixture.ts",
+"reason": "F282"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "Consumer",
+"locator": "Lighthouse.Frontend/src/components/Common/DataOverviewTable/DeliveriesChips.tsx",
+"reason": "F283"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "Consumer",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryHeaderCopy.tsx",
+"reason": "F283"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "Consumer",
+"locator": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/columns.tsx",
+"reason": "F283"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "Consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryMetricValuesProjector.cs",
+"reason": "F284"
+}
+],
+"laws": [
+{
+"evidence": [
+"docs/feature/rights-on-answers/models/rights_on_answers.qnt"
+],
+"id": "L3",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "UnitsOpenToReaderLookup",
+"statement": "F338",
+"treatment": {
+"cases": [
+"F339",
+"F340",
+"F341",
+"F342",
+"F343",
+"F160",
+"F344"
+],
+"kind": "Finite",
+"reason": "F345"
+}
+},
+{
+"evidence": [
+"docs/feature/rights-on-answers/models/rights_on_answers.qnt"
+],
+"id": "L4",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "OutlookReasonDto",
+"statement": "F346",
+"treatment": {
+"cases": [
+"F347",
+"F348",
+"F349",
+"F350"
+],
+"kind": "Finite",
+"reason": "F351"
+}
+},
+{
+"evidence": [
+"docs/feature/rights-on-answers/models/rights_on_answers.qnt"
+],
+"id": "L5",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "ArchivedDeliveryProjection",
+"statement": "F352",
+"treatment": {
+"cases": [
+"F353",
+"F354",
+"F355",
+"F356",
+"F357"
+],
+"kind": "Finite",
+"reason": "F358"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F290"
+},
+{
+"analysis": "prefactoring",
+"reason": "F291"
+},
+{
+"analysis": "prefactoring",
+"reason": "F292"
+},
+{
+"analysis": "prefactoring",
+"reason": "F293"
+},
+{
+"analysis": "prefactoring",
+"reason": "F294"
+},
+{
+"analysis": "prefactoring",
+"reason": "F295"
+},
+{
+"analysis": "prefactoring",
+"reason": "F296"
+},
+{
+"analysis": "prefactoring",
+"reason": "F297"
+},
+{
+"analysis": "prefactoring",
+"reason": "F298"
+},
+{
+"analysis": "prefactoring",
+"reason": "F299"
+},
+{
+"analysis": "prefactoring",
+"reason": "F300"
+},
+{
+"analysis": "prefactoring",
+"reason": "F301"
+},
+{
+"analysis": "prefactoring",
+"reason": "F302"
+},
+{
+"analysis": "prefactoring",
+"reason": "F303"
+},
+{
+"analysis": "prefactoring",
+"reason": "F304"
+},
+{
+"analysis": "prefactoring",
+"reason": "F305"
+},
+{
+"analysis": "prefactoring",
+"reason": "F136"
+},
+{
+"analysis": "prefactoring",
+"reason": "F306"
+},
+{
+"analysis": "prefactoring",
+"reason": "F307"
+},
+{
+"analysis": "prefactoring",
+"reason": "F308"
+},
+{
+"analysis": "prefactoring",
+"reason": "F309"
+},
+{
+"analysis": "prefactoring",
+"reason": "F310"
+},
+{
+"analysis": "prefactoring",
+"reason": "F311"
+},
+{
+"analysis": "prefactoring",
+"reason": "F312"
+},
+{
+"analysis": "prefactoring",
+"reason": "F313"
+},
+{
+"analysis": "prefactoring",
+"reason": "F314"
+},
+{
+"analysis": "prefactoring",
+"reason": "F315"
+},
+{
+"analysis": "prefactoring",
+"reason": "F316"
+},
+{
+"analysis": "prefactoring",
+"reason": "F317"
+},
+{
+"analysis": "prefactoring",
+"reason": "F318"
+},
+{
+"analysis": "prefactoring",
+"reason": "F137"
+},
+{
+"analysis": "prefactoring",
+"reason": "F319"
+},
+{
+"analysis": "prefactoring",
+"reason": "F320"
+},
+{
+"analysis": "prefactoring",
+"reason": "F321"
+},
+{
+"analysis": "prefactoring",
+"reason": "F322"
+},
+{
+"analysis": "prefactoring",
+"reason": "F323"
+},
+{
+"analysis": "prefactoring",
+"reason": "F324"
+},
+{
+"analysis": "prefactoring",
+"reason": "F325"
+},
+{
+"analysis": "prefactoring",
+"reason": "F326"
+},
+{
+"analysis": "prefactoring",
+"reason": "F327"
+},
+{
+"analysis": "prefactoring",
+"reason": "F328"
+},
+{
+"analysis": "prefactoring",
+"reason": "F329"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/IRbacAdministrationService.cs:14",
+"reason": "F232",
+"symbol": "GetReadableTeamIdsAsync"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitNames.cs:7",
+"reason": "F233",
+"symbol": "UnitNames"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/utils/forecast/outlookReasonLines.ts:52",
+"reason": "F234",
+"symbol": "outlookReasonLines"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UnitsOpenToReader.cs",
+"reason": "F235",
+"symbol": "UnitsOpenToReader"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UnitsOpenToReaderLookup.cs",
+"reason": "F236",
+"symbol": "UnitsOpenToReaderLookup"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1302",
+"reason": "F237",
+"symbol": "FeatureListRows"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs:10",
+"reason": "F238",
+"symbol": "FeatureDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs:14",
+"reason": "F239",
+"symbol": "FeatureListRowDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs:10",
+"reason": "F240",
+"symbol": "DeliveryWithLikelihoodDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureLikelihoodDto.cs:3",
+"reason": "F241",
+"symbol": "FeatureLikelihoodDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/OutlookReasonDto.cs:11",
+"reason": "F242",
+"symbol": "OutlookReasonDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/Archived/ArchivedDeliveryDto.cs:12",
+"reason": "F243",
+"symbol": "ArchivedDeliveryDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/Archived/ArchivedDeliveryProjection.cs:12",
+"reason": "F244",
+"symbol": "ArchivedDeliveryProjection"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DtoExtensions.cs:7",
+"reason": "F245",
+"symbol": "DtoExtensions"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs:8",
+"reason": "F238",
+"symbol": "PortfolioDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioSettingDto.cs:8",
+"reason": "F246",
+"symbol": "PortfolioSettingDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs:9",
+"reason": "F239",
+"symbol": "PortfolioExtensions"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs:8",
+"reason": "F247",
+"symbol": "TeamExtensions"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureDtoReadings.cs:8",
+"reason": "F248",
+"symbol": "FeatureDtoReadings"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs:28",
+"reason": "F249",
+"symbol": "FeaturesController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs:13",
+"reason": "F250",
+"symbol": "FeatureListRows"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/FeatureListRead.cs:13",
+"reason": "F251",
+"symbol": "FeatureListRead"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListService.cs:13",
+"reason": "F252",
+"symbol": "FeatureListService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitEndpoints.cs:30",
+"reason": "F253",
+"symbol": "UpperUnitEndpoints"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitCollectionEndpoints.cs:23",
+"reason": "F254",
+"symbol": "UpperUnitCollectionEndpoints"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:26",
+"reason": "F255",
+"symbol": "DeliveriesController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs:24",
+"reason": "F256",
+"symbol": "DeliveryRulesController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs:24",
+"reason": "F256",
+"symbol": "DeliverySourcesController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:28",
+"reason": "F257",
+"symbol": "PortfolioMetricsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:28",
+"reason": "F258",
+"symbol": "TeamMetricsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs:28",
+"reason": "F259",
+"symbol": "TeamFeatureSizeMetricsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/FeatureForecastContext.cs:11",
+"reason": "F260",
+"symbol": "FeatureForecastContext"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/FeatureForecastContextReader.cs:9",
+"reason": "F261",
+"symbol": "FeatureForecastContextReader"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/openapi/v1.json:7",
+"reason": "F116",
+"symbol": "paths"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/utils/forecast/cannotForecast.ts:15",
+"reason": "F262",
+"symbol": "cannotBeForecast"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/utils/forecast/featureLikelihoodLabel.ts:12",
+"reason": "F263",
+"symbol": "featureLikelihoodLabel"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/ForecastedStartCell.tsx:39",
+"reason": "F264",
+"symbol": "ForecastedStartCell"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/Forecasts/FeatureLikelihoodChip.tsx:14",
+"reason": "F265",
+"symbol": "FeatureLikelihoodChip"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryFeatureRow.tsx:210",
+"reason": "F266",
+"symbol": "FeatureLikelihoodChip"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryExportTable.ts:15",
+"reason": "F267",
+"symbol": "cannotBeForecast"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/timeline/deliveryTimelineModel.ts:164",
+"reason": "F268",
+"symbol": "buildDeliveryTimeline"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/timeline/DeliveryTimelineTab.tsx:85",
+"reason": "F269",
+"symbol": "DeliveryTimelineTab"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/ArchivedDeliveriesSection.tsx:54",
+"reason": "F270",
+"symbol": "ArchivedDeliveriesSection"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/models/Delivery.ts:10",
+"reason": "F271",
+"symbol": "IFeatureLikelihood"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/models/Delivery/ArchivedDelivery.ts:85",
+"reason": "F272",
+"symbol": "ArchivedDelivery"
+}
+]
+},
+"supports": [
+"Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/teamsTheReaderMayNotRead.test.tsx",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemDatesAndProgressTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/UnitSettingsForms.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UnitsOpenToReader.cs",
+"reason": "F177"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/UnitsOpenToReaderLookup.cs",
+"reason": "F178"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Program.cs",
+"reason": "F179"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs",
+"reason": "F180"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs",
+"reason": "F181"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs",
+"reason": "F182"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureLikelihoodDto.cs",
+"reason": "F183"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/OutlookReasonDto.cs",
+"reason": "F184"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/Archived/ArchivedDeliveryDto.cs",
+"reason": "F185"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/Archived/ArchivedDeliveryProjection.cs",
+"reason": "F186"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DtoExtensions.cs",
+"reason": "F187"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs",
+"reason": "F180"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioSettingDto.cs",
+"reason": "F188"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs",
+"reason": "F181"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs",
+"reason": "F189"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureDtoReadings.cs",
+"reason": "F190"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs",
+"reason": "F191"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs",
+"reason": "F192"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/FeatureListRead.cs",
+"reason": "F193"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListService.cs",
+"reason": "F194"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitEndpoints.cs",
+"reason": "F195"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitCollectionEndpoints.cs",
+"reason": "F196"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs",
+"reason": "F197"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs",
+"reason": "F198"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs",
+"reason": "F198"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs",
+"reason": "F199"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs",
+"reason": "F200"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs",
+"reason": "F201"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/FeatureForecastContext.cs",
+"reason": "F202"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/FeatureForecastContextReader.cs",
+"reason": "F203"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/openapi/v1.json",
+"reason": "F204"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/utils/forecast/cannotForecast.ts",
+"reason": "F205"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/utils/forecast/featureLikelihoodLabel.ts",
+"reason": "F206"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/ForecastedStartCell.tsx",
+"reason": "F207"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/Forecasts/FeatureLikelihoodChip.tsx",
+"reason": "F208"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryFeatureRow.tsx",
+"reason": "F209"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryExportTable.ts",
+"reason": "F210"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/timeline/deliveryTimelineModel.ts",
+"reason": "F211"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/timeline/DeliveryTimelineTab.tsx",
+"reason": "F212"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/ArchivedDeliveriesSection.tsx",
+"reason": "F213"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/Delivery.ts",
+"reason": "F214"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/Delivery/ArchivedDelivery.ts",
+"reason": "F215"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter 'FullyQualifiedName~Acceptance.RightsOnAnswers.NamesTheReaderMayReadTest|FullyQualifiedName~UpperItemDatesAndProgressTest'",
+"pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail/Components/DeliveryGrid/teamsTheReaderMayNotRead.test.tsx",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~OpenApiCommittedDocumentTest",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter 'FullyQualifiedName~ArchivedDeliveryReadPathArchUnitTest|FullyQualifiedName~MetricsControllersHoldOnlyHttpConcernsArchUnitTest'"
+]
+}
+}
+},
+"facts": {
+"F1": "Fix findings 1 to 4 of the rights audit before the release: no answer names an item or a unit the reader may not open; hidden children of an item are counted, not named.",
+"F10": "The children dialog lists only items the reader may open and counts the rest",
+"F100": "Optional hidden count: the line under the table, and no 'No items to display' when all are hidden",
+"F101": "Passes the hidden count to the dialog",
+"F102": "A reader who may open only the level-3 unit opens the children of an item: four children, one in a unit they may open, one in no unit, two only in units they may not open. Repeat with the parent item in no unit, with all children hidden, with one hidden child, and with rights switched off.",
+"F103": "The answer lists the two children they may open and says hiddenCount 2. The dialog shows them and under the table: 2 more items you can't open (1 more item you can't open for one). All hidden: an empty list with the full count, no Team work items, and only the line, without 'No items to display'. Rights off: all four and no line. The item's progress stays that of all children.",
+"F104": "Any name or reference of a hidden child in the answer; a count that does not add up with the list to four; Team work items or 'No items to display' when all children are hidden; a child in no unit missing; a rights call per child.",
+"F105": "The hidden count travels in the answer itself: {items, hiddenCount} (ItemChildrenDto), not in a header or a second request. List and count come from the same filter over the same children, so they cannot disagree, and the page gets both at once. This changes the shape of GET features/{id}/workitems.",
+"F106": "Whether the item has children is decided on all children, before filtering. An item whose children are all hidden answers with an empty list and the count; it never falls through to the work items of Teams.",
+"F107": "A child is openable by the rule that already guards the parent: FeatureReadability.IsReadableBy, over one batched rights call for the upper units of all children.",
+"F108": "The branch that lists the work items of Teams for an item without children stays unfiltered with hiddenCount 0, as released. Filtering it would empty the dialog for people who may read a higher unit but none of its Teams. Asked back to the maintainer; recommendation: leave it for this fix.",
+"F109": "The commit that changes the shape carries the trailer 'API-Breaking-Change: GET features/{featureId}/workitems answers with items and hiddenCount instead of a list', because the CI comparison of the OpenAPI file refuses it otherwise.",
+"F11": "Settings saves, metrics, previews and forecast reasons name only units the reader may open",
+"F110": "The oracle reads the answer as JSON from the controller's result, so it compiles before ItemChildrenDto exists and fails on the missing count and the hidden names.",
+"F111": "Host-starting test of this slice: WorkItemEstimateApiIntegrationTest (27 cases, 13.7 s in the latest CI timings) has one row on this route, FeatureChildItems_EachCarriesTheEstimateOfItsOwnTeam. Remove it: FeatureChildItemsShowTheInheritedEstimateTest already shows the estimate at the port; add the row without an estimate there if it is missing.",
+"F112": "Loading and failure looks of the dialog stay as they are; the line shows only in the ready state and only when the count is above zero. It is plain text under the table, no link and no icon.",
+"F113": "Already decides whether a reader may open an item, including items in no unit; same rule as for the parent",
+"F114": "No existing answer holds a list of WorkItemDto with a count; FeatureListDto holds other rows and other facts",
+"F115": "Already owns this responsibility. GetFeatureWorkItems filters children with one rights call and counts the rest",
+"F116": "The committed document is written by OpenApiDocumentWriter; no second description",
+"F117": "The page has no shape for a list with a hidden count",
+"F118": "Already owns this responsibility. getFeatureWorkItems parses and returns items and hiddenCount",
+"F119": "Already owns this responsibility. The loading, failed and ready decision becomes a function of its own, so an answer that is not a list can use it",
+"F12": "Every answer that names a unit takes the reader's rights as a value the caller must hand in. The optional readable-ids arguments go, because an omitted one silently meant 'show everything'. A place that forgets the rights no longer compiles.",
+"F120": "Already owns this responsibility. Hands out hiddenCount; zero while loading or failed",
+"F121": "Already owns this responsibility. Optional hidden count: the line under the table, and no 'No items to display' when all are hidden",
+"F122": "Already owns this responsibility. Passes the hidden count to the dialog",
+"F123": "Four tests read the answer as a list; they read its items",
+"F124": "Reads the items of the new answer",
+"F125": "Reads the items of the new answer; takes over what the host row showed",
+"F126": "Its row on this route is removed; the port test shows the same",
+"F127": "The replaced service answers with items and hiddenCount",
+"F128": "As above, with the other DeliverySection tests that replace getFeatureWorkItems",
+"F129": "As above",
+"F13": "Rights come only from IRbacAdministrationService (GetReadableTeamIdsAsync, GetReadableUpperUnitIdsAsync), asked once per request with all ids together, never per row. With rights or sign-in switched off, and for a system admin, it returns every id asked for, so those readers see exactly what they see today.",
+"F130": "As above, with UpperUnitFeatureList.unitsBelow.test.tsx",
+"F131": "Uses dialogRowsOf, whose result does not change",
+"F132": "Answers with items and hiddenCount",
+"F133": "Ships in the same release as the backend",
+"F134": "No dependency, layer or ownership rule changes: the controller already uses FeatureReadability and the rights service, and the existing architecture suite covers the API folder.",
+"F135": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/ItemChildrenDto.cs: new file with one type.",
+"F136": "Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs: one main type or component; nothing in it eases this change by moving.",
+"F137": "Lighthouse.Backend/openapi/v1.json: generated by OpenApiDocumentWriter.",
+"F138": "Lighthouse.Frontend/src/models/ItemChildren.ts: new file with one type.",
+"F139": "Lighthouse.Frontend/src/services/Api/FeatureService.ts: one main type or component; nothing in it eases this change by moving.",
+"F14": "Filtering happens when an answer is built. Stored numbers, stored closure records, progress and forecasts are not touched and stay computed over all children and all Teams.",
+"F140": "Lighthouse.Frontend/src/components/Common/WorkItemsDialog/workItemsDialogRows.ts: one main type or component; nothing in it eases this change by moving.",
+"F141": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/useFeatureChildItems.ts: one main type or component; nothing in it eases this change by moving.",
+"F142": "Lighthouse.Frontend/src/components/Common/WorkItemsDialog/WorkItemsDialog.tsx: one main type or component; nothing in it eases this change by moving.",
+"F143": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx: one main type or component; nothing in it eases this change by moving.",
+"F144": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx: one main type or component; nothing in it eases this change by moving.",
+"F145": "Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitFeatureList.tsx: one main type or component; nothing in it eases this change by moving.",
+"F146": "FeaturesController.GetFeatureWorkItems, in-process; WorkItemsDialog opened from a feature list.",
+"F147": "IFeatureWorkReader.ChildrenOf",
+"F148": "IRbacAdministrationService.GetReadableUpperUnitIdsAsync",
+"F149": "FeaturesController uses FeatureReadability of Modules/Access; the page uses only the API service.",
+"F15": "Checker choice: Quint covers every claim of this design (docs/feature/rights-on-answers/models, check_models.sh). One answer is a pure function of what is stored and what the reader may open, so quint verify over the initial states covers every combination within the bounds. TLA+ and Agda are not used: there is no order of events and no unbounded proof to give.",
+"F150": "The item does not exist or the reader may not open it",
+"F151": "O1",
+"F152": "The children cannot be loaded",
+"F153": "O2",
+"F154": "For every reader, the listed children are exactly the children of the item the reader may open, and listed plus hiddenCount equals all children.",
+"F155": "child in an openable unit",
+"F156": "child in no unit",
+"F157": "child only in units that are not openable",
+"F158": "child in one openable and one other unit",
+"F159": "all children hidden",
+"F16": "Code facts in this design are lexical (text search and reading), because code-fact is not run on this machine. The mandatory constructor argument makes the compiler the check that no caller was missed.",
+"F160": "rights off",
+"F161": "A child falls into one of these cases whatever its number; the Quint model covers all combinations of three children and two units.",
+"F162": "The dialog shows the line exactly when the answer is ready and hiddenCount is above zero, and then never says there are no items.",
+"F163": "count 0 with rows",
+"F164": "count 0 without rows",
+"F165": "count 1",
+"F166": "count 3 with rows",
+"F167": "count 3 without rows",
+"F168": "loading",
+"F169": "failed",
+"F17": "The command-line and MCP clients are not considered, by decision of 2026-12-22: they will be removed or reworked soon.",
+"F170": "Closed set of states of the dialog.",
+"F171": "A list of children cannot be answered without saying how many were left out.",
+"F172": "A reader takes a shortened list for the whole, or sees names they have no right to.",
+"F173": "All children of the item and the ids of the upper units the reader may open",
+"F174": "The dialog's rows and line",
+"F175": "Code could pass a wrong count; the oracle checks the sum.",
+"F176": "The committed OpenAPI file describes the answer the code builds.",
+"F177": "The value: which upper units may be named, and the names of the Teams that may be named",
+"F178": "The one place that asks the rights service and reads the names, batched",
+"F179": "Registers the lookup beside FeatureListRows",
+"F18": "No usage-data event: nothing new is offered that could be counted.",
+"F180": "Takes UnitsOpenToReader; no optional rights",
+"F181": "Takes UnitsOpenToReader",
+"F182": "Names through UnitsOpenToReader; fills the reasons of each item likelihood",
+"F183": "Gains outlookReasons, holding only the Team reason",
+"F184": "A factory for the Team reason from a count and names, also usable for archived Deliveries",
+"F185": "Gains outlookReasons",
+"F186": "Takes the set of stored names the reader may see; keeps the count of all stored names",
+"F187": "CreateInvolvedTeamDtos takes UnitsOpenToReader",
+"F188": "Takes UnitsOpenToReader for involved Teams and Owning Team",
+"F189": "The readable upper units become mandatory",
+"F19": "Out of scope by M52: connection names in the levels overview, the refresh status by unit number, and telling whether a Delivery exists by its number.",
+"F190": "Holds UnitsOpenToReader instead of names and two id sets",
+"F191": "Names only readable Teams, also Teams beneath upper items",
+"F192": "Filters Team names through the rights of the read",
+"F193": "Carries a required question 'which of these Teams may the reader read'",
+"F194": "Hands that question over for its user",
+"F195": "Reading and saving settings share one filtered answer, Owning Team included",
+"F196": "The answer to creating a unit filters its Owning Team; the overview uses the new value",
+"F197": "Active and archived Deliveries name only readable Teams; the closure record keeps all names",
+"F198": "The preview names only readable units",
+"F199": "Three item lists name only readable units",
+"F2": "A reader never learns about items or units they may not open, on any level.",
+"F20": "A page never names a unit the reader cannot open, and a role reaches neither the units below nor above (DL23). A read above the Teams stays one common read for all levels (DL52, DL59).",
+"F200": "Items in progress name only readable units",
+"F201": "Filters Team names too",
+"F202": "Loses the unfiltered names",
+"F203": "Stops reading names",
+"F204": "Regenerated; two answers gain outlookReasons",
+"F205": "isHeldBackByATeam: names, or a Team reason with a count",
+"F206": "Asks isHeldBackByATeam",
+"F207": "Decides and explains with the Team reason",
+"F208": "Explains with the Team reason; never a blank tooltip",
+"F209": "Hands the reasons to the chip",
+"F21": "An item that belongs to no unit stays readable by every signed-in reader; this is the existing rule of FeatureReadability and is not changed.",
+"F210": "Decides with isHeldBackByATeam",
+"F211": "Lists the item as not placeable, with the reason in words",
+"F212": "The same decision for its controls; passes the Team words to the model",
+"F213": "Explains with the Team reason",
+"F214": "Item likelihoods carry outlookReasons",
+"F215": "Carries outlookReasons, empty when absent",
+"F216": "Two Teams, Atlas (readable) and Comet (not readable), work on an item that sits in a readable and a not readable higher unit; neither Team has throughput; Comet owns the readable unit. The reader saves the unit's settings, creates a unit owned by Comet, reads the four item lists of the metrics, both Delivery previews, the item lists, the item details, the active Deliveries and an archived Delivery that stored both names. Repeat with only Comet lacking throughput, and with rights off.",
+"F217": "No answer holds the name Comet or the name of the other higher unit. Saving answers with the same involved Teams and Owning Team as reading. Every Team reason counts 2 and names Atlas (count 1 and no name when only Comet lacks throughput). On the page such an item or Delivery still says it cannot be forecast in the start column, likelihood chip, timeline list, export, Delivery header and archived Delivery, with a tooltip that is never blank. The stored closure record still holds both names and the stored Owning Team is kept. Rights off: every name as today.",
+"F218": "The text Comet anywhere in an answer; a Team count that shrinks with the names; an item with only unreadable Teams drawn on the timeline or shown with a start date or a blank tooltip; a save that clears the Owning Team; a rights double that is handed an already filtered list of Teams.",
+"F219": "One value, UnitsOpenToReader, replaces the pair of all names and an optional set of ids. It holds the readable upper unit ids and the names of readable Teams only, so an answer type cannot name another Team even by mistake.",
+"F22": "No answer may ask for rights per row; the number of rights calls and queries of a request does not grow with its rows.",
+"F220": "One owner builds it: UnitsOpenToReaderLookup.For(user, upperUnitIds, teamIds) asks once for upper units and once for Teams, then reads the names of the readable Teams only. Upper units and Teams beneath upper items are handed in with the rest. FeatureListRows builds the same value from the read it is given, because FeatureListService already knows its user.",
+"F221": "FeatureListRead gets a required ReadableTeamsAmong question. Required, because the optional one it stands beside would again let a forgotten right mean 'all names'.",
+"F222": "FeatureForecastContext loses its names: a contract of Forecasting cannot know the reader, and only the two metrics controllers used them.",
+"F223": "Saving settings answers through the same filtered method as reading them. The Owning Team the reader may not read is kept in the store and left out of the answer; the existing rule that a missing owner means 'keep' covers the next save. Creating a unit filters its Owning Team the same way, or a reader could learn a Team's name by sending its number.",
+"F224": "teamsWithoutForecast stays in the answers with readable names only. The fact that Teams hold an item back travels in outlookReasons with the full count; item likelihoods and archived Deliveries gain that field, both limited to the Team reason.",
+"F225": "On the page one question, isHeldBackByATeam, is true when a Team is named or a Team reason counts one or more. The start column, likelihood chip, timeline, export and archived section ask it. It looks at Team reasons only, so an item that merely has no work items keeps today's look there. Tooltips use the existing outlookReasonLines.",
+"F226": "Archived Deliveries store names without ids. A stored name is shown when the reader may read a current Team of that name, or may read every Team (rights off, system admin); otherwise it is only counted. The Teams are looked up once, and only when a listed archived Delivery holds names. The stored record is not rewritten.",
+"F227": "The recorders (DeliveryMetricValuesProjector, DeliveryMetricSnapshotRecordingHandler, the closure record) keep all names; they write facts, not answers.",
+"F228": "Open for the maintainer: when only some Teams are readable, the reason says 'No throughput history for Atlas.' today, which reads as if Atlas were the only one. Recommendation: 'No throughput history for Atlas and 2 more Teams.' Until answered the words stay as they are and no test fixes them; the count is in the answer either way.",
+"F229": "UpperItemDatesAndProgressTest hands in a list of Teams that is already filtered, so its two rights rows cannot fail. They get all Teams and a rights service that refuses Comet.",
+"F23": "No new web host, container or host-starting test; no nWave scenario tags in test code.",
+"F230": "Host-starting tests of the touched subjects, with the time in the latest CI timings: WorkItemEstimateApiIntegrationTest 13.7 s: move its remaining rows to the port in a test lane beside this slice; PortfolioOwningTeamSaveIntegrationTest 1.6 s: move inside this slice, its subject is the save this slice changes; RunChartPayloadContractIntegrationTest 17.0 s: stays, it pins the wire envelope of routes whose fields do not change; DeliveriesWireContractTest 3.5 s: stays, a named wire contract; ArchivedDeliveryReadStabilityIntegrationTest 3.1 s and DeliveriesControllerIntegrationTest 2.0 s: test lane, after the slice; DeliveryFeatureSelectionScopeIntegrationTest 2.0 s and PortfolioConcurrencyTokenIntegrationTest 0.7 s: not this subject, left alone. Moved classes leave HostUsersStillToMove.",
+"F231": "The sum of Teams in a reason, the likelihoods, dates, progress and warnings of an item or Delivery are the same for every reader.",
+"F232": "The one owner of rights, already batched",
+"F233": "Skips ids it does not hold, so holding only readable Teams is the filter",
+"F234": "Already words a Team reason without names as a count",
+"F235": "UnitNames knows no upper units and no reader; FeatureReadability decides whether an item opens, not which units may be named. It replaces three optional arguments",
+"F236": "Six controllers repeat or miss the two rights calls today; none of them can own it for the others",
+"F237": "Already owns this responsibility. Registers the lookup beside FeatureListRows",
+"F238": "Already owns this responsibility. Takes UnitsOpenToReader; no optional rights",
+"F239": "Already owns this responsibility. Takes UnitsOpenToReader",
+"F24": "The application-service port: the controllers under Lighthouse.Backend/API called in-process with a rights service that answers for one reader; on the page, the React components with the API service replaced.",
+"F240": "Already owns this responsibility. Names through UnitsOpenToReader; fills the reasons of each item likelihood",
+"F241": "Already owns this responsibility. Gains outlookReasons, holding only the Team reason",
+"F242": "Already owns this responsibility. A factory for the Team reason from a count and names, also usable for archived Deliveries",
+"F243": "Already owns this responsibility. Gains outlookReasons",
+"F244": "Already owns this responsibility. Takes the set of stored names the reader may see; keeps the count of all stored names",
+"F245": "Already owns this responsibility. CreateInvolvedTeamDtos takes UnitsOpenToReader",
+"F246": "Already owns this responsibility. Takes UnitsOpenToReader for involved Teams and Owning Team",
+"F247": "Already owns this responsibility. The readable upper units become mandatory",
+"F248": "Already owns this responsibility. Holds UnitsOpenToReader instead of names and two id sets",
+"F249": "Already owns this responsibility. Names only readable Teams, also Teams beneath upper items",
+"F25": "IRbacAdministrationService (which ids may this reader read)",
+"F250": "Already owns this responsibility. Filters Team names through the rights of the read",
+"F251": "Already owns this responsibility. Carries a required question 'which of these Teams may the reader read'",
+"F252": "Already owns this responsibility. Hands that question over for its user",
+"F253": "Already owns this responsibility. Reading and saving settings share one filtered answer, Owning Team included",
+"F254": "Already owns this responsibility. The answer to creating a unit filters its Owning Team; the overview uses the new value",
+"F255": "Already owns this responsibility. Active and archived Deliveries name only readable Teams; the closure record keeps all names",
+"F256": "Already owns this responsibility. The preview names only readable units",
+"F257": "Already owns this responsibility. Three item lists name only readable units",
+"F258": "Already owns this responsibility. Items in progress name only readable units",
+"F259": "Already owns this responsibility. Filters Team names too",
+"F26": "IUnitReader.NamesOf (names of Teams by id)",
+"F260": "Already owns this responsibility. Loses the unfiltered names",
+"F261": "Already owns this responsibility. Stops reading names",
+"F262": "Already owns this responsibility. isHeldBackByATeam: names, or a Team reason with a count",
+"F263": "Already owns this responsibility. Asks isHeldBackByATeam",
+"F264": "Already owns this responsibility. Decides and explains with the Team reason",
+"F265": "Already owns this responsibility. Explains with the Team reason; never a blank tooltip",
+"F266": "Already owns this responsibility. Hands the reasons to the chip",
+"F267": "Already owns this responsibility. Decides with isHeldBackByATeam",
+"F268": "Already owns this responsibility. Lists the item as not placeable, with the reason in words",
+"F269": "Already owns this responsibility. The same decision for its controls; passes the Team words to the model",
+"F27": "IFeatureWorkReader.ChildrenOf (children of an item)",
+"F270": "Already owns this responsibility. Explains with the Team reason",
+"F271": "Already owns this responsibility. Item likelihoods carry outlookReasons",
+"F272": "Already owns this responsibility. Carries outlookReasons, empty when absent",
+"F273": "Passes the mandatory value",
+"F274": "With FeatureListRowsAboveTheTeamsTest and FeatureListRowsUnitsBelowTest: the read carries the Team question",
+"F275": "The controller takes the lookup",
+"F276": "The controller takes the lookup; also DeliveriesControllerArchiveTest and DeliveriesControllerUtcTest",
+"F277": "The controller takes the lookup; also DeliverySourceRefusalTest",
+"F278": "With the other tests that build FeatureDto or a Delivery answer",
+"F279": "Passes the names the reader may see",
+"F28": "API and API/DTO depend on Modules/Access and Modules/OrganisationSetup contracts. No module depends on API. The archived read path depends on no module, service or data type.",
+"F280": "No names in the context",
+"F281": "Its three tests move to the port",
+"F282": "Carries outlookReasons",
+"F283": "Already looks at outlookReasons",
+"F284": "Writes stored facts with all names",
+"F285": "Adds outlookReasons; names may be fewer",
+"F286": "Reads outlookReasons, empty when absent",
+"F287": "Reads outlookReasons of each item",
+"F288": "Still written with all names",
+"F289": "Reads the same list, shows part of it",
+"F29": "The children answer of an item for one reader: which children are listed and how many are hidden",
+"F290": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UnitsOpenToReader.cs: new file with one type.",
+"F291": "Lighthouse.Backend/Lighthouse.Backend/API/UnitsOpenToReaderLookup.cs: new file with one type.",
+"F292": "Lighthouse.Backend/Lighthouse.Backend/Program.cs: one top-level type, the start-up registrations only.",
+"F293": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs: one main type or component; nothing in it eases this change by moving.",
+"F294": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs: one main type or component; nothing in it eases this change by moving.",
+"F295": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs: one main type or component; nothing in it eases this change by moving.",
+"F296": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureLikelihoodDto.cs: one main type or component; nothing in it eases this change by moving.",
+"F297": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/OutlookReasonDto.cs: one main type or component; nothing in it eases this change by moving.",
+"F298": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/Archived/ArchivedDeliveryDto.cs: one main type or component; nothing in it eases this change by moving.",
+"F299": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/Archived/ArchivedDeliveryProjection.cs: one main type or component; nothing in it eases this change by moving.",
+"F3": "The list of an item's children holds only children the reader may open; the others are left out, also when the item itself belongs to no unit.",
+"F30": "which children are hidden, their names, or which units they belong to",
+"F300": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DtoExtensions.cs: one main type or component; nothing in it eases this change by moving.",
+"F301": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs: one main type or component; nothing in it eases this change by moving.",
+"F302": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioSettingDto.cs: one main type or component; nothing in it eases this change by moving.",
+"F303": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs: one main type or component; nothing in it eases this change by moving.",
+"F304": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs: one main type or component; nothing in it eases this change by moving.",
+"F305": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureDtoReadings.cs: one main type or component; nothing in it eases this change by moving.",
+"F306": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs: one main type or component; nothing in it eases this change by moving.",
+"F307": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/FeatureListRead.cs: one main type or component; nothing in it eases this change by moving.",
+"F308": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListService.cs: one main type or component; nothing in it eases this change by moving.",
+"F309": "Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitEndpoints.cs: one main type or component; nothing in it eases this change by moving.",
+"F31": "The line under the children dialog's table, and whether the text 'No items to display' shows",
+"F310": "Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitCollectionEndpoints.cs: one main type or component; nothing in it eases this change by moving.",
+"F311": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs: one main type or component; nothing in it eases this change by moving.",
+"F312": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs: one main type or component; nothing in it eases this change by moving.",
+"F313": "Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs: one main type or component; nothing in it eases this change by moving.",
+"F314": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs: one main type or component; nothing in it eases this change by moving.",
+"F315": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs: one main type or component; nothing in it eases this change by moving.",
+"F316": "Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs: one main type or component; nothing in it eases this change by moving.",
+"F317": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/FeatureForecastContext.cs: one main type or component; nothing in it eases this change by moving.",
+"F318": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/FeatureForecastContextReader.cs: one main type or component; nothing in it eases this change by moving.",
+"F319": "Lighthouse.Frontend/src/utils/forecast/cannotForecast.ts: one main type or component; nothing in it eases this change by moving.",
+"F32": "the reasons why an item cannot be opened",
+"F320": "Lighthouse.Frontend/src/utils/forecast/featureLikelihoodLabel.ts: one main type or component; nothing in it eases this change by moving.",
+"F321": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/ForecastedStartCell.tsx: one main type or component; nothing in it eases this change by moving.",
+"F322": "Lighthouse.Frontend/src/components/Common/Forecasts/FeatureLikelihoodChip.tsx: one main type or component; nothing in it eases this change by moving.",
+"F323": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryFeatureRow.tsx: one main type or component; nothing in it eases this change by moving.",
+"F324": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryExportTable.ts: one main type or component; nothing in it eases this change by moving.",
+"F325": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/timeline/deliveryTimelineModel.ts: one main type or component; nothing in it eases this change by moving.",
+"F326": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/timeline/DeliveryTimelineTab.tsx: one main type or component; nothing in it eases this change by moving.",
+"F327": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/ArchivedDeliveriesSection.tsx: one main type or component; nothing in it eases this change by moving.",
+"F328": "Lighthouse.Frontend/src/models/Delivery.ts: one main type or component; nothing in it eases this change by moving.",
+"F329": "Lighthouse.Frontend/src/models/Delivery/ArchivedDelivery.ts: one main type or component; nothing in it eases this change by moving.",
+"F33": "The unit names in an answer: involved Teams, Owning Team, other units of an item, Teams without a forecast",
+"F330": "The unit, features, metrics, Delivery and Delivery preview controllers, in-process; on the page the feature rows, timeline, export and archived Deliveries.",
+"F331": "IRbacAdministrationService",
+"F332": "IUnitReader.NamesOf and AllUnitNamesAndCutoffs",
+"F333": "Controllers ask UnitsOpenToReaderLookup (API) and hand UnitsOpenToReader to the answer types. FeatureListRead stays free of API types and carries a question instead. ArchivedDeliveryProjection receives plain names only.",
+"F334": "The rights service fails",
+"F335": "O3",
+"F336": "A Team id has no stored name any more",
+"F337": "O4",
+"F338": "Every unit named in an answer is one the reader may read, in every answer listed in the stimulus.",
+"F339": "readable Team",
+"F34": "that a further unit takes part, where the answer carries no count",
+"F340": "not readable Team",
+"F341": "readable and not readable upper unit",
+"F342": "Owning Team not readable",
+"F343": "Team beneath an upper item",
+"F344": "system admin",
+"F345": "Names are filtered by membership of an id set; each kind of answer is one case. The Quint model covers every combination of three Teams.",
+"F346": "The Team count of a reason and 'cannot be forecast' do not depend on the reader.",
+"F347": "no Team lacks a forecast",
+"F348": "only readable Teams lack one",
+"F349": "only not readable Teams lack one",
+"F35": "Whether an item or Delivery reads as not forecastable, with the count of Teams that hold it back",
+"F350": "both",
+"F351": "Closed set of cases at each place the page decides.",
+"F352": "An archived Delivery counts all stored names and shows a stored name only to a reader of a current Team of that name or of every Team.",
+"F353": "stored name of a readable Team",
+"F354": "stored name of a not readable Team",
+"F355": "stored name of a deleted or renamed Team",
+"F356": "reader of every Team",
+"F357": "no stored names",
+"F358": "Closed set of cases for one stored name.",
+"F359": "An answer that names units cannot be built without the reader's rights.",
+"F36": "the names of the Teams the reader may not read",
+"F360": "The name of a Team or higher unit reaches someone without a right to it, unnoticed, because an argument was left out.",
+"F361": "The user, the upper unit ids and the Team ids of the answer",
+"F362": "The names in each answer",
+"F363": "A caller can build the value from unfiltered ids itself; only the lookup and FeatureListRows construct it in production, and review checks that.",
+"F364": "The archived read path still reaches no module, service or data type it could recalculate from.",
+"F365": "The metrics controllers hold only HTTP concerns and still gather forecasts through the feature forecast context.",
+"F366": "The committed OpenAPI file describes the two added fields.",
+"F37": "Two answers are equal when they list the same children, give the same hidden count, name the same set of units and agree on not forecastable with the same Team count. Order of names and the look of the page are not part of it.",
+"F38": "A page can tell that an item is held back by a Team from the names of the Teams without a forecast.",
+"F39": "The names carry two facts: that a Team holds the item back, and which one. Filtering the second destroys the first.",
+"F4": "When children were left out, the dialog says how many: \"3 more items you can't open\" (\"1 more item you can't open\"), and the item's progress still counts all children.",
+"F40": "One Team without a forecast that the reader may not read: no names are left and five places on the page would treat the item as forecastable. The count in the outlook reason now carries the first fact.",
+"F41": "A list with some children and a hidden count above zero",
+"F42": "No listed children and a hidden count above zero",
+"F43": "A Team reason with a count higher than the number of names",
+"F44": "An answer whose hidden count and list come from two different rules or two requests",
+"F45": "An answer that names units and was built without the reader's rights",
+"F46": "Every listed child is one the reader may open.",
+"F47": "Every child left out is one the reader may not open.",
+"F48": "Listed children and hidden count add up to all children.",
+"F49": "An item with children never falls through to Team work items, also when all children are hidden.",
+"F5": "Saving a unit's settings answers with the names of only those Teams the reader may read, as reading the settings does.",
+"F50": "The dialog says there are no items only when nothing was hidden.",
+"F51": "Every Team named is one the reader may read.",
+"F52": "The page says not forecastable exactly when some Team has no forecast, whoever reads.",
+"F53": "A reader of everything sees all children, all names and no hidden line.",
+"F54": "One request builds one answer from one read of the rights.",
+"F55": "At most 3 children, 2 upper units and 3 Teams: the rules treat ids alike, so larger sets add no new case; this is an argument, not a checked claim.",
+"F56": "The rights service answers for the reader and moment of the request; its own correctness is outside the model.",
+"F57": "Names stand for their ids; two Teams of the same name are treated in the design text, not in the model.",
+"F58": "K1: list every child",
+"F59": "K2: hide children that belong to no unit",
+"F6": "Metrics of a Team or of any higher unit and the Delivery previews name only those other units of an item that the reader may open.",
+"F60": "K3: count hidden children with a second rule that forgets items in no unit",
+"F61": "K4: decide on the filtered list whether to answer with Team work items",
+"F62": "K5: say 'No items to display' without looking at the hidden count",
+"F63": "K6: name every Team without a forecast",
+"F64": "K7: decide not forecastable on the names left after filtering",
+"F65": "K8: filter names also for a reader of everything",
+"F66": "Answers name only what the reader may open",
+"F67": "quint verify and quint run of All: no violation; all eight mutants violated their invariant. Runtime is not built.",
+"F68": "A reader with some rights gets a list and a count, and a partly named reason",
+"F69": "The witnesses NeverAllHidden and NeverPartlyNamed are violated as wanted, so both states can be reached.",
+"F7": "The reasons why an item or a Delivery cannot be forecast name only Teams the reader may read; the count of Teams stays, and the item or Delivery still reads as not forecastable everywhere it is shown.",
+"F70": "From the rights service through the answer to the page",
+"F71": "rights service -> UnitsOpenToReaderLookup.For / FeatureReadability -> answer types -> API service -> dialog, chips, timeline and export. Each step is an existing site or a target of S1 or S2.",
+"F72": "Eventual progress",
+"F73": "Not applicable: each answer is computed once inside its request; nothing has to happen later.",
+"F74": "A new answer type or call site that names a unit without asking for rights",
+"F75": "Names shown today to readers of everything",
+"F76": "None",
+"F77": "A constructor or factory that names units and still has a default for the rights",
+"F78": "Someone may pass unitReader.NamesOf(...) by hand into a new kind of answer; review has to catch that",
+"F79": "Assumption negated: the reader's rights change while a page is open",
+"F8": "Connection names in the levels overview stay readable to every signed-in user.",
+"F80": "The next read answers with the new rights",
+"F81": "A list already on screen keeps what it shows until it is read again",
+"F82": "A cached answer of one reader handed to another; there is no output or response cache in the backend today (text search)",
+"F83": "The page on screen",
+"F84": "Second set, walked through, not run: a unit with 100 items whose Teams the reader may not read",
+"F85": "Counts of Teams, one rights call for Teams and one for upper units",
+"F86": "Reasons that show only a count",
+"F87": "A rights call per item or per Team",
+"F88": "Second set, walked through, not run: a stored Delivery names a Team that was renamed or deleted",
+"F89": "The count of Teams at closing time",
+"F9": "Refresh status by unit number and the existence of a Delivery by its number stay as they are.",
+"F90": "The old name is shown only to a reader who may read every Team; others see only the count",
+"F91": "The old name shown to a reader without rights to it",
+"F92": "When no Team exists at all any more, the old name is shown to whoever may open the Delivery",
+"F93": "The answer: the rows and the number of children left out",
+"F94": "GetFeatureWorkItems filters children with one rights call and counts the rest",
+"F95": "Regenerated with LIGHTHOUSE_WRITE_OPENAPI=1; the answer turns from a list into an object",
+"F96": "Shape and type of the answer",
+"F97": "getFeatureWorkItems parses and returns items and hiddenCount",
+"F98": "The loading, failed and ready decision becomes a function of its own, so an answer that is not a list can use it",
+"F99": "Hands out hiddenCount; zero while loading or failed"
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+},
+{
+"id": "P5",
+"kind": "Outcome",
+"text": "F7"
+}
+],
+"scope_out": [
+"F8",
+"F9"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F10",
+"promises": [
+"P1",
+"P2"
+]
+},
+{
+"id": "S2",
+"observation": "F11",
+"promises": [
+"P3",
+"P4",
+"P5"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "rights-on-answers",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "M",
+"value": "F2"
+}
+}
