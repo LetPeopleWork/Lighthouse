@@ -536,7 +536,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/ConnectionAdditionalFieldsWireContractTest\.cs
 
-reads and saves\; without the version\; each refusal\; no admin
+reads and saves\; without the version\; each refusal\; no admin \(the ten saving cases each seen failing for a deliberate production break after the test client call was corrected\)
 
 ```text
 the read also answers extra connection data

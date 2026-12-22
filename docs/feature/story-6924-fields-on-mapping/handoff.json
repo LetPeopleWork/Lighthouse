@@ -289,7 +289,7 @@
 "T4"
 ],
 "still_passes_if": "F277",
-"test": "reads and saves; without the version; each refusal; no admin",
+"test": "reads and saves; without the version; each refusal; no admin (the ten saving cases each seen failing for a deliberate production break after the test client call was corrected)",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionAdditionalFieldsWireContractTest.cs"
 },
 "expected": "F275",

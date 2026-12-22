@@ -101,7 +101,7 @@ namespace Lighthouse.Backend.Tests.Contracts
             var fields = read["fields"]!.AsArray();
             var names = fields[0]!.AsObject().Select(property => property.Key).ToArray();
             fields.Add(new JsonObject { ["id"] = -1, ["displayName"] = "Fix Versions", ["reference"] = "fixVersions", ["isPredefined"] = false });
-            using var response = await Client.AsSystemAdmin().PutAsJsonAsync(route, SaveOf(read));
+            using var response = await Client.AsSystemAdmin().PutAsync(route, JsonContent.Create(SaveOf(read)));
             var body = await response.Content.ReadAsStringAsync();
 
             using var _ = Assert.EnterMultipleScope();
@@ -125,7 +125,7 @@ namespace Lighthouse.Backend.Tests.Contracts
                 save[member] = sent;
             }
 
-            using var response = await Client.AsSystemAdmin().PutAsJsonAsync(route, save);
+            using var response = await Client.AsSystemAdmin().PutAsync(route, JsonContent.Create(save));
 
             using var _ = Assert.EnterMultipleScope();
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest), $"WHAT: it answered {(int)response.StatusCode}. WHY: neither may be assumed. HOW: require {member}.");
@@ -164,7 +164,7 @@ namespace Lighthouse.Backend.Tests.Contracts
                     break;
             }
 
-            using var response = await Client.AsSystemAdmin().PutAsJsonAsync(route, save);
+            using var response = await Client.AsSystemAdmin().PutAsync(route, JsonContent.Create(save));
             var body = await response.Content.ReadAsStringAsync();
 
             using var _ = Assert.EnterMultipleScope();
