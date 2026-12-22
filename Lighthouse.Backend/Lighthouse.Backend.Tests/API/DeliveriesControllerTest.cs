@@ -369,6 +369,21 @@ namespace Lighthouse.Backend.Tests.API
             }
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public async Task The_history_of_a_Delivery_is_answered_only_to_a_reader_of_its_Portfolio(bool mayReadThePortfolio)
+        {
+            deliveryRepositoryMock.Setup(x => x.GetById(9)).Returns(new Delivery("Q1 Release", TestToday.AFutureDate, 4) { Id = 9 });
+            deliveryMetricSnapshotRepositoryMock.Setup(x => x.GetByDelivery(9)).Returns([]);
+            rbacAdministrationServiceMock
+                .Setup(x => x.CanSatisfyRequirementAsync(It.IsAny<ClaimsPrincipal>(), RbacGuardRequirement.PortfolioRead, 4, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(mayReadThePortfolio);
+
+            var answer = await CreateSubject().GetMetricsHistory(9);
+
+            Assert.That(answer, mayReadThePortfolio ? Is.InstanceOf<OkObjectResult>() : Is.InstanceOf<ForbidResult>());
+        }
+
         private DeliveriesController CreateSubject()
         {
             return CreateSubject(TestToday.Clock);

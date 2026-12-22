@@ -38,10 +38,10 @@ namespace Lighthouse.Backend.Tests.API.DTO
         }
 
         [Test]
-        public void An_item_without_a_date_shows_its_reasons_and_the_Teams_it_names_and_no_dates()
+        public void An_item_without_a_date_shows_its_reasons_with_the_level_of_the_items_and_the_Teams_it_names_and_no_dates()
         {
             var outlook = CompletionOutlook.NoForecast([new NoForecastReason.TeamHasNoForecast(4), new NoForecastReason.ItemHasNoChildren(2)]);
-            var facts = new UpperItemFacts(outlook, new WhenForecast(Runs), 0, 3, 0);
+            var facts = new UpperItemFacts(outlook, new WhenForecast(Runs), 0, 3, 0, new Dictionary<int, int> { [2] = 3 });
             var change = AFeature(1);
 
             var row = new FeatureListRowDto(change, ItemForecast.None(1), TestToday.Clock, [], false, Teams, facts);
@@ -53,8 +53,8 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 Assert.That(item.Forecasts, Is.Empty);
                 Assert.That(row.TeamsWithoutForecast, Is.EqualTo(new List<string> { "Comet" }));
                 Assert.That(item.TeamsWithoutForecast, Is.EqualTo(new List<string> { "Comet" }));
-                Assert.That(row.OutlookReasons.Select(reason => reason.Kind), Is.EqualTo(new List<string> { "TeamHasNoForecast", "ItemHasNoChildren" }));
-                Assert.That(item.OutlookReasons.Select(reason => reason.Kind), Is.EqualTo(new List<string> { "TeamHasNoForecast", "ItemHasNoChildren" }));
+                Assert.That(row.OutlookReasons.Select(reason => (reason.Kind, reason.Level)), Is.EqualTo(new (string, int?)[] { ("TeamHasNoForecast", null), ("ItemHasNoChildren", 3) }));
+                Assert.That(item.OutlookReasons.Select(reason => (reason.Kind, reason.Level)), Is.EqualTo(new (string, int?)[] { ("TeamHasNoForecast", null), ("ItemHasNoChildren", 3) }));
             }
         }
 

@@ -307,6 +307,27 @@ namespace Lighthouse.Backend.Tests.API
             }
         }
 
+        [TestCase(true, TestName = "The_size_of_a_Feature_in_progress_counts_only_the_Work_Items_of_the_Team_asked_about")]
+        [TestCase(false, TestName = "The_size_of_a_Feature_on_the_size_chart_counts_only_the_Work_Items_of_the_Team_asked_about")]
+        public async Task The_size_of_a_Feature_counts_only_the_Work_Items_of_the_Team_asked_about(bool inProgress)
+        {
+            var today = TestToday.Clock.TodayAsUtcMidnight;
+            var team = new Team { Id = 1, Name = "Atlas", StoredOn = new WorkTrackingSystemConnection() };
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
+            var sharedWithAnotherTeam = new Feature { Id = 5, Name = "Checkout" };
+            sharedWithAnotherTeam.FeatureWork.Add(new FeatureWork { TeamId = 1, TotalWorkItems = 3 });
+            sharedWithAnotherTeam.FeatureWork.Add(new FeatureWork { TeamId = 2, TotalWorkItems = 4 });
+            teamMetricsServiceMock.Setup(service => service.GetCurrentFeaturesInProgressForTeam(team, today)).Returns([sharedWithAnotherTeam]);
+            teamMetricsServiceMock.Setup(service => service.GetAllFeaturesForSizeChart(team, today, today)).Returns([sharedWithAnotherTeam]);
+
+            var response = inProgress
+                ? await CreateSubject().GetFeaturesInProgress(1, today)
+                : await CreateSizeChartSubject().GetAllFeaturesForSizeChart(1, today, today);
+
+            var answer = (TeamFeaturesDto)((OkObjectResult)response.Result!).Value!;
+            Assert.That(answer.Items.Select(item => item.Size), Is.EqualTo([3]));
+        }
+
         [Test]
         public async Task GetFeaturesInProgress_TeamExists_GetsFeaturesFromTeamMetricsService()
         {
@@ -1499,6 +1520,12 @@ namespace Lighthouse.Backend.Tests.API
                 withinSleOverTimeSeriesQueryMock.Verify(q => q.GetSeries(1, OwnerType.Team, 30, null, null), Times.Once);
             }
         }
+
+        private TeamFeatureSizeMetricsController CreateSizeChartSubject()
+            => new(unitReaderMock.Object, teamMetricsServiceMock.Object, blackoutPeriodServiceMock.Object, blockedItemServiceMock.Object, TestToday.Clock, new ForecastsArrangedForTheFeatures(), OpenToTheReader.EveryUnitOf(unitReaderMock.Object))
+            {
+                ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
+            };
 
         private TeamMetricsController CreateSubject()
         {

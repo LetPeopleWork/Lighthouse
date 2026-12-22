@@ -439,6 +439,34 @@ namespace Lighthouse.Backend.Tests.API
             Assert.That(featureDto.State, Is.EqualTo("In Progress"));
         }
 
+        private static readonly DateTime June1 = new(2025, 6, 1, 0, 0, 0, DateTimeKind.Utc);
+
+        private static readonly DateTime June15 = new(2025, 6, 15, 0, 0, 0, DateTimeKind.Utc);
+
+        private static IEnumerable<TestCaseData> ListsOfFeatures()
+        {
+            yield return new TestCaseData((PortfolioMetricsController controller) => controller.GetInProgressFeatures(1, June15)).SetArgDisplayNames("in progress");
+            yield return new TestCaseData((PortfolioMetricsController controller) => controller.GetCycleTimeData(1, June1, June15)).SetArgDisplayNames("cycle time");
+            yield return new TestCaseData((PortfolioMetricsController controller) => controller.GetAllFeaturesForSizeChart(1, June1, June15)).SetArgDisplayNames("size chart");
+        }
+
+        [TestCaseSource(nameof(ListsOfFeatures))]
+        public async Task Every_list_of_Features_shows_the_estimate_of_each(Func<PortfolioMetricsController, Task<ActionResult<IEnumerable<FeatureDto>>>> list)
+        {
+            const int estimationField = 42;
+            project.OwningEstimation(new EstimationBundle(estimationField, "Points", false, []));
+            var feature = new Feature { Id = 1, Name = "Feature 1", ReferenceId = "F1" };
+            feature.AdditionalFieldValues[estimationField] = "5";
+            blockedHistoryMock.Setup(x => x.InProgressAsOf(project, June15)).Returns([new BlockedItemReading(feature, false, null)]);
+            projectMetricsService.Setup(x => x.GetNamedCycleTimeDataForPortfolio(project, June1, June15, null)).Returns([new CycleTimeFeature(feature, [])]);
+            projectMetricsService.Setup(x => x.GetAllFeaturesForSizeChart(project, June1, June15)).Returns([feature]);
+
+            var result = await list(subject);
+
+            var listed = ((IEnumerable<FeatureDto>)((OkObjectResult)result.Result!).Value!).Single();
+            Assert.That(listed.Estimate, Is.EqualTo(new WorkItemEstimateDto(5, "5", "Points")));
+        }
+
         [Test]
         public void GetCycleTimePercentiles_WithValidInput_ReturnsOk()
         {

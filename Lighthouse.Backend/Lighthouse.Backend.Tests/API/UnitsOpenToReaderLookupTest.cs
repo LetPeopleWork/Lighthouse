@@ -69,6 +69,16 @@ namespace Lighthouse.Backend.Tests.API
             Assert.That(openToReader.NamesOfTeams([TeamZenith]), Is.Empty);
         }
 
+        [Test]
+        public async Task An_answer_without_stored_Team_names_asks_for_no_rights()
+        {
+            var rights = new Mock<IRbacAdministrationService>(MockBehavior.Strict);
+
+            var shown = await new UnitsOpenToReaderLookup(rights.Object, TheTeamsStillStored((TeamZenith, "Zenith"))).AmongStoredTeamNames(new ClaimsPrincipal(), [], CancellationToken.None);
+
+            Assert.That(shown, Is.Empty);
+        }
+
         private static IUnitReader TheTeamsStillStored(params (int Id, string Name)[] teams)
             => Mock.Of<IUnitReader>(units => units.AllUnitNamesAndCutoffs() == teams.Select(team => new UnitNameAndCutoff(UnitId.ForTeam(team.Id), team.Name, 0)).ToList());
     }
