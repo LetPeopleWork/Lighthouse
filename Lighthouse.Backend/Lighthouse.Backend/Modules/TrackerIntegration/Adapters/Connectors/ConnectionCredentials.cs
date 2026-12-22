@@ -16,15 +16,20 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors
             }
 
             var method = AuthenticationMethodSchema.GetMethodInUse(proposed.WorkTrackingSystem, proposed.AuthenticationMethodKey);
-            if (method is not null && AuthenticationMethodSchema.SignsInAtTheTracker(method))
+            if (method is null)
+            {
+                // Nobody can say which credential a method the tracker does not have would use, so nothing typed
+                // for it is enough and nothing stored may go out with it.
+                var asked = AuthenticationMethodSchema.GetFirstMethodThatNeedsASecret(proposed.WorkTrackingSystem);
+                return new CredentialReentry.SecretMissing([.. AuthenticationMethodSchema.GetKeysOfSecretsSentToTheTracker(asked)]);
+            }
+
+            if (AuthenticationMethodSchema.SignsInAtTheTracker(method))
             {
                 return new CredentialReentry.SignInNeeded();
             }
 
-            var needed = method is not null
-                ? AuthenticationMethodSchema.GetKeysOfSecretsSentToTheTracker(method)
-                : StoredSecretsTheTrackerCouldBeSent(proposed.WorkTrackingSystem, stored);
-            List<string> missing = [.. needed.Where(key => !IsEnteredAgain(key, stored, proposed))];
+            List<string> missing = [.. AuthenticationMethodSchema.GetKeysOfSecretsSentToTheTracker(method).Where(key => !IsEnteredAgain(key, stored, proposed))];
             return missing.Count == 0 ? new CredentialReentry.EnteredAgain() : new CredentialReentry.SecretMissing(missing);
         }
 
@@ -62,13 +67,6 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors
                 .Select(option => JiraSiteAddress.ForOption(connection.WorkTrackingSystem, option.Key, option.Value))
                 .ToHashSet(StringComparer.Ordinal);
         }
-
-        // A method the tracker does not know says nothing about its secret, so all of them are needed.
-        private static IEnumerable<string> StoredSecretsTheTrackerCouldBeSent(WorkTrackingSystems tracker, WorkTrackingSystemConnection stored)
-            => AuthenticationMethodSchema.GetMethodsForSystem(tracker)
-                .SelectMany(AuthenticationMethodSchema.GetKeysOfSecretsSentToTheTracker)
-                .Distinct()
-                .Where(key => stored.Options.Exists(option => option.Key == key));
 
         private static bool IsEnteredAgain(string key, WorkTrackingSystemConnection stored, WorkTrackingSystemConnection proposed)
         {

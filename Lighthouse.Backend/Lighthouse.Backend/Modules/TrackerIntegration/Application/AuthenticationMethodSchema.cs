@@ -159,6 +159,12 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
             return GetMethodsForSystem(system) is [var only] ? only : GetMethodByKey(system, key);
         }
 
+        /// <summary>Stands in for a method the tracker does not have when somebody has to be told what to enter.</summary>
+        public static AuthenticationMethod GetFirstMethodThatNeedsASecret(WorkTrackingSystems system)
+        {
+            return GetMethodsForSystem(system).First(method => GetKeysOfSecretsSentToTheTracker(method).Any());
+        }
+
         public static HashSet<string> GetAddressKeys(WorkTrackingSystems system)
         {
             return [.. GetMethodsForSystem(system).SelectMany(method => method.Options).Where(option => option.IsAddress).Select(option => option.Key)];
@@ -180,7 +186,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
         /// </summary>
         public static string GetDisplayNameOfSecret(WorkTrackingSystems system, string methodKey, string secretKey)
         {
-            var method = GetMethodInUse(system, methodKey) ?? GetMethodsForSystem(system).First(candidate => GetKeysOfSecretsSentToTheTracker(candidate).Contains(secretKey));
+            var method = GetMethodInUse(system, methodKey) ?? GetFirstMethodThatNeedsASecret(system);
             return method.Options.Single(option => option.Key == secretKey).DisplayName;
         }
 
