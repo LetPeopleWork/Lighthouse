@@ -39,4 +39,29 @@ then restored). The other survivors there change log lines, date-range checks, m
 
 ## Frontend
 
-Not recorded yet.
+Stryker ran once, on 2026-12-22, over the lines this fix changed, with `stryker.6950.frontend.json` and
+`vitest.stryker.mutation.ts`. The score is from that run; there was no second one.
+
+| Scope | Killed | Survived | Score |
+|---|---|---|---|
+| The lines this fix changed | 168 | 22 | 88.42 % |
+
+Of the 22 survivors, 8 are killed, 7 are gone with a check nobody needed, and 7 are accepted. Each killed one was put into
+the code by hand; the test named here failed, and the code was restored.
+
+| Where | What the mutant did | Now |
+|---|---|---|
+| `WorkItemsDialog` 335 | showed the count of items the reader can't open while the list loads or could not be loaded | killed by `counts no items the reader can't open while the items are not in` |
+| `ItemChildren` 29 (2) | lost the day a child has been blocked since | killed by `keeps the day a child has been blocked since, and has none for a child that is not blocked` |
+| `ItemChildren` 15 (2) | refused the whole answer for a child in To Do or in an unknown state | killed by `reads a child whatever its state counts as` |
+| `BaseMetricsView` 399 | called the number of Features left out unknown on a Portfolio too | killed by `while a new window loads, the number of Features left out of a portfolio's Feature Size is 0` |
+| `widgetNodes` 345 | showed a tile without a number before the Features worked on arrive | killed by `shows no count while they have not arrived` |
+| `widgetNodes` 349 | dropped the title of that tile | killed by `counts them under the instance's own word` |
+| `ArchivedDeliveriesSection` 210 (4) | dropped one or both reasons for Cannot forecast | gone: the check stood in the next condition a second time. Each half of the condition that is left has a case in `shows Cannot forecast instead of a number when ...`, seen failing without it |
+| `cannotForecast` 33 (2) | let a reason that counts no Team pass | gone: the server never sends one, so the check is removed |
+| `FeatureLikelihoodChip` 33 | always put the chip in the tooltip | gone: the tooltip shows nothing without a reason, so the early return is removed |
+| `HiddenItemsLine` 27 | dropped the space above the line | accepted: spacing only |
+| `HiddenItemsLine` 16 | emptied the default word | accepted: every word but `feature` reads as items, so the text is the same |
+| `ArchivedDeliveriesSection` 207, `deliveryTimelineModel` 185 (2) | joined the reasons without a space | accepted: the server sends one reason about Teams at most, so there is nothing to join |
+| `cannotForecast` 30, `ArchivedDelivery` 57 (2) | put a word in the empty list of reasons | accepted: only reasons about Teams are read, and the word is not one |
+| `useMetricsData` 756 | put a word in the empty list of Features | accepted: the list stands in only until there is an answer, and the chart shows its spinner or that it could not be loaded then |
