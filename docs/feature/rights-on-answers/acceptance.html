@@ -2237,7 +2237,47 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h3>Waivers</h3>
 
-<p>None.</p>
+<h4>E4</h4>
+
+<pre><code>Host of the delivery, with the maintainer&#x27;s permission of 2026-12-22 to waive rows of this check
+</code></pre>
+
+<pre><code>2026-12-22T13:49:23Z
+</code></pre>
+
+<pre><code>No public command prints the answers of the remaining metrics of a higher unit (throughput, started, arrivals, work in progress over time, blocked items on a day, time in state), and there is no browser here.
+</code></pre>
+
+<pre><code>Read in the source, not run: those answers are built from types that hold an item&#x27;s own name, reference, numbers, tags and field values, and have no member for another Lighthouse unit or for a Team without a forecast. Their owning team is the text of a tracker field; the design records it as left unchanged. Every answer that does have such a member is tested in NamesTheReaderMayReadTest, 15 kinds of answers.
+</code></pre>
+
+<h4>E5</h4>
+
+<pre><code>Host of the delivery, with the maintainer&#x27;s permission of 2026-12-22 to waive rows of this check
+</code></pre>
+
+<pre><code>2026-12-22T13:49:23Z
+</code></pre>
+
+<pre><code>The examination did not come across a row for the wording with an unnamed Team or for the export. A rendered browser page cannot be seen here.
+</code></pre>
+
+<pre><code>Component tests in teamsTheReaderMayNotRead.test.tsx open each place that shows such an item or Delivery, check the reason with Teams that are only counted (&quot;No throughput history for Atlas, Borealis and 1 more Team.&quot;) and that the export says Cannot forecast for each date. outlookReasonLines.test.ts checks the wording without any name. They passed in the full frontend run.
+</code></pre>
+
+<h4>E8</h4>
+
+<pre><code>Host of the delivery, with the maintainer&#x27;s permission of 2026-12-22 to waive rows of this check
+</code></pre>
+
+<pre><code>2026-12-22T13:49:23Z
+</code></pre>
+
+<pre><code>The footer of Features Worked On was not seen for a reader with left-out Features; no public row names it.
+</code></pre>
+
+<pre><code>Tested: the tile&#x27;s number and status count all 5 Features while 2 cannot be opened. Read in the source, not tested for such a reader: the comparison in the footer comes from GetFeaturesWorkedOnInfoForTeam, which takes the Team and the dates and is never told who reads, so left-out Features cannot change it.
+</code></pre>
 
 <h2>Charter</h2>
 
@@ -2245,6 +2285,136 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Examination</h2>
 
+<h3>E1</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe backend-tests Child/MayOpen (all passed): children answer for a restricted reader lists only openable children, counts the rest without naming them, for an item of an openable unit and of no unit; a child in one openable and one closed unit is listed; all closed gives empty list, full count, no Team Work Items fallback; rights off lists all with no count; rights asked at most twice.
+</code></pre>
+
+<pre><code>Probe frontend-tests (1673 passed) featureChildItemsDialog.hiddenItems + WorkItemsDialog.loading: from Team, Portfolio and Delivery Feature lists the dialog shows &#x27;3 more items you can&#x27;t open&#x27; under the openable children; &#x27;1 more item you can&#x27;t open&#x27; for one; only the line, no &#x27;No items to display&#x27;, when all hidden; no line when none hidden, while loading or after a load error. Component rendering, not the running product.
+</code></pre>
+
+<h3>E2</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe backend-tests Child/MayOpen (all passed): children answer for a restricted reader lists only openable children, counts the rest without naming them, for an item of an openable unit and of no unit; a child in one openable and one closed unit is listed; all closed gives empty list, full count, no Team Work Items fallback; rights off lists all with no count; rights asked at most twice.
+</code></pre>
+
+<pre><code>Probe frontend-tests (1673 passed) featureChildItemsDialog.hiddenItems + WorkItemsDialog.loading: from Team, Portfolio and Delivery Feature lists the dialog shows &#x27;3 more items you can&#x27;t open&#x27; under the openable children; &#x27;1 more item you can&#x27;t open&#x27; for one; only the line, no &#x27;No items to display&#x27;, when all hidden; no line when none hidden, while loading or after a load error. Component rendering, not the running product.
+</code></pre>
+
+<pre><code>Probe backend-tests may_not/reader: other reads of an item leave out a closed unit and keep its items in the progress; a closed unit gets no row or name while its items still count for the whole item. No row names the progress of the item whose children dialog is shown as such.
+</code></pre>
+
+<h3>E3</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe backend-tests Saving/may_not: answer to saving settings (after save and for a new unit) does not name a Team the reader may not read; it answers with the same Teams and owner the reader was shown; an unreadable owning Team stays stored.
+</code></pre>
+
+<h3>E4</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe backend-tests reader/without_history (all passed): items in progress and size chart of Team and higher unit, cycle times of higher unit, item lists up to two levels up, item details, both Delivery previews, active and archived Delivery name only what the reader may read and count every Team without history. No row names throughput, arrivals or other item-listing metrics of a higher unit.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
 <p>None.</p>
+
+<h3>E5</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe backend-tests reader/without_history (all passed): items in progress and size chart of Team and higher unit, cycle times of higher unit, item lists up to two levels up, item details, both Delivery previews, active and archived Delivery name only what the reader may read and count every Team without history. No row names throughput, arrivals or other item-listing metrics of a higher unit.
+</code></pre>
+
+<pre><code>Probe frontend-tests CannotForecast,columns,timeline,DeliverySectionParts,ArchivedDeliveries (482 passed): start column, header chip, archived Delivery and timeline list show cannot forecast when a Team has no history; reason tooltips are tested only with named Teams (names a single team, joins several, empty when nothing to explain). No row shows the tooltip when the count of Teams exceeds the names or no name is given, and no row shows the export for such an item.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<p>None.</p>
+
+<h3>E6</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe backend-tests MayOpen: FeaturesWorkedOn and size chart answers list only openable Features, count the rest and tell nothing else about them; all closed gives empty list with full count; rights off lists all; size percentiles count every closed Feature whatever the reader may open.
+</code></pre>
+
+<pre><code>Probe frontend-tests TeamMetricsView.hiddenFeatures (all passed): tile counts all 5 Features and its status, View data ends &#x27;2 more Features you can&#x27;t open&#x27; (&#x27;1 more Feature...&#x27; for one); size chart draws dots only for openable Features and says the line below the chart and in its list; instance word (&#x27;1 more Epic you can&#x27;t open&#x27;); chart status judges only openable Features; no line while loading or after failure; percentile View data lists only openable closed Features. Component rendering with handed-in data.
+</code></pre>
+
+<h3>E7</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe backend-tests MayOpen: FeaturesWorkedOn and size chart answers list only openable Features, count the rest and tell nothing else about them; all closed gives empty list with full count; rights off lists all; size percentiles count every closed Feature whatever the reader may open.
+</code></pre>
+
+<pre><code>Probe frontend-tests TeamMetricsView.hiddenFeatures (all passed): tile counts all 5 Features and its status, View data ends &#x27;2 more Features you can&#x27;t open&#x27; (&#x27;1 more Feature...&#x27; for one); size chart draws dots only for openable Features and says the line below the chart and in its list; instance word (&#x27;1 more Epic you can&#x27;t open&#x27;); chart status judges only openable Features; no line while loading or after failure; percentile View data lists only openable closed Features. Component rendering with handed-in data.
+</code></pre>
+
+<h3>E8</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe backend-tests MayOpen: FeaturesWorkedOn and size chart answers list only openable Features, count the rest and tell nothing else about them; all closed gives empty list with full count; rights off lists all; size percentiles count every closed Feature whatever the reader may open.
+</code></pre>
+
+<pre><code>Probe frontend-tests TeamMetricsView.hiddenFeatures (all passed): tile counts all 5 Features and its status, View data ends &#x27;2 more Features you can&#x27;t open&#x27; (&#x27;1 more Feature...&#x27; for one); size chart draws dots only for openable Features and says the line below the chart and in its list; instance word (&#x27;1 more Epic you can&#x27;t open&#x27;); chart status judges only openable Features; no line while loading or after failure; percentile View data lists only openable closed Features. Component rendering with handed-in data.
+</code></pre>
+
+<pre><code>Same frontend capture: no test row names the footer of Features Worked On for a reader with left-out Features; only the tile number and status are named.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<p>None.</p>
+
+<h3>E9</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe backend-tests MayOpen: forecast candidates offer only Features the reader may open (none when none may be opened), with rights off all; counts of all the Team&#x27;s own work are the same whatever the reader may open.
+</code></pre>
+
+<h3>E10</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe backend-tests MayOpen: forecast candidates offer only Features the reader may open (none when none may be opened), with rights off all; counts of all the Team&#x27;s own work are the same whatever the reader may open.
+</code></pre>
 
 </body></html>
