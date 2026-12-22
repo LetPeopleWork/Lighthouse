@@ -12,10 +12,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
     public class ConnectionSaveService(
         IConnectionReader connectionReader,
         IConnectionStore connectionStore,
-        IPredefinedAdditionalFields predefinedAdditionalFields,
+        AdditionalFieldsInASave additionalFields,
         IUnitReader unitReader,
         IDomainEventDispatcher domainEventDispatcher,
-        DefaultsNamingFields defaultsNamingFields,
         ILogger<ConnectionSaveService> logger)
         : IConnectionSaveService
     {
@@ -53,13 +52,13 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
         public async Task<ConnectionSaveOutcome> Commit(ConnectionSaveHandle handle, Guid? concurrencyToken, bool startUpdates, CancellationToken cancellationToken)
         {
             var connection = handle.Connection;
-            var fieldsInUse = await FieldsStillInUseAmong(handle.RemovedFields(), connection, cancellationToken);
+            var fieldsInUse = await additionalFields.RemovedButStillInUse(handle, cancellationToken);
             if (fieldsInUse.Count > 0)
             {
                 return new ConnectionSaveOutcome(fieldsInUse);
             }
 
-            connection.RegisterPredefinedFields(predefinedAdditionalFields.For(connection));
+            additionalFields.KeepTheTrackersOwnOn(connection);
 
             connectionStore.Update(connection);
 
@@ -78,29 +77,6 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
 
             return Saved;
         }
-
-        // Read from the database rather than from what this request has loaded, so a Team or Portfolio saved
-        // with the field after this save was opened still blocks its removal. A setting that follows a default
-        // holds no value of its own, so only the owners that chose the field themselves are found here. A list
-        // is stored as text and the old column holds only its first field, so neither can be filtered on: every
-        // owner of the connection is read, and the removed fields are matched against them in memory.
-        private async Task<List<AdditionalFieldInUse>> FieldsStillInUseAmong(List<RemovedAdditionalField> removed, WorkTrackingSystemConnection connection, CancellationToken cancellationToken)
-        {
-            if (removed.Count == 0)
-            {
-                return [];
-            }
-
-            return AdditionalFieldInUse.AmongTheRemoved(
-                removed, await defaultsNamingFields.On(connection, cancellationToken), [.. WhatEachTeamOwnsOn(connection.Id), .. WhatEachPortfolioOwnsOn(connection.Id)],
-                connection.WriteBackMappingDefinitions.Select(mapping => mapping.AdditionalFieldDefinitionId));
-        }
-
-        private List<OwnerNamingFields> WhatEachTeamOwnsOn(int connectionId)
-            => [.. unitReader.TeamOwnershipOnConnection(connectionId).Select(team => new OwnerNamingFields(team.Name, team.OwnFieldIds))];
-
-        private List<OwnerNamingFields> WhatEachPortfolioOwnsOn(int connectionId)
-            => [.. unitReader.PortfolioOwnershipOnConnection(connectionId).Select(portfolio => new OwnerNamingFields(portfolio.Name, portfolio.OwnFieldIds))];
 
         private async Task PointTheDefaultsAtTheFieldsAddedInThisSave(ConnectionSaveHandle handle)
         {

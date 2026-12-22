@@ -119,12 +119,17 @@ namespace Lighthouse.Backend.API
             }
 
             var outcome = await connectionSaveService.Commit(save, updatedConnection.ConcurrencyToken, startUpdates, CancellationToken.None);
+            return AnswerFor(outcome, existingConnection);
+        }
+
+        private ActionResult<WorkTrackingSystemConnectionDto> AnswerFor(ConnectionSaveOutcome outcome, WorkTrackingSystemConnection saved)
+        {
             if (outcome.Refused)
             {
                 return RefusedAsRemovingAFieldInUse(outcome.FieldsInUse);
             }
 
-            return Ok(new WorkTrackingSystemConnectionDto(existingConnection));
+            return Ok(new WorkTrackingSystemConnectionDto(saved));
         }
 
         [HttpDelete]

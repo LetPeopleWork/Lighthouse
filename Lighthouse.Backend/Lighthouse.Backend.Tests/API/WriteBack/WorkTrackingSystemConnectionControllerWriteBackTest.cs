@@ -323,7 +323,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
         private WorkTrackingSystemConnectionController CreateSubject()
         {
             var units = new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>());
-            return new WorkTrackingSystemConnectionController(connectionReaderMock.Object, connectionStoreMock.Object, new ConnectionInUsePolicy(units), licenseServiceMock.Object, workTrackingConnectorFactoryMock.Object, new ConnectionSaveService(connectionReaderMock.Object, connectionStoreMock.Object, new PredefinedAdditionalFields(workTrackingConnectorFactoryMock.Object), units, Mock.Of<IDomainEventDispatcher>(), new Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.DefaultsNamingFields(Mock.Of<ITerminologyService>(), Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()), Mock.Of<ILogger<ConnectionSaveService>>()));
+            return new WorkTrackingSystemConnectionController(connectionReaderMock.Object, connectionStoreMock.Object, new ConnectionInUsePolicy(units), licenseServiceMock.Object, workTrackingConnectorFactoryMock.Object, new ConnectionSaveService(connectionReaderMock.Object, connectionStoreMock.Object, new AdditionalFieldsInASave(new PredefinedAdditionalFields(workTrackingConnectorFactoryMock.Object), new Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.DefaultsNamingFields(Mock.Of<ITerminologyService>(), Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()), units), units, Mock.Of<IDomainEventDispatcher>(), Mock.Of<ILogger<ConnectionSaveService>>()));
         }
     }
 }

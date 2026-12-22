@@ -8,28 +8,6 @@ using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.OAuth;
 namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
 {
     /// <summary>
-    /// Represents an authentication method with its display name and required options.
-    /// </summary>
-    public class AuthenticationMethod
-    {
-        public required string Key { get; init; }
-        public required string DisplayName { get; init; }
-        public required List<AuthenticationMethodOption> Options { get; init; }
-        public bool IsPremium { get; init; }
-    }
-
-    /// <summary>
-    /// Represents an option required by an authentication method.
-    /// </summary>
-    public class AuthenticationMethodOption
-    {
-        public required string Key { get; init; }
-        public required string DisplayName { get; init; }
-        public required bool IsSecret { get; init; }
-        public bool IsOptional { get; init; } = false;
-    }
-
-    /// <summary>
     /// Provides the authentication schema for each work tracking system.
     /// This is the single source of truth for auth methods and their required options.
     /// </summary>

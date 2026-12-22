@@ -21,6 +21,10 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
                 connectionCredentials.Fill(stored, proposed);
             }
 
+            // Sending a credential the instance can no longer read would have the work tracking system answer by
+            // refusing it, and an operator reads that as an expired token and re-issues one that was never the
+            // problem. Asking the same question the connection screen asks costs one read per stored secret and
+            // stops the request before it leaves the machine.
             if (connectionCredentials.SecretsThatCannotBeRead(proposed).FirstOrDefault() is { } lost)
             {
                 return ConnectionValidationResult.Failure(
