@@ -2291,10 +2291,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Observations</h4>
 
-<pre><code>Probe backend-tests Child/MayOpen (all passed): children answer for a restricted reader lists only openable children, counts the rest without naming them, for an item of an openable unit and of no unit; a child in one openable and one closed unit is listed; all closed gives empty list, full count, no Team Work Items fallback; rights off lists all with no count; rights asked at most twice.
+<pre><code>Probe backend-tests reader/left_out/may_not, all passed: The_children_the_reader_may_not_open_are_counted_and_not_named_under_an_item_in_no_unit and ..._of_a_unit_they_may_open; A_child_held_by_a_unit_the_reader_may_open_and_by_one_they_may_not_is_listed; An_item_whose_children_are_all_closed_to_the_reader_lists_nothing_and_counts_them_all_without_falling_back_to_Work_Items_of_Teams; Every_child_is_listed_and_none_is_counted_as_left_out_when_access_rules_are_off; The_readers_rights_are_asked_at_most_twice_however_many_children_there_are.
 </code></pre>
 
-<pre><code>Probe frontend-tests (1673 passed) featureChildItemsDialog.hiddenItems + WorkItemsDialog.loading: from Team, Portfolio and Delivery Feature lists the dialog shows &#x27;3 more items you can&#x27;t open&#x27; under the openable children; &#x27;1 more item you can&#x27;t open&#x27; for one; only the line, no &#x27;No items to display&#x27;, when all hidden; no line when none hidden, while loading or after a load error. Component rendering, not the running product.
+<pre><code>Probe frontend-tests, all passed (featureChildItemsDialog.hiddenItems): Team, Portfolio and Delivery Feature lists show &quot;3 more items you can&#x27;t open&quot; under the openable children; one hidden reads &quot;1 more item you can&#x27;t open&quot;; only the line, without &quot;No items to display&quot;, when none may be opened; no line when none is hidden or while loading or after a failed load.
 </code></pre>
 
 <h3>E2</h3>
@@ -2303,13 +2303,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Observations</h4>
 
-<pre><code>Probe backend-tests Child/MayOpen (all passed): children answer for a restricted reader lists only openable children, counts the rest without naming them, for an item of an openable unit and of no unit; a child in one openable and one closed unit is listed; all closed gives empty list, full count, no Team Work Items fallback; rights off lists all with no count; rights asked at most twice.
+<pre><code>Probe backend-tests reader/left_out/may_not, all passed: The_children_the_reader_may_not_open_are_counted_and_not_named_under_an_item_in_no_unit and ..._of_a_unit_they_may_open; A_child_held_by_a_unit_the_reader_may_open_and_by_one_they_may_not_is_listed; An_item_whose_children_are_all_closed_to_the_reader_lists_nothing_and_counts_them_all_without_falling_back_to_Work_Items_of_Teams; Every_child_is_listed_and_none_is_counted_as_left_out_when_access_rules_are_off; The_readers_rights_are_asked_at_most_twice_however_many_children_there_are.
 </code></pre>
 
-<pre><code>Probe frontend-tests (1673 passed) featureChildItemsDialog.hiddenItems + WorkItemsDialog.loading: from Team, Portfolio and Delivery Feature lists the dialog shows &#x27;3 more items you can&#x27;t open&#x27; under the openable children; &#x27;1 more item you can&#x27;t open&#x27; for one; only the line, no &#x27;No items to display&#x27;, when all hidden; no line when none hidden, while loading or after a load error. Component rendering, not the running product.
+<pre><code>Probe frontend-tests, all passed (featureChildItemsDialog.hiddenItems): Team, Portfolio and Delivery Feature lists show &quot;3 more items you can&#x27;t open&quot; under the openable children; one hidden reads &quot;1 more item you can&#x27;t open&quot;; only the line, without &quot;No items to display&quot;, when none may be opened; no line when none is hidden or while loading or after a failed load.
 </code></pre>
 
-<pre><code>Probe backend-tests may_not/reader: other reads of an item leave out a closed unit and keep its items in the progress; a closed unit gets no row or name while its items still count for the whole item. No row names the progress of the item whose children dialog is shown as such.
+<pre><code>Probe backend-tests, all passed: A_unit_the_reader_may_not_open_gets_no_row_and_no_name_while_its_items_still_count_for_the_whole_item; The_other_reads_of_an_item_also_leave_out_a_unit_the_reader_may_not_open_and_keep_its_items_in_the_progress.
 </code></pre>
 
 <h3>E3</h3>
@@ -2318,41 +2318,29 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Observations</h4>
 
-<pre><code>Probe backend-tests Saving/may_not: answer to saving settings (after save and for a new unit) does not name a Team the reader may not read; it answers with the same Teams and owner the reader was shown; an unreadable owning Team stays stored.
+<pre><code>Probe backend-tests, all passed: The_answer_to_saving_settings_does_not_name_a_Team_the_reader_may_not_read (SettingsAfterASave and SettingsOfANewUnit); Saving_the_settings_answers_with_the_Teams_and_the_owner_the_reader_was_shown; ..._answers_without_the_owner_the_reader_was_not_shown; Saving_the_settings_keeps_an_owning_Team_the_reader_may_not_read.
 </code></pre>
 
 <h3>E4</h3>
 
-<p>unmet</p>
+<p>met</p>
 
 <h4>Observations</h4>
 
-<pre><code>Probe backend-tests reader/without_history (all passed): items in progress and size chart of Team and higher unit, cycle times of higher unit, item lists up to two levels up, item details, both Delivery previews, active and archived Delivery name only what the reader may read and count every Team without history. No row names throughput, arrivals or other item-listing metrics of a higher unit.
+<pre><code>Probe backend-tests, all passed: An_answer_that_lists_items_names_only_what_the_reader_may_read_and_counts_every_Team_without_history for item lists of the Team, the upper unit and two levels above, items in progress of Team and upper unit, size chart of Team and upper unit, cycle times of the upper unit, item details (3 forms), Delivery rule preview, Delivery source preview, active and archived Delivery; Every_answer_shows_every_name_when_access_rules_are_off; Only_the_units_below_that_the_reader_may_open_are_named; Archiving_a_Delivery_stores_every_Team_without_history_also_those_the_reader_may_not_read.
 </code></pre>
-
-<p>observation_gap</p>
-
-<h4>Waiver</h4>
-
-<p>None.</p>
 
 <h3>E5</h3>
 
-<p>unmet</p>
+<p>met</p>
 
 <h4>Observations</h4>
 
-<pre><code>Probe backend-tests reader/without_history (all passed): items in progress and size chart of Team and higher unit, cycle times of higher unit, item lists up to two levels up, item details, both Delivery previews, active and archived Delivery name only what the reader may read and count every Team without history. No row names throughput, arrivals or other item-listing metrics of a higher unit.
+<pre><code>Probe backend-tests, all passed: An_answer_that_lists_items_names_only_what_the_reader_may_read_and_counts_every_Team_without_history for item lists of the Team, the upper unit and two levels above, items in progress of Team and upper unit, size chart of Team and upper unit, cycle times of the upper unit, item details (3 forms), Delivery rule preview, Delivery source preview, active and archived Delivery; Every_answer_shows_every_name_when_access_rules_are_off; Only_the_units_below_that_the_reader_may_open_are_named; Archiving_a_Delivery_stores_every_Team_without_history_also_those_the_reader_may_not_read.
 </code></pre>
 
-<pre><code>Probe frontend-tests CannotForecast,columns,timeline,DeliverySectionParts,ArchivedDeliveries (482 passed): start column, header chip, archived Delivery and timeline list show cannot forecast when a Team has no history; reason tooltips are tested only with named Teams (names a single team, joins several, empty when nothing to explain). No row shows the tooltip when the count of Teams exceeds the names or no name is given, and no row shows the export for such an item.
+<pre><code>Probe frontend-tests, all passed (teamsTheReaderMayNotRead, DeliverySectionParts): items held back by unreadable Teams say &quot;Cannot forecast&quot; in start column, likelihood, archived Delivery and export, &quot;Not on the timeline (1)&quot; in the timeline, with &quot;No throughput history for 2 Teams.&quot; when none may be named and &quot;for Atlas and 2 more Teams.&quot; when only Atlas may; the Delivery header chip says Cannot forecast when a team has no history.
 </code></pre>
-
-<p>observation_gap</p>
-
-<h4>Waiver</h4>
-
-<p>None.</p>
 
 <h3>E6</h3>
 
@@ -2360,10 +2348,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Observations</h4>
 
-<pre><code>Probe backend-tests MayOpen: FeaturesWorkedOn and size chart answers list only openable Features, count the rest and tell nothing else about them; all closed gives empty list with full count; rights off lists all; size percentiles count every closed Feature whatever the reader may open.
+<pre><code>Probe backend-tests, all passed, for both FeatureSizeChart and FeaturesWorkedOn: The_answer_lists_only_the_Features_the_reader_may_open_counts_the_rest_and_tells_nothing_else_about_them; When_the_reader_may_open_none_of_the_Features_the_list_is_empty_and_the_count_is_all_of_them; With_access_rules_off_every_Feature_is_listed_and_none_is_counted_as_left_out. Also The_size_percentiles_count_every_Feature_the_Team_closed_whatever_the_reader_may_open.
 </code></pre>
 
-<pre><code>Probe frontend-tests TeamMetricsView.hiddenFeatures (all passed): tile counts all 5 Features and its status, View data ends &#x27;2 more Features you can&#x27;t open&#x27; (&#x27;1 more Feature...&#x27; for one); size chart draws dots only for openable Features and says the line below the chart and in its list; instance word (&#x27;1 more Epic you can&#x27;t open&#x27;); chart status judges only openable Features; no line while loading or after failure; percentile View data lists only openable closed Features. Component rendering with handed-in data.
+<pre><code>Probe frontend-tests, all passed (TeamMetricsView.hiddenFeatures): tile and status count all 5 Features and View data ends with &quot;2 more Features you can&#x27;t open&quot; (singular &quot;1 more Feature you can&#x27;t open&quot;); Feature Size draws dots only for openable Features, says &quot;2 more Features you can&#x27;t open&quot; below the chart and in View data, &quot;1 more Epic you can&#x27;t open&quot; in the instance word; its status judges only openable Features (&quot;All active Features are within the expected size range&quot; while a larger one is hidden; a full reader gets &quot;1 Feature(s) exceed the 85th percentile&quot;); no line without hidden items, while loading or after failure.
 </code></pre>
 
 <h3>E7</h3>
@@ -2372,10 +2360,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Observations</h4>
 
-<pre><code>Probe backend-tests MayOpen: FeaturesWorkedOn and size chart answers list only openable Features, count the rest and tell nothing else about them; all closed gives empty list with full count; rights off lists all; size percentiles count every closed Feature whatever the reader may open.
+<pre><code>Probe backend-tests, all passed, for both FeatureSizeChart and FeaturesWorkedOn: The_answer_lists_only_the_Features_the_reader_may_open_counts_the_rest_and_tells_nothing_else_about_them; When_the_reader_may_open_none_of_the_Features_the_list_is_empty_and_the_count_is_all_of_them; With_access_rules_off_every_Feature_is_listed_and_none_is_counted_as_left_out. Also The_size_percentiles_count_every_Feature_the_Team_closed_whatever_the_reader_may_open.
 </code></pre>
 
-<pre><code>Probe frontend-tests TeamMetricsView.hiddenFeatures (all passed): tile counts all 5 Features and its status, View data ends &#x27;2 more Features you can&#x27;t open&#x27; (&#x27;1 more Feature...&#x27; for one); size chart draws dots only for openable Features and says the line below the chart and in its list; instance word (&#x27;1 more Epic you can&#x27;t open&#x27;); chart status judges only openable Features; no line while loading or after failure; percentile View data lists only openable closed Features. Component rendering with handed-in data.
+<pre><code>Probe frontend-tests, all passed (TeamMetricsView.hiddenFeatures): tile and status count all 5 Features and View data ends with &quot;2 more Features you can&#x27;t open&quot; (singular &quot;1 more Feature you can&#x27;t open&quot;); Feature Size draws dots only for openable Features, says &quot;2 more Features you can&#x27;t open&quot; below the chart and in View data, &quot;1 more Epic you can&#x27;t open&quot; in the instance word; its status judges only openable Features (&quot;All active Features are within the expected size range&quot; while a larger one is hidden; a full reader gets &quot;1 Feature(s) exceed the 85th percentile&quot;); no line without hidden items, while loading or after failure.
 </code></pre>
 
 <h3>E8</h3>
@@ -2384,20 +2372,33 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Observations</h4>
 
-<pre><code>Probe backend-tests MayOpen: FeaturesWorkedOn and size chart answers list only openable Features, count the rest and tell nothing else about them; all closed gives empty list with full count; rights off lists all; size percentiles count every closed Feature whatever the reader may open.
+<pre><code>Probe backend-tests, all passed, for both FeatureSizeChart and FeaturesWorkedOn: The_answer_lists_only_the_Features_the_reader_may_open_counts_the_rest_and_tells_nothing_else_about_them; When_the_reader_may_open_none_of_the_Features_the_list_is_empty_and_the_count_is_all_of_them; With_access_rules_off_every_Feature_is_listed_and_none_is_counted_as_left_out. Also The_size_percentiles_count_every_Feature_the_Team_closed_whatever_the_reader_may_open.
 </code></pre>
 
-<pre><code>Probe frontend-tests TeamMetricsView.hiddenFeatures (all passed): tile counts all 5 Features and its status, View data ends &#x27;2 more Features you can&#x27;t open&#x27; (&#x27;1 more Feature...&#x27; for one); size chart draws dots only for openable Features and says the line below the chart and in its list; instance word (&#x27;1 more Epic you can&#x27;t open&#x27;); chart status judges only openable Features; no line while loading or after failure; percentile View data lists only openable closed Features. Component rendering with handed-in data.
+<pre><code>Probe frontend-tests, all passed (TeamMetricsView.hiddenFeatures): tile and status count all 5 Features and View data ends with &quot;2 more Features you can&#x27;t open&quot; (singular &quot;1 more Feature you can&#x27;t open&quot;); Feature Size draws dots only for openable Features, says &quot;2 more Features you can&#x27;t open&quot; below the chart and in View data, &quot;1 more Epic you can&#x27;t open&quot; in the instance word; its status judges only openable Features (&quot;All active Features are within the expected size range&quot; while a larger one is hidden; a full reader gets &quot;1 Feature(s) exceed the 85th percentile&quot;); no line without hidden items, while loading or after failure.
 </code></pre>
 
-<pre><code>Same frontend capture: no test row names the footer of Features Worked On for a reader with left-out Features; only the tile number and status are named.
+<pre><code>Gap: no captured backend or frontend test name states the footer of Features Worked On for a reader with left-out Features. The hiddenFeatures rows name the tile count and status only; FeaturesWorkedOnWidget rows name count, limit and title only.
 </code></pre>
 
 <p>observation_gap</p>
 
 <h4>Waiver</h4>
 
-<p>None.</p>
+<pre><code>Host of the delivery, with the maintainer&#x27;s permission of 2026-12-22 to waive rows of this check
+
+</code></pre>
+
+<pre><code>2026-12-22T13:49:23Z
+</code></pre>
+
+<pre><code>The footer of Features Worked On was not seen for a reader with left-out Features; no public row names it.
+
+</code></pre>
+
+<pre><code>Tested: the tile&#x27;s number and status count all 5 Features while 2 cannot be opened. Read in the source, not tested for such a reader: the comparison in the footer comes from GetFeaturesWorkedOnInfoForTeam, which takes the Team and the dates and is never told who reads, so left-out Features cannot change it.
+
+</code></pre>
 
 <h3>E9</h3>
 
@@ -2405,7 +2406,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Observations</h4>
 
-<pre><code>Probe backend-tests MayOpen: forecast candidates offer only Features the reader may open (none when none may be opened), with rights off all; counts of all the Team&#x27;s own work are the same whatever the reader may open.
+<pre><code>Probe backend-tests, all passed: The_forecast_offers_only_the_Features_the_reader_may_open_and_counts_all_of_the_Teams_own_work; When_the_reader_may_open_no_candidate_the_forecast_offers_none_and_still_counts_the_Teams_own_work; With_access_rules_off_the_forecast_offers_every_Feature_with_open_work_of_the_Team. Frontend: TeamForecastView passes the loaded candidates to ManualForecaster.
 </code></pre>
 
 <h3>E10</h3>
@@ -2414,7 +2415,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Observations</h4>
 
-<pre><code>Probe backend-tests MayOpen: forecast candidates offer only Features the reader may open (none when none may be opened), with rights off all; counts of all the Team&#x27;s own work are the same whatever the reader may open.
+<pre><code>Probe backend-tests, all passed: The_forecast_offers_only_the_Features_the_reader_may_open_and_counts_all_of_the_Teams_own_work; When_the_reader_may_open_no_candidate_the_forecast_offers_none_and_still_counts_the_Teams_own_work; With_access_rules_off_the_forecast_offers_every_Feature_with_open_work_of_the_Team. Frontend: TeamForecastView passes the loaded candidates to ManualForecaster.
 </code></pre>
 
 </body></html>
