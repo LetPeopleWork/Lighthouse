@@ -1,10 +1,328 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F155",
+"L1/F156",
+"L1/F157"
+],
+"still_passes_if": "F380",
+"test": "The_children_the_reader_may_not_open_are_counted_and_not_named_under_an_item_of_a_unit_they_may_open",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/ChildrenTheReaderMayOpenTest.cs"
+},
+"expected": "F378",
+"stimulus": "F377",
+"user_result": "F379"
+},
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F157"
+],
+"still_passes_if": "F384",
+"test": "The_children_the_reader_may_not_open_are_counted_and_not_named_under_an_item_in_no_unit",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/ChildrenTheReaderMayOpenTest.cs"
+},
+"expected": "F382",
+"stimulus": "F381",
+"user_result": "F383"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F158"
+],
+"still_passes_if": "F388",
+"test": "A_child_held_by_a_unit_the_reader_may_open_and_by_one_they_may_not_is_listed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/ChildrenTheReaderMayOpenTest.cs"
+},
+"expected": "F386",
+"stimulus": "F385",
+"user_result": "F387"
+},
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F159"
+],
+"still_passes_if": "F392",
+"test": "An_item_whose_children_are_all_closed_to_the_reader_lists_nothing_and_counts_them_all_without_falling_back_to_Work_Items_of_Teams",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/ChildrenTheReaderMayOpenTest.cs"
+},
+"expected": "F390",
+"stimulus": "F389",
+"user_result": "F391"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F160"
+],
+"still_passes_if": "F396",
+"test": "Every_child_is_listed_and_none_is_counted_as_left_out_when_access_rules_are_off",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/ChildrenTheReaderMayOpenTest.cs"
+},
+"expected": "F394",
+"stimulus": "F393",
+"user_result": "F395"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F400",
+"test": "An_item_with_only_Work_Items_of_Teams_below_it_lists_them_and_counts_none_as_left_out",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/ChildrenTheReaderMayOpenTest.cs"
+},
+"expected": "F398",
+"stimulus": "F397",
+"user_result": "F399"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F404",
+"test": "The_readers_rights_are_asked_at_most_twice_however_many_children_there_are",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/ChildrenTheReaderMayOpenTest.cs"
+},
+"expected": "F402",
+"stimulus": "F401",
+"user_result": "F403"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F166"
+],
+"still_passes_if": "F408",
+"test": "\"3 more items you can't open\" stands as plain text under the children the reader may open",
+"test_path": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx"
+},
+"expected": "F406",
+"stimulus": "F405",
+"user_result": "F407"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F165"
+],
+"still_passes_if": "F412",
+"test": "one hidden child reads \"1 more item you can't open\"",
+"test_path": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx"
+},
+"expected": "F410",
+"stimulus": "F409",
+"user_result": "F411"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F167"
+],
+"still_passes_if": "F416",
+"test": "only \"3 more items you can't open\" shows when the reader may open none of them, without \"No items to display\"",
+"test_path": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx"
+},
+"expected": "F414",
+"stimulus": "F413",
+"user_result": "F415"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F163"
+],
+"still_passes_if": "F420",
+"test": "no line shows under the children when none is hidden",
+"test_path": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx"
+},
+"expected": "F418",
+"stimulus": "F417",
+"user_result": "F419"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F164"
+],
+"still_passes_if": "F420",
+"test": "a Feature with no children at all still reads \"No items to display\", with no line",
+"test_path": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx"
+},
+"expected": "F422",
+"stimulus": "F421",
+"user_result": "F423"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F168",
+"L2/F169"
+],
+"still_passes_if": "F427",
+"test": "the line of the last answer is gone while the children load again and when they couldn't be loaded",
+"test_path": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx"
+},
+"expected": "F425",
+"stimulus": "F424",
+"user_result": "F426"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F431",
+"test": "should read the children the reader may open and how many were left out",
+"test_path": "Lighthouse.Frontend/src/services/Api/FeatureService.test.ts"
+},
+"expected": "F429",
+"stimulus": "F428",
+"user_result": "F430"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F435",
+"test": "should refuse children that come without how many were left out",
+"test_path": "Lighthouse.Frontend/src/services/Api/FeatureService.test.ts"
+},
+"expected": "F433",
+"stimulus": "F432",
+"user_result": "F434"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F439",
+"test": "GetFeatureWorkItems_WhenFeatureHasNoReadablePortfolio_ReturnsNotFound",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeaturesControllerTest.cs"
+},
+"expected": "F437",
+"stimulus": "F436",
+"user_result": "F438"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F443",
+"test": "GetFeatureWorkItems_FeatureDoesNotExist_ReturnsNotFound",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeaturesControllerTest.cs"
+},
+"expected": "F441",
+"stimulus": "F440",
+"user_result": "F442"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F447",
+"test": "A_unit_the_reader_may_not_open_is_not_named_on_the_Change_while_its_Epics_still_count_in_the_whole",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs"
+},
+"expected": "F445",
+"stimulus": "F444",
+"user_result": "F446"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F451",
+"test": "Committed_document_equals_the_document_the_code_builds",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiCommittedDocumentTest.cs"
+},
+"expected": "F449",
+"stimulus": "F448",
+"user_result": "F450"
+}
+]
+},
 "counters": {
 "B": 4,
 "C": 2,
 "D": 7,
 "E": 5,
-"F": 376,
+"F": 451,
 "K": 5,
 "L": 5,
 "N": 8,
@@ -2444,15 +2762,90 @@
 "F374": "A check of chosen answers does not show that every metric, every level of unit and every preview was asked, or how the page reads once unit names are left out.",
 "F375": "An item or a Delivery that cannot be forecast still reads as not forecastable to a reader who may not read the Team behind it, and its reason keeps the count of Teams while naming only Teams the reader may read.",
 "F376": "A check of chosen answers or components does not show every place where the item or Delivery is shown, so one place could still read as forecastable or name a hidden Team.",
+"F377": "A reader who may open only the third-level unit opens an item of that unit with four children: one in that unit, one in no unit, two only in units they may not open.",
+"F378": "The two children they may open are listed, 2 are counted as left out, and neither the name nor the reference of the other two is anywhere in the answer.",
+"F379": "The reader sees their two children and learns that two more exist, not which.",
 "F38": "A page can tell that an item is held back by a Team from the names of the Teams without a forecast.",
+"F380": "An answer that also gives the number of a hidden child without its name or reference.",
+"F381": "The same four children below an item that belongs to no unit.",
+"F382": "The same two children, 2 counted as left out, none of the hidden ones named.",
+"F383": "An item in no unit shows no more than any other item.",
+"F384": "A leak that needs a deeper parent chain than one item and its direct children.",
+"F385": "A child is held by one unit the reader may open and by one they may not.",
+"F386": "The child is listed and nothing is counted as left out.",
+"F387": "The reader keeps every child they have a right to.",
+"F388": "A rule that hides a child held by three or more units, only one of them open.",
+"F389": "All children of the item are only in units the reader may not open, and a Team has a Work Item with the same parent.",
 "F39": "The names carry two facts: that a Team holds the item back, and which one. Filtering the second destroys the first.",
+"F390": "Nothing is listed, both children are counted, and neither the children nor the Work Item of the Team is named.",
+"F391": "The reader learns that there are children, and sees nothing else in their place.",
+"F392": "A fall-back to something other than the Work Items of Teams that carries none of the names checked.",
+"F393": "Access rules are off and the item has the same four children.",
+"F394": "All four are listed and 0 are counted as left out.",
+"F395": "Everyone sees everything, as before.",
+"F396": "A wrong decision, inside the rights service itself, on whether access rules are off: the service is replaced here and has its own tests.",
+"F397": "The item has no children but a Work Item of a Team the reader may not read.",
+"F398": "The Work Item is listed as before and 0 are counted as left out.",
+"F399": "The dialog of a Feature still shows its Work Items.",
 "F4": "When children were left out, the dialog says how many: \"3 more items you can't open\" (\"1 more item you can't open\"), and the item's progress still counts all children.",
 "F40": "One Team without a forecast that the reader may not read: no names are left and five places on the page would treat the item as forecastable. The count in the outlook reason now carries the first fact.",
+"F400": "A change to a Work Item field other than its reference.",
+"F401": "The reader opens an item with four children in three units.",
+"F402": "The rights are asked at most twice: for the item and for all its children together.",
+"F403": "An item with many children opens as fast as one with few.",
+"F404": "One call that asks for units the item and its children do not belong to.",
+"F405": "From the Team's Feature list, the Portfolio's Feature list and a Delivery, the reader opens the children: two may be opened, three are hidden.",
+"F406": "The two rows, and below the table the plain text \"3 more items you can't open\", neither a link nor with an icon.",
+"F407": "The reader knows on each page that the list is not the whole.",
+"F408": "The right line in an unsuitable colour or size.",
+"F409": "One child is hidden.",
 "F41": "A list with some children and a hidden count above zero",
+"F410": "The line reads \"1 more item you can't open\".",
+"F411": "The line reads as correct English for one item.",
+"F412": "The line for one hidden child above the table; the position is checked for three.",
+"F413": "All three children are hidden.",
+"F414": "Only \"3 more items you can't open\": no table and no \"No items to display\".",
+"F415": "The reader is not told that the item is empty.",
+"F416": "Another sentence beside the line that also claims emptiness in other words.",
+"F417": "None of the two children is hidden.",
+"F418": "The two rows and no line.",
+"F419": "Someone who may open everything sees the dialog as before.",
 "F42": "No listed children and a hidden count above zero",
+"F420": "A line for zero in wording other than the agreed one.",
+"F421": "The Feature has no children at all.",
+"F422": "\"No items to display\" and no line.",
+"F423": "An empty Feature still says so.",
+"F424": "After an answer with three hidden children the reader closes the dialog, opens it again, and the new request first waits and then fails.",
+"F425": "While waiting: the spinner and no line. After the failure: \"These Work Items couldn't be loaded. Close and reopen to try again.\" and no line.",
+"F426": "The reader never takes an old number for the current one.",
+"F427": "An old count shown for a moment between two states, before the screen settles.",
+"F428": "The page reads an answer with one child and three left out.",
+"F429": "The child with its dates and estimate, and the number three.",
 "F43": "A Team reason with a count higher than the number of names",
+"F430": "The dialog has every column it had and the number.",
+"F431": "A child field that neither this child nor the released dialog uses being dropped.",
+"F432": "The page reads an answer that lists a child without saying how many were left out.",
+"F433": "The answer is refused as unexpected.",
+"F434": "The reader sees that the children could not be loaded instead of a list passed off as whole.",
+"F435": "A number that is present but negative.",
+"F436": "The reader opens the children of an item that lies only in a unit they may not open.",
+"F437": "The item answers as not found.",
+"F438": "The reader does not learn that the item exists.",
+"F439": "A refusal whose message names the item: the test checks the kind of the answer only.",
 "F44": "An answer whose hidden count and list come from two different rules or two requests",
+"F440": "The reader opens the children of an item that does not exist.",
+"F441": "The answer is not found.",
+"F442": "The reader cannot tell a missing item from a closed one.",
+"F443": "A message that tells a missing item from a closed one: the test checks the kind of the answer only.",
+"F444": "The reader may not open the unit that holds both children of an item, one of them done.",
+"F445": "The progress of the item stays 1 of 2.",
+"F446": "Progress is the same for every reader.",
+"F447": "A wrong progress on an item whose children are only partly hidden.",
+"F448": "The published description of the interface is compared with the one the code builds.",
+"F449": "They are the same.",
 "F45": "An answer that names units and was built without the reader's rights",
+"F450": "Whoever builds on the interface reads what it really answers.",
+"F451": "A description that matches the code but explains the answer badly.",
 "F46": "Every listed child is one the reader may open.",
 "F47": "Every child left out is one the reader may not open.",
 "F48": "Listed children and hidden count add up to all children.",

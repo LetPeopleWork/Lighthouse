@@ -156,7 +156,534 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<pre><code>A reader who may open only the third-level unit opens an item of that unit with four children: one in that unit, one in no unit, two only in units they may not open.
+</code></pre>
+
+<pre><code>The two children they may open are listed, 2 are counted as left out, and neither the name nor the reference of the other two is anywhere in the answer.
+</code></pre>
+
+<pre><code>The reader sees their two children and learns that two more exist, not which.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/ChildrenTheReaderMayOpenTest.cs</p>
+
+<p>The_children_the_reader_may_not_open_are_counted_and_not_named_under_an_item_of_a_unit_they_may_open</p>
+
+<pre><code>An answer that also gives the number of a hidden child without its name or reference.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<pre><code>The same four children below an item that belongs to no unit.
+</code></pre>
+
+<pre><code>The same two children, 2 counted as left out, none of the hidden ones named.
+</code></pre>
+
+<pre><code>An item in no unit shows no more than any other item.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/ChildrenTheReaderMayOpenTest.cs</p>
+
+<p>The_children_the_reader_may_not_open_are_counted_and_not_named_under_an_item_in_no_unit</p>
+
+<pre><code>A leak that needs a deeper parent chain than one item and its direct children.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A child is held by one unit the reader may open and by one they may not.
+</code></pre>
+
+<pre><code>The child is listed and nothing is counted as left out.
+</code></pre>
+
+<pre><code>The reader keeps every child they have a right to.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/ChildrenTheReaderMayOpenTest.cs</p>
+
+<p>A_child_held_by_a_unit_the_reader_may_open_and_by_one_they_may_not_is_listed</p>
+
+<pre><code>A rule that hides a child held by three or more units, only one of them open.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<pre><code>All children of the item are only in units the reader may not open, and a Team has a Work Item with the same parent.
+</code></pre>
+
+<pre><code>Nothing is listed, both children are counted, and neither the children nor the Work Item of the Team is named.
+</code></pre>
+
+<pre><code>The reader learns that there are children, and sees nothing else in their place.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/ChildrenTheReaderMayOpenTest.cs</p>
+
+<p>An_item_whose_children_are_all_closed_to_the_reader_lists_nothing_and_counts_them_all_without_falling_back_to_Work_Items_of_Teams</p>
+
+<pre><code>A fall-back to something other than the Work Items of Teams that carries none of the names checked.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Access rules are off and the item has the same four children.
+</code></pre>
+
+<pre><code>All four are listed and 0 are counted as left out.
+</code></pre>
+
+<pre><code>Everyone sees everything, as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/ChildrenTheReaderMayOpenTest.cs</p>
+
+<p>Every_child_is_listed_and_none_is_counted_as_left_out_when_access_rules_are_off</p>
+
+<pre><code>A wrong decision, inside the rights service itself, on whether access rules are off: the service is replaced here and has its own tests.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The item has no children but a Work Item of a Team the reader may not read.
+</code></pre>
+
+<pre><code>The Work Item is listed as before and 0 are counted as left out.
+</code></pre>
+
+<pre><code>The dialog of a Feature still shows its Work Items.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/ChildrenTheReaderMayOpenTest.cs</p>
+
+<p>An_item_with_only_Work_Items_of_Teams_below_it_lists_them_and_counts_none_as_left_out</p>
+
+<pre><code>A change to a Work Item field other than its reference.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The reader opens an item with four children in three units.
+</code></pre>
+
+<pre><code>The rights are asked at most twice: for the item and for all its children together.
+</code></pre>
+
+<pre><code>An item with many children opens as fast as one with few.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/ChildrenTheReaderMayOpenTest.cs</p>
+
+<p>The_readers_rights_are_asked_at_most_twice_however_many_children_there_are</p>
+
+<pre><code>One call that asks for units the item and its children do not belong to.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>From the Team&#x27;s Feature list, the Portfolio&#x27;s Feature list and a Delivery, the reader opens the children: two may be opened, three are hidden.
+</code></pre>
+
+<pre><code>The two rows, and below the table the plain text &quot;3 more items you can&#x27;t open&quot;, neither a link nor with an icon.
+</code></pre>
+
+<pre><code>The reader knows on each page that the list is not the whole.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx</p>
+
+<p>&quot;3 more items you can&#x27;t open&quot; stands as plain text under the children the reader may open</p>
+
+<pre><code>The right line in an unsuitable colour or size.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>One child is hidden.
+</code></pre>
+
+<pre><code>The line reads &quot;1 more item you can&#x27;t open&quot;.
+</code></pre>
+
+<pre><code>The line reads as correct English for one item.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx</p>
+
+<p>one hidden child reads &quot;1 more item you can&#x27;t open&quot;</p>
+
+<pre><code>The line for one hidden child above the table; the position is checked for three.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>All three children are hidden.
+</code></pre>
+
+<pre><code>Only &quot;3 more items you can&#x27;t open&quot;: no table and no &quot;No items to display&quot;.
+</code></pre>
+
+<pre><code>The reader is not told that the item is empty.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx</p>
+
+<p>only &quot;3 more items you can&#x27;t open&quot; shows when the reader may open none of them, without &quot;No items to display&quot;</p>
+
+<pre><code>Another sentence beside the line that also claims emptiness in other words.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>None of the two children is hidden.
+</code></pre>
+
+<pre><code>The two rows and no line.
+</code></pre>
+
+<pre><code>Someone who may open everything sees the dialog as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx</p>
+
+<p>no line shows under the children when none is hidden</p>
+
+<pre><code>A line for zero in wording other than the agreed one.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The Feature has no children at all.
+</code></pre>
+
+<pre><code>&quot;No items to display&quot; and no line.
+</code></pre>
+
+<pre><code>An empty Feature still says so.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx</p>
+
+<p>a Feature with no children at all still reads &quot;No items to display&quot;, with no line</p>
+
+<pre><code>A line for zero in wording other than the agreed one.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>After an answer with three hidden children the reader closes the dialog, opens it again, and the new request first waits and then fails.
+</code></pre>
+
+<pre><code>While waiting: the spinner and no line. After the failure: &quot;These Work Items couldn&#x27;t be loaded. Close and reopen to try again.&quot; and no line.
+</code></pre>
+
+<pre><code>The reader never takes an old number for the current one.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx</p>
+
+<p>the line of the last answer is gone while the children load again and when they couldn&#x27;t be loaded</p>
+
+<pre><code>An old count shown for a moment between two states, before the screen settles.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The page reads an answer with one child and three left out.
+</code></pre>
+
+<pre><code>The child with its dates and estimate, and the number three.
+</code></pre>
+
+<pre><code>The dialog has every column it had and the number.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/services/Api/FeatureService.test.ts</p>
+
+<p>should read the children the reader may open and how many were left out</p>
+
+<pre><code>A child field that neither this child nor the released dialog uses being dropped.
+</code></pre>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The page reads an answer that lists a child without saying how many were left out.
+</code></pre>
+
+<pre><code>The answer is refused as unexpected.
+</code></pre>
+
+<pre><code>The reader sees that the children could not be loaded instead of a list passed off as whole.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/services/Api/FeatureService.test.ts</p>
+
+<p>should refuse children that come without how many were left out</p>
+
+<pre><code>A number that is present but negative.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The reader opens the children of an item that lies only in a unit they may not open.
+</code></pre>
+
+<pre><code>The item answers as not found.
+</code></pre>
+
+<pre><code>The reader does not learn that the item exists.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeaturesControllerTest.cs</p>
+
+<p>GetFeatureWorkItems_WhenFeatureHasNoReadablePortfolio_ReturnsNotFound</p>
+
+<pre><code>A refusal whose message names the item: the test checks the kind of the answer only.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The reader opens the children of an item that does not exist.
+</code></pre>
+
+<pre><code>The answer is not found.
+</code></pre>
+
+<pre><code>The reader cannot tell a missing item from a closed one.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeaturesControllerTest.cs</p>
+
+<p>GetFeatureWorkItems_FeatureDoesNotExist_ReturnsNotFound</p>
+
+<pre><code>A message that tells a missing item from a closed one: the test checks the kind of the answer only.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The reader may not open the unit that holds both children of an item, one of them done.
+</code></pre>
+
+<pre><code>The progress of the item stays 1 of 2.
+</code></pre>
+
+<pre><code>Progress is the same for every reader.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs</p>
+
+<p>A_unit_the_reader_may_not_open_is_not_named_on_the_Change_while_its_Epics_still_count_in_the_whole</p>
+
+<pre><code>A wrong progress on an item whose children are only partly hidden.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The published description of the interface is compared with the one the code builds.
+</code></pre>
+
+<pre><code>They are the same.
+</code></pre>
+
+<pre><code>Whoever builds on the interface reads what it really answers.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiCommittedDocumentTest.cs</p>
+
+<p>Committed_document_equals_the_document_the_code_builds</p>
+
+<pre><code>A description that matches the code but explains the answer badly.
+</code></pre>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 
