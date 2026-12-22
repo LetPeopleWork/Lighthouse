@@ -795,7 +795,7 @@
 "C": 2,
 "D": 7,
 "E": 5,
-"F": 559,
+"F": 563,
 "K": 5,
 "L": 5,
 "N": 8,
@@ -1795,7 +1795,7 @@
 "F227",
 "F228",
 "F229",
-"F230"
+"F561"
 ],
 "impact": [
 {
@@ -2114,7 +2114,7 @@
 "decision": "Migrated",
 "kind": "Consumer",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/PortfolioOwningTeamSaveIntegrationTest.cs",
-"reason": "F281"
+"reason": "F563"
 },
 {
 "decision": "Migrated",
@@ -2653,13 +2653,18 @@
 "locator": "Lighthouse.Frontend/src/models/Delivery/ArchivedDelivery.ts:85",
 "reason": "F272",
 "symbol": "ArchivedDelivery"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/UnitSettingsForms.cs:15",
+"reason": "F562",
+"symbol": "UnitSettingsForms"
 }
 ]
 },
 "supports": [
 "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/teamsTheReaderMayNotRead.test.tsx",
-"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemDatesAndProgressTest.cs",
-"Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/UnitSettingsForms.cs"
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemDatesAndProgressTest.cs"
 ],
 "targets": [
 {
@@ -2871,6 +2876,11 @@
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/models/Delivery/ArchivedDelivery.ts",
 "reason": "F215"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/UnitSettingsForms.cs",
+"reason": "F560"
 }
 ],
 "verification": [
@@ -3073,7 +3083,6 @@
 "F228": "Open for the maintainer: when only some Teams are readable, the reason says 'No throughput history for Atlas.' today, which reads as if Atlas were the only one. Recommendation: 'No throughput history for Atlas and 2 more Teams.' Until answered the words stay as they are and no test fixes them; the count is in the answer either way.",
 "F229": "UpperItemDatesAndProgressTest hands in a list of Teams that is already filtered, so its two rights rows cannot fail. They get all Teams and a rights service that refuses Comet.",
 "F23": "No new web host, container or host-starting test; no nWave scenario tags in test code.",
-"F230": "Host-starting tests of the touched subjects, with the time in the latest CI timings: WorkItemEstimateApiIntegrationTest 13.7 s: move its remaining rows to the port in a test lane beside this slice; PortfolioOwningTeamSaveIntegrationTest 1.6 s: move inside this slice, its subject is the save this slice changes; RunChartPayloadContractIntegrationTest 17.0 s: stays, it pins the wire envelope of routes whose fields do not change; DeliveriesWireContractTest 3.5 s: stays, a named wire contract; ArchivedDeliveryReadStabilityIntegrationTest 3.1 s and DeliveriesControllerIntegrationTest 2.0 s: test lane, after the slice; DeliveryFeatureSelectionScopeIntegrationTest 2.0 s and PortfolioConcurrencyTokenIntegrationTest 0.7 s: not this subject, left alone. Moved classes leave HostUsersStillToMove.",
 "F231": "The sum of Teams in a reason, the likelihoods, dates, progress and warnings of an item or Delivery are the same for every reader.",
 "F232": "The one owner of rights, already batched",
 "F233": "Skips ids it does not hold, so holding only readable Teams is the filter",
@@ -3129,7 +3138,6 @@
 "F279": "Passes the names the reader may see",
 "F28": "API and API/DTO depend on Modules/Access and Modules/OrganisationSetup contracts. No module depends on API. The archived read path depends on no module, service or data type.",
 "F280": "No names in the context",
-"F281": "Its three tests move to the port",
 "F282": "Carries outlookReasons",
 "F283": "Already looks at outlookReasons",
 "F284": "Writes stored facts with all names",
@@ -3437,6 +3445,10 @@
 "F558": "A chosen owner is always the one that is stored.",
 "F559": "The reader is not told that there was another owner before.",
 "F56": "The rights service answers for the reader and moment of the request; its own correctness is outside the model.",
+"F560": "Hands the mandatory value to the unit answers it builds for tests",
+"F561": "Host-starting tests of the touched subjects, with the time in the latest CI timings: WorkItemEstimateApiIntegrationTest 13.7 s: move its remaining rows to the port in a test lane beside this slice; PortfolioOwningTeamSaveIntegrationTest 1.6 s: moved with the tests of this slice, its three cases now live at the port in NamesTheReaderMayReadTest and the class is deleted; RunChartPayloadContractIntegrationTest 17.0 s: stays, it pins the wire envelope of routes whose fields do not change; DeliveriesWireContractTest 3.5 s: stays, a named wire contract; ArchivedDeliveryReadStabilityIntegrationTest 3.1 s and DeliveriesControllerIntegrationTest 2.0 s: test lane, after the slice; DeliveryFeatureSelectionScopeIntegrationTest 2.0 s and PortfolioConcurrencyTokenIntegrationTest 0.7 s: not this subject, left alone. Moved classes leave HostUsersStillToMove.",
+"F562": "Already owns this responsibility. Hands the mandatory value to the unit answers it builds for tests",
+"F563": "Deleted: its three cases live at the port in NamesTheReaderMayReadTest",
 "F57": "Names stand for their ids; two Teams of the same name are treated in the design text, not in the model.",
 "F58": "K1: list every child",
 "F59": "K2: hide children that belong to no unit",

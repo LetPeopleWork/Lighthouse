@@ -1858,6 +1858,13 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <pre><code>Carries outlookReasons, empty when absent
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/UnitSettingsForms.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Hands the mandatory value to the unit answers it builds for tests
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs</p>
 
 <h4>Verification</h4>
@@ -1873,8 +1880,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/teamsTheReaderMayNotRead.test.tsx</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemDatesAndProgressTest.cs</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/UnitSettingsForms.cs</p>
 
 <p>None.</p>
 
@@ -1940,7 +1945,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <pre><code>UpperItemDatesAndProgressTest hands in a list of Teams that is already filtered, so its two rights rows cannot fail. They get all Teams and a rights service that refuses Comet.
 </code></pre>
 
-<pre><code>Host-starting tests of the touched subjects, with the time in the latest CI timings: WorkItemEstimateApiIntegrationTest 13.7 s: move its remaining rows to the port in a test lane beside this slice; PortfolioOwningTeamSaveIntegrationTest 1.6 s: move inside this slice, its subject is the save this slice changes; RunChartPayloadContractIntegrationTest 17.0 s: stays, it pins the wire envelope of routes whose fields do not change; DeliveriesWireContractTest 3.5 s: stays, a named wire contract; ArchivedDeliveryReadStabilityIntegrationTest 3.1 s and DeliveriesControllerIntegrationTest 2.0 s: test lane, after the slice; DeliveryFeatureSelectionScopeIntegrationTest 2.0 s and PortfolioConcurrencyTokenIntegrationTest 0.7 s: not this subject, left alone. Moved classes leave HostUsersStillToMove.
+<pre><code>Host-starting tests of the touched subjects, with the time in the latest CI timings: WorkItemEstimateApiIntegrationTest 13.7 s: move its remaining rows to the port in a test lane beside this slice; PortfolioOwningTeamSaveIntegrationTest 1.6 s: moved with the tests of this slice, its three cases now live at the port in NamesTheReaderMayReadTest and the class is deleted; RunChartPayloadContractIntegrationTest 17.0 s: stays, it pins the wire envelope of routes whose fields do not change; DeliveriesWireContractTest 3.5 s: stays, a named wire contract; ArchivedDeliveryReadStabilityIntegrationTest 3.1 s and DeliveriesControllerIntegrationTest 2.0 s: test lane, after the slice; DeliveryFeatureSelectionScopeIntegrationTest 2.0 s and PortfolioConcurrencyTokenIntegrationTest 0.7 s: not this subject, left alone. Moved classes leave HostUsersStillToMove.
 </code></pre>
 
 <h5>Constraints</h5>
@@ -2353,6 +2358,15 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <p>Extend</p>
 
 <pre><code>Already owns this responsibility. Carries outlookReasons, empty when absent
+</code></pre>
+
+<p>UnitSettingsForms</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/UnitSettingsForms.cs:15</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Hands the mandatory value to the unit answers it builds for tests
 </code></pre>
 
 <h5>Impact</h5>
@@ -2831,7 +2845,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 
 <p>Migrated</p>
 
-<pre><code>Its three tests move to the port
+<pre><code>Deleted: its three cases live at the port in NamesTheReaderMayReadTest
 </code></pre>
 
 <p>Consumer</p>

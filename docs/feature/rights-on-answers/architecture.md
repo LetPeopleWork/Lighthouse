@@ -1932,6 +1932,14 @@ Extend
 Carries outlookReasons, empty when absent
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/UnitSettingsForms\.cs
+
+Extend
+
+```text
+Hands the mandatory value to the unit answers it builds for tests
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/NamesTheReaderMayReadTest\.cs
 
 #### Verification
@@ -1948,8 +1956,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/teamsTheReaderMayNotRead\.test\.tsx
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UpperItemDatesAndProgressTest\.cs
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/UnitSettingsForms\.cs
 
 None.
 
@@ -2030,7 +2036,7 @@ UpperItemDatesAndProgressTest hands in a list of Teams that is already filtered,
 ```
 
 ```text
-Host-starting tests of the touched subjects, with the time in the latest CI timings: WorkItemEstimateApiIntegrationTest 13.7 s: move its remaining rows to the port in a test lane beside this slice; PortfolioOwningTeamSaveIntegrationTest 1.6 s: move inside this slice, its subject is the save this slice changes; RunChartPayloadContractIntegrationTest 17.0 s: stays, it pins the wire envelope of routes whose fields do not change; DeliveriesWireContractTest 3.5 s: stays, a named wire contract; ArchivedDeliveryReadStabilityIntegrationTest 3.1 s and DeliveriesControllerIntegrationTest 2.0 s: test lane, after the slice; DeliveryFeatureSelectionScopeIntegrationTest 2.0 s and PortfolioConcurrencyTokenIntegrationTest 0.7 s: not this subject, left alone. Moved classes leave HostUsersStillToMove.
+Host-starting tests of the touched subjects, with the time in the latest CI timings: WorkItemEstimateApiIntegrationTest 13.7 s: move its remaining rows to the port in a test lane beside this slice; PortfolioOwningTeamSaveIntegrationTest 1.6 s: moved with the tests of this slice, its three cases now live at the port in NamesTheReaderMayReadTest and the class is deleted; RunChartPayloadContractIntegrationTest 17.0 s: stays, it pins the wire envelope of routes whose fields do not change; DeliveriesWireContractTest 3.5 s: stays, a named wire contract; ArchivedDeliveryReadStabilityIntegrationTest 3.1 s and DeliveriesControllerIntegrationTest 2.0 s: test lane, after the slice; DeliveryFeatureSelectionScopeIntegrationTest 2.0 s and PortfolioConcurrencyTokenIntegrationTest 0.7 s: not this subject, left alone. Moved classes leave HostUsersStillToMove.
 ```
 
 ##### Constraints
@@ -2489,6 +2495,16 @@ Extend
 
 ```text
 Already owns this responsibility. Carries outlookReasons, empty when absent
+```
+
+UnitSettingsForms
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/UnitSettingsForms\.cs\:15
+
+Extend
+
+```text
+Already owns this responsibility. Hands the mandatory value to the unit answers it builds for tests
 ```
 
 ##### Impact
@@ -3020,7 +3036,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/PortfolioOwni
 Migrated
 
 ```text
-Its three tests move to the port
+Deleted: its three cases live at the port in NamesTheReaderMayReadTest
 ```
 
 Consumer
