@@ -141,24 +141,25 @@ namespace Lighthouse.Backend.API
                 return NotFound();
             }
 
-            var childFeatures = (await featureWork.ChildrenOf([feature.Id]))[feature.Id];
-            if (childFeatures.Count > 0)
-            {
-                return Ok(await ChildrenTheCallerMayRead(childFeatures));
-            }
+            var children = (await featureWork.ChildrenOf([feature.Id]))[feature.Id];
 
-            var children = workItemRepository.ItemsWithParent(feature.ReferenceId).ToList();
+            return Ok(children.Count > 0 ? await ChildrenTheCallerMayRead(children) : WorkItemsOfTeamsBelow(feature));
+        }
 
-            var teamsOnTheirConnection = TeamsOnTheirConnection(children);
+        private ItemChildrenDto WorkItemsOfTeamsBelow(Feature feature)
+        {
+            var workItems = workItemRepository.ItemsWithParent(feature.ReferenceId).ToList();
 
-            var items = children
+            var teamsOnTheirConnection = TeamsOnTheirConnection(workItems);
+
+            var items = workItems
                 .Select(w => new WorkItemDto(w, clock, w.Team != null && blockedItemService.IsBlocked(w, w.Team))
                 {
                     Estimate = w.Team != null && teamsOnTheirConnection.TryGetValue(w.TeamId, out var team) ? WorkItemEstimateDto.For(team, w) : null
                 })
                 .ToList();
 
-            return Ok(new ItemChildrenDto(items, HiddenCount: 0));
+            return new ItemChildrenDto(items, HiddenCount: 0);
         }
 
         private async Task<ItemChildrenDto> ChildrenTheCallerMayRead(IReadOnlyList<Feature> children)
@@ -355,9 +356,9 @@ namespace Lighthouse.Backend.API
         private static bool IsReadableBy(Feature feature, HashSet<int> readableUpperUnitIds)
             => FeatureReadability.IsReadableBy(feature, readableUpperUnitIds);
 
-        private async Task<HashSet<int>> GetReadableUpperUnitIds(IEnumerable<int> portfolioIds)
+        private async Task<HashSet<int>> GetReadableUpperUnitIds(IEnumerable<int> upperUnitIds)
         {
-            var requestedUpperUnitIds = portfolioIds.Distinct().ToArray();
+            var requestedUpperUnitIds = upperUnitIds.Distinct().ToArray();
             var readableUpperUnitIds = await rbacAdministrationService
                 .GetReadableUpperUnitIdsAsync(User, requestedUpperUnitIds, RequestAborted)
                 .ConfigureAwait(false);

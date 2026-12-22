@@ -482,21 +482,10 @@ namespace Lighthouse.Backend.Tests.API
 
             var expectedStories = new[] { "STORY-1", "STORY-2" };
 
-            var subject = CreateSubject();
+            var response = await CreateSubject().GetFeatureWorkItems(1886);
 
-            var response = await subject.GetFeatureWorkItems(1886);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(response.Result, Is.InstanceOf<OkObjectResult>());
-
-                var okResult = response.Result as OkObjectResult;
-                Assert.That(okResult.StatusCode, Is.EqualTo(200));
-
-                var items = (okResult.Value as ItemChildrenDto)?.Items;
-                Assert.That(items, Has.Count.EqualTo(2));
-                Assert.That(items?.Select(x => x.ReferenceId), Is.EquivalentTo(expectedStories));
-            }
+            var children = (response.Result as OkObjectResult)!.Value as ItemChildrenDto;
+            Assert.That(children!.Items.Select(item => item.ReferenceId), Is.EquivalentTo(expectedStories));
         }
 
         [Test]
