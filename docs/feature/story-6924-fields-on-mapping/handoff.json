@@ -501,7 +501,7 @@
 "B": 6,
 "C": 2,
 "E": 7,
-"F": 360,
+"F": 364,
 "L": 6,
 "P": 5,
 "S": 1,
@@ -1788,7 +1788,15 @@
 ],
 "text": "F208"
 }
-]
+],
+"waivers": {
+"E2": {
+"by": "F361",
+"coverage": "F364",
+"reason": "F363",
+"waived_at": "F362"
+}
+}
 },
 "facts": {
 "F1": "Story #6924 (Epic 6349 S2): additional fields live on Connection mapping. They are added, edited and removed in one block at the top of a connection's Connection mapping tab, for every level, and no longer on the connection page. Nothing a unit reads changes. Authority: docs/feature/epic-6349-shared-settings/feature-delta.md (M25, M36, M39, M43) and design/design.md section 3.",
@@ -2068,6 +2076,10 @@
 "F358": "Backend AdditionalFieldsEditTest: 19 of 19 passed. Covers refused removal naming level default, unit and write-back mapping; field only a write-back mapping uses cannot be removed; rename keeps id and left-out field is removed; save on outdated copy changes nothing; level-defaults save outdates fields copy but fields save leaves level version alone; added field stored with new version; reading writes nothing; unknown connection answered not found.",
 "F359": "Backend AdditionalFieldsUpdatesTest: 7 of 7 passed. Save only of a new order and of a connection nobody uses stores and starts no update. Updating now tells exactly the Teams and Portfolios on the connection for adds, renames, reference changes and removes.",
 "F360": "Probe additional-fields-edit-show on fresh db: read answered fields [] and a version. Adding a field answered 200, stored list [Story Points]. Save on outdated version answered 409 code connection-changed-meanwhile, list unchanged [Story Points]. Second field on free plan answered 403, list unchanged. Field tracker cannot confirm answered 400 additional-fields-not-accepted, list unchanged. Read of unknown connection answered 404. Captured: stale, unlicensed and unconfirmed saves store nothing. Not captured: unit fetch, removal refusal, connection page save.",
+"F361": "The host (Claude), as the maintainer allowed on 2026-12-22: \"if something needs waiving you may do so\"",
+"F362": "2026-12-22T12:12:13Z",
+"F363": "What a live tracker is asked for cannot be observed with the public commands: they start no tracker, and the live tracker tests are not run locally. The examiner saw nothing that contradicts the promise.",
+"F364": "The change touches no tracker connector (git diff 85bfdcc70 HEAD: only the connection check in TrackerIntegration). CsvWorkTrackingConnectorTest.GetWorkItemsForTeam_AdditionalFieldColumns_ReadsEachDefinedFieldAndSkipsEmptyCellsAndMissingColumns reads the fields stored on the connection into the work items; AdditionalFieldsEditTest shows the new route stores them there; AdditionalFieldsUpdatesTest.Updating_now_tells_exactly_the_Teams_and_Portfolios_on_the_connection shows which units are refreshed. The live Jira and Azure DevOps suites run in CI after the push.",
 "F37": "The one in-use rule and its sentence; gains a write-back mapping category",
 "F38": "No application port owns a fields-only save: the old orchestration sits in the connection controller together with name, options, mappings and defaults",
 "F39": "The connection controller is one resource behind one route already marked wide; a sub-resource gets its own thin adapter",
