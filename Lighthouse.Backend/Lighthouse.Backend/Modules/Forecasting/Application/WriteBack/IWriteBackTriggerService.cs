@@ -14,6 +14,6 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
 
         Task<IReadOnlyList<WriteBackFieldUpdate>> ResolveForecastWriteBackForPortfolio(Portfolio portfolio, WorkTrackingSystemConnection connection, IReadOnlyList<Feature> features);
 
-        IReadOnlyList<WriteBackFieldUpdate> ResolveFeatureWriteBackForPortfolio(Portfolio portfolio, WorkTrackingSystemConnection connection, IReadOnlyList<Feature> features);
+        Task<IReadOnlyList<WriteBackFieldUpdate>> ResolveFeatureWriteBackForPortfolio(Portfolio portfolio, WorkTrackingSystemConnection connection, IReadOnlyList<Feature> features);
     }
 }

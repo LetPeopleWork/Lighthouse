@@ -153,12 +153,12 @@ namespace Lighthouse.Backend.Tests.API.Integration.QuietWriteBack
 
         // ADR-144's first decision, asserted from the outside: resolving is not writing.
         [Test]
-        public void Resolving_a_portfolios_write_back_plan_never_reaches_the_tracker()
+        public async Task Resolving_a_portfolios_write_back_plan_never_reaches_the_tracker()
         {
             var portfolio = GivenAPortfolioWhoseSizeAndForecastAreWrittenBack();
             GivenAFeatureWhoseStoredSizeAndForecastAreBothOutOfDate(portfolio, "PROJ-1", size: 5);
 
-            WhenTheWriteBackPlanForThePortfolioIsResolved(portfolio);
+            await WhenTheWriteBackPlanForThePortfolioIsResolved(portfolio);
 
             ThenTheTrackerWasNeverWrittenTo();
         }

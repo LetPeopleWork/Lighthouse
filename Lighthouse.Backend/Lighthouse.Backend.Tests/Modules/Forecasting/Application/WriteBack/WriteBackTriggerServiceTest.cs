@@ -259,19 +259,19 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         }
 
         [Test]
-        public void ResolveFeatureWriteBackForPortfolio_NoMappings_ResolvesNothing()
+        public async Task ResolveFeatureWriteBackForPortfolio_NoMappings_ResolvesNothing()
         {
             var portfolio = CreatePortfolioWithFeatures();
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.StoredOn, FeaturesHeldBy(portfolio));
+            var plan = await subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.StoredOn, FeaturesHeldBy(portfolio));
 
             Assert.That(plan, Is.Empty);
         }
 
         [Test]
-        public void ResolveFeatureWriteBackForPortfolio_NoPortfolioLevelMappings_ResolvesNothing()
+        public async Task ResolveFeatureWriteBackForPortfolio_NoPortfolioLevelMappings_ResolvesNothing()
         {
             var portfolio = CreatePortfolioWithFeatures();
             portfolio.StoredOn.WriteBackMappingDefinitions.Add(
@@ -279,13 +279,13 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.StoredOn, FeaturesHeldBy(portfolio));
+            var plan = await subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.StoredOn, FeaturesHeldBy(portfolio));
 
             Assert.That(plan, Is.Empty);
         }
 
         [Test]
-        public void ResolveFeatureWriteBackForPortfolio_NotPremiumLicense_ResolvesNothing()
+        public async Task ResolveFeatureWriteBackForPortfolio_NotPremiumLicense_ResolvesNothing()
         {
             licenseServiceMock.Setup(l => l.CanUsePremiumFeatures()).Returns(false);
 
@@ -298,7 +298,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.StoredOn, FeaturesHeldBy(portfolio));
+            var plan = await subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.StoredOn, FeaturesHeldBy(portfolio));
 
             Assert.That(plan, Is.Empty);
         }
@@ -323,7 +323,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         }
 
         [Test]
-        public void ResolveFeatureWriteBackForPortfolio_FeatureSize_WritesAllFeatures()
+        public async Task ResolveFeatureWriteBackForPortfolio_FeatureSize_WritesAllFeatures()
         {
             var portfolio = CreatePortfolioWithFeatures();
             portfolio.StoredOn.WriteBackMappingDefinitions.Add(
@@ -337,7 +337,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.StoredOn, FeaturesHeldBy(portfolio));
+            var plan = await subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.StoredOn, FeaturesHeldBy(portfolio));
 
             AssertPlanned(plan, updates =>
                         updates.Count == 2 &&
@@ -412,7 +412,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         }
 
         [Test]
-        public void ResolveFeatureWriteBackForPortfolio_ExceptionOccurs_DoesNotThrow()
+        public async Task ResolveFeatureWriteBackForPortfolio_ExceptionOccurs_DoesNotThrow()
         {
             var portfolio = CreatePortfolioWithFeatures();
             portfolio.StoredOn.WriteBackMappingDefinitions.Add(
@@ -428,11 +428,11 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            Assert.DoesNotThrow(() => subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.StoredOn, FeaturesHeldBy(portfolio)));
+            await Assert.DoesNotThrowAsync(() => subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.StoredOn, FeaturesHeldBy(portfolio)));
         }
 
         [Test]
-        public void ResolveFeatureWriteBackForPortfolio_OnlyWritesNonForecastMappings()
+        public async Task ResolveFeatureWriteBackForPortfolio_OnlyWritesNonForecastMappings()
         {
             var portfolio = CreatePortfolioWithFeatures();
             portfolio.StoredOn.WriteBackMappingDefinitions.Add(
@@ -446,7 +446,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.StoredOn, FeaturesHeldBy(portfolio));
+            var plan = await subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.StoredOn, FeaturesHeldBy(portfolio));
 
             AssertPlanned(plan, updates =>
                         updates.Count == 1 &&
@@ -492,7 +492,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         }
 
         [Test]
-        public void ResolveFeatureWriteBackForPortfolio_NullConnection_DoesNotThrow()
+        public async Task ResolveFeatureWriteBackForPortfolio_NullConnection_DoesNotThrow()
         {
             var portfolio = new Portfolio
             {
@@ -503,7 +503,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            Assert.DoesNotThrow(() => subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.StoredOn, FeaturesHeldBy(portfolio)));
+            await Assert.DoesNotThrowAsync(() => subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.StoredOn, FeaturesHeldBy(portfolio)));
         }
 
         [Test]
@@ -522,7 +522,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         }
 
         [Test]
-        public void ResolveFeatureWriteBackForPortfolio_WorkItemAge_WritesForDoingFeatures()
+        public async Task ResolveFeatureWriteBackForPortfolio_WorkItemAge_WritesForDoingFeatures()
         {
             var portfolio = CreatePortfolioWithFeatures();
             portfolio.StoredOn.WriteBackMappingDefinitions.Add(
@@ -537,7 +537,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.StoredOn, FeaturesHeldBy(portfolio));
+            var plan = await subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.StoredOn, FeaturesHeldBy(portfolio));
 
             AssertPlanned(plan, updates =>
                         updates.Count == 1 &&
@@ -582,13 +582,13 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         }
 
         [Test]
-        public void ResolveFeatureWriteBackForPortfolio_MappingWhoseFieldNeverResolved_IsSkippedWithAWarning()
+        public async Task ResolveFeatureWriteBackForPortfolio_MappingWhoseFieldNeverResolved_IsSkippedWithAWarning()
         {
             var portfolio = CreatePortfolioWithFeatures();
             portfolio.StoredOn.WriteBackMappingDefinitions.Add(UnresolvedMapping(WriteBackAppliesTo.Portfolio));
             Hold(portfolio, CreateFeature("F-90", StateCategories.Doing, new Team { Id = 1, Name = "Team 1" }, remainingItems: 5, totalItems: 10));
 
-            var plan = CreateSubject().ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.StoredOn, FeaturesHeldBy(portfolio));
+            var plan = await CreateSubject().ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.StoredOn, FeaturesHeldBy(portfolio));
 
             Assert.That(plan, Is.Empty);
             AssertWarningLoggedContaining("AdditionalFieldDefinition is not resolved");
@@ -619,13 +619,13 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         }
 
         [Test]
-        public void ResolveFeatureWriteBackForPortfolio_SaysWhichPassItRan()
+        public async Task ResolveFeatureWriteBackForPortfolio_SaysWhichPassItRan()
         {
             var portfolio = CreatePortfolioWithFeatures();
             portfolio.StoredOn.WriteBackMappingDefinitions.Add(
                 CreateMapping(WriteBackValueSource.FeatureSize, WriteBackAppliesTo.Portfolio, "Custom.Size"));
 
-            CreateSubject().ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.StoredOn, FeaturesHeldBy(portfolio));
+            await CreateSubject().ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.StoredOn, FeaturesHeldBy(portfolio));
 
             // A Portfolio refresh runs two passes over the same items. The log is where an operator
             // tells them apart, so naming the wrong one is a real defect rather than a typo.
@@ -669,7 +669,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         }
 
         [Test]
-        public void ResolveFeatureWriteBackForPortfolio_WorkItemAgeCycleTime_WritesCycleTimeForDoneFeatures()
+        public async Task ResolveFeatureWriteBackForPortfolio_WorkItemAgeCycleTime_WritesCycleTimeForDoneFeatures()
         {
             var portfolio = CreatePortfolioWithFeatures();
             portfolio.StoredOn.WriteBackMappingDefinitions.Add(
@@ -682,7 +682,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.StoredOn, FeaturesHeldBy(portfolio));
+            var plan = await subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.StoredOn, FeaturesHeldBy(portfolio));
 
             AssertPlanned(plan, updates =>
                 updates.Count == 1 &&
@@ -733,7 +733,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         }
 
         [Test]
-        public void ResolveFeatureWriteBackForPortfolio_ExceptionOccurs_LogsWhichPortfolioFailed()
+        public async Task ResolveFeatureWriteBackForPortfolio_ExceptionOccurs_LogsWhichPortfolioFailed()
         {
             var portfolio = CreatePortfolioWithFeatures();
             portfolio.StoredOn.WriteBackMappingDefinitions.Add(
@@ -743,7 +743,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.StoredOn, FeaturesHeldBy(portfolio));
+            await subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.StoredOn, FeaturesHeldBy(portfolio));
 
             AssertSingleErrorLoggedContaining("Write-back resolution failed for portfolio");
         }

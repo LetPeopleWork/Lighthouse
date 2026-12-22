@@ -86,14 +86,14 @@ namespace Lighthouse.Backend.Tests.API.Integration.QuietWriteBack
         /// <summary>
         /// Calls the resolver on its own, outside any update execution: resolving is not writing.
         /// </summary>
-        private void WhenTheWriteBackPlanForThePortfolioIsResolved(SeededPortfolio portfolio)
+        private async Task WhenTheWriteBackPlanForThePortfolioIsResolved(SeededPortfolio portfolio)
         {
             using var scope = Factory.Services.CreateScope();
             var sp = scope.ServiceProvider;
 
             var entity = sp.GetRequiredService<IRepository<Portfolio>>().GetById(portfolio.Id)!;
 
-            sp.GetRequiredService<IWriteBackTriggerService>().ResolveFeatureWriteBackForPortfolio(entity, entity.StoredOn, sp.GetRequiredService<IFeatureRepository>().EveryFeatureOfPortfolio(entity.Id));
+            await sp.GetRequiredService<IWriteBackTriggerService>().ResolveFeatureWriteBackForPortfolio(entity, entity.StoredOn, sp.GetRequiredService<IFeatureRepository>().EveryFeatureOfPortfolio(entity.Id));
         }
 
         // --- Then ---

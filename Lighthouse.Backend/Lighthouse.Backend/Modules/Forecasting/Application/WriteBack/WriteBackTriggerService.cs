@@ -70,10 +70,11 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
             return ResolvePortfolioWriteBack(portfolio, connection, features, isForecast: true, forecasts);
         }
 
-        public IReadOnlyList<WriteBackFieldUpdate> ResolveFeatureWriteBackForPortfolio(Portfolio portfolio, WorkTrackingSystemConnection connection, IReadOnlyList<Feature> features)
+        public Task<IReadOnlyList<WriteBackFieldUpdate>> ResolveFeatureWriteBackForPortfolio(Portfolio portfolio, WorkTrackingSystemConnection connection, IReadOnlyList<Feature> features)
         {
             // A Feature's own values ask nothing of its forecast.
-            return ResolvePortfolioWriteBack(portfolio, connection, features, isForecast: false, new Dictionary<int, ItemForecast>());
+            return Task.FromResult<IReadOnlyList<WriteBackFieldUpdate>>(
+                ResolvePortfolioWriteBack(portfolio, connection, features, isForecast: false, new Dictionary<int, ItemForecast>()));
         }
 
         private List<WriteBackFieldUpdate> ResolvePortfolioWriteBack(Portfolio portfolio, WorkTrackingSystemConnection connection, IReadOnlyList<Feature> features, bool isForecast, IReadOnlyDictionary<int, ItemForecast> forecasts)
