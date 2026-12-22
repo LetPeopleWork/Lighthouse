@@ -1112,4 +1112,98 @@ None.
 
 ## Examination
 
+### E1
+
+met
+
+#### Observations
+
+```text
+Frontend ConnectionAdditionalFields (2 files matched): 25 of 25 passed. Block heads Additional fields (all levels) above the levels. Save and update saves added field with whole list and version. Save only saves edited field without update. Deleted field saved after question. Cancel saves nothing and keeps typed text. No question when nobody uses the connection. Someone changed this meanwhile keeps typed text. Tracker refusal and plan limit keep typed text. Still-used field cannot be deleted and is shown listed. Spinner only, never No additional fields configured. Could not load the additional fields with Try again, never empty list; old list dropped when re-read fails. Level-default-added field offered without reopen.
+```
+
+```text
+Frontend EditConnection.fieldChange: 1 of 1 passed. Connection page shows no Additional Fields and saves the connection without sending the list, so the save changes no field.
+```
+
+### E2
+
+unmet
+
+#### Observations
+
+```text
+Capture gap: no probe or test name in the packet shows that every additional field is fetched for every unit on the connection after the move. Not observed.
+```
+
+observation_gap
+
+#### Waiver
+
 None.
+
+### E3
+
+met
+
+#### Observations
+
+```text
+Frontend EditConnection.fieldChange: 1 of 1 passed. Connection page shows no Additional Fields and saves the connection without sending the list, so the save changes no field.
+```
+
+```text
+Backend AdditionalFieldsEditTest: 19 of 19 passed. Covers refused removal naming level default, unit and write-back mapping; field only a write-back mapping uses cannot be removed; rename keeps id and left-out field is removed; save on outdated copy changes nothing; level-defaults save outdates fields copy but fields save leaves level version alone; added field stored with new version; reading writes nothing; unknown connection answered not found.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+Backend AdditionalFieldsEditTest: 19 of 19 passed. Covers refused removal naming level default, unit and write-back mapping; field only a write-back mapping uses cannot be removed; rename keeps id and left-out field is removed; save on outdated copy changes nothing; level-defaults save outdates fields copy but fields save leaves level version alone; added field stored with new version; reading writes nothing; unknown connection answered not found.
+```
+
+```text
+Frontend ConnectionAdditionalFields (2 files matched): 25 of 25 passed. Block heads Additional fields (all levels) above the levels. Save and update saves added field with whole list and version. Save only saves edited field without update. Deleted field saved after question. Cancel saves nothing and keeps typed text. No question when nobody uses the connection. Someone changed this meanwhile keeps typed text. Tracker refusal and plan limit keep typed text. Still-used field cannot be deleted and is shown listed. Spinner only, never No additional fields configured. Could not load the additional fields with Try again, never empty list; old list dropped when re-read fails. Level-default-added field offered without reopen.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+Backend AdditionalFieldsUpdatesTest: 7 of 7 passed. Save only of a new order and of a connection nobody uses stores and starts no update. Updating now tells exactly the Teams and Portfolios on the connection for adds, renames, reference changes and removes.
+```
+
+```text
+Frontend ConnectionAdditionalFields (2 files matched): 25 of 25 passed. Block heads Additional fields (all levels) above the levels. Save and update saves added field with whole list and version. Save only saves edited field without update. Deleted field saved after question. Cancel saves nothing and keeps typed text. No question when nobody uses the connection. Someone changed this meanwhile keeps typed text. Tracker refusal and plan limit keep typed text. Still-used field cannot be deleted and is shown listed. Spinner only, never No additional fields configured. Could not load the additional fields with Try again, never empty list; old list dropped when re-read fails. Level-default-added field offered without reopen.
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+Probe additional-fields-edit-show on fresh db: read answered fields [] and a version. Adding a field answered 200, stored list [Story Points]. Save on outdated version answered 409 code connection-changed-meanwhile, list unchanged [Story Points]. Second field on free plan answered 403, list unchanged. Field tracker cannot confirm answered 400 additional-fields-not-accepted, list unchanged. Read of unknown connection answered 404. Captured: stale, unlicensed and unconfirmed saves store nothing. Not captured: unit fetch, removal refusal, connection page save.
+```
+
+```text
+Frontend ConnectionAdditionalFields (2 files matched): 25 of 25 passed. Block heads Additional fields (all levels) above the levels. Save and update saves added field with whole list and version. Save only saves edited field without update. Deleted field saved after question. Cancel saves nothing and keeps typed text. No question when nobody uses the connection. Someone changed this meanwhile keeps typed text. Tracker refusal and plan limit keep typed text. Still-used field cannot be deleted and is shown listed. Spinner only, never No additional fields configured. Could not load the additional fields with Try again, never empty list; old list dropped when re-read fails. Level-default-added field offered without reopen.
+```
+
+### E7
+
+met
+
+#### Observations
+
+```text
+Frontend ConnectionAdditionalFields (2 files matched): 25 of 25 passed. Block heads Additional fields (all levels) above the levels. Save and update saves added field with whole list and version. Save only saves edited field without update. Deleted field saved after question. Cancel saves nothing and keeps typed text. No question when nobody uses the connection. Someone changed this meanwhile keeps typed text. Tracker refusal and plan limit keep typed text. Still-used field cannot be deleted and is shown listed. Spinner only, never No additional fields configured. Could not load the additional fields with Try again, never empty list; old list dropped when re-read fails. Level-default-added field offered without reopen.
+```
