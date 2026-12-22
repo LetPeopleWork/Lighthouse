@@ -97,12 +97,18 @@ None.
 Outcome
 
 ```text
-When items were left out there, the page says how many: "2 more Features you can't open" ("1 more Feature you can't open"), with the word the instance uses for a Feature; the Team's number, its footer and status and the percentile lines still count all items.
+When items were left out there, the page says how many: "2 more Features you can't open" ("1 more Feature you can't open"), with the word the instance uses for a Feature. The number, footer and status of Features Worked On and the percentile lines of the Feature Size chart still count all items; the status of the Feature Size chart judges only the items the reader may open.
 ```
 
 #### Amendment
 
-None.
+```text
+Maintainer, 2026-12-22, on the question whether the status colour of the Feature Size chart judges only the Features the reader may open: "recommended solution"
+```
+
+```text
+The first text said status without saying of which of the two views
+```
 
 ### P8
 

@@ -794,8 +794,8 @@
 "B": 6,
 "C": 3,
 "D": 7,
-"E": 5,
-"F": 729,
+"E": 10,
+"F": 742,
 "K": 5,
 "L": 8,
 "N": 14,
@@ -3924,6 +3924,46 @@
 "P5"
 ],
 "text": "F375"
+},
+{
+"id": "E6",
+"lacuna": "F734",
+"promises": [
+"P6"
+],
+"text": "F733"
+},
+{
+"id": "E7",
+"lacuna": "F736",
+"promises": [
+"P7"
+],
+"text": "F735"
+},
+{
+"id": "E8",
+"lacuna": "F738",
+"promises": [
+"P7"
+],
+"text": "F737"
+},
+{
+"id": "E9",
+"lacuna": "F740",
+"promises": [
+"P8"
+],
+"text": "F739"
+},
+{
+"id": "E10",
+"lacuna": "F742",
+"promises": [
+"P8"
+],
+"text": "F741"
 }
 ]
 },
@@ -4441,7 +4481,6 @@
 "F562": "Already owns this responsibility. Hands the mandatory value to the unit answers it builds for tests",
 "F563": "Deleted: its three cases live at the port in NamesTheReaderMayReadTest",
 "F564": "A Team's Features Worked On list and Feature Size chart hold only items the reader may open; the others are left out without a trace of their name, size or timing.",
-"F565": "When items were left out there, the page says how many: \"2 more Features you can't open\" (\"1 more Feature you can't open\"), with the word the instance uses for a Feature; the Team's number, its footer and status and the percentile lines still count all items.",
 "F566": "The Feature picker of a Team's forecast offers only items the reader may open; the counts of the Team's own work in it stay the same.",
 "F567": "A Team's metrics list only items the reader may open and count the rest, and its forecast picker offers only those",
 "F568": "A reader of a Team never learns from its metrics or its forecast about items they may not open.",
@@ -4625,7 +4664,20 @@
 "F728": "The reader is not told why the list is empty; accepted with M59",
 "F729": "The committed OpenAPI file describes the two new answers and leaves the candidates as they are.",
 "F73": "Not applicable: each answer is computed once inside its request; nothing has to happen later.",
+"F730": "When items were left out there, the page says how many: \"2 more Features you can't open\" (\"1 more Feature you can't open\"), with the word the instance uses for a Feature. The number, footer and status of Features Worked On and the percentile lines of the Feature Size chart still count all items; the status of the Feature Size chart judges only the items the reader may open.",
+"F731": "Maintainer, 2026-12-22, on the question whether the status colour of the Feature Size chart judges only the Features the reader may open: \"recommended solution\"",
+"F732": "The first text said status without saying of which of the two views",
+"F733": "A Team's Features Worked On list and Feature Size chart hold only the items the reader may open; an item the reader may not open leaves no name, size or timing in either of them.",
+"F734": "Titles and results of backend and frontend tests do not show the rendered page, or that no other part of those views (tooltip, legend, export, drill-down) still shows the left-out item.",
+"F735": "When items were left out of those two views, the page says how many, with the instance's word for a Feature: '2 more Features you can't open', or '1 more Feature you can't open' for one.",
+"F736": "A component test works on a number and a term handed to it; it does not show that the running product sends the right left-out number to this reader, nor where on the page the note sits.",
+"F737": "When items are left out, the number, footer and status of Features Worked On and the percentile lines of the Feature Size chart still count all items, while the status of the Feature Size chart judges only the items the reader may open.",
+"F738": "A check of chosen readers and chosen data does not show every footer, status and percentile line compared between a reader who sees all items and one who does not, nor a case where a left-out item alone would change the Feature Size chart's status.",
+"F739": "The Feature picker of a Team's forecast offers only the items the reader may open.",
 "F74": "A new answer type or call site that names a unit without asking for rights",
+"F740": "A check of the offered list does not show the picker as rendered, or whether a previously chosen item the reader may no longer open still appears by name.",
+"F741": "In the Feature picker of a Team's forecast, the counts of the Team's own work are the same for a reader who may not open every item as for one who may.",
+"F742": "Chosen data does not show that every count in the picker was compared, in particular a count that belongs to an item left out of the offer.",
 "F75": "Names shown today to readers of everything",
 "F76": "None",
 "F77": "A constructor or factory that names units and still has a default for the rights",
@@ -4687,9 +4739,13 @@
 "text": "F564"
 },
 {
+"amendment": {
+"authority": "F731",
+"reason": "F732"
+},
 "id": "P7",
 "kind": "Outcome",
-"text": "F565"
+"text": "F730"
 },
 {
 "id": "P8",

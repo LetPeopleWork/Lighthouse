@@ -1569,6 +1569,106 @@ None.
 
 None.
 
+#### E6
+
+##### Promises
+
+P6
+
+```text
+A Team's Features Worked On list and Feature Size chart hold only the items the reader may open; an item the reader may not open leaves no name, size or timing in either of them.
+```
+
+```text
+Titles and results of backend and frontend tests do not show the rendered page, or that no other part of those views (tooltip, legend, export, drill-down) still shows the left-out item.
+```
+
+None.
+
+None.
+
+None.
+
+#### E7
+
+##### Promises
+
+P7
+
+```text
+When items were left out of those two views, the page says how many, with the instance's word for a Feature: '2 more Features you can't open', or '1 more Feature you can't open' for one.
+```
+
+```text
+A component test works on a number and a term handed to it; it does not show that the running product sends the right left-out number to this reader, nor where on the page the note sits.
+```
+
+None.
+
+None.
+
+None.
+
+#### E8
+
+##### Promises
+
+P7
+
+```text
+When items are left out, the number, footer and status of Features Worked On and the percentile lines of the Feature Size chart still count all items, while the status of the Feature Size chart judges only the items the reader may open.
+```
+
+```text
+A check of chosen readers and chosen data does not show every footer, status and percentile line compared between a reader who sees all items and one who does not, nor a case where a left-out item alone would change the Feature Size chart's status.
+```
+
+None.
+
+None.
+
+None.
+
+#### E9
+
+##### Promises
+
+P8
+
+```text
+The Feature picker of a Team's forecast offers only the items the reader may open.
+```
+
+```text
+A check of the offered list does not show the picker as rendered, or whether a previously chosen item the reader may no longer open still appears by name.
+```
+
+None.
+
+None.
+
+None.
+
+#### E10
+
+##### Promises
+
+P8
+
+```text
+In the Feature picker of a Team's forecast, the counts of the Team's own work are the same for a reader who may not open every item as for one who may.
+```
+
+```text
+Chosen data does not show that every count in the picker was compared, in particular a count that belongs to an item left out of the offer.
+```
+
+None.
+
+None.
+
+None.
+
 ### Waivers
 
 None.
