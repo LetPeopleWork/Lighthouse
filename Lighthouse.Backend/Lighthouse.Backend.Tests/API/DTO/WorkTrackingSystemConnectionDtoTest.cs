@@ -3,9 +3,12 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.Encryption;
 using Lighthouse.Backend.Models.OAuth;
 using Lighthouse.Backend.Models.WriteBack;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
+using Lighthouse.Backend.Platform.Encryption;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Lighthouse.Backend.Tests.API.DTO
 {
@@ -115,6 +118,21 @@ namespace Lighthouse.Backend.Tests.API.DTO
             Assert.That(subject.RequiresReconnect, Is.False);
         }
 
+        private static readonly string[] TheOptionsOfAConnectionWithALostSecret = ["Jira Url: 'https://example.test' null", "Api Token: '' Envelope", "Personal Access Token: '' Unreadable"];
+
+        private static readonly string[] TheAddressOfEachMethod =
+        [
+            "ado.pat: Azure DevOps Url",
+            "ado.oauth: Azure DevOps Url",
+            "jira.cloud: Jira Url",
+            "jira.datacenter: Jira Url",
+            "jira.scopedtoken: Jira Url",
+            "jira.oauth: Jira Url",
+            "servicenow.basic: Instance Url",
+        ];
+
+        private static readonly bool?[] NeitherIsClaimed = [false, false];
+
         private static readonly JsonSerializerOptions AsTheWireSendsIt = new(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } };
 
         public enum WriteBack { None, Mapped }
@@ -174,7 +192,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         public void ASavedConnectionCannotClaimRightsItsSignInWasNotGranted()
         {
             const string savedBody = """
-                {"id":7,"name":"Fabrikam","workTrackingSystem":"AzureDevOps","authenticationMethodKey":"ado.oauth","grantedRights":"ReadAndWrite","needsWriteConsent":true}
+                {"id":7,"name":"Fabrikam","workTrackingSystem":"AzureDevOps","authenticationMethodKey":"ado.oauth","options":[],"grantedRights":"ReadAndWrite","needsWriteConsent":true}
                 """;
 
             var saved = JsonSerializer.Deserialize<WorkTrackingSystemConnectionDto>(savedBody, AsTheWireSendsIt)!;
@@ -188,6 +206,67 @@ namespace Lighthouse.Backend.Tests.API.DTO
                     "A body sent to save a connection must not set needsWriteConsent, because the server works it out. Keep its setter private so it stays false and is still sent.");
             }
         }
+
+        [Test]
+        public void TheConnectionListSaysWhichStoredSecretCannotBeReadAndSendsNoSecret()
+        {
+            var connection = AConnection(AuthenticationMethodKeys.JiraCloud, WriteBack.None);
+            connection.Options.Add(new WorkTrackingSystemConnectionOption { Key = "Jira Url", Value = "https://example.test" });
+            connection.Options.Add(new WorkTrackingSystemConnectionOption { Key = "Api Token", Value = CryptoWith("key-in-use", 1).Encrypt("still-reads"), IsSecret = true });
+            connection.Options.Add(new WorkTrackingSystemConnectionOption { Key = "Personal Access Token", Value = CryptoWith("key-that-is-gone", 2).Encrypt("lost"), IsSecret = true });
+
+            var wire = JsonNode.Parse(JsonSerializer.Serialize(new WorkTrackingSystemConnectionDto(connection, oAuthCredential: null, CryptoWith("key-in-use", 1)), AsTheWireSendsIt))!;
+
+            var options = wire["options"]!.AsArray().Select(option => $"{option!["key"]}: '{option["value"]}' {(option.AsObject().TryGetPropertyValue("secretState", out var state) ? state?.GetValue<string>() ?? "null" : "left out")}");
+            Assert.That(options, Is.EqualTo(TheOptionsOfAConnectionWithALostSecret),
+                "The connection list must name the one secret this instance can no longer read, so the page asks for that one and no other, must send every secret empty, " +
+                "and must carry secretState as null on an option that is no secret. Read each secret's state with the keys in use.");
+        }
+
+        [Test]
+        public void EachSignInMethodSaysWhichOfItsOptionsIsTheAddress()
+        {
+            var flagged = new List<string>();
+            var unsaid = new List<string>();
+            foreach (var tracker in Enum.GetValues<WorkTrackingSystems>())
+            {
+                var wire = WhatTheListSends(new WorkTrackingSystemConnection { WorkTrackingSystem = tracker }, credential: null);
+                foreach (var method in wire["availableAuthenticationMethods"]!.AsArray())
+                {
+                    var options = method!["options"]!.AsArray();
+                    flagged.AddRange(options.Where(option => option!["isAddress"]?.GetValue<bool>() == true).Select(option => $"{method["key"]}: {option!["key"]}"));
+                    unsaid.AddRange(options.Where(option => option!["isAddress"] is null).Select(option => $"{method["key"]}: {option!["key"]}"));
+                }
+            }
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(flagged, Is.EquivalentTo(TheAddressOfEachMethod),
+                    "Every sign-in method of a tracker with an address must flag that one option with isAddress, because the page asks for the token again when it changes. " +
+                    "Set it where the methods and their options are listed.");
+                Assert.That(unsaid, Is.Empty, "Every option must carry isAddress, true or false, so its absence never has to be guessed at. Send it on each option.");
+            }
+        }
+
+        [Test]
+        public void ASavedConnectionCannotClaimWhichOptionIsTheAddress()
+        {
+            const string savedBody = """
+                {"id":7,"name":"Fabrikam","workTrackingSystem":"AzureDevOps","authenticationMethodKey":"ado.pat","options":[],
+                 "availableAuthenticationMethods":[{"key":"ado.pat","displayName":"Token","options":[
+                   {"key":"Request Timeout In Seconds","displayName":"Timeout","isSecret":false,"isAddress":true},
+                   {"key":"Azure DevOps Url","displayName":"Url","isSecret":false}]}]}
+                """;
+
+            var saved = JsonSerializer.Deserialize<WorkTrackingSystemConnectionDto>(savedBody, AsTheWireSendsIt)!;
+            var options = JsonNode.Parse(JsonSerializer.Serialize(saved, AsTheWireSendsIt))!["availableAuthenticationMethods"]![0]!["options"]!.AsArray();
+
+            Assert.That(options.Select(option => option!["isAddress"]?.GetValue<bool>()), Is.EqualTo(NeitherIsClaimed),
+                "A body may leave isAddress out and must not be able to set it, because only the server knows which option decides where a secret goes. Keep its setter private.");
+        }
+
+        private static CryptoService CryptoWith(string keyId, byte filling)
+            => new(new EncryptionKeyRingHolder(new EncryptionKeyRing(new EncryptionKey(keyId, Enumerable.Repeat(filling, 32).ToArray()))), NullLogger<CryptoService>.Instance);
 
         private static WorkTrackingSystemConnection AConnection(string authenticationMethodKey, WriteBack writeBack)
         {

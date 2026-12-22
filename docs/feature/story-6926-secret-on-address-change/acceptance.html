@@ -156,7 +156,374 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Save a connection with another address, without its address, as another tracker, or with only the client secret typed
+</code></pre>
+
+<pre><code>The save is refused, names no field in use, writes nothing, and the stored connection with its version is equal
+</code></pre>
+
+<pre><code>The connection stays as it was and its secret stays with its address
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressNeedsTheSecretTest.cs</p>
+
+<p>A_save_that_changes_the_address_without_its_secret_is_refused_and_stores_nothing</p>
+
+<pre><code>A refusal that does not say which secret is missing; the verdict table pins that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Check a stored connection with another address, no address, another tracker, or the encrypted secret sent back
+</code></pre>
+
+<pre><code>Refused with the agreed code and text, naming the missing secret, and no tracker receives anything
+</code></pre>
+
+<pre><code>The admin reads: The address changed. Enter the token again.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressNeedsTheSecretTest.cs</p>
+
+<p>A_check_at_a_changed_address_without_the_secret_is_refused</p>
+
+<pre><code>A route that does not go through this port; the wire row for the check pins the route
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Save another address with the secret typed, then check it without typing
+</code></pre>
+
+<pre><code>Both are stored, the client secret stays, and the new address receives only the typed secret
+</code></pre>
+
+<pre><code>An admin moves a connection by entering its secret once
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressNeedsTheSecretTest.cs</p>
+
+<p>A_save_that_changes_the_address_with_its_secret_is_stored_and_the_new_address_receives_only_that_secret</p>
+
+<pre><code>Keeping a former secret of a method no longer in use; the switch-back row pins that
+</code></pre>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Rename a connection of each sign-in method, and one whose Jira address is stored as a page
+</code></pre>
+
+<pre><code>Saved without the secret, and the secret is kept
+</code></pre>
+
+<pre><code>A new name never asks for the token
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressNeedsTheSecretTest.cs</p>
+
+<p>A_new_name_is_saved_without_the_secret</p>
+
+<pre><code>Losing the stored sign-in of an OAuth connection; the sign-out slice owns that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Change the address while switching to a sign-in, then switch back to the token method and check
+</code></pre>
+
+<pre><code>The former token is no longer stored and is never sent
+</code></pre>
+
+<pre><code>A token left behind is not used at another address
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressNeedsTheSecretTest.cs</p>
+
+<p>A_token_left_out_while_the_address_and_the_sign_in_method_change_is_not_there_when_the_method_is_switched_back</p>
+
+<pre><code>Keeping the client secret, which is intended
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Commit two saves opened together without a version, the first with a new address and its secret
+</code></pre>
+
+<pre><code>The second is refused and the first address and secret stay together
+</code></pre>
+
+<pre><code>Two admins cannot mix one address with the other secret
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressNeedsTheSecretTest.cs</p>
+
+<p>Of_two_saves_opened_together_without_a_version_the_later_one_is_refused_and_the_address_keeps_its_own_secret</p>
+
+<pre><code>Any other way of raising the same conflict
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Check another address with the secret typed, the stored address without it, and a connection being created
+</code></pre>
+
+<pre><code>Each is valid and the tracker receives exactly the address with the secret that belongs to it
+</code></pre>
+
+<pre><code>Checking works as before when nothing has to be entered again
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressNeedsTheSecretTest.cs</p>
+
+<p>A_check_at_a_changed_address_with_the_secret_typed_sends_only_that_secret_there; A_check_that_keeps_the_address_uses_the_stored_secret; A_connection_being_created_is_checked_with_what_was_typed</p>
+
+<pre><code>Handing the typed secret of a new connection on unencrypted inside the process; the existing controller rows pin that
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Check a stored connection whose secret can no longer be read, with its address kept
+</code></pre>
+
+<pre><code>Refused under its own code and exact text, naming the secret, and nothing is sent
+</code></pre>
+
+<pre><code>The admin learns which secret was lost
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressNeedsTheSecretTest.cs</p>
+
+<p>A_stored_secret_that_cannot_be_read_any_more_is_named_and_never_sent_when_the_address_stays</p>
+
+<pre><code>Naming only the first of several lost secrets, as today
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<pre><code>Compare address pairs, sign-in methods and ways to send the secret
+</code></pre>
+
+<pre><code>A changed address without its secret names that secret, with it it is accepted, a sign-in method asks for a sign-in, and an equal address asks for nothing
+</code></pre>
+
+<pre><code>The secret is asked for exactly when the address differs
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/ConnectionCredentialsTest.cs</p>
+
+<p>A_secret_is_needed_again_only_for_another_address; Each_sign_in_method_needs_its_own_secret_again_at_another_address; Only_a_newly_typed_secret_counts_as_entered</p>
+
+<pre><code>An interaction of one address form with one method outside the rows
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Save and check a changed address over HTTP without the secret, and save with the options left out
+</code></pre>
+
+<pre><code>400 with the agreed code and text on both routes, no tracker asked, the stored address unchanged; missing options are an incomplete body
+</code></pre>
+
+<pre><code>A client of any version shows: Enter the secret again to save this connection.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Connections/ConnectionAddressChangeWireContractTest.cs</p>
+
+<p>A_save_with_a_changed_address_and_no_secret_is_refused; A_check_of_a_changed_address_and_no_secret_is_refused; A_save_that_leaves_the_options_out_is_refused_and_keeps_the_address</p>
+
+<pre><code>Any title on the save refusal, which no authority fixes
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Over HTTP rename a connection as read, and save twice from the same copy
+</code></pre>
+
+<pre><code>The rename is stored and answered without who uses it; the later save answers 409 and the first stays
+</code></pre>
+
+<pre><code>Ordinary edits work and nobody loses an edit silently
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Connections/ConnectionAddressChangeWireContractTest.cs</p>
+
+<p>A_new_name_saved_as_read_is_accepted_and_the_answer_leaves_out_who_uses_the_connection; Of_two_saves_made_from_the_same_copy_the_later_one_answers_409_and_the_first_one_stays</p>
+
+<pre><code>A stale save that also changes the address answered 400 instead of 409
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Read the sign-in methods, send back a body claiming another address option, and list a connection with a lost secret
+</code></pre>
+
+<pre><code>Each method flags its one address option, a body cannot claim it, and only the lost secret is marked unreadable while every secret is empty
+</code></pre>
+
+<pre><code>The page can tell which field is the address and which secret was lost
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/WorkTrackingSystemConnectionDtoTest.cs</p>
+
+<p>EachSignInMethodSaysWhichOfItsOptionsIsTheAddress; ASavedConnectionCannotClaimWhichOptionIsTheAddress; TheConnectionListSaysWhichStoredSecretCannotBeReadAndSendsNoSecret</p>
+
+<pre><code>A flag kept in a second list beside the methods
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Read the compiled dependencies of Tracker integration and of the connection save
+</code></pre>
+
+<pre><code>Only the two new published types are added and they are used from outside
+</code></pre>
+
+<pre><code>No user effect; it keeps one owner of the rule
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs</p>
+
+<p>the rules of this class, with the published set measured in the context contracts map</p>
+
+<pre><code>A new edge between types inside the module
+</code></pre>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 

@@ -1,10 +1,230 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F78",
+"L1/F80"
+],
+"still_passes_if": "F321",
+"test": "A_save_that_changes_the_address_without_its_secret_is_refused_and_stores_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressNeedsTheSecretTest.cs"
+},
+"expected": "F319",
+"stimulus": "F318",
+"user_result": "F320"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F78",
+"L1/F80"
+],
+"still_passes_if": "F325",
+"test": "A_check_at_a_changed_address_without_the_secret_is_refused",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressNeedsTheSecretTest.cs"
+},
+"expected": "F323",
+"stimulus": "F322",
+"user_result": "F324"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F329",
+"test": "A_save_that_changes_the_address_with_its_secret_is_stored_and_the_new_address_receives_only_that_secret",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressNeedsTheSecretTest.cs"
+},
+"expected": "F327",
+"stimulus": "F326",
+"user_result": "F328"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F91",
+"L3/F92",
+"L3/F93"
+],
+"still_passes_if": "F333",
+"test": "A_new_name_is_saved_without_the_secret",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressNeedsTheSecretTest.cs"
+},
+"expected": "F331",
+"stimulus": "F330",
+"user_result": "F332"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F86"
+],
+"still_passes_if": "F337",
+"test": "A_token_left_out_while_the_address_and_the_sign_in_method_change_is_not_there_when_the_method_is_switched_back",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressNeedsTheSecretTest.cs"
+},
+"expected": "F335",
+"stimulus": "F334",
+"user_result": "F336"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F87"
+],
+"still_passes_if": "F341",
+"test": "Of_two_saves_opened_together_without_a_version_the_later_one_is_refused_and_the_address_keeps_its_own_secret",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressNeedsTheSecretTest.cs"
+},
+"expected": "F339",
+"stimulus": "F338",
+"user_result": "F340"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F345",
+"test": "A_check_at_a_changed_address_with_the_secret_typed_sends_only_that_secret_there; A_check_that_keeps_the_address_uses_the_stored_secret; A_connection_being_created_is_checked_with_what_was_typed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressNeedsTheSecretTest.cs"
+},
+"expected": "F343",
+"stimulus": "F342",
+"user_result": "F344"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F349",
+"test": "A_stored_secret_that_cannot_be_read_any_more_is_named_and_never_sent_when_the_address_stays",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressNeedsTheSecretTest.cs"
+},
+"expected": "F347",
+"stimulus": "F346",
+"user_result": "F348"
+},
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F77",
+"L1/F78",
+"L1/F79",
+"L1/F80",
+"L1/F81"
+],
+"still_passes_if": "F353",
+"test": "A_secret_is_needed_again_only_for_another_address; Each_sign_in_method_needs_its_own_secret_again_at_another_address; Only_a_newly_typed_secret_counts_as_entered",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/ConnectionCredentialsTest.cs"
+},
+"expected": "F351",
+"stimulus": "F350",
+"user_result": "F352"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F357",
+"test": "A_save_with_a_changed_address_and_no_secret_is_refused; A_check_of_a_changed_address_and_no_secret_is_refused; A_save_that_leaves_the_options_out_is_refused_and_keeps_the_address",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Connections/ConnectionAddressChangeWireContractTest.cs"
+},
+"expected": "F355",
+"stimulus": "F354",
+"user_result": "F356"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F361",
+"test": "A_new_name_saved_as_read_is_accepted_and_the_answer_leaves_out_who_uses_the_connection; Of_two_saves_made_from_the_same_copy_the_later_one_answers_409_and_the_first_one_stays",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Connections/ConnectionAddressChangeWireContractTest.cs"
+},
+"expected": "F359",
+"stimulus": "F358",
+"user_result": "F360"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F365",
+"test": "EachSignInMethodSaysWhichOfItsOptionsIsTheAddress; ASavedConnectionCannotClaimWhichOptionIsTheAddress; TheConnectionListSaysWhichStoredSecretCannotBeReadAndSendsNoSecret",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/WorkTrackingSystemConnectionDtoTest.cs"
+},
+"expected": "F363",
+"stimulus": "F362",
+"user_result": "F364"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F369",
+"test": "the rules of this class, with the published set measured in the context contracts map",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F367",
+"stimulus": "F366",
+"user_result": "F368"
+}
+]
+},
 "counters": {
 "B": 3,
 "C": 2,
 "D": 21,
 "E": 9,
-"F": 317,
+"F": 369,
 "K": 7,
 "L": 4,
 "N": 6,
@@ -1874,10 +2094,62 @@
 "F315": "shows only the conflict today and sends no token",
 "F316": "the one place that stores the draft",
 "F317": "a stored draft is saved again before its sign-in; a new connection has no loaded address, so nothing is asked again",
+"F318": "Save a connection with another address, without its address, as another tracker, or with only the client secret typed",
+"F319": "The save is refused, names no field in use, writes nothing, and the stored connection with its version is equal",
 "F32": "The connection page links to the connection's own tab, labelled as supplied in the promise: Mapping and level defaults: Organization › Connection mapping ›",
+"F320": "The connection stays as it was and its secret stays with its address",
+"F321": "A refusal that does not say which secret is missing; the verdict table pins that",
+"F322": "Check a stored connection with another address, no address, another tracker, or the encrypted secret sent back",
+"F323": "Refused with the agreed code and text, naming the missing secret, and no tracker receives anything",
+"F324": "The admin reads: The address changed. Enter the token again.",
+"F325": "A route that does not go through this port; the wire row for the check pins the route",
+"F326": "Save another address with the secret typed, then check it without typing",
+"F327": "Both are stored, the client secret stays, and the new address receives only the typed secret",
+"F328": "An admin moves a connection by entering its secret once",
+"F329": "Keeping a former secret of a method no longer in use; the switch-back row pins that",
 "F33": "The promise text ends in a bare chevron, so the link's full target label is not fixed; the row covers only the visible label and not where the link leads.",
+"F330": "Rename a connection of each sign-in method, and one whose Jira address is stored as a page",
+"F331": "Saved without the secret, and the secret is kept",
+"F332": "A new name never asks for the token",
+"F333": "Losing the stored sign-in of an OAuth connection; the sign-out slice owns that",
+"F334": "Change the address while switching to a sign-in, then switch back to the token method and check",
+"F335": "The former token is no longer stored and is never sent",
+"F336": "A token left behind is not used at another address",
+"F337": "Keeping the client secret, which is intended",
+"F338": "Commit two saves opened together without a version, the first with a new address and its secret",
+"F339": "The second is refused and the first address and secret stay together",
 "F34": "The stored connection is the authority. A proposed connection keeps the address only when it names the same tracker and its single address option, normalized the same way on both sides, is ordinally equal. A missing, renamed, repeated-and-different or whitespace-different address counts as changed.",
+"F340": "Two admins cannot mix one address with the other secret",
+"F341": "Any other way of raising the same conflict",
+"F342": "Check another address with the secret typed, the stored address without it, and a connection being created",
+"F343": "Each is valid and the tracker receives exactly the address with the secret that belongs to it",
+"F344": "Checking works as before when nothing has to be entered again",
+"F345": "Handing the typed secret of a new connection on unencrypted inside the process; the existing controller rows pin that",
+"F346": "Check a stored connection whose secret can no longer be read, with its address kept",
+"F347": "Refused under its own code and exact text, naming the secret, and nothing is sent",
+"F348": "The admin learns which secret was lost",
+"F349": "Naming only the first of several lost secrets, as today",
+"F350": "Compare address pairs, sign-in methods and ways to send the secret",
+"F351": "A changed address without its secret names that secret, with it it is accepted, a sign-in method asks for a sign-in, and an equal address asks for nothing",
+"F352": "The secret is asked for exactly when the address differs",
+"F353": "An interaction of one address form with one method outside the rows",
+"F354": "Save and check a changed address over HTTP without the secret, and save with the options left out",
+"F355": "400 with the agreed code and text on both routes, no tracker asked, the stored address unchanged; missing options are an incomplete body",
+"F356": "A client of any version shows: Enter the secret again to save this connection.",
+"F357": "Any title on the save refusal, which no authority fixes",
+"F358": "Over HTTP rename a connection as read, and save twice from the same copy",
+"F359": "The rename is stored and answered without who uses it; the later save answers 409 and the first stays",
 "F36": "What must be entered again on a changed address, by the sign-in method being saved. Jira Cloud, Data Center and scoped token: Api Token. Azure DevOps token: Personal Access Token. ServiceNow basic, also when the method key is blank: Password. Unknown or blank method elsewhere: every stored secret that is sent to the tracker. Jira and Azure DevOps OAuth: the sign-in itself, no typed secret.",
+"F360": "Ordinary edits work and nobody loses an edit silently",
+"F361": "A stale save that also changes the address answered 400 instead of 409",
+"F362": "Read the sign-in methods, send back a body claiming another address option, and list a connection with a lost secret",
+"F363": "Each method flags its one address option, a body cannot claim it, and only the lost secret is marked unreadable while every secret is empty",
+"F364": "The page can tell which field is the address and which secret was lost",
+"F365": "A flag kept in a second list beside the methods",
+"F366": "Read the compiled dependencies of Tracker integration and of the connection save",
+"F367": "Only the two new published types are added and they are used from outside",
+"F368": "No user effect; it keeps one owner of the rule",
+"F369": "A new edge between types inside the module",
 "F37": "The OAuth client secret is not asked for on an address change: it is only ever sent to the fixed identity host, and the approved sketch says there is no secret to type for an OAuth connection. It stays stored.",
 "F38": "CredentialReentry is a closed result in Modules/TrackerIntegration/Contracts, like LevelReach: AddressKept, EnteredAgain, SecretMissing(option keys), SignInNeeded. It lives in Contracts, not Domain, because Organisation set-up and the API read it.",
 "F4": "An edit that keeps the address, such as a new name, saves and validates without the secret being entered again; with the secret sent, a changed address saves and validates.",

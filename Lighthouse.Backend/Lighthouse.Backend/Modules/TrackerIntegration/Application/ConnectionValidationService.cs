@@ -1,0 +1,35 @@
+using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.Validation;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
+
+namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
+{
+    public class ConnectionValidationService(
+        IConnectionReader connectionReader,
+        IConnectionCredentials connectionCredentials,
+        IConnectionCheck connectionCheck)
+        : IConnectionValidationService
+    {
+        public async Task<ConnectionValidationResult> Validate(WorkTrackingSystemConnection proposed)
+        {
+            if (proposed.Id == 0)
+            {
+                connectionCredentials.EncryptTyped(proposed);
+            }
+            else if (connectionReader.Find(proposed.Id) is { } stored)
+            {
+                connectionCredentials.Fill(stored, proposed);
+            }
+
+            if (connectionCredentials.SecretsThatCannotBeRead(proposed).FirstOrDefault() is { } lost)
+            {
+                return ConnectionValidationResult.Failure(
+                    "secret_cannot_be_read",
+                    $"The stored {lost} cannot be read with the current encryption key. Enter it again to store it under the key this instance uses now.",
+                    fieldName: lost);
+            }
+
+            return await connectionCheck.Check(proposed);
+        }
+    }
+}

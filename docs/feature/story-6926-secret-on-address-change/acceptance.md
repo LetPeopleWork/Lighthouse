@@ -2,7 +2,426 @@
 
 ## Slices
 
+### S1
+
+##### Covers
+
+P1
+
+```text
+Save a connection with another address, without its address, as another tracker, or with only the client secret typed
+```
+
+```text
+The save is refused, names no field in use, writes nothing, and the stored connection with its version is equal
+```
+
+```text
+The connection stays as it was and its secret stays with its address
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/SecretOnAddressChange\/ChangedAddressNeedsTheSecretTest\.cs
+
+A\_save\_that\_changes\_the\_address\_without\_its\_secret\_is\_refused\_and\_stores\_nothing
+
+```text
+A refusal that does not say which secret is missing; the verdict table pins that
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+```text
+Check a stored connection with another address, no address, another tracker, or the encrypted secret sent back
+```
+
+```text
+Refused with the agreed code and text, naming the missing secret, and no tracker receives anything
+```
+
+```text
+The admin reads: The address changed. Enter the token again.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/SecretOnAddressChange\/ChangedAddressNeedsTheSecretTest\.cs
+
+A\_check\_at\_a\_changed\_address\_without\_the\_secret\_is\_refused
+
+```text
+A route that does not go through this port; the wire row for the check pins the route
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P2
+
+```text
+Save another address with the secret typed, then check it without typing
+```
+
+```text
+Both are stored, the client secret stays, and the new address receives only the typed secret
+```
+
+```text
+An admin moves a connection by entering its secret once
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/SecretOnAddressChange\/ChangedAddressNeedsTheSecretTest\.cs
+
+A\_save\_that\_changes\_the\_address\_with\_its\_secret\_is\_stored\_and\_the\_new\_address\_receives\_only\_that\_secret
+
+```text
+Keeping a former secret of a method no longer in use; the switch-back row pins that
+```
+
+###### Obligations
+
 None.
+
+##### Covers
+
+P2
+
+```text
+Rename a connection of each sign-in method, and one whose Jira address is stored as a page
+```
+
+```text
+Saved without the secret, and the secret is kept
+```
+
+```text
+A new name never asks for the token
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/SecretOnAddressChange\/ChangedAddressNeedsTheSecretTest\.cs
+
+A\_new\_name\_is\_saved\_without\_the\_secret
+
+```text
+Losing the stored sign-in of an OAuth connection; the sign-out slice owns that
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P1
+
+```text
+Change the address while switching to a sign-in, then switch back to the token method and check
+```
+
+```text
+The former token is no longer stored and is never sent
+```
+
+```text
+A token left behind is not used at another address
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/SecretOnAddressChange\/ChangedAddressNeedsTheSecretTest\.cs
+
+A\_token\_left\_out\_while\_the\_address\_and\_the\_sign\_in\_method\_change\_is\_not\_there\_when\_the\_method\_is\_switched\_back
+
+```text
+Keeping the client secret, which is intended
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Commit two saves opened together without a version, the first with a new address and its secret
+```
+
+```text
+The second is refused and the first address and secret stay together
+```
+
+```text
+Two admins cannot mix one address with the other secret
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/SecretOnAddressChange\/ChangedAddressNeedsTheSecretTest\.cs
+
+Of\_two\_saves\_opened\_together\_without\_a\_version\_the\_later\_one\_is\_refused\_and\_the\_address\_keeps\_its\_own\_secret
+
+```text
+Any other way of raising the same conflict
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Check another address with the secret typed, the stored address without it, and a connection being created
+```
+
+```text
+Each is valid and the tracker receives exactly the address with the secret that belongs to it
+```
+
+```text
+Checking works as before when nothing has to be entered again
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/SecretOnAddressChange\/ChangedAddressNeedsTheSecretTest\.cs
+
+A\_check\_at\_a\_changed\_address\_with\_the\_secret\_typed\_sends\_only\_that\_secret\_there\; A\_check\_that\_keeps\_the\_address\_uses\_the\_stored\_secret\; A\_connection\_being\_created\_is\_checked\_with\_what\_was\_typed
+
+```text
+Handing the typed secret of a new connection on unencrypted inside the process; the existing controller rows pin that
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Check a stored connection whose secret can no longer be read, with its address kept
+```
+
+```text
+Refused under its own code and exact text, naming the secret, and nothing is sent
+```
+
+```text
+The admin learns which secret was lost
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/SecretOnAddressChange\/ChangedAddressNeedsTheSecretTest\.cs
+
+A\_stored\_secret\_that\_cannot\_be\_read\_any\_more\_is\_named\_and\_never\_sent\_when\_the\_address\_stays
+
+```text
+Naming only the first of several lost secrets, as today
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P2
+
+```text
+Compare address pairs, sign-in methods and ways to send the secret
+```
+
+```text
+A changed address without its secret names that secret, with it it is accepted, a sign-in method asks for a sign-in, and an equal address asks for nothing
+```
+
+```text
+The secret is asked for exactly when the address differs
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/ConnectionCredentialsTest\.cs
+
+A\_secret\_is\_needed\_again\_only\_for\_another\_address\; Each\_sign\_in\_method\_needs\_its\_own\_secret\_again\_at\_another\_address\; Only\_a\_newly\_typed\_secret\_counts\_as\_entered
+
+```text
+An interaction of one address form with one method outside the rows
+```
+
+###### Obligations
+
+
+
+
+
+
+
+##### Covers
+
+P1
+
+```text
+Save and check a changed address over HTTP without the secret, and save with the options left out
+```
+
+```text
+400 with the agreed code and text on both routes, no tracker asked, the stored address unchanged; missing options are an incomplete body
+```
+
+```text
+A client of any version shows: Enter the secret again to save this connection.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/Connections\/ConnectionAddressChangeWireContractTest\.cs
+
+A\_save\_with\_a\_changed\_address\_and\_no\_secret\_is\_refused\; A\_check\_of\_a\_changed\_address\_and\_no\_secret\_is\_refused\; A\_save\_that\_leaves\_the\_options\_out\_is\_refused\_and\_keeps\_the\_address
+
+```text
+Any title on the save refusal, which no authority fixes
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Over HTTP rename a connection as read, and save twice from the same copy
+```
+
+```text
+The rename is stored and answered without who uses it; the later save answers 409 and the first stays
+```
+
+```text
+Ordinary edits work and nobody loses an edit silently
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/Connections\/ConnectionAddressChangeWireContractTest\.cs
+
+A\_new\_name\_saved\_as\_read\_is\_accepted\_and\_the\_answer\_leaves\_out\_who\_uses\_the\_connection\; Of\_two\_saves\_made\_from\_the\_same\_copy\_the\_later\_one\_answers\_409\_and\_the\_first\_one\_stays
+
+```text
+A stale save that also changes the address answered 400 instead of 409
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Read the sign-in methods, send back a body claiming another address option, and list a connection with a lost secret
+```
+
+```text
+Each method flags its one address option, a body cannot claim it, and only the lost secret is marked unreadable while every secret is empty
+```
+
+```text
+The page can tell which field is the address and which secret was lost
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/WorkTrackingSystemConnectionDtoTest\.cs
+
+EachSignInMethodSaysWhichOfItsOptionsIsTheAddress\; ASavedConnectionCannotClaimWhichOptionIsTheAddress\; TheConnectionListSaysWhichStoredSecretCannotBeReadAndSendsNoSecret
+
+```text
+A flag kept in a second list beside the methods
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Read the compiled dependencies of Tracker integration and of the connection save
+```
+
+```text
+Only the two new published types are added and they are used from outside
+```
+
+```text
+No user effect; it keeps one owner of the rule
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/TrackerIntegrationModuleBoundariesArchUnitTest\.cs
+
+the rules of this class\, with the published set measured in the context contracts map
+
+```text
+A new edge between types inside the module
+```
+
+###### Obligations
+
 
 ## Expectations
 

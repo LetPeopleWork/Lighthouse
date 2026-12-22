@@ -48,7 +48,9 @@ namespace Lighthouse.Backend.Tests.Architecture
         // rule, so any other type of Contracts or Application stays counted.
         private static readonly string[] ThePublishedConnectionPorts =
         [
+            "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.CredentialReentry",
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IConnectionCheck",
+            "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IConnectionCredentials",
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IConnectionReader",
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IConnectionStore",
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IPredefinedAdditionalFields",
