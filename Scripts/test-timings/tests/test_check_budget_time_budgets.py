@@ -45,7 +45,6 @@ SHIPPED_BACKEND_CEILINGS = {
     "Modules.TrackerIntegration.Adapters.Connectors.Jira.JiraWriteBackTest": 67,
     "Modules.TrackerIntegration.Adapters.Connectors.Jira.JiraOriginalNamesLiveTest": 524,
     "Integration.Containers.CategoryListNormalisationSeederOnBothProvidersTests": 184,
-    "API.Integration.ConnectionFieldChange.Slice01FieldChangeUpdatesItsOwnersTest": 101,
     "Integration.Containers.ConnectionDefaultsUpgradeMigrationTests": 86,
 }
 

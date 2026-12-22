@@ -49,12 +49,18 @@ None.
 Outcome
 
 ```text
-Without Premium the block is read only with the existing Premium notice; an OAuth connection without write consent shows the existing consent alert under the level.
+Without Premium the block shows the existing Premium notice and offers no way to add or change a mapping, but a mapping that is still there can be deleted; an OAuth connection without write consent shows the existing consent alert under the level.
 ```
 
 #### Amendment
 
-None.
+```text
+Maintainer, decision M64 of 2026-12-22
+```
+
+```text
+Mappings left over from a Premium time could otherwise never be removed, and a field they use could never be deleted
+```
 
 ### P4
 

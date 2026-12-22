@@ -124,7 +124,8 @@ class PushedHistory {
 			existsSync(SCRIPT),
 			'WHAT: the contract script does not exist. WHY: a pushed contract break would reach main unseen. HOW: create .github/scripts/openapi-contract.mjs.',
 		);
-		const { CI, GITHUB_ACTIONS, ...env } = process.env;
+		// The made-up breaks stay off the summary page of the CI run, where they would look like real ones.
+		const { CI, GITHUB_ACTIONS, GITHUB_STEP_SUMMARY, ...env } = process.env;
 		const result = spawnSync(process.execPath, [SCRIPT, '--before', before, '--head', head], {
 			cwd: this.root,
 			encoding: 'utf8',
@@ -447,4 +448,19 @@ describe('The standalone packages wait for every verification of the build', () 
 			.flatMap(([name, job]) => ['verifysqlite', 'verifypostgres', 'verifyauth', 'docker'].filter((need) => !job.needs.includes(need)).map((need) => `${name} lacks ${need}`));
 		assert.deepEqual(missing, [], `WHAT: ${missing.join('; ')}. WHY: a failed verification could not be re-run once the packages wait at the release gate. HOW: add it to the job's needs.`);
 	});
+});
+
+test('the pre-push hook blocks a push that changes the document when oasdiff is not installed', async () => {
+	const { history, before, head } = await pushOf({ previous: WITH_NAME, pushed: WITH_EXTRA_PROPERTY });
+	const { OASDIFF_BIN, ...env } = process.env;
+
+	const push = spawnSync('bash', [resolve(import.meta.dirname, '..', '..', '.githooks', 'pre-push')], {
+		cwd: history.root,
+		encoding: 'utf8',
+		input: `refs/heads/main ${head} refs/heads/main ${before}\n`,
+		env: { ...env, HOME: history.root, PATH: '/usr/bin:/bin' },
+	});
+
+	assert.equal(push.status, 1, `WHAT: the hook let the push through. WHY: the break then shows only in CI, on main. HOW: block it. Output: ${push.stderr}`);
+	assert.match(push.stderr, /Push blocked: it changes .*oasdiff.*not installed/);
 });
