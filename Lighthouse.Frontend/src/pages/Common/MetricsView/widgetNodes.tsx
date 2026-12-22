@@ -241,7 +241,8 @@ export function buildWidgetNodes(ctx: {
 	blockedItems: IWorkItem[];
 	staleItems: IWorkItem[];
 	blockedTerm: string;
-	featuresInProgress: IWorkItem[] | undefined;
+	/** How many Features the Team works on, those the reader may not open included. */
+	featuresWorkedOnTotal: number | undefined;
 	featureWip: number | undefined;
 	featureTerm: string;
 	sizeTitle: string;
@@ -268,6 +269,7 @@ export function buildWidgetNodes(ctx: {
 	throughputData: RunChartData | null;
 	wipOverTimeData: RunChartData | null;
 	allFeaturesForSizeChart: IFeature[];
+	hiddenFeaturesForSizeChart: number;
 	sizePercentileValues: IPercentileValue[];
 	featureSizeEstimationData: IFeatureSizeEstimationResponse | null;
 	estimationVsCycleTimeData: IEstimationVsCycleTimeResponse | null;
@@ -338,13 +340,14 @@ export function buildWidgetNodes(ctx: {
 			/>
 		),
 		staleOverview: <StaleOverviewWidget staleCount={ctx.staleItems.length} />,
-		featuresWorkedOnOverview: ctx.featuresInProgress ? (
-			<FeaturesWorkedOnWidget
-				featureCount={ctx.featuresInProgress.length}
-				featureWip={ctx.featureWip}
-				title={`${ctx.featuresTerm} being Worked On`}
-			/>
-		) : null,
+		featuresWorkedOnOverview:
+			ctx.featuresWorkedOnTotal === undefined ? null : (
+				<FeaturesWorkedOnWidget
+					featureCount={ctx.featuresWorkedOnTotal}
+					featureWip={ctx.featureWip}
+					title={`${ctx.featuresTerm} being Worked On`}
+				/>
+			),
 		predictabilityScoreDetails: (
 			<PredictabilityScoreDetailsWidget
 				predictabilityData={ctx.predictabilityData}
@@ -477,6 +480,7 @@ export function buildWidgetNodes(ctx: {
 		featureSize: (
 			<FeatureSizeScatterPlotChart
 				sizeDataPoints={ctx.allFeaturesForSizeChart}
+				hiddenCount={ctx.hiddenFeaturesForSizeChart}
 				sizePercentileValues={ctx.sizePercentileValues}
 				estimationData={ctx.featureSizeEstimationData ?? undefined}
 				ownerKind={ctx.ownerType}

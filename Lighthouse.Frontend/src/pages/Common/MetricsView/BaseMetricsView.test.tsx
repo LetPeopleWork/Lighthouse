@@ -36,6 +36,7 @@ import { ForecastPredictabilityScore } from "../../../models/Forecasts/ForecastP
 import type { IFeatureSizeEstimationResponse } from "../../../models/Metrics/FeatureSizeEstimationData";
 import type { ProcessBehaviourChartData } from "../../../models/Metrics/ProcessBehaviourChartData";
 import { RunChartData } from "../../../models/Metrics/RunChartData";
+import type { OpenToReader } from "../../../models/OpenToReader";
 import type { IPercentileValue } from "../../../models/PercentileValue";
 import type { IPerStatePercentileValues } from "../../../models/PerStatePercentileValues";
 import { Portfolio } from "../../../models/Portfolio/Portfolio";
@@ -897,13 +898,14 @@ describe("BaseMetricsView component", () => {
 				{ percentile: 85, value: 10 },
 				{ percentile: 95, value: 15 },
 			]),
-			getAllFeaturesForSizeChart: vi.fn().mockResolvedValue(
-				mockCycleTimeData.map((item) => ({
+			getAllFeaturesForSizeChart: vi.fn().mockResolvedValue({
+				items: mockCycleTimeData.map((item) => ({
 					...item,
 					size: 5,
 					stateCategory: "Done",
 				})),
-			),
+				hiddenCount: 0,
+			}),
 			getTotalWorkItemAge: vi.fn().mockResolvedValue(150),
 			getEstimationVsCycleTimeData: vi.fn().mockResolvedValue({
 				status: "NotConfigured",
@@ -1011,7 +1013,7 @@ describe("BaseMetricsView component", () => {
 				id: number,
 				startDate: Date,
 				endDate: Date,
-			) => Promise<IFeature[]>;
+			) => Promise<OpenToReader<IFeature>>;
 			getFeatureSizePbc?: (
 				id: number,
 				startDate: Date,
@@ -1321,7 +1323,9 @@ describe("BaseMetricsView component", () => {
 
 		const teamMetricsService = {
 			...createMockMetricsService<IWorkItem>(),
-			getFeaturesInProgress: vi.fn().mockResolvedValue([]),
+			getFeaturesInProgress: vi
+				.fn()
+				.mockResolvedValue({ items: [], hiddenCount: 0 }),
 		};
 
 		renderWithRouter(
@@ -1631,7 +1635,9 @@ describe("BaseMetricsView component", () => {
 	it("renders split overview widgets when features are provided (team context)", async () => {
 		const teamMetricsService = {
 			...createMockMetricsService<IWorkItem>(),
-			getFeaturesInProgress: vi.fn().mockResolvedValue(mockInProgressItems),
+			getFeaturesInProgress: vi
+				.fn()
+				.mockResolvedValue({ items: mockInProgressItems, hiddenCount: 0 }),
 		};
 
 		// Overview category to see all overview widgets
@@ -1645,7 +1651,7 @@ describe("BaseMetricsView component", () => {
 				entity={mockTeam}
 				metricsService={teamMetricsService}
 				title="Work Items"
-				featuresInProgress={mockInProgressItems}
+				featuresInProgress={{ items: mockInProgressItems, hiddenCount: 0 }}
 				featureWip={3}
 				hasBlockedConfig={true}
 				doingStates={["To Do", "In Progress", "Review"]}
@@ -1697,7 +1703,9 @@ describe("BaseMetricsView component", () => {
 
 		const teamMetricsService = {
 			...createMockMetricsService<IWorkItem>(),
-			getFeaturesInProgress: vi.fn().mockResolvedValue([]),
+			getFeaturesInProgress: vi
+				.fn()
+				.mockResolvedValue({ items: [], hiddenCount: 0 }),
 			getInProgressItems: vi.fn().mockResolvedValue(staleScenarioItems),
 		};
 
@@ -1746,7 +1754,9 @@ describe("BaseMetricsView component", () => {
 
 		const teamMetricsService = {
 			...createMockMetricsService<IWorkItem>(),
-			getFeaturesInProgress: vi.fn().mockResolvedValue([]),
+			getFeaturesInProgress: vi
+				.fn()
+				.mockResolvedValue({ items: [], hiddenCount: 0 }),
 			getInProgressItems: vi
 				.fn()
 				.mockResolvedValue([blockedAcrossCategories[0]]),
@@ -1799,7 +1809,9 @@ describe("BaseMetricsView component", () => {
 
 		const teamMetricsService = {
 			...createMockMetricsService<IWorkItem>(),
-			getFeaturesInProgress: vi.fn().mockResolvedValue([]),
+			getFeaturesInProgress: vi
+				.fn()
+				.mockResolvedValue({ items: [], hiddenCount: 0 }),
 			getInProgressItems: vi.fn().mockResolvedValue(blockedScenarioItems),
 			// The blocked overview/RAG sources its items from the blocked-eligible (To Do + In
 			// Progress) endpoint, so the aged blocked item must come back from here.
@@ -1841,7 +1853,9 @@ describe("BaseMetricsView component", () => {
 
 		const teamMetricsService = {
 			...createMockMetricsService<IWorkItem>(),
-			getFeaturesInProgress: vi.fn().mockResolvedValue(mockInProgressItems),
+			getFeaturesInProgress: vi
+				.fn()
+				.mockResolvedValue({ items: mockInProgressItems, hiddenCount: 0 }),
 			getWipOverviewInfo: vi.fn().mockResolvedValue({
 				count: 2,
 				comparison: { direction: "up", metricLabel: "WIP" },
@@ -1889,7 +1903,7 @@ describe("BaseMetricsView component", () => {
 				entity={team}
 				metricsService={teamMetricsService}
 				title="Work Items"
-				featuresInProgress={mockInProgressItems}
+				featuresInProgress={{ items: mockInProgressItems, hiddenCount: 0 }}
 				featureWip={3}
 				hasBlockedConfig={true}
 				doingStates={["To Do", "In Progress", "Review"]}
@@ -1940,7 +1954,9 @@ describe("BaseMetricsView component", () => {
 
 		const teamMetricsService = {
 			...createMockMetricsService<IWorkItem>(),
-			getFeaturesInProgress: vi.fn().mockResolvedValue([]),
+			getFeaturesInProgress: vi
+				.fn()
+				.mockResolvedValue({ items: [], hiddenCount: 0 }),
 			getBlockedCountHistory: vi.fn().mockResolvedValue(blockedCountHistory),
 		};
 
@@ -4552,7 +4568,9 @@ describe("BaseMetricsView component", () => {
 			const teamService = {
 				...service,
 				// What the page reads to know it is looking at a team rather than a portfolio.
-				getFeaturesInProgress: vi.fn().mockResolvedValue([]),
+				getFeaturesInProgress: vi
+					.fn()
+					.mockResolvedValue({ items: [], hiddenCount: 0 }),
 				getSleRisk,
 			};
 
@@ -5201,7 +5219,9 @@ describe("BaseMetricsView component", () => {
 		function renderPercentilesWidget() {
 			const service = {
 				...createMockMetricsService<IWorkItem>(),
-				getFeaturesInProgress: vi.fn().mockResolvedValue([]),
+				getFeaturesInProgress: vi
+					.fn()
+					.mockResolvedValue({ items: [], hiddenCount: 0 }),
 			};
 			const team = new Team();
 			team.name = "Phoenix";
@@ -5267,7 +5287,9 @@ describe("BaseMetricsView component", () => {
 		function renderWithNamedItems() {
 			const service = {
 				...createMockMetricsService<IWorkItem>(),
-				getFeaturesInProgress: vi.fn().mockResolvedValue([]),
+				getFeaturesInProgress: vi
+					.fn()
+					.mockResolvedValue({ items: [], hiddenCount: 0 }),
 				getCycleTimeData: vi.fn().mockResolvedValue(namedItems),
 			};
 			const team = new Team();
@@ -5299,7 +5321,9 @@ describe("BaseMetricsView component", () => {
 		it("the scatterplot fetches a named Cycle Time's own Work Items for this owner and date range", async () => {
 			const service = {
 				...createMockMetricsService<IWorkItem>(),
-				getFeaturesInProgress: vi.fn().mockResolvedValue([]),
+				getFeaturesInProgress: vi
+					.fn()
+					.mockResolvedValue({ items: [], hiddenCount: 0 }),
 				getCycleTimeData: vi.fn().mockResolvedValue(namedItems),
 			};
 			const team = new Team();
@@ -5579,7 +5603,9 @@ describe("BaseMetricsView component", () => {
 			];
 			const service = {
 				...createMockMetricsService<IWorkItem>(),
-				getFeaturesInProgress: vi.fn().mockResolvedValue([]),
+				getFeaturesInProgress: vi
+					.fn()
+					.mockResolvedValue({ items: [], hiddenCount: 0 }),
 				getCycleTimeData: vi.fn().mockResolvedValue(items),
 			};
 			const team = new Team();
@@ -6072,7 +6098,9 @@ describe("BaseMetricsView component", () => {
 			);
 			const teamMetricsService = {
 				...createMockMetricsService<IWorkItem>(),
-				getFeaturesInProgress: vi.fn().mockResolvedValue([]),
+				getFeaturesInProgress: vi
+					.fn()
+					.mockResolvedValue({ items: [], hiddenCount: 0 }),
 			};
 
 			renderWithRouter(
@@ -6306,7 +6334,9 @@ describe("BaseMetricsView component", () => {
 
 		const createTeamService = () => ({
 			...createMockMetricsService<IWorkItem>(),
-			getFeaturesInProgress: vi.fn().mockResolvedValue([]),
+			getFeaturesInProgress: vi
+				.fn()
+				.mockResolvedValue({ items: [], hiddenCount: 0 }),
 		});
 
 		const createPortfolioService = () => createMockMetricsService<IFeature>();
@@ -6820,14 +6850,15 @@ describe("BaseMetricsView component", () => {
 		it("resolves a Team's estimation drill-in rows to its Work Items, not to Features with the same ids", async () => {
 			presetCategory("team", mockTeam.id, "portfolio");
 			const svc = createTeamService();
-			svc.getAllFeaturesForSizeChart = vi.fn().mockResolvedValue(
-				mockInProgressItems.map((item) => ({
+			svc.getAllFeaturesForSizeChart = vi.fn().mockResolvedValue({
+				items: mockInProgressItems.map((item) => ({
 					...item,
 					name: `Feature sharing id ${item.id}`,
 					size: 5,
 					stateCategory: "Done",
 				})),
-			);
+				hiddenCount: 0,
+			});
 			svc.getEstimationVsCycleTimeData = estimationOfTheInProgressItems();
 
 			renderView("team", svc, createBlackoutService());
@@ -6890,7 +6921,9 @@ describe("BaseMetricsView component", () => {
 				ownerKind === "team"
 					? {
 							...portfolioService,
-							getFeaturesInProgress: vi.fn().mockResolvedValue([]),
+							getFeaturesInProgress: vi
+								.fn()
+								.mockResolvedValue({ items: [], hiddenCount: 0 }),
 						}
 					: portfolioService;
 

@@ -56,6 +56,9 @@ type WidgetInfo = {
 export type ViewDataPayload = {
 	readonly title: string;
 	readonly items: IWorkItem[];
+	/** How many more there are that the reader may not open. */
+	readonly hiddenCount?: number;
+	readonly hiddenWord?: NonNullable<WorkItemsDialogProps["hiddenWord"]>;
 	readonly timeInStateColumn?: TimeInStateColumnDefinition;
 	readonly sle?: number;
 	/** Called each time the reader opens this list. */
@@ -107,8 +110,11 @@ type HeaderParts = {
 function viewDataWithItems(
 	viewData: ViewDataPayload | undefined,
 ): ViewDataPayload | undefined {
-	if (viewData === undefined || viewData.items.length === 0) return undefined;
-	return viewData;
+	if (viewData === undefined) return undefined;
+	// With only hidden items the list still explains the number the widget shows.
+	return viewData.items.length + (viewData.hiddenCount ?? 0) > 0
+		? viewData
+		: undefined;
 }
 
 function trendToDraw(
@@ -618,6 +624,8 @@ const WidgetShell: React.FC<WidgetShellProps> = ({
 				<WorkItemsDialog
 					title={headerParts.viewData.title}
 					items={headerParts.viewData.items}
+					hiddenCount={headerParts.viewData.hiddenCount}
+					hiddenWord={headerParts.viewData.hiddenWord}
 					open={viewDataOpen}
 					onClose={() => setViewDataOpen(false)}
 					timeInStateColumn={headerParts.viewData.timeInStateColumn}

@@ -160,7 +160,9 @@ export const aFeatureServiceAnswering = (
 
 export const aTeamMetricsService = (): ITeamMetricsService => ({
 	...createMockTeamMetricsService(),
-	getFeaturesInProgress: vi.fn().mockResolvedValue([]),
+	getFeaturesInProgress: vi
+		.fn()
+		.mockResolvedValue({ items: [], hiddenCount: 0 }),
 });
 
 const theTermsAnswer = (terms: Record<string, string>) =>

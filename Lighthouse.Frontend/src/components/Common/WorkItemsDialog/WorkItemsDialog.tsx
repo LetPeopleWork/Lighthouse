@@ -30,6 +30,7 @@ import { getStateColor } from "../../../utils/theme/colors";
 import DataGridBase from "../DataGrid/DataGridBase";
 import type { DataGridColumn } from "../DataGrid/types";
 import { daysInState } from "../TimeInStateBadge/TimeInStateBadge";
+import HiddenItemsLine, { type HiddenItemsWord } from "./HiddenItemsLine";
 import { contextGridLayout, isFeatureRow } from "./workItemColumns";
 import type {
 	WorkItemsDialogContextId,
@@ -75,6 +76,8 @@ export interface WorkItemsDialogProps {
 	status?: WorkItemsDialogStatus;
 	/** How many more items there are that the reader may not open; they are counted, never named. */
 	hiddenCount?: number;
+	/** What those are called; left out, they are items. */
+	hiddenWord?: HiddenItemsWord;
 	/** The day Age is measured on, when the rows were picked on a day in the past. */
 	ageOn?: Date;
 	/** The named cycle time the Cycle Time column reads, by definition id. */
@@ -113,13 +116,6 @@ const ItemsOnTheirWayOverlay = (props: GridLoadingOverlayProps) => (
 
 const gridSlots = { loadingOverlay: ItemsOnTheirWayOverlay };
 
-const HiddenItemsLine: React.FC<{ count: number }> = ({ count }) =>
-	count > 0 && (
-		<Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-			{`${count} more ${count === 1 ? "item" : "items"} you can't open`}
-		</Typography>
-	);
-
 const layoutStorageKey = (
 	context: WorkItemsDialogContextId,
 	ownerKind: WorkItemsDialogOwnerKind,
@@ -139,6 +135,7 @@ const WorkItemsDialog: React.FC<WorkItemsDialogProps> = ({
 	ownerKind,
 	status = "ready",
 	hiddenCount = 0,
+	hiddenWord,
 	ageOn,
 	cycleTimeScope,
 	namedCycleTimeDefinitions,
@@ -335,7 +332,9 @@ const WorkItemsDialog: React.FC<WorkItemsDialogProps> = ({
 							</Typography>
 						)
 					))}
-				{status === "ready" && <HiddenItemsLine count={hiddenCount} />}
+				{status === "ready" && (
+					<HiddenItemsLine count={hiddenCount} word={hiddenWord} />
+				)}
 			</DialogContent>
 		</Dialog>
 	);

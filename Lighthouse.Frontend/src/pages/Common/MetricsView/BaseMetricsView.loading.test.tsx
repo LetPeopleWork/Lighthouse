@@ -394,7 +394,7 @@ function openTheDashboard(
 			doingStates={["In Progress"]}
 			doingStatesStatus={options.doingStatesStatus}
 			hasForecastFilter
-			featuresInProgress={[]}
+			featuresInProgress={{ items: [], hiddenCount: 0 }}
 		/>
 	);
 
@@ -1526,7 +1526,10 @@ describe("Feature Size on a Team's and a Portfolio's dashboard", () => {
 			openTheDashboard(owner, "portfolio");
 
 			await act(async () =>
-				held.answer({ method: "getAllFeaturesForSizeChart" }, []),
+				held.answer(
+					{ method: "getAllFeaturesForSizeChart" },
+					{ items: [], hiddenCount: 0 },
+				),
 			);
 			await everythingHasLoaded();
 
@@ -1553,11 +1556,11 @@ describe("Feature Size on a Team's and a Portfolio's dashboard", () => {
 
 	it("a Team's Feature Size plots the Features the Team itself answers with, and asks for its size percentiles", async () => {
 		openTheDashboard("team", "portfolio");
-		const anyOwnersFeatures = usualAnswer(
+		const { items: anyOwnersFeatures } = usualAnswer(
 			"getAllFeaturesForSizeChart",
 			LAST_30_DAYS,
 			[],
-		) as { id: number; size: number }[];
+		) as { items: { id: number; size: number }[] };
 		const theTeamsOwnFeatures = [
 			...anyOwnersFeatures,
 			{ ...anyOwnersFeatures[0], id: 99, size: 2 },
@@ -1566,7 +1569,7 @@ describe("Feature Size on a Team's and a Portfolio's dashboard", () => {
 		await act(async () =>
 			held.answer(
 				{ method: "getAllFeaturesForSizeChart" },
-				theTeamsOwnFeatures,
+				{ items: theTeamsOwnFeatures, hiddenCount: 0 },
 			),
 		);
 		await everythingHasLoaded();
@@ -1731,9 +1734,13 @@ describe("Feature Size Percentiles on a Team's Flow Overview", () => {
 
 			await actAndSettle(() => {
 				held.answer({ method: "getSizePercentiles" }, teamPercentiles);
-				held.answer({ method: "getAllFeaturesForSizeChart" }, [
-					anOpenFeatureOfWhichTheTeamHas(workItems),
-				]);
+				held.answer(
+					{ method: "getAllFeaturesForSizeChart" },
+					{
+						items: [anOpenFeatureOfWhichTheTeamHas(workItems)],
+						hiddenCount: 0,
+					},
+				);
 			});
 			await everythingHasLoaded();
 
@@ -1764,7 +1771,10 @@ describe("Feature Size Percentiles on a Team's Flow Overview", () => {
 
 		await actAndSettle(() => {
 			held.answer({ method: "getSizePercentiles" }, teamPercentiles);
-			held.answer({ method: "getAllFeaturesForSizeChart" }, features);
+			held.answer(
+				{ method: "getAllFeaturesForSizeChart" },
+				{ items: features, hiddenCount: 0 },
+			);
 		});
 		await everythingHasLoaded();
 
@@ -1851,7 +1861,10 @@ describe("Feature Size Percentiles' data, on a Team's and a Portfolio's Flow Ove
 	): Promise<void> {
 		openTheDashboard(owner, "flow-overview", { terms });
 		await act(async () =>
-			held.answer({ method: "getAllFeaturesForSizeChart" }, features),
+			held.answer(
+				{ method: "getAllFeaturesForSizeChart" },
+				{ items: features, hiddenCount: 0 },
+			),
 		);
 		await everythingHasLoaded();
 	}

@@ -310,7 +310,10 @@ export function usualAnswer(
 				featureEstimations: [],
 			};
 		case "getAllFeaturesForSizeChart":
-			return closedItems.map((item) => ({ ...item, size: 5 }));
+			return {
+				items: closedItems.map((item) => ({ ...item, size: 5 })),
+				hiddenCount: 0,
+			};
 		case "getFlowEfficiencyInfoForTeam":
 		case "getFlowEfficiencyInfoForPortfolio":
 			return {

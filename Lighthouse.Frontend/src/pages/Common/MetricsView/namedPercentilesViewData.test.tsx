@@ -91,6 +91,7 @@ const percentilesListWith = (scope: {
 		throughputData: null,
 		wipOverTimeData: null,
 		allFeaturesForSizeChart: [],
+		hiddenFeaturesForSizeChart: 0,
 		serviceLevelExpectation: null,
 		sleRangeInDays: undefined,
 		percentilesScopeDefinitionId: scope.definitionId,

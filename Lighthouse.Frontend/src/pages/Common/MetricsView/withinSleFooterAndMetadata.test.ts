@@ -30,7 +30,7 @@ const noAnswerYet: Parameters<typeof buildWidgetFooters>[0] = {
 	hasBlockedConfig: false,
 	staleCount: 0,
 	hasStaleConfig: false,
-	featuresInProgress: undefined,
+	featuresWorkedOnTotal: undefined,
 	featureWip: undefined,
 	predictabilityScore: null,
 	sle: null,

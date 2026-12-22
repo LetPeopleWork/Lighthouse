@@ -82,6 +82,7 @@ describe("which lists carry the risk column", () => {
 			throughputData: null,
 			wipOverTimeData: null,
 			allFeaturesForSizeChart: [],
+			hiddenFeaturesForSizeChart: 0,
 			// A published target, because the risk column needs one to name. A team without one has
 			// no promise for anything to be at risk of breaking, and gets no column at all.
 			//
@@ -211,7 +212,10 @@ describe("which lists carry the risk column", () => {
 		"every View Data payload names a context for a %s",
 		(ownerKind) => {
 			const built = viewDataWith([], ownerKind, {
-				featuresInProgress: [inFlightItem(3, "ZEN-3")],
+				featuresInProgress: {
+					items: [inFlightItem(3, "ZEN-3")],
+					hiddenCount: 0,
+				},
 			});
 
 			const opensWith = Object.fromEntries(
@@ -305,7 +309,7 @@ describe("which lists carry the risk column", () => {
 	it("each list is titled with the team's own words", () => {
 		const built = viewDataWith([], "team", {
 			title: "Zen Items",
-			featuresInProgress: [aWorkItem(3)],
+			featuresInProgress: { items: [aWorkItem(3)], hiddenCount: 0 },
 			terms: {
 				workItem: "Task",
 				workItems: "Tasks",
@@ -363,7 +367,7 @@ describe("which lists carry the risk column", () => {
 			inProgressItems: [aWorkItem(1), aWorkItem(2)],
 			blockedItems: [aWorkItem(4)],
 			staleItems: [aWorkItem(5)],
-			featuresInProgress: [aWorkItem(6)],
+			featuresInProgress: { items: [aWorkItem(6)], hiddenCount: 0 },
 			cycleTimeData: [aWorkItem(7)],
 			throughputData: new RunChartData(
 				{ 0: [aWorkItem(10)], 1: [aWorkItem(11)] },

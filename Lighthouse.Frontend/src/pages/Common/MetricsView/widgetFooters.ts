@@ -76,7 +76,7 @@ type RagInputs = {
 	readonly hasBlockedConfig: boolean;
 	readonly staleCount: number;
 	readonly hasStaleConfig: boolean;
-	readonly featuresInProgress: IWorkItem[] | undefined;
+	readonly featuresWorkedOnTotal: number | undefined;
 	readonly featureWip: number | undefined;
 	readonly predictabilityScore: number | null;
 	readonly sle: IPercentileValue | null;
@@ -187,13 +187,14 @@ export function buildWidgetFooters(
 			inputs.hasStaleConfig,
 			inputs.terms,
 		),
-		featuresWorkedOnOverview: inputs.featuresInProgress
-			? computeFeaturesWorkedOnRag(
-					inputs.featuresInProgress.length,
-					inputs.featureWip,
-					inputs.terms,
-				)
-			: undefined,
+		featuresWorkedOnOverview:
+			inputs.featuresWorkedOnTotal === undefined
+				? undefined
+				: computeFeaturesWorkedOnRag(
+						inputs.featuresWorkedOnTotal,
+						inputs.featureWip,
+						inputs.terms,
+					),
 		predictabilityScore: computePredictabilityScoreRag(
 			inputs.predictabilityScore,
 			inputs.terms,

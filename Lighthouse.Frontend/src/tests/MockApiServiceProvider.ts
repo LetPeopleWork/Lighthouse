@@ -413,7 +413,9 @@ export const createMockTeamMetricsService = (): ITeamMetricsService => {
 		getArrivalsInfo: vi.fn(),
 		getFeaturesWorkedOnInfo: vi.fn(),
 		getSizePercentiles: vi.fn().mockResolvedValue([]),
-		getAllFeaturesForSizeChart: vi.fn().mockResolvedValue([]),
+		getAllFeaturesForSizeChart: vi
+			.fn()
+			.mockResolvedValue({ items: [], hiddenCount: 0 }),
 		getFeatureSizePercentilesInfo: vi.fn(),
 		getWipOverviewInfo: vi.fn(),
 		getTotalWorkItemAgeInfo: vi.fn(),
@@ -457,7 +459,9 @@ export const createMockProjectMetricsService = (): IProjectMetricsService => {
 		getMultiItemForecastPredictabilityScore: vi.fn(),
 		getSizePercentiles: vi.fn(),
 		getTotalWorkItemAge: vi.fn(),
-		getAllFeaturesForSizeChart: vi.fn().mockResolvedValue([]),
+		getAllFeaturesForSizeChart: vi
+			.fn()
+			.mockResolvedValue({ items: [], hiddenCount: 0 }),
 		getThroughputPbc: vi.fn(),
 		getWipPbc: vi.fn(),
 		getTotalWorkItemAgePbc: vi.fn(),

@@ -42,6 +42,7 @@ import type {
 	IWithinSleOverTime,
 	WithinSleHorizon,
 } from "../../models/Metrics/WithinSleOverTime";
+import type { OpenToReader } from "../../models/OpenToReader";
 import {
 	type IPercentileValue,
 	PercentileValueSchema,
@@ -265,7 +266,10 @@ export interface IMetricsService<T extends IWorkItem | IFeature>
 export interface ITeamMetricsService
 	extends IMetricsService<IWorkItem>,
 		IFeatureSizeMetricsService {
-	getFeaturesInProgress(teamId: number, asOfDate: Date): Promise<IWorkItem[]>;
+	getFeaturesInProgress(
+		teamId: number,
+		asOfDate: Date,
+	): Promise<OpenToReader<IWorkItem>>;
 	/**
 	 * Teams only. A feature can sit in several portfolios, each with its own target and its own
 	 * history, so it would have several answers and no way to pick one — which is why this lives on
@@ -929,21 +933,37 @@ export abstract class BaseMetricsService<T extends IWorkItem | IFeature>
 		id: number,
 		startDate: Date,
 		endDate: Date,
-	): Promise<IFeature[]> {
+	): Promise<OpenToReader<IFeature>> {
 		return this.withErrorHandling(async () => {
-			const response = await this.apiService.get<IFeature[]>(
+			const response = await this.apiService.get<unknown>(
 				`/${this.api}/${id}/metrics/allFeaturesForSizeChart?${this.getDateFormatString(startDate, endDate)}`,
 			);
 
-			return BaseApiService.asArray(
+			const { items, hiddenCount } = this.readFeaturesForSizeChart(
 				response.data,
 				`/${this.api}/${id}/metrics/allFeaturesForSizeChart`,
-			).map((feature) => {
-				feature.startedDate = new Date(feature.startedDate);
-				feature.closedDate = new Date(feature.closedDate);
-				return feature;
-			});
+			);
+			return {
+				items: items.map((feature) => {
+					feature.startedDate = new Date(feature.startedDate);
+					feature.closedDate = new Date(feature.closedDate);
+					return feature;
+				}),
+				hiddenCount,
+			};
 		});
+	}
+
+	// A unit above the Teams answers with the list alone: every Feature in it sits in that unit, and
+	// the reader had to be allowed to open it to ask.
+	protected readFeaturesForSizeChart(
+		data: unknown,
+		endpoint: string,
+	): OpenToReader<IFeature> {
+		return {
+			items: BaseApiService.asArray(data as IFeature[], endpoint),
+			hiddenCount: 0,
+		};
 	}
 
 	getFeatureSizePercentilesInfo(

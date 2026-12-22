@@ -95,7 +95,9 @@ beforeEach(() => {
 
 const mockTeamMetricsService: ITeamMetricsService = {
 	...createMockTeamMetricsService(),
-	getFeaturesInProgress: vi.fn().mockResolvedValue([]),
+	getFeaturesInProgress: vi
+		.fn()
+		.mockResolvedValue({ items: [], hiddenCount: 0 }),
 };
 
 // Create mock features for the service

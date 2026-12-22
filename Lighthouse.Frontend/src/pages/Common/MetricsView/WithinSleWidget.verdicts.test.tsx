@@ -135,7 +135,7 @@ async function openTheFlowOverviewAnswering(info: IWithinSleInfo) {
 							defaultDateRange={30}
 							doingStates={["In Progress"]}
 							hasForecastFilter
-							featuresInProgress={[]}
+							featuresInProgress={{ items: [], hiddenCount: 0 }}
 						/>
 					</ApiServiceContext.Provider>
 				</QueryClientProvider>

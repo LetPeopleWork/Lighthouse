@@ -733,24 +733,34 @@ describe("MetricsService getAllFeaturesForSizeChart", () => {
 	});
 
 	it.each([
-		{ owner: "Team", create: () => new TeamMetricsService(), api: "teams" },
+		{
+			owner: "Team",
+			create: () => new TeamMetricsService(),
+			api: "teams",
+			data: { items: [rawFeature(1)], hiddenCount: 2 },
+			hiddenCount: 2,
+		},
 		{
 			owner: "Portfolio",
 			create: () => new ProjectMetricsService(),
 			api: "portfolios",
+			data: [rawFeature(1)],
+			hiddenCount: 0,
 		},
 	])(
-		"asks the $owner's own size-chart endpoint for the window",
-		async ({ create, api }) => {
+		"asks the $owner's own size-chart endpoint for the window and says $hiddenCount were left out",
+		async ({ create, api, data, hiddenCount }) => {
 			mockedAxios.create.mockReturnThis();
-			mockedAxios.get.mockResolvedValueOnce({ data: [rawFeature(1)] });
+			mockedAxios.get.mockResolvedValueOnce({ data });
 
-			await create().getAllFeaturesForSizeChart(
+			const result = await create().getAllFeaturesForSizeChart(
 				7,
 				new Date("2023-01-01"),
 				new Date("2023-01-31"),
 			);
 
+			expect(result.items.map((feature) => feature.id)).toEqual([1]);
+			expect(result.hiddenCount).toBe(hiddenCount);
 			expect(mockedAxios.get).toHaveBeenCalledWith(
 				`/${api}/7/metrics/allFeaturesForSizeChart?startDate=2023-01-01&endDate=2023-01-31`,
 			);
@@ -760,7 +770,7 @@ describe("MetricsService getAllFeaturesForSizeChart", () => {
 	it("turns each Feature's started and closed dates into real dates", async () => {
 		mockedAxios.create.mockReturnThis();
 		mockedAxios.get.mockResolvedValueOnce({
-			data: [rawFeature(1), rawFeature(2)],
+			data: { items: [rawFeature(1), rawFeature(2)], hiddenCount: 0 },
 		});
 
 		const result = await new TeamMetricsService().getAllFeaturesForSizeChart(
@@ -769,8 +779,8 @@ describe("MetricsService getAllFeaturesForSizeChart", () => {
 			new Date("2023-01-31"),
 		);
 
-		expect(result.map((feature) => feature.id)).toEqual([1, 2]);
-		for (const feature of result) {
+		expect(result.items.map((feature) => feature.id)).toEqual([1, 2]);
+		for (const feature of result.items) {
 			expect(feature.startedDate).toEqual(new Date("2023-01-03T00:00:00Z"));
 			expect(feature.closedDate).toEqual(new Date("2023-01-20T00:00:00Z"));
 		}
