@@ -3191,10 +3191,12 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
             var requestTimeoutInSeconds =
                 connection.GetWorkTrackingSystemConnectionOptionByKey<int>(JiraWorkTrackingOptionNames.RequestTimeoutInSeconds) ?? 100;
 
+            // Read before the site is looked up: a connection nobody signed in to stops here, so its address is asked nothing.
+            var authorization = await ReadAuthorizationOf(connection);
+
             var (baseUrl, cacheKey) = await ResolveBaseUrlAndCacheKeyAsync(connection);
             var client = GetOrCreateClient(cacheKey, baseUrl, requestTimeoutInSeconds);
-
-            client.DefaultRequestHeaders.Authorization = await ReadAuthorizationOf(connection);
+            client.DefaultRequestHeaders.Authorization = authorization;
 
             return client;
         }

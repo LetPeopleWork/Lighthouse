@@ -1157,9 +1157,11 @@ cat > "$out/address-change-show" <<EOF
 # Shows, through the public API on a fresh database, that a connection moves to another address only with its secret.
 # A new name is saved without it. Another address without it is refused (400) by the save, which stores nothing, and by
 # the check, and neither asks the new address. With the secret the check asks the new address and the save is accepted.
-# Both addresses are small servers in the same process that count what they are asked; no real tracker is asked.
+# A connection that signs in at its tracker is signed out by such a save: the list and its health say so, a check asks for
+# a sign-in, and nothing is asked of the new address until someone signs in again.
+# All addresses are small servers in the same process that count what they are asked; no real tracker is asked.
 # It starts this checkout's backend in-process.
-# Prints one line per observation and a last VERDICT line; exit 0 and "OBSERVED" only when all five were seen.
+# Prints one line per observation and a last VERDICT line; exit 0 and "OBSERVED" only when all nine were seen.
 # Usage: address-change-show   (takes about 1 minute)
 set -uo pipefail
 # The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.

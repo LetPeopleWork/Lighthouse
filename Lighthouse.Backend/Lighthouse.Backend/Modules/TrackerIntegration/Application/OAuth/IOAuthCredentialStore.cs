@@ -10,6 +10,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth
 
         void Update(OAuthCredential credential);
 
+        void Remove(OAuthCredential credential);
+
         Task Save();
     }
 }

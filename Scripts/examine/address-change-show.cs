@@ -11,15 +11,22 @@
 // (1) a new name is saved without the secret, (2) a save of another address without the secret is answered 400, stores
 // nothing and asks no address, (3) a check of another address without the secret is answered 400 and asks no address,
 // (4) with the secret the check asks the new address, sending the secret typed for it, and (5) with the secret the save is
-// accepted. Both addresses are small servers in this process that count what they are asked; no real tracker is asked.
+// accepted. Then for a connection that signs in at its tracker instead of holding a secret: (6) a save of another address
+// is accepted and signs it out, which its health and the list of connections say, (7) a check of another address is answered 400 and asks no
+// address, (8) neither testing it nor reading its boards asks the new address anything, and (9) after a new sign-in the
+// test asks the new address. The sign-in service is the product's own stand-in for tests. All addresses are small servers
+// in this process that count what they are asked; no real tracker is asked.
 // Arguments: <work-folder> <result-file> [licence-file, not used]
-// Writes one line per observation and a last VERDICT line to the result file; exit 0 only when all five are observed.
+// Writes one line per observation and a last VERDICT line to the result file; exit 0 only when all nine are observed.
 using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json.Nodes;
+using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.OAuth;
+using Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
 
 const string Rerun = "Rerun with: bash Scripts/examine/bin/address-change-show (build it first with bash Scripts/examine/build-examine-commands).";
 const string StoredSecret = "secret-of-the-first-address";
@@ -28,6 +35,7 @@ const string AddressKey = "Jira Url";
 const string SecretKey = "Api Token";
 const string SaveRefusal = "Enter the secret again to save this connection.";
 const string CheckRefusal = "The address changed. Enter the Personal Access Token again.";
+const string SignInRefusal = "The address changed. Sign in again.";
 const string Api = "/api/v1/worktrackingsystemconnections";
 
 var workDir = args[0];
@@ -42,6 +50,8 @@ Environment.SetEnvironmentVariable("Encryption__StartEvenIfNothingStoredCanBeRea
 Environment.SetEnvironmentVariable("Serilog__WriteTo__0__Args__path", Path.Combine(workDir, "logs", "log-.txt"));
 Environment.SetEnvironmentVariable("RateLimits__Enabled", "false");
 Environment.SetEnvironmentVariable("Lighthouse__TimeZone", "UTC");
+Environment.SetEnvironmentVariable("Lighthouse__BaseUrl", "http://localhost");
+Environment.SetEnvironmentVariable("Lighthouse__OAuth__UseStubProvider", "true");
 
 using var first = new CountingServer();
 using var second = new CountingServer();
@@ -87,9 +97,46 @@ try
     var acceptedSeen = accepted.Status == HttpStatusCode.OK && AddressOf(await Read(id)) == second.Address;
     report.Line($"(5) saving it with the secret answered {(int)accepted.Status}; the stored address {(AddressOf(await Read(id)) == second.Address ? "is the new one" : "IS NOT the new one")}");
 
-    var observed = renameSeen && saveSeen && checkSeen && checkedWithTheTypedOne && acceptedSeen;
+    var signingIn = await StoreAConnectionThatSignsInAtTheFirstAddress();
+    await SignIn(signingIn);
+    first.Forget();
+    await Test(signingIn);
+    var askedWhileSignedIn = first.Requests;
+
+    second.Forget();
+    var elsewhere = await Read(signingIn);
+    Set(elsewhere, AddressKey, second.Address);
+    var signedOut = await Save(signingIn, elsewhere);
+    var asksForASignIn = await ListAsksForASignIn(signingIn);
+    var state = await HealthOf(signingIn);
+    var signedOutSeen = askedWhileSignedIn > 0 && signedOut.Status == HttpStatusCode.OK && AddressOf(await Read(signingIn)) == second.Address
+        && asksForASignIn && state == "AuthenticationFailed";
+    report.Line($"(6) signed in, its test asked the stored address {askedWhileSignedIn} time(s); saving another address answered {(int)signedOut.Status}; "
+        + $"the list {(asksForASignIn ? "asks" : "DOES NOT ASK")} for a sign-in and the health shows {state}");
+
+    first.Forget();
+    var elsewhereAgain = await Read(signingIn);
+    Set(elsewhereAgain, AddressKey, first.Address);
+    var signInCheck = await Check(elsewhereAgain);
+    var signInCheckSeen = signInCheck.Status == HttpStatusCode.BadRequest && Text(signInCheck.Body, "code") == "sign_in_required"
+        && Text(signInCheck.Body, "message") == SignInRefusal && first.Requests == 0 && second.Requests == 0;
+    report.Line($"(7) checking another address answered {(int)signInCheck.Status} {Text(signInCheck.Body, "code")} \"{Text(signInCheck.Body, "message")}\"; "
+        + $"the stored address was asked {second.Requests} time(s) and the other one {first.Requests} time(s)");
+
+    await Test(signingIn);
+    var boards = await client.GetAsync($"/api/v1/wizards/{signingIn}/boards");
+    var silentSeen = !boards.IsSuccessStatusCode && second.Requests == 0;
+    report.Line($"(8) before a new sign-in, reading its boards answered {(int)boards.StatusCode}; that and the test asked the new address {second.Requests} time(s)");
+
+    await SignIn(signingIn);
+    await Test(signingIn);
+    var signedInAgainSeen = second.Requests > 0 && !await ListAsksForASignIn(signingIn);
+    report.Line($"(9) after a new sign-in the test asked the new address {second.Requests} time(s)");
+
+    var observed = renameSeen && saveSeen && checkSeen && checkedWithTheTypedOne && acceptedSeen
+        && signedOutSeen && signInCheckSeen && silentSeen && signedInAgainSeen;
     report.Verdict(observed, observed
-        ? "a connection keeps its secret while its address stays, and moves to another address only when the secret comes with it"
+        ? "a connection keeps its secret while its address stays, and moves to another address only when the secret comes with it; one that signs in is signed out by the move and asks nothing until someone signs in again"
         : "at least one observation failed; the lines above say which. " + Rerun);
     return observed ? 0 : 1;
 }
@@ -100,14 +147,21 @@ catch (Exception failure)
     return 1;
 }
 
-async Task<int> StoreAConnectionAtTheFirstAddress()
+Task<int> StoreAConnectionAtTheFirstAddress() => StoreAConnection("Payments", "jira.datacenter", connection => Set(connection, SecretKey, StoredSecret));
+
+Task<int> StoreAConnectionThatSignsInAtTheFirstAddress() => StoreAConnection("Billing", "jira.oauth", connection => connection["options"] = new JsonArray(
+    new JsonObject { ["key"] = AddressKey, ["value"] = "", ["isSecret"] = false, ["isOptional"] = false },
+    new JsonObject { ["key"] = OAuthWorkTrackingOptionNames.ClientId, ["value"] = "lighthouse-app", ["isSecret"] = false, ["isOptional"] = false },
+    new JsonObject { ["key"] = OAuthWorkTrackingOptionNames.ClientSecret, ["value"] = "secret-of-the-app", ["isSecret"] = true, ["isOptional"] = false }));
+
+async Task<int> StoreAConnection(string name, string method, Action<JsonObject> signInDetails)
 {
     var supported = JsonNode.Parse(await client.GetStringAsync($"{Api}/supported"))!.AsArray();
     var connection = supported.First(each => each!["workTrackingSystem"]!.GetValue<string>() == "Jira")!.DeepClone().AsObject();
-    connection["name"] = "Payments";
-    connection["authenticationMethodKey"] = "jira.datacenter";
+    connection["name"] = name;
+    connection["authenticationMethodKey"] = method;
+    signInDetails(connection);
     Set(connection, AddressKey, first.Address);
-    Set(connection, SecretKey, StoredSecret);
     var stored = await Send(HttpMethod.Post, Api, connection);
     if (stored.Status != HttpStatusCode.OK)
     {
@@ -120,6 +174,26 @@ async Task<int> StoreAConnectionAtTheFirstAddress()
 async Task<JsonObject> Read(int id) => JsonNode.Parse(await client.GetStringAsync($"{Api}/{id}"))!.AsObject();
 
 Task<(HttpStatusCode Status, JsonObject? Body)> Save(int id, JsonObject connection) => Send(HttpMethod.Put, $"{Api}/{id}?startUpdates=false", connection);
+
+// Starting a sign-in over HTTP needs a licence, so it is started on the service; it ends at the public callback.
+async Task SignIn(int id)
+{
+    using var scope = factory.Services.CreateScope();
+    var page = await scope.ServiceProvider.GetRequiredService<IOAuthService>().InitiateAsync(id, CancellationToken.None);
+    using var ended = await client.GetAsync(page.PathAndQuery);
+    if (await ListAsksForASignIn(id))
+    {
+        throw new InvalidOperationException($"the sign-in was not stored; its callback answered {(int)ended.StatusCode}");
+    }
+}
+
+async Task Test(int id) => (await client.PostAsync($"/api/latest/connectionhealth/{id}/test", null)).EnsureSuccessStatusCode();
+
+async Task<bool> ListAsksForASignIn(int id) => JsonNode.Parse(await client.GetStringAsync(Api))!.AsArray()
+    .Single(each => each!["id"]!.GetValue<int>() == id)!["requiresReconnect"]!.GetValue<bool>();
+
+async Task<string> HealthOf(int id) => JsonNode.Parse(await client.GetStringAsync("/api/latest/connectionhealth"))!.AsArray()
+    .Single(each => each!["connectionId"]!.GetValue<int>() == id)!["state"]!.GetValue<string>();
 
 Task<(HttpStatusCode Status, JsonObject? Body)> Check(JsonObject connection) => Send(HttpMethod.Post, $"{Api}/validate", connection);
 

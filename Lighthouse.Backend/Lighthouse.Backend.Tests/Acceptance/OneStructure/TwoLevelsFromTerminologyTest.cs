@@ -356,6 +356,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
                 services.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();
                 services.AddScoped<IConnectionReader, ConnectionReader>();
                 services.AddScoped<IConnectionStore, ConnectionStore>();
+                services.AddScoped<Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth.IOAuthCredentialStore, OAuthCredentialStore>();
                 services.AddOrganisationStructure();
                 services.AddSingleton<IDomainEventDispatcher, DomainEventDispatcher>();
 
