@@ -15,12 +15,16 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors
                 return new CredentialReentry.AddressKept();
             }
 
-            if (AuthenticationMethodSchema.SignsInAtTheTracker(proposed.AuthenticationMethodKey))
+            var method = AuthenticationMethodSchema.GetMethodInUse(proposed.WorkTrackingSystem, proposed.AuthenticationMethodKey);
+            if (method is not null && AuthenticationMethodSchema.SignsInAtTheTracker(method))
             {
                 return new CredentialReentry.SignInNeeded();
             }
 
-            List<string> missing = [.. SecretsNeededBy(proposed, stored).Where(key => !IsEnteredAgain(key, stored, proposed))];
+            var needed = method is not null
+                ? AuthenticationMethodSchema.GetKeysOfSecretsSentToTheTracker(method)
+                : StoredSecretsTheTrackerCouldBeSent(proposed.WorkTrackingSystem, stored);
+            List<string> missing = [.. needed.Where(key => !IsEnteredAgain(key, stored, proposed))];
             return missing.Count == 0 ? new CredentialReentry.EnteredAgain() : new CredentialReentry.SecretMissing(missing);
         }
 
@@ -59,16 +63,12 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors
                 .ToHashSet(StringComparer.Ordinal);
         }
 
-        // A tracker with a single way to sign in uses it whatever the connection names. Otherwise a method nobody
-        // knows says nothing about its secret, so every stored secret the tracker could be sent is needed.
-        private static IEnumerable<string> SecretsNeededBy(WorkTrackingSystemConnection proposed, WorkTrackingSystemConnection stored)
-        {
-            var methods = AuthenticationMethodSchema.GetMethodsForSystem(proposed.WorkTrackingSystem);
-            var method = methods is [var only] ? only : methods.Find(candidate => candidate.Key == proposed.AuthenticationMethodKey);
-            return method is not null
-                ? AuthenticationMethodSchema.GetKeysOfSecretsSentToTheTracker(method)
-                : methods.SelectMany(AuthenticationMethodSchema.GetKeysOfSecretsSentToTheTracker).Distinct().Where(key => stored.Options.Exists(option => option.Key == key));
-        }
+        // A method the tracker does not know says nothing about its secret, so all of them are needed.
+        private static IEnumerable<string> StoredSecretsTheTrackerCouldBeSent(WorkTrackingSystems tracker, WorkTrackingSystemConnection stored)
+            => AuthenticationMethodSchema.GetMethodsForSystem(tracker)
+                .SelectMany(AuthenticationMethodSchema.GetKeysOfSecretsSentToTheTracker)
+                .Distinct()
+                .Where(key => stored.Options.Exists(option => option.Key == key));
 
         private static bool IsEnteredAgain(string key, WorkTrackingSystemConnection stored, WorkTrackingSystemConnection proposed)
         {

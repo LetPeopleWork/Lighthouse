@@ -27,7 +27,7 @@ const string TypedSecret = "secret-of-the-second-address";
 const string AddressKey = "Jira Url";
 const string SecretKey = "Api Token";
 const string SaveRefusal = "Enter the secret again to save this connection.";
-const string CheckRefusal = "The address changed. Enter the token again.";
+const string CheckRefusal = "The address changed. Enter the Personal Access Token again.";
 const string Api = "/api/v1/worktrackingsystemconnections";
 
 var workDir = args[0];

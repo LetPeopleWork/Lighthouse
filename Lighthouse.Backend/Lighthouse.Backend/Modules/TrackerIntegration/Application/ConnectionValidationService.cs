@@ -21,7 +21,9 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
                 switch (connectionCredentials.Judge(stored, proposed))
                 {
                     case CredentialReentry.SecretMissing missing:
-                        return ConnectionValidationResult.Failure("secret_required", "The address changed. Enter the token again.", fieldName: missing.OptionKeys[0]);
+                        var secret = missing.OptionKeys[0];
+                        var asThePageShowsIt = AuthenticationMethodSchema.GetDisplayNameOfSecret(proposed.WorkTrackingSystem, proposed.AuthenticationMethodKey, secret);
+                        return ConnectionValidationResult.Failure("secret_required", $"The address changed. Enter the {asThePageShowsIt} again.", fieldName: secret);
                     case CredentialReentry.SignInNeeded:
                         return ConnectionValidationResult.Failure("sign_in_required", "The address changed. Sign in again.");
                     case CredentialReentry.AddressKept:

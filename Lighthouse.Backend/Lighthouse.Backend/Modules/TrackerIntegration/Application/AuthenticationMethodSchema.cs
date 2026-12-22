@@ -150,6 +150,15 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
             return GetMethodsForSystem(system).FirstOrDefault(m => m.Key == key);
         }
 
+        /// <summary>
+        /// The method a connection signs in with, or null when the tracker does not know the one it names. A tracker
+        /// with a single way to sign in uses it whatever the connection names.
+        /// </summary>
+        public static AuthenticationMethod? GetMethodInUse(WorkTrackingSystems system, string key)
+        {
+            return GetMethodsForSystem(system) is [var only] ? only : GetMethodByKey(system, key);
+        }
+
         public static HashSet<string> GetAddressKeys(WorkTrackingSystems system)
         {
             return [.. GetMethodsForSystem(system).SelectMany(method => method.Options).Where(option => option.IsAddress).Select(option => option.Key)];
@@ -163,7 +172,17 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
         /// <summary>The client secret is the one secret that goes to the vendor's sign-in service instead.</summary>
         public static bool IsSentToTheTracker(string secretKey) => secretKey != OAuthWorkTrackingOptionNames.ClientSecret;
 
-        public static bool SignsInAtTheTracker(string key) => key.EndsWith(OAuthKeySuffix, StringComparison.Ordinal);
+        public static bool SignsInAtTheTracker(AuthenticationMethod method) => method.Key.EndsWith(OAuthKeySuffix, StringComparison.Ordinal);
+
+        /// <summary>
+        /// What the page calls this secret. Two methods may call the same one differently, so the method in use
+        /// decides, and for a method the tracker does not know, the first one that needs the secret.
+        /// </summary>
+        public static string GetDisplayNameOfSecret(WorkTrackingSystems system, string methodKey, string secretKey)
+        {
+            var method = GetMethodInUse(system, methodKey) ?? GetMethodsForSystem(system).First(candidate => GetKeysOfSecretsSentToTheTracker(candidate).Contains(secretKey));
+            return method.Options.Single(option => option.Key == secretKey).DisplayName;
+        }
 
         public static string GetDisplayName(WorkTrackingSystems system, string key)
         {
@@ -175,8 +194,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
         {
             return MethodsBySystem.Values
                 .SelectMany(methods => methods)
-                .Select(method => method.Key)
                 .Where(SignsInAtTheTracker)
+                .Select(method => method.Key)
                 .Distinct(StringComparer.Ordinal);
         }
     }
