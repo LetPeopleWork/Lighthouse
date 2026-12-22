@@ -71,6 +71,8 @@ interface LevelDefaultsBlockProps {
 interface Editing {
 	member: LevelDefaultSetting;
 	sent: ILevelDefaultsEdit;
+	/** The version the edit started from, so a save over someone else's later change is refused. */
+	version?: string;
 }
 
 const whyUpdateFor = (
@@ -163,6 +165,7 @@ export function LevelDefaultsBlock({
 		setEditing({
 			member,
 			sent: { [member]: level.defaults?.[member] ?? null },
+			version,
 		});
 	};
 	const edit = (sent: ILevelDefaultsEdit) =>
@@ -182,7 +185,7 @@ export function LevelDefaultsBlock({
 				connectionId,
 				level.level,
 				current.sent,
-				version,
+				current.version,
 				startUpdates,
 			);
 			if (savedSeveralParentSources(level.defaults, current.sent)) {

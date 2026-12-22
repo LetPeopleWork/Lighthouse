@@ -13,6 +13,8 @@ export const useConnectionAdditionalFields = (connectionId: number) => {
 		queryKey: keyOf(connectionId),
 		queryFn: () => workTrackingSystemService.getAdditionalFields(connectionId),
 		refetchOnWindowFocus: false,
+		// An open dialog must not get another list under it without the admin asking.
+		refetchOnReconnect: false,
 	});
 	const readAgain = useCallback(() => {
 		queryClient

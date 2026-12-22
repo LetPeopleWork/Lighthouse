@@ -43,26 +43,29 @@ const aLevel = (
 const saveLevelDefaults = vi.fn();
 const onSaved = vi.fn();
 
-const renderTheBlockOf = (level: IMappedLevel) =>
-	renderWithQueryClient(
-		<ApiServiceContext.Provider
-			value={createMockApiServiceContext({
-				connectionMappingService: { saveLevelDefaults },
-			})}
-		>
-			<LevelDefaultsBlock
-				connectionId={7}
-				level={level}
-				fields={fields}
-				words={
-					level.level === 1
-						? { unitSingular: "Team", unitPlural: "Teams" }
-						: { unitSingular: "Portfolio", unitPlural: "Portfolios" }
-				}
-				onSaved={onSaved}
-			/>
-		</ApiServiceContext.Provider>,
-	);
+const theBlockOf = (level: IMappedLevel, version?: string) => (
+	<ApiServiceContext.Provider
+		value={createMockApiServiceContext({
+			connectionMappingService: { saveLevelDefaults },
+		})}
+	>
+		<LevelDefaultsBlock
+			connectionId={7}
+			level={level}
+			version={version}
+			fields={fields}
+			words={
+				level.level === 1
+					? { unitSingular: "Team", unitPlural: "Teams" }
+					: { unitSingular: "Portfolio", unitPlural: "Portfolios" }
+			}
+			onSaved={onSaved}
+		/>
+	</ApiServiceContext.Provider>
+);
+
+const renderTheBlockOf = (level: IMappedLevel, version?: string) =>
+	renderWithQueryClient(theBlockOf(level, version));
 
 const press = (name: string) =>
 	userEvent.click(screen.getByRole("button", { name }));
@@ -353,5 +356,19 @@ describe("Editing a level's defaults", () => {
 		expect(
 			screen.getByRole("region", { name: "Portfolio level defaults" }),
 		).toBeInTheDocument();
+	});
+
+	it("saves with the version the edit started from, although the level was read again meanwhile", async () => {
+		const level = aLevel(1, {});
+		const { rerender } = renderTheBlockOf(level, "version-1");
+		await press("Edit Parent sources");
+		await pick("Add a source", "Epic Link");
+		await press("Save");
+
+		rerender(theBlockOf(level, "version-2"));
+		await press("Save only");
+
+		await waitFor(() => expect(saveLevelDefaults).toHaveBeenCalledTimes(1));
+		expect(saveLevelDefaults.mock.calls[0][3]).toBe("version-1");
 	});
 });

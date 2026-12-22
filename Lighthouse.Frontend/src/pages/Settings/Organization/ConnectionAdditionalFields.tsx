@@ -49,6 +49,8 @@ const refusalOf = (error: unknown): string => {
 interface Asking {
 	fields: IAdditionalFieldDefinition[];
 	why: WhyUpdate;
+	/** The version of the list the admin changed, so a save over someone else's later change is refused. */
+	concurrencyToken: string;
 	answered: (accepted: boolean) => void;
 }
 
@@ -107,25 +109,32 @@ const ConnectionAdditionalFields: React.FC<{
 			return send(fields, stored.concurrencyToken, true);
 		}
 		return new Promise((answered) => {
-			setAsking({ fields, why, answered });
+			setAsking({
+				fields,
+				why,
+				concurrencyToken: stored.concurrencyToken,
+				answered,
+			});
 			setQuestionOpen(true);
 		});
 	};
 
 	// The question is gone before the save is sent, and only a stored change that asked it is reported.
-	const answer =
-		(asked: Asking, concurrencyToken: string, startUpdates: boolean) =>
-		async () => {
-			setAsking(undefined);
-			const accepted = await send(asked.fields, concurrencyToken, startUpdates);
-			if (accepted) {
-				reportUsage({
-					name: UsageDataEventName.WorkTrackingSystemFieldsChanged,
-					updates: startUpdates ? UsageDataUpdates.Now : UsageDataUpdates.Later,
-				});
-			}
-			asked.answered(accepted);
-		};
+	const answer = (asked: Asking, startUpdates: boolean) => async () => {
+		setAsking(undefined);
+		const accepted = await send(
+			asked.fields,
+			asked.concurrencyToken,
+			startUpdates,
+		);
+		if (accepted) {
+			reportUsage({
+				name: UsageDataEventName.WorkTrackingSystemFieldsChanged,
+				updates: startUpdates ? UsageDataUpdates.Now : UsageDataUpdates.Later,
+			});
+		}
+		asked.answered(accepted);
+	};
 
 	const content = () => {
 		if (read.isError) {
@@ -155,8 +164,8 @@ const ConnectionAdditionalFields: React.FC<{
 					<UpdateQuestion
 						open={questionOpen}
 						why={asking.why}
-						onUpdate={answer(asking, stored.concurrencyToken, true)}
-						onSaveOnly={answer(asking, stored.concurrencyToken, false)}
+						onUpdate={answer(asking, true)}
+						onSaveOnly={answer(asking, false)}
 						onCancel={() => {
 							setQuestionOpen(false);
 							asking.answered(false);

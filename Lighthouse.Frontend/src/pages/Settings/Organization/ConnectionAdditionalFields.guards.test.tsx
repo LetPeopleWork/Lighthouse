@@ -1,4 +1,11 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { type QueryClient, useQueryClient } from "@tanstack/react-query";
+import {
+	act,
+	fireEvent,
+	screen,
+	waitFor,
+	within,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { ApiError } from "../../../services/Api/ApiError";
@@ -23,7 +30,10 @@ const fields = [
 ];
 
 /** Two connections that nobody uses, so a change is saved without a question. */
-const openTheTab = (saveAdditionalFields: () => Promise<unknown>) => {
+const openTheTab = (
+	saveAdditionalFields: () => Promise<unknown>,
+	usedBy?: { teams: number; portfolios: number },
+) => {
 	const service = createMockWorkTrackingSystemService();
 	const save = vi.fn(saveAdditionalFields);
 	vi.mocked(service.getConfiguredWorkTrackingSystems).mockResolvedValue(
@@ -31,6 +41,7 @@ const openTheTab = (saveAdditionalFields: () => Promise<unknown>) => {
 			id: index + 1,
 			name,
 			workTrackingSystem: "Jira",
+			usedBy,
 		})) as never,
 	);
 	vi.mocked(service.getAdditionalFields).mockResolvedValue({
@@ -39,6 +50,11 @@ const openTheTab = (saveAdditionalFields: () => Promise<unknown>) => {
 	});
 	service.saveAdditionalFields = save as typeof service.saveAdditionalFields;
 
+	let queryClient: QueryClient | undefined;
+	const KeepTheQueryClient = () => {
+		queryClient = useQueryClient();
+		return null;
+	};
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
@@ -47,10 +63,17 @@ const openTheTab = (saveAdditionalFields: () => Promise<unknown>) => {
 		>
 			<MemoryRouter>
 				<ConnectionMappingTab />
+				<KeepTheQueryClient />
 			</MemoryRouter>
 		</ApiServiceContext.Provider>,
 	);
-	return { saveAdditionalFields: save, service };
+	const readEverythingAgain = () =>
+		act(async () => {
+			await queryClient?.invalidateQueries();
+			// The cache tells its readers on the next tick.
+			await new Promise((told) => setTimeout(told, 0));
+		});
+	return { saveAdditionalFields: save, service, readEverythingAgain };
 };
 
 const refusedWith = (status: number, message: string, code?: string) =>
@@ -184,5 +207,29 @@ describe("Guards on a connection's Additional Fields", () => {
 		expect(
 			screen.queryByText("Jira knows no such field."),
 		).not.toBeInTheDocument();
+	});
+
+	it("saves a change under question with the version of the list it was made on, not of a later read", async () => {
+		const { saveAdditionalFields, service, readEverythingAgain } = openTheTab(
+			() => Promise.resolve({}),
+			{ teams: 2, portfolios: 0 },
+		);
+		await screen.findByText("Caused by");
+		fireEvent.click(rowButtons("delete")[1]);
+		await screen.findByRole("dialog");
+		vi.mocked(service.getAdditionalFields).mockResolvedValue({
+			fields,
+			concurrencyToken: "token-2",
+		});
+		await readEverythingAgain();
+		expect(service.getAdditionalFields).toHaveBeenCalledTimes(2);
+
+		fireEvent.click(screen.getByRole("button", { name: "Save only" }));
+
+		await waitFor(() => expect(saveAdditionalFields).toHaveBeenCalledTimes(1));
+		expect(saveAdditionalFields).toHaveBeenLastCalledWith(
+			1,
+			expect.objectContaining({ concurrencyToken: "token-1" }),
+		);
 	});
 });
