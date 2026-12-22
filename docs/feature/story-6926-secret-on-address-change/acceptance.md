@@ -1613,15 +1613,11 @@ met
 #### Observations
 
 ```text
-API against own instance built from HEAD d67d35ade (own fresh sqlite, fake local trackers 127.0.0.1:5392 stored / 5393 new that log every request). Fresh connections ado.pat, jira.cloud, jira.datacenter, jira.scopedtoken, servicenow.basic: change address (5393, localhost, extra path, trailing slash) with secret absent or empty: PUT 400 secret-required-for-address-change, POST validate 400 secret_required 'The address changed. Enter the <API Token|Personal Access Token|Scoped Access Token|Password> again.', GET shows connection, secret row and token unchanged, zero requests at either server. Also refused with zero requests: two address options in either order on validate, address option key in other casing, naming another tracker (ADO, ServiceNow), switching method (cloud/datacenter), unknown or missing method. PUT with two address options old-first then new: 400; new-first then old: 200 but stored address stays old.
+Observed at HEAD 1a799b955: nwdes examine probe -- address-change-show, exit 0. Rename without secret 200; save of another address without secret 400 secret-required-for-address-change, address unchanged, new address asked 0 times; check without secret 400 'Enter the Personal Access Token again', 0 calls; with secret only the typed one sent, save 200, new address stored; signed-in OAuth connection moved: list asks for sign-in, health AuthenticationFailed; check 400 'The address changed. Sign in again.' with 0 calls; before new sign-in new address asked 0 times, after it once. VERDICT: OBSERVED.
 ```
 
 ```text
-API: switch jira.datacenter to jira.oauth with a new address removes the former Api Token row; switching back keeps the new address and no former token is stored; validate then sends an empty Bearer only. Edge: a whitespace-only secret of three spaces with a changed address is taken as a typed secret (PUT 200; the stored secret is replaced by the blanks, the former secret is never sent).
-```
-
-```text
-nwdes examine probe -- address-change-show: rename without secret 200; other address without secret 400, new address asked 0 times; with secret saved; signed-in OAuth connection saved with other address: list asks for sign-in, health AuthenticationFailed; validate of other address 400 'The address changed. Sign in again.'; before new sign-in reading boards 400, boards and test asked new address 0 times; after new sign-in test asked it once. VERDICT: OBSERVED.
+Origin: made at d67d35ade (only docs differ to 1a799b955). Own instance, fresh sqlite, local recording trackers. ADO PAT, Jira cloud/datacenter/scoped token, ServiceNow: changed address with secret absent or empty got 400 on PUT and validate, stored connection, secret and token unchanged, zero requests; also for localhost, extra path, trailing slash, duplicate address options, other tracker, method switch. PUT with secret sent 200 for all five; jira cloud and datacenter validate valid with only the typed secret sent. Rename at same address saved without secret; validate with the empty secret field valid (jira cloud, datacenter). Edge: a three-space secret counts as typed (replaces stored one, former never sent).
 ```
 
 ### E2
@@ -1631,15 +1627,11 @@ met
 #### Observations
 
 ```text
-API against own instance built from HEAD d67d35ade (own fresh sqlite, fake local trackers 127.0.0.1:5392 stored / 5393 new that log every request). Fresh connections ado.pat, jira.cloud, jira.datacenter, jira.scopedtoken, servicenow.basic: change address (5393, localhost, extra path, trailing slash) with secret absent or empty: PUT 400 secret-required-for-address-change, POST validate 400 secret_required 'The address changed. Enter the <API Token|Personal Access Token|Scoped Access Token|Password> again.', GET shows connection, secret row and token unchanged, zero requests at either server. Also refused with zero requests: two address options in either order on validate, address option key in other casing, naming another tracker (ADO, ServiceNow), switching method (cloud/datacenter), unknown or missing method. PUT with two address options old-first then new: 400; new-first then old: 200 but stored address stays old.
+Observed at HEAD 1a799b955: nwdes examine probe -- address-change-show, exit 0. Rename without secret 200; save of another address without secret 400 secret-required-for-address-change, address unchanged, new address asked 0 times; check without secret 400 'Enter the Personal Access Token again', 0 calls; with secret only the typed one sent, save 200, new address stored; signed-in OAuth connection moved: list asks for sign-in, health AuthenticationFailed; check 400 'The address changed. Sign in again.' with 0 calls; before new sign-in new address asked 0 times, after it once. VERDICT: OBSERVED.
 ```
 
 ```text
-OAuth, own fixture: jira.oauth and ado.oauth connections with a sign-in row inserted into my own db. Rename PUT 200 keeps the row. POST validate with new address: 400 sign_in_required 'The address changed. Sign in again.', zero requests, row kept. PUT new address: 200, sign-in row deleted, zero requests.
-```
-
-```text
-nwdes examine probe -- address-change-show: rename without secret 200; other address without secret 400, new address asked 0 times; with secret saved; signed-in OAuth connection saved with other address: list asks for sign-in, health AuthenticationFailed; validate of other address 400 'The address changed. Sign in again.'; before new sign-in reading boards 400, boards and test asked new address 0 times; after new sign-in test asked it once. VERDICT: OBSERVED.
+Origin: made at d67d35ade (only docs differ to 1a799b955). Own instance, fresh sqlite, local recording trackers. ADO PAT, Jira cloud/datacenter/scoped token, ServiceNow: changed address with secret absent or empty got 400 on PUT and validate, stored connection, secret and token unchanged, zero requests; also for localhost, extra path, trailing slash, duplicate address options, other tracker, method switch. PUT with secret sent 200 for all five; jira cloud and datacenter validate valid with only the typed secret sent. Rename at same address saved without secret; validate with the empty secret field valid (jira cloud, datacenter). Edge: a three-space secret counts as typed (replaces stored one, former never sent).
 ```
 
 ### E3
@@ -1649,15 +1641,11 @@ met
 #### Observations
 
 ```text
-API same address: rename PUT without the secret option answers 200, secret kept; validate with the secret field empty (the form the page sends) answers 200 valid and sends the stored secret to the stored address (jira cloud, datacenter). Validate that OMITS the secret option entirely at the same address answers 400 'Key Api Token not found' (ServiceNow: 500), no call made. With the new secret sent, changed address: PUT 200 for all five methods, stored address is new; jira cloud and datacenter validate 200 valid, new server receives only the typed secret. (ado, scopedtoken, servicenow validate answered failures caused by the minimal fake tracker.)
+Observed at HEAD 1a799b955: nwdes examine probe -- address-change-show, exit 0. Rename without secret 200; save of another address without secret 400 secret-required-for-address-change, address unchanged, new address asked 0 times; check without secret 400 'Enter the Personal Access Token again', 0 calls; with secret only the typed one sent, save 200, new address stored; signed-in OAuth connection moved: list asks for sign-in, health AuthenticationFailed; check 400 'The address changed. Sign in again.' with 0 calls; before new sign-in new address asked 0 times, after it once. VERDICT: OBSERVED.
 ```
 
 ```text
-Headless Chromium (Playwright) on the edit page of my instance, frontend built from HEAD. ado PAT, jira cloud, datacenter, scopedtoken, servicenow: secret field opens empty, not marked required; a name change keeps Save enabled with no hint; new address shows 'The address changed. Enter the <field label> again.' with label API Token / Personal Access Token / Scoped Access Token / Password and disables Save (the only save/validate button on the page); typing enables, clearing disables, old address back removes hint and enables. Three spaces also enable Save. Save with typed token sends validate; when validation fails the error text shows and the typed value stays.
-```
-
-```text
-nwdes examine probe -- address-change-show: rename without secret 200; other address without secret 400, new address asked 0 times; with secret saved; signed-in OAuth connection saved with other address: list asks for sign-in, health AuthenticationFailed; validate of other address 400 'The address changed. Sign in again.'; before new sign-in reading boards 400, boards and test asked new address 0 times; after new sign-in test asked it once. VERDICT: OBSERVED.
+Origin: made at d67d35ade (only docs differ to 1a799b955). Own instance, fresh sqlite, local recording trackers. ADO PAT, Jira cloud/datacenter/scoped token, ServiceNow: changed address with secret absent or empty got 400 on PUT and validate, stored connection, secret and token unchanged, zero requests; also for localhost, extra path, trailing slash, duplicate address options, other tracker, method switch. PUT with secret sent 200 for all five; jira cloud and datacenter validate valid with only the typed secret sent. Rename at same address saved without secret; validate with the empty secret field valid (jira cloud, datacenter). Edge: a three-space secret counts as typed (replaces stored one, former never sent).
 ```
 
 ### E4
@@ -1667,11 +1655,11 @@ met
 #### Observations
 
 ```text
-API same address: rename PUT without the secret option answers 200, secret kept; validate with the secret field empty (the form the page sends) answers 200 valid and sends the stored secret to the stored address (jira cloud, datacenter). Validate that OMITS the secret option entirely at the same address answers 400 'Key Api Token not found' (ServiceNow: 500), no call made. With the new secret sent, changed address: PUT 200 for all five methods, stored address is new; jira cloud and datacenter validate 200 valid, new server receives only the typed secret. (ado, scopedtoken, servicenow validate answered failures caused by the minimal fake tracker.)
+Observed at HEAD 1a799b955: nwdes examine probe -- address-change-show, exit 0. Rename without secret 200; save of another address without secret 400 secret-required-for-address-change, address unchanged, new address asked 0 times; check without secret 400 'Enter the Personal Access Token again', 0 calls; with secret only the typed one sent, save 200, new address stored; signed-in OAuth connection moved: list asks for sign-in, health AuthenticationFailed; check 400 'The address changed. Sign in again.' with 0 calls; before new sign-in new address asked 0 times, after it once. VERDICT: OBSERVED.
 ```
 
 ```text
-nwdes examine probe -- address-change-show: rename without secret 200; other address without secret 400, new address asked 0 times; with secret saved; signed-in OAuth connection saved with other address: list asks for sign-in, health AuthenticationFailed; validate of other address 400 'The address changed. Sign in again.'; before new sign-in reading boards 400, boards and test asked new address 0 times; after new sign-in test asked it once. VERDICT: OBSERVED.
+Origin: made at d67d35ade (only docs differ to 1a799b955). Own instance, fresh sqlite, local recording trackers. ADO PAT, Jira cloud/datacenter/scoped token, ServiceNow: changed address with secret absent or empty got 400 on PUT and validate, stored connection, secret and token unchanged, zero requests; also for localhost, extra path, trailing slash, duplicate address options, other tracker, method switch. PUT with secret sent 200 for all five; jira cloud and datacenter validate valid with only the typed secret sent. Rename at same address saved without secret; validate with the empty secret field valid (jira cloud, datacenter). Edge: a three-space secret counts as typed (replaces stored one, former never sent).
 ```
 
 ### E5
@@ -1681,11 +1669,11 @@ met
 #### Observations
 
 ```text
-OAuth, own fixture: jira.oauth and ado.oauth connections with a sign-in row inserted into my own db. Rename PUT 200 keeps the row. POST validate with new address: 400 sign_in_required 'The address changed. Sign in again.', zero requests, row kept. PUT new address: 200, sign-in row deleted, zero requests.
+Observed at HEAD 1a799b955: nwdes examine probe -- address-change-show, exit 0. Rename without secret 200; save of another address without secret 400 secret-required-for-address-change, address unchanged, new address asked 0 times; check without secret 400 'Enter the Personal Access Token again', 0 calls; with secret only the typed one sent, save 200, new address stored; signed-in OAuth connection moved: list asks for sign-in, health AuthenticationFailed; check 400 'The address changed. Sign in again.' with 0 calls; before new sign-in new address asked 0 times, after it once. VERDICT: OBSERVED.
 ```
 
 ```text
-nwdes examine probe -- address-change-show: rename without secret 200; other address without secret 400, new address asked 0 times; with secret saved; signed-in OAuth connection saved with other address: list asks for sign-in, health AuthenticationFailed; validate of other address 400 'The address changed. Sign in again.'; before new sign-in reading boards 400, boards and test asked new address 0 times; after new sign-in test asked it once. VERDICT: OBSERVED.
+Origin: made at d67d35ade (only docs differ to 1a799b955). jira.oauth and ado.oauth with a sign-in row inserted in own db: rename keeps it; validate of new address 400 sign_in_required with zero requests; PUT of new address 200 and row deleted.
 ```
 
 ### E6
@@ -1695,11 +1683,11 @@ met
 #### Observations
 
 ```text
-OAuth, own fixture: jira.oauth and ado.oauth connections with a sign-in row inserted into my own db. Rename PUT 200 keeps the row. POST validate with new address: 400 sign_in_required 'The address changed. Sign in again.', zero requests, row kept. PUT new address: 200, sign-in row deleted, zero requests.
+Observed at HEAD 1a799b955: nwdes examine probe -- address-change-show, exit 0. Rename without secret 200; save of another address without secret 400 secret-required-for-address-change, address unchanged, new address asked 0 times; check without secret 400 'Enter the Personal Access Token again', 0 calls; with secret only the typed one sent, save 200, new address stored; signed-in OAuth connection moved: list asks for sign-in, health AuthenticationFailed; check 400 'The address changed. Sign in again.' with 0 calls; before new sign-in new address asked 0 times, after it once. VERDICT: OBSERVED.
 ```
 
 ```text
-nwdes examine probe -- address-change-show: rename without secret 200; other address without secret 400, new address asked 0 times; with secret saved; signed-in OAuth connection saved with other address: list asks for sign-in, health AuthenticationFailed; validate of other address 400 'The address changed. Sign in again.'; before new sign-in reading boards 400, boards and test asked new address 0 times; after new sign-in test asked it once. VERDICT: OBSERVED.
+Origin: made at d67d35ade (only docs differ to 1a799b955). jira.oauth and ado.oauth with a sign-in row inserted in own db: rename keeps it; validate of new address 400 sign_in_required with zero requests; PUT of new address 200 and row deleted.
 ```
 
 ### E8
@@ -1709,7 +1697,7 @@ met
 #### Observations
 
 ```text
-Chromium, licensed with the repo test licence: jira.oauth and ado.oauth edit pages show no hint on open or rename; a new address shows 'Saving signs this connection out. Sign in again after saving.', old address back removes it; Save sends PUT only (no validate) and the reload shows the new address. Without a premium licence these pages show only a Premium upsell and no address field.
+Origin: made at d67d35ade (only docs differ to 1a799b955). Chromium, repo test licence: jira.oauth and ado.oauth edit pages show 'Saving signs this connection out. Sign in again after saving.' only while the address differs; save sends PUT without validate.
 ```
 
 ### E9
@@ -1719,7 +1707,7 @@ met
 #### Observations
 
 ```text
-Chromium: edit page shows link 'Mapping and level defaults: Organization › Connection mapping ›' with href /settings/organization/connection-mapping?connection=35; clicking it opens the Connection mapping tab with the sub-tab ui-jdc (that connection) selected. A save after someone else saved: PUT 409 and alert 'This connection was changed by someone else since you opened it. Reload to get the latest values, then re-apply your change.'
+Origin: made at d67d35ade (only docs differ to 1a799b955). Chromium: link 'Mapping and level defaults: Organization › Connection mapping ›' opens Connection mapping with that connection's sub-tab selected.
 ```
 
 ### E10
@@ -1729,5 +1717,5 @@ met
 #### Observations
 
 ```text
-Headless Chromium (Playwright) on the edit page of my instance, frontend built from HEAD. ado PAT, jira cloud, datacenter, scopedtoken, servicenow: secret field opens empty, not marked required; a name change keeps Save enabled with no hint; new address shows 'The address changed. Enter the <field label> again.' with label API Token / Personal Access Token / Scoped Access Token / Password and disables Save (the only save/validate button on the page); typing enables, clearing disables, old address back removes hint and enables. Three spaces also enable Save. Save with typed token sends validate; when validation fails the error text shows and the typed value stays.
+Origin: made at d67d35ade (only docs differ to 1a799b955). Headless Chromium on the edit page, frontend built from that HEAD. ADO PAT, Jira cloud/datacenter/scoped token, ServiceNow: secret field empty and not required; new address shows 'The address changed. Enter the <field label> again.' (API Token, Personal Access Token, Scoped Access Token, Password) and disables Save, the only save/validate button; typing enables, clearing disables, old address removes the hint; rename shows no hint.
 ```
