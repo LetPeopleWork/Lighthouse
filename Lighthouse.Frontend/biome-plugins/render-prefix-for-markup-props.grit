@@ -1,0 +1,7 @@
+language js
+
+JsxAttribute(name=$name, initializer=$value) where {
+    $name <: not r"^render[\s\S]*$",
+    $value <: r"^=\s*\{\s*(?:\([^)]*\)|\w+)\s*=>\s*(?:\(\s*)?<[\s\S]*$",
+    register_diagnostic(span=$name, message="This prop takes a function that returns markup, which Sonar (S6478) reads as a component defined inside its parent. Name it render..., for example renderWriteBack.", severity="error")
+}
