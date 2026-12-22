@@ -17,7 +17,7 @@ The stored connection is the authority. A proposed connection keeps the address 
 #### D2
 
 ```text
-Address option per tracker: Jira 'Jira Url' (normalized by JiraSiteAddress), Azure DevOps 'Azure DevOps Url', ServiceNow 'Instance Url'; none for Linear and CSV, so they never ask. AuthenticationMethodOption gains IsAddress, the one place that names it for backend and page.
+Address option per tracker: Jira 'Jira Url' (normalized by JiraSiteAddress), Azure DevOps 'Azure DevOps Url', ServiceNow 'Instance Url'; none for Linear and CSV, so they never ask. AuthenticationMethodOption gains IsAddress, the one place that names it for backend and page. On AuthenticationMethodOptionDto it has a private init, like HighestFillablePlace on the connection DTO: every answer carries it, a request may leave it out and cannot claim it.
 ```
 
 #### D3
@@ -41,7 +41,7 @@ CredentialReentry is a closed result in Modules/TrackerIntegration/Contracts, li
 #### D6
 
 ```text
-IConnectionCredentials (Contracts) is implemented in Adapters/Connectors/ConnectionCredentials, because it needs JiraSiteAddress and the key ring. It judges a stored connection against a proposed one, fills stored secrets only for AddressKept, and names stored secrets that cannot be read. No Application type gains an edge into adapters or the platform.
+IConnectionCredentials (Contracts) is implemented in Adapters/Connectors/ConnectionCredentials, because it needs JiraSiteAddress and the key ring. It judges a stored connection against a proposed one, fills stored secrets only for AddressKept, encrypts what was typed for a connection being created as validate does today, and names stored secrets that cannot be read. No Application type gains an edge into adapters or the platform.
 ```
 
 #### D7
@@ -53,7 +53,7 @@ A secret counts as sent when its value is not empty and is not the stored encryp
 #### D8
 
 ```text
-Save: ConnectionSaveService.Commit judges before any other check or write; ConnectionSaveHandle keeps the tracker, method and option values as they were at Open. The refusal travels in ConnectionSaveOutcome. The stale-copy 409 of the route stays first.
+Save: ConnectionSaveService.Commit judges before any other check or write; ConnectionSaveHandle keeps the tracker, method and option values as they were at Open, copied, because the controller edits the opened connection. The refusal travels in ConnectionSaveOutcome beside FieldsInUse, and Refused is true for either. The services that save Additional Fields and write-back mappings commit with untouched options, so they always get AddressKept and keep their own mapping of the outcome. The stale-copy 409 of the route stays first.
 ```
 
 #### D9
@@ -71,7 +71,7 @@ An accepted address change removes every stored secret that is sent to the track
 #### D11
 
 ```text
-Validate: new IConnectionValidationService in Modules/TrackerIntegration/Application with IConnectionReader, IConnectionCredentials and IWorkTrackingConnectorFactory. It judges, then fills, then checks readability, then calls the connector. The controller maps the DTO and keeps the licence check, which makes no call.
+Validate: new IConnectionValidationService in Modules/TrackerIntegration/Application with IConnectionReader, IConnectionCredentials and the existing IConnectionCheck, which already asks the connector of the connection's tracker. It judges, then fills, then checks readability, then calls the check. The controller maps the DTO and keeps the licence checks, which make no call; it also keeps ICryptoService for the secret state on the list and IWorkTrackingConnectorFactory for the predefined fields of a new connection.
 ```
 
 #### D12
@@ -102,6 +102,36 @@ Checker: Quint for the save, validate, renewal and sign-in state model, with an 
 
 ```text
 Nothing in this Story emits a usage-data event.
+```
+
+#### D17
+
+```text
+API document: the one change is the added read-only member isAddress on the sign-in option. No existing member becomes optional or nullable and no response code is documented today, so no API-Breaking-Change trailer is needed; if the contract check says otherwise, stop and return to DESIGN.
+```
+
+#### D18
+
+```text
+Options on WorkTrackingSystemConnectionDto gains JsonRequired, as Id and AuthenticationMethodKey have. Left out, it is read as an empty list today, which drops the stored address and would sign an OAuth connection out. The document already lists it as required.
+```
+
+#### D19
+
+```text
+Who else sends the stored secret: boards and previews, refreshes, write-back, forecast publishing, the health check, and the check before an Additional Fields save. All read address and secret from the stored connection or from CopyWithAdditionalFields, which copies both, so they need no judgement. Azure DevOps and Jira sign-in and renewal send the client secret only to the fixed identity host; the tenant changes only its path. No other option decides a host, and nothing imports or copies a stored connection. A new sender that takes an address from a request must go through IConnectionCredentials.
+```
+
+#### D20
+
+```text
+Host-starting tests of this subject. Move down and take off HostUsersStillToMove in S1: ConnectionValidationUnreadableSecretTests, ConnectionSecretStatePayloadTests, and WorkTrackingSystemConnectionConcurrencyTokenIntegrationTest (both rows to IConnectionSaveService on SQLite, the 409 to the wire contract). Stay, subject unchanged and cheap: ServiceNowConnectionAcceptanceTest, OAuthControllerIntegrationTest, OAuthCallbackCsrfIntegrationTest, OAuthProviderAbstractionIntegrationTest, WorkTrackingSystemConnectionRepositoryTest. The TaskManager health scenarios always store a sign-in row, so the new state gets its rows in ConnectionHealthServiceTest.
+```
+
+#### D21
+
+```text
+Architecture lists: no action is added, so TheMeasuredNumberOfGuardedActions stays as the write-back Story leaves it. Lines are added only for the new types in ContextContractsMembership, TrackerIntegrationMembership and the published list; three lines leave HostUsersStillToMove.
 ```
 
 ### Constraints
@@ -142,6 +172,12 @@ Page tests, unit tests and port tests start no host. New host use is only the wi
 Lists of allowed architecture edges only shrink; only the published ports list grows, by IConnectionCredentials and CredentialReentry.
 ```
 
+#### K7
+
+```text
+A page call typed undefined or a promise is awaited or ended with ?.catch. No frontend production file passes 1000 lines; the largest target, CreateConnectionWizard.tsx, is at about 720. JiraWorkTrackingConnector.cs is far larger and has no limit; its change stays a few lines.
+```
+
 ### Reuse
 
 None.
@@ -175,7 +211,7 @@ IConnectionCredentials
 ```
 
 ```text
-IWorkTrackingConnectorFactory
+IConnectionCheck
 ```
 
 ```text
@@ -897,7 +933,7 @@ System Admin
 Bypass
 
 ```text
-The unchanged address later resolves to another machine or redirects
+The unchanged address later resolves to another machine, or the tracker answers with a redirect or a next-page link
 ```
 
 ```text
@@ -905,7 +941,7 @@ the address the admin entered
 ```
 
 ```text
-the credential is sent to that name
+the credential is sent to that name; the platform HTTP client drops the Authorization header on a redirect, and ServiceNow paging follows only its own host
 ```
 
 ```text
@@ -913,7 +949,7 @@ Lighthouse following a different stored address
 ```
 
 ```text
-host allowlist is out of scope
+the Azure DevOps client library follows what its organisation names; that organisation already holds the token; host allowlist is out of scope
 ```
 
 System Admin
@@ -923,26 +959,26 @@ System Admin
 Bypass
 
 ```text
-A database restore or a direct database edit
+A database restore or a direct database edit. The restore route takes a backup whose address was edited outside Lighthouse, and this instance can still read the secret in it
 ```
 
 ```text
-address and secrets of a restore come from one database
+nothing in this Story judges a restored database
 ```
 
 ```text
-a restored connection works as it was
+a restored connection works as it is in the backup
 ```
 
 ```text
-a route that writes only the address
+a connection route that writes only the address
 ```
 
 ```text
-database access is already full access
+a System Admin can move the address without the secret through backup and restore; the maintainer decides whether that is closed later
 ```
 
-System Admin
+Maintainer
 
 #### Y5
 
@@ -1072,12 +1108,12 @@ Extend
 judge first, remove unsent secrets, always compare the version
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Connections\/IConnectionSaveService\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Connections\/ConnectionSaveHandle\.cs
 
 Extend
 
 ```text
-ConnectionSaveHandle keeps the values as opened, ConnectionSaveOutcome carries the refusal; both records stand in this file on main and in ConnectionSaveHandle.cs and ConnectionSaveOutcome.cs beside it once the level defaults Story is merged: change them there
+keeps tracker, method and option values as opened
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/API\/WorkTrackingSystemConnectionController\.cs
@@ -1093,7 +1129,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/WorkTrackingSystemConnectionsCont
 Extend
 
 ```text
-validate goes through the port; the secret fill and ICryptoService leave
+validate goes through the port; the secret fill, the unreadable check and the connector call leave
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/AuthenticationMethodDto\.cs
@@ -1136,6 +1172,22 @@ Extend
 lists the command
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Connections\/ConnectionSaveOutcome\.cs
+
+Extend
+
+```text
+carries the refusal
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/WorkTrackingSystemConnectionDto\.cs
+
+Extend
+
+```text
+options must be sent
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/SecretOnAddressChange\/ChangedAddressNeedsTheSecretTest\.cs
 
 #### Verification
@@ -1162,11 +1214,17 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/TrackerIntegratio
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ContextContractsMembership\.cs
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/TestHostUseGuardTest\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/TestHostUseGuardTest\.HostUsersStillToMove\.cs
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ConnectionValidationUnreadableSecretTests\.cs
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ConnectionSecretStatePayloadTests\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/WorkTrackingSystemConnectionConcurrencyTokenIntegrationTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitServicesAsTheProductBuildsThem\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/OrganisationSetup\/Application\/Connections\/ConnectionSaveAtThePortTest\.cs
 
 None.
 
@@ -1195,7 +1253,7 @@ P2
 #### Prefactoring
 
 ```text
-One refactor commit before the behaviour change. WorkTrackingSystemConnectionsController.cs: not split (one type); move fill, encrypt, unreadable check and connector call of ValidateConnection into ConnectionValidationService (L3). AuthenticationMethodSchema.cs: split-now, AuthenticationMethod to AuthenticationMethod.cs and AuthenticationMethodOption to AuthenticationMethodOption.cs. AuthenticationMethodDto.cs: split-now, AuthenticationMethodOptionDto to AuthenticationMethodOptionDto.cs. ConnectionSaveService.cs, WorkTrackingSystemConnectionController.cs, TrackerIntegrationModule.cs: not-applicable, one type each. IConnectionSaveService.cs: not-applicable, the level defaults Story already split its records into ConnectionSaveHandle.cs and ConnectionSaveOutcome.cs. openapi/v1.json: generated by the backend build. build-examine-commands and examine.json: not-applicable, one script and one list. The new files: not-applicable, new
+One refactor commit before the behaviour change. WorkTrackingSystemConnectionsController.cs: not split (one type); move fill, encrypt, unreadable check and connector call of ValidateConnection into ConnectionValidationService (L3). AuthenticationMethodSchema.cs: split-now, AuthenticationMethod to AuthenticationMethod.cs and AuthenticationMethodOption to AuthenticationMethodOption.cs. AuthenticationMethodDto.cs: split-now, AuthenticationMethodOptionDto to AuthenticationMethodOptionDto.cs. ConnectionSaveService.cs, ConnectionSaveHandle.cs, ConnectionSaveOutcome.cs, WorkTrackingSystemConnectionDto.cs, WorkTrackingSystemConnectionController.cs, TrackerIntegrationModule.cs: not-applicable, one type each. openapi/v1.json: generated by the backend build. build-examine-commands and examine.json: not-applicable, one script and one list. The new files: not-applicable, new
 ```
 
 ```text
@@ -1224,7 +1282,7 @@ None.
 
 PatchWorkTrackingSystemConnectionSecretsIfNeeded
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/API\/WorkTrackingSystemConnectionsController\.cs\:195
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/WorkTrackingSystemConnectionsController\.cs\:197
 
 Replace
 
@@ -1382,14 +1440,14 @@ Extend
 registrations
 ```
 
-IConnectionSaveService
+ConnectionSaveHandle
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Connections\/IConnectionSaveService\.cs\:6
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Connections\/ConnectionSaveHandle\.cs\:7
 
 Extend
 
 ```text
-ConnectionSaveHandle keeps the values as opened, ConnectionSaveOutcome carries the refusal; both records stand in this file on main and in ConnectionSaveHandle.cs and ConnectionSaveOutcome.cs beside it once the level defaults Story is merged: change them there
+already holds what the connection was when opened
 ```
 
 WorkTrackingSystemConnectionController
@@ -1450,6 +1508,36 @@ Extend
 
 ```text
 lists the command
+```
+
+ConnectionSaveOutcome
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Connections\/ConnectionSaveOutcome\.cs\:5
+
+Extend
+
+```text
+already the answer of a refused save
+```
+
+IConnectionCheck
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Contracts\/IConnectionCheck\.cs\:6
+
+Reuse
+
+```text
+asks the connector of the tracker whether a connection works
+```
+
+WorkTrackingSystemConnectionDto
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/WorkTrackingSystemConnectionDto\.cs\:103
+
+Extend
+
+```text
+options must be sent
 ```
 
 ##### Impact
@@ -1696,12 +1784,12 @@ judge first, remove unsent secrets, always compare the version
 
 application
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Connections\/IConnectionSaveService\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Connections\/ConnectionSaveHandle\.cs\:7
 
 Changed
 
 ```text
-ConnectionSaveHandle keeps the values as opened, ConnectionSaveOutcome carries the refusal; both records stand in this file on main and in ConnectionSaveHandle.cs and ConnectionSaveOutcome.cs beside it once the level defaults Story is merged: change them there
+keeps tracker, method and option values as opened
 ```
 
 contract
@@ -1742,6 +1830,76 @@ Changed
 
 ```text
 lists the command
+```
+
+application
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Connections\/ConnectionSaveOutcome\.cs\:5
+
+Changed
+
+```text
+carries the refusal
+```
+
+wire
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/WorkTrackingSystemConnectionDto\.cs\:103
+
+Changed
+
+```text
+a body without options is 400
+```
+
+port
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Connections\/IConnectionSaveService\.cs\:3
+
+UnchangedCompatible
+
+```text
+Open and Commit keep their signatures
+```
+
+service
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Connections\/AdditionalFieldsAdministrationService\.cs\:56
+
+UnchangedCompatible
+
+```text
+commits with untouched options and a token; the write-back service of the previous Story does the same
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitServicesAsTheProductBuildsThem\.cs\:1
+
+Migrated
+
+```text
+registers the tracker ports by hand; a line for IConnectionCredentials
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/OrganisationSetup\/Application\/Connections\/ConnectionSaveAtThePortTest\.cs\:94
+
+Migrated
+
+```text
+registers the save by hand; a line for IConnectionCredentials
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/WorkTrackingSystemConnectionConcurrencyTokenIntegrationTest\.cs\:1
+
+Migrated
+
+```text
+both rows move to the save port, the 409 to the wire contract; the class and its line go
 ```
 
 ##### Agreement
@@ -2431,7 +2589,7 @@ Lighthouse\.Frontend\/src\/components\/Common\/Connection\/useConnectionSave\.ts
 Extend
 
 ```text
-saves an OAuth address change without validating first; shows a 400 in the alert
+sends the token of the loaded copy; saves an OAuth address change without validating first; shows a 400 in the alert
 ```
 
 Lighthouse\.Frontend\/src\/models\/WorkTracking\/WorkTrackingSystemConnection\.ts
@@ -2442,12 +2600,20 @@ Extend
 isAddress on the sign-in option
 ```
 
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/CreateConnectionWizard\.tsx
+
+Extend
+
+```text
+saves a stored draft again before its sign-in
+```
+
 Lighthouse\.Frontend\/src\/components\/Common\/Connection\/ModifyConnectionSettings\.addressChange\.test\.tsx
 
 #### Verification
 
 ```text
-pnpm --dir Lighthouse.Frontend test ModifyConnectionSettings connectionFormRules EditConnection CreateConnectionWizard
+pnpm --dir Lighthouse.Frontend test ModifyConnectionSettings connectionFormRules useConnectionSave EditConnection CreateConnectionWizard
 ```
 
 #### Supports
@@ -2458,6 +2624,10 @@ Lighthouse\.Frontend\/src\/components\/Common\/Connection\/ModifyConnectionSetti
 
 Lighthouse\.Frontend\/src\/components\/Common\/Connection\/ModifyConnectionSettings\.mappingLink\.test\.tsx
 
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/useConnectionSave\.test\.ts
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/CreateConnectionWizard\.test\.tsx
+
 None.
 
 None.
@@ -2465,15 +2635,15 @@ None.
 #### Public oracle
 
 ```text
-On the connection page of a stored token connection: open it; change the name; change the address; type the token; clear it; type the old address back. On an OAuth connection: change the address and save. Let a save answer 400. Follow the mapping link
+On the connection page of a stored token connection: open it; change the name; change the address; type the token; clear it; type the old address back; save after someone else saved. On an OAuth connection: change the address and save. Let a save answer 400. Follow the mapping link. In the create wizard: sign in with OAuth, go back, change the address, sign in again and finish
 ```
 
 ```text
-The token field starts empty and optional. Only after the address differs: 'The address changed. Enter the token again.' and Save and Validate disabled until the token is typed. The old address typed back removes the hint and enables them. OAuth shows 'Saving signs this connection out. Sign in again after saving.', asks no secret and saves without a validate. A 400 shows its text in the alert and keeps what was typed. The link reads 'Mapping and level defaults: Organization › Connection mapping ›' and opens the tab of this connection
+The token field starts empty and optional. Only after the address differs: 'The address changed. Enter the token again.' and Save and Validate disabled until the token is typed. The old address typed back removes the hint and enables them. The save carries the token of the loaded copy, and a 409 shows the conflict text. OAuth shows 'Saving signs this connection out. Sign in again after saving.', asks no secret and saves without a validate. A 400 shows its text in the alert and keeps what was typed. The link reads 'Mapping and level defaults: Organization › Connection mapping ›' and opens the tab of this connection. The wizard stores the changed address before the second sign-in starts
 ```
 
 ```text
-A rename asks for the token, a changed address can be saved without it, the hint stays after typing the address back, or an OAuth address change is blocked by the refused validate
+A rename asks for the token, a changed address can be saved without it, the hint stays after typing the address back, an OAuth address change is blocked by the refused validate, a save leaves the concurrency token out, or the wizard changes the address after its sign-in
 ```
 
 ##### Promises
@@ -2487,7 +2657,7 @@ P6
 #### Prefactoring
 
 ```text
-One refactor commit before the behaviour change. ModifyConnectionSettings.tsx: not split (one component with its props); move inputsValid into connectionFormRules.ts (L2). connectionFormRules.ts: not-applicable, one rules module. ConnectionAuthSection.tsx, useConnectionSave.ts: not-applicable, one unit each. WorkTrackingSystemConnection.ts: not-applicable, one model module
+One refactor commit before the behaviour change. ModifyConnectionSettings.tsx: not split (one component with its props); move inputsValid into connectionFormRules.ts (L2). connectionFormRules.ts: not-applicable, one rules module. ConnectionAuthSection.tsx, useConnectionSave.ts, CreateConnectionWizard.tsx: not-applicable, one unit each. WorkTrackingSystemConnection.ts: not-applicable, one model module
 ```
 
 ```text
@@ -2514,6 +2684,14 @@ The page compares the address as typed, without normalizing. It can ask once mor
 The edit page has only Save, which validates first; Validate exists where the shared form shows it. Both use the same rule. No new request is made, so the loading and failure looks stay as they are.
 ```
 
+```text
+The save sends the concurrency token of the copy the form was filled from. The loaded address and that token are taken together at the first load and are not replaced when the connection is read again after a sign-in. If someone else changed the address meanwhile, the save is a conflict and not a request for the token. After the write-back Story the page and its save hook hold no Additional Fields or write-back input beyond what the validate still sends.
+```
+
+```text
+The create wizard keeps a stored draft of an OAuth connection. Going back and changing its address must store the draft before the sign-in starts, not after it, or finishing the wizard would sign the new connection out: ensureDraftConnectionId saves an existing draft again before it returns its id.
+```
+
 ##### Constraints
 
 None.
@@ -2532,22 +2710,22 @@ owns the copy and field rules of this form
 
 ModifyConnectionSettings
 
-Lighthouse\.Frontend\/src\/components\/Common\/Connection\/ModifyConnectionSettings\.tsx\:71
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/ModifyConnectionSettings\.tsx\:59
 
 Extend
 
 ```text
-the form; its mapping link is already there and stays
+the form; its mapping link and that link's test are already shipped and only kept
 ```
 
 useConnectionSave
 
-Lighthouse\.Frontend\/src\/components\/Common\/Connection\/useConnectionSave\.ts\:85
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/useConnectionSave\.ts\:55
 
 Extend
 
 ```text
-shows only the conflict today
+shows only the conflict today and sends no token
 ```
 
 ConnectionAuthSection
@@ -2560,14 +2738,24 @@ Extend
 hint on the secret field; the address of an OAuth connection becomes editable, its other fields stay read only
 ```
 
-WorkTrackingSystemConnection
+IAuthenticationMethodOption
 
-Lighthouse\.Frontend\/src\/models\/WorkTracking\/WorkTrackingSystemConnection\.ts\:150
+Lighthouse\.Frontend\/src\/models\/WorkTracking\/WorkTrackingSystemConnection\.ts\:23
 
 Extend
 
 ```text
 isAddress on the sign-in option
+```
+
+ensureDraftConnectionId
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/CreateConnectionWizard\.tsx\:337
+
+Extend
+
+```text
+the one place that stores the draft
 ```
 
 ##### Impact
@@ -2584,12 +2772,12 @@ after a save it opens the list, where the reconnect banner stands
 
 page
 
-Lighthouse\.Frontend\/src\/components\/Common\/Connection\/CreateConnectionWizard\.tsx\:1
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/CreateConnectionWizard\.tsx\:337
 
-UnchangedCompatible
+Changed
 
 ```text
-a new connection has no loaded address, so nothing is asked again
+a stored draft is saved again before its sign-in; a new connection has no loaded address, so nothing is asked again
 ```
 
 page
@@ -2624,12 +2812,12 @@ keeps the loaded address; gates Save and Validate
 
 page
 
-Lighthouse\.Frontend\/src\/components\/Common\/Connection\/useConnectionSave\.ts\:1
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/useConnectionSave\.ts\:55
 
 Changed
 
 ```text
-saves an OAuth address change without validating first; shows a 400 in the alert
+sends the token of the loaded copy; saves an OAuth address change without validating first; shows a 400 in the alert
 ```
 
 model
