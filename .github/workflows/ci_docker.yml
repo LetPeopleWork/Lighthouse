@@ -82,23 +82,27 @@ jobs:
           REPO_NAME=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
           VERSION=${{ inputs.fileversion }}
           
-          # Run container in detached mode with SQLite
+          # Docker picks a free host port, because now and then the runner already uses 443.
           docker run -d --name lighthouse-test \
-            -p 443:443 \
+            -p 127.0.0.1::443 \
             -e Database__Provider=sqlite \
             -e UsageData__CollectorBaseUrl=http://127.0.0.1:9 \
             -e Database__ConnectionString="Data Source=lighthouse.db" \
             ghcr.io/$REPO_NAME:$VERSION
 
+          address=$(docker port lighthouse-test 443/tcp)
+          echo "Lighthouse is published on $address"
+          echo "LIGHTHOUSE_URL=https://$address" >> "$GITHUB_ENV"
+
       - name: Wait for Lighthouse to start
         run: |
           echo "Waiting for server to be ready..."
-          timeout 30 bash -c 'until curl --silent --fail --insecure https://localhost:443/api/latest/systeminfo; do sleep 1; done'
+          timeout 30 bash -c 'until curl --silent --fail --insecure "$LIGHTHOUSE_URL/api/latest/systeminfo"; do sleep 1; done'
           echo "Server is ready!"
 
       - name: Check the container runs on .NET 11
         run: |
-          runtime=$(curl --silent --fail --insecure https://localhost:443/api/latest/systeminfo | jq -r '.runtime // .Runtime')
+          runtime=$(curl --silent --fail --insecure "$LIGHTHOUSE_URL/api/latest/systeminfo" | jq -r '.runtime // .Runtime')
           echo "Runtime reported by the container: $runtime"
           case "$runtime" in
             ".NET 11"*) ;;
@@ -107,12 +111,12 @@ jobs:
 
       - name: Check the container sends compressed answers only when asked
         run: |
-          asset=$(curl --silent --fail --insecure https://localhost:443/ | grep -o '/assets/[^"]*\.js' | head -n 1)
+          asset=$(curl --silent --fail --insecure "$LIGHTHOUSE_URL/" | grep -o '/assets/[^"]*\.js' | head -n 1)
           if [ -z "$asset" ]; then echo "No /assets/*.js found in the page shell"; exit 1; fi
           echo "Checking $asset"
-          encoding=$(curl --silent --fail --insecure --output /dev/null --dump-header - -H "Accept-Encoding: br" "https://localhost:443$asset" | tr -d '\r' | awk -F': ' 'tolower($1)=="content-encoding" {print $2}')
+          encoding=$(curl --silent --fail --insecure --output /dev/null --dump-header - -H "Accept-Encoding: br" "$LIGHTHOUSE_URL$asset" | tr -d '\r' | awk -F': ' 'tolower($1)=="content-encoding" {print $2}')
           if [ "$encoding" != "br" ]; then echo "Expected content-encoding br for $asset, got: '$encoding'"; exit 1; fi
-          plain=$(curl --silent --fail --insecure --output /dev/null --dump-header - https://localhost:443/api/latest/systeminfo | tr -d '\r' | awk -F': ' 'tolower($1)=="content-encoding" {print $2}')
+          plain=$(curl --silent --fail --insecure --output /dev/null --dump-header - "$LIGHTHOUSE_URL/api/latest/systeminfo" | tr -d '\r' | awk -F': ' 'tolower($1)=="content-encoding" {print $2}')
           if [ -n "$plain" ]; then echo "Expected no content-encoding on systeminfo without Accept-Encoding, got: '$plain'"; exit 1; fi
 
       - name: Cleanup test container
