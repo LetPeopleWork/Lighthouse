@@ -5,7 +5,6 @@ using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 using Lighthouse.Backend.Platform.Host;
-using Lighthouse.Backend.Modules.Forecasting.Application.WriteBack;
 
 namespace Lighthouse.Backend.Tests.API.Integration.QuietWriteBack
 {
@@ -82,19 +81,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.QuietWriteBack
 
         private void WhenTheTrackerReportsADifferentSizeOnTheNextSync(string referenceId, string size)
             => TheInboundSyncReports(referenceId, TheMappedFields().SizeFieldId, size);
-
-        /// <summary>
-        /// Calls the resolver on its own, outside any update execution: resolving is not writing.
-        /// </summary>
-        private async Task WhenTheWriteBackPlanForThePortfolioIsResolved(SeededPortfolio portfolio)
-        {
-            using var scope = Factory.Services.CreateScope();
-            var sp = scope.ServiceProvider;
-
-            var entity = sp.GetRequiredService<IRepository<Portfolio>>().GetById(portfolio.Id)!;
-
-            await sp.GetRequiredService<IWriteBackTriggerService>().ResolveFeatureWriteBackForPortfolio(entity, entity.StoredOn, sp.GetRequiredService<IFeatureRepository>().EveryFeatureOfPortfolio(entity.Id));
-        }
 
         // --- Then ---
 
