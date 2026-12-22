@@ -10,6 +10,7 @@ using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.Promises.Application;
+using Lighthouse.Backend.Modules.Promises.Application.Policies;
 using Lighthouse.Backend.Modules.Promises.Domain;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Platform.Seeding;
@@ -37,6 +38,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
         private const int TwoAboveTheTeams = 3;
 
         private const int ThreeAboveTheTeams = 4;
+
+        private const int TheConnection = 7;
 
         private const string DateField = "customfield_ForecastDate";
 
@@ -119,8 +122,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
             var delivery = ADeliveryThatPublishesItsForecast(unit);
             using var scope = harness!.NewScope();
 
-            await scope.ServiceProvider.GetRequiredService<IDeliveryForecastPublishingService>()
-                .PublishForPortfolio(unit, AJiraConnection(), new RecordableDeliveries([delivery]));
+            // A finished forecast is what sets publishing off, so the scenario starts where the product does.
+            var units = Mock.Of<IUnitReader>(reader => reader.FindUpperUnit(unit.Id) == unit);
+            var connections = Mock.Of<IConnectionReader>(reader => reader.Find(TheConnection) == AJiraConnection());
+            await ActivatorUtilities.CreateInstance<DeliveryForecastPublishingHandler>(scope.ServiceProvider, units, connections, TheStoreOf(unit, delivery))
+                .HandleAsync(new PortfolioForecastsUpdated(unit.Id), CancellationToken.None);
 
             releasePublisher.Verify(
                 publisher => publisher.PublishAsync(
@@ -209,7 +215,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
 
         private static Portfolio AUnitOnLevel(int level)
         {
-            var unit = new Portfolio { Id = level, Name = $"Unit on level {level}" };
+            var unit = new Portfolio { Id = level, Name = $"Unit on level {level}", WorkTrackingSystemConnectionId = TheConnection };
             if (level > RightAboveTheTeams)
             {
                 unit.PlaceOnUpperLevel(new LevelId(level));
@@ -220,7 +226,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
 
         private static WorkTrackingSystemConnection AJiraConnection()
         {
-            var connection = new WorkTrackingSystemConnection { Id = 7, Name = "Jira prod", WorkTrackingSystem = WorkTrackingSystems.Jira };
+            var connection = new WorkTrackingSystemConnection { Id = TheConnection, Name = "Jira prod", WorkTrackingSystem = WorkTrackingSystems.Jira };
             var forecast = WriteBackInstallation.Forecast(WriteBackAppliesTo.Portfolio, 1);
             forecast.AdditionalFieldDefinition = new AdditionalFieldDefinition { Id = 1, DisplayName = "Forecast Date", Reference = DateField };
             connection.WriteBackMappingDefinitions.Add(forecast);
@@ -249,6 +255,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
 
             return feature;
         }
+
+        private static IDeliveryRepository TheStoreOf(Portfolio unit, Delivery delivery)
+            => Mock.Of<IDeliveryRepository>(store =>
+                store.GetRecordableByUpperUnit(unit.Id) == new RecordableDeliveries(new List<Delivery> { delivery })
+                && store.TrySaveRecomputedDeliveries() == Task.FromResult(true));
 
         private Delivery ADeliveryThatPublishesItsForecast(Portfolio unit)
         {
