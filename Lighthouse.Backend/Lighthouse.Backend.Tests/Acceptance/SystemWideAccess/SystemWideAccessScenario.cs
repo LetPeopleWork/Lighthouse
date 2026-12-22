@@ -12,6 +12,7 @@ using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.Access.Contracts;
 using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -238,6 +239,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
         public Task<IReadOnlyList<int>> TheTeamsListed(ClaimsPrincipal person, params int[] teamIds) => Port(port => port.GetReadableTeamIdsAsync(person, teamIds));
 
         public Task<IReadOnlyList<int>> ThePortfoliosListed(ClaimsPrincipal person, params int[] portfolioIds) => Port(port => port.GetReadableUpperUnitIdsAsync(person, portfolioIds));
+
+        /// <summary>Of the Team names an archived Delivery stored, those this person is shown.</summary>
+        public Task<IReadOnlySet<string>> StoredTeamNamesShownTo(ClaimsPrincipal person, IUnitReader teamsStillStored, string[] storedNames)
+            => Port(port => new UnitsOpenToReaderLookup(port, teamsStillStored).AmongStoredTeamNames(person, storedNames, CancellationToken.None));
 
         public Task<UserAuthorizationSummary> TheSummaryOf(ClaimsPrincipal person) => Port(port => port.GetAuthorizationSummaryAsync(person));
 

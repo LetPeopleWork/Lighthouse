@@ -26,7 +26,7 @@ namespace Lighthouse.Backend.API
 
         /// <summary>
         /// Of these stored Team names, the ones the reader may see. A name was stored without its Team, so it is shown to
-        /// a reader of a Team that carries it today; the name of a Team that is gone only to a reader of every Team.
+        /// a reader of a Team that carries it today; the name of a Team that is gone only to a reader no access rule limits.
         /// </summary>
         public async Task<IReadOnlySet<string>> AmongStoredTeamNames(ClaimsPrincipal user, IReadOnlyCollection<string> storedNames, CancellationToken cancellationToken)
         {
@@ -39,10 +39,15 @@ namespace Lighthouse.Backend.API
             var readableTeamIds = (await rbacAdministrationService.GetReadableTeamIdsAsync(user, [.. teams.Select(team => team.Unit.Number)], cancellationToken)).ToHashSet();
             var readableTeams = teams.Where(team => readableTeamIds.Contains(team.Unit.Number)).ToList();
 
-            // With no Team left, nobody can be told apart as a reader of every Team, so the names stay unsaid.
-            var mayReadEveryTeam = teams.Count > 0 && readableTeams.Count == teams.Count;
+            var mayReadEverything = readableTeams.Count == teams.Count && await NoAccessRuleLimits(user, cancellationToken);
 
-            return mayReadEveryTeam ? storedNames.ToHashSet() : readableTeams.Select(team => team.Name).ToHashSet();
+            return mayReadEverything ? storedNames.ToHashSet() : readableTeams.Select(team => team.Name).ToHashSet();
         }
+
+        // Managing rights is asked rather than a role, because an API key limited by its owner does not manage them even
+        // when the owner does.
+        private async Task<bool> NoAccessRuleLimits(ClaimsPrincipal user, CancellationToken cancellationToken)
+            => !await rbacAdministrationService.IsRbacEnforcedAsync(cancellationToken)
+                || await rbacAdministrationService.CanManageRbacAsync(user, cancellationToken);
     }
 }

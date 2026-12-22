@@ -36,7 +36,7 @@ namespace Lighthouse.Backend.API.DTO.Archived
                 LikelihoodPercentage = closureRecord.LikelihoodPercentage,
                 HasSufficientData = closureRecord.HasSufficientData,
                 TeamsWithoutForecast = shownTeamNames,
-                OutlookReasons = OutlookReasonDto.OfTeams(storedTeamNames.Count, shownTeamNames),
+                OutlookReasons = OutlookReasonDto.OfStoredTeamNames(storedTeamNames, shownTeamNames),
                 FeatureBreakdown = FeatureRowsFrom(closureRecord.FeatureBreakdownJson),
                 WhenDistribution = PinnedDatesFrom(closureRecord.WhenDistributionJson),
                 SelectionMode = closureRecord.SelectionMode,

@@ -143,8 +143,6 @@ namespace Lighthouse.Backend.API.DTO
                 var forecast = contents.ForecastOf(feature);
                 var teamsWithoutForecast = ItemOutlook.LeafUnitsWithoutForecastIn(ItemOutlook.Of(feature, forecast));
 
-                var namesOpenToReader = openToReader.NamesOfTeams(teamsWithoutForecast);
-
                 var completionDates = teamsWithoutForecast.Count == 0
                     ? forecast.Completion().CreateForecastDtos(today, blackoutPeriods, 70, 85, 95).ToList()
                     : [];
@@ -153,8 +151,8 @@ namespace Lighthouse.Backend.API.DTO
                 {
                     FeatureId = feature.Id,
                     LikelihoodPercentage = contents.LikelihoodOf(feature, today, blackoutPeriods),
-                    TeamsWithoutForecast = namesOpenToReader,
-                    OutlookReasons = OutlookReasonDto.OfTeams(teamsWithoutForecast.Count, namesOpenToReader),
+                    TeamsWithoutForecast = openToReader.NamesOfTeams(teamsWithoutForecast),
+                    OutlookReasons = OutlookReasonDto.OfTeams(teamsWithoutForecast, openToReader),
                     CompletionDates = completionDates,
                     HasSufficientData = forecast.Completion().HasSufficientData,
                 });

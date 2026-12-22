@@ -16,5 +16,8 @@ namespace Lighthouse.Backend.API.DTO
 
         /// <summary>The names of those of these Teams the reader may read, each once and in alphabetical order.</summary>
         public List<string> NamesOfTeams(IEnumerable<int> teamIds) => namesOfReadableTeams.NamesOf(teamIds);
+
+        /// <summary>How many of these Teams are left out of the names, each once.</summary>
+        public int CountOfUnnamedTeams(IEnumerable<int> teamIds) => teamIds.Distinct().Count(teamId => Team(teamId) is null);
     }
 }

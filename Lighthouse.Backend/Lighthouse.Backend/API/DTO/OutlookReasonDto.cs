@@ -9,13 +9,13 @@ namespace Lighthouse.Backend.API.DTO
     /// </summary>
     public record OutlookReasonDto(string Kind, int Count, IReadOnlyList<string> Names, int? Level = null)
     {
-        /// <summary>One entry per kind and level: each item or Team counted once, and only the Teams the reader may read named.</summary>
+        /// <summary>One entry per kind and level: each item counted once, and the Teams as <see cref="OfTeams"/> counts them.</summary>
         public static List<OutlookReasonDto> Of(IEnumerable<NoForecastReason> reasons, UnitsOpenToReader openToReader, IReadOnlyDictionary<int, int>? levelOfItem = null)
         {
             var distinct = reasons.Distinct().ToList();
             var teams = distinct.OfType<NoForecastReason.TeamHasNoForecast>().Select(reason => reason.TeamId).ToList();
 
-            var answer = OfTeams(teams.Count, openToReader.NamesOfTeams(teams));
+            var answer = OfTeams(teams, openToReader);
             answer.AddRange(ItemEntries(nameof(NoForecastReason.ItemHasNoWorkItems), distinct.OfType<NoForecastReason.ItemHasNoWorkItems>().Select(reason => reason.ItemId), levelOfItem));
             answer.AddRange(ItemEntries(nameof(NoForecastReason.ItemHasNoChildren), distinct.OfType<NoForecastReason.ItemHasNoChildren>().Select(reason => reason.ItemId), levelOfItem));
 
@@ -25,9 +25,24 @@ namespace Lighthouse.Backend.API.DTO
         public static List<OutlookReasonDto> Of(CompletionOutlook outlook, UnitsOpenToReader openToReader, IReadOnlyDictionary<int, int>? levelOfItem = null)
             => Of(outlook is CompletionOutlook.NoForecastOutlook noForecast ? noForecast.Reasons : [], openToReader, levelOfItem);
 
-        /// <summary>The one reason that Teams have no forecast, counting all of them and naming those the reader may read; empty when there is no such Team.</summary>
-        public static List<OutlookReasonDto> OfTeams(int count, IReadOnlyList<string> namesOpenToReader)
-            => count == 0 ? [] : [new OutlookReasonDto(nameof(NoForecastReason.TeamHasNoForecast), count, namesOpenToReader)];
+        /// <summary>
+        /// The one reason that Teams have no forecast, naming those the reader may read; empty when there is no such Team.
+        /// Two Teams with one name are shown as that one name, so they count once: the count is always the names shown
+        /// and the Teams that are not named.
+        /// </summary>
+        public static List<OutlookReasonDto> OfTeams(IReadOnlyCollection<int> teamIds, UnitsOpenToReader openToReader)
+        {
+            var names = openToReader.NamesOfTeams(teamIds);
+
+            return OfTeamReason(names.Count + openToReader.CountOfUnnamedTeams(teamIds), names);
+        }
+
+        /// <summary>The same reason from the Team names a Delivery stored when it was archived, of which the reader is shown some.</summary>
+        public static List<OutlookReasonDto> OfStoredTeamNames(IReadOnlyCollection<string> storedNames, IReadOnlyList<string> shownNames)
+            => OfTeamReason(storedNames.Count, shownNames);
+
+        private static List<OutlookReasonDto> OfTeamReason(int count, IReadOnlyList<string> names)
+            => count == 0 ? [] : [new OutlookReasonDto(nameof(NoForecastReason.TeamHasNoForecast), count, names)];
 
         private static IEnumerable<OutlookReasonDto> ItemEntries(string kind, IEnumerable<int> itemIds, IReadOnlyDictionary<int, int>? levelOfItem)
             => itemIds

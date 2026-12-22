@@ -37,6 +37,17 @@ namespace Lighthouse.Backend.Tests.API.DTO
             }
         }
 
+        [TestCase(1, 2, ExpectedResult = "1: Atlas", TestName = "Two_readable_Teams_that_share_a_name_count_as_the_one_name_the_reader_is_shown")]
+        [TestCase(1, 2, 9, ExpectedResult = "2: Atlas", TestName = "A_Team_the_reader_may_not_read_still_counts_beside_two_that_share_a_name")]
+        public string A_shared_name_counts_the_way_it_is_shown(params int[] teamsWithoutHistory)
+        {
+            var twoTeamsNamedAtlas = OpenToTheReader.Teams([new Team { Id = 1, Name = "Atlas" }, new Team { Id = 2, Name = "Atlas" }]);
+
+            var reason = OutlookReasonDto.Of(teamsWithoutHistory.Select(team => new NoForecastReason.TeamHasNoForecast(team)), twoTeamsNamedAtlas).Single();
+
+            return $"{reason.Count}: {string.Join(", ", reason.Names)}";
+        }
+
         [Test]
         public void A_kind_without_a_reason_has_no_entry()
         {
