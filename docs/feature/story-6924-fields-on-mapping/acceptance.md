@@ -354,7 +354,6 @@ the question text is wrong for fields
 
 ###### Obligations
 
-None.
 
 ##### Covers
 
@@ -733,6 +732,231 @@ an add combined with a removal that leaves the count unchanged is judged either 
 
 ###### Obligations
 
+
+
+##### Covers
+
+P4
+
+```text
+A field is added, updates are asked for now or left for later, the connection is only renamed, nobody uses it, or the copy is stale (was: Slice01 update and nothing-starts host scenarios)
+```
+
+```text
+Only the Teams and Portfolios on this connection are published for update, and only when asked and when the fetch moved
+```
+
+```text
+Updates run for the right units and no others
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/OrganisationSetup\/Application\/Connections\/ConnectionSaveServiceTest\.cs
+
+Commit\_FieldAdded\_PublishesTheTeamsAndPortfoliosOnThisConnectionOnly\; Commit\_UpdatesExactlyTheOwnersWhoseFetchTheSaveMoved\; Commit\_FieldAddedButUpdatesLeftForLater\_PublishesNothing\; Commit\_OnlyTheNameChanged\_PublishesNothing\; Commit\_FieldAddedToAConnectionNoTeamOrPortfolioUses\_PublishesNothing\; Commit\_TheCopyIsStale\_LetsTheConflictThroughAndLogsAndPublishesNothing
+
+```text
+the new route stops using this save; the port rows cover that
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+The published change reaches the update trigger, for Teams and Portfolios or Portfolios only (was: the Task Manager lists an update for every unit)
+```
+
+```text
+Every named Team, then every Portfolio, is triggered once
+```
+
+```text
+Each affected unit updates once
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/Policies\/ConnectionFetchShapeChangedUpdateTriggerHandlerTest\.cs
+
+HandleAsync\_TriggersEveryTeamThenEveryPortfolioOnce\; HandleAsync\_OnlyPortfolios\_TriggersNoTeam
+
+```text
+the handler is not registered; these tests do not show the Task Manager
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+A field is added, removed, re-referenced, relabelled or re-ordered; a token, name or other non-fetch setting changes (was: every unit downloads everything, or nothing starts)
+```
+
+```text
+The fetch fingerprint moves for every field edit except a new order, and not for settings no unit asks for
+```
+
+```text
+An update downloads everything only when what is fetched changed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Domain\/FetchFingerprintTest\.cs
+
+ForConnection\_AnEditToTheConnectionsFields\_MovesExactlyWhenItShapesAFetch\_AndTheWholeFingerprintMovesWithIt\; For\_AFieldDefinitionAddedToTheConnection\_ProducesADifferentFingerprintWithoutTouchingTheOwner\; For\_AnExcludedPropertyChanges\_ProducesTheSameFingerprint
+
+```text
+the fingerprint is not recorded after a fetch
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+The next update after a fetch-shaping change, including after Save only
+```
+
+```text
+The whole query is downloaded when the fingerprint differs, and only what moved when it does not
+```
+
+```text
+The new field fills in at the next update
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/RefreshFetchDecisionTest\.cs
+
+UpdateWorkItemsForTeam\_TheQueryWasEditedSinceTheLastRefresh\_DownloadsTheWholeQueryAndSaysAConfigurationChangeIsWhy\; UpdateFeaturesForPortfolio\_TheQueryWasEditedSinceTheLastRefresh\_DownloadsEveryFeatureAndSaysAConfigurationChangeIsWhy\; UpdateWorkItemsForTeam\_NothingWasEditedSinceTheLastRefresh\_DownloadsOnlyWhatMovedAndNamesNoReason
+
+```text
+a failed update records the new fingerprint: no lower test was found for that former scenario
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+An update is asked for while the same unit is waiting or running, or one update fails (was: not downloaded twice; a failed update leaves the others updating)
+```
+
+```text
+A waiting unit is not queued again, and a failed update releases the work held behind it
+```
+
+```text
+One failure or a double request does not stall or double the updates
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Platform\/UpdateQueue\/UpdateQueueServiceTests\.cs
+
+EnqueueUpdate\_ExistingUpdate\_DoesNotQueueUpdate\; EnqueueUpdate\_TriggerArrivesWhileInFlight\_RunsAFollowUpAfterTheInFlightRunCompletes\; EnqueueUpdate\_TheUpdateFails\_StillLetsGoOfTheWorkHeldBehindIt
+
+```text
+a failed unit stops other units' own queued updates, which none of these tests drives
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+The connection is saved with an unfinished write-back mapping (was: a refused save starts nothing)
+```
+
+```text
+The save is refused with the mapping's text before anything else
+```
+
+```text
+Nothing is stored or updated
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/WriteBack\/ConnectionWriteBackRefusalsTest\.cs
+
+Refuse\_with\_the\_exact\_texts\_before\_any\_licence\_check\_when\_updating\_a\_connection\_with\_broken\_mappings
+
+```text
+the refusal comes after a store
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+A connection is looked up (was: looking up stores none of the tracker's own fields)
+```
+
+```text
+Nothing is stored and no field without an id is shown
+```
+
+```text
+Reading changes nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/ConnectionReadIsReadOnlyTest\.cs
+
+ReadingAConnectionWithoutAFlaggedRow\_StoresNothingAndInventsNoFieldWithoutAnId
+
+```text
+the new fields route writes; its own port row covers that
+```
+
+###### Obligations
+
+None.
 
 ## Expectations
 

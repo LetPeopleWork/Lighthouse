@@ -229,6 +229,14 @@ describe("Additional fields on a connection's Connection mapping tab", () => {
 			screen.getByText(Heading).compareDocumentPosition(level) &
 				Node.DOCUMENT_POSITION_FOLLOWING,
 		).toBeTruthy();
+		const savesAboveTheLevels = screen
+			.queryAllByRole("button", { name: /save/i })
+			.filter(
+				(button) =>
+					button.compareDocumentPosition(level) &
+					Node.DOCUMENT_POSITION_FOLLOWING,
+			);
+		expect(savesAboveTheLevels).toEqual([]);
 	});
 
 	it("saves an added field at once on 'Save and update', with the whole list and the version it was read at", async () => {

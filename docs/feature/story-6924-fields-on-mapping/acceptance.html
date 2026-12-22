@@ -464,7 +464,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h6>Obligations</h6>
 
-<p>None.</p>
 
 <h5>Covers</h5>
 
@@ -795,6 +794,203 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h6>Obligations</h6>
 
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A field is added, updates are asked for now or left for later, the connection is only renamed, nobody uses it, or the copy is stale (was: Slice01 update and nothing-starts host scenarios)
+</code></pre>
+
+<pre><code>Only the Teams and Portfolios on this connection are published for update, and only when asked and when the fetch moved
+</code></pre>
+
+<pre><code>Updates run for the right units and no others
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/ConnectionSaveServiceTest.cs</p>
+
+<p>Commit_FieldAdded_PublishesTheTeamsAndPortfoliosOnThisConnectionOnly; Commit_UpdatesExactlyTheOwnersWhoseFetchTheSaveMoved; Commit_FieldAddedButUpdatesLeftForLater_PublishesNothing; Commit_OnlyTheNameChanged_PublishesNothing; Commit_FieldAddedToAConnectionNoTeamOrPortfolioUses_PublishesNothing; Commit_TheCopyIsStale_LetsTheConflictThroughAndLogsAndPublishesNothing</p>
+
+<pre><code>the new route stops using this save; the port rows cover that
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The published change reaches the update trigger, for Teams and Portfolios or Portfolios only (was: the Task Manager lists an update for every unit)
+</code></pre>
+
+<pre><code>Every named Team, then every Portfolio, is triggered once
+</code></pre>
+
+<pre><code>Each affected unit updates once
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/Policies/ConnectionFetchShapeChangedUpdateTriggerHandlerTest.cs</p>
+
+<p>HandleAsync_TriggersEveryTeamThenEveryPortfolioOnce; HandleAsync_OnlyPortfolios_TriggersNoTeam</p>
+
+<pre><code>the handler is not registered; these tests do not show the Task Manager
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A field is added, removed, re-referenced, relabelled or re-ordered; a token, name or other non-fetch setting changes (was: every unit downloads everything, or nothing starts)
+</code></pre>
+
+<pre><code>The fetch fingerprint moves for every field edit except a new order, and not for settings no unit asks for
+</code></pre>
+
+<pre><code>An update downloads everything only when what is fetched changed
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Domain/FetchFingerprintTest.cs</p>
+
+<p>ForConnection_AnEditToTheConnectionsFields_MovesExactlyWhenItShapesAFetch_AndTheWholeFingerprintMovesWithIt; For_AFieldDefinitionAddedToTheConnection_ProducesADifferentFingerprintWithoutTouchingTheOwner; For_AnExcludedPropertyChanges_ProducesTheSameFingerprint</p>
+
+<pre><code>the fingerprint is not recorded after a fetch
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The next update after a fetch-shaping change, including after Save only
+</code></pre>
+
+<pre><code>The whole query is downloaded when the fingerprint differs, and only what moved when it does not
+</code></pre>
+
+<pre><code>The new field fills in at the next update
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/RefreshFetchDecisionTest.cs</p>
+
+<p>UpdateWorkItemsForTeam_TheQueryWasEditedSinceTheLastRefresh_DownloadsTheWholeQueryAndSaysAConfigurationChangeIsWhy; UpdateFeaturesForPortfolio_TheQueryWasEditedSinceTheLastRefresh_DownloadsEveryFeatureAndSaysAConfigurationChangeIsWhy; UpdateWorkItemsForTeam_NothingWasEditedSinceTheLastRefresh_DownloadsOnlyWhatMovedAndNamesNoReason</p>
+
+<pre><code>a failed update records the new fingerprint: no lower test was found for that former scenario
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>An update is asked for while the same unit is waiting or running, or one update fails (was: not downloaded twice; a failed update leaves the others updating)
+</code></pre>
+
+<pre><code>A waiting unit is not queued again, and a failed update releases the work held behind it
+</code></pre>
+
+<pre><code>One failure or a double request does not stall or double the updates
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/UpdateQueue/UpdateQueueServiceTests.cs</p>
+
+<p>EnqueueUpdate_ExistingUpdate_DoesNotQueueUpdate; EnqueueUpdate_TriggerArrivesWhileInFlight_RunsAFollowUpAfterTheInFlightRunCompletes; EnqueueUpdate_TheUpdateFails_StillLetsGoOfTheWorkHeldBehindIt</p>
+
+<pre><code>a failed unit stops other units&#x27; own queued updates, which none of these tests drives
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The connection is saved with an unfinished write-back mapping (was: a refused save starts nothing)
+</code></pre>
+
+<pre><code>The save is refused with the mapping&#x27;s text before anything else
+</code></pre>
+
+<pre><code>Nothing is stored or updated
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/WriteBack/ConnectionWriteBackRefusalsTest.cs</p>
+
+<p>Refuse_with_the_exact_texts_before_any_licence_check_when_updating_a_connection_with_broken_mappings</p>
+
+<pre><code>the refusal comes after a store
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A connection is looked up (was: looking up stores none of the tracker&#x27;s own fields)
+</code></pre>
+
+<pre><code>Nothing is stored and no field without an id is shown
+</code></pre>
+
+<pre><code>Reading changes nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionReadIsReadOnlyTest.cs</p>
+
+<p>ReadingAConnectionWithoutAFlaggedRow_StoresNothingAndInventsNoFieldWithoutAnId</p>
+
+<pre><code>the new fields route writes; its own port row covers that
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
 
 <h2>Expectations</h2>
 

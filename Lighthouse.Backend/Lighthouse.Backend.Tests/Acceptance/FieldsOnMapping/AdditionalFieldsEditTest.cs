@@ -148,6 +148,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.FieldsOnMapping
             {
                 Assert.That(refused, Is.InstanceOf<AdditionalFieldsOutcome.ChangedMeanwhile>(), $"WHAT: {SavedOutdated} answered {refused}. WHY: it would drop the field added meanwhile. HOW: compare the version sent with the stored one.");
                 Assert.That(installation.Stored().Fields, Is.EquivalentTo(between.Fields), $"WHAT: {SavedOutdated} changed the fields. WHY: a refused save writes nothing. HOW: refuse before merging.");
+                Assert.That(installation.UpdatesAskedFor, Is.Empty, $"WHAT: {SavedOutdated} asked for updates. WHY: nothing was stored. HOW: publish only after a stored save.");
             }
 
             var fresh = await installation.Read();
@@ -196,9 +197,18 @@ namespace Lighthouse.Backend.Tests.Acceptance.FieldsOnMapping
             installation.EndPremium();
             var before = await installation.Read();
 
-            var outcome = await installation.Set([.. before.Fields, AdditionalFieldsInstallation.NewField("Fix Versions")], before.ConcurrencyToken);
+            var outcome = await installation.Set([.. before.Fields, AdditionalFieldsInstallation.NewField("Fix Versions")], before.ConcurrencyToken, startUpdates: true);
 
-            Assert.That(outcome, Is.InstanceOf<AdditionalFieldsOutcome.Saved>(), $"WHAT: the first own field on the free plan answered {outcome}. WHY: the tracker's own fields do not count. HOW: count only fields that are not predefined.");
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(outcome, Is.InstanceOf<AdditionalFieldsOutcome.Saved>(), $"WHAT: the first own field on the free plan answered {outcome}. WHY: the tracker's own fields do not count. HOW: count only fields that are not predefined.");
+                Assert.That(installation.UpdatesAskedFor, Has.Count.EqualTo(1), "WHAT: the free plan's save did not ask for one round of updates. WHY: updates are not a premium matter. HOW: publish after a stored save whatever the licence.");
+            }
+
+            var asked = installation.UpdatesAskedFor[0];
+            using var _ = Assert.EnterMultipleScope();
+            Assert.That(asked.TeamIds, Is.EquivalentTo(installation.TeamIds("Payments", "Checkout")), "WHAT: not every Team on the connection updates. WHY: each reads the new field. HOW: name them all.");
+            Assert.That(asked.PortfolioIds, Is.EquivalentTo(installation.PortfolioIds("Roadmap")), "WHAT: not every Portfolio on the connection updates. WHY: each reads the new field. HOW: name them all.");
         }
 
         [TestCase("name")]
