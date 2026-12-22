@@ -1,5 +1,4 @@
 ﻿using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models.Forecast;
 
 namespace Lighthouse.Backend.API.DTO
@@ -32,18 +31,7 @@ namespace Lighthouse.Backend.API.DTO
             return forecastDtos;
         }
 
-        public static IEnumerable<EntityReferenceDto> CreateInvolvedTeamDtos(IEnumerable<int> leafUnitIds, UnitNames unitNames, ISet<int>? readableTeamIds = null)
-        {
-            foreach (var teamId in leafUnitIds)
-            {
-                var name = unitNames.NameOf(teamId);
-                if (name is null || (readableTeamIds is not null && !readableTeamIds.Contains(teamId)))
-                {
-                    continue;
-                }
-
-                yield return new EntityReferenceDto(teamId, name);
-            }
-        }
+        public static IEnumerable<EntityReferenceDto> CreateInvolvedTeamDtos(IEnumerable<int> leafUnitIds, UnitsOpenToReader openToReader)
+            => leafUnitIds.Select(openToReader.Team).OfType<EntityReferenceDto>();
     }
 }

@@ -1,7 +1,6 @@
 using Lighthouse.Backend.Tests.TestHelpers;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 
 namespace Lighthouse.Backend.Tests.API.DTO
 {
@@ -42,7 +41,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var portfolio = new Portfolio { Name = "Test Portfolio" };
             portfolio.StateMappings.Add(new StateMapping { Name = "Dev Done", States = ["Resolved", "Verified"] });
 
-            var dto = UnitSettingsForms.PortfolioSetting(portfolio.OnAConnectionWithoutDefaults(), Feature.LeafUnitIdsOf([]), UnitNames.None);
+            var dto = UnitSettingsForms.PortfolioSetting(portfolio.OnAConnectionWithoutDefaults(), Feature.LeafUnitIdsOf([]), OpenToTheReader.Nothing);
 
             using (Assert.EnterMultipleScope())
             {
@@ -57,7 +56,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var portfolio = new Portfolio { Name = "Test Portfolio" };
 
-            var dto = UnitSettingsForms.PortfolioSetting(portfolio.OnAConnectionWithoutDefaults(), Feature.LeafUnitIdsOf([]), UnitNames.None);
+            var dto = UnitSettingsForms.PortfolioSetting(portfolio.OnAConnectionWithoutDefaults(), Feature.LeafUnitIdsOf([]), OpenToTheReader.Nothing);
 
             Assert.That(dto.StateMappings, Is.Empty);
         }

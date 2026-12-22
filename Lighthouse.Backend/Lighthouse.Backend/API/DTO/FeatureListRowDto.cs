@@ -2,7 +2,6 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
-using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.API.DTO
@@ -22,10 +21,8 @@ namespace Lighthouse.Backend.API.DTO
             ILighthouseClock clock,
             IReadOnlyList<BlackoutPeriod> blackoutPeriods,
             bool isBlocked,
-            UnitNames unitNames,
-            ISet<int> readableUpperUnitIds,
-            UpperItemFacts? upperItem = null,
-            ISet<int>? readableUnitsBelowIds = null)
+            UnitsOpenToReader openToReader,
+            UpperItemFacts? upperItem = null)
             : base(feature, clock, isBlocked, [], null)
         {
             LastUpdated = DateTime.SpecifyKind(forecast.Completion().CreationTime, DateTimeKind.Utc);
@@ -39,8 +36,8 @@ namespace Lighthouse.Backend.API.DTO
 
             var outlook = upperItem?.Outlook ?? ItemOutlook.Of(feature, forecast);
             var leafUnitsWithoutForecast = ItemOutlook.LeafUnitsWithoutForecastIn(outlook);
-            TeamsWithoutForecast.AddRange(unitNames.NamesOf(leafUnitsWithoutForecast));
-            OutlookReasons.AddRange(OutlookReasonDto.Of(outlook, unitNames, upperItem?.LevelOfItems ?? Feature.LevelNumbersOf([feature])));
+            TeamsWithoutForecast.AddRange(openToReader.NamesOfTeams(leafUnitsWithoutForecast));
+            OutlookReasons.AddRange(OutlookReasonDto.Of(outlook, openToReader, upperItem?.LevelOfItems ?? Feature.LevelNumbersOf([feature])));
 
             var dates = upperItem is null ? forecast.Completion() : upperItem.Dates;
             if (leafUnitsWithoutForecast.Count == 0 && dates is not null)
@@ -62,9 +59,9 @@ namespace Lighthouse.Backend.API.DTO
             }
 
             Projects.AddRange(feature.UpperUnits
-                .Where(upperUnit => readableUpperUnitIds.Contains(upperUnit.Id))
+                .Where(upperUnit => openToReader.HoldsUpperUnit(upperUnit.Id))
                 .Select(upperUnit => new EntityReferenceDto(upperUnit.Id, upperUnit.Name)));
-            UnitsBelow.AddRange(UpperItemFacts.UnitsBelowOpenTo(upperItem, readableUnitsBelowIds ?? readableUpperUnitIds));
+            UnitsBelow.AddRange(UpperItemFacts.UnitsBelowOpenTo(upperItem, openToReader));
         }
 
         public bool IsUsingDefaultFeatureSize { get; }

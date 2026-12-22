@@ -327,7 +327,7 @@ namespace Lighthouse.Backend.Tests.StoredData
         }
 
         // The container builds the controller, so what the controller asks for may change without these tests.
-        private static DeliveriesController TheScreen(IServiceScope scope) => ActivatorUtilities.CreateInstance<DeliveriesController>(scope.ServiceProvider);
+        private static DeliveriesController TheScreen(IServiceScope scope) => ActivatorUtilities.CreateInstance<DeliveriesController>(scope.ServiceProvider, OpenToTheReader.EveryUnitOf(scope.ServiceProvider));
 
         /// <summary>A refresh that has read the Deliveries of the Portfolio and has not saved them yet.</summary>
         private sealed class ARefresh(IServiceScope scope) : IDisposable

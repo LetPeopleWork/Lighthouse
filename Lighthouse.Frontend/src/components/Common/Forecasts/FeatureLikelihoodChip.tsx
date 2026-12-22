@@ -1,7 +1,7 @@
 import { Chip } from "@mui/material";
 import type React from "react";
 import type { IFeatureLikelihood } from "../../../models/Delivery";
-import { cannotBeForecast } from "../../../utils/forecast/cannotForecast";
+import { teamReasonsOf } from "../../../utils/forecast/cannotForecast";
 import { featureLikelihoodLabel } from "../../../utils/forecast/featureLikelihoodLabel";
 import { CannotForecastTooltip } from "./CannotForecastTooltip";
 import { ForecastLevel } from "./ForecastLevel";
@@ -15,10 +15,7 @@ export const FeatureLikelihoodChip: React.FC<FeatureLikelihoodChipProps> = ({
 	featureLikelihood,
 	hasRemainingWork,
 }) => {
-	const teamsWithoutForecast = featureLikelihood.teamsWithoutForecast ?? [];
-	const isUnforecastable =
-		featureLikelihood.likelihoodPercentage === null ||
-		cannotBeForecast({ teamsWithoutForecast });
+	const teamReasons = teamReasonsOf(featureLikelihood);
 
 	const chip = (
 		<Chip
@@ -33,12 +30,12 @@ export const FeatureLikelihoodChip: React.FC<FeatureLikelihoodChipProps> = ({
 		/>
 	);
 
-	if (!isUnforecastable) {
+	if (teamReasons.length === 0) {
 		return chip;
 	}
 
 	return (
-		<CannotForecastTooltip teamsWithoutForecast={teamsWithoutForecast}>
+		<CannotForecastTooltip outlookReasons={teamReasons}>
 			<span>{chip}</span>
 		</CannotForecastTooltip>
 	);

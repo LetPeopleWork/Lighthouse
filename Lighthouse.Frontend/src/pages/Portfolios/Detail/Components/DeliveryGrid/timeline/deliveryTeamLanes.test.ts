@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { IEntityReference } from "../../../../../../models/EntityReference";
 import type { IFeature } from "../../../../../../models/Feature";
 import { WhenForecast } from "../../../../../../models/Forecasts/WhenForecast";
+import { SEEDED_REASON_WORDS } from "../../../../../../tests/OutlookReasonWordsFixture";
 import { buildDeliveryTeamLanes } from "./deliveryTeamLanes";
 import {
 	buildDeliveryTimeline,
@@ -57,7 +58,7 @@ const lanesFor = (
 ) =>
 	buildDeliveryTeamLanes(
 		features,
-		buildDeliveryTimeline(features, percentile),
+		buildDeliveryTimeline(features, percentile, SEEDED_REASON_WORDS),
 		teams,
 		percentile,
 		TERMS,
@@ -314,7 +315,7 @@ describe("which Teams get a lane of their own", () => {
 			}),
 		];
 
-		const { bars } = buildDeliveryTimeline(features, 70);
+		const { bars } = buildDeliveryTimeline(features, 70, SEEDED_REASON_WORDS);
 		const { lanes } = lanesFor(features, [ZENITH, GRAVITY]);
 
 		expect(bars[0].start).toEqual(october(10));
@@ -338,7 +339,7 @@ describe("which Teams get a lane of their own", () => {
 			}),
 		];
 
-		const { bars } = buildDeliveryTimeline(features, 70);
+		const { bars } = buildDeliveryTimeline(features, 70, SEEDED_REASON_WORDS);
 		const { lanes } = lanesFor(features, [ZENITH, GRAVITY]);
 
 		expect(bars[0].startIsObserved).toBe(true);
@@ -546,7 +547,7 @@ describe("which Teams get a lane of their own", () => {
 		const features = [twoTeamsOneNameless()];
 		const renamed = buildDeliveryTeamLanes(
 			features,
-			buildDeliveryTimeline(features, 70),
+			buildDeliveryTimeline(features, 70, SEEDED_REASON_WORDS),
 			[ZENITH],
 			70,
 			{ teamTerm: "Squad", portfolioTerm: "Programme" },

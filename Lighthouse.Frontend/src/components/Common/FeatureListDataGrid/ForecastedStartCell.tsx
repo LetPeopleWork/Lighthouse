@@ -1,4 +1,4 @@
-import { Box, Tooltip, Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import type React from "react";
 import type { IFeature } from "../../../models/Feature";
 import {
@@ -7,9 +7,9 @@ import {
 } from "../../../models/Forecasts/WhenForecast";
 import {
 	CANNOT_FORECAST_SHORT,
-	cannotBeForecast,
-	cannotForecastReason,
+	teamReasonsOf,
 } from "../../../utils/forecast/cannotForecast";
+import { CannotForecastTooltip } from "../Forecasts/CannotForecastTooltip";
 import ForecastInfoList from "../Forecasts/ForecastInfoList";
 
 // The four the forecast columns have always shown.
@@ -55,15 +55,15 @@ const ForecastedStartCell: React.FC<{ feature: IFeature }> = ({ feature }) => {
 		);
 	}
 
-	if (
-		cannotBeForecast({ teamsWithoutForecast: feature.teamsWithoutForecast })
-	) {
+	// Only a Team without history leaves the start open; an item without child items still has one.
+	const teamReasons = teamReasonsOf(feature);
+	if (teamReasons.length > 0) {
 		return (
-			<Tooltip title={cannotForecastReason(feature.teamsWithoutForecast ?? [])}>
+			<CannotForecastTooltip outlookReasons={teamReasons}>
 				<Typography variant="body2" color="text.secondary">
 					{CANNOT_FORECAST_SHORT}
 				</Typography>
-			</Tooltip>
+			</CannotForecastTooltip>
 		);
 	}
 

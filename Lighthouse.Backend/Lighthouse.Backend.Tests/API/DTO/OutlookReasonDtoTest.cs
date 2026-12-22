@@ -1,13 +1,14 @@
 using Lighthouse.Backend.API.DTO;
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
-using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Tests.TestHelpers;
 
 namespace Lighthouse.Backend.Tests.API.DTO
 {
     [TestFixture]
     public class OutlookReasonDtoTest
     {
-        private static readonly UnitNames AtlasAndBorealis = new(new Dictionary<int, string> { [1] = "Borealis", [2] = "Atlas" });
+        private static readonly UnitsOpenToReader AtlasAndBorealis = OpenToTheReader.Teams([new Team { Id = 1, Name = "Borealis" }, new Team { Id = 2, Name = "Atlas" }]);
 
         [Test]
         public void Each_kind_is_one_entry_with_its_subjects_counted_once_and_the_readable_Teams_named_in_order()

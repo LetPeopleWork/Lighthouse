@@ -11,6 +11,7 @@ using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Moq;
+using Lighthouse.Backend.Tests.TestHelpers;
 using static Lighthouse.Backend.Tests.Modules.Forecasting.Contracts.ItemsOfTheOutlookTests;
 
 namespace Lighthouse.Backend.Tests.API
@@ -93,7 +94,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var facts = (await UpperItemFacts.OfTheUpperItemsAmong([initiative], TheOutlookReader(), null, CancellationToken.None))[initiative.Id];
 
-            var item = new Lighthouse.Backend.API.DTO.FeatureDto(initiative, AForecast(1), new FakeLighthouseClock(Now), [], false, null, UnitNames.None, new HashSet<int> { TheInitiativeUnit, Northwind }, upperItem: facts);
+            var item = new Lighthouse.Backend.API.DTO.FeatureDto(initiative, AForecast(1), new FakeLighthouseClock(Now), [], false, null, OpenToTheReader.Teams([], TheInitiativeUnit, Northwind), upperItem: facts);
 
             var wire = JsonSerializer.SerializeToElement(item, Web);
             Assert.That(wire.TryGetProperty("unitsBelow", out var unitsBelow), Is.True, "An item read in full must carry unitsBelow like a row of the list.");
@@ -142,7 +143,8 @@ namespace Lighthouse.Backend.Tests.API
                 new DependenciesAsRead([], readable, []),
                 [],
                 [],
-                []);
+                [],
+                teamIds => Task.FromResult(teamIds.ToHashSet()));
 
             return (await rows.Of(read)).Features.Single();
         }

@@ -29,7 +29,7 @@ namespace Lighthouse.Backend.Tests.API
             lists = new Mock<IFeatureListService>();
             units = new Mock<IUnitReader>();
             var noList = new FeatureListRead([], [], new Dictionary<int, int>(), new Dictionary<int, FeatureMoveVerdict>(), new DependenciesAsRead([], [], []),
-                new List<FeatureParent>(), new List<LeafUnitAtWork>(), new List<ItemHeldElsewhere>());
+                new List<FeatureParent>(), new List<LeafUnitAtWork>(), new List<ItemHeldElsewhere>(), teamIds => Task.FromResult(teamIds.ToHashSet()));
             lists.Setup(service => service.ForLeafUnitAsync(It.IsAny<System.Security.Claims.ClaimsPrincipal>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(noList);
             lists.Setup(service => service.ForUpperUnitAsync(It.IsAny<System.Security.Claims.ClaimsPrincipal>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(noList);
             var rows = new FeatureListRows(Mock.Of<IBlackoutPeriodService>(), Mock.Of<IBlockedItemService>(), new FakeLighthouseClock(DateTimeOffset.UtcNow), new ForecastsArrangedForTheFeatures(), UnitsOfTheTeams.Of([]));

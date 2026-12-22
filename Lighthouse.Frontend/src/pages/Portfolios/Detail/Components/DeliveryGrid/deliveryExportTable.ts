@@ -12,7 +12,7 @@ import { getWorkItemName } from "../../../../../utils/featureName";
 import { featureWarningSentences } from "../../../../../utils/features/featureWarningSentences";
 import {
 	CANNOT_FORECAST_SHORT,
-	cannotBeForecast,
+	isHeldBackByATeam,
 } from "../../../../../utils/forecast/cannotForecast";
 import { featureLikelihoodLabel } from "../../../../../utils/forecast/featureLikelihoodLabel";
 import { formatLikelihood } from "../../../../../utils/forecast/formatLikelihood";
@@ -86,9 +86,7 @@ const teamsOn = (feature: IFeature, teams: IEntityReference[]): string => {
 };
 
 const forecastCells = (feature: IFeature): string[] => {
-	if (
-		cannotBeForecast({ teamsWithoutForecast: feature.teamsWithoutForecast })
-	) {
+	if (isHeldBackByATeam(feature)) {
 		return FORECAST_PROBABILITIES.map(() => CANNOT_FORECAST_SHORT);
 	}
 

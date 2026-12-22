@@ -60,7 +60,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 new BlackoutPeriod(DateOnly.FromDateTime(Today.AddDays(3)), DateOnly.FromDateTime(Today.AddDays(4)), string.Empty),
             };
 
-            var subject = new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, blackoutPeriods, false, null, NamesOfTheTeams.Of(teamsOfTheTest));
+            var subject = new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, blackoutPeriods, false, null, OpenToTheReader.Teams(teamsOfTheTest));
 
             var expectedDate = subject.Forecasts.Single(f => f.Probability == 85).ExpectedDate;
             Assert.That(expectedDate, Is.EqualTo(Today.AddDays(12)));
@@ -71,7 +71,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var feature = ForecastedFeature();
 
-            var subject = new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, Array.Empty<BlackoutPeriod>(), false, null, NamesOfTheTeams.Of(teamsOfTheTest));
+            var subject = new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, Array.Empty<BlackoutPeriod>(), false, null, OpenToTheReader.Teams(teamsOfTheTest));
 
             var expectedDate = subject.Forecasts.Single(f => f.Probability == 85).ExpectedDate;
             Assert.That(expectedDate, Is.EqualTo(Today.AddDays(WorkingDaysToCompletion)));
@@ -163,27 +163,27 @@ namespace Lighthouse.Backend.Tests.API.DTO
             feature.UpperUnits.Add(new Portfolio { Id = 2, Name = "Readable" });
 
             var (full, row) = BothDtosFor(feature, new HashSet<int> { 2 });
-            var unrestricted = new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, [], false, null, NamesOfTheTeams.Of(teamsOfTheTest), null);
+            var (forAReaderOfBoth, _) = BothDtosFor(feature);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(full.Projects.Select(project => (project.Id, project.Name)), Is.EqualTo(OnlyTheReadable));
                 Assert.That(row.Projects.Select(project => (project.Id, project.Name)), Is.EqualTo(OnlyTheReadable));
-                Assert.That(unrestricted.Projects.Select(project => project.Id), Is.EqualTo(BothPortfolioIds));
+                Assert.That(forAReaderOfBoth.Projects.Select(project => project.Id), Is.EqualTo(BothPortfolioIds));
             }
         }
 
-        private (FeatureDto Full, FeatureListRowDto Row) BothDtosFor(Feature feature, ISet<int>? readableUpperUnitIds = null)
+        private (FeatureDto Full, FeatureListRowDto Row) BothDtosFor(Feature feature, IEnumerable<int>? readableUpperUnitIds = null)
         {
-            var readable = readableUpperUnitIds ?? feature.UpperUnits.Select(portfolio => portfolio.Id).ToHashSet();
+            var openToReader = OpenToTheReader.Teams(teamsOfTheTest, readableUpperUnitIds ?? feature.UpperUnits.Select(portfolio => portfolio.Id));
             return (
-                new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, [], false, null, NamesOfTheTeams.Of(teamsOfTheTest), readable),
-                new FeatureListRowDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, [], false, NamesOfTheTeams.Of(teamsOfTheTest), readable));
+                new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, [], false, null, openToReader),
+                new FeatureListRowDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, [], false, openToReader));
         }
 
         private FeatureDto CreateSubject(Feature feature)
         {
-            return new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, Array.Empty<BlackoutPeriod>(), false, null, NamesOfTheTeams.Of(teamsOfTheTest));
+            return new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, Array.Empty<BlackoutPeriod>(), false, null, OpenToTheReader.Teams(teamsOfTheTest));
         }
     }
 }

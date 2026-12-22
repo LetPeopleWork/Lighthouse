@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { IFeature, IFeatureStart } from "../../../../../../models/Feature";
 import { WhenForecast } from "../../../../../../models/Forecasts/WhenForecast";
+import { SEEDED_REASON_WORDS } from "../../../../../../tests/OutlookReasonWordsFixture";
 import {
 	buildDeliveryTimeline,
 	DEFAULT_TIMELINE_PERCENTILE,
@@ -47,7 +48,11 @@ const onlyBar = (
 	features: IFeature[],
 	percentile = DEFAULT_TIMELINE_PERCENTILE,
 ) => {
-	const { bars } = buildDeliveryTimeline(features, percentile);
+	const { bars } = buildDeliveryTimeline(
+		features,
+		percentile,
+		SEEDED_REASON_WORDS,
+	);
 	expect(bars).toHaveLength(1);
 	return bars[0];
 };
@@ -56,6 +61,7 @@ const onlyRefusal = (features: IFeature[]) => {
 	const { bars, unplaceable } = buildDeliveryTimeline(
 		features,
 		DEFAULT_TIMELINE_PERCENTILE,
+		SEEDED_REASON_WORDS,
 	);
 	expect(bars).toHaveLength(0);
 	expect(unplaceable).toHaveLength(1);
@@ -107,6 +113,7 @@ describe("buildDeliveryTimeline", () => {
 		const { bars } = buildDeliveryTimeline(
 			[latest, earliest],
 			DEFAULT_TIMELINE_PERCENTILE,
+			SEEDED_REASON_WORDS,
 		);
 
 		expect(bars.map((bar) => bar.name)).toEqual(["Latest", "Earliest"]);
@@ -218,6 +225,7 @@ describe("buildDeliveryTimeline", () => {
 				feature({ id: 2, name: "Two", forecasts: [] }),
 			],
 			DEFAULT_TIMELINE_PERCENTILE,
+			SEEDED_REASON_WORDS,
 		);
 
 		expect(bars).toHaveLength(0);

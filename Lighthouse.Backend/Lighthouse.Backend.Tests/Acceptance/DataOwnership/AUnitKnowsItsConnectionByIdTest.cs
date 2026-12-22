@@ -639,7 +639,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
         private async Task<SettingsOwnerDtoBase> WhenThePortfoliosSettingsAreSaved(IServiceScope scope, WorkTrackingSystemConnection stored, WorkTrackingSystemConnection requested)
         {
             var portfolioId = Read(context => context.Portfolios.Single(portfolio => portfolio.WorkTrackingSystemConnectionId == stored.Id).Id);
-            var settings = new PortfolioSettingDto(APortfolio(requested).OnItsConnection(), UnitSettingsForms.SizeGuessOf(APortfolio(requested)), [], UnitNames.None) { Id = portfolioId, Name = "Renamed", WorkTrackingSystemConnectionId = requested.Id, ConcurrencyToken = null };
+            var settings = new PortfolioSettingDto(APortfolio(requested).OnItsConnection(), UnitSettingsForms.SizeGuessOf(APortfolio(requested)), [], OpenToTheReader.Nothing) { Id = portfolioId, Name = "Renamed", WorkTrackingSystemConnectionId = requested.Id, ConcurrencyToken = null };
             var controller = UnitControllers.Of<PortfolioController>(scope.ServiceProvider);
 
             reads.StartAfresh();
@@ -653,7 +653,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
         private List<WorkItemDto> WhenTheWorkInProgressIsOpened(int teamId)
         {
             using var scope = harness.NewScope();
-            var controller = ActivatorUtilities.CreateInstance<TeamMetricsController>(scope.ServiceProvider);
+            var controller = ActivatorUtilities.CreateInstance<TeamMetricsController>(scope.ServiceProvider, OpenToTheReader.EveryUnitOf(scope.ServiceProvider));
 
             reads.StartAfresh();
             List<WorkItemDto> rows = [.. Shown(controller.GetCurrentWipForTeam(teamId, Now.UtcDateTime.Date))];
@@ -669,6 +669,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
                 scope.ServiceProvider,
                 AFeatureRepositoryHolding(new Feature { Id = 1, ReferenceId = "FTR-1", Name = "Checkout revamp" }),
                 UpperItemReaders.Of(scope.ServiceProvider),
+                OpenToTheReader.EveryUnitOf(scope.ServiceProvider),
                 scope.ServiceProvider.GetService<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>() ?? Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>());
 
             reads.StartAfresh();

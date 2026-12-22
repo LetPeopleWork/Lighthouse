@@ -2,7 +2,6 @@
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
-using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.API.DTO
@@ -21,7 +20,7 @@ namespace Lighthouse.Backend.API.DTO
         /// report different ages for the same Feature over the same range.
         /// </param>
 #pragma warning disable S107 // Bug #5567: the instance calendar has to arrive with the item, taking this one past the threshold. Grouping the projection flags into a record would hide which ones the aging surfaces depend on.
-        public FeatureDto(Feature feature, ItemForecast forecast, ILighthouseClock clock, IReadOnlyList<BlackoutPeriod> blackoutPeriods, bool isBlocked, DateTime? blockedSince, UnitNames unitNames, ISet<int>? readableUpperUnitIds = null, IReadOnlyList<NamedCycleTimeValue>? namedCycleTimes = null, DateTime? asOf = null, StateAsOf? stateAsOf = null, UpperItemFacts? upperItem = null, ISet<int>? readableUnitsBelowIds = null)
+        public FeatureDto(Feature feature, ItemForecast forecast, ILighthouseClock clock, IReadOnlyList<BlackoutPeriod> blackoutPeriods, bool isBlocked, DateTime? blockedSince, UnitsOpenToReader openToReader, IReadOnlyList<NamedCycleTimeValue>? namedCycleTimes = null, DateTime? asOf = null, StateAsOf? stateAsOf = null, UpperItemFacts? upperItem = null)
 #pragma warning restore S107
             : base(feature, clock, isBlocked, namedCycleTimes ?? [], blockedSince, asOf, stateAsOf)
         {
@@ -38,8 +37,8 @@ namespace Lighthouse.Backend.API.DTO
             // dates built from the teams that could be forecast - a partial forecast reads as a whole one.
             var outlook = upperItem?.Outlook ?? ItemOutlook.Of(feature, forecast);
             var leafUnitsWithoutForecast = ItemOutlook.LeafUnitsWithoutForecastIn(outlook);
-            TeamsWithoutForecast.AddRange(unitNames.NamesOf(leafUnitsWithoutForecast));
-            OutlookReasons.AddRange(OutlookReasonDto.Of(outlook, unitNames, upperItem?.LevelOfItems ?? Feature.LevelNumbersOf([feature])));
+            TeamsWithoutForecast.AddRange(openToReader.NamesOfTeams(leafUnitsWithoutForecast));
+            OutlookReasons.AddRange(OutlookReasonDto.Of(outlook, openToReader, upperItem?.LevelOfItems ?? Feature.LevelNumbersOf([feature])));
 
             var dates = upperItem is null ? forecast.Completion() : upperItem.Dates;
             if (leafUnitsWithoutForecast.Count == 0 && dates is not null)
@@ -71,17 +70,10 @@ namespace Lighthouse.Backend.API.DTO
                 TotalWork[work.TeamId] += work.TotalWorkItems;
             }
 
-            foreach (var upperUnit in feature.UpperUnits)
-            {
-                if (readableUpperUnitIds is not null && !readableUpperUnitIds.Contains(upperUnit.Id))
-                {
-                    continue;
-                }
-
-                Projects.Add(new EntityReferenceDto(upperUnit.Id, upperUnit.Name));
-            }
-
-            UnitsBelow.AddRange(UpperItemFacts.UnitsBelowOpenTo(upperItem, readableUnitsBelowIds ?? readableUpperUnitIds));
+            Projects.AddRange(feature.UpperUnits
+                .Where(upperUnit => openToReader.HoldsUpperUnit(upperUnit.Id))
+                .Select(upperUnit => new EntityReferenceDto(upperUnit.Id, upperUnit.Name)));
+            UnitsBelow.AddRange(UpperItemFacts.UnitsBelowOpenTo(upperItem, openToReader));
         }
         
         public bool IsUsingDefaultFeatureSize { get; }

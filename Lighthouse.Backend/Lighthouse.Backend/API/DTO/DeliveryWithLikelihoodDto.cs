@@ -1,6 +1,5 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
-using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models.DeliverySources;
 using Lighthouse.Backend.Modules.Promises.Application;
 using Lighthouse.Backend.Models.WorkItemRules;
@@ -63,10 +62,10 @@ namespace Lighthouse.Backend.API.DTO
 
         public Guid ConcurrencyToken { get; set; }
 
-        public static DeliveryWithLikelihoodDto FromDelivery(DeliveryContents contents, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods, UnitNames unitNames)
+        public static DeliveryWithLikelihoodDto FromDelivery(DeliveryContents contents, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods, UnitsOpenToReader openToReader)
         {
             var delivery = contents.Delivery;
-            var featureLikelihoods = CalculateFeatureLikelihoods(contents, today, blackoutPeriods, unitNames);
+            var featureLikelihoods = CalculateFeatureLikelihoods(contents, today, blackoutPeriods, openToReader);
 
             var metrics = contents.Metrics(today, blackoutPeriods, 70, 85, 95);
             var completionDates = metrics.WhenDistribution.Select(ToWhenForecastDto).ToList();
@@ -86,8 +85,8 @@ namespace Lighthouse.Backend.API.DTO
                 TotalWork = totalWork,
                 Features = contents.Features.Select(f => f.Id).ToList(),
                 FeatureLikelihoods = featureLikelihoods,
-                TeamsWithoutForecast = unitNames.NamesOf(contents.LeafUnitsWithoutForecast()),
-                OutlookReasons = OutlookReasonDto.Of(contents.ReasonsWithoutForecast(), unitNames, Feature.LevelNumbersOf(contents.Features)),
+                TeamsWithoutForecast = openToReader.NamesOfTeams(contents.LeafUnitsWithoutForecast()),
+                OutlookReasons = OutlookReasonDto.Of(contents.ReasonsWithoutForecast(), openToReader, Feature.LevelNumbersOf(contents.Features)),
                 HasSufficientData = metrics.HasSufficientData,
                 SelectionMode = delivery.SelectionMode,
                 SourceKey = delivery.SourceKey,
@@ -135,7 +134,7 @@ namespace Lighthouse.Backend.API.DTO
             return WorkItemRuleSetJson.Deserialize(ruleDefinitionJson) ?? new WorkItemRuleSet();
         }
 
-        private static List<FeatureLikelihoodDto> CalculateFeatureLikelihoods(DeliveryContents contents, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods, UnitNames unitNames)
+        private static List<FeatureLikelihoodDto> CalculateFeatureLikelihoods(DeliveryContents contents, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods, UnitsOpenToReader openToReader)
         {
             var featureLikelihoods = new List<FeatureLikelihoodDto>();
 
@@ -143,6 +142,8 @@ namespace Lighthouse.Backend.API.DTO
             {
                 var forecast = contents.ForecastOf(feature);
                 var teamsWithoutForecast = ItemOutlook.LeafUnitsWithoutForecastIn(ItemOutlook.Of(feature, forecast));
+
+                var namesOpenToReader = openToReader.NamesOfTeams(teamsWithoutForecast);
 
                 var completionDates = teamsWithoutForecast.Count == 0
                     ? forecast.Completion().CreateForecastDtos(today, blackoutPeriods, 70, 85, 95).ToList()
@@ -152,7 +153,8 @@ namespace Lighthouse.Backend.API.DTO
                 {
                     FeatureId = feature.Id,
                     LikelihoodPercentage = contents.LikelihoodOf(feature, today, blackoutPeriods),
-                    TeamsWithoutForecast = unitNames.NamesOf(teamsWithoutForecast),
+                    TeamsWithoutForecast = namesOpenToReader,
+                    OutlookReasons = OutlookReasonDto.OfTeams(teamsWithoutForecast.Count, namesOpenToReader),
                     CompletionDates = completionDates,
                     HasSufficientData = forecast.Completion().HasSufficientData,
                 });

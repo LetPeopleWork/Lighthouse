@@ -19,6 +19,22 @@ export interface LevelItemWords {
 	below?: { itemSingular: string; itemPlural: string };
 }
 
+/** Names the Teams the reader may read and counts the others, so the reader knows the list is not the whole of it. */
+const teamsLine = (
+	{ count, names }: IOutlookReason,
+	words: OutlookReasonWords,
+): string => {
+	const unnamed = count - names.length;
+	if (unnamed <= 0) {
+		return cannotForecastReason(names);
+	}
+
+	const teams = plural(unnamed, words.team, words.teams);
+	return names.length === 0
+		? `No throughput history for ${unnamed} ${teams}.`
+		: `No throughput history for ${names.join(", ")} and ${unnamed} more ${teams}.`;
+};
+
 const lineOf = (
 	reason: IOutlookReason,
 	words: OutlookReasonWords,
@@ -36,9 +52,7 @@ const lineOf = (
 
 	switch (reason.kind) {
 		case "TeamHasNoForecast":
-			return reason.names.length > 0
-				? cannotForecastReason(reason.names)
-				: `No throughput history for ${reason.count} ${plural(reason.count, words.team, words.teams)}.`;
+			return teamsLine(reason, words);
 		case "ItemHasNoWorkItems":
 			return `${reason.count} ${items} ${verb} no ${itemsBelow ?? words.workItems}.`;
 		case "ItemHasNoChildren":

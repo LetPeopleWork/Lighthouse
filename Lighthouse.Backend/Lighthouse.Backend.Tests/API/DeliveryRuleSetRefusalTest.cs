@@ -25,6 +25,7 @@ using Moq;
 using System.Security.Claims;
 using Lighthouse.Backend.Platform.Host;
 using Lighthouse.Backend.Services.Interfaces;
+using Lighthouse.Backend.Tests.TestHelpers;
 
 namespace Lighthouse.Backend.Tests.API
 {
@@ -417,7 +418,8 @@ namespace Lighthouse.Backend.Tests.API
                 ContentsOfADelivery.ReadFrom(() => []),
                 new FeaturesHeldByTheUpperUnits(_ => []).AsTrackedRepository(),
                 Mock.Of<IConnectionReader>(),
-                Mock.Of<IOrganisationStructureQuery>());
+                Mock.Of<IOrganisationStructureQuery>(),
+                OpenToTheReader.EveryUnitOf(unitReader.Object));
         }
 
         // The value does not exist yet, so it is reached by name: a missing type or member fails as an

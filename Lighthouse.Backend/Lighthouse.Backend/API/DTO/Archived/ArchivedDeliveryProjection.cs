@@ -13,8 +13,11 @@ namespace Lighthouse.Backend.API.DTO.Archived
     {
         private static readonly JsonSerializerOptions PinnedJsonReadOptions = new() { PropertyNameCaseInsensitive = true };
 
-        public static ArchivedDeliveryDto ToDto(ArchivedDeliveryIdentity identity, DeliveryClosureRecord closureRecord)
+        /// <param name="teamNamesOpenToReader">Of the stored Team names, those the reader may see; the others are only counted.</param>
+        public static ArchivedDeliveryDto ToDto(ArchivedDeliveryIdentity identity, DeliveryClosureRecord closureRecord, IReadOnlySet<string> teamNamesOpenToReader)
         {
+            var storedTeamNames = StoredTeamNamesIn(closureRecord);
+            var shownTeamNames = storedTeamNames.Where(teamNamesOpenToReader.Contains).ToList();
             var ruleSet = RuleSetFrom(closureRecord.RuleDefinitionJson);
 
             return new ArchivedDeliveryDto
@@ -32,13 +35,20 @@ namespace Lighthouse.Backend.API.DTO.Archived
                 RemainingWork = closureRecord.RemainingWork,
                 LikelihoodPercentage = closureRecord.LikelihoodPercentage,
                 HasSufficientData = closureRecord.HasSufficientData,
-                TeamsWithoutForecast = TeamNamesFrom(closureRecord.TeamsWithoutForecastJson),
+                TeamsWithoutForecast = shownTeamNames,
+                OutlookReasons = OutlookReasonDto.OfTeams(storedTeamNames.Count, shownTeamNames),
                 FeatureBreakdown = FeatureRowsFrom(closureRecord.FeatureBreakdownJson),
                 WhenDistribution = PinnedDatesFrom(closureRecord.WhenDistributionJson),
                 SelectionMode = closureRecord.SelectionMode,
                 Rules = ruleSet.Conditions,
                 Mode = ruleSet.Mode,
             };
+        }
+
+        /// <summary>Every Team without a forecast the record names, whoever reads it.</summary>
+        public static List<string> StoredTeamNamesIn(DeliveryClosureRecord closureRecord)
+        {
+            return ReadPinned<string>(closureRecord.TeamsWithoutForecastJson);
         }
 
         private static List<DeliveryFeatureMetricDto> FeatureRowsFrom(string? featureBreakdownJson)
@@ -79,16 +89,6 @@ namespace Lighthouse.Backend.API.DTO.Archived
             }
 
             return Math.Clamp((double)closureRecord.DoneWork / closureRecord.TotalWork * 100.0, 0.0, 100.0);
-        }
-
-        private static List<string> TeamNamesFrom(string? teamsWithoutForecastJson)
-        {
-            if (string.IsNullOrEmpty(teamsWithoutForecastJson))
-            {
-                return [];
-            }
-
-            return JsonSerializer.Deserialize<List<string>>(teamsWithoutForecastJson, PinnedJsonReadOptions) ?? [];
         }
     }
 }

@@ -44,6 +44,7 @@ namespace Lighthouse.Backend.API
         private readonly IUpperItemOutlookReader upperItemOutlooks;
         private readonly IOrganisationStructureQuery structureQuery;
         private readonly IFeatureWorkReader featureWork;
+        private readonly UnitsOpenToReaderLookup unitsOpenToReader;
 
 #pragma warning disable S107 // Every parameter is a distinct port this controller drives; bundling them into a parameter object would only hide the arity, not the coupling.
         public FeaturesController(
@@ -63,7 +64,8 @@ namespace Lighthouse.Backend.API
             IConnectionReader connectionReader,
             IUpperItemOutlookReader upperItemOutlooks,
             IOrganisationStructureQuery structureQuery,
-            IFeatureWorkReader featureWork)
+            IFeatureWorkReader featureWork,
+            UnitsOpenToReaderLookup unitsOpenToReader)
 #pragma warning restore S107
         {
             this.unitReader = unitReader;
@@ -71,6 +73,7 @@ namespace Lighthouse.Backend.API
             this.upperItemOutlooks = upperItemOutlooks;
             this.structureQuery = structureQuery;
             this.featureWork = featureWork;
+            this.unitsOpenToReader = unitsOpenToReader;
             this.featureRepository = featureRepository;
             this.workItemRepository = workItemRepository;
             this.blackoutPeriodService = blackoutPeriodService;
@@ -301,15 +304,19 @@ namespace Lighthouse.Backend.API
             var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
                 forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
 
-            var unitNames = unitReader.NamesOf(Feature.LeafUnitIdsOf(features));
             var readable = features.Where(f => IsReadableBy(f, readableUpperUnitIdSet)).ToList();
             var verdicts = await featureMoveAuthorization.GetVerdictsAsync(User, readable, readableUpperUnitIdSet, RequestAborted);
             var dependencies = await dependencyRendering.WhatTheseFeaturesWaitOn(User, features, positions, everyFeatureIsLoaded, RequestAborted);
 
             var upperFacts = await UpperItemFacts.OfTheUpperItemsAmong(readable, upperItemOutlooks, structureQuery, RequestAborted);
 
-            var readableUnitsBelow = await GetReadableUpperUnitIds(UpperItemFacts.UnitIdsBelowIn(upperFacts.Values));
-            var readings = new FeatureDtoReadings(blackoutPeriods, unitNames, readableUpperUnitIdSet, positions, dependencies, readableUnitsBelow);
+            // An item above the Teams lists neither the units nor the Teams beneath it, so they are asked about with the rest.
+            var openToReader = await unitsOpenToReader.For(
+                User,
+                readableUpperUnitIdSet.Concat(UpperItemFacts.UnitIdsBelowIn(upperFacts.Values)),
+                Feature.LeafUnitIdsOf(readable).Concat(UpperItemFacts.LeafUnitsWithoutForecastBelow(upperFacts.Values)),
+                RequestAborted);
+            var readings = new FeatureDtoReadings(blackoutPeriods, openToReader, positions, dependencies);
 
             return readable
                 .Select(f => BuildFeatureDto(f, forecasts[f.Id], verdicts[f.Id], readings, upperFacts.GetValueOrDefault(f.Id)))
@@ -325,7 +332,7 @@ namespace Lighthouse.Backend.API
         {
             var isBlocked = feature.UpperUnits.Any(p => blockedItemService.IsBlocked(feature, p));
 
-            var dto = new FeatureDto(feature, forecast, clock, readings.BlackoutPeriods, isBlocked, null, readings.UnitNames, readings.ReadableUpperUnitIds, upperItem: upperItem, readableUnitsBelowIds: readings.ReadableUnitsBelowIds)
+            var dto = new FeatureDto(feature, forecast, clock, readings.BlackoutPeriods, isBlocked, null, readings.OpenToReader, upperItem: upperItem)
             {
                 // Null only if the Feature was deleted between the row read and the position read.
                 Position = readings.Positions.TryGetValue(feature.Id, out var position) ? position : null,

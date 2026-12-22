@@ -66,8 +66,13 @@ const anItemAboveTheTeams = (
 const theRowOf = async (name: RegExp) =>
 	await screen.findByRole("row", { name });
 
+/** The finish date's own cell: with a Team held back, the start column of the row says "Cannot forecast" too. */
 const hoverTheCannotForecastOf = async (row: HTMLElement) => {
-	await userEvent.hover(within(row).getByText(CANNOT_FORECAST));
+	const finish = row.querySelector<HTMLElement>('[data-field="forecasts"]');
+	expect(finish, "The row has no cell for its finish date.").not.toBeNull();
+	await userEvent.hover(
+		within(finish as HTMLElement).getByText(CANNOT_FORECAST),
+	);
 	return await screen.findByRole("tooltip");
 };
 

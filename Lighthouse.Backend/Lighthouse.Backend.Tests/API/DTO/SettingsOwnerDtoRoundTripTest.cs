@@ -62,7 +62,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
 
             portfolio.OnAConnectionWithoutDefaults().SyncWithPortfolioSettings(sent, teamRepository.Object);
             await sizeGuesses.TakeTheSettings(portfolio, sent);
-            var received = new PortfolioSettingDto(portfolio.OnAConnectionWithoutDefaults(), await sizeGuesses.For(portfolio, CancellationToken.None), Feature.LeafUnitIdsOf([]), UnitNames.None);
+            var received = new PortfolioSettingDto(portfolio.OnAConnectionWithoutDefaults(), await sizeGuesses.For(portfolio, CancellationToken.None), Feature.LeafUnitIdsOf([]), OpenToTheReader.Teams([owningTeam]));
 
             AssertEverySettingCameBack(sent, received);
         }
@@ -217,7 +217,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         [TestCase(true, "featureOwner", "Product Lead", TheOwnFeatureOwnerField, "Own")]
         public void A_Portfolios_settings_page_names_the_default_of_each_field_setting_and_not_a_neighbours(bool owning, string member, string defaultName, int reads, string source)
         {
-            var page = JsonSerializer.SerializeToNode(UnitSettingsForms.PortfolioSetting(APortfolioOnAConnectionWithAFieldDefaultForEverySetting(owning).OnItsConnection(), [], UnitNames.None), AsTheWireSendsIt).AsObject();
+            var page = JsonSerializer.SerializeToNode(UnitSettingsForms.PortfolioSetting(APortfolioOnAConnectionWithAFieldDefaultForEverySetting(owning).OnItsConnection(), [], OpenToTheReader.Nothing), AsTheWireSendsIt).AsObject();
             var effectiveId = member == "dependencyField" ? "dependencyOverrideAdditionalFieldDefinitionId" : $"{member}AdditionalFieldDefinitionId";
 
             using (Assert.EnterMultipleScope())
@@ -249,7 +249,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 portfolio.OwnParentOverride(TheOwnParentField);
             }
 
-            var page = JsonSerializer.SerializeToNode(UnitSettingsForms.PortfolioSetting(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf([]), UnitNames.None), AsTheWireSendsIt)!.AsObject();
+            var page = JsonSerializer.SerializeToNode(UnitSettingsForms.PortfolioSetting(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf([]), OpenToTheReader.Nothing), AsTheWireSendsIt)!.AsObject();
 
             using (Assert.EnterMultipleScope())
             {

@@ -42,22 +42,25 @@ namespace Lighthouse.Backend.API
 
             // An item above the Teams holds no work of a Team: its date, progress and size come from the items below it.
             var upperFacts = await UpperItemFacts.OfTheUpperItemsAmong(read.Features, upperItemOutlooks, structureQuery, CancellationToken.None);
-            var readableUnitsBelow = read.ReadableAmong is null ? null : await read.ReadableAmong(UpperItemFacts.UnitIdsBelowIn(upperFacts.Values));
-            var leafUnitIds = Feature.LeafUnitIdsOf(read.Features)
-                .Concat(upperFacts.Values.SelectMany(facts => ItemOutlook.LeafUnitsWithoutForecastIn(facts.Outlook)))
-                .Distinct()
-                .ToList();
-            var unitNames = unitReader.NamesOf(leafUnitIds);
+            var openToReader = await OpenToTheReaderOf(read, upperFacts.Values);
 
-            return [.. read.Features.Select(feature => ARow(feature, forecasts[feature.Id], blackoutPeriods, unitNames, read, upperFacts.GetValueOrDefault(feature.Id), readableUnitsBelow))];
+            return [.. read.Features.Select(feature => ARow(feature, forecasts[feature.Id], blackoutPeriods, openToReader, read, upperFacts.GetValueOrDefault(feature.Id)))];
         }
 
-        private FeatureListRowDto ARow(Feature feature, ItemForecast forecast, IReadOnlyList<BlackoutPeriod> blackoutPeriods, UnitNames unitNames, FeatureListRead read, UpperItemFacts? upperItem, ISet<int>? readableUnitsBelow)
+        private async Task<UnitsOpenToReader> OpenToTheReaderOf(FeatureListRead read, IEnumerable<UpperItemFacts> upperFacts)
+        {
+            var readableUnitsBelow = read.ReadableAmong is null ? [] : await read.ReadableAmong(UpperItemFacts.UnitIdsBelowIn(upperFacts));
+            var readableTeamIds = await read.ReadableTeamsAmong(Feature.LeafUnitIdsOf(read.Features).Concat(UpperItemFacts.LeafUnitsWithoutForecastBelow(upperFacts)));
+
+            return new UnitsOpenToReader(read.ReadableUpperUnitIds.Union(readableUnitsBelow).ToHashSet(), unitReader.NamesOf(readableTeamIds));
+        }
+
+        private FeatureListRowDto ARow(Feature feature, ItemForecast forecast, IReadOnlyList<BlackoutPeriod> blackoutPeriods, UnitsOpenToReader openToReader, FeatureListRead read, UpperItemFacts? upperItem)
         {
             var isBlocked = feature.UpperUnits.Any(upperUnit => blockedItemService.IsBlocked(feature, upperUnit));
             var verdict = read.Verdicts[feature.Id];
 
-            var row = new FeatureListRowDto(feature, forecast, clock, blackoutPeriods, isBlocked, unitNames, read.ReadableUpperUnitIds, upperItem, readableUnitsBelow)
+            var row = new FeatureListRowDto(feature, forecast, clock, blackoutPeriods, isBlocked, openToReader, upperItem)
             {
                 // Null only if the Feature was deleted between the row read and the position read.
                 Position = read.Positions.TryGetValue(feature.Id, out var position) ? position : null,

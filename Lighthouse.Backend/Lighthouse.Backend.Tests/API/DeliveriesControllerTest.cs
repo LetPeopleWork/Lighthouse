@@ -389,7 +389,8 @@ namespace Lighthouse.Backend.Tests.API
                 ContentsOfADelivery.ReadFrom(() => deliveriesShown),
                 featureRepositoryMock.Object,
                 TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock),
-                Mock.Of<IOrganisationStructureQuery>());
+                Mock.Of<IOrganisationStructureQuery>(),
+                OpenToTheReader.EveryUnitOf(unitReaderMock.Object));
         }
 
         [Test]

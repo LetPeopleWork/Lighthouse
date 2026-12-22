@@ -10,9 +10,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 {
     /// <summary>
     /// A reader opens the in-progress, cycle time data and size chart Feature lists of an upper unit and the Features
-    /// in progress of a leaf unit. Each row needs the Feature's stored forecast, the blackout days from today through
-    /// the end of the latest forecast, and the names of the leaf units that hold its work. They are gathered once, for
-    /// whichever Features a list shows.
+    /// in progress of a leaf unit. Each row needs the Feature's stored forecast and the blackout days from today
+    /// through the end of the latest forecast. They are gathered once, for whichever Features a list shows.
     /// </summary>
     public class FeatureForecastContextReaderTest
     {
@@ -22,20 +21,15 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
         private const int TwoWeeksOfHeadroom = 14;
 
-        private const int LeafUnitThatHoldsNoWork = 99;
-
-        private static readonly string[] PaymentsOnly = ["Payments"];
-
         private static readonly int[] TheTwoAskedFeatures = [31, 32];
 
         [Test]
-        public async Task GatherTheForecastsBlackoutDaysAndUnitNames_ForThreeFeaturesInProgressOfAnUpperUnit()
+        public async Task GatherTheForecastsAndBlackoutDays_ForThreeFeaturesInProgressOfAnUpperUnit()
         {
             var payments = new Team { Id = 1, Name = "Payments" };
             var search = new Team { Id = 2, Name = "Search" };
             var checkout = new Team { Id = 3, Name = "Checkout" };
             var scenario = new Scenario(
-                [payments, search, checkout],
                 [
                     new FeatureArrangement(Id: 10, Days: 10, Work: [payments, search]),
                     new FeatureArrangement(Id: 11, Days: 25, Work: [search]),
@@ -50,11 +44,10 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         }
 
         [Test]
-        public async Task GatherTheForecastsBlackoutDaysAndUnitNames_ForTheFeaturesInProgressOfALeafUnit()
+        public async Task GatherTheForecastsAndBlackoutDays_ForTheFeaturesInProgressOfALeafUnit()
         {
             var payments = new Team { Id = 1, Name = "Payments" };
             var scenario = new Scenario(
-                [payments, new Team { Id = 2, Name = "Search" }],
                 [
                     new FeatureArrangement(Id: 20, Days: 20, Work: [payments]),
                     new FeatureArrangement(Id: 21, Days: null, Work: [payments]),
@@ -64,8 +57,6 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var context = await scenario.Ask(ForecastParts.CompletionAndStarts);
 
             scenario.AssertGathered(context);
-            Assert.That(context.UnitNamesOf(scenario.AllTeamIds), Is.EqualTo(PaymentsOnly),
-                "WHAT: the names gathered for a leaf unit's Features are not just that leaf unit. WHY: a row names only the leaf units that hold its work. HOW: ask for the leaf units of the asked Features only.");
         }
 
         [TestCase(ForecastParts.CompletionAndStarts)]
@@ -76,7 +67,6 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         {
             var payments = new Team { Id = 1, Name = "Payments" };
             var scenario = new Scenario(
-                [payments],
                 [
                     new FeatureArrangement(Id: 31, Days: 12, Work: [payments]),
                     new FeatureArrangement(Id: 32, Days: null, Work: [payments]),
@@ -128,15 +118,11 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             private static readonly DateTime Today = new(2026, 12, 15, 0, 0, 0, DateTimeKind.Utc);
 
-            private readonly List<Team> teams;
-
             private readonly List<Feature> features = [];
 
             private readonly Dictionary<int, ItemForecast> stored = [];
 
             private readonly List<(DateTime Start, DateTime End)> blackoutReads = [];
-
-            private readonly List<IReadOnlyCollection<int>> nameReads = [];
 
             private readonly List<BlackoutPeriod> blackoutPeriods =
                 [new BlackoutPeriod(new DateOnly(2026, 12, 24), new DateOnly(2026, 12, 26), "Christmas break")];
@@ -145,9 +131,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             private int latestForecastDay;
 
-            public Scenario(IEnumerable<Team> teams, IEnumerable<FeatureArrangement> arrangements, string diagnosis = "")
+            public Scenario(IEnumerable<FeatureArrangement> arrangements, string diagnosis = "")
             {
-                this.teams = [.. teams, new Team { Id = LeafUnitThatHoldsNoWork, Name = "Idle" }];
                 this.diagnosis = diagnosis;
 
                 foreach (var arrangement in arrangements)
@@ -157,8 +142,6 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             }
 
             public List<ForecastRead> ForecastReads { get; } = [];
-
-            public IReadOnlyCollection<int> AllTeamIds => [.. teams.Select(team => team.Id)];
 
             public DateTime ExpectedWindowEnd
                 => Today.AddDays((OneWorkingDayCostsTwoCalendarDays * latestForecastDay) + TwoWeeksOfHeadroom);
@@ -179,7 +162,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                     return new FeatureArrangement(1000 + index, days, work);
                 });
 
-                return new Scenario(leafUnits, arrangements, $"{list} list, seed {seed}");
+                return new Scenario(arrangements, $"{list} list, seed {seed}");
             }
 
             public async Task<ContextReading> Ask(ForecastParts parts)
@@ -189,7 +172,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
                 if (method == null)
                 {
-                    Assert.Fail($"WHAT: {PortTypeName} has no OfFeatures. WHY: every Feature list gathers its forecasts, blackout days and unit names through it. HOW: add OfFeatures(IReadOnlyCollection<Feature> features, ForecastParts parts) returning Task<FeatureForecastContext>.");
+                    Assert.Fail($"WHAT: {PortTypeName} has no OfFeatures. WHY: every Feature list gathers its forecasts and blackout days through it. HOW: add OfFeatures(IReadOnlyCollection<Feature> features, ForecastParts parts) returning Task<FeatureForecastContext>.");
                 }
 
                 var task = (Task)method!.Invoke(port, [features, parts])!;
@@ -202,8 +185,6 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             {
                 var label = description ?? diagnosis;
                 var askedIds = features.Select(feature => feature.Id).ToList();
-                var holdingWork = features.SelectMany(feature => feature.FeatureWork).Select(work => work.TeamId).Distinct().ToList();
-                var expectedNames = teams.Where(team => holdingWork.Contains(team.Id)).Select(team => team.Name).Distinct().Order().ToList();
 
                 using (Assert.EnterMultipleScope())
                 {
@@ -221,10 +202,6 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                         $"WHAT: the blackout days were not read once from today at UTC midnight through the latest forecast end plus headroom ({label}). WHY: the rows mark blackout days inside every forecast the list shows. HOW: start the window at today's UTC midnight and end it where the latest forecast ends.");
                     Assert.That(context.BlackoutPeriods, Is.EqualTo(blackoutPeriods),
                         $"WHAT: the blackout periods are not the effective ones read for that window ({label}). WHY: the rows would show other blackout days than the instance has. HOW: hold the periods the blackout service answered for the window.");
-                    Assert.That(nameReads, Has.Count.EqualTo(1).And.All.EquivalentTo(holdingWork),
-                        $"WHAT: unit names were not read once for exactly the leaf units holding the asked Features' work ({label}). WHY: a row names the leaf units that hold its work. HOW: ask once for the leaf units of the asked Features.");
-                    Assert.That(context.UnitNamesOf(AllTeamIds), Is.EqualTo(expectedNames),
-                        $"WHAT: the unit names are not those of the leaf units holding the asked Features' work ({label}). WHY: a leaf unit that holds none of it must not appear on a row. HOW: hold the names read for the asked Features only.");
                 }
             }
 
@@ -251,7 +228,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
                 if (readerType == null || assembly.GetType(PortTypeName) is not { } portType || !portType.IsAssignableFrom(readerType))
                 {
-                    Assert.Fail($"WHAT: {ReaderTypeName} implementing {PortTypeName} does not exist. WHY: the four Feature lists gather forecasts, blackout days and unit names in one place, not once per controller. HOW: add IFeatureForecastContext in the Forecasting contracts and FeatureForecastContextReader(IItemForecastReader, IBlackoutPeriodService, IUnitReader, ILighthouseClock) in its application.");
+                    Assert.Fail($"WHAT: {ReaderTypeName} implementing {PortTypeName} does not exist. WHY: the four Feature lists gather forecasts and blackout days in one place, not once per controller. HOW: add IFeatureForecastContext in the Forecasting contracts and FeatureForecastContextReader(IItemForecastReader, IBlackoutPeriodService, ILighthouseClock) in its application.");
                 }
 
                 var forecasts = new Mock<IItemForecastReader>();
@@ -270,17 +247,9 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                         return start == Today && end == ExpectedWindowEnd ? blackoutPeriods : Array.Empty<BlackoutPeriod>();
                     });
 
-                var units = new Mock<IUnitReader>();
-                units.Setup(reader => reader.NamesOf(It.IsAny<IReadOnlyCollection<int>>()))
-                    .Returns((IReadOnlyCollection<int> ids) =>
-                    {
-                        nameReads.Add([.. ids]);
-                        return new UnitNames(teams.Where(team => ids.Contains(team.Id)).ToDictionary(team => team.Id, team => team.Name));
-                    });
-
                 var clock = new FakeLighthouseClock(LateEveningInUtcThatIsAlreadyTomorrowInZurich, TimeZoneInfo.FindSystemTimeZoneById("Europe/Zurich"));
 
-                return Activator.CreateInstance(readerType!, forecasts.Object, blackouts.Object, units.Object, (ILighthouseClock)clock)!;
+                return Activator.CreateInstance(readerType!, forecasts.Object, blackouts.Object, (ILighthouseClock)clock)!;
             }
         }
 
@@ -304,13 +273,11 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             public IReadOnlyList<BlackoutPeriod> BlackoutPeriods => Member<IReadOnlyList<BlackoutPeriod>>("BlackoutPeriods");
 
-            public List<string> UnitNamesOf(IEnumerable<int> unitIds) => Member<UnitNames>("UnitNames").NamesOf(unitIds);
-
             private T Member<T>(string name)
             {
                 if (context.GetType().FullName != RecordTypeName)
                 {
-                    Assert.Fail($"WHAT: the port answered {context.GetType().FullName} instead of {RecordTypeName}. WHY: callers read forecasts, blackout periods and unit names from one reading. HOW: return FeatureForecastContext(Forecasts, BlackoutPeriods, UnitNames).");
+                    Assert.Fail($"WHAT: the port answered {context.GetType().FullName} instead of {RecordTypeName}. WHY: callers read forecasts and blackout periods from one reading. HOW: return FeatureForecastContext(Forecasts, BlackoutPeriods).");
                 }
 
                 var property = context.GetType().GetProperty(name);

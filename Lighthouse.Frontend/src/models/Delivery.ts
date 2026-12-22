@@ -12,6 +12,8 @@ export interface IFeatureLikelihood {
 	// null when a contributing team has no throughput history, so no forecast exists (ADR-112).
 	likelihoodPercentage: number | null;
 	teamsWithoutForecast?: string[];
+	/** The Teams that keep it from being forecast; one the reader may not read is counted and not named. */
+	outlookReasons?: IOutlookReason[];
 	hasSufficientData?: boolean;
 }
 

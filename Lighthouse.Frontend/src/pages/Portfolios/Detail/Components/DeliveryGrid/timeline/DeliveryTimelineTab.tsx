@@ -10,12 +10,13 @@ import type React from "react";
 import { useMemo, useState } from "react";
 import WorkItemsDialog from "../../../../../../components/Common/WorkItemsDialog/WorkItemsDialog";
 import { useLicenseRestrictions } from "../../../../../../hooks/useLicenseRestrictions";
+import { useOutlookReasonWords } from "../../../../../../hooks/useOutlookReasonWords";
 import type { IEntityReference } from "../../../../../../models/EntityReference";
 import type { IFeature } from "../../../../../../models/Feature";
 import { TERMINOLOGY_KEYS } from "../../../../../../models/TerminologyKeys";
 import { useTerminology } from "../../../../../../services/TerminologyContext";
 import { getWorkItemName } from "../../../../../../utils/featureName";
-import { cannotBeForecast } from "../../../../../../utils/forecast/cannotForecast";
+import { isHeldBackByATeam } from "../../../../../../utils/forecast/cannotForecast";
 import DeliveryGanttChart from "./DeliveryGanttChart";
 import {
 	anythingToWarnAbout,
@@ -96,6 +97,7 @@ const DeliveryTimelineTab: React.FC<DeliveryTimelineTabProps> = ({
 	const deliveryTerm = getTerm(TERMINOLOGY_KEYS.DELIVERY);
 	const teamTerm = getTerm(TERMINOLOGY_KEYS.TEAM);
 	const teamsTerm = getTerm(TERMINOLOGY_KEYS.TEAMS);
+	const reasonWords = useOutlookReasonWords();
 	const { view, chooseView } = useTimelineView();
 	const [percentile, setPercentile] = useState<TimelinePercentile>(
 		DEFAULT_TIMELINE_PERCENTILE,
@@ -117,8 +119,8 @@ const DeliveryTimelineTab: React.FC<DeliveryTimelineTabProps> = ({
 		(feature) => feature.id === selectedFeatureId,
 	);
 	const timeline = useMemo(
-		() => buildDeliveryTimeline(features, percentile),
-		[features, percentile],
+		() => buildDeliveryTimeline(features, percentile, reasonWords),
+		[features, percentile, reasonWords],
 	);
 	const { bars, unplaceable } = timeline;
 
@@ -171,9 +173,7 @@ const DeliveryTimelineTab: React.FC<DeliveryTimelineTabProps> = ({
 					// them. Screening only the first was a real gap: a Feature whose start or
 					// completion is missing entirely is just as undrawable, and offering a control
 					// for it is what the comment above promises never to do.
-					!cannotBeForecast({
-						teamsWithoutForecast: feature.teamsWithoutForecast ?? [],
-					}) &&
+					!isHeldBackByATeam(feature) &&
 					// "Has a beginning at all", never "has one at this probability" - the second
 					// is what would make the control come and go under the reader's hand.
 					(feature.startForecast?.source === "Observed" ||

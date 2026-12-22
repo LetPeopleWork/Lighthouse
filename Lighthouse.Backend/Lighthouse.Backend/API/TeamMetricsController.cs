@@ -41,13 +41,15 @@ namespace Lighthouse.Backend.API
         private readonly IWithinSleInfoQuery withinSleInfoQuery;
         private readonly ILighthouseClock clock;
         private readonly IFeatureForecastContext featureForecastContext;
+        private readonly UnitsOpenToReaderLookup unitsOpenToReader;
         private readonly ILogger<TeamMetricsController> logger;
 
 #pragma warning disable S107 // Each constructor parameter is one read capability this route family forwards to; grouping them into an aggregate purely to dodge the 7-param threshold would add indirection without a domain rationale, and a later item replaces this controller with the unit controller.
-        public TeamMetricsController(IUnitReader unitReader, ITeamMetricsService teamMetricsService, IChartBlackoutDays chartBlackoutDays, IThroughputViewQuery throughputViewQuery, IBlockedItemService blockedItemService, IBlockedHistoryQuery blockedHistory, IOverTimeHistory overTimeHistory, IWithinSleInfoQuery withinSleInfoQuery, ILighthouseClock clock, ILogger<TeamMetricsController> logger, IFeatureForecastContext featureForecastContext, IConnectionReader connectionReader)
+        public TeamMetricsController(IUnitReader unitReader, ITeamMetricsService teamMetricsService, IChartBlackoutDays chartBlackoutDays, IThroughputViewQuery throughputViewQuery, IBlockedItemService blockedItemService, IBlockedHistoryQuery blockedHistory, IOverTimeHistory overTimeHistory, IWithinSleInfoQuery withinSleInfoQuery, ILighthouseClock clock, ILogger<TeamMetricsController> logger, IFeatureForecastContext featureForecastContext, IConnectionReader connectionReader, UnitsOpenToReaderLookup unitsOpenToReader)
 #pragma warning restore S107
         {
             this.unitReader = unitReader;
+            this.unitsOpenToReader = unitsOpenToReader;
             this.connectionReader = connectionReader;
             this.teamMetricsService = teamMetricsService;
             this.chartBlackoutDays = chartBlackoutDays;
@@ -134,8 +136,9 @@ namespace Lighthouse.Backend.API
             {
                 var features = teamMetricsService.GetCurrentFeaturesInProgressForTeam(team, asOfDate).ToList();
                 var context = await featureForecastContext.OfFeatures(features, ForecastParts.CompletionAndStarts);
+                var openToReader = await unitsOpenToReader.AmongTheUnitsOf(User, features, HttpContext?.RequestAborted ?? default);
 
-                return features.Select(f => new FeatureDto(f, context.Forecasts[f.Id], clock, context.BlackoutPeriods, f.UpperUnits.Any(p => blockedItemService.IsBlocked(f, p)), null, context.UnitNames) { Size = f.SizeFor(team.Id) });
+                return features.Select(f => new FeatureDto(f, context.Forecasts[f.Id], clock, context.BlackoutPeriods, f.UpperUnits.Any(p => blockedItemService.IsBlocked(f, p)), null, openToReader) { Size = f.SizeFor(team.Id) });
             });
         }
 

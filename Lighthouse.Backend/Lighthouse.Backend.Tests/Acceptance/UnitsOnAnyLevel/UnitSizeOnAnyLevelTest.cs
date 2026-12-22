@@ -267,7 +267,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         private static UnitController TheUnitController(IServiceProvider services)
             => new(
                 ActivatorUtilities.CreateInstance<LeafUnitEndpoints>(services),
-                ActivatorUtilities.CreateInstance<UpperUnitEndpoints>(services, UpperItemReaders.Of(services)),
+                ActivatorUtilities.CreateInstance<UpperUnitEndpoints>(services, UpperItemReaders.Of(services), OpenToTheReader.EveryUnitOf(services)),
                 services.GetRequiredService<IUnitReader>(),
                 new SettingBodies(Options.Create(new JsonOptions())),
                 Mock.Of<IFeatureListService>(),

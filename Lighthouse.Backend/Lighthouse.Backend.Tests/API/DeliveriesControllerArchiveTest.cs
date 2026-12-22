@@ -17,6 +17,7 @@ using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using Lighthouse.Backend.Modules.Promises.Application;
+using Lighthouse.Backend.Tests.TestHelpers;
 
 namespace Lighthouse.Backend.Tests.API
 {
@@ -365,7 +366,8 @@ namespace Lighthouse.Backend.Tests.API
                 ContentsOfADelivery.ReadFrom(() => [deliveryShown!]),
                 new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByTheUpperUnits(_ => []).AsTrackedRepository(),
                 TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock),
-                Mock.Of<IOrganisationStructureQuery>());
+                Mock.Of<IOrganisationStructureQuery>(),
+                OpenToTheReader.EveryUnitOf(unitReaderMock.Object));
         }
     }
 }

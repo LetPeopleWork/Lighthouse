@@ -212,7 +212,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
                 scope.ServiceProvider.GetRequiredService<IConnectionReader>(),
                 UpperItemReaders.Of(scope.ServiceProvider),
                 scope.ServiceProvider.GetService<IOrganisationStructureQuery>() ?? Mock.Of<IOrganisationStructureQuery>(),
-                scope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Modules.WorkItems.Contracts.IFeatureWorkReader>());
+                scope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Modules.WorkItems.Contracts.IFeatureWorkReader>(),
+                OpenToTheReader.EveryUnitOf(scope.ServiceProvider));
         }
 
         /// <summary>Counts each statement a context sends that reads from the connection table, by its name in the database.</summary>

@@ -11,6 +11,7 @@ using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using Lighthouse.Backend.Modules.Promises.Application;
+using Lighthouse.Backend.Tests.TestHelpers;
 
 namespace Lighthouse.Backend.Tests.API
 {
@@ -51,7 +52,8 @@ namespace Lighthouse.Backend.Tests.API
                 TestToday.Clock,
                 new ForecastsArrangedForTheFeatures(),
                 new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByTheUpperUnits(id => FeaturesHeldBy(id)),
-                TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock));
+                TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock),
+                OpenToTheReader.EveryUnitOf(unitReaderMock.Object));
         }
 
         [Test]

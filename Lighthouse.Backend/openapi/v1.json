@@ -12757,6 +12757,7 @@
           "metricSnapshotCount",
           "mode",
           "name",
+          "outlookReasons",
           "portfolioId",
           "progress",
           "remainingWork",
@@ -12811,6 +12812,12 @@
           },
           "name": {
             "type": "string"
+          },
+          "outlookReasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutlookReasonDto"
+            }
           },
           "portfolioId": {
             "type": "integer",
@@ -15223,6 +15230,7 @@
           "featureId",
           "hasSufficientData",
           "likelihoodPercentage",
+          "outlookReasons",
           "teamsWithoutForecast"
         ],
         "type": "object",
@@ -15244,6 +15252,12 @@
             "type": "number",
             "format": "double",
             "nullable": true
+          },
+          "outlookReasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutlookReasonDto"
+            }
           },
           "teamsWithoutForecast": {
             "type": "array",

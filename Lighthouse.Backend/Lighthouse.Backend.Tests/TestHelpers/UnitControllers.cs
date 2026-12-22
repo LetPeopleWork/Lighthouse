@@ -18,7 +18,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             where TController : ControllerBase
         {
             var leaf = typeof(TController) == typeof(TeamController) ? ActivatorUtilities.CreateInstance<LeafUnitEndpoints>(provider) : null!;
-            var upper = typeof(TController) == typeof(PortfolioController) ? ActivatorUtilities.CreateInstance<UpperUnitEndpoints>(provider, UpperItemReaders.Of(provider)) : null!;
+            var upper = typeof(TController) == typeof(PortfolioController) ? ActivatorUtilities.CreateInstance<UpperUnitEndpoints>(provider, UpperItemReaders.Of(provider), OpenToTheReader.EveryUnitOf(provider)) : null!;
             var units = new UnitController(
                 leaf,
                 upper,
@@ -31,7 +31,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             {
                 var collections = new UnitsController(
                     typeof(TController) == typeof(TeamsController) ? ActivatorUtilities.CreateInstance<LeafUnitCollectionEndpoints>(provider) : null!,
-                    typeof(TController) == typeof(PortfoliosController) ? ActivatorUtilities.CreateInstance<UpperUnitCollectionEndpoints>(provider, UpperItemReaders.Of(provider)) : null!,
+                    typeof(TController) == typeof(PortfoliosController) ? ActivatorUtilities.CreateInstance<UpperUnitCollectionEndpoints>(provider, UpperItemReaders.Of(provider), OpenToTheReader.EveryUnitOf(provider)) : null!,
                     new SettingBodies(Options.Create(new JsonOptions())));
                 return (TController)Activator.CreateInstance(typeof(TController), collections)!;
             }

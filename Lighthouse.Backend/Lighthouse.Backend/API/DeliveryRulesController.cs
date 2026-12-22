@@ -29,7 +29,8 @@ namespace Lighthouse.Backend.API
         ILighthouseClock clock,
         IItemForecastReader itemForecasts,
         IFeatureListReader featureListReader,
-        IConnectionReader connections)
+        IConnectionReader connections,
+        UnitsOpenToReaderLookup unitsOpenToReader)
         : ControllerBase
     {
         [HttpGet("schema")]
@@ -70,8 +71,8 @@ namespace Lighthouse.Backend.API
             var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
                 forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
 
-            var unitNames = units.NamesOf(Feature.LeafUnitIdsOf(result));
-            var matchingFeatures = new List<FeatureDto>(result.Select(f => new FeatureDto(f, forecasts[f.Id], clock, blackoutPeriods, f.UpperUnits.Any(p => blockedItemService.IsBlocked(f, p)), null, unitNames)));
+            var openToReader = await unitsOpenToReader.AmongTheUnitsOf(User, result, HttpContext?.RequestAborted ?? default);
+            var matchingFeatures = new List<FeatureDto>(result.Select(f => new FeatureDto(f, forecasts[f.Id], clock, blackoutPeriods, f.UpperUnits.Any(p => blockedItemService.IsBlocked(f, p)), null, openToReader)));
 
             if (matchingFeatures.Count == 0)
             {

@@ -585,7 +585,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
             var teamId = await GivenATeamThatInheritsItsEstimation(harness, items);
 
             using var scope = harness.NewScope();
-            var controller = ActivatorUtilities.CreateInstance<TeamMetricsController>(scope.ServiceProvider);
+            var controller = ActivatorUtilities.CreateInstance<TeamMetricsController>(scope.ServiceProvider, OpenToTheReader.EveryUnitOf(scope.ServiceProvider));
             reads.StartAfresh();
             var estimates = EstimatesShownOn(page, controller, teamId);
 

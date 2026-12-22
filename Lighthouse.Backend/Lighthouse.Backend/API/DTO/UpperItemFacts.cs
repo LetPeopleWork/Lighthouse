@@ -16,15 +16,19 @@ namespace Lighthouse.Backend.API.DTO
 
         public static UpperItemFacts Of(UpperItemOutlook read) => new(read.Outlook, read.Dates, read.ItemsBelowDone, read.ItemsBelow, read.SizeBelow, read.LevelOfItems, read.UnitsBelow);
 
-        /// <summary>The units below that hold the item's directly-below children and that the reader may open; a unit they may not open is left out, its children still counting in the progress. A null set opens every unit.</summary>
-        public static List<UnitBelowProgressDto> UnitsBelowOpenTo(UpperItemFacts? facts, ISet<int>? readableUpperUnitIds)
+        /// <summary>The units below that hold the item's directly-below children and that the reader may open; a unit they may not open is left out, its children still counting in the progress.</summary>
+        public static List<UnitBelowProgressDto> UnitsBelowOpenTo(UpperItemFacts? facts, UnitsOpenToReader openToReader)
             => [.. (facts?.UnitsBelow ?? [])
-                .Where(held => readableUpperUnitIds is null || readableUpperUnitIds.Contains(held.Id))
+                .Where(held => openToReader.HoldsUpperUnit(held.Id))
                 .Select(UnitBelowProgressDto.Of)];
 
         /// <summary>The ids of every unit below that holds children of these items.</summary>
         public static IEnumerable<int> UnitIdsBelowIn(IEnumerable<UpperItemFacts> facts)
             => facts.SelectMany(fact => fact.UnitsBelow ?? []).Select(held => held.Id);
+
+        /// <summary>The Teams without a forecast beneath these items, which the items themselves do not list as working on them.</summary>
+        public static IEnumerable<int> LeafUnitsWithoutForecastBelow(IEnumerable<UpperItemFacts> facts)
+            => facts.SelectMany(fact => ItemOutlook.LeafUnitsWithoutForecastIn(fact.Outlook));
 
         /// <summary>The facts of each of these items that sits above the Teams, by its id; an item that holds Team work has none.</summary>
         public static async Task<IReadOnlyDictionary<int, UpperItemFacts>> OfTheUpperItemsAmong(IReadOnlyCollection<Feature> features, IUpperItemOutlookReader? upperItemOutlooks, IOrganisationStructureQuery? structureQuery, CancellationToken cancellationToken)

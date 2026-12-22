@@ -1,3 +1,4 @@
+using Lighthouse.Backend.API;
 using System.Security.Claims;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
@@ -74,7 +75,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.DeliverySources
         {
             var constructor = typeof(T).GetConstructors().Single();
             var arguments = constructor.GetParameters()
-                .Select(parameter => WhatTheContainerBuilds(services, parameter.ParameterType) ?? ADoubleOf(parameter.ParameterType))
+                .Select(parameter => parameter.ParameterType == typeof(UnitsOpenToReaderLookup)
+                    ? OpenToTheReader.EveryUnitOf(services)
+                    : WhatTheContainerBuilds(services, parameter.ParameterType) ?? ADoubleOf(parameter.ParameterType))
                 .ToArray();
 
             return (T)constructor.Invoke(arguments);

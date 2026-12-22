@@ -98,7 +98,8 @@ namespace Lighthouse.Backend.Tests.API
                 blockedItemServiceMock.Object,
                 TestToday.Clock,
                 new ForecastsArrangedForTheFeatures(),
-                TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock));
+                TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock),
+                OpenToTheReader.EveryUnitOf(unitReaderMock.Object));
         }
 
         [TestCaseSource(nameof(SystemsThatOfferNothing))]
