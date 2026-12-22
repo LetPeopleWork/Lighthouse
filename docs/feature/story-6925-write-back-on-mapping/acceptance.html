@@ -1545,6 +1545,194 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Examination</h2>
 
+<h3>E1</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe additional-fields-edit-show (public API, throwaway instance, exit 0). Steps: (1) read fields [] with version. (2) add field 200, list [Story Points]. (3) save on outdated version 409 code connection-changed-meanwhile, list kept. (4) second field on free plan 403, list kept. (5) unconfirmed field 400 additional-fields-not-accepted, list unchanged. (6) read of unknown connection 404. (7) write-back mapping without licence 403, connection holds []. Premium licence imported 200. (8) save Team level 200 and level above 200; mappings held for [Portfolio,Team]. (9) write-back save on outdated version 409; mappings kept. (10) mapping to unknown field 400. (11) connection save without the mapping list 200; mappings kept [Portfolio,Team]. (12) removing Team mapping with licence removed 200; held [Portfolio]. Set-up: demo scenario loaded, forecast mapping saved under Portfolio. Forecast of unit 2 (level 2) requested 202, refresh history 2 rows. Level added on top; unit 3 holds 6 items of unit 2; forecast of unit 3 202, 1 row. (13) forecast of level-2 unit would send 3 values [AP-004, AP-005, AP-006 with forecastdates]; forecast of level-3 unit with same items would send 0. Probe verdict: fields and each level&#x27;s write-back read and saved separately; refused saves store nothing; level-3 unit sends nothing to tracker, level-2 does. Limits: API and harness only, no rendered page, no live tracker payload.
+
+</code></pre>
+
+<pre><code>Probe frontend-tests (public page-test listing, name + result, exit 0): 6 files, 81 passed, 0 failed. Names passing (test names only, no assertions, no rendered page): ConnectionWriteBack: &quot;shows &#x27;Write-back&#x27; after the Defaults of the Team level and of the level above it ... and on no higher level&quot;; &quot;lets a mapping be added, edited and deleted while a background refresh runs&quot;; &quot;saves a mapping added ... without &#x27;Someone changed this meanwhile&#x27;&quot;; &quot;says &#x27;Someone changed this meanwhile&#x27;, keeps what was typed ...&quot;; &quot;without Premium offers no usable add or edit, says why with &#x27;This feature requires a premium license.&#x27;, and still deletes&quot;; &quot;shows &#x27;Write-back needs more rights.&#x27; under a level that holds mappings when the sign-in may only read&quot;; &quot;shows only a spinner in the block while the mappings are on their way, never &#x27;No write-back configured.&#x27;&quot;; &quot;says &#x27;Could not load the write-back mappings&#x27; with &#x27;Try again&#x27;, never an empty list&quot;; &quot;shows no write-back on the connection page and saves the connection without a mapping list&quot;. WriteBackMappingsEditor: &quot;offers only delete for Linear/Csv/ServiceNow&quot;; &quot;holds add and edit until the licence is known&quot;; &quot;holds add, edit and delete while a save is running&quot;. WriteConsentAlert: read-only rights shown; warning beside connection needing consent. Caveat: names and pass result only; no assertion bodies; no browser.
+
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<p>None.</p>
+
+<h3>E2</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe additional-fields-edit-show (public API, throwaway instance, exit 0). Steps: (1) read fields [] with version. (2) add field 200, list [Story Points]. (3) save on outdated version 409 code connection-changed-meanwhile, list kept. (4) second field on free plan 403, list kept. (5) unconfirmed field 400 additional-fields-not-accepted, list unchanged. (6) read of unknown connection 404. (7) write-back mapping without licence 403, connection holds []. Premium licence imported 200. (8) save Team level 200 and level above 200; mappings held for [Portfolio,Team]. (9) write-back save on outdated version 409; mappings kept. (10) mapping to unknown field 400. (11) connection save without the mapping list 200; mappings kept [Portfolio,Team]. (12) removing Team mapping with licence removed 200; held [Portfolio]. Set-up: demo scenario loaded, forecast mapping saved under Portfolio. Forecast of unit 2 (level 2) requested 202, refresh history 2 rows. Level added on top; unit 3 holds 6 items of unit 2; forecast of unit 3 202, 1 row. (13) forecast of level-2 unit would send 3 values [AP-004, AP-005, AP-006 with forecastdates]; forecast of level-3 unit with same items would send 0. Probe verdict: fields and each level&#x27;s write-back read and saved separately; refused saves store nothing; level-3 unit sends nothing to tracker, level-2 does. Limits: API and harness only, no rendered page, no live tracker payload.
+
+</code></pre>
+
+<h3>E3</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe additional-fields-edit-show (public API, throwaway instance, exit 0). Steps: (1) read fields [] with version. (2) add field 200, list [Story Points]. (3) save on outdated version 409 code connection-changed-meanwhile, list kept. (4) second field on free plan 403, list kept. (5) unconfirmed field 400 additional-fields-not-accepted, list unchanged. (6) read of unknown connection 404. (7) write-back mapping without licence 403, connection holds []. Premium licence imported 200. (8) save Team level 200 and level above 200; mappings held for [Portfolio,Team]. (9) write-back save on outdated version 409; mappings kept. (10) mapping to unknown field 400. (11) connection save without the mapping list 200; mappings kept [Portfolio,Team]. (12) removing Team mapping with licence removed 200; held [Portfolio]. Set-up: demo scenario loaded, forecast mapping saved under Portfolio. Forecast of unit 2 (level 2) requested 202, refresh history 2 rows. Level added on top; unit 3 holds 6 items of unit 2; forecast of unit 3 202, 1 row. (13) forecast of level-2 unit would send 3 values [AP-004, AP-005, AP-006 with forecastdates]; forecast of level-3 unit with same items would send 0. Probe verdict: fields and each level&#x27;s write-back read and saved separately; refused saves store nothing; level-3 unit sends nothing to tracker, level-2 does. Limits: API and harness only, no rendered page, no live tracker payload.
+
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<p>None.</p>
+
+<h3>E4</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe additional-fields-edit-show (public API, throwaway instance, exit 0). Steps: (1) read fields [] with version. (2) add field 200, list [Story Points]. (3) save on outdated version 409 code connection-changed-meanwhile, list kept. (4) second field on free plan 403, list kept. (5) unconfirmed field 400 additional-fields-not-accepted, list unchanged. (6) read of unknown connection 404. (7) write-back mapping without licence 403, connection holds []. Premium licence imported 200. (8) save Team level 200 and level above 200; mappings held for [Portfolio,Team]. (9) write-back save on outdated version 409; mappings kept. (10) mapping to unknown field 400. (11) connection save without the mapping list 200; mappings kept [Portfolio,Team]. (12) removing Team mapping with licence removed 200; held [Portfolio]. Set-up: demo scenario loaded, forecast mapping saved under Portfolio. Forecast of unit 2 (level 2) requested 202, refresh history 2 rows. Level added on top; unit 3 holds 6 items of unit 2; forecast of unit 3 202, 1 row. (13) forecast of level-2 unit would send 3 values [AP-004, AP-005, AP-006 with forecastdates]; forecast of level-3 unit with same items would send 0. Probe verdict: fields and each level&#x27;s write-back read and saved separately; refused saves store nothing; level-3 unit sends nothing to tracker, level-2 does. Limits: API and harness only, no rendered page, no live tracker payload.
+
+</code></pre>
+
+<pre><code>Probe frontend-tests (public page-test listing, name + result, exit 0): 6 files, 81 passed, 0 failed. Names passing (test names only, no assertions, no rendered page): ConnectionWriteBack: &quot;shows &#x27;Write-back&#x27; after the Defaults of the Team level and of the level above it ... and on no higher level&quot;; &quot;lets a mapping be added, edited and deleted while a background refresh runs&quot;; &quot;saves a mapping added ... without &#x27;Someone changed this meanwhile&#x27;&quot;; &quot;says &#x27;Someone changed this meanwhile&#x27;, keeps what was typed ...&quot;; &quot;without Premium offers no usable add or edit, says why with &#x27;This feature requires a premium license.&#x27;, and still deletes&quot;; &quot;shows &#x27;Write-back needs more rights.&#x27; under a level that holds mappings when the sign-in may only read&quot;; &quot;shows only a spinner in the block while the mappings are on their way, never &#x27;No write-back configured.&#x27;&quot;; &quot;says &#x27;Could not load the write-back mappings&#x27; with &#x27;Try again&#x27;, never an empty list&quot;; &quot;shows no write-back on the connection page and saves the connection without a mapping list&quot;. WriteBackMappingsEditor: &quot;offers only delete for Linear/Csv/ServiceNow&quot;; &quot;holds add and edit until the licence is known&quot;; &quot;holds add, edit and delete while a save is running&quot;. WriteConsentAlert: read-only rights shown; warning beside connection needing consent. Caveat: names and pass result only; no assertion bodies; no browser.
+
+</code></pre>
+
+<p>expectation_defect</p>
+
+<h4>Waiver</h4>
+
+<p>None.</p>
+
+<h3>E5</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe frontend-tests (public page-test listing, name + result, exit 0): 6 files, 81 passed, 0 failed. Names passing (test names only, no assertions, no rendered page): ConnectionWriteBack: &quot;shows &#x27;Write-back&#x27; after the Defaults of the Team level and of the level above it ... and on no higher level&quot;; &quot;lets a mapping be added, edited and deleted while a background refresh runs&quot;; &quot;saves a mapping added ... without &#x27;Someone changed this meanwhile&#x27;&quot;; &quot;says &#x27;Someone changed this meanwhile&#x27;, keeps what was typed ...&quot;; &quot;without Premium offers no usable add or edit, says why with &#x27;This feature requires a premium license.&#x27;, and still deletes&quot;; &quot;shows &#x27;Write-back needs more rights.&#x27; under a level that holds mappings when the sign-in may only read&quot;; &quot;shows only a spinner in the block while the mappings are on their way, never &#x27;No write-back configured.&#x27;&quot;; &quot;says &#x27;Could not load the write-back mappings&#x27; with &#x27;Try again&#x27;, never an empty list&quot;; &quot;shows no write-back on the connection page and saves the connection without a mapping list&quot;. WriteBackMappingsEditor: &quot;offers only delete for Linear/Csv/ServiceNow&quot;; &quot;holds add and edit until the licence is known&quot;; &quot;holds add, edit and delete while a save is running&quot;. WriteConsentAlert: read-only rights shown; warning beside connection needing consent. Caveat: names and pass result only; no assertion bodies; no browser.
+
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<p>None.</p>
+
+<h3>E6</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe frontend-tests (public page-test listing, name + result, exit 0): 6 files, 81 passed, 0 failed. Names passing (test names only, no assertions, no rendered page): ConnectionWriteBack: &quot;shows &#x27;Write-back&#x27; after the Defaults of the Team level and of the level above it ... and on no higher level&quot;; &quot;lets a mapping be added, edited and deleted while a background refresh runs&quot;; &quot;saves a mapping added ... without &#x27;Someone changed this meanwhile&#x27;&quot;; &quot;says &#x27;Someone changed this meanwhile&#x27;, keeps what was typed ...&quot;; &quot;without Premium offers no usable add or edit, says why with &#x27;This feature requires a premium license.&#x27;, and still deletes&quot;; &quot;shows &#x27;Write-back needs more rights.&#x27; under a level that holds mappings when the sign-in may only read&quot;; &quot;shows only a spinner in the block while the mappings are on their way, never &#x27;No write-back configured.&#x27;&quot;; &quot;says &#x27;Could not load the write-back mappings&#x27; with &#x27;Try again&#x27;, never an empty list&quot;; &quot;shows no write-back on the connection page and saves the connection without a mapping list&quot;. WriteBackMappingsEditor: &quot;offers only delete for Linear/Csv/ServiceNow&quot;; &quot;holds add and edit until the licence is known&quot;; &quot;holds add, edit and delete while a save is running&quot;. WriteConsentAlert: read-only rights shown; warning beside connection needing consent. Caveat: names and pass result only; no assertion bodies; no browser.
+
+</code></pre>
+
+<p>expectation_defect</p>
+
+<h4>Waiver</h4>
+
+<p>None.</p>
+
+<h3>E7</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe additional-fields-edit-show (public API, throwaway instance, exit 0). Steps: (1) read fields [] with version. (2) add field 200, list [Story Points]. (3) save on outdated version 409 code connection-changed-meanwhile, list kept. (4) second field on free plan 403, list kept. (5) unconfirmed field 400 additional-fields-not-accepted, list unchanged. (6) read of unknown connection 404. (7) write-back mapping without licence 403, connection holds []. Premium licence imported 200. (8) save Team level 200 and level above 200; mappings held for [Portfolio,Team]. (9) write-back save on outdated version 409; mappings kept. (10) mapping to unknown field 400. (11) connection save without the mapping list 200; mappings kept [Portfolio,Team]. (12) removing Team mapping with licence removed 200; held [Portfolio]. Set-up: demo scenario loaded, forecast mapping saved under Portfolio. Forecast of unit 2 (level 2) requested 202, refresh history 2 rows. Level added on top; unit 3 holds 6 items of unit 2; forecast of unit 3 202, 1 row. (13) forecast of level-2 unit would send 3 values [AP-004, AP-005, AP-006 with forecastdates]; forecast of level-3 unit with same items would send 0. Probe verdict: fields and each level&#x27;s write-back read and saved separately; refused saves store nothing; level-3 unit sends nothing to tracker, level-2 does. Limits: API and harness only, no rendered page, no live tracker payload.
+
+</code></pre>
+
+<pre><code>Probe frontend-tests (public page-test listing, name + result, exit 0): 6 files, 81 passed, 0 failed. Names passing (test names only, no assertions, no rendered page): ConnectionWriteBack: &quot;shows &#x27;Write-back&#x27; after the Defaults of the Team level and of the level above it ... and on no higher level&quot;; &quot;lets a mapping be added, edited and deleted while a background refresh runs&quot;; &quot;saves a mapping added ... without &#x27;Someone changed this meanwhile&#x27;&quot;; &quot;says &#x27;Someone changed this meanwhile&#x27;, keeps what was typed ...&quot;; &quot;without Premium offers no usable add or edit, says why with &#x27;This feature requires a premium license.&#x27;, and still deletes&quot;; &quot;shows &#x27;Write-back needs more rights.&#x27; under a level that holds mappings when the sign-in may only read&quot;; &quot;shows only a spinner in the block while the mappings are on their way, never &#x27;No write-back configured.&#x27;&quot;; &quot;says &#x27;Could not load the write-back mappings&#x27; with &#x27;Try again&#x27;, never an empty list&quot;; &quot;shows no write-back on the connection page and saves the connection without a mapping list&quot;. WriteBackMappingsEditor: &quot;offers only delete for Linear/Csv/ServiceNow&quot;; &quot;holds add and edit until the licence is known&quot;; &quot;holds add, edit and delete while a save is running&quot;. WriteConsentAlert: read-only rights shown; warning beside connection needing consent. Caveat: names and pass result only; no assertion bodies; no browser.
+
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<p>None.</p>
+
+<h3>E8</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe frontend-tests (public page-test listing, name + result, exit 0): 6 files, 81 passed, 0 failed. Names passing (test names only, no assertions, no rendered page): ConnectionWriteBack: &quot;shows &#x27;Write-back&#x27; after the Defaults of the Team level and of the level above it ... and on no higher level&quot;; &quot;lets a mapping be added, edited and deleted while a background refresh runs&quot;; &quot;saves a mapping added ... without &#x27;Someone changed this meanwhile&#x27;&quot;; &quot;says &#x27;Someone changed this meanwhile&#x27;, keeps what was typed ...&quot;; &quot;without Premium offers no usable add or edit, says why with &#x27;This feature requires a premium license.&#x27;, and still deletes&quot;; &quot;shows &#x27;Write-back needs more rights.&#x27; under a level that holds mappings when the sign-in may only read&quot;; &quot;shows only a spinner in the block while the mappings are on their way, never &#x27;No write-back configured.&#x27;&quot;; &quot;says &#x27;Could not load the write-back mappings&#x27; with &#x27;Try again&#x27;, never an empty list&quot;; &quot;shows no write-back on the connection page and saves the connection without a mapping list&quot;. WriteBackMappingsEditor: &quot;offers only delete for Linear/Csv/ServiceNow&quot;; &quot;holds add and edit until the licence is known&quot;; &quot;holds add, edit and delete while a save is running&quot;. WriteConsentAlert: read-only rights shown; warning beside connection needing consent. Caveat: names and pass result only; no assertion bodies; no browser.
+
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<p>None.</p>
+
+<h3>E9</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe additional-fields-edit-show (public API, throwaway instance, exit 0). Steps: (1) read fields [] with version. (2) add field 200, list [Story Points]. (3) save on outdated version 409 code connection-changed-meanwhile, list kept. (4) second field on free plan 403, list kept. (5) unconfirmed field 400 additional-fields-not-accepted, list unchanged. (6) read of unknown connection 404. (7) write-back mapping without licence 403, connection holds []. Premium licence imported 200. (8) save Team level 200 and level above 200; mappings held for [Portfolio,Team]. (9) write-back save on outdated version 409; mappings kept. (10) mapping to unknown field 400. (11) connection save without the mapping list 200; mappings kept [Portfolio,Team]. (12) removing Team mapping with licence removed 200; held [Portfolio]. Set-up: demo scenario loaded, forecast mapping saved under Portfolio. Forecast of unit 2 (level 2) requested 202, refresh history 2 rows. Level added on top; unit 3 holds 6 items of unit 2; forecast of unit 3 202, 1 row. (13) forecast of level-2 unit would send 3 values [AP-004, AP-005, AP-006 with forecastdates]; forecast of level-3 unit with same items would send 0. Probe verdict: fields and each level&#x27;s write-back read and saved separately; refused saves store nothing; level-3 unit sends nothing to tracker, level-2 does. Limits: API and harness only, no rendered page, no live tracker payload.
+
+</code></pre>
+
+<pre><code>Probe backend-tests WriteBackOnMapping (public scenario listing, name + result, exit 0): 29 total, 29 passed. Names (names only, no assertion bodies): level-3 unit writes nothing and refresh goes on when levels unreadable (DataUpdate, Forecast); only unit on level right above Teams writes back (DataUpdate, Forecast); two levels above Teams still publishes Delivery forecast; mapping without usable target refused with reason and nothing stored (tracker-supplied field, other connection&#x27;s field, missing field, new field, no field, duplicate field); save of one level keeps other level&#x27;s mappings; save on outdated copy changes nothing, fresh copy stored; only Team and level right above told which write-back they hold; unknown connection read answered not-found; read answers stored mappings with version and writes nothing; two saves on two levels both stored when second names version; without Premium a save stored only when it removes or keeps (drops, sent-as-stored true) and never when it adds or changes (AddsOne, ChangesTheValue, ChangesTheField, ChangesTheValueType, ChangesTheDateFormat, NamesOneTwice, TakesOverOneOfTheOtherLevel: False). Caveat: names and pass only; not tracker payload.
+
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<p>None.</p>
+
+<h3>E10</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe frontend-tests (public page-test listing, name + result, exit 0): 6 files, 81 passed, 0 failed. Names passing (test names only, no assertions, no rendered page): ConnectionWriteBack: &quot;shows &#x27;Write-back&#x27; after the Defaults of the Team level and of the level above it ... and on no higher level&quot;; &quot;lets a mapping be added, edited and deleted while a background refresh runs&quot;; &quot;saves a mapping added ... without &#x27;Someone changed this meanwhile&#x27;&quot;; &quot;says &#x27;Someone changed this meanwhile&#x27;, keeps what was typed ...&quot;; &quot;without Premium offers no usable add or edit, says why with &#x27;This feature requires a premium license.&#x27;, and still deletes&quot;; &quot;shows &#x27;Write-back needs more rights.&#x27; under a level that holds mappings when the sign-in may only read&quot;; &quot;shows only a spinner in the block while the mappings are on their way, never &#x27;No write-back configured.&#x27;&quot;; &quot;says &#x27;Could not load the write-back mappings&#x27; with &#x27;Try again&#x27;, never an empty list&quot;; &quot;shows no write-back on the connection page and saves the connection without a mapping list&quot;. WriteBackMappingsEditor: &quot;offers only delete for Linear/Csv/ServiceNow&quot;; &quot;holds add and edit until the licence is known&quot;; &quot;holds add, edit and delete while a save is running&quot;. WriteConsentAlert: read-only rights shown; warning beside connection needing consent. Caveat: names and pass result only; no assertion bodies; no browser.
+
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<p>None.</p>
+
+<h3>E11</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe additional-fields-edit-show (public API, throwaway instance, exit 0). Steps: (1) read fields [] with version. (2) add field 200, list [Story Points]. (3) save on outdated version 409 code connection-changed-meanwhile, list kept. (4) second field on free plan 403, list kept. (5) unconfirmed field 400 additional-fields-not-accepted, list unchanged. (6) read of unknown connection 404. (7) write-back mapping without licence 403, connection holds []. Premium licence imported 200. (8) save Team level 200 and level above 200; mappings held for [Portfolio,Team]. (9) write-back save on outdated version 409; mappings kept. (10) mapping to unknown field 400. (11) connection save without the mapping list 200; mappings kept [Portfolio,Team]. (12) removing Team mapping with licence removed 200; held [Portfolio]. Set-up: demo scenario loaded, forecast mapping saved under Portfolio. Forecast of unit 2 (level 2) requested 202, refresh history 2 rows. Level added on top; unit 3 holds 6 items of unit 2; forecast of unit 3 202, 1 row. (13) forecast of level-2 unit would send 3 values [AP-004, AP-005, AP-006 with forecastdates]; forecast of level-3 unit with same items would send 0. Probe verdict: fields and each level&#x27;s write-back read and saved separately; refused saves store nothing; level-3 unit sends nothing to tracker, level-2 does. Limits: API and harness only, no rendered page, no live tracker payload.
+
+</code></pre>
+
+<pre><code>Probe backend-tests WriteBackOnMapping (public scenario listing, name + result, exit 0): 29 total, 29 passed. Names (names only, no assertion bodies): level-3 unit writes nothing and refresh goes on when levels unreadable (DataUpdate, Forecast); only unit on level right above Teams writes back (DataUpdate, Forecast); two levels above Teams still publishes Delivery forecast; mapping without usable target refused with reason and nothing stored (tracker-supplied field, other connection&#x27;s field, missing field, new field, no field, duplicate field); save of one level keeps other level&#x27;s mappings; save on outdated copy changes nothing, fresh copy stored; only Team and level right above told which write-back they hold; unknown connection read answered not-found; read answers stored mappings with version and writes nothing; two saves on two levels both stored when second names version; without Premium a save stored only when it removes or keeps (drops, sent-as-stored true) and never when it adds or changes (AddsOne, ChangesTheValue, ChangesTheField, ChangesTheValueType, ChangesTheDateFormat, NamesOneTwice, TakesOverOneOfTheOtherLevel: False). Caveat: names and pass only; not tracker payload.
+
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
 <p>None.</p>
 
 </body></html>
