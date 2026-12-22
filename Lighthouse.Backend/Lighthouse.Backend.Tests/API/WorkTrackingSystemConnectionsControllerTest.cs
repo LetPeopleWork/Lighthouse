@@ -317,6 +317,22 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
+        public async Task ValidateConnection_AStoredConnectionWithMoreThanOneFieldOnTheFreePlan_AnswersTheTrackersVerdict()
+        {
+            var verdict = ConnectionValidationResult.Success();
+            var connector = new Mock<IWorkTrackingConnector>();
+            connector.Setup(x => x.ValidateConnection(It.IsAny<WorkTrackingSystemConnection>())).ReturnsAsync(verdict);
+            workTrackingConnectorFactoryMock.Setup(x => x.GetWorkTrackingConnector(WorkTrackingSystems.Jira)).Returns(connector.Object);
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira };
+            AddAdditionalFieldDefinitionToDto(connectionDto, 2);
+
+            var result = await CreateSubject().ValidateConnection(connectionDto);
+
+            var answer = result.Result as OkObjectResult;
+            Assert.That(answer?.Value, Is.SameAs(verdict), "Validating stores nothing and every save judges the field limit itself, so a stored connection over the limit can still be renamed.");
+        }
+
+        [Test]
         public async Task ValidateConnection_MoreThanOneAdditionalField_FailsIfNoPremium()
         {
             var subject = CreateSubject();
@@ -327,7 +343,7 @@ namespace Lighthouse.Backend.Tests.API
                 .ReturnsAsync(ConnectionValidationResult.Success());
             workTrackingConnectorFactoryMock.Setup(x => x.GetWorkTrackingConnector(WorkTrackingSystems.Jira)).Returns(workTrackingConnectorServiceMock.Object);
             
-            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira };
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira };
             AddAdditionalFieldDefinitionToDto(connectionDto, 2);
                 
             var result = await subject.ValidateConnection(connectionDto);
