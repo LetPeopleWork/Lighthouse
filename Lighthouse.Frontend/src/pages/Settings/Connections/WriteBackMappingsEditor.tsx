@@ -63,7 +63,7 @@ const WriteBackMappingsEditor: React.FC<WriteBackMappingsEditorProps> = ({
 		workTrackingSystemType !== "Csv" &&
 		workTrackingSystemType !== "ServiceNow";
 
-	const canAddMapping =
+	const canSetUpWriteBack =
 		licenseStatus?.canUsePremiumFeatures === true && isSupportedSystem;
 
 	const hasAdditionalFields = additionalFields.length > 0;
@@ -153,13 +153,13 @@ const WriteBackMappingsEditor: React.FC<WriteBackMappingsEditorProps> = ({
 
 			{!hasAdditionalFields && (
 				<Alert severity="info" sx={{ mt: 1 }}>
-					Define additional fields first to configure sync mappings.
+					Define additional fields first to configure write-back.
 				</Alert>
 			)}
 
 			{hasAdditionalFields && mappings.length === 0 && (
 				<Typography variant="body2" color="text.secondary" sx={{ py: 1 }}>
-					No sync mappings configured.
+					No write-back configured.
 				</Typography>
 			)}
 
@@ -176,7 +176,7 @@ const WriteBackMappingsEditor: React.FC<WriteBackMappingsEditorProps> = ({
 										aria-label="edit"
 										onClick={() => handleEditMapping(mapping)}
 										size="small"
-										disabled={busy || !canAddMapping}
+										disabled={busy || !canSetUpWriteBack}
 									>
 										<EditIcon fontSize="small" />
 									</IconButton>
@@ -206,8 +206,8 @@ const WriteBackMappingsEditor: React.FC<WriteBackMappingsEditorProps> = ({
 
 			{hasAdditionalFields && (
 				<LicenseTooltip
-					canUseFeature={canAddMapping}
-					defaultTooltip="Add a sync mapping"
+					canUseFeature={canSetUpWriteBack}
+					defaultTooltip="Add write-back"
 					premiumExtraInfo="Write-back requires a premium license."
 				>
 					<span>
@@ -215,7 +215,7 @@ const WriteBackMappingsEditor: React.FC<WriteBackMappingsEditorProps> = ({
 							startIcon={<AddIcon />}
 							size="small"
 							onClick={handleAddMapping}
-							disabled={busy || !canAddMapping}
+							disabled={busy || !canSetUpWriteBack}
 						>
 							Add write-back
 						</Button>

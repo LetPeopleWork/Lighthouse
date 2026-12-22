@@ -422,7 +422,7 @@ export class WorkTrackingSystemService
 
 		if (name === undefined) {
 			throw new Error(
-				"This page cannot save a sync mapping it does not recognise. Reload the page to pick up the current version, then try again.",
+				"This page cannot save a write-back mapping it does not recognise. Reload the page to pick up the current version, then try again.",
 			);
 		}
 

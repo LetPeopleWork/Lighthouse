@@ -26,7 +26,7 @@ namespace Lighthouse.Backend.Models.WriteBack
             {
                 if (mapping.AdditionalFieldDefinitionId < 0 && mapping.AdditionalFieldDefinition is null)
                 {
-                    errors.Add($"The write-back mapping targets an unknown additional field (id: {mapping.AdditionalFieldDefinitionId}).");
+                    errors.Add(UnknownTarget(mapping.AdditionalFieldDefinitionId));
                 }
                 else if (TargetOf(mapping) is null)
                 {
@@ -62,6 +62,9 @@ namespace Lighthouse.Backend.Models.WriteBack
 
             return errors;
         }
+
+        public static string UnknownTarget(int? fieldId)
+            => $"The write-back mapping targets an unknown additional field (id: {fieldId}).";
 
         // A field saved in the same request has no id yet, so the field object itself identifies it.
         private static object? TargetOf(WriteBackMappingDefinition mapping)
