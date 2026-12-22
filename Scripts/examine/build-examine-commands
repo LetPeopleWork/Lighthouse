@@ -1136,10 +1136,11 @@ cat > "$out/additional-fields-edit-show" <<EOF
 # the list is read with its version, a save shows afterwards, a save on an outdated version (409), a second field on the
 # free plan (403) and fields the tracker does not accept (400) store nothing, and an unknown connection is not found
 # (404). The write-back: adding without a licence (403), a save per level that keeps the other level, a stale save
-# (409), an unknown field (400), a connection save without the list, and removing without a licence.
+# (409), an unknown field (400), a connection save without the list, and removing without a licence. Then, on demo data,
+# what a forecast would send to the tracker for a unit on level 2 (values) and one on level 3 that then holds its items (nothing).
 # It starts this checkout's backend in-process.
-# Prints one line per observation and a last VERDICT line; exit 0 and "OBSERVED" only when all twelve were seen.
-# Usage: additional-fields-edit-show   (takes about 1 minute)
+# Prints one line per observation and a last VERDICT line; exit 0 and "OBSERVED" only when all thirteen were seen.
+# Usage: additional-fields-edit-show   (takes about 2 minutes)
 set -uo pipefail
 # The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
 export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1

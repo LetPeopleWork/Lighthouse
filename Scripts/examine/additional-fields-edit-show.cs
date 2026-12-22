@@ -15,13 +15,23 @@
 // (7) without a licence adding one is answered 403 and stores nothing, (8) with one, each level's save shows and keeps the
 // other level's mappings, (9) a save on an outdated version is answered 409, (10) a field the connection does not hold is
 // answered 400, (11) a connection save without the mapping list keeps the mappings, and (12) with the licence removed again
-// a save that only removes is accepted.
+// a save that only removes is accepted. Last, on demo data with a licence, (13) a forecast is run for a unit on level 2 and
+// one on level 3 that then holds the same items, with only the write to the tracker replaced by a recorder: level 2 sends values
+// and level 3 sends none.
 // Arguments: <work-folder> <result-file> <licence-file>
-// Writes one line per observation and a last VERDICT line to the result file; exit 0 only when all twelve are observed.
+// Writes one line per observation and a last VERDICT line to the result file; exit 0 only when all thirteen are observed.
 using System.Net;
 using System.Text;
 using System.Text.Json.Nodes;
+using Lighthouse.Backend.Data;
+using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.WriteBack;
+using Lighthouse.Backend.Modules.Forecasting.Application.WriteBack;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 var workDir = args[0];
 var report = new Report(args[1]);
@@ -38,7 +48,9 @@ Environment.SetEnvironmentVariable("Lighthouse__TimeZone", "UTC");
 
 const string Rerun = "Rerun with: bash Scripts/examine/bin/additional-fields-edit-show (build it first with bash Scripts/examine/build-examine-commands).";
 
-await using var factory = new WebApplicationFactory<Lighthouse.Backend.Program>();
+var sent = new SentToTheTracker();
+await using var factory = new WebApplicationFactory<Lighthouse.Backend.Program>()
+    .WithWebHostBuilder(host => host.ConfigureTestServices(services => services.AddSingleton<IWriteBackService>(sent)));
 var client = factory.CreateClient();
 client.Timeout = TimeSpan.FromMinutes(2);
 
@@ -79,15 +91,17 @@ try
 
     var writeBackSeen = await ObserveWriteBack(csv);
 
-    var observed = readSeen && saveSeen && staleSeen && licenceSeen && refusedSeen && missingSeen && writeBackSeen;
+    var levelsSeen = await ObserveWhichLevelWritesBack();
+
+    var observed = readSeen && saveSeen && staleSeen && licenceSeen && refusedSeen && missingSeen && writeBackSeen && levelsSeen;
     report.Verdict(observed, observed
-        ? "the fields and each level's write-back are read and saved on their own, and every refused save stores nothing"
+        ? "the fields and each level's write-back are read and saved on their own, every refused save stores nothing, and a unit on level 3 sends nothing to the tracker while one on level 2 does"
         : "at least one observation failed; the lines above say which. " + Rerun);
     return observed ? 0 : 1;
 }
 catch (Exception failure)
 {
-    report.Verdict(false, $"the run stopped: {failure.Message}. Nothing after this point was observed, so no observation can be trusted. " +
+    report.Verdict(false, $"the run stopped: {failure.GetBaseException().Message}. Nothing after this point was observed, so no observation can be trusted. " +
         "Check that the backend starts from the checkout; " + Rerun);
     return 1;
 }
@@ -135,6 +149,111 @@ async Task<bool> ObserveWriteBack(int connection)
     report.Line($"(12) removing the Team mapping with the licence removed answered {(int)removed.Status}; mappings are held for [{Held(await Mappings(connection))}]");
 
     return unlicensedSeen && bothSeen && staleSeen && unknownSeen && keptSeen && removedSeen;
+}
+
+async Task ImportLicence()
+{
+    using var form = new MultipartFormDataContent();
+    form.Add(new ByteArrayContent(await File.ReadAllBytesAsync(args[2])), "file", "licence.json");
+    var imported = await client.PostAsync("/api/v1/license/import", form);
+    report.Line($"licence: premium licence imported ({(int)imported.StatusCode})");
+}
+
+async Task<bool> ObserveWhichLevelWritesBack()
+{
+    await ImportLicence();
+    var scenario = JsonNode.Parse(await client.GetStringAsync("/api/v1/demo/scenarios"))!.AsArray()
+        .First(each => each!["numberOfPortfolios"]?.GetValue<int>() != 0)!["id"]!.ToString();
+    var loaded = await client.PostAsync($"/api/v1/demo/scenarios/{scenario}/load", null);
+    report.Line($"demo data: scenario {scenario} loaded ({(int)loaded.StatusCode})");
+    await UntilQuiet();
+
+    int levelTwo, connection;
+    using (var scope = factory.Services.CreateScope())
+    {
+        var demo = await scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Portfolios
+            .Where(unit => scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Features.Any(item => item.HolderUnitId == unit.Id))
+            .OrderBy(unit => unit.Id).FirstAsync();
+        (levelTwo, connection) = (demo.Id, demo.WorkTrackingSystemConnectionId);
+    }
+
+    var fields = await Fields(connection);
+    var withTarget = fields["fields"]!.AsArray().Select(each => each!.DeepClone()).Append(Field(0, "Forecast Date", "forecastdate")).ToArray();
+    var added = await Put(connection, Save(Version(fields), withTarget));
+    var field = (await Fields(connection))["fields"]!.AsArray().First(each => each!["displayName"]!.GetValue<string>() == "Forecast Date")!["id"]!.GetValue<int>();
+    var mapping = new JsonObject { ["id"] = 0, ["valueSource"] = "ForecastPercentile85", ["additionalFieldDefinitionId"] = field, ["targetValueType"] = "Date" };
+    var mapped = await PutMappings(connection, "Portfolio", Version(await Mappings(connection)), mapping);
+    report.Line($"set-up: target field added ({(int)added.Status}), forecast mapping saved under the Portfolio level ({(int)mapped.Status})");
+
+    var fromTwo = await ForecastAndRecord(levelTwo);
+    var levelThree = await HandTheItemsToANewUnitOnLevelThree(levelTwo);
+    await UntilQuiet();
+    var fromThree = await ForecastAndRecord(levelThree);
+    report.Line($"(13) a forecast of the unit on level 2 would send {fromTwo.Count} value(s): [{string.Join("; ", fromTwo.Take(3))}{(fromTwo.Count > 3 ? "; ..." : "")}]; "
+        + $"a forecast of a unit on level 3 holding the same items would send {fromThree.Count}: [{string.Join("; ", fromThree.Take(3))}]");
+
+    return fromTwo.Count > 0 && fromThree.Count == 0;
+}
+
+async Task<int> HandTheItemsToANewUnitOnLevelThree(int unitId)
+{
+    using var scope = factory.Services.CreateScope();
+    var outcome = await scope.ServiceProvider.GetRequiredService<ILevelAdministration>()
+        .AddLevelOnTop(new LevelNames("Program", "Programs", "Initiative", "Initiatives"));
+
+    var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+    var levelTwo = await context.Portfolios.SingleAsync(unit => unit.Id == unitId);
+    var levelThree = new Portfolio { Name = "Unit on level 3", WorkTrackingSystemConnectionId = levelTwo.WorkTrackingSystemConnectionId };
+    levelThree.PlaceOnUpperLevel(LevelId.FromNumber(3));
+    context.Portfolios.Add(levelThree);
+    await context.SaveChangesAsync();
+
+    var items = await context.Features.Include(item => item.UpperUnits).Where(item => item.HolderUnitId == unitId).ToListAsync();
+    foreach (var item in items)
+    {
+        item.IsNoLongerHeldBy(levelTwo);
+        item.IsHeldBy(levelThree);
+        context.Entry(item).Property(held => held.HolderUnitId).CurrentValue = levelThree.Id;
+        context.Entry(item).Property("HolderLevelId").CurrentValue = levelThree.LevelId;
+    }
+
+    await context.SaveChangesAsync();
+    report.Line($"set-up: a level added on top ({outcome.GetType().Name}); unit {levelThree.Id} on it now holds the {items.Count} items of unit {unitId}");
+
+    return levelThree.Id;
+}
+
+async Task<List<string>> ForecastAndRecord(int unitId)
+{
+    sent.Updates.Clear();
+    var asked = await client.PostAsync($"/api/v1/forecast/update/{unitId}", null);
+    await UntilQuiet();
+    var rows = JsonNode.Parse(await client.GetStringAsync("/api/v1/systeminfo/refreshlog"))!.AsArray()
+        .Count(row => row!["entityId"]!.GetValue<int>() == unitId && row["type"]!.ToString().Contains("Forecast", StringComparison.OrdinalIgnoreCase));
+    report.Line($"forecast of unit {unitId} requested ({(int)asked.StatusCode}); the refresh history holds {rows} forecast row(s) for it");
+    if (rows == 0)
+    {
+        throw new InvalidOperationException($"no forecast ran for unit {unitId}, so what it would send cannot be observed");
+    }
+
+    return [.. sent.Updates.Select(update => $"{update.WorkItemId} {update.TargetFieldReference}={update.Value}")];
+}
+
+// A forecast held for its Teams joins the queue only once they are done, so one quiet answer is not enough.
+async Task UntilQuiet()
+{
+    var quiet = 0;
+    for (var attempt = 0; quiet < 5; attempt++)
+    {
+        if (attempt > 600)
+        {
+            throw new InvalidOperationException("the updates did not finish within five minutes");
+        }
+
+        await Task.Delay(500);
+        var status = JsonNode.Parse(await client.GetStringAsync("/api/v1/update/status"))!;
+        quiet = status["hasActiveUpdates"]!.GetValue<bool>() ? 0 : quiet + 1;
+    }
 }
 
 async Task<JsonObject> Mappings(int id)
@@ -189,6 +308,22 @@ static string? Version(JsonObject read) => read["concurrencyToken"]?.GetValue<st
 
 static string Names(JsonObject read)
     => string.Join(",", read["fields"]!.AsArray().Where(each => each!["isPredefined"]?.GetValue<bool>() != true).Select(each => each!["displayName"]!.GetValue<string>()));
+
+// Stands in for the only thing that writes to a tracker, and keeps what it was handed.
+public sealed class SentToTheTracker : IWriteBackService
+{
+    public System.Collections.Concurrent.ConcurrentQueue<WriteBackFieldUpdate> Updates { get; } = new();
+
+    public Task<WriteBackResult> WriteFieldsToWorkItems(WorkTrackingSystemConnection connection, IReadOnlyList<WriteBackFieldUpdate> updates)
+    {
+        foreach (var update in updates)
+        {
+            Updates.Enqueue(update);
+        }
+
+        return Task.FromResult(new WriteBackResult());
+    }
+}
 
 public sealed class Report(string path)
 {
