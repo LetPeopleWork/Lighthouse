@@ -1510,6 +1510,13 @@ maintainer agrees; DVQ1 and DVQ2 are the open questions.
 
 - M54 (#6950): a forecast reason of which the reader may read only some Teams says how many more there are: **"No throughput history for Atlas and 2 more Teams."**
 - M55 (#6950): the **Team work items** in the children dialog stay as released: not filtered by readable Team. Filtering would leave the dialog empty for most people whose role is on the Portfolio only.
+- M56 (#6950, 2026-12-22): the Team's metrics "Features Worked On" and "Feature Size" leave out the Features the reader may not open and count them. The Team's totals stay as they are.
+- M57 (2026-12-22): a limited API key of an emergency System Admin has full rights today; that is Bug #6951, for the release after this one.
+- M58 (#6950, 2026-12-22): sketches approved. "Features Worked On" keeps its total and its View data list ends with "2 more Features you can't open". The Feature Size chart draws no dot for a hidden Feature, keeps its percentile lines over all of them, and shows the same line below the chart and at the end of its View data list. The word follows the terminology; with nothing hidden everything looks as before.
+- M59 (#6950, 2026-12-22): the item picker of the Team's Forecasts tab leaves out Features the reader may not open, without a count line.
+- M60 (#6950, 2026-12-22): the status colour of the Feature Size chart judges only the Features the reader may open.
+- M61 (2026-12-22): "Features Worked On" showing 0 when its data could not be loaded stays as it is; no Bug.
+- M62 (#6924, 2026-12-22, after trying the level defaults): on the Connection mapping tab each level sits in its own outlined box and the level's name is its only heading. "Level defaults" becomes a small grey section label that says **"Defaults"**. Later sections of a level (write-back in #6925, additional fields per level after this Epic) use the same label style in the same box.
 
 ## Wave: DELIVER / [REF] Sketch walk-through with the maintainer (2026-12-21)
 
