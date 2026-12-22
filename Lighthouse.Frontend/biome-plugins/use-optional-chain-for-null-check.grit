@@ -1,0 +1,6 @@
+or {
+    `!$object || $object.$member == null`,
+    `!$object || $object.$member == undefined`
+} where {
+    register_diagnostic(span=$object, message="Sonar S6582: write the two checks as one optional chain. `x?.y == null` is also true when x itself is missing.", severity="error")
+}

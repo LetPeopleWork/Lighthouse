@@ -63,7 +63,7 @@ const shownValueOf = (
 	}
 	if (member === "estimation") {
 		const bundle = defaults.estimation;
-		if (!bundle || bundle.additionalFieldDefinitionId == null) {
+		if (bundle?.additionalFieldDefinitionId == null) {
 			return NOT_SET;
 		}
 		const name = fieldName(bundle.additionalFieldDefinitionId, fieldNames);
