@@ -250,7 +250,8 @@ namespace Lighthouse.Backend.Models
         /// <summary>
         /// Makes the admin's own fields match the wanted list: a stored one keeps its id and takes the wanted name and
         /// reference, one not stored is added, and one not listed is removed. A predefined field is never removed or
-        /// changed, because the tracker supplies it and a save that leaves it out must keep it.
+        /// changed, because the tracker supplies it and a save that leaves it out must keep it. An added field is the
+        /// admin's own under an id of the connection's choosing, whatever the sender claims.
         /// </summary>
         public void ChangeAdditionalFields(IReadOnlyCollection<AdditionalFieldDefinition> wanted)
         {
@@ -263,6 +264,8 @@ namespace Lighthouse.Backend.Models
             {
                 if (field.Id == 0 || !storedById.TryGetValue(field.Id, out var stored))
                 {
+                    field.Id = 0;
+                    field.IsPredefined = false;
                     AdditionalFieldDefinitions.Add(field);
                 }
                 else if (!stored.IsPredefined)
@@ -271,6 +274,35 @@ namespace Lighthouse.Backend.Models
                     stored.Reference = field.Reference;
                 }
             }
+        }
+
+        /// <summary>
+        /// A copy that is not tracked, holding what this connection would hold after the wanted list is merged, so the
+        /// tracker can be asked about it without anything it saves persisting half a change.
+        /// </summary>
+        public WorkTrackingSystemConnection CopyWithAdditionalFields(IReadOnlyCollection<AdditionalFieldDefinition> wanted)
+        {
+            var copy = new WorkTrackingSystemConnection
+            {
+                Id = Id,
+                Name = Name,
+                WorkTrackingSystem = WorkTrackingSystem,
+                AuthenticationMethodKey = AuthenticationMethodKey,
+            };
+            copy.Options.AddRange(Options.Select(option => new WorkTrackingSystemConnectionOption
+            {
+                Key = option.Key,
+                Value = option.Value,
+                IsSecret = option.IsSecret,
+                IsOptional = option.IsOptional,
+                WorkTrackingSystemConnectionId = option.WorkTrackingSystemConnectionId,
+            }));
+            copy.AdditionalFieldDefinitions.AddRange(AdditionalFieldDefinitions.Select(field => field.Copy()));
+
+            // What the tracker has to let the connection do depends on whether it writes back.
+            copy.WriteBackMappingDefinitions.AddRange(WriteBackMappingDefinitions);
+            copy.ChangeAdditionalFields(wanted.Select(field => field.Copy()).ToList());
+            return copy;
         }
 
         /// <summary>
@@ -315,13 +347,11 @@ namespace Lighthouse.Backend.Models
             var resolved = wanted.ToList();
             return
             [
-                .. AdditionalFieldDefinitions.Select(field => new AdditionalFieldDefinition
+                .. AdditionalFieldDefinitions.Select(field =>
                 {
-                    Id = field.Id,
-                    DisplayName = field.DisplayName,
-                    Reference = field.IsPredefined ? ResolvedReferenceOf(field, resolved) : field.Reference,
-                    IsPredefined = field.IsPredefined,
-                    WorkTrackingSystemConnectionId = field.WorkTrackingSystemConnectionId,
+                    var served = field.Copy();
+                    served.Reference = field.IsPredefined ? ResolvedReferenceOf(field, resolved) : field.Reference;
+                    return served;
                 }),
             ];
         }

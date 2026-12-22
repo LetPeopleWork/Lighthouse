@@ -53,6 +53,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration
             serviceCollection.AddScoped<IPredefinedAdditionalFields, PredefinedAdditionalFields>();
             serviceCollection.AddScoped<ISeeder, PredefinedAdditionalFieldsSeeder>();
             serviceCollection.AddScoped<IConnectionStore, ConnectionStore>();
+            serviceCollection.AddScoped<IConnectionCheck, ConnectionCheck>();
             serviceCollection.AddScoped<ConnectionHealthCadence>();
             serviceCollection.AddScoped<ConnectionInUsePolicy>();
             // Registered as itself as well, because a pass over the stale connections resolves one of these

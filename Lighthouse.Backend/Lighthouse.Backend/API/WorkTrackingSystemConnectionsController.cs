@@ -259,7 +259,7 @@ namespace Lighthouse.Backend.API
             }
 
             var newFields = new NewAdditionalFieldTargets();
-            foreach (var fieldDto in connectionDto.AdditionalFieldDefinitions)
+            foreach (var fieldDto in connectionDto.AdditionalFieldDefinitions ?? [])
             {
                 connection.AdditionalFieldDefinitions.Add(newFields.CreateField(fieldDto));
             }

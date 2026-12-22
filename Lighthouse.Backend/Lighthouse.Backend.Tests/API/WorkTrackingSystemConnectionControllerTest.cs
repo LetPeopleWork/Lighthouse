@@ -115,7 +115,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var subject = CreateSubject();
 
-            var connectionDto = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Fancy New Name" };
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Fancy New Name" };
             connectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = "Option", Value = "Nobody expects the Spanish Inquisition" });
             var result = await subject.UpdateWorkTrackingSystemConnectionAsync(12, connectionDto);
 
@@ -146,7 +146,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var subject = CreateSubject();
 
-            var connectionDto = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Fancy New Name" };
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Fancy New Name" };
             connectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = "Option", Value = "Nobody expects the Spanish Inquisition" });
             connectionDto.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinitionDto{ Id = 1,  Reference = "Ref", DisplayName = "Display" });
             connectionDto.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinitionDto{ Id = 2, Reference = "Ref", DisplayName = "Ref" });
@@ -172,7 +172,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var subject = CreateSubject();
 
-            var result = await subject.UpdateWorkTrackingSystemConnectionAsync(12, new WorkTrackingSystemConnectionDto());
+            var result = await subject.UpdateWorkTrackingSystemConnectionAsync(12, new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [] });
 
             using (Assert.EnterMultipleScope())
             {
@@ -211,7 +211,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var subject = CreateSubject();
 
-            var connectionDto = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Connection", WorkTrackingSystem = workTrackingSystem };
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Connection", WorkTrackingSystem = workTrackingSystem };
             connectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = JiraWorkTrackingOptionNames.Url, Value = enteredUrl });
             connectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = JiraWorkTrackingOptionNames.Username, Value = enteredUrl });
 
@@ -236,7 +236,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var subject = CreateSubject();
 
-            var connectionDto = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Updated Name" };
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Updated Name" };
             connectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = "apiToken", Value = "", IsSecret = true });
             connectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = "normalOption", Value = "NewValue", IsSecret = false });
 
@@ -268,7 +268,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var subject = CreateSubject();
 
-            var connectionDto = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Connection" };
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Connection" };
             connectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = "apiToken", Value = "NewSecretValue", IsSecret = true });
 
             var result = await subject.UpdateWorkTrackingSystemConnectionAsync(12, connectionDto);
@@ -297,6 +297,7 @@ namespace Lighthouse.Backend.Tests.API
             subject.ProblemDetailsFactory = new PlainProblemDetailsFactory();
             var connectionDto = new WorkTrackingSystemConnectionDto
             {
+                AdditionalFieldDefinitions = [],
                 Id = 12,
                 Name = "Renamed",
                 Defaults = new ConnectionDefaultsDto
@@ -344,6 +345,7 @@ namespace Lighthouse.Backend.Tests.API
             subject.ProblemDetailsFactory = new PlainProblemDetailsFactory();
             var connectionDto = new WorkTrackingSystemConnectionDto
             {
+                AdditionalFieldDefinitions = [],
                 Id = 12,
                 Name = "Jira DC",
                 WorkTrackingSystem = WorkTrackingSystems.Jira,
@@ -382,6 +384,7 @@ namespace Lighthouse.Backend.Tests.API
             subject.ProblemDetailsFactory = new PlainProblemDetailsFactory();
             var connectionDto = new WorkTrackingSystemConnectionDto
             {
+                AdditionalFieldDefinitions = [],
                 Id = 12,
                 Name = "Jira DC",
                 WorkTrackingSystem = WorkTrackingSystems.Jira,
@@ -410,7 +413,7 @@ namespace Lighthouse.Backend.Tests.API
             var existingConnection = new WorkTrackingSystemConnection { Id = 12, Name = "Jira DC", WorkTrackingSystem = WorkTrackingSystems.Jira, ConcurrencyToken = Guid.NewGuid() };
             connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
             var subject = CreateSubject();
-            var staleCopy = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Renamed", ConcurrencyToken = Guid.NewGuid() };
+            var staleCopy = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Renamed", ConcurrencyToken = Guid.NewGuid() };
 
             var stale = await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => subject.UpdateWorkTrackingSystemConnectionAsync(12, staleCopy));
 
@@ -433,7 +436,7 @@ namespace Lighthouse.Backend.Tests.API
             var subject = CreateSubject();
             subject.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() };
             subject.ProblemDetailsFactory = new PlainProblemDetailsFactory();
-            var withoutTheField = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Jira DC", WorkTrackingSystem = WorkTrackingSystems.Jira };
+            var withoutTheField = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Jira DC", WorkTrackingSystem = WorkTrackingSystems.Jira };
 
             var result = await subject.UpdateWorkTrackingSystemConnectionAsync(12, withoutTheField);
 
@@ -461,6 +464,7 @@ namespace Lighthouse.Backend.Tests.API
             var subject = CreateSubject();
             var connectionDto = new WorkTrackingSystemConnectionDto
             {
+                AdditionalFieldDefinitions = [],
                 Id = 12,
                 Name = "Jira DC",
                 WorkTrackingSystem = WorkTrackingSystems.Jira,
@@ -489,6 +493,7 @@ namespace Lighthouse.Backend.Tests.API
             var subject = CreateSubject();
             var connectionDto = new WorkTrackingSystemConnectionDto
             {
+                AdditionalFieldDefinitions = [],
                 Id = 12,
                 Name = "Jira DC",
                 WorkTrackingSystem = WorkTrackingSystems.Jira,
@@ -522,6 +527,7 @@ namespace Lighthouse.Backend.Tests.API
             var subject = CreateSubject();
             var connectionDto = new WorkTrackingSystemConnectionDto
             {
+                AdditionalFieldDefinitions = [],
                 Id = 12,
                 Name = "Jira DC",
                 WorkTrackingSystem = WorkTrackingSystems.Jira,
@@ -694,7 +700,7 @@ namespace Lighthouse.Backend.Tests.API
             var subject = CreateSubject();
             subject.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() };
             subject.ProblemDetailsFactory = new PlainProblemDetailsFactory();
-            var save = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Jira DC", WorkTrackingSystem = WorkTrackingSystems.Jira, Defaults = defaults };
+            var save = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Jira DC", WorkTrackingSystem = WorkTrackingSystems.Jira, Defaults = defaults };
             save.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinitionDto { Id = ACausedByField, DisplayName = "Caused by", Reference = "customfield_10500" });
 
             return (subject, existingConnection, save);

@@ -79,7 +79,10 @@ namespace Lighthouse.Backend.API
 
             MergeOptions(existingConnection, updatedConnection.Options);
             var newFields = new NewAdditionalFieldTargets();
-            existingConnection.ChangeAdditionalFields(updatedConnection.AdditionalFieldDefinitions.Select(newFields.CreateField).ToList());
+            if (updatedConnection.AdditionalFieldDefinitions is { } sentFields)
+            {
+                existingConnection.ChangeAdditionalFields(sentFields.Select(newFields.CreateField).ToList());
+            }
             UpdateWriteBackMappingDefinitions(existingConnection, updatedConnection.WriteBackMappingDefinitions, newFields);
 
             if (updatedConnection.Defaults is { } defaults)

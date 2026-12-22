@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.Tests.API
 
             using (Assert.EnterMultipleScope())
             {
-                var flagged = served.AdditionalFieldDefinitions.Where(field => field.DisplayName == "Flagged").ToList();
+                var flagged = served.AdditionalFieldDefinitions!.Where(field => field.DisplayName == "Flagged").ToList();
                 Assert.That(flagged, Has.Count.EqualTo(1), "The connection must show its predefined Flagged field exactly once.");
                 Assert.That(flagged.Single().Id, Is.EqualTo(StoredFlaggedId), "The shown Flagged field must carry the id of the stored row, which rules and defaults refer to.");
                 Assert.That(flagged.Single().IsPredefined, Is.True, "The Flagged field must stay predefined.");
@@ -63,7 +63,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var served = await TheSystemAdminReads(connection);
 
-            Assert.That(served.AdditionalFieldDefinitions.Where(field => field.Id == 0), Is.Empty, "A read must not show a field that has no stored id.");
+            Assert.That(served.AdditionalFieldDefinitions!.Where(field => field.Id == 0), Is.Empty, "A read must not show a field that has no stored id.");
             AssertReadStoredNothing(connection, before);
         }
 
@@ -75,7 +75,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var served = await TheSystemAdminReads(connection);
 
-            var flagged = served.AdditionalFieldDefinitions.Single(field => field.DisplayName == "Flagged");
+            var flagged = served.AdditionalFieldDefinitions!.Single(field => field.DisplayName == "Flagged");
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(flagged.Id, Is.EqualTo(StoredFlaggedId));
@@ -96,7 +96,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var served = await TheSystemAdminReads(connection);
 
-            var squad = served.AdditionalFieldDefinitions.Single();
+            var squad = served.AdditionalFieldDefinitions!.Single();
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(squad.Id, Is.EqualTo(5));

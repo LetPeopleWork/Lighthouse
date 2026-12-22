@@ -12493,6 +12493,95 @@
         }
       }
     },
+    "/api/v1/worktrackingsystemconnections/{workTrackingSystemConnectionId}/additional-fields": {
+      "get": {
+        "tags": [
+          "ConnectionAdditionalFields"
+        ],
+        "parameters": [
+          {
+            "name": "workTrackingSystemConnectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionAdditionalFieldsDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ConnectionAdditionalFields"
+        ],
+        "parameters": [
+          {
+            "name": "workTrackingSystemConnectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ConnectionAdditionalFieldsSaveDto"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ConnectionAdditionalFieldsSaveDto"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ConnectionAdditionalFieldsSaveDto"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionAdditionalFieldsDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/embed/enter": {
       "get": {
         "tags": [
@@ -13288,6 +13377,50 @@
           "UnderForecast"
         ],
         "type": "string"
+      },
+      "ConnectionAdditionalFieldsDto": {
+        "required": [
+          "concurrencyToken",
+          "fields"
+        ],
+        "type": "object",
+        "properties": {
+          "concurrencyToken": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdditionalFieldDefinitionDto"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ConnectionAdditionalFieldsSaveDto": {
+        "required": [
+          "concurrencyToken",
+          "fields",
+          "startUpdates"
+        ],
+        "type": "object",
+        "properties": {
+          "concurrencyToken": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdditionalFieldDefinitionDto"
+            }
+          },
+          "startUpdates": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
       },
       "ConnectionDefaultsDto": {
         "required": [
@@ -22594,7 +22727,8 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AdditionalFieldDefinitionDto"
-            }
+            },
+            "nullable": true
           },
           "authenticationMethodDisplayName": {
             "type": "string"
@@ -22927,6 +23061,9 @@
     },
     {
       "name": "BlackoutPeriods"
+    },
+    {
+      "name": "ConnectionAdditionalFields"
     },
     {
       "name": "ConnectionHealth"

@@ -123,6 +123,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         {
             var payload = new WorkTrackingSystemConnectionDto
             {
+                AdditionalFieldDefinitions = [],
                 Name = "New connection",
                 WorkTrackingSystem = WorkTrackingSystems.Jira,
                 AuthenticationMethodKey = AuthenticationMethodKeys.GetDefaultForSystem(WorkTrackingSystems.Jira),

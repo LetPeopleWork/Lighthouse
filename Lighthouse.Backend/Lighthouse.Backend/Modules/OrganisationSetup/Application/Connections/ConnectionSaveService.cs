@@ -92,7 +92,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
             }
 
             return AdditionalFieldInUse.AmongTheRemoved(
-                removed, await defaultsNamingFields.On(connection, cancellationToken), [.. WhatEachTeamOwnsOn(connection.Id), .. WhatEachPortfolioOwnsOn(connection.Id)]);
+                removed, await defaultsNamingFields.On(connection, cancellationToken), [.. WhatEachTeamOwnsOn(connection.Id), .. WhatEachPortfolioOwnsOn(connection.Id)],
+                connection.WriteBackMappingDefinitions.Select(mapping => mapping.AdditionalFieldDefinitionId));
         }
 
         private List<OwnerNamingFields> WhatEachTeamOwnsOn(int connectionId)

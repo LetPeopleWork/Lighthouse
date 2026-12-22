@@ -36,6 +36,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup
             serviceCollection.AddScoped<IRecurringBlackoutRuleService, RecurringBlackoutRuleService>();
             serviceCollection.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.DefaultsNamingFields>();
             serviceCollection.AddScoped<IConnectionSaveService, Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.ConnectionSaveService>();
+            serviceCollection.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.IAdditionalFieldsAdministration, Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.AdditionalFieldsAdministrationService>();
             serviceCollection.AddScoped<IUnitItemTypes, UnitItemTypes>();
             serviceCollection.AddScoped<IUnitLifecycle, UnitLifecycleService>();
             serviceCollection.AddScoped<IUnitSettings, UnitSettingsService>();
