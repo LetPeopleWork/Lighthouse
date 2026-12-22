@@ -2,7 +2,6 @@
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Tests.TestHelpers;
-using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 
 namespace Lighthouse.Backend.Tests.API.DTO
 {
@@ -40,7 +39,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 held.IsHeldBy(portfolio);
             }
 
-            var subject = CreateSubject(portfolio, NamesOfTheTeams.Of([team1, team2]), heldFeatures);
+            var subject = CreateSubject(portfolio, OpenToTheReader.Teams([team1, team2]), heldFeatures);
 
             using (Assert.EnterMultipleScope())
             {
@@ -86,9 +85,9 @@ namespace Lighthouse.Backend.Tests.API.DTO
             }
         }
 
-        private static PortfolioDto CreateSubject(Portfolio project, UnitNames? unitNames = null, IEnumerable<Feature>? heldFeatures = null)
+        private static PortfolioDto CreateSubject(Portfolio project, UnitsOpenToReader? openToReader = null, IEnumerable<Feature>? heldFeatures = null)
         {
-            return UnitSettingsForms.PortfolioOverview(project, [.. heldFeatures ?? []], FeatureOrderingTestHelper.FollowingTheTracker(), unitNames ?? UnitNames.None);
+            return UnitSettingsForms.PortfolioOverview(project, [.. heldFeatures ?? []], FeatureOrderingTestHelper.FollowingTheTracker(), openToReader ?? OpenToTheReader.Nothing);
         }
     }
 }

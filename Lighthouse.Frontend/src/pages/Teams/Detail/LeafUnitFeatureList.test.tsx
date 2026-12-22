@@ -182,7 +182,10 @@ describe("LeafUnitFeatureList component", () => {
 			parents: [],
 			activeWork: [],
 		});
-		mockGetFeatureWorkItems.mockResolvedValue(mockFeatureWorkItems);
+		mockGetFeatureWorkItems.mockResolvedValue({
+			items: mockFeatureWorkItems,
+			hiddenCount: 0,
+		});
 		// Mock matchMedia for MUI DataGrid
 		Object.defineProperty(globalThis, "matchMedia", {
 			writable: true,

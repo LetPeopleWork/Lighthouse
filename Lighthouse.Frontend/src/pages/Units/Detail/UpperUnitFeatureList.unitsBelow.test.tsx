@@ -82,7 +82,9 @@ const showTheItemsOf = async (
 	const featureService = aFeatureServiceAnswering(
 		Promise.resolve(aList([item])),
 	);
-	featureService.getFeatureWorkItems = vi.fn().mockResolvedValue(children);
+	featureService.getFeatureWorkItems = vi
+		.fn()
+		.mockResolvedValue({ items: children, hiddenCount: 0 });
 	await renderAFeatureList(
 		<UpperUnitFeatureList
 			upperUnit={NorthwindPlatform}

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { type IOutlookReason, OutlookReasonSchema } from "../OutlookReason";
 import {
 	DeliverySelectionMode,
 	type IWorkItemRuleCondition,
@@ -53,6 +54,7 @@ export const ArchivedDeliverySchema = z.object({
 	likelihoodPercentage: z.number().nullable(),
 	hasSufficientData: z.boolean(),
 	teamsWithoutForecast: z.array(z.string()),
+	outlookReasons: z.array(OutlookReasonSchema).default([]),
 	selectionMode: z.union([z.string(), z.number()]),
 	concurrencyToken: z.string(),
 	featureBreakdown: z.array(ArchivedFeatureRowSchema),
@@ -95,6 +97,7 @@ export class ArchivedDelivery {
 	readonly likelihoodPercentage: number | null;
 	readonly hasSufficientData: boolean;
 	readonly teamsWithoutForecast: string[];
+	readonly outlookReasons: IOutlookReason[];
 	readonly selectionMode: string | number;
 	readonly concurrencyToken: string;
 	readonly featureBreakdown: FeatureMetric[];
@@ -116,6 +119,7 @@ export class ArchivedDelivery {
 		this.likelihoodPercentage = data.likelihoodPercentage;
 		this.hasSufficientData = data.hasSufficientData;
 		this.teamsWithoutForecast = data.teamsWithoutForecast;
+		this.outlookReasons = data.outlookReasons;
 		this.selectionMode = data.selectionMode;
 		this.concurrencyToken = data.concurrencyToken;
 		this.featureBreakdown = data.featureBreakdown;

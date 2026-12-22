@@ -67,6 +67,7 @@ const viewDataFor = (ownerKind: "team" | "portfolio", range: RunChartData) =>
 		throughputData: null,
 		wipOverTimeData: range,
 		allFeaturesForSizeChart: [],
+		hiddenFeaturesForSizeChart: 0,
 		serviceLevelExpectation: null,
 		sleRangeInDays: undefined,
 		percentilesScopeDefinitionId: null,

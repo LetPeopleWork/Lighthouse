@@ -58,7 +58,9 @@ describe("TeamMetricsView aging columns", () => {
 
 	beforeEach(() => {
 		vi.clearAllMocks();
-		teamMetricsService.getFeaturesInProgress = vi.fn().mockResolvedValue([]);
+		teamMetricsService.getFeaturesInProgress = vi
+			.fn()
+			.mockResolvedValue({ items: [], hiddenCount: 0 });
 	});
 
 	const view = (team: Team) => {

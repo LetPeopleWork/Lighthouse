@@ -73,7 +73,10 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             }, logger);
         }
 
-        public ForecastInputCandidatesDto GetForecastInputCandidates(Team team)
+        public IReadOnlyList<Feature> GetFeaturesWithOpenWork(Team team)
+            => [.. featureRepository.GetAll().Where(f => f.FeatureWork.Any(fw => fw.TeamId == team.Id && fw.RemainingWorkItems > 0))];
+
+        public ForecastInputCandidatesDto GetForecastInputCandidates(Team team, IReadOnlyCollection<Feature> features)
         {
             logger.LogDebug("Getting Forecast Input Candidates for Team {TeamName}", team.Name);
 
@@ -81,8 +84,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             var backlogCount = workItemRepository.CountToDoOrDoingItemsOfTeam(team.Id);
 
-            var features = featureRepository.GetAll()
-                .Where(f => f.FeatureWork.Any(fw => fw.TeamId == team.Id && fw.RemainingWorkItems > 0))
+            var candidates = features
                 .Select(f => new FeatureCandidateDto
                 {
                     Id = f.Id,
@@ -97,7 +99,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             {
                 CurrentWipCount = currentWipCount,
                 BacklogCount = backlogCount,
-                Features = features
+                Features = candidates
             };
         }
 

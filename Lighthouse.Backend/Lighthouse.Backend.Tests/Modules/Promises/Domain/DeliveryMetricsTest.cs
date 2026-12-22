@@ -72,7 +72,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
                 Is.Not.Null,
                 "The stored per-item list left out the Delivery's item. " +
                 "Every item of the Delivery, on any level, must be kept in the daily snapshot and the archive record, with the chance of its child items.");
-            var shownInTheGrid = DeliveryWithLikelihoodDto.FromDelivery(contents, today, noBlackoutPeriods, NamesOfTheTeams.Of([ADeliveryAboveTheItemsRightAboveTheTeams.Payments]))
+            var shownInTheGrid = DeliveryWithLikelihoodDto.FromDelivery(contents, today, noBlackoutPeriods, OpenToTheReader.Teams([ADeliveryAboveTheItemsRightAboveTheTeams.Payments]))
                 .FeatureLikelihoods.Single(feature => feature.FeatureId == ADeliveryAboveTheItemsRightAboveTheTeams.ItemAboveTheTeamsId).LikelihoodPercentage;
             using (Assert.EnterMultipleScope())
             {

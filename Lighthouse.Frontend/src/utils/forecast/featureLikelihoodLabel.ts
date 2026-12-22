@@ -1,5 +1,5 @@
 import type { IFeatureLikelihood } from "../../models/Delivery";
-import { CANNOT_FORECAST_SHORT, cannotBeForecast } from "./cannotForecast";
+import { CANNOT_FORECAST_SHORT, isHeldBackByATeam } from "./cannotForecast";
 import { formatLikelihood } from "./formatLikelihood";
 import { INSUFFICIENT_FORECAST_DATA_SHORT } from "./insufficientForecastData";
 import { isForecastDataInsufficient } from "./isForecastDataInsufficient";
@@ -14,9 +14,8 @@ export function featureLikelihoodLabel(
 	hasRemainingWork: boolean,
 ): string {
 	const likelihood = featureLikelihood.likelihoodPercentage;
-	const teamsWithoutForecast = featureLikelihood.teamsWithoutForecast ?? [];
 
-	if (likelihood === null || cannotBeForecast({ teamsWithoutForecast })) {
+	if (likelihood === null || isHeldBackByATeam(featureLikelihood)) {
 		return CANNOT_FORECAST_SHORT;
 	}
 

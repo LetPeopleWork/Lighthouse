@@ -104,8 +104,7 @@ namespace Lighthouse.Backend.API
                 .GetReadableTeamIdsAsync(User, teamIds, HttpContext?.RequestAborted ?? default)
                 .ConfigureAwait(false);
 
-            var readableTeamIdSet = (readableTeamIds ?? teamIds)
-                .ToHashSet();
+            var readableTeamIdSet = readableTeamIds.ToHashSet();
 
             return teams.Where(t => readableTeamIdSet.Contains(t.Id)).OrderBy(t => t.Id);
         }
@@ -117,8 +116,7 @@ namespace Lighthouse.Backend.API
             var readableUpperUnitIds = await rbacAdministrationService
                 .GetReadableUpperUnitIdsAsync(User, portfolioIds, HttpContext?.RequestAborted ?? default)
                 .ConfigureAwait(false);
-            var readableUpperUnitIdSet = (readableUpperUnitIds ?? portfolioIds)
-                .ToHashSet();
+            var readableUpperUnitIdSet = readableUpperUnitIds.ToHashSet();
 
             return portfolios.Where(p => readableUpperUnitIdSet.Contains(p.Id)).OrderBy(p => p.Id);
         }

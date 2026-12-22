@@ -14,7 +14,7 @@ interface BaseMetricsViewProps {
 	entity: { name: string };
 	title: string;
 	defaultDateRange: number;
-	featuresInProgress?: Array<{ id: number; name: string }>;
+	featuresInProgress?: { items: Array<{ id: number; name: string }> };
 	featureWip?: number;
 	hasBlockedConfig?: boolean;
 	hasForecastFilter?: boolean;
@@ -42,7 +42,9 @@ vi.mock("../../Common/MetricsView/BaseMetricsView", () => ({
 			<div data-testid="default-date-range">{defaultDateRange}</div>
 			{featuresInProgress && (
 				<div data-testid="features-in-progress">
-					<div data-testid="features-count">{featuresInProgress.length}</div>
+					<div data-testid="features-count">
+						{featuresInProgress.items.length}
+					</div>
 					{featureWip !== undefined && (
 						<div data-testid="feature-wip">{featureWip}</div>
 					)}
@@ -69,10 +71,13 @@ describe("TeamMetricsView component", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		mockTeamMetricsService.getFeaturesInProgress = mockGetFeaturesInProgress;
-		mockGetFeaturesInProgress.mockResolvedValue([
-			{ id: 1, name: "Feature 1" },
-			{ id: 2, name: "Feature 2" },
-		]);
+		mockGetFeaturesInProgress.mockResolvedValue({
+			items: [
+				{ id: 1, name: "Feature 1" },
+				{ id: 2, name: "Feature 2" },
+			],
+			hiddenCount: 0,
+		});
 	});
 
 	afterEach(() => {

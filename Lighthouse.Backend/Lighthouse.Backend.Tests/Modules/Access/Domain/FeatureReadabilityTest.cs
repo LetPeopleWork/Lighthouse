@@ -11,7 +11,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Domain
         {
             var feature = new Feature { Id = 1 };
 
-            Assert.That(FeatureReadability.IsReadableBy(feature, []), Is.True);
+            Assert.That(FeatureReadability.IsReadableBy(feature, new HashSet<int>()), Is.True);
         }
 
         [Test]
@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Domain
             feature.UpperUnits.Add(new Portfolio { Id = 10, Name = "Hidden" });
             feature.UpperUnits.Add(new Portfolio { Id = 11, Name = "Visible" });
 
-            Assert.That(FeatureReadability.IsReadableBy(feature, [11]), Is.True);
+            Assert.That(FeatureReadability.IsReadableBy(feature, new HashSet<int> { 11 }), Is.True);
         }
 
         [Test]
@@ -31,7 +31,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Domain
             feature.UpperUnits.Add(new Portfolio { Id = 10, Name = "Hidden" });
             feature.UpperUnits.Add(new Portfolio { Id = 11, Name = "Hidden too" });
 
-            Assert.That(FeatureReadability.IsReadableBy(feature, [12]), Is.False);
+            Assert.That(FeatureReadability.IsReadableBy(feature, new HashSet<int> { 12 }), Is.False);
         }
     }
 }

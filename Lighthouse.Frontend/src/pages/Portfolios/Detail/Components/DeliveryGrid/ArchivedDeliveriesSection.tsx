@@ -22,19 +22,20 @@ import { useCallback, useMemo, useState } from "react";
 import type { DataGridExportTable } from "../../../../../components/Common/DataGrid/types";
 import { ForecastLevel } from "../../../../../components/Common/Forecasts/ForecastLevel";
 import ProgressIndicator from "../../../../../components/Common/ProgressIndicator/ProgressIndicator";
+import { useOutlookReasonWords } from "../../../../../hooks/useOutlookReasonWords";
 import type { ArchivedDelivery } from "../../../../../models/Delivery/ArchivedDelivery";
 import type { FeatureMetric } from "../../../../../models/Delivery/DeliveryMetricsHistory";
 import { TERMINOLOGY_KEYS } from "../../../../../models/TerminologyKeys";
 import { useTerminology } from "../../../../../services/TerminologyContext";
 import {
 	CANNOT_FORECAST_SHORT,
-	cannotBeForecast,
-	cannotForecastReason,
+	teamReasonsOf,
 } from "../../../../../utils/forecast/cannotForecast";
 import { formatLikelihood } from "../../../../../utils/forecast/formatLikelihood";
 import { INSUFFICIENT_FORECAST_DATA_SHORT } from "../../../../../utils/forecast/insufficientForecastData";
 import { isForecastDataInsufficient } from "../../../../../utils/forecast/isForecastDataInsufficient";
 import { jointLikelihoodLabel } from "../../../../../utils/forecast/jointLikelihoodLabel";
+import { outlookReasonLines } from "../../../../../utils/forecast/outlookReasonLines";
 import ArchivedFeatureGrid from "./ArchivedFeatureGrid";
 import DeliveryMetricsTab, {
 	MINIMUM_METRIC_SNAPSHOTS,
@@ -199,18 +200,19 @@ const ArchivedDeliveryRow: React.FC<ArchivedDeliveryRowProps> = ({
 		[archived, terms],
 	);
 
-	const teamsWithoutForecast = archived.teamsWithoutForecast;
+	const teamReasons = teamReasonsOf(archived);
+	const whyNoForecast = outlookReasonLines(
+		teamReasons,
+		useOutlookReasonWords(),
+	).join(" ");
 	const forecastLevel = new ForecastLevel(archived.likelihoodPercentage);
-	const deliveryCannotBeForecast =
-		cannotBeForecast({ teamsWithoutForecast }) ||
-		archived.likelihoodPercentage === null;
 	const hasInsufficientData = isForecastDataInsufficient({
 		hasRemainingWork: archived.remainingWork > 0,
 		hasSufficientData: archived.hasSufficientData,
 	});
 
 	let likelihoodLabel: string;
-	if (deliveryCannotBeForecast || archived.likelihoodPercentage === null) {
+	if (teamReasons.length > 0 || archived.likelihoodPercentage === null) {
 		likelihoodLabel = CANNOT_FORECAST_SHORT;
 	} else if (hasInsufficientData) {
 		likelihoodLabel = INSUFFICIENT_FORECAST_DATA_SHORT;
@@ -321,11 +323,7 @@ const ArchivedDeliveryRow: React.FC<ArchivedDeliveryRowProps> = ({
 							variant="outlined"
 						/>
 						<Chip
-							title={
-								deliveryCannotBeForecast
-									? cannotForecastReason(teamsWithoutForecast)
-									: undefined
-							}
+							title={whyNoForecast || undefined}
 							label={likelihoodLabel}
 							size="small"
 							sx={{

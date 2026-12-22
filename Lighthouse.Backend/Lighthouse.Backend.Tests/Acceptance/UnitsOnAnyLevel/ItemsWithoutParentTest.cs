@@ -297,6 +297,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         {
             var listReader = services.GetRequiredService<IFeatureListReader>();
             var rights = new Mock<IRbacAdministrationService>();
+            rights.Setup(service => service.GetReadableUpperUnitIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> asked, CancellationToken _) => [.. asked]);
             rights.Setup(service => service.GetReadableTeamIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> ids, CancellationToken _) => ids.ToArray());
             var positions = new Mock<IFeaturePositionMap>();

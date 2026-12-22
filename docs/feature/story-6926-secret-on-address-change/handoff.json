@@ -2,10 +2,10 @@
 "counters": {
 "B": 3,
 "C": 2,
-"D": 16,
+"D": 21,
 "E": 9,
-"F": 272,
-"K": 6,
+"F": 317,
+"K": 7,
 "L": 4,
 "N": 6,
 "P": 6,
@@ -21,7 +21,7 @@
 "driven_ports": [
 "F57",
 "F58",
-"F59"
+"F283"
 ],
 "driving_port": "F56",
 "failures": [
@@ -116,6 +116,10 @@
 {
 "id": "K6",
 "text": "F55"
+},
+{
+"id": "K7",
+"text": "F282"
 }
 ],
 "constructors": [
@@ -135,7 +139,7 @@
 },
 {
 "id": "D2",
-"text": "F35"
+"text": "F273"
 },
 {
 "id": "D3",
@@ -151,7 +155,7 @@
 },
 {
 "id": "D6",
-"text": "F39"
+"text": "F274"
 },
 {
 "id": "D7",
@@ -159,7 +163,7 @@
 },
 {
 "id": "D8",
-"text": "F41"
+"text": "F275"
 },
 {
 "id": "D9",
@@ -171,7 +175,7 @@
 },
 {
 "id": "D11",
-"text": "F44"
+"text": "F276"
 },
 {
 "id": "D12",
@@ -192,6 +196,26 @@
 {
 "id": "D16",
 "text": "F49"
+},
+{
+"id": "D17",
+"text": "F277"
+},
+{
+"id": "D18",
+"text": "F278"
+},
+{
+"id": "D19",
+"text": "F279"
+},
+{
+"id": "D20",
+"text": "F280"
+},
+{
+"id": "D21",
+"text": "F281"
 }
 ],
 "equality": [
@@ -446,24 +470,24 @@
 "source": "F145"
 },
 {
-"allowed": "F152",
+"allowed": "F285",
 "forbidden": "F153",
 "id": "Y3",
 "kind": "Bypass",
 "owner": "System Admin",
 "preserved": "F151",
-"residue": "F154",
-"source": "F150"
+"residue": "F286",
+"source": "F284"
 },
 {
-"allowed": "F157",
-"forbidden": "F158",
+"allowed": "F289",
+"forbidden": "F290",
 "id": "Y4",
 "kind": "Bypass",
-"owner": "System Admin",
-"preserved": "F156",
-"residue": "F159",
-"source": "F155"
+"owner": "Maintainer",
+"preserved": "F288",
+"residue": "F291",
+"source": "F287"
 },
 {
 "allowed": "F162",
@@ -501,7 +525,7 @@
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressNeedsTheSecretTest.cs",
 "prefactoring": {
 "existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WorkTrackingSystemConnectionsControllerTest.cs",
-"move": "F186",
+"move": "F296",
 "preserved": "F187",
 "verification": [
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"FullyQualifiedName~WorkTrackingSystemConnectionsControllerTest|FullyQualifiedName~ConnectionValidationUnreadableSecretTests\""
@@ -722,8 +746,8 @@
 {
 "decision": "Changed",
 "kind": "application",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/IConnectionSaveService.cs:1",
-"reason": "F175"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveHandle.cs:7",
+"reason": "F292"
 },
 {
 "decision": "Changed",
@@ -748,12 +772,54 @@
 "kind": "script",
 "locator": ".nwave/examine.json:1",
 "reason": "F182"
+},
+{
+"decision": "Changed",
+"kind": "application",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveOutcome.cs:5",
+"reason": "F294"
+},
+{
+"decision": "Changed",
+"kind": "wire",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/WorkTrackingSystemConnectionDto.cs:103",
+"reason": "F300"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "port",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/IConnectionSaveService.cs:3",
+"reason": "F301"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "service",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/AdditionalFieldsAdministrationService.cs:56",
+"reason": "F302"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitServicesAsTheProductBuildsThem.cs:1",
+"reason": "F303"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/ConnectionSaveAtThePortTest.cs:94",
+"reason": "F304"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/WorkTrackingSystemConnectionConcurrencyTokenIntegrationTest.cs:1",
+"reason": "F305"
 }
 ],
 "reuse": [
 {
 "decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs:195",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs:197",
 "reason": "F188",
 "symbol": "PatchWorkTrackingSystemConnectionSecretsIfNeeded"
 },
@@ -849,9 +915,9 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/IConnectionSaveService.cs:6",
-"reason": "F175",
-"symbol": "IConnectionSaveService"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveHandle.cs:7",
+"reason": "F297",
+"symbol": "ConnectionSaveHandle"
 },
 {
 "decision": "Extend",
@@ -888,6 +954,24 @@
 "locator": ".nwave/examine.json:2",
 "reason": "F182",
 "symbol": "commands"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveOutcome.cs:5",
+"reason": "F298",
+"symbol": "ConnectionSaveOutcome"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IConnectionCheck.cs:6",
+"reason": "F299",
+"symbol": "IConnectionCheck"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/WorkTrackingSystemConnectionDto.cs:103",
+"reason": "F295",
+"symbol": "WorkTrackingSystemConnectionDto"
 }
 ]
 },
@@ -899,9 +983,12 @@
 "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs",
 "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationPublishesItsContractsArchUnitTest.cs",
 "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs",
-"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs",
 "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ConnectionValidationUnreadableSecretTests.cs",
-"Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ConnectionSecretStatePayloadTests.cs"
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ConnectionSecretStatePayloadTests.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/WorkTrackingSystemConnectionConcurrencyTokenIntegrationTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitServicesAsTheProductBuildsThem.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/ConnectionSaveAtThePortTest.cs"
 ],
 "targets": [
 {
@@ -961,8 +1048,8 @@
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/IConnectionSaveService.cs",
-"reason": "F175"
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveHandle.cs",
+"reason": "F292"
 },
 {
 "change": "Extend",
@@ -972,7 +1059,7 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs",
-"reason": "F177"
+"reason": "F293"
 },
 {
 "change": "Extend",
@@ -998,6 +1085,16 @@
 "change": "Extend",
 "path": ".nwave/examine.json",
 "reason": "F182"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveOutcome.cs",
+"reason": "F294"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/WorkTrackingSystemConnectionDto.cs",
+"reason": "F295"
 }
 ],
 "verification": [
@@ -1279,21 +1376,21 @@
 "oracle": "Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.addressChange.test.tsx",
 "prefactoring": {
 "existing_oracle": "Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.test.tsx",
-"move": "F252",
+"move": "F311",
 "preserved": "F253",
 "verification": [
 "pnpm --dir Lighthouse.Frontend test ModifyConnectionSettings"
 ]
 },
 "public_oracle": {
-"expected": "F250",
-"falsifier": "F251",
+"expected": "F309",
+"falsifier": "F310",
 "promises": [
 "P4",
 "P5",
 "P6"
 ],
-"stimulus": "F249"
+"stimulus": "F308"
 },
 "records": {
 "agreement": [
@@ -1314,7 +1411,9 @@
 ],
 "decisions": [
 "F254",
-"F255"
+"F255",
+"F312",
+"F313"
 ],
 "impact": [
 {
@@ -1324,10 +1423,10 @@
 "reason": "F259"
 },
 {
-"decision": "UnchangedCompatible",
+"decision": "Changed",
 "kind": "page",
-"locator": "Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.tsx:1",
-"reason": "F260"
+"locator": "Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.tsx:337",
+"reason": "F317"
 },
 {
 "decision": "Changed",
@@ -1350,8 +1449,8 @@
 {
 "decision": "Changed",
 "kind": "page",
-"locator": "Lighthouse.Frontend/src/components/Common/Connection/useConnectionSave.ts:1",
-"reason": "F247"
+"locator": "Lighthouse.Frontend/src/components/Common/Connection/useConnectionSave.ts:55",
+"reason": "F306"
 },
 {
 "decision": "Changed",
@@ -1399,14 +1498,14 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.tsx:71",
-"reason": "F257",
+"locator": "Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.tsx:59",
+"reason": "F314",
 "symbol": "ModifyConnectionSettings"
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Frontend/src/components/Common/Connection/useConnectionSave.ts:85",
-"reason": "F258",
+"locator": "Lighthouse.Frontend/src/components/Common/Connection/useConnectionSave.ts:55",
+"reason": "F315",
 "symbol": "useConnectionSave"
 },
 {
@@ -1417,16 +1516,24 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Frontend/src/models/WorkTracking/WorkTrackingSystemConnection.ts:150",
+"locator": "Lighthouse.Frontend/src/models/WorkTracking/WorkTrackingSystemConnection.ts:23",
 "reason": "F248",
-"symbol": "WorkTrackingSystemConnection"
+"symbol": "IAuthenticationMethodOption"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.tsx:337",
+"reason": "F316",
+"symbol": "ensureDraftConnectionId"
 }
 ]
 },
 "supports": [
 "Lighthouse.Frontend/src/components/Common/Connection/connectionFormRules.test.ts",
 "Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.test.tsx",
-"Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.mappingLink.test.tsx"
+"Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.mappingLink.test.tsx",
+"Lighthouse.Frontend/src/components/Common/Connection/useConnectionSave.test.ts",
+"Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.test.tsx"
 ],
 "targets": [
 {
@@ -1447,16 +1554,21 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/components/Common/Connection/useConnectionSave.ts",
-"reason": "F247"
+"reason": "F306"
 },
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/models/WorkTracking/WorkTrackingSystemConnection.ts",
 "reason": "F248"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.tsx",
+"reason": "F307"
 }
 ],
 "verification": [
-"pnpm --dir Lighthouse.Frontend test ModifyConnectionSettings connectionFormRules EditConnection CreateConnectionWizard"
+"pnpm --dir Lighthouse.Frontend test ModifyConnectionSettings connectionFormRules useConnectionSave EditConnection CreateConnectionWizard"
 ]
 }
 }
@@ -1595,16 +1707,8 @@
 "F148": "the reverse",
 "F149": "ends with the run; the former address was trusted by the admin",
 "F15": "The admin knows what to type and why",
-"F150": "The unchanged address later resolves to another machine or redirects",
 "F151": "the address the admin entered",
-"F152": "the credential is sent to that name",
 "F153": "Lighthouse following a different stored address",
-"F154": "host allowlist is out of scope",
-"F155": "A database restore or a direct database edit",
-"F156": "address and secrets of a restore come from one database",
-"F157": "a restored connection works as it was",
-"F158": "a route that writes only the address",
-"F159": "database access is already full access",
 "F16": "Saving or validating an existing connection with a changed address is refused by the backend when the request does not carry every secret of its sign-in method, and the refused save stores nothing.",
 "F160": "An address that differs only in form, such as a slash or upper case",
 "F161": "nothing is sent",
@@ -1622,9 +1726,7 @@
 "F172": "split from the method DTO file; carries isAddress",
 "F173": "registrations",
 "F174": "judge first, remove unsent secrets, always compare the version",
-"F175": "ConnectionSaveHandle keeps the values as opened, ConnectionSaveOutcome carries the refusal; both records stand in this file on main and in ConnectionSaveHandle.cs and ConnectionSaveOutcome.cs beside it once the level defaults Story is merged: change them there",
 "F176": "maps the refusal to 400",
-"F177": "validate goes through the port; the secret fill and ICryptoService leave",
 "F178": "the option DTO moves out",
 "F179": "regenerated",
 "F18": "A refused save or validation with a changed address makes no call with the stored secret to the new address.",
@@ -1634,7 +1736,6 @@
 "F183": "Through IConnectionSaveService and IConnectionValidationService, and over PUT and validate: change the address without and with the secret; keep the address and change the name; name another tracker; drop the address option; switch the method with the address, then back; commit two saves opened together without a version. address-change-show does the same over HTTP against two local web servers that record what they receive",
 "F184": "Without the secret: 400 with the fixed code and text, stored connection equal, no request at the new address. With it: stored and valid, and the new address receives only the newly typed secret. Same address: stored and valid without the secret. After a method switch with a new address no former secret is stored. The second of two overlapping saves is refused",
 "F185": "The new address receives any request in a refused call, or ever the former secret; a rename asks for the secret; a refused save changes the address, a secret or the version",
-"F186": "One refactor commit before the behaviour change. WorkTrackingSystemConnectionsController.cs: not split (one type); move fill, encrypt, unreadable check and connector call of ValidateConnection into ConnectionValidationService (L3). AuthenticationMethodSchema.cs: split-now, AuthenticationMethod to AuthenticationMethod.cs and AuthenticationMethodOption to AuthenticationMethodOption.cs. AuthenticationMethodDto.cs: split-now, AuthenticationMethodOptionDto to AuthenticationMethodOptionDto.cs. ConnectionSaveService.cs, WorkTrackingSystemConnectionController.cs, TrackerIntegrationModule.cs: not-applicable, one type each. IConnectionSaveService.cs: not-applicable, the level defaults Story already split its records into ConnectionSaveHandle.cs and ConnectionSaveOutcome.cs. openapi/v1.json: generated by the backend build. build-examine-commands and examine.json: not-applicable, one script and one list. The new files: not-applicable, new",
 "F187": "Every validate answer, its order and the calls to the connector stay the same",
 "F188": "fills for any address; becomes the Fill of the port",
 "F189": "already the one list of methods and secrets",
@@ -1702,22 +1803,14 @@
 "F244": "pure rule: address differs from the loaded one, which secrets are missing, hint or sign-out note, buttons enabled",
 "F245": "keeps the loaded address; gates Save and Validate",
 "F246": "hint on the secret field; the address of an OAuth connection becomes editable, its other fields stay read only",
-"F247": "saves an OAuth address change without validating first; shows a 400 in the alert",
 "F248": "isAddress on the sign-in option",
-"F249": "On the connection page of a stored token connection: open it; change the name; change the address; type the token; clear it; type the old address back. On an OAuth connection: change the address and save. Let a save answer 400. Follow the mapping link",
 "F25": "Does not show fetches from the new address after a later sign-in, or the sign-in flow itself.",
-"F250": "The token field starts empty and optional. Only after the address differs: 'The address changed. Enter the token again.' and Save and Validate disabled until the token is typed. The old address typed back removes the hint and enables them. OAuth shows 'Saving signs this connection out. Sign in again after saving.', asks no secret and saves without a validate. A 400 shows its text in the alert and keeps what was typed. The link reads 'Mapping and level defaults: Organization › Connection mapping ›' and opens the tab of this connection",
-"F251": "A rename asks for the token, a changed address can be saved without it, the hint stays after typing the address back, or an OAuth address change is blocked by the refused validate",
-"F252": "One refactor commit before the behaviour change. ModifyConnectionSettings.tsx: not split (one component with its props); move inputsValid into connectionFormRules.ts (L2). connectionFormRules.ts: not-applicable, one rules module. ConnectionAuthSection.tsx, useConnectionSave.ts: not-applicable, one unit each. WorkTrackingSystemConnection.ts: not-applicable, one model module",
 "F253": "Save and Validate are enabled in the same cases",
 "F254": "The page compares the address as typed, without normalizing. It can ask once more than the backend, never less.",
 "F255": "The edit page has only Save, which validates first; Validate exists where the shared form shows it. Both use the same rule. No new request is made, so the loading and failure looks stay as they are.",
 "F256": "owns the copy and field rules of this form",
-"F257": "the form; its mapping link is already there and stays",
-"F258": "shows only the conflict today",
 "F259": "after a save it opens the list, where the reconnect banner stands",
 "F26": "Validating a changed address on an OAuth connection asks for a new sign-in.",
-"F260": "a new connection has no loaded address, so nothing is asked again",
 "F261": "hint and editable OAuth address",
 "F262": "replaces a list of names on the page",
 "F263": "delivered by the first slice",
@@ -1731,25 +1824,66 @@
 "F270": "changed and back, no token",
 "F271": "OAuth changed",
 "F272": "five shapes, asserted on the function without a render",
+"F273": "Address option per tracker: Jira 'Jira Url' (normalized by JiraSiteAddress), Azure DevOps 'Azure DevOps Url', ServiceNow 'Instance Url'; none for Linear and CSV, so they never ask. AuthenticationMethodOption gains IsAddress, the one place that names it for backend and page. On AuthenticationMethodOptionDto it has a private init, like HighestFillablePlace on the connection DTO: every answer carries it, a request may leave it out and cannot claim it.",
+"F274": "IConnectionCredentials (Contracts) is implemented in Adapters/Connectors/ConnectionCredentials, because it needs JiraSiteAddress and the key ring. It judges a stored connection against a proposed one, fills stored secrets only for AddressKept, encrypts what was typed for a connection being created as validate does today, and names stored secrets that cannot be read. No Application type gains an edge into adapters or the platform.",
+"F275": "Save: ConnectionSaveService.Commit judges before any other check or write; ConnectionSaveHandle keeps the tracker, method and option values as they were at Open, copied, because the controller edits the opened connection. The refusal travels in ConnectionSaveOutcome beside FieldsInUse, and Refused is true for either. The services that save Additional Fields and write-back mappings commit with untouched options, so they always get AddressKept and keep their own mapping of the outcome. The stale-copy 409 of the route stays first.",
+"F276": "Validate: new IConnectionValidationService in Modules/TrackerIntegration/Application with IConnectionReader, IConnectionCredentials and the existing IConnectionCheck, which already asks the connector of the connection's tracker. It judges, then fills, then checks readability, then calls the check. The controller maps the DTO and keeps the licence checks, which make no call; it also keeps ICryptoService for the secret state on the list and IWorkTrackingConnectorFactory for the predefined fields of a new connection.",
+"F277": "API document: the one change is the added read-only member isAddress on the sign-in option. No existing member becomes optional or nullable and no response code is documented today, so no API-Breaking-Change trailer is needed; if the contract check says otherwise, stop and return to DESIGN.",
+"F278": "Options on WorkTrackingSystemConnectionDto gains JsonRequired, as Id and AuthenticationMethodKey have. Left out, it is read as an empty list today, which drops the stored address and would sign an OAuth connection out. The document already lists it as required.",
+"F279": "Who else sends the stored secret: boards and previews, refreshes, write-back, forecast publishing, the health check, and the check before an Additional Fields save. All read address and secret from the stored connection or from CopyWithAdditionalFields, which copies both, so they need no judgement. Azure DevOps and Jira sign-in and renewal send the client secret only to the fixed identity host; the tenant changes only its path. No other option decides a host, and nothing imports or copies a stored connection. A new sender that takes an address from a request must go through IConnectionCredentials.",
 "F28": "After a change of address on the connection page, Save and Validate stay disabled until the token field is typed into, and the page shows the text: The address changed. Enter the token again.",
+"F280": "Host-starting tests of this subject. Move down and take off HostUsersStillToMove in S1: ConnectionValidationUnreadableSecretTests, ConnectionSecretStatePayloadTests, and WorkTrackingSystemConnectionConcurrencyTokenIntegrationTest (both rows to IConnectionSaveService on SQLite, the 409 to the wire contract). Stay, subject unchanged and cheap: ServiceNowConnectionAcceptanceTest, OAuthControllerIntegrationTest, OAuthCallbackCsrfIntegrationTest, OAuthProviderAbstractionIntegrationTest, WorkTrackingSystemConnectionRepositoryTest. The TaskManager health scenarios always store a sign-in row, so the new state gets its rows in ConnectionHealthServiceTest.",
+"F281": "Architecture lists: no action is added, so TheMeasuredNumberOfGuardedActions stays as the write-back Story leaves it. Lines are added only for the new types in ContextContractsMembership, TrackerIntegrationMembership and the published list; three lines leave HostUsersStillToMove.",
+"F282": "A page call typed undefined or a promise is awaited or ended with ?.catch. No frontend production file passes 1000 lines; the largest target, CreateConnectionWizard.tsx, is at about 720. JiraWorkTrackingConnector.cs is far larger and has no limit; its change stays a few lines.",
+"F283": "IConnectionCheck",
+"F284": "The unchanged address later resolves to another machine, or the tracker answers with a redirect or a next-page link",
+"F285": "the credential is sent to that name; the platform HTTP client drops the Authorization header on a redirect, and ServiceNow paging follows only its own host",
+"F286": "the Azure DevOps client library follows what its organisation names; that organisation already holds the token; host allowlist is out of scope",
+"F287": "A database restore or a direct database edit. The restore route takes a backup whose address was edited outside Lighthouse, and this instance can still read the secret in it",
+"F288": "nothing in this Story judges a restored database",
+"F289": "a restored connection works as it is in the backup",
 "F29": "Does not show the page before the address is changed, nor whether the disabled controls look disabled; no browser is available.",
+"F290": "a connection route that writes only the address",
+"F291": "a System Admin can move the address without the secret through backup and restore; the maintainer decides whether that is closed later",
+"F292": "keeps tracker, method and option values as opened",
+"F293": "validate goes through the port; the secret fill, the unreadable check and the connector call leave",
+"F294": "carries the refusal",
+"F295": "options must be sent",
+"F296": "One refactor commit before the behaviour change. WorkTrackingSystemConnectionsController.cs: not split (one type); move fill, encrypt, unreadable check and connector call of ValidateConnection into ConnectionValidationService (L3). AuthenticationMethodSchema.cs: split-now, AuthenticationMethod to AuthenticationMethod.cs and AuthenticationMethodOption to AuthenticationMethodOption.cs. AuthenticationMethodDto.cs: split-now, AuthenticationMethodOptionDto to AuthenticationMethodOptionDto.cs. ConnectionSaveService.cs, ConnectionSaveHandle.cs, ConnectionSaveOutcome.cs, WorkTrackingSystemConnectionDto.cs, WorkTrackingSystemConnectionController.cs, TrackerIntegrationModule.cs: not-applicable, one type each. openapi/v1.json: generated by the backend build. build-examine-commands and examine.json: not-applicable, one script and one list. The new files: not-applicable, new",
+"F297": "already holds what the connection was when opened",
+"F298": "already the answer of a refused save",
+"F299": "asks the connector of the tracker whether a connection works",
 "F3": "Saving or validating an existing connection with a changed address is refused by the backend unless every secret of its sign-in method is sent with it; nothing is saved and no call with the stored secret leaves Lighthouse.",
 "F30": "Changing the address of an OAuth connection on the connection page shows the text: Saving signs this connection out. Sign in again after saving.",
+"F300": "a body without options is 400",
+"F301": "Open and Commit keep their signatures",
+"F302": "commits with untouched options and a token; the write-back service of the previous Story does the same",
+"F303": "registers the tracker ports by hand; a line for IConnectionCredentials",
+"F304": "registers the save by hand; a line for IConnectionCredentials",
+"F305": "both rows move to the save port, the 409 to the wire contract; the class and its line go",
+"F306": "sends the token of the loaded copy; saves an OAuth address change without validating first; shows a 400 in the alert",
+"F307": "saves a stored draft again before its sign-in",
+"F308": "On the connection page of a stored token connection: open it; change the name; change the address; type the token; clear it; type the old address back; save after someone else saved. On an OAuth connection: change the address and save. Let a save answer 400. Follow the mapping link. In the create wizard: sign in with OAuth, go back, change the address, sign in again and finish",
+"F309": "The token field starts empty and optional. Only after the address differs: 'The address changed. Enter the token again.' and Save and Validate disabled until the token is typed. The old address typed back removes the hint and enables them. The save carries the token of the loaded copy, and a 409 shows the conflict text. OAuth shows 'Saving signs this connection out. Sign in again after saving.', asks no secret and saves without a validate. A 400 shows its text in the alert and keeps what was typed. The link reads 'Mapping and level defaults: Organization › Connection mapping ›' and opens the tab of this connection. The wizard stores the changed address before the second sign-in starts",
 "F31": "Does not show whether the text disappears after a save, or the same text on a non-OAuth connection.",
+"F310": "A rename asks for the token, a changed address can be saved without it, the hint stays after typing the address back, an OAuth address change is blocked by the refused validate, a save leaves the concurrency token out, or the wizard changes the address after its sign-in",
+"F311": "One refactor commit before the behaviour change. ModifyConnectionSettings.tsx: not split (one component with its props); move inputsValid into connectionFormRules.ts (L2). connectionFormRules.ts: not-applicable, one rules module. ConnectionAuthSection.tsx, useConnectionSave.ts, CreateConnectionWizard.tsx: not-applicable, one unit each. WorkTrackingSystemConnection.ts: not-applicable, one model module",
+"F312": "The save sends the concurrency token of the copy the form was filled from. The loaded address and that token are taken together at the first load and are not replaced when the connection is read again after a sign-in. If someone else changed the address meanwhile, the save is a conflict and not a request for the token. After the write-back Story the page and its save hook hold no Additional Fields or write-back input beyond what the validate still sends.",
+"F313": "The create wizard keeps a stored draft of an OAuth connection. Going back and changing its address must store the draft before the sign-in starts, not after it, or finishing the wizard would sign the new connection out: ensureDraftConnectionId saves an existing draft again before it returns its id.",
+"F314": "the form; its mapping link and that link's test are already shipped and only kept",
+"F315": "shows only the conflict today and sends no token",
+"F316": "the one place that stores the draft",
+"F317": "a stored draft is saved again before its sign-in; a new connection has no loaded address, so nothing is asked again",
 "F32": "The connection page links to the connection's own tab, labelled as supplied in the promise: Mapping and level defaults: Organization › Connection mapping ›",
 "F33": "The promise text ends in a bare chevron, so the link's full target label is not fixed; the row covers only the visible label and not where the link leads.",
 "F34": "The stored connection is the authority. A proposed connection keeps the address only when it names the same tracker and its single address option, normalized the same way on both sides, is ordinally equal. A missing, renamed, repeated-and-different or whitespace-different address counts as changed.",
-"F35": "Address option per tracker: Jira 'Jira Url' (normalized by JiraSiteAddress), Azure DevOps 'Azure DevOps Url', ServiceNow 'Instance Url'; none for Linear and CSV, so they never ask. AuthenticationMethodOption gains IsAddress, the one place that names it for backend and page.",
 "F36": "What must be entered again on a changed address, by the sign-in method being saved. Jira Cloud, Data Center and scoped token: Api Token. Azure DevOps token: Personal Access Token. ServiceNow basic, also when the method key is blank: Password. Unknown or blank method elsewhere: every stored secret that is sent to the tracker. Jira and Azure DevOps OAuth: the sign-in itself, no typed secret.",
 "F37": "The OAuth client secret is not asked for on an address change: it is only ever sent to the fixed identity host, and the approved sketch says there is no secret to type for an OAuth connection. It stays stored.",
 "F38": "CredentialReentry is a closed result in Modules/TrackerIntegration/Contracts, like LevelReach: AddressKept, EnteredAgain, SecretMissing(option keys), SignInNeeded. It lives in Contracts, not Domain, because Organisation set-up and the API read it.",
-"F39": "IConnectionCredentials (Contracts) is implemented in Adapters/Connectors/ConnectionCredentials, because it needs JiraSiteAddress and the key ring. It judges a stored connection against a proposed one, fills stored secrets only for AddressKept, and names stored secrets that cannot be read. No Application type gains an edge into adapters or the platform.",
 "F4": "An edit that keeps the address, such as a new name, saves and validates without the secret being entered again; with the secret sent, a changed address saves and validates.",
 "F40": "A secret counts as sent when its value is not empty and is not the stored encrypted value. So the save port can judge from the connection as opened and as committed, and no caller has to declare anything.",
-"F41": "Save: ConnectionSaveService.Commit judges before any other check or write; ConnectionSaveHandle keeps the tracker, method and option values as they were at Open. The refusal travels in ConnectionSaveOutcome. The stale-copy 409 of the route stays first.",
 "F42": "Commit always compares and sets on a version: the caller's token, else the version read at Open. Two saves without a token can then not combine the new address of one with the old-address secret of the other.",
 "F43": "An accepted address change removes every stored secret that is sent to the tracker and was not entered in the same save, also of a method the connection no longer uses. Otherwise switching back later would send it to the new address.",
-"F44": "Validate: new IConnectionValidationService in Modules/TrackerIntegration/Application with IConnectionReader, IConnectionCredentials and IWorkTrackingConnectorFactory. It judges, then fills, then checks readability, then calls the connector. The controller maps the DTO and keeps the licence check, which makes no call.",
 "F45": "Save refusal: 400 problem details with code secret-required-for-address-change and detail 'Enter the secret again to save this connection.' Validate refusal: 400 ConnectionValidationResult with code secret_required, message 'The address changed. Enter the token again.' and the first missing option as fieldName; for OAuth code sign_in_required, message 'The address changed. Sign in again.' An old client gets the same bodies.",
 "F46": "Sign-out deletes the OAuthCredential row; it does not blank it. A renewal that is already running then finds no row to update and stores nothing; a blanked row would be written back as valid. IConnectionStore gains a staged SignOut(connectionId) that runs in the same SaveChanges as the address.",
 "F47": "OAuthService and ConnectionHealthService get no new collaborator, so splitting those services first is not needed.",
@@ -1765,7 +1899,6 @@
 "F56": "IConnectionSaveService and IConnectionValidationService, reached by PUT worktrackingsystemconnections/{id} and POST worktrackingsystemconnections/validate; the connection page",
 "F57": "IConnectionStore",
 "F58": "IConnectionCredentials",
-"F59": "IWorkTrackingConnectorFactory",
 "F6": "On the connection page the token field is empty and optional; after an address change Save and Validate stay disabled until the token is typed, with the text: The address changed. Enter the token again.",
 "F60": "API to Application; Organisation set-up to Tracker integration Contracts; Tracker integration adapters implement the Contracts",
 "F61": "changed address, a secret of the method not sent",

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { IFeature } from "../../../../../../models/Feature";
 import { WhenForecast } from "../../../../../../models/Forecasts/WhenForecast";
+import { SEEDED_REASON_WORDS } from "../../../../../../tests/OutlookReasonWordsFixture";
 import {
 	buildDeliveryTimeline,
 	TIMELINE_PERCENTILES,
@@ -42,7 +43,11 @@ const aFeature = (overrides: Partial<IFeature> = {}): IFeature =>
 
 describe("a Feature that ends beyond the horizon, on the Delivery timeline", () => {
 	it(`gets no bar and is listed with the reason`, () => {
-		const { bars, unplaceable } = buildDeliveryTimeline([aFeature()], 85);
+		const { bars, unplaceable } = buildDeliveryTimeline(
+			[aFeature()],
+			85,
+			SEEDED_REASON_WORDS,
+		);
 
 		expect(bars).toEqual([]);
 		expect(unplaceable).toEqual([
@@ -60,6 +65,7 @@ describe("a Feature that ends beyond the horizon, on the Delivery timeline", () 
 			const { bars, unplaceable } = buildDeliveryTimeline(
 				[aFeature({ forecasts: endsBeyondFrom(percentile) })],
 				percentile,
+				SEEDED_REASON_WORDS,
 			);
 
 			expect(bars).toEqual([]);
@@ -74,7 +80,11 @@ describe("a Feature that ends beyond the horizon, on the Delivery timeline", () 
 	 * its bar at the one being read.
 	 */
 	it("draws the bar at a percentile that is within the horizon", () => {
-		const { bars } = buildDeliveryTimeline([aFeature()], 70);
+		const { bars } = buildDeliveryTimeline(
+			[aFeature()],
+			70,
+			SEEDED_REASON_WORDS,
+		);
 
 		expect(bars).toHaveLength(1);
 		expect(bars[0].end).toEqual(october(20));
@@ -85,6 +95,7 @@ describe("a Feature that ends beyond the horizon, on the Delivery timeline", () 
 		const { bars } = buildDeliveryTimeline(
 			[aFeature({ closedDate: october(25) } as Partial<IFeature>)],
 			85,
+			SEEDED_REASON_WORDS,
 		);
 
 		expect(bars[0]?.end).toEqual(october(25));

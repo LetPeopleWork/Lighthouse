@@ -75,9 +75,13 @@ function createMockTeamMetricsService(): ITeamMetricsService {
 			.mockResolvedValue({ status: "NotConfigured" }),
 		getArrivals: vi.fn().mockResolvedValue(new RunChartData({}, 30, 0)),
 		getArrivalsPbc: vi.fn().mockResolvedValue(null),
-		getFeaturesInProgress: vi.fn().mockResolvedValue([]),
+		getFeaturesInProgress: vi
+			.fn()
+			.mockResolvedValue({ items: [], hiddenCount: 0 }),
 		getSizePercentiles: vi.fn().mockResolvedValue([]),
-		getAllFeaturesForSizeChart: vi.fn().mockResolvedValue([]),
+		getAllFeaturesForSizeChart: vi
+			.fn()
+			.mockResolvedValue({ items: [], hiddenCount: 0 }),
 		getFeatureSizePercentilesInfo: vi.fn().mockResolvedValue(null),
 		getForecastInputCandidates: vi.fn().mockResolvedValue({
 			remainingItems: 0,
@@ -150,7 +154,9 @@ function createMockProjectMetricsService(): IProjectMetricsService {
 		createMockTeamMetricsService();
 	return {
 		...sharedWithATeam,
-		getAllFeaturesForSizeChart: vi.fn().mockResolvedValue([]),
+		getAllFeaturesForSizeChart: vi
+			.fn()
+			.mockResolvedValue({ items: [], hiddenCount: 0 }),
 		getSizePercentiles: vi.fn().mockResolvedValue([]),
 		getFeatureSizePbc: vi.fn().mockResolvedValue(null),
 		getFeatureSizeEstimation: vi

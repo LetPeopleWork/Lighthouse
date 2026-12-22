@@ -37,6 +37,7 @@ namespace Lighthouse.Backend.API
         IDefaultSizeGuessStore defaultSizeGuessStore,
         IFeatureListReader featureListReader,
         IUpperItemOutlookReader upperItemOutlooks,
+        UnitsOpenToReaderLookup unitsOpenToReader,
         IOrganisationStructureQuery? structureQuery = null)
         : ControllerBase
 #pragma warning restore S107
@@ -54,30 +55,20 @@ namespace Lighthouse.Backend.API
             var upperUnitDtos = new List<PortfolioDto>();
 
             var allUpperUnits = upperUnitRepository.AllWithoutForecasts().Where(upperUnit => LevelId.Of(upperUnit) == level).ToList();
-            var upperUnitIds = allUpperUnits.Select(p => p.Id).ToArray();
-            var readableUpperUnitIds = await rbacAdministrationService
-                .GetReadableUpperUnitIdsAsync(User, upperUnitIds, HttpContext?.RequestAborted ?? default)
-                .ConfigureAwait(false);
-            var readableUpperUnitIdSet = (readableUpperUnitIds ?? upperUnitIds).ToHashSet();
             var featuresByUpperUnit = featureListReader.FeaturesOfUpperUnits([.. allUpperUnits.Select(p => p.Id)]);
             var leafUnitsByItem = await upperItemOutlooks.LeafUnitsWorkingOnEach([.. featuresByUpperUnit.Values.SelectMany(features => features).Select(feature => feature.Id).Distinct()]);
             var leafUnitsByUpperUnit = featuresByUpperUnit.ToDictionary(
                 held => held.Key,
                 held => (IReadOnlyCollection<int>)[.. held.Value.SelectMany(feature => leafUnitsByItem.GetValueOrDefault(feature.Id) ?? []).Distinct()]);
 
-            var leafUnitIds = leafUnitsByUpperUnit.Values.SelectMany(ids => ids).Distinct().ToArray();
-            var unitNames = unitReader.NamesOf(leafUnitIds);
-            var readableLeafUnitIdSet = await rbacAdministrationService
-                .GetReadableTeamIdsAsync(User, leafUnitIds, HttpContext?.RequestAborted ?? default)
-                .ConfigureAwait(false);
-            var effectiveReadableLeafUnitIds = (readableLeafUnitIdSet ?? leafUnitIds)
-                .ToHashSet();
+            var openToReader = await unitsOpenToReader.For(
+                User, allUpperUnits.Select(upperUnit => upperUnit.Id), leafUnitsByUpperUnit.Values.SelectMany(ids => ids), HttpContext?.RequestAborted ?? default);
 
             var sizeGuesses = await defaultSizeGuessStore.All(HttpContext?.RequestAborted ?? default);
 
-            foreach (var upperUnit in allUpperUnits.Where(upperUnit => readableUpperUnitIdSet.Contains(upperUnit.Id)))
+            foreach (var upperUnit in allUpperUnits.Where(upperUnit => openToReader.HoldsUpperUnit(upperUnit.Id)))
             {
-                var upperUnitDto = new PortfolioDto(upperUnit, featuresByUpperUnit[upperUnit.Id], leafUnitsByUpperUnit[upperUnit.Id], featureOrdering, unitNames, sizeGuesses[UnitId.ForPortfolio(upperUnit.Id)], effectiveReadableLeafUnitIds);
+                var upperUnitDto = new PortfolioDto(upperUnit, featuresByUpperUnit[upperUnit.Id], leafUnitsByUpperUnit[upperUnit.Id], featureOrdering, openToReader, sizeGuesses[UnitId.ForPortfolio(upperUnit.Id)]);
                 upperUnitDtos.Add(upperUnitDto);
             }
 
@@ -162,7 +153,11 @@ namespace Lighthouse.Backend.API
 
             await rbacAdministrationService.EnsureCreatorPortfolioAdminAsync(User, newUpperUnit.Id, cancellationToken);
 
-            return Ok(newUpperUnitOnItsConnection.ToPortfolioSettingDto(sizeGuess, [], UnitNames.None));
+            // A caller who may not read the owner they sent by its number must not learn its name from the answer.
+            IEnumerable<int> owner = newUpperUnit.OwningTeam is { } owningLeafUnit ? [owningLeafUnit.Id] : [];
+            var openToReader = await unitsOpenToReader.For(User, [], owner, cancellationToken);
+
+            return Ok(newUpperUnitOnItsConnection.ToPortfolioSettingDto(sizeGuess, [], openToReader));
         }
 
         /// <summary>Checks a Portfolio through the old address, which names no level, so its types are checked against the Portfolio level.</summary>

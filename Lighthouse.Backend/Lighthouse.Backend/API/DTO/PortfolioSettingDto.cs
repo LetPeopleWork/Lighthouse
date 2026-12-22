@@ -1,5 +1,4 @@
 ﻿using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using System.Text.Json.Serialization;
 
@@ -11,7 +10,7 @@ namespace Lighthouse.Backend.API.DTO
         {            
         }
 
-        public PortfolioSettingDto(PortfolioOnItsConnection portfolioOnItsConnection, DefaultSizeGuessValues sizeGuess, IEnumerable<int> leafUnitIds, UnitNames unitNames, ISet<int>? readableTeamIds = null) : base(portfolioOnItsConnection)
+        public PortfolioSettingDto(PortfolioOnItsConnection portfolioOnItsConnection, DefaultSizeGuessValues sizeGuess, IEnumerable<int> leafUnitIds, UnitsOpenToReader openToReader) : base(portfolioOnItsConnection)
         {
             var portfolio = portfolioOnItsConnection.Portfolio;
             UsePercentileToCalculateDefaultAmountOfWorkItems = sizeGuess.UsePercentileToCalculateDefaultAmountOfWorkItems;
@@ -23,14 +22,9 @@ namespace Lighthouse.Backend.API.DTO
             DoneItemsCutoffDays = portfolio.DoneItemsCutoffDays;
             ConcurrencyToken = portfolio.ConcurrencyToken;
 
-            InvolvedTeams.AddRange(DtoExtensions.CreateInvolvedTeamDtos(leafUnitIds, unitNames, readableTeamIds));
+            InvolvedTeams.AddRange(DtoExtensions.CreateInvolvedTeamDtos(leafUnitIds, openToReader));
 
-            if (portfolio.OwningTeam != null
-                && (readableTeamIds is null || readableTeamIds.Contains(portfolio.OwningTeam.Id)))
-            {
-                var owningTeam = portfolio.OwningTeam;
-                OwningTeam = new EntityReferenceDto(owningTeam.Id, owningTeam.Name);
-            }
+            OwningTeam = portfolio.OwningTeam is { } owningTeam ? openToReader.Team(owningTeam.Id) : null;
 
             SizeEstimateAdditionalFieldDefinitionId = portfolioOnItsConnection.SizeEstimateAdditionalFieldDefinitionId;
             SizeEstimateSource = portfolio.SizeEstimateFieldSource;

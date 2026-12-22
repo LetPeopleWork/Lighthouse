@@ -240,7 +240,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing
                     new ForecastInputFingerprintStore(context),
                     new DefaultSizeGuessStore(context),
                     new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByTheUpperUnits(_ => []),
-                    Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IUpperItemOutlookReader>()), null!));
+                    Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IUpperItemOutlookReader>(),
+                    OpenToTheReader.EveryUnitOf(new UnitReader(teams, portfolios, Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()))), null!));
 
                 var response = await controller.CreatePortfolio(Read(payload));
 
@@ -287,7 +288,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing
                 var repository = new PortfolioRepository(context, NullLogger<PortfolioRepository>.Instance);
                 var sizeGuess = await new DefaultSizeGuessStore(context).For(UnitId.ForPortfolio(id), CancellationToken.None);
 
-                return new PortfolioSettingDto(repository.GetById(id)!.OnItsConnection(), sizeGuess, [], UnitNames.None);
+                return new PortfolioSettingDto(repository.GetById(id)!.OnItsConnection(), sizeGuess, [], OpenToTheReader.Nothing);
             }
 
             private static PortfolioSettingDto Read(JsonObject payload)

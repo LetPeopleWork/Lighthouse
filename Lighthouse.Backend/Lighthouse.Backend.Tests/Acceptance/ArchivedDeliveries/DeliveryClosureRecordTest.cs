@@ -329,7 +329,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.ArchivedDeliveries
         {
             var constructor = typeof(DeliveriesController).GetConstructors().Single();
             var arguments = constructor.GetParameters()
-                .Select(parameter => services.GetService(parameter.ParameterType) ?? ADoubleOf(parameter.ParameterType))
+                .Select(parameter => parameter.ParameterType == typeof(UnitsOpenToReaderLookup)
+                    ? OpenToTheReader.EveryUnitOf(services)
+                    : services.GetService(parameter.ParameterType) ?? ADoubleOf(parameter.ParameterType))
                 .ToArray();
 
             return (DeliveriesController)constructor.Invoke(arguments);

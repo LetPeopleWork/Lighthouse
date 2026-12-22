@@ -42,7 +42,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var delivery = new Delivery { Id = 1, Name = "Release 1", Date = TodayAtMidnight.AddDays(MedianDays) };
             delivery.Hold([feature]);
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, NamesOfTheTeams.Of(teamsOfTheTest));
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, OpenToTheReader.Teams(teamsOfTheTest));
 
             using (Assert.EnterMultipleScope())
             {

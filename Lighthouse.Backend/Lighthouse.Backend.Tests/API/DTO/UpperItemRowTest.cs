@@ -2,7 +2,6 @@ using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
-using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Tests.TestHelpers;
 using static Lighthouse.Backend.Tests.Modules.Forecasting.Contracts.ItemsOfTheOutlookTests;
 
@@ -12,7 +11,9 @@ namespace Lighthouse.Backend.Tests.API.DTO
     [TestFixture]
     public class UpperItemRowTest
     {
-        private static readonly UnitNames Teams = new(new Dictionary<int, string> { [4] = "Comet" });
+        private static readonly Team Comet = new() { Id = 4, Name = "Comet" };
+
+        private static readonly UnitsOpenToReader Teams = OpenToTheReader.Teams([Comet]);
 
         private static readonly Dictionary<int, int> Runs = new() { [3] = 100 };
 
@@ -22,7 +23,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var facts = new UpperItemFacts(CompletionOutlook.NothingLeft, new WhenForecast(Runs), 3, 4, 0);
             var change = AFeature(1);
 
-            var row = new FeatureListRowDto(change, ItemForecast.None(1), TestToday.Clock, [], false, Teams, new HashSet<int>(), facts);
+            var row = new FeatureListRowDto(change, ItemForecast.None(1), TestToday.Clock, [], false, Teams, facts);
             var item = new FeatureDto(change, ItemForecast.None(1), TestToday.Clock, [], false, null, Teams, upperItem: facts);
 
             using (Assert.EnterMultipleScope())
@@ -37,13 +38,13 @@ namespace Lighthouse.Backend.Tests.API.DTO
         }
 
         [Test]
-        public void An_item_without_a_date_shows_its_reasons_and_the_Teams_it_names_and_no_dates()
+        public void An_item_without_a_date_shows_its_reasons_with_the_level_of_the_items_and_the_Teams_it_names_and_no_dates()
         {
             var outlook = CompletionOutlook.NoForecast([new NoForecastReason.TeamHasNoForecast(4), new NoForecastReason.ItemHasNoChildren(2)]);
-            var facts = new UpperItemFacts(outlook, new WhenForecast(Runs), 0, 3, 0);
+            var facts = new UpperItemFacts(outlook, new WhenForecast(Runs), 0, 3, 0, new Dictionary<int, int> { [2] = 3 });
             var change = AFeature(1);
 
-            var row = new FeatureListRowDto(change, ItemForecast.None(1), TestToday.Clock, [], false, Teams, new HashSet<int>(), facts);
+            var row = new FeatureListRowDto(change, ItemForecast.None(1), TestToday.Clock, [], false, Teams, facts);
             var item = new FeatureDto(change, ItemForecast.None(1), TestToday.Clock, [], false, null, Teams, upperItem: facts);
 
             using (Assert.EnterMultipleScope())
@@ -52,8 +53,8 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 Assert.That(item.Forecasts, Is.Empty);
                 Assert.That(row.TeamsWithoutForecast, Is.EqualTo(new List<string> { "Comet" }));
                 Assert.That(item.TeamsWithoutForecast, Is.EqualTo(new List<string> { "Comet" }));
-                Assert.That(row.OutlookReasons.Select(reason => reason.Kind), Is.EqualTo(new List<string> { "TeamHasNoForecast", "ItemHasNoChildren" }));
-                Assert.That(item.OutlookReasons.Select(reason => reason.Kind), Is.EqualTo(new List<string> { "TeamHasNoForecast", "ItemHasNoChildren" }));
+                Assert.That(row.OutlookReasons.Select(reason => (reason.Kind, reason.Level)), Is.EqualTo(new (string, int?)[] { ("TeamHasNoForecast", null), ("ItemHasNoChildren", 3) }));
+                Assert.That(item.OutlookReasons.Select(reason => (reason.Kind, reason.Level)), Is.EqualTo(new (string, int?)[] { ("TeamHasNoForecast", null), ("ItemHasNoChildren", 3) }));
             }
         }
 
@@ -62,7 +63,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var epic = AFeature(5, work: [(4, 2, 5), (6, 0, 3)]);
 
-            var row = new FeatureListRowDto(epic, AForecast(5), TestToday.Clock, [], false, Teams, new HashSet<int>());
+            var row = new FeatureListRowDto(epic, AForecast(5), TestToday.Clock, [], false, Teams);
             var item = new FeatureDto(epic, AForecast(5), TestToday.Clock, [], false, null, Teams);
 
             using (Assert.EnterMultipleScope())
@@ -81,7 +82,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var facts = new UpperItemFacts(CompletionOutlook.NothingLeft, null, 0, 0, 0);
             var change = AFeature(1);
 
-            var row = new FeatureListRowDto(change, AForecast(1, (3, Runs)), TestToday.Clock, [], false, Teams, new HashSet<int>(), facts);
+            var row = new FeatureListRowDto(change, AForecast(1, (3, Runs)), TestToday.Clock, [], false, Teams, facts);
             var item = new FeatureDto(change, AForecast(1, (3, Runs)), TestToday.Clock, [], false, null, Teams, upperItem: facts);
 
             using (Assert.EnterMultipleScope())
@@ -92,33 +93,20 @@ namespace Lighthouse.Backend.Tests.API.DTO
         }
 
         [Test]
-        public void The_units_below_are_named_by_what_the_reader_may_open_among_them_and_not_by_the_units_the_item_sits_in()
+        public void Only_the_units_below_that_the_reader_may_open_are_named()
         {
             var facts = new UpperItemFacts(CompletionOutlook.NothingLeft, null, 1, 2, 0, null, [new ItemsHeldByUnit(11, "Northwind", 2, 2, 1), new ItemsHeldByUnit(12, "Contoso", 2, 1, 0)]);
             var change = AFeature(1);
-            var openAmongTheUnitsBelow = new HashSet<int> { 12 };
-            var openAmongTheUnitsItSitsIn = new HashSet<int> { 11 };
+            var openToReader = OpenToTheReader.Teams([Comet], 12);
 
-            var row = new FeatureListRowDto(change, ItemForecast.None(1), TestToday.Clock, [], false, Teams, openAmongTheUnitsItSitsIn, facts, openAmongTheUnitsBelow);
-            var item = new FeatureDto(change, ItemForecast.None(1), TestToday.Clock, [], false, null, Teams, openAmongTheUnitsItSitsIn, upperItem: facts, readableUnitsBelowIds: openAmongTheUnitsBelow);
+            var row = new FeatureListRowDto(change, ItemForecast.None(1), TestToday.Clock, [], false, openToReader, facts);
+            var item = new FeatureDto(change, ItemForecast.None(1), TestToday.Clock, [], false, null, openToReader, upperItem: facts);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(row.UnitsBelow.Select(unit => unit.Id), Is.EqualTo(new List<int> { 12 }));
                 Assert.That(item.UnitsBelow.Select(unit => unit.Id), Is.EqualTo(new List<int> { 12 }));
             }
-        }
-
-        [Test]
-        public void The_units_below_fall_back_to_the_units_the_item_sits_in_when_nobody_answered_for_them()
-        {
-            var facts = new UpperItemFacts(CompletionOutlook.NothingLeft, null, 1, 2, 0, null, [new ItemsHeldByUnit(11, "Northwind", 2, 2, 1), new ItemsHeldByUnit(12, "Contoso", 2, 1, 0)]);
-            var change = AFeature(1);
-            var openWhereTheItemSits = new HashSet<int> { 11 };
-
-            var item = new FeatureDto(change, ItemForecast.None(1), TestToday.Clock, [], false, null, Teams, openWhereTheItemSits, upperItem: facts);
-
-            Assert.That(item.UnitsBelow.Select(unit => unit.Id), Is.EqualTo(new List<int> { 11 }));
         }
 
         [Test]

@@ -72,6 +72,7 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 	const {
 		selectedFeature,
 		items: featureWorkItems,
+		hiddenCount: hiddenWorkItemsCount,
 		status: featureWorkItemsStatus,
 		show: handleShowFeatureDetails,
 		close: handleCloseWorkItemsDialog,
@@ -172,6 +173,7 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 				<WorkItemsDialog
 					title={`${getWorkItemName(selectedFeature.name, selectedFeature.referenceId)} ${childItemsTerm}`}
 					items={featureWorkItems}
+					hiddenCount={hiddenWorkItemsCount}
 					open
 					context="featureChildren"
 					ownerKind="portfolio"

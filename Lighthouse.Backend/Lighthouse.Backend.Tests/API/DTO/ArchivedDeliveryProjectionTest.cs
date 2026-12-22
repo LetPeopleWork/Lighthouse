@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 new DeliveryFeatureMetric("FTR-1", "Checkout", 70.0, 82.5) { TotalItems = 10, IsUsingDefaultSize = false },
                 new DeliveryFeatureMetric("FTR-2", "Search", 25.0, null) { TotalItems = 4, IsUsingDefaultSize = true }));
 
-            var dto = ArchivedDeliveryProjection.ToDto(Identity, record);
+            var dto = ToDtoForAReaderOfEveryTeam(record);
 
             using (Assert.EnterMultipleScope())
             {
@@ -41,7 +41,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         [Test]
         public void ToDto_ClosureRecordWithoutFeatureRows_CarriesAnEmptyGridRatherThanNull()
         {
-            var dto = ArchivedDeliveryProjection.ToDto(Identity, ClosureRecordWith(null));
+            var dto = ToDtoForAReaderOfEveryTeam(ClosureRecordWith(null));
 
             Assert.That(dto.FeatureBreakdown, Is.Empty);
         }
@@ -67,7 +67,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 new { Probability = 95.0, ExpectedDate = new DateTime(2026, 10, 4, 0, 0, 0, DateTimeKind.Utc) },
             });
 
-            var dto = ArchivedDeliveryProjection.ToDto(Identity, record);
+            var dto = ToDtoForAReaderOfEveryTeam(record);
 
             using (Assert.EnterMultipleScope())
             {
@@ -79,7 +79,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         [Test]
         public void ToDto_ClosureRecordWithNoPinnedDates_CarriesNone()
         {
-            var dto = ArchivedDeliveryProjection.ToDto(Identity, ClosureRecordWith(null));
+            var dto = ToDtoForAReaderOfEveryTeam(ClosureRecordWith(null));
 
             Assert.That(dto.WhenDistribution, Is.Empty);
         }
@@ -97,7 +97,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 Conditions = [new WorkItemRuleCondition { FieldKey = "name", Operator = RuleOperators.Contains, Value = "Checkout" }],
             });
 
-            var dto = ArchivedDeliveryProjection.ToDto(Identity, record);
+            var dto = ToDtoForAReaderOfEveryTeam(record);
 
             using (Assert.EnterMultipleScope())
             {
@@ -111,7 +111,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         [Test]
         public void ToDto_ManualClosureRecord_ShowsNoRule()
         {
-            var dto = ArchivedDeliveryProjection.ToDto(Identity, ClosureRecordWith(null));
+            var dto = ToDtoForAReaderOfEveryTeam(ClosureRecordWith(null));
 
             using (Assert.EnterMultipleScope())
             {
@@ -123,7 +123,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         [Test]
         public void ToDto_ArchivedDelivery_CarriesHowManyDaysOfHistoryStandBehindIt()
         {
-            var dto = ArchivedDeliveryProjection.ToDto(Identity, ClosureRecordWith(null));
+            var dto = ToDtoForAReaderOfEveryTeam(ClosureRecordWith(null));
 
             Assert.That(dto.MetricSnapshotCount, Is.EqualTo(11));
         }
@@ -135,7 +135,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             record.TotalWork = 14;
             record.DoneWork = 7;
 
-            var dto = ArchivedDeliveryProjection.ToDto(Identity, record);
+            var dto = ToDtoForAReaderOfEveryTeam(record);
 
             // Half of fourteen, as a percentage. Reading it off either number alone, or dividing the
             // wrong way round, still lands on a plausible-looking figure.
@@ -149,7 +149,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             record.TotalWork = 9;
             record.DoneWork = 0;
 
-            var dto = ArchivedDeliveryProjection.ToDto(Identity, record);
+            var dto = ToDtoForAReaderOfEveryTeam(record);
 
             Assert.That(dto.Progress, Is.Zero);
         }
@@ -161,7 +161,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             record.TotalWork = 0;
             record.DoneWork = 0;
 
-            var dto = ArchivedDeliveryProjection.ToDto(Identity, record);
+            var dto = ToDtoForAReaderOfEveryTeam(record);
 
             Assert.That(dto.Progress, Is.Zero);
         }
@@ -172,10 +172,13 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var record = ClosureRecordWith(null);
             record.TeamsWithoutForecastJson = "null";
 
-            var dto = ArchivedDeliveryProjection.ToDto(Identity, record);
+            var dto = ToDtoForAReaderOfEveryTeam(record);
 
             Assert.That(dto.TeamsWithoutForecast, Is.Empty);
         }
+
+        private static ArchivedDeliveryDto ToDtoForAReaderOfEveryTeam(DeliveryClosureRecord record)
+            => ArchivedDeliveryProjection.ToDto(Identity, record, ArchivedDeliveryProjection.StoredTeamNamesIn(record).ToHashSet());
 
         private static DeliveryClosureRecord ClosureRecordWith(string? featureBreakdownJson)
         {

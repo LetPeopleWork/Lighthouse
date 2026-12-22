@@ -12,6 +12,7 @@ import type {
 	ICycleTimeDefinition,
 	INamedCycleTimeDefinition,
 } from "../../../models/Metrics/NamedCycleTime";
+import type { OpenToReader } from "../../../models/OpenToReader";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
@@ -57,7 +58,7 @@ import WidgetShell, { type ViewDataPayload } from "./WidgetShell";
 import { buildWidgetFooters, computeMaxBlockedAgeDays } from "./widgetFooters";
 import { getWidgetInfo, type WidgetInfoOwner } from "./widgetInfoMetadata";
 import { buildWidgetNodes } from "./widgetNodes";
-import type { WidgetStatus } from "./widgetStatus";
+import { type WidgetStatus, widgetStatusFor } from "./widgetStatus";
 import { buildViewData } from "./widgetViewData";
 import { computeWorkItemAgePercentilesTrend } from "./workItemAgePercentilesTrend";
 import { buildWorkItemLookup } from "./workItemLookup";
@@ -70,7 +71,7 @@ export interface BaseMetricsViewProps<
 	metricsService: IMetricsService<T>;
 	title: string;
 	defaultDateRange?: number;
-	featuresInProgress?: IWorkItem[];
+	featuresInProgress?: OpenToReader<IWorkItem>;
 	featureWip?: number;
 	hasBlockedConfig?: boolean;
 	doingStates: string[];
@@ -168,6 +169,7 @@ export const BaseMetricsView = <
 		sleRiskValues,
 		sizePercentileValues,
 		allFeaturesForSizeChart,
+		hiddenFeaturesForSizeChart,
 		predictabilityData,
 		throughputPbcData,
 		wipPbcData,
@@ -386,6 +388,19 @@ export const BaseMetricsView = <
 		],
 	);
 
+	// The Team's own number, the same for every reader.
+	const featuresWorkedOnTotal =
+		featuresInProgress &&
+		featuresInProgress.items.length + featuresInProgress.hiddenCount;
+
+	// Until the selected dates have answered, nobody knows how many Features of the Team are left out.
+	// A higher unit never leaves one out.
+	const hiddenFeaturesInSizeChart =
+		ownerType === "team" &&
+		widgetStatusFor("featureSize", fetchStates, isCommitPending) !== "ready"
+			? null
+			: hiddenFeaturesForSizeChart;
+
 	const widgetNodes = buildWidgetNodes({
 		entity,
 		title,
@@ -396,7 +411,7 @@ export const BaseMetricsView = <
 		blockedItems,
 		staleItems,
 		blockedTerm,
-		featuresInProgress,
+		featuresWorkedOnTotal,
 		featureWip,
 		featureTerm,
 		sizeTitle: sizeWords.title,
@@ -419,6 +434,7 @@ export const BaseMetricsView = <
 		throughputData,
 		wipOverTimeData,
 		allFeaturesForSizeChart,
+		hiddenFeaturesForSizeChart: hiddenFeaturesInSizeChart,
 		sizePercentileValues,
 		featureSizeEstimationData,
 		estimationVsCycleTimeData,
@@ -482,7 +498,7 @@ export const BaseMetricsView = <
 		staleCount: staleItems.length,
 		hasStaleConfig,
 		terms: ragTerms,
-		featuresInProgress,
+		featuresWorkedOnTotal,
 		featureWip,
 		predictabilityScore: predictabilityData?.predictabilityScore ?? null,
 		sle: serviceLevelExpectation,
@@ -584,6 +600,7 @@ export const BaseMetricsView = <
 		throughputData,
 		wipOverTimeData,
 		allFeaturesForSizeChart,
+		hiddenFeaturesForSizeChart: hiddenFeaturesInSizeChart,
 		serviceLevelExpectation,
 		sleRangeInDays,
 		percentilesScopeDefinitionId,

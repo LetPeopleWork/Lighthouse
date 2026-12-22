@@ -252,19 +252,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.TeamFeatureSize
             readerOfAnotherTeamWasAnswered = Response.StatusCode;
         }
 
-        /// <summary>Someone who may read the Team and each of the named Portfolios, and nothing else.</summary>
-        protected void AsAReaderOf(int teamId, params int[] readableUpperUnitIds)
-        {
-            var grants = readableUpperUnitIds
-                .Select(id => $"{ClaimsDrivenRbacAdministrationService.ViewerPortfolioGrantPrefix}{id}")
-                .Prepend($"{ClaimsDrivenRbacAdministrationService.ViewerTeamGrantPrefix}{teamId}");
-
-            Client.DefaultRequestHeaders.Remove(TestAuthHandler.SubjectHeader);
-            Client.DefaultRequestHeaders.Remove(TestAuthHandler.RolesHeader);
-            Client.DefaultRequestHeaders.Add(TestAuthHandler.SubjectHeader, "reads-the-team-and-some-portfolios");
-            Client.DefaultRequestHeaders.Add(TestAuthHandler.RolesHeader, string.Join(',', grants));
-        }
-
         /// <summary>
         /// The step every Team refresh ends with once the Team's Work Items are synced:
         /// Flow metrics reacts to <c>TeamDataRefreshed</c> by calling <c>ITeamMetricsService.UpdateTeamMetrics</c>,

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { IFeature } from "../../../../../../models/Feature";
 import type { IFeatureDependency } from "../../../../../../models/FeatureDependency";
 import { WhenForecast } from "../../../../../../models/Forecasts/WhenForecast";
+import { SEEDED_REASON_WORDS } from "../../../../../../tests/OutlookReasonWordsFixture";
 import type { DependencyTerms } from "../../../../../../utils/dependencies/dependencySentences";
 import { buildDependencyOverlay } from "./deliveryDependencyOverlay";
 import {
@@ -57,7 +58,11 @@ const renamedTerms: DependencyTerms = {
 const overlayFor = (features: IFeature[], words: DependencyTerms = terms) =>
 	buildDependencyOverlay(
 		features,
-		buildDeliveryTimeline(features, DEFAULT_TIMELINE_PERCENTILE),
+		buildDeliveryTimeline(
+			features,
+			DEFAULT_TIMELINE_PERCENTILE,
+			SEEDED_REASON_WORDS,
+		),
 		words,
 	);
 
@@ -364,7 +369,11 @@ describe("buildDependencyOverlay", () => {
 	const overlayWithEdgeLimit = (features: IFeature[], drawnEdgeLimit: number) =>
 		buildDependencyOverlay(
 			features,
-			buildDeliveryTimeline(features, DEFAULT_TIMELINE_PERCENTILE),
+			buildDeliveryTimeline(
+				features,
+				DEFAULT_TIMELINE_PERCENTILE,
+				SEEDED_REASON_WORDS,
+			),
 			terms,
 			drawnEdgeLimit,
 		);

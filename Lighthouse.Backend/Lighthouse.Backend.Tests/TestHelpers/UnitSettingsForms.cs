@@ -26,10 +26,10 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         public static TeamSettingDto TeamSetting(TeamOnItsConnection team, DateOnly today)
             => new(team, CapacityOf(team.Team), today, refinement: null);
 
-        public static PortfolioDto PortfolioOverview(Portfolio portfolio, IReadOnlyList<Feature> features, IFeatureOrdering featureOrdering, UnitNames unitNames, ISet<int>? readableTeamIds = null)
-            => new(portfolio, features, Feature.LeafUnitIdsOf(features), featureOrdering, unitNames, SizeGuessOf(portfolio), readableTeamIds);
+        public static PortfolioDto PortfolioOverview(Portfolio portfolio, IReadOnlyList<Feature> features, IFeatureOrdering featureOrdering, UnitsOpenToReader openToReader)
+            => new(portfolio, features, Feature.LeafUnitIdsOf(features), featureOrdering, openToReader, SizeGuessOf(portfolio));
 
-        public static PortfolioSettingDto PortfolioSetting(PortfolioOnItsConnection portfolio, IEnumerable<int> leafUnitIds, UnitNames unitNames, ISet<int>? readableTeamIds = null)
-            => new(portfolio, SizeGuessOf(portfolio.Portfolio), leafUnitIds, unitNames, readableTeamIds);
+        public static PortfolioSettingDto PortfolioSetting(PortfolioOnItsConnection portfolio, IEnumerable<int> leafUnitIds, UnitsOpenToReader openToReader)
+            => new(portfolio, SizeGuessOf(portfolio.Portfolio), leafUnitIds, openToReader);
     }
 }

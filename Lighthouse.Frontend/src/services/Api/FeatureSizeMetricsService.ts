@@ -1,5 +1,6 @@
 import type { IFeature } from "../../models/Feature";
 import type { IFeatureSizePercentilesInfo } from "../../models/Metrics/InfoWidgetData";
+import type { OpenToReader } from "../../models/OpenToReader";
 import type { IPercentileValue } from "../../models/PercentileValue";
 
 /**
@@ -17,7 +18,7 @@ export interface IFeatureSizeMetricsService {
 		id: number,
 		startDate: Date,
 		endDate: Date,
-	): Promise<IFeature[]>;
+	): Promise<OpenToReader<IFeature>>;
 
 	getFeatureSizePercentilesInfo(
 		id: number,

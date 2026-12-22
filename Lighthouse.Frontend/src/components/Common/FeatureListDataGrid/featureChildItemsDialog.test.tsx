@@ -10,6 +10,7 @@ import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Delivery } from "../../../models/Delivery";
 import { Feature } from "../../../models/Feature";
+import type { ItemChildren } from "../../../models/ItemChildren";
 import { Portfolio } from "../../../models/Portfolio/Portfolio";
 import { Team } from "../../../models/Team/Team";
 import type { IWorkItem } from "../../../models/WorkItem";
@@ -138,7 +139,7 @@ const searchChildren: IWorkItem[] = [
 	}),
 ];
 
-let childItemRequests: ReturnType<typeof deferred<IWorkItem[]>>[] = [];
+let childItemRequests: ReturnType<typeof deferred<ItemChildren>>[] = [];
 let featureService: ReturnType<typeof createMockFeatureService>;
 
 beforeEach(() => {
@@ -151,10 +152,15 @@ beforeEach(() => {
 		.mockResolvedValue({ features: bothFeatures, parents: [], activeWork: [] });
 	featureService.getFeaturesByReferences = vi.fn().mockResolvedValue([]);
 	featureService.getFeatureWorkItems = vi.fn(() => {
-		const request = deferred<IWorkItem[]>();
+		const request = deferred<ItemChildren>();
 		childItemRequests.push(request);
 		return request.promise;
 	});
+});
+
+const allOf = (items: IWorkItem[]): ItemChildren => ({
+	items,
+	hiddenCount: 0,
 });
 
 function showWithin(list: ReactElement): void {
@@ -250,7 +256,9 @@ describe("a Feature's child items, from every list that opens them", () => {
 			showTheList();
 
 			await theLeadOpensTheChildItemsOf(user, "FTR-1");
-			await act(async () => childItemRequests[0].resolve(checkoutChildren));
+			await act(async () =>
+				childItemRequests[0].resolve(allOf(checkoutChildren)),
+			);
 
 			expect(contextColumnsShown()).toEqual([
 				"startedDate",
@@ -296,7 +304,9 @@ describe("a Feature's child items, from every list that opens them", () => {
 			await theLeadClosesTheDialog(user);
 
 			await theLeadOpensTheChildItemsOf(user, "FTR-1");
-			await act(async () => childItemRequests[1].resolve(checkoutChildren));
+			await act(async () =>
+				childItemRequests[1].resolve(allOf(checkoutChildren)),
+			);
 
 			expect(rowOrder()).toEqual(["ST-12", "ST-11"]);
 		},
@@ -312,13 +322,17 @@ describe("a Feature's child items, from every list that opens them", () => {
 			await theLeadClosesTheDialog(user);
 			await theLeadOpensTheChildItemsOf(user, "FTR-2");
 
-			await act(async () => childItemRequests[0].resolve(checkoutChildren));
+			await act(async () =>
+				childItemRequests[0].resolve(allOf(checkoutChildren)),
+			);
 
 			const dialog = screen.getByRole("dialog");
 			expect(within(dialog).queryByText("Pay by invoice")).toBeNull();
 			expect(within(dialog).getByRole("progressbar")).toBeInTheDocument();
 
-			await act(async () => childItemRequests[1].resolve(searchChildren));
+			await act(async () =>
+				childItemRequests[1].resolve(allOf(searchChildren)),
+			);
 
 			expect(rowOrder()).toEqual(["ST-21"]);
 		},

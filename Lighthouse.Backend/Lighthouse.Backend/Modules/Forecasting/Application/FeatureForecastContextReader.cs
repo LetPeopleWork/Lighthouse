@@ -9,7 +9,6 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
     public class FeatureForecastContextReader(
         IItemForecastReader itemForecasts,
         IBlackoutPeriodService blackoutPeriodService,
-        IUnitReader unitReader,
         ILighthouseClock clock) : IFeatureForecastContext
     {
         public async Task<FeatureForecastContext> OfFeatures(IReadOnlyCollection<Feature> features, ForecastParts parts)
@@ -18,9 +17,8 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
             var windowStart = clock.TodayAsUtcMidnight;
             var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
                 windowStart, FeatureForecastWindow.EndFor(windowStart, forecasts.Values));
-            var unitNames = unitReader.NamesOf(Feature.LeafUnitIdsOf(features));
 
-            return new FeatureForecastContext(forecasts, blackoutPeriods, unitNames);
+            return new FeatureForecastContext(forecasts, blackoutPeriods);
         }
     }
 }

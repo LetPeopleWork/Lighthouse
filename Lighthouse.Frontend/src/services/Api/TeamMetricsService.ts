@@ -1,8 +1,12 @@
+import type { IFeature } from "../../models/Feature";
 import type { IForecastInputCandidates } from "../../models/Forecasts/ForecastInputCandidates";
 import type { IFeaturesWorkedOnInfo } from "../../models/Metrics/InfoWidgetData";
 import { type ISleRisk, SleRiskSchema } from "../../models/Metrics/SleRisk";
+import {
+	type OpenToReader,
+	openToReaderSchema,
+} from "../../models/OpenToReader";
 import type { IWorkItem } from "../../models/WorkItem";
-import { BaseApiService } from "./BaseApiService";
 import { BaseMetricsService, type ITeamMetricsService } from "./MetricsService";
 
 export class TeamMetricsService
@@ -13,28 +17,39 @@ export class TeamMetricsService
 		super("teams");
 	}
 
-	getFeaturesInProgress(teamId: number, asOfDate: Date): Promise<IWorkItem[]> {
+	getFeaturesInProgress(
+		teamId: number,
+		asOfDate: Date,
+	): Promise<OpenToReader<IWorkItem>> {
 		return this.withErrorHandling(async () => {
 			const year = asOfDate.getFullYear();
 			const month = String(asOfDate.getMonth() + 1).padStart(2, "0");
 			const day = String(asOfDate.getDate()).padStart(2, "0");
 			const formattedDate = `${year}-${month}-${day}`;
 
-			const response = await this.apiService.get<IWorkItem[]>(
+			const response = await this.apiService.get<unknown>(
 				`/teams/${teamId}/metrics/featuresInProgress?asOfDate=${formattedDate}`,
 			);
 
-			const workItems = BaseApiService.asArray(
+			const { items, hiddenCount } = BaseMetricsService.parse(
+				openToReaderSchema<IWorkItem>(),
 				response.data,
-				`/teams/${teamId}/metrics/featuresInProgress`,
-			).map((workItem) => {
-				workItem.startedDate = new Date(workItem.startedDate);
-				workItem.closedDate = new Date(workItem.closedDate);
-				return workItem;
-			});
-
-			return workItems;
+			);
+			return {
+				items: items.map((workItem) => {
+					workItem.startedDate = new Date(workItem.startedDate);
+					workItem.closedDate = new Date(workItem.closedDate);
+					return workItem;
+				}),
+				hiddenCount,
+			};
 		});
+	}
+
+	protected override readFeaturesForSizeChart(
+		data: unknown,
+	): OpenToReader<IFeature> {
+		return BaseMetricsService.parse(openToReaderSchema<IFeature>(), data);
 	}
 
 	getSleRisk(teamId: number): Promise<ISleRisk[]> {

@@ -1,10 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useContext, useState } from "react";
 import type { IFeature } from "../../../models/Feature";
+import type { ItemChildren } from "../../../models/ItemChildren";
 import type { IWorkItem } from "../../../models/WorkItem";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { WorkItemsDialogStatus } from "../WorkItemsDialog/WorkItemsDialog";
-import { dialogRowsOf } from "../WorkItemsDialog/workItemsDialogRows";
+import { dialogAnswerOf } from "../WorkItemsDialog/workItemsDialogRows";
 
 // Nothing is kept between opens: every open asks again, so a reopen after a failure is a retry.
 const childItemsQueryOptions = {
@@ -15,9 +16,13 @@ const childItemsQueryOptions = {
 	refetchOnReconnect: false,
 } as const;
 
+const NO_CHILDREN: ItemChildren = { items: [], hiddenCount: 0 };
+
 export interface FeatureChildItems {
 	readonly selectedFeature: IFeature | null;
 	readonly items: IWorkItem[];
+	/** How many more there are that the reader may not open; zero until the answer is there. */
+	readonly hiddenCount: number;
 	readonly status: WorkItemsDialogStatus;
 	readonly show: (feature: IFeature) => void;
 	readonly close: () => void;
@@ -35,12 +40,14 @@ export function useFeatureChildItems(): FeatureChildItems {
 		enabled: featureId !== null,
 	});
 
-	const { status, items } = dialogRowsOf(query);
+	const { status, answer } = dialogAnswerOf(query);
+	const { items, hiddenCount } = answer ?? NO_CHILDREN;
 	const close = useCallback(() => setSelectedFeature(null), []);
 
 	return {
 		selectedFeature,
 		items,
+		hiddenCount,
 		status,
 		show: setSelectedFeature,
 		close,

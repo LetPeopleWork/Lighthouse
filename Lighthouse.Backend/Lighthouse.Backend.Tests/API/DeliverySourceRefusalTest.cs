@@ -24,6 +24,7 @@ using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
 using Moq;
+using Lighthouse.Backend.Tests.TestHelpers;
 
 namespace Lighthouse.Backend.Tests.API
 {
@@ -390,7 +391,8 @@ namespace Lighthouse.Backend.Tests.API
                 ContentsOfADelivery.ReadFrom(() => []),
                 new FeaturesHeldByTheUpperUnits(_ => []).AsTrackedRepository(),
                 connections.Object,
-                Mock.Of<IOrganisationStructureQuery>());
+                Mock.Of<IOrganisationStructureQuery>(),
+                OpenToTheReader.EveryUnitOf(unitReader.Object));
         }
 
         // The value does not exist yet, so it is reached by name: a missing type or member fails as an

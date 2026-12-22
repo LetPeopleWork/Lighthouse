@@ -219,7 +219,7 @@ async function openTheFlowMetrics(owner: Owner): Promise<void> {
 						title="Work Items"
 						defaultDateRange={30}
 						doingStates={["In Progress", "Review"]}
-						featuresInProgress={[]}
+						featuresInProgress={{ items: [], hiddenCount: 0 }}
 					/>
 				</ApiServiceContext.Provider>
 			</QueryClientProvider>

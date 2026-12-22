@@ -7,6 +7,7 @@ import type { IEstimationVsCycleTimeResponse } from "../../../models/Metrics/Est
 import type { INamedCycleTimeDefinition } from "../../../models/Metrics/NamedCycleTime";
 import type { RunChartData } from "../../../models/Metrics/RunChartData";
 import type { ISleRisk } from "../../../models/Metrics/SleRisk";
+import type { OpenToReader } from "../../../models/OpenToReader";
 import type { IPercentileValue } from "../../../models/PercentileValue";
 import type { IPerStatePercentileValues } from "../../../models/PerStatePercentileValues";
 import type { IWorkItem } from "../../../models/WorkItem";
@@ -31,11 +32,13 @@ type ViewDataInputs = {
 	readonly inProgressItems: IWorkItem[];
 	readonly blockedItems: IWorkItem[];
 	readonly staleItems: IWorkItem[];
-	readonly featuresInProgress: IWorkItem[] | undefined;
+	readonly featuresInProgress: OpenToReader<IWorkItem> | undefined;
 	readonly cycleTimeData: IWorkItem[];
 	readonly throughputData: RunChartData | null;
 	readonly wipOverTimeData: RunChartData | null;
 	readonly allFeaturesForSizeChart: IFeature[];
+	/** Null while nobody knows; the list then says nothing about them. */
+	readonly hiddenFeaturesForSizeChart: number | null;
 	readonly serviceLevelExpectation: IPercentileValue | null;
 	/**
 	 * The team's target in days, taken from the team rather than from the percentile above. That one
@@ -187,7 +190,9 @@ export function buildViewData(
 		featuresWorkedOnOverview: inputs.featuresInProgress
 			? {
 					title: `${terms.features} being Worked On`,
-					items: inputs.featuresInProgress,
+					items: inputs.featuresInProgress.items,
+					hiddenCount: inputs.featuresInProgress.hiddenCount,
+					hiddenWord: "feature",
 					...inProgress,
 				}
 			: undefined,
@@ -262,6 +267,8 @@ export function buildViewData(
 		featureSize: {
 			title: `${terms.features}`,
 			items: inputs.allFeaturesForSizeChart as unknown as IWorkItem[],
+			hiddenCount: inputs.hiddenFeaturesForSizeChart ?? 0,
+			hiddenWord: "feature",
 			...opens("featureSize"),
 		},
 		featureSizePercentiles: {

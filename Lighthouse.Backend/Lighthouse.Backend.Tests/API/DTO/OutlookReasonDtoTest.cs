@@ -1,13 +1,14 @@
 using Lighthouse.Backend.API.DTO;
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
-using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Tests.TestHelpers;
 
 namespace Lighthouse.Backend.Tests.API.DTO
 {
     [TestFixture]
     public class OutlookReasonDtoTest
     {
-        private static readonly UnitNames AtlasAndBorealis = new(new Dictionary<int, string> { [1] = "Borealis", [2] = "Atlas" });
+        private static readonly UnitsOpenToReader AtlasAndBorealis = OpenToTheReader.Teams([new Team { Id = 1, Name = "Borealis" }, new Team { Id = 2, Name = "Atlas" }]);
 
         [Test]
         public void Each_kind_is_one_entry_with_its_subjects_counted_once_and_the_readable_Teams_named_in_order()
@@ -34,6 +35,17 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 Assert.That(dtos[1].Names, Is.Empty);
                 Assert.That(dtos[2].Names, Is.Empty);
             }
+        }
+
+        [TestCase(1, 2, ExpectedResult = "1: Atlas", TestName = "Two_readable_Teams_that_share_a_name_count_as_the_one_name_the_reader_is_shown")]
+        [TestCase(1, 2, 9, ExpectedResult = "2: Atlas", TestName = "A_Team_the_reader_may_not_read_still_counts_beside_two_that_share_a_name")]
+        public string A_shared_name_counts_the_way_it_is_shown(params int[] teamsWithoutHistory)
+        {
+            var twoTeamsNamedAtlas = OpenToTheReader.Teams([new Team { Id = 1, Name = "Atlas" }, new Team { Id = 2, Name = "Atlas" }]);
+
+            var reason = OutlookReasonDto.Of(teamsWithoutHistory.Select(team => new NoForecastReason.TeamHasNoForecast(team)), twoTeamsNamedAtlas).Single();
+
+            return $"{reason.Count}: {string.Join(", ", reason.Names)}";
         }
 
         [Test]

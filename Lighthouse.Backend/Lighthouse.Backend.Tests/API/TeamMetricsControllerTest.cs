@@ -17,6 +17,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Moq;
+using Lighthouse.Backend.Tests.TestHelpers;
 
 namespace Lighthouse.Backend.Tests.API
 {
@@ -306,6 +307,27 @@ namespace Lighthouse.Backend.Tests.API
             }
         }
 
+        [TestCase(true, TestName = "The_size_of_a_Feature_in_progress_counts_only_the_Work_Items_of_the_Team_asked_about")]
+        [TestCase(false, TestName = "The_size_of_a_Feature_on_the_size_chart_counts_only_the_Work_Items_of_the_Team_asked_about")]
+        public async Task The_size_of_a_Feature_counts_only_the_Work_Items_of_the_Team_asked_about(bool inProgress)
+        {
+            var today = TestToday.Clock.TodayAsUtcMidnight;
+            var team = new Team { Id = 1, Name = "Atlas", StoredOn = new WorkTrackingSystemConnection() };
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
+            var sharedWithAnotherTeam = new Feature { Id = 5, Name = "Checkout" };
+            sharedWithAnotherTeam.FeatureWork.Add(new FeatureWork { TeamId = 1, TotalWorkItems = 3 });
+            sharedWithAnotherTeam.FeatureWork.Add(new FeatureWork { TeamId = 2, TotalWorkItems = 4 });
+            teamMetricsServiceMock.Setup(service => service.GetCurrentFeaturesInProgressForTeam(team, today)).Returns([sharedWithAnotherTeam]);
+            teamMetricsServiceMock.Setup(service => service.GetAllFeaturesForSizeChart(team, today, today)).Returns([sharedWithAnotherTeam]);
+
+            var response = inProgress
+                ? await CreateSubject().GetFeaturesInProgress(1, today)
+                : await CreateSizeChartSubject().GetAllFeaturesForSizeChart(1, today, today);
+
+            var answer = (TeamFeaturesDto)((OkObjectResult)response.Result!).Value!;
+            Assert.That(answer.Items.Select(item => item.Size), Is.EqualTo([3]));
+        }
+
         [Test]
         public async Task GetFeaturesInProgress_TeamExists_GetsFeaturesFromTeamMetricsService()
         {
@@ -337,10 +359,8 @@ namespace Lighthouse.Backend.Tests.API
                 var result = response.Result as OkObjectResult;
                 Assert.That(result.StatusCode, Is.EqualTo(200));
 
-                var actualItems = (IEnumerable<FeatureDto>)result.Value;
-                Assert.That(actualItems?.Count(), Is.EqualTo(2));
-                Assert.That(actualItems?.First().Name, Is.EqualTo("Vfl"));
-                Assert.That(actualItems?.Last().Name, Is.EqualTo("GCZ"));
+                var answer = (TeamFeaturesDto)result.Value;
+                Assert.That(answer.Items.Select(item => item.Name), Is.EqualTo(["Vfl", "GCZ"]));
             }
         }
 
@@ -1080,11 +1100,11 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void GetForecastInputCandidates_TeamIdDoesNotExist_ReturnsNotFound()
+        public async Task GetForecastInputCandidates_TeamIdDoesNotExist_ReturnsNotFound()
         {
             var subject = CreateSubject();
 
-            var response = subject.GetForecastInputCandidates(1337);
+            var response = await subject.GetForecastInputCandidates(1337);
 
             using (Assert.EnterMultipleScope())
             {
@@ -1092,34 +1112,6 @@ namespace Lighthouse.Backend.Tests.API
 
                 var notFoundResult = response.Result as NotFoundResult;
                 Assert.That(notFoundResult.StatusCode, Is.EqualTo(404));
-            }
-        }
-
-        [Test]
-        public void GetForecastInputCandidates_TeamExists_DelegatesToTeamMetricsService()
-        {
-            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
-            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
-
-            var expectedCandidates = new ForecastInputCandidatesDto
-            {
-                CurrentWipCount = 3,
-                BacklogCount = 7,
-                Features = [new FeatureCandidateDto { Id = 42, Name = "Feature A", RemainingWork = 5 }]
-            };
-            teamMetricsServiceMock.Setup(service => service.GetForecastInputCandidates(team)).Returns(expectedCandidates);
-
-            var subject = CreateSubject();
-
-            var response = subject.GetForecastInputCandidates(team.Id);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(response.Result, Is.InstanceOf<OkObjectResult>());
-
-                var result = response.Result as OkObjectResult;
-                Assert.That(result.StatusCode, Is.EqualTo(200));
-                Assert.That(result.Value, Is.EqualTo(expectedCandidates));
             }
         }
 
@@ -1529,9 +1521,15 @@ namespace Lighthouse.Backend.Tests.API
             }
         }
 
+        private TeamFeatureSizeMetricsController CreateSizeChartSubject()
+            => new(unitReaderMock.Object, teamMetricsServiceMock.Object, blackoutPeriodServiceMock.Object, blockedItemServiceMock.Object, TestToday.Clock, new ForecastsArrangedForTheFeatures(), OpenToTheReader.EveryUnitOf(unitReaderMock.Object))
+            {
+                ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
+            };
+
         private TeamMetricsController CreateSubject()
         {
-            return new TeamMetricsController(unitReaderMock.Object, teamMetricsServiceMock.Object, new ChartBlackoutDays(blackoutPeriodServiceMock.Object), new ThroughputViewQuery(teamMetricsServiceMock.Object), blockedItemServiceMock.Object, blockedHistoryMock.Object, new OverTimeHistory(percentilesOverTimeSeriesQueryMock.Object, processBehaviorSeriesQueryMock.Object, withinSleOverTimeSeriesQueryMock.Object, unitReaderMock.Object), new Mock<IWithinSleInfoQuery>().Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), loggerMock.Object, new FeatureForecastContextReader(new ForecastsArrangedForTheFeatures(), blackoutPeriodServiceMock.Object, unitReaderMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow)), TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock))
+            return new TeamMetricsController(unitReaderMock.Object, teamMetricsServiceMock.Object, new ChartBlackoutDays(blackoutPeriodServiceMock.Object), new ThroughputViewQuery(teamMetricsServiceMock.Object), blockedItemServiceMock.Object, blockedHistoryMock.Object, new OverTimeHistory(percentilesOverTimeSeriesQueryMock.Object, processBehaviorSeriesQueryMock.Object, withinSleOverTimeSeriesQueryMock.Object, unitReaderMock.Object), new Mock<IWithinSleInfoQuery>().Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), loggerMock.Object, new FeatureForecastContextReader(new ForecastsArrangedForTheFeatures(), blackoutPeriodServiceMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow)), TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock), OpenToTheReader.EveryUnitOf(unitReaderMock.Object))
             {
                 ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
             };

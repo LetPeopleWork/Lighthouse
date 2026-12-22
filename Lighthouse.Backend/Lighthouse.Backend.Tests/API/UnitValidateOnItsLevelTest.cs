@@ -89,7 +89,7 @@ namespace Lighthouse.Backend.Tests.API
             services.AddSingleton<OwnerSettingRefusals>();
 
             using var provider = services.BuildServiceProvider();
-            var upper = ActivatorUtilities.CreateInstance<UpperUnitCollectionEndpoints>(provider);
+            var upper = ActivatorUtilities.CreateInstance<UpperUnitCollectionEndpoints>(provider, OpenToTheReader.EveryUnitOf(provider));
             units = new UnitsController(null!, upper, new SettingBodies(Options.Create(new JsonOptions()))).AnsweringWithProblemDetails();
             portfolios = new PortfoliosController(new UnitsController(null!, upper, new SettingBodies(Options.Create(new JsonOptions())))).AnsweringWithProblemDetails();
         }

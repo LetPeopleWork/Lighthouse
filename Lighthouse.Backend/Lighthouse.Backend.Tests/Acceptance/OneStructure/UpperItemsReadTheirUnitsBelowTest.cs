@@ -325,7 +325,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             return ((FeatureListDto)((OkObjectResult)answer.Result!).Value!).Features.ToDictionary(row => row.ReferenceId);
         }
 
-        private async Task<List<WorkItemDto>> WhenTheChildrenOfTheItemAreRead(string reference)
+        private async Task<IReadOnlyList<WorkItemDto>> WhenTheChildrenOfTheItemAreRead(string reference)
         {
             using var scope = harness!.NewScope();
             var services = scope.ServiceProvider;
@@ -335,7 +335,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
             var answer = await details.GetFeatureWorkItems(itemId);
 
-            return (List<WorkItemDto>)((OkObjectResult)answer.Result!).Value!;
+            return ((ItemChildrenDto)((OkObjectResult)answer.Result!).Value!).Items;
         }
 
         private static async Task<FeatureDownload.RemoteFeatureFetch> WhenTheNextUpdateRuns(TrackerOfOneFeature tracker, List<Feature> stored)
@@ -362,7 +362,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 Is.EqualTo(expected),
                 $"WHAT: {row.ReferenceId} names other units below it than {string.Join(", ", expected)}. WHY: an item above the Teams shows, in its Progress, each unit below that holds its items and how many of them are done, as far as the reader may open the unit. HOW: take the readable units from the units that hold the item's own children, not from the units that hold the listed items.");
 
-        private static void ThenTheChildrenAre(string reference, List<WorkItemDto> children, (string Reference, string Name)[] expected)
+        private static void ThenTheChildrenAre(string reference, IReadOnlyList<WorkItemDto> children, (string Reference, string Name)[] expected)
             => Assert.That(
                 children.Select(child => (child.ReferenceId, child.Name)).Order().ToList(),
                 Is.EqualTo(expected),

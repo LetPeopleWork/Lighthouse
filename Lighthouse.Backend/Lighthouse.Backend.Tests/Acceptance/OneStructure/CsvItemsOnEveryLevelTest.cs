@@ -201,7 +201,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             return [.. ((FeatureListDto)((OkObjectResult)answer.Result!).Value!).Features];
         }
 
-        private async Task<List<WorkItemDto>> WhenTheChildrenOfTheItemAreRead(string reference)
+        private async Task<IReadOnlyList<WorkItemDto>> WhenTheChildrenOfTheItemAreRead(string reference)
         {
             using var scope = harness!.NewScope();
             var services = scope.ServiceProvider;
@@ -211,7 +211,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
             var answer = await details.GetFeatureWorkItems(itemId);
 
-            return (List<WorkItemDto>)((OkObjectResult)answer.Result!).Value!;
+            return ((ItemChildrenDto)((OkObjectResult)answer.Result!).Value!).Items;
         }
 
         // --- Fixture builders ---

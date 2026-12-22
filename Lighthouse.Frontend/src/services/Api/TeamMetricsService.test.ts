@@ -79,15 +79,21 @@ describe("TeamMetricsService", () => {
 			createMockWorkItem("Feature C"),
 		];
 
-		mockedAxios.get.mockResolvedValueOnce({ data: mockFeaturesInProgress });
+		mockedAxios.get.mockResolvedValueOnce({
+			data: { items: mockFeaturesInProgress, hiddenCount: 2 },
+		});
 
 		const result = await teamMetricsService.getFeaturesInProgress(
 			1,
 			new Date(2025, 5, 15),
 		);
 
-		expect(result).toHaveLength(3);
-		expect(result[0].name).toBe("Feature A");
+		expect(result.items.map((feature) => feature.name)).toEqual([
+			"Feature A",
+			"Feature B",
+			"Feature C",
+		]);
+		expect(result.hiddenCount).toBe(2);
 		expect(mockedAxios.get).toHaveBeenCalledWith(
 			"/teams/1/metrics/featuresInProgress?asOfDate=2025-06-15",
 		);

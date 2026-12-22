@@ -41,6 +41,7 @@ import {
 import { getWorkItemName } from "../../../utils/featureName";
 import { errorColor, getColorMapForKeys } from "../../../utils/theme/colors";
 import { ForecastLevel } from "../Forecasts/ForecastLevel";
+import HiddenItemsLine from "../WorkItemsDialog/HiddenItemsLine";
 import WorkItemsDialog from "../WorkItemsDialog/WorkItemsDialog";
 import type { WorkItemsDialogOwnerKind } from "../WorkItemsDialog/workItemsDialogContexts";
 import LegendChip from "./LegendChip";
@@ -249,6 +250,11 @@ const groupFeatures = (
 
 interface FeatureSizeScatterPlotChartProps {
 	sizeDataPoints: IFeature[];
+	/**
+	 * How many more Features there are that the reader may not open; none when left out, null while
+	 * nobody knows. Only a known 0 lets the chart say that there are no Features.
+	 */
+	hiddenCount?: number | null;
 	sizePercentileValues?: IPercentileValue[];
 	estimationData?: IFeatureSizeEstimationResponse;
 	ownerKind: WorkItemsDialogOwnerKind;
@@ -384,6 +390,7 @@ const FeatureSizeScatterPlotChart: React.FC<
 	FeatureSizeScatterPlotChartProps
 > = ({
 	sizeDataPoints,
+	hiddenCount = 0,
 	sizePercentileValues = [],
 	estimationData,
 	ownerKind,
@@ -836,6 +843,7 @@ const FeatureSizeScatterPlotChart: React.FC<
 							}}
 						/>
 					</ChartsContainer>
+					<HiddenItemsLine count={hiddenCount ?? 0} word="feature" />
 				</CardContent>
 			</Card>
 			{dialogOpen && selectedItems.length > 0 && (
@@ -855,9 +863,12 @@ const FeatureSizeScatterPlotChart: React.FC<
 				<Typography variant="h6">
 					{featuresTerm} {sizeTerm}
 				</Typography>
-				<Typography variant="body2" color="text.secondary">
-					No {featuresTerm} to show.
-				</Typography>
+				{hiddenCount === 0 && (
+					<Typography variant="body2" color="text.secondary">
+						No {featuresTerm} to show.
+					</Typography>
+				)}
+				<HiddenItemsLine count={hiddenCount ?? 0} word="feature" />
 			</CardContent>
 		</Card>
 	);

@@ -35,6 +35,8 @@ namespace Lighthouse.Backend.API.DTO.Archived
 
         public List<string> TeamsWithoutForecast { get; set; } = [];
 
+        public List<OutlookReasonDto> OutlookReasons { get; set; } = [];
+
         /// <summary>
         /// The Feature rows travel here in full rather than as ids to look up. An id is an invitation
         /// to go and fetch the Feature as it stands today, which is the one thing a record of what a

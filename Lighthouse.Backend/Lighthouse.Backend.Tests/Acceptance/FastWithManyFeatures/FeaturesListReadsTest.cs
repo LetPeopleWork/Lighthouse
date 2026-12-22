@@ -281,7 +281,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.FastWithManyFeatures
             using var scope = harness.NewScope();
             var answer = await TheTeamMetricsService(scope.ServiceProvider).GetFeaturesInProgress(teamId, Now.UtcDateTime.Date);
 
-            return [.. (IEnumerable<FeatureDto>)((OkObjectResult)answer.Result!).Value!];
+            return ((TeamFeaturesDto)((OkObjectResult)answer.Result!).Value!).Items;
         }
 
         private async Task WhenTheTeamIsRefreshed(int teamId)

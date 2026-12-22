@@ -58,7 +58,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             delivery.Hold([feature]);
 
             // Act
-            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, NamesOfTheTeams.Of(teamsOfTheTest));
+            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, OpenToTheReader.Teams(teamsOfTheTest));
 
             using (Assert.EnterMultipleScope())
             {
@@ -76,7 +76,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var contents = ADeliveryAboveTheItemsRightAboveTheTeams.WhoseItemFollowsItsChildItems();
 
-            var delivery = DeliveryWithLikelihoodDto.FromDelivery(contents, ADeliveryAboveTheItemsRightAboveTheTeams.Today, NoBlackoutPeriods, NamesOfTheTeams.Of([ADeliveryAboveTheItemsRightAboveTheTeams.Payments]));
+            var delivery = DeliveryWithLikelihoodDto.FromDelivery(contents, ADeliveryAboveTheItemsRightAboveTheTeams.Today, NoBlackoutPeriods, OpenToTheReader.Teams([ADeliveryAboveTheItemsRightAboveTheTeams.Payments]));
 
             var item = delivery.FeatureLikelihoods.Single(feature => feature.FeatureId == ADeliveryAboveTheItemsRightAboveTheTeams.ItemAboveTheTeamsId);
             using (Assert.EnterMultipleScope())
@@ -122,7 +122,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         }
 
         private static double? ChanceOfTheItemAboveTheTeams(Lighthouse.Backend.Modules.Promises.Application.DeliveryContents contents)
-            => DeliveryWithLikelihoodDto.FromDelivery(contents, ADeliveryAboveTheItemsRightAboveTheTeams.Today, NoBlackoutPeriods, NamesOfTheTeams.Of([ADeliveryAboveTheItemsRightAboveTheTeams.Payments]))
+            => DeliveryWithLikelihoodDto.FromDelivery(contents, ADeliveryAboveTheItemsRightAboveTheTeams.Today, NoBlackoutPeriods, OpenToTheReader.Teams([ADeliveryAboveTheItemsRightAboveTheTeams.Payments]))
                 .FeatureLikelihoods.Single(feature => feature.FeatureId == ADeliveryAboveTheItemsRightAboveTheTeams.ItemAboveTheTeamsId).LikelihoodPercentage;
 
         [Test]
@@ -142,7 +142,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             delivery.Hold([feature]);
 
             // Act
-            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, NamesOfTheTeams.Of(teamsOfTheTest));
+            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, OpenToTheReader.Teams(teamsOfTheTest));
 
             using (Assert.EnterMultipleScope())
             {
@@ -209,7 +209,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             delivery.Hold([feature1, feature2]);
 
             // Act
-            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, NamesOfTheTeams.Of(teamsOfTheTest));
+            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, OpenToTheReader.Teams(teamsOfTheTest));
 
             using (Assert.EnterMultipleScope())
             {
@@ -277,7 +277,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             delivery.Hold([feature1, feature2, feature3]);
 
             // Act
-            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, NamesOfTheTeams.Of(teamsOfTheTest));
+            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, OpenToTheReader.Teams(teamsOfTheTest));
 
             using (Assert.EnterMultipleScope())
             {
@@ -315,7 +315,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var delivery = new Delivery { Id = 1, Name = "Q1 Release", Date = deliveryDate };
             delivery.Hold([sufficientFeature, governingFeature]);
 
-            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, NamesOfTheTeams.Of(teamsOfTheTest));
+            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, OpenToTheReader.Teams(teamsOfTheTest));
 
             using (Assert.EnterMultipleScope())
             {
@@ -330,7 +330,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var delivery = new Delivery { Id = 1, Name = "Empty Release", Date = TestToday.FrozenNow.UtcDateTime.AddDays(30) };
 
-            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, NamesOfTheTeams.Of(teamsOfTheTest));
+            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, OpenToTheReader.Teams(teamsOfTheTest));
 
             using (Assert.EnterMultipleScope())
             {
@@ -355,7 +355,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 RuleDefinitionJson = WorkItemRuleSetJson.Serialize(ruleSet),
             };
 
-            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, NamesOfTheTeams.Of(teamsOfTheTest));
+            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, OpenToTheReader.Teams(teamsOfTheTest));
 
             using (Assert.EnterMultipleScope())
             {

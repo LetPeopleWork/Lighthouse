@@ -1,0 +1,36 @@
+== 0.33.1
+typecheck rc=0
+== simulate All, expect ok
+[ok] No violation found (1268ms at 15773 traces/second).
+== verify All, expect ok
+[ok] No violation found (3741ms).
+== witness NeverAllHidden, expect violation
+error: Invariant violated
+[violation] Found an issue (12ms at 83 traces/second).
+== witness NeverPartlyNamed, expect violation
+error: Invariant violated
+[violation] Found an issue (14ms at 143 traces/second).
+== mutant K1, expect ListsOnlyOpenable violated
+error: Invariant violated
+[violation] Found an issue (16ms at 63 traces/second).
+== mutant K2, expect HidesOnlyWhatIsNotOpenable violated
+error: Invariant violated
+[violation] Found an issue (13ms at 154 traces/second).
+== mutant K3, expect EveryChildIsListedOrCounted violated
+error: Invariant violated
+[violation] Found an issue (12ms at 83 traces/second).
+== mutant K4, expect HiddenChildrenNeverBecomeTeamWork violated
+error: Invariant violated
+[violation] Found an issue (12ms at 83 traces/second).
+== mutant K5, expect NeverSaysNoItemsWhenSomeAreHidden violated
+error: Invariant violated
+[violation] Found an issue (12ms at 83 traces/second).
+== mutant K6, expect NamesOnlyReadableTeams violated
+error: Invariant violated
+[violation] Found an issue (12ms at 83 traces/second).
+== mutant K7, expect StaysNotForecastable violated
+error: Invariant violated
+[violation] Found an issue (13ms at 77 traces/second).
+== mutant K8, expect NothingHiddenWhenEverythingIsReadable violated
+error: Invariant violated
+[violation] Found an issue (12ms at 83 traces/second).

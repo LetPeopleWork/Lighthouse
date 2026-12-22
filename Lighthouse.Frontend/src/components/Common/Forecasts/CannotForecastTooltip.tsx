@@ -1,10 +1,9 @@
 import { Tooltip } from "@mui/material";
 import type React from "react";
 import { useLevels } from "../../../hooks/useLevels";
+import { useOutlookReasonWords } from "../../../hooks/useOutlookReasonWords";
 import { inOrdinalOrder } from "../../../models/Levels/Level";
 import type { IOutlookReason } from "../../../models/OutlookReason";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import { useTerminology } from "../../../services/TerminologyContext";
 import { cannotForecastReason } from "../../../utils/forecast/cannotForecast";
 import {
 	type LevelItemWords,
@@ -16,21 +15,8 @@ const noLevelWords = (): LevelItemWords | undefined => undefined;
 const useReasonLines = (
 	outlookReasons: IOutlookReason[],
 	levelWords: (level: number) => LevelItemWords | undefined,
-): string[] => {
-	const { getTerm } = useTerminology();
-
-	return outlookReasonLines(
-		outlookReasons,
-		{
-			feature: getTerm(TERMINOLOGY_KEYS.FEATURE),
-			features: getTerm(TERMINOLOGY_KEYS.FEATURES),
-			workItems: getTerm(TERMINOLOGY_KEYS.WORK_ITEMS),
-			team: getTerm(TERMINOLOGY_KEYS.TEAM),
-			teams: getTerm(TERMINOLOGY_KEYS.TEAMS),
-		},
-		levelWords,
-	);
-};
+): string[] =>
+	outlookReasonLines(outlookReasons, useOutlookReasonWords(), levelWords);
 
 interface ReasonsTooltipProps {
 	outlookReasons: IOutlookReason[];

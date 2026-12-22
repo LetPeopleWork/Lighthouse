@@ -346,11 +346,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             var view = await scope.ServiceProvider.GetRequiredService<IUnitSettings>().ReadPortfolioSettings(id, CancellationToken.None);
             var found = (PortfolioSettingsView.Found)view;
             var sizeGuess = await scope.ServiceProvider.GetRequiredService<IDefaultSizeGuessStore>().For(UnitId.ForPortfolio(id), CancellationToken.None);
-            return found.Portfolio.OnItsConnection().ToPortfolioSettingDto(sizeGuess, Feature.LeafUnitIdsOf(scope.ServiceProvider.GetRequiredService<IFeatureRepository>().EveryFeatureOfPortfolio(id)), UnitNames.None, EveryTeam(scope.ServiceProvider));
+            return found.Portfolio.OnItsConnection().ToPortfolioSettingDto(sizeGuess, Feature.LeafUnitIdsOf(scope.ServiceProvider.GetRequiredService<IFeatureRepository>().EveryFeatureOfPortfolio(id)), OpenToTheReader.Teams(EveryTeam(scope.ServiceProvider)));
         }
 
-        private static HashSet<int> EveryTeam(IServiceProvider services)
-            => services.GetRequiredService<IRepository<Team>>().GetAll().Select(team => team.Id).ToHashSet();
+        private static List<Team> EveryTeam(IServiceProvider services)
+            => [.. services.GetRequiredService<IRepository<Team>>().GetAll()];
 
         private async Task TheFeaturesAreFetched(string team, string portfolio)
         {

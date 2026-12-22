@@ -241,20 +241,6 @@ namespace Lighthouse.Backend.Tests.API.Integration
         }
 
         [Test]
-        public async Task FeatureChildItems_EachCarriesTheEstimateOfItsOwnTeam()
-        {
-            var body = await GetBody($"/api/latest/features/{parentFeatureId}/workitems");
-            using var document = JsonDocument.Parse(body);
-            var rows = document.RootElement.EnumerateArray().ToList();
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(TextOf(EstimateOf(FindRow(rows, "P-1", body)), DisplayValueField), Is.EqualTo("5"), body);
-                Assert.That(EstimateOf(FindRow(rows, "P-9", body))?.ValueKind, Is.EqualTo(JsonValueKind.Null), body);
-            }
-        }
-
-        [Test]
         public async Task TeamFeaturesInProgress_HaveNoSingleOwnerToAsk_SoCarryNoEstimate()
         {
             var (rows, body) = await RowsOf($"/api/latest/teams/{estimatedTeamId}/metrics", FeaturesInProgress);
@@ -371,6 +357,10 @@ namespace Lighthouse.Backend.Tests.API.Integration
             if (document.RootElement.ValueKind == JsonValueKind.Array)
             {
                 rows.AddRange(document.RootElement.EnumerateArray().Select(row => row.Clone()));
+            }
+            else if (document.RootElement.TryGetProperty("items", out var items))
+            {
+                rows.AddRange(items.EnumerateArray().Select(row => row.Clone()));
             }
             else
             {

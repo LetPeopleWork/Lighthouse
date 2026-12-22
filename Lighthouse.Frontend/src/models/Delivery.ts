@@ -9,9 +9,11 @@ import {
 
 export interface IFeatureLikelihood {
 	featureId: number;
-	// null when a contributing team has no throughput history, so no forecast exists (ADR-112).
+	// null when a contributing team has no throughput history, so no forecast exists.
 	likelihoodPercentage: number | null;
 	teamsWithoutForecast?: string[];
+	/** The Teams that keep it from being forecast; one the reader may not read is counted and not named. */
+	outlookReasons?: IOutlookReason[];
 	hasSufficientData?: boolean;
 }
 
@@ -127,7 +129,7 @@ export class Delivery implements IDelivery {
 
 	getLikelihoodLevel(): "risky" | "realistic" | "likely" | "certain" {
 		// No forecast is not the same as a bad one, but "risky" is the honest fallback for a caller
-		// that insists on a level - it must not read as certainty (ADR-112).
+		// that insists on a level - it must not read as certainty.
 		if (this.likelihoodPercentage === null) return "risky";
 		if (this.likelihoodPercentage < 50) return "risky";
 		if (this.likelihoodPercentage < 70) return "realistic";

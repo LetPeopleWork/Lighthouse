@@ -24,6 +24,7 @@ export const makeArchivedDelivery = (
 			likelihoodPercentage: 64,
 			hasSufficientData: true,
 			teamsWithoutForecast: [],
+			outlookReasons: [],
 			selectionMode: "Manual",
 			concurrencyToken: "22222222-2222-2222-2222-222222222222",
 			featureBreakdown: [

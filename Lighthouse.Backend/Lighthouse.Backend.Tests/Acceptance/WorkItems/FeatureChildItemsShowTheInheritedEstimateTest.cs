@@ -174,8 +174,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             using var scope = harness.NewScope();
             var response = await ControllerFor(scope, featureReference).GetFeatureWorkItems(1);
 
-            var items = (List<WorkItemDto>)((OkObjectResult)response.Result!).Value!;
-            return items.ToDictionary(item => item.ReferenceId);
+            var children = (ItemChildrenDto)((OkObjectResult)response.Result!).Value!;
+            return children.Items.ToDictionary(item => item.ReferenceId);
         }
 
         private async Task<int> TheConnectionReadsWhileTheChildItemsAreOpened(string featureReference)
@@ -212,7 +212,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
                 scope.ServiceProvider.GetRequiredService<IConnectionReader>(),
                 UpperItemReaders.Of(scope.ServiceProvider),
                 scope.ServiceProvider.GetService<IOrganisationStructureQuery>() ?? Mock.Of<IOrganisationStructureQuery>(),
-                scope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Modules.WorkItems.Contracts.IFeatureWorkReader>());
+                scope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Modules.WorkItems.Contracts.IFeatureWorkReader>(),
+                OpenToTheReader.EveryUnitOf(scope.ServiceProvider));
         }
 
         /// <summary>Counts each statement a context sends that reads from the connection table, by its name in the database.</summary>

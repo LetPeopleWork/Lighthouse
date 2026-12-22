@@ -99,6 +99,8 @@ export interface MetricsData<T> {
 	cumulativeStateTimeForScope: ICumulativeStateTimeResponse | null;
 	sizePercentileValues: IPercentileValue[];
 	allFeaturesForSizeChart: IFeature[];
+	/** How many more there are that the reader may not open; counted for the same dates as the Features above. */
+	hiddenFeaturesForSizeChart: number;
 	predictabilityData: IForecastPredictabilityScore | null;
 	throughputPbcData: ProcessBehaviourChartData | null;
 	wipPbcData: ProcessBehaviourChartData | null;
@@ -751,7 +753,8 @@ export function useMetricsData<
 			? cumulativeStateTimeScope.answer
 			: null,
 		sizePercentileValues: listOf(sizePercentiles),
-		allFeaturesForSizeChart: listOf(featuresForSizeChart),
+		allFeaturesForSizeChart: featuresForSizeChart.answer?.items ?? [],
+		hiddenFeaturesForSizeChart: featuresForSizeChart.answer?.hiddenCount ?? 0,
 		predictabilityData: predictability.answer,
 		throughputPbcData: throughputPbc.answer,
 		wipPbcData: wipPbc.answer,

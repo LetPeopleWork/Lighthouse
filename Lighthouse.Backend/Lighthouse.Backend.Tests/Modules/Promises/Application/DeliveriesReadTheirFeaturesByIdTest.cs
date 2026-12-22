@@ -335,7 +335,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         private static async Task<PortfolioDeliveriesDto> TheScreenOf(ServicePortHarness harness)
         {
             using var scope = harness.NewScope();
-            var answer = await ActivatorUtilities.CreateInstance<DeliveriesController>(scope.ServiceProvider).GetByUpperUnit(Payments);
+            var answer = await ActivatorUtilities.CreateInstance<DeliveriesController>(scope.ServiceProvider, OpenToTheReader.EveryUnitOf(scope.ServiceProvider)).GetByUpperUnit(Payments);
 
             return (PortfolioDeliveriesDto)((OkObjectResult)answer).Value!;
         }
@@ -349,7 +349,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         private static async Task WhenTheDeliveryIsArchived(ServicePortHarness harness, int deliveryId)
         {
             using var scope = harness.NewScope();
-            var answer = await ActivatorUtilities.CreateInstance<DeliveriesController>(scope.ServiceProvider).ArchiveDelivery(deliveryId, null);
+            var answer = await ActivatorUtilities.CreateInstance<DeliveriesController>(scope.ServiceProvider, OpenToTheReader.EveryUnitOf(scope.ServiceProvider)).ArchiveDelivery(deliveryId, null);
 
             Assert.That(answer, Is.InstanceOf<OkResult>(), "The Delivery could not be archived, so this check proves nothing.");
         }

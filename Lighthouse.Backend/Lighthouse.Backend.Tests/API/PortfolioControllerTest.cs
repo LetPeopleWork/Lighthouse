@@ -95,6 +95,9 @@ namespace Lighthouse.Backend.Tests.API
             rbacAdministrationServiceMock
                 .Setup(x => x.GetReadableTeamIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> ids, CancellationToken _) => ids.Distinct().ToArray());
+            rbacAdministrationServiceMock
+                .Setup(x => x.GetReadableUpperUnitIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> ids, CancellationToken _) => ids.Distinct().ToArray());
             defaultSizeGuessStore = new Lighthouse.Backend.Tests.TestDoubles.SizeGuessFromTheColumns(id => unitReaderMock.Object.FindUpperUnit(id) ?? portfolioRepoMock.Object.OneWithoutForecasts(id));
         }
 
@@ -132,7 +135,7 @@ namespace Lighthouse.Backend.Tests.API
             Hold(portfolio, new Feature(visibleTeam, 3));
             Hold(portfolio, new Feature(hiddenTeam, 5));
 
-            unitReaderMock.Setup(x => x.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns(NamesOfTheTeams.Of([visibleTeam, hiddenTeam]));
+            unitReaderMock.Setup(x => x.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns((IReadOnlyCollection<int> ids) => NamesOfTheTeams.Of(new[] { visibleTeam, hiddenTeam }.Where(team => ids.Contains(team.Id))));
             portfolioRepoMock.Setup(x => x.OneWithoutForecasts(42)).Returns(portfolio);
             rbacAdministrationServiceMock
                 .Setup(x => x.GetReadableTeamIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
@@ -227,7 +230,7 @@ namespace Lighthouse.Backend.Tests.API
             Hold(portfolio, new Feature(visibleTeam, 3));
             Hold(portfolio, new Feature(hiddenTeam, 5));
 
-            unitReaderMock.Setup(x => x.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns(NamesOfTheTeams.Of([visibleTeam, hiddenTeam]));
+            unitReaderMock.Setup(x => x.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns((IReadOnlyCollection<int> ids) => NamesOfTheTeams.Of(new[] { visibleTeam, hiddenTeam }.Where(team => ids.Contains(team.Id))));
             portfolioRepoMock.Setup(x => x.OneWithoutForecasts(42)).Returns(portfolio);
             rbacAdministrationServiceMock
                 .Setup(x => x.GetReadableTeamIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
@@ -274,7 +277,7 @@ namespace Lighthouse.Backend.Tests.API
             ArrangeStoredPortfolio(portfolio, owner, readableTeamIds: []);
             var subject = CreateSubject();
 
-            var settings = new PortfolioSettingDto(portfolio.OnItsConnection(), UnitSettingsForms.SizeGuessOf(portfolio), Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), UnitNames.None) { OwningTeam = null };
+            var settings = new PortfolioSettingDto(portfolio.OnItsConnection(), UnitSettingsForms.SizeGuessOf(portfolio), Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), OpenToTheReader.Nothing) { OwningTeam = null };
             await subject.UpdatePortfolio(42, settings);
 
             using (Assert.EnterMultipleScope())
@@ -293,7 +296,7 @@ namespace Lighthouse.Backend.Tests.API
             ArrangeStoredPortfolio(portfolio, owner, readableTeamIds: [owner.Id]);
             var subject = CreateSubject();
 
-            var settings = new PortfolioSettingDto(portfolio.OnItsConnection(), UnitSettingsForms.SizeGuessOf(portfolio), Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), UnitNames.None) { WorkTrackingSystemConnectionId = sentConnectionId };
+            var settings = new PortfolioSettingDto(portfolio.OnItsConnection(), UnitSettingsForms.SizeGuessOf(portfolio), Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), OpenToTheReader.Nothing) { WorkTrackingSystemConnectionId = sentConnectionId };
             await subject.UpdatePortfolio(42, settings);
 
             upperUnitStartsOverMock.Verify(x => x.LetGoOfEveryItem(portfolio), Times.Exactly(timesStartedOver));
@@ -307,7 +310,7 @@ namespace Lighthouse.Backend.Tests.API
             ArrangeStoredPortfolio(portfolio, owner, readableTeamIds: [owner.Id]);
             var subject = CreateSubject();
 
-            var settings = new PortfolioSettingDto(portfolio.OnItsConnection(), UnitSettingsForms.SizeGuessOf(portfolio), Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), UnitNames.None) { OwningTeam = null };
+            var settings = new PortfolioSettingDto(portfolio.OnItsConnection(), UnitSettingsForms.SizeGuessOf(portfolio), Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), OpenToTheReader.Nothing) { OwningTeam = null };
             await subject.UpdatePortfolio(42, settings);
 
             using (Assert.EnterMultipleScope())
@@ -374,7 +377,7 @@ namespace Lighthouse.Backend.Tests.API
             var portfolio = new Portfolio { Id = 42, Name = "Portfolio", OwningTeamId = owner.Id, StoredOn = new WorkTrackingSystemConnection() };
             ArrangeStoredPortfolio(portfolio, owner, readableTeamIds: []);
 
-            var settings = new PortfolioSettingDto(portfolio.OnItsConnection(), UnitSettingsForms.SizeGuessOf(portfolio), Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), UnitNames.None) { OwningTeam = null };
+            var settings = new PortfolioSettingDto(portfolio.OnItsConnection(), UnitSettingsForms.SizeGuessOf(portfolio), Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), OpenToTheReader.Nothing) { OwningTeam = null };
             await CreateSubject().UpdatePortfolio(42, settings);
 
             using (Assert.EnterMultipleScope())
@@ -392,7 +395,7 @@ namespace Lighthouse.Backend.Tests.API
             ArrangeStoredPortfolio(portfolio, owner, readableTeamIds: []);
             unitReaderMock.Setup(x => x.FindTeam(owner.Id)).Returns((Team?)null);
 
-            var settings = new PortfolioSettingDto(portfolio.OnItsConnection(), UnitSettingsForms.SizeGuessOf(portfolio), Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), UnitNames.None) { OwningTeam = null };
+            var settings = new PortfolioSettingDto(portfolio.OnItsConnection(), UnitSettingsForms.SizeGuessOf(portfolio), Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), OpenToTheReader.Nothing) { OwningTeam = null };
             await CreateSubject().UpdatePortfolio(42, settings);
 
             using (Assert.EnterMultipleScope())
@@ -449,6 +452,7 @@ namespace Lighthouse.Backend.Tests.API
 
             unitReaderMock.Setup(x => x.FindUpperUnit(132)).Returns(existingPortfolio);
             unitReaderMock.Setup(x => x.FindTeam(42)).Returns(existingTeam);
+            unitReaderMock.Setup(x => x.NamesOf(It.Is<IReadOnlyCollection<int>>(ids => ids.Contains(42)))).Returns(NamesOfTheTeams.Of([existingTeam]));
 
             var updatedPortfolioSettings = new PortfolioSettingDto
             {
@@ -1106,7 +1110,8 @@ namespace Lighthouse.Backend.Tests.API
                 defaultSizeGuessStore,
                 TheFeaturesOfTheRepositoryPortfolios(),
                 upperUnitStartsOverMock.Object,
-                Lighthouse.Backend.Tests.TestDoubles.ItemsBelowTheArrangedFeatures.Over(() => arrangedFeatures)
+                Lighthouse.Backend.Tests.TestDoubles.ItemsBelowTheArrangedFeatures.Over(() => arrangedFeatures),
+                new UnitsOpenToReaderLookup(rbacAdministrationServiceMock.Object, unitReaderMock.Object)
             ), unitReaderMock.Object, null!, null!, null!));
         }
 

@@ -1,0 +1,5026 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>:root{
+  /* The font stack is inlined here because the nwdes renderer injects only
+     this stylesheet; the nwave_ai page builder takes the same stack from
+     manifest.json. Both carriers are pinned by tests. */
+  --nwave-font-stack:"Lato", -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+    --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+    --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+    --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+    --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+  }
+}
+:root[data-theme="light"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+:root[data-theme="dark"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+  --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+  --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--nwave-font-stack);
+  font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem 6rem;
+  display:flex;flex-direction:column;gap:1.1rem}
+.brandbar{background:#131316;border-radius:4px;padding:.7rem 1rem;display:flex;align-items:center}
+.brandbar-logo{height:1.9rem;width:auto;display:block}
+.provenance{
+  display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:baseline;
+  background:var(--accent-soft);border-left:3px solid var(--accent);
+  padding:.7rem .95rem;border-radius:0 4px 4px 0;font-size:.8rem;color:var(--muted);
+}
+.provenance strong{color:var(--ink);font-weight:600}
+.provenance code{background:none;padding:0;color:var(--accent)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.22;margin:0;font-weight:640}
+h1{font-size:1.9rem;letter-spacing:-.018em;margin-top:.6rem}
+h2{font-size:1.28rem;letter-spacing:-.01em;margin-top:2.2rem;
+  padding-bottom:.4rem;border-bottom:1px solid var(--rule)}
+h3{font-size:1.02rem;margin-top:1.5rem;color:var(--accent)}
+h4{font-size:.9rem;margin-top:1.1rem;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted)}
+p{margin:0;max-width:74ch}
+ul,ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem;max-width:74ch}
+hr{border:0;border-top:1px solid var(--rule);margin:1.6rem 0;width:100%}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
+  background:var(--accent-soft);padding:.1em .34em;border-radius:3px}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:5px;
+  padding:1rem 1.1rem;overflow-x:auto;margin:0;font-size:.78rem;line-height:1.5}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:0;padding:.75rem 1rem;background:var(--panel);
+  border-left:3px solid var(--quar);border-radius:0 4px 4px 0;color:var(--muted);max-width:74ch}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:5px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.83rem;
+  font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel);text-align:left;
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);font-weight:620;padding:.6rem .75rem;
+  border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:.55rem .75rem;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:.12em .55em;border-radius:100px;
+  font-size:.7rem;font-weight:650;letter-spacing:.03em;white-space:nowrap;
+  border:1px solid currentColor}
+.s-ready{color:var(--ready)} .s-wip{color:var(--wip)} .s-done{color:var(--done)}
+.s-quar{color:var(--quar)} .s-cont{color:var(--cont)} .s-guard{color:var(--guard)}
+.s-dsn{color:var(--dsn)}
+.v-keep{color:var(--keep)} .v-simp{color:var(--simp)}
+.v-drop{color:var(--drop)} .v-unk{color:var(--unk)}
+/* --- directory tree: connectors drawn with borders, not characters,
+   so the chips stay aligned regardless of name length --- */
+.treewrap{border:1px solid var(--rule);border-radius:5px;background:var(--panel);
+  padding:.9rem 1.1rem;overflow-x:auto}
+ul.tree{list-style:none;margin:0;padding:0;display:block;max-width:none;
+  font-size:.83rem;line-height:1.5}
+ul.tree ul.tree{margin-left:.62rem;padding-left:.95rem;border-left:1px solid var(--rule)}
+ul.tree li{position:relative;padding:.16rem 0 .16rem .95rem;margin:0}
+ul.tree ul.tree>li::before{content:"";position:absolute;left:-.95rem;top:.72rem;
+  width:.82rem;border-top:1px solid var(--rule)}
+ul.tree ul.tree>li:last-child::after{content:"";position:absolute;left:-1.02rem;
+  top:.75rem;bottom:0;width:1px;background:var(--panel)}
+ul.tree summary{cursor:pointer;list-style:none;padding:.16rem 0;margin-left:-.95rem;
+  padding-left:.95rem;border-radius:3px}
+ul.tree summary::-webkit-details-marker{display:none}
+ul.tree summary::before{content:"▾";position:absolute;left:-.15rem;color:var(--muted);
+  font-size:.7rem;transition:transform .12s ease}
+ul.tree details:not([open])>summary::before{content:"▸"}
+ul.tree summary:hover{background:var(--accent-soft)}
+ul.tree summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.t-id{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:650;
+  color:var(--accent);margin-right:.55rem;white-space:nowrap}
+.t-name{color:var(--ink);margin-right:.55rem}
+.t-badge{display:inline-block;font-size:.7rem;color:var(--muted);
+  border:1px solid var(--rule);border-radius:3px;padding:.02em .4em;
+  margin-right:.35rem;white-space:nowrap}
+li.t-branch>details>summary .t-id{font-size:.86rem;letter-spacing:.01em}
+/* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
+li.row-s-done>.t-name,li.row-s-done>details>summary .t-name{color:var(--done);
+  text-decoration:line-through;text-decoration-thickness:1px;opacity:.82}
+li.row-s-done>.t-id,li.row-s-done>details>summary .t-id{color:var(--done)}
+li.row-s-wip>.t-name,li.row-s-wip>details>summary .t-name{color:var(--wip);font-weight:560}
+li.row-s-wip>.t-id,li.row-s-wip>details>summary .t-id{color:var(--wip)}
+li.row-s-wip>details>summary{background:color-mix(in srgb,var(--wip) 9%,transparent);
+  border-left:2px solid var(--wip);margin-left:-1.15rem;padding-left:1.1rem}
+li.row-s-quar>.t-name,li.row-s-quar>details>summary .t-name{color:var(--muted);opacity:.72}
+li.row-s-cont>.t-name,li.row-s-cont>details>summary .t-name{color:var(--cont)}
+li.row-s-dsn>.t-name,li.row-s-dsn>details>summary .t-name{color:var(--dsn)}
+li.row-s-dsn>.t-id,li.row-s-dsn>details>summary .t-id{color:var(--dsn)}
+/* leaf with detail: closed by default, so the tree stays scannable
+   and the full row is a click away instead of a table to search */
+li.t-has-detail>details>summary::before{content:"›";font-size:.85rem}
+li.t-has-detail>details[open]>summary::before{content:"⌄";font-size:.7rem}
+li.t-has-detail>details[open]>summary{background:var(--accent-soft)}
+dl.t-detail{display:grid;grid-template-columns:auto 1fr;gap:.28rem .9rem;
+  margin:.45rem 0 .6rem .3rem;padding:.6rem .8rem;font-size:.78rem;
+  background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+dl.t-detail dt{color:var(--muted);font-size:.7rem;text-transform:uppercase;
+  letter-spacing:.05em;font-weight:620;white-space:nowrap;padding-top:.06rem}
+dl.t-detail dd{margin:0;color:var(--ink)}
+@media (max-width:640px){.wrap{padding:1.5rem 1rem 4rem}h1{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
+  <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
+  <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
+    <path
+      d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
+      fill="#fbcf09" aria-label="n" />
+    <path
+      fill="#ffffff"
+      d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
+      aria-label="Wave" />
+  </g>
+</svg>
+
+<h1>Architecture brief: rights-on-answers</h1>
+
+<h2>Paradigm</h2>
+
+<p>object_oriented</p>
+
+<h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>Every answer that names a unit takes the reader&#x27;s rights as a value the caller must hand in. The optional readable-ids arguments go, because an omitted one silently meant &#x27;show everything&#x27;. A place that forgets the rights no longer compiles.
+</code></pre>
+
+<h4>D2</h4>
+
+<pre><code>Rights come only from IRbacAdministrationService (GetReadableTeamIdsAsync, GetReadableUpperUnitIdsAsync), asked once per request with all ids together, never per row. With rights or sign-in switched off, and for a system admin, it returns every id asked for, so those readers see exactly what they see today.
+</code></pre>
+
+<h4>D3</h4>
+
+<pre><code>Filtering happens when an answer is built. Stored numbers, stored closure records, progress and forecasts are not touched and stay computed over all children and all Teams.
+</code></pre>
+
+<h4>D4</h4>
+
+<pre><code>Checker choice: Quint covers every claim of this design (docs/feature/rights-on-answers/models, check_models.sh). One answer is a pure function of what is stored and what the reader may open, so quint verify over the initial states covers every combination within the bounds. TLA+ and Agda are not used: there is no order of events and no unbounded proof to give.
+</code></pre>
+
+<h4>D5</h4>
+
+<pre><code>Code facts in this design are lexical (text search and reading), because code-fact is not run on this machine. The mandatory constructor argument makes the compiler the check that no caller was missed.
+</code></pre>
+
+<h4>D6</h4>
+
+<pre><code>The command-line and MCP clients are not considered, by decision of 2026-12-22: they will be removed or reworked soon.
+</code></pre>
+
+<h4>D7</h4>
+
+<pre><code>No usage-data event: nothing new is offered that could be counted.
+</code></pre>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>Out of scope by M52: connection names in the levels overview, the refresh status by unit number, and telling whether a Delivery exists by its number.
+</code></pre>
+
+<h4>K2</h4>
+
+<pre><code>A page never names a unit the reader cannot open, and a role reaches neither the units below nor above (DL23). A read above the Teams stays one common read for all levels (DL52, DL59).
+</code></pre>
+
+<h4>K3</h4>
+
+<pre><code>An item that belongs to no unit stays readable by every signed-in reader; this is the existing rule of FeatureReadability and is not changed.
+</code></pre>
+
+<h4>K4</h4>
+
+<pre><code>No answer may ask for rights per row; the number of rights calls and queries of a request does not grow with its rows.
+</code></pre>
+
+<h4>K5</h4>
+
+<pre><code>No new web host, container or host-starting test; no nWave scenario tags in test code.
+</code></pre>
+
+<h3>Reuse</h3>
+
+<p>None.</p>
+
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>None.</p>
+
+<h3>Not applicable</h3>
+
+<p>None.</p>
+
+<h3>Boundaries</h3>
+
+<pre><code>The application-service port: the controllers under Lighthouse.Backend/API called in-process with a rights service that answers for one reader; on the page, the React components with the API service replaced.
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>IRbacAdministrationService (which ids may this reader read)
+</code></pre>
+
+<pre><code>IUnitReader.NamesOf (names of Teams by id)
+</code></pre>
+
+<pre><code>IFeatureWorkReader.ChildrenOf (children of an item)
+</code></pre>
+
+<pre><code>API and API/DTO depend on Modules/Access and Modules/OrganisationSetup contracts. No module depends on API. The archived read path depends on no module, service or data type.
+</code></pre>
+
+<h4>Failures</h4>
+
+<p>None.</p>
+
+<h3>Observations</h3>
+
+<pre><code>The children answer of an item for one reader: which children are listed and how many are hidden
+</code></pre>
+
+<p>{items, hiddenCount}</p>
+
+<pre><code>which children are hidden, their names, or which units they belong to
+</code></pre>
+
+<pre><code>The line under the children dialog&#x27;s table, and whether the text &#x27;No items to display&#x27; shows
+</code></pre>
+
+<p>text or nothing</p>
+
+<pre><code>the reasons why an item cannot be opened
+</code></pre>
+
+<pre><code>The unit names in an answer: involved Teams, Owning Team, other units of an item, Teams without a forecast
+</code></pre>
+
+<p>set of names</p>
+
+<pre><code>that a further unit takes part, where the answer carries no count
+</code></pre>
+
+<pre><code>Whether an item or Delivery reads as not forecastable, with the count of Teams that hold it back
+</code></pre>
+
+<p>yes or no with a count</p>
+
+<pre><code>the names of the Teams the reader may not read
+</code></pre>
+
+<h3>Equality</h3>
+
+<p>O1, O2, O3, O4</p>
+
+<pre><code>Two answers are equal when they list the same children, give the same hidden count, name the same set of units and agree on not forecastable with the same Team count. Order of names and the look of the page are not part of it.
+</code></pre>
+
+<h3>Constructors</h3>
+
+<p>None.</p>
+
+<h3>Laws</h3>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<pre><code>A page can tell that an item is held back by a Team from the names of the Teams without a forecast.
+</code></pre>
+
+<pre><code>The names carry two facts: that a Team holds the item back, and which one. Filtering the second destroys the first.
+</code></pre>
+
+<pre><code>One Team without a forecast that the reader may not read: no names are left and five places on the page would treat the item as forecastable. The count in the outlook reason now carries the first fact.
+</code></pre>
+
+<h3>Claims</h3>
+
+<p>None.</p>
+
+<h3>States</h3>
+
+<p>Admitted</p>
+
+<pre><code>A list with some children and a hidden count above zero
+</code></pre>
+
+<p>None.</p>
+
+<p>Admitted</p>
+
+<pre><code>No listed children and a hidden count above zero
+</code></pre>
+
+<p>None.</p>
+
+<p>Admitted</p>
+
+<pre><code>A Team reason with a count higher than the number of names
+</code></pre>
+
+<p>None.</p>
+
+<p>Excluded</p>
+
+<pre><code>An answer whose hidden count and list come from two different rules or two requests
+</code></pre>
+
+<p>None.</p>
+
+<p>Excluded</p>
+
+<pre><code>An answer that names units and was built without the reader&#x27;s rights
+</code></pre>
+
+<p>None.</p>
+
+<h3>Models</h3>
+
+<p>Quint</p>
+
+<p>docs/feature/rights-on-answers/models/rights_on_answers.qnt</p>
+
+<h5>Properties</h5>
+
+<p>ListsOnlyOpenable</p>
+
+<p>Invariant</p>
+
+<pre><code>Every listed child is one the reader may open.
+</code></pre>
+
+<p>FeatureReadability.IsReadableBy</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/FeatureReadability.cs</p>
+
+<p>HidesOnlyWhatIsNotOpenable</p>
+
+<p>Invariant</p>
+
+<pre><code>Every child left out is one the reader may not open.
+</code></pre>
+
+<p>FeatureReadability.IsReadableBy</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/FeatureReadability.cs</p>
+
+<p>EveryChildIsListedOrCounted</p>
+
+<p>Invariant</p>
+
+<pre><code>Listed children and hidden count add up to all children.
+</code></pre>
+
+<p>ItemChildrenDto.HiddenCount</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/ItemChildrenDto.cs</p>
+
+<p>HiddenChildrenNeverBecomeTeamWork</p>
+
+<p>Invariant</p>
+
+<pre><code>An item with children never falls through to Team work items, also when all children are hidden.
+</code></pre>
+
+<p>FeaturesController.GetFeatureWorkItems</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs</p>
+
+<p>NeverSaysNoItemsWhenSomeAreHidden</p>
+
+<p>Invariant</p>
+
+<pre><code>The dialog says there are no items only when nothing was hidden.
+</code></pre>
+
+<p>WorkItemsDialog</p>
+
+<p>Lighthouse.Frontend/src/components/Common/WorkItemsDialog/WorkItemsDialog.tsx</p>
+
+<p>NamesOnlyReadableTeams</p>
+
+<p>Invariant</p>
+
+<pre><code>Every Team named is one the reader may read.
+</code></pre>
+
+<p>UnitsOpenToReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/UnitsOpenToReader.cs</p>
+
+<p>StaysNotForecastable</p>
+
+<p>Invariant</p>
+
+<pre><code>The page says not forecastable exactly when some Team has no forecast, whoever reads.
+</code></pre>
+
+<p>isHeldBackByATeam</p>
+
+<p>Lighthouse.Frontend/src/utils/forecast/cannotForecast.ts</p>
+
+<p>NothingHiddenWhenEverythingIsReadable</p>
+
+<p>Invariant</p>
+
+<pre><code>A reader of everything sees all children, all names and no hidden line.
+</code></pre>
+
+<p>UnitsOpenToReaderLookup.For</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitsOpenToReaderLookup.cs</p>
+
+<h5>Atoms</h5>
+
+<p>State</p>
+
+<p>children</p>
+
+<p>IFeatureWorkReader.ChildrenOf</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IFeatureWorkReader.cs</p>
+
+<p>None.</p>
+
+<p>State</p>
+
+<p>unitsOf</p>
+
+<p>Feature.UpperUnits</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs</p>
+
+<p>None.</p>
+
+<p>State</p>
+
+<p>readableUnits</p>
+
+<p>IRbacAdministrationService.GetReadableUpperUnitIdsAsync</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/IRbacAdministrationService.cs</p>
+
+<p>None.</p>
+
+<p>State</p>
+
+<p>readableTeams</p>
+
+<p>IRbacAdministrationService.GetReadableTeamIdsAsync</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/IRbacAdministrationService.cs</p>
+
+<p>None.</p>
+
+<p>State</p>
+
+<p>everythingReadable</p>
+
+<p>RbacAdministrationService (rights off or system admin)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs</p>
+
+<p>None.</p>
+
+<p>State</p>
+
+<p>teamsWithoutForecast</p>
+
+<p>NoForecastReason.TeamHasNoForecast</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ItemOutlook.cs</p>
+
+<p>None.</p>
+
+<p>State</p>
+
+<p>hasTeamWorkItems</p>
+
+<p>WorkItemRepository.ItemsWithParent</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs</p>
+
+<p>None.</p>
+
+<p>State</p>
+
+<p>answer</p>
+
+<p>ItemChildrenDto and OutlookReasonDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/OutlookReasonDto.cs</p>
+
+<p>None.</p>
+
+<p>Action</p>
+
+<p>init</p>
+
+<p>FeaturesController.GetFeatureWorkItems and the answers built from UnitsOpenToReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs</p>
+
+<pre><code>One request builds one answer from one read of the rights.
+</code></pre>
+
+<h5>Assumptions</h5>
+
+<pre><code>At most 3 children, 2 upper units and 3 Teams: the rules treat ids alike, so larger sets add no new case; this is an argument, not a checked claim.
+</code></pre>
+
+<pre><code>The rights service answers for the reader and moment of the request; its own correctness is outside the model.
+</code></pre>
+
+<pre><code>Names stand for their ids; two Teams of the same name are treated in the design text, not in the model.
+</code></pre>
+
+<h5>Mutants</h5>
+
+<h6>N1</h6>
+
+<pre><code>K1: list every child
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>ListsOnlyOpenable</p>
+
+<h6>N2</h6>
+
+<pre><code>K2: hide children that belong to no unit
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>HidesOnlyWhatIsNotOpenable</p>
+
+<h6>N3</h6>
+
+<pre><code>K3: count hidden children with a second rule that forgets items in no unit
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>EveryChildIsListedOrCounted</p>
+
+<h6>N4</h6>
+
+<pre><code>K4: decide on the filtered list whether to answer with Team work items
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>HiddenChildrenNeverBecomeTeamWork</p>
+
+<h6>N5</h6>
+
+<pre><code>K5: say &#x27;No items to display&#x27; without looking at the hidden count
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>NeverSaysNoItemsWhenSomeAreHidden</p>
+
+<h6>N6</h6>
+
+<pre><code>K6: name every Team without a forecast
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>NamesOnlyReadableTeams</p>
+
+<h6>N7</h6>
+
+<pre><code>K7: decide not forecastable on the names left after filtering
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>StaysNotForecastable</p>
+
+<h6>N8</h6>
+
+<pre><code>K8: filter names also for a reader of everything
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>NothingHiddenWhenEverythingIsReadable</p>
+
+<h3>Closure</h3>
+
+<pre><code>Answers name only what the reader may open
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>quint verify and quint run of All: no violation; all eight mutants violated their invariant. Runtime is not built.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>docs/feature/rights-on-answers/models/check_models.sh</p>
+
+<pre><code>A reader with some rights gets a list and a count, and a partly named reason
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>The witnesses NeverAllHidden and NeverPartlyNamed are violated as wanted, so both states can be reached.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>docs/feature/rights-on-answers/models/check_models.sh</p>
+
+<pre><code>From the rights service through the answer to the page
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>rights service -&gt; UnitsOpenToReaderLookup.For / FeatureReadability -&gt; answer types -&gt; API service -&gt; dialog, chips, timeline and export. Each step is an existing site or a target of S1 or S2.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>docs/feature/rights-on-answers/models/check_models.sh</p>
+
+<pre><code>Eventual progress
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Not applicable: each answer is computed once inside its request; nothing has to happen later.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<h4>Y1</h4>
+
+<p>Bypass</p>
+
+<pre><code>A new answer type or call site that names a unit without asking for rights
+</code></pre>
+
+<pre><code>Names shown today to readers of everything
+</code></pre>
+
+<pre><code>None
+</code></pre>
+
+<pre><code>A constructor or factory that names units and still has a default for the rights
+</code></pre>
+
+<pre><code>Someone may pass unitReader.NamesOf(...) by hand into a new kind of answer; review has to catch that
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h4>Y2</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption negated: the reader&#x27;s rights change while a page is open
+</code></pre>
+
+<pre><code>The next read answers with the new rights
+</code></pre>
+
+<pre><code>A list already on screen keeps what it shows until it is read again
+</code></pre>
+
+<pre><code>A cached answer of one reader handed to another; there is no output or response cache in the backend today (text search)
+</code></pre>
+
+<pre><code>The page on screen
+</code></pre>
+
+<p>maintainer</p>
+
+<h4>Y3</h4>
+
+<p>Stressor</p>
+
+<pre><code>Second set, walked through, not run: a unit with 100 items whose Teams the reader may not read
+</code></pre>
+
+<pre><code>Counts of Teams, one rights call for Teams and one for upper units
+</code></pre>
+
+<pre><code>Reasons that show only a count
+</code></pre>
+
+<pre><code>A rights call per item or per Team
+</code></pre>
+
+<pre><code>None
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h4>Y4</h4>
+
+<p>Stressor</p>
+
+<pre><code>Second set, walked through, not run: a stored Delivery names a Team that was renamed or deleted
+</code></pre>
+
+<pre><code>The count of Teams at closing time
+</code></pre>
+
+<pre><code>The old name is shown only to a reader who may read every Team; others see only the count
+</code></pre>
+
+<pre><code>The old name shown to a reader without rights to it
+</code></pre>
+
+<pre><code>When no Team exists at all any more, the old name is shown to whoever may open the Delivery
+</code></pre>
+
+<p>maintainer</p>
+
+<h3>Architectural tests</h3>
+
+<p>None.</p>
+
+<h3>Contract tests</h3>
+
+<p>None.</p>
+
+<h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/ItemChildrenDto.cs</p>
+
+<p>Create</p>
+
+<pre><code>The answer: the rows and the number of children left out
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>GetFeatureWorkItems filters children with one rights call and counts the rest
+</code></pre>
+
+<p>Lighthouse.Backend/openapi/v1.json</p>
+
+<p>Extend</p>
+
+<pre><code>Regenerated with LIGHTHOUSE_WRITE_OPENAPI=1; the answer turns from a list into an object
+</code></pre>
+
+<p>Lighthouse.Frontend/src/models/ItemChildren.ts</p>
+
+<p>Create</p>
+
+<pre><code>Shape and type of the answer
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/FeatureService.ts</p>
+
+<p>Extend</p>
+
+<pre><code>getFeatureWorkItems parses and returns items and hiddenCount
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/WorkItemsDialog/workItemsDialogRows.ts</p>
+
+<p>Extend</p>
+
+<pre><code>The loading, failed and ready decision becomes a function of its own, so an answer that is not a list can use it
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/useFeatureChildItems.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Hands out hiddenCount; zero while loading or failed
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/WorkItemsDialog/WorkItemsDialog.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Optional hidden count: the line under the table, and no &#x27;No items to display&#x27; when all are hidden
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Passes the hidden count to the dialog
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Passes the hidden count to the dialog
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitFeatureList.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Passes the hidden count to the dialog
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/ChildrenTheReaderMayOpenTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~Acceptance.RightsOnAnswers.ChildrenTheReaderMayOpenTest
+pnpm --dir Lighthouse.Frontend exec vitest run src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~OpenApiCommittedDocumentTest
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/services/Api/FeatureService.test.ts</p>
+
+<p>Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>A reader who may open only the level-3 unit opens the children of an item: four children, one in a unit they may open, one in no unit, two only in units they may not open. Repeat with the parent item in no unit, with all children hidden, with one hidden child, and with rights switched off.
+</code></pre>
+
+<pre><code>The answer lists the two children they may open and says hiddenCount 2. The dialog shows them and under the table: 2 more items you can&#x27;t open (1 more item you can&#x27;t open for one). All hidden: an empty list with the full count, no Team work items, and only the line, without &#x27;No items to display&#x27;. Rights off: all four and no line. The item&#x27;s progress stays that of all children.
+</code></pre>
+
+<pre><code>Any name or reference of a hidden child in the answer; a count that does not add up with the list to four; Team work items or &#x27;No items to display&#x27; when all children are hidden; a child in no unit missing; a rights call per child.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>The hidden count travels in the answer itself: {items, hiddenCount} (ItemChildrenDto), not in a header or a second request. List and count come from the same filter over the same children, so they cannot disagree, and the page gets both at once. This changes the shape of GET features/{id}/workitems.
+</code></pre>
+
+<pre><code>Whether the item has children is decided on all children, before filtering. An item whose children are all hidden answers with an empty list and the count; it never falls through to the work items of Teams.
+</code></pre>
+
+<pre><code>A child is openable by the rule that already guards the parent: FeatureReadability.IsReadableBy, over one batched rights call for the upper units of all children.
+</code></pre>
+
+<pre><code>The branch that lists the work items of Teams for an item without children stays unfiltered with hiddenCount 0, as released. Filtering it would empty the dialog for people who may read a higher unit but none of its Teams. Asked back to the maintainer; recommendation: leave it for this fix.
+</code></pre>
+
+<pre><code>The commit that changes the shape carries the trailer &#x27;API-Breaking-Change: GET features/{featureId}/workitems answers with items and hiddenCount instead of a list&#x27;, because the CI comparison of the OpenAPI file refuses it otherwise.
+</code></pre>
+
+<pre><code>The oracle reads the answer as JSON from the controller&#x27;s result, so it compiles before ItemChildrenDto exists and fails on the missing count and the hidden names.
+</code></pre>
+
+<pre><code>Host-starting test of this slice: WorkItemEstimateApiIntegrationTest (27 cases, 13.7 s in the latest CI timings) has one row on this route, FeatureChildItems_EachCarriesTheEstimateOfItsOwnTeam. Remove it: FeatureChildItemsShowTheInheritedEstimateTest already shows the estimate at the port; add the row without an estimate there if it is missing.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<pre><code>Loading and failure looks of the dialog stay as they are; the line shows only in the ready state and only when the count is above zero. It is plain text under the table, no link and no icon.
+</code></pre>
+
+<h5>Reuse</h5>
+
+<p>IsReadableBy</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/FeatureReadability.cs:13</p>
+
+<p>Reuse</p>
+
+<pre><code>Already decides whether a reader may open an item, including items in no unit; same rule as for the parent
+</code></pre>
+
+<p>ItemChildrenDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/ItemChildrenDto.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing answer holds a list of WorkItemDto with a count; FeatureListDto holds other rows and other facts
+</code></pre>
+
+<p>FeaturesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs:28</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. GetFeatureWorkItems filters children with one rights call and counts the rest
+</code></pre>
+
+<p>paths</p>
+
+<p>Lighthouse.Backend/openapi/v1.json:7</p>
+
+<p>Extend</p>
+
+<pre><code>The committed document is written by OpenApiDocumentWriter; no second description
+</code></pre>
+
+<p>ItemChildren</p>
+
+<p>Lighthouse.Frontend/src/models/ItemChildren.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>The page has no shape for a list with a hidden count
+</code></pre>
+
+<p>getFeatureWorkItems</p>
+
+<p>Lighthouse.Frontend/src/services/Api/FeatureService.ts:12</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. getFeatureWorkItems parses and returns items and hiddenCount
+</code></pre>
+
+<p>dialogRowsOf</p>
+
+<p>Lighthouse.Frontend/src/components/Common/WorkItemsDialog/workItemsDialogRows.ts:16</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. The loading, failed and ready decision becomes a function of its own, so an answer that is not a list can use it
+</code></pre>
+
+<p>useFeatureChildItems</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/useFeatureChildItems.ts:26</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Hands out hiddenCount; zero while loading or failed
+</code></pre>
+
+<p>WorkItemsDialog</p>
+
+<p>Lighthouse.Frontend/src/components/Common/WorkItemsDialog/WorkItemsDialog.tsx:119</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Optional hidden count: the line under the table, and no &#x27;No items to display&#x27; when all are hidden
+</code></pre>
+
+<p>DeliverySection</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx:81</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Passes the hidden count to the dialog
+</code></pre>
+
+<p>UpperUnitFeatureList</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx:40</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Passes the hidden count to the dialog
+</code></pre>
+
+<p>LeafUnitFeatureList</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitFeatureList.tsx:35</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Passes the hidden count to the dialog
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/ItemChildrenDto.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The answer: the rows and the number of children left out
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs</p>
+
+<p>Changed</p>
+
+<pre><code>GetFeatureWorkItems filters children with one rights call and counts the rest
+</code></pre>
+
+<p>Interface</p>
+
+<p>Lighthouse.Backend/openapi/v1.json</p>
+
+<p>Changed</p>
+
+<pre><code>Regenerated with LIGHTHOUSE_WRITE_OPENAPI=1; the answer turns from a list into an object
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/models/ItemChildren.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Shape and type of the answer
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/services/Api/FeatureService.ts</p>
+
+<p>Changed</p>
+
+<pre><code>getFeatureWorkItems parses and returns items and hiddenCount
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/components/Common/WorkItemsDialog/workItemsDialogRows.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The loading, failed and ready decision becomes a function of its own, so an answer that is not a list can use it
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/useFeatureChildItems.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Hands out hiddenCount; zero while loading or failed
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/components/Common/WorkItemsDialog/WorkItemsDialog.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Optional hidden count: the line under the table, and no &#x27;No items to display&#x27; when all are hidden
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Passes the hidden count to the dialog
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Passes the hidden count to the dialog
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitFeatureList.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Passes the hidden count to the dialog
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeaturesControllerTest.cs</p>
+
+<p>Migrated</p>
+
+<pre><code>Four tests read the answer as a list; they read its items
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs</p>
+
+<p>Migrated</p>
+
+<pre><code>Reads the items of the new answer
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/CsvItemsOnEveryLevelTest.cs</p>
+
+<p>Migrated</p>
+
+<pre><code>Reads the items of the new answer
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs</p>
+
+<p>Migrated</p>
+
+<pre><code>Reads the items of the new answer
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/FeatureChildItemsShowTheInheritedEstimateTest.cs</p>
+
+<p>Migrated</p>
+
+<pre><code>Reads the items of the new answer; takes over what the host row showed
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/WorkItemEstimateApiIntegrationTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Its row on this route is removed; the port test shows the same
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/featureChildItemsDialog.test.tsx</p>
+
+<p>Migrated</p>
+
+<pre><code>The replaced service answers with items and hiddenCount
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.test.tsx</p>
+
+<p>Migrated</p>
+
+<pre><code>As above, with the other DeliverySection tests that replace getFeatureWorkItems
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitFeatureList.test.tsx</p>
+
+<p>Migrated</p>
+
+<pre><code>As above
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.test.tsx</p>
+
+<p>Migrated</p>
+
+<pre><code>As above, with UpperUnitFeatureList.unitsBelow.test.tsx
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/useStateDrillDown.ts</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Uses dialogRowsOf, whose result does not change
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>GET /api/v1/features/{featureId}/workitems</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Answers with items and hiddenCount
+</code></pre>
+
+<p>GET /api/v1/features/{featureId}/workitems</p>
+
+<p>Lighthouse.Frontend/src/services/Api/FeatureService.ts</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Ships in the same release as the backend
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>architectural_tests</p>
+
+<pre><code>No dependency, layer or ownership rule changes: the controller already uses FeatureReadability and the rights service, and the existing architecture suite covers the API folder.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/API/DTO/ItemChildrenDto.cs: new file with one type.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/openapi/v1.json: generated by OpenApiDocumentWriter.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Frontend/src/models/ItemChildren.ts: new file with one type.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Frontend/src/services/Api/FeatureService.ts: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Frontend/src/components/Common/WorkItemsDialog/workItemsDialogRows.ts: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/useFeatureChildItems.ts: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Frontend/src/components/Common/WorkItemsDialog/WorkItemsDialog.tsx: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitFeatureList.tsx: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<pre><code>FeaturesController.GetFeatureWorkItems, in-process; WorkItemsDialog opened from a feature list.
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>IFeatureWorkReader.ChildrenOf
+</code></pre>
+
+<pre><code>IRbacAdministrationService.GetReadableUpperUnitIdsAsync
+</code></pre>
+
+<pre><code>FeaturesController uses FeatureReadability of Modules/Access; the page uses only the API service.
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B1</p>
+
+<pre><code>The item does not exist or the reader may not open it
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>O1
+</code></pre>
+
+<p>####### B2</p>
+
+<pre><code>The children cannot be loaded
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>O2
+</code></pre>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>ItemChildrenDto</p>
+
+<p>record ItemChildrenDto(IReadOnlyList&lt;WorkItemDto&gt; Items, int HiddenCount)</p>
+
+<h5>Laws</h5>
+
+<h6>L1</h6>
+
+<pre><code>For every reader, the listed children are exactly the children of the item the reader may open, and listed plus hiddenCount equals all children.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>FeaturesController.GetFeatureWorkItems</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>child in an openable unit
+</code></pre>
+
+<pre><code>child in no unit
+</code></pre>
+
+<pre><code>child only in units that are not openable
+</code></pre>
+
+<pre><code>child in one openable and one other unit
+</code></pre>
+
+<pre><code>all children hidden
+</code></pre>
+
+<pre><code>rights off
+</code></pre>
+
+<pre><code>A child falls into one of these cases whatever its number; the Quint model covers all combinations of three children and two units.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>docs/feature/rights-on-answers/models/rights_on_answers.qnt</p>
+
+<h6>L2</h6>
+
+<pre><code>The dialog shows the line exactly when the answer is ready and hiddenCount is above zero, and then never says there are no items.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>WorkItemsDialog</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>count 0 with rows
+</code></pre>
+
+<pre><code>count 0 without rows
+</code></pre>
+
+<pre><code>count 1
+</code></pre>
+
+<pre><code>count 3 with rows
+</code></pre>
+
+<pre><code>count 3 without rows
+</code></pre>
+
+<pre><code>loading
+</code></pre>
+
+<pre><code>failed
+</code></pre>
+
+<pre><code>Closed set of states of the dialog.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>docs/feature/rights-on-answers/models/rights_on_answers.qnt</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<h6>C1</h6>
+
+<pre><code>A list of children cannot be answered without saying how many were left out.
+</code></pre>
+
+<pre><code>A reader takes a shortened list for the whole, or sees names they have no right to.
+</code></pre>
+
+<p>ItemChildrenDto</p>
+
+<pre><code>All children of the item and the ids of the upper units the reader may open
+</code></pre>
+
+<p>ItemChildrenDto(items, hiddenCount)</p>
+
+<p>FeatureService.getFeatureWorkItems</p>
+
+<pre><code>The dialog&#x27;s rows and line
+</code></pre>
+
+<pre><code>Code could pass a wrong count; the oracle checks the sum.
+</code></pre>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<h6>T1</h6>
+
+<pre><code>The committed OpenAPI file describes the answer the code builds.
+</code></pre>
+
+<p>GET /api/v1/features/{featureId}/workitems</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs</p>
+
+<p>Lighthouse.Backend/openapi/v1.json</p>
+
+<pre><code>O1
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiCommittedDocumentTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~OpenApiCommittedDocumentTest
+</code></pre>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/UnitsOpenToReader.cs</p>
+
+<p>Create</p>
+
+<pre><code>The value: which upper units may be named, and the names of the Teams that may be named
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitsOpenToReaderLookup.cs</p>
+
+<p>Create</p>
+
+<pre><code>The one place that asks the rights service and reads the names, batched
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Registers the lookup beside FeatureListRows
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Takes UnitsOpenToReader; no optional rights
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Takes UnitsOpenToReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Names through UnitsOpenToReader; fills the reasons of each item likelihood
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureLikelihoodDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains outlookReasons, holding only the Team reason
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/OutlookReasonDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>A factory for the Team reason from a count and names, also usable for archived Deliveries
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/Archived/ArchivedDeliveryDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains outlookReasons
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/Archived/ArchivedDeliveryProjection.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Takes the set of stored names the reader may see; keeps the count of all stored names
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DtoExtensions.cs</p>
+
+<p>Extend</p>
+
+<pre><code>CreateInvolvedTeamDtos takes UnitsOpenToReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Takes UnitsOpenToReader; no optional rights
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioSettingDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Takes UnitsOpenToReader for involved Teams and Owning Team
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Takes UnitsOpenToReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The readable upper units become mandatory
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeatureDtoReadings.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Holds UnitsOpenToReader instead of names and two id sets
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Names only readable Teams, also Teams beneath upper items
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Filters Team names through the rights of the read
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/FeatureListRead.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Carries a required question &#x27;which of these Teams may the reader read&#x27;
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Hands that question over for its user
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitEndpoints.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Reading and saving settings share one filtered answer, Owning Team included
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitCollectionEndpoints.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The answer to creating a unit filters its Owning Team; the overview uses the new value
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Active and archived Deliveries name only readable Teams; the closure record keeps all names
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The preview names only readable units
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The preview names only readable units
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Three item lists name only readable units
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Items in progress name only readable units
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Filters Team names too
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/FeatureForecastContext.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Loses the unfiltered names
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/FeatureForecastContextReader.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Stops reading names
+</code></pre>
+
+<p>Lighthouse.Backend/openapi/v1.json</p>
+
+<p>Extend</p>
+
+<pre><code>Regenerated; two answers gain outlookReasons
+</code></pre>
+
+<p>Lighthouse.Frontend/src/utils/forecast/cannotForecast.ts</p>
+
+<p>Extend</p>
+
+<pre><code>isHeldBackByATeam: names, or a Team reason with a count
+</code></pre>
+
+<p>Lighthouse.Frontend/src/utils/forecast/featureLikelihoodLabel.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Asks isHeldBackByATeam
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/ForecastedStartCell.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Decides and explains with the Team reason
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/Forecasts/FeatureLikelihoodChip.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Explains with the Team reason; never a blank tooltip
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryFeatureRow.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Hands the reasons to the chip
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryExportTable.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Decides with isHeldBackByATeam
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/timeline/deliveryTimelineModel.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Lists the item as not placeable, with the reason in words
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/timeline/DeliveryTimelineTab.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>The same decision for its controls; passes the Team words to the model
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/ArchivedDeliveriesSection.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Explains with the Team reason
+</code></pre>
+
+<p>Lighthouse.Frontend/src/models/Delivery.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Item likelihoods carry outlookReasons
+</code></pre>
+
+<p>Lighthouse.Frontend/src/models/Delivery/ArchivedDelivery.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Carries outlookReasons, empty when absent
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/UnitSettingsForms.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Hands the mandatory value to the unit answers it builds for tests
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &#x27;FullyQualifiedName~Acceptance.RightsOnAnswers.NamesTheReaderMayReadTest|FullyQualifiedName~UpperItemDatesAndProgressTest&#x27;
+pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Portfolios/Detail/Components/DeliveryGrid/teamsTheReaderMayNotRead.test.tsx
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~OpenApiCommittedDocumentTest
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &#x27;FullyQualifiedName~ArchivedDeliveryReadPathArchUnitTest|FullyQualifiedName~MetricsControllersHoldOnlyHttpConcernsArchUnitTest&#x27;
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/teamsTheReaderMayNotRead.test.tsx</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemDatesAndProgressTest.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Two Teams, Atlas (readable) and Comet (not readable), work on an item that sits in a readable and a not readable higher unit; neither Team has throughput; Comet owns the readable unit. The reader saves the unit&#x27;s settings, creates a unit owned by Comet, reads the four item lists of the metrics, both Delivery previews, the item lists, the item details, the active Deliveries and an archived Delivery that stored both names. Repeat with only Comet lacking throughput, and with rights off.
+</code></pre>
+
+<pre><code>No answer holds the name Comet or the name of the other higher unit. Saving answers with the same involved Teams and Owning Team as reading. Every Team reason counts 2 and names Atlas (count 1 and no name when only Comet lacks throughput). On the page such an item or Delivery still says it cannot be forecast in the start column, likelihood chip, timeline list, export, Delivery header and archived Delivery, with a tooltip that is never blank. The stored closure record still holds both names and the stored Owning Team is kept. Rights off: every name as today.
+</code></pre>
+
+<pre><code>The text Comet anywhere in an answer; a Team count that shrinks with the names; an item with only unreadable Teams drawn on the timeline or shown with a start date or a blank tooltip; a save that clears the Owning Team; a rights double that is handed an already filtered list of Teams.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<p>P4</p>
+
+<p>P5</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>One value, UnitsOpenToReader, replaces the pair of all names and an optional set of ids. It holds the readable upper unit ids and the names of readable Teams only, so an answer type cannot name another Team even by mistake.
+</code></pre>
+
+<pre><code>One owner builds it: UnitsOpenToReaderLookup.For(user, upperUnitIds, teamIds) asks once for upper units and once for Teams, then reads the names of the readable Teams only. Upper units and Teams beneath upper items are handed in with the rest. FeatureListRows builds the same value from the read it is given, because FeatureListService already knows its user.
+</code></pre>
+
+<pre><code>FeatureListRead gets a required ReadableTeamsAmong question. Required, because the optional one it stands beside would again let a forgotten right mean &#x27;all names&#x27;.
+</code></pre>
+
+<pre><code>FeatureForecastContext loses its names: a contract of Forecasting cannot know the reader, and only the two metrics controllers used them.
+</code></pre>
+
+<pre><code>Saving settings answers through the same filtered method as reading them. The Owning Team the reader may not read is kept in the store and left out of the answer; the existing rule that a missing owner means &#x27;keep&#x27; covers the next save. Creating a unit filters its Owning Team the same way, or a reader could learn a Team&#x27;s name by sending its number.
+</code></pre>
+
+<pre><code>teamsWithoutForecast stays in the answers with readable names only. The fact that Teams hold an item back travels in outlookReasons with the full count; item likelihoods and archived Deliveries gain that field, both limited to the Team reason.
+</code></pre>
+
+<pre><code>On the page one question, isHeldBackByATeam, is true when a Team is named or a Team reason counts one or more. The start column, likelihood chip, timeline, export and archived section ask it. It looks at Team reasons only, so an item that merely has no work items keeps today&#x27;s look there. Tooltips use the existing outlookReasonLines.
+</code></pre>
+
+<pre><code>Archived Deliveries store names without ids. A stored name is shown when the reader may read a current Team of that name, or may read every Team (rights off, system admin); otherwise it is only counted. The Teams are looked up once, and only when a listed archived Delivery holds names. The stored record is not rewritten.
+</code></pre>
+
+<pre><code>The recorders (DeliveryMetricValuesProjector, DeliveryMetricSnapshotRecordingHandler, the closure record) keep all names; they write facts, not answers.
+</code></pre>
+
+<pre><code>Open for the maintainer: when only some Teams are readable, the reason says &#x27;No throughput history for Atlas.&#x27; today, which reads as if Atlas were the only one. Recommendation: &#x27;No throughput history for Atlas and 2 more Teams.&#x27; Until answered the words stay as they are and no test fixes them; the count is in the answer either way.
+</code></pre>
+
+<pre><code>UpperItemDatesAndProgressTest hands in a list of Teams that is already filtered, so its two rights rows cannot fail. They get all Teams and a rights service that refuses Comet.
+</code></pre>
+
+<pre><code>Host-starting tests of the touched subjects, with the time in the latest CI timings: WorkItemEstimateApiIntegrationTest 13.7 s: move its remaining rows to the port in a test lane beside this slice; PortfolioOwningTeamSaveIntegrationTest 1.6 s: moved with the tests of this slice, its three cases now live at the port in NamesTheReaderMayReadTest and the class is deleted; RunChartPayloadContractIntegrationTest 17.0 s: stays, it pins the wire envelope of routes whose fields do not change; DeliveriesWireContractTest 3.5 s: stays, a named wire contract; ArchivedDeliveryReadStabilityIntegrationTest 3.1 s and DeliveriesControllerIntegrationTest 2.0 s: test lane, after the slice; DeliveryFeatureSelectionScopeIntegrationTest 2.0 s and PortfolioConcurrencyTokenIntegrationTest 0.7 s: not this subject, left alone. Moved classes leave HostUsersStillToMove.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<pre><code>The sum of Teams in a reason, the likelihoods, dates, progress and warnings of an item or Delivery are the same for every reader.
+</code></pre>
+
+<h5>Reuse</h5>
+
+<p>GetReadableTeamIdsAsync</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/IRbacAdministrationService.cs:14</p>
+
+<p>Reuse</p>
+
+<pre><code>The one owner of rights, already batched
+</code></pre>
+
+<p>UnitNames</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitNames.cs:7</p>
+
+<p>Reuse</p>
+
+<pre><code>Skips ids it does not hold, so holding only readable Teams is the filter
+</code></pre>
+
+<p>outlookReasonLines</p>
+
+<p>Lighthouse.Frontend/src/utils/forecast/outlookReasonLines.ts:52</p>
+
+<p>Reuse</p>
+
+<pre><code>Already words a Team reason without names as a count
+</code></pre>
+
+<p>UnitsOpenToReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/UnitsOpenToReader.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>UnitNames knows no upper units and no reader; FeatureReadability decides whether an item opens, not which units may be named. It replaces three optional arguments
+</code></pre>
+
+<p>UnitsOpenToReaderLookup</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitsOpenToReaderLookup.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Six controllers repeat or miss the two rights calls today; none of them can own it for the others
+</code></pre>
+
+<p>FeatureListRows</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs:1302</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Registers the lookup beside FeatureListRows
+</code></pre>
+
+<p>FeatureDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs:10</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Takes UnitsOpenToReader; no optional rights
+</code></pre>
+
+<p>FeatureListRowDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs:14</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Takes UnitsOpenToReader
+</code></pre>
+
+<p>DeliveryWithLikelihoodDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs:10</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Names through UnitsOpenToReader; fills the reasons of each item likelihood
+</code></pre>
+
+<p>FeatureLikelihoodDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureLikelihoodDto.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Gains outlookReasons, holding only the Team reason
+</code></pre>
+
+<p>OutlookReasonDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/OutlookReasonDto.cs:11</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. A factory for the Team reason from a count and names, also usable for archived Deliveries
+</code></pre>
+
+<p>ArchivedDeliveryDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/Archived/ArchivedDeliveryDto.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Gains outlookReasons
+</code></pre>
+
+<p>ArchivedDeliveryProjection</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/Archived/ArchivedDeliveryProjection.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Takes the set of stored names the reader may see; keeps the count of all stored names
+</code></pre>
+
+<p>DtoExtensions</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DtoExtensions.cs:7</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. CreateInvolvedTeamDtos takes UnitsOpenToReader
+</code></pre>
+
+<p>PortfolioDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs:8</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Takes UnitsOpenToReader; no optional rights
+</code></pre>
+
+<p>PortfolioSettingDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioSettingDto.cs:8</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Takes UnitsOpenToReader for involved Teams and Owning Team
+</code></pre>
+
+<p>PortfolioExtensions</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Takes UnitsOpenToReader
+</code></pre>
+
+<p>TeamExtensions</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs:8</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. The readable upper units become mandatory
+</code></pre>
+
+<p>FeatureDtoReadings</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeatureDtoReadings.cs:8</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Holds UnitsOpenToReader instead of names and two id sets
+</code></pre>
+
+<p>FeaturesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs:28</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Names only readable Teams, also Teams beneath upper items
+</code></pre>
+
+<p>FeatureListRows</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs:13</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Filters Team names through the rights of the read
+</code></pre>
+
+<p>FeatureListRead</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/FeatureListRead.cs:13</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Carries a required question &#x27;which of these Teams may the reader read&#x27;
+</code></pre>
+
+<p>FeatureListService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListService.cs:13</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Hands that question over for its user
+</code></pre>
+
+<p>UpperUnitEndpoints</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitEndpoints.cs:30</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Reading and saving settings share one filtered answer, Owning Team included
+</code></pre>
+
+<p>UpperUnitCollectionEndpoints</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitCollectionEndpoints.cs:23</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. The answer to creating a unit filters its Owning Team; the overview uses the new value
+</code></pre>
+
+<p>DeliveriesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:26</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Active and archived Deliveries name only readable Teams; the closure record keeps all names
+</code></pre>
+
+<p>DeliveryRulesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs:24</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. The preview names only readable units
+</code></pre>
+
+<p>DeliverySourcesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs:24</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. The preview names only readable units
+</code></pre>
+
+<p>PortfolioMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:28</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Three item lists name only readable units
+</code></pre>
+
+<p>TeamMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:28</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Items in progress name only readable units
+</code></pre>
+
+<p>TeamFeatureSizeMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs:28</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Filters Team names too
+</code></pre>
+
+<p>FeatureForecastContext</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/FeatureForecastContext.cs:11</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Loses the unfiltered names
+</code></pre>
+
+<p>FeatureForecastContextReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/FeatureForecastContextReader.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Stops reading names
+</code></pre>
+
+<p>paths</p>
+
+<p>Lighthouse.Backend/openapi/v1.json:7</p>
+
+<p>Extend</p>
+
+<pre><code>The committed document is written by OpenApiDocumentWriter; no second description
+</code></pre>
+
+<p>cannotBeForecast</p>
+
+<p>Lighthouse.Frontend/src/utils/forecast/cannotForecast.ts:15</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. isHeldBackByATeam: names, or a Team reason with a count
+</code></pre>
+
+<p>featureLikelihoodLabel</p>
+
+<p>Lighthouse.Frontend/src/utils/forecast/featureLikelihoodLabel.ts:12</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Asks isHeldBackByATeam
+</code></pre>
+
+<p>ForecastedStartCell</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/ForecastedStartCell.tsx:39</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Decides and explains with the Team reason
+</code></pre>
+
+<p>FeatureLikelihoodChip</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Forecasts/FeatureLikelihoodChip.tsx:14</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Explains with the Team reason; never a blank tooltip
+</code></pre>
+
+<p>FeatureLikelihoodChip</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryFeatureRow.tsx:210</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Hands the reasons to the chip
+</code></pre>
+
+<p>isHeldBackByATeam</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryExportTable.ts:15</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Decides with isHeldBackByATeam
+</code></pre>
+
+<p>buildDeliveryTimeline</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/timeline/deliveryTimelineModel.ts:164</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Lists the item as not placeable, with the reason in words
+</code></pre>
+
+<p>DeliveryTimelineTab</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/timeline/DeliveryTimelineTab.tsx:85</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. The same decision for its controls; passes the Team words to the model
+</code></pre>
+
+<p>ArchivedDeliveriesSection</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/ArchivedDeliveriesSection.tsx:54</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Explains with the Team reason
+</code></pre>
+
+<p>IFeatureLikelihood</p>
+
+<p>Lighthouse.Frontend/src/models/Delivery.ts:10</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Item likelihoods carry outlookReasons
+</code></pre>
+
+<p>ArchivedDelivery</p>
+
+<p>Lighthouse.Frontend/src/models/Delivery/ArchivedDelivery.ts:85</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Carries outlookReasons, empty when absent
+</code></pre>
+
+<p>UnitSettingsForms</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/UnitSettingsForms.cs:15</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns this responsibility. Hands the mandatory value to the unit answers it builds for tests
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/UnitsOpenToReader.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The value: which upper units may be named, and the names of the Teams that may be named
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitsOpenToReaderLookup.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The one place that asks the rights service and reads the names, batched
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Registers the lookup beside FeatureListRows
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Takes UnitsOpenToReader; no optional rights
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Takes UnitsOpenToReader
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Names through UnitsOpenToReader; fills the reasons of each item likelihood
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureLikelihoodDto.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Gains outlookReasons, holding only the Team reason
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/OutlookReasonDto.cs</p>
+
+<p>Changed</p>
+
+<pre><code>A factory for the Team reason from a count and names, also usable for archived Deliveries
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/Archived/ArchivedDeliveryDto.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Gains outlookReasons
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/Archived/ArchivedDeliveryProjection.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Takes the set of stored names the reader may see; keeps the count of all stored names
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DtoExtensions.cs</p>
+
+<p>Changed</p>
+
+<pre><code>CreateInvolvedTeamDtos takes UnitsOpenToReader
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Takes UnitsOpenToReader; no optional rights
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioSettingDto.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Takes UnitsOpenToReader for involved Teams and Owning Team
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Takes UnitsOpenToReader
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The readable upper units become mandatory
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeatureDtoReadings.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Holds UnitsOpenToReader instead of names and two id sets
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Names only readable Teams, also Teams beneath upper items
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Filters Team names through the rights of the read
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/FeatureListRead.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Carries a required question &#x27;which of these Teams may the reader read&#x27;
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListService.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Hands that question over for its user
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitEndpoints.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Reading and saving settings share one filtered answer, Owning Team included
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitCollectionEndpoints.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The answer to creating a unit filters its Owning Team; the overview uses the new value
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Active and archived Deliveries name only readable Teams; the closure record keeps all names
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The preview names only readable units
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The preview names only readable units
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Three item lists name only readable units
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Items in progress name only readable units
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Filters Team names too
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/FeatureForecastContext.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Loses the unfiltered names
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/FeatureForecastContextReader.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Stops reading names
+</code></pre>
+
+<p>Interface</p>
+
+<p>Lighthouse.Backend/openapi/v1.json</p>
+
+<p>Changed</p>
+
+<pre><code>Regenerated; two answers gain outlookReasons
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/utils/forecast/cannotForecast.ts</p>
+
+<p>Changed</p>
+
+<pre><code>isHeldBackByATeam: names, or a Team reason with a count
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/utils/forecast/featureLikelihoodLabel.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Asks isHeldBackByATeam
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/ForecastedStartCell.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Decides and explains with the Team reason
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Forecasts/FeatureLikelihoodChip.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Explains with the Team reason; never a blank tooltip
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryFeatureRow.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Hands the reasons to the chip
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryExportTable.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Decides with isHeldBackByATeam
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/timeline/deliveryTimelineModel.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Lists the item as not placeable, with the reason in words
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/timeline/DeliveryTimelineTab.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The same decision for its controls; passes the Team words to the model
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/ArchivedDeliveriesSection.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Explains with the Team reason
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/models/Delivery.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Item likelihoods carry outlookReasons
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/models/Delivery/ArchivedDelivery.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Carries outlookReasons, empty when absent
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/UnitSettingsForms.cs</p>
+
+<p>Migrated</p>
+
+<pre><code>Passes the mandatory value
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListRowsTest.cs</p>
+
+<p>Migrated</p>
+
+<pre><code>With FeatureListRowsAboveTheTeamsTest and FeatureListRowsUnitsBelowTest: the read carries the Team question
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs</p>
+
+<p>Migrated</p>
+
+<pre><code>The controller takes the lookup
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs</p>
+
+<p>Migrated</p>
+
+<pre><code>The controller takes the lookup
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs</p>
+
+<p>Migrated</p>
+
+<pre><code>The controller takes the lookup; also DeliveriesControllerArchiveTest and DeliveriesControllerUtcTest
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRulesControllerTest.cs</p>
+
+<p>Migrated</p>
+
+<pre><code>The controller takes the lookup
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourcesControllerTest.cs</p>
+
+<p>Migrated</p>
+
+<pre><code>The controller takes the lookup; also DeliverySourceRefusalTest
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoTest.cs</p>
+
+<p>Migrated</p>
+
+<pre><code>With the other tests that build FeatureDto or a Delivery answer
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/ArchivedDeliveryProjectionTest.cs</p>
+
+<p>Migrated</p>
+
+<pre><code>Passes the names the reader may see
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/FeatureForecastContextReaderTest.cs</p>
+
+<p>Migrated</p>
+
+<pre><code>No names in the context
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/PortfolioOwningTeamSaveIntegrationTest.cs</p>
+
+<p>Migrated</p>
+
+<pre><code>Deleted: its three cases live at the port in NamesTheReaderMayReadTest
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Frontend/src/tests/ArchivedDeliveryFixture.ts</p>
+
+<p>Migrated</p>
+
+<pre><code>Carries outlookReasons
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/DeliveriesChips.tsx</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Already looks at outlookReasons
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryHeaderCopy.tsx</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Already looks at outlookReasons
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/columns.tsx</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Already looks at outlookReasons
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryMetricValuesProjector.cs</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Writes stored facts with all names
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>FeatureLikelihoodDto and ArchivedDeliveryDto in the Delivery list</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Adds outlookReasons; names may be fewer
+</code></pre>
+
+<p>FeatureLikelihoodDto and ArchivedDeliveryDto in the Delivery list</p>
+
+<p>Lighthouse.Frontend/src/models/Delivery/ArchivedDelivery.ts</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Reads outlookReasons, empty when absent
+</code></pre>
+
+<p>FeatureLikelihoodDto and ArchivedDeliveryDto in the Delivery list</p>
+
+<p>Lighthouse.Frontend/src/models/Delivery.ts</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Reads outlookReasons of each item
+</code></pre>
+
+<p>Stored closure record (TeamsWithoutForecastJson)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Still written with all names
+</code></pre>
+
+<p>Stored closure record (TeamsWithoutForecastJson)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/Archived/ArchivedDeliveryProjection.cs</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Reads the same list, shows part of it
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/API/DTO/UnitsOpenToReader.cs: new file with one type.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/API/UnitsOpenToReaderLookup.cs: new file with one type.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Program.cs: one top-level type, the start-up registrations only.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureLikelihoodDto.cs: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/API/DTO/OutlookReasonDto.cs: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/API/DTO/Archived/ArchivedDeliveryDto.cs: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/API/DTO/Archived/ArchivedDeliveryProjection.cs: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DtoExtensions.cs: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioSettingDto.cs: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/API/FeatureDtoReadings.cs: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/FeatureListRead.cs: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListService.cs: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitEndpoints.cs: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitCollectionEndpoints.cs: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/FeatureForecastContext.cs: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/FeatureForecastContextReader.cs: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/openapi/v1.json: generated by OpenApiDocumentWriter.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Frontend/src/utils/forecast/cannotForecast.ts: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Frontend/src/utils/forecast/featureLikelihoodLabel.ts: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/ForecastedStartCell.tsx: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Frontend/src/components/Common/Forecasts/FeatureLikelihoodChip.tsx: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryFeatureRow.tsx: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryExportTable.ts: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/timeline/deliveryTimelineModel.ts: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/timeline/DeliveryTimelineTab.tsx: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/ArchivedDeliveriesSection.tsx: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Frontend/src/models/Delivery.ts: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Frontend/src/models/Delivery/ArchivedDelivery.ts: one main type or component; nothing in it eases this change by moving.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<pre><code>The unit, features, metrics, Delivery and Delivery preview controllers, in-process; on the page the feature rows, timeline, export and archived Deliveries.
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>IRbacAdministrationService
+</code></pre>
+
+<pre><code>IUnitReader.NamesOf and AllUnitNamesAndCutoffs
+</code></pre>
+
+<pre><code>Controllers ask UnitsOpenToReaderLookup (API) and hand UnitsOpenToReader to the answer types. FeatureListRead stays free of API types and carries a question instead. ArchivedDeliveryProjection receives plain names only.
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B3</p>
+
+<pre><code>The rights service fails
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>O3
+</code></pre>
+
+<p>####### B4</p>
+
+<pre><code>A Team id has no stored name any more
+</code></pre>
+
+<p>Indeterminate</p>
+
+<pre><code>O4
+</code></pre>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>UnitsOpenToReader</p>
+
+<p>UnitsOpenToReader(IReadOnlySet&lt;int&gt; upperUnitIds, UnitNames namesOfReadableTeams)</p>
+
+<p>UnitsOpenToReaderLookup.For</p>
+
+<p>Task&lt;UnitsOpenToReader&gt; For(ClaimsPrincipal user, IEnumerable&lt;int&gt; upperUnitIds, IEnumerable&lt;int&gt; teamIds, CancellationToken cancellationToken)</p>
+
+<h5>Laws</h5>
+
+<h6>L3</h6>
+
+<pre><code>Every unit named in an answer is one the reader may read, in every answer listed in the stimulus.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>UnitsOpenToReaderLookup</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>readable Team
+</code></pre>
+
+<pre><code>not readable Team
+</code></pre>
+
+<pre><code>readable and not readable upper unit
+</code></pre>
+
+<pre><code>Owning Team not readable
+</code></pre>
+
+<pre><code>Team beneath an upper item
+</code></pre>
+
+<pre><code>rights off
+</code></pre>
+
+<pre><code>system admin
+</code></pre>
+
+<pre><code>Names are filtered by membership of an id set; each kind of answer is one case. The Quint model covers every combination of three Teams.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>docs/feature/rights-on-answers/models/rights_on_answers.qnt</p>
+
+<h6>L4</h6>
+
+<pre><code>The Team count of a reason and &#x27;cannot be forecast&#x27; do not depend on the reader.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>OutlookReasonDto</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>no Team lacks a forecast
+</code></pre>
+
+<pre><code>only readable Teams lack one
+</code></pre>
+
+<pre><code>only not readable Teams lack one
+</code></pre>
+
+<pre><code>both
+</code></pre>
+
+<pre><code>Closed set of cases at each place the page decides.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>docs/feature/rights-on-answers/models/rights_on_answers.qnt</p>
+
+<h6>L5</h6>
+
+<pre><code>An archived Delivery counts all stored names and shows a stored name only to a reader of a current Team of that name or of every Team.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>ArchivedDeliveryProjection</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>stored name of a readable Team
+</code></pre>
+
+<pre><code>stored name of a not readable Team
+</code></pre>
+
+<pre><code>stored name of a deleted or renamed Team
+</code></pre>
+
+<pre><code>reader of every Team
+</code></pre>
+
+<pre><code>no stored names
+</code></pre>
+
+<pre><code>Closed set of cases for one stored name.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>docs/feature/rights-on-answers/models/rights_on_answers.qnt</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<h6>C2</h6>
+
+<pre><code>An answer that names units cannot be built without the reader&#x27;s rights.
+</code></pre>
+
+<pre><code>The name of a Team or higher unit reaches someone without a right to it, unnoticed, because an argument was left out.
+</code></pre>
+
+<p>UnitsOpenToReader</p>
+
+<pre><code>The user, the upper unit ids and the Team ids of the answer
+</code></pre>
+
+<p>UnitsOpenToReaderLookup.For</p>
+
+<p>FeatureDto, FeatureListRowDto, DeliveryWithLikelihoodDto, PortfolioDto, PortfolioSettingDto</p>
+
+<pre><code>The names in each answer
+</code></pre>
+
+<pre><code>A caller can build the value from unfiltered ids itself; only the lookup and FeatureListRows construct it in production, and review checks that.
+</code></pre>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T2</h6>
+
+<pre><code>The archived read path still reaches no module, service or data type it could recalculate from.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ArchivedDeliveryReadPathArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~ArchivedDeliveryReadPathArchUnitTest
+</code></pre>
+
+<h6>T3</h6>
+
+<pre><code>The metrics controllers hold only HTTP concerns and still gather forecasts through the feature forecast context.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~MetricsControllersHoldOnlyHttpConcernsArchUnitTest
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<h6>T4</h6>
+
+<pre><code>The committed OpenAPI file describes the two added fields.
+</code></pre>
+
+<p>FeatureLikelihoodDto and ArchivedDeliveryDto in the Delivery list</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs</p>
+
+<p>Lighthouse.Backend/openapi/v1.json</p>
+
+<pre><code>O4
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiCommittedDocumentTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~OpenApiCommittedDocumentTest
+</code></pre>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/TeamFeaturesDto.cs</p>
+
+<p>Create</p>
+
+<pre><code>The answer of both Team lists: items and hiddenCount, built by one factory
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/FeatureReadability.cs</p>
+
+<p>Extend</p>
+
+<pre><code>IsReadableBy takes IReadOnlySet&lt;int&gt; instead of HashSet&lt;int&gt;, so it accepts the ids of UnitsOpenToReader; the rule does not change
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Items in progress and forecast candidates leave out what the reader may not open; the first counts the rest
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The size chart leaves out what the reader may not open and counts the rest; its comment that a hidden item may still be seen goes
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ITeamMetricsService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Reading the candidates and building their answer become two methods
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The same split; no cached answer changes
+</code></pre>
+
+<p>Lighthouse.Backend/openapi/v1.json</p>
+
+<p>Extend</p>
+
+<pre><code>Regenerated with LIGHTHOUSE_WRITE_OPENAPI=1; two answers turn from a list into an object, the candidates stay as they are
+</code></pre>
+
+<p>Lighthouse.Frontend/src/models/OpenToReader.ts</p>
+
+<p>Create</p>
+
+<pre><code>Shape and strict reading of a list with a hidden count
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/FeatureSizeMetricsService.ts</p>
+
+<p>Extend</p>
+
+<pre><code>getAllFeaturesForSizeChart returns items and hiddenCount
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/MetricsService.ts</p>
+
+<p>Extend</p>
+
+<pre><code>The shared call wraps the list of a higher unit with hiddenCount 0; the Team interface returns items and hiddenCount
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/TeamMetricsService.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Reads both Team answers strictly; a bare list is a failed load
+</code></pre>
+
+<p>Lighthouse.Frontend/src/hooks/useMetricsData.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Hands out the items and a hidden count that is 0 unless the answer is ready
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Holds items and hiddenCount of the items in progress and passes them on
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Works out the total once and hands that number to the tile and its footer
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetNodes.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>The tile shows the total; the chart gets the hidden count
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetFooters.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Footer and status of Features Worked On take the total as a number
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetViewData.ts</p>
+
+<p>Extend</p>
+
+<pre><code>The two View data lists carry the hidden count
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/WidgetShell.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>View data is offered when there are items or hidden ones, and the dialog gets the count
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/WorkItemsDialog/HiddenItemsLine.tsx</p>
+
+<p>Create</p>
+
+<pre><code>The line, moved out of the dialog so that the chart can show it too, with the words item or Feature
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/WorkItemsDialog/WorkItemsDialog.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Uses the moved line and says which word it takes; without a word it says item, as S1 approved
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/FeatureSizeScatterPlotChart.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>The line below the dots, and no &#x27;No Features to show.&#x27; when only hidden ones exist
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/TeamItemsTheReaderMayOpenTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~Acceptance.RightsOnAnswers.TeamItemsTheReaderMayOpenTest
+pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &#x27;FullyQualifiedName~Acceptance.RightsOnAnswers|FullyQualifiedName~TeamMetricsControllerTest|FullyQualifiedName~TeamMetricsServiceTests|FullyQualifiedName~FeaturesListReadsTest&#x27;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~OpenApiCommittedDocumentTest
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~MetricsControllersHoldOnlyHttpConcernsArchUnitTest
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>A reader may open Team Atlas and one of two higher units. Atlas works on five items: one in the readable unit, one in no unit, one in both units, two only in the other unit, one of those closed in the window. All but the closed one have open work of Atlas. The reader reads the items in progress, the size chart and the forecast candidates, and opens the Team&#x27;s Metrics page. Repeat with one hidden item, with only hidden items, with none hidden, and with rights off.
+</code></pre>
+
+<pre><code>Both metric answers list the three items the reader may open and say hiddenCount 2; the candidates are those three with their remaining work, and currentWipCount and backlogCount are what a reader of everything gets. The size percentiles are the same for every reader. The page shows 5 on the Features Worked On tile, its footer and status, three dots in the chart, and ends the tile&#x27;s list, the chart and the chart&#x27;s list with: 2 more Features you can&#x27;t open (1 more Feature you can&#x27;t open for one). Only hidden items: empty lists with the full count, View data still offered, the line instead of &#x27;No Features to show.&#x27;, and no candidate. Nothing hidden or rights off: all items and no line.
+</code></pre>
+
+<pre><code>The name, reference, link, size or a date of a hidden item anywhere in the three answers; listed and hidden that do not add up to five; an item in no unit or in one readable unit left out; a tile, footer or status that counts fewer; percentiles, currentWipCount or backlogCount that depend on the reader; a line while the data is loading or after it could not be loaded; a count in the candidates; the children dialog saying Features; a rights call per item.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P6</p>
+
+<p>P7</p>
+
+<p>P8</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>split-now, WorkItemsDialog.tsx: the component HiddenItemsLine moves to its own file HiddenItemsLine.tsx in a commit of its own before the change, with its words as they are, so that the size chart can show the same line. No other touched file moves anything: TeamFeaturesDto.cs, OpenToReader.ts and HiddenItemsLine.tsx are new; v1.json is generated by OpenApiDocumentWriter; FeatureReadability.cs, TeamMetricsController.cs, TeamFeatureSizeMetricsController.cs, ITeamMetricsService.cs, TeamMetricsService.cs, FeatureSizeMetricsService.ts, TeamMetricsService.ts, TeamMetricsView.tsx, BaseMetricsView.tsx and useMetricsData.ts have one main type or component; MetricsService.ts, WidgetShell.tsx, widgetNodes.tsx, widgetFooters.ts, widgetViewData.ts and FeatureSizeScatterPlotChart.tsx hold helpers beside theirs, and moving those does not ease this change.
+</code></pre>
+
+<pre><code>The children dialog ends with the same line, &#x27;2 more items you can&#x27;t open&#x27; or &#x27;1 more item you can&#x27;t open&#x27;, in the same states.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx</p>
+
+<h5>Verification</h5>
+
+<pre><code>pnpm --dir Lighthouse.Frontend exec vitest run src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>M56 and M58: items the reader may not open are left out of both Team lists and counted in the answer itself, {items, hiddenCount}, as the children answer of S1 does. Rejected: grey dots without a name, which give away size and timing (M58); a header or a second request for the count, which could disagree with the list.
+</code></pre>
+
+<pre><code>The controllers filter, not the metrics service: it caches per Team and knows no reader. Rejected: a filter in the service, which would keep one reader&#x27;s view for all or shrink the Team&#x27;s totals.
+</code></pre>
+
+<pre><code>TeamFeaturesDto.OpenTo(UnitsOpenToReader, features, row) builds list and count from one filter, for both controllers. The rights come from the AmongTheUnitsOf call S2 already makes there. Rejected: the same lines in each controller; a generic answer type, whose name would show in the API document for two users.
+</code></pre>
+
+<pre><code>FeatureReadability.IsReadableBy takes an IReadOnlySet&lt;int&gt;, because UnitsOpenToReader holds its ids as one. Its callers with a HashSet do not change. Rejected: writing the rule a second time over HoldsUpperUnit, or copying the ids into a new set at each call.
+</code></pre>
+
+<pre><code>The size chart answer of a higher unit stays a list and the page wraps it with hiddenCount 0. Its items all sit in the unit the reader had to be allowed to open. Rejected: changing it too, a break nobody needs.
+</code></pre>
+
+<pre><code>M59: the forecast candidates leave out items the reader may not open, without a count and without a line in the picker; the answer keeps its shape and needs no trailer.
+</code></pre>
+
+<pre><code>ITeamMetricsService.GetForecastInputCandidates(team) returns finished rows of id and name, so nobody can filter them any more. It splits: GetFeaturesWithOpenWork(team) returns the Features, with today&#x27;s read and rule; GetForecastInputCandidates(team, features) builds the answer from the Features it is given, with today&#x27;s two counts. The controller filters in between and becomes async. It asks UnitsOpenToReaderLookup.For with upper units only, because the answer names no Team. None of this is cached today. Rejected: handing the reader or a filter to the service; reading the units again by id; unit ids in the answer, which would leak them.
+</code></pre>
+
+<pre><code>The hidden count is 0 on the page unless the answer is ready: no count while an older answer is dimmed or after a failure (M58). View data stays offered when only hidden items exist, or nothing would explain the number on the tile.
+</code></pre>
+
+<pre><code>The dialog and the line take a closed choice of word, item or Feature, and item is the default, so the wording approved for S1 stays. Feature uses the instance&#x27;s own word. Rejected: passing sentences in.
+</code></pre>
+
+<pre><code>A bare list, or an answer without a count, is a failed load and never &#x27;nothing hidden&#x27;.
+</code></pre>
+
+<pre><code>M60: the status of the Feature Size chart and of the Feature Size Percentiles tile judges only the Features the reader may open, because the page works it out from sizes and hidden sizes are not sent. Two readers can see a different status. The View data list of the Feature Size Percentiles tile gets no line: it lists closed Features only, and the count covers all states.
+</code></pre>
+
+<pre><code>M61: the Features Worked On tile shows 0 when its request fails, as today; not changed here.
+</code></pre>
+
+<pre><code>Other Team answers that hint at such items stay as they are and are only noted: the parent&#x27;s reference on Work Items (WorkItemDto, RefinementRowDto) and the tracker&#x27;s text owningTeam. They name no Lighthouse unit or item.
+</code></pre>
+
+<pre><code>The commit that changes the shape carries the trailer &#x27;API-Breaking-Change: GET teams/{teamId}/metrics/featuresInProgress and GET teams/{teamId}/metrics/allFeaturesForSizeChart answer with items and hiddenCount instead of a list&#x27;.
+</code></pre>
+
+<pre><code>The oracle reads the answers as JSON from the controllers&#x27; results, so it compiles before TeamFeaturesDto exists. GetForecastInputCandidates is synchronous today and async afterwards: the oracle hands its return value to a helper that takes object and awaits it when it is a Task, so the same bytes compile before and after.
+</code></pre>
+
+<pre><code>What can be seen without a browser: backend-tests TeamItemsTheReaderMayOpenTest and frontend-tests TeamMetricsView.hiddenFeatures print every test by name with its result. No show command prints these three answers and none is added. The page tests therefore quote what the reader sees in their titles: &#x27;the Features Worked On tile shows 5 when 2 of the 5 cannot be opened&#x27;; &#x27;its View data list ends with &quot;2 more Features you can&#x27;t open&quot;&#x27;; &#x27;&quot;1 more Feature you can&#x27;t open&quot;&#x27;; the chart and its View data list with the same line; &#x27;not &quot;No Features to show.&quot;&#x27; with only hidden Features; &#x27;&quot;2 more Epics you can&#x27;t open&quot;&#x27; for an instance that says Epic; no line while loading, after a failure or with nothing hidden.
+</code></pre>
+
+<pre><code>Backend tests: The_answer_names_only_the_items_the_reader_may_open_and_counts_the_rest; Nothing_about_a_hidden_item_is_in_the_answer; When_every_item_is_hidden_the_list_is_empty_and_the_count_is_the_total; With_the_access_rules_off_every_item_is_listed_and_none_is_counted; The_size_percentiles_are_the_same_whatever_the_reader_may_open (it holds today already and pins it); The_readers_rights_are_asked_once_for_all_items; The_forecast_offers_only_the_Features_the_reader_may_open; When_every_candidate_is_hidden_the_forecast_offers_none_and_still_counts_the_Teams_work. The acceptance designer may merge rows that no separate break would fail.
+</code></pre>
+
+<pre><code>Host-starting tests of the touched subjects: Slice01TeamFeatureSizeTest (32 cases, 24.9 s) loses the row the oracle replaces; the row of the blocked Feature and the row of the reader of every Portfolio move to the port in this slice, the rest of the class in a test lane beside it. WorkItemEstimateApiIntegrationTest (13.7 s) stays with the test lane S2 names. The row ThenTheTeamFeatureListReportsTheFeatureBlocked serves in Slice02FeatureBlockedCapture (5 cases, 5.3 s) can go to the port.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<pre><code>The Team&#x27;s totals do not depend on the reader: the number on the tile, its footer, status and trend, the percentile lines, currentWipCount and backlogCount.
+</code></pre>
+
+<pre><code>Loading and failure looks stay as they are; with nothing hidden, the tile, the chart and the lists look exactly as today.
+</code></pre>
+
+<h5>Reuse</h5>
+
+<p>TeamFeaturesDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/TeamFeaturesDto.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>ItemChildrenDto holds WorkItemDto and means children; no answer holds FeatureDto rows with a count
+</code></pre>
+
+<p>IsReadableBy</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/FeatureReadability.cs:13</p>
+
+<p>Extend</p>
+
+<pre><code>The one rule for whether a reader may open an item; only its parameter type gets wider
+</code></pre>
+
+<p>TeamMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:28</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns both routes and holds the rights lookup since S2
+</code></pre>
+
+<p>TeamFeatureSizeMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs:26</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns the route and holds the rights lookup since S2
+</code></pre>
+
+<p>ITeamMetricsService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ITeamMetricsService.cs:7</p>
+
+<p>Extend</p>
+
+<pre><code>Already publishes the candidates
+</code></pre>
+
+<p>GetForecastInputCandidates</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs:76</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns the rule which Features have open work of the Team, and the two counts
+</code></pre>
+
+<p>paths</p>
+
+<p>Lighthouse.Backend/openapi/v1.json:7</p>
+
+<p>Extend</p>
+
+<pre><code>The committed document is written by OpenApiDocumentWriter; no second description
+</code></pre>
+
+<p>OpenToReader</p>
+
+<p>Lighthouse.Frontend/src/models/OpenToReader.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>ItemChildren reads children rows; the envelope around Features has no shape of its own yet
+</code></pre>
+
+<p>IFeatureSizeMetricsService</p>
+
+<p>Lighthouse.Frontend/src/services/Api/FeatureSizeMetricsService.ts:9</p>
+
+<p>Extend</p>
+
+<pre><code>Already declares the call for Teams and higher units
+</code></pre>
+
+<p>getAllFeaturesForSizeChart</p>
+
+<p>Lighthouse.Frontend/src/services/Api/MetricsService.ts:928</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns the shared call
+</code></pre>
+
+<p>TeamMetricsService</p>
+
+<p>Lighthouse.Frontend/src/services/Api/TeamMetricsService.ts:8</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns the Team calls
+</code></pre>
+
+<p>useMetricsData</p>
+
+<p>Lighthouse.Frontend/src/hooks/useMetricsData.ts:143</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns what is loaded, loading or failed
+</code></pre>
+
+<p>TeamMetricsView</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.tsx:33</p>
+
+<p>Extend</p>
+
+<pre><code>Already loads the items in progress
+</code></pre>
+
+<p>BaseMetricsView</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.tsx:88</p>
+
+<p>Extend</p>
+
+<pre><code>Already distributes the data to the widgets
+</code></pre>
+
+<p>buildWidgetNodes</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetNodes.tsx:234</p>
+
+<p>Extend</p>
+
+<pre><code>Already builds both widgets
+</code></pre>
+
+<p>buildWidgetFooters</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetFooters.ts:160</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns the footers
+</code></pre>
+
+<p>buildViewData</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetViewData.ts:68</p>
+
+<p>Extend</p>
+
+<pre><code>Already builds the View data lists
+</code></pre>
+
+<p>viewDataWithItems</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/WidgetShell.tsx:107</p>
+
+<p>Extend</p>
+
+<pre><code>Already decides whether View data is offered
+</code></pre>
+
+<p>HiddenItemsLine</p>
+
+<p>Lighthouse.Frontend/src/components/Common/WorkItemsDialog/HiddenItemsLine.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>Not new code: the line of S1 moves here; the chart cannot use it while it is private to the dialog
+</code></pre>
+
+<p>WorkItemsDialog</p>
+
+<p>Lighthouse.Frontend/src/components/Common/WorkItemsDialog/WorkItemsDialog.tsx:128</p>
+
+<p>Extend</p>
+
+<pre><code>Already shows the line for children
+</code></pre>
+
+<p>FeatureSizeScatterPlotChart</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/FeatureSizeScatterPlotChart.tsx:383</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns the chart and its empty look
+</code></pre>
+
+<p>UnitsOpenToReaderLookup</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitsOpenToReaderLookup.cs:14</p>
+
+<p>Reuse</p>
+
+<pre><code>Asks for the reader&#x27;s units once; AmongTheUnitsOf for the two lists, For with upper units only for the candidates
+</code></pre>
+
+<p>UnitsOpenToReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/UnitsOpenToReader.cs:9</p>
+
+<p>Reuse</p>
+
+<pre><code>Holds the ids of the readable upper units the filter needs
+</code></pre>
+
+<p>ForecastInputCandidatesDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/ForecastInputCandidatesDto.cs:3</p>
+
+<p>Reuse</p>
+
+<pre><code>The candidates keep their shape and place
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/TeamFeaturesDto.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The answer of both Team lists: items and hiddenCount, built by one factory
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/FeatureReadability.cs</p>
+
+<p>Changed</p>
+
+<pre><code>IsReadableBy takes IReadOnlySet&lt;int&gt; instead of HashSet&lt;int&gt;, so it accepts the ids of UnitsOpenToReader; the rule does not change
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Items in progress and forecast candidates leave out what the reader may not open; the first counts the rest
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The size chart leaves out what the reader may not open and counts the rest; its comment that a hidden item may still be seen goes
+</code></pre>
+
+<p>Interface</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ITeamMetricsService.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Reading the candidates and building their answer become two methods
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The same split; no cached answer changes
+</code></pre>
+
+<p>Interface</p>
+
+<p>Lighthouse.Backend/openapi/v1.json</p>
+
+<p>Changed</p>
+
+<pre><code>Regenerated with LIGHTHOUSE_WRITE_OPENAPI=1; two answers turn from a list into an object, the candidates stay as they are
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/models/OpenToReader.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Shape and strict reading of a list with a hidden count
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/services/Api/FeatureSizeMetricsService.ts</p>
+
+<p>Changed</p>
+
+<pre><code>getAllFeaturesForSizeChart returns items and hiddenCount
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/services/Api/MetricsService.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The shared call wraps the list of a higher unit with hiddenCount 0; the Team interface returns items and hiddenCount
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/services/Api/TeamMetricsService.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Reads both Team answers strictly; a bare list is a failed load
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/hooks/useMetricsData.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Hands out the items and a hidden count that is 0 unless the answer is ready
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Holds items and hiddenCount of the items in progress and passes them on
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Works out the total once and hands that number to the tile and its footer
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetNodes.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The tile shows the total; the chart gets the hidden count
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetFooters.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Footer and status of Features Worked On take the total as a number
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetViewData.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The two View data lists carry the hidden count
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/WidgetShell.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>View data is offered when there are items or hidden ones, and the dialog gets the count
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/components/Common/WorkItemsDialog/HiddenItemsLine.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The line, moved out of the dialog so that the chart can show it too, with the words item or Feature
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/components/Common/WorkItemsDialog/WorkItemsDialog.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Uses the moved line and says which word it takes; without a word it says item, as S1 approved
+</code></pre>
+
+<p>Implementation</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/FeatureSizeScatterPlotChart.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The line below the dots, and no &#x27;No Features to show.&#x27; when only hidden ones exist
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Hands a HashSet to IsReadableBy, which is an IReadOnlySet
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListService.cs</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>As above, with DependenciesAsReadExtensions
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>The size chart of a higher unit stays a list: whoever may ask for it may open the unit every item sits in
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs</p>
+
+<p>Migrated</p>
+
+<pre><code>Reads the items of the new answer; its two tests of the candidates become async and follow the two calls. The one that then only repeats the mocks goes
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceTests.cs</p>
+
+<p>Migrated</p>
+
+<pre><code>The count tests hand in no Features; the tests of which Features have open work ask GetFeaturesWithOpenWork
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FastWithManyFeatures/FeaturesListReadsTest.cs</p>
+
+<p>Migrated</p>
+
+<pre><code>Reads the items of the new answer
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Searches the answer as text; its items sit in a unit the reader may open
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TeamFeatureSize/Slice01TeamFeatureSizeSpecifications.cs</p>
+
+<p>Migrated</p>
+
+<pre><code>SizesShown and TheFeature read the items of the answer
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TeamFeatureSize/Slice01TeamFeatureSizeScenarios.cs</p>
+
+<p>Changed</p>
+
+<pre><code>A_reader_of_the_Team_sees_its_part_of_a_Feature_from_a_Portfolio_they_cannot_read_without_learning_its_name goes: it asks for what M56 forbids, and the oracle replaces it
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/WorkItemEstimateApiIntegrationTest.cs</p>
+
+<p>Migrated</p>
+
+<pre><code>TeamFeaturesInProgress_HaveNoSingleOwnerToAsk_SoCarryNoEstimate reads the items of the answer
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/Slice02FeatureBlockedCaptureSpecifications.cs</p>
+
+<p>Migrated</p>
+
+<pre><code>ThenTheTeamFeatureListReportsTheFeatureBlocked reads the items of the answer; ItemByReference serves other answers too and stays
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Frontend/src/tests/HeldMetricsService.ts</p>
+
+<p>Migrated</p>
+
+<pre><code>The held answer of the size chart has items and hiddenCount
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts</p>
+
+<p>Migrated</p>
+
+<pre><code>As above
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Frontend/src/tests/FeatureListTestKit.tsx</p>
+
+<p>Migrated</p>
+
+<pre><code>The replaced items in progress have items and hiddenCount
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Frontend/src/services/Api/TeamMetricsService.test.ts</p>
+
+<p>Migrated</p>
+
+<pre><code>New shape; a bare list is refused
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Frontend/src/services/Api/MetricsService.test.ts</p>
+
+<p>Migrated</p>
+
+<pre><code>New shape for Teams, a wrapped list for higher units
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Frontend/src/hooks/useMetricsData.test.ts</p>
+
+<p>Migrated</p>
+
+<pre><code>New shape, with metricsDataModules.test.tsx
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.test.tsx</p>
+
+<p>Migrated</p>
+
+<pre><code>New shape, with TeamMetricsView.agingColumns.test.tsx
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.test.tsx</p>
+
+<p>Migrated</p>
+
+<pre><code>New shape, with BaseMetricsView.loading.test.tsx
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetViewData.test.ts</p>
+
+<p>Migrated</p>
+
+<pre><code>New shape, with withinSleFooterAndMetadata.test.ts
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/workItemLookup.ts</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Does not look at Features on a Team
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/metricsApplicability.ts</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Only looks whether the call exists
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.tsx</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>The candidates keep their shape; the list is only shorter
+</code></pre>
+
+<p>Consumer</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/ManualForecaster.tsx</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Says &#x27;No features available&#x27; when there is no candidate, as today
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>GET /api/v1/teams/{teamId}/metrics/featuresInProgress and allFeaturesForSizeChart</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>featuresInProgress answers with items and hiddenCount
+</code></pre>
+
+<p>GET /api/v1/teams/{teamId}/metrics/featuresInProgress and allFeaturesForSizeChart</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>allFeaturesForSizeChart answers with items and hiddenCount
+</code></pre>
+
+<p>GET /api/v1/teams/{teamId}/metrics/featuresInProgress and allFeaturesForSizeChart</p>
+
+<p>Lighthouse.Frontend/src/services/Api/TeamMetricsService.ts</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Ships in the same release as the backend
+</code></pre>
+
+<p>GET /api/v1/teams/{teamId}/metrics/forecastInputCandidates</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Same shape, fewer Features
+</code></pre>
+
+<p>GET /api/v1/teams/{teamId}/metrics/forecastInputCandidates</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.tsx</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Reads the same shape
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<pre><code>TeamMetricsController.GetFeaturesInProgress and GetForecastInputCandidates and TeamFeatureSizeMetricsController.GetAllFeaturesForSizeChart, in-process; on the page TeamMetricsView with the server&#x27;s answers given as they travel.
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>IRbacAdministrationService, through UnitsOpenToReaderLookup
+</code></pre>
+
+<pre><code>ITeamMetricsService
+</code></pre>
+
+<pre><code>The controllers read from ITeamMetricsService, ask UnitsOpenToReaderLookup and filter with FeatureReadability of Modules/Access. FlowMetrics learns nothing about the reader.
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B5</p>
+
+<pre><code>The rights service fails
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>O1
+</code></pre>
+
+<p>####### B6</p>
+
+<pre><code>The size chart answer cannot be read or is a bare list
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>O2
+</code></pre>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>TeamFeaturesDto</p>
+
+<p>record TeamFeaturesDto(IReadOnlyList&lt;FeatureDto&gt; Items, int HiddenCount)</p>
+
+<p>TeamFeaturesDto.OpenTo</p>
+
+<p>static TeamFeaturesDto OpenTo(UnitsOpenToReader reader, IReadOnlyCollection&lt;Feature&gt; features, Func&lt;Feature, FeatureDto&gt; row)</p>
+
+<p>ITeamMetricsService.GetFeaturesWithOpenWork</p>
+
+<p>IReadOnlyList&lt;Feature&gt; GetFeaturesWithOpenWork(Team team)</p>
+
+<p>ITeamMetricsService.GetForecastInputCandidates</p>
+
+<p>ForecastInputCandidatesDto GetForecastInputCandidates(Team team, IReadOnlyCollection&lt;Feature&gt; features)</p>
+
+<h5>Laws</h5>
+
+<h6>L6</h6>
+
+<pre><code>For every reader, the two Team lists hold exactly the items the reader may open, and listed plus hiddenCount is every item the Team works on.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>TeamFeaturesDto</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>item in a readable unit
+</code></pre>
+
+<pre><code>item in no unit
+</code></pre>
+
+<pre><code>item in a readable and a not readable unit
+</code></pre>
+
+<pre><code>item only in a not readable unit
+</code></pre>
+
+<pre><code>all items hidden
+</code></pre>
+
+<pre><code>rights off
+</code></pre>
+
+<pre><code>An item falls into one of these cases whatever its number; the Quint model covers all combinations of three items and two units.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>docs/feature/rights-on-answers/models/team_metric_lists.qnt</p>
+
+<h6>L7</h6>
+
+<pre><code>The forecast candidates are exactly the items with open work of the Team that the reader may open, and the two counts do not depend on the reader.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>TeamMetricsController.GetForecastInputCandidates</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>some candidates hidden
+</code></pre>
+
+<pre><code>all candidates hidden
+</code></pre>
+
+<pre><code>rights off
+</code></pre>
+
+<pre><code>The filter is the rule of the law before; the counts are read from Work Items and never meet the filter.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>docs/feature/rights-on-answers/models/team_metric_lists.qnt</p>
+
+<h6>L8</h6>
+
+<pre><code>The page shows the line exactly when the answer is ready and hiddenCount is above zero; then View data is offered and nothing says there is nothing to show.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>BaseMetricsView</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>count 0
+</code></pre>
+
+<pre><code>count 1
+</code></pre>
+
+<pre><code>count 2 with items
+</code></pre>
+
+<pre><code>count 2 without items
+</code></pre>
+
+<pre><code>loading
+</code></pre>
+
+<pre><code>failed
+</code></pre>
+
+<pre><code>Closed set of states of the two widgets.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>docs/feature/rights-on-answers/models/team_metric_lists.qnt</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<h6>C3</h6>
+
+<pre><code>A list of the items a Team works on cannot be answered without saying how many were left out.
+</code></pre>
+
+<pre><code>A reader takes a shortened list for the whole, or learns of items they may not open.
+</code></pre>
+
+<p>TeamFeaturesDto</p>
+
+<pre><code>The items the Team works on and the units the reader may open
+</code></pre>
+
+<p>TeamFeaturesDto.OpenTo</p>
+
+<p>TeamMetricsService.ts</p>
+
+<pre><code>The rows, the dots and the line below them
+</code></pre>
+
+<pre><code>The record&#x27;s constructor is public, so code could pass a wrong count; the oracle checks the sum. The candidates have no count, so a controller that forgets the filter still compiles; the oracle checks their names.
+</code></pre>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>Quint</p>
+
+<p>docs/feature/rights-on-answers/models/team_metric_lists.qnt</p>
+
+<h6>Properties</h6>
+
+<p>NothingAboutAHiddenItemIsSent</p>
+
+<p>Invariant</p>
+
+<pre><code>Every item sent with its size is one the reader may open.
+</code></pre>
+
+<p>FeatureReadability.IsReadableBy</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/FeatureReadability.cs</p>
+
+<p>TheTeamNumberCountsEveryItem</p>
+
+<p>Invariant</p>
+
+<pre><code>Sent items and hidden count add up to every item the Team works on.
+</code></pre>
+
+<p>TeamFeaturesDto.HiddenCount</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/TeamFeaturesDto.cs</p>
+
+<p>NoCountWhileLoadingOrFailed</p>
+
+<p>Invariant</p>
+
+<pre><code>The page shows no count unless the answer is ready.
+</code></pre>
+
+<p>useMetricsData</p>
+
+<p>Lighthouse.Frontend/src/hooks/useMetricsData.ts</p>
+
+<p>TheListIsOfferedWheneverThereIsAnItem</p>
+
+<p>Invariant</p>
+
+<pre><code>View data is offered exactly when the Team works on an item, hidden or not.
+</code></pre>
+
+<p>viewDataWithItems</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/WidgetShell.tsx</p>
+
+<p>NeverSaysNothingToShowWhenSomeAreHidden</p>
+
+<p>Invariant</p>
+
+<pre><code>The chart says there is nothing to show only when nothing was hidden.
+</code></pre>
+
+<p>FeatureSizeScatterPlotChart</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/FeatureSizeScatterPlotChart.tsx</p>
+
+<p>AsTodayWhenEverythingIsReadable</p>
+
+<p>Invariant</p>
+
+<pre><code>A reader of everything gets every item and a count of 0.
+</code></pre>
+
+<p>UnitsOpenToReaderLookup.AmongTheUnitsOf</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitsOpenToReaderLookup.cs</p>
+
+<h6>Atoms</h6>
+
+<p>State</p>
+
+<p>items</p>
+
+<p>ITeamMetricsService.GetCurrentFeaturesInProgressForTeam and GetAllFeaturesForSizeChart</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ITeamMetricsService.cs</p>
+
+<p>None.</p>
+
+<p>State</p>
+
+<p>unitsOf</p>
+
+<p>Feature.UpperUnits</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs</p>
+
+<p>None.</p>
+
+<p>State</p>
+
+<p>sizeOf</p>
+
+<p>Feature.SizeFor</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs</p>
+
+<p>None.</p>
+
+<p>State</p>
+
+<p>readableUnits</p>
+
+<p>UnitsOpenToReader.UpperUnitIds</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/UnitsOpenToReader.cs</p>
+
+<p>None.</p>
+
+<p>State</p>
+
+<p>seesAll</p>
+
+<p>RbacAdministrationService (rights off or system admin)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs</p>
+
+<p>None.</p>
+
+<p>State</p>
+
+<p>page</p>
+
+<p>useMetricsData (loading, failed, ready)</p>
+
+<p>Lighthouse.Frontend/src/hooks/useMetricsData.ts</p>
+
+<p>None.</p>
+
+<p>State</p>
+
+<p>sent</p>
+
+<p>TeamFeaturesDto.Items</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/TeamFeaturesDto.cs</p>
+
+<p>None.</p>
+
+<p>State</p>
+
+<p>hiddenCount</p>
+
+<p>TeamFeaturesDto.HiddenCount</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/TeamFeaturesDto.cs</p>
+
+<p>None.</p>
+
+<p>Action</p>
+
+<p>init</p>
+
+<p>TeamFeaturesDto.OpenTo</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/TeamFeaturesDto.cs</p>
+
+<pre><code>One request builds one answer from one read of the rights.
+</code></pre>
+
+<h6>Assumptions</h6>
+
+<pre><code>At most 3 items, 2 higher units and 3 sizes: the rules treat ids alike, so larger sets add no new case; this is an argument, not a checked claim.
+</code></pre>
+
+<pre><code>The rights service answers for the reader and moment of the request; its own correctness is outside the model.
+</code></pre>
+
+<pre><code>The forecast candidates are not modelled apart: they pass the same filter, and their two counts do not meet it.
+</code></pre>
+
+<h6>Mutants</h6>
+
+<p>######## N9</p>
+
+<pre><code>T1: send every item
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>NothingAboutAHiddenItemIsSent</p>
+
+<p>######## N10</p>
+
+<pre><code>T2: show the number of sent items on the tile
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>TheTeamNumberCountsEveryItem</p>
+
+<p>######## N11</p>
+
+<pre><code>T3: show the count of an older answer while the next one loads
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>NoCountWhileLoadingOrFailed</p>
+
+<p>######## N12</p>
+
+<pre><code>T4: offer View data only when an item was sent
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>TheListIsOfferedWheneverThereIsAnItem</p>
+
+<p>######## N13</p>
+
+<pre><code>T5: say there is nothing to show without looking at the hidden count
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>NeverSaysNothingToShowWhenSomeAreHidden</p>
+
+<p>######## N14</p>
+
+<pre><code>T6: filter also for a reader of everything
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>AsTodayWhenEverythingIsReadable</p>
+
+<h5>Closure</h5>
+
+<pre><code>A Team&#x27;s lists hold only what the reader may open, and the total stays
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>check_team_metric_lists.sh on 2026-12-22 with Quint 0.33.1: typecheck ok, quint run of All with 20000 samples and quint verify of All without a violation; six of six mutants violated their invariant. Runtime is not built.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>docs/feature/rights-on-answers/models/check_team_metric_lists.sh</p>
+
+<pre><code>A Team whose items are all hidden from the reader
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>The witness NeverOnlyHidden is violated as wanted, so the state can be reached.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>docs/feature/rights-on-answers/models/check_team_metric_lists.sh</p>
+
+<pre><code>From the rights service to the tile, the chart, the lists and the picker
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>UnitsOpenToReaderLookup -&gt; FeatureReadability -&gt; TeamFeaturesDto.OpenTo -&gt; TeamMetricsService.ts -&gt; useMetricsData and TeamMetricsView -&gt; widgets and dialog; for the picker UnitsOpenToReaderLookup -&gt; GetForecastInputCandidates -&gt; ManualForecaster. Each step exists or is a target of this slice.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Eventual progress of the Team answers
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Not applicable: each answer is computed once inside its request; nothing has to happen later.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<h6>Y5</h6>
+
+<p>Stressor</p>
+
+<pre><code>Assumption negated: enough items are listed. The only item closed in the window is hidden.
+</code></pre>
+
+<pre><code>The percentile lines count all items (M58)
+</code></pre>
+
+<pre><code>All four lines equal the size of the hidden item
+</code></pre>
+
+<pre><code>Its name, reference or dates
+</code></pre>
+
+<pre><code>A reader can guess the size of one hidden item; accepted with the sketch
+</code></pre>
+
+<p>maintainer</p>
+
+<h6>Y6</h6>
+
+<p>Stressor</p>
+
+<pre><code>A Work Item names a parent Lighthouse does not hold: the items in progress show a placeholder that sits in no unit
+</code></pre>
+
+<pre><code>The placeholder stays listed, as today
+</code></pre>
+
+<pre><code>It is hidden once Lighthouse loads the item into a unit the reader may not open
+</code></pre>
+
+<pre><code>A placeholder counted as hidden
+</code></pre>
+
+<pre><code>None
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h6>Y7</h6>
+
+<p>Bypass</p>
+
+<pre><code>An item is handed to the filter without its higher units loaded
+</code></pre>
+
+<pre><code>Items are read with their units (FeatureRepository.GetFeatures)
+</code></pre>
+
+<pre><code>None
+</code></pre>
+
+<pre><code>An item without loaded units counts as open to everyone
+</code></pre>
+
+<pre><code>A new read without the units would leak without an error; the oracle runs on the real store
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h6>Y8</h6>
+
+<p>Stressor</p>
+
+<pre><code>Second set, walked through, not run: every candidate of the forecast is hidden
+</code></pre>
+
+<pre><code>The counts of the Team&#x27;s own work
+</code></pre>
+
+<pre><code>The picker says &#x27;No features available&#x27;, as with no candidates today (M59)
+</code></pre>
+
+<pre><code>A count or a hint
+</code></pre>
+
+<pre><code>The reader is not told why the list is empty; accepted with M59
+</code></pre>
+
+<p>maintainer</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T5</h6>
+
+<pre><code>The metrics controllers hold only HTTP concerns and still gather forecasts through the feature forecast context.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~MetricsControllersHoldOnlyHttpConcernsArchUnitTest
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<h6>T6</h6>
+
+<pre><code>The committed OpenAPI file describes the two new answers and leaves the candidates as they are.
+</code></pre>
+
+<p>GET /api/v1/teams/{teamId}/metrics/featuresInProgress and allFeaturesForSizeChart</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs</p>
+
+<p>Lighthouse.Backend/openapi/v1.json</p>
+
+<pre><code>O1
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiCommittedDocumentTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~OpenApiCommittedDocumentTest
+</code></pre>
+
+<h2>ADRs</h2>
+
+<p>None.</p>
+
+</body></html>

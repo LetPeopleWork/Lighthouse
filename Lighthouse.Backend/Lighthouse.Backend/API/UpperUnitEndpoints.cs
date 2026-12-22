@@ -42,7 +42,8 @@ namespace Lighthouse.Backend.API
         IDefaultSizeGuessStore defaultSizeGuessStore,
         IFeatureRepository featureRepository,
         IUpperUnitStartsOver upperUnitStartsOver,
-        IUpperItemOutlookReader upperItemOutlooks)
+        IUpperItemOutlookReader upperItemOutlooks,
+        UnitsOpenToReaderLookup unitsOpenToReader)
         : ControllerBase
 #pragma warning restore S107, S6960
     {
@@ -52,15 +53,10 @@ namespace Lighthouse.Backend.API
             return await ReadUpperUnit(unitId, async upperUnit =>
             {
                 var features = featureRepository.FeaturesOfUpperUnitWithoutTheirUpperUnits(upperUnit.Id);
-                var leafUnitIds = (await upperItemOutlooks.LeafUnitsWorkingOnTheItemsOf(upperUnit, features)).ToArray();
-                var readableLeafUnitIds = await rbacAdministrationService
-                    .GetReadableTeamIdsAsync(User, leafUnitIds, HttpContext?.RequestAborted ?? default)
-                    .ConfigureAwait(false);
-                var readableLeafUnitIdSet = (readableLeafUnitIds ?? leafUnitIds)
-                    .ToHashSet();
-
+                var leafUnitIds = await upperItemOutlooks.LeafUnitsWorkingOnTheItemsOf(upperUnit, features);
+                var openToReader = await unitsOpenToReader.For(User, [], leafUnitIds, HttpContext?.RequestAborted ?? default);
                 var sizeGuess = await defaultSizeGuessStore.For(upperUnit, HttpContext?.RequestAborted ?? default);
-                return new PortfolioDto(upperUnit, features, leafUnitIds, featureOrdering, unitReader.NamesOf(leafUnitIds), sizeGuess, readableLeafUnitIdSet);
+                return new PortfolioDto(upperUnit, features, leafUnitIds, featureOrdering, openToReader, sizeGuess);
             });
         }
 
@@ -148,10 +144,15 @@ namespace Lighthouse.Backend.API
         private Task<IReadOnlyCollection<int>> LeafUnitIdsOf(Portfolio upperUnit)
             => upperItemOutlooks.LeafUnitsWorkingOnTheItemsOf(upperUnit, featureRepository.FeaturesOfUpperUnitWithoutTheirUpperUnits(upperUnit.Id));
 
+        // The form is filled from the answer to a read and from the answer to a save, so both name the same Teams. The
+        // owner is asked about too, because it may hold none of the work.
         private async Task<PortfolioSettingDto> SettingDtoOf(PortfolioOnItsConnection upperUnit, DefaultSizeGuessValues sizeGuess)
         {
             var leafUnitIds = await LeafUnitIdsOf(upperUnit.Portfolio);
-            return upperUnit.ToPortfolioSettingDto(sizeGuess, leafUnitIds, unitReader.NamesOf(leafUnitIds.ToArray()));
+            IEnumerable<int> owner = upperUnit.Portfolio.OwningTeam is { } owningLeafUnit ? [owningLeafUnit.Id] : [];
+            var openToReader = await unitsOpenToReader.For(User, [], leafUnitIds.Concat(owner), HttpContext?.RequestAborted ?? default);
+
+            return upperUnit.ToPortfolioSettingDto(sizeGuess, leafUnitIds, openToReader);
         }
 
         private void ApplyRequestedSettings(PortfolioOnItsConnection upperUnitOnItsConnection, PortfolioSettingDto upperUnitSetting, PortfolioSettingsBuilt built)
@@ -210,23 +211,8 @@ namespace Lighthouse.Backend.API
             return await ReadUpperUnit(unitId, OnItsConnection, async upperUnitOnItsConnection =>
             {
                 var upperUnit = upperUnitOnItsConnection.Portfolio;
-                var leafUnitIds = await LeafUnitIdsOf(upperUnit);
-                var relatedLeafUnitIds = leafUnitIds.AsEnumerable();
-                if (upperUnit.OwningTeam is not null)
-                {
-                    relatedLeafUnitIds = relatedLeafUnitIds.Append(upperUnit.OwningTeam.Id);
-                }
-
-                var relatedLeafUnitIdArray = relatedLeafUnitIds.Distinct().ToArray();
-
-                var readableLeafUnitIds = await rbacAdministrationService
-                    .GetReadableTeamIdsAsync(User, relatedLeafUnitIdArray, HttpContext?.RequestAborted ?? default)
-                    .ConfigureAwait(false);
-                var readableLeafUnitIdSet = (readableLeafUnitIds ?? relatedLeafUnitIdArray)
-                    .ToHashSet();
-
                 var sizeGuess = await defaultSizeGuessStore.For(upperUnit, HttpContext?.RequestAborted ?? default);
-                var upperUnitSettingDto = upperUnitOnItsConnection.ToPortfolioSettingDto(sizeGuess, leafUnitIds, unitReader.NamesOf(leafUnitIds.ToArray()), readableLeafUnitIdSet);
+                var upperUnitSettingDto = await SettingDtoOf(upperUnitOnItsConnection, sizeGuess);
                 upperUnitSettingDto.BlockedRuleSetJson = blockedItemService.GetEffectiveRuleSetJson(upperUnit, upperUnitOnItsConnection.Connection);
                 return upperUnitSettingDto;
             });

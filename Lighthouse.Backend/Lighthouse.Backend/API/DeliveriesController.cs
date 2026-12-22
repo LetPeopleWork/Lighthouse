@@ -36,7 +36,8 @@ namespace Lighthouse.Backend.API
         DeliveryContentsReader deliveryContentsReader,
         IFeatureRepository featureRepository,
         IConnectionReader connections,
-        IOrganisationStructureQuery structureQuery)
+        IOrganisationStructureQuery structureQuery,
+        UnitsOpenToReaderLookup unitsOpenToReader)
 #pragma warning restore S107
         : ControllerBase
     {
@@ -54,7 +55,7 @@ namespace Lighthouse.Backend.API
             return Ok(new PortfolioDeliveriesDto
             {
                 Active = await ActiveRows(active),
-                Archived = ArchivedRows(archived),
+                Archived = await ArchivedRows(archived),
             });
         }
 
@@ -68,9 +69,14 @@ namespace Lighthouse.Backend.API
         {
             var contentsOfEach = await deliveryContentsReader.ContentsOf(deliveries);
             var blackoutPeriods = deliveryMetricValuesProjector.BlackoutPeriodsFor(contentsOfEach, clock.Today);
-            var unitNames = units.NamesOf(Feature.LeafUnitIdsOf(contentsOfEach.SelectMany(contents => contents.Features)));
+            // A Team beneath an item above the Teams is on none of the listed items, so the Teams that hold a Delivery back are asked about too.
+            var openToReader = await unitsOpenToReader.For(
+                User,
+                [],
+                Feature.LeafUnitIdsOf(contentsOfEach.SelectMany(contents => contents.Features)).Concat(contentsOfEach.SelectMany(contents => contents.LeafUnitsWithoutForecast())),
+                HttpContext?.RequestAborted ?? default);
             var deliveryDtos = contentsOfEach
-                .Select(contents => DeliveryWithLikelihoodDto.FromDelivery(contents, clock.Today, blackoutPeriods, unitNames))
+                .Select(contents => DeliveryWithLikelihoodDto.FromDelivery(contents, clock.Today, blackoutPeriods, openToReader))
                 .ToList();
 
             var snapshotCounts = deliveryMetricSnapshotRepository.GetSnapshotCountsByDelivery(deliveryDtos.Select(d => d.Id));
@@ -88,17 +94,25 @@ namespace Lighthouse.Backend.API
         /// pre-dates this feature or one whose record was removed by hand - and in both cases a row
         /// of blanks says less than no row at all.
         /// </summary>
-        private List<ArchivedDeliveryDto> ArchivedRows(List<Delivery> deliveries)
+        private async Task<List<ArchivedDeliveryDto>> ArchivedRows(List<Delivery> deliveries)
         {
+            if (deliveries.Count == 0)
+            {
+                return [];
+            }
+
             var deliveryIds = deliveries.Select(delivery => delivery.Id).ToList();
             var closureRecords = deliveryRepository.GetClosureRecordsByDelivery(deliveryIds);
             var snapshotCounts = deliveryMetricSnapshotRepository.GetSnapshotCountsByDelivery(deliveryIds);
+            var storedTeamNames = closureRecords.Values.SelectMany(ArchivedDeliveryProjection.StoredTeamNamesIn).ToHashSet();
+            var teamNamesOpenToReader = await unitsOpenToReader.AmongStoredTeamNames(User, storedTeamNames, HttpContext?.RequestAborted ?? default);
 
             return [.. deliveries
                 .Where(delivery => closureRecords.ContainsKey(delivery.Id))
                 .Select(delivery => ArchivedDeliveryProjection.ToDto(
                     IdentityOf(delivery, DaysOfHistoryBehind(snapshotCounts, delivery.Id)),
-                    closureRecords[delivery.Id]))
+                    closureRecords[delivery.Id],
+                    teamNamesOpenToReader))
                 .OrderByDescending(archivedDelivery => archivedDelivery.ArchivedOn)];
         }
 

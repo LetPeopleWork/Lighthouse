@@ -5,10 +5,11 @@ import {
 } from "../../../../../../components/Common/Forecasts/forecastPercentileText";
 import type { IFeature } from "../../../../../../models/Feature";
 import type { IWhenForecast } from "../../../../../../models/Forecasts/WhenForecast";
+import { teamReasonsOf } from "../../../../../../utils/forecast/cannotForecast";
 import {
-	cannotBeForecast,
-	cannotForecastReason,
-} from "../../../../../../utils/forecast/cannotForecast";
+	type OutlookReasonWords,
+	outlookReasonLines,
+} from "../../../../../../utils/forecast/outlookReasonLines";
 
 export const TIMELINE_PERCENTILES = [70, 85, 95] as const;
 
@@ -164,6 +165,8 @@ const barEndOf = (
 export function buildDeliveryTimeline(
 	features: IFeature[],
 	percentile: TimelinePercentile,
+	/** What this instance calls the things a missing forecast is explained with. */
+	words: OutlookReasonWords,
 ): DeliveryTimeline {
 	const bars: TimelineBar[] = [];
 	const unplaceable: UnplaceableFeature[] = [];
@@ -176,10 +179,10 @@ export function buildDeliveryTimeline(
 			unplaceable.push({ featureId: feature.id, name: feature.name, reason });
 		};
 
-		const teamsWithoutForecast = feature.teamsWithoutForecast ?? [];
+		const teamReasons = teamReasonsOf(feature);
 
-		if (cannotBeForecast({ teamsWithoutForecast })) {
-			cannotPlace(cannotForecastReason(teamsWithoutForecast));
+		if (teamReasons.length > 0) {
+			cannotPlace(outlookReasonLines(teamReasons, words).join(" "));
 			continue;
 		}
 

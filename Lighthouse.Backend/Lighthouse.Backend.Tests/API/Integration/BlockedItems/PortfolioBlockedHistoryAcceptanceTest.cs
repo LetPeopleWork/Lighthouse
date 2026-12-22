@@ -284,30 +284,12 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
             return feature.Id;
         }
 
-        protected void SeedFeatureWork(int featureId, int teamId, int remainingItems = 5, int totalItems = 10)
-        {
-            using var scope = Factory.Services.CreateScope();
-            var sp = scope.ServiceProvider;
-
-            var featureRepository = sp.GetRequiredService<IRepository<Feature>>();
-            var feature = featureRepository.GetById(featureId)
-                ?? throw new InvalidOperationException($"Feature {featureId} not found");
-
-            var teamRepository = sp.GetRequiredService<IRepository<Team>>();
-            var team = teamRepository.GetById(teamId)
-                ?? throw new InvalidOperationException($"Team {teamId} not found");
-
-            feature.AddOrUpdateWorkForTeam(team, remainingItems, totalItems);
-            featureRepository.Save().GetAwaiter().GetResult();
-        }
-
         protected int SeedWorkItem(
             int teamId,
             string referenceId,
             string state,
             StateCategories stateCategory = StateCategories.Doing,
-            DateTime? startedDate = null,
-            string? parentReferenceId = null)
+            DateTime? startedDate = null)
         {
             using var scope = Factory.Services.CreateScope();
             var sp = scope.ServiceProvider;
@@ -321,7 +303,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
                 Team = team,
                 TeamId = team.Id,
                 ReferenceId = referenceId,
-                ParentReferenceId = parentReferenceId ?? string.Empty,
                 Name = $"Story {referenceId}",
                 Type = "Story",
                 State = state,
@@ -498,13 +479,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
         {
             Client.AsTeamAdmin(teamId);
             var response = await Client.GetAsync($"/api/latest/teams/{teamId}/metrics/blockedItemsAtDate?date={date:yyyy-MM-dd}");
-            return (response.StatusCode, await response.Content.ReadAsStringAsync());
-        }
-
-        protected async Task<(HttpStatusCode Status, string Body)> GetTeamFeaturesInProgress(int teamId, DateTime asOfDate)
-        {
-            Client.AsTeamAdmin(teamId);
-            var response = await Client.GetAsync($"/api/latest/teams/{teamId}/metrics/featuresInProgress?asOfDate={asOfDate:yyyy-MM-dd}");
             return (response.StatusCode, await response.Content.ReadAsStringAsync());
         }
 

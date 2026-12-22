@@ -942,10 +942,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/WorkItemDto"
-                  }
+                  "$ref": "#/components/schemas/ItemChildrenDto"
                 }
               }
             }
@@ -9697,10 +9694,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/FeatureDto"
-                  }
+                  "$ref": "#/components/schemas/TeamFeaturesDto"
                 }
               }
             }
@@ -10501,10 +10495,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/FeatureDto"
-                  }
+                  "$ref": "#/components/schemas/TeamFeaturesDto"
                 }
               }
             }
@@ -13015,6 +13006,7 @@
           "metricSnapshotCount",
           "mode",
           "name",
+          "outlookReasons",
           "portfolioId",
           "progress",
           "remainingWork",
@@ -13069,6 +13061,12 @@
           },
           "name": {
             "type": "string"
+          },
+          "outlookReasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutlookReasonDto"
+            }
           },
           "portfolioId": {
             "type": "integer",
@@ -15565,6 +15563,7 @@
           "featureId",
           "hasSufficientData",
           "likelihoodPercentage",
+          "outlookReasons",
           "teamsWithoutForecast"
         ],
         "type": "object",
@@ -15586,6 +15585,12 @@
             "type": "number",
             "format": "double",
             "nullable": true
+          },
+          "outlookReasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutlookReasonDto"
+            }
           },
           "teamsWithoutForecast": {
             "type": "array",
@@ -16291,6 +16296,26 @@
           "previousValue": {
             "type": "string",
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ItemChildrenDto": {
+        "required": [
+          "hiddenCount",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "hiddenCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkItemDto"
+            }
           }
         },
         "additionalProperties": false
@@ -21227,6 +21252,26 @@
               "type": "string"
             },
             "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TeamFeaturesDto": {
+        "required": [
+          "hiddenCount",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "hiddenCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeatureDto"
+            }
           }
         },
         "additionalProperties": false

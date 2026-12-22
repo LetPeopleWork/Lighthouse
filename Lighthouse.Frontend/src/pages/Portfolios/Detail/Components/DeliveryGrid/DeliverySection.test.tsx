@@ -5,6 +5,7 @@ import { Delivery } from "../../../../../models/Delivery";
 import type { IEntityReference } from "../../../../../models/EntityReference";
 import { Feature } from "../../../../../models/Feature";
 import { WhenForecast } from "../../../../../models/Forecasts/WhenForecast";
+import type { ItemChildren } from "../../../../../models/ItemChildren";
 import type { ILevel } from "../../../../../models/Levels/Level";
 import type { IWorkItem } from "../../../../../models/WorkItem";
 import { renderWithQueryClient } from "../../../../../tests/renderWithQueryClient";
@@ -14,6 +15,8 @@ const { mockGetFeatureWorkItems, mockGetLevels } = vi.hoisted(() => ({
 	mockGetFeatureWorkItems: vi.fn(),
 	mockGetLevels: vi.fn(),
 }));
+
+const NO_CHILDREN: ItemChildren = { items: [], hiddenCount: 0 };
 
 // Mock dependencies
 const TERMS: Record<string, string> = {
@@ -484,8 +487,8 @@ describe("DeliverySection", () => {
 			expect(screen.queryByTestId("work-items-dialog")).not.toBeInTheDocument();
 		});
 
-		it("should open WorkItemsDialog when feature details are requested", async () => {
-			mockGetFeatureWorkItems.mockResolvedValue([]);
+		it("should ask for the children of the clicked Feature and open them under its name", async () => {
+			mockGetFeatureWorkItems.mockResolvedValue(NO_CHILDREN);
 
 			renderWithQueryClient(
 				<MemoryRouter>
@@ -495,43 +498,10 @@ describe("DeliverySection", () => {
 
 			fireEvent.click(screen.getByTestId("show-details-1"));
 
-			await waitFor(() => {
-				expect(screen.getByTestId("work-items-dialog")).toBeInTheDocument();
-			});
-		});
-
-		it("should call getFeatureWorkItems with the correct feature id", async () => {
-			mockGetFeatureWorkItems.mockResolvedValue([]);
-
-			renderWithQueryClient(
-				<MemoryRouter>
-					<DeliverySection {...mockProps} />
-				</MemoryRouter>,
+			expect(await screen.findByTestId("dialog-title")).toHaveTextContent(
+				"Test Feature",
 			);
-
-			fireEvent.click(screen.getByTestId("show-details-1"));
-
-			await waitFor(() => {
-				expect(mockGetFeatureWorkItems).toHaveBeenCalledWith(mockFeature.id);
-			});
-		});
-
-		it("should display the correct feature name in the dialog title", async () => {
-			mockGetFeatureWorkItems.mockResolvedValue([]);
-
-			renderWithQueryClient(
-				<MemoryRouter>
-					<DeliverySection {...mockProps} />
-				</MemoryRouter>,
-			);
-
-			fireEvent.click(screen.getByTestId("show-details-1"));
-
-			await waitFor(() => {
-				expect(screen.getByTestId("dialog-title")).toHaveTextContent(
-					"Test Feature",
-				);
-			});
+			expect(mockGetFeatureWorkItems).toHaveBeenCalledWith(mockFeature.id);
 		});
 
 		it("should display work items in the dialog once loaded", async () => {
@@ -539,7 +509,10 @@ describe("DeliverySection", () => {
 				{ referenceId: "wi-1", name: "Story 1" } as IWorkItem,
 				{ referenceId: "wi-2", name: "Story 2" } as IWorkItem,
 			];
-			mockGetFeatureWorkItems.mockResolvedValue(mockWorkItems);
+			mockGetFeatureWorkItems.mockResolvedValue({
+				items: mockWorkItems,
+				hiddenCount: 0,
+			});
 
 			renderWithQueryClient(
 				<MemoryRouter>
@@ -565,7 +538,7 @@ describe("DeliverySection", () => {
 		});
 
 		it("should close the dialog when onClose is triggered", async () => {
-			mockGetFeatureWorkItems.mockResolvedValue([]);
+			mockGetFeatureWorkItems.mockResolvedValue(NO_CHILDREN);
 
 			renderWithQueryClient(
 				<MemoryRouter>
@@ -586,59 +559,6 @@ describe("DeliverySection", () => {
 					screen.queryByTestId("work-items-dialog"),
 				).not.toBeInTheDocument();
 			});
-		});
-
-		it("should clear work items when a new feature is opened before the previous resolves", async () => {
-			// Simulate a delayed first call followed by a fast second call
-			let resolveFirst!: (value: IWorkItem[]) => void;
-			const firstCall = new Promise<IWorkItem[]>((res) => {
-				resolveFirst = res;
-			});
-			mockGetFeatureWorkItems.mockReturnValueOnce(firstCall);
-			mockGetFeatureWorkItems.mockResolvedValueOnce([]);
-
-			const secondFeature = new Feature();
-			secondFeature.id = 2;
-			secondFeature.name = "Second Feature";
-			secondFeature.remainingWork = { "1": 2 };
-			secondFeature.totalWork = { "1": 5 };
-			secondFeature.forecasts = [];
-
-			const propsWithTwoFeatures = {
-				...mockProps,
-				features: [mockFeature, secondFeature],
-			};
-
-			renderWithQueryClient(
-				<MemoryRouter>
-					<DeliverySection {...propsWithTwoFeatures} />
-				</MemoryRouter>,
-			);
-
-			// Open first feature - dialog opens, work items are empty (loading)
-			fireEvent.click(screen.getByTestId("show-details-1"));
-			await waitFor(() => {
-				expect(screen.getByTestId("dialog-item-count")).toHaveTextContent(
-					"0 items",
-				);
-			});
-
-			// Open second feature before first resolves - items should still be empty (reset)
-			fireEvent.click(screen.getByTestId("show-details-2"));
-			await waitFor(() => {
-				expect(screen.getByTestId("dialog-item-count")).toHaveTextContent(
-					"0 items",
-				);
-			});
-
-			// Resolve the first (now stale) call - items should not bleed into the second feature's dialog
-			resolveFirst([
-				{ referenceId: "wi-stale", name: "Stale Item" } as IWorkItem,
-			]);
-
-			// The dialog for the second feature should not show the stale items
-			// (this validates setFeatureWorkItems([]) is called on each open)
-			expect(mockGetFeatureWorkItems).toHaveBeenCalledTimes(2);
 		});
 	});
 

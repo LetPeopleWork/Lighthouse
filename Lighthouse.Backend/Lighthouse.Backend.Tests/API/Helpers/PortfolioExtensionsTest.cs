@@ -116,7 +116,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             }
 
             var before = (portfolio.DependencyFieldSource, portfolio.OnItsConnection().DependencyOverrideAdditionalFieldDefinitionId);
-            var read = JsonSerializer.SerializeToNode(UnitSettingsForms.PortfolioSetting(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf([]), UnitNames.None), AsTheApiWritesIt)!.AsObject();
+            var read = JsonSerializer.SerializeToNode(UnitSettingsForms.PortfolioSetting(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf([]), OpenToTheReader.Nothing), AsTheApiWritesIt)!.AsObject();
             if (!echoesEveryProperty)
             {
                 read.Remove("dependencyFieldSource");
@@ -171,7 +171,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             }
 
             var before = (portfolio.SizeEstimateFieldSource, portfolio.OnItsConnection().SizeEstimateAdditionalFieldDefinitionId);
-            var read = JsonSerializer.SerializeToNode(UnitSettingsForms.PortfolioSetting(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf([]), UnitNames.None), AsTheApiWritesIt)!.AsObject();
+            var read = JsonSerializer.SerializeToNode(UnitSettingsForms.PortfolioSetting(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf([]), OpenToTheReader.Nothing), AsTheApiWritesIt)!.AsObject();
             if (!echoesEveryProperty)
             {
                 read.Remove("sizeEstimateSource");
@@ -227,7 +227,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             }
 
             var before = (portfolio.FeatureOwnerFieldSource, portfolio.OnItsConnection().FeatureOwnerAdditionalFieldDefinitionId);
-            var read = JsonSerializer.SerializeToNode(UnitSettingsForms.PortfolioSetting(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf([]), UnitNames.None), AsTheApiWritesIt)!.AsObject();
+            var read = JsonSerializer.SerializeToNode(UnitSettingsForms.PortfolioSetting(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf([]), OpenToTheReader.Nothing), AsTheApiWritesIt)!.AsObject();
             if (!echoesEveryProperty)
             {
                 read.Remove("featureOwnerSource");

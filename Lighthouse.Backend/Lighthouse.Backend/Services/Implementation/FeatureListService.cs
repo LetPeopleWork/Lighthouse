@@ -45,7 +45,8 @@ namespace Lighthouse.Backend.Services.Implementation
 
             var withoutParent = upperUnitId is { } unitId ? await ItemsWithoutParent(unitId, readable, cancellationToken) : null;
 
-            return new FeatureListRead(readable, readableUpperUnitIds, positions, verdicts, dependencies, parents, atWork.Teams, heldElsewhere, withoutParent,
+            return new FeatureListRead(readable, readableUpperUnitIds, positions, verdicts, dependencies, parents, atWork.Teams, heldElsewhere,
+                teamIds => ReadableTeamIds(user, teamIds, cancellationToken), withoutParent,
                 unitIds => ReadableUpperUnitIds(user, unitIds, cancellationToken), atWork.ActiveThroughUnreadableTeams);
         }
 
@@ -92,11 +93,9 @@ namespace Lighthouse.Backend.Services.Implementation
         }
 
         private async Task<HashSet<int>> ReadableUpperUnitIds(ClaimsPrincipal user, IEnumerable<int> upperUnitIds, CancellationToken cancellationToken)
-        {
-            var requested = upperUnitIds.Distinct().ToArray();
-            var readable = await rbacAdministrationService.GetReadableUpperUnitIdsAsync(user, requested, cancellationToken).ConfigureAwait(false);
+            => [.. await rbacAdministrationService.GetReadableUpperUnitIdsAsync(user, [.. upperUnitIds.Distinct()], cancellationToken)];
 
-            return readable is { } ? readable.ToHashSet() : requested.ToHashSet();
-        }
+        private async Task<HashSet<int>> ReadableTeamIds(ClaimsPrincipal user, IEnumerable<int> teamIds, CancellationToken cancellationToken)
+            => [.. await rbacAdministrationService.GetReadableTeamIdsAsync(user, [.. teamIds.Distinct()], cancellationToken)];
     }
 }

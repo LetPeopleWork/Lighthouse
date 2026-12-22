@@ -455,33 +455,50 @@ describe("FeatureService", () => {
 	});
 
 	describe("getFeatureWorkItems", () => {
-		it("should get child work items for a feature", async () => {
-			const date = new Date();
-			const mockResponse = [
-				{
-					id: 11,
-					referenceId: "STORY-11",
-					name: "Story 11",
-					type: "Story",
-					state: "Doing",
-					stateCategory: "Doing",
-					url: "https://example.com/story/11",
-					startedDate: date,
-					closedDate: date,
-					cycleTime: 2,
-					workItemAge: 4,
-					parentWorkItemReference: "FTR-1",
-					isBlocked: false,
-				},
-			];
+		const aChild = {
+			id: 11,
+			referenceId: "STORY-11",
+			name: "Story 11",
+			type: "Story",
+			state: "Doing",
+			stateCategory: "Doing",
+			url: "https://example.com/story/11",
+			startedDate: "2026-09-01T10:00:00Z",
+			closedDate: "2026-09-03T10:00:00Z",
+			cycleTime: 2,
+			workItemAge: 4,
+			parentWorkItemReference: "FTR-1",
+			isBlocked: false,
+			estimate: { value: 5, displayValue: "5", unit: "Story Points" },
+		};
 
-			mockedAxios.get.mockResolvedValueOnce({ data: mockResponse });
+		it("should read the children the reader may open and how many were left out", async () => {
+			mockedAxios.get.mockResolvedValueOnce({
+				data: { items: [aChild], hiddenCount: 3 },
+			});
 
-			const workItems = await featureService.getFeatureWorkItems(1);
+			const children = await featureService.getFeatureWorkItems(1);
 
-			expect(workItems).toHaveLength(1);
-			expect(workItems[0].referenceId).toBe("STORY-11");
+			expect(children).toEqual({
+				items: [
+					{
+						...aChild,
+						startedDate: new Date("2026-09-01T10:00:00Z"),
+						closedDate: new Date("2026-09-03T10:00:00Z"),
+					},
+				],
+				hiddenCount: 3,
+			});
 			expect(mockedAxios.get).toHaveBeenCalledWith("/features/1/workitems");
+		});
+
+		// Without the number the page would show a shortened list as if it were the whole.
+		it("should refuse children that come without how many were left out", async () => {
+			mockedAxios.get.mockResolvedValueOnce({ data: { items: [aChild] } });
+
+			await expect(featureService.getFeatureWorkItems(1)).rejects.toMatchObject(
+				{ code: "INVALID_RESPONSE" },
+			);
 		});
 	});
 });

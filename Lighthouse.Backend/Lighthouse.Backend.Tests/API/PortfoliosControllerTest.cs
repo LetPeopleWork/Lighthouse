@@ -87,6 +87,9 @@ namespace Lighthouse.Backend.Tests.API
             rbacAdministrationServiceMock
                 .Setup(x => x.GetReadableUpperUnitIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> ids, CancellationToken _) => ids.Distinct().ToArray());
+            rbacAdministrationServiceMock
+                .Setup(x => x.GetReadableTeamIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> ids, CancellationToken _) => ids.Distinct().ToArray());
         }
 
         [Test]
@@ -494,7 +497,7 @@ namespace Lighthouse.Backend.Tests.API
             Hold(portfolio, new Feature(visibleTeam, 3));
             Hold(portfolio, new Feature(hiddenTeam, 5));
 
-            unitReaderMock.Setup(reader => reader.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns(NamesOfTheTeams.Of([visibleTeam, hiddenTeam]));
+            unitReaderMock.Setup(reader => reader.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns((IReadOnlyCollection<int> ids) => NamesOfTheTeams.Of(new[] { visibleTeam, hiddenTeam }.Where(team => ids.Contains(team.Id))));
             portfolioRepoMock.Setup(x => x.AllWithoutForecasts()).Returns([portfolio]);
             rbacAdministrationServiceMock
                 .Setup(x => x.GetReadableTeamIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
@@ -579,7 +582,8 @@ namespace Lighthouse.Backend.Tests.API
                 fingerprintStoreMock.Object,
                 defaultSizeGuessStoreMock.Object,
                 new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByTheUpperUnits(id => FeaturesHeldBy(id)),
-                Lighthouse.Backend.Tests.TestDoubles.ItemsBelowTheArrangedFeatures.Over(() => arrangedFeatures)
+                Lighthouse.Backend.Tests.TestDoubles.ItemsBelowTheArrangedFeatures.Over(() => arrangedFeatures),
+                new UnitsOpenToReaderLookup(rbacAdministrationServiceMock.Object, unitReaderMock.Object)
             ), null!));
         }
 

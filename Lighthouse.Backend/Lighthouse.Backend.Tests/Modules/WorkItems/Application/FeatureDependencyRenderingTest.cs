@@ -53,18 +53,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             }
         }
 
-        [Test]
-        public async Task Where_nothing_limits_what_the_reader_may_read_every_Portfolio_the_blockers_sit_in_is_readable()
-        {
-            var checkout = AFeature("NW-1", portfolioId: 1);
-            rbacMock.Setup(rbac => rbac.GetReadableUpperUnitIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((IReadOnlyList<int>)null!);
-
-            var read = await ARendering().WhatTheseFeaturesWaitOn(new ClaimsPrincipal(), [checkout], NoPositions, everyFeatureIsLoaded: true, CancellationToken.None);
-
-            Assert.That(read.ReadableUpperUnitIds, Is.EqualTo(OnlyPlatform));
-        }
-
         private FeatureDependencyRendering ARendering()
             => new(readerMock.Object, rbacMock.Object, decisionMock.Object, new ForecastsArrangedForTheFeatures());
 

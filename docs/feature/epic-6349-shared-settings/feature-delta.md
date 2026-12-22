@@ -1519,6 +1519,8 @@ maintainer agrees; DVQ1 and DVQ2 are the open questions.
 - M62 (#6924, 2026-12-22, after trying the level defaults): on the Connection mapping tab each level sits in its own outlined box and the level's name is its only heading. "Level defaults" becomes a small grey section label that says **"Defaults"**. Later sections of a level (write-back in #6925, additional fields per level after this Epic) use the same label style in the same box.
 - M63 (2026-12-22): "Copy mapping from…" keeps copying the types only, and its dialog stays as it is, without a line about it. Copying defaults, write-back and fields per level is noted on the follow-up Epic #6927.
 - M64 (#6925, 2026-12-22): without Premium, write-back mappings left over from a Premium time can be deleted, but not added or changed.
+- M65 (#6926, 2026-12-22): restoring a backup whose connection address was edited by hand is accepted and not part of this Story; a later Story adds an integrity check for backups that rules it out.
+- M66 (#6926, 2026-12-22): an OAuth sign-in that was started before an address change and completes after it counts as the new sign-in. Accepted.
 
 ## Wave: DELIVER / [REF] Sketch walk-through with the maintainer (2026-12-21)
 

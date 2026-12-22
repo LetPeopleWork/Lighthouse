@@ -141,6 +141,7 @@ namespace Lighthouse.Backend.Tests.API
                 new DependenciesAsRead([], [1, 2], []),
                 [],
                 [],
-                []);
+                [],
+                teamIds => Task.FromResult(teamIds.ToHashSet()));
     }
 }

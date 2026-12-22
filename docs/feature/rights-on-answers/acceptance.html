@@ -1,0 +1,2421 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>:root{
+  /* The font stack is inlined here because the nwdes renderer injects only
+     this stylesheet; the nwave_ai page builder takes the same stack from
+     manifest.json. Both carriers are pinned by tests. */
+  --nwave-font-stack:"Lato", -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+    --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+    --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+    --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+    --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+  }
+}
+:root[data-theme="light"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+:root[data-theme="dark"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+  --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+  --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--nwave-font-stack);
+  font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem 6rem;
+  display:flex;flex-direction:column;gap:1.1rem}
+.brandbar{background:#131316;border-radius:4px;padding:.7rem 1rem;display:flex;align-items:center}
+.brandbar-logo{height:1.9rem;width:auto;display:block}
+.provenance{
+  display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:baseline;
+  background:var(--accent-soft);border-left:3px solid var(--accent);
+  padding:.7rem .95rem;border-radius:0 4px 4px 0;font-size:.8rem;color:var(--muted);
+}
+.provenance strong{color:var(--ink);font-weight:600}
+.provenance code{background:none;padding:0;color:var(--accent)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.22;margin:0;font-weight:640}
+h1{font-size:1.9rem;letter-spacing:-.018em;margin-top:.6rem}
+h2{font-size:1.28rem;letter-spacing:-.01em;margin-top:2.2rem;
+  padding-bottom:.4rem;border-bottom:1px solid var(--rule)}
+h3{font-size:1.02rem;margin-top:1.5rem;color:var(--accent)}
+h4{font-size:.9rem;margin-top:1.1rem;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted)}
+p{margin:0;max-width:74ch}
+ul,ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem;max-width:74ch}
+hr{border:0;border-top:1px solid var(--rule);margin:1.6rem 0;width:100%}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
+  background:var(--accent-soft);padding:.1em .34em;border-radius:3px}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:5px;
+  padding:1rem 1.1rem;overflow-x:auto;margin:0;font-size:.78rem;line-height:1.5}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:0;padding:.75rem 1rem;background:var(--panel);
+  border-left:3px solid var(--quar);border-radius:0 4px 4px 0;color:var(--muted);max-width:74ch}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:5px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.83rem;
+  font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel);text-align:left;
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);font-weight:620;padding:.6rem .75rem;
+  border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:.55rem .75rem;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:.12em .55em;border-radius:100px;
+  font-size:.7rem;font-weight:650;letter-spacing:.03em;white-space:nowrap;
+  border:1px solid currentColor}
+.s-ready{color:var(--ready)} .s-wip{color:var(--wip)} .s-done{color:var(--done)}
+.s-quar{color:var(--quar)} .s-cont{color:var(--cont)} .s-guard{color:var(--guard)}
+.s-dsn{color:var(--dsn)}
+.v-keep{color:var(--keep)} .v-simp{color:var(--simp)}
+.v-drop{color:var(--drop)} .v-unk{color:var(--unk)}
+/* --- directory tree: connectors drawn with borders, not characters,
+   so the chips stay aligned regardless of name length --- */
+.treewrap{border:1px solid var(--rule);border-radius:5px;background:var(--panel);
+  padding:.9rem 1.1rem;overflow-x:auto}
+ul.tree{list-style:none;margin:0;padding:0;display:block;max-width:none;
+  font-size:.83rem;line-height:1.5}
+ul.tree ul.tree{margin-left:.62rem;padding-left:.95rem;border-left:1px solid var(--rule)}
+ul.tree li{position:relative;padding:.16rem 0 .16rem .95rem;margin:0}
+ul.tree ul.tree>li::before{content:"";position:absolute;left:-.95rem;top:.72rem;
+  width:.82rem;border-top:1px solid var(--rule)}
+ul.tree ul.tree>li:last-child::after{content:"";position:absolute;left:-1.02rem;
+  top:.75rem;bottom:0;width:1px;background:var(--panel)}
+ul.tree summary{cursor:pointer;list-style:none;padding:.16rem 0;margin-left:-.95rem;
+  padding-left:.95rem;border-radius:3px}
+ul.tree summary::-webkit-details-marker{display:none}
+ul.tree summary::before{content:"▾";position:absolute;left:-.15rem;color:var(--muted);
+  font-size:.7rem;transition:transform .12s ease}
+ul.tree details:not([open])>summary::before{content:"▸"}
+ul.tree summary:hover{background:var(--accent-soft)}
+ul.tree summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.t-id{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:650;
+  color:var(--accent);margin-right:.55rem;white-space:nowrap}
+.t-name{color:var(--ink);margin-right:.55rem}
+.t-badge{display:inline-block;font-size:.7rem;color:var(--muted);
+  border:1px solid var(--rule);border-radius:3px;padding:.02em .4em;
+  margin-right:.35rem;white-space:nowrap}
+li.t-branch>details>summary .t-id{font-size:.86rem;letter-spacing:.01em}
+/* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
+li.row-s-done>.t-name,li.row-s-done>details>summary .t-name{color:var(--done);
+  text-decoration:line-through;text-decoration-thickness:1px;opacity:.82}
+li.row-s-done>.t-id,li.row-s-done>details>summary .t-id{color:var(--done)}
+li.row-s-wip>.t-name,li.row-s-wip>details>summary .t-name{color:var(--wip);font-weight:560}
+li.row-s-wip>.t-id,li.row-s-wip>details>summary .t-id{color:var(--wip)}
+li.row-s-wip>details>summary{background:color-mix(in srgb,var(--wip) 9%,transparent);
+  border-left:2px solid var(--wip);margin-left:-1.15rem;padding-left:1.1rem}
+li.row-s-quar>.t-name,li.row-s-quar>details>summary .t-name{color:var(--muted);opacity:.72}
+li.row-s-cont>.t-name,li.row-s-cont>details>summary .t-name{color:var(--cont)}
+li.row-s-dsn>.t-name,li.row-s-dsn>details>summary .t-name{color:var(--dsn)}
+li.row-s-dsn>.t-id,li.row-s-dsn>details>summary .t-id{color:var(--dsn)}
+/* leaf with detail: closed by default, so the tree stays scannable
+   and the full row is a click away instead of a table to search */
+li.t-has-detail>details>summary::before{content:"›";font-size:.85rem}
+li.t-has-detail>details[open]>summary::before{content:"⌄";font-size:.7rem}
+li.t-has-detail>details[open]>summary{background:var(--accent-soft)}
+dl.t-detail{display:grid;grid-template-columns:auto 1fr;gap:.28rem .9rem;
+  margin:.45rem 0 .6rem .3rem;padding:.6rem .8rem;font-size:.78rem;
+  background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+dl.t-detail dt{color:var(--muted);font-size:.7rem;text-transform:uppercase;
+  letter-spacing:.05em;font-weight:620;white-space:nowrap;padding-top:.06rem}
+dl.t-detail dd{margin:0;color:var(--ink)}
+@media (max-width:640px){.wrap{padding:1.5rem 1rem 4rem}h1{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
+  <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
+  <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
+    <path
+      d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
+      fill="#fbcf09" aria-label="n" />
+    <path
+      fill="#ffffff"
+      d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
+      aria-label="Wave" />
+  </g>
+</svg>
+
+<h1>Acceptance brief: rights-on-answers</h1>
+
+<h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<pre><code>A reader who may open only the third-level unit opens an item of that unit with four children: one in that unit, one in no unit, two only in units they may not open.
+</code></pre>
+
+<pre><code>The two children they may open are listed, 2 are counted as left out, and neither the name nor the reference of the other two is anywhere in the answer.
+</code></pre>
+
+<pre><code>The reader sees their two children and learns that two more exist, not which.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/ChildrenTheReaderMayOpenTest.cs</p>
+
+<p>The_children_the_reader_may_not_open_are_counted_and_not_named_under_an_item_of_a_unit_they_may_open</p>
+
+<pre><code>An answer that also gives the number of a hidden child without its name or reference.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<pre><code>The same four children below an item that belongs to no unit.
+</code></pre>
+
+<pre><code>The same two children, 2 counted as left out, none of the hidden ones named.
+</code></pre>
+
+<pre><code>An item in no unit shows no more than any other item.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/ChildrenTheReaderMayOpenTest.cs</p>
+
+<p>The_children_the_reader_may_not_open_are_counted_and_not_named_under_an_item_in_no_unit</p>
+
+<pre><code>A leak that needs a deeper parent chain than one item and its direct children.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A child is held by one unit the reader may open and by one they may not.
+</code></pre>
+
+<pre><code>The child is listed and nothing is counted as left out.
+</code></pre>
+
+<pre><code>The reader keeps every child they have a right to.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/ChildrenTheReaderMayOpenTest.cs</p>
+
+<p>A_child_held_by_a_unit_the_reader_may_open_and_by_one_they_may_not_is_listed</p>
+
+<pre><code>A rule that hides a child held by three or more units, only one of them open.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<pre><code>All children of the item are only in units the reader may not open, and a Team has a Work Item with the same parent.
+</code></pre>
+
+<pre><code>Nothing is listed, both children are counted, and neither the children nor the Work Item of the Team is named.
+</code></pre>
+
+<pre><code>The reader learns that there are children, and sees nothing else in their place.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/ChildrenTheReaderMayOpenTest.cs</p>
+
+<p>An_item_whose_children_are_all_closed_to_the_reader_lists_nothing_and_counts_them_all_without_falling_back_to_Work_Items_of_Teams</p>
+
+<pre><code>A fall-back to something other than the Work Items of Teams that carries none of the names checked.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Access rules are off and the item has the same four children.
+</code></pre>
+
+<pre><code>All four are listed and 0 are counted as left out.
+</code></pre>
+
+<pre><code>Everyone sees everything, as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/ChildrenTheReaderMayOpenTest.cs</p>
+
+<p>Every_child_is_listed_and_none_is_counted_as_left_out_when_access_rules_are_off</p>
+
+<pre><code>A wrong decision, inside the rights service itself, on whether access rules are off: the service is replaced here and has its own tests.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The item has no children but a Work Item of a Team the reader may not read.
+</code></pre>
+
+<pre><code>The Work Item is listed as before and 0 are counted as left out.
+</code></pre>
+
+<pre><code>The dialog of a Feature still shows its Work Items.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/ChildrenTheReaderMayOpenTest.cs</p>
+
+<p>An_item_with_only_Work_Items_of_Teams_below_it_lists_them_and_counts_none_as_left_out</p>
+
+<pre><code>A change to a Work Item field other than its reference.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The reader opens an item with four children in three units.
+</code></pre>
+
+<pre><code>The rights are asked at most twice: for the item and for all its children together.
+</code></pre>
+
+<pre><code>An item with many children opens as fast as one with few.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/ChildrenTheReaderMayOpenTest.cs</p>
+
+<p>The_readers_rights_are_asked_at_most_twice_however_many_children_there_are</p>
+
+<pre><code>One call that asks for units the item and its children do not belong to.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>From the Team&#x27;s Feature list, the Portfolio&#x27;s Feature list and a Delivery, the reader opens the children: two may be opened, three are hidden.
+</code></pre>
+
+<pre><code>The two rows, and below the table the plain text &quot;3 more items you can&#x27;t open&quot;, neither a link nor with an icon.
+</code></pre>
+
+<pre><code>The reader knows on each page that the list is not the whole.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx</p>
+
+<p>&quot;3 more items you can&#x27;t open&quot; stands as plain text under the children the reader may open</p>
+
+<pre><code>The right line in an unsuitable colour or size.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>One child is hidden.
+</code></pre>
+
+<pre><code>The line reads &quot;1 more item you can&#x27;t open&quot;.
+</code></pre>
+
+<pre><code>The line reads as correct English for one item.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx</p>
+
+<p>one hidden child reads &quot;1 more item you can&#x27;t open&quot;</p>
+
+<pre><code>The line for one hidden child above the table; the position is checked for three.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>All three children are hidden.
+</code></pre>
+
+<pre><code>Only &quot;3 more items you can&#x27;t open&quot;: no table and no &quot;No items to display&quot;.
+</code></pre>
+
+<pre><code>The reader is not told that the item is empty.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx</p>
+
+<p>only &quot;3 more items you can&#x27;t open&quot; shows when the reader may open none of them, without &quot;No items to display&quot;</p>
+
+<pre><code>Another sentence beside the line that also claims emptiness in other words.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>None of the two children is hidden.
+</code></pre>
+
+<pre><code>The two rows and no line.
+</code></pre>
+
+<pre><code>Someone who may open everything sees the dialog as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx</p>
+
+<p>no line shows under the children when none is hidden</p>
+
+<pre><code>A line for zero in wording other than the agreed one.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The Feature has no children at all.
+</code></pre>
+
+<pre><code>&quot;No items to display&quot; and no line.
+</code></pre>
+
+<pre><code>An empty Feature still says so.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx</p>
+
+<p>a Feature with no children at all still reads &quot;No items to display&quot;, with no line</p>
+
+<pre><code>A line for zero in wording other than the agreed one.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>After an answer with three hidden children the reader closes the dialog, opens it again, and the new request first waits and then fails.
+</code></pre>
+
+<pre><code>While waiting: the spinner and no line. After the failure: &quot;These Work Items couldn&#x27;t be loaded. Close and reopen to try again.&quot; and no line.
+</code></pre>
+
+<pre><code>The reader never takes an old number for the current one.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/featureChildItemsDialog.hiddenItems.test.tsx</p>
+
+<p>the line of the last answer is gone while the children load again and when they couldn&#x27;t be loaded</p>
+
+<pre><code>An old count shown for a moment between two states, before the screen settles.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The page reads an answer with one child and three left out.
+</code></pre>
+
+<pre><code>The child with its dates and estimate, and the number three.
+</code></pre>
+
+<pre><code>The dialog has every column it had and the number.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/services/Api/FeatureService.test.ts</p>
+
+<p>should read the children the reader may open and how many were left out</p>
+
+<pre><code>A child field that neither this child nor the released dialog uses being dropped.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The page reads an answer that lists a child without saying how many were left out.
+</code></pre>
+
+<pre><code>The answer is refused as unexpected.
+</code></pre>
+
+<pre><code>The reader sees that the children could not be loaded instead of a list passed off as whole.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/services/Api/FeatureService.test.ts</p>
+
+<p>should refuse children that come without how many were left out</p>
+
+<pre><code>A number that is present but negative.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The reader opens the children of an item that lies only in a unit they may not open.
+</code></pre>
+
+<pre><code>The item answers as not found.
+</code></pre>
+
+<pre><code>The reader does not learn that the item exists.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeaturesControllerTest.cs</p>
+
+<p>GetFeatureWorkItems_WhenFeatureHasNoReadablePortfolio_ReturnsNotFound</p>
+
+<pre><code>A refusal whose message names the item: the test checks the kind of the answer only.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The reader opens the children of an item that does not exist.
+</code></pre>
+
+<pre><code>The answer is not found.
+</code></pre>
+
+<pre><code>The reader cannot tell a missing item from a closed one.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeaturesControllerTest.cs</p>
+
+<p>GetFeatureWorkItems_FeatureDoesNotExist_ReturnsNotFound</p>
+
+<pre><code>A message that tells a missing item from a closed one: the test checks the kind of the answer only.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The reader may not open the unit that holds both children of an item, one of them done.
+</code></pre>
+
+<pre><code>The progress of the item stays 1 of 2.
+</code></pre>
+
+<pre><code>Progress is the same for every reader.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs</p>
+
+<p>A_unit_the_reader_may_not_open_is_not_named_on_the_Change_while_its_Epics_still_count_in_the_whole</p>
+
+<pre><code>A wrong progress on an item whose children are only partly hidden.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The published description of the interface is compared with the one the code builds.
+</code></pre>
+
+<pre><code>They are the same.
+</code></pre>
+
+<pre><code>Whoever builds on the interface reads what it really answers.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiCommittedDocumentTest.cs</p>
+
+<p>Committed_document_equals_the_document_the_code_builds</p>
+
+<pre><code>A description that matches the code but explains the answer badly.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<p>P5</p>
+
+<pre><code>The reader opens each answer that lists items: work in progress, cycle times and size chart of a higher unit, work in progress and size chart of a Team, both Delivery previews, the item lists on three levels, the details of an item, of the item above it alone and of both together, an active and an archived Delivery.
+</code></pre>
+
+<pre><code>Each names Atlas and the readable higher unit where it carries one, never Comet or the other higher unit, and each Team reason counts 2 and names Atlas.
+</code></pre>
+
+<pre><code>Readers learn no unit name they may not read and still learn how many Teams hold an item back.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs</p>
+
+<p>An_answer_that_lists_items_names_only_what_the_reader_may_read_and_counts_every_Team_without_history</p>
+
+<pre><code>An answer reveals a hidden unit by its number only.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The reader saves the settings of a unit that Comet owns as they were opened, and creates a unit owned by Comet.
+</code></pre>
+
+<pre><code>Neither answer names Comet; the saved settings still name Atlas.
+</code></pre>
+
+<pre><code>Saving settings shows no more names than opening them.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs</p>
+
+<p>The_answer_to_saving_settings_does_not_name_a_Team_the_reader_may_not_read</p>
+
+<pre><code>The answer reveals the owning Team by its number only.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The reader saves the settings of a unit whose owning Team they may not read.
+</code></pre>
+
+<pre><code>The unit still stores Comet as its owning Team.
+</code></pre>
+
+<pre><code>A save never clears an owner the person saving could not see.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs</p>
+
+<p>Saving_the_settings_keeps_an_owning_Team_the_reader_may_not_read</p>
+
+<pre><code>A reader who may read the owner can no longer clear it.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<p>P4</p>
+
+<p>P5</p>
+
+<pre><code>With access rules off, the same answers are read, settings included.
+</code></pre>
+
+<pre><code>Every answer names both Teams and both higher units as before, and every Team reason counts 2 and names both.
+</code></pre>
+
+<pre><code>Without access rules nothing disappears from any answer.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs</p>
+
+<p>Every_answer_shows_every_name_when_access_rules_are_off</p>
+
+<pre><code>A single field that repeats a name found elsewhere in the same answer is empty.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A system admin reads the work in progress of a higher unit, then a key of theirs limited to Atlas and that unit reads it.
+</code></pre>
+
+<pre><code>The admin sees every name; the key sees Atlas and that unit only.
+</code></pre>
+
+<pre><code>A limited key is no way around the names its limits hide.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs</p>
+
+<p>A_key_limited_to_Atlas_and_Storefront_is_shown_no_other_name_although_its_owner_may_read_everything</p>
+
+<pre><code>Another answer asks for the rights of someone other than the caller through a path the reader rows do not take.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The reader opens a size chart with two items.
+</code></pre>
+
+<pre><code>The rights are asked once or twice in total.
+</code></pre>
+
+<pre><code>Long lists stay quick to open.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs</p>
+
+<p>The_readers_rights_are_asked_at_most_twice_however_many_items_are_listed</p>
+
+<pre><code>A different answer asks once per item.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Atlas has a forecast and only Comet has none; the reader opens the Delivery.
+</code></pre>
+
+<pre><code>The Delivery and its item each count 1 Team and name none.
+</code></pre>
+
+<pre><code>Readers still learn that a Team holds the item back.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs</p>
+
+<p>An_item_of_a_Delivery_held_back_only_by_a_Team_the_reader_may_not_read_still_says_that_one_Team_does</p>
+
+<pre><code>The reason is lost on an archived Delivery only.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The rights refuse Comet, the only Team without history of an item in the list.
+</code></pre>
+
+<pre><code>The row counts 1 Team and names none.
+</code></pre>
+
+<pre><code>The list tells a reader why there is no date without naming the Team.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemDatesAndProgressTest.cs</p>
+
+<p>A_Team_the_reader_may_not_read_counts_on_an_Epic_row_but_is_not_named</p>
+
+<pre><code>Only a row with several Teams names a hidden one.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The rights refuse Comet, the only Team without history of a Delivery.
+</code></pre>
+
+<pre><code>The Delivery counts 1 Team and names none.
+</code></pre>
+
+<pre><code>The Delivery tells a reader why there is no date without naming the Team.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemDatesAndProgressTest.cs</p>
+
+<p>A_Team_the_reader_may_not_read_counts_on_the_Delivery_but_is_not_named</p>
+
+<pre><code>Only a Delivery with several Teams names a hidden one.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>An archived Delivery stored only Comet.
+</code></pre>
+
+<pre><code>It counts 1 Team and names none.
+</code></pre>
+
+<pre><code>Old records reveal no hidden Team.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs</p>
+
+<p>An_archived_Delivery_counts_a_stored_Team_the_reader_may_not_read_without_naming_it</p>
+
+<pre><code>The hidden name appears once a readable name is stored beside it.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>An archived Delivery stored Atlas and Nova; no Team is called Nova any more.
+</code></pre>
+
+<pre><code>It counts 2 Teams and names Atlas.
+</code></pre>
+
+<pre><code>A name nobody can check rights for is counted, not shown.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs</p>
+
+<p>An_archived_Delivery_counts_a_stored_Team_that_no_longer_exists_without_naming_it</p>
+
+<pre><code>Names are compared without regard to upper and lower case.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Someone who may read every Team opens the archived Delivery that stored Atlas and Nova.
+</code></pre>
+
+<pre><code>It counts 2 Teams and names both.
+</code></pre>
+
+<pre><code>Those who may read everything keep the full record.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs</p>
+
+<p>An_archived_Delivery_names_a_stored_Team_that_no_longer_exists_to_a_reader_of_every_Team</p>
+
+<pre><code>Reading every Team is recognised only while access rules are off.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>An archived Delivery stored no Team.
+</code></pre>
+
+<pre><code>Its list of reasons is there and empty.
+</code></pre>
+
+<pre><code>A Delivery that closed with a forecast does not read as one without.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs</p>
+
+<p>An_archived_Delivery_that_stored_no_Team_gives_no_reason</p>
+
+<pre><code>A stored empty list is treated differently from no list.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The reader archives a Delivery that waits on Atlas and Comet.
+</code></pre>
+
+<pre><code>The stored record holds both names.
+</code></pre>
+
+<pre><code>Later readers with more rights still see the full record.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs</p>
+
+<p>Archiving_a_Delivery_stores_every_Team_without_history_also_those_the_reader_may_not_read</p>
+
+<pre><code>Reading the archived Delivery rewrites the record.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The page shows an item in the start column, the likelihood and the timeline, and an archived Delivery, that wait on 2 Teams, none of which may be named.
+</code></pre>
+
+<pre><code>Each still says there is no forecast and explains it with &quot;No throughput history for 2 Teams.&quot;
+</code></pre>
+
+<pre><code>No blank tooltip, no start date and no bar for an item that cannot be forecast.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/teamsTheReaderMayNotRead.test.tsx</p>
+
+<p>says &quot;$says&quot; in the $place and &quot;No throughput history for 2 Teams.&quot; when no Team may be named</p>
+
+<pre><code>The explanation is on the page but not reachable by keyboard.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The same places show 3 Teams of which only Atlas may be named.
+</code></pre>
+
+<pre><code>Each says &quot;No throughput history for Atlas and 2 more Teams.&quot;
+</code></pre>
+
+<pre><code>The reader does not take Atlas for the only Team without history.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/teamsTheReaderMayNotRead.test.tsx</p>
+
+<p>says &quot;No throughput history for Atlas and 2 more Teams.&quot; in the $place when only Atlas may be named</p>
+
+<pre><code>Another place that explains a missing forecast uses other words.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The organisation calls its Teams Crews; Atlas and 1 or 2 more are without history.
+</code></pre>
+
+<pre><code>The words are &quot;Atlas and 1 more Crew&quot; and &quot;Atlas and 2 more Crews&quot;.
+</code></pre>
+
+<pre><code>The sentence uses the words of the organisation, one or many.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/teamsTheReaderMayNotRead.test.tsx</p>
+
+<p>are &quot;%s&quot; where Teams are called Crews</p>
+
+<pre><code>The sentence for no named Team ignores the words of the organisation.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A Delivery with an item that waits on 2 Teams, none of which may be named, is exported.
+</code></pre>
+
+<pre><code>All four forecast dates of the item read &quot;Cannot forecast&quot;.
+</code></pre>
+
+<pre><code>An exported report shows no unexplained empty dates.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/teamsTheReaderMayNotRead.test.tsx</p>
+
+<p>exports &quot;Cannot forecast&quot; for each forecast date</p>
+
+<pre><code>The likelihood of the item is exported wrongly.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The start column shows an item whose only reason is that it has no Work Items.
+</code></pre>
+
+<pre><code>It keeps its forecast start and does not say &quot;Cannot forecast&quot;.
+</code></pre>
+
+<pre><code>Only Teams without history take a start date away.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/teamsTheReaderMayNotRead.test.tsx</p>
+
+<p>keeps the forecast start of an item that only has no Work Items yet</p>
+
+<pre><code>The same item is treated wrongly on the timeline.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The code that builds the view of an archived Delivery is checked for what it can reach.
+</code></pre>
+
+<pre><code>It reaches nothing it could work a number out from again.
+</code></pre>
+
+<pre><code>An archived Delivery keeps saying what it said on the day it closed.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ArchivedDeliveryReadPathArchUnitTest.cs</p>
+
+<p>ArchivedReadPath_CannotReachAnythingItCouldRecalculateFrom</p>
+
+<pre><code>The view reads the current names of the Teams through what it is handed.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The entry points of the metrics are checked for how they gather forecasts.
+</code></pre>
+
+<pre><code>Each still gathers them through the one shared read.
+</code></pre>
+
+<pre><code>Every metrics list shows the same forecast for the same item.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs</p>
+
+<p>EveryMetricsControllerGathersFeatureForecastsThroughTheFeatureForecastContext</p>
+
+<pre><code>An entry point also asks for forecasts a second way.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The published description of the interface is compared with the one the code builds.
+</code></pre>
+
+<pre><code>They are the same, the two added fields included.
+</code></pre>
+
+<pre><code>Whoever builds on the interface reads what it really answers.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiCommittedDocumentTest.cs</p>
+
+<p>Committed_document_equals_the_document_the_code_builds</p>
+
+<pre><code>The fields were never added; the rows about item reasons and archived Deliveries fail then.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The likelihood of an item waits on 3 Teams of which Atlas and Borealis may be named.
+</code></pre>
+
+<pre><code>It says &quot;No throughput history for Atlas, Borealis and 1 more Team.&quot;
+</code></pre>
+
+<pre><code>The reader sees every name they may read and that one more Team is missing.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/teamsTheReaderMayNotRead.test.tsx</p>
+
+<p>says &quot;No throughput history for Atlas, Borealis and 1 more Team.&quot; for the likelihood when two of three Teams may be named</p>
+
+<pre><code>Three or more named Teams are joined wrongly with the number of the others.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Atlas owns the unit; the reader opens its settings and saves them unchanged.
+</code></pre>
+
+<pre><code>Both answers show Atlas as the only Team at work and as the owner.
+</code></pre>
+
+<pre><code>The form looks the same after a save as before it.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs</p>
+
+<p>Saving_the_settings_answers_with_the_Teams_and_the_owner_the_reader_was_shown</p>
+
+<pre><code>A save that changes another setting answers with other Teams.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Comet owns the unit; the reader opens its settings and saves them unchanged.
+</code></pre>
+
+<pre><code>Both answers show Atlas as the only Team at work and no owner.
+</code></pre>
+
+<pre><code>A save shows no Team that opening the settings left out.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs</p>
+
+<p>Saving_the_settings_answers_without_the_owner_the_reader_was_not_shown</p>
+
+<pre><code>The answer to creating a unit differs from opening it afterwards.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Atlas owns the unit; the reader takes the owner away and saves.
+</code></pre>
+
+<pre><code>The unit stores no owning Team.
+</code></pre>
+
+<pre><code>Someone who sees the owner can still remove it.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs</p>
+
+<p>Saving_the_settings_without_an_owning_Team_clears_an_owner_the_reader_may_read</p>
+
+<pre><code>Clearing works only while access rules are on.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Comet owns the unit, which the reader is not shown; the reader chooses Atlas and saves.
+</code></pre>
+
+<pre><code>The unit stores Atlas as its owning Team.
+</code></pre>
+
+<pre><code>A chosen owner is always the one that is stored.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs</p>
+
+<p>Saving_the_settings_with_another_owning_Team_stores_it_also_over_an_owner_the_reader_may_not_read</p>
+
+<pre><code>The reader is not told that there was another owner before.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<p>P7</p>
+
+<pre><code>A Team works on five Features and the reader may open three of them: one in a unit they may open, one in no unit, one in both an open and a closed unit. They read the Features worked on, and the Features of the size chart.
+</code></pre>
+
+<pre><code>Each answer lists exactly those three and says two were left out. No name, reference, size, remaining work or date of the two stands anywhere in the answer, and the rights are asked at most twice.
+</code></pre>
+
+<pre><code>The reader sees the Features they may open and learns only how many others there are.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/TeamItemsTheReaderMayOpenTest.cs</p>
+
+<p>The_answer_lists_only_the_Features_the_reader_may_open_counts_the_rest_and_tells_nothing_else_about_them</p>
+
+<pre><code>The two Features of the closed unit are listed or left a trace, the count is missing, or a Feature with one open unit or no unit is left out.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<p>P7</p>
+
+<pre><code>A Team works only on two Features of a unit the reader may not open; both Team lists are read.
+</code></pre>
+
+<pre><code>An empty list and a count of two in each.
+</code></pre>
+
+<pre><code>The reader learns that the Team works on two Features, not that it works on none.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/TeamItemsTheReaderMayOpenTest.cs</p>
+
+<p>When_the_reader_may_open_none_of_the_Features_the_list_is_empty_and_the_count_is_all_of_them</p>
+
+<pre><code>The two are listed, or the answer cannot be told from a Team with no Features.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<p>P7</p>
+
+<pre><code>The same five Features while access rules are off; both Team lists are read.
+</code></pre>
+
+<pre><code>All five are listed and the count is zero.
+</code></pre>
+
+<pre><code>An installation without access rules shows what it showed before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/TeamItemsTheReaderMayOpenTest.cs</p>
+
+<p>With_access_rules_off_every_Feature_is_listed_and_none_is_counted_as_left_out</p>
+
+<pre><code>A Feature is missing or the answer does not say zero.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>The only Feature the Team closed in the window is one the reader may not open; the size percentiles are read.
+</code></pre>
+
+<pre><code>All four percentiles are the size of that Feature.
+</code></pre>
+
+<pre><code>The percentile lines are the Team&#x27;s own numbers, the same for every reader.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/TeamItemsTheReaderMayOpenTest.cs</p>
+
+<p>The_size_percentiles_count_every_Feature_the_Team_closed_whatever_the_reader_may_open</p>
+
+<pre><code>The percentiles are worked out from the Features the reader may open, so they are empty or zero.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Four Features have open work of the Team, one of them in a unit the reader may not open; the forecast candidates are read.
+</code></pre>
+
+<pre><code>The three open ones are offered with their remaining work; five Work Items in progress and seven not done are counted; the answer has no trace of the fourth and no new field.
+</code></pre>
+
+<pre><code>The reader picks only among Features they may open, and the Team&#x27;s own counts stay as they are.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/TeamItemsTheReaderMayOpenTest.cs</p>
+
+<p>The_forecast_offers_only_the_Features_the_reader_may_open_and_counts_all_of_the_Teams_own_work</p>
+
+<pre><code>The fourth is offered, named or counted, or the Team&#x27;s counts shrink.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Every Feature with open work of the Team is in a unit the reader may not open; the forecast candidates are read.
+</code></pre>
+
+<pre><code>No Feature is offered; five in progress and seven not done are still counted.
+</code></pre>
+
+<pre><code>The reader can still forecast the Team&#x27;s own work.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/TeamItemsTheReaderMayOpenTest.cs</p>
+
+<p>When_the_reader_may_open_no_candidate_the_forecast_offers_none_and_still_counts_the_Teams_own_work</p>
+
+<pre><code>A closed Feature is offered, or the Team&#x27;s counts drop.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>The same four Features while access rules are off; the forecast candidates are read.
+</code></pre>
+
+<pre><code>All four are offered.
+</code></pre>
+
+<pre><code>An installation without access rules offers what it offered before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/TeamItemsTheReaderMayOpenTest.cs</p>
+
+<p>With_access_rules_off_the_forecast_offers_every_Feature_with_open_work_of_the_Team</p>
+
+<pre><code>A Feature is left out although no rule limits anyone.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>One of the two units of a Feature counts work in progress as blocked; both Team lists are read.
+</code></pre>
+
+<pre><code>That Feature reads blocked.
+</code></pre>
+
+<pre><code>A blocked Feature is shown as blocked, whichever of its units says so.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/TeamItemsTheReaderMayOpenTest.cs</p>
+
+<p>A_Feature_blocked_in_only_one_of_its_units_reads_blocked_on_the_Team</p>
+
+<pre><code>All units together must agree before the Feature reads blocked.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>The server lists three Features worked on and says two were left out; the limit is four. The reader opens the metrics and the list behind the tile.
+</code></pre>
+
+<pre><code>The tile shows 5 and its status speaks of 5 Features over the limit of 4; the list holds the three and ends with: 2 more Features you can&#x27;t open.
+</code></pre>
+
+<pre><code>The number is the Team&#x27;s own, and the reader knows why the list is shorter.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx</p>
+
+<p>counts all 5 Features in the tile and its status, and ends its View data list with &quot;2 more Features you can&#x27;t open&quot;</p>
+
+<pre><code>The tile or its status counts the three listed, or the line is missing or says items.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>The server lists no Feature and says one was left out; the reader opens the list behind the tile.
+</code></pre>
+
+<pre><code>The tile shows 1; the list is still offered and holds only: 1 more Feature you can&#x27;t open.
+</code></pre>
+
+<pre><code>A list with nothing the reader may open is not mistaken for an empty one.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx</p>
+
+<p>shows only &quot;1 more Feature you can&#x27;t open&quot; in the View data list when the one Feature worked on cannot be opened</p>
+
+<pre><code>The list is not offered, says there are no items, or uses the plural for one.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>The server lists all five and says none was left out.
+</code></pre>
+
+<pre><code>The tile shows 5, the list holds five and has no such line.
+</code></pre>
+
+<pre><code>A reader who may open everything sees what they saw before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx</p>
+
+<p>shows the tile and its list without such a line to a reader who may open every Feature</p>
+
+<pre><code>A line about zero Features appears or the tile changes.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<p>P7</p>
+
+<pre><code>The size chart gets three Features and a count of two left out.
+</code></pre>
+
+<pre><code>Three dots in all, the line below the chart and at the end of the list behind it: 2 more Features you can&#x27;t open.
+</code></pre>
+
+<pre><code>The reader sees the chart is not complete and how much is missing.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx</p>
+
+<p>draws a dot only for the Features the reader may open, and says &quot;2 more Features you can&#x27;t open&quot; below the chart and at the end of its View data list</p>
+
+<pre><code>The line stands in only one of the two places, or a dot is drawn for a Feature left out.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>The chart gets three Features of usual size and a count of two left out.
+</code></pre>
+
+<pre><code>The status says all active Features are within the expected size range.
+</code></pre>
+
+<pre><code>The status never points at a Feature the reader cannot find in the chart.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx</p>
+
+<p>judges only the Features the reader may open: &quot;All active Features are within the expected size range&quot; while a larger one cannot be opened</p>
+
+<pre><code>The status warns about, or counts, a Feature that was left out.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>All five Features are listed, one of them open and far larger than the others; none is left out.
+</code></pre>
+
+<pre><code>The status warns of one Feature above the 85th percentile, and there is no line.
+</code></pre>
+
+<pre><code>A reader who may open everything sees the chart as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx</p>
+
+<p>shows no such line to a reader who may open every Feature, and its status warns of the larger one: &quot;1 Feature(s) exceed the 85th percentile&quot;</p>
+
+<pre><code>The warning is lost for everybody, or a line about zero Features appears.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>The instance calls Features Epics; the chart gets none and one was left out.
+</code></pre>
+
+<pre><code>1 more Epic you can&#x27;t open stands on the chart and in the list behind it, and nothing says there are none to show.
+</code></pre>
+
+<pre><code>The line speaks the instance&#x27;s own word and an all-closed chart does not look empty.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx</p>
+
+<p>says &quot;1 more Epic you can&#x27;t open&quot;, in the instance&#x27;s own word, instead of an empty chart when the reader may open none</p>
+
+<pre><code>The line says Feature or item, or the chart says there is nothing to show.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>The Team has no Features and none was left out.
+</code></pre>
+
+<pre><code>The chart says: No Features to show, without a line.
+</code></pre>
+
+<pre><code>A Team with no Features looks as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx</p>
+
+<p>still says &quot;No Features to show.&quot; without such a line when the Team has no Features</p>
+
+<pre><code>The empty look is dropped for everybody.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>The chart shows its line, once for a reader who may open some of the Features and once for a reader who may open none of them; the reader moves to earlier dates and the server then fails.
+</code></pre>
+
+<pre><code>While the chart loads, the line is gone and the chart does not say &quot;No Features to show.&quot;. After the failure the line stays away beside the message that the chart couldn&#x27;t be loaded.
+</code></pre>
+
+<pre><code>No count is shown that belongs to other dates, and while other dates load a reader is not told that there are no Features when they are only hidden.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx</p>
+
+<p>takes the line away while other dates load and when they cannot be loaded, and does not say &quot;No Features to show.&quot; while they load, for a reader who may open $opens</p>
+
+<pre><code>The loading chart shows its title and the spinner and no sentence at all.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>The server answers without the number of Features left out: once with a bare list, once with the listed Features and nothing else.
+</code></pre>
+
+<pre><code>The chart says it couldn&#x27;t be loaded, both times.
+</code></pre>
+
+<pre><code>A missing number is never read as nothing left out.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx</p>
+
+<p>says &quot;This chart couldn&#x27;t be loaded&quot; when the number of Features left out is missing: %s</p>
+
+<pre><code>The page takes a missing number for zero and shows the chart without a line.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Two of the three Features the reader may open are closed and two were left out; the reader looks at the size percentiles and opens the list behind them.
+</code></pre>
+
+<pre><code>The two closed ones are listed, there is no line, and the status says all active Features are within the expected size range.
+</code></pre>
+
+<pre><code>The reader is not told a number that does not belong to closed Features, and the status speaks of Features they can find.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx</p>
+
+<p>lists the closed Features the reader may open in View data without a line about the others, and its status says &quot;All active Features are within the expected size range&quot;</p>
+
+<pre><code>The line of the chart is repeated here, or the status is judged on other Features than the chart&#x27;s.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>The code of every metrics controller is read, the two that answer the Team lists included.
+</code></pre>
+
+<pre><code>Each still gathers the forecasts of its Features through the one shared port.
+</code></pre>
+
+<pre><code>Forecasts on a shorter list read the same as everywhere else in the product.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs</p>
+
+<p>EveryMetricsControllerGathersFeatureForecastsThroughTheFeatureForecastContext</p>
+
+<pre><code>A controller gathers forecasts by a way of its own that the check does not name.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<p>P7</p>
+
+<p>P8</p>
+
+<pre><code>The description of the public interface is built from the code and compared with the committed one.
+</code></pre>
+
+<pre><code>Both are equal, so the committed one describes the two new answers and leaves the forecast candidates as they are.
+</code></pre>
+
+<pre><code>Someone who reads the interface description finds the shape the server really answers.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiCommittedDocumentTest.cs</p>
+
+<p>Committed_document_equals_the_document_the_code_builds</p>
+
+<pre><code>The code and the committed description are both changed to the same wrong shape.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>The server answers without the number of Features left out: once with a bare list, once with the listed Features and nothing else.
+</code></pre>
+
+<pre><code>The tile shows 0, both times, as it does after a failed load.
+</code></pre>
+
+<pre><code>The tile never shows a number that may be too small as if it were the Team&#x27;s own.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx</p>
+
+<p>shows 0 in the tile, as after a failed load, when the number of Features left out is missing: %s</p>
+
+<pre><code>The page takes a missing number for zero and shows the three listed Features as all of them.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h2>Expectations</h2>
+
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>The list of the children of an item holds only the children the reader may open, also when the item itself belongs to no unit.
+</code></pre>
+
+<pre><code>A check of the answered list does not show what the dialog renders, or whether a child that was left out still appears by name somewhere else.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>When children were left out, the children dialog accounts for them: it says &quot;3 more items you can&#x27;t open&quot; (&quot;1 more item you can&#x27;t open&quot; for one), and the progress of the item still counts all children.
+</code></pre>
+
+<pre><code>A component test works on data handed to the dialog; it does not show that the running product sends the right left-out number or a progress over all children to this reader.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>The answer to saving the settings of a unit holds the names of only those Teams the reader may read, as the answer to reading the settings does.
+</code></pre>
+
+<pre><code>The answer to one save does not show what the settings page displays after saving, or whether saving as a reader with fewer rights keeps the stored link to the Teams that are not named.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>The Metrics of a Team or of any higher unit, and the Delivery previews, name among the other units of an item only those the reader may open.
+</code></pre>
+
+<pre><code>A check of chosen answers does not show that every metric, every level of unit and every preview was asked, or how the page reads once unit names are left out.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<pre><code>An item or a Delivery that cannot be forecast still reads as not forecastable to a reader who may not read the Team behind it, and its reason keeps the count of Teams while naming only Teams the reader may read.
+</code></pre>
+
+<pre><code>A check of chosen answers or components does not show every place where the item or Delivery is shown, so one place could still read as forecastable or name a hidden Team.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P6</p>
+
+<pre><code>A Team&#x27;s Features Worked On list and Feature Size chart hold only the items the reader may open; an item the reader may not open leaves no name, size or timing in either of them.
+</code></pre>
+
+<pre><code>Titles and results of backend and frontend tests do not show the rendered page, or that no other part of those views (tooltip, legend, export, drill-down) still shows the left-out item.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E7</h4>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<pre><code>When items were left out of those two views, the page says how many, with the instance&#x27;s word for a Feature: &#x27;2 more Features you can&#x27;t open&#x27;, or &#x27;1 more Feature you can&#x27;t open&#x27; for one.
+</code></pre>
+
+<pre><code>A component test works on a number and a term handed to it; it does not show that the running product sends the right left-out number to this reader, nor where on the page the note sits.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E8</h4>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<pre><code>When items are left out, the number, footer and status of Features Worked On and the percentile lines of the Feature Size chart still count all items, while the status of the Feature Size chart judges only the items the reader may open.
+</code></pre>
+
+<pre><code>A check of chosen readers and chosen data does not show every footer, status and percentile line compared between a reader who sees all items and one who does not, nor a case where a left-out item alone would change the Feature Size chart&#x27;s status.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E9</h4>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<pre><code>The Feature picker of a Team&#x27;s forecast offers only the items the reader may open.
+</code></pre>
+
+<pre><code>A check of the offered list does not show the picker as rendered, or whether a previously chosen item the reader may no longer open still appears by name.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E10</h4>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<pre><code>In the Feature picker of a Team&#x27;s forecast, the counts of the Team&#x27;s own work are the same for a reader who may not open every item as for one who may.
+</code></pre>
+
+<pre><code>Chosen data does not show that every count in the picker was compared, in particular a count that belongs to an item left out of the offer.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
+<h4>E4</h4>
+
+<pre><code>Host of the delivery, with the maintainer&#x27;s permission of 2026-12-22 to waive rows of this check
+</code></pre>
+
+<pre><code>2026-12-22T13:49:23Z
+</code></pre>
+
+<pre><code>No public command prints the answers of the remaining metrics of a higher unit (throughput, started, arrivals, work in progress over time, blocked items on a day, time in state), and there is no browser here.
+</code></pre>
+
+<pre><code>Read in the source, not run: those answers are built from types that hold an item&#x27;s own name, reference, numbers, tags and field values, and have no member for another Lighthouse unit or for a Team without a forecast. Their owning team is the text of a tracker field; the design records it as left unchanged. Every answer that does have such a member is tested in NamesTheReaderMayReadTest, 15 kinds of answers.
+</code></pre>
+
+<h4>E5</h4>
+
+<pre><code>Host of the delivery, with the maintainer&#x27;s permission of 2026-12-22 to waive rows of this check
+</code></pre>
+
+<pre><code>2026-12-22T13:49:23Z
+</code></pre>
+
+<pre><code>The examination did not come across a row for the wording with an unnamed Team or for the export. A rendered browser page cannot be seen here.
+</code></pre>
+
+<pre><code>Component tests in teamsTheReaderMayNotRead.test.tsx open each place that shows such an item or Delivery, check the reason with Teams that are only counted (&quot;No throughput history for Atlas, Borealis and 1 more Team.&quot;) and that the export says Cannot forecast for each date. outlookReasonLines.test.ts checks the wording without any name. They passed in the full frontend run.
+</code></pre>
+
+<h4>E8</h4>
+
+<pre><code>Host of the delivery, with the maintainer&#x27;s permission of 2026-12-22 to waive rows of this check
+</code></pre>
+
+<pre><code>2026-12-22T13:49:23Z
+</code></pre>
+
+<pre><code>The footer of Features Worked On was not seen for a reader with left-out Features; no public row names it.
+</code></pre>
+
+<pre><code>Tested: the tile&#x27;s number and status count all 5 Features while 2 cannot be opened. Read in the source, not tested for such a reader: the comparison in the footer comes from GetFeaturesWorkedOnInfoForTeam, which takes the Team and the dates and is never told who reads, so left-out Features cannot change it.
+</code></pre>
+
+<h2>Charter</h2>
+
+<p>None.</p>
+
+<h2>Examination</h2>
+
+<h3>E1</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe backend-tests reader/left_out/may_not, all passed: The_children_the_reader_may_not_open_are_counted_and_not_named_under_an_item_in_no_unit and ..._of_a_unit_they_may_open; A_child_held_by_a_unit_the_reader_may_open_and_by_one_they_may_not_is_listed; An_item_whose_children_are_all_closed_to_the_reader_lists_nothing_and_counts_them_all_without_falling_back_to_Work_Items_of_Teams; Every_child_is_listed_and_none_is_counted_as_left_out_when_access_rules_are_off; The_readers_rights_are_asked_at_most_twice_however_many_children_there_are.
+</code></pre>
+
+<pre><code>Probe frontend-tests, all passed (featureChildItemsDialog.hiddenItems): Team, Portfolio and Delivery Feature lists show &quot;3 more items you can&#x27;t open&quot; under the openable children; one hidden reads &quot;1 more item you can&#x27;t open&quot;; only the line, without &quot;No items to display&quot;, when none may be opened; no line when none is hidden or while loading or after a failed load.
+</code></pre>
+
+<h3>E2</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe backend-tests reader/left_out/may_not, all passed: The_children_the_reader_may_not_open_are_counted_and_not_named_under_an_item_in_no_unit and ..._of_a_unit_they_may_open; A_child_held_by_a_unit_the_reader_may_open_and_by_one_they_may_not_is_listed; An_item_whose_children_are_all_closed_to_the_reader_lists_nothing_and_counts_them_all_without_falling_back_to_Work_Items_of_Teams; Every_child_is_listed_and_none_is_counted_as_left_out_when_access_rules_are_off; The_readers_rights_are_asked_at_most_twice_however_many_children_there_are.
+</code></pre>
+
+<pre><code>Probe frontend-tests, all passed (featureChildItemsDialog.hiddenItems): Team, Portfolio and Delivery Feature lists show &quot;3 more items you can&#x27;t open&quot; under the openable children; one hidden reads &quot;1 more item you can&#x27;t open&quot;; only the line, without &quot;No items to display&quot;, when none may be opened; no line when none is hidden or while loading or after a failed load.
+</code></pre>
+
+<pre><code>Probe backend-tests, all passed: A_unit_the_reader_may_not_open_gets_no_row_and_no_name_while_its_items_still_count_for_the_whole_item; The_other_reads_of_an_item_also_leave_out_a_unit_the_reader_may_not_open_and_keep_its_items_in_the_progress.
+</code></pre>
+
+<h3>E3</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe backend-tests, all passed: The_answer_to_saving_settings_does_not_name_a_Team_the_reader_may_not_read (SettingsAfterASave and SettingsOfANewUnit); Saving_the_settings_answers_with_the_Teams_and_the_owner_the_reader_was_shown; ..._answers_without_the_owner_the_reader_was_not_shown; Saving_the_settings_keeps_an_owning_Team_the_reader_may_not_read.
+</code></pre>
+
+<h3>E4</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe backend-tests, all passed: An_answer_that_lists_items_names_only_what_the_reader_may_read_and_counts_every_Team_without_history for item lists of the Team, the upper unit and two levels above, items in progress of Team and upper unit, size chart of Team and upper unit, cycle times of the upper unit, item details (3 forms), Delivery rule preview, Delivery source preview, active and archived Delivery; Every_answer_shows_every_name_when_access_rules_are_off; Only_the_units_below_that_the_reader_may_open_are_named; Archiving_a_Delivery_stores_every_Team_without_history_also_those_the_reader_may_not_read.
+</code></pre>
+
+<h3>E5</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe backend-tests, all passed: An_answer_that_lists_items_names_only_what_the_reader_may_read_and_counts_every_Team_without_history for item lists of the Team, the upper unit and two levels above, items in progress of Team and upper unit, size chart of Team and upper unit, cycle times of the upper unit, item details (3 forms), Delivery rule preview, Delivery source preview, active and archived Delivery; Every_answer_shows_every_name_when_access_rules_are_off; Only_the_units_below_that_the_reader_may_open_are_named; Archiving_a_Delivery_stores_every_Team_without_history_also_those_the_reader_may_not_read.
+</code></pre>
+
+<pre><code>Probe frontend-tests, all passed (teamsTheReaderMayNotRead, DeliverySectionParts): items held back by unreadable Teams say &quot;Cannot forecast&quot; in start column, likelihood, archived Delivery and export, &quot;Not on the timeline (1)&quot; in the timeline, with &quot;No throughput history for 2 Teams.&quot; when none may be named and &quot;for Atlas and 2 more Teams.&quot; when only Atlas may; the Delivery header chip says Cannot forecast when a team has no history.
+</code></pre>
+
+<h3>E6</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe backend-tests, all passed, for both FeatureSizeChart and FeaturesWorkedOn: The_answer_lists_only_the_Features_the_reader_may_open_counts_the_rest_and_tells_nothing_else_about_them; When_the_reader_may_open_none_of_the_Features_the_list_is_empty_and_the_count_is_all_of_them; With_access_rules_off_every_Feature_is_listed_and_none_is_counted_as_left_out. Also The_size_percentiles_count_every_Feature_the_Team_closed_whatever_the_reader_may_open.
+</code></pre>
+
+<pre><code>Probe frontend-tests, all passed (TeamMetricsView.hiddenFeatures): tile and status count all 5 Features and View data ends with &quot;2 more Features you can&#x27;t open&quot; (singular &quot;1 more Feature you can&#x27;t open&quot;); Feature Size draws dots only for openable Features, says &quot;2 more Features you can&#x27;t open&quot; below the chart and in View data, &quot;1 more Epic you can&#x27;t open&quot; in the instance word; its status judges only openable Features (&quot;All active Features are within the expected size range&quot; while a larger one is hidden; a full reader gets &quot;1 Feature(s) exceed the 85th percentile&quot;); no line without hidden items, while loading or after failure.
+</code></pre>
+
+<h3>E7</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe backend-tests, all passed, for both FeatureSizeChart and FeaturesWorkedOn: The_answer_lists_only_the_Features_the_reader_may_open_counts_the_rest_and_tells_nothing_else_about_them; When_the_reader_may_open_none_of_the_Features_the_list_is_empty_and_the_count_is_all_of_them; With_access_rules_off_every_Feature_is_listed_and_none_is_counted_as_left_out. Also The_size_percentiles_count_every_Feature_the_Team_closed_whatever_the_reader_may_open.
+</code></pre>
+
+<pre><code>Probe frontend-tests, all passed (TeamMetricsView.hiddenFeatures): tile and status count all 5 Features and View data ends with &quot;2 more Features you can&#x27;t open&quot; (singular &quot;1 more Feature you can&#x27;t open&quot;); Feature Size draws dots only for openable Features, says &quot;2 more Features you can&#x27;t open&quot; below the chart and in View data, &quot;1 more Epic you can&#x27;t open&quot; in the instance word; its status judges only openable Features (&quot;All active Features are within the expected size range&quot; while a larger one is hidden; a full reader gets &quot;1 Feature(s) exceed the 85th percentile&quot;); no line without hidden items, while loading or after failure.
+</code></pre>
+
+<h3>E8</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe backend-tests, all passed, for both FeatureSizeChart and FeaturesWorkedOn: The_answer_lists_only_the_Features_the_reader_may_open_counts_the_rest_and_tells_nothing_else_about_them; When_the_reader_may_open_none_of_the_Features_the_list_is_empty_and_the_count_is_all_of_them; With_access_rules_off_every_Feature_is_listed_and_none_is_counted_as_left_out. Also The_size_percentiles_count_every_Feature_the_Team_closed_whatever_the_reader_may_open.
+</code></pre>
+
+<pre><code>Probe frontend-tests, all passed (TeamMetricsView.hiddenFeatures): tile and status count all 5 Features and View data ends with &quot;2 more Features you can&#x27;t open&quot; (singular &quot;1 more Feature you can&#x27;t open&quot;); Feature Size draws dots only for openable Features, says &quot;2 more Features you can&#x27;t open&quot; below the chart and in View data, &quot;1 more Epic you can&#x27;t open&quot; in the instance word; its status judges only openable Features (&quot;All active Features are within the expected size range&quot; while a larger one is hidden; a full reader gets &quot;1 Feature(s) exceed the 85th percentile&quot;); no line without hidden items, while loading or after failure.
+</code></pre>
+
+<pre><code>Gap: no captured backend or frontend test name states the footer of Features Worked On for a reader with left-out Features. The hiddenFeatures rows name the tile count and status only; FeaturesWorkedOnWidget rows name count, limit and title only.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<pre><code>Host of the delivery, with the maintainer&#x27;s permission of 2026-12-22 to waive rows of this check
+
+</code></pre>
+
+<pre><code>2026-12-22T13:49:23Z
+</code></pre>
+
+<pre><code>The footer of Features Worked On was not seen for a reader with left-out Features; no public row names it.
+
+</code></pre>
+
+<pre><code>Tested: the tile&#x27;s number and status count all 5 Features while 2 cannot be opened. Read in the source, not tested for such a reader: the comparison in the footer comes from GetFeaturesWorkedOnInfoForTeam, which takes the Team and the dates and is never told who reads, so left-out Features cannot change it.
+
+</code></pre>
+
+<h3>E9</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe backend-tests, all passed: The_forecast_offers_only_the_Features_the_reader_may_open_and_counts_all_of_the_Teams_own_work; When_the_reader_may_open_no_candidate_the_forecast_offers_none_and_still_counts_the_Teams_own_work; With_access_rules_off_the_forecast_offers_every_Feature_with_open_work_of_the_Team. Frontend: TeamForecastView passes the loaded candidates to ManualForecaster.
+</code></pre>
+
+<h3>E10</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe backend-tests, all passed: The_forecast_offers_only_the_Features_the_reader_may_open_and_counts_all_of_the_Teams_own_work; When_the_reader_may_open_no_candidate_the_forecast_offers_none_and_still_counts_the_Teams_own_work; With_access_rules_off_the_forecast_offers_every_Feature_with_open_work_of_the_Team. Frontend: TeamForecastView passes the loaded candidates to ManualForecaster.
+</code></pre>
+
+</body></html>
