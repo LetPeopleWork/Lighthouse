@@ -1381,26 +1381,6 @@ None.
 
 None.
 
-#### E4
-
-##### Promises
-
-P3
-
-```text
-Without Premium the write-back block is read only and shows the existing Premium notice.
-```
-
-```text
-Does not show the notice's wording beyond the quoted text in a passing component test, or its appearance.
-```
-
-None.
-
-None.
-
-None.
-
 #### E5
 
 ##### Promises
@@ -1413,26 +1393,6 @@ An OAuth connection without write consent shows the existing consent alert under
 
 ```text
 Does not show that the alert disappears after consent is granted, or the consent flow itself.
-```
-
-None.
-
-None.
-
-None.
-
-#### E6
-
-##### Promises
-
-P4
-
-```text
-While a refresh reads the settings the write-back block cannot be edited and says so.
-```
-
-```text
-Does not show how long the refresh lasts or whether editing resumes on its own after the refresh ends.
 ```
 
 None.
@@ -1543,40 +1503,148 @@ None.
 
 ### Waivers
 
-#### E4
+#### E1
 
 ```text
 The host, on the maintainer's permission of 2026-12-22 to waive what needs waiving
 ```
 
 ```text
-2026-12-22T15:50:15Z
+2026-12-22T16:14:10Z
 ```
 
 ```text
-The row says the block is read only without Premium. The maintainer decided afterwards (2026-12-22) that a mapping left over from a Premium time can be deleted, but none added or changed. The row can no longer be met as written.
+No browser is available to the examination, so it saw page test names and results only. The maintainer waived observations that only a rendered page can show (decision of 2026-12-22).
 ```
 
 ```text
-Row E11 states the decided behaviour and is examined. The page tests and the wire contract test show that delete works without Premium and that adding or changing is refused with 403 and stores nothing.
+The page test "shows 'Write-back' after the Defaults of the Team level and of the level above it, each with its own mappings, and on no higher level" and "shows no write-back on the connection page and saves the connection without a mapping list" pass; the backend scenario "Only the Team level and the level right above it are told which write back they hold" passes.
 ```
 
-#### E6
+#### E3
 
 ```text
 The host, on the maintainer's permission of 2026-12-22 to waive what needs waiving
 ```
 
 ```text
-2026-12-22T15:50:15Z
+2026-12-22T16:14:10Z
 ```
 
 ```text
-The row says the block cannot be edited while a refresh reads the settings. The maintainer decided afterwards (2026-12-22) that a background refresh locks nothing. The row can no longer be met as written.
+The examination has no recording from before the move to compare with, and no live tracker may be written to.
 ```
 
 ```text
-Row E10 states the decided behaviour and is examined. A save on an outdated copy is still refused, which row E7 covers.
+The rules that work out the values were not changed; the existing backend tests for them pass unchanged, and the scenario "Only a unit on the level right above the Teams writes back" passes for the refresh and for the forecast. The examiner saw a unit on level 2 send three forecast values.
+```
+
+#### E5
+
+```text
+The host, on the maintainer's permission of 2026-12-22 to waive what needs waiving
+```
+
+```text
+2026-12-22T16:14:10Z
+```
+
+```text
+No browser is available to the examination, so it saw page test names and results only. The maintainer waived observations that only a rendered page can show (decision of 2026-12-22).
+```
+
+```text
+The page tests "shows 'Write-back needs more rights.' under a level that holds mappings when the sign-in may only read" and "no longer shows 'Write-back needs more rights.' as current when the connection cannot be read again after signing in" pass.
+```
+
+#### E7
+
+```text
+The host, on the maintainer's permission of 2026-12-22 to waive what needs waiving
+```
+
+```text
+2026-12-22T16:14:10Z
+```
+
+```text
+No browser is available to the examination, so it saw page test names and results only. The maintainer waived observations that only a rendered page can show (decision of 2026-12-22). The refusal itself was observed: an outdated save answered 409 and stored nothing.
+```
+
+```text
+The page test "says 'Someone changed this meanwhile', keeps what was typed and then saves only that change onto the list read again" passes.
+```
+
+#### E8
+
+```text
+The host, on the maintainer's permission of 2026-12-22 to waive what needs waiving
+```
+
+```text
+2026-12-22T16:14:10Z
+```
+
+```text
+No browser is available to the examination, so it saw page test names and results only. The maintainer waived observations that only a rendered page can show (decision of 2026-12-22).
+```
+
+```text
+The page tests "shows only a spinner in the block while the mappings are on their way, never 'No write-back configured.'" and "says 'Could not load the write-back mappings' with 'Try again', never an empty list, and reads again" pass.
+```
+
+#### E9
+
+```text
+The host, on the maintainer's permission of 2026-12-22 to waive what needs waiving
+```
+
+```text
+2026-12-22T16:14:11Z
+```
+
+```text
+The examination observed that a forecast of a unit on level 3 sends nothing. For the refresh it saw only the name of a passing test, because no live tracker may be written to.
+```
+
+```text
+The backend scenario "Only a unit on the level right above the Teams writes back" passes for both passes, refresh and forecast; removing the rule turns it red.
+```
+
+#### E10
+
+```text
+The host, on the maintainer's permission of 2026-12-22 to waive what needs waiving
+```
+
+```text
+2026-12-22T16:14:11Z
+```
+
+```text
+No browser is available to the examination, so it saw page test names and results only. The maintainer waived observations that only a rendered page can show (decision of 2026-12-22).
+```
+
+```text
+The page test "lets a mapping be added, edited and deleted while a background refresh runs" passes. The save looks at no running update; only an outdated copy is refused.
+```
+
+#### E11
+
+```text
+The host, on the maintainer's permission of 2026-12-22 to waive what needs waiving
+```
+
+```text
+2026-12-22T16:14:11Z
+```
+
+```text
+No browser is available to the examination, so it saw page test names and results only. The maintainer waived observations that only a rendered page can show (decision of 2026-12-22). The rest was observed over the public API: deleting without a licence is stored, adding is refused with 403 and stores nothing.
+```
+
+```text
+The page test "without Premium offers no usable add or edit, says why with 'This feature requires a premium license.', and still deletes" passes.
 ```
 
 ## Charter
@@ -1635,28 +1703,6 @@ observation_gap
 
 None.
 
-### E4
-
-unmet
-
-#### Observations
-
-```text
-Probe additional-fields-edit-show (public API, throwaway instance, exit 0). Steps: (1) read fields [] with version. (2) add field 200, list [Story Points]. (3) save on outdated version 409 code connection-changed-meanwhile, list kept. (4) second field on free plan 403, list kept. (5) unconfirmed field 400 additional-fields-not-accepted, list unchanged. (6) read of unknown connection 404. (7) write-back mapping without licence 403, connection holds []. Premium licence imported 200. (8) save Team level 200 and level above 200; mappings held for [Portfolio,Team]. (9) write-back save on outdated version 409; mappings kept. (10) mapping to unknown field 400. (11) connection save without the mapping list 200; mappings kept [Portfolio,Team]. (12) removing Team mapping with licence removed 200; held [Portfolio]. Set-up: demo scenario loaded, forecast mapping saved under Portfolio. Forecast of unit 2 (level 2) requested 202, refresh history 2 rows. Level added on top; unit 3 holds 6 items of unit 2; forecast of unit 3 202, 1 row. (13) forecast of level-2 unit would send 3 values [AP-004, AP-005, AP-006 with forecastdates]; forecast of level-3 unit with same items would send 0. Probe verdict: fields and each level's write-back read and saved separately; refused saves store nothing; level-3 unit sends nothing to tracker, level-2 does. Limits: API and harness only, no rendered page, no live tracker payload.
-
-```
-
-```text
-Probe frontend-tests (public page-test listing, name + result, exit 0): 6 files, 81 passed, 0 failed. Names passing (test names only, no assertions, no rendered page): ConnectionWriteBack: "shows 'Write-back' after the Defaults of the Team level and of the level above it ... and on no higher level"; "lets a mapping be added, edited and deleted while a background refresh runs"; "saves a mapping added ... without 'Someone changed this meanwhile'"; "says 'Someone changed this meanwhile', keeps what was typed ..."; "without Premium offers no usable add or edit, says why with 'This feature requires a premium license.', and still deletes"; "shows 'Write-back needs more rights.' under a level that holds mappings when the sign-in may only read"; "shows only a spinner in the block while the mappings are on their way, never 'No write-back configured.'"; "says 'Could not load the write-back mappings' with 'Try again', never an empty list"; "shows no write-back on the connection page and saves the connection without a mapping list". WriteBackMappingsEditor: "offers only delete for Linear/Csv/ServiceNow"; "holds add and edit until the licence is known"; "holds add, edit and delete while a save is running". WriteConsentAlert: read-only rights shown; warning beside connection needing consent. Caveat: names and pass result only; no assertion bodies; no browser.
-
-```
-
-expectation_defect
-
-#### Waiver
-
-None.
-
 ### E5
 
 unmet
@@ -1669,23 +1715,6 @@ Probe frontend-tests (public page-test listing, name + result, exit 0): 6 files,
 ```
 
 observation_gap
-
-#### Waiver
-
-None.
-
-### E6
-
-unmet
-
-#### Observations
-
-```text
-Probe frontend-tests (public page-test listing, name + result, exit 0): 6 files, 81 passed, 0 failed. Names passing (test names only, no assertions, no rendered page): ConnectionWriteBack: "shows 'Write-back' after the Defaults of the Team level and of the level above it ... and on no higher level"; "lets a mapping be added, edited and deleted while a background refresh runs"; "saves a mapping added ... without 'Someone changed this meanwhile'"; "says 'Someone changed this meanwhile', keeps what was typed ..."; "without Premium offers no usable add or edit, says why with 'This feature requires a premium license.', and still deletes"; "shows 'Write-back needs more rights.' under a level that holds mappings when the sign-in may only read"; "shows only a spinner in the block while the mappings are on their way, never 'No write-back configured.'"; "says 'Could not load the write-back mappings' with 'Try again', never an empty list"; "shows no write-back on the connection page and saves the connection without a mapping list". WriteBackMappingsEditor: "offers only delete for Linear/Csv/ServiceNow"; "holds add and edit until the licence is known"; "holds add, edit and delete while a save is running". WriteConsentAlert: read-only rights shown; warning beside connection needing consent. Caveat: names and pass result only; no assertion bodies; no browser.
-
-```
-
-expectation_defect
 
 #### Waiver
 

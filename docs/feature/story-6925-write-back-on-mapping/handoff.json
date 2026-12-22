@@ -635,7 +635,7 @@
 "C": 3,
 "D": 19,
 "E": 11,
-"F": 496,
+"F": 511,
 "K": 6,
 "L": 4,
 "P": 6,
@@ -2031,23 +2031,8 @@
 ],
 "verdict": "unmet"
 },
-"E4": {
-"class": "expectation_defect",
-"observations": [
-"F494",
-"F495"
-],
-"verdict": "unmet"
-},
 "E5": {
 "class": "observation_gap",
-"observations": [
-"F495"
-],
-"verdict": "unmet"
-},
-"E6": {
-"class": "expectation_defect",
 "observations": [
 "F495"
 ],
@@ -2104,28 +2089,12 @@
 "text": "F193"
 },
 {
-"id": "E4",
-"lacuna": "F196",
-"promises": [
-"P3"
-],
-"text": "F195"
-},
-{
 "id": "E5",
 "lacuna": "F198",
 "promises": [
 "P3"
 ],
 "text": "F197"
-},
-{
-"id": "E6",
-"lacuna": "F200",
-"promises": [
-"P4"
-],
-"text": "F199"
 },
 {
 "id": "E7",
@@ -2169,17 +2138,53 @@
 }
 ],
 "waivers": {
-"E4": {
+"E1": {
 "by": "F488",
-"coverage": "F491",
-"reason": "F490",
-"waived_at": "F489"
+"coverage": "F499",
+"reason": "F498",
+"waived_at": "F497"
 },
-"E6": {
+"E10": {
 "by": "F488",
-"coverage": "F493",
-"reason": "F492",
-"waived_at": "F489"
+"coverage": "F509",
+"reason": "F498",
+"waived_at": "F506"
+},
+"E11": {
+"by": "F488",
+"coverage": "F511",
+"reason": "F510",
+"waived_at": "F506"
+},
+"E3": {
+"by": "F488",
+"coverage": "F501",
+"reason": "F500",
+"waived_at": "F497"
+},
+"E5": {
+"by": "F488",
+"coverage": "F502",
+"reason": "F498",
+"waived_at": "F497"
+},
+"E7": {
+"by": "F488",
+"coverage": "F504",
+"reason": "F503",
+"waived_at": "F497"
+},
+"E8": {
+"by": "F488",
+"coverage": "F505",
+"reason": "F498",
+"waived_at": "F497"
+},
+"E9": {
+"by": "F488",
+"coverage": "F508",
+"reason": "F507",
+"waived_at": "F506"
 }
 }
 },
@@ -2273,13 +2278,9 @@
 "F192": "Does not cover saves made on an outdated copy, which are a separate outcome (P4).",
 "F193": "For the units of the Team level and the level right above it, the write-back the user sees after the move is the same as before the move.",
 "F194": "Does not show the payload a live tracker receives; only the public API and the harness output are captured.",
-"F195": "Without Premium the write-back block is read only and shows the existing Premium notice.",
-"F196": "Does not show the notice's wording beyond the quoted text in a passing component test, or its appearance.",
 "F197": "An OAuth connection without write consent shows the existing consent alert under the level in the write-back block.",
 "F198": "Does not show that the alert disappears after consent is granted, or the consent flow itself.",
-"F199": "While a refresh reads the settings the write-back block cannot be edited and says so.",
 "F2": "An admin sets what is written back next to the level it is written for",
-"F200": "Does not show how long the refresh lasts or whether editing resumes on its own after the refresh ends.",
 "F201": "A save made on an outdated copy of the connection page is refused, and the text the user typed stays in the fields.",
 "F202": "Does not show the refusal message wording or whether the stale copy can be recovered after a reload.",
 "F203": "While the write-back mappings are loading the block shows a lone spinner, and when they cannot be loaded it shows a could-not-load message with a Try again action, never an empty list.",
@@ -2548,17 +2549,27 @@
 "F486": "Report a finished forecast for a level 3 unit that has a switched-on Delivery",
 "F487": "A level check sits in the forecast run, before it reports that the forecast is finished",
 "F488": "The host, on the maintainer's permission of 2026-12-22 to waive what needs waiving\n",
-"F489": "2026-12-22T15:50:15Z",
 "F49": "awaits the feature pass; constructor argument optional",
-"F490": "The row says the block is read only without Premium. The maintainer decided afterwards (2026-12-22) that a mapping left over from a Premium time can be deleted, but none added or changed. The row can no longer be met as written.\n",
-"F491": "Row E11 states the decided behaviour and is examined. The page tests and the wire contract test show that delete works without Premium and that adding or changing is refused with 403 and stores nothing.\n",
-"F492": "The row says the block cannot be edited while a refresh reads the settings. The maintainer decided afterwards (2026-12-22) that a background refresh locks nothing. The row can no longer be met as written.\n",
-"F493": "Row E10 states the decided behaviour and is examined. A save on an outdated copy is still refused, which row E7 covers.\n",
 "F494": "Probe additional-fields-edit-show (public API, throwaway instance, exit 0). Steps: (1) read fields [] with version. (2) add field 200, list [Story Points]. (3) save on outdated version 409 code connection-changed-meanwhile, list kept. (4) second field on free plan 403, list kept. (5) unconfirmed field 400 additional-fields-not-accepted, list unchanged. (6) read of unknown connection 404. (7) write-back mapping without licence 403, connection holds []. Premium licence imported 200. (8) save Team level 200 and level above 200; mappings held for [Portfolio,Team]. (9) write-back save on outdated version 409; mappings kept. (10) mapping to unknown field 400. (11) connection save without the mapping list 200; mappings kept [Portfolio,Team]. (12) removing Team mapping with licence removed 200; held [Portfolio]. Set-up: demo scenario loaded, forecast mapping saved under Portfolio. Forecast of unit 2 (level 2) requested 202, refresh history 2 rows. Level added on top; unit 3 holds 6 items of unit 2; forecast of unit 3 202, 1 row. (13) forecast of level-2 unit would send 3 values [AP-004, AP-005, AP-006 with forecastdates]; forecast of level-3 unit with same items would send 0. Probe verdict: fields and each level's write-back read and saved separately; refused saves store nothing; level-3 unit sends nothing to tracker, level-2 does. Limits: API and harness only, no rendered page, no live tracker payload.\n",
 "F495": "Probe frontend-tests (public page-test listing, name + result, exit 0): 6 files, 81 passed, 0 failed. Names passing (test names only, no assertions, no rendered page): ConnectionWriteBack: \"shows 'Write-back' after the Defaults of the Team level and of the level above it ... and on no higher level\"; \"lets a mapping be added, edited and deleted while a background refresh runs\"; \"saves a mapping added ... without 'Someone changed this meanwhile'\"; \"says 'Someone changed this meanwhile', keeps what was typed ...\"; \"without Premium offers no usable add or edit, says why with 'This feature requires a premium license.', and still deletes\"; \"shows 'Write-back needs more rights.' under a level that holds mappings when the sign-in may only read\"; \"shows only a spinner in the block while the mappings are on their way, never 'No write-back configured.'\"; \"says 'Could not load the write-back mappings' with 'Try again', never an empty list\"; \"shows no write-back on the connection page and saves the connection without a mapping list\". WriteBackMappingsEditor: \"offers only delete for Linear/Csv/ServiceNow\"; \"holds add and edit until the licence is known\"; \"holds add, edit and delete while a save is running\". WriteConsentAlert: read-only rights shown; warning beside connection needing consent. Caveat: names and pass result only; no assertion bodies; no browser.\n",
 "F496": "Probe backend-tests WriteBackOnMapping (public scenario listing, name + result, exit 0): 29 total, 29 passed. Names (names only, no assertion bodies): level-3 unit writes nothing and refresh goes on when levels unreadable (DataUpdate, Forecast); only unit on level right above Teams writes back (DataUpdate, Forecast); two levels above Teams still publishes Delivery forecast; mapping without usable target refused with reason and nothing stored (tracker-supplied field, other connection's field, missing field, new field, no field, duplicate field); save of one level keeps other level's mappings; save on outdated copy changes nothing, fresh copy stored; only Team and level right above told which write-back they hold; unknown connection read answered not-found; read answers stored mappings with version and writes nothing; two saves on two levels both stored when second names version; without Premium a save stored only when it removes or keeps (drops, sent-as-stored true) and never when it adds or changes (AddsOne, ChangesTheValue, ChangesTheField, ChangesTheValueType, ChangesTheDateFormat, NamesOneTwice, TakesOverOneOfTheOtherLevel: False). Caveat: names and pass only; not tracker payload.\n",
+"F497": "2026-12-22T16:14:10Z",
+"F498": "No browser is available to the examination, so it saw page test names and results only. The maintainer waived observations that only a rendered page can show (decision of 2026-12-22).\n",
+"F499": "The page test \"shows 'Write-back' after the Defaults of the Team level and of the level above it, each with its own mappings, and on no higher level\" and \"shows no write-back on the connection page and saves the connection without a mapping list\" pass; the backend scenario \"Only the Team level and the level right above it are told which write back they hold\" passes.\n",
 "F50": "mock returns a Task",
+"F500": "The examination has no recording from before the move to compare with, and no live tracker may be written to.\n",
+"F501": "The rules that work out the values were not changed; the existing backend tests for them pass unchanged, and the scenario \"Only a unit on the level right above the Teams writes back\" passes for the refresh and for the forecast. The examiner saw a unit on level 2 send three forecast values.\n",
+"F502": "The page tests \"shows 'Write-back needs more rights.' under a level that holds mappings when the sign-in may only read\" and \"no longer shows 'Write-back needs more rights.' as current when the connection cannot be read again after signing in\" pass.\n",
+"F503": "No browser is available to the examination, so it saw page test names and results only. The maintainer waived observations that only a rendered page can show (decision of 2026-12-22). The refusal itself was observed: an outdated save answered 409 and stored nothing.\n",
+"F504": "The page test \"says 'Someone changed this meanwhile', keeps what was typed and then saves only that change onto the list read again\" passes.\n",
+"F505": "The page tests \"shows only a spinner in the block while the mappings are on their way, never 'No write-back configured.'\" and \"says 'Could not load the write-back mappings' with 'Try again', never an empty list, and reads again\" pass.\n",
+"F506": "2026-12-22T16:14:11Z",
+"F507": "The examination observed that a forecast of a unit on level 3 sends nothing. For the refresh it saw only the name of a passing test, because no live tracker may be written to.\n",
+"F508": "The backend scenario \"Only a unit on the level right above the Teams writes back\" passes for both passes, refresh and forecast; removing the rule turns it red.\n",
+"F509": "The page test \"lets a mapping be added, edited and deleted while a background refresh runs\" passes. The save looks at no running update; only an outdated copy is refused.\n",
 "F51": "level check in the one portfolio method",
+"F510": "No browser is available to the examination, so it saw page test names and results only. The maintainer waived observations that only a rendered page can show (decision of 2026-12-22). The rest was observed over the public API: deleting without a licence is stored, adding is refused with 403 and stores nothing.\n",
+"F511": "The page test \"without Premium offers no usable add or edit, says why with 'This feature requires a premium license.', and still deletes\" passes.\n",
 "F52": "the changed interface is in-process and its callers change in the same commit; no wire or stored shape changes",
 "F53": "one deployable, no producer and consumer that change apart",
 "F54": "IWriteBackTriggerService, reached by UpperUnitUpdater and ForecastUpdater",
