@@ -86,15 +86,18 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
         }
 
         [Test]
-        public void GetMethodByKey_SecretOptions_AreMarkedAsSecret()
+        [TestCase(WorkTrackingSystems.AzureDevOps, AuthenticationMethodKeys.AzureDevOpsPat, "Personal Access Token", "Personal Access Token")]
+        [TestCase(WorkTrackingSystems.Jira, AuthenticationMethodKeys.JiraScopedToken, "Api Token", "Scoped Access Token")]
+        [TestCase(WorkTrackingSystems.Linear, AuthenticationMethodKeys.LinearApiKey, "ApiKey", "API Key")]
+        public void GetMethodByKey_SecretOptions_AreMarkedAsSecretAndNamedAsThePageShowsThem(WorkTrackingSystems system, string methodKey, string secretKey, string expectedDisplayName)
         {
-            var adoMethod = AuthenticationMethodSchema.GetMethodByKey(
-                WorkTrackingSystems.AzureDevOps,
-                AuthenticationMethodKeys.AzureDevOpsPat);
+            var secret = AuthenticationMethodSchema.GetMethodByKey(system, methodKey)!.Options.Single(option => option.Key == secretKey);
 
-            var patOption = adoMethod!.Options.Single(o => o.Key == "Personal Access Token");
-
-            Assert.That(patOption.IsSecret, Is.True);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(secret.IsSecret, Is.True);
+                Assert.That(secret.DisplayName, Is.EqualTo(expectedDisplayName));
+            }
         }
 
         [Test]
