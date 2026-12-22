@@ -72,7 +72,7 @@ Work that has not started yet leaves the list immediately — there is nothing t
 
 Work that is already running takes a moment. Lighthouse cannot interrupt a request that is already on its way to your Work Tracking System; it stops at the connector's next checkpoint, which against a real system has been measured at around ten seconds. The row reads `Stopping…` for that window and then disappears.
 
-A running forecast stops between two of its simulated runs, which usually takes a few seconds. The Features keep the forecast they had before it started, and so do any forecast dates Lighthouse has already [written back](worktrackingsystems.html#data-sync-mappings) to your Work Tracking System: a stopped forecast writes nothing, rather than half an answer. The run is recorded as cancelled.
+A running forecast stops between two of its simulated runs, which usually takes a few seconds. The Features keep the forecast they had before it started, and so do any forecast dates Lighthouse has already [written back](connectionmapping.html#write-back) to your Work Tracking System: a stopped forecast writes nothing, rather than half an answer. The run is recorded as cancelled.
 
 {: .note}
 A removal cannot be stopped, so its row has no ✖️ button. Whoever asked for the removal is waiting on an answer, and a half-removed Team or Portfolio is not a state worth leaving behind.

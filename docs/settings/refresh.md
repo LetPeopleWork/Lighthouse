@@ -14,7 +14,7 @@ Lighthouse does not only forecast when you ask it to. It also refreshes your dat
 
 ![Data Freshness](../assets/settings/datafreshnesssettings.png)
 
-There is one row for each level, named in your own words: by default one for your Teams and one for your Portfolios. Each row reads *Refresh data that is older than [N] minutes*. Lighthouse refreshes every Team or Portfolio on that level before its data gets older than this.
+There is one row for each level, named in your own words: by default one for your Teams and one for your Portfolios. Each row reads *Refresh data that is older than [N] minutes*. Lighthouse refreshes every unit on that level before its data gets older than this.
 
 - **A Team refresh** fetches all the Work Items of the Team, the same as the update icon on the Team page.
 - **A Portfolio refresh** fetches the Features of the Portfolio and the Work Items under them, the same as the refresh icon on the Portfolio page.

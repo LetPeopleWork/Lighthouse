@@ -126,7 +126,7 @@ A feature that has **already started** shows the day it actually started, at all
 
 A feature no involved team can be forecast for says so here, exactly as the completion column does.
 
-The column appears wherever features are listed — this page, the [Team](../teams/detail.html#features) page, the [Features page](../features/features.html) and inside a delivery — and it needs no licence. It can also be written back into your work tracking system; see [Data Sync Mappings](../settings/worktrackingsystems.html#data-sync-mappings).
+The column appears wherever features are listed — this page, the [Team](../teams/detail.html#features) page, the [Features page](../features/features.html) and inside a delivery — and it needs no licence. It can also be written back into your work tracking system; see [write-back](../settings/connectionmapping.html#write-back).
 
 ## Feature WIP
 [Lighthouse forecasts](../../concepts/howlighthouseforecasts.html) are based on the [Order](#feature-order) and the [Feature WIP](../teams/edit.html#feature-wip) of each involved team. You can change this via the [settings of a team](../teams/edit.html#feature-wip) or by using the Quick Settings bar in the portfolio header. Changing Feature WIP will automatically reforecast the completion dates.

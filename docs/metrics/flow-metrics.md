@@ -58,7 +58,7 @@ If [Blackout Periods](../settings/calendar.html) are configured, the correspondi
 
 ## Named Cycle Times (Premium)
 
-The built-in Cycle Time measures the whole in-progress span. Often you also want to track a *different* start→end window — for example a "Lead Time" from Backlog all the way to Done, or an "Analysis to Done" from your analysis state onwards. Define these as **named cycle times** in your [Team](../teams/edit.html#cycle-times) or [Portfolio](../portfolios/edit.html#cycle-times) settings, and a selector appears in the top-left of the scatterplot.
+The built-in Cycle Time measures the whole in-progress span. Often you also want to track a *different* start→end window — for example a "Lead Time" from Backlog all the way to Done, or an "Analysis to Done" from your analysis state onwards. Define these as **named cycle times** in your [Team](../teams/edit.html#cycle-times-premium) or [Portfolio](../portfolios/edit.html#cycle-times-premium) settings, and a selector appears in the top-left of the scatterplot.
 
 ![Cycle Time Scatterplot with a named cycle time selected](../assets/features/metrics/cycleScatterNamedCycleTime.png)
 

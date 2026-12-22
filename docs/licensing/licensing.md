@@ -118,7 +118,10 @@ There are two kind of "Premium Features" that you unlock with a license. Some fe
 - Maximum of one portfolio per Lighthouse instance (compared to unlimited portfolios with a license)
 - One [report](../reports/reports.html#community-and-premium) of each type per team and per portfolio, for example one Then & Now report (compared to unlimited reports with a license)
 - Levels above the second level are frozen when a Premium license ends: you can open and delete their units, but they are not refreshed and cannot be changed. The place of a level in the structure decides this, not its name. See [Add a level](../settings/terminology.html#add-a-level)
-- No possibility to configure [Mappings](../settings/worktrackingsystems.html#data-sync-mappings) to sync metrics and forecasts back to your work tracking system
+- Two levels, Teams and the level above. A third level and higher cannot be [added](../settings/terminology.html#add-a-level)
+- Levels keep their names: [renaming a level](../settings/terminology.html#rename-a-level) needs a license
+- No [write-back](../settings/connectionmapping.html#write-back) of metrics and forecasts to your work tracking system. Write-backs left over from a license can be deleted, and are not written
+- One [additional field](../settings/connectionmapping.html#additional-fields) per connection
 
 {: .important}
 If you have more than the maximum amount of teams or portfolios, the continuous update for **all** teams and portfolios will stop, until you will get under the limit again.

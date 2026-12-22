@@ -16,13 +16,11 @@ For this case, you can check the *Logs*.
 If you are here because something looks wrong *right now*, the [Task Manager](taskmanager.html) in the header lists the recent warnings and errors on their own, without the rest of the log around them — and it links back to this page when you need the full picture.
 
 ## Connection default changes
-When a save changes a default that Teams or Portfolios follow, the log gets one Information entry for each changed default. It names the connection, the default, the field before and after, the Teams or Portfolios that follow it, and how many updates the save queued. For Parent sources it names the sources in their order, and it ends with how many Teams or Portfolios the change moved:
+Each save of a level's [defaults](connectionmapping.html#defaults) writes one Information entry. It names the connection and the level, how many units the change makes Lighthouse fetch differently, and how many updates the save queued:
 
 ```
-Connection "Jira Cloud" changed the Teams' Parent sources default from "Caused by" to "Epic Link"; 3 Teams follow it: Payments, Platform, Checkout; 3 updates queued; parent sources moved 3 Teams.
+Connection "Jira Cloud" changed the Teams level's defaults; the fetch of 3 units moved; 3 updates queued.
 ```
-
-An Estimation change queues no update, so its entry says *no update queued*. See [Defaults for Teams and Portfolios](worktrackingsystems.html#defaults-for-teams-and-portfolios).
 
 ## Jira Release sweeps
 To offer or follow a Jira Release, Lighthouse reads the Releases of every project the connection can see. Each of these reads (a *sweep*) writes one Information entry with how long Jira took and how much it read, so you can tell whether a slow Delivery dialog or a slow refresh is waiting on Jira:

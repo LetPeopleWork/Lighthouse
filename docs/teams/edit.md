@@ -418,7 +418,7 @@ What counts as yielding a parent depends on the source:
 Use **Add a source** to add the tracker's own Parent or an Additional Field not yet in the list, and the arrows on each row to change the order. A list holds at most five sources and names each of them once. The only remaining row cannot be removed, because a list needs at least one source.
 
 {: .note}
-Go to **Settings → System → Connections** to define Additional Fields, then return here to add them to the list.
+Go to **Settings → Organization → Connection mapping** to define Additional Fields, then return here to add them to the list.
 
 A changed list costs one full update, see [Faster Updates](../settings/refresh.html#faster-updates).
 
@@ -431,7 +431,7 @@ When the connection holds Parent sources for Teams, you choose where the list co
 
 A Team that follows a connection with no default reads the tracker's own Parent.
 
-See [Defaults for Teams and Portfolios](../settings/worktrackingsystems.html#defaults-for-teams-and-portfolios) for what the connection asks when its default changes.
+See [Defaults](../settings/connectionmapping.html#defaults) for what Lighthouse asks when the default changes.
 
 ### Which work tracking systems read this setting
 

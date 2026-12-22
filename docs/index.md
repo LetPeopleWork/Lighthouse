@@ -4,13 +4,13 @@ layout: home
 nav_order: 1
 ---
 
-Lighthouse is a source-available, self-hosted flow metrics and Monte Carlo forecasting tool for software delivery teams. It helps you run probabilistic forecasts in a continuous and simple way: it connects to your Work Tracking Tool (currently Jira, Azure DevOps, Linear, and CSV are supported) and will automatically update your team's flow metrics and Throughput as well as your portfolio's forecasted delivery dates. Everything runs on your own infrastructure, so your data never leaves your network.
+Lighthouse is a source-available, self-hosted flow metrics and Monte Carlo forecasting tool for software delivery teams. It helps you run probabilistic forecasts in a continuous and simple way: it connects to your Work Tracking Tool (currently Jira, Azure DevOps, Linear, ServiceNow and CSV are supported) and will automatically update your team's flow metrics and Throughput as well as your portfolio's forecasted delivery dates. Everything runs on your own infrastructure, so your data never leaves your network.
 
 <div style="text-align: center;">
     <img src="./assets/features/teamdetail.png" alt="Team Forecasts" style="max-width: 500px;">
 </div>
 
-You can use it with a single team for doing manual "When" and "How Many" forecasts, as well as for tracking portfolios with one or multiple teams.
+You can use it with a single Team for doing manual "When" and "How Many" forecasts, as well as for tracking Portfolios with one or multiple Teams. Above the Portfolios you can add as many [levels](./concepts/concepts.html#levels) as your organization needs.
 
 Lighthouse is provided free of charge, with its source public and inspectable, by [Let People Work](https://letpeople.work). If you want to learn more about the tool, what we can offer you and your company, or just want to chat, [please reach out](https://letpeople.work#contact).
 
@@ -39,4 +39,4 @@ Under [Configuration](./Installation/configuration.html) you'll find all options
 In [FAQ](./faq/faq.html) you find frequently asked questions.
 
 ## Contributions
-If you want to help us improve the documentation, please check out the options unde [Contributions](./contributions/contributions.html).
+If you want to help us improve the documentation, please check out the options under [Contributions](./contributions/contributions.html).

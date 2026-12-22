@@ -15,6 +15,8 @@ Lighthouse needs credentials for your work tracking systems, because forecasts s
 moment updating stops. So it stores them, and this is what happens to them:
 
 - **They are encrypted before they are written to the database.**
+- **A stored secret is not sent to a new address.** When you change the address of a connection, you
+  enter the token or password again; an OAuth connection is signed out and you sign in again.
 - **They are never sent back to the browser** — not to you, not to an administrator, not to anyone,
   whatever they are allowed to do.
 - **They never leave your instance.** Lighthouse is software you run. Your credentials go to the work
