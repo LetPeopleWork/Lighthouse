@@ -275,10 +275,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>Change the address while switching to a sign-in, then switch back to the token method and check
+<pre><code>Switch from a token to a sign-in, change the address in the same save or in a later one, then switch back to the token method and check
 </code></pre>
 
-<pre><code>The former token is no longer stored and is never sent
+<pre><code>Both saves are accepted, the former token is no longer stored and is never sent, in either order of saves
 </code></pre>
 
 <pre><code>A token left behind is not used at another address
@@ -524,6 +524,34 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h6>Obligations</h6>
 
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Read the connection list with a stored secret this instance can no longer read
+</code></pre>
+
+<pre><code>The list marks that secret as unreadable
+</code></pre>
+
+<pre><code>The admin sees in the list which secret was lost
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/WorkTrackingSystemConnectionsControllerTest.cs</p>
+
+<p>GetWorkTrackingSystemConnections_StoredSecretCannotBeRead_MarksItUnreadable</p>
+
+<pre><code>The list marking a readable secret too; the list payload row pins that
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
 
 <h2>Expectations</h2>
 

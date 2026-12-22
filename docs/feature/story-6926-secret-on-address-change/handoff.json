@@ -83,8 +83,8 @@
 "test": "A_token_left_out_while_the_address_and_the_sign_in_method_change_is_not_there_when_the_method_is_switched_back",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressNeedsTheSecretTest.cs"
 },
-"expected": "F335",
-"stimulus": "F334",
+"expected": "F371",
+"stimulus": "F370",
 "user_result": "F336"
 },
 {
@@ -216,6 +216,20 @@
 "expected": "F367",
 "stimulus": "F366",
 "user_result": "F368"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F375",
+"test": "GetWorkTrackingSystemConnections_StoredSecretCannotBeRead_MarksItUnreadable",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WorkTrackingSystemConnectionsControllerTest.cs"
+},
+"expected": "F373",
+"stimulus": "F372",
+"user_result": "F374"
 }
 ]
 },
@@ -224,7 +238,7 @@
 "C": 2,
 "D": 21,
 "E": 9,
-"F": 369,
+"F": 375,
 "K": 7,
 "L": 4,
 "N": 6,
@@ -2112,8 +2126,6 @@
 "F331": "Saved without the secret, and the secret is kept",
 "F332": "A new name never asks for the token",
 "F333": "Losing the stored sign-in of an OAuth connection; the sign-out slice owns that",
-"F334": "Change the address while switching to a sign-in, then switch back to the token method and check",
-"F335": "The former token is no longer stored and is never sent",
 "F336": "A token left behind is not used at another address",
 "F337": "Keeping the client secret, which is intended",
 "F338": "Commit two saves opened together without a version, the first with a new address and its secret",
@@ -2151,6 +2163,12 @@
 "F368": "No user effect; it keeps one owner of the rule",
 "F369": "A new edge between types inside the module",
 "F37": "The OAuth client secret is not asked for on an address change: it is only ever sent to the fixed identity host, and the approved sketch says there is no secret to type for an OAuth connection. It stays stored.",
+"F370": "Switch from a token to a sign-in, change the address in the same save or in a later one, then switch back to the token method and check",
+"F371": "Both saves are accepted, the former token is no longer stored and is never sent, in either order of saves",
+"F372": "Read the connection list with a stored secret this instance can no longer read",
+"F373": "The list marks that secret as unreadable",
+"F374": "The admin sees in the list which secret was lost",
+"F375": "The list marking a readable secret too; the list payload row pins that",
 "F38": "CredentialReentry is a closed result in Modules/TrackerIntegration/Contracts, like LevelReach: AddressKept, EnteredAgain, SecretMissing(option keys), SignInNeeded. It lives in Contracts, not Domain, because Organisation set-up and the API read it.",
 "F4": "An edit that keeps the address, such as a new name, saves and validates without the secret being entered again; with the secret sent, a changed address saves and validates.",
 "F40": "A secret counts as sent when its value is not empty and is not the stored encrypted value. So the save port can judge from the connection as opened and as committed, and no caller has to declare anything.",

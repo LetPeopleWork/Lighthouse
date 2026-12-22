@@ -138,11 +138,11 @@ Losing the stored sign-in of an OAuth connection; the sign-out slice owns that
 P1
 
 ```text
-Change the address while switching to a sign-in, then switch back to the token method and check
+Switch from a token to a sign-in, change the address in the same save or in a later one, then switch back to the token method and check
 ```
 
 ```text
-The former token is no longer stored and is never sent
+Both saves are accepted, the former token is no longer stored and is never sent, in either order of saves
 ```
 
 ```text
@@ -422,6 +422,38 @@ A new edge between types inside the module
 
 ###### Obligations
 
+
+##### Covers
+
+P1
+
+```text
+Read the connection list with a stored secret this instance can no longer read
+```
+
+```text
+The list marks that secret as unreadable
+```
+
+```text
+The admin sees in the list which secret was lost
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/WorkTrackingSystemConnectionsControllerTest\.cs
+
+GetWorkTrackingSystemConnections\_StoredSecretCannotBeRead\_MarksItUnreadable
+
+```text
+The list marking a readable secret too; the list payload row pins that
+```
+
+###### Obligations
+
+None.
 
 ## Expectations
 

@@ -147,21 +147,23 @@ namespace Lighthouse.Backend.Tests.Acceptance.SecretOnAddressChange
             Assert.That(stored.Options, Does.Contain($"{secretOption}={FormerToken}"), "WHAT: the secret was lost. WHY: it still belongs to its address. HOW: leave it as stored when the address stays.");
         }
 
-        [Test]
-        public async Task A_token_left_out_while_the_address_and_the_sign_in_method_change_is_not_there_when_the_method_is_switched_back()
+        [TestCase(NewAddress, TestName = "A token left out while one save changes the sign-in method and the address is gone when the method is switched back")]
+        [TestCase(FormerAddress, TestName = "A token left out while one save changes the sign-in method and a later one the address is gone when the method is switched back")]
+        public async Task A_token_left_out_while_the_address_and_the_sign_in_method_change_is_not_there_when_the_method_is_switched_back(string addressSavedWithTheSwitch)
         {
             var connectionId = await GivenAJiraConnection();
 
             var switched = await Save(connectionId, connection =>
             {
                 connection.AuthenticationMethodKey = AuthenticationMethodKeys.JiraOAuth;
-                Set(connection, JiraWorkTrackingOptionNames.Url, NewAddress);
+                Set(connection, JiraWorkTrackingOptionNames.Url, addressSavedWithTheSwitch);
             });
+            var moved = await Save(connectionId, connection => Set(connection, JiraWorkTrackingOptionNames.Url, NewAddress));
             await Save(connectionId, connection => connection.AuthenticationMethodKey = AuthenticationMethodKeys.JiraCloud);
             await Check(AJiraConnection(connectionId, NewAddress, token: string.Empty));
 
             using var _ = Assert.EnterMultipleScope();
-            Assert.That(switched.Refused, Is.False, "WHAT: the switch to signing in was refused. WHY: there is no secret to type for a sign-in. HOW: accept it.");
+            Assert.That((switched.Refused, moved.Refused), Is.EqualTo((false, false)), "WHAT: the switch to signing in, or the new address after it, was refused. WHY: there is no secret to type for a sign-in. HOW: accept it.");
             Assert.That((await Stored(connectionId)).Options, Does.Not.Contain($"{JiraWorkTrackingOptionNames.ApiToken}={FormerToken}"), "WHAT: the token of the former address is still stored. WHY: switching back would use it at the new address. HOW: forget every secret of the tracker that was not entered with a changed address, whichever method uses it.");
             Assert.That(sent.Select(each => each.Secret), Has.None.EqualTo(FormerToken), "WHAT: the new address received the token of the former one. WHY: a secret stays with its address. HOW: do not keep it when the address changes.");
         }
@@ -250,7 +252,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.SecretOnAddressChange
             Assert.That(sent, Is.EqualTo(new[] { new SentToATracker(NewAddress, NewToken) }), "WHAT: the tracker received something else. WHY: the check must test what was typed. HOW: pass it on.");
         }
 
-        [Test]
+        [TestCase(TestName = "A stored secret that is lost is never sent and the check says \"The stored Api Token cannot be read with the current encryption key. Enter it again to store it under the key this instance uses now.\"")]
         public async Task A_stored_secret_that_cannot_be_read_any_more_is_named_and_never_sent_when_the_address_stays()
         {
             var lostSecret = CryptoWith(KeyThatIsGone).Encrypt(FormerToken);
@@ -261,7 +263,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.SecretOnAddressChange
             using var _ = Assert.EnterMultipleScope();
             Assert.That(sent, Is.Empty, "WHAT: a secret nobody can read was sent. WHY: the tracker would call it expired and the admin would renew the wrong thing. HOW: check that it can be read first.");
             Assert.That((answer.IsValid, answer.Code, answer.FieldName), Is.EqualTo((false, "secret_cannot_be_read", JiraWorkTrackingOptionNames.ApiToken)), "WHAT: the check answered otherwise. WHY: the admin must know which secret was lost. HOW: name it under its own code.");
-            Assert.That(answer.Message, Is.EqualTo($"The stored {JiraWorkTrackingOptionNames.ApiToken} cannot be read with the current encryption key. Enter it again to store it under the key this instance uses now."), "WHAT: the text differs. WHY: it says what to do and carries no part of the stored value or its key. HOW: answer the agreed text.");
+            Assert.That(answer.Message, Is.EqualTo("The stored Api Token cannot be read with the current encryption key. Enter it again to store it under the key this instance uses now."), "WHAT: the text differs. WHY: it says what to do and carries no part of the stored value or its key. HOW: answer the agreed text.");
             Assert.That(answer.TechnicalDetails, Is.Null, "WHAT: the answer carries more than the text. WHY: details could carry the stored value. HOW: add none.");
         }
 
