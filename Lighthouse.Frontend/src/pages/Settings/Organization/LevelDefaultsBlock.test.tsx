@@ -99,7 +99,7 @@ describe("LevelDefaultsBlock", () => {
 		renderTheBlock();
 
 		expect(
-			screen.getByRole("heading", { name: "Level defaults" }),
+			screen.getByRole("heading", { name: "Defaults" }),
 		).toBeInTheDocument();
 		for (const setting of [
 			"Parent sources",

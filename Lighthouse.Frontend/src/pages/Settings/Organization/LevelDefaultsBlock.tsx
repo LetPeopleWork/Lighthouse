@@ -40,6 +40,7 @@ import {
 	rowsOfLevel,
 	savedSeveralParentSources,
 } from "./levelDefaultsEdit";
+import LevelSectionLabel from "./LevelSectionLabel";
 
 export const CHANGED_MEANWHILE =
 	"Someone changed this meanwhile. Reload to see the current value.";
@@ -311,9 +312,7 @@ export function LevelDefaultsBlock({
 			component="section"
 			aria-label={`${words.unitSingular} level defaults`}
 		>
-			<Typography variant="subtitle2" component="h4" sx={{ mt: 1 }}>
-				Level defaults
-			</Typography>
+			<LevelSectionLabel>Defaults</LevelSectionLabel>
 			{rows.map(rowOf)}
 		</Box>
 	);

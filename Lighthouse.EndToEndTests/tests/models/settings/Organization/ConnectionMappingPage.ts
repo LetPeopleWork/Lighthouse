@@ -59,7 +59,7 @@ export class ConnectionMappingPage {
 		return dialog;
 	}
 
-	/** The "Level defaults" block under one level, named by its unit word, e.g. "Team". */
+	/** The "Defaults" block under one level, named by its unit word, e.g. "Team". */
 	levelDefaults(unitSingular: string): Locator {
 		return this.panel.getByRole("region", {
 			name: `${unitSingular} level defaults`,

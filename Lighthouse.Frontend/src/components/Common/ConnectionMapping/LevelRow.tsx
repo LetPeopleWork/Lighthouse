@@ -16,7 +16,7 @@ const LevelRow: React.FC<{
 	onRemove: (type: string) => void;
 }> = ({ level, words, onAdd, onRemove }) => (
 	<Box sx={{ mb: 2 }}>
-		<Typography variant="subtitle2" sx={{ mb: 1 }}>
+		<Typography variant="subtitle2" component="h4" sx={{ mb: 1 }}>
 			{`${words.unitSingular} level`}
 		</Typography>
 		<Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>

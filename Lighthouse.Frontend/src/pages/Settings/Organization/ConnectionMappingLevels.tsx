@@ -1,6 +1,7 @@
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import type React from "react";
 import { typeOnBothLevelsLine } from "../../../components/Common/ConnectionMapping/connectionMappingWords";
@@ -69,7 +70,7 @@ const ConnectionMappingLevels: React.FC<ConnectionMappingLevelsProps> = ({
 				</Button>
 			)}
 			{mapping.levels.map((level) => (
-				<Box key={level.level}>
+				<Paper key={level.level} variant="outlined" sx={{ p: 2, mb: 2 }}>
 					<LevelRow
 						level={level}
 						words={wordsOf(level.level)}
@@ -87,7 +88,7 @@ const ConnectionMappingLevels: React.FC<ConnectionMappingLevelsProps> = ({
 							onSaved={defaults.onSaved}
 						/>
 					)}
-				</Box>
+				</Paper>
 			))}
 			{typesOnBothLevels(mapping).map((type) => (
 				<Box

@@ -58,6 +58,6 @@ describe("the level defaults say which way round a linked field reads", () => {
 		);
 		expect(tip).toHaveTextContent(/is blocked by/);
 		expectLearnMoreToOpen(tip, DEPENDENCY_FIELD_DOCS);
-		expect(screen.getByText("Level defaults")).toBeInTheDocument();
+		expect(screen.getByText("Defaults")).toBeInTheDocument();
 	});
 });

@@ -240,7 +240,7 @@ describe("Organization, Connection mapping", () => {
 
 		await theWholeMappingIsShown();
 		expect(
-			screen.queryByRole("heading", { name: "Level defaults" }),
+			screen.queryByRole("heading", { name: "Defaults" }),
 			"a level the server sends no defaults for has none to show",
 		).toBeNull();
 		const organizationTabs = screen

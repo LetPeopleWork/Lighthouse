@@ -63,11 +63,31 @@ describe("Connection mapping with a level added after the upgrade", () => {
 		saveLevelDefaults.mockResolvedValue(undefined);
 	});
 
+	it("puts each level in its own box, with 'Defaults' one heading below the level's name", () => {
+		openTheConnectionMappingTab();
+
+		const boxes = ["Team level", "Value Stream level"].map((name) =>
+			screen
+				.getByRole("heading", { level: 4, name })
+				.closest(".MuiPaper-outlined"),
+		);
+		const labels = screen.getAllByRole("heading", {
+			level: 5,
+			name: "Defaults",
+		});
+
+		expect(boxes[0]).not.toBeNull();
+		expect(boxes[1]).not.toBe(boxes[0]);
+		expect(labels.map((label) => label.closest(".MuiPaper-outlined"))).toEqual(
+			boxes,
+		);
+	});
+
 	it("shows the level defaults of a level that holds none yet, and saves its first defaults without a version", async () => {
 		openTheConnectionMappingTab();
 
 		expect(
-			screen.getAllByRole("heading", { name: "Level defaults" }),
+			screen.getAllByRole("heading", { name: "Defaults" }),
 		).toHaveLength(2);
 
 		const parentSourceEdits = screen.getAllByRole("button", {
