@@ -62,8 +62,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.LevelDefaults
             connection.SetDefaultsOn(level.Level, values);
             connectionStore.Update(connection);
 
-            // The connection page still sends the defaults per kind it was opened with; moving the connection's
-            // version makes a page opened before this save refuse to write them back over it.
+            // A client may still save the connection with the defaults per kind it read; moving the connection's version
+            // refuses one that sends the version it read before this save, instead of writing those back over it.
             connectionStore.ApplyConcurrencyTokenForEdit(connection, connection.ConcurrencyToken);
             await connectionStore.SaveChanges();
 

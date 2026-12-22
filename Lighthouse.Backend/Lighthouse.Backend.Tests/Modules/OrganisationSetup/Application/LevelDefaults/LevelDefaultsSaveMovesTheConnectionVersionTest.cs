@@ -18,9 +18,9 @@ using Moq;
 namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.LevelDefaults
 {
     /// <summary>
-    /// The connection page still sends the defaults per kind it was opened with, which are the Teams' and the
-    /// Portfolios' level defaults. A level-defaults save therefore moves the connection's version, so a connection
-    /// page opened before it is refused instead of writing its old defaults back over the level.
+    /// An older client may save a connection with the defaults per kind it read, which are the Teams' and the
+    /// Portfolios' level defaults. A level-defaults save therefore moves the connection's version, so a client that
+    /// sends the version it read before is refused instead of writing its old defaults back over the level.
     /// </summary>
     [TestFixture]
     public class LevelDefaultsSaveMovesTheConnectionVersionTest

@@ -120,8 +120,7 @@ const EditConnectionPage: React.FC = () => {
 	) => {
 		await saveConnectionSettings(connection, choice);
 		forgetConfiguredConnections();
-		// A save that asked nothing reports nothing, and neither does one that changed only defaults:
-		// a default is not an Additional Field.
+		// A save that asked nothing reports nothing.
 		if (choice?.additionalFieldsChanged) {
 			reportUsage({
 				name: UsageDataEventName.WorkTrackingSystemFieldsChanged,

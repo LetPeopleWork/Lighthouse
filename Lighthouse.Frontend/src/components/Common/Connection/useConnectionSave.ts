@@ -2,12 +2,10 @@ import { useState } from "react";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IAdditionalFieldDefinition } from "../../../models/WorkTracking/AdditionalFieldDefinition";
 import type { IConnectionValidationResult } from "../../../models/WorkTracking/ConnectionValidationResult";
-import {
-	type IAuthenticationMethod,
-	type IConnectionDefaults,
-	type IConnectionUsage,
-	type IWorkTrackingSystemConnection,
-	isParentSourcesDefaultName,
+import type {
+	IAuthenticationMethod,
+	IConnectionUsage,
+	IWorkTrackingSystemConnection,
 } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import type { IWorkTrackingSystemOption } from "../../../models/WorkTracking/WorkTrackingSystemOption";
 import type { IWriteBackMappingDefinition } from "../../../models/WorkTracking/WriteBackMappingDefinition";
@@ -16,12 +14,7 @@ import type { ISaveConnectionChoice } from "../../../services/Api/WorkTrackingSy
 import { useTerminology } from "../../../services/TerminologyContext";
 import { CONNECTION_COPY, unexplainedRefusalCopy } from "./connectionFormRules";
 import type { WhyUpdate } from "./UpdateQuestion";
-import {
-	changedDefaultsToUpdateFollowersOf,
-	changedEstimationDefaultsWithFollowers,
-	fieldsChangedSince,
-	whyUpdate,
-} from "./whatASaveAsks";
+import { fieldsChangedSince, whyUpdate } from "./whatASaveAsks";
 
 const CONFLICT_STATUS = 409;
 // The server's own sentence names the field and who still uses it, so it is shown as it stands.
@@ -50,17 +43,6 @@ function resolveValidationErrorMessage(
 	};
 }
 
-// The parent defaults travel as lists. The old number a read carries would be read as an edit of the
-// default if it were sent back beside a list that has changed.
-const defaultsWithoutTheOldParentNumbers = (
-	defaults: IConnectionDefaults,
-): IConnectionDefaults =>
-	Object.fromEntries(
-		Object.entries(defaults).filter(
-			([name]) => !isParentSourcesDefaultName(name),
-		),
-	);
-
 interface ConnectionSaveInputs {
 	name: string;
 	selectedWorkTrackingSystem: IWorkTrackingSystemConnection | null;
@@ -68,9 +50,7 @@ interface ConnectionSaveInputs {
 	allOptions: IWorkTrackingSystemOption[];
 	additionalFields: IAdditionalFieldDefinition[];
 	writeBackMappings: IWriteBackMappingDefinition[];
-	defaults: IConnectionDefaults | undefined;
 	loadedFields: IAdditionalFieldDefinition[];
-	loadedDefaults: IConnectionDefaults;
 	usage: IConnectionUsage;
 	isEditMode: boolean;
 	validateConnectionSettings: (
@@ -89,9 +69,7 @@ export const useConnectionSave = ({
 	allOptions,
 	additionalFields,
 	writeBackMappings,
-	defaults,
 	loadedFields,
-	loadedDefaults,
 	usage,
 	isEditMode,
 	validateConnectionSettings,
@@ -99,7 +77,6 @@ export const useConnectionSave = ({
 }: ConnectionSaveInputs) => {
 	const { getTerm } = useTerminology();
 	const workTrackingSystemTerm = getTerm(TERMINOLOGY_KEYS.WORK_TRACKING_SYSTEM);
-	const featureTerm = getTerm(TERMINOLOGY_KEYS.FEATURE);
 
 	const [whyAsked, setWhyAsked] = useState<WhyUpdate>({
 		because: "fields",
@@ -122,21 +99,7 @@ export const useConnectionSave = ({
 
 	const whatTheSaveAsks = (): WhyUpdate | null =>
 		isEditMode
-			? whyUpdate(
-					fieldsChangedSince(loadedFields, additionalFields),
-					changedDefaultsToUpdateFollowersOf(
-						loadedDefaults,
-						defaults ?? {},
-						usage,
-					),
-					changedEstimationDefaultsWithFollowers(
-						loadedDefaults,
-						defaults ?? {},
-						usage,
-					),
-					usage,
-					featureTerm,
-				)
+			? whyUpdate(fieldsChangedSince(loadedFields, additionalFields), usage)
 			: null;
 
 	const handleSave = async () => {
@@ -153,7 +116,6 @@ export const useConnectionSave = ({
 					selectedWorkTrackingSystem.workTrackingSystemGetDataRetrievalDisplayName,
 				additionalFieldDefinitions: additionalFields,
 				writeBackMappingDefinitions: writeBackMappings,
-				defaults: defaults && defaultsWithoutTheOldParentNumbers(defaults),
 			};
 
 			try {

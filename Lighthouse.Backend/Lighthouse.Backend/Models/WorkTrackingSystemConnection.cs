@@ -89,7 +89,7 @@ namespace Lighthouse.Backend.Models
 
         private StoredLevelDefaults? StoredFor(LevelId level) => defaultsByLevel.Find(stored => stored.Level == level);
 
-        // The defaults per kind of unit are still saved by the connection page and read by a build one release back, while
+        // The defaults per kind of unit are still saved by older clients and read by a build one release back, while
         // every unit reads its level. Each write of a kind default therefore moves the level its units sit on: the Teams'
         // the leaf level, the Portfolios' the level right above it, which always keep these two ids.
         private void KeepTheLeafLevelInStep()

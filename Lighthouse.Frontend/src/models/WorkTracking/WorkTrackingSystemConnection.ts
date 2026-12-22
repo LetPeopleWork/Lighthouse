@@ -107,11 +107,6 @@ export type ParentSourcesDefaultName = keyof typeof ParentSourcesListOfDefault;
 export type ParentSourcesListName =
 	(typeof ParentSourcesListOfDefault)[ParentSourcesDefaultName];
 
-export const isParentSourcesDefaultName = (
-	name: string,
-): name is ParentSourcesDefaultName =>
-	Object.keys(ParentSourcesListOfDefault).includes(name);
-
 /**
  * The Additional Field each default points at, by id, the whole bundle for an Estimation default, and the
  * ordered list for a parent default; null or absent means no default is set.

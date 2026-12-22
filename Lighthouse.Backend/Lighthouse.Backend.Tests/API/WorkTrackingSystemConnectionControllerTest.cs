@@ -641,6 +641,27 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
+        public async Task UpdateWorkTrackingSystemConnection_ASaveWithoutDefaults_LeavesEveryLevelsDefaultsAsStored()
+        {
+            var (subject, existingConnection, save) = AJiraConnectionSaving(null);
+            var teams = LevelDefaults.Empty with { ParentSources = ParentSources.FromTheLegacyField(ACausedByField) };
+            var portfolios = LevelDefaults.Empty with { DependencyFieldId = ACausedByField };
+            existingConnection.SetDefaultsOn(LevelId.Team, teams);
+            existingConnection.SetDefaultsOn(LevelId.Portfolio, portfolios);
+            save.Name = "Jira DC renamed";
+
+            var result = await subject.UpdateWorkTrackingSystemConnectionAsync(12, save);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result.Result, Is.InstanceOf<OkObjectResult>());
+                Assert.That(existingConnection.Name, Is.EqualTo("Jira DC renamed"));
+                Assert.That(existingConnection.DefaultsFor(LevelId.Team), Is.EqualTo(teams));
+                Assert.That(existingConnection.DefaultsFor(LevelId.Portfolio), Is.EqualTo(portfolios));
+            }
+        }
+
+        [Test]
         public async Task UpdateWorkTrackingSystemConnection_AFieldAddedInTheSameSave_CanBeThePortfoliosDefault()
         {
             const int StoredAs = 41;
@@ -664,7 +685,7 @@ namespace Lighthouse.Backend.Tests.API
             }
         }
 
-        private (WorkTrackingSystemConnectionController Subject, WorkTrackingSystemConnection Connection, WorkTrackingSystemConnectionDto Save) AJiraConnectionSaving(ConnectionDefaultsDto defaults)
+        private (WorkTrackingSystemConnectionController Subject, WorkTrackingSystemConnection Connection, WorkTrackingSystemConnectionDto Save) AJiraConnectionSaving(ConnectionDefaultsDto? defaults)
         {
             var existingConnection = new WorkTrackingSystemConnection { Id = 12, Name = "Jira DC", WorkTrackingSystem = WorkTrackingSystems.Jira };
             existingConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = ACausedByField, DisplayName = "Caused by", Reference = "customfield_10500" });

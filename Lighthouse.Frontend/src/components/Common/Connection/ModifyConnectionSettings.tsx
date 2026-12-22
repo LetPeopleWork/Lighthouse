@@ -22,7 +22,6 @@ import type { IAdditionalFieldDefinition } from "../../../models/WorkTracking/Ad
 import type { IConnectionValidationResult } from "../../../models/WorkTracking/ConnectionValidationResult";
 import type {
 	IAuthenticationMethod,
-	IConnectionDefaults,
 	IConnectionUsage,
 	IWorkTrackingSystemConnection,
 } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
@@ -103,10 +102,6 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 		IAdditionalFieldDefinition[]
 	>([]);
 	const [usage, setUsage] = useState<IConnectionUsage>(NOBODY);
-	const [defaults, setDefaults] = useState<IConnectionDefaults | undefined>(
-		undefined,
-	);
-	const [loadedDefaults, setLoadedDefaults] = useState<IConnectionDefaults>({});
 	const { getTerm } = useTerminology();
 	const workTrackingSystemTerm = getTerm(TERMINOLOGY_KEYS.WORK_TRACKING_SYSTEM);
 	const { licenseStatus } = useLicenseRestrictions();
@@ -213,8 +208,6 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 					);
 					setLoadedFields(existingConnection.additionalFieldDefinitions ?? []);
 					setUsage(existingConnection.usedBy ?? NOBODY);
-					setDefaults(existingConnection.defaults);
-					setLoadedDefaults(existingConnection.defaults ?? {});
 					setWriteBackMappings(
 						existingConnection.writeBackMappingDefinitions ?? [],
 					);
@@ -335,9 +328,7 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 		allOptions,
 		additionalFields,
 		writeBackMappings,
-		defaults,
 		loadedFields,
-		loadedDefaults,
 		usage,
 		isEditMode,
 		validateConnectionSettings,
