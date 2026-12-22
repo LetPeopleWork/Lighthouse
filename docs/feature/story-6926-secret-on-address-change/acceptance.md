@@ -266,11 +266,11 @@ P1
 P2
 
 ```text
-Compare address pairs, sign-in methods and ways to send the secret
+Compare address pairs, sign-in methods and ways to send the secret, with keys the tracker does not know, also ones that look like a sign-in or belong to another tracker
 ```
 
 ```text
-A changed address without its secret names that secret, with it it is accepted, a sign-in method asks for a sign-in, and an equal address asks for nothing
+A changed address without its secret names that secret, with it it is accepted, a sign-in method of the tracker asks for a sign-in, an unknown key asks for the tracker's secret, and an equal address asks for nothing
 ```
 
 ```text
@@ -302,11 +302,11 @@ An interaction of one address form with one method outside the rows
 P1
 
 ```text
-Save and check a changed address over HTTP without the secret, and save with the options left out
+Save and check a changed address over HTTP without the secret, and save a connection that has an address with the options left out
 ```
 
 ```text
-400 with the agreed code and text on both routes, no tracker asked, the stored address unchanged; missing options are an incomplete body
+400 with the agreed code and text on both routes, no tracker asked, the stored address unchanged; options left out are refused with 400 and no code because an address is stored
 ```
 
 ```text
@@ -449,6 +449,38 @@ GetWorkTrackingSystemConnections\_StoredSecretCannotBeRead\_MarksItUnreadable
 
 ```text
 The list marking a readable secret too; the list payload row pins that
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Save a connection that has no address with a new name and the options left out
+```
+
+```text
+The name is stored once and the stored secret stays; plain options are not kept, as before
+```
+
+```text
+A caller that never sent the options can still rename such a connection
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/WorkTrackingSystemConnectionControllerTest\.cs
+
+A\_save\_that\_does\_not\_mention\_the\_options\_is\_accepted\_for\_a\_connection\_without\_an\_address\_and\_keeps\_its\_secret
+
+```text
+Losing a plain option the save leaves out, which is intended
 ```
 
 ###### Obligations

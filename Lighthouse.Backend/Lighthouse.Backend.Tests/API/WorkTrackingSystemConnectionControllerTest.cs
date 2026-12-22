@@ -41,6 +41,8 @@ namespace Lighthouse.Backend.Tests.API
 
         private const int ACausedByField = 5;
 
+        private static readonly string[] TheStoredSecret = ["the-stored-secret"];
+
         private static readonly int?[] TheNewFieldStoredBeforeTheDefaultNamesIt = [null, StoredIdOfTheNewField];
 
         [SetUp]
@@ -715,13 +717,12 @@ namespace Lighthouse.Backend.Tests.API
             }
         }
 
-        [TestCase(WorkTrackingSystems.Linear, "API Key", true, true, TestName = "A save that does not mention the options is accepted for a connection without an address")]
-        [TestCase(WorkTrackingSystems.Jira, "Jira Url", false, false, TestName = "A save that does not mention the options is refused for a connection with an address")]
-        public async Task A_save_that_does_not_mention_the_options(WorkTrackingSystems tracker, string storedOption, bool isSecret, bool accepted)
+        [Test]
+        public async Task A_save_that_does_not_mention_the_options_is_accepted_for_a_connection_without_an_address_and_keeps_its_secret()
         {
             var (subject, connection, _) = AJiraConnectionSaving(null);
-            connection.WorkTrackingSystem = tracker;
-            connection.Options.Add(new WorkTrackingSystemConnectionOption { Key = storedOption, Value = "https://payments.example.test", IsSecret = isSecret });
+            connection.WorkTrackingSystem = WorkTrackingSystems.Linear;
+            connection.Options.Add(new WorkTrackingSystemConnectionOption { Key = "API Key", Value = "the-stored-secret", IsSecret = true });
             var save = JsonSerializer.Deserialize<WorkTrackingSystemConnectionDto>(
                 """{"id":12,"name":"Payments live","workTrackingSystem":0,"authenticationMethodKey":"linear.apikey"}""", JsonSerializerOptions.Web)!;
 
@@ -729,9 +730,10 @@ namespace Lighthouse.Backend.Tests.API
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(connection.Name, Is.EqualTo(accepted ? "Payments live" : "Jira DC"));
-                Assert.That(connection.Options, Has.Count.EqualTo(1), "What the save does not mention stays stored.");
-                connectionStoreMock.Verify(x => x.SaveChanges(), accepted ? Times.Once : Times.Never);
+                Assert.That(connection.Name, Is.EqualTo("Payments live"), "The new name must be saved: this connection has no address the missing options could remove. Refuse missing options only when an address is stored.");
+                Assert.That(connection.Options.Select(option => option.Value), Is.EqualTo(TheStoredSecret),
+                    "The stored secret must stay, because a caller never reads it and so cannot send it back. Only secrets stay: a plain option the save leaves out is not kept.");
+                connectionStoreMock.Verify(x => x.SaveChanges(), Times.Once);
             }
         }
 

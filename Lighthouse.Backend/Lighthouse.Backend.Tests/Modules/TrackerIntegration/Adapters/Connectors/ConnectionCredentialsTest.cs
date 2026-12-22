@@ -85,12 +85,15 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         [TestCase(WorkTrackingSystems.Jira, AuthenticationMethodKeys.JiraScopedToken, "Api Token")]
         [TestCase(WorkTrackingSystems.Jira, "", "Api Token")]
         [TestCase(WorkTrackingSystems.Jira, "jira.no-longer-known", "Api Token")]
+        [TestCase(WorkTrackingSystems.Jira, "jira.no-longer-known.oauth", "Api Token")]
+        [TestCase(WorkTrackingSystems.Jira, AuthenticationMethodKeys.AzureDevOpsOAuth, "Api Token")]
         [TestCase(WorkTrackingSystems.Jira, AuthenticationMethodKeys.JiraOAuth, null)]
         [TestCase(WorkTrackingSystems.AzureDevOps, AuthenticationMethodKeys.AzureDevOpsPat, "Personal Access Token")]
         [TestCase(WorkTrackingSystems.AzureDevOps, "", "Personal Access Token")]
         [TestCase(WorkTrackingSystems.AzureDevOps, AuthenticationMethodKeys.AzureDevOpsOAuth, null)]
         [TestCase(WorkTrackingSystems.ServiceNow, AuthenticationMethodKeys.ServiceNowBasic, ServiceNowWorkTrackingOptionNames.Password)]
         [TestCase(WorkTrackingSystems.ServiceNow, "", ServiceNowWorkTrackingOptionNames.Password)]
+        [TestCase(WorkTrackingSystems.ServiceNow, "servicenow.oauth", ServiceNowWorkTrackingOptionNames.Password)]
         public void Each_sign_in_method_needs_its_own_secret_again_at_another_address(WorkTrackingSystems tracker, string method, string? secret)
         {
             var addressOption = tracker switch
@@ -104,7 +107,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             var verdict = Judge(stored, OnTracker(tracker, method, (addressOption, "https://new.example.org")));
 
-            Assert.That(verdict, Is.EqualTo(secret is null ? SignIn : Missing(secret)), "WHAT: something else is asked for. WHY: the admin must enter what is sent to the tracker's address, and no more; the client secret never goes there. HOW: read it from the options of the method being saved, or from the stored secrets of the tracker when the method is not known.");
+            Assert.That(verdict, Is.EqualTo(secret is null ? SignIn : Missing(secret)), "WHAT: something else is asked for. WHY: the admin must enter what is sent to the tracker's address, and no more; the client secret never goes there. HOW: read it from the options of the method being saved, or from the stored secrets of the tracker when the tracker does not know the method, whatever its key looks like.");
         }
 
         [TestCase("", TestName = "A secret sent empty is not entered again")]

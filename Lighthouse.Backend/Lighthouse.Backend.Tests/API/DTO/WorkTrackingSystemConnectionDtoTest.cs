@@ -192,7 +192,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         public void ASavedConnectionCannotClaimRightsItsSignInWasNotGranted()
         {
             const string savedBody = """
-                {"id":7,"name":"Fabrikam","workTrackingSystem":"AzureDevOps","authenticationMethodKey":"ado.oauth","options":[],"grantedRights":"ReadAndWrite","needsWriteConsent":true}
+                {"id":7,"name":"Fabrikam","workTrackingSystem":"AzureDevOps","authenticationMethodKey":"ado.oauth","grantedRights":"ReadAndWrite","needsWriteConsent":true}
                 """;
 
             var saved = JsonSerializer.Deserialize<WorkTrackingSystemConnectionDto>(savedBody, AsTheWireSendsIt)!;

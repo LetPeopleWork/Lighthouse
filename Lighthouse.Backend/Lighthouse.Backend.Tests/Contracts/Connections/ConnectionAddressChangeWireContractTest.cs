@@ -100,8 +100,8 @@ namespace Lighthouse.Backend.Tests.Contracts.Connections
             var (status, answer) = await Save(body);
 
             using var _ = Assert.EnterMultipleScope();
-            Assert.That(status, Is.EqualTo(HttpStatusCode.BadRequest), $"WHAT: the save answered {(int)status}. WHY: options left out say nothing about the address and may not remove it. HOW: require them.");
-            Assert.That(answer["code"], Is.Null, $"WHAT: the refusal reads {answer}. WHY: no address was sent, so asking for the secret would mislead. HOW: refuse the body as incomplete before judging the address.");
+            Assert.That(status, Is.EqualTo(HttpStatusCode.BadRequest), $"WHAT: the save answered {(int)status}. WHY: options left out say nothing about the address and may not remove it. HOW: refuse them when the stored connection has an address.");
+            Assert.That(answer["code"], Is.Null, $"WHAT: the refusal reads {answer}. WHY: no address was sent, so asking for the secret would mislead. HOW: refuse the missing options before judging the address.");
             Assert.That(Stored().Address, Is.EqualTo(StoredAddress), "WHAT: the address was removed. WHY: a refused save writes nothing. HOW: refuse the body first.");
         }
 

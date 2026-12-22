@@ -387,10 +387,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P2</p>
 
-<pre><code>Compare address pairs, sign-in methods and ways to send the secret
+<pre><code>Compare address pairs, sign-in methods and ways to send the secret, with keys the tracker does not know, also ones that look like a sign-in or belong to another tracker
 </code></pre>
 
-<pre><code>A changed address without its secret names that secret, with it it is accepted, a sign-in method asks for a sign-in, and an equal address asks for nothing
+<pre><code>A changed address without its secret names that secret, with it it is accepted, a sign-in method of the tracker asks for a sign-in, an unknown key asks for the tracker&#x27;s secret, and an equal address asks for nothing
 </code></pre>
 
 <pre><code>The secret is asked for exactly when the address differs
@@ -419,10 +419,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>Save and check a changed address over HTTP without the secret, and save with the options left out
+<pre><code>Save and check a changed address over HTTP without the secret, and save a connection that has an address with the options left out
 </code></pre>
 
-<pre><code>400 with the agreed code and text on both routes, no tracker asked, the stored address unchanged; missing options are an incomplete body
+<pre><code>400 with the agreed code and text on both routes, no tracker asked, the stored address unchanged; options left out are refused with 400 and no code because an address is stored
 </code></pre>
 
 <pre><code>A client of any version shows: Enter the secret again to save this connection.
@@ -547,6 +547,34 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>GetWorkTrackingSystemConnections_StoredSecretCannotBeRead_MarksItUnreadable</p>
 
 <pre><code>The list marking a readable secret too; the list payload row pins that
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Save a connection that has no address with a new name and the options left out
+</code></pre>
+
+<pre><code>The name is stored once and the stored secret stays; plain options are not kept, as before
+</code></pre>
+
+<pre><code>A caller that never sent the options can still rename such a connection
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/WorkTrackingSystemConnectionControllerTest.cs</p>
+
+<p>A_save_that_does_not_mention_the_options_is_accepted_for_a_connection_without_an_address_and_keeps_its_secret</p>
+
+<pre><code>Losing a plain option the save leaves out, which is intended
 </code></pre>
 
 <h6>Obligations</h6>

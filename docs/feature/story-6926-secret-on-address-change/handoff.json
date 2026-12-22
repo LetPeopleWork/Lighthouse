@@ -151,8 +151,8 @@
 "test": "A_secret_is_needed_again_only_for_another_address; Each_sign_in_method_needs_its_own_secret_again_at_another_address; Only_a_newly_typed_secret_counts_as_entered",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/ConnectionCredentialsTest.cs"
 },
-"expected": "F351",
-"stimulus": "F350",
+"expected": "F380",
+"stimulus": "F379",
 "user_result": "F352"
 },
 {
@@ -168,8 +168,8 @@
 "test": "A_save_with_a_changed_address_and_no_secret_is_refused; A_check_of_a_changed_address_and_no_secret_is_refused; A_save_that_leaves_the_options_out_is_refused_and_keeps_the_address",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Connections/ConnectionAddressChangeWireContractTest.cs"
 },
-"expected": "F355",
-"stimulus": "F354",
+"expected": "F382",
+"stimulus": "F381",
 "user_result": "F356"
 },
 {
@@ -230,6 +230,20 @@
 "expected": "F373",
 "stimulus": "F372",
 "user_result": "F374"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F386",
+"test": "A_save_that_does_not_mention_the_options_is_accepted_for_a_connection_without_an_address_and_keeps_its_secret",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WorkTrackingSystemConnectionControllerTest.cs"
+},
+"expected": "F384",
+"stimulus": "F383",
+"user_result": "F385"
 }
 ]
 },
@@ -238,7 +252,7 @@
 "C": 2,
 "D": 21,
 "E": 9,
-"F": 378,
+"F": 386,
 "K": 7,
 "L": 4,
 "N": 6,
@@ -2139,12 +2153,8 @@
 "F347": "Refused under its own code and exact text, naming the secret, and nothing is sent",
 "F348": "The admin learns which secret was lost",
 "F349": "Naming only the first of several lost secrets, as today",
-"F350": "Compare address pairs, sign-in methods and ways to send the secret",
-"F351": "A changed address without its secret names that secret, with it it is accepted, a sign-in method asks for a sign-in, and an equal address asks for nothing",
 "F352": "The secret is asked for exactly when the address differs",
 "F353": "An interaction of one address form with one method outside the rows",
-"F354": "Save and check a changed address over HTTP without the secret, and save with the options left out",
-"F355": "400 with the agreed code and text on both routes, no tracker asked, the stored address unchanged; missing options are an incomplete body",
 "F356": "A client of any version shows: Enter the secret again to save this connection.",
 "F357": "Any title on the save refusal, which no authority fixes",
 "F358": "Over HTTP rename a connection as read, and save twice from the same copy",
@@ -2170,7 +2180,15 @@
 "F376": "Options on WorkTrackingSystemConnectionDto stays optional, without JsonRequired, so a create, or a save of a connection that has no address, may leave it out as today. A save that leaves it out is refused with 400 and no code when the stored connection has an address: read as an empty list, it would drop that address and sign an OAuth connection out. The route refuses it after the stale-copy 409 and before it changes anything. The document lists options as required, as before.",
 "F377": "options stay optional; it says whether the body left them out",
 "F378": "tells options left out from an empty list; a save without options is 400 only when the stored connection has an address",
+"F379": "Compare address pairs, sign-in methods and ways to send the secret, with keys the tracker does not know, also ones that look like a sign-in or belong to another tracker",
 "F38": "CredentialReentry is a closed result in Modules/TrackerIntegration/Contracts, like LevelReach: AddressKept, EnteredAgain, SecretMissing(option keys), SignInNeeded. It lives in Contracts, not Domain, because Organisation set-up and the API read it.",
+"F380": "A changed address without its secret names that secret, with it it is accepted, a sign-in method of the tracker asks for a sign-in, an unknown key asks for the tracker's secret, and an equal address asks for nothing",
+"F381": "Save and check a changed address over HTTP without the secret, and save a connection that has an address with the options left out",
+"F382": "400 with the agreed code and text on both routes, no tracker asked, the stored address unchanged; options left out are refused with 400 and no code because an address is stored",
+"F383": "Save a connection that has no address with a new name and the options left out",
+"F384": "The name is stored once and the stored secret stays; plain options are not kept, as before",
+"F385": "A caller that never sent the options can still rename such a connection",
+"F386": "Losing a plain option the save leaves out, which is intended",
 "F4": "An edit that keeps the address, such as a new name, saves and validates without the secret being entered again; with the secret sent, a changed address saves and validates.",
 "F40": "A secret counts as sent when its value is not empty and is not the stored encrypted value. So the save port can judge from the connection as opened and as committed, and no caller has to declare anything.",
 "F42": "Commit always compares and sets on a version: the caller's token, else the version read at Open. Two saves without a token can then not combine the new address of one with the old-address secret of the other.",
