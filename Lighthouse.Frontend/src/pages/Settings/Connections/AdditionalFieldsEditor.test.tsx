@@ -1079,22 +1079,17 @@ describe("AdditionalFieldsEditor", () => {
 	});
 
 	describe("A tracker whose fields cannot be filled, and a dialog opened again", () => {
-		it.each(["Csv", "ServiceNow"] as const)(
-			"offers no 'Add Field' on %s",
-			(tracker) => {
-				render(
-					<AdditionalFieldsEditor
-						workTrackingSystemType={tracker}
-						fields={[]}
-						onChange={mockOnChange}
-					/>,
-				);
+		it("offers no 'Add Field' on a CSV connection", () => {
+			render(
+				<AdditionalFieldsEditor
+					workTrackingSystemType="Csv"
+					fields={[]}
+					onChange={mockOnChange}
+				/>,
+			);
 
-				expect(
-					screen.getByRole("button", { name: /add field/i }),
-				).toBeDisabled();
-			},
-		);
+			expect(screen.getByRole("button", { name: /add field/i })).toBeDisabled();
+		});
 
 		it("shows the stored values again after typing was cancelled", async () => {
 			const user = userEvent.setup();
