@@ -41,6 +41,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.SecretOnAddressChange
 
         private const string NewName = "Payments (renamed)";
 
+        private const int NotStoredYet = 0;
+
         private static readonly EncryptionKey KeyOfThisInstallation = new("key-this-installation", Convert.FromBase64String("2gMy+eBfMpbvIUlN9fyFHwpBNlNBpw+SVuAOmMVXsaE="));
 
         private static readonly EncryptionKey KeyThatIsGone = new("key-that-is-gone", Convert.FromBase64String("AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="));
@@ -48,8 +50,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.SecretOnAddressChange
         private static readonly CryptoService Crypto = CryptoWith(KeyOfThisInstallation);
 
         private static readonly string[] AddressOptions = [JiraWorkTrackingOptionNames.Url, AzureDevOpsWorkTrackingOptionNames.Url, ServiceNowWorkTrackingOptionNames.InstanceUrl];
-
-        private static readonly string[] SecretsSentToATracker = [JiraWorkTrackingOptionNames.ApiToken, AzureDevOpsWorkTrackingOptionNames.PersonalAccessToken, ServiceNowWorkTrackingOptionNames.Password];
 
         private readonly List<SentToATracker> sent = [];
 
@@ -113,7 +113,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.SecretOnAddressChange
             using var _ = Assert.EnterMultipleScope();
             Assert.That(outcome.Refused, Is.False, "WHAT: a save with the new address and its secret was refused. WHY: this is how an admin moves a connection. HOW: accept it once the secret came with it.");
             Assert.That(stored.Options, Is.EqualTo(OptionsOfAJiraConnection(NewAddress, NewToken)), "WHAT: the address and its secret were not stored, or the client secret was lost. WHY: the client secret never goes to the tracker's address, so it stays. HOW: store what was sent and forget only the tracker's own secrets.");
-            Assert.That(sent, Is.EqualTo(new[] { new SentToATracker(NewAddress, NewToken) }), "WHAT: the new address received something else. WHY: it may only receive the secret entered for it. HOW: use the stored secret only at the stored address.");
+            Assert.That(sent, Is.EqualTo(new[] { new SentToATracker(connectionId, NewAddress, NewToken) }), "WHAT: the new address received something else. WHY: it may only receive the secret entered for it. HOW: use the stored secret only at the stored address.");
         }
 
         private static IEnumerable<TestCaseData> ConnectionsThatKeepTheirAddress()
@@ -165,7 +165,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.SecretOnAddressChange
             using var _ = Assert.EnterMultipleScope();
             Assert.That((switched.Refused, moved.Refused), Is.EqualTo((false, false)), "WHAT: the switch to signing in, or the new address after it, was refused. WHY: there is no secret to type for a sign-in. HOW: accept it.");
             Assert.That((await Stored(connectionId)).Options, Does.Not.Contain($"{JiraWorkTrackingOptionNames.ApiToken}={FormerToken}"), "WHAT: the token of the former address is still stored. WHY: switching back would use it at the new address. HOW: forget every secret of the tracker that was not entered with a changed address, whichever method uses it.");
-            Assert.That(sent.Select(each => each.Secret), Has.None.EqualTo(FormerToken), "WHAT: the new address received the token of the former one. WHY: a secret stays with its address. HOW: do not keep it when the address changes.");
+            Assert.That(sent.Select(each => each.Secrets), Has.None.Contains(FormerToken), "WHAT: the new address received the token of the former one. WHY: a secret stays with its address. HOW: do not keep it when the address changes.");
         }
 
         [Test]
@@ -247,16 +247,25 @@ namespace Lighthouse.Backend.Tests.Acceptance.SecretOnAddressChange
             Assert.That((answer.IsValid, answer.Code, answer.Message), Is.EqualTo((false, "secret_required", text)), "WHAT: the check answered otherwise. WHY: the admin must learn what to do. HOW: ask for the secret of the tracker's first method that needs one, as the page shows it.");
         }
 
-        [Test]
-        public async Task A_check_at_a_changed_address_with_the_secret_typed_sends_only_that_secret_there()
+        // ServiceNow has one way to sign in, so it accepts the typed password whatever sign-in method is sent along.
+        [TestCase(AuthenticationMethodKeys.JiraCloud, WorkTrackingSystems.Jira, AuthenticationMethodKeys.JiraCloud, "Jira Url", "Api Token", TestName = "A check at another address hands the tracker what was typed and nothing of the stored connection")]
+        [TestCase(AuthenticationMethodKeys.JiraOAuth, WorkTrackingSystems.ServiceNow, AuthenticationMethodKeys.JiraOAuth, ServiceNowWorkTrackingOptionNames.InstanceUrl, ServiceNowWorkTrackingOptionNames.Password, TestName = "A check as another tracker hands it what was typed and nothing of the stored sign-in")]
+        public async Task A_check_at_a_changed_address_with_the_secret_typed_sends_only_that_secret_there(string storedMethod, WorkTrackingSystems tracker, string method, string addressOption, string secretOption)
         {
-            var connectionId = await GivenAJiraConnection();
+            var connectionId = await GivenAConnection(
+                WorkTrackingSystems.Jira,
+                storedMethod,
+                (JiraWorkTrackingOptionNames.Url, FormerAddress, false),
+                (JiraWorkTrackingOptionNames.ApiToken, FormerToken, true),
+                (OAuthWorkTrackingOptionNames.ClientSecret, StoredClientSecret, true));
+            var proposed = AConnection(tracker, method, (addressOption, NewAddress, false), (secretOption, NewToken, true), (OAuthWorkTrackingOptionNames.ClientSecret, string.Empty, true));
+            proposed.Id = connectionId;
 
-            var answer = await Check(AJiraConnection(connectionId, NewAddress, NewToken));
+            var answer = await Check(proposed);
 
             using var _ = Assert.EnterMultipleScope();
             Assert.That(answer.IsValid, Is.True, "WHAT: the check was refused. WHY: the secret came with the address. HOW: ask the tracker.");
-            Assert.That(sent, Is.EqualTo(new[] { new SentToATracker(NewAddress, NewToken) }), "WHAT: the new address received something else. WHY: it may only receive what was typed for it. HOW: never fill a stored secret in for a changed address.");
+            Assert.That(sent, Is.EqualTo(new[] { new SentToATracker(NotStoredYet, NewAddress, NewToken) }), "WHAT: the tracker was handed something of the stored connection. WHY: a changed address may only receive what was typed for it, and the stored sign-in is found through the connection's id. HOW: check the proposal as a new connection, without the stored id and without any stored secret.");
         }
 
         [Test]
@@ -268,7 +277,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.SecretOnAddressChange
 
             using var _ = Assert.EnterMultipleScope();
             Assert.That(answer.IsValid, Is.True, "WHAT: the check was refused. WHY: nothing about the address changed. HOW: use the stored secret.");
-            Assert.That(sent, Is.EqualTo(new[] { new SentToATracker(FormerAddress, FormerToken) }), "WHAT: the tracker was not asked with the stored secret. WHY: a check without retyping must test what is stored. HOW: fill the stored secret in while the address stays.");
+            Assert.That(sent, Is.EqualTo(new[] { new SentToATracker(connectionId, FormerAddress, FormerToken) }), "WHAT: the tracker was not asked with what is stored. WHY: a check without retyping must test the stored secret or the stored sign-in, which is found through the connection's id. HOW: keep the id and fill the stored secret in while the address stays.");
         }
 
         [Test]
@@ -278,7 +287,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.SecretOnAddressChange
 
             using var _ = Assert.EnterMultipleScope();
             Assert.That(answer.IsValid, Is.True, "WHAT: a new connection was refused. WHY: there is no former address to compare with. HOW: judge only a stored connection.");
-            Assert.That(sent, Is.EqualTo(new[] { new SentToATracker(NewAddress, NewToken) }), "WHAT: the tracker received something else. WHY: the check must test what was typed. HOW: pass it on.");
+            Assert.That(sent, Is.EqualTo(new[] { new SentToATracker(NotStoredYet, NewAddress, NewToken) }), "WHAT: the tracker received something else. WHY: the check must test what was typed. HOW: pass it on.");
         }
 
         [TestCase(TestName = "A stored secret that is lost is never sent and the check says \"The stored Api Token cannot be read with the current encryption key. Enter it again to store it under the key this instance uses now.\"")]
@@ -420,16 +429,19 @@ namespace Lighthouse.Backend.Tests.Acceptance.SecretOnAddressChange
             var connector = new Mock<IWorkTrackingConnector>();
             connector.Setup(tracker => tracker.GetPredefinedAdditionalFields(It.IsAny<WorkTrackingSystemConnection>())).Returns([]);
             connector.Setup(tracker => tracker.ValidateConnection(It.IsAny<WorkTrackingSystemConnection>()))
-                .Callback<WorkTrackingSystemConnection>(connection => sent.Add(new SentToATracker(ValueOf(connection, AddressOptions), Crypto.Read(ValueOf(connection, SecretsSentToATracker)).PlainText)))
+                .Callback<WorkTrackingSystemConnection>(connection => sent.Add(new SentToATracker(connection.Id, AddressOf(connection), SecretsOf(connection))))
                 .ReturnsAsync(ConnectionValidationResult.Success());
 
             return Mock.Of<IWorkTrackingConnectorFactory>(factory => factory.GetWorkTrackingConnector(It.IsAny<WorkTrackingSystems>()) == connector.Object);
         }
 
-        private static string ValueOf(WorkTrackingSystemConnection connection, string[] keys)
-            => connection.Options.LastOrDefault(option => keys.Contains(option.Key))?.Value ?? string.Empty;
+        private static string AddressOf(WorkTrackingSystemConnection connection)
+            => connection.Options.LastOrDefault(option => AddressOptions.Contains(option.Key))?.Value ?? string.Empty;
 
-        private sealed record SentToATracker(string Address, string? Secret);
+        private static string SecretsOf(WorkTrackingSystemConnection connection)
+            => string.Join(", ", connection.Options.Where(option => option.IsSecret && !string.IsNullOrEmpty(option.Value)).Select(option => Crypto.Read(option.Value).PlainText));
+
+        private sealed record SentToATracker(int ConnectionId, string Address, string Secrets);
 
         private sealed record StoredConnection(string Name, WorkTrackingSystems Tracker, string SignInMethod, string Options, Guid Version);
     }

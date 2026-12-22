@@ -106,6 +106,7 @@
 },
 {
 "covers": [
+"P1",
 "P2"
 ],
 "disposition": {
@@ -114,9 +115,9 @@
 "test": "A_check_at_a_changed_address_with_the_secret_typed_sends_only_that_secret_there; A_check_that_keeps_the_address_uses_the_stored_secret; A_connection_being_created_is_checked_with_what_was_typed",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressNeedsTheSecretTest.cs"
 },
-"expected": "F343",
-"stimulus": "F342",
-"user_result": "F344"
+"expected": "F472",
+"stimulus": "F471",
+"user_result": "F473"
 },
 {
 "covers": [
@@ -480,7 +481,7 @@
 "C": 2,
 "D": 21,
 "E": 9,
-"F": 470,
+"F": 473,
 "K": 7,
 "L": 4,
 "N": 6,
@@ -2360,9 +2361,6 @@
 "F34": "The stored connection is the authority. A proposed connection keeps the address only when it names the same tracker and its single address option, normalized the same way on both sides, is ordinally equal. A missing, renamed, repeated-and-different or whitespace-different address counts as changed.",
 "F340": "Two admins cannot mix one address with the other secret",
 "F341": "Any other way of raising the same conflict",
-"F342": "Check another address with the secret typed, the stored address without it, and a connection being created",
-"F343": "Each is valid and the tracker receives exactly the address with the secret that belongs to it",
-"F344": "Checking works as before when nothing has to be entered again",
 "F345": "Handing the typed secret of a new connection on unencrypted inside the process; the existing controller rows pin that",
 "F346": "Check a stored connection whose secret can no longer be read, with its address kept",
 "F347": "Refused under its own code and exact text, naming the secret, and nothing is sent",
@@ -2486,6 +2484,9 @@
 "F469": "The sign-in is written in one place",
 "F47": "OAuthService and ConnectionHealthService get no new collaborator, so splitting those services first is not needed.",
 "F470": "Raw database access to the sign-in from set-up, which names no type of Tracker integration",
+"F471": "Check another address with the secret typed, also as another tracker than the stored one while a sign-in is stored; check the stored address without typing; and check a connection being created",
+"F472": "Each is valid. At a changed address the tracker is handed a new connection: no id of the stored one and only what was typed. At the kept address it is handed the stored id and the stored secret",
+"F473": "A check at another address tests only what was typed, and checking an unchanged connection works as before",
 "F48": "Checker: Quint for the save, validate, renewal and sign-in state model, with an inductive check in Apalache for all numbers of steps within the counters. No TLA+ (no liveness claim) and no Agda (finite carriers). Address equality and per-method secrets are finite tables, covered by native tests.",
 "F49": "Nothing in this Story emits a usage-data event.",
 "F5": "Saving a changed address on an OAuth connection drops its stored sign-in, so nothing is fetched from the new address until someone signs in again; validating a changed address asks for a new sign-in.",
