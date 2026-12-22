@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.API
             return await this.GetTeamByIdAnExecuteAction(unitReader, teamId, async team =>
             {
                 var features = teamMetricsService.GetAllFeaturesForSizeChart(team, startDate, endDate).ToList();
-                var openToReader = await unitsOpenToReader.AmongTheUnitsOf(User, features, HttpContext?.RequestAborted ?? default);
+                var openToReader = await unitsOpenToReader.AmongTheUnitsOf(User, features, HttpContext.RequestAborted);
                 var forecasts = await itemForecasts.ForecastsOf([.. features.Select(f => f.Id)], ForecastParts.CompletionAndStarts);
                 var forecastWindowStart = clock.TodayAsUtcMidnight;
                 var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(

@@ -137,7 +137,7 @@ namespace Lighthouse.Backend.API
             {
                 var features = teamMetricsService.GetCurrentFeaturesInProgressForTeam(team, asOfDate).ToList();
                 var context = await featureForecastContext.OfFeatures(features, ForecastParts.CompletionAndStarts);
-                var openToReader = await unitsOpenToReader.AmongTheUnitsOf(User, features, HttpContext?.RequestAborted ?? default);
+                var openToReader = await unitsOpenToReader.AmongTheUnitsOf(User, features, HttpContext.RequestAborted);
 
                 return TeamFeaturesDto.OpenTo(openToReader, features, f => new FeatureDto(f, context.Forecasts[f.Id], clock, context.BlackoutPeriods, f.UpperUnits.Any(p => blockedItemService.IsBlocked(f, p)), null, openToReader) { Size = f.SizeFor(team.Id) });
             });
@@ -172,7 +172,7 @@ namespace Lighthouse.Backend.API
             {
                 var features = teamMetricsService.GetFeaturesWithOpenWork(team);
                 var upperUnitIds = features.SelectMany(feature => feature.UpperUnits).Select(upperUnit => upperUnit.Id);
-                var openToReader = await unitsOpenToReader.For(User, upperUnitIds, [], HttpContext?.RequestAborted ?? default);
+                var openToReader = await unitsOpenToReader.For(User, upperUnitIds, [], HttpContext.RequestAborted);
 
                 return teamMetricsService.GetForecastInputCandidates(
                     team, [.. features.Where(feature => FeatureReadability.IsReadableBy(feature, openToReader.UpperUnitIds))]);

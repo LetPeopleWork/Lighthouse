@@ -138,7 +138,7 @@ namespace Lighthouse.Backend.API
                 var readings = blockedHistory.InProgressAsOf(portfolio, asOfDate);
                 var features = readings.Select(reading => (Feature)reading.Item).ToList();
                 var context = await featureForecastContext.OfFeatures(features, ForecastParts.CompletionAndStarts);
-                var openToReader = await unitsOpenToReader.AmongTheUnitsOf(User, features, HttpContext?.RequestAborted ?? default);
+                var openToReader = await unitsOpenToReader.AmongTheUnitsOf(User, features, HttpContext.RequestAborted);
 
                 // The population and the age are already as of the chosen day, but the state would otherwise
                 // be today's — and the aging chart buckets by state, so features that have moved on to a Done
@@ -261,7 +261,7 @@ namespace Lighthouse.Backend.API
                 var data = upperUnitMetricsService.GetNamedCycleTimeDataForPortfolio(portfolio, startDate, endDate, IsNamedRequest(definitionId) ? definitionId : null);
                 var features = data.Select(entry => entry.Feature).ToList();
                 var context = await featureForecastContext.OfFeatures(features, ForecastParts.CompletionAndStarts);
-                var openToReader = await unitsOpenToReader.AmongTheUnitsOf(User, features, HttpContext?.RequestAborted ?? default);
+                var openToReader = await unitsOpenToReader.AmongTheUnitsOf(User, features, HttpContext.RequestAborted);
                 return data.Select(entry => new FeatureDto(entry.Feature, context.Forecasts[entry.Feature.Id], clock, context.BlackoutPeriods, blockedItemService.IsBlocked(entry.Feature, portfolio), null, openToReader, namedCycleTimes: entry.NamedCycleTimes) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, entry.Feature) });
             });
         }
@@ -279,7 +279,7 @@ namespace Lighthouse.Backend.API
                 var portfolio = portfolioOnItsConnection.Portfolio;
                 var features = upperUnitMetricsService.GetAllFeaturesForSizeChart(portfolio, startDate, endDate).ToList();
                 var context = await featureForecastContext.OfFeatures(features, ForecastParts.CompletionAndStarts);
-                var openToReader = await unitsOpenToReader.AmongTheUnitsOf(User, features, HttpContext?.RequestAborted ?? default);
+                var openToReader = await unitsOpenToReader.AmongTheUnitsOf(User, features, HttpContext.RequestAborted);
                 var sizes = await itemSizes.Of(features);
                 return features.Select(f => new FeatureDto(f, context.Forecasts[f.Id], clock, context.BlackoutPeriods, blockedItemService.IsBlocked(f, portfolio), null, openToReader) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, f), Size = sizes[f] });
             });
