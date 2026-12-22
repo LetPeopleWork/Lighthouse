@@ -1504,6 +1504,8 @@ maintainer agrees; DVQ1 and DVQ2 are the open questions.
 
 - M52 (rights on level 3 and higher, before the release): an item's children the reader may not open are **left out of the list and counted** ("3 more items you can't open"); progress still counts all children. Also fixed before the release: names of Teams the reader may not read in the answer to a settings save, names of other units in metrics and Delivery previews, and names of Teams in the "Cannot forecast" reasons. **Left as they are:** connection names in the levels overview, and refresh status and Delivery existence by number.
 
+- M53 (rights fix of M52): the CLI and MCP clients are **not** a constraint; they will be removed or reworked soon.
+
 ## Wave: DELIVER / [REF] Sketch walk-through with the maintainer (2026-12-21)
 
 - M37 (U1): sketch U1 approved as shown (levels top-down, Parent sources on the top level too, DS5). The block under each level is headed **"Level defaults"**, not "Shared settings", matching "Level default: …" on unit pages.
