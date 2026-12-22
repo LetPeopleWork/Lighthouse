@@ -1494,6 +1494,23 @@ maintainer agrees; DVQ1 and DVQ2 are the open questions.
 - M35 (DVQ1): **accept** the one-time pod restart when several replicas start together; no code.
 - M36 (DVQ2): **no new event** for a level-defaults save; DV8 falls away (`LevelDefaultsSaved` = 37 is not added). The moved events stay: 25 `ParentSourcesSavedWithSeveralEntries` moves to the level-defaults save in S1.2 (DV9), 19 `WorkTrackingSystemFieldsChanged` moves to the additional-fields save in S2.1 (DV11).
 
+## Wave: DELIVER / [REF] Maintainer answers (2026-12-22)
+
+- M48 (#6924): each add, edit and delete of an additional field on Connection mapping **saves at once**; there is no block Save button. A change that moves what units fetch still asks first, and a field in use is still refused. Deleting an unused field is one click with no undo (accepted).
+- M49 (#6924, #6925, #6926): the EXAMINE observations that only a rendered browser can show (the blocks themselves, the update question, the loading and failure looks) are **waived**; component tests cover them. Everything a public command can show is still examined.
+
+- M50 (#6925, amends sketch U3 and S3 acceptance criterion 4): **no lock** on the write-back block while a background refresh runs. No such lock exists on today's connection page. A save during a refresh applies from the next write-back; the block is disabled only while it reloads its own data.
+- M51 (#6925, narrows M34): "writes nothing back" on level 3 and higher means the write-back mappings. **Publishing a Delivery's forecast to its release is unchanged**; it is switched on per Delivery.
+
+- M52 (rights on level 3 and higher, before the release): an item's children the reader may not open are **left out of the list and counted** ("3 more items you can't open"); progress still counts all children. Also fixed before the release: names of Teams the reader may not read in the answer to a settings save, names of other units in metrics and Delivery previews, and names of Teams in the "Cannot forecast" reasons. **Left as they are:** connection names in the levels overview, and refresh status and Delivery existence by number.
+
+- M53 (rights fix of M52): the CLI and MCP clients are **not** a constraint; they will be removed or reworked soon.
+
+- Reading of DS12 for #6926 (host, follows M28 and sketch U4, not a new maintainer decision): on an OAuth connection an address change needs a new sign-in and **no typed secret**. The OAuth client secret goes only to the identity provider, never to the tracker address, so "every secret of its sign-in method" means every secret sent to the tracker.
+
+- M54 (#6950): a forecast reason of which the reader may read only some Teams says how many more there are: **"No throughput history for Atlas and 2 more Teams."**
+- M55 (#6950): the **Team work items** in the children dialog stay as released: not filtered by readable Team. Filtering would leave the dialog empty for most people whose role is on the Portfolio only.
+
 ## Wave: DELIVER / [REF] Sketch walk-through with the maintainer (2026-12-21)
 
 - M37 (U1): sketch U1 approved as shown (levels top-down, Parent sources on the top level too, DS5). The block under each level is headed **"Level defaults"**, not "Shared settings", matching "Level default: …" on unit pages.

@@ -1,0 +1,2636 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>:root{
+  /* The font stack is inlined here because the nwdes renderer injects only
+     this stylesheet; the nwave_ai page builder takes the same stack from
+     manifest.json. Both carriers are pinned by tests. */
+  --nwave-font-stack:"Lato", -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+    --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+    --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+    --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+    --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+  }
+}
+:root[data-theme="light"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+:root[data-theme="dark"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+  --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+  --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--nwave-font-stack);
+  font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem 6rem;
+  display:flex;flex-direction:column;gap:1.1rem}
+.brandbar{background:#131316;border-radius:4px;padding:.7rem 1rem;display:flex;align-items:center}
+.brandbar-logo{height:1.9rem;width:auto;display:block}
+.provenance{
+  display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:baseline;
+  background:var(--accent-soft);border-left:3px solid var(--accent);
+  padding:.7rem .95rem;border-radius:0 4px 4px 0;font-size:.8rem;color:var(--muted);
+}
+.provenance strong{color:var(--ink);font-weight:600}
+.provenance code{background:none;padding:0;color:var(--accent)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.22;margin:0;font-weight:640}
+h1{font-size:1.9rem;letter-spacing:-.018em;margin-top:.6rem}
+h2{font-size:1.28rem;letter-spacing:-.01em;margin-top:2.2rem;
+  padding-bottom:.4rem;border-bottom:1px solid var(--rule)}
+h3{font-size:1.02rem;margin-top:1.5rem;color:var(--accent)}
+h4{font-size:.9rem;margin-top:1.1rem;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted)}
+p{margin:0;max-width:74ch}
+ul,ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem;max-width:74ch}
+hr{border:0;border-top:1px solid var(--rule);margin:1.6rem 0;width:100%}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
+  background:var(--accent-soft);padding:.1em .34em;border-radius:3px}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:5px;
+  padding:1rem 1.1rem;overflow-x:auto;margin:0;font-size:.78rem;line-height:1.5}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:0;padding:.75rem 1rem;background:var(--panel);
+  border-left:3px solid var(--quar);border-radius:0 4px 4px 0;color:var(--muted);max-width:74ch}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:5px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.83rem;
+  font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel);text-align:left;
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);font-weight:620;padding:.6rem .75rem;
+  border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:.55rem .75rem;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:.12em .55em;border-radius:100px;
+  font-size:.7rem;font-weight:650;letter-spacing:.03em;white-space:nowrap;
+  border:1px solid currentColor}
+.s-ready{color:var(--ready)} .s-wip{color:var(--wip)} .s-done{color:var(--done)}
+.s-quar{color:var(--quar)} .s-cont{color:var(--cont)} .s-guard{color:var(--guard)}
+.s-dsn{color:var(--dsn)}
+.v-keep{color:var(--keep)} .v-simp{color:var(--simp)}
+.v-drop{color:var(--drop)} .v-unk{color:var(--unk)}
+/* --- directory tree: connectors drawn with borders, not characters,
+   so the chips stay aligned regardless of name length --- */
+.treewrap{border:1px solid var(--rule);border-radius:5px;background:var(--panel);
+  padding:.9rem 1.1rem;overflow-x:auto}
+ul.tree{list-style:none;margin:0;padding:0;display:block;max-width:none;
+  font-size:.83rem;line-height:1.5}
+ul.tree ul.tree{margin-left:.62rem;padding-left:.95rem;border-left:1px solid var(--rule)}
+ul.tree li{position:relative;padding:.16rem 0 .16rem .95rem;margin:0}
+ul.tree ul.tree>li::before{content:"";position:absolute;left:-.95rem;top:.72rem;
+  width:.82rem;border-top:1px solid var(--rule)}
+ul.tree ul.tree>li:last-child::after{content:"";position:absolute;left:-1.02rem;
+  top:.75rem;bottom:0;width:1px;background:var(--panel)}
+ul.tree summary{cursor:pointer;list-style:none;padding:.16rem 0;margin-left:-.95rem;
+  padding-left:.95rem;border-radius:3px}
+ul.tree summary::-webkit-details-marker{display:none}
+ul.tree summary::before{content:"▾";position:absolute;left:-.15rem;color:var(--muted);
+  font-size:.7rem;transition:transform .12s ease}
+ul.tree details:not([open])>summary::before{content:"▸"}
+ul.tree summary:hover{background:var(--accent-soft)}
+ul.tree summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.t-id{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:650;
+  color:var(--accent);margin-right:.55rem;white-space:nowrap}
+.t-name{color:var(--ink);margin-right:.55rem}
+.t-badge{display:inline-block;font-size:.7rem;color:var(--muted);
+  border:1px solid var(--rule);border-radius:3px;padding:.02em .4em;
+  margin-right:.35rem;white-space:nowrap}
+li.t-branch>details>summary .t-id{font-size:.86rem;letter-spacing:.01em}
+/* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
+li.row-s-done>.t-name,li.row-s-done>details>summary .t-name{color:var(--done);
+  text-decoration:line-through;text-decoration-thickness:1px;opacity:.82}
+li.row-s-done>.t-id,li.row-s-done>details>summary .t-id{color:var(--done)}
+li.row-s-wip>.t-name,li.row-s-wip>details>summary .t-name{color:var(--wip);font-weight:560}
+li.row-s-wip>.t-id,li.row-s-wip>details>summary .t-id{color:var(--wip)}
+li.row-s-wip>details>summary{background:color-mix(in srgb,var(--wip) 9%,transparent);
+  border-left:2px solid var(--wip);margin-left:-1.15rem;padding-left:1.1rem}
+li.row-s-quar>.t-name,li.row-s-quar>details>summary .t-name{color:var(--muted);opacity:.72}
+li.row-s-cont>.t-name,li.row-s-cont>details>summary .t-name{color:var(--cont)}
+li.row-s-dsn>.t-name,li.row-s-dsn>details>summary .t-name{color:var(--dsn)}
+li.row-s-dsn>.t-id,li.row-s-dsn>details>summary .t-id{color:var(--dsn)}
+/* leaf with detail: closed by default, so the tree stays scannable
+   and the full row is a click away instead of a table to search */
+li.t-has-detail>details>summary::before{content:"›";font-size:.85rem}
+li.t-has-detail>details[open]>summary::before{content:"⌄";font-size:.7rem}
+li.t-has-detail>details[open]>summary{background:var(--accent-soft)}
+dl.t-detail{display:grid;grid-template-columns:auto 1fr;gap:.28rem .9rem;
+  margin:.45rem 0 .6rem .3rem;padding:.6rem .8rem;font-size:.78rem;
+  background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+dl.t-detail dt{color:var(--muted);font-size:.7rem;text-transform:uppercase;
+  letter-spacing:.05em;font-weight:620;white-space:nowrap;padding-top:.06rem}
+dl.t-detail dd{margin:0;color:var(--ink)}
+@media (max-width:640px){.wrap{padding:1.5rem 1rem 4rem}h1{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
+  <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
+  <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
+    <path
+      d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
+      fill="#fbcf09" aria-label="n" />
+    <path
+      fill="#ffffff"
+      d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
+      aria-label="Wave" />
+  </g>
+</svg>
+
+<h1>Architecture brief: story-6926-secret-on-address-change</h1>
+
+<h2>Paradigm</h2>
+
+<p>object_oriented</p>
+
+<h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>The stored connection is the authority. A proposed connection keeps the address only when it names the same tracker and its single address option, normalized the same way on both sides, is ordinally equal. A missing, renamed, repeated-and-different or whitespace-different address counts as changed.
+</code></pre>
+
+<h4>D2</h4>
+
+<pre><code>Address option per tracker: Jira &#x27;Jira Url&#x27; (normalized by JiraSiteAddress), Azure DevOps &#x27;Azure DevOps Url&#x27;, ServiceNow &#x27;Instance Url&#x27;; none for Linear and CSV, so they never ask. AuthenticationMethodOption gains IsAddress, the one place that names it for backend and page.
+</code></pre>
+
+<h4>D3</h4>
+
+<pre><code>What must be entered again on a changed address, by the sign-in method being saved. Jira Cloud, Data Center and scoped token: Api Token. Azure DevOps token: Personal Access Token. ServiceNow basic, also when the method key is blank: Password. Unknown or blank method elsewhere: every stored secret that is sent to the tracker. Jira and Azure DevOps OAuth: the sign-in itself, no typed secret.
+</code></pre>
+
+<h4>D4</h4>
+
+<pre><code>The OAuth client secret is not asked for on an address change: it is only ever sent to the fixed identity host, and the approved sketch says there is no secret to type for an OAuth connection. It stays stored.
+</code></pre>
+
+<h4>D5</h4>
+
+<pre><code>CredentialReentry is a closed result in Modules/TrackerIntegration/Contracts, like LevelReach: AddressKept, EnteredAgain, SecretMissing(option keys), SignInNeeded. It lives in Contracts, not Domain, because Organisation set-up and the API read it.
+</code></pre>
+
+<h4>D6</h4>
+
+<pre><code>IConnectionCredentials (Contracts) is implemented in Adapters/Connectors/ConnectionCredentials, because it needs JiraSiteAddress and the key ring. It judges a stored connection against a proposed one, fills stored secrets only for AddressKept, and names stored secrets that cannot be read. No Application type gains an edge into adapters or the platform.
+</code></pre>
+
+<h4>D7</h4>
+
+<pre><code>A secret counts as sent when its value is not empty and is not the stored encrypted value. So the save port can judge from the connection as opened and as committed, and no caller has to declare anything.
+</code></pre>
+
+<h4>D8</h4>
+
+<pre><code>Save: ConnectionSaveService.Commit judges before any other check or write; ConnectionSaveHandle keeps the tracker, method and option values as they were at Open. The refusal travels in ConnectionSaveOutcome. The stale-copy 409 of the route stays first.
+</code></pre>
+
+<h4>D9</h4>
+
+<pre><code>Commit always compares and sets on a version: the caller&#x27;s token, else the version read at Open. Two saves without a token can then not combine the new address of one with the old-address secret of the other.
+</code></pre>
+
+<h4>D10</h4>
+
+<pre><code>An accepted address change removes every stored secret that is sent to the tracker and was not entered in the same save, also of a method the connection no longer uses. Otherwise switching back later would send it to the new address.
+</code></pre>
+
+<h4>D11</h4>
+
+<pre><code>Validate: new IConnectionValidationService in Modules/TrackerIntegration/Application with IConnectionReader, IConnectionCredentials and IWorkTrackingConnectorFactory. It judges, then fills, then checks readability, then calls the connector. The controller maps the DTO and keeps the licence check, which makes no call.
+</code></pre>
+
+<h4>D12</h4>
+
+<pre><code>Save refusal: 400 problem details with code secret-required-for-address-change and detail &#x27;Enter the secret again to save this connection.&#x27; Validate refusal: 400 ConnectionValidationResult with code secret_required, message &#x27;The address changed. Enter the token again.&#x27; and the first missing option as fieldName; for OAuth code sign_in_required, message &#x27;The address changed. Sign in again.&#x27; An old client gets the same bodies.
+</code></pre>
+
+<h4>D13</h4>
+
+<pre><code>Sign-out deletes the OAuthCredential row; it does not blank it. A renewal that is already running then finds no row to update and stores nothing; a blanked row would be written back as valid. IConnectionStore gains a staged SignOut(connectionId) that runs in the same SaveChanges as the address.
+</code></pre>
+
+<h4>D14</h4>
+
+<pre><code>OAuthService and ConnectionHealthService get no new collaborator, so splitting those services first is not needed.
+</code></pre>
+
+<h4>D15</h4>
+
+<pre><code>Checker: Quint for the save, validate, renewal and sign-in state model, with an inductive check in Apalache for all numbers of steps within the counters. No TLA+ (no liveness claim) and no Agda (finite carriers). Address equality and per-method secrets are finite tables, covered by native tests.
+</code></pre>
+
+<h4>D16</h4>
+
+<pre><code>Nothing in this Story emits a usage-data event.
+</code></pre>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>A name, field or write-back edit that keeps the address saves and validates without the secret.
+</code></pre>
+
+<h4>K2</h4>
+
+<pre><code>No tracker error text is added or removed, no host allowlist, no database migration.
+</code></pre>
+
+<h4>K3</h4>
+
+<pre><code>A refusal stores nothing and makes no call to any address.
+</code></pre>
+
+<h4>K4</h4>
+
+<pre><code>Page copy, exact: &#x27;The address changed. Enter the token again.&#x27;, &#x27;Saving signs this connection out. Sign in again after saving.&#x27;, &#x27;Mapping and level defaults: Organization › Connection mapping ›&#x27;.
+</code></pre>
+
+<h4>K5</h4>
+
+<pre><code>Page tests, unit tests and port tests start no host. New host use is only the wire contract under Tests/Contracts/Connections.
+</code></pre>
+
+<h4>K6</h4>
+
+<pre><code>Lists of allowed architecture edges only shrink; only the published ports list grows, by IConnectionCredentials and CredentialReentry.
+</code></pre>
+
+<h3>Reuse</h3>
+
+<p>None.</p>
+
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>None.</p>
+
+<h3>Not applicable</h3>
+
+<p>None.</p>
+
+<h3>Boundaries</h3>
+
+<pre><code>IConnectionSaveService and IConnectionValidationService, reached by PUT worktrackingsystemconnections/{id} and POST worktrackingsystemconnections/validate; the connection page
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>IConnectionStore
+</code></pre>
+
+<pre><code>IConnectionCredentials
+</code></pre>
+
+<pre><code>IWorkTrackingConnectorFactory
+</code></pre>
+
+<pre><code>API to Application; Organisation set-up to Tracker integration Contracts; Tracker integration adapters implement the Contracts
+</code></pre>
+
+<h4>Failures</h4>
+
+<h5>B1</h5>
+
+<pre><code>changed address, a secret of the method not sent
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>400 with the code and text; stored address, secret and version unchanged; no request to the new address
+</code></pre>
+
+<h5>B2</h5>
+
+<pre><code>another save committed after this one was opened
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>409; nothing stored
+</code></pre>
+
+<h5>B3</h5>
+
+<pre><code>OAuth connection without a stored sign-in is fetched or validated
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>sign-in needed; no request to the tracker address
+</code></pre>
+
+<h3>Observations</h3>
+
+<pre><code>Outcome of a save or validate
+</code></pre>
+
+<p>stored, valid, refused with code and fields</p>
+
+<pre><code>which of two equal secrets was typed
+</code></pre>
+
+<pre><code>Stored connection after the call
+</code></pre>
+
+<p>address, set of stored secret keys, sign-in present, version</p>
+
+<pre><code>two encryptions of one secret
+</code></pre>
+
+<pre><code>Requests received at the former and the new address
+</code></pre>
+
+<p>list of (address, credential)</p>
+
+<pre><code>requests to the fixed identity host
+</code></pre>
+
+<h3>Equality</h3>
+
+<p>address</p>
+
+<pre><code>Same tracker and ordinal equality of the address option after JiraSiteAddress for Jira, as typed for the others
+</code></pre>
+
+<p>refused save</p>
+
+<pre><code>Stored address, decrypted secrets, sign-in row and version all equal before and after
+</code></pre>
+
+<h3>Constructors</h3>
+
+<p>CredentialReentry</p>
+
+<p>Judge(stored connection, proposed connection) -&gt; AddressKept | EnteredAgain | SecretMissing(keys) | SignInNeeded</p>
+
+<p>ReadyToValidate</p>
+
+<p>IConnectionCredentials.Fill(stored, proposed) -&gt; connection with stored secrets, only for AddressKept</p>
+
+<h3>Laws</h3>
+
+<h4>L1</h4>
+
+<pre><code>For every tracker, method, stored and proposed address and set of typed secrets: a changed address without every address-bound secret is refused, and every other proposal is accepted or, for OAuth, asks for a sign-in
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>CredentialReentry</p>
+
+<h5>Treatment</h5>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>tracker and method from the schema, address pair built as same, same after normalization, or different; subset of secrets typed
+</code></pre>
+
+<p>up to 200 cases</p>
+
+<p>NUnit seed printed on failure and replayable</p>
+
+<h6>Must include</h6>
+
+<pre><code>trailing slash and browser path on a Jira Cloud address
+</code></pre>
+
+<pre><code>missing address option
+</code></pre>
+
+<pre><code>two address options, one different
+</code></pre>
+
+<pre><code>other tracker named
+</code></pre>
+
+<pre><code>blank method key
+</code></pre>
+
+<p>one call per case</p>
+
+<pre><code>smallest failing row of the built table is printed; no library shrinking
+</code></pre>
+
+<pre><code>expected answer is fixed when the pair is built, not computed from the addresses
+</code></pre>
+
+<pre><code>compare without normalizing the stored side, or read the tracker from the proposal
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L2</h4>
+
+<pre><code>A stored credential is only sent to the address it was entered for, across saves, validates, method switches, renewals and sign-ins
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>ConnectionSaveService</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>token stored, address changed while switching to OAuth, switched back to the token method: no token is stored
+</code></pre>
+
+<pre><code>two saves opened together, one changes address and token, one only the token: the second is refused
+</code></pre>
+
+<pre><code>renewal running while the address changes: no sign-in is stored afterwards
+</code></pre>
+
+<pre><code>the model covers all orders; these are the shortest traces of its mutants, run on the save port over SQLite
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L3</h4>
+
+<pre><code>Saving a proposal equal to the stored connection with empty secrets changes no secret and no sign-in
+</code></pre>
+
+<p>Algebraic</p>
+
+<p>Application</p>
+
+<p>ConnectionSaveService</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>each token method
+</code></pre>
+
+<pre><code>each OAuth method
+</code></pre>
+
+<pre><code>Jira address stored before normalization existed
+</code></pre>
+
+<pre><code>closed set of methods
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<pre><code>Checking the secret on the saving request alone is enough
+</code></pre>
+
+<pre><code>secrets of the method not in use stay stored
+</code></pre>
+
+<pre><code>token for a; save b with OAuth; save b with the token method and empty token; fetch sends the token of a to b
+</code></pre>
+
+<pre><code>A save without a version may skip the version check
+</code></pre>
+
+<pre><code>only changed columns are written
+</code></pre>
+
+<pre><code>open two saves at a; commit b with its token; commit the other with a token typed for a; fetch sends it to b
+</code></pre>
+
+<pre><code>Blanking the sign-in row signs the connection out
+</code></pre>
+
+<pre><code>a running renewal writes the row it read
+</code></pre>
+
+<pre><code>renewal starts at a; save b blanks the row; renewal stores a valid sign-in; fetch sends it to b
+</code></pre>
+
+<h3>Claims</h3>
+
+<h4>C1</h4>
+
+<pre><code>No save stores a changed address beside a secret entered for the former one
+</code></pre>
+
+<pre><code>the tracker secret reaches another host
+</code></pre>
+
+<p>ConnectionSaveService</p>
+
+<pre><code>a connection as opened and as edited
+</code></pre>
+
+<p>ConnectionSaveService.Commit</p>
+
+<p>IConnectionStore</p>
+
+<pre><code>PUT answer, stored connection, requests at both addresses
+</code></pre>
+
+<pre><code>IConnectionStore used directly: demo data and seeders create or default connections and never change an address; writing the database outside Lighthouse
+</code></pre>
+
+<h4>C2</h4>
+
+<pre><code>Validate never pairs a stored secret with an address other than the stored one
+</code></pre>
+
+<pre><code>one validate call leaks the secret
+</code></pre>
+
+<p>ConnectionValidationService</p>
+
+<pre><code>proposed connection with an id
+</code></pre>
+
+<p>IConnectionCredentials.Fill</p>
+
+<p>IWorkTrackingConnector</p>
+
+<pre><code>validate answer and requests at the new address
+</code></pre>
+
+<pre><code>none in the API; other callers validate only stored connections
+</code></pre>
+
+<h3>States</h3>
+
+<p>Admitted</p>
+
+<pre><code>OAuth connection without a stored sign-in: address stored, nothing fetched, shown as needing a sign-in
+</code></pre>
+
+<p>None.</p>
+
+<p>Admitted</p>
+
+<pre><code>Token connection whose unused method has no stored secret: switching to it asks for the secret as a new one
+</code></pre>
+
+<p>None.</p>
+
+<p>Excluded</p>
+
+<pre><code>Stored address with a secret or sign-in entered for another address
+</code></pre>
+
+<p>None.</p>
+
+<p>Unknown</p>
+
+<pre><code>Secrets that were stored beside a changed address before this Story
+</code></pre>
+
+<p>System Admin</p>
+
+<h3>Models</h3>
+
+<p>Quint</p>
+
+<p>docs/feature/story-6926-secret-on-address-change/models/secret_on_address_change.qnt</p>
+
+<h5>Properties</h5>
+
+<p>SecretStaysOnItsHost</p>
+
+<p>Invariant</p>
+
+<pre><code>Every credential sent went to the address it was entered for
+</code></pre>
+
+<p>SecretStaysOnItsHost</p>
+
+<p>docs/feature/story-6926-secret-on-address-change/models/secret_on_address_change.qnt</p>
+
+<p>StoredCredentialsFitTheAddress</p>
+
+<p>Invariant</p>
+
+<pre><code>A stored token or sign-in was entered for the stored address
+</code></pre>
+
+<p>StoredCredentialsFitTheAddress</p>
+
+<p>docs/feature/story-6926-secret-on-address-change/models/secret_on_address_change.qnt</p>
+
+<p>NoSaveMovesTheAddressWithoutItsToken</p>
+
+<p>Invariant</p>
+
+<pre><code>No admitted save changes the address of a token method without the token
+</code></pre>
+
+<p>NoSaveMovesTheAddressWithoutItsToken</p>
+
+<p>docs/feature/story-6926-secret-on-address-change/models/secret_on_address_change.qnt</p>
+
+<p>Holds</p>
+
+<p>Invariant</p>
+
+<pre><code>Inductive: true at the start and kept by every step
+</code></pre>
+
+<p>Holds</p>
+
+<p>docs/feature/story-6926-secret-on-address-change/models/secret_on_address_change.qnt</p>
+
+<h5>Atoms</h5>
+
+<p>State</p>
+
+<p>url</p>
+
+<p>WorkTrackingSystemConnection.Options address value</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemConnection.cs</p>
+
+<p>None.</p>
+
+<p>State</p>
+
+<p>secretFor</p>
+
+<p>address the stored secret option was entered for (derived)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemConnection.cs</p>
+
+<p>None.</p>
+
+<p>State</p>
+
+<p>grantFor, grantRow</p>
+
+<p>OAuthCredential row and its id</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/OAuthCredentialStore.cs</p>
+
+<p>None.</p>
+
+<p>State</p>
+
+<p>version</p>
+
+<p>WorkTrackingSystemConnection.ConcurrencyToken</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemConnection.cs</p>
+
+<p>None.</p>
+
+<p>Action</p>
+
+<p>open</p>
+
+<p>ConnectionSaveService.Open and the judgement</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs</p>
+
+<p>None.</p>
+
+<p>Action</p>
+
+<p>commit</p>
+
+<p>ConnectionSaveService.Commit</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs</p>
+
+<pre><code>one SaveChanges: address, secrets, sign-in row, version
+</code></pre>
+
+<p>Action</p>
+
+<p>validate</p>
+
+<p>POST validate</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs</p>
+
+<p>None.</p>
+
+<p>Action</p>
+
+<p>beginRenewal, endRenewal</p>
+
+<p>OAuthService.PerformRefreshAsync</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/OAuthService.cs</p>
+
+<pre><code>read and write are separate transactions
+</code></pre>
+
+<p>Action</p>
+
+<p>signIn</p>
+
+<p>OAuthService.CompleteAsync</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/OAuthService.cs</p>
+
+<p>None.</p>
+
+<h5>Assumptions</h5>
+
+<pre><code>Two addresses, one token secret and one sign-in; up to five versions and four sign-in rows.
+</code></pre>
+
+<pre><code>One fetch reads the address and the credential together.
+</code></pre>
+
+<pre><code>The OAuth client secret is outside the model; it goes to the fixed identity host.
+</code></pre>
+
+<pre><code>Address equality is given; normalization is tested natively.
+</code></pre>
+
+<h5>Mutants</h5>
+
+<h6>N1</h6>
+
+<pre><code>Accept any address change: breaks NoSaveMovesTheAddressWithoutItsToken
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>None.</p>
+
+<h6>N2</h6>
+
+<pre><code>Validate fills the stored token for any address: breaks SecretStaysOnItsHost
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>None.</p>
+
+<h6>N3</h6>
+
+<pre><code>Keep the unsent token on an address change: breaks StoredCredentialsFitTheAddress
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>None.</p>
+
+<h6>N4</h6>
+
+<pre><code>Keep the sign-in on an address change: breaks StoredCredentialsFitTheAddress
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>None.</p>
+
+<h6>N5</h6>
+
+<pre><code>Blank the sign-in row instead of deleting it: breaks StoredCredentialsFitTheAddress
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>None.</p>
+
+<h6>N6</h6>
+
+<pre><code>Commit over a newer version: breaks StoredCredentialsFitTheAddress
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<pre><code>stored credential stays with its address
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>inductive check of Holds; each guard removed gives a counterexample
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>a changed address with its secret is stored and fetched
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>the model reaches the new address with a token typed for it and with a new sign-in
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>save and validate refusals
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>PUT and validate routes call the two ports; the answer bodies are fixed
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<h4>Y1</h4>
+
+<p>Stressor</p>
+
+<pre><code>A sign-in started before the address change completes after it
+</code></pre>
+
+<pre><code>one sign-in for the connection
+</code></pre>
+
+<pre><code>it counts as a new sign-in
+</code></pre>
+
+<pre><code>the deleted sign-in coming back
+</code></pre>
+
+<pre><code>the person who signs in decides it
+</code></pre>
+
+<p>System Admin</p>
+
+<h4>Y2</h4>
+
+<p>Stressor</p>
+
+<pre><code>An update run that read the former address is still running after a new sign-in
+</code></pre>
+
+<pre><code>no credential of the former address reaches the new one
+</code></pre>
+
+<pre><code>the run may use the new sign-in against the former address until it ends
+</code></pre>
+
+<pre><code>the reverse
+</code></pre>
+
+<pre><code>ends with the run; the former address was trusted by the admin
+</code></pre>
+
+<p>System Admin</p>
+
+<h4>Y3</h4>
+
+<p>Bypass</p>
+
+<pre><code>The unchanged address later resolves to another machine or redirects
+</code></pre>
+
+<pre><code>the address the admin entered
+</code></pre>
+
+<pre><code>the credential is sent to that name
+</code></pre>
+
+<pre><code>Lighthouse following a different stored address
+</code></pre>
+
+<pre><code>host allowlist is out of scope
+</code></pre>
+
+<p>System Admin</p>
+
+<h4>Y4</h4>
+
+<p>Bypass</p>
+
+<pre><code>A database restore or a direct database edit
+</code></pre>
+
+<pre><code>address and secrets of a restore come from one database
+</code></pre>
+
+<pre><code>a restored connection works as it was
+</code></pre>
+
+<pre><code>a route that writes only the address
+</code></pre>
+
+<pre><code>database access is already full access
+</code></pre>
+
+<p>System Admin</p>
+
+<h4>Y5</h4>
+
+<p>Stressor</p>
+
+<pre><code>An address that differs only in form, such as a slash or upper case
+</code></pre>
+
+<pre><code>nothing is sent
+</code></pre>
+
+<pre><code>the secret is asked once more
+</code></pre>
+
+<pre><code>a silent accept of a different host
+</code></pre>
+
+<pre><code>one extra entry
+</code></pre>
+
+<p>System Admin</p>
+
+<h3>Architectural tests</h3>
+
+<p>None.</p>
+
+<h3>Contract tests</h3>
+
+<p>None.</p>
+
+<h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/CredentialReentry.cs</p>
+
+<p>Create</p>
+
+<pre><code>closed verdict and rule
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IConnectionCredentials.cs</p>
+
+<p>Create</p>
+
+<pre><code>judge, fill, name unreadable secrets
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/ConnectionCredentials.cs</p>
+
+<p>Create</p>
+
+<pre><code>schema, normalization and key ring behind the port
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/IConnectionValidationService.cs</p>
+
+<p>Create</p>
+
+<pre><code>driving port of validate
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionValidationService.cs</p>
+
+<p>Create</p>
+
+<pre><code>validate order
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AuthenticationMethodSchema.cs</p>
+
+<p>Extend</p>
+
+<pre><code>IsAddress; which secrets go to the tracker
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AuthenticationMethod.cs</p>
+
+<p>Create</p>
+
+<pre><code>split from the schema file
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AuthenticationMethodOption.cs</p>
+
+<p>Create</p>
+
+<pre><code>split from the schema file
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/AuthenticationMethodOptionDto.cs</p>
+
+<p>Create</p>
+
+<pre><code>split from the method DTO file; carries isAddress
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/TrackerIntegrationModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>registrations
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>judge first, remove unsent secrets, always compare the version
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/IConnectionSaveService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>ConnectionSaveHandle keeps the values as opened, ConnectionSaveOutcome carries the refusal; both records stand in this file on main and in ConnectionSaveHandle.cs and ConnectionSaveOutcome.cs beside it once the level defaults Story is merged: change them there
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>maps the refusal to 400
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>validate goes through the port; the secret fill and ICryptoService leave
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/AuthenticationMethodDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>the option DTO moves out
+</code></pre>
+
+<p>Lighthouse.Backend/openapi/v1.json</p>
+
+<p>Extend</p>
+
+<pre><code>regenerated
+</code></pre>
+
+<p>Scripts/examine/address-change-show.cs</p>
+
+<p>Create</p>
+
+<pre><code>public command
+</code></pre>
+
+<p>Scripts/examine/build-examine-commands</p>
+
+<p>Extend</p>
+
+<pre><code>builds the command
+</code></pre>
+
+<p>.nwave/examine.json</p>
+
+<p>Extend</p>
+
+<pre><code>lists the command
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressNeedsTheSecretTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~SecretOnAddressChange|FullyQualifiedName~ConnectionAddressChangeWireContractTest|FullyQualifiedName~ConnectionCredentialsTest|FullyQualifiedName~ConnectionSave|FullyQualifiedName~WorkTrackingSystemConnection|FullyQualifiedName~Architecture.TrackerIntegration|FullyQualifiedName~TestHostUseGuardTest&quot;
+bash Scripts/examine/build-examine-commands
+bash Scripts/examine/bin/address-change-show
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Connections/ConnectionAddressChangeWireContractTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/ConnectionCredentialsTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/WorkTrackingSystemConnectionDtoTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationMembership.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationPublishesItsContractsArchUnitTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ConnectionValidationUnreadableSecretTests.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ConnectionSecretStatePayloadTests.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Through IConnectionSaveService and IConnectionValidationService, and over PUT and validate: change the address without and with the secret; keep the address and change the name; name another tracker; drop the address option; switch the method with the address, then back; commit two saves opened together without a version. address-change-show does the same over HTTP against two local web servers that record what they receive
+</code></pre>
+
+<pre><code>Without the secret: 400 with the fixed code and text, stored connection equal, no request at the new address. With it: stored and valid, and the new address receives only the newly typed secret. Same address: stored and valid without the secret. After a method switch with a new address no former secret is stored. The second of two overlapping saves is refused
+</code></pre>
+
+<pre><code>The new address receives any request in a refused call, or ever the former secret; a rename asks for the secret; a refused save changes the address, a secret or the version
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>One refactor commit before the behaviour change. WorkTrackingSystemConnectionsController.cs: not split (one type); move fill, encrypt, unreadable check and connector call of ValidateConnection into ConnectionValidationService (L3). AuthenticationMethodSchema.cs: split-now, AuthenticationMethod to AuthenticationMethod.cs and AuthenticationMethodOption to AuthenticationMethodOption.cs. AuthenticationMethodDto.cs: split-now, AuthenticationMethodOptionDto to AuthenticationMethodOptionDto.cs. ConnectionSaveService.cs, WorkTrackingSystemConnectionController.cs, TrackerIntegrationModule.cs: not-applicable, one type each. IConnectionSaveService.cs: not-applicable, the level defaults Story already split its records into ConnectionSaveHandle.cs and ConnectionSaveOutcome.cs. openapi/v1.json: generated by the backend build. build-examine-commands and examine.json: not-applicable, one script and one list. The new files: not-applicable, new
+</code></pre>
+
+<pre><code>Every validate answer, its order and the calls to the connector stay the same
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/WorkTrackingSystemConnectionsControllerTest.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~WorkTrackingSystemConnectionsControllerTest|FullyQualifiedName~ConnectionValidationUnreadableSecretTests&quot;
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>PatchWorkTrackingSystemConnectionSecretsIfNeeded</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs:195</p>
+
+<p>Replace</p>
+
+<pre><code>fills for any address; becomes the Fill of the port
+</code></pre>
+
+<p>AuthenticationMethodSchema</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AuthenticationMethodSchema.cs:36</p>
+
+<p>Extend</p>
+
+<pre><code>already the one list of methods and secrets
+</code></pre>
+
+<p>JiraSiteAddress</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/Jira/JiraSiteAddress.cs:13</p>
+
+<p>Reuse</p>
+
+<pre><code>the normalization already applied on save
+</code></pre>
+
+<p>ConnectionSaveService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>every connection save already commits here
+</code></pre>
+
+<p>FieldsThatCannotBeRead</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/Encryption/ConnectionSecrets.cs:16</p>
+
+<p>Reuse</p>
+
+<pre><code>the unreadable check
+</code></pre>
+
+<p>ClassifyAsync</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs:163</p>
+
+<p>Reuse</p>
+
+<pre><code>left alone: it checks a stored connection and records a verdict, it never sees a proposed address
+</code></pre>
+
+<p>LevelReach</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/LevelReach.cs:10</p>
+
+<p>Reuse</p>
+
+<pre><code>pattern for a closed published rule
+</code></pre>
+
+<p>CredentialReentry</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/CredentialReentry.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>no type decides whether a stored secret may be used for a proposed address
+</code></pre>
+
+<p>ConnectionValidationService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionValidationService.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>validate has no application service; the controller holds the steps
+</code></pre>
+
+<p>IConnectionCredentials</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IConnectionCredentials.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>judge, fill, name unreadable secrets
+</code></pre>
+
+<p>ConnectionCredentials</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/ConnectionCredentials.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>schema, normalization and key ring behind the port
+</code></pre>
+
+<p>IConnectionValidationService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/IConnectionValidationService.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>driving port of validate
+</code></pre>
+
+<p>AuthenticationMethod</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AuthenticationMethod.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>split from the schema file
+</code></pre>
+
+<p>AuthenticationMethodOption</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AuthenticationMethodOption.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>split from the schema file
+</code></pre>
+
+<p>AuthenticationMethodOptionDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/AuthenticationMethodOptionDto.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>split from the method DTO file; carries isAddress
+</code></pre>
+
+<p>TrackerIntegrationModule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/TrackerIntegrationModule.cs:21</p>
+
+<p>Extend</p>
+
+<pre><code>registrations
+</code></pre>
+
+<p>IConnectionSaveService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/IConnectionSaveService.cs:6</p>
+
+<p>Extend</p>
+
+<pre><code>ConnectionSaveHandle keeps the values as opened, ConnectionSaveOutcome carries the refusal; both records stand in this file on main and in ConnectionSaveHandle.cs and ConnectionSaveOutcome.cs beside it once the level defaults Story is merged: change them there
+</code></pre>
+
+<p>WorkTrackingSystemConnectionController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:27</p>
+
+<p>Extend</p>
+
+<pre><code>maps the refusal to 400
+</code></pre>
+
+<p>AuthenticationMethodDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/AuthenticationMethodDto.cs:6</p>
+
+<p>Extend</p>
+
+<pre><code>the option DTO moves out
+</code></pre>
+
+<p>openapi</p>
+
+<p>Lighthouse.Backend/openapi/v1.json:2</p>
+
+<p>Extend</p>
+
+<pre><code>regenerated
+</code></pre>
+
+<p>address-change-show</p>
+
+<p>Scripts/examine/address-change-show.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>public command
+</code></pre>
+
+<p>build-examine-commands</p>
+
+<p>Scripts/examine/build-examine-commands:1114</p>
+
+<p>Extend</p>
+
+<pre><code>builds the command
+</code></pre>
+
+<p>commands</p>
+
+<p>.nwave/examine.json:2</p>
+
+<p>Extend</p>
+
+<pre><code>lists the command
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>wire</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>new 400 on PUT
+</code></pre>
+
+<p>wire</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>new 400 on validate
+</code></pre>
+
+<p>wire</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/AuthenticationMethodDto.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>additive isAddress
+</code></pre>
+
+<p>service</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsAdministrationService.cs:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>does not touch options; already compares the version it read
+</code></pre>
+
+<p>service</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/DemoData/DemoDataService.cs:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>creates CSV connections, no address
+</code></pre>
+
+<p>service</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>validates stored connections only
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/WorkTrackingSystemConnectionsControllerTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>validate rows move to the port; constructor changes
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/WriteBack/WriteBackLicenseGateTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>controller constructor
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionReadIsReadOnlyTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>controller constructor
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/ConnectionSaveServiceTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>service constructor; a save without a token now compares the version
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ConnectionValidationUnreadableSecretTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>its four rows move to ConnectionValidationService with a real key ring; the class and its line in the host list go
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ConnectionSecretStatePayloadTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>secret state and blank values move to WorkTrackingSystemConnectionDtoTest once per rule, not per route version; the 403 and the ignored usedBy become rows of the connection wire contracts; the class and its line go
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/OAuthControllerIntegrationTest.cs:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>sign-in routes are not touched
+</code></pre>
+
+<p>port</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/CredentialReentry.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>closed verdict and rule
+</code></pre>
+
+<p>port</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IConnectionCredentials.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>judge, fill, name unreadable secrets
+</code></pre>
+
+<p>adapter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/ConnectionCredentials.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>schema, normalization and key ring behind the port
+</code></pre>
+
+<p>application</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/IConnectionValidationService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>driving port of validate
+</code></pre>
+
+<p>application</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionValidationService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>validate order
+</code></pre>
+
+<p>application</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AuthenticationMethodSchema.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>IsAddress; which secrets go to the tracker
+</code></pre>
+
+<p>application</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AuthenticationMethod.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>split from the schema file
+</code></pre>
+
+<p>application</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AuthenticationMethodOption.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>split from the schema file
+</code></pre>
+
+<p>wire</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/AuthenticationMethodOptionDto.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>split from the method DTO file; carries isAddress
+</code></pre>
+
+<p>composition</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/TrackerIntegrationModule.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>registrations
+</code></pre>
+
+<p>application</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>judge first, remove unsent secrets, always compare the version
+</code></pre>
+
+<p>application</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/IConnectionSaveService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>ConnectionSaveHandle keeps the values as opened, ConnectionSaveOutcome carries the refusal; both records stand in this file on main and in ConnectionSaveHandle.cs and ConnectionSaveOutcome.cs beside it once the level defaults Story is merged: change them there
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Backend/openapi/v1.json:1</p>
+
+<p>Changed</p>
+
+<pre><code>regenerated
+</code></pre>
+
+<p>script</p>
+
+<p>Scripts/examine/address-change-show.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>public command
+</code></pre>
+
+<p>script</p>
+
+<p>Scripts/examine/build-examine-commands:1</p>
+
+<p>Changed</p>
+
+<pre><code>builds the command
+</code></pre>
+
+<p>script</p>
+
+<p>.nwave/examine.json:1</p>
+
+<p>Changed</p>
+
+<pre><code>lists the command
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>400 on a changed address without the secret</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:1</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>problem details with a code, like the other refusals
+</code></pre>
+
+<p>400 on a changed address without the secret</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/useConnectionSave.ts:1</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>shows the detail in its alert
+</code></pre>
+
+<p>400 on a changed address without the secret</p>
+
+<p>Lighthouse.Frontend/src/services/Api/WorkTrackingSystemService.ts:1</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Lighthouse clients of any version get a normal 400 with a text
+</code></pre>
+
+<p>isAddress on a sign-in option</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/AuthenticationMethodDto.cs:1</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>additive
+</code></pre>
+
+<p>isAddress on a sign-in option</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/connectionFormRules.ts:1</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>the page finds the address field by it
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T1</h6>
+
+<pre><code>Tracker integration keeps its listed edges; only the two new published types are added; connections are saved only through the save service
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~Architecture.TrackerIntegration|FullyQualifiedName~ConnectionSaveArchitectureTest&quot;
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<h6>T2</h6>
+
+<pre><code>Old clients get the 400 with code and text on both routes
+</code></pre>
+
+<p>PUT connection and POST validate</p>
+
+<p>WorkTrackingSystemConnectionController and WorkTrackingSystemConnectionsController</p>
+
+<p>Lighthouse clients and the connection page</p>
+
+<pre><code>status, code, detail or message, fieldName
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Connections/ConnectionAddressChangeWireContractTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ConnectionAddressChangeWireContractTest
+</code></pre>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>an accepted address change signs the connection out, whatever its method
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IConnectionStore.cs</p>
+
+<p>Extend</p>
+
+<pre><code>SignOut(connectionId), staged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/ConnectionStore.cs</p>
+
+<p>Extend</p>
+
+<pre><code>removes the row in the same save
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/IOAuthCredentialStore.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Remove
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/OAuthCredentialStore.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Remove
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>an OAuth connection without a sign-in is shown as needing one; no new collaborator
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/Jira/JiraWorkTrackingConnector.cs</p>
+
+<p>Extend</p>
+
+<pre><code>reads the sign-in before the site lookup, so a signed-out connection sends nothing
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/WorkTrackingSystemConnectionDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>requiresReconnect on the list also when an OAuth connection has no sign-in
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>tells the list DTO that the sign-in was looked up and is absent
+</code></pre>
+
+<p>Scripts/examine/build-examine-commands</p>
+
+<p>Extend</p>
+
+<pre><code>OAuth part of the command; its source file is created in the first slice
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressSignsOutTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~SecretOnAddressChange|FullyQualifiedName~JiraWorkTrackingConnectorAuthDelegationTest|FullyQualifiedName~ConnectionHealthServiceTest|FullyQualifiedName~ConnectionStoreTest|FullyQualifiedName~OAuthService|FullyQualifiedName~OAuthRefresh|FullyQualifiedName~WorkTrackingSystemConnection&quot;
+bash Scripts/examine/build-examine-commands
+bash Scripts/examine/bin/address-change-show
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/Jira/JiraWorkTrackingConnectorAuthDelegationTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthServiceTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/WorkTrackingSystemConnectionDtoTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Persistence/ConnectionStoreTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Connections/ConnectionAddressChangeWireContractTest.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Store an OAuth connection with a sign-in. Save a new name; save a new address; validate a new address; let a token renewal that started before the save end after it; fetch and test the connection; sign in again. address-change-show runs the save, validate and fetch over HTTP
+</code></pre>
+
+<pre><code>A new name keeps the sign-in. A new address is stored and the sign-in is gone in the same save, also after the renewal ends; the connection is listed and shown as needing a sign-in; fetch and test send no request to the new address; validate answers 400 &#x27;The address changed. Sign in again.&#x27; After a new sign-in it fetches again
+</code></pre>
+
+<pre><code>A sign-in row exists after the address change, or the new address receives any request before the new sign-in, or health still shows healthy
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>One refactor commit before the behaviour change. JiraWorkTrackingConnector.cs: not split (one top-level type); extract reading the authorization value from SetAuthorizationHeader (L2). ConnectionSaveService.cs, IConnectionStore.cs, ConnectionStore.cs, IOAuthCredentialStore.cs, OAuthCredentialStore.cs, ConnectionHealthService.cs, WorkTrackingSystemConnectionDto.cs, WorkTrackingSystemConnectionsController.cs: not-applicable, one type each. address-change-show.cs: not-applicable, one script
+</code></pre>
+
+<pre><code>Every Jira request carries the same authorization and address
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/Jira/JiraWorkTrackingConnectorAuthDelegationTest.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~JiraWorkTrackingConnectorAuthDelegationTest
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>IConnectionStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IConnectionStore.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>the published write port of connections, same database context as the sign-in row
+</code></pre>
+
+<p>IOAuthCredentialStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/IOAuthCredentialStore.cs:5</p>
+
+<p>Extend</p>
+
+<pre><code>owns the row; has no Remove yet
+</code></pre>
+
+<p>DisconnectAsync</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/OAuthService.cs:150</p>
+
+<p>Reuse</p>
+
+<pre><code>left alone: it saves by itself, so it cannot share the unit of work
+</code></pre>
+
+<p>Describe</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs:232</p>
+
+<p>Extend</p>
+
+<pre><code>already words a lost sign-in
+</code></pre>
+
+<p>ConnectionSaveService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>an accepted address change signs the connection out, whatever its method
+</code></pre>
+
+<p>ConnectionStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/ConnectionStore.cs:7</p>
+
+<p>Extend</p>
+
+<pre><code>removes the row in the same save
+</code></pre>
+
+<p>OAuthCredentialStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/OAuthCredentialStore.cs:7</p>
+
+<p>Extend</p>
+
+<pre><code>Remove
+</code></pre>
+
+<p>JiraWorkTrackingConnector</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/Jira/JiraWorkTrackingConnector.cs:21</p>
+
+<p>Extend</p>
+
+<pre><code>reads the sign-in before the site lookup, so a signed-out connection sends nothing
+</code></pre>
+
+<p>WorkTrackingSystemConnectionDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/WorkTrackingSystemConnectionDto.cs:13</p>
+
+<p>Extend</p>
+
+<pre><code>requiresReconnect on the list also when an OAuth connection has no sign-in
+</code></pre>
+
+<p>WorkTrackingSystemConnectionsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs:24</p>
+
+<p>Extend</p>
+
+<pre><code>tells the list DTO that the sign-in was looked up and is absent
+</code></pre>
+
+<p>build-examine-commands</p>
+
+<p>Scripts/examine/build-examine-commands:1114</p>
+
+<p>Extend</p>
+
+<pre><code>OAuth part of the command; its source file is created in the first slice
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>service</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/OAuthService.cs:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>a renewal of a deleted row updates nothing; SaveWithRetry drops the entry
+</code></pre>
+
+<p>data</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>no schema change
+</code></pre>
+
+<p>wire</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/WorkTrackingSystemConnectionDto.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>requiresReconnect is true in one more case
+</code></pre>
+
+<p>page</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Connections/ConnectionsSettings.tsx:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>shows its reconnect banner for that flag
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/WorkTrackingSystemConnectionsControllerTest.cs:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>its row without a credential uses no OAuth method
+</code></pre>
+
+<p>application</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>an accepted address change signs the connection out, whatever its method
+</code></pre>
+
+<p>port</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IConnectionStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>SignOut(connectionId), staged
+</code></pre>
+
+<p>adapter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/ConnectionStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>removes the row in the same save
+</code></pre>
+
+<p>application</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/IOAuthCredentialStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Remove
+</code></pre>
+
+<p>adapter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/OAuthCredentialStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Remove
+</code></pre>
+
+<p>application</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>an OAuth connection without a sign-in is shown as needing one; no new collaborator
+</code></pre>
+
+<p>adapter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/Jira/JiraWorkTrackingConnector.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>reads the sign-in before the site lookup, so a signed-out connection sends nothing
+</code></pre>
+
+<p>adapter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>tells the list DTO that the sign-in was looked up and is absent
+</code></pre>
+
+<p>script</p>
+
+<p>Scripts/examine/build-examine-commands:1</p>
+
+<p>Changed</p>
+
+<pre><code>OAuth part of the command; its source file is created in the first slice
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>requiresReconnect on the connection list</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/WorkTrackingSystemConnectionDto.cs:1</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>same field, same meaning
+</code></pre>
+
+<p>requiresReconnect on the connection list</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Connections/ConnectionsSettings.tsx:1</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>banner with sign-in
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>contract_tests</p>
+
+<pre><code>No route or field shape changes; the validate answer for OAuth is a row of the S1 wire contract
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T3</h6>
+
+<pre><code>The sign-in row is written only by Tracker integration; set-up reaches it only through IConnectionStore
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Lighthouse.Backend.Tests.Architecture
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/connectionFormRules.ts</p>
+
+<p>Extend</p>
+
+<pre><code>pure rule: address differs from the loaded one, which secrets are missing, hint or sign-out note, buttons enabled
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>keeps the loaded address; gates Save and Validate
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/ConnectionAuthSection.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>hint on the secret field; the address of an OAuth connection becomes editable, its other fields stay read only
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/useConnectionSave.ts</p>
+
+<p>Extend</p>
+
+<pre><code>saves an OAuth address change without validating first; shows a 400 in the alert
+</code></pre>
+
+<p>Lighthouse.Frontend/src/models/WorkTracking/WorkTrackingSystemConnection.ts</p>
+
+<p>Extend</p>
+
+<pre><code>isAddress on the sign-in option
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.addressChange.test.tsx</p>
+
+<h4>Verification</h4>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test ModifyConnectionSettings connectionFormRules EditConnection CreateConnectionWizard
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/connectionFormRules.test.ts</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.mappingLink.test.tsx</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>On the connection page of a stored token connection: open it; change the name; change the address; type the token; clear it; type the old address back. On an OAuth connection: change the address and save. Let a save answer 400. Follow the mapping link
+</code></pre>
+
+<pre><code>The token field starts empty and optional. Only after the address differs: &#x27;The address changed. Enter the token again.&#x27; and Save and Validate disabled until the token is typed. The old address typed back removes the hint and enables them. OAuth shows &#x27;Saving signs this connection out. Sign in again after saving.&#x27;, asks no secret and saves without a validate. A 400 shows its text in the alert and keeps what was typed. The link reads &#x27;Mapping and level defaults: Organization › Connection mapping ›&#x27; and opens the tab of this connection
+</code></pre>
+
+<pre><code>A rename asks for the token, a changed address can be saved without it, the hint stays after typing the address back, or an OAuth address change is blocked by the refused validate
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<p>P5</p>
+
+<p>P6</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>One refactor commit before the behaviour change. ModifyConnectionSettings.tsx: not split (one component with its props); move inputsValid into connectionFormRules.ts (L2). connectionFormRules.ts: not-applicable, one rules module. ConnectionAuthSection.tsx, useConnectionSave.ts: not-applicable, one unit each. WorkTrackingSystemConnection.ts: not-applicable, one model module
+</code></pre>
+
+<pre><code>Save and Validate are enabled in the same cases
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.test.tsx</p>
+
+<h5>Verification</h5>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test ModifyConnectionSettings
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>The page compares the address as typed, without normalizing. It can ask once more than the backend, never less.
+</code></pre>
+
+<pre><code>The edit page has only Save, which validates first; Validate exists where the shared form shows it. Both use the same rule. No new request is made, so the loading and failure looks stay as they are.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>CONNECTION_COPY</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/connectionFormRules.ts:12</p>
+
+<p>Extend</p>
+
+<pre><code>owns the copy and field rules of this form
+</code></pre>
+
+<p>ModifyConnectionSettings</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.tsx:71</p>
+
+<p>Extend</p>
+
+<pre><code>the form; its mapping link is already there and stays
+</code></pre>
+
+<p>useConnectionSave</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/useConnectionSave.ts:85</p>
+
+<p>Extend</p>
+
+<pre><code>shows only the conflict today
+</code></pre>
+
+<p>ConnectionAuthSection</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/ConnectionAuthSection.tsx:25</p>
+
+<p>Extend</p>
+
+<pre><code>hint on the secret field; the address of an OAuth connection becomes editable, its other fields stay read only
+</code></pre>
+
+<p>WorkTrackingSystemConnection</p>
+
+<p>Lighthouse.Frontend/src/models/WorkTracking/WorkTrackingSystemConnection.ts:150</p>
+
+<p>Extend</p>
+
+<pre><code>isAddress on the sign-in option
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>page</p>
+
+<p>Lighthouse.Frontend/src/pages/Connections/Edit/EditConnection.tsx:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>after a save it opens the list, where the reconnect banner stands
+</code></pre>
+
+<p>page</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.tsx:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>a new connection has no loaded address, so nothing is asked again
+</code></pre>
+
+<p>page</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/ConnectionAuthSection.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>hint and editable OAuth address
+</code></pre>
+
+<p>page</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/connectionFormRules.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>pure rule: address differs from the loaded one, which secrets are missing, hint or sign-out note, buttons enabled
+</code></pre>
+
+<p>page</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>keeps the loaded address; gates Save and Validate
+</code></pre>
+
+<p>page</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/useConnectionSave.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>saves an OAuth address change without validating first; shows a 400 in the alert
+</code></pre>
+
+<p>model</p>
+
+<p>Lighthouse.Frontend/src/models/WorkTracking/WorkTrackingSystemConnection.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>isAddress on the sign-in option
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>isAddress on a sign-in option</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/connectionFormRules.ts:1</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>replaces a list of names on the page
+</code></pre>
+
+<p>isAddress on a sign-in option</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/AuthenticationMethodDto.cs:1</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>delivered by the first slice
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>architectural_tests</p>
+
+<pre><code>No module edge or new file layer on the page
+</code></pre>
+
+<p>contract_tests</p>
+
+<pre><code>The page and the backend ship together; the wire contract of the first slice pins the bodies
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L4</h6>
+
+<pre><code>Buttons and hint depend only on (loaded address, shown address, typed secrets, method): typing the loaded address back gives the starting state
+</code></pre>
+
+<p>Algebraic</p>
+
+<p>Application</p>
+
+<p>connectionFormRules</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>same address, no token
+</code></pre>
+
+<pre><code>changed, no token
+</code></pre>
+
+<pre><code>changed, token typed
+</code></pre>
+
+<pre><code>changed and back, no token
+</code></pre>
+
+<pre><code>OAuth changed
+</code></pre>
+
+<pre><code>five shapes, asserted on the function without a render
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h2>ADRs</h2>
+
+<p>None.</p>
+
+</body></html>
