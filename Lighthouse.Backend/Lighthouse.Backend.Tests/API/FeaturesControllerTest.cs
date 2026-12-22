@@ -333,7 +333,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var response = await CreateSubject().GetFeatureWorkItems(1886);
 
-            var items = ((response.Result as OkObjectResult)!.Value as IEnumerable<WorkItemDto>)!.ToDictionary(item => item.ReferenceId);
+            var items = ((response.Result as OkObjectResult)!.Value as ItemChildrenDto)!.Items.ToDictionary(item => item.ReferenceId);
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(items["STORY-1"].IsBlocked, Is.True);
@@ -493,8 +493,8 @@ namespace Lighthouse.Backend.Tests.API
                 var okResult = response.Result as OkObjectResult;
                 Assert.That(okResult.StatusCode, Is.EqualTo(200));
 
-                var items = okResult.Value as IEnumerable<WorkItemDto>;
-                Assert.That(items?.Count(), Is.EqualTo(2));
+                var items = (okResult.Value as ItemChildrenDto)?.Items;
+                Assert.That(items, Has.Count.EqualTo(2));
                 Assert.That(items?.Select(x => x.ReferenceId), Is.EquivalentTo(expectedStories));
             }
         }

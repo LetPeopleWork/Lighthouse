@@ -50,6 +50,7 @@ const LeafUnitFeatureList: React.FC<FeatureListProps> = ({ leafUnit }) => {
 	const {
 		selectedFeature,
 		items: featureWorkItems,
+		hiddenCount: hiddenWorkItemsCount,
 		status: featureWorkItemsStatus,
 		show: handleShowFeatureDetails,
 		close: handleCloseWorkItemsDialog,
@@ -144,6 +145,7 @@ const LeafUnitFeatureList: React.FC<FeatureListProps> = ({ leafUnit }) => {
 				<WorkItemsDialog
 					title={`${getWorkItemName(selectedFeature.name, selectedFeature.referenceId)} ${workItemsTerm}`}
 					items={featureWorkItems}
+					hiddenCount={hiddenWorkItemsCount}
 					open
 					context="featureChildren"
 					ownerKind="team"

@@ -73,6 +73,8 @@ export interface WorkItemsDialogProps {
 	 * before its items arrive. Left out, the items given are the answer.
 	 */
 	status?: WorkItemsDialogStatus;
+	/** How many more items there are that the reader may not open; they are counted, never named. */
+	hiddenCount?: number;
 	/** The day Age is measured on, when the rows were picked on a day in the past. */
 	ageOn?: Date;
 	/** The named cycle time the Cycle Time column reads, by definition id. */
@@ -111,6 +113,13 @@ const ItemsOnTheirWayOverlay = (props: GridLoadingOverlayProps) => (
 
 const gridSlots = { loadingOverlay: ItemsOnTheirWayOverlay };
 
+const HiddenItemsLine: React.FC<{ count: number }> = ({ count }) =>
+	count > 0 && (
+		<Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+			{`${count} more ${count === 1 ? "item" : "items"} you can't open`}
+		</Typography>
+	);
+
 const layoutStorageKey = (
 	context: WorkItemsDialogContextId,
 	ownerKind: WorkItemsDialogOwnerKind,
@@ -129,6 +138,7 @@ const WorkItemsDialog: React.FC<WorkItemsDialogProps> = ({
 	context,
 	ownerKind,
 	status = "ready",
+	hiddenCount = 0,
 	ageOn,
 	cycleTimeScope,
 	namedCycleTimeDefinitions,
@@ -319,10 +329,13 @@ const WorkItemsDialog: React.FC<WorkItemsDialogProps> = ({
 							/>
 						</Box>
 					) : (
-						<Typography variant="body2" color="text.secondary">
-							No items to display
-						</Typography>
+						hiddenCount === 0 && (
+							<Typography variant="body2" color="text.secondary">
+								No items to display
+							</Typography>
+						)
 					))}
+				{status === "ready" && <HiddenItemsLine count={hiddenCount} />}
 			</DialogContent>
 		</Dialog>
 	);

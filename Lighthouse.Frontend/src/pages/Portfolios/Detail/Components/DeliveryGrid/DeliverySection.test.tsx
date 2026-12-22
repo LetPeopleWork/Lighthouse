@@ -5,6 +5,7 @@ import { Delivery } from "../../../../../models/Delivery";
 import type { IEntityReference } from "../../../../../models/EntityReference";
 import { Feature } from "../../../../../models/Feature";
 import { WhenForecast } from "../../../../../models/Forecasts/WhenForecast";
+import type { ItemChildren } from "../../../../../models/ItemChildren";
 import type { ILevel } from "../../../../../models/Levels/Level";
 import type { IWorkItem } from "../../../../../models/WorkItem";
 import { renderWithQueryClient } from "../../../../../tests/renderWithQueryClient";
@@ -14,6 +15,8 @@ const { mockGetFeatureWorkItems, mockGetLevels } = vi.hoisted(() => ({
 	mockGetFeatureWorkItems: vi.fn(),
 	mockGetLevels: vi.fn(),
 }));
+
+const NO_CHILDREN: ItemChildren = { items: [], hiddenCount: 0 };
 
 // Mock dependencies
 const TERMS: Record<string, string> = {
@@ -485,7 +488,7 @@ describe("DeliverySection", () => {
 		});
 
 		it("should open WorkItemsDialog when feature details are requested", async () => {
-			mockGetFeatureWorkItems.mockResolvedValue([]);
+			mockGetFeatureWorkItems.mockResolvedValue(NO_CHILDREN);
 
 			renderWithQueryClient(
 				<MemoryRouter>
@@ -501,7 +504,7 @@ describe("DeliverySection", () => {
 		});
 
 		it("should call getFeatureWorkItems with the correct feature id", async () => {
-			mockGetFeatureWorkItems.mockResolvedValue([]);
+			mockGetFeatureWorkItems.mockResolvedValue(NO_CHILDREN);
 
 			renderWithQueryClient(
 				<MemoryRouter>
@@ -517,7 +520,7 @@ describe("DeliverySection", () => {
 		});
 
 		it("should display the correct feature name in the dialog title", async () => {
-			mockGetFeatureWorkItems.mockResolvedValue([]);
+			mockGetFeatureWorkItems.mockResolvedValue(NO_CHILDREN);
 
 			renderWithQueryClient(
 				<MemoryRouter>
@@ -539,7 +542,10 @@ describe("DeliverySection", () => {
 				{ referenceId: "wi-1", name: "Story 1" } as IWorkItem,
 				{ referenceId: "wi-2", name: "Story 2" } as IWorkItem,
 			];
-			mockGetFeatureWorkItems.mockResolvedValue(mockWorkItems);
+			mockGetFeatureWorkItems.mockResolvedValue({
+				items: mockWorkItems,
+				hiddenCount: 0,
+			});
 
 			renderWithQueryClient(
 				<MemoryRouter>
@@ -565,7 +571,7 @@ describe("DeliverySection", () => {
 		});
 
 		it("should close the dialog when onClose is triggered", async () => {
-			mockGetFeatureWorkItems.mockResolvedValue([]);
+			mockGetFeatureWorkItems.mockResolvedValue(NO_CHILDREN);
 
 			renderWithQueryClient(
 				<MemoryRouter>
@@ -590,12 +596,12 @@ describe("DeliverySection", () => {
 
 		it("should clear work items when a new feature is opened before the previous resolves", async () => {
 			// Simulate a delayed first call followed by a fast second call
-			let resolveFirst!: (value: IWorkItem[]) => void;
-			const firstCall = new Promise<IWorkItem[]>((res) => {
+			let resolveFirst!: (value: ItemChildren) => void;
+			const firstCall = new Promise<ItemChildren>((res) => {
 				resolveFirst = res;
 			});
 			mockGetFeatureWorkItems.mockReturnValueOnce(firstCall);
-			mockGetFeatureWorkItems.mockResolvedValueOnce([]);
+			mockGetFeatureWorkItems.mockResolvedValueOnce(NO_CHILDREN);
 
 			const secondFeature = new Feature();
 			secondFeature.id = 2;
@@ -632,9 +638,10 @@ describe("DeliverySection", () => {
 			});
 
 			// Resolve the first (now stale) call - items should not bleed into the second feature's dialog
-			resolveFirst([
-				{ referenceId: "wi-stale", name: "Stale Item" } as IWorkItem,
-			]);
+			resolveFirst({
+				items: [{ referenceId: "wi-stale", name: "Stale Item" } as IWorkItem],
+				hiddenCount: 0,
+			});
 
 			// The dialog for the second feature should not show the stale items
 			// (this validates setFeatureWorkItems([]) is called on each open)

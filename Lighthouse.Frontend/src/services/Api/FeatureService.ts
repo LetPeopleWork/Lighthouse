@@ -2,14 +2,17 @@ import { Feature, type IFeature } from "../../models/Feature";
 import { FeatureListSchema, type IFeatureList } from "../../models/FeatureList";
 import type { FeatureListOwner } from "../../models/FeatureListOwner";
 import type { FeatureMoveTarget } from "../../models/FeatureOrdering";
-import type { IWorkItem } from "../../models/WorkItem";
+import {
+	type ItemChildren,
+	ItemChildrenSchema,
+} from "../../models/ItemChildren";
 import { BaseApiService } from "./BaseApiService";
 
 export interface IFeatureService {
 	getAllFeatures(): Promise<IFeature[]>;
 	getFeaturesByIds(featureIds: number[]): Promise<IFeature[]>;
 	getFeaturesByReferences(featureReferences: string[]): Promise<IFeature[]>;
-	getFeatureWorkItems(featureId: number): Promise<IWorkItem[]>;
+	getFeatureWorkItems(featureId: number): Promise<ItemChildren>;
 	/** Every way of reordering a Feature reduces to this one call. */
 	moveFeature(featureId: number, target: FeatureMoveTarget): Promise<void>;
 	/** Everything one Features tab shows, in one answer. */
@@ -83,20 +86,13 @@ export class FeatureService extends BaseApiService implements IFeatureService {
 		});
 	}
 
-	getFeatureWorkItems(featureId: number): Promise<IWorkItem[]> {
+	getFeatureWorkItems(featureId: number): Promise<ItemChildren> {
 		return this.withErrorHandling(async () => {
-			const response = await this.apiService.get<IWorkItem[]>(
+			const response = await this.apiService.get<unknown>(
 				`/features/${featureId}/workitems`,
 			);
 
-			return BaseApiService.asArray(
-				response.data,
-				`/features/${featureId}/workitems`,
-			).map((workItem) => {
-				workItem.startedDate = new Date(workItem.startedDate);
-				workItem.closedDate = new Date(workItem.closedDate);
-				return workItem;
-			});
+			return BaseApiService.parse(ItemChildrenSchema, response.data);
 		});
 	}
 }

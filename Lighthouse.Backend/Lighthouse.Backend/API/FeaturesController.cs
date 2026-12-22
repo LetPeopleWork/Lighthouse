@@ -126,9 +126,9 @@ namespace Lighthouse.Backend.API
             return Ok(featureDetails);
         }
 
-        [CheckedInHandler("A Feature the caller may not read answers as if it did not exist, so its work items stay out of reach.")]
+        [CheckedInHandler("A Feature the caller may not read answers as if it did not exist; children the caller may not read are counted, never named.")]
         [HttpGet("{featureId:int}/workitems")]
-        public async Task<ActionResult<List<WorkItemDto>>> GetFeatureWorkItems(int featureId)
+        public async Task<ActionResult<ItemChildrenDto>> GetFeatureWorkItems(int featureId)
         {
             var feature = featureRepository.GetById(featureId);
             if (feature is null)
@@ -144,7 +144,7 @@ namespace Lighthouse.Backend.API
             var childFeatures = (await featureWork.ChildrenOf([feature.Id]))[feature.Id];
             if (childFeatures.Count > 0)
             {
-                return Ok(childFeatures.Select(child => new WorkItemDto(child, clock, false)).ToList());
+                return Ok(await ChildrenTheCallerMayRead(childFeatures));
             }
 
             var children = workItemRepository.ItemsWithParent(feature.ReferenceId).ToList();
@@ -158,7 +158,18 @@ namespace Lighthouse.Backend.API
                 })
                 .ToList();
 
-            return Ok(items);
+            return Ok(new ItemChildrenDto(items, HiddenCount: 0));
+        }
+
+        private async Task<ItemChildrenDto> ChildrenTheCallerMayRead(IReadOnlyList<Feature> children)
+        {
+            var readableUpperUnitIdSet = await GetReadableUpperUnitIds(children.SelectMany(child => child.UpperUnits).Select(unit => unit.Id));
+            var items = children
+                .Where(child => IsReadableBy(child, readableUpperUnitIdSet))
+                .Select(child => new WorkItemDto(child, clock, false))
+                .ToList();
+
+            return new ItemChildrenDto(items, children.Count - items.Count);
         }
 
         /// <summary>One read per distinct Team and one per distinct connection, however many items there are.</summary>

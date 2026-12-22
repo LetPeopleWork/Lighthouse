@@ -672,7 +672,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
                 scope.ServiceProvider.GetService<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>() ?? Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>());
 
             reads.StartAfresh();
-            List<WorkItemDto> rows = [.. Shown(await controller.GetFeatureWorkItems(1))];
+            List<WorkItemDto> rows = [.. Shown(await controller.GetFeatureWorkItems(1)).Items];
             reads.Stop();
 
             return rows;

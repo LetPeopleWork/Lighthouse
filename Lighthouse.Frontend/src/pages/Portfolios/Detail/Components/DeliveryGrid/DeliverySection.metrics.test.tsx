@@ -54,7 +54,7 @@ vi.mock("../../../../../services/Api/ApiServiceContext", () => ({
 	ApiServiceContext: {
 		_currentValue: {
 			levelService: { getLevels: vi.fn().mockResolvedValue([]) },
-			featureService: { getFeatureWorkItems: vi.fn().mockResolvedValue([]) },
+			featureService: { getFeatureWorkItems: vi.fn() },
 			deliveryService: { getMetricsHistory: mockGetMetricsHistory },
 		},
 	},
