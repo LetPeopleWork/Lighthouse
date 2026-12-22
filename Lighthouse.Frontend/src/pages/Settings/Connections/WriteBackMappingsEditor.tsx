@@ -63,7 +63,7 @@ const WriteBackMappingsEditor: React.FC<WriteBackMappingsEditorProps> = ({
 		workTrackingSystemType !== "Csv" &&
 		workTrackingSystemType !== "ServiceNow";
 
-	const canAddMapping =
+	const canSetUpWriteBack =
 		licenseStatus?.canUsePremiumFeatures === true && isSupportedSystem;
 
 	const hasAdditionalFields = additionalFields.length > 0;
@@ -176,7 +176,7 @@ const WriteBackMappingsEditor: React.FC<WriteBackMappingsEditorProps> = ({
 										aria-label="edit"
 										onClick={() => handleEditMapping(mapping)}
 										size="small"
-										disabled={busy || !canAddMapping}
+										disabled={busy || !canSetUpWriteBack}
 									>
 										<EditIcon fontSize="small" />
 									</IconButton>
@@ -206,7 +206,7 @@ const WriteBackMappingsEditor: React.FC<WriteBackMappingsEditorProps> = ({
 
 			{hasAdditionalFields && (
 				<LicenseTooltip
-					canUseFeature={canAddMapping}
+					canUseFeature={canSetUpWriteBack}
 					defaultTooltip="Add write-back"
 					premiumExtraInfo="Write-back requires a premium license."
 				>
@@ -215,7 +215,7 @@ const WriteBackMappingsEditor: React.FC<WriteBackMappingsEditorProps> = ({
 							startIcon={<AddIcon />}
 							size="small"
 							onClick={handleAddMapping}
-							disabled={busy || !canAddMapping}
+							disabled={busy || !canSetUpWriteBack}
 						>
 							Add write-back
 						</Button>

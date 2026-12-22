@@ -332,7 +332,7 @@ namespace Lighthouse.Backend.Models
                 var field = AdditionalFieldDefinitions.Find(candidate => candidate.Id == fieldId);
                 if (field is null)
                 {
-                    refusals.Add($"The write-back mapping targets an unknown additional field (id: {fieldId}).");
+                    refusals.Add(WriteBackMappings.UnknownTarget(fieldId));
                 }
                 else if (field.IsPredefined)
                 {
