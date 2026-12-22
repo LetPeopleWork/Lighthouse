@@ -501,7 +501,7 @@
 "B": 6,
 "C": 2,
 "E": 7,
-"F": 339,
+"F": 354,
 "L": 6,
 "P": 5,
 "S": 1,
@@ -614,10 +614,10 @@
 }
 ],
 "boundaries": {
-"dependency_direction": "F106",
+"dependency_direction": "F354",
 "driven_ports": [
 "F103",
-"F104",
+"F353",
 "F105"
 ],
 "driving_port": "F102",
@@ -735,8 +735,8 @@
 "decisions": [
 "F16",
 "F17",
-"F304",
-"F305",
+"F340",
+"F341",
 "F20",
 "F21",
 "F22",
@@ -984,6 +984,48 @@
 "kind": "code",
 "locator": "Scripts/examine/additional-fields-edit-show.cs:1",
 "reason": "F93"
+},
+{
+"decision": "Changed",
+"kind": "wire",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/ConnectionAdditionalFieldsSaveDto.cs:6",
+"reason": "F345"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Contracts/FreeTierAdditionalFields.cs:3",
+"reason": "F346"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IConnectionCheck.cs:6",
+"reason": "F347"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionCheck.cs:7",
+"reason": "F348"
+},
+{
+"decision": "Changed",
+"kind": "ui",
+"locator": "Lighthouse.Frontend/src/hooks/useConnectionAdditionalFields.ts:9",
+"reason": "F349"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/TrackerIntegrationModule.cs:21",
+"reason": "F350"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/AdditionalFieldDefinition.cs:3",
+"reason": "F351"
 }
 ],
 "laws": [
@@ -1115,9 +1157,9 @@
 "reuse": [
 {
 "decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:328",
-"reason": "F36",
-"symbol": "UpdateAdditionalFieldDefinitions"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemConnection.cs:256",
+"reason": "F342",
+"symbol": "ChangeAdditionalFields"
 },
 {
 "decision": "Extend",
@@ -1212,13 +1254,13 @@
 {
 "decision": "Extend",
 "locator": "Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.tsx:1",
-"reason": "F52",
+"reason": "F343",
 "symbol": "ModifyConnectionSettings"
 },
 {
 "decision": "Extend",
 "locator": "Lighthouse.Frontend/src/components/Common/Connection/useConnectionSave.ts:1",
-"reason": "F53",
+"reason": "F344",
 "symbol": "useConnectionSave"
 },
 {
@@ -1346,6 +1388,54 @@
 "locator": "docs/settings/usagedata.md:65",
 "reason": "F70",
 "symbol": "Additional"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/ConnectionAdditionalFieldsSaveDto.cs:6",
+"reason": "F345",
+"symbol": "ConnectionAdditionalFieldsSaveDto"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Contracts/FreeTierAdditionalFields.cs:3",
+"reason": "F346",
+"symbol": "FreeTierAdditionalFields"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IConnectionCheck.cs:6",
+"reason": "F347",
+"symbol": "IConnectionCheck"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionCheck.cs:7",
+"reason": "F348",
+"symbol": "ConnectionCheck"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/hooks/useConnectionAdditionalFields.ts:9",
+"reason": "F349",
+"symbol": "useConnectionAdditionalFields"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/TrackerIntegrationModule.cs:21",
+"reason": "F350",
+"symbol": "TrackerIntegrationModule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/AdditionalFieldDefinition.cs:3",
+"reason": "F351",
+"symbol": "AdditionalFieldDefinition"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:27",
+"reason": "F352",
+"symbol": "WorkTrackingSystemConnectionController"
 }
 ],
 "risks": [
@@ -1552,6 +1642,34 @@
 {
 "change": "Create",
 "path": "Scripts/examine/additional-fields-edit-show.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/ConnectionAdditionalFieldsSaveDto.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Contracts/FreeTierAdditionalFields.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IConnectionCheck.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionCheck.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/hooks/useConnectionAdditionalFields.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/TrackerIntegrationModule.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/AdditionalFieldDefinition.cs"
 }
 ],
 "verification": [
@@ -1629,9 +1747,7 @@
 "F101": "Re-reads the fields after a level save",
 "F102": "Organization > Connection mapping tab; GET and PUT /api/{v1,latest}/worktrackingsystemconnections/{id}/additional-fields with body fields, concurrencyToken and startUpdates, answering fields and concurrencyToken; in process IAdditionalFieldsAdministration",
 "F103": "IConnectionReader and IConnectionStore",
-"F104": "IWorkTrackingConnectorFactory (field check)",
 "F105": "IDomainEventDispatcher (through ConnectionSaveService)",
-"F106": "Controller depends on the application port; the service depends on ConnectionSaveService, TrackerIntegration contracts and Licensing; the entity depends on nothing new; no application or domain type depends on an API DTO",
 "F107": "Stale concurrency token",
 "F108": "409; dialog keeps the typed values, list is re-read",
 "F109": "A removed field is in use",
@@ -1842,8 +1958,6 @@
 "F301": "an add combined with a removal that leaves the count unchanged is judged either way",
 "F302": "Through IAdditionalFieldsAdministration, over HTTP and on the Connection mapping tab: add, rename and remove a field; save the connection page; remove a used field; save with an old token and after a level-defaults save; choose Save and update, Save only or Cancel; load slowly and fail the load",
 "F303": "The block above the levels adds, edits and removes; the connection page shows no fields and its save keeps them; a used field is refused naming its level default, unit and write-back mapping; a stale save is refused with typed values kept; updates start only for Save and update; spinner, then list, or Could not load with Try again",
-"F304": "One merge owner on the connection entity: WorkTrackingSystemConnection.ChangeAdditionalFields(wanted) holds the rule both routes call. A predefined field is never removed or changed; a stored user field keeps its id; an id the connection does not store is added as a new field with no id; a user field not listed is removed. The free-plan limit (at most one user field) moves beside it as AllowsAdditionalFields(premium); the API helper delegates and the old connection routes apply it as before. The new port refuses for the licence only a save that ADDS a user field (one whose id the connection does not store) and whose result is over that limit; rename, reference change and removal are never refused",
-"F305": "New application port IAdditionalFieldsAdministration (Read, Set) in OrganisationSetup Application/Connections; ConnectionAdditionalFieldsController only maps its outcome sum (Read or Saved, ConnectionNotFound, ChangedMeanwhile, NotLicensed, NotAccepted with the connector message, InUse with the refusal) to HTTP. Signatures: Task<AdditionalFieldsOutcome> Read(int connectionId, CancellationToken cancellationToken); Task<AdditionalFieldsOutcome> Set(int connectionId, IReadOnlyList<AdditionalFieldDefinition> fields, Guid concurrencyToken, bool startUpdates, CancellationToken cancellationToken). AdditionalFieldsOutcome is a closed record: Read(IReadOnlyList<AdditionalFieldDefinition> Fields, Guid ConcurrencyToken), Saved(IReadOnlyList<AdditionalFieldDefinition> Fields, Guid ConcurrencyToken), ConnectionNotFound, ChangedMeanwhile, NotLicensed, NotAccepted(string Message), InUse(string Refusal). Set order: Open the save, compare the token, licence (NotLicensed only when the save adds a user field and the result is over the limit), check the fields against the tracker, merge, Commit. Commit is reused unchanged for in-use refusal, predefined registration, token and ConnectionFetchShapeChanged",
 "F306": "Ask before updating with the existing UpdateQuestion, using whyUpdate over the old and new field lists and the connection's usedBy: Save and update sends startUpdates true, Save only false, Cancel sends nothing and keeps the dialog. No question when nothing fetched changes or nobody uses the connection",
 "F307": "EXAMINE: no existing public command shows these promises (refresh-reactions-show only adds a field through the old PUT), so a new additional-fields-edit-show in Scripts/examine shows the backend ones: add, edit, remove on the new route; old PUT without the list keeps the fields; in-use 409; stale 409 and re-read after a level save; Save only against Save and update. The block, the question dialog and the loading and failure looks have no public command; Vitest covers them",
 "F308": "The source of that command; build-examine-commands builds it into the git-ignored Scripts/examine/bin/",
@@ -1882,8 +1996,22 @@
 "F338": "Reading changes nothing",
 "F339": "the new fields route writes; its own port row covers that",
 "F34": "No migration. Additional fields stay keyed by connection. Old API clients may still send the list on PUT connection for one release, with no token required, as today",
+"F340": "One merge owner on the connection entity: WorkTrackingSystemConnection.ChangeAdditionalFields(wanted) holds the rule both routes call. A predefined field is never removed or changed; a stored user field keeps its id; an id the connection does not store is added as a new field with no id; a user field not listed is removed. Licensing owns the free-plan limit (at most one user field) as FreeTierAdditionalFields.Allows(int ownFieldCount) in Licensing/Contracts, so the number has one owner and the kernel entity does not reach Licensing; callers ask ILicenseService for Premium. The API helper SupportsAdditionalFields uses both and the old connection routes apply it as before. The new port refuses for the licence only a save that ADDS a user field (one whose id the connection does not store) and whose result is over that limit; rename, reference change and removal are never refused",
+"F341": "New application port IAdditionalFieldsAdministration (Read, Set) in OrganisationSetup Application/Connections; ConnectionAdditionalFieldsController only maps its outcome sum (Read or Saved, ConnectionNotFound, ChangedMeanwhile, NotLicensed, NotAccepted with the connector message, InUse with the refusal) to HTTP. Signatures: Task<AdditionalFieldsOutcome> Read(int connectionId, CancellationToken cancellationToken); Task<AdditionalFieldsOutcome> Set(int connectionId, IReadOnlyList<AdditionalFieldDefinition> fields, Guid concurrencyToken, bool startUpdates, CancellationToken cancellationToken). AdditionalFieldsOutcome is a closed record: Read(IReadOnlyList<AdditionalFieldDefinition> Fields, Guid ConcurrencyToken), Saved(IReadOnlyList<AdditionalFieldDefinition> Fields, Guid ConcurrencyToken), ConnectionNotFound, ChangedMeanwhile, NotLicensed, NotAccepted(string Message), InUse(string Refusal). Set order: Open the save, compare the token, licence (NotLicensed only when the save adds a user field and the result is over the limit), check the fields against the tracker, merge, Commit. The HTTP save body is ConnectionAdditionalFieldsSaveDto (Fields, ConcurrencyToken, StartUpdates, each required). The tracker is checked through IConnectionCheck.Check(connection), a published Tracker integration contract implemented by ConnectionCheck in its Application layer over the connector factory, so set-up does not reach connectors; the service is listed in the Licensing boundary rule because it reads a limit Licensing owns. Commit is reused unchanged for in-use refusal, predefined registration, token and ConnectionFetchShapeChanged",
+"F342": "Took over UpdateAdditionalFieldDefinitions of the connection controller so both routes call one owner; behaviour kept",
+"F343": "Owns the connection page form; the fields editor and its update question are removed from it",
+"F344": "Owns the connection page save; its fields update question is removed, not extended",
+"F345": "Save body with three required members; the connection DTO carries secrets and options a fields save must not accept",
+"F346": "Licensing owns the free field limit; no published type held it",
+"F347": "Set-up may not reach the connector factory; a narrow published check is all it needs",
+"F348": "Implements the published check over the existing connector factory",
+"F349": "One keyed query of the fields for the block and the level editors",
 "F35": "Committed OpenAPI document Lighthouse.Backend/openapi/v1.json is regenerated with the change; usage-data docs row names the new place; other docs wait for the joint finalize. Nothing builds before Story 6923 is on main",
-"F36": "Moves to the connection entity so both routes call one owner; behaviour kept",
+"F350": "Registers the connection check",
+"F351": "Gained the field copy the detached connection check uses",
+"F352": "Owns the connection save route; it skips the merge when the list is absent",
+"F353": "IConnectionCheck (field check)",
+"F354": "Controller depends on the application port; the service depends on ConnectionSaveService, the Tracker integration contracts IConnectionReader, IPredefinedAdditionalFields and IConnectionCheck, and the Licensing contracts ILicenseService and FreeTierAdditionalFields; ConnectionCheck depends on IWorkTrackingConnectorFactory; the entity depends on nothing new; no application or domain type depends on an API DTO",
 "F37": "The one in-use rule and its sentence; gains a write-back mapping category",
 "F38": "No application port owns a fields-only save: the old orchestration sits in the connection controller together with name, options, mappings and defaults",
 "F39": "The connection controller is one resource behind one route already marked wide; a sub-resource gets its own thin adapter",
@@ -1901,8 +2029,6 @@
 "F5": "A field in use by a level default, a unit or a write-back mapping cannot be removed; the refusal names where it is used and nothing is saved.",
 "F50": "Registers the module's ports",
 "F51": "The committed contract document",
-"F52": "Owns the connection page form",
-"F53": "Owns the connection page save",
 "F54": "Owns the configured-connections query",
 "F55": "Builds every examine command",
 "F56": "Lists the examine commands",
