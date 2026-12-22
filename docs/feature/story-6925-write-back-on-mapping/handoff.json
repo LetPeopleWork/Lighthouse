@@ -3,8 +3,8 @@
 "B": 5,
 "C": 2,
 "D": 18,
-"E": 9,
-"F": 205,
+"E": 10,
+"F": 210,
 "K": 5,
 "L": 3,
 "P": 6,
@@ -1144,6 +1144,14 @@
 "P6"
 ],
 "text": "F8"
+},
+{
+"id": "E10",
+"lacuna": "F210",
+"promises": [
+"P4"
+],
+"text": "F209"
 }
 ]
 },
@@ -1266,7 +1274,12 @@
 "F203": "While the write-back mappings are loading the block shows a lone spinner, and when they cannot be loaded it shows a could-not-load message with a Try again action, never an empty list.",
 "F204": "Does not show spinner timing on a slow connection or that Try again refetches from a failing tracker; no browser is available.",
 "F205": "Does not show tracker-side state; the public API and harness capture stored values and saves, not what a live tracker received.",
+"F206": "The block stays editable while a background refresh runs, and a save then applies from the next write-back; a save made on an outdated copy is refused and loses nothing typed.",
+"F207": "Benjamin Huser-Berta (maintainer), 2026-12-22",
+"F208": "no lock",
+"F209": "While a background refresh runs, the write-back block can still be edited and saved.",
 "F21": "New port IWriteBackMappingsAdministration (Read, Set) in OrganisationSetup Application/Connections, as Story 6924 did for fields; ConnectionWriteBackMappingsController only maps its outcome sum (Read or Saved, ConnectionNotFound, ChangedMeanwhile, NotLicensed, Refused with the messages) to HTTP. Set order: ConnectionSaveService.Open, compare token, licence, merge, unknown-field and Refusals checks, Commit. No tracker call; Commit is unchanged and a write-back change moves no fetch, so it starts no update",
+"F210": "The oracle does not show when the next write-back uses the saved mapping.",
 "F22": "Not editable while a refresh reads the settings: the lexical search found no server lock and no such state on the connection page or unit settings today. The only existing mechanism is the block query itself: while it is fetching (WidgetBody loading over the content) actions are disabled. A background Work Item refresh does not lock the block; a save during one applies from the next resolution",
 "F23": "Premium read-only: the block reuses WriteBackMappingsEditor with its LicenseTooltip notice and also disables edit and delete without Premium; PUT on the new route answers 403 without Premium, GET does not. OAuth: WriteConsentAlert (self-hiding on needsWriteConsent) under each block that holds mappings, with onSignedIn re-reading the configured connections; a save invalidates that list. The connection page drops the editor and the alert; the Connections list keeps its alert",
 "F24": "Block copy follows the approved sketch: heading Write-back (Premium), button Add write-back, placed after the Level defaults block. Inside a level block the dialog has no Applies To select and the row no scope text; value sources are filtered by the block scope. Loading is a lone spinner, failure is Could not load the write-back mappings with Try again, both in the block; a failed re-read never shows the old list. Trackers without item types show no level rows, so no block",
@@ -1308,7 +1321,6 @@
 "F57": "the structure cannot be read",
 "F58": "no update resolved, error logged, refresh continues",
 "F59": "Updates resolved for a unit by refresh and by forecast",
-"F6": "While a refresh reads the settings the block cannot be edited and says so; a save made on an outdated copy is refused and loses nothing typed.",
 "F60": "a unit with no items from a unit on a higher level; the oracle gives each unit items",
 "F61": "Same work item, target field and value",
 "F62": "A unit resolves no update unless its level is right above the leaf units; on that level the updates are as before",
@@ -1371,9 +1383,13 @@
 "text": "F5"
 },
 {
+"amendment": {
+"authority": "F207",
+"reason": "F208"
+},
 "id": "P4",
 "kind": "Outcome",
-"text": "F6"
+"text": "F206"
 },
 {
 "id": "P5",

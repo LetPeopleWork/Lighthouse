@@ -188,6 +188,26 @@ None.
 
 None.
 
+#### E10
+
+##### Promises
+
+P4
+
+```text
+While a background refresh runs, the write-back block can still be edited and saved.
+```
+
+```text
+The oracle does not show when the next write-back uses the saved mapping.
+```
+
+None.
+
+None.
+
+None.
+
 ### Waivers
 
 None.

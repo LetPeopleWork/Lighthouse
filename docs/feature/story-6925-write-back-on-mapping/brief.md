@@ -61,12 +61,18 @@ None.
 Outcome
 
 ```text
-While a refresh reads the settings the block cannot be edited and says so; a save made on an outdated copy is refused and loses nothing typed.
+The block stays editable while a background refresh runs, and a save then applies from the next write-back; a save made on an outdated copy is refused and loses nothing typed.
 ```
 
 #### Amendment
 
-None.
+```text
+Benjamin Huser-Berta (maintainer), 2026-12-22
+```
+
+```text
+no lock
+```
 
 ### P5
 
