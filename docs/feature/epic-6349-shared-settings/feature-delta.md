@@ -1522,6 +1522,7 @@ maintainer agrees; DVQ1 and DVQ2 are the open questions.
 - M65 (#6926, 2026-12-22): restoring a backup whose connection address was edited by hand is accepted and not part of this Story; a later Story adds an integrity check for backups that rules it out.
 - M66 (#6926, 2026-12-22): an OAuth sign-in that was started before an address change and completes after it counts as the new sign-in. Accepted.
 - M67 (#6925, 2026-12-22): the wording of the block matches its button: the dialog is titled "Add write-back" / "Edit write-back", the empty text reads "No write-back configured.", and the hint, the tooltip and the save error say "write-back" too. The written docs drop "Data Sync Mappings" at the finalize.
+- M68 (#6926, 2026-12-22): the rule covers every secret typed into a connection, whatever the tracker calls it. The text after an address change names the field as the page shows it, for example "The address changed. Enter the Password again." for ServiceNow and "The address changed. Enter the API Token again." for Jira, on the page and in the answer to a check. This replaces "Enter the token again." in M31 and M41.
 
 ## Wave: DELIVER / [REF] Sketch walk-through with the maintainer (2026-12-21)
 

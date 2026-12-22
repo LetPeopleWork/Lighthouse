@@ -61,12 +61,18 @@ None.
 Outcome
 
 ```text
-On the connection page the token field is empty and optional; after an address change Save and Validate stay disabled until the token is typed, with the text: The address changed. Enter the token again.
+On the connection page the secret field is empty and optional; after an address change Save and Validate stay disabled until the secret is typed, with a text that names the field as the page shows it, for example: The address changed. Enter the API Token again. For ServiceNow: The address changed. Enter the Password again.
 ```
 
 #### Amendment
 
-None.
+```text
+Maintainer, 2026-12-22, answering the host's proposal in chat: yep makes sense
+```
+
+```text
+The host proposed that the message uses the name of the field in question, because ServiceNow has a password and not a token; the maintainer agreed.
+```
 
 ### P5
 

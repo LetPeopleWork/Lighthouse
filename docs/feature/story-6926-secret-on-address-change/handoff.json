@@ -252,7 +252,7 @@
 "C": 2,
 "D": 21,
 "E": 9,
-"F": 386,
+"F": 389,
 "K": 7,
 "L": 4,
 "N": 6,
@@ -2189,6 +2189,9 @@
 "F384": "The name is stored once and the stored secret stays; plain options are not kept, as before",
 "F385": "A caller that never sent the options can still rename such a connection",
 "F386": "Losing a plain option the save leaves out, which is intended",
+"F387": "On the connection page the secret field is empty and optional; after an address change Save and Validate stay disabled until the secret is typed, with a text that names the field as the page shows it, for example: The address changed. Enter the API Token again. For ServiceNow: The address changed. Enter the Password again.",
+"F388": "Maintainer, 2026-12-22, answering the host's proposal in chat: yep makes sense",
+"F389": "The host proposed that the message uses the name of the field in question, because ServiceNow has a password and not a token; the maintainer agreed.",
 "F4": "An edit that keeps the address, such as a new name, saves and validates without the secret being entered again; with the secret sent, a changed address saves and validates.",
 "F40": "A secret counts as sent when its value is not empty and is not the stored encrypted value. So the save port can judge from the connection as opened and as committed, and no caller has to declare anything.",
 "F42": "Commit always compares and sets on a version: the caller's token, else the version read at Open. Two saves without a token can then not combine the new address of one with the old-address secret of the other.",
@@ -2208,7 +2211,6 @@
 "F56": "IConnectionSaveService and IConnectionValidationService, reached by PUT worktrackingsystemconnections/{id} and POST worktrackingsystemconnections/validate; the connection page",
 "F57": "IConnectionStore",
 "F58": "IConnectionCredentials",
-"F6": "On the connection page the token field is empty and optional; after an address change Save and Validate stay disabled until the token is typed, with the text: The address changed. Enter the token again.",
 "F60": "API to Application; Organisation set-up to Tracker integration Contracts; Tracker integration adapters implement the Contracts",
 "F61": "changed address, a secret of the method not sent",
 "F62": "400 with the code and text; stored address, secret and version unchanged; no request to the new address",
@@ -2271,9 +2273,13 @@
 "text": "F5"
 },
 {
+"amendment": {
+"authority": "F388",
+"reason": "F389"
+},
 "id": "P4",
 "kind": "Outcome",
-"text": "F6"
+"text": "F387"
 },
 {
 "id": "P5",
