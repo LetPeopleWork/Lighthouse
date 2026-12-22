@@ -148,7 +148,11 @@ const theWords = (): ITerminology[] =>
 /** A person opens Organization, Connection mapping; the mapping service answers as the scenario says. */
 const openConnectionMapping = (
 	mappings: Partial<IConnectionMappingService>,
-	{ isSystemAdmin = true } = {},
+	{
+		isSystemAdmin = true,
+		path = "/settings/organization/connection-mapping",
+		connections = theConnections(),
+	} = {},
 ) => {
 	const rbacService = createMockRbacService();
 	rbacService.getAuthorizationSummary = vi.fn().mockResolvedValue({
@@ -160,7 +164,7 @@ const openConnectionMapping = (
 	const workTrackingSystemService = createMockWorkTrackingSystemService();
 	workTrackingSystemService.getConfiguredWorkTrackingSystems = vi
 		.fn()
-		.mockResolvedValue(theConnections());
+		.mockResolvedValue(connections);
 	const connectionMappingService = {
 		...createMockConnectionMappingService(),
 		...mappings,
@@ -186,9 +190,7 @@ const openConnectionMapping = (
 			})}
 		>
 			<TerminologyProvider>
-				<MemoryRouter
-					initialEntries={["/settings/organization/connection-mapping"]}
-				>
+				<MemoryRouter initialEntries={[path]}>
 					<Suspense fallback={null}>
 						<Routes>{settingsRoutes()}</Routes>
 					</Suspense>
@@ -237,6 +239,10 @@ describe("Organization, Connection mapping", () => {
 		openConnectionMapping({ getMapping: vi.fn(mappingOf) });
 
 		await theWholeMappingIsShown();
+		expect(
+			screen.queryByRole("heading", { name: "Defaults" }),
+			"a level the server sends no defaults for has none to show",
+		).toBeNull();
 		const organizationTabs = screen
 			.getAllByRole("tab")
 			.map((tab) => tab.textContent);
@@ -339,6 +345,48 @@ describe("Organization, Connection mapping", () => {
 		expect(getReaders).toHaveBeenCalledWith(JIRA, 1, "Spike");
 	});
 
+	it("opens the sub-tab of the connection a link names", async () => {
+		openConnectionMapping(
+			{ getMapping: vi.fn(mappingOf) },
+			{
+				path: `/settings/organization/connection-mapping?connection=${LINEAR}`,
+			},
+		);
+
+		expect(
+			await screen.findByText("Linear does not use types; nothing to map."),
+		).toBeVisible();
+		expect(screen.getByRole("tab", { name: "Linear" })).toHaveAttribute(
+			"aria-selected",
+			"true",
+		);
+	});
+
+	it("offers the connection's own Additional Fields for a level default, and reads the mapping again once it is saved", async () => {
+		const [jira] = theConnections();
+		jira.additionalFieldDefinitions = [
+			{ id: 31, displayName: "Blocked by", reference: "customfield_31" },
+		];
+		const getMapping = vi.fn().mockResolvedValue({
+			...theJiraMapping,
+			levels: [
+				theJiraMapping.levels[0],
+				{ ...theJiraMapping.levels[1], defaults: { dependencyField: null } },
+			],
+		});
+		openConnectionMapping({ getMapping }, { connections: [jira] });
+
+		fireEvent.click(
+			await screen.findByRole("button", { name: "Edit Dependency" }),
+		);
+		fireEvent.mouseDown(screen.getByRole("combobox", { name: "Dependency" }));
+		fireEvent.click(await screen.findByRole("option", { name: "Blocked by" }));
+		fireEvent.click(screen.getByRole("button", { name: "Save" }));
+		fireEvent.click(await screen.findByRole("button", { name: "Save only" }));
+
+		await waitFor(() => expect(getMapping).toHaveBeenCalledTimes(2));
+	});
+
 	it("says a Linear connection has nothing to map, with no chips and no + Add type", async () => {
 		openConnectionMapping({ getMapping: vi.fn(mappingOf) });
 		await theWholeMappingIsShown();
@@ -357,7 +405,8 @@ describe("Organization, Connection mapping", () => {
 		openConnectionMapping({ getMapping });
 
 		await waitFor(() => expect(getMapping).toHaveBeenCalledWith(JIRA));
-		expect(screen.getByRole("progressbar")).toBeInTheDocument();
+		// One for the connection's Additional Fields, one for its mapping.
+		expect(screen.getAllByRole("progressbar")).toHaveLength(2);
 		expect(theAddTypeButtons()).toHaveLength(0);
 		expect(screen.queryByText(COULD_NOT_LOAD)).toBeNull();
 	});

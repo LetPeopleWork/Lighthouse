@@ -1,56 +1,26 @@
-import { Alert, Box, Button, Container, Link, Typography } from "@mui/material";
+import { Alert, Button, Container, Link, Typography } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
 import type React from "react";
 import { useCallback, useContext } from "react";
 import { Link as RouterLink, useNavigate, useParams } from "react-router";
 import CreateConnectionWizard from "../../../components/Common/Connection/CreateConnectionWizard";
 import ModifyConnectionSettings from "../../../components/Common/Connection/ModifyConnectionSettings";
-import { nowListsSeveralSources } from "../../../components/Common/ConnectionDefault/parentSources";
 import LoadingAnimation from "../../../components/Common/LoadingAnimation/LoadingAnimation";
 import SnackbarErrorHandler from "../../../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
 import { useForgetConfiguredConnections } from "../../../hooks/useConfiguredConnections";
 import { useRbacGate } from "../../../hooks/useRbacGate";
 import { connectionsTabPath } from "../../../models/Settings/settingsAreas";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import { UsageDataUpdates } from "../../../models/UsageData/UsageData";
-import {
-	type IConnectionDefaults,
-	type IWorkTrackingSystemConnection,
-	ParentSourcesListOfDefault,
-} from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
-import type { ISaveConnectionChoice } from "../../../services/Api/WorkTrackingSystemService";
 import { useTerminology } from "../../../services/TerminologyContext";
 import {
 	usageDataWorkTrackingSystemFor,
 	useUsageDataReporter,
 } from "../../../services/UsageData/usageDataReporter";
 import { reportFailedNavigation } from "../../../utils/navigation";
-
-// Counts a default of several parent sources that this save has just changed, however many defaults it is.
-const savedADefaultWithSeveralParentSources = (
-	loaded: IConnectionDefaults | undefined,
-	saved: IConnectionDefaults | undefined,
-): boolean =>
-	Object.values(ParentSourcesListOfDefault).some((name) =>
-		nowListsSeveralSources(saved?.[name] ?? [], loaded?.[name] ?? []),
-	);
-
-// One block for the whole page: the app's main area is a flex row and would put the link beside the page.
-const UnderBackToConnections: React.FC<{
-	connectionsTerm: string;
-	children: React.ReactNode;
-}> = ({ connectionsTerm, children }) => (
-	<Box sx={{ width: "100%" }}>
-		<Container maxWidth={false} sx={{ mb: 1 }}>
-			<Link component={RouterLink} to={connectionsTabPath()}>
-				{`Back to ${connectionsTerm}`}
-			</Link>
-		</Container>
-		{children}
-	</Box>
-);
+import UnderBackToConnections from "./UnderBackToConnections";
 
 const EditConnectionPage: React.FC = () => {
 	const { id } = useParams<{ id?: string }>();
@@ -101,7 +71,6 @@ const EditConnectionPage: React.FC = () => {
 
 	const saveConnectionSettings = async (
 		connection: IWorkTrackingSystemConnection,
-		choice?: ISaveConnectionChoice,
 	) => {
 		const isBeingSetUp = isNewConnection && connection.id === 0;
 
@@ -111,7 +80,6 @@ const EditConnectionPage: React.FC = () => {
 				)
 			: await workTrackingSystemService.updateWorkTrackingSystemConnection(
 					connection,
-					choice,
 				);
 
 		// Only a connection being set up, never one being edited. Somebody changing a password on a
@@ -128,32 +96,9 @@ const EditConnectionPage: React.FC = () => {
 		return saved;
 	};
 
-	const saveAndNavigate = async (
-		connection: IWorkTrackingSystemConnection,
-		choice?: ISaveConnectionChoice,
-	) => {
-		await saveConnectionSettings(connection, choice);
+	const saveAndNavigate = async (connection: IWorkTrackingSystemConnection) => {
+		await saveConnectionSettings(connection);
 		forgetConfiguredConnections();
-		// A save that asked nothing reports nothing, and neither does one that changed only defaults:
-		// a default is not an Additional Field.
-		if (choice?.additionalFieldsChanged) {
-			reportUsage({
-				name: UsageDataEventName.WorkTrackingSystemFieldsChanged,
-				updates: choice.startUpdates
-					? UsageDataUpdates.Now
-					: UsageDataUpdates.Later,
-			});
-		}
-		if (
-			savedADefaultWithSeveralParentSources(
-				connectionQuery.data?.defaults,
-				connection.defaults,
-			)
-		) {
-			reportUsage({
-				name: UsageDataEventName.ParentSourcesSavedWithSeveralEntries,
-			});
-		}
 		reportFailedNavigation(navigate(connectionsTabPath()));
 	};
 

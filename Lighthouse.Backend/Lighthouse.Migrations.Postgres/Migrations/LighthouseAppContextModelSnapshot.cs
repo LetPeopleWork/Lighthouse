@@ -17,7 +17,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261218162649_NameRoleScopesByUnit";
+    public override string LastMigrationId => "20261221111259_AddConnectionLevelDefaults";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -494,9 +494,6 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("text");
 
-                b.Property<int>("PortfolioId")
-                    .HasColumnType("integer");
-
                 b.Property<int>("PortfolioLevelId")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("integer")
@@ -526,9 +523,13 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.Property<int?>("SourceUnavailableReason")
                     .HasColumnType("integer");
 
+                b.Property<int>("UpperUnitId")
+                    .HasColumnType("integer")
+                    .HasColumnName("PortfolioId");
+
                 b.HasKey("Id");
 
-                b.HasIndex("PortfolioLevelId", "PortfolioId");
+                b.HasIndex("PortfolioLevelId", "UpperUnitId");
 
                 b.ToTable("Deliveries", t =>
                     {
@@ -2587,7 +2588,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("Lighthouse.Backend.Models.Portfolio", null)
                     .WithMany()
-                    .HasForeignKey("PortfolioLevelId", "PortfolioId")
+                    .HasForeignKey("PortfolioLevelId", "UpperUnitId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });
@@ -2800,6 +2801,56 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("WorkItemId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("Lighthouse.Backend.Models.WorkTrackingSystemConnection", b =>
+            {
+                b.OwnsMany("Lighthouse.Backend.Models.StoredLevelDefaults", "DefaultsByLevel", b1 =>
+                    {
+                        b1.Property<int>("ConnectionId")
+                            .HasColumnType("integer");
+
+                        b1.Property<int>("LevelKey")
+                            .HasColumnType("integer");
+
+                        b1.Property<Guid>("ConcurrencyToken")
+                            .IsConcurrencyToken()
+                            .HasColumnType("uuid");
+
+                        b1.Property<int?>("DependencyFieldId")
+                            .HasColumnType("integer");
+
+                        b1.PrimitiveCollection<List<string>>("EstimationCategoryValues")
+                            .IsRequired()
+                            .HasColumnType("text[]");
+
+                        b1.Property<int?>("EstimationFieldId")
+                            .HasColumnType("integer");
+
+                        b1.Property<string>("EstimationUnit")
+                            .HasColumnType("text");
+
+                        b1.Property<int?>("FeatureOwnerFieldId")
+                            .HasColumnType("integer");
+
+                        b1.Property<string>("ParentSources")
+                            .HasColumnType("text");
+
+                        b1.Property<int?>("SizeEstimateFieldId")
+                            .HasColumnType("integer");
+
+                        b1.Property<bool>("UseNonNumericEstimation")
+                            .HasColumnType("boolean");
+
+                        b1.HasKey("ConnectionId", "LevelKey");
+
+                        b1.ToTable("ConnectionLevelDefaults");
+
+                        b1.WithOwner()
+                            .HasForeignKey("ConnectionId");
+                    });
+
+                b.Navigation("DefaultsByLevel");
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Models.WorkTrackingSystemConnectionOption", b =>

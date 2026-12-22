@@ -50,7 +50,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         // Each edge names its source and target under the modules root; the comment names the context that owns the target.
         private static IReadOnlyList<string> CrossContextEdgesOutsideContracts =>
         [
-            Edge("OrganisationSetup.Application.Connections.ConnectionSaveService", "WorkItems.Domain.FetchFingerprint"), // owner: Work Items
+            Edge("OrganisationSetup.Application.Connections.FetchShapeWatch", "WorkItems.Domain.FetchFingerprint"), // owner: Work Items
             Edge("Promises.Application.DeliveryRuleService", "WorkItems.Application.FeatureFieldProvider"), // owner: Work Items
             Edge("Promises.Application.DeliveryRuleService", "WorkItems.Application.RuleEvaluator`1"), // owner: Work Items
             Edge("Refinement.Application.RefinementCadenceCalendar", "OrganisationSetup.Domain.WeeklyRecurrence"), // owner: Organisation set-up

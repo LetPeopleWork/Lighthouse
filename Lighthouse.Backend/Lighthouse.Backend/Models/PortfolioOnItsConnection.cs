@@ -29,17 +29,11 @@ namespace Lighthouse.Backend.Models
         /// <summary>The field the connection's default names, shown whichever source the Portfolio chose.</summary>
         public string? DependencyFieldDefaultName => Connection.DisplayNameOfField(DependencyFieldConnectionDefault);
 
-        protected override EstimationBundle EstimationConnectionDefault => Connection.EstimationForPortfolios;
+        private int? FeatureOwnerFieldConnectionDefault => LevelDefault.FeatureOwnerFieldId;
 
-        protected override int? ParentOverrideConnectionDefault => Connection.ParentOverrideForPortfolios;
+        private int? SizeEstimateFieldConnectionDefault => LevelDefault.SizeEstimateFieldId;
 
-        protected override ParentSources? ParentSourcesConnectionDefault => Connection.ParentSourcesForPortfolios;
-
-        private int? FeatureOwnerFieldConnectionDefault => Connection.FeatureOwnerFieldForPortfolios;
-
-        private int? SizeEstimateFieldConnectionDefault => Connection.SizeEstimateFieldForPortfolios;
-
-        private int? DependencyFieldConnectionDefault => Connection.DependencyFieldForPortfolios;
+        private int? DependencyFieldConnectionDefault => LevelDefault.DependencyFieldId;
 
         /// <summary>The field the Portfolio would hold as its own once the sent setting is taken; null when it would follow, or choose None.</summary>
         public int? FeatureOwnerFieldOwnedOnceTaken(SettingSource? sentSource, int? sentField)

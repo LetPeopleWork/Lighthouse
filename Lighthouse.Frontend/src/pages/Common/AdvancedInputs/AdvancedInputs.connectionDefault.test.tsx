@@ -43,13 +43,13 @@ const givenTheTeamsSettingsPage = (settings: IBaseSettings) => {
 	return onSettingsChange;
 };
 
-describe("a Team that follows the connection's Parent sources", () => {
+describe("a Team that follows its level's Parent sources", () => {
 	it("on Azure DevOps shows the followed list in words, with nothing to edit", () => {
 		givenTheTeamsSettingsPage(aTeamFollowing(CausedByThenOwnParent));
 
 		expect(
 			screen.getByRole("radio", {
-				name: "Connection default: Caused by, then Parent (default)",
+				name: "Level default: Caused by, then Parent (default)",
 			}),
 		).toBeChecked();
 		expect(screen.queryAllByRole("listitem")).toHaveLength(0);

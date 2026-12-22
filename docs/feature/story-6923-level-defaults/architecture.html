@@ -1,0 +1,2933 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>:root{
+  /* The font stack is inlined here because the nwdes renderer injects only
+     this stylesheet; the nwave_ai page builder takes the same stack from
+     manifest.json. Both carriers are pinned by tests. */
+  --nwave-font-stack:"Lato", -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+    --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+    --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+    --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+    --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+  }
+}
+:root[data-theme="light"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+:root[data-theme="dark"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+  --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+  --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--nwave-font-stack);
+  font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem 6rem;
+  display:flex;flex-direction:column;gap:1.1rem}
+.brandbar{background:#131316;border-radius:4px;padding:.7rem 1rem;display:flex;align-items:center}
+.brandbar-logo{height:1.9rem;width:auto;display:block}
+.provenance{
+  display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:baseline;
+  background:var(--accent-soft);border-left:3px solid var(--accent);
+  padding:.7rem .95rem;border-radius:0 4px 4px 0;font-size:.8rem;color:var(--muted);
+}
+.provenance strong{color:var(--ink);font-weight:600}
+.provenance code{background:none;padding:0;color:var(--accent)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.22;margin:0;font-weight:640}
+h1{font-size:1.9rem;letter-spacing:-.018em;margin-top:.6rem}
+h2{font-size:1.28rem;letter-spacing:-.01em;margin-top:2.2rem;
+  padding-bottom:.4rem;border-bottom:1px solid var(--rule)}
+h3{font-size:1.02rem;margin-top:1.5rem;color:var(--accent)}
+h4{font-size:.9rem;margin-top:1.1rem;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted)}
+p{margin:0;max-width:74ch}
+ul,ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem;max-width:74ch}
+hr{border:0;border-top:1px solid var(--rule);margin:1.6rem 0;width:100%}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
+  background:var(--accent-soft);padding:.1em .34em;border-radius:3px}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:5px;
+  padding:1rem 1.1rem;overflow-x:auto;margin:0;font-size:.78rem;line-height:1.5}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:0;padding:.75rem 1rem;background:var(--panel);
+  border-left:3px solid var(--quar);border-radius:0 4px 4px 0;color:var(--muted);max-width:74ch}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:5px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.83rem;
+  font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel);text-align:left;
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);font-weight:620;padding:.6rem .75rem;
+  border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:.55rem .75rem;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:.12em .55em;border-radius:100px;
+  font-size:.7rem;font-weight:650;letter-spacing:.03em;white-space:nowrap;
+  border:1px solid currentColor}
+.s-ready{color:var(--ready)} .s-wip{color:var(--wip)} .s-done{color:var(--done)}
+.s-quar{color:var(--quar)} .s-cont{color:var(--cont)} .s-guard{color:var(--guard)}
+.s-dsn{color:var(--dsn)}
+.v-keep{color:var(--keep)} .v-simp{color:var(--simp)}
+.v-drop{color:var(--drop)} .v-unk{color:var(--unk)}
+/* --- directory tree: connectors drawn with borders, not characters,
+   so the chips stay aligned regardless of name length --- */
+.treewrap{border:1px solid var(--rule);border-radius:5px;background:var(--panel);
+  padding:.9rem 1.1rem;overflow-x:auto}
+ul.tree{list-style:none;margin:0;padding:0;display:block;max-width:none;
+  font-size:.83rem;line-height:1.5}
+ul.tree ul.tree{margin-left:.62rem;padding-left:.95rem;border-left:1px solid var(--rule)}
+ul.tree li{position:relative;padding:.16rem 0 .16rem .95rem;margin:0}
+ul.tree ul.tree>li::before{content:"";position:absolute;left:-.95rem;top:.72rem;
+  width:.82rem;border-top:1px solid var(--rule)}
+ul.tree ul.tree>li:last-child::after{content:"";position:absolute;left:-1.02rem;
+  top:.75rem;bottom:0;width:1px;background:var(--panel)}
+ul.tree summary{cursor:pointer;list-style:none;padding:.16rem 0;margin-left:-.95rem;
+  padding-left:.95rem;border-radius:3px}
+ul.tree summary::-webkit-details-marker{display:none}
+ul.tree summary::before{content:"▾";position:absolute;left:-.15rem;color:var(--muted);
+  font-size:.7rem;transition:transform .12s ease}
+ul.tree details:not([open])>summary::before{content:"▸"}
+ul.tree summary:hover{background:var(--accent-soft)}
+ul.tree summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.t-id{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:650;
+  color:var(--accent);margin-right:.55rem;white-space:nowrap}
+.t-name{color:var(--ink);margin-right:.55rem}
+.t-badge{display:inline-block;font-size:.7rem;color:var(--muted);
+  border:1px solid var(--rule);border-radius:3px;padding:.02em .4em;
+  margin-right:.35rem;white-space:nowrap}
+li.t-branch>details>summary .t-id{font-size:.86rem;letter-spacing:.01em}
+/* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
+li.row-s-done>.t-name,li.row-s-done>details>summary .t-name{color:var(--done);
+  text-decoration:line-through;text-decoration-thickness:1px;opacity:.82}
+li.row-s-done>.t-id,li.row-s-done>details>summary .t-id{color:var(--done)}
+li.row-s-wip>.t-name,li.row-s-wip>details>summary .t-name{color:var(--wip);font-weight:560}
+li.row-s-wip>.t-id,li.row-s-wip>details>summary .t-id{color:var(--wip)}
+li.row-s-wip>details>summary{background:color-mix(in srgb,var(--wip) 9%,transparent);
+  border-left:2px solid var(--wip);margin-left:-1.15rem;padding-left:1.1rem}
+li.row-s-quar>.t-name,li.row-s-quar>details>summary .t-name{color:var(--muted);opacity:.72}
+li.row-s-cont>.t-name,li.row-s-cont>details>summary .t-name{color:var(--cont)}
+li.row-s-dsn>.t-name,li.row-s-dsn>details>summary .t-name{color:var(--dsn)}
+li.row-s-dsn>.t-id,li.row-s-dsn>details>summary .t-id{color:var(--dsn)}
+/* leaf with detail: closed by default, so the tree stays scannable
+   and the full row is a click away instead of a table to search */
+li.t-has-detail>details>summary::before{content:"›";font-size:.85rem}
+li.t-has-detail>details[open]>summary::before{content:"⌄";font-size:.7rem}
+li.t-has-detail>details[open]>summary{background:var(--accent-soft)}
+dl.t-detail{display:grid;grid-template-columns:auto 1fr;gap:.28rem .9rem;
+  margin:.45rem 0 .6rem .3rem;padding:.6rem .8rem;font-size:.78rem;
+  background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+dl.t-detail dt{color:var(--muted);font-size:.7rem;text-transform:uppercase;
+  letter-spacing:.05em;font-weight:620;white-space:nowrap;padding-top:.06rem}
+dl.t-detail dd{margin:0;color:var(--ink)}
+@media (max-width:640px){.wrap{padding:1.5rem 1rem 4rem}h1{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
+  <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
+  <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
+    <path
+      d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
+      fill="#fbcf09" aria-label="n" />
+    <path
+      fill="#ffffff"
+      d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
+      aria-label="Wave" />
+  </g>
+</svg>
+
+<h1>Architecture brief: story-6923-level-defaults</h1>
+
+<h2>Paradigm</h2>
+
+<p>object_oriented</p>
+
+<h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>Carrier: one typed row per (connection, level id) in new table ConnectionLevelDefaults, owned collection of WorkTrackingSystemConnection (EF OwnsMany, cascade on connection delete), concurrency token per row. Value object LevelDefaults (parent sources, estimation bundle, dependency/size-estimate/feature-owner field ids) lives in Models, not OrganisationSetup Domain: the kernel rule forbids Models types (WorkTrackingSystemConnection, UnitOnItsConnection) from depending on any module, so the design&#x27;s placement in OrganisationSetup Domain is changed. Writers: the level-defaults seeder, LevelDefaultsAdministrationService (S2) and the connection save mirror (S1). Confirms ADR-299 decisions 1-5 except the module of LevelDefaults.
+</code></pre>
+
+<h4>D2</h4>
+
+<pre><code>Offer rule: SharedSettingCatalogue in Modules/OrganisationSetup/Application/LevelDefaults (the set-up Domain may not reach the module&#x27;s Contracts, where LevelPosition lives), OfferedOn(LevelPosition, WorkTrackingSystems): Parent sources and Estimation on every level (top included, DS5); Dependency, Size Estimate, Feature Owner only on LevelPosition.RightAboveTheLeaf; intersected with SupportedConnectionDefaults. The enum SharedSetting stays in Modules/OrganisationSetup/Domain (no dependency). Every writer decides through the catalogue, so a row never holds a setting its level does not offer; UnitOnItsConnection (Models) reads the row as stored. Valid because levels are only added on top and removed from the top, so a level id keeps its place (OrganisationStructure.AddLevelOnTop/RemoveLevelAbove).
+</code></pre>
+
+<h4>D3</h4>
+
+<pre><code>Read: UnitOnItsConnection gets the five defaults from Connection.DefaultsFor(LevelId.Of(Unit)) (empty LevelDefaults when no row); the abstract kind-keyed members of TeamOnItsConnection/PortfolioOnItsConnection go. Follow/own unchanged (SettingSource; ConnectionDefault keeps its wire name, DS7). A level without the setting reads no value for a follower (M29).
+</code></pre>
+
+<h4>D4</h4>
+
+<pre><code>Host ruling on DV3 confirmed: LevelDefaultsSeeder (Modules/OrganisationSetup/Adapters/Startup, ISeeder, registered in AddOrganisationStructure right after OrganisationStructureMigrator and LevelFreshnessSeeder) fills a connection only when it holds no level-defaults row, then writes one row for every held level, empty ones included: leaf &lt;- *ForTeams Parent sources and Estimation; every upper level &lt;- *ForPortfolios Parent sources and Estimation; right above the leaf also Dependency, Size Estimate, Feature Owner. No unit row is written. One save per connection, a failure logged and skipped (as PredefinedAdditionalFieldsSeeder). Placement follows OrganisationStructureMigrator/LevelFreshnessSeeder: the owner of the rows is Organisation set-up; the TrackerIntegration seeder is the pattern, not the place.
+</code></pre>
+
+<h4>D5</h4>
+
+<pre><code>Removing the top level deletes that level&#x27;s defaults rows on every connection in the same save (LevelAdministrationService.RemoveLevelAbove), because a new top level takes the highest held id plus one and would otherwise revive the removed level&#x27;s values (M33).
+</code></pre>
+
+<h4>D6</h4>
+
+<pre><code>Expand-only (DS8): until the reminder in Story #6937 (M44) the connection save writes the leaf and right-above rows in step with the kind columns (S1 mirror), and the level-defaults save writes the kind columns in step for the leaf and right-above levels (S2). GET and PUT worktrackingsystemconnections/{id} keep their defaults member unchanged. A connection created after the upgrade gets its leaf and right-above rows on its first save.
+</code></pre>
+
+<h4>D7</h4>
+
+<pre><code>Application layer: ILevelDefaultsAdministration in Modules/OrganisationSetup/Application/LevelDefaults: Read(connectionId) -&gt; LevelDefaultsRead (closed: Found(levels with offered settings, values, version) | ConnectionNotFound) from S1; Set(connectionId, LevelId, LevelDefaultsEdit, version, startUpdates) -&gt; LevelDefaultsWriteOutcome closed union (Done(units whose fetch moved, updates queued) | ConnectionNotFound | LevelNotFound | Refused(all independent refusals: NotOfferedOnLevel, NotSupportedByTracker, NamesNoFieldOfConnection, ParentSourcesCannotBeKept) | ChangedMeanwhile) in S2. Refusals decided on the pure edit before any write. FetchShapeWatch (Application/Connections) owns snapshot-before, diff with OwnersWhoseFetchMoved, build ConnectionFetchShapeChanged; used by ConnectionSaveService and the level-defaults service (DS11). Per-process state: none.
+</code></pre>
+
+<h4>D8</h4>
+
+<pre><code>Cross-layer algebra. Domain: states = rows per (connection, level) or none; operations seed, set, remove-level, mirror; observation = each unit&#x27;s effective setting values and FetchFingerprint. Application: Read/Set outcomes as above, 409 stale, refusals all at once. Adapter: PUT connection-mappings/{c}/levels/{l}/defaults 204/400/404/409; EF owned rows, CAS on the row token. Infrastructure: seeder at every start and restore; two pods may race on the primary key, one restart heals it (M35).
+</code></pre>
+
+<h4>D9</h4>
+
+<pre><code>Checkers: EffectivePreserved and NoSourceFlip by Quint (simulator and Apalache) on docs/feature/epic-6349-shared-settings/design/models/level_default_rekey.qnt; the every-start seeding rule (LaterLevelStartsEmpty, UpgradeKeepsTheKindDefault) by Quint on docs/feature/story-6923-level-defaults/models/level_defaults_seeding.qnt, because restarts, level add/remove and admin edits interleave over several steps. Offer table: finite, no model, exhaustive example table. No liveness claim: the refetch after a save is the unchanged ConnectionFetchShapeChanged handler. Each invariant gets a default-suite projection on the pure core.
+</code></pre>
+
+<h4>D10</h4>
+
+<pre><code>Usage data: no new event (M36). Event 25 ParentSourcesSavedWithSeveralEntries is sent by the level-defaults save from S2 on the same terms; S3 removes the connection page call and the docs row says a level default. UI copy: block heading Level defaults (M37), unit radio Level default: ... (M20); configurable terms through the terminology hook.
+</code></pre>
+
+<h4>D11</h4>
+
+<pre><code>Test substrate: NUnit 4.6 at the application-service port on ServicePortHarness under Tests/Acceptance/LevelDefaults (namespace Tests.Acceptance.LevelDefaults, named in the mutation config); the seeder driven directly on a harness scope, no host. Wire: ConnectionMappingWireContractTest extended in S2. Frontend: Vitest + RTL at the lowest layer. Budgets: the test-writing skill&#x27;s limits win; no derogation.
+</code></pre>
+
+<h4>D12</h4>
+
+<pre><code>Examine probes (built by Scripts/examine/build-examine-commands, listed in committed .nwave/examine.json): level-defaults-upgrade-show (S1, driver Scripts/examine/level-defaults-upgrade-show.cs): starts the backend in-process on a fresh SQLite database, stores a connection in the previous shape (kind defaults set, no level rows) with units on levels 1-3 following and owning, prints each unit&#x27;s effective values computed by the previous rule from the stored columns, restarts (seeders run), prints each level&#x27;s defaults through ILevelDefaultsAdministration.Read and each unit&#x27;s effective values through the unit settings port, adds a level on top, restarts again, prints its empty defaults; VERDICT UNCHANGED exit 0 only when every compared value matches and the new level is empty. level-defaults-edit-show (S2, driver Scripts/examine/level-defaults-edit-show.cs): on the same kind of database calls ILevelDefaultsAdministration.Set with a valid edit, an edit with three independent defects, a stale version and an unknown level, and prints each outcome, its refusals and the units whose fetch moved; then removes a field a level-3 default uses through IConnectionSaveService and prints the refusal; VERDICT OBSERVED exit 0 when each expected outcome appears.
+</code></pre>
+
+<h4>D13</h4>
+
+<pre><code>ADR evidence: docs/feature/epic-6349-shared-settings/design/adr-299-a-shared-setting-default-is-held-per-connection-and-level.md (number 299 reserved). At finalize it is promoted to docs/product/architecture/ with Status Accepted and two amendments from this design: LevelDefaults lives in the shared kernel (Models), and removing a level deletes its defaults rows. nwdes declares no ADR here because it writes only upper-case ADR-NNN file names.
+</code></pre>
+
+<h4>D14</h4>
+
+<pre><code>Query budget: keep the ConnectionLevelDefaults table and accept one more split-query statement per connection load. New budgets: AUnitKnowsItsConnectionByIdTest 4 -&gt; 5, settings save 12 -&gt; 15, forecast 5 -&gt; 6, move-unit save 16/17 -&gt; 20. Why: the statement reads a few rows by the connection&#x27;s primary-key prefix (one row per level, tens of rows in total), on per-request and per-refresh connection loads, not per work item. A JSON column on the connections table (ToJson owned) was rejected. It would merge every level under the connection&#x27;s single concurrency token, so an edit on one level would refuse a concurrent edit on another and S2&#x27;s per-level compare-and-set would be lost. It would also add a second serialization of the estimation bundle and parent list, which ADR-299 rejects. And it would redo S1&#x27;s migration, mapping and seeder on both providers for one statement. AutoInclude(false) leaves the defaults unread and AsSingleQuery multiplies rows, so neither keeps the old count.
+</code></pre>
+
+<h4>D15</h4>
+
+<pre><code>S2 prefactoring, architecture edge lists: extracting FetchShapeWatch renames the existing edge ConnectionSaveService -&gt; WorkItems.Domain.FetchFingerprint to FetchShapeWatch -&gt; FetchFingerprint. The rename applies in the three lists that hold that edge: ContextContractsArchUnitTest, the OutsideTypesReachingTheDomain list, and TrackerIntegrationMembershipArchUnitTest. The edge points at the same target and is counted the same, so no list grows and this is not a new entry.
+</code></pre>
+<p>Governed slices: S2</p>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>Key is (connection id, level id); level id is the fixed internal id, never a position number in stored data.
+</code></pre>
+
+<h4>K2</h4>
+
+<pre><code>Settings per level (M25, M27, M29): every level Parent sources and Estimation; only the level right above the leaf Dependency, Size Estimate, Feature Owner field; levels 3+ never offer those three. Parent sources list: no new bound; the existing ParentSources rules apply (same refusal texts naming the level). Estimation category values: no new bound beyond EstimationBundle&#x27;s.
+</code></pre>
+
+<h4>K3</h4>
+
+<pre><code>M33: a level added after the upgrade starts with no level defaults, across any number of restarts and database restores.
+</code></pre>
+
+<h4>K4</h4>
+
+<pre><code>Expand-only migration through Lighthouse.Backend/Create-Migration.ps1 for SQLite and PostgreSQL; nothing dropped or renamed; old kind columns and DTO members kept until Story #6937 (M44). Build the backend before the migration projects (HintPath references).
+</code></pre>
+
+<h4>K5</h4>
+
+<pre><code>RBAC: writes RbacGuard SystemAdmin; GET connection-mappings stays SignedInOnly; unit settings guard unchanged.
+</code></pre>
+
+<h4>K6</h4>
+
+<pre><code>Loading/failure looks (DS9, M37): tab lone spinner until mapping and defaults are read; Could not load the mapping. with Try again; saving row dims under a small spinner; 409 Someone changed this meanwhile. Reload to see the current value. keeping typed input; invalid -&gt; helper text in error colour; refetch ask via UpdateQuestion.
+</code></pre>
+
+<h4>K7</h4>
+
+<pre><code>Comments rare, plain-language why, no internal ids; tests carry no nWave scenario tags; new tests start no host or container.
+</code></pre>
+
+<h3>Reuse</h3>
+
+<p>UnitOnItsConnection</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/UnitOnItsConnection.cs:7</p>
+
+<p>Extend</p>
+
+<pre><code>Owner of the effective setting a unit reads; now reads its level&#x27;s defaults instead of kind columns.
+</code></pre>
+
+<p>WorkTrackingSystemConnection</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemConnection.cs:7</p>
+
+<p>Extend</p>
+
+<pre><code>Carries the level rows as it carries the kind columns; gains DefaultsFor and the in-step mirror.
+</code></pre>
+
+<p>LevelDefaults</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemConnection.cs:7</p>
+
+<p>CreateNew</p>
+
+<pre><code>Nothing owns one level&#x27;s defaults; value object in Models because Models may not depend on modules.
+</code></pre>
+
+<p>ConnectionFieldDefaults</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/ConnectionFieldDefaults.cs:1</p>
+
+<p>Replace</p>
+
+<pre><code>Keys defaults by kind (DefaultHeldFor); replaced by SharedSettingCatalogue keyed by LevelPosition.
+</code></pre>
+
+<p>LevelPosition</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelPosition.cs:8</p>
+
+<p>Reuse</p>
+
+<pre><code>Sole owner of a level&#x27;s place; the catalogue asks it, never a number.
+</code></pre>
+
+<p>LevelFreshnessSeeder</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/LevelFreshnessSeeder.cs:16</p>
+
+<p>Reuse</p>
+
+<pre><code>Pattern and module place for a per-level start-up seeder.
+</code></pre>
+
+<p>PredefinedAdditionalFieldsSeeder</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Startup/PredefinedAdditionalFieldsSeeder.cs:11</p>
+
+<p>Reuse</p>
+
+<pre><code>Pattern: one save per connection, failure logged, start never blocked.
+</code></pre>
+
+<p>FetchFingerprint</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/FetchFingerprint.cs:79</p>
+
+<p>Reuse</p>
+
+<pre><code>Observation of what a unit fetches, before and after.
+</code></pre>
+
+<p>OwnersWhoseFetchMoved</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/OwnersWhoseFetchMoved.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Diff of fetches; used by FetchShapeWatch.
+</code></pre>
+
+<p>ConnectionSaveService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>Keeps fields-in-use and refetch; loses default bookkeeping to FetchShapeWatch and the level-defaults service.
+</code></pre>
+
+<p>ConnectionMappingsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ConnectionMappingsController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Mapping API stays in one controller: GET gains defaults, new PUT levels/{l}/defaults.
+</code></pre>
+
+<p>ServicePortHarness</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/ServicePortHarness.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Port-level acceptance substrate.
+</code></pre>
+
+<h3>Impact</h3>
+
+<p>persistence</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New owned table ConnectionLevelDefaults, migrations for both providers.
+</code></pre>
+
+<p>kernel-catalogue</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Each new Models type (LevelDefaults, its row type) needs exactly one Owned row with measured blockers.
+</code></pre>
+
+<p>wire</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/ConnectionMappingDto.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S2: levels[].defaults and defaultsVersion, additive.
+</code></pre>
+
+<p>wire</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>defaults member kept one release, written in step.
+</code></pre>
+
+<p>openapi</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/openapi.json:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Regenerated with S2&#x27;s wire change; frontend client follows.
+</code></pre>
+
+<p>event</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs:277</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>ConnectionFetchShapeChanged payload unchanged; second publisher through FetchShapeWatch.
+</code></pre>
+
+<p>demo-data</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/DemoData/DemoDataService.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Demo connections get level rows from the seeder after load (restore re-runs seeders).
+</code></pre>
+
+<h3>Agreement</h3>
+
+<p>GET connection-mappings/{c} levels[].defaults</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ConnectionMappingsController.cs:1</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Additive members in S2.
+</code></pre>
+
+<p>GET connection-mappings/{c} levels[].defaults</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ConnectionMappingService.ts:1</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Reads defaults in S2.
+</code></pre>
+
+<p>worktrackingsystemconnections/{id} defaults</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:1</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Kept one release, kind columns written in step.
+</code></pre>
+
+<p>worktrackingsystemconnections/{id} defaults</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.tsx:1</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>S3 stops reading and sending it.
+</code></pre>
+
+<p>ConnectionFetchShapeChanged</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs:277</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Same payload, built by FetchShapeWatch.
+</code></pre>
+
+<p>SettingSource wire strings</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/UnitOnItsConnection.cs:7</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>ConnectionDefault name kept (DS7).
+</code></pre>
+
+<h3>Not applicable</h3>
+
+<p>None.</p>
+
+<h3>Boundaries</h3>
+
+<pre><code>ILevelDefaultsAdministration (Read S1, Set S2) behind ConnectionMappingsController; start-up ISeeder LevelDefaultsSeeder; IConnectionSaveService for the connection save mirror and fields-in-use
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>IConnectionStore/IConnectionReader (connection with owned level rows)
+</code></pre>
+
+<pre><code>IOrganisationStructureStore / IOrganisationStructureQuery (held levels, LevelPosition)
+</code></pre>
+
+<pre><code>IUnitReader (units on the connection)
+</code></pre>
+
+<pre><code>domain event dispatcher (ConnectionFetchShapeChanged)
+</code></pre>
+
+<pre><code>API -&gt; OrganisationSetup Application -&gt; OrganisationSetup Domain and Contracts -&gt; Models; Models depend on no module
+</code></pre>
+
+<h4>Failures</h4>
+
+<p>None.</p>
+
+<h3>Observations</h3>
+
+<pre><code>Each unit&#x27;s effective value of each shared setting (via the unit settings port) and its FetchFingerprint
+</code></pre>
+
+<p>per unit: values and fingerprint string</p>
+
+<pre><code>whether the value came from a row or the old kind column
+</code></pre>
+
+<pre><code>Each level&#x27;s defaults of a connection via ILevelDefaultsAdministration.Read
+</code></pre>
+
+<p>LevelDefaultsRead</p>
+
+<pre><code>an empty row from a never-written level (both read as no value)
+</code></pre>
+
+<pre><code>Set outcome with all refusals and the units whose fetch moved
+</code></pre>
+
+<p>LevelDefaultsWriteOutcome</p>
+
+<pre><code>order of refusals
+</code></pre>
+
+<h3>Equality</h3>
+
+<p>unit-effective</p>
+
+<pre><code>Two states are equal when every unit has the same follow/own source and the same effective value of every setting its level offers, and the same FetchFingerprint.
+</code></pre>
+
+<h3>Constructors</h3>
+
+<p>LevelDefaults.Empty</p>
+
+<p>LevelDefaults.Empty : LevelDefaults</p>
+
+<p>LevelDefaults.FromKindDefaults</p>
+
+<p>(kind columns of the connection, offered set) -&gt; LevelDefaults</p>
+
+<p>LevelDefaultsEdit.Judge</p>
+
+<p>(edit, offered set, tracker support, connection fields) -&gt; Accepted(LevelDefaults) | Refused(all refusals)</p>
+
+<h3>Laws</h3>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<p>None.</p>
+
+<h3>Claims</h3>
+
+<p>None.</p>
+
+<h3>States</h3>
+
+<p>None.</p>
+
+<h3>Models</h3>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<p>None.</p>
+
+<h3>Architectural tests</h3>
+
+<h4>T1</h4>
+
+<pre><code>Models (incl. LevelDefaults and UnitOnItsConnection) depend on no module; each new Models type has one KernelCatalogue row
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Lighthouse.Backend.Tests.Architecture.Kernel
+</code></pre>
+
+<h4>T2</h4>
+
+<pre><code>OrganisationSetup module boundaries and layout hold for LevelDefaults application, domain and the startup seeder
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Lighthouse.Backend.Tests.Architecture.OrganisationSetup
+</code></pre>
+
+<h4>T3</h4>
+
+<pre><code>Only LevelPosition compares level places; the catalogue never compares numbers
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyLevelPositionComparesPositionsArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~OnlyLevelPositionComparesPositionsArchUnitTest
+</code></pre>
+
+<h4>T4</h4>
+
+<pre><code>ConnectionFetchShapeChanged built synchronously by its declared publishers incl. FetchShapeWatch
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionFetchShapeChangedSinglePublisherArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ConnectionFetchShapeChangedSinglePublisherArchUnitTest
+</code></pre>
+
+<h4>T5</h4>
+
+<pre><code>Migration is expand-only on both providers
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ExpandOnlyMigrationGuardTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ExpandOnlyMigrationGuardTest
+</code></pre>
+
+<h4>T6</h4>
+
+<pre><code>No new host-starting test; touched host classes leave HostUsersStillToMove
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~TestHostUseGuardTest
+</code></pre>
+
+<h3>Contract tests</h3>
+
+<p>None.</p>
+
+<h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/LevelDefaults.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/SharedSetting.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/SharedSettingCatalogue.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/ILevelDefaultsAdministration.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsAdministrationService.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsRead.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/LevelDefaultsSeeder.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/UnitOnItsConnection.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/TeamOnItsConnection.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/PortfolioOnItsConnection.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemConnection.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs</p>
+
+<p>Extend</p>
+
+<pre><code>migration via Create-Migration.ps1
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs</p>
+
+<p>Extend</p>
+
+<pre><code>migration via Create-Migration.ps1
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs</p>
+
+<p>Extend</p>
+
+<pre><code>rows for the new Models types
+</code></pre>
+
+<p>Scripts/examine/level-defaults-upgrade-show.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Scripts/examine/build-examine-commands</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>.nwave/examine.json</p>
+
+<p>Extend</p>
+
+<pre><code>list level-defaults-upgrade-show
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsOnLevel.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsUpgradeTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Lighthouse.Backend.Tests.Acceptance.LevelDefaults
+pwsh Lighthouse.Backend/Test-Fast.ps1
+bash Scripts/examine/build-examine-commands
+bash Scripts/examine/bin/level-defaults-upgrade-show
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/PreviousShapeConnection.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>On a harness database holding a Jira connection in the previous shape (kind defaults set for Teams and Portfolios, no level rows), three levels, units on each level following and owning each setting: run the start-up seeding, then add a level on top and run it again.
+</code></pre>
+
+<pre><code>ILevelDefaultsAdministration.Read shows one row per held level: leaf = Team values, level 2 = Portfolio values incl. Dependency/Size/Owner, level 3 = Portfolio Parent sources and Estimation only; every unit keeps its source and its effective values and FetchFingerprint equal to the previous rule&#x27;s (level-3 followers of the three level-2 fields read none); the level added later reads empty; a second start writes nothing.
+</code></pre>
+
+<pre><code>seeder writing only missing rows (later level gets Portfolio values), leaving level 3 empty, flipping a unit to follow, or units still reading kind columns after a row was changed
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Signature step (L1, adds public types without behaviour, see S1 decision): LevelDefaults, WorkTrackingSystemConnection.DefaultsFor, SharedSetting, SharedSettingCatalogue, LevelDefaultsOnLevel, LevelDefaultsRead, ILevelDefaultsAdministration.Read, inert LevelDefaultsAdministrationService and LevelDefaultsSeeder registered, KernelCatalogue row; one commit before the acceptance designer so S1&#x27;s oracle compiles and its RED is a behaviour RED. Touched existing files each hold one type (WorkTrackingSystemConnection.cs, OrganisationSetupModule.cs, KernelCatalogue.cs): nothing to split.
+</code></pre>
+
+<pre><code>every existing test outcome; no behaviour reads the new types
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>pwsh Lighthouse.Backend/Test-Fast.ps1
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>S1 signature step (first craft commit of S1, before the acceptance designer; public types with no behaviour, so the existing suite stays green and the oracle&#x27;s RED is an assertion RED). Exact C#:
+1. Lighthouse.Backend/Lighthouse.Backend/Models/LevelDefaults.cs, namespace Lighthouse.Backend.Models:
+   public sealed record LevelDefaults(ParentSources? ParentSources, EstimationBundle Estimation, int? DependencyFieldId, int? SizeEstimateFieldId, int? FeatureOwnerFieldId) { public static LevelDefaults Empty { get; } = new(null, EstimationBundle.None, null, null, null); }
+   Setting types: Parent sources = ParentSources? (null = the tracker&#x27;s own parent), Estimation = EstimationBundle (EstimationBundle.None = no estimation field), the three fields = int? additional-field-definition id (null = none). Value equality (record; crafter overrides Equals for ParentSources content and EstimationBundle category list when behaviour lands).
+2. Models/WorkTrackingSystemConnection.cs gains: public LevelDefaults DefaultsFor(LevelId level) =&gt; LevelDefaults.Empty; (inert in this step).
+3. Modules/OrganisationSetup/Domain/SharedSetting.cs, namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain: public enum SharedSetting { ParentSources, Estimation, DependencyField, SizeEstimateField, FeatureOwnerField }
+4. Modules/OrganisationSetup/Application/LevelDefaults/SharedSettingCatalogue.cs, namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.LevelDefaults (not the Domain: the set-up Domain may reach only the shared kernel and the base library, and LevelPosition lives in the module&#x27;s Contracts): public static class SharedSettingCatalogue { public static IReadOnlySet&lt;SharedSetting&gt; OfferedOn(LevelPosition position, WorkTrackingSystems tracker) =&gt; new HashSet&lt;SharedSetting&gt;(); } (inert: empty set). LevelPosition from Lighthouse.Backend.Modules.OrganisationSetup.Contracts, WorkTrackingSystems from Lighthouse.Backend.Models, SharedSetting from Lighthouse.Backend.Modules.OrganisationSetup.Domain.
+5. Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsOnLevel.cs, namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.LevelDefaults:
+   public sealed record LevelDefaultsOnLevel(LevelId Level, LevelPosition Position, IReadOnlySet&lt;SharedSetting&gt; Offered, LevelDefaults Values, Guid? Version);
+   Not offered = the setting is absent from Offered (its value in Values is ignored and is always empty). Offered and not set = in Offered with the empty value (null, EstimationBundle.None). Version null = no row stored for this connection and level; a stored empty row has a Version. Levels are listed leaf first, one entry per held level.
+6. Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsRead.cs, same namespace:
+   public abstract record LevelDefaultsRead { private LevelDefaultsRead() { } public sealed record Found(int ConnectionId, WorkTrackingSystems Tracker, IReadOnlyList&lt;LevelDefaultsOnLevel&gt; Levels) : LevelDefaultsRead; public sealed record ConnectionNotFound(int ConnectionId) : LevelDefaultsRead; }
+7. Modules/OrganisationSetup/Application/LevelDefaults/ILevelDefaultsAdministration.cs: public interface ILevelDefaultsAdministration { Task&lt;LevelDefaultsRead&gt; Read(int connectionId, CancellationToken cancellationToken); }
+8. Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsAdministrationService.cs: public sealed class LevelDefaultsAdministrationService(IConnectionReader connections, IOrganisationStructureStore structureStore) : ILevelDefaultsAdministration; Read returns Task.FromResult&lt;LevelDefaultsRead&gt;(new LevelDefaultsRead.ConnectionNotFound(connectionId)) in this step. Registered: services.AddScoped&lt;ILevelDefaultsAdministration, LevelDefaultsAdministrationService&gt;() in OrganisationSetupModule.AddOrganisationStructure.
+9. Modules/OrganisationSetup/Adapters/Startup/LevelDefaultsSeeder.cs, namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup: public sealed class LevelDefaultsSeeder(IConnectionReader connections, IConnectionStore store, IOrganisationStructureStore structureStore, ILogger&lt;LevelDefaultsSeeder&gt; logger) : ISeeder; Seed() returns Task.CompletedTask in this step. Registered services.AddScoped&lt;ISeeder, LevelDefaultsSeeder&gt;() in AddOrganisationStructure directly after the LevelFreshnessSeeder line (so after OrganisationStructureMigrator).
+10. KernelCatalogue.cs gains the row for LevelDefaults (Owned, OrganisationSetup, measured blockers) so the architecture suite stays green.
+The table, migration, EF mapping and every behaviour come after the oracle, in S1&#x27;s implementation phase.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>LighthouseAppContext</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>existing owner, extended for level-keyed defaults
+</code></pre>
+
+<p>LevelDefaults</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/LevelDefaults.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>no existing owner of this responsibility (shared reuse analysis); created here
+</code></pre>
+
+<p>PortfolioOnItsConnection</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/PortfolioOnItsConnection.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>existing owner, extended for level-keyed defaults
+</code></pre>
+
+<p>TeamOnItsConnection</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/TeamOnItsConnection.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>existing owner, extended for level-keyed defaults
+</code></pre>
+
+<p>LevelDefaultsSeeder</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/LevelDefaultsSeeder.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>no existing owner of this responsibility (shared reuse analysis); created here
+</code></pre>
+
+<p>ILevelDefaultsAdministration</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/ILevelDefaultsAdministration.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>no existing owner of this responsibility (shared reuse analysis); created here
+</code></pre>
+
+<p>LevelDefaultsAdministrationService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsAdministrationService.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>no existing owner of this responsibility (shared reuse analysis); created here
+</code></pre>
+
+<p>LevelDefaultsRead</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsRead.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>no existing owner of this responsibility (shared reuse analysis); created here
+</code></pre>
+
+<p>LevelAdministrationService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>existing owner, extended for level-keyed defaults
+</code></pre>
+
+<p>SharedSettingCatalogue</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/SharedSettingCatalogue.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>no existing owner of the offer rule by level place (shared reuse analysis); in Application because it needs LevelPosition from Contracts
+</code></pre>
+
+<p>SharedSetting</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/SharedSetting.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>no existing owner of this responsibility (shared reuse analysis); created here
+</code></pre>
+
+<p>OrganisationSetupModule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>existing owner, extended for level-keyed defaults
+</code></pre>
+
+<p>KernelCatalogue</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>existing owner, extended for level-keyed defaults
+</code></pre>
+
+<p>LighthouseAppContextModelSnapshot</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>EF model snapshot of the provider; the migration comes from Create-Migration.ps1
+</code></pre>
+
+<p>LighthouseAppContextModelSnapshot</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>EF model snapshot of the provider; the migration comes from Create-Migration.ps1
+</code></pre>
+
+<p>examine</p>
+
+<p>.nwave/examine.json:1</p>
+
+<p>Extend</p>
+
+<pre><code>existing owner, extended for level-keyed defaults
+</code></pre>
+
+<p>build-examine-commands</p>
+
+<p>Scripts/examine/build-examine-commands:1</p>
+
+<p>Extend</p>
+
+<pre><code>existing owner, extended for level-keyed defaults
+</code></pre>
+
+<p>level-defaults-upgrade-show</p>
+
+<p>Scripts/examine/level-defaults-upgrade-show.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>no existing owner of this responsibility (shared reuse analysis); created here
+</code></pre>
+
+<p>LevelDefaultsOnLevel</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsOnLevel.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>read model entry of one level; no existing owner
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/LevelDefaults.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/PortfolioOnItsConnection.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/TeamOnItsConnection.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/UnitOnItsConnection.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemConnection.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/LevelDefaultsSeeder.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/ILevelDefaultsAdministration.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsAdministrationService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsRead.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/SharedSettingCatalogue.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/SharedSetting.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>migration</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>EF model snapshot of the provider; the migration comes from Create-Migration.ps1
+</code></pre>
+
+<p>migration</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>EF model snapshot of the provider; the migration comes from Create-Migration.ps1
+</code></pre>
+
+<p>examine-probe</p>
+
+<p>.nwave/examine.json:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>examine-probe</p>
+
+<p>Scripts/examine/build-examine-commands:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>examine-probe</p>
+
+<p>Scripts/examine/level-defaults-upgrade-show.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsOnLevel.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>new public read type
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>contract_tests</p>
+
+<pre><code>No wire change in S1; stored rows are read by the same deployable that writes them
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<pre><code>start-up ISeeder LevelDefaultsSeeder and ILevelDefaultsAdministration.Read
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>IConnectionStore and IConnectionReader
+</code></pre>
+
+<pre><code>IOrganisationStructureStore
+</code></pre>
+
+<pre><code>API -&gt; OrganisationSetup Application -&gt; Domain and Contracts -&gt; Models; Models name no module
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B6</p>
+
+<pre><code>seeder fails for a connection
+</code></pre>
+
+<p>Retry</p>
+
+<pre><code>warning logged; next start or save fills it
+</code></pre>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L4</h6>
+
+<pre><code>The upgrade changes no unit&#x27;s follow/own source (NoSourceFlip).
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>LevelDefaultsSeeder</p>
+
+<h6>Treatment</h6>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>units on levels 1-4, each of five settings following or owning, own values and kind defaults from a small field-id pool incl. none
+</code></pre>
+
+<p>up to 6 units, 4 levels</p>
+
+<p>fixed seed per run, printed on failure</p>
+
+<h6>Must include</h6>
+
+<pre><code>a level-3 unit following the Portfolio Dependency default
+</code></pre>
+
+<p>None.</p>
+
+<pre><code>NUnit seeded generator with explicit shrinking to fewest units and settings
+</code></pre>
+
+<pre><code>source per unit and setting read through the unit settings port before and after
+</code></pre>
+
+<pre><code>a seeder that sets every unit to follow, or writes any unit row
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>docs/feature/epic-6349-shared-settings/design/models/level_default_rekey.qnt</p>
+
+<h6>L5</h6>
+
+<pre><code>Every setting a unit holds and its level offers keeps its effective value and every unit its FetchFingerprint across the upgrade (EffectivePreserved).
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>LevelDefaultsSeeder</p>
+
+<h6>Treatment</h6>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>as NoSourceFlip
+</code></pre>
+
+<p>up to 6 units, 4 levels</p>
+
+<p>fixed seed per run, printed on failure</p>
+
+<h6>Must include</h6>
+
+<pre><code>level-3 follower of Portfolio Parent sources and Estimation
+</code></pre>
+
+<p>None.</p>
+
+<pre><code>explicit shrinking to fewest units
+</code></pre>
+
+<pre><code>value by the previous rule computed in the test from the stored kind columns and own values, against the unit settings answer after the seeder
+</code></pre>
+
+<pre><code>a seeder that leaves levels 3+ without values
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>docs/feature/epic-6349-shared-settings/design/models/level_default_rekey.qnt</p>
+
+<h6>L6</h6>
+
+<pre><code>A level added after the upgrade holds no default on any connection, through any number of restarts and top-level removals, until an admin sets one (LaterLevelStartsEmpty).
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Infrastructure</p>
+
+<p>LevelDefaultsSeeder</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>restart after a level added on top: new level empty
+</code></pre>
+
+<pre><code>remove top level with values, add a level on top, restart: new level empty
+</code></pre>
+
+<pre><code>connection with rows: second start writes nothing
+</code></pre>
+
+<pre><code>closed finite domain of cases; examples at the application-service port cover each
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>docs/feature/story-6923-level-defaults/models/level_defaults_seeding.qnt</p>
+
+<h6>L7</h6>
+
+<pre><code>After the first start every level held then holds the kind default its place takes (UpgradeKeepsTheKindDefault); a level-3+ row holds no Dependency, Size Estimate or Feature Owner value.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>LevelDefaultsSeeder</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>two-level and three-level organisation, Jira connection with every default set
+</code></pre>
+
+<pre><code>CSV connection: only the settings its tracker supports
+</code></pre>
+
+<pre><code>closed finite domain of cases; examples at the application-service port cover each
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>docs/feature/story-6923-level-defaults/models/level_defaults_seeding.qnt</p>
+
+<h6>L8</h6>
+
+<pre><code>SharedSettingCatalogue: Parent sources and Estimation offered on every position; the three field settings only right above the leaf; intersected with tracker support.
+</code></pre>
+
+<p>Algebraic</p>
+
+<p>Domain</p>
+
+<p>SharedSettingCatalogue</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>every (leaf, right above, place 3, place 4) x (five settings) x (Jira, AzureDevOps, ServiceNow, Linear, Csv)
+</code></pre>
+
+<pre><code>closed finite domain of cases; examples at the application-service port cover each
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<h6>C1</h6>
+
+<pre><code>A level row never holds a setting its level does not offer
+</code></pre>
+
+<pre><code>a level-3 follower would read a Dependency field nobody can see or edit
+</code></pre>
+
+<p>SharedSettingCatalogue</p>
+
+<pre><code>kind defaults, admin edits
+</code></pre>
+
+<p>LevelDefaults.FromKindDefaults</p>
+
+<p>UnitOnItsConnection</p>
+
+<pre><code>unit settings answer of a level-3 unit
+</code></pre>
+
+<pre><code>direct database writes; deserialization of old rows; EF materialization (runtime-checked only at writers)
+</code></pre>
+
+<h5>States</h5>
+
+<p>Admitted</p>
+
+<pre><code>connection with one row per held level, possibly empty
+</code></pre>
+
+<p>LevelDefaultsSeeder</p>
+
+<p>Admitted</p>
+
+<pre><code>connection with no row (pre-upgrade or new, before first save)
+</code></pre>
+
+<p>LevelDefaultsSeeder</p>
+
+<p>Excluded</p>
+
+<pre><code>row on a removed level surviving to a re-added level id
+</code></pre>
+
+<p>LevelAdministrationService</p>
+
+<p>Unknown</p>
+
+<pre><code>edit made on a downgraded build after the upgrade (not carried into rows)
+</code></pre>
+
+<p>maintainer</p>
+
+<h5>Models</h5>
+
+<p>Quint</p>
+
+<p>docs/feature/epic-6349-shared-settings/design/models/level_default_rekey.qnt</p>
+
+<h6>Properties</h6>
+
+<p>NoSourceFlip</p>
+
+<p>Invariant</p>
+
+<pre><code>no unit switches follow/own
+</code></pre>
+
+<p>LevelDefaultsSeeder.Seed</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/LevelDefaultsSeeder.cs</p>
+
+<p>EffectivePreserved</p>
+
+<p>Invariant</p>
+
+<pre><code>held and offered settings keep their effective value
+</code></pre>
+
+<p>UnitOnItsConnection</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/UnitOnItsConnection.cs</p>
+
+<h6>Atoms</h6>
+
+<p>State</p>
+
+<p>kindDefault</p>
+
+<p>WorkTrackingSystemConnection.*ForTeams/*ForPortfolios</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemConnection.cs</p>
+
+<p>None.</p>
+
+<p>State</p>
+
+<p>levelDefault</p>
+
+<p>LevelDefaults</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/LevelDefaults.cs</p>
+
+<p>None.</p>
+
+<p>Action</p>
+
+<p>migrate</p>
+
+<p>LevelDefaultsSeeder.Seed</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/LevelDefaultsSeeder.cs</p>
+
+<p>None.</p>
+
+<h6>Assumptions</h6>
+
+<pre><code>one migrate step; 4 units, 3 levels, 5 settings, 3 values
+</code></pre>
+
+<h6>Mutants</h6>
+
+<p>######## N1</p>
+
+<pre><code>migration leaves levels 3+ without values
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>EffectivePreserved</p>
+
+<p>######## N2</p>
+
+<pre><code>migration makes every unit follow
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>NoSourceFlip</p>
+
+<p>Quint</p>
+
+<p>docs/feature/story-6923-level-defaults/models/level_defaults_seeding.qnt</p>
+
+<h6>Properties</h6>
+
+<p>LaterLevelStartsEmpty</p>
+
+<p>Invariant</p>
+
+<pre><code>a level added after the upgrade holds no value until an admin sets it
+</code></pre>
+
+<p>LevelDefaultsSeeder.Seed</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/LevelDefaultsSeeder.cs</p>
+
+<p>UpgradeKeepsTheKindDefault</p>
+
+<p>Invariant</p>
+
+<pre><code>levels held at the first start hold the kind default
+</code></pre>
+
+<p>LevelDefaultsSeeder.Seed</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/LevelDefaultsSeeder.cs</p>
+
+<h6>Atoms</h6>
+
+<p>Action</p>
+
+<p>seed</p>
+
+<p>LevelDefaultsSeeder.Seed</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/LevelDefaultsSeeder.cs</p>
+
+<p>None.</p>
+
+<p>Action</p>
+
+<p>removeTop</p>
+
+<p>LevelAdministrationService.RemoveLevelAbove</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs</p>
+
+<p>None.</p>
+
+<p>Action</p>
+
+<p>addLevelOnTop</p>
+
+<p>OrganisationStructure.AddLevelOnTop</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs</p>
+
+<p>None.</p>
+
+<h6>Assumptions</h6>
+
+<pre><code>2 connections, up to 4 levels, one value per connection for the kind default
+</code></pre>
+
+<h6>Mutants</h6>
+
+<p>######## N3</p>
+
+<pre><code>seeder inserts every missing row instead of filling only a connection with none
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>LaterLevelStartsEmpty</p>
+
+<p>######## N4</p>
+
+<pre><code>removing the top level keeps its rows
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>LaterLevelStartsEmpty</p>
+
+<p>######## N5</p>
+
+<pre><code>seeder writes empty rows
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>UpgradeKeepsTheKindDefault</p>
+
+<h5>Closure</h5>
+
+<pre><code>upgrade keeps effective values
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Quint simulator and Apalache on both models; mutants killed; projection tests owed
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>docs/feature/epic-6349-shared-settings/design/models/level_default_rekey.qnt</p>
+
+<p>docs/feature/story-6923-level-defaults/models/level_defaults_seeding.qnt</p>
+
+<pre><code>a level&#x27;s defaults row
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>seeder and connection save construct rows from admitted kind columns
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>level defaults readable
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>seeder -&gt; rows -&gt; UnitOnItsConnection -&gt; unit settings port; ILevelDefaultsAdministration.Read
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>refetch after a save
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>no liveness claim: the refetch is the unchanged ConnectionFetchShapeChanged handler
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<h6>Y1</h6>
+
+<p>Stressor</p>
+
+<pre><code>negate: the seeder runs once (it runs every start and restore)
+</code></pre>
+
+<pre><code>levels held at upgrade keep values
+</code></pre>
+
+<pre><code>repeated no-op starts
+</code></pre>
+
+<pre><code>a later level gets Portfolio values
+</code></pre>
+
+<pre><code>none; covered by LaterLevelStartsEmpty
+</code></pre>
+
+<p>solution-architect</p>
+
+<h6>Y2</h6>
+
+<p>Stressor</p>
+
+<pre><code>negate: one pod starts (two replicas race on the primary key)
+</code></pre>
+
+<pre><code>rows correct
+</code></pre>
+
+<pre><code>one pod start fails and restarts
+</code></pre>
+
+<pre><code>duplicate or partial rows
+</code></pre>
+
+<pre><code>one restart, accepted (M35)
+</code></pre>
+
+<p>maintainer</p>
+
+<h6>Y3</h6>
+
+<p>Bypass</p>
+
+<pre><code>direct database edit or old build after downgrade
+</code></pre>
+
+<pre><code>units read stored rows
+</code></pre>
+
+<pre><code>values that differ from kind columns
+</code></pre>
+
+<pre><code>crash on read
+</code></pre>
+
+<pre><code>downgraded edit not carried (accepted, DV5)
+</code></pre>
+
+<p>maintainer</p>
+
+<h6>Y4</h6>
+
+<p>SinglePointOfFailure</p>
+
+<pre><code>seeder fails for one connection
+</code></pre>
+
+<pre><code>other connections filled, host starts
+</code></pre>
+
+<pre><code>that connection&#x27;s followers read no value until next start or save
+</code></pre>
+
+<pre><code>host does not start
+</code></pre>
+
+<pre><code>logged warning
+</code></pre>
+
+<p>crafter</p>
+
+<h6>Y5</h6>
+
+<p>Stressor</p>
+
+<pre><code>second set: level 3+ followers of Portfolio Dependency/Size/Owner
+</code></pre>
+
+<pre><code>Parent sources and Estimation
+</code></pre>
+
+<pre><code>read no value (M29)
+</code></pre>
+
+<pre><code>hidden link to level 2
+</code></pre>
+
+<pre><code>dev and demo data only, levels 3+ unreleased
+</code></pre>
+
+<p>maintainer</p>
+
+<h6>Y6</h6>
+
+<p>Stressor</p>
+
+<pre><code>second set: box edit between S1 and S3 on a three-level organisation
+</code></pre>
+
+<pre><code>leaf and right-above follow the box
+</code></pre>
+
+<pre><code>level 3+ rows not changed by the box
+</code></pre>
+
+<pre><code>box edit lost for levels 1-2
+</code></pre>
+
+<pre><code>levels 3+ unreleased until joint release
+</code></pre>
+
+<p>maintainer</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/FetchShapeWatch.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsEdit.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsWriteOutcome.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/ILevelDefaultsAdministration.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsAdministrationService.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ConnectionMappingsController.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/ConnectionMappingDto.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemConnection.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/LevelDefaultsDto.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelDefaultsBlock.tsx</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/levelDefaultsEdit.ts</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingLevels.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ConnectionMappingService.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Scripts/examine/level-defaults-edit-show.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Scripts/examine/build-examine-commands</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>.nwave/examine.json</p>
+
+<p>Extend</p>
+
+<pre><code>list level-defaults-edit-show
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultValue.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultRefusal.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/LevelDefaults/LevelDefaultsEditTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Lighthouse.Backend.Tests.Acceptance.LevelDefaults|FullyQualifiedName~ConnectionMappingWireContractTest
+pnpm --dir Lighthouse.Frontend vitest run src/pages/Settings/Organization
+bash Scripts/examine/build-examine-commands
+bash Scripts/examine/bin/level-defaults-edit-show
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelDefaultsBlock.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/levelDefaultsEdit.test.ts</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Through ILevelDefaultsAdministration.Set on a harness database with levels 1-3 and followers/owners: a valid Estimation edit on level 1 with startUpdates; an edit on level 3 naming a Dependency field, an unknown field and an unsupported setting; an edit with an old version; then a connection save removing a field level 3&#x27;s Estimation default uses.
+</code></pre>
+
+<pre><code>valid: Done with exactly the following level-1 units whose fetch moved, ConnectionFetchShapeChanged for them, kind columns in step; three-defect edit: one answer with three refusals, nothing written; stale: ChangedMeanwhile, row kept; field removal refused naming the level; wire contract: 204/400/409 and defaults absent when not offered; the tab block shows loading, failure, dimmed saving, 409 text keeping input and the UpdateQuestion; event 25 sent on a saved list of several parent sources.
+</code></pre>
+
+<pre><code>first refusal only, write before refusal, owners or other levels refetched, stale write accepted, field-in-use reading only kind columns
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>In separate refactor commits before the behaviour change: L3 extract FetchShapeWatch from ConnectionSaveService; split-now Application/Connections/ChangedConnectionDefault.cs (OwnerWords, PendingDefault, UpdatesQueued, ParentSourcesMoved, OwnersMoved, ChangedConnectionDefault each to its own file), Application/Connections/IConnectionSaveService.cs (interface, ConnectionSaveHandle, NamedField, ConnectionSaveOutcome), Domain/ConnectionFieldDefaults.cs (DefaultHeldFor.cs, ConnectionFieldDefault.cs), Models/SupportedConnectionDefaults.cs (ConnectionDefaultSetting.cs). Then the S2 signature step (see S2 decision): Set, LevelDefaultsEdit, LevelDefaultValue, LevelDefaultsWriteOutcome, LevelDefaultRefusal, LevelDefaultsDto and MappedLevelDto members, frontend schema members, saveLevelDefaults, levelDefaultsEdit.ts and LevelDefaultsBlock.tsx stubs, all without behaviour, before the acceptance designer. Eases the level-defaults service reusing the refetch and lets the oracle compile.
+</code></pre>
+
+<pre><code>connection save outcomes, refusals and published refetch unchanged; every existing test outcome
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ConfigureOncePerConnection/Slice06DefaultChangeUpdatesTheFollowersScenarios.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Slice06DefaultChangeUpdatesTheFollowersScenarios|FullyQualifiedName~Slice01SavesThatStartNothing|FullyQualifiedName~ConnectionSaveServiceTest
+pwsh Lighthouse.Backend/Test-Fast.ps1
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>S2 signature step (first craft commit of S2 after its prefactoring moves, before the acceptance designer; no behaviour). Exact C# and TypeScript:
+1. ILevelDefaultsAdministration gains: Task&lt;LevelDefaultsWriteOutcome&gt; Set(int connectionId, LevelId level, LevelDefaultsEdit edit, Guid? version, bool startUpdates, CancellationToken cancellationToken); service body returns new LevelDefaultsWriteOutcome.ConnectionNotFound().
+2. Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsEdit.cs: public sealed record LevelDefaultsEdit(IReadOnlyDictionary&lt;SharedSetting, LevelDefaultValue&gt; Sent); a setting absent from Sent is left as stored. Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultValue.cs: public abstract record LevelDefaultValue { private LevelDefaultValue() { } public sealed record OfParentSources(IReadOnlyList&lt;ParentSourceEntry&gt; Entries) : LevelDefaultValue; public sealed record OfEstimation(EstimationBundle Bundle) : LevelDefaultValue; public sealed record OfField(int? AdditionalFieldDefinitionId) : LevelDefaultValue; }
+3. Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsWriteOutcome.cs: public abstract record LevelDefaultsWriteOutcome { private LevelDefaultsWriteOutcome() { } public sealed record Done(IReadOnlyList&lt;int&gt; UnitsWhoseFetchMoved, int UpdatesQueued) : LevelDefaultsWriteOutcome; public sealed record ConnectionNotFound : LevelDefaultsWriteOutcome; public sealed record LevelNotFound : LevelDefaultsWriteOutcome; public sealed record Refused(IReadOnlyList&lt;LevelDefaultRefusal&gt; Refusals) : LevelDefaultsWriteOutcome; public sealed record ChangedMeanwhile : LevelDefaultsWriteOutcome; }
+4. Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultRefusal.cs: public abstract record LevelDefaultRefusal(SharedSetting Setting, string Message) { public sealed record NotOfferedOnLevel(SharedSetting Setting, string Message) : LevelDefaultRefusal(Setting, Message); public sealed record NotSupportedByTracker(SharedSetting Setting, string Message) : LevelDefaultRefusal(Setting, Message); public sealed record NamesNoFieldOfConnection(SharedSetting Setting, string Message) : LevelDefaultRefusal(Setting, Message); public sealed record ParentSourcesCannotBeKept(SharedSetting Setting, string Message) : LevelDefaultRefusal(Setting, Message); }
+5. API/DTO/LevelDefaultsDto.cs: public sealed record LevelDefaultsDto(IReadOnlyList&lt;ParentSourceEntryDto&gt;? ParentSources, EstimationDefaultDto? Estimation, int? DependencyField, int? SizeEstimateField, int? FeatureOwnerField) serialised with JsonIgnore(WhenWritingDefault) per member so a member not offered is absent and an offered unset one is null (crafter chooses the converter; the wire contract test pins absent versus null). MappedLevelDto gains LevelDefaultsDto? Defaults and string? DefaultsVersion (null in this step). The PUT body: public sealed record LevelDefaultsSaveDto(... same five optional members ..., string? Version, bool StartUpdates). The PUT action itself comes in the implementation phase; the wire contract names the route by its URL, so no controller stub is needed.
+6. Frontend: models/Mapping/ConnectionMapping.ts gains optional schema members defaults and defaultsVersion; IConnectionMappingService gains saveLevelDefaults(connectionId: number, level: number, defaults: ILevelDefaultsEdit, version: string, startUpdates: boolean): Promise&lt;void&gt; (body throws new Error(&quot;not built&quot;)); pages/Settings/Organization/levelDefaultsEdit.ts exports type ILevelDefaultsEdit and function rowsOfLevel(defaults) returning []; pages/Settings/Organization/LevelDefaultsBlock.tsx exports LevelDefaultsBlock(props: { connectionId: number; level: IMappedLevel; version: string }) returning null.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>ConnectionMappingDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/ConnectionMappingDto.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>existing owner, extended for level-keyed defaults
+</code></pre>
+
+<p>LevelDefaultsDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/LevelDefaultsDto.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>no existing owner of this responsibility (shared reuse analysis); created here
+</code></pre>
+
+<p>FetchShapeWatch</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/FetchShapeWatch.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>no existing owner of this responsibility (shared reuse analysis); created here
+</code></pre>
+
+<p>ILevelDefaultsAdministration</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/ILevelDefaultsAdministration.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>no existing owner of this responsibility (shared reuse analysis); created here
+</code></pre>
+
+<p>LevelDefaultsAdministrationService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsAdministrationService.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>no existing owner of this responsibility (shared reuse analysis); created here
+</code></pre>
+
+<p>LevelDefaultsEdit</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsEdit.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>no existing owner of this responsibility (shared reuse analysis); created here
+</code></pre>
+
+<p>LevelDefaultsWriteOutcome</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsWriteOutcome.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>no existing owner of this responsibility (shared reuse analysis); created here
+</code></pre>
+
+<p>ConnectionMappingLevels</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingLevels.tsx:1</p>
+
+<p>Extend</p>
+
+<pre><code>existing owner, extended for level-keyed defaults
+</code></pre>
+
+<p>LevelDefaultsBlock</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelDefaultsBlock.tsx:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>no existing owner of this responsibility (shared reuse analysis); created here
+</code></pre>
+
+<p>levelDefaultsEdit</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/levelDefaultsEdit.ts:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>no existing owner of this responsibility (shared reuse analysis); created here
+</code></pre>
+
+<p>ConnectionMappingService</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ConnectionMappingService.ts:1</p>
+
+<p>Extend</p>
+
+<pre><code>existing owner, extended for level-keyed defaults
+</code></pre>
+
+<p>examine</p>
+
+<p>.nwave/examine.json:1</p>
+
+<p>Extend</p>
+
+<pre><code>existing owner, extended for level-keyed defaults
+</code></pre>
+
+<p>build-examine-commands</p>
+
+<p>Scripts/examine/build-examine-commands:1</p>
+
+<p>Extend</p>
+
+<pre><code>existing owner, extended for level-keyed defaults
+</code></pre>
+
+<p>level-defaults-edit-show</p>
+
+<p>Scripts/examine/level-defaults-edit-show.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>no existing owner of this responsibility (shared reuse analysis); created here
+</code></pre>
+
+<p>LevelDefaultValue</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultValue.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>new closed type of the Set port; no existing owner
+</code></pre>
+
+<p>LevelDefaultRefusal</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultRefusal.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>new closed type of the Set port; no existing owner
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ConnectionMappingsController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/LevelDefaultsDto.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemConnection.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/FetchShapeWatch.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/ILevelDefaultsAdministration.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsAdministrationService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsEdit.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsWriteOutcome.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>frontend</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingLevels.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>frontend</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelDefaultsBlock.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>frontend</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/levelDefaultsEdit.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>frontend</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ConnectionMappingService.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>examine-probe</p>
+
+<p>.nwave/examine.json:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>examine-probe</p>
+
+<p>Scripts/examine/build-examine-commands:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>examine-probe</p>
+
+<p>Scripts/examine/level-defaults-edit-show.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultValue.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>new public type
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultRefusal.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>new public type
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<pre><code>ILevelDefaultsAdministration.Set behind PUT connection-mappings/{c}/levels/{l}/defaults; IConnectionSaveService for fields in use
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>IConnectionStore and IConnectionReader
+</code></pre>
+
+<pre><code>IOrganisationStructureStore
+</code></pre>
+
+<pre><code>API -&gt; OrganisationSetup Application -&gt; Domain and Contracts -&gt; Models; Models name no module
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B1</p>
+
+<pre><code>connection missing
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>404, nothing written
+</code></pre>
+
+<p>####### B2</p>
+
+<pre><code>level missing
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>404, nothing written
+</code></pre>
+
+<p>####### B3</p>
+
+<pre><code>setting not offered, unsupported by tracker, field unknown, parent list refused
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>400 listing every refusal, nothing written
+</code></pre>
+
+<p>####### B4</p>
+
+<pre><code>stale version
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>409 Someone changed this meanwhile; row kept
+</code></pre>
+
+<p>####### B5</p>
+
+<pre><code>saved, refetch could not be published
+</code></pre>
+
+<p>Indeterminate</p>
+
+<pre><code>204, logged; units update on schedule
+</code></pre>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L1</h6>
+
+<pre><code>A refused or stale Set leaves every level row, kind column and unit untouched and publishes nothing; every independent refusal is reported in one answer.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>LevelDefaultsAdministrationService</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>three independent defects in one edit -&gt; three refusals
+</code></pre>
+
+<pre><code>stale version -&gt; ChangedMeanwhile, row unchanged
+</code></pre>
+
+<pre><code>level 3 sent a Dependency field -&gt; NotOfferedOnLevel
+</code></pre>
+
+<pre><code>closed finite domain of cases; examples at the application-service port cover each
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L2</h6>
+
+<pre><code>A Set publishes ConnectionFetchShapeChanged with exactly the units whose FetchFingerprint moved, only those on that level that follow.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>FetchShapeWatch</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>two followers and one owner on the level: the two
+</code></pre>
+
+<pre><code>edit equal to current: none published
+</code></pre>
+
+<pre><code>closed finite domain of cases; examples at the application-service port cover each
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L3</h6>
+
+<pre><code>A field any level&#x27;s default names cannot be removed from the connection; the refusal names the level.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>ConnectionSaveService</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>field used by level 3&#x27;s Estimation default
+</code></pre>
+
+<pre><code>closed finite domain of cases; examples at the application-service port cover each
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>admin edits a level default
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>PUT -&gt; ILevelDefaultsAdministration.Set -&gt; rows -&gt; units
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<h6>T7</h6>
+
+<pre><code>GET connection-mappings answers defaults (absent when not offered, null when unset) and defaultsVersion; PUT defaults 204/400/404/409 with JSON names
+</code></pre>
+
+<p>connection-mappings wire</p>
+
+<p>ConnectionMappingsController</p>
+
+<p>Lighthouse.Frontend ConnectionMappingService and lighthouse-clients</p>
+
+<pre><code>status, JSON member names and absence
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ConnectionMappingWireContractTest
+</code></pre>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/AdvancedInputs/ParentSourcesSetting.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ConnectionDefault/ConnectionDefaultFieldSelect.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Connections/Edit/EditConnection.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>docs/settings/usagedata.md</p>
+
+<p>Extend</p>
+
+<pre><code>event 25 row says a level default
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Common/AdvancedInputs/AdvancedInputs.parentSources.test.tsx</p>
+
+<h4>Verification</h4>
+
+<pre><code>pnpm --dir Lighthouse.Frontend vitest run src/pages/Common/AdvancedInputs src/components/Common/Connection src/components/Common/ConnectionDefault
+pnpm --dir Lighthouse.Frontend build
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.test.tsx</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Render the connection page of a Jira connection and a unit Settings tab whose unit follows its level&#x27;s Parent sources, Estimation and (level 2) field defaults.
+</code></pre>
+
+<pre><code>No defaults box on the connection page, a link Mapping and level defaults: Organization &gt; Connection mapping to /settings/organization/connection-mapping?connection=&lt;id&gt;; the unit&#x27;s radio reads Level default: &lt;value&gt; for each setting, never Connection default; event 25 is no longer sent by the connection page.
+</code></pre>
+
+<pre><code>box still rendered, old wording on any of the settings, event 25 sent twice
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>Parent sources were saved with several entries</p>
+
+<p>docs/settings/usagedata.md:70</p>
+
+<p>Extend</p>
+
+<pre><code>event 25 row names a level default; prose, verified by review
+</code></pre>
+
+<p>ConnectionDefaultFieldSelect</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ConnectionDefault/ConnectionDefaultFieldSelect.tsx:1</p>
+
+<p>Extend</p>
+
+<pre><code>existing owner, extended for level-keyed defaults
+</code></pre>
+
+<p>ModifyConnectionSettings</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.tsx:1</p>
+
+<p>Extend</p>
+
+<pre><code>existing owner, extended for level-keyed defaults
+</code></pre>
+
+<p>ParentSourcesSetting</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/AdvancedInputs/ParentSourcesSetting.tsx:1</p>
+
+<p>Extend</p>
+
+<pre><code>existing owner, extended for level-keyed defaults
+</code></pre>
+
+<p>EditConnectionPage</p>
+
+<p>Lighthouse.Frontend/src/pages/Connections/Edit/EditConnection.tsx:55</p>
+
+<p>Extend</p>
+
+<pre><code>event 25 call leaves the connection page
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>prose</p>
+
+<p>docs/settings/usagedata.md:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>frontend</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ConnectionDefault/ConnectionDefaultFieldSelect.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>frontend</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>frontend</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/AdvancedInputs/ParentSourcesSetting.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<p>frontend</p>
+
+<p>Lighthouse.Frontend/src/pages/Connections/Edit/EditConnection.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>target of this slice; consumers in the shared impact closure
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Each touched frontend file holds one component; S3 removes a section and changes copy
+</code></pre>
+
+<p>contract_tests</p>
+
+<pre><code>No wire change in S3; frontend and backend ship together
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<pre><code>unit settings answer and connection page in the frontend
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>IConnectionStore and IConnectionReader
+</code></pre>
+
+<pre><code>IOrganisationStructureStore
+</code></pre>
+
+<pre><code>API -&gt; OrganisationSetup Application -&gt; Domain and Contracts -&gt; Models; Models name no module
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>unit tab says Level default
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>unit settings answer *DefaultName -&gt; radio label
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h2>ADRs</h2>
+
+<p>None.</p>
+
+</body></html>

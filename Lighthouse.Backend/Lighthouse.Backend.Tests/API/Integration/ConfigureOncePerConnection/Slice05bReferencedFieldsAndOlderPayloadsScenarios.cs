@@ -42,26 +42,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
             }
         }
 
-        // The owners are looked up when the save commits, not when it was opened, so a Team that started using
-        // the field in between still blocks its removal.
-        [Test]
-        [Category("ac-4.8")]
-        [Category("error")]
-        [Category("contract-shape:unbounded-preservation")]
-        public async Task A_Team_that_starts_using_the_field_while_the_removal_is_being_saved_still_blocks_it()
-        {
-            GivenWhileTheConnectionSaveIsOpen(OpsTooling, startsUsing: ReleaseTrain);
-
-            await WhenTheAdminRemovesTheField(ReleaseTrain);
-
-            using (Assert.EnterMultipleScope())
-            {
-                ThenTheSaveIsRefusedWith(HttpStatusCode.Conflict);
-                Assert.That(TheRefusal().Message, Does.Contain("Ops Tooling uses it as its own"));
-                Assert.That(await TheFieldsOfTheConnection(JiraDcPayments), Does.Contain(ReleaseTrain));
-            }
-        }
-
         // The admin never saw the save that landed after they opened the page, so telling them the field cannot be
         // removed would answer a question about a connection they are not looking at. They are told to reload first.
         [Test]

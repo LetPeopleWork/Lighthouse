@@ -1,4 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import { LighthousePage } from "../../app/LighthousePage";
+import type { OverviewPage } from "../../overview/OverviewPage";
 
 /** Settings > Organization > Connection mapping: a sub-tab per connection, each with chips per level. */
 export class ConnectionMappingPage {
@@ -55,6 +57,53 @@ export class ConnectionMappingPage {
 		await expect(dialog.dialog).toBeVisible();
 		await dialog.waitUntilReadersAreShown();
 		return dialog;
+	}
+
+	/** The "Defaults" block under one level, named by its unit word, e.g. "Team". */
+	levelDefaults(unitSingular: string): Locator {
+		return this.panel.getByRole("region", {
+			name: `${unitSingular} level defaults`,
+		});
+	}
+
+	async setTheTeamsEstimationDefault(
+		field: string,
+		unit: string,
+	): Promise<void> {
+		const block = this.levelDefaults("Team");
+		await block.getByRole("button", { name: "Edit Estimation" }).click();
+		await block.getByRole("combobox", { name: "Estimation Field" }).click();
+		await this.page.getByRole("option", { name: field, exact: true }).click();
+		await block.getByRole("textbox", { name: "Estimation Unit" }).fill(unit);
+	}
+
+	async setThePortfoliosFeatureOwnerFieldDefault(field: string): Promise<void> {
+		const block = this.levelDefaults("Portfolio");
+		await block.getByRole("button", { name: "Edit Feature Owner" }).click();
+		await block.getByRole("combobox", { name: "Feature Owner" }).click();
+		await this.page.getByRole("option", { name: field, exact: true }).click();
+	}
+
+	/** Saves the level default being edited, answers the question with the button named by the answer, and returns to the overview. */
+	async saveLevelDefaultAnswering(
+		unitSingular: string,
+		question: string,
+		answer = "Save",
+	): Promise<OverviewPage> {
+		await this.levelDefaults(unitSingular)
+			.getByRole("button", { name: "Save", exact: true })
+			.click();
+		const dialog = this.page.getByRole("dialog", { name: question });
+		await dialog.getByRole("button", { name: answer, exact: true }).click();
+		await dialog.waitFor({ state: "detached" });
+		await expect(
+			this.levelDefaults(unitSingular).getByRole("button", {
+				name: "Save",
+				exact: true,
+			}),
+		).toBeHidden();
+
+		return new LighthousePage(this.page).goToOverview();
 	}
 
 	async openCopyMappingFrom(): Promise<CopyMappingDialog> {

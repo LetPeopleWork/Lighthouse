@@ -63,7 +63,7 @@ namespace Lighthouse.Backend.API.DTO
                 .Select(AuthenticationMethodDto.FromSchema)
                 .ToList();
             Options.AddRange(workTrackingSystemConnection.Options.Select(o => new WorkTrackingSystemConnectionOptionDto(o, secretReader)));
-            AdditionalFieldDefinitions.AddRange(additionalFields.Select(f => new AdditionalFieldDefinitionDto(f)));
+            AdditionalFieldDefinitions = [.. additionalFields.Select(f => new AdditionalFieldDefinitionDto(f))];
             WriteBackMappingDefinitions.AddRange(
                 workTrackingSystemConnection.WriteBackMappingDefinitions.Select(m => new WriteBackMappingDefinitionDto(m)));
 
@@ -102,7 +102,8 @@ namespace Lighthouse.Backend.API.DTO
 
         public List<WorkTrackingSystemConnectionOptionDto> Options { get; set; } = [];
 
-        public List<AdditionalFieldDefinitionDto> AdditionalFieldDefinitions { get; set; } = [];
+        /// <summary>Absent or null on a save leaves every field as stored; a present list, empty included, is merged. An answer always carries it.</summary>
+        public List<AdditionalFieldDefinitionDto>? AdditionalFieldDefinitions { get; set; }
 
         public List<WriteBackMappingDefinitionDto> WriteBackMappingDefinitions { get; set; } = [];
 

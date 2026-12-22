@@ -1,6 +1,7 @@
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import type React from "react";
 import { typeOnBothLevelsLine } from "../../../components/Common/ConnectionMapping/connectionMappingWords";
@@ -11,6 +12,9 @@ import {
 	type IMappedLevel,
 	itemTypeSpellingKey,
 } from "../../../models/Mapping/ConnectionMapping";
+import type { IAdditionalFieldDefinition } from "../../../models/WorkTracking/AdditionalFieldDefinition";
+import type { WorkTrackingSystemType } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import { LevelDefaultsBlock } from "./LevelDefaultsBlock";
 
 interface ConnectionMappingLevelsProps {
 	readonly mapping: IConnectionMapping;
@@ -19,6 +23,12 @@ interface ConnectionMappingLevelsProps {
 	readonly onRemove: (level: IMappedLevel, type: string) => void;
 	/** Opens the copy dialog; absent when no other connection of the same tracker kind exists. */
 	readonly onCopy?: () => void;
+	/** Shows each level's defaults under its types; absent, the levels show their types alone. */
+	readonly defaults?: {
+		readonly fields: IAdditionalFieldDefinition[];
+		readonly tracker?: WorkTrackingSystemType;
+		readonly onSaved: () => void;
+	};
 }
 
 /** Each type on both levels once, in the spelling of the first level that lists it. */
@@ -47,6 +57,7 @@ const ConnectionMappingLevels: React.FC<ConnectionMappingLevelsProps> = ({
 	onAdd,
 	onRemove,
 	onCopy,
+	defaults,
 }) => {
 	const unitSingulars = mapping.levels.map(
 		(level) => wordsOf(level.level).unitSingular,
@@ -59,13 +70,25 @@ const ConnectionMappingLevels: React.FC<ConnectionMappingLevelsProps> = ({
 				</Button>
 			)}
 			{mapping.levels.map((level) => (
-				<LevelRow
-					key={level.level}
-					level={level}
-					words={wordsOf(level.level)}
-					onAdd={() => onAdd(level)}
-					onRemove={(type) => onRemove(level, type)}
-				/>
+				<Paper key={level.level} variant="outlined" sx={{ p: 2, mb: 2 }}>
+					<LevelRow
+						level={level}
+						words={wordsOf(level.level)}
+						onAdd={() => onAdd(level)}
+						onRemove={(type) => onRemove(level, type)}
+					/>
+					{defaults && level.defaults && (
+						<LevelDefaultsBlock
+							connectionId={mapping.connectionId}
+							level={level}
+							version={level.defaultsVersion}
+							fields={defaults.fields}
+							words={wordsOf(level.level)}
+							tracker={defaults.tracker}
+							onSaved={defaults.onSaved}
+						/>
+					)}
+				</Paper>
 			))}
 			{typesOnBothLevels(mapping).map((type) => (
 				<Box

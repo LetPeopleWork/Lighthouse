@@ -10,11 +10,5 @@ namespace Lighthouse.Backend.Models
         }
 
         public Team Team { get; }
-
-        protected override EstimationBundle EstimationConnectionDefault => Connection.EstimationForTeams;
-
-        protected override int? ParentOverrideConnectionDefault => Connection.ParentOverrideForTeams;
-
-        protected override ParentSources? ParentSourcesConnectionDefault => Connection.ParentSourcesForTeams;
     }
 }

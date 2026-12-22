@@ -11,7 +11,29 @@ namespace Lighthouse.Backend.Models
     }
 
     /// <summary>The list, or why it cannot be kept. Exactly one of the two is filled.</summary>
-    public sealed record ParentSourcesOutcome(ParentSources? List, IReadOnlyList<ParentSourcesViolation> Violations);
+    public sealed record ParentSourcesOutcome(ParentSources? List, IReadOnlyList<ParentSourcesViolation> Violations)
+    {
+        /// <summary>Why the list cannot be kept, in the words an admin reads; the most basic violation is named first.</summary>
+        public string Reason => ReasonOf(Violations);
+
+        public static string ReasonOf(IReadOnlyList<ParentSourcesViolation> violations)
+        {
+            ArgumentNullException.ThrowIfNull(violations);
+            if (violations.Contains(ParentSourcesViolation.FieldWithoutAnId))
+            {
+                return "A source is the own Parent or one Additional Field";
+            }
+
+            if (violations.Contains(ParentSourcesViolation.Empty))
+            {
+                return "A list needs at least one source";
+            }
+
+            return violations.Contains(ParentSourcesViolation.TooMany)
+                ? $"A list holds at most {ParentSources.Maximum} sources"
+                : "A source is listed twice";
+        }
+    }
 
     /// <summary>
     /// The ordered list of places a Team or a Portfolio reads its parent from: one to five entries, none twice.

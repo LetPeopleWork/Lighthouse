@@ -115,7 +115,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var subject = CreateSubject();
 
-            var connectionDto = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Fancy New Name" };
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Fancy New Name" };
             connectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = "Option", Value = "Nobody expects the Spanish Inquisition" });
             var result = await subject.UpdateWorkTrackingSystemConnectionAsync(12, connectionDto);
 
@@ -146,7 +146,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var subject = CreateSubject();
 
-            var connectionDto = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Fancy New Name" };
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Fancy New Name" };
             connectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = "Option", Value = "Nobody expects the Spanish Inquisition" });
             connectionDto.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinitionDto{ Id = 1,  Reference = "Ref", DisplayName = "Display" });
             connectionDto.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinitionDto{ Id = 2, Reference = "Ref", DisplayName = "Ref" });
@@ -168,11 +168,33 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
+        public async Task UpdateWorkTrackingSystemConnection_ARenameOnTheFreePlanThatSendsNoFields_StoresTheNameAndKeepsBothFields()
+        {
+            var existingConnection = new WorkTrackingSystemConnection { Name = "Boring Old Name" };
+            existingConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 1, Reference = "Ref", DisplayName = "Display" });
+            existingConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 2, Reference = "Other", DisplayName = "Other" });
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
+
+            var subject = CreateSubject();
+
+            var result = await subject.UpdateWorkTrackingSystemConnectionAsync(12, new WorkTrackingSystemConnectionDto { Id = 12, Name = "Fancy New Name" });
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result.Result, Is.InstanceOf<OkObjectResult>(), "A save that sends no fields changes none, so the plan's field limit has nothing to judge.");
+                Assert.That(existingConnection.Name, Is.EqualTo("Fancy New Name"));
+                Assert.That(existingConnection.AdditionalFieldDefinitions.Select(field => field.Id), Is.EquivalentTo(Enumerable.Range(1, 2)));
+            }
+
+            connectionStoreMock.Verify(x => x.SaveChanges(), Times.Once);
+        }
+
+        [Test]
         public async Task UpdateWorkTrackingSystemConnection_ConnectionDoesNotExist_ReturnsNotFoundAsync()
         {
             var subject = CreateSubject();
 
-            var result = await subject.UpdateWorkTrackingSystemConnectionAsync(12, new WorkTrackingSystemConnectionDto());
+            var result = await subject.UpdateWorkTrackingSystemConnectionAsync(12, new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [] });
 
             using (Assert.EnterMultipleScope())
             {
@@ -211,7 +233,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var subject = CreateSubject();
 
-            var connectionDto = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Connection", WorkTrackingSystem = workTrackingSystem };
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Connection", WorkTrackingSystem = workTrackingSystem };
             connectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = JiraWorkTrackingOptionNames.Url, Value = enteredUrl });
             connectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = JiraWorkTrackingOptionNames.Username, Value = enteredUrl });
 
@@ -236,7 +258,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var subject = CreateSubject();
 
-            var connectionDto = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Updated Name" };
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Updated Name" };
             connectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = "apiToken", Value = "", IsSecret = true });
             connectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = "normalOption", Value = "NewValue", IsSecret = false });
 
@@ -268,7 +290,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var subject = CreateSubject();
 
-            var connectionDto = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Connection" };
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Connection" };
             connectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = "apiToken", Value = "NewSecretValue", IsSecret = true });
 
             var result = await subject.UpdateWorkTrackingSystemConnectionAsync(12, connectionDto);
@@ -297,6 +319,7 @@ namespace Lighthouse.Backend.Tests.API
             subject.ProblemDetailsFactory = new PlainProblemDetailsFactory();
             var connectionDto = new WorkTrackingSystemConnectionDto
             {
+                AdditionalFieldDefinitions = [],
                 Id = 12,
                 Name = "Renamed",
                 Defaults = new ConnectionDefaultsDto
@@ -344,6 +367,7 @@ namespace Lighthouse.Backend.Tests.API
             subject.ProblemDetailsFactory = new PlainProblemDetailsFactory();
             var connectionDto = new WorkTrackingSystemConnectionDto
             {
+                AdditionalFieldDefinitions = [],
                 Id = 12,
                 Name = "Jira DC",
                 WorkTrackingSystem = WorkTrackingSystems.Jira,
@@ -382,6 +406,7 @@ namespace Lighthouse.Backend.Tests.API
             subject.ProblemDetailsFactory = new PlainProblemDetailsFactory();
             var connectionDto = new WorkTrackingSystemConnectionDto
             {
+                AdditionalFieldDefinitions = [],
                 Id = 12,
                 Name = "Jira DC",
                 WorkTrackingSystem = WorkTrackingSystems.Jira,
@@ -410,7 +435,7 @@ namespace Lighthouse.Backend.Tests.API
             var existingConnection = new WorkTrackingSystemConnection { Id = 12, Name = "Jira DC", WorkTrackingSystem = WorkTrackingSystems.Jira, ConcurrencyToken = Guid.NewGuid() };
             connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
             var subject = CreateSubject();
-            var staleCopy = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Renamed", ConcurrencyToken = Guid.NewGuid() };
+            var staleCopy = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Renamed", ConcurrencyToken = Guid.NewGuid() };
 
             var stale = await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => subject.UpdateWorkTrackingSystemConnectionAsync(12, staleCopy));
 
@@ -433,7 +458,7 @@ namespace Lighthouse.Backend.Tests.API
             var subject = CreateSubject();
             subject.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() };
             subject.ProblemDetailsFactory = new PlainProblemDetailsFactory();
-            var withoutTheField = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Jira DC", WorkTrackingSystem = WorkTrackingSystems.Jira };
+            var withoutTheField = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Jira DC", WorkTrackingSystem = WorkTrackingSystems.Jira };
 
             var result = await subject.UpdateWorkTrackingSystemConnectionAsync(12, withoutTheField);
 
@@ -461,6 +486,7 @@ namespace Lighthouse.Backend.Tests.API
             var subject = CreateSubject();
             var connectionDto = new WorkTrackingSystemConnectionDto
             {
+                AdditionalFieldDefinitions = [],
                 Id = 12,
                 Name = "Jira DC",
                 WorkTrackingSystem = WorkTrackingSystems.Jira,
@@ -489,6 +515,7 @@ namespace Lighthouse.Backend.Tests.API
             var subject = CreateSubject();
             var connectionDto = new WorkTrackingSystemConnectionDto
             {
+                AdditionalFieldDefinitions = [],
                 Id = 12,
                 Name = "Jira DC",
                 WorkTrackingSystem = WorkTrackingSystems.Jira,
@@ -522,6 +549,7 @@ namespace Lighthouse.Backend.Tests.API
             var subject = CreateSubject();
             var connectionDto = new WorkTrackingSystemConnectionDto
             {
+                AdditionalFieldDefinitions = [],
                 Id = 12,
                 Name = "Jira DC",
                 WorkTrackingSystem = WorkTrackingSystems.Jira,
@@ -641,6 +669,27 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
+        public async Task UpdateWorkTrackingSystemConnection_ASaveWithoutDefaults_LeavesEveryLevelsDefaultsAsStored()
+        {
+            var (subject, existingConnection, save) = AJiraConnectionSaving(null);
+            var teams = LevelDefaults.Empty with { ParentSources = ParentSources.FromTheLegacyField(ACausedByField) };
+            var portfolios = LevelDefaults.Empty with { DependencyFieldId = ACausedByField };
+            existingConnection.SetDefaultsOn(LevelId.Team, teams);
+            existingConnection.SetDefaultsOn(LevelId.Portfolio, portfolios);
+            save.Name = "Jira DC renamed";
+
+            var result = await subject.UpdateWorkTrackingSystemConnectionAsync(12, save);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result.Result, Is.InstanceOf<OkObjectResult>());
+                Assert.That(existingConnection.Name, Is.EqualTo("Jira DC renamed"));
+                Assert.That(existingConnection.DefaultsFor(LevelId.Team), Is.EqualTo(teams));
+                Assert.That(existingConnection.DefaultsFor(LevelId.Portfolio), Is.EqualTo(portfolios));
+            }
+        }
+
+        [Test]
         public async Task UpdateWorkTrackingSystemConnection_AFieldAddedInTheSameSave_CanBeThePortfoliosDefault()
         {
             const int StoredAs = 41;
@@ -664,7 +713,7 @@ namespace Lighthouse.Backend.Tests.API
             }
         }
 
-        private (WorkTrackingSystemConnectionController Subject, WorkTrackingSystemConnection Connection, WorkTrackingSystemConnectionDto Save) AJiraConnectionSaving(ConnectionDefaultsDto defaults)
+        private (WorkTrackingSystemConnectionController Subject, WorkTrackingSystemConnection Connection, WorkTrackingSystemConnectionDto Save) AJiraConnectionSaving(ConnectionDefaultsDto? defaults)
         {
             var existingConnection = new WorkTrackingSystemConnection { Id = 12, Name = "Jira DC", WorkTrackingSystem = WorkTrackingSystems.Jira };
             existingConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = ACausedByField, DisplayName = "Caused by", Reference = "customfield_10500" });
@@ -673,7 +722,7 @@ namespace Lighthouse.Backend.Tests.API
             var subject = CreateSubject();
             subject.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() };
             subject.ProblemDetailsFactory = new PlainProblemDetailsFactory();
-            var save = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Jira DC", WorkTrackingSystem = WorkTrackingSystems.Jira, Defaults = defaults };
+            var save = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Jira DC", WorkTrackingSystem = WorkTrackingSystems.Jira, Defaults = defaults };
             save.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinitionDto { Id = ACausedByField, DisplayName = "Caused by", Reference = "customfield_10500" });
 
             return (subject, existingConnection, save);
@@ -682,7 +731,7 @@ namespace Lighthouse.Backend.Tests.API
         private WorkTrackingSystemConnectionController CreateSubject()
         {
             var units = new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>());
-            return new WorkTrackingSystemConnectionController(connectionReaderMock.Object, connectionStoreMock.Object, new ConnectionInUsePolicy(units), licenseServiceMock.Object, workTrackingConnectorFactoryMock.Object, new ConnectionSaveService(connectionReaderMock.Object, connectionStoreMock.Object, new PredefinedAdditionalFields(workTrackingConnectorFactoryMock.Object), units, domainEventDispatcherMock.Object, Mock.Of<ITerminologyService>(), Mock.Of<ILogger<ConnectionSaveService>>()));
+            return new WorkTrackingSystemConnectionController(connectionReaderMock.Object, connectionStoreMock.Object, new ConnectionInUsePolicy(units), licenseServiceMock.Object, workTrackingConnectorFactoryMock.Object, new ConnectionSaveService(connectionReaderMock.Object, connectionStoreMock.Object, new PredefinedAdditionalFields(workTrackingConnectorFactoryMock.Object), units, domainEventDispatcherMock.Object, new Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.DefaultsNamingFields(Mock.Of<ITerminologyService>(), Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()), Mock.Of<ILogger<ConnectionSaveService>>()));
         }
     }
 }

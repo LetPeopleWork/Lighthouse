@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type React from "react";
+import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import type { IMappedLevel } from "../../../models/Mapping/ConnectionMapping";
 import type { IMappingCopyPreview } from "../../../models/Mapping/MappingCopyPreview";
@@ -141,7 +142,9 @@ const withTheApi = (
 				levelService: { getLevels: vi.fn().mockResolvedValue(theWords()) },
 			})}
 		>
-			<TerminologyProvider>{ui}</TerminologyProvider>
+			<TerminologyProvider>
+				<MemoryRouter>{ui}</MemoryRouter>
+			</TerminologyProvider>
 		</ApiServiceContext.Provider>,
 	);
 };
@@ -512,5 +515,17 @@ describe("Organization, Connection mapping, Copy mapping from…", () => {
 			}),
 		).toBeVisible();
 		await waitFor(() => expect(getCopyPreview).toHaveBeenCalledWith(1, 2));
+
+		await thePreviewIsShown();
+		const readsBeforeTheCopy =
+			connectionMappingService.getMapping.mock.calls.length;
+		fireEvent.click(theCopyButton());
+
+		await waitFor(() =>
+			expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+		);
+		expect(
+			connectionMappingService.getMapping.mock.calls.length,
+		).toBeGreaterThan(readsBeforeTheCopy);
 	});
 });

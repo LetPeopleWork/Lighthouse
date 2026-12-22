@@ -30,18 +30,96 @@ namespace Lighthouse.Backend.Models
         public WorkItemRights NeededWorkItemRights
             => WriteBackMappingDefinitions.Count > 0 ? WorkItemRights.ReadAndWrite : WorkItemRights.Read;
 
+        private readonly List<StoredLevelDefaults> defaultsByLevel = [];
+
+        /// <summary>The defaults stored per level; a level without a row has none stored yet.</summary>
+        public IReadOnlyList<StoredLevelDefaults> DefaultsByLevel => defaultsByLevel.AsReadOnly();
+
+        /// <summary>Whether any level's defaults are stored on this connection.</summary>
+        public bool HoldsLevelDefaults => defaultsByLevel.Count > 0;
+
+        /// <summary>The defaults every unit of the given level on this connection follows; empty while none are stored for it.</summary>
+        public LevelDefaults DefaultsFor(LevelId level) => StoredFor(level)?.Values ?? LevelDefaults.Empty;
+
+        /// <summary>The version of the level's stored defaults, or null while none are stored for it.</summary>
+        public Guid? VersionOfDefaultsOn(LevelId level) => StoredFor(level)?.ConcurrencyToken;
+
+        /// <summary>Stores the level's defaults, adding its row when it has none, even when they are empty.</summary>
+        public void HoldDefaultsOn(LevelId level, LevelDefaults values)
+        {
+            ArgumentNullException.ThrowIfNull(values);
+            if (StoredFor(level) is { } stored)
+            {
+                stored.Hold(values);
+                return;
+            }
+
+            defaultsByLevel.Add(new StoredLevelDefaults(level, values));
+        }
+
+        /// <summary>
+        /// An admin's edit of one level's defaults. The Teams' and the Portfolios' defaults a build one release back
+        /// reads are written in step for the two levels that keep their ids; a level above them has no such defaults.
+        /// </summary>
+        public void SetDefaultsOn(LevelId level, LevelDefaults values)
+        {
+            ArgumentNullException.ThrowIfNull(values);
+            if (level == LevelId.Team)
+            {
+                (ParentSourcesForTeams, parentOverrideForTeams) = (values.ParentSources, values.ParentSources?.ToTheLegacyField());
+                EstimationForTeams = values.Estimation;
+            }
+
+            if (level == LevelId.Portfolio)
+            {
+                (ParentSourcesForPortfolios, parentOverrideForPortfolios) = (values.ParentSources, values.ParentSources?.ToTheLegacyField());
+                (dependencyFieldForPortfolios, sizeEstimateFieldForPortfolios, featureOwnerFieldForPortfolios)
+                    = (values.DependencyFieldId, values.SizeEstimateFieldId, values.FeatureOwnerFieldId);
+                EstimationForPortfolios = values.Estimation;
+            }
+
+            HoldDefaultsOn(level, values);
+        }
+
+        /// <summary>Drops the level's stored defaults, so a level that later takes its id starts with none.</summary>
+        public void ForgetDefaultsOn(LevelId level) => defaultsByLevel.RemoveAll(stored => stored.Level == level);
+
+        /// <summary>Drops every level's stored defaults, as if none had ever been stored.</summary>
+        public void ForgetEveryLevelsDefaults() => defaultsByLevel.Clear();
+
+        private StoredLevelDefaults? StoredFor(LevelId level) => defaultsByLevel.Find(stored => stored.Level == level);
+
+        // The defaults per kind of unit are still saved by older clients and read by a build one release back, while
+        // every unit reads its level. Each write of a kind default therefore moves the level its units sit on: the Teams'
+        // the leaf level, the Portfolios' the level right above it, which always keep these two ids.
+        private void KeepTheLeafLevelInStep()
+            => HoldDefaultsOn(LevelId.Team, new LevelDefaults(ParentSourcesForTeams, EstimationForTeams, null, null, null));
+
+        private void KeepTheLevelAboveInStep()
+            => HoldDefaultsOn(
+                LevelId.Portfolio,
+                new LevelDefaults(ParentSourcesForPortfolios, EstimationForPortfolios, DependencyFieldForPortfolios, SizeEstimateFieldForPortfolios, FeatureOwnerFieldForPortfolios));
+
         /// <summary>Deprecated: the first field of <see cref="ParentSourcesForTeams"/>, kept for a build one release back.</summary>
         public int? ParentOverrideForTeams
         {
             get => parentOverrideForTeams;
-            set => (ParentSourcesForTeams, parentOverrideForTeams) = (DefaultListInStepWith(value, ParentSourcesForTeams), value);
+            set
+            {
+                (ParentSourcesForTeams, parentOverrideForTeams) = (DefaultListInStepWith(value, ParentSourcesForTeams), value);
+                KeepTheLeafLevelInStep();
+            }
         }
 
         /// <summary>Deprecated: the first field of <see cref="ParentSourcesForPortfolios"/>, kept for a build one release back.</summary>
         public int? ParentOverrideForPortfolios
         {
             get => parentOverrideForPortfolios;
-            set => (ParentSourcesForPortfolios, parentOverrideForPortfolios) = (DefaultListInStepWith(value, ParentSourcesForPortfolios), value);
+            set
+            {
+                (ParentSourcesForPortfolios, parentOverrideForPortfolios) = (DefaultListInStepWith(value, ParentSourcesForPortfolios), value);
+                KeepTheLevelAboveInStep();
+            }
         }
 
         private int? parentOverrideForTeams;
@@ -56,11 +134,17 @@ namespace Lighthouse.Backend.Models
 
         /// <param name="list">Null removes the default.</param>
         public void SetParentSourcesDefaultForTeams(ParentSources? list)
-            => (ParentSourcesForTeams, parentOverrideForTeams) = (list, list?.ToTheLegacyField());
+        {
+            (ParentSourcesForTeams, parentOverrideForTeams) = (list, list?.ToTheLegacyField());
+            KeepTheLeafLevelInStep();
+        }
 
         /// <param name="list">Null removes the default.</param>
         public void SetParentSourcesDefaultForPortfolios(ParentSources? list)
-            => (ParentSourcesForPortfolios, parentOverrideForPortfolios) = (list, list?.ToTheLegacyField());
+        {
+            (ParentSourcesForPortfolios, parentOverrideForPortfolios) = (list, list?.ToTheLegacyField());
+            KeepTheLevelAboveInStep();
+        }
 
         // A field the list already answers with is an echo from a client that cannot see the list. An empty
         // field that is no echo clears the default, which is not the same as a default of the own parent alone.
@@ -75,21 +159,55 @@ namespace Lighthouse.Backend.Models
         }
 
         /// <summary>The Dependency Field every Portfolio on this connection reads while it follows the default.</summary>
-        public int? DependencyFieldForPortfolios { get; set; }
+        public int? DependencyFieldForPortfolios
+        {
+            get => dependencyFieldForPortfolios;
+            set
+            {
+                dependencyFieldForPortfolios = value;
+                KeepTheLevelAboveInStep();
+            }
+        }
+
+        private int? dependencyFieldForPortfolios;
 
         /// <summary>The Size Estimate Field every Portfolio on this connection reads while it follows the default.</summary>
-        public int? SizeEstimateFieldForPortfolios { get; set; }
+        public int? SizeEstimateFieldForPortfolios
+        {
+            get => sizeEstimateFieldForPortfolios;
+            set
+            {
+                sizeEstimateFieldForPortfolios = value;
+                KeepTheLevelAboveInStep();
+            }
+        }
+
+        private int? sizeEstimateFieldForPortfolios;
 
         /// <summary>The Feature Owner Field every Portfolio on this connection reads while it follows the default.</summary>
-        public int? FeatureOwnerFieldForPortfolios { get; set; }
+        public int? FeatureOwnerFieldForPortfolios
+        {
+            get => featureOwnerFieldForPortfolios;
+            set
+            {
+                featureOwnerFieldForPortfolios = value;
+                KeepTheLevelAboveInStep();
+            }
+        }
+
+        private int? featureOwnerFieldForPortfolios;
 
         /// <summary>The estimation every Team on this connection reads while it follows the default.</summary>
         [NotMapped]
         public EstimationBundle EstimationForTeams
         {
             get => new(EstimationFieldForTeams, EstimationUnitForTeams, UseNonNumericEstimationForTeams, EstimationCategoryValuesForTeams);
-            set => (EstimationFieldForTeams, EstimationUnitForTeams, UseNonNumericEstimationForTeams, EstimationCategoryValuesForTeams)
-                = (value.AdditionalFieldDefinitionId, value.Unit, value.UseNonNumericEstimation, value.CategoryValues.ToList());
+            set
+            {
+                (EstimationFieldForTeams, EstimationUnitForTeams, UseNonNumericEstimationForTeams, EstimationCategoryValuesForTeams)
+                    = (value.AdditionalFieldDefinitionId, value.Unit, value.UseNonNumericEstimation, value.CategoryValues.ToList());
+                KeepTheLeafLevelInStep();
+            }
         }
 
         /// <summary>The estimation every Portfolio on this connection reads while it follows the default.</summary>
@@ -97,8 +215,12 @@ namespace Lighthouse.Backend.Models
         public EstimationBundle EstimationForPortfolios
         {
             get => new(EstimationFieldForPortfolios, EstimationUnitForPortfolios, UseNonNumericEstimationForPortfolios, EstimationCategoryValuesForPortfolios);
-            set => (EstimationFieldForPortfolios, EstimationUnitForPortfolios, UseNonNumericEstimationForPortfolios, EstimationCategoryValuesForPortfolios)
-                = (value.AdditionalFieldDefinitionId, value.Unit, value.UseNonNumericEstimation, value.CategoryValues.ToList());
+            set
+            {
+                (EstimationFieldForPortfolios, EstimationUnitForPortfolios, UseNonNumericEstimationForPortfolios, EstimationCategoryValuesForPortfolios)
+                    = (value.AdditionalFieldDefinitionId, value.Unit, value.UseNonNumericEstimation, value.CategoryValues.ToList());
+                KeepTheLevelAboveInStep();
+            }
         }
 
         public int? EstimationFieldForTeams { get; private set; }
@@ -124,6 +246,61 @@ namespace Lighthouse.Backend.Models
         // A field not stored yet carries no id of its own, so only a positive id can name one.
         public bool HoldsStoredField(int additionalFieldDefinitionId)
             => additionalFieldDefinitionId > 0 && AdditionalFieldDefinitions.Exists(field => field.Id == additionalFieldDefinitionId);
+
+        /// <summary>
+        /// Makes the admin's own fields match the wanted list: a stored one keeps its id and takes the wanted name and
+        /// reference, one not stored is added, and one not listed is removed. A predefined field is never removed or
+        /// changed, because the tracker supplies it and a save that leaves it out must keep it. An added field is the
+        /// admin's own under an id of the connection's choosing, whatever the sender claims.
+        /// </summary>
+        public void ChangeAdditionalFields(IReadOnlyCollection<AdditionalFieldDefinition> wanted)
+        {
+            var storedById = AdditionalFieldDefinitions.ToDictionary(field => field.Id);
+            var listedIds = wanted.Where(field => field.Id != 0).Select(field => field.Id).ToHashSet();
+
+            AdditionalFieldDefinitions.RemoveAll(field => !field.IsPredefined && !listedIds.Contains(field.Id));
+
+            foreach (var field in wanted)
+            {
+                if (field.Id == 0 || !storedById.TryGetValue(field.Id, out var stored))
+                {
+                    field.Id = 0;
+                    field.IsPredefined = false;
+                    AdditionalFieldDefinitions.Add(field);
+                }
+                else if (!stored.IsPredefined)
+                {
+                    stored.DisplayName = field.DisplayName;
+                    stored.Reference = field.Reference;
+                }
+            }
+        }
+
+        /// <summary>
+        /// A copy that is not tracked, holding what this connection would hold after the wanted list is merged, so the
+        /// tracker can be asked about it without anything it saves persisting half a change.
+        /// </summary>
+        public WorkTrackingSystemConnection CopyWithAdditionalFields(IReadOnlyCollection<AdditionalFieldDefinition> wanted)
+        {
+            var copy = new WorkTrackingSystemConnection
+            {
+                Id = Id,
+                Name = Name,
+                WorkTrackingSystem = WorkTrackingSystem,
+                AuthenticationMethodKey = AuthenticationMethodKey,
+            };
+            copy.Options.AddRange(Options.Select(option => new WorkTrackingSystemConnectionOption
+            {
+                Key = option.Key,
+                Value = option.Value,
+                IsSecret = option.IsSecret,
+                IsOptional = option.IsOptional,
+                WorkTrackingSystemConnectionId = option.WorkTrackingSystemConnectionId,
+            }));
+            copy.AdditionalFieldDefinitions.AddRange(AdditionalFieldDefinitions.Select(field => field.Copy()));
+            copy.ChangeAdditionalFields(wanted.Select(field => field.Copy()).ToList());
+            return copy;
+        }
 
         /// <summary>
         /// Stores the predefined fields the tracker contributes: adds a missing row, and corrects the Reference of a
@@ -167,13 +344,11 @@ namespace Lighthouse.Backend.Models
             var resolved = wanted.ToList();
             return
             [
-                .. AdditionalFieldDefinitions.Select(field => new AdditionalFieldDefinition
+                .. AdditionalFieldDefinitions.Select(field =>
                 {
-                    Id = field.Id,
-                    DisplayName = field.DisplayName,
-                    Reference = field.IsPredefined ? ResolvedReferenceOf(field, resolved) : field.Reference,
-                    IsPredefined = field.IsPredefined,
-                    WorkTrackingSystemConnectionId = field.WorkTrackingSystemConnectionId,
+                    var served = field.Copy();
+                    served.Reference = ResolvedReferenceOf(field, resolved);
+                    return served;
                 }),
             ];
         }

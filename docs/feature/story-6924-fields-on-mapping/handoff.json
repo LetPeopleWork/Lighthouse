@@ -1,9 +1,507 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F213",
+"test": "saves an added field at once, edited field, deleted field; shows Additional fields (all levels) above the levels",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionAdditionalFields.test.tsx"
+},
+"expected": "F211",
+"stimulus": "F210",
+"user_result": "F212"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F128",
+"L2/F129",
+"L2/F130",
+"L2/F131"
+],
+"still_passes_if": "F217",
+"test": "added, renamed and removed, supplied field, unknown id scenarios",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FieldsOnMapping/AdditionalFieldsEditTest.cs"
+},
+"expected": "F215",
+"stimulus": "F214",
+"user_result": "F216"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F221",
+"test": "offers a field just added to the level defaults without opening the tab again",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionAdditionalFields.test.tsx"
+},
+"expected": "F219",
+"stimulus": "F218",
+"user_result": "F220"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F225",
+"test": "shows no Additional Fields and saves the connection without sending the list",
+"test_path": "Lighthouse.Frontend/src/pages/Connections/Edit/EditConnection.fieldChange.test.tsx"
+},
+"expected": "F223",
+"stimulus": "F222",
+"user_result": "F224"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F123",
+"L1/F124",
+"L1/F125",
+"T4"
+],
+"still_passes_if": "F229",
+"test": "connection save with no field list; with an empty field list",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionAdditionalFieldsWireContractTest.cs"
+},
+"expected": "F227",
+"stimulus": "F226",
+"user_result": "F228"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F233",
+"test": "Creating_or_checking_a_connection_reads_a_null_field_list_as_none",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionAdditionalFieldsWireContractTest.cs"
+},
+"expected": "F231",
+"stimulus": "F230",
+"user_result": "F232"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F135",
+"L3/F136"
+],
+"still_passes_if": "F237",
+"test": "write-back only; level default, unit and write-back mapping",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FieldsOnMapping/AdditionalFieldsEditTest.cs"
+},
+"expected": "F235",
+"stimulus": "F234",
+"user_result": "F236"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F137"
+],
+"still_passes_if": "F241",
+"test": "removes_a_field_together_with_the_mapping_writing_to_it_is_accepted",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionAdditionalFieldsWireContractTest.cs"
+},
+"expected": "F239",
+"stimulus": "F238",
+"user_result": "F240"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3"
+],
+"still_passes_if": "F245",
+"test": "shows where a field is still used when it cannot be deleted",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionAdditionalFields.test.tsx"
+},
+"expected": "F243",
+"stimulus": "F242",
+"user_result": "F244"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F147",
+"L6/F148",
+"L6/F149"
+],
+"still_passes_if": "F249",
+"test": "Updating_now_tells_exactly; Save_only_a_new_order_and_a_connection_nobody_uses",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FieldsOnMapping/AdditionalFieldsUpdatesTest.cs"
+},
+"expected": "F247",
+"stimulus": "F246",
+"user_result": "F248"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F311"
+],
+"still_passes_if": "F253",
+"test": "Save and update, Save only, Cancel, nobody uses the connection",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionAdditionalFields.test.tsx"
+},
+"expected": "F251",
+"stimulus": "F250",
+"user_result": "F252"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F139",
+"L4/F140",
+"L4/F141",
+"L4/F142"
+],
+"still_passes_if": "F257",
+"test": "outdated copy; level defaults save outdates the fields copy",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FieldsOnMapping/AdditionalFieldsEditTest.cs"
+},
+"expected": "F255",
+"stimulus": "F254",
+"user_result": "F256"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F261",
+"test": "Someone changed this meanwhile; keeps what was typed when ...",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionAdditionalFields.test.tsx"
+},
+"expected": "F259",
+"stimulus": "F258",
+"user_result": "F260"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4"
+],
+"still_passes_if": "F265",
+"test": "reads the fields again after a level default is saved",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionAdditionalFields.test.tsx"
+},
+"expected": "F263",
+"stimulus": "F262",
+"user_result": "F264"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F145"
+],
+"still_passes_if": "F297",
+"test": "free plan scenarios and removes only",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FieldsOnMapping/AdditionalFieldsEditTest.cs"
+},
+"expected": "F267",
+"stimulus": "F266",
+"user_result": "F268"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F144"
+],
+"still_passes_if": "F273",
+"test": "tracker check refuses; secret cannot be read",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FieldsOnMapping/AdditionalFieldsEditTest.cs"
+},
+"expected": "F271",
+"stimulus": "F270",
+"user_result": "F272"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F277",
+"test": "reads and saves; without the version; each refusal; no admin (the ten saving cases each seen failing for a deliberate production break after the test client call was corrected)",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionAdditionalFieldsWireContractTest.cs"
+},
+"expected": "F275",
+"stimulus": "F274",
+"user_result": "F276"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F281",
+"test": "Reading_answers...writes_nothing; unknown connection",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FieldsOnMapping/AdditionalFieldsEditTest.cs"
+},
+"expected": "F279",
+"stimulus": "F278",
+"user_result": "F280"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F285",
+"test": "NeitherSavingController_AddsRemovesOrEditsAnAdditionalFieldItself",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionSaveArchitectureTest.cs"
+},
+"expected": "F283",
+"stimulus": "F282",
+"user_result": "F284"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F289",
+"test": "spinner; Could not load; reading them again fails; beside a mapping",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionAdditionalFields.test.tsx"
+},
+"expected": "F287",
+"stimulus": "F286",
+"user_result": "F288"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F133",
+"L3/F134"
+],
+"still_passes_if": "F292",
+"test": "Commit_RemovingTheFieldOnlyTheTeamsDefaultNames_IsRefusedNamingThatDefault; Commit_RemovingAFieldATeamLists_IsRefusedNamingTheTeam",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/ConnectionSaveServiceTest.cs"
+},
+"expected": "F291",
+"stimulus": "F290",
+"user_result": "F236"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F296",
+"test": "dotnet test --filter FullyQualifiedName~ApplicationCoreRules",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ApplicationCoreRulesReachModulesArchUnitTest.cs"
+},
+"expected": "F294",
+"stimulus": "F293",
+"user_result": "F295"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F145",
+"L5/F310"
+],
+"still_passes_if": "F301",
+"test": "A_save_that_changes_a_field_and_adds_none_is_never_refused_for_the_licence",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FieldsOnMapping/AdditionalFieldsEditTest.cs"
+},
+"expected": "F299",
+"stimulus": "F298",
+"user_result": "F300"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F315",
+"test": "Commit_FieldAdded_PublishesTheTeamsAndPortfoliosOnThisConnectionOnly; Commit_UpdatesExactlyTheOwnersWhoseFetchTheSaveMoved; Commit_FieldAddedButUpdatesLeftForLater_PublishesNothing; Commit_OnlyTheNameChanged_PublishesNothing; Commit_FieldAddedToAConnectionNoTeamOrPortfolioUses_PublishesNothing; Commit_TheCopyIsStale_LetsTheConflictThroughAndLogsAndPublishesNothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/ConnectionSaveServiceTest.cs"
+},
+"expected": "F313",
+"stimulus": "F312",
+"user_result": "F314"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F319",
+"test": "HandleAsync_TriggersEveryTeamThenEveryPortfolioOnce; HandleAsync_OnlyPortfolios_TriggersNoTeam",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/Policies/ConnectionFetchShapeChangedUpdateTriggerHandlerTest.cs"
+},
+"expected": "F317",
+"stimulus": "F316",
+"user_result": "F318"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F323",
+"test": "ForConnection_AnEditToTheConnectionsFields_MovesExactlyWhenItShapesAFetch_AndTheWholeFingerprintMovesWithIt; For_AFieldDefinitionAddedToTheConnection_ProducesADifferentFingerprintWithoutTouchingTheOwner; For_AnExcludedPropertyChanges_ProducesTheSameFingerprint",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Domain/FetchFingerprintTest.cs"
+},
+"expected": "F321",
+"stimulus": "F320",
+"user_result": "F322"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F327",
+"test": "UpdateWorkItemsForTeam_TheQueryWasEditedSinceTheLastRefresh_DownloadsTheWholeQueryAndSaysAConfigurationChangeIsWhy; UpdateFeaturesForPortfolio_TheQueryWasEditedSinceTheLastRefresh_DownloadsEveryFeatureAndSaysAConfigurationChangeIsWhy; UpdateWorkItemsForTeam_NothingWasEditedSinceTheLastRefresh_DownloadsOnlyWhatMovedAndNamesNoReason",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/RefreshFetchDecisionTest.cs"
+},
+"expected": "F325",
+"stimulus": "F324",
+"user_result": "F326"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F331",
+"test": "EnqueueUpdate_ExistingUpdate_DoesNotQueueUpdate; EnqueueUpdate_TriggerArrivesWhileInFlight_RunsAFollowUpAfterTheInFlightRunCompletes; EnqueueUpdate_TheUpdateFails_StillLetsGoOfTheWorkHeldBehindIt",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/UpdateQueue/UpdateQueueServiceTests.cs"
+},
+"expected": "F329",
+"stimulus": "F328",
+"user_result": "F330"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F335",
+"test": "Refuse_with_the_exact_texts_before_any_licence_check_when_updating_a_connection_with_broken_mappings",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WriteBack/ConnectionWriteBackRefusalsTest.cs"
+},
+"expected": "F333",
+"stimulus": "F332",
+"user_result": "F334"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F339",
+"test": "ReadingAConnectionWithoutAFlaggedRow_StoresNothingAndInventsNoFieldWithoutAnId",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionReadIsReadOnlyTest.cs"
+},
+"expected": "F337",
+"stimulus": "F336",
+"user_result": "F338"
+}
+]
+},
 "counters": {
 "B": 6,
 "C": 2,
 "E": 7,
-"F": 209,
+"F": 370,
 "L": 6,
 "P": 5,
 "S": 1,
@@ -25,7 +523,7 @@
 ]
 },
 "public_oracle": {
-"expected": "F12",
+"expected": "F303",
 "falsifier": "F13",
 "promises": [
 "P1",
@@ -34,7 +532,7 @@
 "P4",
 "P5"
 ],
-"stimulus": "F11"
+"stimulus": "F302"
 },
 "records": {
 "agreement": [
@@ -116,10 +614,10 @@
 }
 ],
 "boundaries": {
-"dependency_direction": "F106",
+"dependency_direction": "F354",
 "driven_ports": [
 "F103",
-"F104",
+"F353",
 "F105"
 ],
 "driving_port": "F102",
@@ -237,19 +735,19 @@
 "decisions": [
 "F16",
 "F17",
-"F18",
-"F19",
+"F340",
+"F341",
 "F20",
 "F21",
 "F22",
-"F23",
+"F306",
 "F24",
 "F25",
 "F26",
 "F27",
 "F28",
 "F29",
-"F30",
+"F307",
 "F31"
 ],
 "equality": [
@@ -484,14 +982,50 @@
 {
 "decision": "Changed",
 "kind": "code",
-"locator": "Scripts/examine/bin/additional-fields-edit-show:1",
+"locator": "Scripts/examine/additional-fields-edit-show.cs:1",
 "reason": "F93"
 },
 {
 "decision": "Changed",
+"kind": "wire",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/ConnectionAdditionalFieldsSaveDto.cs:6",
+"reason": "F345"
+},
+{
+"decision": "Changed",
 "kind": "code",
-"locator": "Scripts/examine/bin/additional-fields-edit-show.cs:1",
-"reason": "F93"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Contracts/FreeTierAdditionalFields.cs:3",
+"reason": "F346"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IConnectionCheck.cs:6",
+"reason": "F347"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionCheck.cs:7",
+"reason": "F348"
+},
+{
+"decision": "Changed",
+"kind": "ui",
+"locator": "Lighthouse.Frontend/src/hooks/useConnectionAdditionalFields.ts:9",
+"reason": "F349"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/TrackerIntegrationModule.cs:21",
+"reason": "F350"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/AdditionalFieldDefinition.cs:3",
+"reason": "F351"
 }
 ],
 "laws": [
@@ -568,11 +1102,12 @@
 "kind": "Invariant",
 "layer": "Application",
 "owner": "IAdditionalFieldsAdministration",
-"statement": "F143",
+"statement": "F309",
 "treatment": {
 "cases": [
 "F144",
-"F145"
+"F145",
+"F310"
 ],
 "kind": "Finite",
 "reason": "F126"
@@ -586,7 +1121,7 @@
 "statement": "F146",
 "treatment": {
 "cases": [
-"F147",
+"F311",
 "F148",
 "F149"
 ],
@@ -622,9 +1157,9 @@
 "reuse": [
 {
 "decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:328",
-"reason": "F36",
-"symbol": "UpdateAdditionalFieldDefinitions"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemConnection.cs:256",
+"reason": "F342",
+"symbol": "ChangeAdditionalFields"
 },
 {
 "decision": "Extend",
@@ -719,13 +1254,13 @@
 {
 "decision": "Extend",
 "locator": "Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.tsx:1",
-"reason": "F52",
+"reason": "F343",
 "symbol": "ModifyConnectionSettings"
 },
 {
 "decision": "Extend",
 "locator": "Lighthouse.Frontend/src/components/Common/Connection/useConnectionSave.ts:1",
-"reason": "F53",
+"reason": "F344",
 "symbol": "useConnectionSave"
 },
 {
@@ -838,14 +1373,8 @@
 },
 {
 "decision": "CreateNew",
-"locator": "Scripts/examine/bin/additional-fields-edit-show:1",
-"reason": "F67",
-"symbol": "additional-fields-edit-show"
-},
-{
-"decision": "CreateNew",
-"locator": "Scripts/examine/bin/additional-fields-edit-show.cs:1",
-"reason": "F68",
+"locator": "Scripts/examine/additional-fields-edit-show.cs:1",
+"reason": "F308",
 "symbol": "additional-fields-edit-show"
 },
 {
@@ -859,6 +1388,54 @@
 "locator": "docs/settings/usagedata.md:65",
 "reason": "F70",
 "symbol": "Additional"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/ConnectionAdditionalFieldsSaveDto.cs:6",
+"reason": "F345",
+"symbol": "ConnectionAdditionalFieldsSaveDto"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Contracts/FreeTierAdditionalFields.cs:3",
+"reason": "F346",
+"symbol": "FreeTierAdditionalFields"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IConnectionCheck.cs:6",
+"reason": "F347",
+"symbol": "IConnectionCheck"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionCheck.cs:7",
+"reason": "F348",
+"symbol": "ConnectionCheck"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/hooks/useConnectionAdditionalFields.ts:9",
+"reason": "F349",
+"symbol": "useConnectionAdditionalFields"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/TrackerIntegrationModule.cs:21",
+"reason": "F350",
+"symbol": "TrackerIntegrationModule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/AdditionalFieldDefinition.cs:3",
+"reason": "F351",
+"symbol": "AdditionalFieldDefinition"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:27",
+"reason": "F352",
+"symbol": "WorkTrackingSystemConnectionController"
 }
 ],
 "risks": [
@@ -1064,11 +1641,35 @@
 },
 {
 "change": "Create",
-"path": "Scripts/examine/bin/additional-fields-edit-show"
+"path": "Scripts/examine/additional-fields-edit-show.cs"
 },
 {
 "change": "Create",
-"path": "Scripts/examine/bin/additional-fields-edit-show.cs"
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/ConnectionAdditionalFieldsSaveDto.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Contracts/FreeTierAdditionalFields.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IConnectionCheck.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionCheck.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/hooks/useConnectionAdditionalFields.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/TrackerIntegrationModule.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/AdditionalFieldDefinition.cs"
 }
 ],
 "verification": [
@@ -1077,6 +1678,64 @@
 "bash Scripts/examine/bin/additional-fields-edit-show"
 ]
 }
+}
+},
+"examination": {
+"E1": {
+"observations": [
+"F365",
+"F366"
+],
+"verdict": "met"
+},
+"E2": {
+"class": "observation_gap",
+"observations": [
+"F367",
+"F368"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F361",
+"coverage": "F364",
+"reason": "F363",
+"waived_at": "F362"
+}
+},
+"E3": {
+"observations": [
+"F365",
+"F369"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F365",
+"F366"
+],
+"verdict": "met"
+},
+"E5": {
+"observations": [
+"F365",
+"F370"
+],
+"verdict": "met"
+},
+"E6": {
+"observations": [
+"F369",
+"F365",
+"F366"
+],
+"verdict": "met"
+},
+"E7": {
+"observations": [
+"F365"
+],
+"verdict": "met"
 }
 },
 "expectations": {
@@ -1137,7 +1796,15 @@
 ],
 "text": "F208"
 }
-]
+],
+"waivers": {
+"E2": {
+"by": "F361",
+"coverage": "F364",
+"reason": "F363",
+"waived_at": "F362"
+}
+}
 },
 "facts": {
 "F1": "Story #6924 (Epic 6349 S2): additional fields live on Connection mapping. They are added, edited and removed in one block at the top of a connection's Connection mapping tab, for every level, and no longer on the connection page. Nothing a unit reads changes. Authority: docs/feature/epic-6349-shared-settings/feature-delta.md (M25, M36, M39, M43) and design/design.md section 3.",
@@ -1146,13 +1813,10 @@
 "F101": "Re-reads the fields after a level save",
 "F102": "Organization > Connection mapping tab; GET and PUT /api/{v1,latest}/worktrackingsystemconnections/{id}/additional-fields with body fields, concurrencyToken and startUpdates, answering fields and concurrencyToken; in process IAdditionalFieldsAdministration",
 "F103": "IConnectionReader and IConnectionStore",
-"F104": "IWorkTrackingConnectorFactory (field check)",
 "F105": "IDomainEventDispatcher (through ConnectionSaveService)",
-"F106": "Controller depends on the application port; the service depends on ConnectionSaveService, TrackerIntegration contracts and Licensing; the entity depends on nothing new; no application or domain type depends on an API DTO",
 "F107": "Stale concurrency token",
 "F108": "409; dialog keeps the typed values, list is re-read",
 "F109": "A removed field is in use",
-"F11": "Through IAdditionalFieldsAdministration, over HTTP and on the Connection mapping tab: add, rename and remove a field; save the connection page; remove a used field; save with an old token and after a level-defaults save; choose Update now, Save only or Cancel; load slowly and fail the load",
 "F110": "409 additional-field-in-use; the server sentence is shown in the block",
 "F111": "Tracker check refuses or secret unreadable",
 "F112": "400 with the connector message shown in the dialog",
@@ -1163,7 +1827,6 @@
 "F117": "Fields cannot be read",
 "F118": "Could not load the additional fields, with Try again",
 "F119": "The connection's stored fields (id, display name, reference, predefined) and token, read back after a save",
-"F12": "The block above the levels adds, edits and removes; the connection page shows no fields and its save keeps them; a used field is refused naming its level default, unit and write-back mapping; a stale save is refused with typed values kept; updates start only for Update now; spinner, then list, or Could not load with Try again",
 "F120": "A save that stored nothing from a save that stored the same list, except by the token",
 "F121": "Two field lists are equal when they hold the same ids with the same display name, reference and predefined mark; order is not compared",
 "F122": "A connection PUT without additionalFieldDefinitions, or with null, changes no field; with a list it merges it",
@@ -1189,11 +1852,9 @@
 "F140": "level save then old token",
 "F141": "level save then re-read token",
 "F142": "fields save then level save with its earlier version",
-"F143": "Fields the tracker check refuses, or more user fields than the licence allows, store nothing and start no update",
 "F144": "connector refuses a reference",
 "F145": "second user field on the free plan",
 "F146": "Updates start only when startUpdates is true and what units fetch moved, for the units on that connection only; Save only stores the change and the next scheduled update downloads everything",
-"F147": "add with update now",
 "F148": "add with save only",
 "F149": "reorder or unused connection starts nothing",
 "F15": "Every current save, refusal, update question and rendered tab behaves the same; the moves make room for a second caller of the merge and for the new block",
@@ -1229,7 +1890,6 @@
 "F177": "Assumption negated: the tracker is reachable and the secret valid during a fields save",
 "F178": "Stored fields",
 "F179": "Every fields change, removal included, is refused with the connector's message, as the connection page save is today",
-"F18": "One merge owner on the connection entity: WorkTrackingSystemConnection.ChangeAdditionalFields(wanted) holds the rule both routes call. A predefined field is never removed or changed; a stored user field keeps its id; an id the connection does not store is added as a new field with no id; a user field not listed is removed. The free-plan limit (at most one user field) moves beside it as AllowsAdditionalFields(premium); the API helper delegates",
 "F180": "A partly stored change or a silent success",
 "F181": "Admin fixes the credential on the connection page and retries",
 "F182": "A writer that does not move the connection token: an old client PUT without a token",
@@ -1240,7 +1900,6 @@
 "F187": "Commit stored the fields but telling units to update failed",
 "F188": "Units pick the change up at their next scheduled update",
 "F189": "Answering the save as failed",
-"F19": "New application port IAdditionalFieldsAdministration (Read, Set) in OrganisationSetup Application/Connections; ConnectionAdditionalFieldsController only maps its outcome sum (Read or Saved, ConnectionNotFound, ChangedMeanwhile, NotLicensed, NotAccepted with the connector message, InUse with the refusal) to HTTP. Set order: Open the save, compare the token, licence, check the fields against the tracker, merge, Commit. Commit is reused unchanged for in-use refusal, predefined registration, token and ConnectionFetchShapeChanged",
 "F190": "Logged error",
 "F191": "The application and domain core, the new service included, depends on no API, DTO or adapter type",
 "F192": "No GET action reaches a write of the connection store, the new controller included",
@@ -1264,23 +1923,172 @@
 "F208": "While the additional fields are loading the block shows a lone spinner, and when they cannot be loaded it shows a could-not-load message with a Try again action, never an empty list.",
 "F209": "Does not show the spinner timing on a slow connection or that Try again refetches from a failing tracker; no browser is available.",
 "F21": "Token stays the connection's: the block and the levels share one tab. A level-defaults save moves the connection token, so the panel re-reads the fields after it (onSaved calls mapping.askAgain and the fields refetch). The block uses a keyed useQuery and disables its actions while it is fetching. A fields save moves no level-default version, so level editors need no re-read for concurrency. No second token is introduced",
+"F210": "An admin adds, edits or deletes a field on the Connection mapping tab",
+"F211": "Each saves at once with the whole list and the version read, in a block above the levels",
+"F212": "Fields are edited where the settings that read them are",
+"F213": "the block is placed inside the level list but before the first level",
+"F214": "An admin saves added, renamed and removed fields on their own",
+"F215": "Ids are kept, new fields get their own id, the trackers own fields stay, a foreign id is added as new",
+"F216": "The stored list is what the admin sent",
+"F217": "a predefined field is reordered",
+"F218": "A field is added and a level default is opened",
+"F219": "The new field is offered at once",
 "F22": "Each add, edit or delete in the block is one save of the whole list built from the last read, with that read's token; there is no block Save button (sketch U2). The field dialog stays open until the save is accepted. On 409 it shows Someone changed this meanwhile with the typed values kept and the list is re-read, so saving again applies only that one change to the current list",
-"F23": "Ask before updating with the existing UpdateQuestion, using whyUpdate over the old and new field lists and the connection's usedBy: Update now sends startUpdates true, Save only false, Cancel sends nothing and keeps the dialog. No question when nothing fetched changes or nobody uses the connection",
+"F220": "No reload is needed to use a new field",
+"F221": "only one of the level editors reads the fields query",
+"F222": "An admin opens the connection page and saves it",
+"F223": "No field block, the save sends no field list, validation still sends it, no usage event",
+"F224": "Saving the connection never changes a field",
+"F225": "the write-back editor loses the field names",
+"F226": "An older client saves the connection with no list, null, or an empty list",
+"F227": "Absent and null keep every field, empty removes the admins own",
+"F228": "Old and new clients both get what they asked for",
+"F229": "an old list no longer renames a field, which existing controller tests prove",
+"F230": "A connection is created or validated with a null field list",
+"F231": "It is read as none",
+"F232": "Creating a connection is not broken",
+"F233": "the created connection gains a field nobody sent",
+"F234": "A field in use is removed from the fields list",
+"F235": "Refused naming level default, unit and write-back mapping, nothing stored",
+"F236": "The admin learns where to look",
+"F237": "the refusal words the mapping in any sentence holding write-back",
+"F238": "An older client removes a field together with the mapping writing to it",
+"F239": "Accepted",
 "F24": "Fields reach their readers: the level default editors on the tab take their field list from the fields query (the connection list only until it answers), so a new field is offered at once. After a save the configured-connections list is invalidated, not reset, so the tab does not fall back to a spinner. The connection page write-back editor refetches the connection on mount and so offers it on the next visit",
+"F240": "Cleaning up both in one save still works",
+"F241": "the mapping is kept pointing at nothing",
+"F242": "The server refuses a removal because the field is in use",
+"F243": "The block shows the server sentence and keeps the field listed",
+"F244": "The admin sees why",
+"F245": "the sentence stays after the next successful save",
+"F246": "An admin adds, renames, changes or removes a field and chooses update now, save only, or changes order only",
+"F247": "Updates start only for update now, only for the units on that connection",
+"F248": "Units refetch only when asked",
+"F249": "updates are queued twice by a second publisher the harness does not see",
 "F25": "The block sits above the levels and outside the mapping's early returns, so it also shows for a tracker with no item types and while the mapping loads or fails. It has its own lone spinner, and Could not load the additional fields with Try again; a failed re-read shows the failure, never the old list. Heading Additional fields (all levels); the existing editor keeps its tracker and licence restrictions",
+"F250": "An admin answers Save and update, Save only or Cancel, or nobody uses the connection",
+"F251": "The choice is sent, Cancel sends nothing and keeps the typed values, the usage event follows only an answered question with Now or Later",
+"F252": "No surprise refetch",
+"F253": "the question text is wrong for fields",
+"F254": "A save is made on an outdated copy, also after a level defaults save",
+"F255": "Refused and nothing stored; a fresh copy is accepted; level versions stay",
+"F256": "Nobody is overwritten",
+"F257": "the token is compared only after the tracker check",
+"F258": "The server refuses a save: stale, tracker, or plan",
+"F259": "The dialog keeps what was typed; after a stale one the list is read again and saving applies only that change",
 "F26": "Usage event WorkTrackingSystemFieldsChanged (19) is sent by the block after an accepted save that followed the update question, with Now or Later; the call in EditConnection and ISaveConnectionChoice.additionalFieldsChanged are removed. No new event",
+"F260": "Nothing typed is lost",
+"F261": "the plan refusal shows no message at all",
+"F262": "A level default is saved on the tab",
+"F263": "The fields are read again, Add Field waits, the next save carries the new version",
+"F264": "No false someone-changed refusal",
+"F265": "edit and delete stay enabled while reading",
+"F266": "The free plan adds a second own field, a first one, or removes one of three",
+"F267": "Only the add beyond the limit is refused; a save that only removes is never refused",
+"F268": "A downgraded connection can be cleaned up",
 "F27": "Create-connection wizard unchanged: it does not use AdditionalFieldsEditor and posts an empty list to create; only the connection page's edit view used the editor",
+"F270": "The tracker refuses the wanted fields or a stored secret cannot be read",
+"F271": "Refused with the trackers words or the secret name, nothing stored, no update",
+"F272": "A mistyped reference is not stored silently",
+"F273": "the check runs on a detached copy that lacks the stored options",
+"F274": "A System Admin or a viewer uses the fields route",
+"F275": "Fields and version with these names on v1 and latest; version and update choice required; refusals keep status and code; viewer gets 403",
+"F276": "Clients and the tab can tell outcomes apart",
+"F277": "the read also answers extra connection data",
+"F278": "The fields of a connection are read, or an unknown connection is used",
+"F279": "The read answers the stored list and version and writes nothing; unknown is not found",
 "F28": "Host tests: every row of Slice01FieldChangeUpdatesItsOwnersTest and Slice01SavesThatStartNothingTest moves to the port under Acceptance/FieldsOnMapping, except the neither-now-nor-later refusal and the lookup-stores-nothing row, which are route guarantees and move into ConnectionAdditionalFieldsWireContractTest; both classes leave HostUsersStillToMove. The shared base stays for Slice02. WorkTrackingSystemConnectionConcurrencyTokenIntegrationTest stays unchanged: its two rows are the old PUT's 409 wiring, which this Story does not change, and cost under a second",
+"F280": "Opening the tab changes nothing",
+"F281": "a predefined field the tracker serves but has not stored is not answered",
+"F282": "A saving controller is compiled",
+"F283": "Neither adds, removes or edits an additional field itself",
+"F284": "One rule for both routes",
+"F285": "a controller replaces the whole list through a property",
+"F286": "The fields are slow, fail to load, fail to reload, or the mapping is unavailable",
+"F287": "A lone spinner, then Could not load the additional fields with Try again, never an empty or old list, also beside a mapping with no types or a failed mapping",
+"F288": "No empty-looking answer",
+"F289": "the spinner is drawn over the previous list during a reload",
 "F29": "No formal model: the only shared-state claim is compare-and-set on the existing connection token between two writers, with no retry loop, crash window or new protocol step; port tests in both save orders cover it. The merge and in-use rules are pure functions over small case classes, covered by examples. No Quint, TLA+ or Agda claim",
+"F290": "A field only a level default or only a unit names is removed",
+"F291": "Refused naming that user",
+"F292": "the fields route skips the shared commit, which the three-users scenario covers",
+"F293": "The new fields service is compiled",
+"F294": "It depends on no API, DTO or adapter type",
+"F295": "One owner of the rule behind both routes",
+"F296": "the service is placed outside the module the rule reads",
+"F297": "the refusal is worded differently; a change that adds nothing is covered by its own row",
+"F298": "On the free plan, a connection holding three own fields renames one, or changes its reference",
+"F299": "The save is accepted and the change stored",
 "F3": "A System Admin adds, edits and removes a connection's additional fields in one block at the top of that connection's Connection mapping tab, above the levels, and the connection page no longer shows them.",
-"F30": "EXAMINE: no existing public command shows these promises (refresh-reactions-show only adds a field through the old PUT), so a new additional-fields-edit-show in Scripts/examine shows the backend ones: add, edit, remove on the new route; old PUT without the list keeps the fields; in-use 409; stale 409 and re-read after a level save; Save only against Update now. The block, the question dialog and the loading and failure looks have no public command; Vitest covers them",
+"F300": "A downgraded connection can still be corrected",
+"F301": "an add combined with a removal that leaves the count unchanged is judged either way",
+"F302": "Through IAdditionalFieldsAdministration, over HTTP and on the Connection mapping tab: add, rename and remove a field; save the connection page; remove a used field; save with an old token and after a level-defaults save; choose Save and update, Save only or Cancel; load slowly and fail the load",
+"F303": "The block above the levels adds, edits and removes; the connection page shows no fields and its save keeps them; a used field is refused naming its level default, unit and write-back mapping; a stale save is refused with typed values kept; updates start only for Save and update; spinner, then list, or Could not load with Try again",
+"F306": "Ask before updating with the existing UpdateQuestion, using whyUpdate over the old and new field lists and the connection's usedBy: Save and update sends startUpdates true, Save only false, Cancel sends nothing and keeps the dialog. No question when nothing fetched changes or nobody uses the connection",
+"F307": "EXAMINE: no existing public command shows these promises (refresh-reactions-show only adds a field through the old PUT), so a new additional-fields-edit-show in Scripts/examine shows the backend ones: add, edit, remove on the new route; old PUT without the list keeps the fields; in-use 409; stale 409 and re-read after a level save; Save only against Save and update. The block, the question dialog and the loading and failure looks have no public command; Vitest covers them",
+"F308": "The source of that command; build-examine-commands builds it into the git-ignored Scripts/examine/bin/",
+"F309": "Fields the tracker check refuses, or a save that adds a user field and leaves more user fields than the licence allows, store nothing and start no update; a rename, reference change or removal is never refused for the licence",
 "F31": "Carriers: decisions on the connection entity and AdditionalFieldInUse; effects in the application service and ConnectionSaveService; errors as the outcome sum (backend) and ApiError codes (frontend); no new per-process state; client state is the fields query and the open dialog",
+"F310": "rename, reference change or removal over the limit is accepted",
+"F311": "add with Save and update",
+"F312": "A field is added, updates are asked for now or left for later, the connection is only renamed, nobody uses it, or the copy is stale (was: Slice01 update and nothing-starts host scenarios)",
+"F313": "Only the Teams and Portfolios on this connection are published for update, and only when asked and when the fetch moved",
+"F314": "Updates run for the right units and no others",
+"F315": "the new route stops using this save; the port rows cover that",
+"F316": "The published change reaches the update trigger, for Teams and Portfolios or Portfolios only (was: the Task Manager lists an update for every unit)",
+"F317": "Every named Team, then every Portfolio, is triggered once",
+"F318": "Each affected unit updates once",
+"F319": "the handler is not registered; these tests do not show the Task Manager",
 "F32": "Display name and reference keep today's rules: no length bound and no new server-side text rule. Free plan: at most one user field (403); predefined fields do not count",
+"F320": "A field is added, removed, re-referenced, relabelled or re-ordered; a token, name or other non-fetch setting changes (was: every unit downloads everything, or nothing starts)",
+"F321": "The fetch fingerprint moves for every field edit except a new order, and not for settings no unit asks for",
+"F322": "An update downloads everything only when what is fetched changed",
+"F323": "the fingerprint is not recorded after a fetch",
+"F324": "The next update after a fetch-shaping change, including after Save only",
+"F325": "The whole query is downloaded when the fingerprint differs, and only what moved when it does not",
+"F326": "The new field fills in at the next update",
+"F327": "a failed update records the new fingerprint: no lower test was found for that former scenario",
+"F328": "An update is asked for while the same unit is waiting or running, or one update fails (was: not downloaded twice; a failed update leaves the others updating)",
+"F329": "A waiting unit is not queued again, and a failed update releases the work held behind it",
 "F33": "RBAC unchanged in kind: GET and PUT additional-fields are System Admin, as the connection page routes are; no new permission. A read writes nothing",
+"F330": "One failure or a double request does not stall or double the updates",
+"F331": "a failed unit stops other units' own queued updates, which none of these tests drives",
+"F332": "The connection is saved with an unfinished write-back mapping (was: a refused save starts nothing)",
+"F333": "The save is refused with the mapping's text before anything else",
+"F334": "Nothing is stored or updated",
+"F335": "the refusal comes after a store",
+"F336": "A connection is looked up (was: looking up stores none of the tracker's own fields)",
+"F337": "Nothing is stored and no field without an id is shown",
+"F338": "Reading changes nothing",
+"F339": "the new fields route writes; its own port row covers that",
 "F34": "No migration. Additional fields stay keyed by connection. Old API clients may still send the list on PUT connection for one release, with no token required, as today",
+"F340": "One merge owner on the connection entity: WorkTrackingSystemConnection.ChangeAdditionalFields(wanted) holds the rule both routes call. A predefined field is never removed or changed; a stored user field keeps its id; an id the connection does not store is added as a new field with no id; a user field not listed is removed. Licensing owns the free-plan limit (at most one user field) as FreeTierAdditionalFields.Allows(int ownFieldCount) in Licensing/Contracts, so the number has one owner and the kernel entity does not reach Licensing; callers ask ILicenseService for Premium. The API helper SupportsAdditionalFields uses both and the old connection routes apply it as before. The new port refuses for the licence only a save that ADDS a user field (one whose id the connection does not store) and whose result is over that limit; rename, reference change and removal are never refused",
+"F341": "New application port IAdditionalFieldsAdministration (Read, Set) in OrganisationSetup Application/Connections; ConnectionAdditionalFieldsController only maps its outcome sum (Read or Saved, ConnectionNotFound, ChangedMeanwhile, NotLicensed, NotAccepted with the connector message, InUse with the refusal) to HTTP. Signatures: Task<AdditionalFieldsOutcome> Read(int connectionId, CancellationToken cancellationToken); Task<AdditionalFieldsOutcome> Set(int connectionId, IReadOnlyList<AdditionalFieldDefinition> fields, Guid concurrencyToken, bool startUpdates, CancellationToken cancellationToken). AdditionalFieldsOutcome is a closed record: Read(IReadOnlyList<AdditionalFieldDefinition> Fields, Guid ConcurrencyToken), Saved(IReadOnlyList<AdditionalFieldDefinition> Fields, Guid ConcurrencyToken), ConnectionNotFound, ChangedMeanwhile, NotLicensed, NotAccepted(string Message), InUse(string Refusal). Set order: Open the save, compare the token, licence (NotLicensed only when the save adds a user field and the result is over the limit), check the fields against the tracker, merge, Commit. The HTTP save body is ConnectionAdditionalFieldsSaveDto (Fields, ConcurrencyToken, StartUpdates, each required). The tracker is checked through IConnectionCheck.Check(connection), a published Tracker integration contract implemented by ConnectionCheck in its Application layer over the connector factory, so set-up does not reach connectors; the service is listed in the Licensing boundary rule because it reads a limit Licensing owns. Commit is reused unchanged for in-use refusal, predefined registration, token and ConnectionFetchShapeChanged",
+"F342": "Took over UpdateAdditionalFieldDefinitions of the connection controller so both routes call one owner; behaviour kept",
+"F343": "Owns the connection page form; the fields editor and its update question are removed from it",
+"F344": "Owns the connection page save; its fields update question is removed, not extended",
+"F345": "Save body with three required members; the connection DTO carries secrets and options a fields save must not accept",
+"F346": "Licensing owns the free field limit; no published type held it",
+"F347": "Set-up may not reach the connector factory; a narrow published check is all it needs",
+"F348": "Implements the published check over the existing connector factory",
+"F349": "One keyed query of the fields for the block and the level editors",
 "F35": "Committed OpenAPI document Lighthouse.Backend/openapi/v1.json is regenerated with the change; usage-data docs row names the new place; other docs wait for the joint finalize. Nothing builds before Story 6923 is on main",
-"F36": "Moves to the connection entity so both routes call one owner; behaviour kept",
+"F350": "Registers the connection check",
+"F351": "Gained the field copy the detached connection check uses",
+"F352": "Owns the connection save route; it skips the merge when the list is absent",
+"F353": "IConnectionCheck (field check)",
+"F354": "Controller depends on the application port; the service depends on ConnectionSaveService, the Tracker integration contracts IConnectionReader, IPredefinedAdditionalFields and IConnectionCheck, and the Licensing contracts ILicenseService and FreeTierAdditionalFields; ConnectionCheck depends on IWorkTrackingConnectorFactory; the entity depends on nothing new; no application or domain type depends on an API DTO",
+"F361": "The host (Claude), as the maintainer allowed on 2026-12-22: \"if something needs waiving you may do so\"",
+"F362": "2026-12-22T12:12:13Z",
+"F363": "What a live tracker is asked for cannot be observed with the public commands: they start no tracker, and the live tracker tests are not run locally. The examiner saw nothing that contradicts the promise.",
+"F364": "The change touches no tracker connector (git diff 85bfdcc70 HEAD: only the connection check in TrackerIntegration). CsvWorkTrackingConnectorTest.GetWorkItemsForTeam_AdditionalFieldColumns_ReadsEachDefinedFieldAndSkipsEmptyCellsAndMissingColumns reads the fields stored on the connection into the work items; AdditionalFieldsEditTest shows the new route stores them there; AdditionalFieldsUpdatesTest.Updating_now_tells_exactly_the_Teams_and_Portfolios_on_the_connection shows which units are refreshed. The live Jira and Azure DevOps suites run in CI after the push.",
+"F365": "Probe frontend-tests ConnectionAdditionalFields + EditConnection.fieldChange (jsdom, no browser): 26/26 passed in 3 files. Named passes: block titled 'Additional fields (all levels)' above levels listing each field; 'Save and update' saves added field at once with version; 'Save only' saves edit without update; delete saves after question; 'Cancel' saves nothing, keeps typed; no-usage connection saves with no question; 'Someone changed this meanwhile' keeps typed and saves on re-read; refusal 'shows where a field is still used ... keeps it listed'; spinner only, never 'No additional fields configured.'; 'Could not load the additional fields.' with 'Try again', never empty list, reads again; failed re-read drops old list; level-default save re-reads fields; connection page shows no Additional Fields and saves without sending the list.",
+"F366": "Probe backend-tests AdditionalFieldsEditTest: 19/19 passed. Named passes: refused removal names level default, unit and write-back mapping using the field; field only a write-back mapping writes to cannot be removed; stale save changes nothing, same change on fresh copy stored; renamed field keeps id and left-out field is removed; added field stored beside others with new version; tracker-supplied field never removed or altered; free plan refuses second own field; save that only removes never refused for licence; level-defaults save outdates fields copy; unknown connection answered not found.",
+"F367": "Probe backend-tests CsvWorkTrackingConnectorTest: 63/63 passed (CSV connector only, unit-level, no live tracker). Named passes: GetWorkItemsForTeam_AdditionalFieldColumns reads each defined field, skips empty cells and missing columns. Shows CSV per-item field read only; no live tracker fetch and no per-unit fetch on a real connection.",
+"F368": "Limit: combined backend-tests call with comma-separated fragments returned no output (exit 0); per-fragment re-run returned results. No browser available: spinner timing, rendering, block position and reload not observed.",
+"F369": "Probe additional-fields-edit-show (public API, fresh db): read answers fields [] with version; add field answers 200 and stores [Story Points]; save on outdated version answers 409 connection-changed-meanwhile, list unchanged; second field on free plan answers 403, list unchanged; field tracker cannot confirm answers 400 additional-fields-not-accepted, list unchanged; read of unknown connection 404. Stored fields saved alone; stale, unlicensed and unconfirmed saves store nothing.",
 "F37": "The one in-use rule and its sentence; gains a write-back mapping category",
+"F370": "Probe backend-tests AdditionalFieldsUpdatesTest: 7/7 passed. Named passes: Save only of new order and of a connection nobody uses stores and starts no update; updating now tells exactly the Teams and Portfolios on the connection for Adds, Renames, ChangesAReference, Removes.",
 "F38": "No application port owns a fields-only save: the old orchestration sits in the connection controller together with name, options, mappings and defaults",
 "F39": "The connection controller is one resource behind one route already marked wide; a sub-resource gets its own thin adapter",
 "F4": "Every additional field behaves as before: it is fetched for every unit on the connection, and saving the connection page changes no field.",
@@ -1297,8 +2105,6 @@
 "F5": "A field in use by a level default, a unit or a write-back mapping cannot be removed; the refusal names where it is used and nothing is saved.",
 "F50": "Registers the module's ports",
 "F51": "The committed contract document",
-"F52": "Owns the connection page form",
-"F53": "Owns the connection page save",
 "F54": "Owns the configured-connections query",
 "F55": "Builds every examine command",
 "F56": "Lists the examine commands",
@@ -1313,8 +2119,6 @@
 "F64": "Existing panel moved to its own file",
 "F65": "Existing component moved to its own file",
 "F66": "Existing wrapper moved to its own file",
-"F67": "No command shows the fields route",
-"F68": "The driver of that command",
 "F69": "Owns the event call that moves",
 "F7": "While the fields are on their way the block shows a lone spinner; when they cannot be loaded it says so and offers Try again, and never looks like an empty list.",
 "F70": "The row of usage event 19 lists where it is sent from",

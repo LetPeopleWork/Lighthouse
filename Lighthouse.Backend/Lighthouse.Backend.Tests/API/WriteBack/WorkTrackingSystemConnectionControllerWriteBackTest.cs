@@ -86,7 +86,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
             connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
 
             var subject = CreateSubject();
-            var connectionDto = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Connection" };
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Connection" };
             connectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = "Option", Value = "Value" });
             connectionDto.WriteBackMappingDefinitions.Add(new WriteBackMappingDefinitionDto
             {
@@ -128,7 +128,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
             connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
 
             var subject = CreateSubject();
-            var connectionDto = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Connection" };
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Connection" };
             connectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = "Option", Value = "Value" });
             // Sending empty write-back mappings = remove all existing
 
@@ -153,7 +153,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
             connectionStoreMock.Setup(x => x.Update(It.IsAny<WorkTrackingSystemConnection>()))
                 .Callback<WorkTrackingSystemConnection>(c => updated = c);
 
-            var connectionDto = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Connection" };
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Connection" };
             connectionDto.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinitionDto { Id = -1, DisplayName = "New", Reference = "customfield_1" });
             connectionDto.WriteBackMappingDefinitions.Add(MappingDto(id: -1, fieldId: -1));
 
@@ -183,7 +183,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
             });
             connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
 
-            var connectionDto = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Connection" };
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Connection" };
             connectionDto.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinitionDto { Id = 1, DisplayName = "Old", Reference = "customfield_old" });
             connectionDto.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinitionDto { Id = -2, DisplayName = "New", Reference = "customfield_1" });
             connectionDto.WriteBackMappingDefinitions.Add(MappingDto(id: 99, fieldId: -2));
@@ -201,7 +201,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
             var existingConnection = CreateExistingConnection();
             connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
 
-            var connectionDto = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Connection" };
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Connection" };
             connectionDto.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinitionDto { Id = -1, DisplayName = "New", Reference = "customfield_1" });
             connectionDto.WriteBackMappingDefinitions.Add(MappingDto(id: -1, fieldId: -7));
 
@@ -227,7 +227,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
             });
             connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
 
-            var connectionDto = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Connection" };
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Connection" };
             connectionDto.WriteBackMappingDefinitions.Add(MappingDto(id: 99, fieldId: -7));
 
             var result = await CreateSubject().UpdateWorkTrackingSystemConnectionAsync(12, connectionDto);
@@ -262,7 +262,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
             connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
 
             var subject = CreateSubject();
-            var connectionDto = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Connection" };
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Connection" };
             connectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = "Option", Value = "Value" });
             connectionDto.WriteBackMappingDefinitions.Add(new WriteBackMappingDefinitionDto
             {
@@ -287,7 +287,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
             connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
 
             var subject = CreateSubject();
-            var connectionDto = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Connection" };
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Connection" };
             connectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = "Option", Value = "Value" });
             connectionDto.WriteBackMappingDefinitions.Add(new WriteBackMappingDefinitionDto
             {
@@ -309,7 +309,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
 
         private WorkTrackingSystemConnectionDto CreateConnectionDtoWithWriteBackMapping(int id)
         {
-            var dto = new WorkTrackingSystemConnectionDto { Id = id, Name = "Connection" };
+            var dto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = id, Name = "Connection" };
             dto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = "Option", Value = "Value" });
             dto.WriteBackMappingDefinitions.Add(new WriteBackMappingDefinitionDto
             {
@@ -323,7 +323,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
         private WorkTrackingSystemConnectionController CreateSubject()
         {
             var units = new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>());
-            return new WorkTrackingSystemConnectionController(connectionReaderMock.Object, connectionStoreMock.Object, new ConnectionInUsePolicy(units), licenseServiceMock.Object, workTrackingConnectorFactoryMock.Object, new ConnectionSaveService(connectionReaderMock.Object, connectionStoreMock.Object, new PredefinedAdditionalFields(workTrackingConnectorFactoryMock.Object), units, Mock.Of<IDomainEventDispatcher>(), Mock.Of<ITerminologyService>(), Mock.Of<ILogger<ConnectionSaveService>>()));
+            return new WorkTrackingSystemConnectionController(connectionReaderMock.Object, connectionStoreMock.Object, new ConnectionInUsePolicy(units), licenseServiceMock.Object, workTrackingConnectorFactoryMock.Object, new ConnectionSaveService(connectionReaderMock.Object, connectionStoreMock.Object, new PredefinedAdditionalFields(workTrackingConnectorFactoryMock.Object), units, Mock.Of<IDomainEventDispatcher>(), new Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.DefaultsNamingFields(Mock.Of<ITerminologyService>(), Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()), Mock.Of<ILogger<ConnectionSaveService>>()));
         }
     }
 }

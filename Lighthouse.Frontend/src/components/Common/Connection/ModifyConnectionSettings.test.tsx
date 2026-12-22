@@ -4,7 +4,10 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ILicenseStatus } from "../../../models/ILicenseStatus";
-import { WorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import {
+	ConnectionDefaultNames,
+	WorkTrackingSystemConnection,
+} from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import {
 	type SecretState,
 	SecretStates,
@@ -53,10 +56,6 @@ const createMockOAuthService = (): IOAuthService => ({
 	initiateConnect: vi.fn(),
 	disconnect: vi.fn(),
 });
-
-vi.mock("../../../pages/Settings/Connections/AdditionalFieldsEditor", () => ({
-	default: () => <div data-testid="additional-fields-editor" />,
-}));
 
 const mockSystem = new WorkTrackingSystemConnection({
 	id: 0,
@@ -401,15 +400,6 @@ describe("ModifyConnectionSettings", () => {
 			});
 		});
 
-		it("renders AdditionalFieldsEditor", async () => {
-			renderComponent();
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("additional-fields-editor"),
-				).toBeInTheDocument();
-			});
-		});
-
 		it("renders Save button without standalone Validate button", async () => {
 			renderComponent();
 			await waitFor(() => {
@@ -448,6 +438,32 @@ describe("ModifyConnectionSettings", () => {
 	});
 
 	describe("Edit mode", () => {
+		it("shows no defaults box and links to the Connection mapping tab of this connection for the level defaults", async () => {
+			const aJiraConnectionHoldingDefaults = new WorkTrackingSystemConnection({
+				...mockJiraSystem,
+				id: 12,
+				name: "Jira prod",
+				supportedDefaults: [...ConnectionDefaultNames],
+			});
+			renderComponent({
+				getConnectionSettings: vi
+					.fn()
+					.mockResolvedValue(aJiraConnectionHoldingDefaults),
+			});
+
+			const link = await screen.findByRole("link", {
+				name: /Mapping and level defaults: Organization › Connection mapping/,
+			});
+			expect(link).toHaveAttribute(
+				"href",
+				"/settings/organization/connection-mapping?connection=12",
+			);
+			expect(
+				screen.queryByRole("region", { name: /^Defaults for / }),
+			).not.toBeInTheDocument();
+			expect(screen.queryByText(/Connection default/)).not.toBeInTheDocument();
+		});
+
 		it("shows readonly system type field in edit mode", async () => {
 			renderComponent({
 				getConnectionSettings: vi

@@ -184,14 +184,14 @@ describe("DependenciesComponent", () => {
 			});
 
 			expect(screen.getByRole("combobox")).toHaveTextContent(
-				"Connection default (Waits On)",
+				"Level default (Waits On)",
 			);
 			expect(
 				screen.getByText("Set on the Jira connection."),
 			).toBeInTheDocument();
 			const entries = openTheFieldList().getAllByRole("option");
 			expect(entries.map((entry) => entry.textContent)).toEqual([
-				"Connection default (Waits On)",
+				"Level default (Waits On)",
 				"None",
 				"Waits On",
 				"Size",
@@ -205,7 +205,7 @@ describe("DependenciesComponent", () => {
 			});
 
 			expect(screen.getByRole("combobox")).toHaveTextContent(
-				"Connection default (None)",
+				"Level default (None)",
 			);
 			expect(
 				screen.getByText("Set on the Jira connection."),
@@ -240,9 +240,7 @@ describe("DependenciesComponent", () => {
 				screen.queryByText("Set on the Jira connection."),
 			).not.toBeInTheDocument();
 
-			fireEvent.click(
-				openTheFieldList().getByText("Connection default (Waits On)"),
-			);
+			fireEvent.click(openTheFieldList().getByText("Level default (Waits On)"));
 
 			expect(onProjectSettingsChange).toHaveBeenCalledWith(
 				"dependencyFieldSource",
@@ -281,7 +279,7 @@ describe("DependenciesComponent", () => {
 			openTheGroup();
 
 			expect(screen.getByRole("combobox")).toHaveTextContent(
-				"Connection default (Size)",
+				"Level default (Size)",
 			);
 			expect(
 				screen.getByText("Set on the Azure DevOps connection."),
@@ -297,7 +295,7 @@ describe("DependenciesComponent", () => {
 		openTheGroup();
 
 		expect(
-			openTheFieldList().queryByText(/Connection default/),
+			openTheFieldList().queryByText(/Level default/),
 		).not.toBeInTheDocument();
 	});
 

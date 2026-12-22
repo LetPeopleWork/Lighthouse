@@ -218,15 +218,51 @@ Create
 
 None.
 
-Scripts\/examine\/bin\/additional\-fields\-edit\-show
+Scripts\/examine\/additional\-fields\-edit\-show\.cs
 
 Create
 
 None.
 
-Scripts\/examine\/bin\/additional\-fields\-edit\-show\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/ConnectionAdditionalFieldsSaveDto\.cs
 
 Create
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Licensing\/Contracts\/FreeTierAdditionalFields\.cs
+
+Create
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Contracts\/IConnectionCheck\.cs
+
+Create
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Application\/ConnectionCheck\.cs
+
+Create
+
+None.
+
+Lighthouse\.Frontend\/src\/hooks\/useConnectionAdditionalFields\.ts
+
+Create
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/TrackerIntegrationModule\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/AdditionalFieldDefinition\.cs
+
+Extend
 
 None.
 
@@ -273,11 +309,11 @@ None.
 #### Public oracle
 
 ```text
-Through IAdditionalFieldsAdministration, over HTTP and on the Connection mapping tab: add, rename and remove a field; save the connection page; remove a used field; save with an old token and after a level-defaults save; choose Update now, Save only or Cancel; load slowly and fail the load
+Through IAdditionalFieldsAdministration, over HTTP and on the Connection mapping tab: add, rename and remove a field; save the connection page; remove a used field; save with an old token and after a level-defaults save; choose Save and update, Save only or Cancel; load slowly and fail the load
 ```
 
 ```text
-The block above the levels adds, edits and removes; the connection page shows no fields and its save keeps them; a used field is refused naming its level default, unit and write-back mapping; a stale save is refused with typed values kept; updates start only for Update now; spinner, then list, or Could not load with Try again
+The block above the levels adds, edits and removes; the connection page shows no fields and its save keeps them; a used field is refused naming its level default, unit and write-back mapping; a stale save is refused with typed values kept; updates start only for Save and update; spinner, then list, or Could not load with Try again
 ```
 
 ```text
@@ -328,11 +364,11 @@ Connection page stops sending the list on update: updateWorkTrackingSystemConnec
 ```
 
 ```text
-One merge owner on the connection entity: WorkTrackingSystemConnection.ChangeAdditionalFields(wanted) holds the rule both routes call. A predefined field is never removed or changed; a stored user field keeps its id; an id the connection does not store is added as a new field with no id; a user field not listed is removed. The free-plan limit (at most one user field) moves beside it as AllowsAdditionalFields(premium); the API helper delegates
+One merge owner on the connection entity: WorkTrackingSystemConnection.ChangeAdditionalFields(wanted) holds the rule both routes call. A predefined field is never removed or changed; a stored user field keeps its id; an id the connection does not store is added as a new field with no id; a user field not listed is removed. Licensing owns the free-plan limit (at most one user field) as FreeTierAdditionalFields.Allows(int ownFieldCount) in Licensing/Contracts, so the number has one owner and the kernel entity does not reach Licensing; callers ask ILicenseService for Premium. The API helper SupportsAdditionalFields uses both and the old connection routes apply it as before. The new port refuses for the licence only a save that ADDS a user field (one whose id the connection does not store) and whose result is over that limit; rename, reference change and removal are never refused
 ```
 
 ```text
-New application port IAdditionalFieldsAdministration (Read, Set) in OrganisationSetup Application/Connections; ConnectionAdditionalFieldsController only maps its outcome sum (Read or Saved, ConnectionNotFound, ChangedMeanwhile, NotLicensed, NotAccepted with the connector message, InUse with the refusal) to HTTP. Set order: Open the save, compare the token, licence, check the fields against the tracker, merge, Commit. Commit is reused unchanged for in-use refusal, predefined registration, token and ConnectionFetchShapeChanged
+New application port IAdditionalFieldsAdministration (Read, Set) in OrganisationSetup Application/Connections; ConnectionAdditionalFieldsController only maps its outcome sum (Read or Saved, ConnectionNotFound, ChangedMeanwhile, NotLicensed, NotAccepted with the connector message, InUse with the refusal) to HTTP. Signatures: Task<AdditionalFieldsOutcome> Read(int connectionId, CancellationToken cancellationToken); Task<AdditionalFieldsOutcome> Set(int connectionId, IReadOnlyList<AdditionalFieldDefinition> fields, Guid concurrencyToken, bool startUpdates, CancellationToken cancellationToken). AdditionalFieldsOutcome is a closed record: Read(IReadOnlyList<AdditionalFieldDefinition> Fields, Guid ConcurrencyToken), Saved(IReadOnlyList<AdditionalFieldDefinition> Fields, Guid ConcurrencyToken), ConnectionNotFound, ChangedMeanwhile, NotLicensed, NotAccepted(string Message), InUse(string Refusal). Set order: Open the save, compare the token, licence (NotLicensed only when the save adds a user field and the result is over the limit), check the fields against the tracker, merge, Commit. The HTTP save body is ConnectionAdditionalFieldsSaveDto (Fields, ConcurrencyToken, StartUpdates, each required). The tracker is checked through IConnectionCheck.Check(connection), a published Tracker integration contract implemented by ConnectionCheck in its Application layer over the connector factory, so set-up does not reach connectors; the service is listed in the Licensing boundary rule because it reads a limit Licensing owns. Commit is reused unchanged for in-use refusal, predefined registration, token and ConnectionFetchShapeChanged
 ```
 
 ```text
@@ -348,7 +384,7 @@ Each add, edit or delete in the block is one save of the whole list built from t
 ```
 
 ```text
-Ask before updating with the existing UpdateQuestion, using whyUpdate over the old and new field lists and the connection's usedBy: Update now sends startUpdates true, Save only false, Cancel sends nothing and keeps the dialog. No question when nothing fetched changes or nobody uses the connection
+Ask before updating with the existing UpdateQuestion, using whyUpdate over the old and new field lists and the connection's usedBy: Save and update sends startUpdates true, Save only false, Cancel sends nothing and keeps the dialog. No question when nothing fetched changes or nobody uses the connection
 ```
 
 ```text
@@ -376,7 +412,7 @@ No formal model: the only shared-state claim is compare-and-set on the existing 
 ```
 
 ```text
-EXAMINE: no existing public command shows these promises (refresh-reactions-show only adds a field through the old PUT), so a new additional-fields-edit-show in Scripts/examine shows the backend ones: add, edit, remove on the new route; old PUT without the list keeps the fields; in-use 409; stale 409 and re-read after a level save; Save only against Update now. The block, the question dialog and the loading and failure looks have no public command; Vitest covers them
+EXAMINE: no existing public command shows these promises (refresh-reactions-show only adds a field through the old PUT), so a new additional-fields-edit-show in Scripts/examine shows the backend ones: add, edit, remove on the new route; old PUT without the list keeps the fields; in-use 409; stale 409 and re-read after a level save; Save only against Save and update. The block, the question dialog and the loading and failure looks have no public command; Vitest covers them
 ```
 
 ```text
@@ -403,14 +439,14 @@ Committed OpenAPI document Lighthouse.Backend/openapi/v1.json is regenerated wit
 
 ##### Reuse
 
-UpdateAdditionalFieldDefinitions
+ChangeAdditionalFields
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/API\/WorkTrackingSystemConnectionController\.cs\:328
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/WorkTrackingSystemConnection\.cs\:256
 
 Replace
 
 ```text
-Moves to the connection entity so both routes call one owner; behaviour kept
+Took over UpdateAdditionalFieldDefinitions of the connection controller so both routes call one owner; behaviour kept
 ```
 
 AdditionalFieldInUse
@@ -570,7 +606,7 @@ Lighthouse\.Frontend\/src\/components\/Common\/Connection\/ModifyConnectionSetti
 Extend
 
 ```text
-Owns the connection page form
+Owns the connection page form; the fields editor and its update question are removed from it
 ```
 
 useConnectionSave
@@ -580,7 +616,7 @@ Lighthouse\.Frontend\/src\/components\/Common\/Connection\/useConnectionSave\.ts
 Extend
 
 ```text
-Owns the connection page save
+Owns the connection page save; its fields update question is removed, not extended
 ```
 
 useConfiguredConnections
@@ -765,22 +801,12 @@ Existing wrapper moved to its own file
 
 additional\-fields\-edit\-show
 
-Scripts\/examine\/bin\/additional\-fields\-edit\-show\:1
+Scripts\/examine\/additional\-fields\-edit\-show\.cs\:1
 
 CreateNew
 
 ```text
-No command shows the fields route
-```
-
-additional\-fields\-edit\-show
-
-Scripts\/examine\/bin\/additional\-fields\-edit\-show\.cs\:1
-
-CreateNew
-
-```text
-The driver of that command
+The source of that command; build-examine-commands builds it into the git-ignored Scripts/examine/bin/
 ```
 
 EditConnectionPage
@@ -801,6 +827,86 @@ Extend
 
 ```text
 The row of usage event 19 lists where it is sent from
+```
+
+ConnectionAdditionalFieldsSaveDto
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/ConnectionAdditionalFieldsSaveDto\.cs\:6
+
+CreateNew
+
+```text
+Save body with three required members; the connection DTO carries secrets and options a fields save must not accept
+```
+
+FreeTierAdditionalFields
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Licensing\/Contracts\/FreeTierAdditionalFields\.cs\:3
+
+CreateNew
+
+```text
+Licensing owns the free field limit; no published type held it
+```
+
+IConnectionCheck
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Contracts\/IConnectionCheck\.cs\:6
+
+CreateNew
+
+```text
+Set-up may not reach the connector factory; a narrow published check is all it needs
+```
+
+ConnectionCheck
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Application\/ConnectionCheck\.cs\:7
+
+CreateNew
+
+```text
+Implements the published check over the existing connector factory
+```
+
+useConnectionAdditionalFields
+
+Lighthouse\.Frontend\/src\/hooks\/useConnectionAdditionalFields\.ts\:9
+
+CreateNew
+
+```text
+One keyed query of the fields for the block and the level editors
+```
+
+TrackerIntegrationModule
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/TrackerIntegrationModule\.cs\:21
+
+Extend
+
+```text
+Registers the connection check
+```
+
+AdditionalFieldDefinition
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/AdditionalFieldDefinition\.cs\:3
+
+Extend
+
+```text
+Gained the field copy the detached connection check uses
+```
+
+WorkTrackingSystemConnectionController
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/WorkTrackingSystemConnectionController\.cs\:27
+
+Extend
+
+```text
+Owns the connection save route; it skips the merge when the list is absent
 ```
 
 ##### Impact
@@ -1177,7 +1283,7 @@ New file of this slice
 
 code
 
-Scripts\/examine\/bin\/additional\-fields\-edit\-show\:1
+Scripts\/examine\/additional\-fields\-edit\-show\.cs\:1
 
 Changed
 
@@ -1185,14 +1291,74 @@ Changed
 New file of this slice
 ```
 
-code
+wire
 
-Scripts\/examine\/bin\/additional\-fields\-edit\-show\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/ConnectionAdditionalFieldsSaveDto\.cs\:6
 
 Changed
 
 ```text
-New file of this slice
+Save body with three required members; the connection DTO carries secrets and options a fields save must not accept
+```
+
+code
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Licensing\/Contracts\/FreeTierAdditionalFields\.cs\:3
+
+Changed
+
+```text
+Licensing owns the free field limit; no published type held it
+```
+
+code
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Contracts\/IConnectionCheck\.cs\:6
+
+Changed
+
+```text
+Set-up may not reach the connector factory; a narrow published check is all it needs
+```
+
+code
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Application\/ConnectionCheck\.cs\:7
+
+Changed
+
+```text
+Implements the published check over the existing connector factory
+```
+
+ui
+
+Lighthouse\.Frontend\/src\/hooks\/useConnectionAdditionalFields\.ts\:9
+
+Changed
+
+```text
+One keyed query of the fields for the block and the level editors
+```
+
+code
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/TrackerIntegrationModule\.cs\:21
+
+Changed
+
+```text
+Registers the connection check
+```
+
+code
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/AdditionalFieldDefinition\.cs\:3
+
+Changed
+
+```text
+Gained the field copy the detached connection check uses
 ```
 
 ##### Agreement
@@ -1310,7 +1476,7 @@ IConnectionReader and IConnectionStore
 ```
 
 ```text
-IWorkTrackingConnectorFactory (field check)
+IConnectionCheck (field check)
 ```
 
 ```text
@@ -1318,7 +1484,7 @@ IDomainEventDispatcher (through ConnectionSaveService)
 ```
 
 ```text
-Controller depends on the application port; the service depends on ConnectionSaveService, TrackerIntegration contracts and Licensing; the entity depends on nothing new; no application or domain type depends on an API DTO
+Controller depends on the application port; the service depends on ConnectionSaveService, the Tracker integration contracts IConnectionReader, IPredefinedAdditionalFields and IConnectionCheck, and the Licensing contracts ILicenseService and FreeTierAdditionalFields; ConnectionCheck depends on IWorkTrackingConnectorFactory; the entity depends on nothing new; no application or domain type depends on an API DTO
 ```
 
 ###### Failures
@@ -1592,7 +1758,7 @@ None.
 ###### L5
 
 ```text
-Fields the tracker check refuses, or more user fields than the licence allows, store nothing and start no update
+Fields the tracker check refuses, or a save that adds a user field and leaves more user fields than the licence allows, store nothing and start no update; a rename, reference change or removal is never refused for the licence
 ```
 
 Invariant
@@ -1613,6 +1779,10 @@ connector refuses a reference
 
 ```text
 second user field on the free plan
+```
+
+```text
+rename, reference change or removal over the limit is accepted
 ```
 
 ```text
@@ -1642,7 +1812,7 @@ Finite
 ###### Cases
 
 ```text
-add with update now
+add with Save and update
 ```
 
 ```text

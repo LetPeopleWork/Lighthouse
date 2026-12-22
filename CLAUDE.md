@@ -370,6 +370,22 @@ or Stryker process can keep running and slow the next run, so check `ps` for one
 Authentication:AllowedOrigins is empty` line in a backend test log is printed on purpose by a test of that
 start-up check, and is not the cause of anything.
 
+### One heavy run at a time on this machine
+
+Two heavy runs side by side slow each other down several times over and produce failures that are only load. So a
+heavy run waits for its turn, whichever session, subagent or checkout starts it. Put this in front of the command:
+
+```bash
+flock -o /storage/repos/Lighthouse/.nwave/heavy-run.lock <command>
+```
+
+- **Heavy:** `Test-Fast.ps1`, the architecture tests, any backend filter with more than a few hundred tests, the full
+  `dotnet test`, `pnpm test`, `pnpm test --changed`, `pnpm build`, Stryker and E2E on a throwaway instance.
+- **Not heavy:** a focused run of a few classes or files, and `dotnet build`.
+- The `-o` is required: without it the compiler server inherits the lock and keeps it long after the run.
+- Time spent waiting for the lock is waiting, not a hang. Run a large set once per committed step, not after every edit.
+- Every dispatch's `--root-context` carries this rule word for word when more than one agent is working.
+
 ### Local test worker cap (both stacks)
 
 `LIGHTHOUSE_TEST_WORKERS` sets how many workers `pnpm test` and `dotnet test` use. Unset or empty and not CI, each

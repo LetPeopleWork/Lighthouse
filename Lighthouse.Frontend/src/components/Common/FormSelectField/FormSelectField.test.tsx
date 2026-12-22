@@ -311,7 +311,7 @@ describe("FormSelectField", () => {
 					value=""
 					onChange={vi.fn()}
 					options={defaultOptions}
-					firstOption={{ id: 9, label: "Connection default (Option One)" }}
+					firstOption={{ id: 9, label: "Level default (Option One)" }}
 				/>,
 			);
 

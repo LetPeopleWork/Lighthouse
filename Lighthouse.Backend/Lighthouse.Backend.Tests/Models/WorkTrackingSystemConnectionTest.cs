@@ -5,6 +5,17 @@ namespace Lighthouse.Backend.Tests.Models
     public class WorkTrackingSystemConnectionTest
     {
         [Test]
+        public void The_Portfolios_size_estimate_and_estimation_defaults_move_their_levels_defaults_in_step()
+        {
+            var subject = new WorkTrackingSystemConnection { SizeEstimateFieldForPortfolios = 5 };
+            Assert.That(subject.DefaultsFor(LevelId.Portfolio).SizeEstimateFieldId, Is.EqualTo(5));
+
+            var inPoints = new EstimationBundle(6, "points", false, []);
+            subject.EstimationForPortfolios = inPoints;
+            Assert.That(subject.DefaultsFor(LevelId.Portfolio).Estimation, Is.EqualTo(inPoints));
+        }
+
+        [Test]
         public void GetWorkTrackingSystemConnectionOptionByKey_NoOptionWithKey_Throws()
         {
             var subject = CreateSubject();
@@ -200,6 +211,36 @@ namespace Lighthouse.Backend.Tests.Models
             {
                 Assert.That(predefined, Has.Count.EqualTo(1));
                 Assert.That(predefined.Single().Id, Is.EqualTo(42));
+            }
+        }
+
+        [Test]
+        public void CopyWithAdditionalFields_AStoredConnection_CarriesWhatTheTrackerIsAskedWith()
+        {
+            var subject = new WorkTrackingSystemConnection
+            {
+                Id = 7,
+                Name = "Jira prod",
+                WorkTrackingSystem = WorkTrackingSystems.Jira,
+                AuthenticationMethodKey = "jira.datacenter",
+            };
+            subject.Options.Add(new WorkTrackingSystemConnectionOption
+            {
+                Key = "ApiToken",
+                Value = "stored-secret",
+                IsSecret = true,
+                IsOptional = true,
+                WorkTrackingSystemConnectionId = 7,
+            });
+
+            var copy = subject.CopyWithAdditionalFields([]);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That((copy.Id, copy.Name, copy.WorkTrackingSystem, copy.AuthenticationMethodKey),
+                    Is.EqualTo((7, "Jira prod", WorkTrackingSystems.Jira, "jira.datacenter")));
+                Assert.That(copy.Options.Select(option => (option.Key, option.Value, option.IsSecret, option.IsOptional, option.WorkTrackingSystemConnectionId)),
+                    Is.EqualTo(new[] { ("ApiToken", "stored-secret", true, true, 7) }.AsEnumerable()));
             }
         }
 

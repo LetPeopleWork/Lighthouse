@@ -72,10 +72,6 @@ vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 	}),
 }));
 
-vi.mock("../../Settings/Connections/AdditionalFieldsEditor", () => ({
-	default: () => <div data-testid="additional-fields-editor" />,
-}));
-
 const TheConnectionsTab = "/settings/system/connections";
 const TheEditPageOfNorthwindJira = "/settings/system/connections/4/edit";
 const TheNewConnectionPage = "/settings/system/connections/new";

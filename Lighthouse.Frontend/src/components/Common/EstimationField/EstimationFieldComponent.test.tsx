@@ -278,7 +278,7 @@ describe("an Estimation that can follow the connection's default", () => {
 
 		expect(
 			screen.getByRole("combobox", { name: "Estimation Field" }),
-		).toHaveTextContent(/^Connection default \(Story Points, Points\)$/);
+		).toHaveTextContent(/^Level default \(Story Points, Points\)$/);
 		expect(
 			screen.getByText(/^Set on the Jira connection\.$/),
 		).toBeInTheDocument();
@@ -290,7 +290,7 @@ describe("an Estimation that can follow the connection's default", () => {
 
 		expect(
 			screen.getByRole("combobox", { name: "Estimation Field" }),
-		).toHaveTextContent(/^Connection default \(Story Points, Points\)$/);
+		).toHaveTextContent(/^Level default \(Story Points, Points\)$/);
 		expect(
 			screen.getByText(/^Set on the Jira connection\.$/),
 		).toBeInTheDocument();

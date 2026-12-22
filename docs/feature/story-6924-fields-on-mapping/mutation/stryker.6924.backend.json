@@ -1,0 +1,48 @@
+{
+  "allowed-slow-classes": [
+    "AdditionalFieldsEditTest",
+    "AdditionalFieldsUpdatesTest",
+    "ConnectionAdditionalFieldsWireContractTest"
+  ],
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/ConnectionAdditionalFieldsController.cs",
+      "**/API/DTO/ConnectionAdditionalFieldsDto.cs",
+      "**/API/DTO/ConnectionAdditionalFieldsSaveDto.cs",
+      "**/API/DTO/WorkTrackingSystemConnectionDto.cs",
+      "**/API/Helpers/AdditionalFieldsHelper.cs",
+      "**/API/WorkTrackingSystemConnectionController.cs",
+      "**/API/WorkTrackingSystemConnectionsController.cs",
+      "**/Models/AdditionalFieldDefinition.cs",
+      "**/Models/WorkTrackingSystemConnection.cs",
+      "**/Modules/Licensing/Contracts/FreeTierAdditionalFields.cs",
+      "**/Modules/OrganisationSetup/Application/Connections/AdditionalFieldsAdministrationService.cs",
+      "**/Modules/OrganisationSetup/Application/Connections/AdditionalFieldsOutcome.cs",
+      "**/Modules/OrganisationSetup/Domain/AdditionalFieldInUse.cs",
+      "**/Modules/OrganisationSetup/Domain/DefaultNamingAField.cs",
+      "**/Modules/OrganisationSetup/Domain/OwnerNamingFields.cs",
+      "**/Modules/OrganisationSetup/Domain/RemovedAdditionalField.cs",
+      "**/Modules/TrackerIntegration/Application/ConnectionCheck.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.AdditionalFieldsEditTest|FullyQualifiedName~.AdditionalFieldsUpdatesTest|FullyQualifiedName~.ConnectionAdditionalFieldsWireContractTest|FullyQualifiedName~.AdditionalFieldInUseTest|FullyQualifiedName~.WorkTrackingSystemConnectionControllerTest|FullyQualifiedName~.WorkTrackingSystemConnectionsControllerTest|FullyQualifiedName~.WorkTrackingSystemConnectionControllerWriteBackTest|FullyQualifiedName~.ConnectionWriteBackRefusalsTest|FullyQualifiedName~.ConnectionReadIsReadOnlyTest|FullyQualifiedName~.LevelDefaultsDtoTest|FullyQualifiedName~.Models.WorkTrackingSystemConnectionTest|FullyQualifiedName~.ConnectionSaveServiceTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 2,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

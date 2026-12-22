@@ -201,8 +201,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             // They answer the old members for the list, and keep the two in step.
             typeof(Unit).FullName!,
             typeof(UnitOnItsConnection).FullName!,
-            typeof(TeamOnItsConnection).FullName!,
-            typeof(PortfolioOnItsConnection).FullName!,
         ];
 
         private static readonly (Type DeclaredOn, string Member)[] TheOldParentMembers =

@@ -79,7 +79,10 @@ namespace Lighthouse.Backend.API
 
             MergeOptions(existingConnection, updatedConnection.Options);
             var newFields = new NewAdditionalFieldTargets();
-            UpdateAdditionalFieldDefinitions(existingConnection, updatedConnection.AdditionalFieldDefinitions, newFields);
+            if (updatedConnection.AdditionalFieldDefinitions is { } sentFields)
+            {
+                existingConnection.ChangeAdditionalFields(sentFields.Select(newFields.CreateField).ToList());
+            }
             UpdateWriteBackMappingDefinitions(existingConnection, updatedConnection.WriteBackMappingDefinitions, newFields);
 
             if (updatedConnection.Defaults is { } defaults)
@@ -103,7 +106,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(mappingRefusals);
             }
 
-            if (!HasLicenseFor(existingConnection))
+            if (!HasLicenseFor(existingConnection, fieldsSent: updatedConnection.AdditionalFieldDefinitions is not null))
             {
                 return StatusCode(StatusCodes.Status403Forbidden, null);
             }
@@ -254,30 +257,13 @@ namespace Lighthouse.Backend.API
         private ObjectResult RefusedAsParentSourcesThatCannotBeKept(ConnectionFieldDefault row, IReadOnlyList<ParentSourcesViolation> violations)
         {
             var owners = row.HeldFor == DefaultHeldFor.Teams ? "Teams" : "Portfolios";
-            var why = WhyTheListCannotBeKept(violations);
+            var why = ParentSourcesOutcome.ReasonOf(violations);
 
             return this.RefusedWithCode(
                 StatusCodes.Status400BadRequest,
                 "connection-parent-sources-refused",
                 title: $"The {owners}' default names parent sources that cannot be kept.",
                 detail: $"{why}. Nothing was saved.");
-        }
-
-        private static string WhyTheListCannotBeKept(IReadOnlyList<ParentSourcesViolation> violations)
-        {
-            if (violations.Contains(ParentSourcesViolation.FieldWithoutAnId))
-            {
-                return "A source is the own Parent or one Additional Field";
-            }
-
-            if (violations.Contains(ParentSourcesViolation.Empty))
-            {
-                return "A list needs at least one source";
-            }
-
-            return violations.Contains(ParentSourcesViolation.TooMany)
-                ? $"A list holds at most {ParentSources.Maximum} sources"
-                : "A source is listed twice";
         }
 
         private ObjectResult RefusedAsNamingNoFieldOfTheConnection(ConnectionDefaultSetting namingNoField)
@@ -294,8 +280,9 @@ namespace Lighthouse.Backend.API
                 title: "An Additional Field this save removes is still in use.",
                 detail: AdditionalFieldInUse.Refusal(fieldsInUse));
 
-        private bool HasLicenseFor(WorkTrackingSystemConnection connection)
-            => connection.AdditionalFieldDefinitions.SupportsAdditionalFields(licenseService)
+        // A save that sends no fields changes none, so a connection already over the plan's limit can still be renamed.
+        private bool HasLicenseFor(WorkTrackingSystemConnection connection, bool fieldsSent)
+            => (!fieldsSent || connection.AdditionalFieldDefinitions.SupportsAdditionalFields(licenseService))
                 && connection.WriteBackMappingDefinitions.SupportsWriteBackMappings(licenseService);
 
         private static void UpdateWriteBackMappingDefinitions(
@@ -338,45 +325,6 @@ namespace Lighthouse.Backend.API
                 else
                 {
                     existingConnection.WriteBackMappingDefinitions.Add(newFields.CreateMapping(mappingDto));
-                }
-            }
-        }
-
-        private static void UpdateAdditionalFieldDefinitions(
-            WorkTrackingSystemConnection existingConnection,
-            List<AdditionalFieldDefinitionDto> updatedFields,
-            NewAdditionalFieldTargets newFields)
-        {
-            var existingById = existingConnection.AdditionalFieldDefinitions.ToDictionary(f => f.Id);
-            var updatedIds = new HashSet<int>(updatedFields.Where(f => f.Id != 0).Select(f => f.Id));
-
-            // Predefined (system-owned) fields are auto-registered and inbound-only: they are never candidates
-            // for removal and are never mutated by the incoming user payload (a settings save that omits them
-            // must preserve them, and their DisplayName/Reference are owned by auto-registration).
-            var toRemove = existingConnection.AdditionalFieldDefinitions
-                .Where(f => !f.IsPredefined && !updatedIds.Contains(f.Id))
-                .ToList();
-            foreach (var field in toRemove)
-            {
-                existingConnection.AdditionalFieldDefinitions.Remove(field);
-            }
-
-            foreach (var fieldDto in updatedFields)
-            {
-                if (fieldDto.Id != 0 && existingById.TryGetValue(fieldDto.Id, out var existingField))
-                {
-                    if (existingField.IsPredefined)
-                    {
-                        continue;
-                    }
-
-                    // Update existing field (preserve Id)
-                    existingField.DisplayName = fieldDto.DisplayName;
-                    existingField.Reference = fieldDto.Reference;
-                }
-                else
-                {
-                    existingConnection.AdditionalFieldDefinitions.Add(newFields.CreateField(fieldDto));
                 }
             }
         }

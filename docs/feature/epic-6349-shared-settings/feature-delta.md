@@ -1504,6 +1504,22 @@ maintainer agrees; DVQ1 and DVQ2 are the open questions.
 
 - M52 (rights on level 3 and higher, before the release): an item's children the reader may not open are **left out of the list and counted** ("3 more items you can't open"); progress still counts all children. Also fixed before the release: names of Teams the reader may not read in the answer to a settings save, names of other units in metrics and Delivery previews, and names of Teams in the "Cannot forecast" reasons. **Left as they are:** connection names in the levels overview, and refresh status and Delivery existence by number.
 
+- M53 (rights fix of M52): the CLI and MCP clients are **not** a constraint; they will be removed or reworked soon.
+
+- Reading of DS12 for #6926 (host, follows M28 and sketch U4, not a new maintainer decision): on an OAuth connection an address change needs a new sign-in and **no typed secret**. The OAuth client secret goes only to the identity provider, never to the tracker address, so "every secret of its sign-in method" means every secret sent to the tracker.
+
+- M54 (#6950): a forecast reason of which the reader may read only some Teams says how many more there are: **"No throughput history for Atlas and 2 more Teams."**
+- M55 (#6950): the **Team work items** in the children dialog stay as released: not filtered by readable Team. Filtering would leave the dialog empty for most people whose role is on the Portfolio only.
+- M56 (#6950, 2026-12-22): the Team's metrics "Features Worked On" and "Feature Size" leave out the Features the reader may not open and count them. The Team's totals stay as they are.
+- M57 (2026-12-22): a limited API key of an emergency System Admin has full rights today; that is Bug #6951, for the release after this one.
+- M58 (#6950, 2026-12-22): sketches approved. "Features Worked On" keeps its total and its View data list ends with "2 more Features you can't open". The Feature Size chart draws no dot for a hidden Feature, keeps its percentile lines over all of them, and shows the same line below the chart and at the end of its View data list. The word follows the terminology; with nothing hidden everything looks as before.
+- M59 (#6950, 2026-12-22): the item picker of the Team's Forecasts tab leaves out Features the reader may not open, without a count line.
+- M60 (#6950, 2026-12-22): the status colour of the Feature Size chart judges only the Features the reader may open.
+- M61 (2026-12-22): "Features Worked On" showing 0 when its data could not be loaded stays as it is; no Bug.
+- M62 (#6924, 2026-12-22, after trying the level defaults): on the Connection mapping tab each level sits in its own outlined box and the level's name is its only heading. "Level defaults" becomes a small grey section label that says **"Defaults"**. Later sections of a level (write-back in #6925, additional fields per level after this Epic) use the same label style in the same box.
+- M63 (2026-12-22): "Copy mapping from…" keeps copying the types only, and its dialog stays as it is, without a line about it. Copying defaults, write-back and fields per level is noted on the follow-up Epic #6927.
+- M64 (#6925, 2026-12-22): without Premium, write-back mappings left over from a Premium time can be deleted, but not added or changed.
+
 ## Wave: DELIVER / [REF] Sketch walk-through with the maintainer (2026-12-21)
 
 - M37 (U1): sketch U1 approved as shown (levels top-down, Parent sources on the top level too, DS5). The block under each level is headed **"Level defaults"**, not "Shared settings", matching "Level default: …" on unit pages.
@@ -1517,3 +1533,27 @@ maintainer agrees; DVQ1 and DVQ2 are the open questions.
 - M45 (maintainer 2026-12-21, S5 #6750): for ServiceNow the wizard step shows **only the Team (leaf) row**, not a row per level: ServiceNow can hold types only on the leaf level. Departure from sketch U5 confirmed.
 - M46 (maintainer 2026-12-21, S5 #6750): the EXAMINE observation gaps (wizard rows, Linear and CSV skip, loading and failure looks, the Levels marker, the starting-types write probe) are **waived**; the Vitest and backend oracles cover them.
 - M47 (maintainer 2026-12-21): **focus** — S1 (#6923) paused after S1.1 so S5 (#6750) finishes and merges first; S1 then resumes in its lane; S2–S4 run one after the other on main.
+
+## Test move-down (story-6923)
+
+Host-starting classes of design section 11 whose subject this Story changed. One cheap move was made: the
+field-in-use rows went to the port as `Acceptance.LevelDefaults.AFieldInUseCannotBeRemovedTest` (5 rows on
+`IConnectionSaveService` over the SQLite harness: a Team's own list and the Teams' default, each with the field
+first and second, and a Team that starts using the field after the save was opened). No class left
+`HostUsersStillToMove`: every class keeps rows that need the host, listed below. Time saved on CI: not measured.
+
+| Class (under `API.Integration.`) | Outcome | Reason |
+|---|---|---|
+| `ConnectionFieldChange.Slice01FieldChangeUpdatesItsOwnersTest` | stays | Its rows read the Task Manager, the order Teams before Portfolios and the re-download after a failed update; no port harness runs a unit refresh, and the fetch-shape rule itself is pinned at the port by `LevelDefaultsEditTest`. |
+| `ConnectionFieldChange.Slice01SavesThatStartNothingTest` | stays | Its refusals (licence, write-back mapping, stale copy) are decided in the controller, the lookup row is a GET, and the "next scheduled update downloads everything" row needs the refresh; moving only the no-update rows would not take the line off. |
+| `OrderedParentSources.ConnectionParentSourcesScenarios` | partly moved, stays | The field-in-use row (4 placements) moved to the port and was deleted here; the other 6 rows pin the old connection members an older client still sends (absent against null, old number is the first field) and what the stand-in tracker is asked to read after a refresh. |
+| `OrderedParentSources.ParentSourcesRefreshScenarios` | stays | It is about how a refresh places Work Items by the list and reports entries that match nothing; that needs the refresh over the stand-in tracker, and this Story only changed where the list comes from. |
+| `ConfigureOncePerConnection.Slice01/02/03/04` (named dependency links) | stays | Their subject is the refresh reading a named Jira link or Azure DevOps relation; this Story only changed where the dependency field default is read, and no port harness runs a refresh. |
+| `ConfigureOncePerConnection.Slice05aTeamsParentOverrideDefaultScenarios` | stays | Wire rows (403 without connection rights, the Team admin's view, 400 code for an unsupported default, 409 for a stale copy) plus one save-then-update flow. |
+| `ConfigureOncePerConnection.Slice05bReferencedFieldsAndOlderPayloadsScenarios` | partly moved, stays | The row "a Team that starts using the field while the removal is being saved" moved to the port (its gap decorator in the base class was removed); the approved 409 message and code, the stale-copy ordering in the controller and the Team-settings refusal stay on the host. |
+| `ConfigureOncePerConnection.Slice06DefaultChangeUpdatesTheFollowersScenarios` | stays | Save and update through the old connection members kept for one release: followers in the Task Manager, full download, approved log entry. The port counterpart for the new route is `LevelDefaultsEditTest`; these go when the old members are removed. |
+| `ConfigureOncePerConnection.Slice08PortfoliosParentOverrideDefaultScenarios` | stays | Same as Slice06, for the Portfolios: needs the refresh and the log entry of the old save path. |
+| `ConfigureOncePerConnection.Slice10PortfoliosSizeEstimateFieldDefaultScenarios` | stays | A Feature's size after a refresh that reads the default field; needs the refresh pipeline, which has no port harness. |
+| `ConfigureOncePerConnection.Slice11PortfoliosFeatureOwnerFieldDefaultScenarios` | stays | A Feature's owning Team after a refresh that reads the default field, CSV included; same reason as Slice10. |
+| `ConfigureOncePerConnection.Slice12EstimationDefaultScenarios` | stays | Both rows are wire rows: a Team admin without connection rights reads the default, and an unknown source number is refused with a 400 code. |
+| `Dependencies.Slice04DependencySettingsTest` | stays | Its subject is a Portfolio setting its dependencies aside and the verdicts that follow, which this Story did not change; its one named-field row rides the refresh. |

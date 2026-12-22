@@ -262,6 +262,6 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         private static ConnectionMappingsController Subject(Mock<IConnectionMappingAdministration> administration)
-            => new ConnectionMappingsController(administration.Object).AnsweringWithProblemDetails();
+            => new ConnectionMappingsController(administration.Object, Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Application.LevelDefaults.ILevelDefaultsAdministration>()).AnsweringWithProblemDetails();
     }
 }

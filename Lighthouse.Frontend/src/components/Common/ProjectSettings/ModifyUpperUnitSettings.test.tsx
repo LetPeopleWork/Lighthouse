@@ -1291,7 +1291,7 @@ describe("ModifyUpperUnitSettings", () => {
 			name: "Estimation Field",
 		});
 		expect(estimationField).toHaveTextContent(
-			"Connection default (Story Points, Points)",
+			"Level default (Story Points, Points)",
 		);
 
 		fireEvent.mouseDown(estimationField);
@@ -1366,7 +1366,7 @@ describe("ModifyUpperUnitSettings", () => {
 
 			expect(
 				screen.getByRole("radio", {
-					name: "Connection default: Parent Link, then Parent (default)",
+					name: "Level default: Parent Link, then Parent (default)",
 				}),
 			).toBeChecked();
 			expect(
@@ -1519,14 +1519,12 @@ describe("ModifyUpperUnitSettings", () => {
 					.closest(".MuiCard-root") as HTMLElement;
 				fireEvent.click(within(section).getByLabelText("toggle"));
 				const dropdown = screen.getByRole("combobox", { name: field });
-				expect(dropdown).toHaveTextContent(
-					/^Connection default \(T-Shirt Size\)$/,
-				);
+				expect(dropdown).toHaveTextContent(/^Level default \(T-Shirt Size\)$/);
 
 				fireEvent.click(screen.getByText("Change Work Tracking System"));
 
 				await waitFor(() =>
-					expect(dropdown).toHaveTextContent(/^Connection default \(Effort\)$/),
+					expect(dropdown).toHaveTextContent(/^Level default \(Effort\)$/),
 				);
 			});
 		},

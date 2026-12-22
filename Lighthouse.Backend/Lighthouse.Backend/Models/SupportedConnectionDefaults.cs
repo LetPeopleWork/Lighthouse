@@ -1,17 +1,5 @@
-
 namespace Lighthouse.Backend.Models
 {
-    public enum ConnectionDefaultSetting
-    {
-        ParentOverrideForTeams,
-        EstimationForTeams,
-        ParentOverrideForPortfolios,
-        DependencyFieldForPortfolios,
-        SizeEstimateFieldForPortfolios,
-        FeatureOwnerFieldForPortfolios,
-        EstimationForPortfolios,
-    }
-
     /// <summary>Which settings a connection may hold for the Teams and Portfolios that follow it, by tracker.</summary>
     public static class SupportedConnectionDefaults
     {

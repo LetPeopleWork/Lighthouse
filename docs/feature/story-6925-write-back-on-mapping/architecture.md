@@ -25,7 +25,7 @@ Governed slices: S1
 #### D3
 
 ```text
-One token holder rule on the tab: the connection token moves on every connection save, level defaults and additional fields included. Both write-back blocks share one query keyed [writeBackMappings, connectionId]; an accepted block save puts the returned list and token into that query and re-reads the additional fields; a level-defaults or additional-fields save re-reads this query. Blocks disable while it is fetching. Without this a save on the tab yields a false Someone changed this meanwhile on the next one
+One token holder rule on the tab: the connection token moves on connection saves, level defaults and additional fields included. Both write-back blocks share one query keyed [writeBackMappings, connectionId] in a new hook useConnectionWriteBackMappings, shaped as useConnectionAdditionalFields. An accepted block save puts the returned list and token into that query and re-reads the additional fields; a level-defaults save, a type write or copy in ConnectionMappingPanel and a save in ConnectionAdditionalFields re-read the write-back query. Blocks disable while it is fetching. Without this a save on the tab yields a false Someone changed this meanwhile on the next one
 ```
 Governed slices: S1
 
@@ -39,49 +39,49 @@ Governed slices: S1
 #### D5
 
 ```text
-Which block sits where is decided by the backend: each level of the connection-mapping answer gains writeBackScope (Team for the leaf, Portfolio for the level right above it, absent elsewhere), from one rule WriteBackScope.Of(LevelPosition) in OrganisationSetup Domain. The client never compares level numbers
+Which block sits where is decided by the backend: MappedLevel gains an init property WriteBackScope (WriteBackAppliesTo, null when the level has none; init so no existing constructor call changes), set in ConnectionMappingAdministrationService from one question on LevelsInReach (leaf: Team; right above the leaf: Portfolio; otherwise none), and MappedLevelDto carries it as writeBackScope, omitted when null, on the wire as the enum name. It sits in Application/Mapping because the set-up Domain may reach no published contract, LevelPosition included (OrganisationSetupModuleBoundaries), so there is no Domain WriteBackScope type. The client never compares level numbers
 ```
 Governed slices: S1
 
 #### D6
 
 ```text
-Target fields: the block offers only stored fields, saved first on the same tab (Story 6924), so the new route takes no placeholder ids and refuses an id that is not a non-predefined field of the connection. A mapping onto a predefined field is dropped as today. NewAdditionalFieldTargets stays only for old PUT and POST payloads that send fields and mappings together; an old client sending mappings without fields gets the existing unknown-field refusal for a placeholder
+Target fields: the block offers only stored, non-predefined fields, read from the additional-fields query of Story 6924 (the client filters isPredefined), so the new route takes no placeholder ids and refuses an id that is not such a field. The old PUT still drops a mapping onto a predefined field. NewAdditionalFieldTargets stays only for old PUT and POST payloads that send fields and mappings together (AssignField may become private); an old client sending mappings without fields gets the existing unknown-field refusal for a placeholder
 ```
 Governed slices: S1
 
 #### D7
 
 ```text
-One merge owner: WorkTrackingSystemConnection.ChangeWriteBackMappings holds the rule both routes call (drop predefined targets; an id stored in the replaced set updates it; any other id is added as new; unlisted entries of the replaced set are removed). The old PUT replaces the whole list, the new route the entries of one appliesTo. WriteBackMappings.Refusals runs over the whole merged list
+One merge owner: WorkTrackingSystemConnection.ChangeWriteBackMappings takes WriteBackMappingDefinition models (the shared kernel may not reach API, so the old PUT builds them with NewAdditionalFieldTargets.CreateMapping first) and holds the rule both routes call: drop predefined targets; an id stored in the replaced set updates that mapping; any other id is added as new; unlisted entries of the replaced set are removed. For an updated mapping an incoming new field object is assigned and the stored field id kept, otherwise the incoming id is taken. The old PUT replaces the whole list, the new route the entries of one appliesTo. WriteBackMappings.Refusals runs over the whole merged list
 ```
 Governed slices: S1
 
 #### D8
 
 ```text
-New port IWriteBackMappingsAdministration (Read, Set) in OrganisationSetup Application/Connections, as Story 6924 did for fields; ConnectionWriteBackMappingsController only maps its outcome sum (Read or Saved, ConnectionNotFound, ChangedMeanwhile, NotLicensed, Refused with the messages) to HTTP. Set order: ConnectionSaveService.Open, compare token, licence, merge, unknown-field and Refusals checks, Commit. No tracker call; Commit is unchanged and a write-back change moves no fetch, so it starts no update
+New port IWriteBackMappingsAdministration (Read, Set) in OrganisationSetup Application/Connections, as Story 6924 did for fields, over IConnectionReader and IConnectionSaveService only; ConnectionWriteBackMappingsController maps its outcome sum (Read or Saved, ConnectionNotFound, ChangedMeanwhile, Refused with the messages) to HTTP. Set order: ConnectionSaveService.Open, compare token, merge, unknown-field and Refusals checks, Commit. No tracker call: no connector reads write-back mappings when it checks a connection, and Commit is unchanged, so a write-back change starts no update. The GET action writes nothing
 ```
 Governed slices: S1
 
 #### D9
 
 ```text
-Not editable while a refresh reads the settings: the lexical search found no server lock and no such state on the connection page or unit settings today. The only existing mechanism is the block query itself: while it is fetching (WidgetBody loading over the content) actions are disabled. A background Work Item refresh does not lock the block; a save during one applies from the next resolution
+No lock during a background refresh (M50): the block is disabled only while it reloads or saves its own data; a save during a refresh applies from the next write-back
 ```
 Governed slices: S1
 
 #### D10
 
 ```text
-Premium read-only: the block reuses WriteBackMappingsEditor with its LicenseTooltip notice and also disables edit and delete without Premium; PUT on the new route answers 403 without Premium, GET does not. OAuth: WriteConsentAlert (self-hiding on needsWriteConsent) under each block that holds mappings, with onSignedIn re-reading the configured connections; a save invalidates that list. The connection page drops the editor and the alert; the Connections list keeps its alert
+Premium: PUT on the new route carries [LicenseGuard(RequirePremium = true)] in the API adapter, so the service asks no licence, has no not-licensed outcome and no new line in LicensingModuleBoundaries (that list takes only readers of a limit Licensing owns); GET is not guarded. The block reuses WriteBackMappingsEditor with its Premium notice and also disables edit and delete without Premium. OAuth: WriteConsentAlert (self-hiding on needsWriteConsent) under each block that holds mappings, with onSignedIn and an accepted save re-reading the configured connections (useRefreshConfiguredConnections). The connection page drops the editor and the alert; the Connections list keeps its alert
 ```
 Governed slices: S1
 
 #### D11
 
 ```text
-Block copy follows the approved sketch: heading Write-back (Premium), button Add write-back, placed after the Level defaults block. Inside a level block the dialog has no Applies To select and the row no scope text; value sources are filtered by the block scope. Loading is a lone spinner, failure is Could not load the write-back mappings with Try again, both in the block; a failed re-read never shows the old list. Trackers without item types show no level rows, so no block
+Block copy and place (M62): inside the level's outlined box, after the Defaults block, a small grey LevelSectionLabel reading Write-back, the same style as Defaults, then the reused editor without its own Sync with Source heading; its add button reads Add write-back. No Premium tag in the label: the existing Premium notice says it. Inside a level block the dialog has no Applies To select and the row no scope text; value sources are filtered by the block scope. Loading is LoneSpinner with a widgetKey, failure is CouldNotLoad with Could not load the write-back mappings and Try again, both in the block; a failed re-read never shows the old list. Levels 3 and higher show nothing (M32, M34, M40). Only Linear uses no item types and it has no write-back, so no connection loses its write-back with the move
 ```
 Governed slices: S1
 
@@ -109,7 +109,7 @@ Governed slices: S1
 #### D15
 
 ```text
-Host tests: QuietWriteBack Slice01WriteBackCollectionTest keeps all 10 rows, they observe queue rounds and the tracker double of the composed host and editing does not change them (only the await in one specification). WriteBackMappingForNewAdditionalFieldIntegrationTest keeps its 3 rows: placeholder targets exist only in the old HTTP adapter and retire with it in Story 6937 (0.5 s). Slice04QuietWriteBackTest is not touched. New route status codes and the omit-leaves-stored rule are one named wire contract; all other new scenarios drive the port
+Tests whose subject changes. Backend unit tests over mocks, no host, nothing to move: WorkTrackingSystemConnectionControllerWriteBackTest, ConnectionWriteBackRefusalsTest, WriteBackLicenseGateTest, WorkTrackingSystemConnectionControllerTest, ConnectionMappingAdministrationServiceTest, WriteBackTriggerServiceTest, UpperUnitUpdaterTest; a test that removes mappings by leaving the list out must now send an empty list. Host tests (HostUsersStillToMove): QuietWriteBack Slice01WriteBackCollectionTest keeps its rows, they observe queue rounds of the composed host (only an await changes); WriteBackMappingForNewAdditionalFieldIntegrationTest stays until Story 6937 retires the placeholder path; Slice04QuietWriteBackTest and RecurringBlackoutRulesWriteBackIntegrationTest keep their subject. So no line comes off the list in this Story. Frontend: WriteBackMappingsEditor, ModifyConnectionSettings (main and signInRights), useConnectionSave, WorkTrackingSystemService, ConnectionMappingTab (main and states), ConnectionMappingLevels.levelAddedLater and ConnectionAdditionalFields tests. No E2E test names write-back
 ```
 Governed slices: S1
 
@@ -123,16 +123,23 @@ Governed slices: S1
 #### D17
 
 ```text
-EXAMINE: extend the additional-fields-edit-show command of Story 6924 with a write-back section: new-route read and save per level, other level kept, old PUT without the list keeps mappings, stale 409, unknown field refused, 403 without a licence. For level 3 it replaces only the outbound tracker write port with a recorder, runs a forecast on a level 2 and a level 3 unit and prints what each would send. The block, dialog and loading and failure looks have no public command; Vitest covers them
+EXAMINE: extend the source Scripts/examine/additional-fields-edit-show.cs (the bin copy is built and git-ignored) and the header and verdict count in build-examine-commands with a write-back section: new-route read and save per level, other level kept, old PUT without the list keeps mappings, stale 409, unknown field refused, 403 without a licence. For level 3 it replaces only the outbound tracker write port with a recorder, runs a forecast on a level 2 and a level 3 unit and prints what each would send. The block, dialog and loading and failure looks are waived for EXAMINE (M49); Vitest covers them
 ```
 Governed slices: S1, S2
 
 #### D18
 
 ```text
-Licence on the connection PUT: the write-back licence check applies only when the list is sent. Without this, a connection with stored mappings and no Premium could not save its connection page (a new token included), while the read-only block gives no way to remove them. The wire contract has this case: no Premium, stored mappings, PUT without the list succeeds and keeps them
+A connection save without the list is never refused because of stored mappings and leaves them alone: the write-back licence check in HasLicenseFor runs only when the request carries writeBackMappingDefinitions (a lapsed licence with stored mappings can still rename the connection or change its token). An API caller that still sends the list is judged as today on the merged result: a non-empty one without Premium is 403 and nothing is saved, even if equal to the stored one; an empty one removes the mappings and is accepted; with Premium it is merged as today. POST create and /validate are unchanged. The additional-field limit in the same method is a separate condition, judged only when the save sends fields (fix from the Story 6924 review): build on it, do not fold the two checks together
 ```
 Governed slices: S1
+
+#### D19
+
+```text
+Architecture census lines that change. AccessHttpAdaptersLayoutArchUnitTest TheMeasuredNumberOfGuardedActions 292 to 294, with its comment (write-back mappings read and save; LicenseGuard is not counted). DataOwnership/WritesIntoAnotherContextsTable WritersNotYetInAModule: remove Lighthouse.Backend.API.WorkTrackingSystemConnectionController -> WriteBackMappingDefinition, add Lighthouse.Backend.Models.WorkTrackingSystemConnection -> WriteBackMappingDefinition (in the refactor commit). KernelCatalogue row WriteBack.WriteBackAppliesTo gains KernelBlocker.Shared, since set-up now uses it beside Forecasting. layerBoundaries.enforcement.test.ts: delete the line ModifyConnectionSettings.tsx to WriteBackMappingsEditor.tsx. No line changes in the Licensing, TrackerIntegration, OrganisationSetup or Forecasting boundary lists, ContextContractsMembership, the membership lists or TestHostUseGuard: the new types are in OrganisationSetup Application and API, reaching only the published ports IConnectionReader and the module's own save service; WriteBackTriggerService already reaches contracts Forecasting may reach and is already on the Licensing list. If a census asks for another line, stop and return to DESIGN; do not add to a list to pass
+```
+Governed slices: S1, S2
 
 ### Constraints
 
@@ -168,6 +175,13 @@ Governed slices: S1
 
 ```text
 Built on Stories 6923 and 6924: nothing builds before both are on main. Locators of files that exist only after them name the nearest existing file. Committed OpenAPI document is regenerated; user docs wait for the joint finalize
+```
+Governed slices: S1
+
+#### K6
+
+```text
+A wire test sends a JsonObject body with PutAsync(route, JsonContent.Create(body)); PutAsJsonAsync with a JsonObject fails inside the client
 ```
 Governed slices: S1
 
@@ -269,7 +283,7 @@ Extend
 
 None.
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/ConnectionMappingDto\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/MappedLevelDto\.cs
 
 Extend
 
@@ -293,7 +307,7 @@ Extend
 
 None.
 
-Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionMappingTab\.tsx
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionMappingPanel\.tsx
 
 Extend
 
@@ -359,9 +373,9 @@ Create
 
 None.
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/WriteBackScope\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/LevelsInReach\.cs
 
-Create
+Extend
 
 None.
 
@@ -377,13 +391,85 @@ Create
 
 None.
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/MappedLevel\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/ConnectionMappingAdministrationService\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/Helpers\/NewAdditionalFieldTargets\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/hooks\/useConnectionWriteBackMappings\.ts
+
+Create
+
+None.
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionAdditionalFields\.tsx
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/useConnectionSave\.ts
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/models\/WorkTracking\/WorkTrackingSystemConnection\.ts
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/layerBoundaries\.enforcement\.test\.ts
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/AccessHttpAdaptersLayoutArchUnitTest\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/WritesIntoAnotherContextsTable\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelCatalogue\.cs
+
+Extend
+
+None.
+
+Scripts\/examine\/additional\-fields\-edit\-show\.cs
+
+Extend
+
+None.
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WriteBackOnMapping\/WriteBackMappingsEditTest\.cs
 
 #### Verification
 
 ```text
-dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter "FullyQualifiedName~Tests.Acceptance.WriteBackOnMapping.WriteBackMappingsEditTest|FullyQualifiedName~ConnectionWriteBackMappingsWireContractTest|FullyQualifiedName~WriteBack|FullyQualifiedName~ConnectionSaveArchitectureTest|FullyQualifiedName~TestHostUseGuardTest"
-pnpm --dir Lighthouse.Frontend test ConnectionWriteBack WriteBackMappingsEditor ConnectionMappingTab EditConnection ModifyConnectionSettings
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter "FullyQualifiedName~Tests.Acceptance.WriteBackOnMapping.WriteBackMappingsEditTest|FullyQualifiedName~ConnectionWriteBackMappingsWireContractTest|FullyQualifiedName~WriteBack|FullyQualifiedName~ConnectionMappingAdministrationServiceTest|FullyQualifiedName~Tests.Architecture|FullyQualifiedName~TestHostUseGuardTest"
+pnpm --dir Lighthouse.Frontend test ConnectionWriteBack WriteBackMappingsEditor ConnectionMapping ConnectionAdditionalFields EditConnection ModifyConnectionSettings useConnectionSave WorkTrackingSystemService layerBoundaries
 bash Scripts/examine/bin/additional-fields-edit-show
 ```
 
@@ -406,15 +492,15 @@ None.
 #### Public oracle
 
 ```text
-Through IWriteBackMappingsAdministration, over HTTP and on the Connection mapping tab: read; add, edit and remove under each level; save the connection page; save one level then the other; save with an old token; save without Premium; load slowly and fail the load
+Through IWriteBackMappingsAdministration, over HTTP and on the Connection mapping tab: read; add, edit and remove under each level; save the connection page; save one level then the other; save with an old token; save without Premium over HTTP; rename a connection with stored mappings without Premium and without the list; load slowly and fail the load
 ```
 
 ```text
-Mappings appear under the Team level and the level right above it, none higher; a level save keeps the other level; the connection page shows no write-back and its save keeps the mappings; a stale save is refused with typed values kept; without Premium the block is read only; spinner, then list, or Could not load with Try again
+Mappings appear in the box of the Team level and of the level right above it under a Write-back label, none higher; a level save keeps the other level; the connection page shows no write-back and its save keeps the mappings and is not refused because of them; a stale save is refused with typed values kept; without Premium the block is read only; spinner, then list, or Could not load with Try again
 ```
 
 ```text
-A connection save removes a mapping; saving one level removes or alters the other; own saves on the tab report a conflict; a level 3 block appears; a failed load shows an empty list
+A connection save removes a mapping or is refused for a stored one; saving one level removes or alters the other; own saves on the tab report a conflict; a level 3 block appears; a failed load shows an empty list
 ```
 
 ##### Promises
@@ -432,7 +518,7 @@ P5
 #### Prefactoring
 
 ```text
-One refactor commit before the behaviour change. WorkTrackingSystemConnectionController.cs: not split (one type); move UpdateWriteBackMappingDefinitions onto WorkTrackingSystemConnection (L3). WriteBackMappingsEditor.tsx: split-now, MappingEditDialog to MappingEditDialog.tsx. WorkTrackingSystemConnection.cs, WorkTrackingSystemConnectionsController.cs, WorkTrackingSystemConnectionDto.cs, ConnectionMappingDto.cs, OrganisationSetupModule.cs, ConnectionMappingTab.tsx (and its panel as split by Story 6924), ConnectionMappingLevels.tsx, ModifyConnectionSettings.tsx: not-applicable, one unit with its props type each. ConnectionMapping.ts: not-applicable, one schema module. WorkTrackingSystemService.ts: not-applicable, one-file service convention. openapi/v1.json: generated. build-examine-commands: not-applicable, one script
+One refactor commit before the behaviour change. WorkTrackingSystemConnectionController.cs: sum-type not applicable, one type; move UpdateWriteBackMappingDefinitions onto WorkTrackingSystemConnection (L3), with the two DataOwnership writer lines in the same commit. WriteBackMappingsEditor.tsx: split-now, MappingEditDialog to MappingEditDialog.tsx. WorkTrackingSystemConnection.cs, WorkTrackingSystemConnectionsController.cs, WorkTrackingSystemConnectionDto.cs, MappedLevelDto.cs, MappedLevel.cs, LevelsInReach.cs, ConnectionMappingAdministrationService.cs, OrganisationSetupModule.cs, NewAdditionalFieldTargets.cs, ConnectionMappingPanel.tsx, ConnectionMappingLevels.tsx, ConnectionAdditionalFields.tsx, ModifyConnectionSettings.tsx: not-applicable, one unit with its props or result type each. useConnectionSave.ts: not-applicable, one hook. ConnectionMapping.ts and models/WorkTracking/WorkTrackingSystemConnection.ts: not-applicable, existing model modules left as they are. WorkTrackingSystemService.ts: not-applicable, one-file service convention. openapi/v1.json: generated. build-examine-commands and additional-fields-edit-show.cs: not-applicable, one script each. layerBoundaries.enforcement.test.ts and the Architecture census files: not-applicable, lists
 ```
 
 ```text
@@ -462,7 +548,7 @@ None.
 
 UpdateWriteBackMappingDefinitions
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/API\/WorkTrackingSystemConnectionController\.cs\:301
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/WorkTrackingSystemConnectionController\.cs\:287
 
 Replace
 
@@ -540,14 +626,14 @@ Extend
 one nullable member
 ```
 
-ConnectionMappingDto
+MappedLevelDto
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/ConnectionMappingDto\.cs\:6
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/MappedLevelDto\.cs\:8
 
 Extend
 
 ```text
-mapped levels gain the scope
+carries writeBackScope, omitted when null
 ```
 
 OrganisationSetupModule
@@ -670,14 +756,14 @@ CreateNew
 outcome sum of the new port
 ```
 
-WriteBackScope
+LevelsInReach
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/WriteBackScope\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/LevelsInReach\.cs\:14
 
-CreateNew
+Extend
 
 ```text
-write-back is not a shared default with follow and own, so the catalogue does not own it
+already asks each level its position for the mapping; answers the write-back scope
 ```
 
 ConnectionWriteBack
@@ -700,14 +786,184 @@ CreateNew
 dialog split from the editor file
 ```
 
-ConnectionMappingTab
+ConnectionMappingPanel
 
-Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionMappingTab\.tsx\:1
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionMappingPanel\.tsx\:1
 
 Extend
 
 ```text
-places the block and re-reads every token holder after a save; holds the panel until Story 6924 splits it out
+passes the block its data and re-reads every token holder after a write
+```
+
+MappedLevel
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/MappedLevel\.cs\:7
+
+Extend
+
+```text
+init property WriteBackScope
+```
+
+MappedLevelsOf
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/ConnectionMappingAdministrationService\.cs\:350
+
+Extend
+
+```text
+sets the scope on each mapped level
+```
+
+NewAdditionalFieldTargets
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/Helpers\/NewAdditionalFieldTargets\.cs\:12
+
+Extend
+
+```text
+the controller stops calling AssignField once the merge moves
+```
+
+useConnectionWriteBackMappings
+
+Lighthouse\.Frontend\/src\/hooks\/useConnectionWriteBackMappings\.ts\:1
+
+CreateNew
+
+```text
+the one query and token holder both blocks and the other tab writers share
+```
+
+ConnectionAdditionalFields
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionAdditionalFields\.tsx\:1
+
+Extend
+
+```text
+a field save re-reads the write-back query
+```
+
+useConnectionSave
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/useConnectionSave\.ts\:55
+
+Extend
+
+```text
+stops taking and sending write-back mappings
+```
+
+writeBackMappingDefinitions
+
+Lighthouse\.Frontend\/src\/models\/WorkTracking\/WorkTrackingSystemConnection\.ts\:122
+
+Extend
+
+```text
+the list becomes optional so an update can leave it out
+```
+
+WriteBackMappingsEditor
+
+Lighthouse\.Frontend\/src\/layerBoundaries\.enforcement\.test\.ts\:21
+
+Extend
+
+```text
+the listed edge is gone
+```
+
+TheMeasuredNumberOfGuardedActions
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/AccessHttpAdaptersLayoutArchUnitTest\.cs\:32
+
+Extend
+
+```text
+292 to 294
+```
+
+WritersNotYetInAModule
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/WritesIntoAnotherContextsTable\.cs\:35
+
+Extend
+
+```text
+the mapping writer moves to the connection
+```
+
+WriteBackAppliesTo
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelCatalogue\.cs\:443
+
+Extend
+
+```text
+the row gains Shared
+```
+
+VERDICT
+
+Scripts\/examine\/additional\-fields\-edit\-show\.cs\:1
+
+Extend
+
+```text
+write-back section of the examine command
+```
+
+LevelSectionLabel
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LevelSectionLabel\.tsx\:1
+
+Reuse
+
+```text
+the small grey section label of a level box
+```
+
+CouldNotLoad
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/CouldNotLoad\.tsx\:1
+
+Reuse
+
+```text
+the failure look of the tab
+```
+
+LoneSpinner
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LoneSpinner\.tsx\:1
+
+Reuse
+
+```text
+the loading look, with its widgetKey
+```
+
+useConnectionAdditionalFields
+
+Lighthouse\.Frontend\/src\/hooks\/useConnectionAdditionalFields\.ts\:1
+
+Reuse
+
+```text
+the field list of the dialog and the pattern for the new query hook
+```
+
+LicenseGuardAttribute
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Licensing\/Adapters\/Http\/LicenseGuardAttribute\.cs\:13
+
+Reuse
+
+```text
+Premium refusal at the API action
 ```
 
 ##### Impact
@@ -754,7 +1010,7 @@ gains the merge
 
 wire
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/ConnectionMappingDto\.cs\:6
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/MappedLevelDto\.cs\:8
 
 Changed
 
@@ -774,12 +1030,12 @@ editor, its state and the consent alert leave the connection page
 
 ui
 
-Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionMappingTab\.tsx\:55
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionMappingPanel\.tsx\:1
 
 Changed
 
 ```text
-after 6924 the panel places the block and re-reads token holders
+places the block and re-reads token holders
 ```
 
 ui
@@ -882,14 +1138,14 @@ Changed
 outcome sum of the new port
 ```
 
-domain
+application
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/WriteBackScope\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/LevelsInReach\.cs\:14
 
 Changed
 
 ```text
-write-back is not a shared default with follow and own, so the catalogue does not own it
+answers the write-back scope of a level
 ```
 
 ui
@@ -952,6 +1208,126 @@ Changed
 write-back section in the examine command
 ```
 
+application
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/MappedLevel\.cs\:7
+
+Changed
+
+```text
+init property WriteBackScope
+```
+
+application
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/ConnectionMappingAdministrationService\.cs\:350
+
+Changed
+
+```text
+sets the scope on each mapped level
+```
+
+adapter
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/Helpers\/NewAdditionalFieldTargets\.cs\:12
+
+Changed
+
+```text
+the controller stops calling AssignField once the merge moves
+```
+
+ui
+
+Lighthouse\.Frontend\/src\/hooks\/useConnectionWriteBackMappings\.ts\:1
+
+Changed
+
+```text
+the one query and token holder both blocks and the other tab writers share
+```
+
+ui
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionAdditionalFields\.tsx\:1
+
+Changed
+
+```text
+a field save re-reads the write-back query
+```
+
+ui
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/useConnectionSave\.ts\:55
+
+Changed
+
+```text
+stops taking and sending write-back mappings
+```
+
+model
+
+Lighthouse\.Frontend\/src\/models\/WorkTracking\/WorkTrackingSystemConnection\.ts\:122
+
+Changed
+
+```text
+the list becomes optional so an update can leave it out
+```
+
+test
+
+Lighthouse\.Frontend\/src\/layerBoundaries\.enforcement\.test\.ts\:21
+
+Changed
+
+```text
+the listed edge is gone
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/AccessHttpAdaptersLayoutArchUnitTest\.cs\:32
+
+Changed
+
+```text
+292 to 294
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/WritesIntoAnotherContextsTable\.cs\:35
+
+Changed
+
+```text
+the mapping writer moves to the connection
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelCatalogue\.cs\:443
+
+Changed
+
+```text
+the row gains Shared
+```
+
+script
+
+Scripts\/examine\/additional\-fields\-edit\-show\.cs\:1
+
+Changed
+
+```text
+write-back section of the examine command
+```
+
 ##### Agreement
 
 PUT connection writeBackMappingDefinitions\, absent or present
@@ -968,14 +1344,14 @@ connection page omits it
 
 PUT connection writeBackMappingDefinitions\, absent or present
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/API\/WorkTrackingSystemConnectionController\.cs\:83
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/WorkTrackingSystemConnectionController\.cs\:86
 
 Consumer
 
 Migrated
 
 ```text
-absent means leave as stored
+absent means leave as stored and is not licence-checked
 ```
 
 PUT connection writeBackMappingDefinitions\, absent or present
@@ -1016,7 +1392,7 @@ new client calls
 
 connection mapping answer writeBackScope
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/ConnectionMappingDto\.cs\:6
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/MappedLevelDto\.cs\:8
 
 Producer
 
@@ -1052,7 +1428,7 @@ every connection save moves it
 
 Connection concurrency token
 
-Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionMappingTab\.tsx\:55
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionMappingPanel\.tsx\:1
 
 Consumer
 
@@ -1075,15 +1451,15 @@ IWriteBackMappingsAdministration and its HTTP route; the Connection mapping tab 
 ###### Driven ports
 
 ```text
+IConnectionReader
+```
+
+```text
 IConnectionSaveService
 ```
 
 ```text
-ILicenseService
-```
-
-```text
-Controller to application port to Models; the client reads writeBackScope from the mapping answer
+Controller to application port to Models; the licence guard sits on the API action; the client reads writeBackScope from the mapping answer
 ```
 
 ###### Failures
@@ -1103,7 +1479,7 @@ Refusal
 ####### B3
 
 ```text
-no Premium licence on save
+no Premium licence on a new-route save, or on a connection PUT that sends a non-empty list
 ```
 
 Refusal
@@ -1203,7 +1579,7 @@ None.
 ###### L3
 
 ```text
-A PUT connection without the list leaves stored mappings equal
+A PUT connection without the list is not refused because of stored mappings and leaves them equal
 ```
 
 Invariant
@@ -1231,7 +1607,15 @@ present empty list removes all
 ```
 
 ```text
-three shapes of the member
+no Premium, stored mappings, rename without the list is accepted and they stay
+```
+
+```text
+no Premium, non-empty list sent is 403 and nothing changes, the name included
+```
+
+```text
+shapes of the member and licence state
 ```
 
 ###### Evidence
@@ -1289,6 +1673,14 @@ A save from the new route carrying two appliesTo values
 ```
 
 None.
+
+Admitted
+
+```text
+Stored mappings on an instance without Premium: a connection save leaves them; only an API caller sending an empty list removes them
+```
+
+System Admin
 
 ##### Models
 
@@ -1441,7 +1833,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 ###### T3
 
 ```text
-Route status codes, token and omit-leaves-stored hold over HTTP
+Route status codes, token and omit-leaves-stored hold over HTTP, with the rows: no Premium and stored mappings, a PUT that renames and sends no list answers 200 and GET shows the mappings unchanged; the same connection with a non-empty list answers 403 and stores nothing; with an empty list answers 200 and removes them; new-route PUT without Premium answers 403
 ```
 
 write\-back\-mappings route and connection PUT
@@ -1451,7 +1843,7 @@ ConnectionWriteBackMappingsController
 WorkTrackingSystemService and old API clients
 
 ```text
-status codes and stored mappings
+status codes, connection name and stored mappings
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/ConnectionWriteBackMappingsWireContractTest\.cs
@@ -1477,6 +1869,12 @@ Extend
 None.
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundServices\/Update\/UpperUnitUpdater\.cs
+
+Extend
+
+None.
+
+Scripts\/examine\/additional\-fields\-edit\-show\.cs
 
 Extend
 
@@ -1587,6 +1985,16 @@ Extend
 awaits the resolution
 ```
 
+VERDICT
+
+Scripts\/examine\/additional\-fields\-edit\-show\.cs\:1
+
+Extend
+
+```text
+level 2 and level 3 recorder section
+```
+
 ##### Impact
 
 application
@@ -1657,6 +2065,16 @@ Changed
 
 ```text
 level check in the one portfolio method
+```
+
+script
+
+Scripts\/examine\/additional\-fields\-edit\-show\.cs\:1
+
+Changed
+
+```text
+level 2 and level 3 recorder section
 ```
 
 ##### Agreement

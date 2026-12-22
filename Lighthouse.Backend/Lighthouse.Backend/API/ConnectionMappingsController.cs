@@ -2,6 +2,7 @@ using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.LevelDefaults;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -14,9 +15,11 @@ namespace Lighthouse.Backend.API
     [ApiController]
     [Authorize]
 #pragma warning disable S6960 // Every route of a connection mapping, reads and writes alike, lives in this one controller so the mapping API is found in one place; the rule would split the reads from the writes.
-    public class ConnectionMappingsController(IConnectionMappingAdministration mappingAdministration) : ControllerBase
+    public class ConnectionMappingsController(IConnectionMappingAdministration mappingAdministration, ILevelDefaultsAdministration levelDefaultsAdministration) : ControllerBase
     {
         private readonly IConnectionMappingAdministration mappingAdministration = mappingAdministration ?? throw new ArgumentNullException(nameof(mappingAdministration));
+
+        private readonly ILevelDefaultsAdministration levelDefaultsAdministration = levelDefaultsAdministration ?? throw new ArgumentNullException(nameof(levelDefaultsAdministration));
 
         [SignedInOnly("How a connection's item types are mapped onto the levels, the same for everybody and not specific to any Team or Portfolio.")]
         [HttpGet("{connectionId:int}")]
@@ -25,7 +28,7 @@ namespace Lighthouse.Backend.API
             var read = await mappingAdministration.Read(connectionId);
             return read switch
             {
-                MappingRead.Found found => Ok(ConnectionMappingDto.From(found.Mapping)),
+                MappingRead.Found found => Ok(ConnectionMappingDto.From(found.Mapping, await levelDefaultsAdministration.Read(connectionId, HttpContext.RequestAborted))),
                 MappingRead.ConnectionNotFound => this.ConnectionNotFound(connectionId),
                 _ => throw new InvalidOperationException($"Reading the mapping of connection {connectionId} answered {read}, which a read never answers."),
             };
@@ -81,6 +84,23 @@ namespace Lighthouse.Backend.API
             var confirmedUnits = (request.ConfirmedUnits ?? []).Select(unit => unit.ToUnitId()).ToList();
             var outcome = await mappingAdministration.Remove(connectionId, LevelId.FromNumber(level), request.Type ?? string.Empty, request.Version ?? string.Empty, confirmedUnits);
             return Answer(outcome, connectionId, level);
+        }
+
+        [RbacGuard(RbacGuardRequirement.SystemAdmin)]
+        [HttpPut("{connectionId:int}/levels/{level:int}/defaults")]
+        public async Task<ActionResult> SetLevelDefaults(int connectionId, int level, [FromBody] LevelDefaultsSaveDto request)
+        {
+            ArgumentNullException.ThrowIfNull(request);
+            var outcome = await levelDefaultsAdministration.Set(connectionId, LevelId.FromNumber(level), request.ToEdit(), request.VersionSent(), request.StartUpdates ?? false, HttpContext.RequestAborted);
+            return outcome switch
+            {
+                LevelDefaultsWriteOutcome.Done => NoContent(),
+                LevelDefaultsWriteOutcome.ConnectionNotFound => this.ConnectionNotFound(connectionId),
+                LevelDefaultsWriteOutcome.LevelNotFound => this.LevelNotFound(level),
+                LevelDefaultsWriteOutcome.ChangedMeanwhile => this.MappingChangedMeanwhile(),
+                LevelDefaultsWriteOutcome.Refused refused => this.LevelDefaultsRefused(refused.Refusals),
+                _ => throw new InvalidOperationException($"Setting the defaults of level {level} on connection {connectionId} answered {outcome}, which a defaults write never answers."),
+            };
         }
 
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]

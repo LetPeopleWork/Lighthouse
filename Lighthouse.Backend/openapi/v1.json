@@ -4394,6 +4394,69 @@
         }
       }
     },
+    "/api/v1/connection-mappings/{connectionId}/levels/{level}/defaults": {
+      "put": {
+        "tags": [
+          "ConnectionMappings"
+        ],
+        "parameters": [
+          {
+            "name": "connectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "level",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/LevelDefaultsSaveDto"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/LevelDefaultsSaveDto"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/LevelDefaultsSaveDto"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/connection-mappings/{connectionId}/levels/{level}/readers": {
       "get": {
         "tags": [
@@ -12421,6 +12484,95 @@
         }
       }
     },
+    "/api/v1/worktrackingsystemconnections/{workTrackingSystemConnectionId}/additional-fields": {
+      "get": {
+        "tags": [
+          "ConnectionAdditionalFields"
+        ],
+        "parameters": [
+          {
+            "name": "workTrackingSystemConnectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionAdditionalFieldsDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ConnectionAdditionalFields"
+        ],
+        "parameters": [
+          {
+            "name": "workTrackingSystemConnectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ConnectionAdditionalFieldsSaveDto"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ConnectionAdditionalFieldsSaveDto"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ConnectionAdditionalFieldsSaveDto"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionAdditionalFieldsDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/embed/enter": {
       "get": {
         "tags": [
@@ -13223,6 +13375,50 @@
           "UnderForecast"
         ],
         "type": "string"
+      },
+      "ConnectionAdditionalFieldsDto": {
+        "required": [
+          "concurrencyToken",
+          "fields"
+        ],
+        "type": "object",
+        "properties": {
+          "concurrencyToken": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdditionalFieldDefinitionDto"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ConnectionAdditionalFieldsSaveDto": {
+        "required": [
+          "concurrencyToken",
+          "fields",
+          "startUpdates"
+        ],
+        "type": "object",
+        "properties": {
+          "concurrencyToken": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdditionalFieldDefinitionDto"
+            }
+          },
+          "startUpdates": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
       },
       "ConnectionDefaultsDto": {
         "required": [
@@ -16099,6 +16295,93 @@
         },
         "additionalProperties": false
       },
+      "LevelDefaultsDto": {
+        "required": [
+          "dependencyField",
+          "estimation",
+          "featureOwnerField",
+          "parentSources",
+          "sizeEstimateField"
+        ],
+        "type": "object",
+        "properties": {
+          "dependencyField": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "estimation": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EstimationDefaultDto"
+              }
+            ],
+            "nullable": true
+          },
+          "featureOwnerField": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "parentSources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ParentSourceEntryDto"
+            },
+            "nullable": true
+          },
+          "sizeEstimateField": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LevelDefaultsSaveDto": {
+        "type": "object",
+        "properties": {
+          "dependencyField": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "estimation": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EstimationDefaultDto"
+              }
+            ],
+            "nullable": true
+          },
+          "featureOwnerField": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "parentSources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ParentSourceEntryDto"
+            },
+            "nullable": true
+          },
+          "sizeEstimateField": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "startUpdates": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "version": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "LevelDto": {
         "required": [
           "itemPlural",
@@ -16401,6 +16684,18 @@
         ],
         "type": "object",
         "properties": {
+          "defaults": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LevelDefaultsDto"
+              }
+            ],
+            "nullable": true
+          },
+          "defaultsVersion": {
+            "type": "string",
+            "nullable": true
+          },
           "level": {
             "type": "integer",
             "format": "int32"
@@ -22477,7 +22772,8 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AdditionalFieldDefinitionDto"
-            }
+            },
+            "nullable": true
           },
           "authenticationMethodDisplayName": {
             "type": "string"
@@ -22810,6 +23106,9 @@
     },
     {
       "name": "BlackoutPeriods"
+    },
+    {
+      "name": "ConnectionAdditionalFields"
     },
     {
       "name": "ConnectionHealth"

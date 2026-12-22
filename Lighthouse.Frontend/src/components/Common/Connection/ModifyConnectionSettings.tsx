@@ -10,29 +10,23 @@ import {
 	Typography,
 } from "@mui/material";
 import Grid from "@mui/material/Grid";
+import Link from "@mui/material/Link";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link as RouterLink } from "react-router";
 import { useBaseUrl } from "../../../hooks/useBaseUrl";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
-import type { ParentSourceEntry } from "../../../models/Common/ParentSourceEntry";
+import { connectionMappingPathFor } from "../../../models/Settings/settingsAreas";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IAdditionalFieldDefinition } from "../../../models/WorkTracking/AdditionalFieldDefinition";
 import type { IConnectionValidationResult } from "../../../models/WorkTracking/ConnectionValidationResult";
-import {
-	type ConnectionDefaultName,
-	type IAuthenticationMethod,
-	type IConnectionDefaults,
-	type IConnectionUsage,
-	type IEstimationDefault,
-	type IWorkTrackingSystemConnection,
-	type ParentSourcesDefaultName,
-	ParentSourcesListOfDefault,
+import type {
+	IAuthenticationMethod,
+	IWorkTrackingSystemConnection,
 } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import type { IWorkTrackingSystemOption } from "../../../models/WorkTracking/WorkTrackingSystemOption";
 import type { IWriteBackMappingDefinition } from "../../../models/WorkTracking/WriteBackMappingDefinition";
-import AdditionalFieldsEditor from "../../../pages/Settings/Connections/AdditionalFieldsEditor";
 import WriteBackMappingsEditor from "../../../pages/Settings/Connections/WriteBackMappingsEditor";
-import type { ISaveConnectionChoice } from "../../../services/Api/WorkTrackingSystemService";
 import { useTerminology } from "../../../services/TerminologyContext";
 import AuthMethodDropdown from "../Connections/AuthMethodDropdown";
 import OAuthAuthForm from "../Connections/OAuthAuthForm";
@@ -41,17 +35,12 @@ import WriteConsentAlert from "../Connections/WriteConsentAlert";
 import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
 import ValidationActions from "../ValidationActions/ValidationActions";
 import ConnectionAuthSection from "./ConnectionAuthSection";
-import ConnectionDefaultsSection from "./ConnectionDefaultsSection";
 import { isOAuthMethod } from "./connectionFormRules";
-import { defaultsKeepingOnlyFields } from "./defaultsKeepingOnlyFields";
 import OAuthPremiumNotice from "./OAuthPremiumNotice";
 import SecretHandlingNotice, {
 	containsSecretField,
 } from "./SecretHandlingNotice";
-import UpdateQuestion from "./UpdateQuestion";
 import { useConnectionSave } from "./useConnectionSave";
-
-const NOBODY: IConnectionUsage = { teams: 0, portfolios: 0 };
 
 interface ModifyConnectionSettingsProps {
 	title: string;
@@ -59,7 +48,6 @@ interface ModifyConnectionSettingsProps {
 	getConnectionSettings: () => Promise<IWorkTrackingSystemConnection | null>;
 	saveConnectionSettings: (
 		connection: IWorkTrackingSystemConnection,
-		choice?: ISaveConnectionChoice,
 	) => Promise<unknown>;
 	validateConnectionSettings: (
 		connection: IWorkTrackingSystemConnection,
@@ -103,14 +91,6 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 	>([]);
 	const [isEditMode, setIsEditMode] = useState(false);
 	const [inputsValid, setInputsValid] = useState(false);
-	const [loadedFields, setLoadedFields] = useState<
-		IAdditionalFieldDefinition[]
-	>([]);
-	const [usage, setUsage] = useState<IConnectionUsage>(NOBODY);
-	const [defaults, setDefaults] = useState<IConnectionDefaults | undefined>(
-		undefined,
-	);
-	const [loadedDefaults, setLoadedDefaults] = useState<IConnectionDefaults>({});
 	const { getTerm } = useTerminology();
 	const workTrackingSystemTerm = getTerm(TERMINOLOGY_KEYS.WORK_TRACKING_SYSTEM);
 	const { licenseStatus } = useLicenseRestrictions();
@@ -215,10 +195,6 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 					setAdditionalFields(
 						existingConnection.additionalFieldDefinitions ?? [],
 					);
-					setLoadedFields(existingConnection.additionalFieldDefinitions ?? []);
-					setUsage(existingConnection.usedBy ?? NOBODY);
-					setDefaults(existingConnection.defaults);
-					setLoadedDefaults(existingConnection.defaults ?? {});
 					setWriteBackMappings(
 						existingConnection.writeBackMappingDefinitions ?? [],
 					);
@@ -328,10 +304,6 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 		validationTechnicalDetails,
 		clearValidationFeedback,
 		handleSave,
-		whyAsked,
-		isAskingWhetherToUpdate,
-		saveAnswering,
-		cancelAnswer,
 	} = useConnectionSave({
 		name,
 		selectedWorkTrackingSystem,
@@ -339,11 +311,6 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 		allOptions,
 		additionalFields,
 		writeBackMappings,
-		defaults,
-		loadedFields,
-		loadedDefaults,
-		usage,
-		isEditMode,
 		validateConnectionSettings,
 		saveConnectionSettings,
 	});
@@ -440,39 +407,11 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 		isEditMode && selectedAuthMethod?.key === originalAuthMethodKey
 			? selectedWorkTrackingSystem?.grantedRights
 			: undefined;
-	const supportedDefaults = isEditMode
-		? (selectedWorkTrackingSystem?.supportedDefaults ?? [])
-		: [];
-
-	const handleDefaultChange = (
-		name: ConnectionDefaultName,
-		value: number | IEstimationDefault | null,
-	) => {
-		clearValidationFeedback();
-		setDefaults((previous) => ({ ...previous, [name]: value }));
-	};
-
-	const handleParentSourcesChange = (
-		name: ParentSourcesDefaultName,
-		list: readonly ParentSourceEntry[],
-	) => {
-		clearValidationFeedback();
-		setDefaults((previous) => ({
-			...previous,
-			[ParentSourcesListOfDefault[name]]: list,
-		}));
-	};
-
-	const handleAdditionalFieldsChange = (
-		fields: IAdditionalFieldDefinition[],
-	) => {
-		setAdditionalFields(fields);
-		setDefaults((previous) =>
-			previous === undefined
-				? previous
-				: defaultsKeepingOnlyFields(previous, fields),
-		);
-	};
+	// The defaults are edited per level on Connection mapping; this page only points there.
+	const connectionMappingPath =
+		isEditMode && selectedWorkTrackingSystem?.id != null
+			? connectionMappingPathFor(selectedWorkTrackingSystem.id)
+			: undefined;
 
 	return (
 		<LoadingAnimation isLoading={loading} hasError={false}>
@@ -580,31 +519,14 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 						</Grid>
 					)}
 
-					{/* Additional Fields */}
-					<Grid size={{ xs: 12 }}>
-						<AdditionalFieldsEditor
-							workTrackingSystemType={
-								selectedWorkTrackingSystem
-									? selectedWorkTrackingSystem.workTrackingSystem
-									: null
-							}
-							fields={additionalFields}
-							onChange={handleAdditionalFieldsChange}
-						/>
-					</Grid>
-
-					{supportedDefaults.length > 0 && (
+					{connectionMappingPath && (
 						<Grid size={{ xs: 12 }}>
-							<ConnectionDefaultsSection
-								supportedDefaults={supportedDefaults}
-								defaults={defaults ?? {}}
-								additionalFields={additionalFields}
-								onChange={handleDefaultChange}
-								onEstimationChange={handleDefaultChange}
-								onParentSourcesChange={handleParentSourcesChange}
-								savedFieldIds={new Set(loadedFields.map((field) => field.id))}
-								tracker={selectedWorkTrackingSystem?.workTrackingSystem}
-							/>
+							<Typography variant="body2">
+								<Link component={RouterLink} to={connectionMappingPath}>
+									Mapping and level defaults: Organization › Connection mapping
+									›
+								</Link>
+							</Typography>
 						</Grid>
 					)}
 
@@ -696,13 +618,6 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 						/>
 					</Grid>
 				</Grid>
-				<UpdateQuestion
-					open={isAskingWhetherToUpdate}
-					why={whyAsked}
-					onUpdate={() => saveAnswering(true)}
-					onSaveOnly={() => saveAnswering(false)}
-					onCancel={cancelAnswer}
-				/>
 			</Container>
 		</LoadingAnimation>
 	);

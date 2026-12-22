@@ -127,7 +127,7 @@ const ParentSourcesSetting: React.FC<Readonly<ParentSourcesSettingProps>> = ({
 						<FormControlLabel
 							value="ConnectionDefault"
 							control={<Radio size="small" />}
-							label={`Connection default: ${followedInWords}`}
+							label={`Level default: ${followedInWords}`}
 						/>
 					</RadioGroup>
 				)

@@ -92,6 +92,25 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         }
 
         [Test]
+        public async Task UpdateWorkItemsForTeam_TheDownloadAfterAnEditFailed_TheNextRefreshDownloadsTheWholeQueryAgain()
+        {
+            var team = ATeamWhoseRecordsHaveNotMovedSinceItWasLastRefreshed();
+            team.DataRetrievalValue = "project = SOMETHING-ELSE";
+            connector.SetupSequence(source => source.GetWorkItemsForTeam(team.OnItsConnection(), It.IsAny<CancellationToken>()))
+                .ThrowsAsync(new HttpRequestException("The tracker did not answer."))
+                .ReturnsAsync([]);
+            Assert.That(async () => await TheBuilder().BuildTeamRefresh().UpdateWorkItemsForTeam(team.OnItsConnection()), Throws.InstanceOf<HttpRequestException>());
+
+            var outcome = await TheBuilder().BuildTeamRefresh().UpdateWorkItemsForTeam(team.OnItsConnection());
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(outcome.Mode, Is.EqualTo(SyncMode.Full), "The edit was never downloaded, so a delta would skip records the new query returns.");
+                Assert.That(outcome.Reason, Is.EqualTo("configuration-changed"));
+            }
+        }
+
+        [Test]
         public async Task UpdateWorkItemsForTeam_NothingWasEditedSinceTheLastRefresh_DownloadsOnlyWhatMovedAndNamesNoReason()
         {
             var team = ATeamWhoseRecordsHaveNotMovedSinceItWasLastRefreshed();

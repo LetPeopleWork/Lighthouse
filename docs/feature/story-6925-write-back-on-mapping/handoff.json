@@ -2,10 +2,10 @@
 "counters": {
 "B": 5,
 "C": 2,
-"D": 18,
+"D": 19,
 "E": 10,
-"F": 210,
-"K": 5,
+"F": 261,
+"K": 6,
 "L": 3,
 "P": 6,
 "S": 2,
@@ -50,6 +50,13 @@
 "S1"
 ],
 "text": "F35"
+},
+{
+"id": "K6",
+"slices": [
+"S1"
+],
+"text": "F223"
 }
 ],
 "decisions": [
@@ -72,7 +79,7 @@
 "slices": [
 "S1"
 ],
-"text": "F16"
+"text": "F211"
 },
 {
 "id": "D4",
@@ -86,49 +93,49 @@
 "slices": [
 "S1"
 ],
-"text": "F18"
+"text": "F212"
 },
 {
 "id": "D6",
 "slices": [
 "S1"
 ],
-"text": "F19"
+"text": "F213"
 },
 {
 "id": "D7",
 "slices": [
 "S1"
 ],
-"text": "F20"
+"text": "F214"
 },
 {
 "id": "D8",
 "slices": [
 "S1"
 ],
-"text": "F21"
+"text": "F215"
 },
 {
 "id": "D9",
 "slices": [
 "S1"
 ],
-"text": "F22"
+"text": "F216"
 },
 {
 "id": "D10",
 "slices": [
 "S1"
 ],
-"text": "F23"
+"text": "F217"
 },
 {
 "id": "D11",
 "slices": [
 "S1"
 ],
-"text": "F24"
+"text": "F218"
 },
 {
 "id": "D12",
@@ -156,7 +163,7 @@
 "slices": [
 "S1"
 ],
-"text": "F28"
+"text": "F219"
 },
 {
 "id": "D16",
@@ -171,14 +178,22 @@
 "S1",
 "S2"
 ],
-"text": "F30"
+"text": "F220"
 },
 {
 "id": "D18",
 "slices": [
 "S1"
 ],
-"text": "F188"
+"text": "F221"
+},
+{
+"id": "D19",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F222"
 }
 ]
 },
@@ -187,7 +202,7 @@
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/WriteBackMappingsEditTest.cs",
 "prefactoring": {
 "existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WriteBack/WorkTrackingSystemConnectionControllerWriteBackTest.cs",
-"move": "F86",
+"move": "F228",
 "preserved": "F87",
 "verification": [
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~WriteBack",
@@ -195,8 +210,8 @@
 ]
 },
 "public_oracle": {
-"expected": "F84",
-"falsifier": "F85",
+"expected": "F226",
+"falsifier": "F227",
 "promises": [
 "P1",
 "P2",
@@ -204,7 +219,7 @@
 "P4",
 "P5"
 ],
-"stimulus": "F83"
+"stimulus": "F225"
 },
 "records": {
 "agreement": [
@@ -218,9 +233,9 @@
 {
 "contract": "PUT connection writeBackMappingDefinitions, absent or present",
 "decision": "Migrated",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:83",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:86",
 "party": "Consumer",
-"reason": "F127"
+"reason": "F251"
 },
 {
 "contract": "PUT connection writeBackMappingDefinitions, absent or present",
@@ -246,7 +261,7 @@
 {
 "contract": "connection mapping answer writeBackScope",
 "decision": "Migrated",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/ConnectionMappingDto.cs:6",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/MappedLevelDto.cs:8",
 "party": "Producer",
 "reason": "F131"
 },
@@ -267,7 +282,7 @@
 {
 "contract": "Connection concurrency token",
 "decision": "Migrated",
-"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.tsx:55",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingPanel.tsx:1",
 "party": "Consumer",
 "reason": "F134"
 }
@@ -281,10 +296,10 @@
 }
 ],
 "boundaries": {
-"dependency_direction": "F138",
+"dependency_direction": "F253",
 "driven_ports": [
-"F136",
-"F137"
+"F252",
+"F136"
 ],
 "driving_port": "F135",
 "failures": [
@@ -295,7 +310,7 @@
 "outcome": "Refusal"
 },
 {
-"condition": "F141",
+"condition": "F254",
 "id": "B3",
 "observation": "F142",
 "outcome": "Refusal"
@@ -363,8 +378,8 @@
 "consumer": "WorkTrackingSystemService and old API clients",
 "contract": "write-back-mappings route and connection PUT",
 "id": "T3",
-"obligation": "F185",
-"observation": "F186",
+"obligation": "F260",
+"observation": "F261",
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionWriteBackMappingsWireContractTest.cs",
 "producer": "ConnectionWriteBackMappingsController"
 }
@@ -403,7 +418,7 @@
 {
 "decision": "Changed",
 "kind": "wire",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/ConnectionMappingDto.cs:6",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/MappedLevelDto.cs:8",
 "reason": "F116"
 },
 {
@@ -415,8 +430,8 @@
 {
 "decision": "Changed",
 "kind": "ui",
-"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.tsx:55",
-"reason": "F118"
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingPanel.tsx:1",
+"reason": "F249"
 },
 {
 "decision": "Changed",
@@ -480,9 +495,9 @@
 },
 {
 "decision": "Changed",
-"kind": "domain",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/WriteBackScope.cs:1",
-"reason": "F108"
+"kind": "application",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/LevelsInReach.cs:14",
+"reason": "F250"
 },
 {
 "decision": "Changed",
@@ -519,6 +534,78 @@
 "kind": "script",
 "locator": "Scripts/examine/build-examine-commands:1",
 "reason": "F125"
+},
+{
+"decision": "Changed",
+"kind": "application",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/MappedLevel.cs:7",
+"reason": "F232"
+},
+{
+"decision": "Changed",
+"kind": "application",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs:350",
+"reason": "F233"
+},
+{
+"decision": "Changed",
+"kind": "adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/NewAdditionalFieldTargets.cs:12",
+"reason": "F234"
+},
+{
+"decision": "Changed",
+"kind": "ui",
+"locator": "Lighthouse.Frontend/src/hooks/useConnectionWriteBackMappings.ts:1",
+"reason": "F235"
+},
+{
+"decision": "Changed",
+"kind": "ui",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionAdditionalFields.tsx:1",
+"reason": "F236"
+},
+{
+"decision": "Changed",
+"kind": "ui",
+"locator": "Lighthouse.Frontend/src/components/Common/Connection/useConnectionSave.ts:55",
+"reason": "F237"
+},
+{
+"decision": "Changed",
+"kind": "model",
+"locator": "Lighthouse.Frontend/src/models/WorkTracking/WorkTrackingSystemConnection.ts:122",
+"reason": "F238"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/layerBoundaries.enforcement.test.ts:21",
+"reason": "F239"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessHttpAdaptersLayoutArchUnitTest.cs:32",
+"reason": "F240"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WritesIntoAnotherContextsTable.cs:35",
+"reason": "F241"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:443",
+"reason": "F242"
+},
+{
+"decision": "Changed",
+"kind": "script",
+"locator": "Scripts/examine/additional-fields-edit-show.cs:1",
+"reason": "F243"
 }
 ],
 "laws": [
@@ -543,15 +630,17 @@
 "kind": "Invariant",
 "layer": "Application",
 "owner": "WorkTrackingSystemConnectionController",
-"statement": "F155",
+"statement": "F255",
 "treatment": {
 "cases": [
 "F156",
 "F157",
-"F158"
+"F158",
+"F256",
+"F257"
 ],
 "kind": "Finite",
-"reason": "F159"
+"reason": "F258"
 }
 }
 ],
@@ -565,7 +654,7 @@
 "reuse": [
 {
 "decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:301",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:287",
 "reason": "F88",
 "symbol": "UpdateWriteBackMappingDefinitions"
 },
@@ -613,9 +702,9 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/ConnectionMappingDto.cs:6",
-"reason": "F96",
-"symbol": "ConnectionMappingDto"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/MappedLevelDto.cs:8",
+"reason": "F229",
+"symbol": "MappedLevelDto"
 },
 {
 "decision": "Extend",
@@ -690,10 +779,10 @@
 "symbol": "WriteBackMappingsOutcome"
 },
 {
-"decision": "CreateNew",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/WriteBackScope.cs:1",
-"reason": "F108",
-"symbol": "WriteBackScope"
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/LevelsInReach.cs:14",
+"reason": "F230",
+"symbol": "LevelsInReach"
 },
 {
 "decision": "CreateNew",
@@ -709,9 +798,111 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.tsx:1",
-"reason": "F111",
-"symbol": "ConnectionMappingTab"
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingPanel.tsx:1",
+"reason": "F231",
+"symbol": "ConnectionMappingPanel"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/MappedLevel.cs:7",
+"reason": "F232",
+"symbol": "MappedLevel"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs:350",
+"reason": "F233",
+"symbol": "MappedLevelsOf"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/NewAdditionalFieldTargets.cs:12",
+"reason": "F234",
+"symbol": "NewAdditionalFieldTargets"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/hooks/useConnectionWriteBackMappings.ts:1",
+"reason": "F235",
+"symbol": "useConnectionWriteBackMappings"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionAdditionalFields.tsx:1",
+"reason": "F236",
+"symbol": "ConnectionAdditionalFields"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/Connection/useConnectionSave.ts:55",
+"reason": "F237",
+"symbol": "useConnectionSave"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/models/WorkTracking/WorkTrackingSystemConnection.ts:122",
+"reason": "F238",
+"symbol": "writeBackMappingDefinitions"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/layerBoundaries.enforcement.test.ts:21",
+"reason": "F239",
+"symbol": "WriteBackMappingsEditor"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessHttpAdaptersLayoutArchUnitTest.cs:32",
+"reason": "F240",
+"symbol": "TheMeasuredNumberOfGuardedActions"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WritesIntoAnotherContextsTable.cs:35",
+"reason": "F241",
+"symbol": "WritersNotYetInAModule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:443",
+"reason": "F242",
+"symbol": "WriteBackAppliesTo"
+},
+{
+"decision": "Extend",
+"locator": "Scripts/examine/additional-fields-edit-show.cs:1",
+"reason": "F243",
+"symbol": "VERDICT"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelSectionLabel.tsx:1",
+"reason": "F244",
+"symbol": "LevelSectionLabel"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/CouldNotLoad.tsx:1",
+"reason": "F245",
+"symbol": "CouldNotLoad"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/LoneSpinner.tsx:1",
+"reason": "F246",
+"symbol": "LoneSpinner"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/hooks/useConnectionAdditionalFields.ts:1",
+"reason": "F247",
+"symbol": "useConnectionAdditionalFields"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Adapters/Http/LicenseGuardAttribute.cs:13",
+"reason": "F248",
+"symbol": "LicenseGuardAttribute"
 }
 ],
 "risks": [
@@ -745,6 +936,11 @@
 {
 "kind": "Excluded",
 "state": "F166"
+},
+{
+"kind": "Admitted",
+"owner": "System Admin",
+"state": "F259"
 }
 ]
 },
@@ -774,7 +970,7 @@
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/ConnectionMappingDto.cs"
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/MappedLevelDto.cs"
 },
 {
 "change": "Extend",
@@ -790,7 +986,7 @@
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.tsx"
+"path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingPanel.tsx"
 },
 {
 "change": "Extend",
@@ -833,8 +1029,8 @@
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/WriteBackMappingsOutcome.cs"
 },
 {
-"change": "Create",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/WriteBackScope.cs"
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/LevelsInReach.cs"
 },
 {
 "change": "Create",
@@ -843,11 +1039,59 @@
 {
 "change": "Create",
 "path": "Lighthouse.Frontend/src/pages/Settings/Connections/MappingEditDialog.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/MappedLevel.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/NewAdditionalFieldTargets.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/hooks/useConnectionWriteBackMappings.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionAdditionalFields.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/Connection/useConnectionSave.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/WorkTracking/WorkTrackingSystemConnection.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/layerBoundaries.enforcement.test.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessHttpAdaptersLayoutArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WritesIntoAnotherContextsTable.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs"
+},
+{
+"change": "Extend",
+"path": "Scripts/examine/additional-fields-edit-show.cs"
 }
 ],
 "verification": [
-"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"FullyQualifiedName~Tests.Acceptance.WriteBackOnMapping.WriteBackMappingsEditTest|FullyQualifiedName~ConnectionWriteBackMappingsWireContractTest|FullyQualifiedName~WriteBack|FullyQualifiedName~ConnectionSaveArchitectureTest|FullyQualifiedName~TestHostUseGuardTest\"",
-"pnpm --dir Lighthouse.Frontend test ConnectionWriteBack WriteBackMappingsEditor ConnectionMappingTab EditConnection ModifyConnectionSettings",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"FullyQualifiedName~Tests.Acceptance.WriteBackOnMapping.WriteBackMappingsEditTest|FullyQualifiedName~ConnectionWriteBackMappingsWireContractTest|FullyQualifiedName~WriteBack|FullyQualifiedName~ConnectionMappingAdministrationServiceTest|FullyQualifiedName~Tests.Architecture|FullyQualifiedName~TestHostUseGuardTest\"",
+"pnpm --dir Lighthouse.Frontend test ConnectionWriteBack WriteBackMappingsEditor ConnectionMapping ConnectionAdditionalFields EditConnection ModifyConnectionSettings useConnectionSave WorkTrackingSystemService layerBoundaries",
 "bash Scripts/examine/bin/additional-fields-edit-show"
 ]
 },
@@ -984,6 +1228,12 @@
 "kind": "application",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs:1",
 "reason": "F51"
+},
+{
+"decision": "Changed",
+"kind": "script",
+"locator": "Scripts/examine/additional-fields-edit-show.cs:1",
+"reason": "F224"
 }
 ],
 "laws": [
@@ -1047,6 +1297,12 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpperUnitUpdater.cs:156",
 "reason": "F44",
 "symbol": "UpperUnitUpdater"
+},
+{
+"decision": "Extend",
+"locator": "Scripts/examine/additional-fields-edit-show.cs:1",
+"reason": "F224",
+"symbol": "VERDICT"
 }
 ]
 },
@@ -1062,6 +1318,10 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpperUnitUpdater.cs"
+},
+{
+"change": "Extend",
+"path": "Scripts/examine/additional-fields-edit-show.cs"
 }
 ],
 "verification": [
@@ -1166,18 +1426,15 @@
 "F105": "the request entry carries no appliesTo, so the existing entry DTO cannot be the request",
 "F106": "no application port owns a mappings-only save",
 "F107": "outcome sum of the new port",
-"F108": "write-back is not a shared default with follow and own, so the catalogue does not own it",
 "F109": "block with its own query, loading, failure and save",
 "F11": "Write-back sits beside the level it writes for",
 "F110": "dialog split from the editor file",
-"F111": "places the block and re-reads every token holder after a save; holds the panel until Story 6924 splits it out",
 "F112": "list becomes nullable; response also gains nothing",
 "F113": "skips the merge when absent",
 "F114": "create and validate read null as empty",
 "F115": "gains the merge",
 "F116": "each mapped level gains writeBackScope, additive",
 "F117": "editor, its state and the consent alert leave the connection page",
-"F118": "after 6924 the panel places the block and re-reads token holders",
 "F119": "scope fixed by the block; dialog moves to its own file",
 "F12": "A refresh or forecast of a unit on level 3 or higher writes nothing back to the tracker, while a unit on the level right above the Teams still does.",
 "F120": "two new calls; update omits the list",
@@ -1187,7 +1444,6 @@
 "F124": "places the block per level with a scope",
 "F125": "write-back section in the examine command",
 "F126": "connection page omits it",
-"F127": "absent means leave as stored",
 "F128": "null read as empty",
 "F129": "new sub-resource adapter beside it",
 "F13": "Upper levels never overwrite a tracker field",
@@ -1198,12 +1454,9 @@
 "F134": "re-reads every holder after any tab save",
 "F135": "IWriteBackMappingsAdministration and its HTTP route; the Connection mapping tab blocks",
 "F136": "IConnectionSaveService",
-"F137": "ILicenseService",
-"F138": "Controller to application port to Models; the client reads writeBackScope from the mapping answer",
 "F139": "token older than the connection",
 "F14": "Absent list means leave as stored: WorkTrackingSystemConnectionDto.WriteBackMappingDefinitions becomes nullable with no initializer, as Story 6924 does for the field list. Absent or JSON null on PUT connection skips the mapping merge; a present list, empty included, is merged as today. Responses always set it; POST create and /validate read null as empty. The connection page omits it from the update and does not send the loaded list back. An old client that sends the list keeps working for one release; Story 6937 removes the member",
 "F140": "409, nothing stored, typed values kept",
-"F141": "no Premium licence on save",
 "F142": "403, nothing stored",
 "F144": "400 with the messages, nothing stored",
 "F145": "mappings cannot be read",
@@ -1217,12 +1470,9 @@
 "F152": "save empty Portfolio list while Team mappings exist",
 "F153": "entry carrying an id of the other appliesTo is added, the other stays",
 "F154": "two values of appliesTo",
-"F155": "A PUT connection without the list leaves stored mappings equal",
 "F156": "absent member",
 "F157": "null member",
 "F158": "present empty list removes all",
-"F159": "three shapes of the member",
-"F16": "One token holder rule on the tab: the connection token moves on every connection save, level defaults and additional fields included. Both write-back blocks share one query keyed [writeBackMappings, connectionId]; an accepted block save puts the returned list and token into that query and re-reads the additional fields; a level-defaults or additional-fields save re-reads this query. Blocks disable while it is fetching. Without this a save on the tab yields a false Someone changed this meanwhile on the next one",
 "F160": "A block save cannot drop or change the other level mappings",
 "F161": "silently losing what is written back",
 "F162": "appliesTo from the route plus entries without appliesTo",
@@ -1244,18 +1494,13 @@
 "F177": "the connection page doing the same",
 "F178": "removed with Story 6937",
 "F179": "a tab save that moves the token while the dialog is open",
-"F18": "Which block sits where is decided by the backend: each level of the connection-mapping answer gains writeBackScope (Team for the leaf, Portfolio for the level right above it, absent elsewhere), from one rule WriteBackScope.Of(LevelPosition) in OrganisationSetup Domain. The client never compares level numbers",
 "F180": "typed values",
 "F181": "one refused save",
 "F182": "false conflict after own saves",
 "F183": "re-read and save again",
 "F184": "Connection saves stay in the application save service; new port adds no second fetch-change publisher",
-"F185": "Route status codes, token and omit-leaves-stored hold over HTTP",
-"F186": "status codes and stored mappings",
 "F187": "field id that is not a non-predefined field of the connection, or an incomplete or duplicate mapping",
-"F188": "Licence on the connection PUT: the write-back licence check applies only when the list is sent. Without this, a connection with stored mappings and no Premium could not save its connection page (a new token included), while the read-only block gives no way to remove them. The wire contract has this case: no Premium, stored mappings, PUT without the list succeeds and keeps them",
 "F189": "A System Admin edits write-back mappings in the block on the Connection mapping tab under the Team level and the level right above it, and the block does not appear under levels 3 and higher.",
-"F19": "Target fields: the block offers only stored fields, saved first on the same tab (Story 6924), so the new route takes no placeholder ids and refuses an id that is not a non-predefined field of the connection. A mapping onto a predefined field is dropped as today. NewAdditionalFieldTargets stays only for old PUT and POST payloads that send fields and mappings together; an old client sending mappings without fields gets the existing unknown-field refusal for a placeholder",
 "F190": "Does not show the block's on-screen placement, or the saved mappings after a page reload.",
 "F191": "Saving the connection page changes no write-back mapping.",
 "F192": "Does not cover saves made on an outdated copy, which are a separate outcome (P4).",
@@ -1267,7 +1512,6 @@
 "F198": "Does not show that the alert disappears after consent is granted, or the consent flow itself.",
 "F199": "While a refresh reads the settings the write-back block cannot be edited and says so.",
 "F2": "An admin sets what is written back next to the level it is written for",
-"F20": "One merge owner: WorkTrackingSystemConnection.ChangeWriteBackMappings holds the rule both routes call (drop predefined targets; an id stored in the replaced set updates it; any other id is added as new; unlisted entries of the replaced set are removed). The old PUT replaces the whole list, the new route the entries of one appliesTo. WriteBackMappings.Refusals runs over the whole merged list",
 "F200": "Does not show how long the refresh lasts or whether editing resumes on its own after the refresh ends.",
 "F201": "A save made on an outdated copy of the connection page is refused, and the text the user typed stays in the fields.",
 "F202": "Does not show the refusal message wording or whether the stale copy can be recovered after a reload.",
@@ -1278,18 +1522,63 @@
 "F207": "Benjamin Huser-Berta (maintainer), 2026-12-22",
 "F208": "no lock",
 "F209": "While a background refresh runs, the write-back block can still be edited and saved.",
-"F21": "New port IWriteBackMappingsAdministration (Read, Set) in OrganisationSetup Application/Connections, as Story 6924 did for fields; ConnectionWriteBackMappingsController only maps its outcome sum (Read or Saved, ConnectionNotFound, ChangedMeanwhile, NotLicensed, Refused with the messages) to HTTP. Set order: ConnectionSaveService.Open, compare token, licence, merge, unknown-field and Refusals checks, Commit. No tracker call; Commit is unchanged and a write-back change moves no fetch, so it starts no update",
 "F210": "The oracle does not show when the next write-back uses the saved mapping.",
-"F22": "Not editable while a refresh reads the settings: the lexical search found no server lock and no such state on the connection page or unit settings today. The only existing mechanism is the block query itself: while it is fetching (WidgetBody loading over the content) actions are disabled. A background Work Item refresh does not lock the block; a save during one applies from the next resolution",
-"F23": "Premium read-only: the block reuses WriteBackMappingsEditor with its LicenseTooltip notice and also disables edit and delete without Premium; PUT on the new route answers 403 without Premium, GET does not. OAuth: WriteConsentAlert (self-hiding on needsWriteConsent) under each block that holds mappings, with onSignedIn re-reading the configured connections; a save invalidates that list. The connection page drops the editor and the alert; the Connections list keeps its alert",
-"F24": "Block copy follows the approved sketch: heading Write-back (Premium), button Add write-back, placed after the Level defaults block. Inside a level block the dialog has no Applies To select and the row no scope text; value sources are filtered by the block scope. Loading is a lone spinner, failure is Could not load the write-back mappings with Try again, both in the block; a failed re-read never shows the old list. Trackers without item types show no level rows, so no block",
+"F211": "One token holder rule on the tab: the connection token moves on connection saves, level defaults and additional fields included. Both write-back blocks share one query keyed [writeBackMappings, connectionId] in a new hook useConnectionWriteBackMappings, shaped as useConnectionAdditionalFields. An accepted block save puts the returned list and token into that query and re-reads the additional fields; a level-defaults save, a type write or copy in ConnectionMappingPanel and a save in ConnectionAdditionalFields re-read the write-back query. Blocks disable while it is fetching. Without this a save on the tab yields a false Someone changed this meanwhile on the next one",
+"F212": "Which block sits where is decided by the backend: MappedLevel gains an init property WriteBackScope (WriteBackAppliesTo, null when the level has none; init so no existing constructor call changes), set in ConnectionMappingAdministrationService from one question on LevelsInReach (leaf: Team; right above the leaf: Portfolio; otherwise none), and MappedLevelDto carries it as writeBackScope, omitted when null, on the wire as the enum name. It sits in Application/Mapping because the set-up Domain may reach no published contract, LevelPosition included (OrganisationSetupModuleBoundaries), so there is no Domain WriteBackScope type. The client never compares level numbers",
+"F213": "Target fields: the block offers only stored, non-predefined fields, read from the additional-fields query of Story 6924 (the client filters isPredefined), so the new route takes no placeholder ids and refuses an id that is not such a field. The old PUT still drops a mapping onto a predefined field. NewAdditionalFieldTargets stays only for old PUT and POST payloads that send fields and mappings together (AssignField may become private); an old client sending mappings without fields gets the existing unknown-field refusal for a placeholder",
+"F214": "One merge owner: WorkTrackingSystemConnection.ChangeWriteBackMappings takes WriteBackMappingDefinition models (the shared kernel may not reach API, so the old PUT builds them with NewAdditionalFieldTargets.CreateMapping first) and holds the rule both routes call: drop predefined targets; an id stored in the replaced set updates that mapping; any other id is added as new; unlisted entries of the replaced set are removed. For an updated mapping an incoming new field object is assigned and the stored field id kept, otherwise the incoming id is taken. The old PUT replaces the whole list, the new route the entries of one appliesTo. WriteBackMappings.Refusals runs over the whole merged list",
+"F215": "New port IWriteBackMappingsAdministration (Read, Set) in OrganisationSetup Application/Connections, as Story 6924 did for fields, over IConnectionReader and IConnectionSaveService only; ConnectionWriteBackMappingsController maps its outcome sum (Read or Saved, ConnectionNotFound, ChangedMeanwhile, Refused with the messages) to HTTP. Set order: ConnectionSaveService.Open, compare token, merge, unknown-field and Refusals checks, Commit. No tracker call: no connector reads write-back mappings when it checks a connection, and Commit is unchanged, so a write-back change starts no update. The GET action writes nothing",
+"F216": "No lock during a background refresh (M50): the block is disabled only while it reloads or saves its own data; a save during a refresh applies from the next write-back",
+"F217": "Premium: PUT on the new route carries [LicenseGuard(RequirePremium = true)] in the API adapter, so the service asks no licence, has no not-licensed outcome and no new line in LicensingModuleBoundaries (that list takes only readers of a limit Licensing owns); GET is not guarded. The block reuses WriteBackMappingsEditor with its Premium notice and also disables edit and delete without Premium. OAuth: WriteConsentAlert (self-hiding on needsWriteConsent) under each block that holds mappings, with onSignedIn and an accepted save re-reading the configured connections (useRefreshConfiguredConnections). The connection page drops the editor and the alert; the Connections list keeps its alert",
+"F218": "Block copy and place (M62): inside the level's outlined box, after the Defaults block, a small grey LevelSectionLabel reading Write-back, the same style as Defaults, then the reused editor without its own Sync with Source heading; its add button reads Add write-back. No Premium tag in the label: the existing Premium notice says it. Inside a level block the dialog has no Applies To select and the row no scope text; value sources are filtered by the block scope. Loading is LoneSpinner with a widgetKey, failure is CouldNotLoad with Could not load the write-back mappings and Try again, both in the block; a failed re-read never shows the old list. Levels 3 and higher show nothing (M32, M34, M40). Only Linear uses no item types and it has no write-back, so no connection loses its write-back with the move",
+"F219": "Tests whose subject changes. Backend unit tests over mocks, no host, nothing to move: WorkTrackingSystemConnectionControllerWriteBackTest, ConnectionWriteBackRefusalsTest, WriteBackLicenseGateTest, WorkTrackingSystemConnectionControllerTest, ConnectionMappingAdministrationServiceTest, WriteBackTriggerServiceTest, UpperUnitUpdaterTest; a test that removes mappings by leaving the list out must now send an empty list. Host tests (HostUsersStillToMove): QuietWriteBack Slice01WriteBackCollectionTest keeps its rows, they observe queue rounds of the composed host (only an await changes); WriteBackMappingForNewAdditionalFieldIntegrationTest stays until Story 6937 retires the placeholder path; Slice04QuietWriteBackTest and RecurringBlackoutRulesWriteBackIntegrationTest keep their subject. So no line comes off the list in this Story. Frontend: WriteBackMappingsEditor, ModifyConnectionSettings (main and signInRights), useConnectionSave, WorkTrackingSystemService, ConnectionMappingTab (main and states), ConnectionMappingLevels.levelAddedLater and ConnectionAdditionalFields tests. No E2E test names write-back",
+"F220": "EXAMINE: extend the source Scripts/examine/additional-fields-edit-show.cs (the bin copy is built and git-ignored) and the header and verdict count in build-examine-commands with a write-back section: new-route read and save per level, other level kept, old PUT without the list keeps mappings, stale 409, unknown field refused, 403 without a licence. For level 3 it replaces only the outbound tracker write port with a recorder, runs a forecast on a level 2 and a level 3 unit and prints what each would send. The block, dialog and loading and failure looks are waived for EXAMINE (M49); Vitest covers them",
+"F221": "A connection save without the list is never refused because of stored mappings and leaves them alone: the write-back licence check in HasLicenseFor runs only when the request carries writeBackMappingDefinitions (a lapsed licence with stored mappings can still rename the connection or change its token). An API caller that still sends the list is judged as today on the merged result: a non-empty one without Premium is 403 and nothing is saved, even if equal to the stored one; an empty one removes the mappings and is accepted; with Premium it is merged as today. POST create and /validate are unchanged. The additional-field limit in the same method is a separate condition, judged only when the save sends fields (fix from the Story 6924 review): build on it, do not fold the two checks together",
+"F222": "Architecture census lines that change. AccessHttpAdaptersLayoutArchUnitTest TheMeasuredNumberOfGuardedActions 292 to 294, with its comment (write-back mappings read and save; LicenseGuard is not counted). DataOwnership/WritesIntoAnotherContextsTable WritersNotYetInAModule: remove Lighthouse.Backend.API.WorkTrackingSystemConnectionController -> WriteBackMappingDefinition, add Lighthouse.Backend.Models.WorkTrackingSystemConnection -> WriteBackMappingDefinition (in the refactor commit). KernelCatalogue row WriteBack.WriteBackAppliesTo gains KernelBlocker.Shared, since set-up now uses it beside Forecasting. layerBoundaries.enforcement.test.ts: delete the line ModifyConnectionSettings.tsx to WriteBackMappingsEditor.tsx. No line changes in the Licensing, TrackerIntegration, OrganisationSetup or Forecasting boundary lists, ContextContractsMembership, the membership lists or TestHostUseGuard: the new types are in OrganisationSetup Application and API, reaching only the published ports IConnectionReader and the module's own save service; WriteBackTriggerService already reaches contracts Forecasting may reach and is already on the Licensing list. If a census asks for another line, stop and return to DESIGN; do not add to a list to pass",
+"F223": "A wire test sends a JsonObject body with PutAsync(route, JsonContent.Create(body)); PutAsJsonAsync with a JsonObject fails inside the client",
+"F224": "level 2 and level 3 recorder section",
+"F225": "Through IWriteBackMappingsAdministration, over HTTP and on the Connection mapping tab: read; add, edit and remove under each level; save the connection page; save one level then the other; save with an old token; save without Premium over HTTP; rename a connection with stored mappings without Premium and without the list; load slowly and fail the load",
+"F226": "Mappings appear in the box of the Team level and of the level right above it under a Write-back label, none higher; a level save keeps the other level; the connection page shows no write-back and its save keeps the mappings and is not refused because of them; a stale save is refused with typed values kept; without Premium the block is read only; spinner, then list, or Could not load with Try again",
+"F227": "A connection save removes a mapping or is refused for a stored one; saving one level removes or alters the other; own saves on the tab report a conflict; a level 3 block appears; a failed load shows an empty list",
+"F228": "One refactor commit before the behaviour change. WorkTrackingSystemConnectionController.cs: sum-type not applicable, one type; move UpdateWriteBackMappingDefinitions onto WorkTrackingSystemConnection (L3), with the two DataOwnership writer lines in the same commit. WriteBackMappingsEditor.tsx: split-now, MappingEditDialog to MappingEditDialog.tsx. WorkTrackingSystemConnection.cs, WorkTrackingSystemConnectionsController.cs, WorkTrackingSystemConnectionDto.cs, MappedLevelDto.cs, MappedLevel.cs, LevelsInReach.cs, ConnectionMappingAdministrationService.cs, OrganisationSetupModule.cs, NewAdditionalFieldTargets.cs, ConnectionMappingPanel.tsx, ConnectionMappingLevels.tsx, ConnectionAdditionalFields.tsx, ModifyConnectionSettings.tsx: not-applicable, one unit with its props or result type each. useConnectionSave.ts: not-applicable, one hook. ConnectionMapping.ts and models/WorkTracking/WorkTrackingSystemConnection.ts: not-applicable, existing model modules left as they are. WorkTrackingSystemService.ts: not-applicable, one-file service convention. openapi/v1.json: generated. build-examine-commands and additional-fields-edit-show.cs: not-applicable, one script each. layerBoundaries.enforcement.test.ts and the Architecture census files: not-applicable, lists",
+"F229": "carries writeBackScope, omitted when null",
+"F230": "already asks each level its position for the mapping; answers the write-back scope",
+"F231": "passes the block its data and re-reads every token holder after a write",
+"F232": "init property WriteBackScope",
+"F233": "sets the scope on each mapped level",
+"F234": "the controller stops calling AssignField once the merge moves",
+"F235": "the one query and token holder both blocks and the other tab writers share",
+"F236": "a field save re-reads the write-back query",
+"F237": "stops taking and sending write-back mappings",
+"F238": "the list becomes optional so an update can leave it out",
+"F239": "the listed edge is gone",
+"F240": "292 to 294",
+"F241": "the mapping writer moves to the connection",
+"F242": "the row gains Shared",
+"F243": "write-back section of the examine command",
+"F244": "the small grey section label of a level box",
+"F245": "the failure look of the tab",
+"F246": "the loading look, with its widgetKey",
+"F247": "the field list of the dialog and the pattern for the new query hook",
+"F248": "Premium refusal at the API action",
+"F249": "places the block and re-reads token holders",
 "F25": "Units on level 3 and higher write nothing back: one check in WriteBackTriggerService.ResolvePortfolioWriteBack, StructureRead.Of(structureQuery).IsRightAboveTheLeaf(LevelId.Of(unit)), after the mappings and licence check and inside its existing try. Both entry points end there (UpperUnitUpdater through ResolveFeatureWriteBackForPortfolio, ForecastUpdater through ResolveForecastWriteBackForPortfolio); the only other stage is TeamUpdater with Team mappings for leaf units, and WriteBackService is reached only through the collector. ResolveFeatureWriteBackForPortfolio therefore returns a Task. The structure query is an optional constructor argument as in UpperItemOutlooks",
+"F250": "answers the write-back scope of a level",
+"F251": "absent means leave as stored and is not licence-checked",
+"F252": "IConnectionReader",
+"F253": "Controller to application port to Models; the licence guard sits on the API action; the client reads writeBackScope from the mapping answer",
+"F254": "no Premium licence on a new-route save, or on a connection PUT that sends a non-empty list",
+"F255": "A PUT connection without the list is not refused because of stored mappings and leaves them equal",
+"F256": "no Premium, stored mappings, rename without the list is accepted and they stay",
+"F257": "no Premium, non-empty list sent is 403 and nothing changes, the name included",
+"F258": "shapes of the member and licence state",
+"F259": "Stored mappings on an instance without Premium: a connection save leaves them; only an API caller sending an empty list removes them",
 "F26": "Delivery forecast publishing to a source release is a separate per-Delivery opt-in, not a write-back mapping, and is not changed by this Story",
+"F260": "Route status codes, token and omit-leaves-stored hold over HTTP, with the rows: no Premium and stored mappings, a PUT that renames and sends no list answers 200 and GET shows the mappings unchanged; the same connection with a non-empty list answers 403 and stores nothing; with an empty list answers 200 and removes them; new-route PUT without Premium answers 403",
+"F261": "status codes, connection name and stored mappings",
 "F27": "No formal model and no Quint, TLA+ or Agda claim: the only shared state is compare-and-set on the existing connection token between writers, with no retry loop, crash window or new protocol step, covered by port tests in both save orders; the level rule is a total function of the level place covered by examples",
-"F28": "Host tests: QuietWriteBack Slice01WriteBackCollectionTest keeps all 10 rows, they observe queue rounds and the tracker double of the composed host and editing does not change them (only the await in one specification). WriteBackMappingForNewAdditionalFieldIntegrationTest keeps its 3 rows: placeholder targets exist only in the old HTTP adapter and retire with it in Story 6937 (0.5 s). Slice04QuietWriteBackTest is not touched. New route status codes and the omit-leaves-stored rule are one named wire contract; all other new scenarios drive the port",
 "F29": "Carriers: decisions on WorkTrackingSystemConnection, WriteBackMappings, WriteBackScope and WriteBackTriggerService; effects in the application service, ConnectionSaveService and the updaters; errors as the outcome sum and ApiError codes; no new per-process state; client state is the shared query and the open dialog",
 "F3": "A System Admin edits write-back mappings on Connection mapping under the level they are written for, the Team level and the level right above it; levels 3 and higher show no write-back block, and the connection page no longer shows write-back.",
-"F30": "EXAMINE: extend the additional-fields-edit-show command of Story 6924 with a write-back section: new-route read and save per level, other level kept, old PUT without the list keeps mappings, stale 409, unknown field refused, 403 without a licence. For level 3 it replaces only the outbound tracker write port with a recorder, runs a forecast on a level 2 and a level 3 unit and prints what each would send. The block, dialog and loading and failure looks have no public command; Vitest covers them",
 "F31": "Write-back stays Premium; AppliesTo stays Team or Portfolio; no migration; mappings stay per connection",
 "F32": "No new length or range bound on mappings or date format; today refusals (unique target per scope, target required, usable date format) are unchanged",
 "F33": "RBAC: GET and PUT write-back-mappings are System Admin, as the connection routes are; no new permission; a read writes nothing",
@@ -1346,10 +1635,6 @@
 "F80": "not applicable",
 "F81": "a pure filter adds no waiting",
 "F82": "Forecasting reaches the organisation structure only through its contracts",
-"F83": "Through IWriteBackMappingsAdministration, over HTTP and on the Connection mapping tab: read; add, edit and remove under each level; save the connection page; save one level then the other; save with an old token; save without Premium; load slowly and fail the load",
-"F84": "Mappings appear under the Team level and the level right above it, none higher; a level save keeps the other level; the connection page shows no write-back and its save keeps the mappings; a stale save is refused with typed values kept; without Premium the block is read only; spinner, then list, or Could not load with Try again",
-"F85": "A connection save removes a mapping; saving one level removes or alters the other; own saves on the tab report a conflict; a level 3 block appears; a failed load shows an empty list",
-"F86": "One refactor commit before the behaviour change. WorkTrackingSystemConnectionController.cs: not split (one type); move UpdateWriteBackMappingDefinitions onto WorkTrackingSystemConnection (L3). WriteBackMappingsEditor.tsx: split-now, MappingEditDialog to MappingEditDialog.tsx. WorkTrackingSystemConnection.cs, WorkTrackingSystemConnectionsController.cs, WorkTrackingSystemConnectionDto.cs, ConnectionMappingDto.cs, OrganisationSetupModule.cs, ConnectionMappingTab.tsx (and its panel as split by Story 6924), ConnectionMappingLevels.tsx, ModifyConnectionSettings.tsx: not-applicable, one unit with its props type each. ConnectionMapping.ts: not-applicable, one schema module. WorkTrackingSystemService.ts: not-applicable, one-file service convention. openapi/v1.json: generated. build-examine-commands: not-applicable, one script",
 "F87": "Every current save, refusal and rendered editor behaves the same",
 "F88": "moves to the connection entity so both routes call one owner",
 "F89": "owns its mappings and their refusals; takes the merge",
@@ -1360,7 +1645,6 @@
 "F93": "self-hiding consent notice",
 "F94": "reads a null list as empty",
 "F95": "one nullable member",
-"F96": "mapped levels gain the scope",
 "F97": "registers the new port",
 "F98": "places the block after the level defaults",
 "F99": "optional writeBackScope"

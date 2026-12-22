@@ -144,6 +144,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var newConnectionDto = new WorkTrackingSystemConnectionDto
             {
+                AdditionalFieldDefinitions = [],
                 Name = "Test",
                 WorkTrackingSystem = WorkTrackingSystems.Csv,
             };
@@ -179,7 +180,7 @@ namespace Lighthouse.Backend.Tests.API
         [TestCase(WorkTrackingSystems.AzureDevOps, "https://x.atlassian.net/jira/", "https://x.atlassian.net/jira/")]
         public async Task CreateNewWorkTrackingSystemConnection_UrlOption_IsStoredAsTheSiteAddressOnlyForJira(WorkTrackingSystems workTrackingSystem, string enteredUrl, string expectedUrl)
         {
-            var newConnectionDto = new WorkTrackingSystemConnectionDto { Name = "Test", WorkTrackingSystem = workTrackingSystem };
+            var newConnectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Name = "Test", WorkTrackingSystem = workTrackingSystem };
             newConnectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = JiraWorkTrackingOptionNames.Url, Value = enteredUrl });
             newConnectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = JiraWorkTrackingOptionNames.Username, Value = enteredUrl });
 
@@ -206,7 +207,7 @@ namespace Lighthouse.Backend.Tests.API
                 .ReturnsAsync(ConnectionValidationResult.Success());
             workTrackingConnectorFactoryMock.Setup(x => x.GetWorkTrackingConnector(WorkTrackingSystems.Jira)).Returns(connectorMock.Object);
 
-            var connectionDto = new WorkTrackingSystemConnectionDto { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira };
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira };
             connectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = JiraWorkTrackingOptionNames.Url, Value = "https://x.atlassian.net/jira/" });
 
             var subject = CreateSubject();
@@ -227,7 +228,7 @@ namespace Lighthouse.Backend.Tests.API
                 .ReturnsAsync(ConnectionValidationResult.Failure("invalid_url", "The Jira URL appears to be invalid."));
             workTrackingConnectorFactoryMock.Setup(x => x.GetWorkTrackingConnector(WorkTrackingSystems.Jira)).Returns(connectorMock.Object);
 
-            var connectionDto = new WorkTrackingSystemConnectionDto { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira };
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira };
             connectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = JiraWorkTrackingOptionNames.Url, Value = null! });
 
             var subject = CreateSubject();
@@ -253,7 +254,7 @@ namespace Lighthouse.Backend.Tests.API
 
             workTrackingConnectorFactoryMock.Setup(x => x.GetWorkTrackingConnector(workTrackingSystem)).Returns(workTrackingConnectorServiceMock.Object);
 
-            var connectionDto = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Connection", WorkTrackingSystem = workTrackingSystem };
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Connection", WorkTrackingSystem = workTrackingSystem };
             AddAdditionalFieldDefinitionToDto(connectionDto, 2);
             
             var result = await subject.ValidateConnection(connectionDto);
@@ -292,6 +293,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var connectionDto = new WorkTrackingSystemConnectionDto
             {
+                AdditionalFieldDefinitions = [],
                 Id = 12,
                 Name = "Connection",
                 WorkTrackingSystem = WorkTrackingSystems.AzureDevOps,
@@ -315,6 +317,22 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
+        public async Task ValidateConnection_AStoredConnectionWithMoreThanOneFieldOnTheFreePlan_AnswersTheTrackersVerdict()
+        {
+            var verdict = ConnectionValidationResult.Success();
+            var connector = new Mock<IWorkTrackingConnector>();
+            connector.Setup(x => x.ValidateConnection(It.IsAny<WorkTrackingSystemConnection>())).ReturnsAsync(verdict);
+            workTrackingConnectorFactoryMock.Setup(x => x.GetWorkTrackingConnector(WorkTrackingSystems.Jira)).Returns(connector.Object);
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira };
+            AddAdditionalFieldDefinitionToDto(connectionDto, 2);
+
+            var result = await CreateSubject().ValidateConnection(connectionDto);
+
+            var answer = result.Result as OkObjectResult;
+            Assert.That(answer?.Value, Is.SameAs(verdict), "Validating stores nothing and every save judges the field limit itself, so a stored connection over the limit can still be renamed.");
+        }
+
+        [Test]
         public async Task ValidateConnection_MoreThanOneAdditionalField_FailsIfNoPremium()
         {
             var subject = CreateSubject();
@@ -325,7 +343,7 @@ namespace Lighthouse.Backend.Tests.API
                 .ReturnsAsync(ConnectionValidationResult.Success());
             workTrackingConnectorFactoryMock.Setup(x => x.GetWorkTrackingConnector(WorkTrackingSystems.Jira)).Returns(workTrackingConnectorServiceMock.Object);
             
-            var connectionDto = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira };
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira };
             AddAdditionalFieldDefinitionToDto(connectionDto, 2);
                 
             var result = await subject.ValidateConnection(connectionDto);
@@ -360,7 +378,7 @@ namespace Lighthouse.Backend.Tests.API
             cryptoServiceMock.Setup(x => x.Encrypt("SecretValue")).Returns("EncryptedSecret");
             cryptoServiceMock.Setup(x => x.Decrypt("SecretValue")).Throws<Exception>(); // Not already encrypted
 
-            var connectionDto = new WorkTrackingSystemConnectionDto { Id = 0, Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 0, Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
             connectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = "Key", Value = "SecretValue", IsSecret = true });            
 
             await subject.ValidateConnection(connectionDto);
@@ -385,7 +403,7 @@ namespace Lighthouse.Backend.Tests.API
 
             cryptoServiceMock.Setup(x => x.Decrypt("ExistingEncryptedSecret")).Returns("ExistingEncryptedSecret"); // Already encrypted
 
-            var connectionDto = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira };
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira };
             connectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = "apiToken", Value = "", IsSecret = true });
 
             await subject.ValidateConnection(connectionDto);
@@ -409,7 +427,7 @@ namespace Lighthouse.Backend.Tests.API
             cryptoServiceMock.Setup(x => x.Encrypt("NewSecretValue")).Returns("EncryptedNewSecret");
             cryptoServiceMock.Setup(x => x.Decrypt("NewSecretValue")).Throws<Exception>(); // Not encrypted yet
 
-            var connectionDto = new WorkTrackingSystemConnectionDto { Id = 0, Name = "New Connection", WorkTrackingSystem = WorkTrackingSystems.Jira };
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 0, Name = "New Connection", WorkTrackingSystem = WorkTrackingSystems.Jira };
             connectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = "apiToken", Value = "NewSecretValue", IsSecret = true });
 
             await subject.ValidateConnection(connectionDto);
@@ -424,6 +442,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var newConnectionDto = new WorkTrackingSystemConnectionDto
             {
+                AdditionalFieldDefinitions = [],
                 Name = "Jira Cloud Connection",
                 WorkTrackingSystem = WorkTrackingSystems.Jira,
                 AuthenticationMethodKey = AuthenticationMethodKeys.JiraCloud,
@@ -449,6 +468,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var newConnectionDto = new WorkTrackingSystemConnectionDto
             {
+                AdditionalFieldDefinitions = [],
                 Name = "Connection",
                 WorkTrackingSystem = system,
                 AuthenticationMethodKey = authMethodKey,
@@ -471,6 +491,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var newConnectionDto = new WorkTrackingSystemConnectionDto
             {
+                AdditionalFieldDefinitions = [],
                 Name = "Connection",
                 WorkTrackingSystem = WorkTrackingSystems.Jira,
                 AuthenticationMethodKey = AuthenticationMethodKeys.JiraCloud,
@@ -499,6 +520,7 @@ namespace Lighthouse.Backend.Tests.API
             licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
             var newConnectionDto = new WorkTrackingSystemConnectionDto
             {
+                AdditionalFieldDefinitions = [],
                 Name = "Connection",
                 WorkTrackingSystem = WorkTrackingSystems.Jira,
             };
@@ -559,7 +581,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private static WorkTrackingSystemConnectionDto NewConnectionWithMappingToUnsavedField(int fieldId, int mappingFieldId)
         {
-            var dto = new WorkTrackingSystemConnectionDto { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira };
+            var dto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira };
             dto.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinitionDto { Id = fieldId, DisplayName = "New", Reference = "customfield_1" });
             dto.WriteBackMappingDefinitions.Add(new WriteBackMappingDefinitionDto
             {
@@ -586,6 +608,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var newConnectionDto = new WorkTrackingSystemConnectionDto
             {
+                AdditionalFieldDefinitions = [],
                 Name = "Jira DC",
                 WorkTrackingSystem = WorkTrackingSystems.Jira,
                 Defaults = named switch
@@ -617,6 +640,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var newConnectionDto = new WorkTrackingSystemConnectionDto
             {
+                AdditionalFieldDefinitions = [],
                 Name = "Jira DC",
                 WorkTrackingSystem = WorkTrackingSystems.Jira,
                 Defaults = new ConnectionDefaultsDto
@@ -644,6 +668,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var newConnectionDto = new WorkTrackingSystemConnectionDto
             {
+                AdditionalFieldDefinitions = [],
                 Name = "Jira DC",
                 WorkTrackingSystem = WorkTrackingSystems.Jira,
                 Defaults = new ConnectionDefaultsDto { ParentOverrideForTeams = null },

@@ -47,8 +47,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection.Slice10PortfoliosSizeEstimateFieldDefaultScenarios",
             "Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection.Slice11PortfoliosFeatureOwnerFieldDefaultScenarios",
             "Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection.Slice12EstimationDefaultScenarios",
-            "Lighthouse.Backend.Tests.API.Integration.ConnectionFieldChange.Slice01FieldChangeUpdatesItsOwnersTest",
-            "Lighthouse.Backend.Tests.API.Integration.ConnectionFieldChange.Slice01SavesThatStartNothingTest",
             "Lighthouse.Backend.Tests.API.Integration.ConnectionFieldChange.Slice02ConnectionsSayWhoUsesThemTest",
             "Lighthouse.Backend.Tests.API.Integration.ConnectionSecretStatePayloadTests",
             "Lighthouse.Backend.Tests.API.Integration.ConnectionValidationUnreadableSecretTests",

@@ -1,0 +1,46 @@
+{
+  "allowed-slow-classes": [
+    "LevelDefaultsEditTest",
+    "AFieldInUseCannotBeRemovedTest",
+    "LevelDefaultsUpgradeTest",
+    "InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest"
+  ],
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Models/WorkTrackingSystemConnection.cs",
+      "**/Models/ParentSources.cs",
+      "**/Models/PortfolioOnItsConnection.cs",
+      "**/Models/UnitOnItsConnection.cs",
+      "**/Models/TeamOnItsConnection.cs",
+      "**/Models/SupportedConnectionDefaults.cs",
+      "**/Models/ConnectionDefaultSetting.cs",
+      "**/API/ConnectionMappingsController.cs",
+      "**/API/WorkTrackingSystemConnectionController.cs",
+      "**/API/DTO/ConnectionMappingDto.cs",
+      "**/API/DTO/LevelDefaultsDto.cs",
+      "**/API/DTO/LevelDefaultsSaveDto.cs",
+      "**/API/DTO/MappedLevelDto.cs",
+      "**/API/Helpers/LevelDefaultsRefusals.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.LevelDefaultsEditTest|FullyQualifiedName~.AFieldInUseCannotBeRemovedTest|FullyQualifiedName~.LevelDefaultsUpgradeTest|FullyQualifiedName~.InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest|FullyQualifiedName~.ConnectionMappingsControllerTest|FullyQualifiedName~.WorkTrackingSystemConnectionControllerTest|FullyQualifiedName~.ConnectionWriteBackRefusalsTest|FullyQualifiedName~.ConnectionDefaultsDtoTest|FullyQualifiedName~.ParentSourcesBridgeTest|FullyQualifiedName~.ParentSourcesTest|FullyQualifiedName~.ParentSourcesOnTheRecordAndOwnerTest|FullyQualifiedName~.ParentSourcesOwnerWriteThroughTest|FullyQualifiedName~.WorkTrackingSystemOptionsOwnerTest|FullyQualifiedName~.WorkTrackingSystemConnectionsControllerTest|FullyQualifiedName~.SupportedConnectionDefaultsTest|FullyQualifiedName~.PortfolioTest|FullyQualifiedName~.FetchFingerprintTest|FullyQualifiedName~.OwnerSettingRefusalsTest|FullyQualifiedName~.LevelDefaultsSaveMovesTheConnectionVersionTest|FullyQualifiedName~.LevelDefaultsDtoTest|FullyQualifiedName~.ConnectionMappingsControllerLevelDefaultsTest|FullyQualifiedName~.Models.WorkTrackingSystemConnectionTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 2,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

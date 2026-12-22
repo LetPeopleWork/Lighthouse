@@ -46,21 +46,10 @@ export const ConnectionDefaultNames = [
 
 export type ConnectionDefaultName = (typeof ConnectionDefaultNames)[number];
 
-/**
- * How many Teams and Portfolios read through a connection. Absent means nobody does. Followers counts,
- * per default, those that read the default rather than a value of their own; a default not listed has none.
- */
+/** How many Teams and Portfolios read through a connection. Absent means nobody does. */
 export interface IConnectionUsage {
 	teams: number;
 	portfolios: number;
-	followers?: Partial<Record<ConnectionDefaultName, number>>;
-	/** Owners that follow exactly these defaults. Each owner sits in one group, so it is counted once. */
-	followerGroups?: IFollowerGroup[];
-}
-
-export interface IFollowerGroup {
-	follows: ConnectionDefaultName[];
-	count: number;
 }
 
 export const isConnectionDefaultName = (
@@ -106,11 +95,6 @@ export type ParentSourcesDefaultName = keyof typeof ParentSourcesListOfDefault;
 
 export type ParentSourcesListName =
 	(typeof ParentSourcesListOfDefault)[ParentSourcesDefaultName];
-
-export const isParentSourcesDefaultName = (
-	name: string,
-): name is ParentSourcesDefaultName =>
-	Object.keys(ParentSourcesListOfDefault).includes(name);
 
 /**
  * The Additional Field each default points at, by id, the whole bundle for an Estimation default, and the

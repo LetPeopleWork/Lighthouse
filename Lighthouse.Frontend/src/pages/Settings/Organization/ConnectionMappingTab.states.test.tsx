@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import type { ILevel } from "../../../models/Levels/Level";
 import type { IConnectionMapping } from "../../../models/Mapping/ConnectionMapping";
@@ -60,7 +61,9 @@ const openTheTab = ({
 				levelService: { getLevels: vi.fn(levels) },
 			})}
 		>
-			<ConnectionMappingTab />
+			<MemoryRouter>
+				<ConnectionMappingTab />
+			</MemoryRouter>
 		</ApiServiceContext.Provider>,
 	);
 	return { workTrackingSystemService, connectionMappingService };

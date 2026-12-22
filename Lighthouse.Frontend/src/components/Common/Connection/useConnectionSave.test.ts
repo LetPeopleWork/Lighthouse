@@ -1,0 +1,119 @@
+import { act, renderHook } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { ApiError } from "../../../services/Api/ApiError";
+import { useConnectionSave } from "./useConnectionSave";
+
+const loadedWithDefaults = {
+	id: 7,
+	name: "Jira DC – Payments",
+	workTrackingSystem: "Jira" as const,
+	options: [],
+	authenticationMethodKey: "jira.datacenter",
+	additionalFieldDefinitions: [
+		{ id: 12, displayName: "Parent Link", reference: "customfield_10014" },
+	],
+	workTrackingSystemGetDataRetrievalDisplayName: () => "JQL",
+	writeBackMappingDefinitions: [],
+	usedBy: { teams: 4, portfolios: 2 },
+	defaults: {
+		parentSourcesForPortfolios: [
+			{ kind: "AdditionalField" as const, additionalFieldDefinitionId: 12 },
+		],
+	},
+};
+
+describe("a save on the connection page, where the defaults are no longer edited", () => {
+	it("sends a renamed connection without its defaults so defaults saved on Connection mapping meanwhile are kept", async () => {
+		const saveConnectionSettings = vi.fn(async (_connection: unknown) => {});
+		const { result } = renderHook(() =>
+			useConnectionSave({
+				name: "Jira DC – Treasury",
+				selectedWorkTrackingSystem: loadedWithDefaults,
+				selectedAuthMethod: {
+					key: "jira.datacenter",
+					displayName: "Jira Data Center",
+					options: [],
+				},
+				allOptions: [],
+				additionalFields: loadedWithDefaults.additionalFieldDefinitions,
+				writeBackMappings: [],
+				validateConnectionSettings: async () => ({ isValid: true }),
+				saveConnectionSettings,
+			}),
+		);
+
+		await act(() => result.current.handleSave());
+
+		expect(saveConnectionSettings).toHaveBeenCalledTimes(1);
+		const sent = saveConnectionSettings.mock.calls[0][0];
+		expect(sent).toMatchObject({ name: "Jira DC – Treasury" });
+		expect(sent).not.toHaveProperty("defaults");
+	});
+
+	const saving = (
+		validate: () => Promise<{
+			isValid: boolean;
+			message?: string;
+			technicalDetails?: string;
+		}>,
+		authMethod: { key: string; displayName: string; options: [] } | null = {
+			key: "jira.datacenter",
+			displayName: "Jira Data Center",
+			options: [],
+		},
+	) =>
+		renderHook(() =>
+			useConnectionSave({
+				name: "Jira",
+				selectedWorkTrackingSystem: loadedWithDefaults,
+				selectedAuthMethod: authMethod,
+				allOptions: [],
+				additionalFields: [],
+				writeBackMappings: [],
+				validateConnectionSettings: validate,
+				saveConnectionSettings: vi.fn(async () => {}),
+			}),
+		).result;
+
+	it("takes an old check message and its details away once the check passes", async () => {
+		const validate = vi
+			.fn()
+			.mockResolvedValueOnce({
+				isValid: false,
+				message: "Unknown field",
+				technicalDetails: "HTTP 400",
+			})
+			.mockResolvedValue({ isValid: true });
+		const result = saving(validate);
+		await act(() => result.current.handleSave());
+		expect(result.current.validationErrorMessage).toBe("Unknown field");
+
+		await act(() => result.current.handleSave());
+
+		expect(result.current.validationErrorMessage).toBeNull();
+		expect(result.current.validationTechnicalDetails).toBeNull();
+	});
+
+	it("shows the details of a 403, and blames the plan for no other status", async () => {
+		const validate = vi
+			.fn()
+			.mockRejectedValueOnce(new ApiError(403, "Not allowed", "HTTP 403"))
+			.mockRejectedValue(new ApiError(500, ""));
+		const result = saving(validate);
+		await act(() => result.current.handleSave());
+		expect(result.current.validationTechnicalDetails).toBe("HTTP 403");
+
+		await act(() => result.current.handleSave());
+
+		expect(result.current.validationErrorMessage).toBe("");
+	});
+
+	it("checks nothing while no sign-in method is chosen", async () => {
+		const validate = vi.fn().mockResolvedValue({ isValid: true });
+		const result = saving(validate, null);
+
+		await act(() => result.current.handleSave());
+
+		expect(validate).not.toHaveBeenCalled();
+	});
+});

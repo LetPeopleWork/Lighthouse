@@ -137,7 +137,9 @@ namespace Lighthouse.Backend.API
             var workItemService = workTrackingConnectorFactory.GetWorkTrackingConnector(connectionDto.WorkTrackingSystem);
             var connection = CreateConnectionFromDto(connectionDto);
 
-            if (!connection.AdditionalFieldDefinitions.SupportsAdditionalFields(licenseService))
+            // Validating stores nothing and every save judges the field limit itself. Judged here for a stored connection,
+            // it would stop one already over the limit from being renamed, so only a connection being created is judged.
+            if (connectionDto.Id == 0 && !connection.AdditionalFieldDefinitions.SupportsAdditionalFields(licenseService))
             {
                 return StatusCode(StatusCodes.Status403Forbidden, ConnectionValidationResult.Failure(
                     "license_limit_exceeded",
@@ -259,7 +261,7 @@ namespace Lighthouse.Backend.API
             }
 
             var newFields = new NewAdditionalFieldTargets();
-            foreach (var fieldDto in connectionDto.AdditionalFieldDefinitions)
+            foreach (var fieldDto in connectionDto.AdditionalFieldDefinitions ?? [])
             {
                 connection.AdditionalFieldDefinitions.Add(newFields.CreateField(fieldDto));
             }

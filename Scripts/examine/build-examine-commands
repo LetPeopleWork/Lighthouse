@@ -1064,6 +1064,30 @@ EOF
 sed 's/@NAME@/forecast-triggers-show/g' "$pieces/probe-runner.sh" >> "$out/forecast-triggers-show"
 chmod +x "$out/forecast-triggers-show"
 
+# The upgrade probe is committed next to this script; the copy in bin names this checkout's backend.
+sed "s|@BACKEND@|$repo/Lighthouse.Backend|" "$repo/Scripts/examine/level-defaults-upgrade-show.cs" > "$out/level-defaults-upgrade-show.cs"
+cat > "$out/level-defaults-upgrade-show" <<EOF
+#!/usr/bin/env bash
+# Shows that moving the shared defaults from one per kind of unit to one per connection and level changes nothing a
+# unit reads. It starts this checkout's backend in-process on a fresh database, stores a Jira connection as the
+# previous release kept it (Teams' and Portfolios' defaults set, no defaults per level) with units on levels 1 to 3
+# that follow or own every setting, and prints what each unit read by the previous rule. It restarts (the start-up
+# steps run), prints each level's defaults and what each unit reads now, adds a level on top, restarts again and
+# prints that level's defaults. A follower on level 3 reads no dependency, size estimate or feature owner field,
+# because only the level right above the leaf offers them.
+# Prints one line per observation and a last VERDICT line; exit 0 and "UNCHANGED" only when every unit reads what it
+# read before and the level added later holds no defaults. Adding levels is premium, so it needs the premium licence
+# file the backend tests use.
+# Usage: level-defaults-upgrade-show   (takes about 1 to 3 minutes)
+set -uo pipefail
+# The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
+export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+repo="$repo"
+driver="$out/level-defaults-upgrade-show.cs"
+EOF
+sed 's/@NAME@/level-defaults-upgrade-show/g' "$pieces/probe-runner.sh" >> "$out/level-defaults-upgrade-show"
+chmod +x "$out/level-defaults-upgrade-show"
+
 # The starting-types probe is committed next to this script; the copy in bin names this checkout's backend.
 sed "s|@BACKEND@|$repo/Lighthouse.Backend|" "$repo/Scripts/examine/starting-types-show.cs" > "$out/starting-types-show.cs"
 cat > "$out/starting-types-show" <<EOF
@@ -1082,6 +1106,45 @@ driver="$out/starting-types-show.cs"
 EOF
 sed 's/@NAME@/starting-types-show/g' "$pieces/probe-runner.sh" >> "$out/starting-types-show"
 chmod +x "$out/starting-types-show"
+
+# The level-defaults edit probe is committed next to this script; the copy in bin names this checkout's backend.
+sed "s|@BACKEND@|$repo/Lighthouse.Backend|" "$repo/Scripts/examine/level-defaults-edit-show.cs" > "$out/level-defaults-edit-show.cs"
+cat > "$out/level-defaults-edit-show" <<EOF
+#!/usr/bin/env bash
+# Shows, through the public API on a fresh database, how an admin edits one level's defaults on Connection mapping:
+# each level answers only the defaults it holds, a save shows afterwards, a save on an outdated version is refused
+# (409) and keeps the stored value, a setting the level does not hold and a field the connection does not have are
+# refused together (400), and a level the organisation does not hold is not found (404). It starts this checkout's
+# backend in-process.
+# Prints one line per observation and a last VERDICT line; exit 0 and "OBSERVED" only when all five were seen.
+# Usage: level-defaults-edit-show   (takes about 1 minute)
+set -uo pipefail
+# The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
+export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+repo="$repo"
+driver="$out/level-defaults-edit-show.cs"
+EOF
+sed 's/@NAME@/level-defaults-edit-show/g' "$pieces/probe-runner.sh" >> "$out/level-defaults-edit-show"
+chmod +x "$out/level-defaults-edit-show"
+
+# The additional-fields edit probe is committed next to this script; the copy in bin names this checkout's backend.
+sed "s|@BACKEND@|$repo/Lighthouse.Backend|" "$repo/Scripts/examine/additional-fields-edit-show.cs" > "$out/additional-fields-edit-show.cs"
+cat > "$out/additional-fields-edit-show" <<EOF
+#!/usr/bin/env bash
+# Shows, through the public API on a fresh database, how an admin edits a connection's Additional Fields on their own:
+# the list is read with its version, a save shows afterwards, a save on an outdated version (409), a second field on the
+# free plan (403) and fields the tracker does not accept (400) store nothing, and an unknown connection is not found
+# (404). It starts this checkout's backend in-process.
+# Prints one line per observation and a last VERDICT line; exit 0 and "OBSERVED" only when all six were seen.
+# Usage: additional-fields-edit-show   (takes about 1 minute)
+set -uo pipefail
+# The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
+export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+repo="$repo"
+driver="$out/additional-fields-edit-show.cs"
+EOF
+sed 's/@NAME@/additional-fields-edit-show/g' "$pieces/probe-runner.sh" >> "$out/additional-fields-edit-show"
+chmod +x "$out/additional-fields-edit-show"
 
 # The reactions probe is put together like the comparison drivers; the copy in bin names this checkout's backend.
 {

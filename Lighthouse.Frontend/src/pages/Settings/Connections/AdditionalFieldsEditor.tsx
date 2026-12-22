@@ -1,154 +1,46 @@
-import {
-	Add as AddIcon,
-	Delete as DeleteIcon,
-	Edit as EditIcon,
-	Info as InfoIcon,
-} from "@mui/icons-material";
+// One icon per path: the package index loads every icon, which the settings pages now pay for.
+import AddIcon from "@mui/icons-material/Add";
+import DeleteIcon from "@mui/icons-material/Delete";
+import EditIcon from "@mui/icons-material/Edit";
 import {
 	Alert,
 	Box,
 	Button,
-	Dialog,
-	DialogActions,
-	DialogContent,
-	DialogTitle,
 	IconButton,
 	List,
 	ListItem,
 	ListItemText,
-	TextField,
 	Typography,
 } from "@mui/material";
 import type React from "react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { LicenseTooltip } from "../../../components/App/License/LicenseToolTip";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import type { IAdditionalFieldDefinition } from "../../../models/WorkTracking/AdditionalFieldDefinition";
 import type { WorkTrackingSystemType } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import FieldEditDialog from "./FieldEditDialog";
 
 interface AdditionalFieldsEditorProps {
 	workTrackingSystemType: WorkTrackingSystemType | null;
 	fields: IAdditionalFieldDefinition[];
-	onChange: (fields: IAdditionalFieldDefinition[]) => void;
+	/** Answering false keeps the dialog and what was typed, because the change was not stored. */
+	onChange: (
+		fields: IAdditionalFieldDefinition[],
+	) => undefined | Promise<boolean>;
+	title?: string;
+	busy?: boolean;
+	refusal?: string;
+	onDialogCancelled?: () => void;
 }
-
-interface FieldEditDialogProps {
-	open: boolean;
-	field: IAdditionalFieldDefinition | null;
-	onSave: (field: IAdditionalFieldDefinition) => void;
-	onCancel: () => void;
-	workTrackingSystemType: WorkTrackingSystemType | null;
-}
-
-const FieldEditDialog: React.FC<FieldEditDialogProps> = ({
-	open,
-	field,
-	onSave,
-	onCancel,
-	workTrackingSystemType,
-}) => {
-	const [displayName, setDisplayName] = useState("");
-	const [reference, setReference] = useState("");
-
-	const getFieldReferenceHelperText = (): string => {
-		switch (workTrackingSystemType) {
-			case "AzureDevOps":
-				return "Azure DevOps field reference (e.g., 'System.IterationPath', 'Custom.MyField') or name (e.g. 'Iteration Path' or 'My Field')";
-			case "Jira":
-				return "'Name' or 'Key' of Jira Field. Can be a custom field or a built-in field (e.g., 'Flagged', 'Our Custom Field', 'customfield_10011')";
-			default:
-				return "Provider-specific field reference";
-		}
-	};
-
-	const getInfoLink = (): string => {
-		switch (workTrackingSystemType) {
-			case "AzureDevOps":
-				return "https://learn.microsoft.com/en-us/azure/devops/boards/work-items/guidance/work-item-field?view=azure-devops";
-			case "Jira":
-				return "https://confluence.atlassian.com/jirakb/find-my-custom-field-id-number-in-jira-744522503.html";
-			default:
-				return "";
-		}
-	};
-
-	useEffect(() => {
-		if (field) {
-			setDisplayName(field.displayName);
-			setReference(field.reference);
-		} else {
-			setDisplayName("");
-			setReference("");
-		}
-	}, [field]);
-
-	const handleSave = () => {
-		if (field) {
-			onSave({
-				...field,
-				displayName: displayName.trim(),
-				reference: reference.trim(),
-			});
-		}
-	};
-
-	const isValid = displayName.trim() !== "" && reference.trim() !== "";
-
-	return (
-		<Dialog open={open} onClose={onCancel} maxWidth="sm" fullWidth>
-			<DialogTitle
-				sx={{
-					display: "flex",
-					justifyContent: "space-between",
-					alignItems: "center",
-				}}
-			>
-				{field && field.id > 0 ? "Edit Field" : "Add Field"}
-				{getInfoLink() !== "" && (
-					<IconButton
-						size="small"
-						href={getInfoLink()}
-						target="_blank"
-						rel="noopener noreferrer"
-						aria-label="View documentation"
-					>
-						<InfoIcon fontSize="small" />
-					</IconButton>
-				)}{" "}
-			</DialogTitle>
-			<DialogContent>
-				<TextField
-					label="Display Name"
-					fullWidth
-					margin="normal"
-					value={displayName}
-					onChange={(e) => setDisplayName(e.target.value)}
-					autoFocus
-					helperText="A user-friendly name for this field"
-				/>
-				<TextField
-					label="Field Reference"
-					fullWidth
-					margin="normal"
-					value={reference}
-					onChange={(e) => setReference(e.target.value)}
-					helperText={getFieldReferenceHelperText()}
-				/>
-			</DialogContent>
-			<DialogActions>
-				<Button onClick={onCancel}>Cancel</Button>
-				<Button onClick={handleSave} variant="contained" disabled={!isValid}>
-					Save
-				</Button>
-			</DialogActions>
-		</Dialog>
-	);
-};
 
 const AdditionalFieldsEditor: React.FC<AdditionalFieldsEditorProps> = ({
 	workTrackingSystemType,
 	fields,
 	onChange,
+	title = "Additional Fields",
+	busy = false,
+	refusal,
+	onDialogCancelled,
 }) => {
 	const [editDialogOpen, setEditDialogOpen] = useState(false);
 	const [editingField, setEditingField] =
@@ -194,22 +86,23 @@ const AdditionalFieldsEditor: React.FC<AdditionalFieldsEditorProps> = ({
 		onChange(fields.filter((f) => f.id !== fieldToDelete.id));
 	};
 
-	const handleSaveField = (savedField: IAdditionalFieldDefinition) => {
-		const existingIndex = fields.findIndex((f) => f.id === savedField.id);
-		if (existingIndex >= 0) {
-			const updatedFields = [...fields];
-			updatedFields[existingIndex] = savedField;
-			onChange(updatedFields);
-		} else {
-			onChange([...fields, savedField]);
+	const handleSaveField = async (savedField: IAdditionalFieldDefinition) => {
+		const isListed = fields.some((f) => f.id === savedField.id);
+		const outcome = onChange(
+			isListed
+				? fields.map((f) => (f.id === savedField.id ? savedField : f))
+				: [...fields, savedField],
+		);
+		if (outcome === undefined || (await outcome)) {
+			setEditDialogOpen(false);
+			setEditingField(null);
 		}
-		setEditDialogOpen(false);
-		setEditingField(null);
 	};
 
 	const handleCancelEdit = () => {
 		setEditDialogOpen(false);
 		setEditingField(null);
+		onDialogCancelled?.();
 	};
 
 	return (
@@ -222,8 +115,8 @@ const AdditionalFieldsEditor: React.FC<AdditionalFieldsEditorProps> = ({
 					mb: 1,
 				}}
 			>
-				<Typography variant="subtitle2" color="text.secondary">
-					Additional Fields
+				<Typography variant="subtitle2" color="text.secondary" component="h3">
+					{title}
 				</Typography>
 				<LicenseTooltip
 					canUseFeature={canAddField}
@@ -236,7 +129,7 @@ const AdditionalFieldsEditor: React.FC<AdditionalFieldsEditorProps> = ({
 							size="small"
 							onClick={handleAddField}
 							variant="outlined"
-							disabled={!isSupportedSystem || !canAddField}
+							disabled={busy || !isSupportedSystem || !canAddField}
 						>
 							Add Field
 						</Button>
@@ -250,6 +143,8 @@ const AdditionalFieldsEditor: React.FC<AdditionalFieldsEditorProps> = ({
 					Upgrade to premium to add more custom fields.
 				</Alert>
 			)}
+
+			{refusal && !editDialogOpen && <Alert severity="error">{refusal}</Alert>}
 
 			{editableFields.length === 0 ? (
 				<Typography variant="body2" color="text.secondary" sx={{ py: 1 }}>
@@ -268,7 +163,7 @@ const AdditionalFieldsEditor: React.FC<AdditionalFieldsEditorProps> = ({
 										aria-label="edit"
 										onClick={() => handleEditField(field)}
 										size="small"
-										disabled={!isSupportedSystem}
+										disabled={busy || !isSupportedSystem}
 									>
 										<EditIcon fontSize="small" />
 									</IconButton>
@@ -278,7 +173,7 @@ const AdditionalFieldsEditor: React.FC<AdditionalFieldsEditorProps> = ({
 										onClick={() => handleDeleteField(field)}
 										size="small"
 										sx={{ ml: 1 }}
-										disabled={!isSupportedSystem}
+										disabled={busy || !isSupportedSystem}
 									>
 										<DeleteIcon fontSize="small" />
 									</IconButton>
@@ -298,6 +193,8 @@ const AdditionalFieldsEditor: React.FC<AdditionalFieldsEditorProps> = ({
 				open={editDialogOpen}
 				field={editingField}
 				onSave={handleSaveField}
+				refusal={refusal}
+				busy={busy}
 				onCancel={handleCancelEdit}
 				workTrackingSystemType={workTrackingSystemType}
 			/>

@@ -28,7 +28,7 @@ namespace Lighthouse.Backend.Models
         // Get-only, with no init: a copy made by a with-expression would skip the check above.
         public WorkTrackingSystemConnection Connection { get; }
 
-        /// <summary>The estimation the pages read: the unit's own bundle, or the connection's default while it follows.</summary>
+        /// <summary>The estimation the pages read: the unit's own bundle, or its level's default while it follows.</summary>
         public EstimationBundle EffectiveEstimation => Unit.EstimationWith(EstimationConnectionDefault);
 
         public int? EstimationAdditionalFieldDefinitionId => EffectiveEstimation.AdditionalFieldDefinitionId;
@@ -54,11 +54,14 @@ namespace Lighthouse.Backend.Models
         /// <summary>The field the connection's default names, shown whichever source the unit chose.</summary>
         public string? ParentOverrideDefaultName => Connection.DisplayNameOfField(ParentOverrideConnectionDefault);
 
-        protected abstract EstimationBundle EstimationConnectionDefault { get; }
+        /// <summary>The defaults of the unit's level on its connection, which the unit reads for every setting it follows.</summary>
+        protected LevelDefaults LevelDefault => Connection.DefaultsFor(LevelId.Of(Unit));
 
-        protected abstract int? ParentOverrideConnectionDefault { get; }
+        private EstimationBundle EstimationConnectionDefault => LevelDefault.Estimation;
 
-        protected abstract ParentSources? ParentSourcesConnectionDefault { get; }
+        private int? ParentOverrideConnectionDefault => LevelDefault.ParentSources?.ToTheLegacyField();
+
+        private ParentSources? ParentSourcesConnectionDefault => LevelDefault.ParentSources;
 
         /// <summary>The list the connection's default names, shown whichever source the unit chose.</summary>
         public ParentSources? TheParentSourcesDefault() => ParentSourcesConnectionDefault;

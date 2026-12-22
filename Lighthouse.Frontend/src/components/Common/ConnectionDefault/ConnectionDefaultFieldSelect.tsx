@@ -93,7 +93,7 @@ const ConnectionDefaultFieldSelect: React.FC<
 				trackerName
 					? {
 							id: FollowTheConnection,
-							label: `Connection default (${defaultName ?? "None"})`,
+							label: `Level default (${defaultName ?? "None"})`,
 						}
 					: undefined
 			}

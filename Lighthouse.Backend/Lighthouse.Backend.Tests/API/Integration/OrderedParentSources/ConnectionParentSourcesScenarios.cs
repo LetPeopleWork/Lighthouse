@@ -1,4 +1,3 @@
-using System.Net;
 using Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection;
 using NUnit.Framework;
 
@@ -13,8 +12,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.OrderedParentSources
     /// The scenarios speak the words the browser sends: <c>parentSourcesForTeams</c>, <c>parentSourcesForPortfolios</c>
     /// and, on an owner, <c>parentSources</c>. The harness's stand-in tracker hangs an item under the first field it
     /// is handed, so "reads the new order" is shown by which field the tracker was asked to read first. An old
-    /// single default shown as the field then the tracker's own parent is pinned by the migration class. The rule
-    /// that a field in use cannot be removed from its connection is the field-in-use scenario in this class.
+    /// single default shown as the field then the tracker's own parent is pinned by the migration class.
     /// </summary>
     [TestFixture]
     public class ConnectionParentSourcesScenarios : ConnectionDefaultsAcceptanceTest
@@ -77,44 +75,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.OrderedParentSources
         }
 
         /// <summary>
-        /// Given Ledger owns a list holding "Caused by" first, or second, or the Teams default does, when a System
-        /// Admin removes "Caused by" from the connection, then each save is refused with the field's name and who
-        /// still uses it, and nothing is removed.
-        /// </summary>
-        [Test]
-        public async Task A_field_cannot_be_removed_from_its_connection_while_any_list_holds_it_in_any_place()
-        {
-            await GivenTheTeamOwnsTheList(Ledger, CausedBy, ParentLink);
-            var ownerFirst = await TheRefusalOfRemovingCausedBy();
-
-            await GivenTheTeamOwnsTheList(Ledger, ParentLink, CausedBy);
-            var ownerSecond = await TheRefusalOfRemovingCausedBy();
-
-            await GivenTheTeamOwnsTheList(Ledger, ParentLink);
-            await GivenTheTeamsListIs(CausedBy, ParentLink);
-            var defaultFirst = await TheRefusalOfRemovingCausedBy();
-
-            await GivenTheTeamsListIs(ParentLink, CausedBy);
-            var defaultSecond = await TheRefusalOfRemovingCausedBy();
-
-            using (Assert.EnterMultipleScope())
-            {
-                foreach (var (place, refusal) in new[] { ("owner, first", ownerFirst), ("owner, second", ownerSecond), ("default, first", defaultFirst), ("default, second", defaultSecond) })
-                {
-                    Assert.That(refusal.Status, Is.EqualTo(HttpStatusCode.Conflict), place);
-                    Assert.That(refusal.Code, Is.EqualTo("additional-field-in-use"), place);
-                    Assert.That(refusal.Message, Does.StartWith("\"Caused by\" cannot be removed."), place);
-                }
-
-                Assert.That(ownerFirst.Message, Does.Contain("Ledger uses it as its own"));
-                Assert.That(ownerSecond.Message, Does.Contain("Ledger uses it as its own"));
-                Assert.That(defaultFirst.Message, Does.Contain("It is the Teams' Parent sources default"));
-                Assert.That(defaultSecond.Message, Does.Contain("It is the Teams' Parent sources default"));
-                Assert.That(await TheFieldsOfTheConnection(JiraDcPayments), Does.Contain(CausedBy), "Nothing was saved.");
-            }
-        }
-
-        /// <summary>
         /// Given the Teams default holds "Caused by", "Parent Link" and the tracker's own parent and Ledger owns a list,
         /// when an old page or script that knows only the single field saves "Release Train" as it, with no list, then
         /// the default becomes "Release Train" then the tracker's own parent, the three followers update, and Ledger's
@@ -161,14 +121,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.OrderedParentSources
                 Assert.That(await TheSourcesOfTheTeamsDefaultOn(JiraDcPayments), Is.EqualTo(new[] { CausedBy, ParentLink, TheTrackersOwnParentSource }).AsCollection);
                 Assert.That(ran, Is.Empty);
             }
-        }
-
-        private async Task<(HttpStatusCode Status, string? Code, string? Message)> TheRefusalOfRemovingCausedBy()
-        {
-            await WhenTheAdminRemovesTheField(CausedBy);
-            var (code, message) = TheRefusal();
-
-            return (SaveAnswer, code, message);
         }
 
         /// <summary>

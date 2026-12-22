@@ -28,7 +28,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
             var domainEvents = new Mock<IDomainEventDispatcher>();
 
             var outcome = await new LevelAdministrationService(
-                    structureStore.Object, domainEvents.Object, Mock.Of<ILevelUnitCount>(), NoRows(), new LevelAddBack(structureStore.Object, NoRows()), new ConnectionMappingSweep(Mock.Of<IConnectionMappingStore>(), structureStore.Object, Mock.Of<IConnectionReader>()))
+                    structureStore.Object, domainEvents.Object, Mock.Of<ILevelUnitCount>(), NoRows(), new LevelAddBack(structureStore.Object, NoRows()), new ConnectionMappingSweep(Mock.Of<IConnectionMappingStore>(), structureStore.Object, Mock.Of<IConnectionReader>()), Mock.Of<IConnectionReader>())
                 .Rename(LevelId.Team, new LevelNames("Squad", "Squads", "Task", "Tasks"));
 
             using (Assert.EnterMultipleScope())

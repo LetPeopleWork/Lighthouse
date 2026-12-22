@@ -17,7 +17,6 @@ const nodeRequire = createRequire(import.meta.url);
  * promise a leak the code no longer has.
  */
 const ALLOWED_LEAKS = [
-	"src/components/Common/Connection/ModifyConnectionSettings.tsx → src/pages/Settings/Connections/AdditionalFieldsEditor.tsx",
 	"src/components/Common/Connection/ModifyConnectionSettings.tsx → src/pages/Settings/Connections/WriteBackMappingsEditor.tsx",
 	"src/components/Common/DataOverviewTable/ReportsChips.tsx → src/pages/Common/Reports/reportOwner.ts",
 	"src/components/Common/DataOverviewTable/ReportsChips.tsx → src/pages/Common/Reports/useOwnerReports.ts",
@@ -211,7 +210,7 @@ describe("the frontend layers", () => {
 			leaksToday = findLeaks(frontendRoot);
 		});
 
-		it("lets components reach into pages only in the twelve listed places, and in all of them", () => {
+		it("lets components reach into pages only in the eleven listed places, and in all of them", () => {
 			const drift = compareWithAllowList(
 				leaksUnder("components", leaksToday),
 				leaksUnder("components", ALLOWED_LEAKS),
@@ -223,7 +222,7 @@ describe("the frontend layers", () => {
 			});
 		});
 
-		it("lets the frontend cross its layers only in the twenty-one listed places, and in all of them", () => {
+		it("lets the frontend cross its layers only in the twenty listed places, and in all of them", () => {
 			const drift = compareWithAllowList(
 				leaksToday,
 				[...ALLOWED_LEAKS].sort(bySortOrder),

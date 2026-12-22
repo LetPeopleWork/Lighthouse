@@ -13,6 +13,7 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             "LeafCapacity.Team",
             "UnitRefinementSettingsRecord.Team",
             "WorkItem.Team",
+            "WorkTrackingSystemConnection.DefaultsByLevel",
         ];
     }
 }

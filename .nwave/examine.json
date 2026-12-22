@@ -21,6 +21,18 @@
       "path": "Scripts/examine/bin/forecast-triggers-show"
     },
     {
+      "name": "level-defaults-upgrade-show",
+      "path": "Scripts/examine/bin/level-defaults-upgrade-show"
+    },
+    {
+      "name": "level-defaults-edit-show",
+      "path": "Scripts/examine/bin/level-defaults-edit-show"
+    },
+    {
+      "name": "additional-fields-edit-show",
+      "path": "Scripts/examine/bin/additional-fields-edit-show"
+    },
+    {
       "name": "starting-types-show",
       "path": "Scripts/examine/bin/starting-types-show"
     },

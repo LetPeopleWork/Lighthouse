@@ -557,7 +557,7 @@ describe("ModifyTeamSettings", () => {
 			name: "Estimation Field",
 		});
 		expect(estimationField).toHaveTextContent(
-			"Connection default (Story Points, Points)",
+			"Level default (Story Points, Points)",
 		);
 
 		fireEvent.mouseDown(estimationField);
