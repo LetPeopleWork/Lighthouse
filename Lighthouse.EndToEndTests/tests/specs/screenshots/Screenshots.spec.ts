@@ -62,6 +62,9 @@ import type { ReportOwnerName } from "../../models/reports/AllReportsPage";
 const DEMO_SCENARIO_ID = 0;
 const testWithDemo = testWithDemoData(DEMO_SCENARIO_ID);
 
+/** The progress bars grow into place; a picture taken earlier shows less progress than their text says. */
+const PROGRESS_BARS_SETTLED_MS = 2_000;
+
 test("Take @screenshot of empty overview page", async ({ overviewPage }) => {
 	await expect(overviewPage.levelsSentence).toBeVisible();
 	await expect(overviewPage.teamsOnlyQuestion).toBeVisible();
@@ -264,7 +267,12 @@ testWithThreeLevels(
 		await program.activeWorkIndicators.first().hover();
 		await expect(program.activeWorkTooltip).toBeVisible();
 
-		await takePageScreenshot(page, "features/programdetail.png", 3);
+		await takePageScreenshot(
+			page,
+			"features/programdetail.png",
+			3,
+			PROGRESS_BARS_SETTLED_MS,
+		);
 	},
 );
 
@@ -670,6 +678,7 @@ testWithDemo(
 			portfolioDetailPage.page,
 			"features/portfoliodetail.png",
 			3,
+			PROGRESS_BARS_SETTLED_MS,
 		);
 	},
 );

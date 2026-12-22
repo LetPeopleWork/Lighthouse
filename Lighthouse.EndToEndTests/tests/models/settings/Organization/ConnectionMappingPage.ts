@@ -68,12 +68,18 @@ export class ConnectionMappingPage {
 
 	/** The box of one level, named by its unit word: its types, its defaults and what it writes back. */
 	levelBox(unitSingular: string): Locator {
-		return this.panel.locator(".MuiPaper-outlined").filter({
-			has: this.page.getByRole("heading", {
-				name: `${unitSingular} level`,
-				exact: true,
-			}),
-		});
+		return (
+			this.panel
+				.locator(".MuiPaper-outlined")
+				.filter({
+					has: this.page.getByRole("heading", {
+						name: `${unitSingular} level`,
+						exact: true,
+					}),
+				})
+				// The frame around all levels holds the heading as well; the level's own box comes after it.
+				.last()
+		);
 	}
 
 	/** The fields and each level's write-back are read on their own, after the mapping itself. */
