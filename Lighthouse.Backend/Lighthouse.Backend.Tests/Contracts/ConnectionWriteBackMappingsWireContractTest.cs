@@ -7,8 +7,10 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Validation;
 using Lighthouse.Backend.Models.WriteBack;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
+using Lighthouse.Backend.Platform.Seeding;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -41,6 +43,8 @@ namespace Lighthouse.Backend.Tests.Contracts
         private static readonly string[] OnlyThePortfolios = ["Portfolio:FeatureSize:Caused by"];
 
         private static readonly string[] TheTwoScopes = ["\"Team\"", "\"Portfolio\""];
+
+        private static readonly string[] TheScopesOfThreeLevels = ["\"Team\"", "\"Portfolio\"", "left out"];
 
         private bool premium;
 
@@ -232,11 +236,17 @@ namespace Lighthouse.Backend.Tests.Contracts
             Assert.That(StoredMappings(), Is.Empty, "WHAT: an empty list did not remove the mappings. WHY: present and empty means none. HOW: tell it apart from absent.");
         }
 
-        [Test]
-        public async Task Without_Premium_a_connection_save_that_sends_mappings_is_refused_and_changes_nothing()
+        [TestCase(false)]
+        [TestCase(true)]
+        public async Task Without_Premium_a_connection_save_that_sends_mappings_is_refused_and_changes_nothing(bool oneLeftOut)
         {
             var connection = await ReadTheConnection();
             connection["name"] = "Jira live";
+            if (oneLeftOut)
+            {
+                connection[Mappings]!.AsArray().RemoveAt(0);
+            }
+
             premium = false;
 
             using var response = await SaveTheConnection(connection);
@@ -244,6 +254,7 @@ namespace Lighthouse.Backend.Tests.Contracts
             using var _ = Assert.EnterMultipleScope();
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden), "WHAT: a sent list was accepted without Premium. WHY: the old save keeps its rule. HOW: judge a list that was sent.");
             Assert.That(StoredName(), Is.EqualTo("Jira prod"), "WHAT: the refused save renamed the connection. WHY: a refused save writes nothing. HOW: decide before storing.");
+            Assert.That(StoredMappings(), Is.EquivalentTo(AsSeeded), "WHAT: the refused save changed the mappings. WHY: a sent list is judged even when it only removes. HOW: refuse before merging.");
         }
 
         [Test]
@@ -275,11 +286,22 @@ namespace Lighthouse.Backend.Tests.Contracts
         [Test]
         public async Task The_mapping_answer_names_the_write_back_each_of_its_levels_holds()
         {
+            using (var scope = NewScope())
+            {
+                foreach (var seeder in scope.ServiceProvider.GetServices<ISeeder>())
+                {
+                    await seeder.Seed();
+                }
+
+                var added = await scope.ServiceProvider.GetRequiredService<ILevelAdministration>().AddLevelOnTop(new LevelNames("Program", "Programs", "Initiative", "Initiatives"));
+                Assert.That(added, Is.InstanceOf<LevelWriteOutcome.Done>(), $"a third level must exist before the scenario's step; adding it answered {added}");
+            }
+
             var body = await Client.AsSystemAdmin().GetStringAsync(new Uri($"/api/latest/connection-mappings/{connectionId}", UriKind.Relative));
 
-            var scopes = JsonNode.Parse(body)!["levels"]!.AsArray().Select(level => level!["writeBackScope"]?.ToJsonString()).ToArray();
+            var scopes = JsonNode.Parse(body)!["levels"]!.AsArray().Select(level => level!.AsObject().TryGetPropertyValue("writeBackScope", out var scope) ? scope?.ToJsonString() ?? "null" : "left out").ToArray();
 
-            Assert.That(scopes, Is.EqualTo(TheTwoScopes), $"WHAT: the mapping came as {body}. WHY: the tab shows a write-back block by this member. HOW: answer writeBackScope by name on each level that has one.");
+            Assert.That(scopes, Is.EqualTo(TheScopesOfThreeLevels), $"WHAT: the mapping came as {body}. WHY: the tab shows a write-back block by this member. HOW: answer writeBackScope by name on each level that has one and leave it out on the others.");
         }
 
         private static JsonObject AForecastInto(int fieldId) => new()

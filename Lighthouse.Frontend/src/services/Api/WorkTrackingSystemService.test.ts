@@ -445,7 +445,7 @@ describe("WorkTrackingSystemService", () => {
 		// added. Sending it as undefined would have JSON drop the field, and the server reads a missing
 		// value as the first member of the enum - so a field set up to receive a forecasted start date
 		// would begin receiving work item age, from an edit to another mapping of the same level.
-		it("refuses to save a sync mapping whose source this build does not know", async () => {
+		it("refuses to save a write-back mapping whose source this build does not know", async () => {
 			await expect(
 				workTrackingSystemService.saveWriteBackMappings(
 					1,
@@ -456,7 +456,9 @@ describe("WorkTrackingSystemService", () => {
 						concurrencyToken: "token-1",
 					},
 				),
-			).rejects.toThrow(/does not recognise/i);
+			).rejects.toThrow(
+				"This page cannot save a write-back mapping it does not recognise. Reload the page to pick up the current version, then try again.",
+			);
 
 			// Nothing reached the server, so the stored mapping is exactly as the admin left it.
 			expect(mockedAxios.put).not.toHaveBeenCalled();

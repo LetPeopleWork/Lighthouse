@@ -207,7 +207,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Only_the_Team_level_and_the_level_right_above_it_are_told_which_write_back_they_hold</p>
 
-<pre><code>the answer on the wire spells the scope differently, which the wire row covers
+<pre><code>the level is told the right scope but the wire writes null instead of leaving it out, covered by the wire row
 </code></pre>
 
 <h6>Obligations</h6>
@@ -277,7 +277,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>A mapping is added under one level and then one under the other
 </code></pre>
 
-<pre><code>Each save carries only its level list and the current version; the second is not reported as changed meanwhile
+<pre><code>The dialog is titled Add write-back; each save carries only its level list and the current version; the second is not reported as changed meanwhile
 </code></pre>
 
 <pre><code>Adding under a level is saved at once
@@ -289,7 +289,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionWriteBack.test.tsx</p>
 
-<p>saves an added mapping at once with that level&#x27;s list only, and the next save on the other level without &#x27;Someone changed this meanwhile&#x27;</p>
+<p>saves a mapping added in &#x27;Add write-back&#x27; at once with that level&#x27;s list only, and the next save on the other level without &#x27;Someone changed this meanwhile&#x27;</p>
 
 <pre><code>the sent value type or date format of the new mapping is wrong
 </code></pre>
@@ -305,7 +305,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>A mapping is edited and another deleted
 </code></pre>
 
-<pre><code>Each is saved at once with the rest of the level unchanged
+<pre><code>The dialog is titled Edit write-back; each change is saved at once with the rest of the level unchanged
 </code></pre>
 
 <pre><code>Edit and delete need no page save
@@ -317,7 +317,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionWriteBack.test.tsx</p>
 
-<p>saves an edit and then a delete at once, keeping the rest of the level as it was</p>
+<p>saves a change made in &#x27;Edit write-back&#x27; and then a delete at once, keeping the rest of the level as it was</p>
 
 <pre><code>only the target field of an edit is checked
 </code></pre>
@@ -361,7 +361,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>One level is saved with a changed, an added and a removed mapping
 </code></pre>
 
-<pre><code>That level holds the sent list, the other level is equal with the same ids, the tracker is not asked
+<pre><code>That level holds the sent list, the other level is equal with the same ids, no tracker connector member is called
 </code></pre>
 
 <pre><code>Saving one level never changes what the other writes back
@@ -376,33 +376,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>A_save_of_one_level_adds_changes_and_removes_its_mappings_and_leaves_the_other_level_s_as_they_were</p>
 
 <pre><code>a changed date format of an updated mapping is not stored
-</code></pre>
-
-<h6>Obligations</h6>
-
-
-<h5>Covers</h5>
-
-<p>P2</p>
-
-<pre><code>An empty list is saved for one level
-</code></pre>
-
-<pre><code>Only that level is emptied
-</code></pre>
-
-<pre><code>Removing all of one level keeps the other
-</code></pre>
-
-<h5>Disposition</h5>
-
-<p>Tested</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/WriteBackMappingsEditTest.cs</p>
-
-<p>Saving_an_empty_list_for_one_level_removes_only_that_level_s_mappings</p>
-
-<pre><code>none beyond the emptied level
 </code></pre>
 
 <h6>Obligations</h6>
@@ -442,7 +415,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>A target is predefined, foreign, unknown, new, missing or used twice
 </code></pre>
 
-<pre><code>Refused with a reason and nothing stored
+<pre><code>Refused with exactly one reason naming that fault and nothing stored
 </code></pre>
 
 <pre><code>Unusable mappings are not stored
@@ -456,7 +429,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>A_mapping_without_a_usable_target_of_its_own_is_refused_with_a_reason_and_nothing_is_stored</p>
 
-<pre><code>the reason text is unhelpful
+<pre><code>the reason keeps the expected words but adds misleading ones
 </code></pre>
 
 <h6>Obligations</h6>
@@ -496,10 +469,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P2</p>
 
-<pre><code>An older client sends an empty or a filled list without Premium
+<pre><code>An older client sends a filled list without Premium, unchanged or with one mapping left out
 </code></pre>
 
-<pre><code>Empty removes all; filled is refused and nothing changes
+<pre><code>A sent list is refused, also when it only leaves one out; name and mappings unchanged
 </code></pre>
 
 <pre><code>Older clients keep their behaviour
@@ -513,7 +486,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Without_Premium_a_connection_save_that_sends_mappings_is_refused_and_changes_nothing</p>
 
-<pre><code>a filled list that only removes is accepted
+<pre><code>the refusal carries no reason
 </code></pre>
 
 <h6>Obligations</h6>
@@ -626,6 +599,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 </code></pre>
 
 <h6>Obligations</h6>
+
 
 
 
@@ -893,7 +867,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>A background refresh runs
 </code></pre>
 
-<pre><code>The block stays usable
+<pre><code>Add, edit and delete stay usable
 </code></pre>
 
 <pre><code>Write-back is not locked during refreshes
@@ -905,7 +879,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionWriteBack.test.tsx</p>
 
-<p>lets a mapping be added while a background refresh runs</p>
+<p>lets a mapping be added, edited and deleted while a background refresh runs</p>
 
 <pre><code>a lock driven by a source the test does not report as running
 </code></pre>
@@ -933,7 +907,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionWriteBack.test.tsx</p>
 
-<p>shows only a spinner in the block while the mappings are on their way, never &#x27;No sync mappings configured.&#x27;</p>
+<p>shows only a spinner in the block while the mappings are on their way, never &#x27;No write-back configured.&#x27;</p>
 
 <pre><code>another stale text shows beside the spinner
 </code></pre>
@@ -1078,6 +1052,118 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h6>Obligations</h6>
 
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A third level exists and the connection mapping is read over HTTP
+</code></pre>
+
+<pre><code>Team and Portfolio scope by name on the two levels; the member is left out on the third
+</code></pre>
+
+<pre><code>No write-back is offered higher up
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionWriteBackMappingsWireContractTest.cs</p>
+
+<p>The_mapping_answer_names_the_write_back_each_of_its_levels_holds</p>
+
+<pre><code>a level above the third behaves differently
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A block with fields and no mapping is shown
+</code></pre>
+
+<pre><code>It reads No write-back configured.
+</code></pre>
+
+<pre><code>The wording matches the button
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Connections/WriteBackMappingsEditor.test.tsx</p>
+
+<p>should show empty state when additional fields exist but no mappings</p>
+
+<pre><code>the add button tooltip keeps the old words, which no test reads
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A block is shown while no additional field is defined
+</code></pre>
+
+<pre><code>It reads Define additional fields first to configure write-back.
+</code></pre>
+
+<pre><code>The wording matches the button
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Connections/WriteBackMappingsEditor.test.tsx</p>
+
+<p>should show info message when no additional fields are defined</p>
+
+<pre><code>the add button tooltip keeps the old words, which no test reads
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A mapping with a value source this page does not know is saved
+</code></pre>
+
+<pre><code>Refused with a message that says write-back mapping
+</code></pre>
+
+<pre><code>The wording matches the button
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/services/Api/WorkTrackingSystemService.test.ts</p>
+
+<p>refuses to save a write-back mapping whose source this build does not know</p>
+
+<pre><code>the message reaches no screen
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
 
 <h2>Expectations</h2>
 

@@ -21,7 +21,7 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F318",
+"still_passes_if": "F443",
 "test": "Only_the_Team_level_and_the_level_right_above_it_are_told_which_write_back_they_hold",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/WriteBackMappingsEditTest.cs"
 },
@@ -64,10 +64,10 @@
 "disposition": {
 "kind": "Tested",
 "still_passes_if": "F330",
-"test": "saves an added mapping at once with that level's list only, and the next save on the other level without 'Someone changed this meanwhile'",
+"test": "saves a mapping added in 'Add write-back' at once with that level's list only, and the next save on the other level without 'Someone changed this meanwhile'",
 "test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionWriteBack.test.tsx"
 },
-"expected": "F328",
+"expected": "F444",
 "stimulus": "F327",
 "user_result": "F329"
 },
@@ -78,10 +78,10 @@
 "disposition": {
 "kind": "Tested",
 "still_passes_if": "F334",
-"test": "saves an edit and then a delete at once, keeping the rest of the level as it was",
+"test": "saves a change made in 'Edit write-back' and then a delete at once, keeping the rest of the level as it was",
 "test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionWriteBack.test.tsx"
 },
-"expected": "F332",
+"expected": "F445",
 "stimulus": "F331",
 "user_result": "F333"
 },
@@ -112,26 +112,9 @@
 "test": "A_save_of_one_level_adds_changes_and_removes_its_mappings_and_leaves_the_other_level_s_as_they_were",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/WriteBackMappingsEditTest.cs"
 },
-"expected": "F340",
+"expected": "F446",
 "stimulus": "F339",
 "user_result": "F341"
-},
-{
-"covers": [
-"P2"
-],
-"disposition": {
-"kind": "Tested",
-"obligations": [
-"L2/F152"
-],
-"still_passes_if": "F346",
-"test": "Saving_an_empty_list_for_one_level_removes_only_that_level_s_mappings",
-"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/WriteBackMappingsEditTest.cs"
-},
-"expected": "F344",
-"stimulus": "F343",
-"user_result": "F345"
 },
 {
 "covers": [
@@ -156,11 +139,11 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F354",
+"still_passes_if": "F448",
 "test": "A_mapping_without_a_usable_target_of_its_own_is_refused_with_a_reason_and_nothing_is_stored",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/WriteBackMappingsEditTest.cs"
 },
-"expected": "F352",
+"expected": "F447",
 "stimulus": "F351",
 "user_result": "F353"
 },
@@ -192,12 +175,12 @@
 "obligations": [
 "L3/F257"
 ],
-"still_passes_if": "F362",
+"still_passes_if": "F451",
 "test": "Without_Premium_a_connection_save_that_sends_mappings_is_refused_and_changes_nothing",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionWriteBackMappingsWireContractTest.cs"
 },
-"expected": "F360",
-"stimulus": "F359",
+"expected": "F450",
+"stimulus": "F449",
 "user_result": "F361"
 },
 {
@@ -255,6 +238,7 @@
 "disposition": {
 "kind": "Tested",
 "obligations": [
+"L2/F152",
 "L4/F285",
 "L4/F286",
 "L4/F287",
@@ -404,10 +388,10 @@
 "disposition": {
 "kind": "Tested",
 "still_passes_if": "F418",
-"test": "lets a mapping be added while a background refresh runs",
+"test": "lets a mapping be added, edited and deleted while a background refresh runs",
 "test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionWriteBack.test.tsx"
 },
-"expected": "F416",
+"expected": "F452",
 "stimulus": "F415",
 "user_result": "F417"
 },
@@ -418,7 +402,7 @@
 "disposition": {
 "kind": "Tested",
 "still_passes_if": "F422",
-"test": "shows only a spinner in the block while the mappings are on their way, never 'No sync mappings configured.'",
+"test": "shows only a spinner in the block while the mappings are on their way, never 'No write-back configured.'",
 "test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionWriteBack.test.tsx"
 },
 "expected": "F420",
@@ -503,6 +487,62 @@
 "expected": "F440",
 "stimulus": "F439",
 "user_result": "F441"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F455",
+"test": "The_mapping_answer_names_the_write_back_each_of_its_levels_holds",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionWriteBackMappingsWireContractTest.cs"
+},
+"expected": "F454",
+"stimulus": "F453",
+"user_result": "F317"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F459",
+"test": "should show empty state when additional fields exist but no mappings",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Connections/WriteBackMappingsEditor.test.tsx"
+},
+"expected": "F457",
+"stimulus": "F456",
+"user_result": "F458"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F459",
+"test": "should show info message when no additional fields are defined",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Connections/WriteBackMappingsEditor.test.tsx"
+},
+"expected": "F461",
+"stimulus": "F460",
+"user_result": "F458"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F464",
+"test": "refuses to save a write-back mapping whose source this build does not know",
+"test_path": "Lighthouse.Frontend/src/services/Api/WorkTrackingSystemService.test.ts"
+},
+"expected": "F463",
+"stimulus": "F462",
+"user_result": "F458"
 }
 ]
 },
@@ -511,7 +551,7 @@
 "C": 3,
 "D": 19,
 "E": 11,
-"F": 442,
+"F": 464,
 "K": 6,
 "L": 4,
 "P": 6,
@@ -2155,7 +2195,6 @@
 "F315": "A third level is added and the connection mapping is read",
 "F316": "Only the Team level and the level right above it carry a write-back scope",
 "F317": "No write-back is offered higher up",
-"F318": "the answer on the wire spells the scope differently, which the wire row covers",
 "F319": "The add dialog is opened inside each block",
 "F32": "No new length or range bound on mappings or date format; today refusals (unique target per scope, target required, usable date format) are unchanged",
 "F320": "Only that level values, no Applies To choice, no scope text, no Sync with Source heading, button reads Add write-back",
@@ -2166,12 +2205,10 @@
 "F325": "Write-back is no longer on the connection page and saving it keeps the mappings",
 "F326": "the check before saving still sends the list",
 "F327": "A mapping is added under one level and then one under the other",
-"F328": "Each save carries only its level list and the current version; the second is not reported as changed meanwhile",
 "F329": "Adding under a level is saved at once",
 "F33": "RBAC: GET and PUT write-back-mappings are System Admin, as the connection routes are; no new permission; a read writes nothing",
 "F330": "the sent value type or date format of the new mapping is wrong",
 "F331": "A mapping is edited and another deleted",
-"F332": "Each is saved at once with the rest of the level unchanged",
 "F333": "Edit and delete need no page save",
 "F334": "only the target field of an edit is checked",
 "F335": "The target field list is opened",
@@ -2180,31 +2217,21 @@
 "F338": "the empty field list wording is wrong",
 "F339": "One level is saved with a changed, an added and a removed mapping",
 "F34": "No line under the level 2 block about levels above; no write-back block on level 3 and higher; no usage event",
-"F340": "That level holds the sent list, the other level is equal with the same ids, the tracker is not asked",
 "F341": "Saving one level never changes what the other writes back",
 "F342": "a changed date format of an updated mapping is not stored",
-"F343": "An empty list is saved for one level",
-"F344": "Only that level is emptied",
-"F345": "Removing all of one level keeps the other",
-"F346": "none beyond the emptied level",
 "F347": "A save names the id of a mapping of the other level",
 "F348": "It is added as new and the other stays",
 "F349": "A save cannot reach the other level",
 "F35": "Built on Stories 6923 and 6924: nothing builds before both are on main. Locators of files that exist only after them name the nearest existing file. Committed OpenAPI document is regenerated; user docs wait for the joint finalize",
 "F350": "the added mapping carries wrong values",
 "F351": "A target is predefined, foreign, unknown, new, missing or used twice",
-"F352": "Refused with a reason and nothing stored",
 "F353": "Unusable mappings are not stored",
-"F354": "the reason text is unhelpful",
 "F355": "Without Premium the connection is saved over HTTP without the mapping list",
 "F356": "Accepted, renamed, mappings equal",
 "F357": "Saving the connection page changes no write-back",
 "F358": "the answer omits the mappings",
-"F359": "An older client sends an empty or a filled list without Premium",
 "F36": "Resolve IWriteBackTriggerService from the composed services on the in-process SQLite harness for a level 2 and a level 3 unit that both have items, with Portfolio mappings and Premium, feature and forecast passes",
-"F360": "Empty removes all; filled is refused and nothing changes",
 "F361": "Older clients keep their behaviour",
-"F362": "a filled list that only removes is accepted",
 "F363": "A connection is checked or created with a null list, or checked without one",
 "F364": "Read as no mappings and not refused for stored ones",
 "F365": "Connection checks keep working",
@@ -2264,7 +2291,6 @@
 "F413": "A second save cannot use the old version",
 "F414": "edit and delete stay usable while saving",
 "F415": "A background refresh runs",
-"F416": "The block stays usable",
 "F417": "Write-back is not locked during refreshes",
 "F418": "a lock driven by a source the test does not report as running",
 "F419": "The mappings are on their way",
@@ -2294,8 +2320,30 @@
 "F440": "Refused as a bad request and nothing stored; only a present empty list removes",
 "F441": "An incomplete save never deletes write-back",
 "F442": "the refusal gives no reason",
+"F443": "the level is told the right scope but the wire writes null instead of leaving it out, covered by the wire row",
+"F444": "The dialog is titled Add write-back; each save carries only its level list and the current version; the second is not reported as changed meanwhile",
+"F445": "The dialog is titled Edit write-back; each change is saved at once with the rest of the level unchanged",
+"F446": "That level holds the sent list, the other level is equal with the same ids, no tracker connector member is called",
+"F447": "Refused with exactly one reason naming that fault and nothing stored",
+"F448": "the reason keeps the expected words but adds misleading ones",
+"F449": "An older client sends a filled list without Premium, unchanged or with one mapping left out",
 "F45": "feature resolution returns a Task",
+"F450": "A sent list is refused, also when it only leaves one out; name and mappings unchanged",
+"F451": "the refusal carries no reason",
+"F452": "Add, edit and delete stay usable",
+"F453": "A third level exists and the connection mapping is read over HTTP",
+"F454": "Team and Portfolio scope by name on the two levels; the member is left out on the third",
+"F455": "a level above the third behaves differently",
+"F456": "A block with fields and no mapping is shown",
+"F457": "It reads No write-back configured.",
+"F458": "The wording matches the button",
+"F459": "the add button tooltip keeps the old words, which no test reads",
 "F46": "awaits it",
+"F460": "A block is shown while no additional field is defined",
+"F461": "It reads Define additional fields first to configure write-back.",
+"F462": "A mapping with a value source this page does not know is saved",
+"F463": "Refused with a message that says write-back mapping",
+"F464": "the message reaches no screen",
 "F47": "already awaits the forecast entry; an empty list is staged",
 "F48": "awaits",
 "F49": "awaits the feature pass; constructor argument optional",

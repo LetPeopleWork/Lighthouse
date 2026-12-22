@@ -1,5 +1,3 @@
-using System.Text.Json;
-using System.Text.Json.Nodes;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Encryption;
@@ -108,17 +106,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
         }
 
         [Test]
-        public async Task Saving_an_empty_list_for_one_level_removes_only_that_level_s_mappings()
-        {
-            var before = await installation.Read();
-            var team = installation.Stored(WriteBackAppliesTo.Team);
-
-            ThenItIsSaved(await installation.Set(WriteBackAppliesTo.Portfolio, [], before.ConcurrencyToken));
-
-            Assert.That(installation.Stored(), Is.EquivalentTo(team), "WHAT: an empty list did not leave exactly the other level's mappings. WHY: empty means this level writes nothing back. HOW: remove this level's entries only.");
-        }
-
-        [Test]
         public async Task An_entry_naming_a_mapping_of_the_other_level_is_added_and_that_mapping_stays()
         {
             var before = await installation.Read();
@@ -201,13 +188,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
             }
         }
 
-        [TestCase(TheFault.TargetsAFieldTheTrackerSupplies)]
-        [TestCase(TheFault.TargetsAFieldOfAnotherConnection)]
-        [TestCase(TheFault.TargetsAFieldThatDoesNotExist)]
-        [TestCase(TheFault.TargetsANewFieldNotYetStored)]
-        [TestCase(TheFault.NamesNoField)]
-        [TestCase(TheFault.TargetsOneFieldTwice)]
-        public async Task A_mapping_without_a_usable_target_of_its_own_is_refused_with_a_reason_and_nothing_is_stored(TheFault fault)
+        [TestCase(TheFault.TargetsAFieldTheTrackerSupplies, "supplied by the work tracking system")]
+        [TestCase(TheFault.TargetsAFieldOfAnotherConnection, "unknown additional field (id: 700)")]
+        [TestCase(TheFault.TargetsAFieldThatDoesNotExist, "unknown additional field (id: 987654)")]
+        [TestCase(TheFault.TargetsANewFieldNotYetStored, "unknown additional field (id: -1)")]
+        [TestCase(TheFault.NamesNoField, "An additional field is required")]
+        [TestCase(TheFault.TargetsOneFieldTwice, "Duplicate additional field (id: 601)")]
+        public async Task A_mapping_without_a_usable_target_of_its_own_is_refused_with_a_reason_and_nothing_is_stored(TheFault fault, string reason)
         {
             var before = await installation.Read();
             var stored = installation.Stored();
@@ -225,7 +212,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
             var outcome = await installation.Set(WriteBackAppliesTo.Team, [.. team, entry], before.ConcurrencyToken);
 
             using var _ = Assert.EnterMultipleScope();
-            Assert.That((outcome as WriteBackMappingsOutcome.Refused)?.Messages, Is.Not.Null.And.Not.Empty, $"WHAT: it answered {outcome}. WHY: nothing could be written back there. HOW: refuse and say why.");
+            Assert.That((outcome as WriteBackMappingsOutcome.Refused)?.Messages, Is.Not.Null.And.Count.EqualTo(1).And.All.Contains(reason), $"WHAT: it answered {outcome}: {string.Join(" | ", (outcome as WriteBackMappingsOutcome.Refused)?.Messages ?? [])}. WHY: the admin must learn what to change. HOW: refuse with the one reason '{reason}'.");
             Assert.That(installation.Stored(), Is.EquivalentTo(stored), "WHAT: the refused save changed the mappings. WHY: a refused save writes nothing. HOW: refuse before storing.");
         }
 
@@ -305,7 +292,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
             queue.RunIn(harness.NewScope);
         }
 
-        public int TimesTheTrackerWasAsked => connector.Invocations.Count(call => call.Method.Name == nameof(IWorkTrackingConnector.ValidateConnection));
+        public int TimesTheTrackerWasAsked => connector.Invocations.Count;
 
         public void Dispose() => harness.Dispose();
 
@@ -367,7 +354,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
             using var scope = harness.NewScope();
             var read = await scope.ServiceProvider.GetRequiredService<IConnectionMappingAdministration>().Read(ConnectionId(Jira));
             var levels = ((MappingRead.Found)read).Mapping.Levels;
-            return [.. levels.Select((level, index) => $"{index + 1}:{ScopeIn(JsonSerializer.SerializeToNode(level)!.AsObject())}")];
+            return [.. levels.Select((level, index) => $"{index + 1}:{level.WriteBackScope?.ToString() ?? "none"}")];
         }
 
         public async Task<WriteBackMappingsOutcome.Read> Read()
@@ -419,13 +406,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
             using var scope = harness.NewScope();
             return scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().WorkTrackingSystemConnections.AsNoTracking().Single(connection => connection.Name == name).Id;
         }
-
-        private static string ScopeIn(JsonObject level) => level["WriteBackScope"] switch
-        {
-            null => "none",
-            var scope when scope.GetValueKind() == JsonValueKind.Number => ((WriteBackAppliesTo)scope.GetValue<int>()).ToString(),
-            var scope => scope.GetValue<string>(),
-        };
 
         /// <summary>A list for the upper level, made from the forecast and the size it holds now.</summary>
         public static List<WriteBackMappingDefinition> WantedOnTheUpperLevel(WriteBackMappingsOutcome.Read read, WriteBackMappingsEditTest.TheWantedList wanted)

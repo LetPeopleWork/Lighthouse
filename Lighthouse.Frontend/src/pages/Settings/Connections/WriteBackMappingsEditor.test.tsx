@@ -88,7 +88,9 @@ describe("WriteBackMappingsEditor", () => {
 			);
 
 			expect(
-				screen.getByText(/define additional fields first/i),
+				screen.getByText(
+					"Define additional fields first to configure write-back.",
+				),
 			).toBeInTheDocument();
 		});
 
@@ -103,9 +105,7 @@ describe("WriteBackMappingsEditor", () => {
 				/>,
 			);
 
-			expect(
-				screen.getByText(/no sync mappings configured/i),
-			).toBeInTheDocument();
+			expect(screen.getByText("No write-back configured.")).toBeInTheDocument();
 			expect(
 				screen.getByRole("button", { name: /add write-back/i }),
 			).toBeInTheDocument();

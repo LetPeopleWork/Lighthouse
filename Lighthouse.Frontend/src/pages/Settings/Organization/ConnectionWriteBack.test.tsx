@@ -268,8 +268,6 @@ const openTheTab = ({ server = aServer(), needsWriteConsent = false } = {}) => {
 	const readEverythingAgain = () =>
 		act(async () => {
 			await queryClient?.invalidateQueries();
-			// The cache tells its readers on the next tick.
-			await new Promise((told) => setTimeout(told, 0));
 		});
 	return { server, readConnections, readEverythingAgain };
 };
@@ -352,21 +350,26 @@ describe("Write-back on a connection's Connection mapping tab", () => {
 		).not.toBeInTheDocument();
 	});
 
-	it("lets a mapping be added while a background refresh runs", async () => {
+	it("lets a mapping be added, edited and deleted while a background refresh runs", async () => {
 		openTheTab();
 		const teams = await levelBox("Story");
 
 		await within(teams).findByText("Story Points");
 
 		expect(addButton(teams)).toBeEnabled();
+		expect(rowButton(teams, "Story Points", "edit")).toBeEnabled();
+		expect(rowButton(teams, "Story Points", "delete")).toBeEnabled();
 	});
 
-	it("saves an added mapping at once with that level's list only, and the next save on the other level without 'Someone changed this meanwhile'", async () => {
+	it("saves a mapping added in 'Add write-back' at once with that level's list only, and the next save on the other level without 'Someone changed this meanwhile'", async () => {
 		const { server, readConnections } = openTheTab();
 		const teams = await levelBox("Story");
 		const above = await levelBox("Epic");
 
 		const dialog = await startAdding(teams, "Caused by");
+		expect
+			.soft(within(dialog).getByRole("heading"))
+			.toHaveTextContent("Add write-back");
 		saveDialog(dialog);
 		await noDialogIsLeft();
 
@@ -417,7 +420,7 @@ describe("Write-back on a connection's Connection mapping tab", () => {
 		).not.toBeInTheDocument();
 	});
 
-	it("saves an edit and then a delete at once, keeping the rest of the level as it was", async () => {
+	it("saves a change made in 'Edit write-back' and then a delete at once, keeping the rest of the level as it was", async () => {
 		const { server } = openTheTab({
 			server: aServer([ageOfTeams, mappingOf(23, "Team", 12)]),
 		});
@@ -426,6 +429,9 @@ describe("Write-back on a connection's Connection mapping tab", () => {
 
 		fireEvent.click(rowButton(teams, "Story Points", "edit"));
 		const dialog = await screen.findByRole("dialog");
+		expect
+			.soft(within(dialog).getByRole("heading"))
+			.toHaveTextContent("Edit write-back");
 		await pick(dialog, "Target Field", "Target date");
 		saveDialog(dialog);
 		await noDialogIsLeft();
@@ -499,6 +505,7 @@ describe("Write-back on a connection's Connection mapping tab", () => {
 		server.someoneElseSaves(mappingOf(77, "Team", 13));
 		await readEverythingAgain();
 		expect(server.readMappings).toHaveBeenCalledTimes(2);
+		await within(teams).findByText("Target date");
 
 		saveDialog(dialog);
 
@@ -625,7 +632,7 @@ describe("Write-back on a connection's Connection mapping tab", () => {
 		expect(within(above).queryByText(NeedsMoreRights)).not.toBeInTheDocument();
 	});
 
-	it("shows only a spinner in the block while the mappings are on their way, never 'No sync mappings configured.'", async () => {
+	it("shows only a spinner in the block while the mappings are on their way, never 'No write-back configured.'", async () => {
 		const server = aServer();
 		server.readMappings.mockImplementation(() => new Promise(() => {}));
 		openTheTab({ server });
@@ -633,7 +640,7 @@ describe("Write-back on a connection's Connection mapping tab", () => {
 
 		expect(await within(teams).findByRole("progressbar")).toBeInTheDocument();
 		expect(
-			within(teams).queryByText("No sync mappings configured."),
+			within(teams).queryByText("No write-back configured."),
 		).not.toBeInTheDocument();
 		expect(
 			within(teams).queryByRole("button", { name: "Add write-back" }),
@@ -650,7 +657,7 @@ describe("Write-back on a connection's Connection mapping tab", () => {
 			await within(teams).findByText(CouldNotLoadTheMappings),
 		).toBeInTheDocument();
 		expect(
-			within(teams).queryByText("No sync mappings configured."),
+			within(teams).queryByText("No write-back configured."),
 		).not.toBeInTheDocument();
 		fireEvent.click(within(teams).getByRole("button", { name: "Try again" }));
 

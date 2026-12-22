@@ -61,7 +61,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WriteBackOnMapping\
 Only\_the\_Team\_level\_and\_the\_level\_right\_above\_it\_are\_told\_which\_write\_back\_they\_hold
 
 ```text
-the answer on the wire spells the scope differently, which the wire row covers
+the level is told the right scope but the wire writes null instead of leaving it out, covered by the wire row
 ```
 
 ###### Obligations
@@ -141,7 +141,7 @@ A mapping is added under one level and then one under the other
 ```
 
 ```text
-Each save carries only its level list and the current version; the second is not reported as changed meanwhile
+The dialog is titled Add write-back; each save carries only its level list and the current version; the second is not reported as changed meanwhile
 ```
 
 ```text
@@ -154,7 +154,7 @@ Tested
 
 Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionWriteBack\.test\.tsx
 
-saves an added mapping at once with that level\'s list only\, and the next save on the other level without \'Someone changed this meanwhile\'
+saves a mapping added in \'Add write\-back\' at once with that level\'s list only\, and the next save on the other level without \'Someone changed this meanwhile\'
 
 ```text
 the sent value type or date format of the new mapping is wrong
@@ -173,7 +173,7 @@ A mapping is edited and another deleted
 ```
 
 ```text
-Each is saved at once with the rest of the level unchanged
+The dialog is titled Edit write-back; each change is saved at once with the rest of the level unchanged
 ```
 
 ```text
@@ -186,7 +186,7 @@ Tested
 
 Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionWriteBack\.test\.tsx
 
-saves an edit and then a delete at once\, keeping the rest of the level as it was
+saves a change made in \'Edit write\-back\' and then a delete at once\, keeping the rest of the level as it was
 
 ```text
 only the target field of an edit is checked
@@ -237,7 +237,7 @@ One level is saved with a changed, an added and a removed mapping
 ```
 
 ```text
-That level holds the sent list, the other level is equal with the same ids, the tracker is not asked
+That level holds the sent list, the other level is equal with the same ids, no tracker connector member is called
 ```
 
 ```text
@@ -254,37 +254,6 @@ A\_save\_of\_one\_level\_adds\_changes\_and\_removes\_its\_mappings\_and\_leaves
 
 ```text
 a changed date format of an updated mapping is not stored
-```
-
-###### Obligations
-
-
-##### Covers
-
-P2
-
-```text
-An empty list is saved for one level
-```
-
-```text
-Only that level is emptied
-```
-
-```text
-Removing all of one level keeps the other
-```
-
-##### Disposition
-
-Tested
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WriteBackOnMapping\/WriteBackMappingsEditTest\.cs
-
-Saving\_an\_empty\_list\_for\_one\_level\_removes\_only\_that\_level\_s\_mappings
-
-```text
-none beyond the emptied level
 ```
 
 ###### Obligations
@@ -330,7 +299,7 @@ A target is predefined, foreign, unknown, new, missing or used twice
 ```
 
 ```text
-Refused with a reason and nothing stored
+Refused with exactly one reason naming that fault and nothing stored
 ```
 
 ```text
@@ -346,7 +315,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WriteBackOnMapping\
 A\_mapping\_without\_a\_usable\_target\_of\_its\_own\_is\_refused\_with\_a\_reason\_and\_nothing\_is\_stored
 
 ```text
-the reason text is unhelpful
+the reason keeps the expected words but adds misleading ones
 ```
 
 ###### Obligations
@@ -391,11 +360,11 @@ the answer omits the mappings
 P2
 
 ```text
-An older client sends an empty or a filled list without Premium
+An older client sends a filled list without Premium, unchanged or with one mapping left out
 ```
 
 ```text
-Empty removes all; filled is refused and nothing changes
+A sent list is refused, also when it only leaves one out; name and mappings unchanged
 ```
 
 ```text
@@ -411,7 +380,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/ConnectionWriteBackM
 Without\_Premium\_a\_connection\_save\_that\_sends\_mappings\_is\_refused\_and\_changes\_nothing
 
 ```text
-a filled list that only removes is accepted
+the refusal carries no reason
 ```
 
 ###### Obligations
@@ -540,6 +509,7 @@ the port refusal is not turned into a forbidden answer, which the wire row cover
 ```
 
 ###### Obligations
+
 
 
 
@@ -845,7 +815,7 @@ A background refresh runs
 ```
 
 ```text
-The block stays usable
+Add, edit and delete stay usable
 ```
 
 ```text
@@ -858,7 +828,7 @@ Tested
 
 Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionWriteBack\.test\.tsx
 
-lets a mapping be added while a background refresh runs
+lets a mapping be added\, edited and deleted while a background refresh runs
 
 ```text
 a lock driven by a source the test does not report as running
@@ -890,7 +860,7 @@ Tested
 
 Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionWriteBack\.test\.tsx
 
-shows only a spinner in the block while the mappings are on their way\, never \'No sync mappings configured\.\'
+shows only a spinner in the block while the mappings are on their way\, never \'No write\-back configured\.\'
 
 ```text
 another stale text shows beside the spinner
@@ -1056,6 +1026,134 @@ the refusal gives no reason
 
 ###### Obligations
 
+
+##### Covers
+
+P1
+
+```text
+A third level exists and the connection mapping is read over HTTP
+```
+
+```text
+Team and Portfolio scope by name on the two levels; the member is left out on the third
+```
+
+```text
+No write-back is offered higher up
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/ConnectionWriteBackMappingsWireContractTest\.cs
+
+The\_mapping\_answer\_names\_the\_write\_back\_each\_of\_its\_levels\_holds
+
+```text
+a level above the third behaves differently
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+A block with fields and no mapping is shown
+```
+
+```text
+It reads No write-back configured.
+```
+
+```text
+The wording matches the button
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Connections\/WriteBackMappingsEditor\.test\.tsx
+
+should show empty state when additional fields exist but no mappings
+
+```text
+the add button tooltip keeps the old words, which no test reads
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+A block is shown while no additional field is defined
+```
+
+```text
+It reads Define additional fields first to configure write-back.
+```
+
+```text
+The wording matches the button
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Connections\/WriteBackMappingsEditor\.test\.tsx
+
+should show info message when no additional fields are defined
+
+```text
+the add button tooltip keeps the old words, which no test reads
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+A mapping with a value source this page does not know is saved
+```
+
+```text
+Refused with a message that says write-back mapping
+```
+
+```text
+The wording matches the button
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/services\/Api\/WorkTrackingSystemService\.test\.ts
+
+refuses to save a write\-back mapping whose source this build does not know
+
+```text
+the message reaches no screen
+```
+
+###### Obligations
+
+None.
 
 ## Expectations
 
