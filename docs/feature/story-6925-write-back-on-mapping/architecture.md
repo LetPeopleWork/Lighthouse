@@ -25,14 +25,14 @@ Governed slices: S1
 #### D3
 
 ```text
-One token holder rule on the tab: the connection token moves on connection saves, level defaults and additional fields included. Both write-back blocks share one query keyed [writeBackMappings, connectionId] in a new hook useConnectionWriteBackMappings, shaped as useConnectionAdditionalFields. An accepted block save puts the returned list and token into that query and re-reads the additional fields; a level-defaults save, a type write or copy in ConnectionMappingPanel and a save in ConnectionAdditionalFields re-read the write-back query. Blocks disable while it is fetching. Without this a save on the tab yields a false Someone changed this meanwhile on the next one
+One token holder rule on the tab: the connection token moves on connection saves, level defaults and additional fields included. Both write-back blocks share one query keyed [writeBackMappings, connectionId] in a new hook useConnectionWriteBackMappings, shaped as useConnectionAdditionalFields, refetchOnWindowFocus and refetchOnReconnect off. An accepted block save puts the returned list and token into that query and re-reads the additional fields; a level-defaults save, a type write or copy in ConnectionMappingPanel and a save in ConnectionAdditionalFields re-read the write-back query. Blocks disable while it is fetching or saving
 ```
 Governed slices: S1
 
 #### D4
 
 ```text
-Save payload is built at submit time from the latest read: the one changed mapping applied to that level list. On 409 the dialog stays open with its typed values, shows Someone changed this meanwhile and the list is re-read; saving again applies only that change
+A save carries the token of the list the admin changed: payload (that one change applied to the level list) and token come from one read snapshot taken at the change, never a token from a later render. WriteBackMappingsEditor takes busy, refusal and onDialogCancelled, and its onChange returns Promise<boolean>, as AdditionalFieldsEditor does; the dialog closes only on true. On 409 it stays open with its typed values, shows Someone changed this meanwhile and the list is re-read; saving again applies only that change to the re-read list. Delete saves at once (M48)
 ```
 Governed slices: S1
 
@@ -60,7 +60,7 @@ Governed slices: S1
 #### D8
 
 ```text
-New port IWriteBackMappingsAdministration (Read, Set) in OrganisationSetup Application/Connections, as Story 6924 did for fields, over IConnectionReader and IConnectionSaveService only; ConnectionWriteBackMappingsController maps its outcome sum (Read or Saved, ConnectionNotFound, ChangedMeanwhile, Refused with the messages) to HTTP. Set order: ConnectionSaveService.Open, compare token, merge, unknown-field and Refusals checks, Commit. No tracker call: no connector reads write-back mappings when it checks a connection, and Commit is unchanged, so a write-back change starts no update. The GET action writes nothing
+New port IWriteBackMappingsAdministration (Read, Set) in OrganisationSetup Application/Connections, shaped as IAdditionalFieldsAdministration, over IConnectionReader and IConnectionSaveService only; Set takes a bool premiumFeaturesLicensed, which ConnectionWriteBackMappingsController (API, a legal Licensing caller) reads from ILicenseService.CanUsePremiumFeatures; the controller maps its outcome sum (Read, Saved, ConnectionNotFound, ChangedMeanwhile, NotLicensed, Refused with the messages) to HTTP, NotLicensed as a 403 with no body. Set order: ConnectionSaveService.Open, compare token, licence, merge, unknown-field and Refusals checks, Commit. No tracker call and no UpdateQuestion: no connector reads write-back mappings and a write-back change starts no update. The GET action writes nothing
 ```
 Governed slices: S1
 
@@ -74,7 +74,7 @@ Governed slices: S1
 #### D10
 
 ```text
-Premium: PUT on the new route carries [LicenseGuard(RequirePremium = true)] in the API adapter, so the service asks no licence, has no not-licensed outcome and no new line in LicensingModuleBoundaries (that list takes only readers of a limit Licensing owns); GET is not guarded. The block reuses WriteBackMappingsEditor with its Premium notice and also disables edit and delete without Premium. OAuth: WriteConsentAlert (self-hiding on needsWriteConsent) under each block that holds mappings, with onSignedIn and an accepted save re-reading the configured connections (useRefreshConfiguredConnections). The connection page drops the editor and the alert; the Connections list keeps its alert
+Premium (M64): no LicenseGuard on the new route. The controller asks ILicenseService and passes the answer as premiumFeaturesLicensed; WriteBackMappingsAdministrationService decides, asking no licence itself: NotLicensed, nothing stored, when the wanted list of the level adds or changes a mapping and premiumFeaturesLicensed is false, whatever else it removes; a save that only removes (or resends unchanged) is accepted. A wanted entry is the same mapping when it names the id of a stored mapping of that appliesTo, no other wanted entry has taken it, and value source, field id, value type and date format are equal; WorkTrackingSystemConnection answers this. Page: in WriteBackMappingsEditor the Add button and its Premium notice stay disabled by canAddMapping, the edit IconButton becomes disabled by canAddMapping, the delete IconButton stays disabled only by an unsupported tracker (both also by busy). A 403 shows Write-back mappings are not available on your current plan. OAuth: WriteConsentAlert under each block that holds mappings, with onSignedIn and an accepted save re-reading the configured connections. The connection page drops the editor and the alert; the Connections list keeps its alert
 ```
 Governed slices: S1
 
@@ -116,28 +116,28 @@ Governed slices: S1
 #### D16
 
 ```text
-Carriers: decisions on WorkTrackingSystemConnection, WriteBackMappings, WriteBackScope and WriteBackTriggerService; effects in the application service, ConnectionSaveService and the updaters; errors as the outcome sum and ApiError codes; no new per-process state; client state is the shared query and the open dialog
+Carriers: decisions on WorkTrackingSystemConnection (merge, same-mapping question), WriteBackMappings, LevelsInReach (scope) and WriteBackTriggerService; the licence is asked in the API controller and the delete-only decision made in the application service; effects in that service, ConnectionSaveService and the updaters; errors as the outcome sum and ApiError codes; no new per-process state; client state is the shared query and the open dialog
 ```
 Governed slices: S1
 
 #### D17
 
 ```text
-EXAMINE: extend the source Scripts/examine/additional-fields-edit-show.cs (the bin copy is built and git-ignored) and the header and verdict count in build-examine-commands with a write-back section: new-route read and save per level, other level kept, old PUT without the list keeps mappings, stale 409, unknown field refused, 403 without a licence. For level 3 it replaces only the outbound tracker write port with a recorder, runs a forecast on a level 2 and a level 3 unit and prints what each would send. The block, dialog and loading and failure looks are waived for EXAMINE (M49); Vitest covers them
+EXAMINE: extend the source Scripts/examine/additional-fields-edit-show.cs (the bin copy is built and git-ignored) and the header and verdict count in build-examine-commands with a write-back section: new-route read and save per level, other level kept, old PUT without the list keeps mappings, stale 409, unknown field refused, without a licence adding is 403 and deleting is accepted. For level 3 it replaces only the outbound tracker write port with a recorder, runs a forecast on a level 2 and a level 3 unit and prints what each would send. The block, dialog and loading and failure looks are waived for EXAMINE (M49); Vitest covers them
 ```
 Governed slices: S1, S2
 
 #### D18
 
 ```text
-A connection save without the list is never refused because of stored mappings and leaves them alone: the write-back licence check in HasLicenseFor runs only when the request carries writeBackMappingDefinitions (a lapsed licence with stored mappings can still rename the connection or change its token). An API caller that still sends the list is judged as today on the merged result: a non-empty one without Premium is 403 and nothing is saved, even if equal to the stored one; an empty one removes the mappings and is accepted; with Premium it is merged as today. POST create and /validate are unchanged. The additional-field limit in the same method is a separate condition, judged only when the save sends fields (fix from the Story 6924 review): build on it, do not fold the two checks together
+The old connection PUT does not take the delete-only rule; no page sends it mappings and its clients are being removed, so it keeps its behaviour. Without the list it is never refused for stored mappings and leaves them alone: the write-back licence check in HasLicenseFor runs only when the request carries writeBackMappingDefinitions. With the list, a non-empty merged result without Premium is 403 and nothing is saved, even if it only removes; an empty one removes all and is accepted. POST create is unchanged. /validate reads an absent list as empty, so a connection with leftover mappings validates without Premium because the page sends none. The shipped fieldsSent condition for the additional-field limit stays a separate condition
 ```
 Governed slices: S1
 
 #### D19
 
 ```text
-Architecture census lines that change. AccessHttpAdaptersLayoutArchUnitTest TheMeasuredNumberOfGuardedActions 292 to 294, with its comment (write-back mappings read and save; LicenseGuard is not counted). DataOwnership/WritesIntoAnotherContextsTable WritersNotYetInAModule: remove Lighthouse.Backend.API.WorkTrackingSystemConnectionController -> WriteBackMappingDefinition, add Lighthouse.Backend.Models.WorkTrackingSystemConnection -> WriteBackMappingDefinition (in the refactor commit). KernelCatalogue row WriteBack.WriteBackAppliesTo gains KernelBlocker.Shared, since set-up now uses it beside Forecasting. layerBoundaries.enforcement.test.ts: delete the line ModifyConnectionSettings.tsx to WriteBackMappingsEditor.tsx. No line changes in the Licensing, TrackerIntegration, OrganisationSetup or Forecasting boundary lists, ContextContractsMembership, the membership lists or TestHostUseGuard: the new types are in OrganisationSetup Application and API, reaching only the published ports IConnectionReader and the module's own save service; WriteBackTriggerService already reaches contracts Forecasting may reach and is already on the Licensing list. If a census asks for another line, stop and return to DESIGN; do not add to a list to pass
+Architecture census lines that change. AccessHttpAdaptersLayoutArchUnitTest TheMeasuredNumberOfGuardedActions 292 to 294 with its comment. DataOwnership/WritesIntoAnotherContextsTable: remove API.WorkTrackingSystemConnectionController -> WriteBackMappingDefinition, add Models.WorkTrackingSystemConnection -> WriteBackMappingDefinition (refactor commit). KernelCatalogue row WriteBack.WriteBackAppliesTo gains KernelBlocker.Shared. layerBoundaries.enforcement.test.ts: delete the ModifyConnectionSettings.tsx to WriteBackMappingsEditor.tsx line. No line changes in the Licensing, TrackerIntegration, OrganisationSetup or Forecasting lists, ContextContractsMembership, the membership lists or HostUsersStillToMove. If a census asks for another line, stop and return to DESIGN
 ```
 Governed slices: S1, S2
 
@@ -492,15 +492,15 @@ None.
 #### Public oracle
 
 ```text
-Through IWriteBackMappingsAdministration, over HTTP and on the Connection mapping tab: read; add, edit and remove under each level; save the connection page; save one level then the other; save with an old token; save without Premium over HTTP; rename a connection with stored mappings without Premium and without the list; load slowly and fail the load
+Through IWriteBackMappingsAdministration, over HTTP and on the Connection mapping tab: read; add, edit and remove under each level; save the connection page; save one level then the other; save with an old token; without Premium with stored mappings, delete one, delete all, add, change one, and delete one while changing another; rename that connection without the list; load slowly and fail the load
 ```
 
 ```text
-Mappings appear in the box of the Team level and of the level right above it under a Write-back label, none higher; a level save keeps the other level; the connection page shows no write-back and its save keeps the mappings and is not refused because of them; a stale save is refused with typed values kept; without Premium the block is read only; spinner, then list, or Could not load with Try again
+Mappings appear in the box of the Team level and of the level right above it under a Write-back label, none higher; a level save keeps the other level; the connection page shows no write-back and its save keeps the mappings; a stale save is refused with typed values kept; without Premium the Premium notice stays, Add and Edit are disabled, Delete works and is saved, and any add or change is refused with nothing stored; spinner, then list, or Could not load with Try again
 ```
 
 ```text
-A connection save removes a mapping or is refused for a stored one; saving one level removes or alters the other; own saves on the tab report a conflict; a level 3 block appears; a failed load shows an empty list
+A connection save removes a mapping or is refused for a stored one; without Premium a delete is refused or an add or change is stored; saving one level removes or alters the other; own saves on the tab report a conflict; a level 3 block appears; a failed load shows an empty list
 ```
 
 ##### Promises
@@ -593,7 +593,7 @@ Lighthouse\.Frontend\/src\/pages\/Settings\/Connections\/WriteBackMappingsEditor
 Extend
 
 ```text
-same editor with appliesTo and read-only input
+appliesTo, busy and refusal; edit off without Premium, delete stays
 ```
 
 WriteConsentAlert
@@ -868,7 +868,7 @@ the list becomes optional so an update can leave it out
 
 WriteBackMappingsEditor
 
-Lighthouse\.Frontend\/src\/layerBoundaries\.enforcement\.test\.ts\:21
+Lighthouse\.Frontend\/src\/layerBoundaries\.enforcement\.test\.ts\:20
 
 Extend
 
@@ -956,14 +956,14 @@ Reuse
 the field list of the dialog and the pattern for the new query hook
 ```
 
-LicenseGuardAttribute
+ILicenseService
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Licensing\/Adapters\/Http\/LicenseGuardAttribute\.cs\:13
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/WorkTrackingSystemConnectionController\.cs\:31
 
 Reuse
 
 ```text
-Premium refusal at the API action
+the new controller asks it as the connection controller does
 ```
 
 ##### Impact
@@ -1459,7 +1459,7 @@ IConnectionSaveService
 ```
 
 ```text
-Controller to application port to Models; the licence guard sits on the API action; the client reads writeBackScope from the mapping answer
+Controller to application port to Models; the controller asks the licence and passes the answer in; the client reads writeBackScope from the mapping answer
 ```
 
 ###### Failures
@@ -1479,7 +1479,7 @@ Refusal
 ####### B3
 
 ```text
-no Premium licence on a new-route save, or on a connection PUT that sends a non-empty list
+without Premium, a new-route save that adds or changes a mapping, or a connection PUT that sends a non-empty merged list
 ```
 
 Refusal
@@ -1615,7 +1615,65 @@ no Premium, non-empty list sent is 403 and nothing changes, the name included
 ```
 
 ```text
+no Premium, stored mappings, validate without the list is not refused
+```
+
+```text
 shapes of the member and licence state
+```
+
+###### Evidence
+
+None.
+
+###### L4
+
+```text
+With premiumFeaturesLicensed false a Set is Saved only when every wanted entry is a distinct unchanged stored mapping of that appliesTo; otherwise NotLicensed and the stored list is equal
+```
+
+Invariant
+
+Application
+
+WriteBackMappingsAdministrationService
+
+###### Treatment
+
+Finite
+
+###### Cases
+
+```text
+delete one of two: Saved, the other equal
+```
+
+```text
+delete all: Saved
+```
+
+```text
+resend unchanged: Saved
+```
+
+```text
+add one: NotLicensed
+```
+
+```text
+change value source, field, value type or date format of one: NotLicensed
+```
+
+```text
+delete one and change another: NotLicensed, both stay
+```
+
+```text
+same stored id twice: NotLicensed
+```
+
+```text
+the ways a wanted list can differ from the stored one
 ```
 
 ###### Evidence
@@ -1656,6 +1714,34 @@ GET after PUT
 the old PUT still replaces the whole list when it sends one
 ```
 
+###### C3
+
+```text
+Without Premium no mapping is added or changed through the new route
+```
+
+```text
+Premium write-back set up on a free instance
+```
+
+WriteBackMappingsAdministrationService
+
+```text
+wanted entries of one appliesTo and premiumFeaturesLicensed
+```
+
+IWriteBackMappingsAdministration\.Set
+
+ConnectionWriteBackMappingsController
+
+```text
+NotLicensed or 403, stored list unchanged
+```
+
+```text
+a caller of the port that passes true unasked; the one caller is the controller, held by the wire row. The old PUT judges every non-empty list
+```
+
 ##### States
 
 Admitted
@@ -1677,7 +1763,7 @@ None.
 Admitted
 
 ```text
-Stored mappings on an instance without Premium: a connection save leaves them; only an API caller sending an empty list removes them
+Stored mappings on an instance without Premium: a connection save leaves them; the block deletes them one by one
 ```
 
 System Admin
@@ -1833,10 +1919,10 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 ###### T3
 
 ```text
-Route status codes, token and omit-leaves-stored hold over HTTP, with the rows: no Premium and stored mappings, a PUT that renames and sends no list answers 200 and GET shows the mappings unchanged; the same connection with a non-empty list answers 403 and stores nothing; with an empty list answers 200 and removes them; new-route PUT without Premium answers 403
+Route status codes, token and omit-leaves-stored hold over HTTP. Rows without Premium with stored mappings: new-route PUT that adds answers 403 and GET is unchanged; one that only removes answers 200; connection PUT that renames without the list answers 200 and keeps them; with a non-empty list 403; with an empty list 200 and removes them; validate of that connection without the list is not refused
 ```
 
-write\-back\-mappings route and connection PUT
+write\-back\-mappings route\, connection PUT and validate
 
 ConnectionWriteBackMappingsController
 
