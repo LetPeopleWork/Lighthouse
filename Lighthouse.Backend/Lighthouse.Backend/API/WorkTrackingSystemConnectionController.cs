@@ -85,7 +85,7 @@ namespace Lighthouse.Backend.API
             }
             if (updatedConnection.WriteBackMappingDefinitions is { } sentMappings)
             {
-                existingConnection.ChangeWriteBackMappings(sentMappings.Select(newFields.CreateMapping).ToList());
+                existingConnection.ReplaceWriteBackMappings(sentMappings.Select(newFields.CreateMapping).ToList());
             }
 
 

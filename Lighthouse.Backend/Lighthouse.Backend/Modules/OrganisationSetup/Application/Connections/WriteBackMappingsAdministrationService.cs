@@ -42,7 +42,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
 
             // Asked before the merge, which leaves out a mapping onto a predefined field instead of refusing it.
             var targetRefusals = connection.WriteBackTargetRefusals(mappings);
-            connection.ChangeWriteBackMappings(mappings, appliesTo);
+            connection.ReplaceWriteBackMappingsOf(appliesTo, mappings);
 
             List<string> refusals = [.. targetRefusals, .. connection.WriteBackMappingRefusals()];
             if (refusals.Count > 0)
