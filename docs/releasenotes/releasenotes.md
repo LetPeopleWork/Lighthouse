@@ -1715,7 +1715,7 @@ Lighthouse now supports **Scoped Access Tokens** as an authentication method for
 
 ![Scoped Token Access](https://raw.githubusercontent.com/LetPeopleWork/Lighthouse/refs/heads/main/docs/releasenotes/ScopedAccessToken.png)
 
-The required scopes for read-only access are `read:jira-user` and `read:jira-work`. If you use the [Write Back](https://docs.lighthouse.letpeople.work/concepts/writeback.html) feature, you additionally need `write:jira-work`.
+The required scopes for read-only access are `read:jira-user` and `read:jira-work`. If you use the [Write Back](https://docs.lighthouse.letpeople.work/settings/connectionmapping.html#write-back) feature, you additionally need `write:jira-work`.
 
 {: .note}
 Due to a Jira restriction, the boards endpoint does not support scoped token authentication. If you are using a scoped token, Lighthouse will show "No Boards available" and the Board Wizard cannot be used. You can either configure your teams and portfolios manually, or use a personal API token for the initial setup and switch to a scoped token afterwards.

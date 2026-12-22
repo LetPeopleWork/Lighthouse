@@ -42,7 +42,7 @@ Delivered 2026-12-22 in three slices through the nwdes route (rigor thorough: Op
 | Usage-data event | N/A (DV13), because the refusal is a safeguard, not a use. |
 | Expensive tests in the area | Three classes left `HostUsersStillToMove`: `ConnectionSecretStatePayloadTests`, `ConnectionValidationUnreadableSecretTests`, `WorkTrackingSystemConnectionConcurrencyTokenIntegrationTest`. The sign-in and ServiceNow connection classes and `WorkTrackingSystemConnectionRepositoryTest` stay, because their subject did not change and they are cheap. |
 | Mutation | Gate met in every slice. `JiraWorkTrackingConnector.cs` was not mutated (7 changed lines in more than 3,000); two named test classes pin those lines. |
-| E2E | Result not recorded in the workspace. |
+| E2E | Connection defaults, a unit on any level and the CSV connection: 6 of 6 passed on a throwaway instance, 2026-12-22. |
 | Release notes | Drafted on this branch at the maintainer's request (`68f9e1172`). |
 
 ## Knowingly open

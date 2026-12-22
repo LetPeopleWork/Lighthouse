@@ -119,16 +119,16 @@ A CSV file has no parent, dependency or size field to point at, so only the Feat
 
 Select **Edit** on a row, change the value and select **Save**. The Parent sources default is the same ordered list a unit holds: one to five sources, the first that yields a parent wins, and the tracker's own Parent is a row you can move or remove. See [Parent sources](../teams/edit.html#parent-sources). To clear it, leave only the tracker's own Parent in the list.
 
-![Connection defaults with the Estimation editor open](../assets/settings/worktrackingsystems/connection-defaults.png)
+![Level defaults with the Estimation editor open](../assets/settings/worktrackingsystems/connection-defaults.png)
 
 ### Following and owning
-In a unit's settings, the first entry of each of these settings reads **Connection default (*field*)**, with *Set on the Jira connection* (or the Azure DevOps or CSV connection) underneath. While it is selected, the unit follows its level's default on this connection. Pick any other entry, **None** included, and the unit owns the setting and keeps it when the default changes. Picking the same field as the default does not make a unit follow again. Choose **Connection default** for that.
+In a unit's settings, the first entry of each of these settings reads **Level default (*field*)**, with *Set on the Jira connection* (or the Azure DevOps or CSV connection) underneath. While it is selected, the unit follows its level's default on this connection. Pick any other entry, **None** included, and the unit owns the setting and keeps it when the default changes. Picking the same field as the default does not make a unit follow again. Choose **Level default** for that.
 
 An Estimation default is followed as one piece: its field, its unit and, for categories, the categories in their order.
 
-The Parent sources work differently: they offer **Override** and **Connection default**, and a list is followed whole, in its order. **Override** starts from a copy of the default.
+The Parent sources work differently: they offer **Override** and **Level default**, and a list is followed whole, in its order. **Override** starts from a copy of the default.
 
-A unit that owns a setting with a field of its current connection cannot move to a connection that lacks that field. Pick a field of the new connection, or choose **Connection default**, in the same save.
+A unit that owns a setting with a field of its current connection cannot move to a connection that lacks that field. Pick a field of the new connection, or choose **Level default**, in the same save.
 
 ### Saving a changed default
 Lighthouse asks before it saves:

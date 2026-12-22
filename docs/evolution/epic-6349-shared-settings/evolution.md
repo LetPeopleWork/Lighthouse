@@ -24,7 +24,7 @@ Every decision M1 to M69 of `feature-delta.md` was compared with the code at `fc
 Where a later decision replaced an earlier one, the later one counts. Paths are shortened: `OS` is
 `Modules/OrganisationSetup` and `TI` is `Modules/TrackerIntegration` in the backend.
 
-**Two departures: M20 (docs only) and M37 (wording of one question).** Nothing was fixed here.
+**One departure is open: M37 (wording of one question).** The docs departed from M20 as well; fixed in this finalize.
 
 | Decision | Followed | Where seen |
 |---|---|---|
@@ -45,7 +45,7 @@ Where a later decision replaced an earlier one, the later one counts. Paths are 
 | M17 fixed list of types per tracker | yes | `OS/Domain/Mapping/ProposedItemTypes.cs` |
 | M18 parent sources further up as a Story | replaced by M25 | - |
 | M19 OAuth signs in again after an address change | yes | `OS/Application/Connections/ConnectionSaveService.cs` calls `SignOut` |
-| **M20 "Level default" on unit pages and in the docs** | **pages yes, docs no** | Pages: `ParentSourcesSetting.tsx`, `ConnectionDefaultFieldSelect.tsx`. Docs still say "Connection default" for the choice on a unit's page: `docs/teams/edit.md`, `docs/portfolios/edit.md`, `docs/settings/connectionmapping.md` |
+| M20 "Level default" on unit pages and in the docs | yes, the docs since this finalize | Pages: `ParentSourcesSetting.tsx`, `ConnectionDefaultFieldSelect.tsx`. Docs: `docs/teams/edit.md`, `docs/portfolios/edit.md`, `docs/settings/connectionmapping.md` |
 | M21 the tracker's own error text: not now | yes | nothing built |
 | M22 host allowlist: later | yes | nothing built |
 | M23 no count on Connection mapping | yes | no count in `LevelDefaultsBlock.tsx`, `ConnectionMappingLevels.tsx` |
@@ -97,8 +97,8 @@ Where a later decision replaced an earlier one, the later one counts. Paths are 
 
 | Item | Answer |
 |---|---|
-| Maintainer decisions | See the table: two departures, M20 and M37, left to the maintainer. |
-| Docs prose | Done for both Epics in the joint pass: `b94eb640c`, `4a0239962`, `0873047c8`, `5ce0823a5`. Open: the word "Connection default" (M20). |
+| Maintainer decisions | See the table: M37 is left to the maintainer; M20 was fixed in the docs. |
+| Docs prose | Done for both Epics in the joint pass: `b94eb640c`, `4a0239962`, `0873047c8`, `5ce0823a5`. |
 | Screenshots | Done in `8114ac9f8`, also those Story 6750 and Epic 6455 had deferred. Not retaken: `rbac_systemwiderules_notice`, because it needs an instance with authentication, and the hand-made pictures of the create wizard. |
 | Demo data | No change needed: demo connections get their level defaults from the start-up step. |
 | Website assets | Pictures under `docs/assets` changed in `8114ac9f8`, and the website reads them from `main`. The check of the website belongs to the release. |
@@ -111,7 +111,7 @@ Where a later decision replaced an earlier one, the later one counts. Paths are 
 
 ## Knowingly open
 
-- The departures M20 and M37.
+- The departure M37.
 - Follow-up Epic #6927: additional fields, write-back and more settings per level; copying them (M26, M63).
 - Story #6937: drop the former default columns and the old members of the connection API one release later (M44).
 - Bug #6951 for the release after this one (M57).

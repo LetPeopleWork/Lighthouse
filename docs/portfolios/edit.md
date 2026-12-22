@@ -195,7 +195,7 @@ The Size Estimate Field is configured by selecting an Additional Field that has 
 
 If the field is empty or 0 for a feature, it will fall back to the default/historical feature size.
 
-The Size Estimate Field can also follow the connection's default. Its first entry reads **Connection default (*field*)**, and it is offered on Jira and Azure DevOps connections. Pick another entry, **None** included, to set the Portfolio's own field.
+The Size Estimate Field can also follow the level's default on the connection. Its first entry reads **Level default (*field*)**, and it is offered on Jira and Azure DevOps connections. Pick another entry, **None** included, to set the Portfolio's own field.
 
 ## State Override
 Sometimes we may have child items already, but we are in the process of still refining. So instead of using the 3 child items that are already there, we may still want to use the estimate (which may say 12 for a feature) for some time.
@@ -240,7 +240,7 @@ This means you may have to specify your teams exactly as you do it in your work 
 
 Lighthouse will use the **Feature Owner** to assign the work to a specific team. If not defined, it will fall back to the **Owning Team** of this portfolio. If this is neither defined, it will distribute the work across all the teams.
 
-The Feature Owner Field can also follow the connection's default. Its first entry reads **Connection default (*field*)**, and it is offered on Jira, Azure DevOps and CSV connections. Pick another entry, **None** included, to set the Portfolio's own field.
+The Feature Owner Field can also follow the level's default on the connection. Its first entry reads **Level default (*field*)**, and it is offered on Jira, Azure DevOps and CSV connections. Pick another entry, **None** included, to set the Portfolio's own field.
 
 # Flow Metrics Configuration
 Under this section, you'll find all configuration options related to Flow Metrics.
@@ -292,11 +292,11 @@ Chose an additional field that represents the estimation (if you have any). Addi
 
 The assumption is that your estimate is numerical. However, if you have categorical values (like *T-Shirt Sizes*), you can specify the categories and drag them in order from lowest to highest.
 
-### Connection default
+### Level default
 
-On Jira, Azure DevOps and CSV connections the Estimation can follow the connection's Estimation default. The first entry reads **Connection default (*field*, *unit*)**, with the unit only when the default has one, for example `Connection default (Story Points, Points)`. Following takes the whole estimation with it: the field, the unit, and the categories when the values are categories. Pick another entry, **None** included, to set the Portfolio's own.
+On Jira, Azure DevOps and CSV connections the Estimation can follow the level's Estimation default on the connection. The first entry reads **Level default (*field*, *unit*)**, with the unit only when the default has one, for example `Level default (Story Points, Points)`. Following takes the whole estimation with it: the field, the unit, and the categories when the values are categories. Pick another entry, **None** included, to set the Portfolio's own.
 
-A change to the connection's Estimation default does not update the Portfolio. Its pages show the new estimation the next time they load.
+A change to the level's Estimation default does not update the Portfolio. Its pages show the new estimation the next time they load.
 
 # Advanced Configuration
 There are a few options that are optional. This means that they have an impact, but you can save a portfolio without bothering.
@@ -339,12 +339,12 @@ Go to **Settings → Organization → Connection mapping** to define Additional 
 
 A changed list costs one full update, see [Faster Updates](../settings/refresh.html#faster-updates).
 
-### Connection default
+### Level default
 
 When the connection holds Parent sources for Portfolios, you choose where the list comes from:
 
-- **Connection default: *Is caused by, then Parent (default)*** names the default. Leave it selected and the Portfolio follows the connection, so a change to the default changes this Portfolio too. The rows and **Add a source** stay hidden while it follows. If the default leaves out the tracker's own Parent, the warning about it still shows.
-- **Override** gives the Portfolio its own list, starting from a copy of the default. The Portfolio keeps its list when the connection's default changes.
+- **Level default: *Is caused by, then Parent (default)*** names the default. Leave it selected and the Portfolio follows its level, so a change to the default changes this Portfolio too. The rows and **Add a source** stay hidden while it follows. If the default leaves out the tracker's own Parent, the warning about it still shows.
+- **Override** gives the Portfolio its own list, starting from a copy of the default. The Portfolio keeps its list when the level's default changes.
 
 A Portfolio that follows a connection with no default reads the tracker's own Parent.
 
@@ -436,7 +436,7 @@ Go to **Settings → Organization → Connection mapping** to define Additional 
 {: .important}
 The Dependency Field is read for **Azure DevOps** and **Jira** portfolios. Linear exposes no fields of its own for a portfolio to point at, so a Linear portfolio keeps reading its Project relations whatever is selected here. A CSV upload names its column on the connection instead — see [Depends On Column](../concepts/worktrackingsystems/csv.html#dependencies).
 
-The Dependency Field can also be the connection's default. Its first entry reads **Connection default (*field*)**, and a Portfolio that leaves it selected follows the connection. Pick another entry, **None** included, to set the Portfolio's own.
+The Dependency Field can also follow the level's default on the connection. Its first entry reads **Level default (*field*)**, and a Portfolio that leaves it selected follows its level. Pick another entry, **None** included, to set the Portfolio's own.
 
 On a Jira or Azure DevOps connection the Dependency Field can name a link type or a relation type instead of a field. Lighthouse then reads the waits from that link or relation type alone. See [Jira](../concepts/worktrackingsystems/jira.html#naming-a-different-link-type) and [Azure DevOps](../concepts/worktrackingsystems/azuredevops.html#naming-a-different-relation-type) for how to name one.
 

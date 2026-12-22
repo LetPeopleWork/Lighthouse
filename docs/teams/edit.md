@@ -375,13 +375,13 @@ Chose an additional field that represents the estimation (if you have any). Addi
 
 The assumption is that your estimate is numerical. However, if you have categorical values (like *T-Shirt Sizes*), you can specify the categories and drag them in order from lowest to highest.
 
-### Connection default
+### Level default
 
-On Jira, Azure DevOps and CSV connections the Estimation can follow the connection's Estimation default. The first entry reads **Connection default (*field*, *unit*)**, with the unit only when the default has one, for example `Connection default (Story Points, Points)`. Following takes the whole estimation with it: the field, the unit, and the categories when the values are categories. Pick another entry, **None** included, to set the Team's own.
+On Jira, Azure DevOps and CSV connections the Estimation can follow the level's Estimation default on the connection. The first entry reads **Level default (*field*, *unit*)**, with the unit only when the default has one, for example `Level default (Story Points, Points)`. Following takes the whole estimation with it: the field, the unit, and the categories when the values are categories. Pick another entry, **None** included, to set the Team's own.
 
-A change to the connection's Estimation default does not update the Team. Its pages show the new estimation the next time they load.
+A change to the level's Estimation default does not update the Team. Its pages show the new estimation the next time they load.
 
-![Team Estimation following the connection default](../assets/features/team_estimation_connection_default.png)
+![Team Estimation following the level default](../assets/features/team_estimation_connection_default.png)
 
 # Advanced Configuration
 There are a few options that are optional. This means that they have an impact, but you can save a team without bothering.
@@ -424,12 +424,12 @@ Go to **Settings → Organization → Connection mapping** to define Additional 
 
 A changed list costs one full update, see [Faster Updates](../settings/refresh.html#faster-updates).
 
-### Connection default
+### Level default
 
 When the connection holds Parent sources for Teams, you choose where the list comes from:
 
-- **Connection default: *Is caused by, then Parent (default)*** names the default. Leave it selected and the Team follows the connection, so a change to the default changes this Team too. The rows and **Add a source** stay hidden while it follows. If the default leaves out the tracker's own Parent, the warning about it still shows.
-- **Override** gives the Team its own list, starting from a copy of the default. The Team keeps its list when the connection's default changes.
+- **Level default: *Is caused by, then Parent (default)*** names the default. Leave it selected and the Team follows its level, so a change to the default changes this Team too. The rows and **Add a source** stay hidden while it follows. If the default leaves out the tracker's own Parent, the warning about it still shows.
+- **Override** gives the Team its own list, starting from a copy of the default. The Team keeps its list when the level's default changes.
 
 A Team that follows a connection with no default reads the tracker's own Parent.
 
