@@ -32,28 +32,15 @@ namespace Lighthouse.Backend.API.Helpers
         public WriteBackMappingDefinition CreateMapping(WriteBackMappingDefinitionDto mappingDto)
         {
             var mapping = mappingDto.ToModel();
-            AssignField(mapping, mappingDto.AdditionalFieldDefinitionId);
-            return mapping;
-        }
-
-        public void AssignField(WriteBackMappingDefinition mapping, int? fieldId)
-        {
-            if (fieldId is < 0 && fieldsByPlaceholderId.TryGetValue(fieldId.Value, out var newField))
-            {
-                mapping.AdditionalFieldDefinition = newField;
-
-                // A mapping that is new itself still holds the placeholder. An existing mapping keeps its stored
-                // id, because clearing it as well would leave the database layer unsure which change to apply.
-                if (mapping.AdditionalFieldDefinitionId < 0)
-                {
-                    mapping.AdditionalFieldDefinitionId = null;
-                }
-
-                return;
-            }
 
             // An unmatched placeholder is kept so the validator can reject it before anything is saved.
-            mapping.AdditionalFieldDefinitionId = fieldId;
+            if (FieldNamedBy(mapping.AdditionalFieldDefinitionId) is { } newField)
+            {
+                mapping.AdditionalFieldDefinition = newField;
+                mapping.AdditionalFieldDefinitionId = null;
+            }
+
+            return mapping;
         }
     }
 }

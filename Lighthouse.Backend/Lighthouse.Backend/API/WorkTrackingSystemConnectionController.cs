@@ -83,7 +83,7 @@ namespace Lighthouse.Backend.API
             {
                 existingConnection.ChangeAdditionalFields(sentFields.Select(newFields.CreateField).ToList());
             }
-            UpdateWriteBackMappingDefinitions(existingConnection, updatedConnection.WriteBackMappingDefinitions, newFields);
+            existingConnection.ChangeWriteBackMappings(updatedConnection.WriteBackMappingDefinitions.Select(newFields.CreateMapping).ToList());
 
             if (updatedConnection.Defaults is { } defaults)
             {
@@ -284,49 +284,5 @@ namespace Lighthouse.Backend.API
         private bool HasLicenseFor(WorkTrackingSystemConnection connection, bool fieldsSent)
             => (!fieldsSent || connection.AdditionalFieldDefinitions.SupportsAdditionalFields(licenseService))
                 && connection.WriteBackMappingDefinitions.SupportsWriteBackMappings(licenseService);
-
-        private static void UpdateWriteBackMappingDefinitions(
-            WorkTrackingSystemConnection existingConnection,
-            List<WriteBackMappingDefinitionDto> updatedMappings,
-            NewAdditionalFieldTargets newFields)
-        {
-            // Predefined (system-owned) fields are inbound-only: they must never be persisted as a
-            // write-back mapping target. Drop any incoming mapping that targets a predefined field id.
-            var predefinedFieldIds = existingConnection.AdditionalFieldDefinitions
-                .Where(f => f.IsPredefined)
-                .Select(f => f.Id)
-                .ToHashSet();
-            updatedMappings = updatedMappings
-                .Where(m => !m.AdditionalFieldDefinitionId.HasValue
-                    || !predefinedFieldIds.Contains(m.AdditionalFieldDefinitionId.Value))
-                .ToList();
-
-            var existingById = existingConnection.WriteBackMappingDefinitions.ToDictionary(m => m.Id);
-            var updateIds = new HashSet<int>(updatedMappings.Where(m => m.Id != 0).Select(m => m.Id));
-
-            var toRemove = existingConnection.WriteBackMappingDefinitions
-                .Where(m => !updateIds.Contains(m.Id))
-                .ToList();
-            foreach (var mapping in toRemove)
-            {
-                existingConnection.WriteBackMappingDefinitions.Remove(mapping);
-            }
-
-            foreach (var mappingDto in updatedMappings)
-            {
-                if (mappingDto.Id != 0 && existingById.TryGetValue(mappingDto.Id, out var existingMapping))
-                {
-                    existingMapping.ValueSource = mappingDto.ValueSource;
-                    existingMapping.AppliesTo = mappingDto.AppliesTo;
-                    newFields.AssignField(existingMapping, mappingDto.AdditionalFieldDefinitionId);
-                    existingMapping.TargetValueType = mappingDto.TargetValueType;
-                    existingMapping.DateFormat = mappingDto.DateFormat;
-                }
-                else
-                {
-                    existingConnection.WriteBackMappingDefinitions.Add(newFields.CreateMapping(mappingDto));
-                }
-            }
-        }
     }
 }

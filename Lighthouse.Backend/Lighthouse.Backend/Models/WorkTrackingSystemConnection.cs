@@ -303,6 +303,54 @@ namespace Lighthouse.Backend.Models
         }
 
         /// <summary>
+        /// Makes the write-back mappings match the wanted list: a stored one is updated, any other is added, and one not
+        /// listed is removed. A predefined field is supplied by the tracker, so a mapping onto one is left out.
+        /// </summary>
+        public void ChangeWriteBackMappings(IReadOnlyCollection<WriteBackMappingDefinition> wanted)
+        {
+            var predefinedFieldIds = AdditionalFieldDefinitions.Where(field => field.IsPredefined).Select(field => field.Id).ToHashSet();
+            var kept = wanted
+                .Where(mapping => mapping.AdditionalFieldDefinitionId is not { } fieldId || !predefinedFieldIds.Contains(fieldId))
+                .ToList();
+
+            var storedById = WriteBackMappingDefinitions.ToDictionary(mapping => mapping.Id);
+            var listedIds = kept.Where(mapping => mapping.Id != 0).Select(mapping => mapping.Id).ToHashSet();
+
+            WriteBackMappingDefinitions.RemoveAll(mapping => !listedIds.Contains(mapping.Id));
+
+            foreach (var mapping in kept)
+            {
+                if (mapping.Id != 0 && storedById.TryGetValue(mapping.Id, out var stored))
+                {
+                    Update(stored, mapping);
+                }
+                else
+                {
+                    WriteBackMappingDefinitions.Add(mapping);
+                }
+            }
+        }
+
+        // A field saved in the same request has no id yet, so the mapping is linked to the field object and keeps its
+        // stored field id: clearing that as well would leave the database layer unsure which change to apply.
+        private static void Update(WriteBackMappingDefinition stored, WriteBackMappingDefinition wanted)
+        {
+            stored.ValueSource = wanted.ValueSource;
+            stored.AppliesTo = wanted.AppliesTo;
+            stored.TargetValueType = wanted.TargetValueType;
+            stored.DateFormat = wanted.DateFormat;
+
+            if (wanted.AdditionalFieldDefinition is { } newField)
+            {
+                stored.AdditionalFieldDefinition = newField;
+            }
+            else
+            {
+                stored.AdditionalFieldDefinitionId = wanted.AdditionalFieldDefinitionId;
+            }
+        }
+
+        /// <summary>
         /// Stores the predefined fields the tracker contributes: adds a missing row, and corrects the Reference of a
         /// stored one in place so its id stays what rules and defaults refer to. A predefined field is told apart by
         /// its display name alone, because a Reference that was resolved late would otherwise add a second row.
