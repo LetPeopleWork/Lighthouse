@@ -283,7 +283,7 @@ If you need portfolio-level forecasting, point the portfolio at another work tra
 
 # Additional Fields
 
-ServiceNow connections bring **no predefined additional fields**, and the additional-fields editor is not offered for them.
+ServiceNow connections bring **no predefined additional fields**, and you cannot add any: on [Connection mapping](../../settings/connectionmapping.html#additional-fields), **Add Field** is disabled for them.
 
 # Write Back
 

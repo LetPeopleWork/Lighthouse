@@ -25,6 +25,8 @@ This page describes a Portfolio, but a unit on any level above the Teams has the
 - **Everything else a unit has** works on every level: its flow metrics and their history, its Deliveries (by hand, by rule and from a tracker), its [Reports](../reports/reports.html), its Access tab and [API key](../settings/apikeys.html) scopes. Each reads in the words of the level.
 - **Default size** exists only on the Portfolio level, the level right above the Teams. An open item on a higher level that has no items below it gets no forecast, and says so.
 
+![A Program page with the Active Work and progress of its items](../assets/features/programdetail.png)
+
 ## Items without a Parent
 On the page of a unit that has a level above it, a note says how many of its items have no parent on the next level up, for example *3 Features have no parent on the next level up.* Such an item counts for its own unit, but not for any item of the level above. To fix it, set the parent in your tracker, or change the [Parent sources](edit.html#parent-sources) of the unit. While the list loads, the note shows nothing. If it cannot be loaded, it says *The note about items without a parent could not be loaded.* with **Retry**.
 

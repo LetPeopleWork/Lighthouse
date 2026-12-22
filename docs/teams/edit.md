@@ -48,7 +48,7 @@ We suggest to use the same name as you use in your work tracking system to ident
 ## Work Tracking System
 In order for Lighthouse to get the data it needs for forecasting, it needs to connect to your Work Tracking System. Work Tracking Systems are stored in the Lighthouse Settings and can be reused across Teams and Portfolios.
 
-When creating or modifying both Teams or Portfolios, you can either choose an existing connection or create a new one.
+When you create a Team or a Portfolio, you choose one of the existing connections. A System Administrator adds connections under [Settings → System → Connections](../settings/worktrackingsystems.html).
 
 Each connection has a specific name and a type. Depending on the type, different configuration options have to be specified. Check the detailed pages on [Jira](../../concepts/worktrackingsystems/jira.html#work-tracking-system-connection), [Azure DevOps](../../concepts/worktrackingsystems/azuredevops.html#work-tracking-system-connection) or [Csv](../../concepts/worktrackingsystems/csv.html) for details.
 
@@ -140,8 +140,10 @@ The rule editor and all per-run / per-view toggles are visible only to premium t
 
 # Work Item Types
 
-## Cut Off Days
-The *Cut Off Days* setting controls how far back in time Lighthouse will look when fetching work items. Work ITems that were closed *before* this date will be ignored. This helps to speed up the update and forecast process.
+<a id="cut-off-days"></a>
+
+## Closed Items Cutoff
+The *Closed Items Cutoff (days)* setting controls how far back in time Lighthouse will look when fetching work items. Work Items that were closed *before* this date will be ignored. This helps to speed up the update and forecast process.
 
 - Team default: **365 days**
 - Enter a value (in days) appropriate for your team — shorter windows emphasize recent behaviour, longer windows smooth variability.

@@ -35,7 +35,7 @@ After you trigger the manual update, the update icon will be disabled while the 
 ## Settings
 Team settings are now available in the **Settings** tab on the Team page. They contain the same settings as the [Team Creation](./edit.html).
 
-For frequently used adjustments there is a Quick Settings bar in the header that allows you to change common values (Forecast Throughput Configuration, SLE, System WIP, Portfolio Feature WIP) without leaving the page.
+For frequently used adjustments there is a Quick Settings bar in the header that allows you to change common values (Forecast Throughput Configuration, SLE, System WIP, Feature WIP) without leaving the page.
 
 # Features
 The *Features* section is the default section. If a team is involved in one (or more) portfolios, all the features where this specific team has work for in their backlog are listed.

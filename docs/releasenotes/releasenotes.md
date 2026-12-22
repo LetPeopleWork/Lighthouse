@@ -16,7 +16,7 @@ You can now add as many levels as you need on top, and name each one in your own
 
 Two levels stay free. The third level and everything above it need a Premium license.
 
-<!-- HEADLINE PICTURE -->
+![Overview with three levels](https://raw.githubusercontent.com/LetPeopleWork/Lighthouse/refs/heads/main/docs/assets/features/overview_threelevels.png)
 
 Full detail: [Levels](https://docs.lighthouse.letpeople.work/settings/terminology.html#levels) and [Units on every level](https://docs.lighthouse.letpeople.work/portfolios/detail.html#units-on-every-level-above-the-teams).
 

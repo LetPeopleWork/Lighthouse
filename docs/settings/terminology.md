@@ -21,6 +21,8 @@ Lighthouse works on as many levels as your organization needs. Teams work on Wor
 
 The **Levels** box shows one row per level with its number, its **Name** (Team · Teams, Portfolio · Portfolios) and its **Item name** (Work Item · Work Items, Feature · Features). The top level is the first row and the Teams level is the last row. A line above the table says how many levels your organization has.
 
+![The Levels box with three levels](../assets/settings/structure_levels_three.png)
+
 The **Mapped** column marks a level that no connection has item types for as *not set up yet*, with **Set up in Connection mapping**. If Lighthouse cannot check, it says *Could not read*.
 
 ### Rename a level

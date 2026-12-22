@@ -46,6 +46,8 @@ Linear and CSV connections skip the step and start with no types.
 ## Additional fields
 Additional Fields let you read or write custom fields of your work tracking system, for example a *Size Estimate* field, a field for the [Parent sources](../teams/edit.html#parent-sources), or a field that names the owner of a Feature. They are listed at the top of the sub-tab, under **Additional fields (all levels)**, because every level of the connection can use them.
 
+![Additional fields of a connection](../assets/settings/connectionmapping_additionalfields.png)
+
 Use **Add Field** to add one with a *Display Name* and a *Field Reference*, and the icons on a row to edit or delete it. Every change is saved on its own. See the details for [Jira](../concepts/worktrackingsystems/jira.html#additional-fields) and [Azure DevOps](../concepts/worktrackingsystems/azuredevops.html#additional-fields). Linear, ServiceNow and CSV connections do not take new fields here.
 
 {: .note}
@@ -144,6 +146,8 @@ Lighthouse can write flow metrics and Forecasts back into your work tracking sys
 
 Only two levels write back, and each has its own **Write-back** list in its box: the Team level, for the Work Items of the Teams, and the level right above it, for Features. Units on the third level and higher write nothing back. Write-back works with Jira and Azure DevOps connections. A System Administrator sets it up.
 
+![Write-back under the level above the Teams](../assets/settings/connectionmapping_writeback.png)
+
 ### Add a write-back
 Add the [additional field](#additional-fields) that should receive the value first. Then select **Add write-back** in the level's box and fill in:
 
@@ -177,8 +181,7 @@ A percentile that Lighthouse shows as *More than 5 years* gets **no write at all
 
 ### About `SLE Risk`
 
-It is written only for Teams, because a Feature can belong to several Portfolios, each with its own
-SLE and its own history — there would be no single number to write.
+It is written only for Teams: it is the chance that a Work Item in progress misses its Team's SLE.
 
 Three things follow from how the number is worked out, and they are worth knowing before you write it back:
 
