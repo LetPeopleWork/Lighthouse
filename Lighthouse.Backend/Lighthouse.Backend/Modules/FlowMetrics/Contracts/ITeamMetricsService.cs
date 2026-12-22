@@ -62,7 +62,13 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Contracts
 
         ArrivalsInfoDto GetArrivalsInfoForTeam(Team team, DateTime startDate, DateTime endDate);
 
-        ForecastInputCandidatesDto GetForecastInputCandidates(Team team);
+        IReadOnlyList<Feature> GetFeaturesWithOpenWork(Team team);
+
+        /// <summary>
+        /// The counts are the Team's own work whatever Features are handed in, so a caller may leave out
+        /// Features its reader may not open without changing them.
+        /// </summary>
+        ForecastInputCandidatesDto GetForecastInputCandidates(Team team, IReadOnlyCollection<Feature> features);
 
         IEnumerable<WorkItem> GetClosedItemsForTeam(Team team, DateTime startDate, DateTime endDate);
 

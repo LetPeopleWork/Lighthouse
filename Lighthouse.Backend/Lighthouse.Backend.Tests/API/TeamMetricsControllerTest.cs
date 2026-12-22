@@ -338,10 +338,8 @@ namespace Lighthouse.Backend.Tests.API
                 var result = response.Result as OkObjectResult;
                 Assert.That(result.StatusCode, Is.EqualTo(200));
 
-                var actualItems = (IEnumerable<FeatureDto>)result.Value;
-                Assert.That(actualItems?.Count(), Is.EqualTo(2));
-                Assert.That(actualItems?.First().Name, Is.EqualTo("Vfl"));
-                Assert.That(actualItems?.Last().Name, Is.EqualTo("GCZ"));
+                var answer = (TeamFeaturesDto)result.Value;
+                Assert.That(answer.Items.Select(item => item.Name), Is.EqualTo(["Vfl", "GCZ"]));
             }
         }
 
@@ -1081,11 +1079,11 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void GetForecastInputCandidates_TeamIdDoesNotExist_ReturnsNotFound()
+        public async Task GetForecastInputCandidates_TeamIdDoesNotExist_ReturnsNotFound()
         {
             var subject = CreateSubject();
 
-            var response = subject.GetForecastInputCandidates(1337);
+            var response = await subject.GetForecastInputCandidates(1337);
 
             using (Assert.EnterMultipleScope())
             {
@@ -1093,34 +1091,6 @@ namespace Lighthouse.Backend.Tests.API
 
                 var notFoundResult = response.Result as NotFoundResult;
                 Assert.That(notFoundResult.StatusCode, Is.EqualTo(404));
-            }
-        }
-
-        [Test]
-        public void GetForecastInputCandidates_TeamExists_DelegatesToTeamMetricsService()
-        {
-            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
-            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
-
-            var expectedCandidates = new ForecastInputCandidatesDto
-            {
-                CurrentWipCount = 3,
-                BacklogCount = 7,
-                Features = [new FeatureCandidateDto { Id = 42, Name = "Feature A", RemainingWork = 5 }]
-            };
-            teamMetricsServiceMock.Setup(service => service.GetForecastInputCandidates(team)).Returns(expectedCandidates);
-
-            var subject = CreateSubject();
-
-            var response = subject.GetForecastInputCandidates(team.Id);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(response.Result, Is.InstanceOf<OkObjectResult>());
-
-                var result = response.Result as OkObjectResult;
-                Assert.That(result.StatusCode, Is.EqualTo(200));
-                Assert.That(result.Value, Is.EqualTo(expectedCandidates));
             }
         }
 

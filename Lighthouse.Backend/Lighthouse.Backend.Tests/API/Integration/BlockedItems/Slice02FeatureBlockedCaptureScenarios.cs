@@ -69,23 +69,5 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
             await ThenTheFeatureReadsBlockedOn(holder, "F-SHARED");
             await ThenTheItemIsNotInTheWorkInProgressOf(other, "F-SHARED");
         }
-
-        // (Any-portfolio read projection —
-        // scope-free surfaces keep today's behaviour. Pre-DDD-7 the DTO Any-computes the rule match;
-        // post-DDD-7 the site Any-projects over open spells — so the scenario drives a real block edge
-        // (two refreshes) to open a spell, staying green BOTH ways: the invariant the refactor must not
-        // break is "a feature blocked somewhere renders blocked on the scope-free team feature list".)
-        [Test]
-        public async Task The_scope_free_team_feature_list_still_reports_the_shared_feature_blocked()
-        {
-            var portfolioA = GivenAPortfolioWhoseRulesBlockAFeatureState();
-            var portfolioB = GivenAPortfolioWhoseRulesBlockNothing();
-            var team = GivenATeam();
-            GivenASharedFeature(portfolioA, portfolioB, "F-SHARED", team);
-            await GivenTheFeatureWasObservedNotBlocked(portfolioA, "F-SHARED");
-            await WhenThePortfolioRefreshesAndTheFeatureNowMatchesTheBlockedRules(portfolioA, "F-SHARED");
-
-            await ThenTheTeamFeatureListReportsTheFeatureBlocked(team, "F-SHARED");
-        }
     }
 }

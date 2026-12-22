@@ -358,6 +358,10 @@ namespace Lighthouse.Backend.Tests.API.Integration
             {
                 rows.AddRange(document.RootElement.EnumerateArray().Select(row => row.Clone()));
             }
+            else if (document.RootElement.TryGetProperty("items", out var items))
+            {
+                rows.AddRange(items.EnumerateArray().Select(row => row.Clone()));
+            }
             else
             {
                 foreach (var bucket in document.RootElement.GetProperty("workItemsPerUnitOfTime").EnumerateObject())

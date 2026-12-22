@@ -9631,10 +9631,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/FeatureDto"
-                  }
+                  "$ref": "#/components/schemas/TeamFeaturesDto"
                 }
               }
             }
@@ -10435,10 +10432,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/FeatureDto"
-                  }
+                  "$ref": "#/components/schemas/TeamFeaturesDto"
                 }
               }
             }
@@ -20779,6 +20773,26 @@
               "type": "string"
             },
             "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TeamFeaturesDto": {
+        "required": [
+          "hiddenCount",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "hiddenCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeatureDto"
+            }
           }
         },
         "additionalProperties": false

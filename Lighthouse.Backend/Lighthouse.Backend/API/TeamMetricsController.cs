@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
+using Lighthouse.Backend.Modules.Access.Domain;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.Helpers;
@@ -130,7 +131,7 @@ namespace Lighthouse.Backend.API
             => (item, isBlocked) => new RunChartWorkItemDto(item, clock, isBlocked, asOf) { Estimate = WorkItemEstimateDto.For(teamOnItsConnection, item) };
 
         [HttpGet("featuresInProgress")]
-        public async Task<ActionResult<IEnumerable<FeatureDto>>> GetFeaturesInProgress(int teamId, [FromQuery] DateTime asOfDate)
+        public async Task<ActionResult<TeamFeaturesDto>> GetFeaturesInProgress(int teamId, [FromQuery] DateTime asOfDate)
         {
             return await this.GetTeamByIdAnExecuteAction(unitReader, teamId, async (team) =>
             {
@@ -138,7 +139,7 @@ namespace Lighthouse.Backend.API
                 var context = await featureForecastContext.OfFeatures(features, ForecastParts.CompletionAndStarts);
                 var openToReader = await unitsOpenToReader.AmongTheUnitsOf(User, features, HttpContext?.RequestAborted ?? default);
 
-                return features.Select(f => new FeatureDto(f, context.Forecasts[f.Id], clock, context.BlackoutPeriods, f.UpperUnits.Any(p => blockedItemService.IsBlocked(f, p)), null, openToReader) { Size = f.SizeFor(team.Id) });
+                return TeamFeaturesDto.OpenTo(openToReader, features, f => new FeatureDto(f, context.Forecasts[f.Id], clock, context.BlackoutPeriods, f.UpperUnits.Any(p => blockedItemService.IsBlocked(f, p)), null, openToReader) { Size = f.SizeFor(team.Id) });
             });
         }
 
@@ -165,10 +166,17 @@ namespace Lighthouse.Backend.API
         }
 
         [HttpGet("forecastInputCandidates")]
-        public ActionResult<ForecastInputCandidatesDto> GetForecastInputCandidates(int teamId)
+        public async Task<ActionResult<ForecastInputCandidatesDto>> GetForecastInputCandidates(int teamId)
         {
-            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
-                teamMetricsService.GetForecastInputCandidates(team));
+            return await this.GetTeamByIdAnExecuteAction(unitReader, teamId, async (team) =>
+            {
+                var features = teamMetricsService.GetFeaturesWithOpenWork(team);
+                var upperUnitIds = features.SelectMany(feature => feature.UpperUnits).Select(upperUnit => upperUnit.Id);
+                var openToReader = await unitsOpenToReader.For(User, upperUnitIds, [], HttpContext?.RequestAborted ?? default);
+
+                return teamMetricsService.GetForecastInputCandidates(
+                    team, [.. features.Where(feature => FeatureReadability.IsReadableBy(feature, openToReader.UpperUnitIds))]);
+            });
         }
 
         [HttpGet("cycleTimePercentiles")]

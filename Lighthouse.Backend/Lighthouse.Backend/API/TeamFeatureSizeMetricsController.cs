@@ -35,7 +35,7 @@ namespace Lighthouse.Backend.API
         private const string StartDateMustBeBeforeEndDateErrorMessage = "Start date must be before end date.";
 
         [HttpGet("allFeaturesForSizeChart")]
-        public async Task<ActionResult<IEnumerable<FeatureDto>>> GetAllFeaturesForSizeChart(int teamId, [FromQuery] DateTime startDate, [FromQuery] DateTime endDate)
+        public async Task<ActionResult<TeamFeaturesDto>> GetAllFeaturesForSizeChart(int teamId, [FromQuery] DateTime startDate, [FromQuery] DateTime endDate)
         {
             if (startDate.Date > endDate.Date)
             {
@@ -45,15 +45,13 @@ namespace Lighthouse.Backend.API
             return await this.GetTeamByIdAnExecuteAction(unitReader, teamId, async team =>
             {
                 var features = teamMetricsService.GetAllFeaturesForSizeChart(team, startDate, endDate).ToList();
-                // A reader of the Team may see a Feature from a Portfolio they cannot open; the Feature still
-                // counts, but that Portfolio's name is withheld from them.
                 var openToReader = await unitsOpenToReader.AmongTheUnitsOf(User, features, HttpContext?.RequestAborted ?? default);
                 var forecasts = await itemForecasts.ForecastsOf([.. features.Select(f => f.Id)], ForecastParts.CompletionAndStarts);
                 var forecastWindowStart = clock.TodayAsUtcMidnight;
                 var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
                     forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
 
-                return features.Select(f => new FeatureDto(f, forecasts[f.Id], clock, blackoutPeriods, f.UpperUnits.Any(p => blockedItemService.IsBlocked(f, p)), null, openToReader)
+                return TeamFeaturesDto.OpenTo(openToReader, features, f => new FeatureDto(f, forecasts[f.Id], clock, blackoutPeriods, f.UpperUnits.Any(p => blockedItemService.IsBlocked(f, p)), null, openToReader)
                 {
                     Size = f.SizeFor(team.Id),
                 });

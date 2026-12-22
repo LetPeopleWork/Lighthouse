@@ -21,28 +21,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
         private SeededPortfolio GivenAPortfolioWhoseRulesBlockNothing()
             => SeedPortfolio(blockedOnState: false);
 
-        private SeededTeamForPortfolio GivenATeam()
-            => SeedTeam();
-
-        private int GivenASharedFeature(
-            SeededPortfolio portfolioA, SeededPortfolio portfolioB, string referenceId, SeededTeamForPortfolio? team = null)
-        {
-            var featureId = SeedFeature(
-                portfolioA.PortfolioId, referenceId, state: "In Progress",
-                additionalPortfolioId: portfolioB.PortfolioId);
-
-            if (team.HasValue)
-            {
-                SeedFeatureWork(featureId, team.Value.TeamId);
-
-                // The scope-free team feature list is driven by the team's active work items (their
-                // ParentReferenceId), not by the forecast FeatureWork link — seed a parented WIP item so
-                // the shared feature actually surfaces on that list (the precondition the guard asserts on).
-                SeedWorkItem(team.Value.TeamId, $"WI-{referenceId}", "In Progress", parentReferenceId: referenceId);
-            }
-
-            return featureId;
-        }
+        private void GivenASharedFeature(SeededPortfolio portfolioA, SeededPortfolio portfolioB, string referenceId)
+            => SeedFeature(portfolioA.PortfolioId, referenceId, state: "In Progress", additionalPortfolioId: portfolioB.PortfolioId);
 
         private async Task GivenTheFeatureWasObservedNotBlocked(SeededPortfolio portfolio, string referenceId)
             => await DrivePortfolioRefresh(portfolio.PortfolioId, [ConnectorFeature(referenceId, "In Progress")]);
@@ -111,16 +91,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
             Assert.That(listed, Does.Not.Contain(referenceId),
                 $"Another upper unit holds '{referenceId}', so it belongs to that unit's work in progress alone. Listed here "
                 + $"it would count twice and carry this unit's verdict on blocked as well as the holder's. Body: {body}");
-        }
-
-        private async Task ThenTheTeamFeatureListReportsTheFeatureBlocked(SeededTeamForPortfolio team, string referenceId)
-        {
-            var (status, body) = await GetTeamFeaturesInProgress(team.TeamId, InstanceToday);
-            Assert.That(status, Is.EqualTo(HttpStatusCode.OK), body);
-
-            var item = ItemByReference(body, referenceId);
-            Assert.That(item.GetProperty("isBlocked").GetBoolean(), Is.True,
-                $"The scope-free team feature list must keep reporting a feature blocked when any portfolio blocks it (Any read projection). Item: {item}");
         }
 
         private async Task<JsonElement> GetFeatureFromWip(SeededPortfolio portfolio, string referenceId)

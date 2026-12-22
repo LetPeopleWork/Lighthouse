@@ -1843,7 +1843,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             AddWorkItem(StateCategories.Doing, 1, string.Empty);
             AddWorkItem(StateCategories.ToDo, 1, string.Empty);
 
-            var result = subject.GetForecastInputCandidates(testTeam);
+            var result = subject.GetForecastInputCandidates(testTeam, []);
 
             Assert.That(result.CurrentWipCount, Is.EqualTo(2));
         }
@@ -1856,9 +1856,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             AddWorkItem(StateCategories.ToDo, 1, string.Empty);
             AddWorkItem(StateCategories.Done, 1, string.Empty);
 
-            featureRepositoryMock.Setup(r => r.GetAll()).Returns(Enumerable.Empty<Feature>().AsQueryable());
-
-            var result = subject.GetForecastInputCandidates(testTeam);
+            var result = subject.GetForecastInputCandidates(testTeam, []);
 
             Assert.That(result.BacklogCount, Is.EqualTo(3));
         }
@@ -1870,9 +1868,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             AddWorkItem(StateCategories.Doing, 2, string.Empty);
             AddWorkItem(StateCategories.ToDo, 2, string.Empty);
 
-            featureRepositoryMock.Setup(r => r.GetAll()).Returns(Enumerable.Empty<Feature>().AsQueryable());
-
-            var result = subject.GetForecastInputCandidates(testTeam);
+            var result = subject.GetForecastInputCandidates(testTeam, []);
 
             using (Assert.EnterMultipleScope())
             {
@@ -1884,9 +1880,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [Test]
         public void GetForecastInputCandidates_NoItems_ReturnsBothCountsZero()
         {
-            featureRepositoryMock.Setup(r => r.GetAll()).Returns(Enumerable.Empty<Feature>().AsQueryable());
-
-            var result = subject.GetForecastInputCandidates(testTeam);
+            var result = subject.GetForecastInputCandidates(testTeam, []);
 
             using (Assert.EnterMultipleScope())
             {
@@ -1896,14 +1890,12 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         }
 
         [Test]
-        public void GetForecastInputCandidates_FeatureWithRemainingWorkForTeam_IncludesInFeatureList()
+        public void GetForecastInputCandidates_FeatureHandedIn_IsOfferedWithTheTeamsOpenWork()
         {
             var feature = new Feature { Id = 1, Name = "Feature A" };
             feature.FeatureWork.Add(new FeatureWork(testTeam, 5, 10, feature));
 
-            featureRepositoryMock.Setup(r => r.GetAll()).Returns(new[] { feature }.AsQueryable());
-
-            var result = subject.GetForecastInputCandidates(testTeam);
+            var result = subject.GetForecastInputCandidates(testTeam, [feature]);
 
             using (Assert.EnterMultipleScope())
             {
@@ -1915,20 +1907,20 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         }
 
         [Test]
-        public void GetForecastInputCandidates_FeatureWithZeroRemainingWorkForTeam_ExcludedFromFeatureList()
+        public void GetFeaturesWithOpenWork_FeatureWithZeroRemainingWorkForTeam_IsLeftOut()
         {
             var feature = new Feature { Id = 1, Name = "Feature Done" };
             feature.FeatureWork.Add(new FeatureWork(testTeam, 0, 10, feature));
 
             featureRepositoryMock.Setup(r => r.GetAll()).Returns(new[] { feature }.AsQueryable());
 
-            var result = subject.GetForecastInputCandidates(testTeam);
+            var result = subject.GetFeaturesWithOpenWork(testTeam);
 
-            Assert.That(result.Features, Is.Empty);
+            Assert.That(result, Is.Empty);
         }
 
         [Test]
-        public void GetForecastInputCandidates_FeatureWithRemainingWorkForDifferentTeam_ExcludedFromFeatureList()
+        public void GetFeaturesWithOpenWork_FeatureWithRemainingWorkForDifferentTeam_IsLeftOut()
         {
             var otherTeam = new Team { Id = 99, Name = "Other Team" };
             var feature = new Feature { Id = 1, Name = "Feature B" };
@@ -1936,13 +1928,13 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             featureRepositoryMock.Setup(r => r.GetAll()).Returns(new[] { feature }.AsQueryable());
 
-            var result = subject.GetForecastInputCandidates(testTeam);
+            var result = subject.GetFeaturesWithOpenWork(testTeam);
 
-            Assert.That(result.Features, Is.Empty);
+            Assert.That(result, Is.Empty);
         }
 
         [Test]
-        public void GetForecastInputCandidates_MultipleFeatures_OnlyIncludesFeaturesWithRemainingWork()
+        public void GetFeaturesWithOpenWork_MultipleFeatures_OnlyIncludesFeaturesWithRemainingWork()
         {
             var featureA = new Feature { Id = 1, Name = "Feature A" };
             featureA.FeatureWork.Add(new FeatureWork(testTeam, 3, 10, featureA));
@@ -1955,13 +1947,9 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             featureRepositoryMock.Setup(r => r.GetAll()).Returns(new[] { featureA, featureB, featureC }.AsQueryable());
 
-            var result = subject.GetForecastInputCandidates(testTeam);
+            var result = subject.GetFeaturesWithOpenWork(testTeam);
 
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.Features, Has.Count.EqualTo(2));
-                Assert.That(result.Features.Select(f => f.Id), Is.EquivalentTo([1, 3]));
-            }
+            Assert.That(result.Select(f => f.Id), Is.EquivalentTo([1, 3]));
         }
 
         #endregion

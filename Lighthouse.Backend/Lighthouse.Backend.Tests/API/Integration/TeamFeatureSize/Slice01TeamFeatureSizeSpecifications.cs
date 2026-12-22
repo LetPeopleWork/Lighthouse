@@ -254,7 +254,11 @@ namespace Lighthouse.Backend.Tests.API.Integration.TeamFeatureSize
             ThenTheAnswerArrived();
 
             using var document = JsonDocument.Parse(Body);
-            return document.RootElement
+            var answer = document.RootElement;
+
+            // A Team says how many Features it left out beside the list; a Portfolio answers with the list alone.
+            var features = answer.ValueKind == JsonValueKind.Array ? answer : answer.GetProperty("items");
+            return features
                 .EnumerateArray()
                 .ToDictionary(
                     feature => feature.GetProperty("referenceId").GetString()!,
