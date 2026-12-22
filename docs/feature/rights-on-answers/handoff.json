@@ -1079,15 +1079,17 @@
 "kind": "Tested",
 "obligations": [
 "L8/F168",
-"L8/F169"
+"L8/F169",
+"L8/F682",
+"L8/F683"
 ],
-"still_passes_if": "F810",
-"test": "takes the line away while other dates load and when they cannot be loaded",
+"still_passes_if": "F844",
+"test": "takes the line away while other dates load and when they cannot be loaded, and does not say \"No Features to show.\" while they load, for a reader who may open $opens",
 "test_path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx"
 },
-"expected": "F808",
-"stimulus": "F807",
-"user_result": "F809"
+"expected": "F842",
+"stimulus": "F838",
+"user_result": "F843"
 },
 {
 "covers": [
@@ -1183,7 +1185,7 @@
 "C": 3,
 "D": 7,
 "E": 10,
-"F": 837,
+"F": 844,
 "K": 5,
 "L": 8,
 "N": 14,
@@ -5137,11 +5139,7 @@
 "F804": "The chart says: No Features to show, without a line.",
 "F805": "A Team with no Features looks as before.",
 "F806": "The empty look is dropped for everybody.",
-"F807": "The chart shows its line; the reader moves to earlier dates and the server then fails.",
-"F808": "The line is gone as soon as the chart loads, and stays away beside the message that the chart couldn't be loaded.",
-"F809": "No count is shown that belongs to other dates.",
 "F81": "A list already on screen keeps what it shows until it is read again",
-"F810": "The old count stays while loading or after the failure.",
 "F819": "The code of every metrics controller is read, the two that answer the Team lists included.",
 "F82": "A cached answer of one reader handed to another; there is no output or response cache in the backend today (text search)",
 "F820": "Each still gathers the forecasts of its Features through the one shared port.",
@@ -5163,7 +5161,11 @@
 "F835": "The tile shows 0, both times, as it does after a failed load.",
 "F836": "The tile never shows a number that may be too small as if it were the Team's own.",
 "F837": "The page takes a missing number for zero and shows the three listed Features as all of them.",
+"F838": "The chart shows its line, once for a reader who may open some of the Features and once for a reader who may open none of them; the reader moves to earlier dates and the server then fails.",
 "F84": "Second set, walked through, not run: a unit with 100 items whose Teams the reader may not read",
+"F842": "While the chart loads, the line is gone and the chart does not say \"No Features to show.\". After the failure the line stays away beside the message that the chart couldn't be loaded.",
+"F843": "No count is shown that belongs to other dates, and while other dates load a reader is not told that there are no Features when they are only hidden.",
+"F844": "The loading chart shows its title and the spinner and no sentence at all.",
 "F85": "Counts of Teams, one rights call for Teams and one for upper units",
 "F86": "Reasons that show only a count",
 "F87": "A rights call per item or per Team",

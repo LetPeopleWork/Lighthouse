@@ -385,21 +385,41 @@ describe("the Feature Size chart of a Team, for a reader who may not open all it
 		expect(widget(CHART)).not.toHaveTextContent(ANY_HIDDEN_LINE);
 	});
 
-	it("takes the line away while other dates load and when they cannot be loaded", async () => {
-		theServerLists(theThreeTheReaderMayOpen, 2);
-		await whenTheMetricsAreOpened(CHART);
-		expect(widget(CHART)).toHaveTextContent("2 more Features you can't open");
+	it.each([
+		{
+			opens: "some of the Features",
+			items: theThreeTheReaderMayOpen,
+			hiddenCount: 2,
+			line: "2 more Features you can't open",
+		},
+		{
+			opens: "none of the Features",
+			items: [],
+			hiddenCount: 1,
+			line: "1 more Feature you can't open",
+		},
+	])(
+		'takes the line away while other dates load and when they cannot be loaded, and does not say "No Features to show." while they load, for a reader who may open $opens',
+		async ({ items, hiddenCount, line }) => {
+			theServerLists(items, hiddenCount);
+			await whenTheMetricsAreOpened(CHART);
+			expect(widget(CHART)).toHaveTextContent(line);
 
-		theServerAnswersBothListsWith(failed);
-		fireEvent.click(screen.getByRole("button", { name: /^Previous \d+ days/ }));
+			theServerAnswersBothListsWith(failed);
+			fireEvent.click(
+				screen.getByRole("button", { name: /^Previous \d+ days/ }),
+			);
 
-		expect(statusOf(CHART)).toBe("loading");
-		expect(widget(CHART)).not.toHaveTextContent(ANY_HIDDEN_LINE);
+			// Nothing is awaited between these checks, so the chart is loading for all of them.
+			expect(statusOf(CHART)).toBe("loading");
+			expect(widget(CHART)).not.toHaveTextContent(ANY_HIDDEN_LINE);
+			expect(widget(CHART)).not.toHaveTextContent("No Features to show.");
 
-		await waitFor(() => expect(statusOf(CHART)).toBe("error"));
-		expect(widget(CHART)).toHaveTextContent(COULD_NOT_LOAD);
-		expect(widget(CHART)).not.toHaveTextContent(ANY_HIDDEN_LINE);
-	});
+			await waitFor(() => expect(statusOf(CHART)).toBe("error"));
+			expect(widget(CHART)).toHaveTextContent(COULD_NOT_LOAD);
+			expect(widget(CHART)).not.toHaveTextContent(ANY_HIDDEN_LINE);
+		},
+	);
 
 	it.each(answersWithoutTheNumber)(
 		'says "This chart couldn\'t be loaded" when the number of Features left out is missing: %s',

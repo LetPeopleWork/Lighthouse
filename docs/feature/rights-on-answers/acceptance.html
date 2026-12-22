@@ -1886,13 +1886,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P7</p>
 
-<pre><code>The chart shows its line; the reader moves to earlier dates and the server then fails.
+<pre><code>The chart shows its line, once for a reader who may open some of the Features and once for a reader who may open none of them; the reader moves to earlier dates and the server then fails.
 </code></pre>
 
-<pre><code>The line is gone as soon as the chart loads, and stays away beside the message that the chart couldn&#x27;t be loaded.
+<pre><code>While the chart loads, the line is gone and the chart does not say &quot;No Features to show.&quot;. After the failure the line stays away beside the message that the chart couldn&#x27;t be loaded.
 </code></pre>
 
-<pre><code>No count is shown that belongs to other dates.
+<pre><code>No count is shown that belongs to other dates, and while other dates load a reader is not told that there are no Features when they are only hidden.
 </code></pre>
 
 <h5>Disposition</h5>
@@ -1901,12 +1901,14 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.hiddenFeatures.test.tsx</p>
 
-<p>takes the line away while other dates load and when they cannot be loaded</p>
+<p>takes the line away while other dates load and when they cannot be loaded, and does not say &quot;No Features to show.&quot; while they load, for a reader who may open $opens</p>
 
-<pre><code>The old count stays while loading or after the failure.
+<pre><code>The loading chart shows its title and the spinner and no sentence at all.
 </code></pre>
 
 <h6>Obligations</h6>
+
+
 
 
 

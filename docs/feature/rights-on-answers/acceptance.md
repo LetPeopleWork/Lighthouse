@@ -1981,15 +1981,15 @@ The empty look is dropped for everybody.
 P7
 
 ```text
-The chart shows its line; the reader moves to earlier dates and the server then fails.
+The chart shows its line, once for a reader who may open some of the Features and once for a reader who may open none of them; the reader moves to earlier dates and the server then fails.
 ```
 
 ```text
-The line is gone as soon as the chart loads, and stays away beside the message that the chart couldn't be loaded.
+While the chart loads, the line is gone and the chart does not say "No Features to show.". After the failure the line stays away beside the message that the chart couldn't be loaded.
 ```
 
 ```text
-No count is shown that belongs to other dates.
+No count is shown that belongs to other dates, and while other dates load a reader is not told that there are no Features when they are only hidden.
 ```
 
 ##### Disposition
@@ -1998,13 +1998,15 @@ Tested
 
 Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamMetricsView\.hiddenFeatures\.test\.tsx
 
-takes the line away while other dates load and when they cannot be loaded
+takes the line away while other dates load and when they cannot be loaded\, and does not say \"No Features to show\.\" while they load\, for a reader who may open \$opens
 
 ```text
-The old count stays while loading or after the failure.
+The loading chart shows its title and the spinner and no sentence at all.
 ```
 
 ###### Obligations
+
+
 
 
 
