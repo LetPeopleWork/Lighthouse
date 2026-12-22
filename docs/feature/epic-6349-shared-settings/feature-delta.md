@@ -1506,6 +1506,8 @@ maintainer agrees; DVQ1 and DVQ2 are the open questions.
 
 - M53 (rights fix of M52): the CLI and MCP clients are **not** a constraint; they will be removed or reworked soon.
 
+- Reading of DS12 for #6926 (host, follows M28 and sketch U4, not a new maintainer decision): on an OAuth connection an address change needs a new sign-in and **no typed secret**. The OAuth client secret goes only to the identity provider, never to the tracker address, so "every secret of its sign-in method" means every secret sent to the tracker.
+
 ## Wave: DELIVER / [REF] Sketch walk-through with the maintainer (2026-12-21)
 
 - M37 (U1): sketch U1 approved as shown (levels top-down, Parent sources on the top level too, DS5). The block under each level is headed **"Level defaults"**, not "Shared settings", matching "Level default: …" on unit pages.
