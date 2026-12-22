@@ -133,7 +133,7 @@ A unit that owns a setting with a field of its current connection cannot move to
 ### Saving a changed default
 Lighthouse asks before it saves:
 
-- For Parent sources, Size Estimate, Feature Owner and Dependency it asks, for example, **Update 3 Teams and 0 Portfolios?**. **Save and update** saves and updates the units whose data the change affects now. **Save only** leaves them to their next scheduled update. **Cancel** keeps your edit on screen.
+- For Parent sources, Size Estimate, Feature Owner and Dependency it asks, for example, **Update the Teams that follow this default?**. **Save and update** saves and updates the units whose data the change affects now. **Save only** leaves them to their next scheduled update. **Cancel** keeps your edit on screen.
 - For an Estimation it asks **Change the Estimation default?**, with **Cancel** and **Save**. Nothing is updated: the pages show the new estimation the next time they load.
 
 The [log](logs.html#connection-default-changes) records each save.
@@ -144,7 +144,7 @@ Write-back requires a [Premium license](../licensing/licensing.html#licensed-fea
 
 Lighthouse can write flow metrics and Forecasts back into your work tracking system, so that people see them in Jira or Azure DevOps without opening Lighthouse. It writes whenever a Team or Portfolio refresh or a forecast completes.
 
-Only two levels write back, and each has its own **Write-back** list in its box: the Team level, for the Work Items of the Teams, and the level right above it, for Features. Units on the third level and higher write nothing back. Write-back works with Jira and Azure DevOps connections. A System Administrator sets it up.
+Only two levels write back, and each has its own **Write-back** list in its box: the Team level, for the Work Items of the Teams, and the level right above it, for Features. Units on the third level and higher write nothing back. Write-back works with Jira and Azure DevOps connections; the other connections show no **Write-back**. A System Administrator sets it up.
 
 ![Write-back under the level above the Teams](../assets/settings/connectionmapping_writeback.png)
 
