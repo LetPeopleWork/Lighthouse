@@ -1,0 +1,47 @@
+{
+  "allowed-slow-classes": [
+    "ChildrenTheReaderMayOpenTest",
+    "NamesTheReaderMayReadTest",
+    "TeamItemsTheReaderMayOpenTest"
+  ],
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/DTO/Archived/ArchivedDeliveryProjection.cs",
+      "**/API/DTO/DeliveryWithLikelihoodDto.cs",
+      "**/API/DTO/ItemChildrenDto.cs",
+      "**/API/DTO/OutlookReasonDto.cs",
+      "**/API/DTO/TeamFeaturesDto.cs",
+      "**/API/DTO/UnitsOpenToReader.cs",
+      "**/API/DTO/UpperItemFacts.cs",
+      "**/API/DTO/PortfolioDto.cs",
+      "**/API/DTO/PortfolioSettingDto.cs",
+      "**/API/DTO/FeatureListRowDto.cs",
+      "**/API/FeatureDtoReadings.cs",
+      "**/API/FeatureListRows.cs",
+      "**/API/UnitsOpenToReaderLookup.cs",
+      "**/API/Helpers/PortfolioExtensions.cs",
+      "**/API/Helpers/TeamExtensions.cs",
+      "**/Modules/Access/Domain/FeatureReadability.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.ChildrenTheReaderMayOpenTest|FullyQualifiedName~.NamesTheReaderMayReadTest|FullyQualifiedName~.TeamItemsTheReaderMayOpenTest|FullyQualifiedName~.ArchivedDeliveryProjectionTest|FullyQualifiedName~.DeliveryWithLikelihoodDtoTest|FullyQualifiedName~.FeatureDtoTest|FullyQualifiedName~.OutlookReasonDtoTest|FullyQualifiedName~.PortfolioDtoTest|FullyQualifiedName~.UpperItemRowTest|FullyQualifiedName~.FeatureListRowsAboveTheTeamsTest|FullyQualifiedName~.FeatureListRowsTest|FullyQualifiedName~.FeatureListRowsUnitsBelowTest|FullyQualifiedName~.PortfolioExtensionsTest|FullyQualifiedName~.UnitsOpenToReaderLookupTest|FullyQualifiedName~.FeatureReadabilityTest|FullyQualifiedName~.TeamsControllerTest|FullyQualifiedName~.PortfolioControllerTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

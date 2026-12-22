@@ -1,0 +1,43 @@
+{
+  "allowed-slow-classes": [
+    "ChildrenTheReaderMayOpenTest",
+    "NamesTheReaderMayReadTest",
+    "TeamItemsTheReaderMayOpenTest"
+  ],
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/DeliveriesController.cs",
+      "**/API/FeaturesController.cs",
+      "**/API/LeafUnitCollectionEndpoints.cs",
+      "**/API/LeafUnitEndpoints.cs",
+      "**/API/PortfolioMetricsController.cs",
+      "**/API/SuggestionsController.cs",
+      "**/API/TeamFeatureSizeMetricsController.cs",
+      "**/API/TeamMetricsController.cs",
+      "**/API/UpperUnitCollectionEndpoints.cs",
+      "**/API/UpperUnitEndpoints.cs",
+      "**/Services/Implementation/FeatureListService.cs",
+      "**/Modules/WorkItems/Application/Dependencies/FeatureDependencyRendering.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.ChildrenTheReaderMayOpenTest|FullyQualifiedName~.NamesTheReaderMayReadTest|FullyQualifiedName~.TeamItemsTheReaderMayOpenTest|FullyQualifiedName~.DeliveriesControllerTest|FullyQualifiedName~.DeliveriesControllerArchiveTest|FullyQualifiedName~.FeaturesControllerTest|FullyQualifiedName~.TeamsControllerTest|FullyQualifiedName~.TeamControllerTest|FullyQualifiedName~.PortfolioMetricsControllerTests|FullyQualifiedName~.SuggestionsControllerTest|FullyQualifiedName~.TeamMetricsControllerTest|FullyQualifiedName~.TeamFeatureSizeMetricsControllerTest|FullyQualifiedName~.PortfoliosControllerTest|FullyQualifiedName~.PortfolioControllerTest|FullyQualifiedName~.UnitControllerAnyLevelTest|FullyQualifiedName~.FeatureListServiceTest|FullyQualifiedName~.FeatureDependencyRenderingTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
