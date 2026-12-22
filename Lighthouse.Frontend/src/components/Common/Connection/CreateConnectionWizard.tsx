@@ -29,12 +29,11 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import ActionButton from "../ActionButton/ActionButton";
 import AuthMethodDropdown from "../Connections/AuthMethodDropdown";
 import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
+import { isOAuthMethod, nameOfField } from "./connectionFormRules";
 import ItemTypesPerLevelStep from "./ItemTypesPerLevelStep";
 import SecretHandlingNotice, {
 	containsSecretField,
 } from "./SecretHandlingNotice";
-
-const OAUTH_KEY_SUFFIX = ".oauth";
 
 const POPUP_BLOCKED_COPY =
 	"Your browser blocked the OAuth popup. Allow popups for this site and click Connect/Reconnect again.";
@@ -52,9 +51,6 @@ interface InlineMessage {
 	severity: "error" | "info";
 	text: string;
 }
-
-const isOAuthMethod = (method: IAuthenticationMethod | null): boolean =>
-	Boolean(method?.key.endsWith(OAUTH_KEY_SUFFIX));
 
 const buildOAuthCallbackUrl = (baseUrl: string | null): string => {
 	const root =
@@ -559,23 +555,18 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 				{showSecretHandlingNotice && <SecretHandlingNotice />}
 
 				{showSchemaAuthFields &&
-					authOptions.map((option) => {
-						const displayName =
-							selectedAuthMethod?.options.find((o) => o.key === option.key)
-								?.displayName ?? option.key;
-						return (
-							<TextField
-								key={option.key}
-								label={displayName}
-								type={option.isSecret ? "password" : "text"}
-								fullWidth
-								value={option.value}
-								onChange={(e) =>
-									handleAuthOptionChange(option.key, e.target.value)
-								}
-							/>
-						);
-					})}
+					authOptions.map((option) => (
+						<TextField
+							key={option.key}
+							label={nameOfField(selectedAuthMethod, option.key)}
+							type={option.isSecret ? "password" : "text"}
+							fullWidth
+							value={option.value}
+							onChange={(e) =>
+								handleAuthOptionChange(option.key, e.target.value)
+							}
+						/>
+					))}
 
 				{showOAuthFields && (
 					<TextField
