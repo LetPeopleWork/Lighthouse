@@ -11,7 +11,11 @@ set -uo pipefail
 # The API contract check runs first: it must not depend on the sonar CLI being installed.
 DOCUMENT="Lighthouse.Backend/openapi/v1.json"
 CONTRACT_ZERO="0000000000000000000000000000000000000000"
-CONTRACT_SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/.github/scripts/openapi-contract.mjs"
+HOOK_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CONTRACT_SCRIPT="$HOOK_REPO/.github/scripts/openapi-contract.mjs"
+# The version CI checks with; a new version there asks for a new install here.
+OASDIFF_VERSION="$(sed -n "s/^ *OASDIFF_VERSION: '\(.*\)'$/\1/p" "$HOOK_REPO/.github/workflows/ci_checks.yml" | head -1)"
+OASDIFF_INSTALLED="$HOME/.local/share/oasdiff/$OASDIFF_VERSION/oasdiff"
 pushes="$(cat)"
 while read -r _local_ref local_sha _remote_ref remote_sha; do
   [ -z "${local_sha:-}" ] && continue
@@ -24,9 +28,14 @@ while read -r _local_ref local_sha _remote_ref remote_sha; do
   if [ -n "$range_base" ] && [ -z "$(git diff --name-only "$range_base" "$local_sha" -- "$DOCUMENT" 2>/dev/null)" ]; then
     continue
   fi
-  if ! command -v oasdiff >/dev/null 2>&1 && [ -z "${OASDIFF_BIN:-}" ]; then
-    echo "WARNING: oasdiff not found - the API contract check is skipped for this push (install: https://github.com/oasdiff/oasdiff#install)" >&2
-    break
+  if [ -z "${OASDIFF_BIN:-}" ] && ! command -v oasdiff >/dev/null 2>&1; then
+    if [ ! -x "$OASDIFF_INSTALLED" ]; then
+      echo "Push blocked: it changes $DOCUMENT, and oasdiff, which checks it for breaking changes, is not installed." >&2
+      echo "CI would run the check and could fail on main. Install it once with: bash Scripts/setup-git-hooks.sh" >&2
+      echo "Bypass once with: git push --no-verify" >&2
+      exit 1
+    fi
+    export OASDIFF_BIN="$OASDIFF_INSTALLED"
   fi
   if ! node "$CONTRACT_SCRIPT" --before "$remote_sha" --head "$local_sha" >&2; then
     echo "" >&2

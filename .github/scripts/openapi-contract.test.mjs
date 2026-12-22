@@ -448,3 +448,18 @@ describe('The standalone packages wait for every verification of the build', () 
 		assert.deepEqual(missing, [], `WHAT: ${missing.join('; ')}. WHY: a failed verification could not be re-run once the packages wait at the release gate. HOW: add it to the job's needs.`);
 	});
 });
+
+test('the pre-push hook blocks a push that changes the document when oasdiff is not installed', async () => {
+	const { history, before, head } = await pushOf({ previous: WITH_NAME, pushed: WITH_EXTRA_PROPERTY });
+	const { OASDIFF_BIN, ...env } = process.env;
+
+	const push = spawnSync('bash', [resolve(import.meta.dirname, '..', '..', '.githooks', 'pre-push')], {
+		cwd: history.root,
+		encoding: 'utf8',
+		input: `refs/heads/main ${head} refs/heads/main ${before}\n`,
+		env: { ...env, HOME: history.root, PATH: '/usr/bin:/bin' },
+	});
+
+	assert.equal(push.status, 1, `WHAT: the hook let the push through. WHY: the break then shows only in CI, on main. HOW: block it. Output: ${push.stderr}`);
+	assert.match(push.stderr, /Push blocked: it changes .*oasdiff.*not installed/);
+});
