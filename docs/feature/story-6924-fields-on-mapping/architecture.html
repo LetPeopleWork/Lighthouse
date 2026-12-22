@@ -372,13 +372,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
-<p>Scripts/examine/bin/additional-fields-edit-show</p>
-
-<p>Create</p>
-
-<p>None.</p>
-
-<p>Scripts/examine/bin/additional-fields-edit-show.cs</p>
+<p>Scripts/examine/additional-fields-edit-show.cs</p>
 
 <p>Create</p>
 
@@ -425,10 +419,10 @@ bash Scripts/examine/bin/additional-fields-edit-show
 
 <h4>Public oracle</h4>
 
-<pre><code>Through IAdditionalFieldsAdministration, over HTTP and on the Connection mapping tab: add, rename and remove a field; save the connection page; remove a used field; save with an old token and after a level-defaults save; choose Update now, Save only or Cancel; load slowly and fail the load
+<pre><code>Through IAdditionalFieldsAdministration, over HTTP and on the Connection mapping tab: add, rename and remove a field; save the connection page; remove a used field; save with an old token and after a level-defaults save; choose Save and update, Save only or Cancel; load slowly and fail the load
 </code></pre>
 
-<pre><code>The block above the levels adds, edits and removes; the connection page shows no fields and its save keeps them; a used field is refused naming its level default, unit and write-back mapping; a stale save is refused with typed values kept; updates start only for Update now; spinner, then list, or Could not load with Try again
+<pre><code>The block above the levels adds, edits and removes; the connection page shows no fields and its save keeps them; a used field is refused naming its level default, unit and write-back mapping; a stale save is refused with typed values kept; updates start only for Save and update; spinner, then list, or Could not load with Try again
 </code></pre>
 
 <pre><code>A connection save removes a field; a used field disappears; a stale save overwrites; Save only starts an update; a level-defaults save makes the next field save say someone changed it; a failed load shows an empty list
@@ -472,10 +466,10 @@ pnpm --dir Lighthouse.Frontend test AdditionalFieldsEditor ConnectionMappingTab 
 <pre><code>Connection page stops sending the list on update: updateWorkTrackingSystemConnection omits additionalFieldDefinitions from the PUT body. It does not send the loaded list back, because the page sends no concurrency token and would revert a save made on the tab. It keeps loading the fields read-only for its write-back editor, and keeps sending them to /validate
 </code></pre>
 
-<pre><code>One merge owner on the connection entity: WorkTrackingSystemConnection.ChangeAdditionalFields(wanted) holds the rule both routes call. A predefined field is never removed or changed; a stored user field keeps its id; an id the connection does not store is added as a new field with no id; a user field not listed is removed. The free-plan limit (at most one user field) moves beside it as AllowsAdditionalFields(premium); the API helper delegates
+<pre><code>One merge owner on the connection entity: WorkTrackingSystemConnection.ChangeAdditionalFields(wanted) holds the rule both routes call. A predefined field is never removed or changed; a stored user field keeps its id; an id the connection does not store is added as a new field with no id; a user field not listed is removed. The free-plan limit (at most one user field) moves beside it as AllowsAdditionalFields(premium); the API helper delegates and the old connection routes apply it as before. The new port refuses for the licence only a save that ADDS a user field (one whose id the connection does not store) and whose result is over that limit; rename, reference change and removal are never refused
 </code></pre>
 
-<pre><code>New application port IAdditionalFieldsAdministration (Read, Set) in OrganisationSetup Application/Connections; ConnectionAdditionalFieldsController only maps its outcome sum (Read or Saved, ConnectionNotFound, ChangedMeanwhile, NotLicensed, NotAccepted with the connector message, InUse with the refusal) to HTTP. Set order: Open the save, compare the token, licence, check the fields against the tracker, merge, Commit. Commit is reused unchanged for in-use refusal, predefined registration, token and ConnectionFetchShapeChanged
+<pre><code>New application port IAdditionalFieldsAdministration (Read, Set) in OrganisationSetup Application/Connections; ConnectionAdditionalFieldsController only maps its outcome sum (Read or Saved, ConnectionNotFound, ChangedMeanwhile, NotLicensed, NotAccepted with the connector message, InUse with the refusal) to HTTP. Signatures: Task&lt;AdditionalFieldsOutcome&gt; Read(int connectionId, CancellationToken cancellationToken); Task&lt;AdditionalFieldsOutcome&gt; Set(int connectionId, IReadOnlyList&lt;AdditionalFieldDefinition&gt; fields, Guid concurrencyToken, bool startUpdates, CancellationToken cancellationToken). AdditionalFieldsOutcome is a closed record: Read(IReadOnlyList&lt;AdditionalFieldDefinition&gt; Fields, Guid ConcurrencyToken), Saved(IReadOnlyList&lt;AdditionalFieldDefinition&gt; Fields, Guid ConcurrencyToken), ConnectionNotFound, ChangedMeanwhile, NotLicensed, NotAccepted(string Message), InUse(string Refusal). Set order: Open the save, compare the token, licence (NotLicensed only when the save adds a user field and the result is over the limit), check the fields against the tracker, merge, Commit. Commit is reused unchanged for in-use refusal, predefined registration, token and ConnectionFetchShapeChanged
 </code></pre>
 
 <pre><code>The fields save still checks the fields against the tracker, as the connection page save did: it runs the connector&#x27;s ValidateConnection (after the unreadable-secret check) on a detached copy of the stored connection carrying the wanted fields. A refusal is 400 additional-fields-not-accepted with the connector&#x27;s message and stores nothing. The copy is used so a connector that saves a token during the call cannot persist half a change
@@ -487,7 +481,7 @@ pnpm --dir Lighthouse.Frontend test AdditionalFieldsEditor ConnectionMappingTab 
 <pre><code>Each add, edit or delete in the block is one save of the whole list built from the last read, with that read&#x27;s token; there is no block Save button (sketch U2). The field dialog stays open until the save is accepted. On 409 it shows Someone changed this meanwhile with the typed values kept and the list is re-read, so saving again applies only that one change to the current list
 </code></pre>
 
-<pre><code>Ask before updating with the existing UpdateQuestion, using whyUpdate over the old and new field lists and the connection&#x27;s usedBy: Update now sends startUpdates true, Save only false, Cancel sends nothing and keeps the dialog. No question when nothing fetched changes or nobody uses the connection
+<pre><code>Ask before updating with the existing UpdateQuestion, using whyUpdate over the old and new field lists and the connection&#x27;s usedBy: Save and update sends startUpdates true, Save only false, Cancel sends nothing and keeps the dialog. No question when nothing fetched changes or nobody uses the connection
 </code></pre>
 
 <pre><code>Fields reach their readers: the level default editors on the tab take their field list from the fields query (the connection list only until it answers), so a new field is offered at once. After a save the configured-connections list is invalidated, not reset, so the tab does not fall back to a spinner. The connection page write-back editor refetches the connection on mount and so offers it on the next visit
@@ -508,7 +502,7 @@ pnpm --dir Lighthouse.Frontend test AdditionalFieldsEditor ConnectionMappingTab 
 <pre><code>No formal model: the only shared-state claim is compare-and-set on the existing connection token between two writers, with no retry loop, crash window or new protocol step; port tests in both save orders cover it. The merge and in-use rules are pure functions over small case classes, covered by examples. No Quint, TLA+ or Agda claim
 </code></pre>
 
-<pre><code>EXAMINE: no existing public command shows these promises (refresh-reactions-show only adds a field through the old PUT), so a new additional-fields-edit-show in Scripts/examine shows the backend ones: add, edit, remove on the new route; old PUT without the list keeps the fields; in-use 409; stale 409 and re-read after a level save; Save only against Update now. The block, the question dialog and the loading and failure looks have no public command; Vitest covers them
+<pre><code>EXAMINE: no existing public command shows these promises (refresh-reactions-show only adds a field through the old PUT), so a new additional-fields-edit-show in Scripts/examine shows the backend ones: add, edit, remove on the new route; old PUT without the list keeps the fields; in-use 409; stale 409 and re-read after a level save; Save only against Save and update. The block, the question dialog and the loading and failure looks have no public command; Vitest covers them
 </code></pre>
 
 <pre><code>Carriers: decisions on the connection entity and AdditionalFieldInUse; effects in the application service and ConnectionSaveService; errors as the outcome sum (backend) and ApiError codes (frontend); no new per-process state; client state is the fields query and the open dialog
@@ -856,20 +850,11 @@ pnpm --dir Lighthouse.Frontend test AdditionalFieldsEditor ConnectionMappingTab 
 
 <p>additional-fields-edit-show</p>
 
-<p>Scripts/examine/bin/additional-fields-edit-show:1</p>
+<p>Scripts/examine/additional-fields-edit-show.cs:1</p>
 
 <p>CreateNew</p>
 
-<pre><code>No command shows the fields route
-</code></pre>
-
-<p>additional-fields-edit-show</p>
-
-<p>Scripts/examine/bin/additional-fields-edit-show.cs:1</p>
-
-<p>CreateNew</p>
-
-<pre><code>The driver of that command
+<pre><code>The source of that command; build-examine-commands builds it into the git-ignored Scripts/examine/bin/
 </code></pre>
 
 <p>EditConnectionPage</p>
@@ -1227,16 +1212,7 @@ pnpm --dir Lighthouse.Frontend test AdditionalFieldsEditor ConnectionMappingTab 
 
 <p>code</p>
 
-<p>Scripts/examine/bin/additional-fields-edit-show:1</p>
-
-<p>Changed</p>
-
-<pre><code>New file of this slice
-</code></pre>
-
-<p>code</p>
-
-<p>Scripts/examine/bin/additional-fields-edit-show.cs:1</p>
+<p>Scripts/examine/additional-fields-edit-show.cs:1</p>
 
 <p>Changed</p>
 
@@ -1587,7 +1563,7 @@ pnpm --dir Lighthouse.Frontend test AdditionalFieldsEditor ConnectionMappingTab 
 
 <h6>L5</h6>
 
-<pre><code>Fields the tracker check refuses, or more user fields than the licence allows, store nothing and start no update
+<pre><code>Fields the tracker check refuses, or a save that adds a user field and leaves more user fields than the licence allows, store nothing and start no update; a rename, reference change or removal is never refused for the licence
 </code></pre>
 
 <p>Invariant</p>
@@ -1606,6 +1582,9 @@ pnpm --dir Lighthouse.Frontend test AdditionalFieldsEditor ConnectionMappingTab 
 </code></pre>
 
 <pre><code>second user field on the free plan
+</code></pre>
+
+<pre><code>rename, reference change or removal over the limit is accepted
 </code></pre>
 
 <pre><code>The behaviour splits into the listed case classes; no broader input domain changes the outcome
@@ -1632,7 +1611,7 @@ pnpm --dir Lighthouse.Frontend test AdditionalFieldsEditor ConnectionMappingTab 
 
 <h6>Cases</h6>
 
-<pre><code>add with update now
+<pre><code>add with Save and update
 </code></pre>
 
 <pre><code>add with save only
