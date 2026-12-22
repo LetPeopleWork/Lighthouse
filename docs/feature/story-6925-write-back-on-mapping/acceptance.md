@@ -1543,7 +1543,41 @@ None.
 
 ### Waivers
 
-None.
+#### E4
+
+```text
+The host, on the maintainer's permission of 2026-12-22 to waive what needs waiving
+```
+
+```text
+2026-12-22T15:50:15Z
+```
+
+```text
+The row says the block is read only without Premium. The maintainer decided afterwards (2026-12-22) that a mapping left over from a Premium time can be deleted, but none added or changed. The row can no longer be met as written.
+```
+
+```text
+Row E11 states the decided behaviour and is examined. The page tests and the wire contract test show that delete works without Premium and that adding or changing is refused with 403 and stores nothing.
+```
+
+#### E6
+
+```text
+The host, on the maintainer's permission of 2026-12-22 to waive what needs waiving
+```
+
+```text
+2026-12-22T15:50:15Z
+```
+
+```text
+The row says the block cannot be edited while a refresh reads the settings. The maintainer decided afterwards (2026-12-22) that a background refresh locks nothing. The row can no longer be met as written.
+```
+
+```text
+Row E10 states the decided behaviour and is examined. A save on an outdated copy is still refused, which row E7 covers.
+```
 
 ## Charter
 

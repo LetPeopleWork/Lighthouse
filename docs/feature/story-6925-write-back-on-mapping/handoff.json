@@ -635,7 +635,7 @@
 "C": 3,
 "D": 19,
 "E": 11,
-"F": 487,
+"F": 493,
 "K": 6,
 "L": 4,
 "P": 6,
@@ -2084,7 +2084,21 @@
 ],
 "text": "F309"
 }
-]
+],
+"waivers": {
+"E4": {
+"by": "F488",
+"coverage": "F491",
+"reason": "F490",
+"waived_at": "F489"
+},
+"E6": {
+"by": "F488",
+"coverage": "F493",
+"reason": "F492",
+"waived_at": "F489"
+}
+}
 },
 "facts": {
 "F1": "Story #6925 (Epic 6349 S3): write-back lives on Connection mapping. Write-back mappings are edited under the Team level and the level right above it, after their Level defaults, and no longer on the connection page; a unit on level 3 or higher writes nothing back. Authority: docs/feature/epic-6349-shared-settings/feature-delta.md (M25, M32, M34, M40, M43) and design/design.md section 4.",
@@ -2450,7 +2464,13 @@
 "F485": "Only the forecast pass is broken before the levels are built; the sibling forecast cases in the same file cover it",
 "F486": "Report a finished forecast for a level 3 unit that has a switched-on Delivery",
 "F487": "A level check sits in the forecast run, before it reports that the forecast is finished",
+"F488": "The host, on the maintainer's permission of 2026-12-22 to waive what needs waiving\n",
+"F489": "2026-12-22T15:50:15Z",
 "F49": "awaits the feature pass; constructor argument optional",
+"F490": "The row says the block is read only without Premium. The maintainer decided afterwards (2026-12-22) that a mapping left over from a Premium time can be deleted, but none added or changed. The row can no longer be met as written.\n",
+"F491": "Row E11 states the decided behaviour and is examined. The page tests and the wire contract test show that delete works without Premium and that adding or changing is refused with 403 and stores nothing.\n",
+"F492": "The row says the block cannot be edited while a refresh reads the settings. The maintainer decided afterwards (2026-12-22) that a background refresh locks nothing. The row can no longer be met as written.\n",
+"F493": "Row E10 states the decided behaviour and is examined. A save on an outdated copy is still refused, which row E7 covers.\n",
 "F50": "mock returns a Task",
 "F51": "level check in the one portfolio method",
 "F52": "the changed interface is in-process and its callers change in the same commit; no wire or stored shape changes",
