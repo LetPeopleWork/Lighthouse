@@ -3,8 +3,8 @@
 "B": 5,
 "C": 3,
 "D": 19,
-"E": 10,
-"F": 308,
+"E": 11,
+"F": 310,
 "K": 6,
 "L": 4,
 "P": 6,
@@ -1444,6 +1444,14 @@
 "P4"
 ],
 "text": "F209"
+},
+{
+"id": "E11",
+"lacuna": "F310",
+"promises": [
+"P3"
+],
+"text": "F309"
 }
 ]
 },
@@ -1630,7 +1638,9 @@
 "F306": "With premiumFeaturesLicensed false a Set is Saved only when every wanted entry is a distinct unchanged stored mapping of that appliesTo; otherwise NotLicensed and the stored list is equal",
 "F307": "wanted entries of one appliesTo and premiumFeaturesLicensed",
 "F308": "a caller of the port that passes true unasked; the one caller is the controller, held by the wire row. The old PUT judges every non-empty list",
+"F309": "Without Premium a write-back mapping left over from a Premium time can be deleted in the block, while adding or changing a mapping is not offered.",
 "F31": "Write-back stays Premium; AppliesTo stays Team or Portfolio; no migration; mappings stay per connection",
+"F310": "Does not show whether the deleted mapping stays gone after a page reload or what a live tracker receives; the page tests only quote the text a user reads.",
 "F32": "No new length or range bound on mappings or date format; today refusals (unique target per scope, target required, usable date format) are unchanged",
 "F33": "RBAC: GET and PUT write-back-mappings are System Admin, as the connection routes are; no new permission; a read writes nothing",
 "F34": "No line under the level 2 block about levels above; no write-back block on level 3 and higher; no usage event",

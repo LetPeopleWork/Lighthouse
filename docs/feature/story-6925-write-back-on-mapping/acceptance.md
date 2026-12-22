@@ -208,6 +208,26 @@ None.
 
 None.
 
+#### E11
+
+##### Promises
+
+P3
+
+```text
+Without Premium a write-back mapping left over from a Premium time can be deleted in the block, while adding or changing a mapping is not offered.
+```
+
+```text
+Does not show whether the deleted mapping stays gone after a page reload or what a live tracker receives; the page tests only quote the text a user reads.
+```
+
+None.
+
+None.
+
+None.
+
 ### Waivers
 
 None.
