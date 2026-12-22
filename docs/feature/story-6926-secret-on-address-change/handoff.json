@@ -252,7 +252,7 @@
 "C": 2,
 "D": 21,
 "E": 9,
-"F": 396,
+"F": 409,
 "K": 7,
 "L": 4,
 "N": 6,
@@ -355,7 +355,7 @@
 },
 {
 "id": "K4",
-"text": "F53"
+"text": "F398"
 },
 {
 "id": "K5",
@@ -427,7 +427,7 @@
 },
 {
 "id": "D12",
-"text": "F45"
+"text": "F397"
 },
 {
 "id": "D13",
@@ -755,7 +755,7 @@
 },
 {
 "kind": "Admitted",
-"state": "F115"
+"state": "F399"
 },
 {
 "kind": "Excluded",
@@ -780,7 +780,7 @@
 ]
 },
 "public_oracle": {
-"expected": "F184",
+"expected": "F400",
 "falsifier": "F185",
 "promises": [
 "P1",
@@ -1631,14 +1631,14 @@
 ]
 },
 "public_oracle": {
-"expected": "F309",
-"falsifier": "F310",
+"expected": "F402",
+"falsifier": "F403",
 "promises": [
 "P4",
 "P5",
 "P6"
 ],
-"stimulus": "F308"
+"stimulus": "F401"
 },
 "records": {
 "agreement": [
@@ -1660,8 +1660,9 @@
 "decisions": [
 "F254",
 "F255",
-"F312",
-"F313"
+"F404",
+"F313",
+"F405"
 ],
 "impact": [
 {
@@ -1716,10 +1717,10 @@
 "statement": "F266",
 "treatment": {
 "cases": [
-"F267",
-"F268",
-"F269",
-"F270",
+"F406",
+"F407",
+"F408",
+"F409",
 "F271"
 ],
 "kind": "Finite",
@@ -1916,7 +1917,6 @@
 "F112": "validate answer and requests at the new address",
 "F113": "none in the API; other callers validate only stored connections",
 "F114": "OAuth connection without a stored sign-in: address stored, nothing fetched, shown as needing a sign-in",
-"F115": "Token connection whose unused method has no stored secret: switching to it asks for the secret as a new one",
 "F116": "Stored address with a secret or sign-in entered for another address",
 "F117": "Secrets that were stored beside a changed address before this Story",
 "F118": "Every credential sent went to the address it was entered for",
@@ -1982,7 +1982,6 @@
 "F181": "builds the command",
 "F182": "lists the command",
 "F183": "Through IConnectionSaveService and IConnectionValidationService, and over PUT and validate: change the address without and with the secret; keep the address and change the name; name another tracker; drop the address option; switch the method with the address, then back; commit two saves opened together without a version. address-change-show does the same over HTTP against two local web servers that record what they receive",
-"F184": "Without the secret: 400 with the fixed code and text, stored connection equal, no request at the new address. With it: stored and valid, and the new address receives only the newly typed secret. Same address: stored and valid without the secret. After a method switch with a new address no former secret is stored. The second of two overlapping saves is refused",
 "F185": "The new address receives any request in a refused call, or ever the former secret; a rename asks for the secret; a refused save changes the address, a secret or the version",
 "F187": "Every validate answer, its order and the calls to the connector stay the same",
 "F188": "fills for any address; becomes the Fill of the port",
@@ -2065,11 +2064,7 @@
 "F264": "No module edge or new file layer on the page",
 "F265": "The page and the backend ship together; the wire contract of the first slice pins the bodies",
 "F266": "Buttons and hint depend only on (loaded address, shown address, typed secrets, method): typing the loaded address back gives the starting state",
-"F267": "same address, no token",
-"F268": "changed, no token",
-"F269": "changed, token typed",
 "F27": "Does not show the response wording a user sees or whether the new sign-in restores validation.",
-"F270": "changed and back, no token",
 "F271": "OAuth changed",
 "F272": "five shapes, asserted on the function without a render",
 "F273": "Address option per tracker: Jira 'Jira Url' (normalized by JiraSiteAddress), Azure DevOps 'Azure DevOps Url', ServiceNow 'Instance Url'; none for Linear and CSV, so they never ask. AuthenticationMethodOption gains IsAddress, the one place that names it for backend and page. On AuthenticationMethodOptionDto it has a private init, like HighestFillablePlace on the connection DTO: every answer carries it, a request may leave it out and cannot claim it.",
@@ -2109,12 +2104,8 @@
 "F305": "both rows move to the save port, the 409 to the wire contract; the class and its line go",
 "F306": "sends the token of the loaded copy; saves an OAuth address change without validating first; shows a 400 in the alert",
 "F307": "saves a stored draft again before its sign-in",
-"F308": "On the connection page of a stored token connection: open it; change the name; change the address; type the token; clear it; type the old address back; save after someone else saved. On an OAuth connection: change the address and save. Let a save answer 400. Follow the mapping link. In the create wizard: sign in with OAuth, go back, change the address, sign in again and finish",
-"F309": "The token field starts empty and optional. Only after the address differs: 'The address changed. Enter the token again.' and Save and Validate disabled until the token is typed. The old address typed back removes the hint and enables them. The save carries the token of the loaded copy, and a 409 shows the conflict text. OAuth shows 'Saving signs this connection out. Sign in again after saving.', asks no secret and saves without a validate. A 400 shows its text in the alert and keeps what was typed. The link reads 'Mapping and level defaults: Organization › Connection mapping ›' and opens the tab of this connection. The wizard stores the changed address before the second sign-in starts",
 "F31": "Does not show whether the text disappears after a save, or the same text on a non-OAuth connection.",
-"F310": "A rename asks for the token, a changed address can be saved without it, the hint stays after typing the address back, an OAuth address change is blocked by the refused validate, a save leaves the concurrency token out, or the wizard changes the address after its sign-in",
 "F311": "One refactor commit before the behaviour change. ModifyConnectionSettings.tsx: not split (one component with its props); move inputsValid into connectionFormRules.ts (L2). connectionFormRules.ts: not-applicable, one rules module. ConnectionAuthSection.tsx, useConnectionSave.ts, CreateConnectionWizard.tsx: not-applicable, one unit each. WorkTrackingSystemConnection.ts: not-applicable, one model module",
-"F312": "The save sends the concurrency token of the copy the form was filled from. The loaded address and that token are taken together at the first load and are not replaced when the connection is read again after a sign-in. If someone else changed the address meanwhile, the save is a conflict and not a request for the token. After the write-back Story the page and its save hook hold no Additional Fields or write-back input beyond what the validate still sends.",
 "F313": "The create wizard keeps a stored draft of an OAuth connection. Going back and changing its address must store the draft before the sign-in starts, not after it, or finishing the wizard would sign the new connection out: ensureDraftConnectionId saves an existing draft again before it returns its id.",
 "F314": "the form; its mapping link and that link's test are already shipped and only kept",
 "F315": "shows only the conflict today and sends no token",
@@ -2192,11 +2183,23 @@
 "F394": "Check a stored connection with another address, no address, another tracker, or the encrypted secret sent back, on Jira Cloud, Jira Data Center, ServiceNow and Jira with a sign-in method nobody knows",
 "F395": "The admin reads: The address changed. Enter the API Token again. On Jira Data Center it says Personal Access Token, on ServiceNow Password, and for an unknown method the name in the first method of the tracker that needs a secret",
 "F396": "A route that does not go through this port; the wire row for the check pins the route",
+"F397": "Save refusal: 400 problem details with code secret-required-for-address-change and detail 'Enter the secret again to save this connection.' Validate refusal: 400 ConnectionValidationResult with code secret_required, message 'The address changed. Enter the {display name of the option} again.' and the first missing option as fieldName; the display name is the one that option has in the sign-in method being checked, and for an unknown method key in the tracker's first method that needs a secret. For OAuth code sign_in_required, message 'The address changed. Sign in again.' An old client gets the same bodies.",
+"F398": "Page copy, exact: 'The address changed. Enter the {display name of the option} again.', for example 'Enter the API Token again.', 'Enter the Personal Access Token again.' or 'Enter the Password again.'; 'Saving signs this connection out. Sign in again after saving.'; 'Mapping and level defaults: Organization › Connection mapping ›'.",
+"F399": "Connection with a typed secret whose unused method has no stored secret: switching to it asks for the secret as a new one",
 "F4": "An edit that keeps the address, such as a new name, saves and validates without the secret being entered again; with the secret sent, a changed address saves and validates.",
 "F40": "A secret counts as sent when its value is not empty and is not the stored encrypted value. So the save port can judge from the connection as opened and as committed, and no caller has to declare anything.",
+"F400": "Without the secret: 400 with the fixed code and text, where a check names the missing secret by its display name, stored connection equal, no request at the new address. With it: stored and valid, and the new address receives only the newly typed secret. Same address: stored and valid without the secret. After a method switch with a new address no former secret is stored. The second of two overlapping saves is refused",
+"F401": "On the connection page of a stored connection with a typed secret, once for each name that secret has: open it; change the name; change the address; type the secret; clear it; type the old address back; save after someone else saved. On an OAuth connection: change the address and save. Let a save answer 400. Follow the mapping link. In the create wizard: sign in with OAuth, go back, change the address, sign in again and finish",
+"F402": "The secret field starts empty and optional. Only after the address differs: 'The address changed. Enter the {display name of the option} again.', with the same name as the label of the field, for example API Token, Personal Access Token or Password, and Save and Validate disabled until the secret is typed. The old address typed back removes the hint and enables them. The save carries the concurrency token of the loaded copy, and a 409 shows the conflict text. OAuth shows 'Saving signs this connection out. Sign in again after saving.', asks no secret and saves without a validate. A 400 shows its text in the alert and keeps what was typed. The link reads 'Mapping and level defaults: Organization › Connection mapping ›' and opens the tab of this connection. The wizard stores the changed address before the second sign-in starts",
+"F403": "A rename asks for the secret, the text names the field by another word than its label, a changed address can be saved without the secret, the hint stays after typing the address back, an OAuth address change is blocked by the refused validate, a save leaves the concurrency token out, or the wizard changes the address after its sign-in",
+"F404": "The save sends the concurrency token of the copy the form was filled from. The loaded address and that token are taken together at the first load and are not replaced when the connection is read again after a sign-in. If someone else changed the address meanwhile, the save is a conflict and not a request for the secret. After the write-back Story the page and its save hook hold no Additional Fields or write-back input beyond what the validate still sends.",
+"F405": "The name in the text after an address change is the display name of the sign-in option the page already holds: the first secret of the selected method that is not typed yet. An unknown method key uses the tracker's first method that needs a secret, as the page selects it today. One rule in connectionFormRules gives this name to the field label and to the text; there is no second list of names.",
+"F406": "same address, no secret",
+"F407": "changed, no secret",
+"F408": "changed, secret typed",
+"F409": "changed and back, no secret",
 "F42": "Commit always compares and sets on a version: the caller's token, else the version read at Open. Two saves without a token can then not combine the new address of one with the old-address secret of the other.",
 "F43": "An accepted address change removes every stored secret that is sent to the tracker and was not entered in the same save, also of a method the connection no longer uses. Otherwise switching back later would send it to the new address.",
-"F45": "Save refusal: 400 problem details with code secret-required-for-address-change and detail 'Enter the secret again to save this connection.' Validate refusal: 400 ConnectionValidationResult with code secret_required, message 'The address changed. Enter the token again.' and the first missing option as fieldName; for OAuth code sign_in_required, message 'The address changed. Sign in again.' An old client gets the same bodies.",
 "F46": "Sign-out deletes the OAuthCredential row; it does not blank it. A renewal that is already running then finds no row to update and stores nothing; a blanked row would be written back as valid. IConnectionStore gains a staged SignOut(connectionId) that runs in the same SaveChanges as the address.",
 "F47": "OAuthService and ConnectionHealthService get no new collaborator, so splitting those services first is not needed.",
 "F48": "Checker: Quint for the save, validate, renewal and sign-in state model, with an inductive check in Apalache for all numbers of steps within the counters. No TLA+ (no liveness claim) and no Agda (finite carriers). Address equality and per-method secrets are finite tables, covered by native tests.",
@@ -2205,7 +2208,6 @@
 "F50": "A name, field or write-back edit that keeps the address saves and validates without the secret.",
 "F51": "No tracker error text is added or removed, no host allowlist, no database migration.",
 "F52": "A refusal stores nothing and makes no call to any address.",
-"F53": "Page copy, exact: 'The address changed. Enter the token again.', 'Saving signs this connection out. Sign in again after saving.', 'Mapping and level defaults: Organization › Connection mapping ›'.",
 "F54": "Page tests, unit tests and port tests start no host. New host use is only the wire contract under Tests/Contracts/Connections.",
 "F55": "Lists of allowed architecture edges only shrink; only the published ports list grows, by IConnectionCredentials and CredentialReentry.",
 "F56": "IConnectionSaveService and IConnectionValidationService, reached by PUT worktrackingsystemconnections/{id} and POST worktrackingsystemconnections/validate; the connection page",
