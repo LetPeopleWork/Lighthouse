@@ -1,0 +1,37 @@
+{
+  "allowed-slow-classes": [
+    "ChangedAddressSignsOutTest",
+    "ChangedAddressNeedsTheSecretTest",
+    "ConnectionSaveAtThePortTest"
+  ],
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/DTO/WorkTrackingSystemConnectionDto.cs",
+      "**/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs",
+      "**/Modules/TrackerIntegration/Adapters/Persistence/ConnectionStore.cs",
+      "**/Modules/TrackerIntegration/Adapters/Persistence/OAuthCredentialStore.cs",
+      "**/Modules/TrackerIntegration/Application/AuthenticationMethodSchema.cs",
+      "**/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.ChangedAddressSignsOutTest|FullyQualifiedName~.ChangedAddressNeedsTheSecretTest|FullyQualifiedName~.ConnectionSaveAtThePortTest|FullyQualifiedName~.ConnectionStoreTest|FullyQualifiedName~.ConnectionHealthServiceTest|FullyQualifiedName~.WorkTrackingSystemConnectionDtoTest|FullyQualifiedName~.ConnectionDefaultsDtoTest|FullyQualifiedName~.ConnectionSaveServiceTest|FullyQualifiedName~.ConnectionSaveOptionsTest|FullyQualifiedName~.AuthenticationMethodSchemaTest|FullyQualifiedName~.OAuthServiceTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 2,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

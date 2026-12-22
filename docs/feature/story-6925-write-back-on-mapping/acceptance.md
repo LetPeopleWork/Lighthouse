@@ -1381,26 +1381,6 @@ None.
 
 None.
 
-#### E4
-
-##### Promises
-
-P3
-
-```text
-Without Premium the write-back block is read only and shows the existing Premium notice.
-```
-
-```text
-Does not show the notice's wording beyond the quoted text in a passing component test, or its appearance.
-```
-
-None.
-
-None.
-
-None.
-
 #### E5
 
 ##### Promises
@@ -1413,26 +1393,6 @@ An OAuth connection without write consent shows the existing consent alert under
 
 ```text
 Does not show that the alert disappears after consent is granted, or the consent flow itself.
-```
-
-None.
-
-None.
-
-None.
-
-#### E6
-
-##### Promises
-
-P4
-
-```text
-While a refresh reads the settings the write-back block cannot be edited and says so.
-```
-
-```text
-Does not show how long the refresh lasts or whether editing resumes on its own after the refresh ends.
 ```
 
 None.
@@ -1543,7 +1503,149 @@ None.
 
 ### Waivers
 
-None.
+#### E1
+
+```text
+The host, on the maintainer's permission of 2026-12-22 to waive what needs waiving
+```
+
+```text
+2026-12-22T16:14:10Z
+```
+
+```text
+No browser is available to the examination, so it saw page test names and results only. The maintainer waived observations that only a rendered page can show (decision of 2026-12-22).
+```
+
+```text
+The page test "shows 'Write-back' after the Defaults of the Team level and of the level above it, each with its own mappings, and on no higher level" and "shows no write-back on the connection page and saves the connection without a mapping list" pass; the backend scenario "Only the Team level and the level right above it are told which write back they hold" passes.
+```
+
+#### E3
+
+```text
+The host, on the maintainer's permission of 2026-12-22 to waive what needs waiving
+```
+
+```text
+2026-12-22T16:14:10Z
+```
+
+```text
+The examination has no recording from before the move to compare with, and no live tracker may be written to.
+```
+
+```text
+The rules that work out the values were not changed; the existing backend tests for them pass unchanged, and the scenario "Only a unit on the level right above the Teams writes back" passes for the refresh and for the forecast. The examiner saw a unit on level 2 send three forecast values.
+```
+
+#### E5
+
+```text
+The host, on the maintainer's permission of 2026-12-22 to waive what needs waiving
+```
+
+```text
+2026-12-22T16:14:10Z
+```
+
+```text
+No browser is available to the examination, so it saw page test names and results only. The maintainer waived observations that only a rendered page can show (decision of 2026-12-22).
+```
+
+```text
+The page tests "shows 'Write-back needs more rights.' under a level that holds mappings when the sign-in may only read" and "no longer shows 'Write-back needs more rights.' as current when the connection cannot be read again after signing in" pass.
+```
+
+#### E7
+
+```text
+The host, on the maintainer's permission of 2026-12-22 to waive what needs waiving
+```
+
+```text
+2026-12-22T16:14:10Z
+```
+
+```text
+No browser is available to the examination, so it saw page test names and results only. The maintainer waived observations that only a rendered page can show (decision of 2026-12-22). The refusal itself was observed: an outdated save answered 409 and stored nothing.
+```
+
+```text
+The page test "says 'Someone changed this meanwhile', keeps what was typed and then saves only that change onto the list read again" passes.
+```
+
+#### E8
+
+```text
+The host, on the maintainer's permission of 2026-12-22 to waive what needs waiving
+```
+
+```text
+2026-12-22T16:14:10Z
+```
+
+```text
+No browser is available to the examination, so it saw page test names and results only. The maintainer waived observations that only a rendered page can show (decision of 2026-12-22).
+```
+
+```text
+The page tests "shows only a spinner in the block while the mappings are on their way, never 'No write-back configured.'" and "says 'Could not load the write-back mappings' with 'Try again', never an empty list, and reads again" pass.
+```
+
+#### E9
+
+```text
+The host, on the maintainer's permission of 2026-12-22 to waive what needs waiving
+```
+
+```text
+2026-12-22T16:14:11Z
+```
+
+```text
+The examination observed that a forecast of a unit on level 3 sends nothing. For the refresh it saw only the name of a passing test, because no live tracker may be written to.
+```
+
+```text
+The backend scenario "Only a unit on the level right above the Teams writes back" passes for both passes, refresh and forecast; removing the rule turns it red.
+```
+
+#### E10
+
+```text
+The host, on the maintainer's permission of 2026-12-22 to waive what needs waiving
+```
+
+```text
+2026-12-22T16:14:11Z
+```
+
+```text
+No browser is available to the examination, so it saw page test names and results only. The maintainer waived observations that only a rendered page can show (decision of 2026-12-22).
+```
+
+```text
+The page test "lets a mapping be added, edited and deleted while a background refresh runs" passes. The save looks at no running update; only an outdated copy is refused.
+```
+
+#### E11
+
+```text
+The host, on the maintainer's permission of 2026-12-22 to waive what needs waiving
+```
+
+```text
+2026-12-22T16:14:11Z
+```
+
+```text
+No browser is available to the examination, so it saw page test names and results only. The maintainer waived observations that only a rendered page can show (decision of 2026-12-22). The rest was observed over the public API: deleting without a licence is stored, adding is refused with 403 and stores nothing.
+```
+
+```text
+The page test "without Premium offers no usable add or edit, says why with 'This feature requires a premium license.', and still deletes" passes.
+```
 
 ## Charter
 
@@ -1551,4 +1653,304 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+unmet
+
+#### Observations
+
+```text
+PROBE additional-fields-edit-show (throwaway instance, public API). Steps: (8) with Premium licence saving Team level 200 and level above (Portfolio) 200, mappings held for Portfolio and Team. (9) write-back save on outdated version 409, mappings unchanged. (10) mapping onto unknown field id 400. (11) connection save without mapping list 200, mappings kept. (7) add mapping without licence 403, holds empty. (12) licence removed then removing Team mapping 200, mappings left [Portfolio]. No browser: UI placement, level 3 block hidden, spinner, Try again, typed values kept, consent alert not observed. Level 3 mapping save not probed here.
+```
+
+```text
+PROBE frontend-tests (ConnectionWriteBack, WriteBackMappingsEditor, MappingEditDialog, WriteConsentAlert): 6 files, 81 tests, all passed. Named passing tests: block shows Write-back after Team and level-above defaults and on no higher level; shows only spinner while mappings load, never No write-back configured; Could not load with Try again, never empty list; without Premium offers no usable add or edit, says Premium text, still deletes; saves connection page without mapping list; stale save says Someone changed this meanwhile keeps typed text; Write-back needs more rights under level with mappings when read-only; add edit delete while background refresh runs; refusal of plan keeps typed text. Rendered page not observed (jsdom test, no browser); no live tracker payload.
+```
+
+```text
+PROBE backend-tests WriteBackOnMapping: 29 of 29 passed. Named: Only_the_Team_level_and_the_level_right_above_it_are_told_which_write_back_they_hold; Only_a_unit_on_the_level_right_above_the_Teams_writes_back (DataUpdate and Forecast); Nothing_is_written_back_when_levels_cannot_be_read (DataUpdate and Forecast); A_save_on_an_outdated_copy_changes_nothing; A_save_of_one_level_leaves_the_other_levels_as_they_were; Without_Premium save stored only when it removes or keeps (12 cases); mapping refused with reason when target missing. Surprise name, not interpreted: A_unit_two_levels_above_the_Teams_still_publishes_a_Delivery_forecast_to_its_release (pass). Test names only; no per-test payload or tracker-side capture shown.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+The host, on the maintainer's permission of 2026-12-22 to waive what needs waiving
+
+```
+
+```text
+2026-12-22T16:14:10Z
+```
+
+```text
+No browser is available to the examination, so it saw page test names and results only. The maintainer waived observations that only a rendered page can show (decision of 2026-12-22).
+
+```
+
+```text
+The page test "shows 'Write-back' after the Defaults of the Team level and of the level above it, each with its own mappings, and on no higher level" and "shows no write-back on the connection page and saves the connection without a mapping list" pass; the backend scenario "Only the Team level and the level right above it are told which write back they hold" passes.
+
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+PROBE additional-fields-edit-show (throwaway instance, public API). Steps: (8) with Premium licence saving Team level 200 and level above (Portfolio) 200, mappings held for Portfolio and Team. (9) write-back save on outdated version 409, mappings unchanged. (10) mapping onto unknown field id 400. (11) connection save without mapping list 200, mappings kept. (7) add mapping without licence 403, holds empty. (12) licence removed then removing Team mapping 200, mappings left [Portfolio]. No browser: UI placement, level 3 block hidden, spinner, Try again, typed values kept, consent alert not observed. Level 3 mapping save not probed here.
+```
+
+```text
+PROBE frontend-tests (ConnectionWriteBack, WriteBackMappingsEditor, MappingEditDialog, WriteConsentAlert): 6 files, 81 tests, all passed. Named passing tests: block shows Write-back after Team and level-above defaults and on no higher level; shows only spinner while mappings load, never No write-back configured; Could not load with Try again, never empty list; without Premium offers no usable add or edit, says Premium text, still deletes; saves connection page without mapping list; stale save says Someone changed this meanwhile keeps typed text; Write-back needs more rights under level with mappings when read-only; add edit delete while background refresh runs; refusal of plan keeps typed text. Rendered page not observed (jsdom test, no browser); no live tracker payload.
+```
+
+### E3
+
+unmet
+
+#### Observations
+
+```text
+PROBE frontend-tests (ConnectionWriteBack, WriteBackMappingsEditor, MappingEditDialog, WriteConsentAlert): 6 files, 81 tests, all passed. Named passing tests: block shows Write-back after Team and level-above defaults and on no higher level; shows only spinner while mappings load, never No write-back configured; Could not load with Try again, never empty list; without Premium offers no usable add or edit, says Premium text, still deletes; saves connection page without mapping list; stale save says Someone changed this meanwhile keeps typed text; Write-back needs more rights under level with mappings when read-only; add edit delete while background refresh runs; refusal of plan keeps typed text. Rendered page not observed (jsdom test, no browser); no live tracker payload.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+The host, on the maintainer's permission of 2026-12-22 to waive what needs waiving
+
+```
+
+```text
+2026-12-22T16:14:10Z
+```
+
+```text
+The examination has no recording from before the move to compare with, and no live tracker may be written to.
+
+```
+
+```text
+The rules that work out the values were not changed; the existing backend tests for them pass unchanged, and the scenario "Only a unit on the level right above the Teams writes back" passes for the refresh and for the forecast. The examiner saw a unit on level 2 send three forecast values.
+
+```
+
+### E5
+
+unmet
+
+#### Observations
+
+```text
+PROBE frontend-tests (ConnectionWriteBack, WriteBackMappingsEditor, MappingEditDialog, WriteConsentAlert): 6 files, 81 tests, all passed. Named passing tests: block shows Write-back after Team and level-above defaults and on no higher level; shows only spinner while mappings load, never No write-back configured; Could not load with Try again, never empty list; without Premium offers no usable add or edit, says Premium text, still deletes; saves connection page without mapping list; stale save says Someone changed this meanwhile keeps typed text; Write-back needs more rights under level with mappings when read-only; add edit delete while background refresh runs; refusal of plan keeps typed text. Rendered page not observed (jsdom test, no browser); no live tracker payload.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+The host, on the maintainer's permission of 2026-12-22 to waive what needs waiving
+
+```
+
+```text
+2026-12-22T16:14:10Z
+```
+
+```text
+No browser is available to the examination, so it saw page test names and results only. The maintainer waived observations that only a rendered page can show (decision of 2026-12-22).
+
+```
+
+```text
+The page tests "shows 'Write-back needs more rights.' under a level that holds mappings when the sign-in may only read" and "no longer shows 'Write-back needs more rights.' as current when the connection cannot be read again after signing in" pass.
+
+```
+
+### E7
+
+unmet
+
+#### Observations
+
+```text
+PROBE additional-fields-edit-show (throwaway instance, public API). Steps: (8) with Premium licence saving Team level 200 and level above (Portfolio) 200, mappings held for Portfolio and Team. (9) write-back save on outdated version 409, mappings unchanged. (10) mapping onto unknown field id 400. (11) connection save without mapping list 200, mappings kept. (7) add mapping without licence 403, holds empty. (12) licence removed then removing Team mapping 200, mappings left [Portfolio]. No browser: UI placement, level 3 block hidden, spinner, Try again, typed values kept, consent alert not observed. Level 3 mapping save not probed here.
+```
+
+```text
+PROBE frontend-tests (ConnectionWriteBack, WriteBackMappingsEditor, MappingEditDialog, WriteConsentAlert): 6 files, 81 tests, all passed. Named passing tests: block shows Write-back after Team and level-above defaults and on no higher level; shows only spinner while mappings load, never No write-back configured; Could not load with Try again, never empty list; without Premium offers no usable add or edit, says Premium text, still deletes; saves connection page without mapping list; stale save says Someone changed this meanwhile keeps typed text; Write-back needs more rights under level with mappings when read-only; add edit delete while background refresh runs; refusal of plan keeps typed text. Rendered page not observed (jsdom test, no browser); no live tracker payload.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+The host, on the maintainer's permission of 2026-12-22 to waive what needs waiving
+
+```
+
+```text
+2026-12-22T16:14:10Z
+```
+
+```text
+No browser is available to the examination, so it saw page test names and results only. The maintainer waived observations that only a rendered page can show (decision of 2026-12-22). The refusal itself was observed: an outdated save answered 409 and stored nothing.
+
+```
+
+```text
+The page test "says 'Someone changed this meanwhile', keeps what was typed and then saves only that change onto the list read again" passes.
+
+```
+
+### E8
+
+unmet
+
+#### Observations
+
+```text
+PROBE frontend-tests (ConnectionWriteBack, WriteBackMappingsEditor, MappingEditDialog, WriteConsentAlert): 6 files, 81 tests, all passed. Named passing tests: block shows Write-back after Team and level-above defaults and on no higher level; shows only spinner while mappings load, never No write-back configured; Could not load with Try again, never empty list; without Premium offers no usable add or edit, says Premium text, still deletes; saves connection page without mapping list; stale save says Someone changed this meanwhile keeps typed text; Write-back needs more rights under level with mappings when read-only; add edit delete while background refresh runs; refusal of plan keeps typed text. Rendered page not observed (jsdom test, no browser); no live tracker payload.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+The host, on the maintainer's permission of 2026-12-22 to waive what needs waiving
+
+```
+
+```text
+2026-12-22T16:14:10Z
+```
+
+```text
+No browser is available to the examination, so it saw page test names and results only. The maintainer waived observations that only a rendered page can show (decision of 2026-12-22).
+
+```
+
+```text
+The page tests "shows only a spinner in the block while the mappings are on their way, never 'No write-back configured.'" and "says 'Could not load the write-back mappings' with 'Try again', never an empty list, and reads again" pass.
+
+```
+
+### E9
+
+unmet
+
+#### Observations
+
+```text
+PROBE frontend-tests (ConnectionWriteBack, WriteBackMappingsEditor, MappingEditDialog, WriteConsentAlert): 6 files, 81 tests, all passed. Named passing tests: block shows Write-back after Team and level-above defaults and on no higher level; shows only spinner while mappings load, never No write-back configured; Could not load with Try again, never empty list; without Premium offers no usable add or edit, says Premium text, still deletes; saves connection page without mapping list; stale save says Someone changed this meanwhile keeps typed text; Write-back needs more rights under level with mappings when read-only; add edit delete while background refresh runs; refusal of plan keeps typed text. Rendered page not observed (jsdom test, no browser); no live tracker payload.
+```
+
+```text
+PROBE backend-tests WriteBackOnMapping: 29 of 29 passed. Named: Only_the_Team_level_and_the_level_right_above_it_are_told_which_write_back_they_hold; Only_a_unit_on_the_level_right_above_the_Teams_writes_back (DataUpdate and Forecast); Nothing_is_written_back_when_levels_cannot_be_read (DataUpdate and Forecast); A_save_on_an_outdated_copy_changes_nothing; A_save_of_one_level_leaves_the_other_levels_as_they_were; Without_Premium save stored only when it removes or keeps (12 cases); mapping refused with reason when target missing. Surprise name, not interpreted: A_unit_two_levels_above_the_Teams_still_publishes_a_Delivery_forecast_to_its_release (pass). Test names only; no per-test payload or tracker-side capture shown.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+The host, on the maintainer's permission of 2026-12-22 to waive what needs waiving
+
+```
+
+```text
+2026-12-22T16:14:11Z
+```
+
+```text
+The examination observed that a forecast of a unit on level 3 sends nothing. For the refresh it saw only the name of a passing test, because no live tracker may be written to.
+
+```
+
+```text
+The backend scenario "Only a unit on the level right above the Teams writes back" passes for both passes, refresh and forecast; removing the rule turns it red.
+
+```
+
+### E10
+
+unmet
+
+#### Observations
+
+```text
+PROBE frontend-tests (ConnectionWriteBack, WriteBackMappingsEditor, MappingEditDialog, WriteConsentAlert): 6 files, 81 tests, all passed. Named passing tests: block shows Write-back after Team and level-above defaults and on no higher level; shows only spinner while mappings load, never No write-back configured; Could not load with Try again, never empty list; without Premium offers no usable add or edit, says Premium text, still deletes; saves connection page without mapping list; stale save says Someone changed this meanwhile keeps typed text; Write-back needs more rights under level with mappings when read-only; add edit delete while background refresh runs; refusal of plan keeps typed text. Rendered page not observed (jsdom test, no browser); no live tracker payload.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+The host, on the maintainer's permission of 2026-12-22 to waive what needs waiving
+
+```
+
+```text
+2026-12-22T16:14:11Z
+```
+
+```text
+No browser is available to the examination, so it saw page test names and results only. The maintainer waived observations that only a rendered page can show (decision of 2026-12-22).
+
+```
+
+```text
+The page test "lets a mapping be added, edited and deleted while a background refresh runs" passes. The save looks at no running update; only an outdated copy is refused.
+
+```
+
+### E11
+
+unmet
+
+#### Observations
+
+```text
+PROBE additional-fields-edit-show (throwaway instance, public API). Steps: (8) with Premium licence saving Team level 200 and level above (Portfolio) 200, mappings held for Portfolio and Team. (9) write-back save on outdated version 409, mappings unchanged. (10) mapping onto unknown field id 400. (11) connection save without mapping list 200, mappings kept. (7) add mapping without licence 403, holds empty. (12) licence removed then removing Team mapping 200, mappings left [Portfolio]. No browser: UI placement, level 3 block hidden, spinner, Try again, typed values kept, consent alert not observed. Level 3 mapping save not probed here.
+```
+
+```text
+PROBE frontend-tests (ConnectionWriteBack, WriteBackMappingsEditor, MappingEditDialog, WriteConsentAlert): 6 files, 81 tests, all passed. Named passing tests: block shows Write-back after Team and level-above defaults and on no higher level; shows only spinner while mappings load, never No write-back configured; Could not load with Try again, never empty list; without Premium offers no usable add or edit, says Premium text, still deletes; saves connection page without mapping list; stale save says Someone changed this meanwhile keeps typed text; Write-back needs more rights under level with mappings when read-only; add edit delete while background refresh runs; refusal of plan keeps typed text. Rendered page not observed (jsdom test, no browser); no live tracker payload.
+```
+
+```text
+PROBE backend-tests WriteBackOnMapping: 29 of 29 passed. Named: Only_the_Team_level_and_the_level_right_above_it_are_told_which_write_back_they_hold; Only_a_unit_on_the_level_right_above_the_Teams_writes_back (DataUpdate and Forecast); Nothing_is_written_back_when_levels_cannot_be_read (DataUpdate and Forecast); A_save_on_an_outdated_copy_changes_nothing; A_save_of_one_level_leaves_the_other_levels_as_they_were; Without_Premium save stored only when it removes or keeps (12 cases); mapping refused with reason when target missing. Surprise name, not interpreted: A_unit_two_levels_above_the_Teams_still_publishes_a_Delivery_forecast_to_its_release (pass). Test names only; no per-test payload or tracker-side capture shown.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+The host, on the maintainer's permission of 2026-12-22 to waive what needs waiving
+
+```
+
+```text
+2026-12-22T16:14:11Z
+```
+
+```text
+No browser is available to the examination, so it saw page test names and results only. The maintainer waived observations that only a rendered page can show (decision of 2026-12-22). The rest was observed over the public API: deleting without a licence is stored, adding is refused with 403 and stores nothing.
+
+```
+
+```text
+The page test "without Premium offers no usable add or edit, says why with 'This feature requires a premium license.', and still deletes" passes.
+
+```

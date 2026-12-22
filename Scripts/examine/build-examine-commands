@@ -1136,10 +1136,11 @@ cat > "$out/additional-fields-edit-show" <<EOF
 # the list is read with its version, a save shows afterwards, a save on an outdated version (409), a second field on the
 # free plan (403) and fields the tracker does not accept (400) store nothing, and an unknown connection is not found
 # (404). The write-back: adding without a licence (403), a save per level that keeps the other level, a stale save
-# (409), an unknown field (400), a connection save without the list, and removing without a licence.
+# (409), an unknown field (400), a connection save without the list, and removing without a licence. Then, on demo data,
+# what a forecast would send to the tracker for a unit on level 2 (values) and one on level 3 that then holds its items (nothing).
 # It starts this checkout's backend in-process.
-# Prints one line per observation and a last VERDICT line; exit 0 and "OBSERVED" only when all twelve were seen.
-# Usage: additional-fields-edit-show   (takes about 1 minute)
+# Prints one line per observation and a last VERDICT line; exit 0 and "OBSERVED" only when all thirteen were seen.
+# Usage: additional-fields-edit-show   (takes about 2 minutes)
 set -uo pipefail
 # The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
 export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
@@ -1148,6 +1149,28 @@ driver="$out/additional-fields-edit-show.cs"
 EOF
 sed 's/@NAME@/additional-fields-edit-show/g' "$pieces/probe-runner.sh" >> "$out/additional-fields-edit-show"
 chmod +x "$out/additional-fields-edit-show"
+
+# The address-change probe is committed next to this script; the copy in bin names this checkout's backend.
+sed "s|@BACKEND@|$repo/Lighthouse.Backend|" "$repo/Scripts/examine/address-change-show.cs" > "$out/address-change-show.cs"
+cat > "$out/address-change-show" <<EOF
+#!/usr/bin/env bash
+# Shows, through the public API on a fresh database, that a connection moves to another address only with its secret.
+# A new name is saved without it. Another address without it is refused (400) by the save, which stores nothing, and by
+# the check, and neither asks the new address. With the secret the check asks the new address and the save is accepted.
+# A connection that signs in at its tracker is signed out by such a save: the list and its health say so, a check asks for
+# a sign-in, and nothing is asked of the new address until someone signs in again.
+# All addresses are small servers in the same process that count what they are asked; no real tracker is asked.
+# It starts this checkout's backend in-process.
+# Prints one line per observation and a last VERDICT line; exit 0 and "OBSERVED" only when all nine were seen.
+# Usage: address-change-show   (takes about 1 minute)
+set -uo pipefail
+# The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
+export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+repo="$repo"
+driver="$out/address-change-show.cs"
+EOF
+sed 's/@NAME@/address-change-show/g' "$pieces/probe-runner.sh" >> "$out/address-change-show"
+chmod +x "$out/address-change-show"
 
 # The reactions probe is put together like the comparison drivers; the copy in bin names this checkout's backend.
 {

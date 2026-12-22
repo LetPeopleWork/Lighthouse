@@ -282,6 +282,17 @@ namespace Lighthouse.Backend.Models
         /// </summary>
         public WorkTrackingSystemConnection CopyWithAdditionalFields(IReadOnlyCollection<AdditionalFieldDefinition> wanted)
         {
+            var copy = CopyOfTheSignIn();
+            copy.AdditionalFieldDefinitions.AddRange(AdditionalFieldDefinitions.Select(field => field.Copy()));
+            copy.ChangeAdditionalFields(wanted.Select(field => field.Copy()).ToList());
+            return copy;
+        }
+
+        /// <summary>
+        /// A copy that is not tracked, holding which tracker the connection asks and what it signs in with.
+        /// </summary>
+        public WorkTrackingSystemConnection CopyOfTheSignIn()
+        {
             var copy = new WorkTrackingSystemConnection
             {
                 Id = Id,
@@ -297,8 +308,6 @@ namespace Lighthouse.Backend.Models
                 IsOptional = option.IsOptional,
                 WorkTrackingSystemConnectionId = option.WorkTrackingSystemConnectionId,
             }));
-            copy.AdditionalFieldDefinitions.AddRange(AdditionalFieldDefinitions.Select(field => field.Copy()));
-            copy.ChangeAdditionalFields(wanted.Select(field => field.Copy()).ToList());
             return copy;
         }
 
@@ -344,28 +353,48 @@ namespace Lighthouse.Backend.Models
         }
 
         /// <summary>
-        /// Makes the write-back mappings match the wanted list: a stored one is updated, any other is added as new, and
+        /// Makes all write-back mappings match the wanted list: a stored one is updated, any other is added as new, and
         /// one not listed is removed. A predefined field is supplied by the tracker, so a mapping onto one is left out.
-        /// Given a scope, only the mappings of that scope are replaced and every wanted one belongs to it.
         /// </summary>
-        public void ChangeWriteBackMappings(IReadOnlyCollection<WriteBackMappingDefinition> wanted, WriteBackAppliesTo? onlyOf = null)
+        public void ReplaceWriteBackMappings(IReadOnlyCollection<WriteBackMappingDefinition> wanted)
         {
-            var predefinedFieldIds = AdditionalFieldDefinitions.Where(field => field.IsPredefined).Select(field => field.Id).ToHashSet();
-            var kept = wanted
-                .Where(mapping => mapping.AdditionalFieldDefinitionId is not { } fieldId || !predefinedFieldIds.Contains(fieldId))
-                .ToList();
+            Merge(WriteBackMappingDefinitions.ToList(), OnFieldsTheTrackerDoesNotSupply(wanted));
+        }
 
-            var replacedById = WriteBackMappingDefinitions
-                .Where(mapping => onlyOf is null || mapping.AppliesTo == onlyOf)
-                .ToDictionary(mapping => mapping.Id);
-            var listedIds = kept.Select(mapping => mapping.Id).ToHashSet();
-
-            WriteBackMappingDefinitions.RemoveAll(mapping => replacedById.ContainsKey(mapping.Id) && !listedIds.Contains(mapping.Id));
+        /// <summary>
+        /// Does the same for the mappings of one scope only: every wanted one belongs to it, the others stay as they are.
+        /// </summary>
+        public void ReplaceWriteBackMappingsOf(WriteBackAppliesTo appliesTo, IReadOnlyCollection<WriteBackMappingDefinition> wanted)
+        {
+            var replaced = WriteBackMappingDefinitions.Where(mapping => mapping.AppliesTo == appliesTo).ToList();
+            var kept = OnFieldsTheTrackerDoesNotSupply(wanted);
 
             foreach (var mapping in kept)
             {
-                mapping.AppliesTo = onlyOf ?? mapping.AppliesTo;
+                mapping.AppliesTo = appliesTo;
+            }
 
+            Merge(replaced, kept);
+        }
+
+        private List<WriteBackMappingDefinition> OnFieldsTheTrackerDoesNotSupply(IReadOnlyCollection<WriteBackMappingDefinition> mappings)
+        {
+            var predefinedFieldIds = AdditionalFieldDefinitions.Where(field => field.IsPredefined).Select(field => field.Id).ToHashSet();
+
+            return mappings
+                .Where(mapping => mapping.AdditionalFieldDefinitionId is not { } fieldId || !predefinedFieldIds.Contains(fieldId))
+                .ToList();
+        }
+
+        private void Merge(IReadOnlyCollection<WriteBackMappingDefinition> replaced, IReadOnlyCollection<WriteBackMappingDefinition> wanted)
+        {
+            var replacedById = replaced.ToDictionary(mapping => mapping.Id);
+            var listedIds = wanted.Select(mapping => mapping.Id).ToHashSet();
+
+            WriteBackMappingDefinitions.RemoveAll(mapping => replacedById.ContainsKey(mapping.Id) && !listedIds.Contains(mapping.Id));
+
+            foreach (var mapping in wanted)
+            {
                 if (replacedById.TryGetValue(mapping.Id, out var stored))
                 {
                     Update(stored, mapping);

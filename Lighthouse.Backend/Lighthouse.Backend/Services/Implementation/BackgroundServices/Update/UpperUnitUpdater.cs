@@ -153,7 +153,7 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
 
                     writeBackCollector.Stage(
                         connection,
-                        writeBackTriggerService.ResolveFeatureWriteBackForPortfolio(upperUnit, connection, serviceProvider.GetRequiredService<IFeatureListReader>().FeaturesOfUpperUnit(upperUnit.Id)));
+                        await writeBackTriggerService.ResolveFeatureWriteBackForPortfolio(upperUnit, connection, serviceProvider.GetRequiredService<IFeatureListReader>().FeaturesOfUpperUnit(upperUnit.Id)));
 
                     // Forecasting here as well would run the unseeded simulation a second time for the
                     // same portfolio in one bulk refresh, and the operator would watch the delivery date

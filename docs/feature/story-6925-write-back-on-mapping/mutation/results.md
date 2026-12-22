@@ -97,3 +97,21 @@ host, so the run above cannot see it, and no second run was made.
 | connection 330 (`id >= 0`) | a field id of 0 is not stored yet and is refused by the other check |
 | connection 367 (`onlyOf` left out) | equivalent: every caller that names a level has already put it on each mapping |
 | `LevelsInReach.cs` 48 (`First`) | differs only for a level that was removed between two reads |
+
+## Slice S2: only the level right above the Teams writes back
+
+Run 2026-12-22 against `main` @ `0d91b64cf`, config `stryker.6925-s2.backend.json`, `perTest`, about 3 minutes.
+
+| stack | score | mutants | killed | survived | no coverage | changed lines |
+| --- | --- | --- | --- | --- | --- | --- |
+| Backend | **94.94 %** | 79 | 75 | 3 | 1 | 8 of 8 killed |
+
+Frontend: N/A, the slice changes no frontend file.
+
+`UpperUnitsWriteNothingTest` is in the filter on purpose: it runs in-process on SQLite and is the test that pins the level rule.
+
+Accepted, all on lines the slice did not change: two log texts and one log call (lines 48, 208, 209), and the message of an
+exception for a value source that is no forecast (line 380), which no caller can reach.
+
+Not mutated: `WorkTrackingSystemConnection.cs`, whose flag argument became two named methods without a change in behaviour
+(scored in slice S1), and `UpperUnitUpdater.cs`, where one call is now awaited.

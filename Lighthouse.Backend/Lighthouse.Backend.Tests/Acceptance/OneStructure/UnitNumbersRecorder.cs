@@ -270,6 +270,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();
             services.AddScoped<IConnectionReader, ConnectionReader>();
             services.AddScoped<IConnectionStore, ConnectionStore>();
+            services.AddScoped<Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth.IOAuthCredentialStore, OAuthCredentialStore>();
             services.AddScoped<ITerminologyStore, TerminologyStore>();
             services.AddScoped<IDeliveryRepository, DeliveryRepository>();
             services.AddScoped<IDeliveryMetricSnapshotRepository, DeliveryMetricSnapshotRepository>();

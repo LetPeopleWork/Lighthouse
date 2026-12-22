@@ -60,6 +60,7 @@ describe("a save on the connection page, where the defaults are no longer edited
 			displayName: "Jira Data Center",
 			options: [],
 		},
+		save: () => Promise<void> = async () => {},
 	) =>
 		renderHook(() =>
 			useConnectionSave({
@@ -69,7 +70,7 @@ describe("a save on the connection page, where the defaults are no longer edited
 				allOptions: [],
 				additionalFields: [],
 				validateConnectionSettings: validate,
-				saveConnectionSettings: vi.fn(async () => {}),
+				saveConnectionSettings: save,
 			}),
 		).result;
 
@@ -113,5 +114,53 @@ describe("a save on the connection page, where the defaults are no longer edited
 		await act(() => result.current.handleSave());
 
 		expect(validate).not.toHaveBeenCalled();
+	});
+
+	const saveRefusedWith = (refusal: ApiError) =>
+		saving(
+			async () => ({ isValid: true }),
+			undefined,
+			() => Promise.reject(refusal),
+		);
+
+	it.each([
+		[
+			400,
+			"Enter the secret again to save this connection.",
+			"Nothing was saved.",
+			new ApiError(
+				400,
+				"Enter the secret again to save this connection.",
+				"Nothing was saved.",
+			),
+		],
+		[
+			409,
+			"This connection was changed by someone else since you opened it. Reload to get the latest values, then re-apply your change.",
+			null,
+			new ApiError(409, "This record was modified by someone else."),
+		],
+	])(
+		'a save refused with %i shows "%s"',
+		async (_status, shown, details, refusal) => {
+			const result = saveRefusedWith(refusal);
+
+			await act(() => result.current.handleSave().catch(() => undefined));
+
+			expect(result.current.validationErrorMessage).toBe(shown);
+			expect(result.current.validationTechnicalDetails).toBe(details);
+		},
+	);
+
+	it("a save that fails for another reason is passed on and blames nobody", async () => {
+		const result = saveRefusedWith(new ApiError(500, "The server fell over."));
+
+		await act(() =>
+			expect(result.current.handleSave()).rejects.toThrow(
+				"The server fell over.",
+			),
+		);
+
+		expect(result.current.validationErrorMessage).toBeNull();
 	});
 });

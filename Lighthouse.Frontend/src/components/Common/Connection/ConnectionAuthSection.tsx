@@ -8,6 +8,9 @@ import type {
 import type { IWorkTrackingSystemOption } from "../../../models/WorkTracking/WorkTrackingSystemOption";
 import {
 	describeGrantedRights,
+	fieldOfAddressNote,
+	isAddressField,
+	nameOfField,
 	resolveAuthOptionHelperText,
 	secretCannotBeRead,
 } from "./connectionFormRules";
@@ -15,8 +18,12 @@ import {
 interface ConnectionAuthSectionProps {
 	authOptions: IWorkTrackingSystemOption[];
 	selectedAuthMethod: IAuthenticationMethod | null;
-	isEditMode: boolean;
+	/** Whether a secret left empty keeps the stored one. */
+	keepsStoredSecrets: boolean;
+	/** Locks what was fixed when somebody signed in with OAuth, which is everything but the address. */
 	lockOAuthField: boolean;
+	/** What an address other than the loaded one asks for or does. */
+	addressNote?: string;
 	/** What the saved sign-in may do; absent while unknown or for a connection that does not record it. */
 	grantedRights?: WorkItemRights;
 	onOptionChange: (option: IWorkTrackingSystemOption, newValue: string) => void;
@@ -25,49 +32,55 @@ interface ConnectionAuthSectionProps {
 const ConnectionAuthSection: React.FC<ConnectionAuthSectionProps> = ({
 	authOptions,
 	selectedAuthMethod,
-	isEditMode,
+	keepsStoredSecrets,
 	lockOAuthField,
+	addressNote,
 	grantedRights,
 	onOptionChange,
-}) => (
-	<Grid size={{ xs: 12 }}>
-		<Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
-			Authentication
-		</Typography>
-		<Grid container spacing={2}>
-			{authOptions.map((option) => {
-				const displayName =
-					selectedAuthMethod?.options.find((o) => o.key === option.key)
-						?.displayName ?? option.key;
-				return (
-					<Grid size={{ xs: 12, md: 6 }} key={option.key}>
-						<TextField
-							label={displayName}
-							type={option.isSecret ? "password" : "text"}
-							fullWidth
-							value={option.value}
-							placeholder={
-								isEditMode && option.isSecret && option.value === ""
-									? "Leave empty to keep existing value"
-									: ""
-							}
-							slotProps={
-								lockOAuthField ? { input: { readOnly: true } } : undefined
-							}
-							error={secretCannotBeRead(option)}
-							helperText={resolveAuthOptionHelperText(option, lockOAuthField)}
-							onChange={(e) => onOptionChange(option, e.target.value)}
-						/>
-					</Grid>
-				);
-			})}
-		</Grid>
-		{grantedRights !== undefined && (
-			<Typography variant="body2" sx={{ mt: 1 }}>
-				{describeGrantedRights(grantedRights)}
+}) => {
+	const notedField = fieldOfAddressNote(selectedAuthMethod, authOptions);
+
+	return (
+		<Grid size={{ xs: 12 }}>
+			<Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
+				Authentication
 			</Typography>
-		)}
-	</Grid>
-);
+			<Grid container spacing={2}>
+				{authOptions.map((option) => {
+					const locked =
+						lockOAuthField && !isAddressField(selectedAuthMethod, option.key);
+					return (
+						<Grid size={{ xs: 12, md: 6 }} key={option.key}>
+							<TextField
+								label={nameOfField(selectedAuthMethod, option.key)}
+								type={option.isSecret ? "password" : "text"}
+								fullWidth
+								value={option.value}
+								placeholder={
+									keepsStoredSecrets && option.isSecret && option.value === ""
+										? "Leave empty to keep existing value"
+										: ""
+								}
+								slotProps={locked ? { input: { readOnly: true } } : undefined}
+								error={secretCannotBeRead(option)}
+								helperText={resolveAuthOptionHelperText(
+									option,
+									locked,
+									option === notedField ? addressNote : undefined,
+								)}
+								onChange={(e) => onOptionChange(option, e.target.value)}
+							/>
+						</Grid>
+					);
+				})}
+			</Grid>
+			{grantedRights !== undefined && (
+				<Typography variant="body2" sx={{ mt: 1 }}>
+					{describeGrantedRights(grantedRights)}
+				</Typography>
+			)}
+		</Grid>
+	);
+};
 
 export default ConnectionAuthSection;

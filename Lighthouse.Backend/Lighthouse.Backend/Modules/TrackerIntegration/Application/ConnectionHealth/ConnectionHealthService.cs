@@ -225,7 +225,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHe
             => credentialReader.FindForConnection(connectionId);
 
         /// <summary>
-        /// A broken OAuth grant is folded in rather than replacing the verdict, so the wording an
+        /// A broken or missing OAuth grant is folded in rather than replacing the verdict, so the wording an
         /// administrator already knows survives the icon that carried it. A recorded rejection still wins:
         /// a live 401 is the tracker speaking later than a credential row that still believes it is valid.
         /// </summary>
@@ -235,7 +235,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHe
             OAuthCredential? credential)
         {
             if (verdict?.State != ConnectionHealthState.AuthenticationFailed
-                && credential is { Status: not OAuthCredentialStatus.Valid })
+                && LacksAWorkingSignIn(connection, credential))
             {
                 return new ConnectionHealthDto(
                     connection.Id,
@@ -243,7 +243,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHe
                     connection.WorkTrackingSystem.ToString(),
                     nameof(ConnectionHealthState.AuthenticationFailed),
                     $"The authorisation for '{connection.Name}' is no longer valid. Reconnect it to restore access.",
-                    credential.UpdatedAt.UtcDateTime);
+                    credential?.UpdatedAt.UtcDateTime);
             }
 
             return new ConnectionHealthDto(
@@ -254,5 +254,10 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHe
                 verdict?.Message,
                 verdict?.ObservedAt);
         }
+
+        private static bool LacksAWorkingSignIn(WorkTrackingSystemConnection connection, OAuthCredential? credential)
+            => credential is null
+                ? AuthenticationMethodSchema.SignsInAtTheTracker(connection)
+                : credential.Status != OAuthCredentialStatus.Valid;
     }
 }

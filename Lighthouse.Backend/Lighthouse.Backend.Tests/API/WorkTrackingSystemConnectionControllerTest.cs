@@ -1,4 +1,6 @@
-﻿using System.Linq.Expressions;
+﻿using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors;
+using Lighthouse.Backend.Platform.Encryption;
+using System.Linq.Expressions;
 using System.Text.Json;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
@@ -38,6 +40,8 @@ namespace Lighthouse.Backend.Tests.API
         private const int StoredIdOfTheNewField = 50;
 
         private const int ACausedByField = 5;
+
+        private static readonly string[] TheStoredSecret = ["the-stored-secret"];
 
         private static readonly int?[] TheNewFieldStoredBeforeTheDefaultNamesIt = [null, StoredIdOfTheNewField];
 
@@ -233,9 +237,10 @@ namespace Lighthouse.Backend.Tests.API
 
             var subject = CreateSubject();
 
-            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Connection", WorkTrackingSystem = workTrackingSystem };
+            var connectionDto = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Id = 12, Name = "Connection", WorkTrackingSystem = workTrackingSystem, AuthenticationMethodKey = AuthenticationMethodKeys.JiraCloud };
             connectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = JiraWorkTrackingOptionNames.Url, Value = enteredUrl });
             connectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = JiraWorkTrackingOptionNames.Username, Value = enteredUrl });
+            connectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = JiraWorkTrackingOptionNames.ApiToken, Value = "typed-again", IsSecret = true });
 
             await subject.UpdateWorkTrackingSystemConnectionAsync(12, connectionDto);
 
@@ -713,6 +718,26 @@ namespace Lighthouse.Backend.Tests.API
             }
         }
 
+        [Test]
+        public async Task A_save_that_does_not_mention_the_options_is_accepted_for_a_connection_without_an_address_and_keeps_its_secret()
+        {
+            var (subject, connection, _) = AJiraConnectionSaving(null);
+            connection.WorkTrackingSystem = WorkTrackingSystems.Linear;
+            connection.Options.Add(new WorkTrackingSystemConnectionOption { Key = "API Key", Value = "the-stored-secret", IsSecret = true });
+            var save = JsonSerializer.Deserialize<WorkTrackingSystemConnectionDto>(
+                """{"id":12,"name":"Payments live","workTrackingSystem":0,"authenticationMethodKey":"linear.apikey"}""", JsonSerializerOptions.Web)!;
+
+            await subject.UpdateWorkTrackingSystemConnectionAsync(12, save);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(connection.Name, Is.EqualTo("Payments live"), "The new name must be saved: this connection has no address the missing options could remove. Refuse missing options only when an address is stored.");
+                Assert.That(connection.Options.Select(option => option.Value), Is.EqualTo(TheStoredSecret),
+                    "The stored secret must stay, because a caller never reads it and so cannot send it back. Only secrets stay: a plain option the save leaves out is not kept.");
+                connectionStoreMock.Verify(x => x.SaveChanges(), Times.Once);
+            }
+        }
+
         private (WorkTrackingSystemConnectionController Subject, WorkTrackingSystemConnection Connection, WorkTrackingSystemConnectionDto Save) AJiraConnectionSaving(ConnectionDefaultsDto? defaults)
         {
             var existingConnection = new WorkTrackingSystemConnection { Id = 12, Name = "Jira DC", WorkTrackingSystem = WorkTrackingSystems.Jira };
@@ -731,7 +756,7 @@ namespace Lighthouse.Backend.Tests.API
         private WorkTrackingSystemConnectionController CreateSubject()
         {
             var units = new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>());
-            return new WorkTrackingSystemConnectionController(connectionReaderMock.Object, connectionStoreMock.Object, new ConnectionInUsePolicy(units), licenseServiceMock.Object, workTrackingConnectorFactoryMock.Object, new ConnectionSaveService(connectionReaderMock.Object, connectionStoreMock.Object, new PredefinedAdditionalFields(workTrackingConnectorFactoryMock.Object), units, domainEventDispatcherMock.Object, new Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.DefaultsNamingFields(Mock.Of<ITerminologyService>(), Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()), Mock.Of<ILogger<ConnectionSaveService>>()));
+            return new WorkTrackingSystemConnectionController(connectionReaderMock.Object, connectionStoreMock.Object, new ConnectionInUsePolicy(units), licenseServiceMock.Object, workTrackingConnectorFactoryMock.Object, new ConnectionSaveService(connectionReaderMock.Object, connectionStoreMock.Object, new ConnectionCredentials(Mock.Of<ICryptoService>()), new AdditionalFieldsInASave(new PredefinedAdditionalFields(workTrackingConnectorFactoryMock.Object), new Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.DefaultsNamingFields(Mock.Of<ITerminologyService>(), Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()), units), units, domainEventDispatcherMock.Object, Mock.Of<ILogger<ConnectionSaveService>>()));
         }
     }
 }

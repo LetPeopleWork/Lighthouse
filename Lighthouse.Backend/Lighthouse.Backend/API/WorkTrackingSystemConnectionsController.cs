@@ -31,9 +31,11 @@ namespace Lighthouse.Backend.API
         private readonly ILicenseService licenseService;
         private readonly IOAuthCredentialReader oAuthCredentialReader;
         private readonly IWorkTrackingSystemConnectionUsage connectionUsage;
+        private readonly IConnectionValidationService connectionValidationService;
 
         public WorkTrackingSystemConnectionsController(
-            IWorkTrackingSystemFactory workTrackingSystemFactory, IConnectionReader connections, IConnectionStore store, IWorkTrackingConnectorFactory workTrackingConnectorFactory, ICryptoService cryptoService, ILicenseService licenseService, IOAuthCredentialReader oAuthCredentialReader, IWorkTrackingSystemConnectionUsage connectionUsage)
+            IWorkTrackingSystemFactory workTrackingSystemFactory, IConnectionReader connections, IConnectionStore store, IWorkTrackingConnectorFactory workTrackingConnectorFactory, ICryptoService cryptoService, ILicenseService licenseService, IOAuthCredentialReader oAuthCredentialReader, IWorkTrackingSystemConnectionUsage connectionUsage,
+            IConnectionValidationService connectionValidationService)
         {
             this.workTrackingSystemFactory = workTrackingSystemFactory;
             this.connections = connections;
@@ -43,6 +45,7 @@ namespace Lighthouse.Backend.API
             this.licenseService = licenseService;
             this.oAuthCredentialReader = oAuthCredentialReader;
             this.connectionUsage = connectionUsage;
+            this.connectionValidationService = connectionValidationService;
         }
 
         [SignedInOnly("Lists the default connection template of each supported tracker and reads no stored connection.")]
@@ -131,10 +134,6 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         public async Task<ActionResult<object>> ValidateConnection(WorkTrackingSystemConnectionDto connectionDto)
         {
-            PatchWorkTrackingSystemConnectionSecretsIfNeeded(connectionDto);
-            EncryptSecretValuesIfNeeded(connectionDto);
-
-            var workItemService = workTrackingConnectorFactory.GetWorkTrackingConnector(connectionDto.WorkTrackingSystem);
             var connection = CreateConnectionFromDto(connectionDto);
 
             // Validating stores nothing and every save judges the field limit itself. Judged here for a stored connection,
@@ -153,16 +152,7 @@ namespace Lighthouse.Backend.API
                     "Write-back mappings are not available on your current plan."));
             }
 
-            var lostCredentialField = FirstSecretThatCannotBeRead(connection);
-            if (lostCredentialField != null)
-            {
-                return BadRequest(ConnectionValidationResult.Failure(
-                    "secret_cannot_be_read",
-                    $"The stored {lostCredentialField} cannot be read with the current encryption key. Enter it again to store it under the key this instance uses now.",
-                    fieldName: lostCredentialField));
-            }
-
-            var validationResult = await workItemService.ValidateConnection(connection);
+            var validationResult = await connectionValidationService.Validate(connection);
             if (!validationResult.IsValid)
             {
                 return BadRequest(validationResult);
@@ -170,53 +160,6 @@ namespace Lighthouse.Backend.API
 
             return Ok(validationResult);
         }
-
-        // Sending a credential the instance can no longer read would have the work tracking system answer by
-        // refusing it, and an operator reads that as an expired token and re-issues one that was never the
-        // problem. Asking the same question the connection screen asks costs one read per stored secret and
-        // stops the request before it leaves the machine.
-        private string? FirstSecretThatCannotBeRead(WorkTrackingSystemConnection connection)
-        {
-            return ConnectionSecrets.FieldsThatCannotBeRead(connection, cryptoService).FirstOrDefault();
-        }
-
-        private void EncryptSecretValuesIfNeeded(WorkTrackingSystemConnectionDto connectionDto)
-        {
-            // Only encrypt if not already encrypted (new values from user input)
-            if (connectionDto.Id != 0)
-            {
-                return;
-            }
-            
-            foreach (var option in connectionDto.Options.Where(o => o.IsSecret && !string.IsNullOrEmpty(o.Value)))
-            {
-                option.Value = cryptoService.Encrypt(option.Value);
-            }
-        }
-
-        private void PatchWorkTrackingSystemConnectionSecretsIfNeeded(WorkTrackingSystemConnectionDto connectionDto)
-        {
-            if (connectionDto.Id == 0)
-            {
-                return;
-            }
-
-            var existingConnection = connections.Find(connectionDto.Id);
-            if (existingConnection == null)
-            {
-                return;
-            }
-
-            foreach (var option in connectionDto.Options.Where(o => o.IsSecret && string.IsNullOrEmpty(o.Value)))
-            {
-                var existingOption = existingConnection.Options.SingleOrDefault(o => o.Key == option.Key);
-                if (existingOption != null)
-                {
-                    option.Value = existingOption.Value;
-                }
-            }
-        }
-
 
         private static List<string> DefaultsNamedIn(ConnectionDefaultsDto defaults)
             => [.. defaults.Named().Select(WorkTrackingSystemConnectionDto.NameOf), .. defaults.NamedButNotHeld()];

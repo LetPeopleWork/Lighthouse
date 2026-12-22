@@ -829,6 +829,68 @@ describe("CreateConnectionWizard", () => {
 			expect(validateConnection).not.toHaveBeenCalled();
 		});
 
+		it("an address changed after the sign-in is stored before the next sign-in starts, so the finished connection stays signed in", async () => {
+			const user = userEvent.setup();
+			// Like the server: storing another address signs the connection out.
+			const tracker = {
+				storedAddress: "",
+				signedInAt: null as string | null,
+				created: 0,
+			};
+			const saveConnection = (sent: WorkTrackingSystemConnection) => {
+				const address =
+					sent.options.find((option) => option.key === "Jira Url")?.value ?? "";
+				if (sent.id === 0) {
+					tracker.created += 1;
+				}
+				if (address !== tracker.storedAddress) {
+					tracker.signedInAt = null;
+				}
+				tracker.storedAddress = address;
+				return Promise.resolve(
+					new WorkTrackingSystemConnection({ ...sent, id: 88 }),
+				);
+			};
+			openOAuthPopupMock.mockImplementation(() => {
+				tracker.signedInAt = tracker.storedAddress;
+				return Promise.resolve({ status: "success", connectionId: 88 });
+			});
+			const oauthService = createMockOAuthService();
+			vi.mocked(oauthService.initiateConnect).mockResolvedValue({
+				authorizationUrl: "https://auth.atlassian.com/authorize?state=xyz",
+			});
+			const onComplete = vi.fn();
+			const fillIn = async (label: string, value: string) => {
+				await user.clear(screen.getByLabelText(label));
+				await user.click(screen.getByLabelText(label));
+				await user.paste(value);
+			};
+			const signIn = async () => {
+				await user.click(screen.getByRole("button", { name: "Next" }));
+				await waitFor(() =>
+					expect(screen.queryByLabelText("Jira URL")).not.toBeInTheDocument(),
+				);
+			};
+
+			await goToOAuthStep2({ saveConnection, oauthService, onComplete });
+			await fillIn("Jira URL", "https://first.example.com");
+			await fillIn("Client ID", "stub-client-id");
+			await fillIn("Client Secret", "stub-client-secret");
+			await signIn();
+			await user.click(screen.getByRole("button", { name: "Back" }));
+			await fillIn("Jira URL", "https://second.example.com");
+			await signIn();
+			await passTheItemTypesStep(user);
+			await user.click(await screen.findByRole("button", { name: "Create" }));
+
+			await waitFor(() => expect(onComplete).toHaveBeenCalled());
+			expect(tracker).toEqual({
+				storedAddress: "https://second.example.com",
+				signedInAt: "https://second.example.com",
+				created: 1,
+			});
+		});
+
 		it("renders the popup-blocked alert on step 2 and re-enables Connect when the OAuth popup is blocked", async () => {
 			const user = userEvent.setup();
 			const savedDraft = new WorkTrackingSystemConnection({

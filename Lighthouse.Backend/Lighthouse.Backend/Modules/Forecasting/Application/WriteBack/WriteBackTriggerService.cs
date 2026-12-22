@@ -13,6 +13,7 @@ using Lighthouse.Backend.Modules.Forecasting.Contracts;
 
 namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
 {
+#pragma warning disable S107 // Each parameter is a separate thing a resolved value is read from; a parameter object would hide how many there are without removing any.
     public class WriteBackTriggerService(
         ILicenseService licenseService,
         IWorkItemRepository workItemRepository,
@@ -20,8 +21,10 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
         ILighthouseClock clock,
         ITeamMetricsService teamMetricsService,
         IItemForecastReader itemForecastReader,
-        ILogger<WriteBackTriggerService> logger)
+        ILogger<WriteBackTriggerService> logger,
+        IOrganisationStructureQuery? structureQuery = null)
         : IWriteBackTriggerService
+#pragma warning restore S107
     {
         // Both ends of a Feature are answers the simulation produced, so both belong to the pass that
         // runs after a forecast rather than the one that runs after a sync.
@@ -67,16 +70,16 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
         {
             var forecasts = await itemForecastReader.ForecastsOf([.. features.Select(feature => feature.Id)], ForecastParts.CompletionAndItemStart);
 
-            return ResolvePortfolioWriteBack(portfolio, connection, features, isForecast: true, forecasts);
+            return await ResolvePortfolioWriteBack(portfolio, connection, features, isForecast: true, forecasts);
         }
 
-        public IReadOnlyList<WriteBackFieldUpdate> ResolveFeatureWriteBackForPortfolio(Portfolio portfolio, WorkTrackingSystemConnection connection, IReadOnlyList<Feature> features)
+        public Task<IReadOnlyList<WriteBackFieldUpdate>> ResolveFeatureWriteBackForPortfolio(Portfolio portfolio, WorkTrackingSystemConnection connection, IReadOnlyList<Feature> features)
         {
             // A Feature's own values ask nothing of its forecast.
             return ResolvePortfolioWriteBack(portfolio, connection, features, isForecast: false, new Dictionary<int, ItemForecast>());
         }
 
-        private List<WriteBackFieldUpdate> ResolvePortfolioWriteBack(Portfolio portfolio, WorkTrackingSystemConnection connection, IReadOnlyList<Feature> features, bool isForecast, IReadOnlyDictionary<int, ItemForecast> forecasts)
+        private async Task<IReadOnlyList<WriteBackFieldUpdate>> ResolvePortfolioWriteBack(Portfolio portfolio, WorkTrackingSystemConnection connection, IReadOnlyList<Feature> features, bool isForecast, IReadOnlyDictionary<int, ItemForecast> forecasts)
         {
             try
             {
@@ -87,7 +90,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
                         : !ForecastSources.Contains(m.ValueSource))
                     .ToList();
 
-                if (mappings.Count == 0 || !licenseService.CanUsePremiumFeatures())
+                if (mappings.Count == 0 || !licenseService.CanUsePremiumFeatures() || !await WritesBack(portfolio))
                 {
                     return [];
                 }
@@ -107,6 +110,15 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
                     portfolio.Id, portfolio.Name, ex.Message);
                 return [];
             }
+        }
+
+        // Write-back is set up for the level right above the leaf units only. A unit on a level further up would
+        // overwrite a tracker field with a figure nobody configured for its level.
+        private async Task<bool> WritesBack(Portfolio portfolio)
+        {
+            var structure = await StructureRead.Of(structureQuery, CancellationToken.None);
+
+            return structure.IsRightAboveTheLeaf(LevelId.Of(portfolio));
         }
 
         /// <summary>

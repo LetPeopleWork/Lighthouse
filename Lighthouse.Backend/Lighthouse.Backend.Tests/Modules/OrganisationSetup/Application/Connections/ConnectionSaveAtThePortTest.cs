@@ -1,7 +1,9 @@
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models.Encryption;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections;
+using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
@@ -91,6 +93,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
             services.AddSingleton(new Mock<IDomainEventDispatcher>().Object);
             services.AddSingleton(new Mock<ITerminologyService>().Object);
             services.AddScoped<DefaultsNamingFields>();
+            services.AddScoped<IConnectionCredentials, ConnectionCredentials>();
             services.AddScoped<IConnectionSaveService, ConnectionSaveService>();
         }
 

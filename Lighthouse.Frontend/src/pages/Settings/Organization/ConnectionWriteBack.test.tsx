@@ -188,11 +188,17 @@ const aServer = (mappings: Mapping[] = [ageOfTeams, dateOfPortfolios]) => {
 
 type Server = ReturnType<typeof aServer>;
 
-const openTheTab = ({ server = aServer(), needsWriteConsent = false } = {}) => {
+const openTheTab = ({
+	server = aServer(),
+	needsWriteConsent = false,
+	tracker = "Jira",
+} = {}) => {
 	const connection = (id: number, name: string) => ({
 		id,
 		name,
-		workTrackingSystem: "Jira",
+		workTrackingSystem: tracker,
+		// The list of connections carries each one's own mappings.
+		writeBackMappingDefinitions: id === 1 ? server.stored.mappings : [],
 		authenticationMethodKey: "jira.oauth",
 		options: [],
 		additionalFieldDefinitions: server.stored.fields,
@@ -378,6 +384,60 @@ describe("Write-back on a connection's Connection mapping tab", () => {
 		expect(
 			within(higher).queryByRole("button", { name: "Add write-back" }),
 		).not.toBeInTheDocument();
+	});
+
+	it.each(["Jira", "AzureDevOps"])(
+		"offers 'Add write-back' on a %s connection that holds no mapping yet",
+		async (tracker) => {
+			openTheTab({ server: aServer([]), tracker });
+			const teams = await levelBox("Story");
+
+			expect(
+				await within(teams).findByRole("button", { name: "Add write-back" }),
+			).toBeEnabled();
+		},
+	);
+
+	it.each(["Csv", "ServiceNow"])(
+		"shows no write-back on a %s connection that holds no mapping, and reads none",
+		async (tracker) => {
+			const { server } = openTheTab({ server: aServer([]), tracker });
+			const teams = await levelBox("Story");
+
+			// The defaults are on screen, so the levels are drawn in full.
+			expect(within(teams).getByText("Defaults")).toBeInTheDocument();
+			expect(screen.queryByText("Write-back")).not.toBeInTheDocument();
+			expect(server.readMappings).not.toHaveBeenCalled();
+		},
+	);
+
+	it("shows the mappings a CSV connection already holds for removal only, and the block goes with the last one", async () => {
+		const { server } = openTheTab({
+			server: aServer([ageOfTeams]),
+			tracker: "Csv",
+		});
+		const teams = await levelBox("Story");
+		await within(teams).findByText("Story Points");
+
+		expect(
+			within(await levelBox("Epic")).queryByText("Write-back"),
+		).not.toBeInTheDocument();
+		expect(
+			within(teams).queryByRole("button", { name: "Add write-back" }),
+		).not.toBeInTheDocument();
+		expect(
+			within(teams).queryByRole("button", { name: "edit" }),
+		).not.toBeInTheDocument();
+		fireEvent.click(rowButton(teams, "Story Points", "delete"));
+
+		await waitFor(() =>
+			expect(screen.queryByText("Write-back")).not.toBeInTheDocument(),
+		);
+		expect(sent(server)).toEqual({
+			scope: "Team",
+			token: "token-1",
+			mappings: [],
+		});
 	});
 
 	it("lets a mapping be added, edited and deleted while a background refresh runs", async () => {

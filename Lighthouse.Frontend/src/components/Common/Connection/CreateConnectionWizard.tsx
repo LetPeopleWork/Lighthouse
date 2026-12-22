@@ -29,12 +29,11 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import ActionButton from "../ActionButton/ActionButton";
 import AuthMethodDropdown from "../Connections/AuthMethodDropdown";
 import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
+import { isOAuthMethod, nameOfField } from "./connectionFormRules";
 import ItemTypesPerLevelStep from "./ItemTypesPerLevelStep";
 import SecretHandlingNotice, {
 	containsSecretField,
 } from "./SecretHandlingNotice";
-
-const OAUTH_KEY_SUFFIX = ".oauth";
 
 const POPUP_BLOCKED_COPY =
 	"Your browser blocked the OAuth popup. Allow popups for this site and click Connect/Reconnect again.";
@@ -52,9 +51,6 @@ interface InlineMessage {
 	severity: "error" | "info";
 	text: string;
 }
-
-const isOAuthMethod = (method: IAuthenticationMethod | null): boolean =>
-	Boolean(method?.key.endsWith(OAUTH_KEY_SUFFIX));
 
 const buildOAuthCallbackUrl = (baseUrl: string | null): string => {
 	const root =
@@ -182,7 +178,7 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 		setValidationTechnicalDetails(null);
 	};
 
-	const selectSystem = (system: IWorkTrackingSystemConnection) => {
+	const selectSystem = async (system: IWorkTrackingSystemConnection) => {
 		setSelectedSystem(system);
 		setChosenTypes(null);
 		setItemTypesReady(false);
@@ -221,6 +217,14 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 		setOptionalOtherOptions(nonAuthOptions.filter((opt) => opt.isOptional));
 
 		setActiveStep(1);
+
+		// A stored connection cannot become one of another tracker, so the next sign-in needs a new draft.
+		if (
+			draftConnectionId !== null &&
+			system.workTrackingSystem !== selectedSystem?.workTrackingSystem
+		) {
+			await discardDraftConnection(draftConnectionId);
+		}
 	};
 
 	const handleAuthMethodChange = (key: string) => {
@@ -335,13 +339,11 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 	};
 
 	const ensureDraftConnectionId = async (): Promise<number | null> => {
-		if (draftConnectionId !== null) {
-			return draftConnectionId;
-		}
 		const dto = buildConnectionDto();
 		if (!dto) {
 			return null;
 		}
+		// Also a draft that is stored already: another address stored after the sign-in would drop it.
 		const saved = await saveConnection(dto);
 		if (saved.id === null) {
 			return null;
@@ -353,6 +355,8 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 	const discardDraftConnection = async (
 		connectionId: number,
 	): Promise<void> => {
+		// Forgotten first, so that a slow deletion cannot hand the draft to the next sign-in.
+		setDraftConnectionId(null);
 		try {
 			await workTrackingSystemService.deleteWorkTrackingSystemConnection(
 				connectionId,
@@ -361,7 +365,6 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 			// If deletion fails the draft is left behind; the user can retry.
 		}
 		forgetConfiguredConnections();
-		setDraftConnectionId(null);
 	};
 
 	const startOAuthHandshake = async () => {
@@ -561,23 +564,18 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 				{showSecretHandlingNotice && <SecretHandlingNotice />}
 
 				{showSchemaAuthFields &&
-					authOptions.map((option) => {
-						const displayName =
-							selectedAuthMethod?.options.find((o) => o.key === option.key)
-								?.displayName ?? option.key;
-						return (
-							<TextField
-								key={option.key}
-								label={displayName}
-								type={option.isSecret ? "password" : "text"}
-								fullWidth
-								value={option.value}
-								onChange={(e) =>
-									handleAuthOptionChange(option.key, e.target.value)
-								}
-							/>
-						);
-					})}
+					authOptions.map((option) => (
+						<TextField
+							key={option.key}
+							label={nameOfField(selectedAuthMethod, option.key)}
+							type={option.isSecret ? "password" : "text"}
+							fullWidth
+							value={option.value}
+							onChange={(e) =>
+								handleAuthOptionChange(option.key, e.target.value)
+							}
+						/>
+					))}
 
 				{showOAuthFields && (
 					<TextField

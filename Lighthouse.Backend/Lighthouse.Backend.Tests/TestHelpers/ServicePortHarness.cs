@@ -97,6 +97,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             collection.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();
             collection.AddScoped<IConnectionReader, ConnectionReader>();
             collection.AddScoped<IConnectionStore, ConnectionStore>();
+            collection.AddScoped<Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth.IOAuthCredentialStore, OAuthCredentialStore>();
             registerWhatThePortNeeds?.Invoke(collection);
 
             return collection.BuildServiceProvider();

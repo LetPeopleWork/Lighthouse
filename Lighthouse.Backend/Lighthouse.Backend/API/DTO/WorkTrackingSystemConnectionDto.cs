@@ -18,7 +18,7 @@ namespace Lighthouse.Backend.API.DTO
 
 
         public WorkTrackingSystemConnectionDto(WorkTrackingSystemConnection workTrackingSystemConnection)
-            : this(workTrackingSystemConnection, oAuthCredential: null, secretReader: null)
+            : this(workTrackingSystemConnection, workTrackingSystemConnection.AdditionalFieldDefinitions)
         {
         }
 
@@ -33,21 +33,34 @@ namespace Lighthouse.Backend.API.DTO
         public WorkTrackingSystemConnectionDto(
             WorkTrackingSystemConnection workTrackingSystemConnection,
             IEnumerable<AdditionalFieldDefinition> additionalFieldsAsServed)
-            : this(workTrackingSystemConnection, oAuthCredential: null, secretReader: null, additionalFieldsAsServed)
+            : this(workTrackingSystemConnection, secretReader: null, additionalFieldsAsServed)
         {
         }
 
+        /// <summary>A connection whose sign-in was looked up; null says that none is stored. The other answers did not look and say nothing about it.</summary>
         public WorkTrackingSystemConnectionDto(
             WorkTrackingSystemConnection workTrackingSystemConnection,
             OAuthCredential? oAuthCredential,
             ICryptoService? secretReader)
-            : this(workTrackingSystemConnection, oAuthCredential, secretReader, workTrackingSystemConnection.AdditionalFieldDefinitions)
+            : this(workTrackingSystemConnection, secretReader, workTrackingSystemConnection.AdditionalFieldDefinitions)
         {
+            var signsIn = AuthenticationMethodSchema.SignsInAtTheTracker(workTrackingSystemConnection);
+            if (oAuthCredential is null)
+            {
+                RequiresReconnect = signsIn;
+                return;
+            }
+
+            RequiresReconnect = oAuthCredential.Status is OAuthCredentialStatus.RefreshFailed or OAuthCredentialStatus.Disconnected;
+            if (signsIn)
+            {
+                GrantedRights = oAuthCredential.ConsentedRightsOn(workTrackingSystemConnection);
+                NeedsWriteConsent = oAuthCredential.LacksRightsFor(workTrackingSystemConnection);
+            }
         }
 
         private WorkTrackingSystemConnectionDto(
             WorkTrackingSystemConnection workTrackingSystemConnection,
-            OAuthCredential? oAuthCredential,
             ICryptoService? secretReader,
             IEnumerable<AdditionalFieldDefinition> additionalFields)
         {
@@ -66,18 +79,7 @@ namespace Lighthouse.Backend.API.DTO
             AdditionalFieldDefinitions = [.. additionalFields.Select(f => new AdditionalFieldDefinitionDto(f))];
             WriteBackMappingDefinitions = [.. workTrackingSystemConnection.WriteBackMappingDefinitions.Select(m => new WriteBackMappingDefinitionDto(m))];
 
-            RequiresReconnect = oAuthCredential is
-            {
-                Status: OAuthCredentialStatus.RefreshFailed or OAuthCredentialStatus.Disconnected
-            };
-
-            if (workTrackingSystemConnection.AuthenticationMethodKey is AuthenticationMethodKeys.AzureDevOpsOAuth or AuthenticationMethodKeys.JiraOAuth
-                && oAuthCredential is not null)
-            {
-                GrantedRights = oAuthCredential.ConsentedRightsOn(workTrackingSystemConnection);
-                NeedsWriteConsent = oAuthCredential.LacksRightsFor(workTrackingSystemConnection);
-            }
-
+            RequiresReconnect = false;
             ConcurrencyToken = workTrackingSystemConnection.ConcurrencyToken;
             Defaults = new ConnectionDefaultsDto(workTrackingSystemConnection);
             SupportedDefaults = [.. SupportedConnectionDefaults.For(workTrackingSystemConnection.WorkTrackingSystem).Select(NameOf)];
@@ -99,7 +101,21 @@ namespace Lighthouse.Backend.API.DTO
 
         public List<AuthenticationMethodDto> AvailableAuthenticationMethods { get; set; } = [];
 
-        public List<WorkTrackingSystemConnectionOptionDto> Options { get; set; } = [];
+        public List<WorkTrackingSystemConnectionOptionDto> Options
+        {
+            get;
+            set
+            {
+                field = value;
+                optionsWereSent = true;
+            }
+        } = [];
+
+        private bool optionsWereSent;
+
+        /// <summary>The body did not mention its options at all, which is not the same as sending an empty list.</summary>
+        [JsonIgnore]
+        public bool LeavesTheOptionsOut => !optionsWereSent && Options.Count == 0;
 
         /// <summary>Absent or null on a save leaves every field as stored; a present list, empty included, is merged. An answer always carries it.</summary>
         public List<AdditionalFieldDefinitionDto>? AdditionalFieldDefinitions { get; set; }

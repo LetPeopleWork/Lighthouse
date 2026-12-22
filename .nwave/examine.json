@@ -107,6 +107,10 @@
     {
       "name": "platform-answers-selftest",
       "path": "Scripts/examine/bin/platform-answers-selftest"
+    },
+    {
+      "name": "address-change-show",
+      "path": "Scripts/examine/bin/address-change-show"
     }
   ],
   "build": "Scripts/examine/build-examine-commands"

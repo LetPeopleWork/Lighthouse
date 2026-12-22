@@ -8,28 +8,6 @@ using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.OAuth;
 namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
 {
     /// <summary>
-    /// Represents an authentication method with its display name and required options.
-    /// </summary>
-    public class AuthenticationMethod
-    {
-        public required string Key { get; init; }
-        public required string DisplayName { get; init; }
-        public required List<AuthenticationMethodOption> Options { get; init; }
-        public bool IsPremium { get; init; }
-    }
-
-    /// <summary>
-    /// Represents an option required by an authentication method.
-    /// </summary>
-    public class AuthenticationMethodOption
-    {
-        public required string Key { get; init; }
-        public required string DisplayName { get; init; }
-        public required bool IsSecret { get; init; }
-        public bool IsOptional { get; init; } = false;
-    }
-
-    /// <summary>
     /// Provides the authentication schema for each work tracking system.
     /// This is the single source of truth for auth methods and their required options.
     /// </summary>
@@ -49,7 +27,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
                         DisplayName = "Personal Access Token",
                         Options =
                         [
-                            new AuthenticationMethodOption { Key = AzureDevOpsWorkTrackingOptionNames.Url, DisplayName = "Organization URL", IsSecret = false },
+                            new AuthenticationMethodOption { Key = AzureDevOpsWorkTrackingOptionNames.Url, DisplayName = "Organization URL", IsSecret = false, IsAddress = true },
                             new AuthenticationMethodOption { Key = AzureDevOpsWorkTrackingOptionNames.PersonalAccessToken, DisplayName = "Personal Access Token", IsSecret = true }
                         ]
                     },
@@ -60,7 +38,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
                         IsPremium = true,
                         Options =
                         [
-                            new AuthenticationMethodOption { Key = AzureDevOpsWorkTrackingOptionNames.Url, DisplayName = "Organization URL", IsSecret = false },
+                            new AuthenticationMethodOption { Key = AzureDevOpsWorkTrackingOptionNames.Url, DisplayName = "Organization URL", IsSecret = false, IsAddress = true },
                             new AuthenticationMethodOption { Key = OAuthWorkTrackingOptionNames.ClientId, DisplayName = "Client ID", IsSecret = false },
                             new AuthenticationMethodOption { Key = OAuthWorkTrackingOptionNames.TenantId, DisplayName = "Directory (Tenant) ID", IsSecret = false },
                             new AuthenticationMethodOption { Key = OAuthWorkTrackingOptionNames.ClientSecret, DisplayName = "Client Secret", IsSecret = true }
@@ -77,7 +55,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
                         DisplayName = "Jira Cloud (API Token)",
                         Options =
                         [
-                            new AuthenticationMethodOption { Key = JiraWorkTrackingOptionNames.Url, DisplayName = JiraUrlDisplayName, IsSecret = false },
+                            new AuthenticationMethodOption { Key = JiraWorkTrackingOptionNames.Url, DisplayName = JiraUrlDisplayName, IsSecret = false, IsAddress = true },
                             new AuthenticationMethodOption { Key = JiraWorkTrackingOptionNames.Username, DisplayName = "Username (Email)", IsSecret = false },
                             new AuthenticationMethodOption { Key = JiraWorkTrackingOptionNames.ApiToken, DisplayName = "API Token", IsSecret = true }
                         ]
@@ -88,7 +66,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
                         DisplayName = "Jira Data Center (Personal Access Token)",
                         Options =
                         [
-                            new AuthenticationMethodOption { Key = JiraWorkTrackingOptionNames.Url, DisplayName = JiraUrlDisplayName, IsSecret = false },
+                            new AuthenticationMethodOption { Key = JiraWorkTrackingOptionNames.Url, DisplayName = JiraUrlDisplayName, IsSecret = false, IsAddress = true },
                             new AuthenticationMethodOption { Key = JiraWorkTrackingOptionNames.ApiToken, DisplayName = "Personal Access Token", IsSecret = true }
                         ]
                     },
@@ -98,7 +76,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
                         DisplayName = "Jira Cloud (Scoped Access Token)",
                         Options =
                         [
-                            new AuthenticationMethodOption { Key = JiraWorkTrackingOptionNames.Url, DisplayName = JiraUrlDisplayName, IsSecret = false },
+                            new AuthenticationMethodOption { Key = JiraWorkTrackingOptionNames.Url, DisplayName = JiraUrlDisplayName, IsSecret = false, IsAddress = true },
                             new AuthenticationMethodOption { Key = JiraWorkTrackingOptionNames.Username, DisplayName = "Username (Email)", IsSecret = false },
                             new AuthenticationMethodOption { Key = JiraWorkTrackingOptionNames.ApiToken, DisplayName = "Scoped Access Token", IsSecret = true }
                         ]
@@ -110,7 +88,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
                         IsPremium = true,
                         Options =
                         [
-                            new AuthenticationMethodOption { Key = JiraWorkTrackingOptionNames.Url, DisplayName = JiraUrlDisplayName, IsSecret = false },
+                            new AuthenticationMethodOption { Key = JiraWorkTrackingOptionNames.Url, DisplayName = JiraUrlDisplayName, IsSecret = false, IsAddress = true },
                             new AuthenticationMethodOption { Key = OAuthWorkTrackingOptionNames.ClientId, DisplayName = "Client ID", IsSecret = false },
                             new AuthenticationMethodOption { Key = OAuthWorkTrackingOptionNames.ClientSecret, DisplayName = "Client Secret", IsSecret = true }
                         ]
@@ -151,7 +129,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
                         DisplayName = "Username and Password",
                         Options =
                         [
-                            new AuthenticationMethodOption { Key = ServiceNowWorkTrackingOptionNames.InstanceUrl, DisplayName = "ServiceNow Instance URL", IsSecret = false },
+                            new AuthenticationMethodOption { Key = ServiceNowWorkTrackingOptionNames.InstanceUrl, DisplayName = "ServiceNow Instance URL", IsSecret = false, IsAddress = true },
                             new AuthenticationMethodOption { Key = ServiceNowWorkTrackingOptionNames.Username, DisplayName = "Username", IsSecret = false },
                             new AuthenticationMethodOption { Key = ServiceNowWorkTrackingOptionNames.Password, DisplayName = "Password", IsSecret = true }
                         ]
@@ -172,6 +150,49 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
             return GetMethodsForSystem(system).FirstOrDefault(m => m.Key == key);
         }
 
+        /// <summary>
+        /// The method a connection signs in with, or null when the tracker does not know the one it names. A tracker
+        /// with a single way to sign in uses it whatever the connection names.
+        /// </summary>
+        public static AuthenticationMethod? GetMethodInUse(WorkTrackingSystems system, string key)
+        {
+            return GetMethodsForSystem(system) is [var only] ? only : GetMethodByKey(system, key);
+        }
+
+        /// <summary>Stands in for a method the tracker does not have when somebody has to be told what to enter.</summary>
+        public static AuthenticationMethod GetFirstMethodThatNeedsASecret(WorkTrackingSystems system)
+        {
+            return GetMethodsForSystem(system).First(method => GetKeysOfSecretsSentToTheTracker(method).Any());
+        }
+
+        public static HashSet<string> GetAddressKeys(WorkTrackingSystems system)
+        {
+            return [.. GetMethodsForSystem(system).SelectMany(method => method.Options).Where(option => option.IsAddress).Select(option => option.Key)];
+        }
+
+        public static IEnumerable<string> GetKeysOfSecretsSentToTheTracker(AuthenticationMethod method)
+        {
+            return method.Options.Where(option => option.IsSecret && IsSentToTheTracker(option.Key)).Select(option => option.Key);
+        }
+
+        /// <summary>The client secret is the one secret that goes to the vendor's sign-in service instead.</summary>
+        public static bool IsSentToTheTracker(string secretKey) => secretKey != OAuthWorkTrackingOptionNames.ClientSecret;
+
+        public static bool SignsInAtTheTracker(WorkTrackingSystemConnection connection)
+            => GetMethodInUse(connection.WorkTrackingSystem, connection.AuthenticationMethodKey) is { } method && SignsInAtTheTracker(method);
+
+        public static bool SignsInAtTheTracker(AuthenticationMethod method) => method.Key.EndsWith(OAuthKeySuffix, StringComparison.Ordinal);
+
+        /// <summary>
+        /// What the page calls this secret. Two methods may call the same one differently, so the method in use
+        /// decides, and for a method the tracker does not know, the first one that needs the secret.
+        /// </summary>
+        public static string GetDisplayNameOfSecret(WorkTrackingSystems system, string methodKey, string secretKey)
+        {
+            var method = GetMethodInUse(system, methodKey) ?? GetFirstMethodThatNeedsASecret(system);
+            return method.Options.Single(option => option.Key == secretKey).DisplayName;
+        }
+
         public static string GetDisplayName(WorkTrackingSystems system, string key)
         {
             var method = GetMethodByKey(system, key);
@@ -182,8 +203,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
         {
             return MethodsBySystem.Values
                 .SelectMany(methods => methods)
+                .Where(SignsInAtTheTracker)
                 .Select(method => method.Key)
-                .Where(key => key.EndsWith(OAuthKeySuffix, StringComparison.Ordinal))
                 .Distinct(StringComparer.Ordinal);
         }
     }

@@ -11,6 +11,7 @@ using Lighthouse.Backend.Models.Validation;
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Net;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -3190,10 +3191,12 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
             var requestTimeoutInSeconds =
                 connection.GetWorkTrackingSystemConnectionOptionByKey<int>(JiraWorkTrackingOptionNames.RequestTimeoutInSeconds) ?? 100;
 
+            // Read before the site is looked up: a connection nobody signed in to stops here, so its address is asked nothing.
+            var authorization = await ReadAuthorizationOf(connection);
+
             var (baseUrl, cacheKey) = await ResolveBaseUrlAndCacheKeyAsync(connection);
             var client = GetOrCreateClient(cacheKey, baseUrl, requestTimeoutInSeconds);
-
-            await SetAuthorizationHeader(client, connection);
+            client.DefaultRequestHeaders.Authorization = authorization;
 
             return client;
         }
@@ -3289,13 +3292,13 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
             });
         }
 
-        private async Task SetAuthorizationHeader(HttpClient client, WorkTrackingSystemConnection connection)
+        private async Task<AuthenticationHeaderValue?> ReadAuthorizationOf(WorkTrackingSystemConnection connection)
         {
             using var probeRequest = new HttpRequestMessage();
             var strategy = authStrategyFactory.Resolve(connection.AuthenticationMethodKey);
             await strategy.ApplyAsync(probeRequest, connection, CancellationToken.None);
 
-            client.DefaultRequestHeaders.Authorization = probeRequest.Headers.Authorization;
+            return probeRequest.Headers.Authorization;
         }
 
         /// <summary>

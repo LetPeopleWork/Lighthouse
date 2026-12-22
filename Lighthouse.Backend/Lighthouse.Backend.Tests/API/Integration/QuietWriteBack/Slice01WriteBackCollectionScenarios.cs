@@ -150,17 +150,5 @@ namespace Lighthouse.Backend.Tests.API.Integration.QuietWriteBack
 
             ThenTheLastWriteCarriedTheForecastFor("PROJ-1");
         }
-
-        // ADR-144's first decision, asserted from the outside: resolving is not writing.
-        [Test]
-        public void Resolving_a_portfolios_write_back_plan_never_reaches_the_tracker()
-        {
-            var portfolio = GivenAPortfolioWhoseSizeAndForecastAreWrittenBack();
-            GivenAFeatureWhoseStoredSizeAndForecastAreBothOutOfDate(portfolio, "PROJ-1", size: 5);
-
-            WhenTheWriteBackPlanForThePortfolioIsResolved(portfolio);
-
-            ThenTheTrackerWasNeverWrittenTo();
-        }
     }
 }

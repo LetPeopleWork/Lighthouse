@@ -1,3 +1,5 @@
+import type { WorkTrackingSystemType } from "./WorkTrackingSystemConnection";
+
 export enum WriteBackValueSource {
 	WorkItemAgeCycleTime = 0,
 	FeatureSize = 1,
@@ -106,3 +108,7 @@ export const APPLIES_TO_DISPLAY_NAMES: Readonly<
 	[WriteBackAppliesTo.Team]: "Team",
 	[WriteBackAppliesTo.Portfolio]: "Portfolio",
 };
+
+/** Whether Lighthouse can write values back into a tracker of this kind. */
+export const takesWriteBack = (tracker: WorkTrackingSystemType): boolean =>
+	tracker === "Jira" || tracker === "AzureDevOps";

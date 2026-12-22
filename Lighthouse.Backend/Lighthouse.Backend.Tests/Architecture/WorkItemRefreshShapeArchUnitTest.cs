@@ -78,6 +78,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs",
             "Modules/FlowMetrics/Application/TeamMetricsService.cs",
             "Modules/Forecasting/Application/ForecastService.cs",
+            "Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs",
             "Modules/Forecasting/Domain/ForecastRunPlan.cs",
             "Modules/Refinement/Application/RefinementViewQuery.cs",
             "Modules/TrackerIntegration/Adapters/Connectors/Auth/WorkTrackingAuthStrategyFactory.cs",

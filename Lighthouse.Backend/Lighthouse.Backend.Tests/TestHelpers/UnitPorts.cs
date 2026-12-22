@@ -114,6 +114,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             services.AddSingleton(new Moq.Mock<ILicenseService>().Object);
             services.AddSingleton(AFactoryWhoseConnectorsContributeNoPredefinedFields());
             services.AddSingleton(new Moq.Mock<IConnectionSaveService>().Object);
+            services.AddScoped<AdditionalFieldsInASave>();
 
             Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery, Lighthouse.Backend.Tests.TestDoubles.StructureNotBuilt>(services);
 

@@ -6,6 +6,7 @@ using Lighthouse.Backend.Models.Encryption;
 using Lighthouse.Backend.Models.OAuth;
 using Lighthouse.Backend.Models.Validation;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHealth;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Platform.Encryption;
@@ -139,11 +140,27 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.Connec
             }
         }
 
+        [TestCase(AuthenticationMethodKeys.AzureDevOpsOAuth, TestName = "An Azure DevOps connection nobody signed in to yet is shown as needing a sign-in")]
+        [TestCase(AuthenticationMethodKeys.JiraOAuth, TestName = "A Jira connection nobody signed in to yet is shown as needing a sign-in")]
+        public async Task AConnectionThatSignsInAndHasNoSignInIsShownAsNeedingOne(string method)
+        {
+            var connection = AConnectionStored("Payments", method: method);
+
+            var shown = (await TheServiceOf(harness.NewScope()).GetHealthAsync()).Single(row => row.ConnectionId == connection.Id);
+
+            Assert.That(shown.State, Is.EqualTo(nameof(ConnectionHealthState.AuthenticationFailed)), "WHAT: the health shows another state. WHY: a connection without its sign-in fetches nothing, and unknown says nobody has to act. HOW: show a missing sign-in like a lost one, for every method that signs in at the tracker.");
+        }
+
         private static ConnectionHealthService TheServiceOf(IServiceScope scope) => scope.ServiceProvider.GetRequiredService<ConnectionHealthService>();
 
-        private WorkTrackingSystemConnection AConnectionStored(string name, string? secretValue = null)
+        private WorkTrackingSystemConnection AConnectionStored(string name, string? secretValue = null, string method = "")
         {
-            var connection = new WorkTrackingSystemConnection { Name = name, WorkTrackingSystem = WorkTrackingSystems.Jira };
+            var connection = new WorkTrackingSystemConnection
+            {
+                Name = name,
+                WorkTrackingSystem = method == AuthenticationMethodKeys.AzureDevOpsOAuth ? WorkTrackingSystems.AzureDevOps : WorkTrackingSystems.Jira,
+                AuthenticationMethodKey = method,
+            };
             if (secretValue != null)
             {
                 connection.Options.Add(new WorkTrackingSystemConnectionOption { Key = "ApiToken", Value = secretValue, IsSecret = true });

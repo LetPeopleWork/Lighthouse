@@ -3,9 +3,12 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.Encryption;
 using Lighthouse.Backend.Models.OAuth;
 using Lighthouse.Backend.Models.WriteBack;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
+using Lighthouse.Backend.Platform.Encryption;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Lighthouse.Backend.Tests.API.DTO
 {
@@ -102,18 +105,41 @@ namespace Lighthouse.Backend.Tests.API.DTO
             Assert.That(subject.AdditionalFieldDefinitions[0].Id, Is.EqualTo(123));
         }
 
-        [Test]
-        public void Create_RequiresReconnect_DefaultsToFalse()
+        [TestCase(AuthenticationMethodKeys.AzureDevOpsOAuth, true, TestName = "The connection list asks for a sign-in on an Azure DevOps connection nobody signed in to")]
+        [TestCase(AuthenticationMethodKeys.JiraOAuth, true, TestName = "The connection list asks for a sign-in on a Jira connection nobody signed in to")]
+        [TestCase(AuthenticationMethodKeys.AzureDevOpsPat, false, TestName = "The connection list asks for no sign-in on a connection that uses a token")]
+        public void TheConnectionListAsksForASignInWhereOneIsMissing(string authenticationMethodKey, bool expected)
         {
-            var workTrackingSystemConnection = new WorkTrackingSystemConnection
-            {
-                AuthenticationMethodKey = AuthenticationMethodKeys.JiraCloud
-            };
+            var wire = WhatTheListSends(AConnection(authenticationMethodKey, WriteBack.None), credential: null);
 
-            var subject = new WorkTrackingSystemConnectionDto(workTrackingSystemConnection);
-
-            Assert.That(subject.RequiresReconnect, Is.False);
+            Assert.That(wire["requiresReconnect"]?.GetValue<bool>(), Is.EqualTo(expected),
+                "The connection list must say requiresReconnect for a connection that signs in at its tracker and has no stored sign-in, and for no other, " +
+                "because the settings page offers the sign-in from it and a token connection has none to renew. Set it when the sign-in was looked up and is absent.");
         }
+
+        [Test]
+        public void AnAnswerThatDidNotLookTheSignInUpDoesNotAskForOne()
+        {
+            var answer = new WorkTrackingSystemConnectionDto(AConnection(AuthenticationMethodKeys.JiraOAuth, WriteBack.None));
+
+            Assert.That(answer.RequiresReconnect, Is.False,
+                "Reading or saving one connection does not look its sign-in up, so the answer must not claim that it is missing. Ask for a sign-in only where it was looked up, which is the list.");
+        }
+
+        private static readonly string[] TheOptionsOfAConnectionWithALostSecret = ["Jira Url: 'https://example.test' null", "Api Token: '' Envelope", "Personal Access Token: '' Unreadable"];
+
+        private static readonly string[] TheAddressOfEachMethod =
+        [
+            "ado.pat: Azure DevOps Url",
+            "ado.oauth: Azure DevOps Url",
+            "jira.cloud: Jira Url",
+            "jira.datacenter: Jira Url",
+            "jira.scopedtoken: Jira Url",
+            "jira.oauth: Jira Url",
+            "servicenow.basic: Instance Url",
+        ];
+
+        private static readonly bool?[] NeitherIsClaimed = [false, false];
 
         private static readonly JsonSerializerOptions AsTheWireSendsIt = new(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } };
 
@@ -188,6 +214,67 @@ namespace Lighthouse.Backend.Tests.API.DTO
                     "A body sent to save a connection must not set needsWriteConsent, because the server works it out. Keep its setter private so it stays false and is still sent.");
             }
         }
+
+        [Test]
+        public void TheConnectionListSaysWhichStoredSecretCannotBeReadAndSendsNoSecret()
+        {
+            var connection = AConnection(AuthenticationMethodKeys.JiraCloud, WriteBack.None);
+            connection.Options.Add(new WorkTrackingSystemConnectionOption { Key = "Jira Url", Value = "https://example.test" });
+            connection.Options.Add(new WorkTrackingSystemConnectionOption { Key = "Api Token", Value = CryptoWith("key-in-use", 1).Encrypt("still-reads"), IsSecret = true });
+            connection.Options.Add(new WorkTrackingSystemConnectionOption { Key = "Personal Access Token", Value = CryptoWith("key-that-is-gone", 2).Encrypt("lost"), IsSecret = true });
+
+            var wire = JsonNode.Parse(JsonSerializer.Serialize(new WorkTrackingSystemConnectionDto(connection, oAuthCredential: null, CryptoWith("key-in-use", 1)), AsTheWireSendsIt))!;
+
+            var options = wire["options"]!.AsArray().Select(option => $"{option!["key"]}: '{option["value"]}' {(option.AsObject().TryGetPropertyValue("secretState", out var state) ? state?.GetValue<string>() ?? "null" : "left out")}");
+            Assert.That(options, Is.EqualTo(TheOptionsOfAConnectionWithALostSecret),
+                "The connection list must name the one secret this instance can no longer read, so the page asks for that one and no other, must send every secret empty, " +
+                "and must carry secretState as null on an option that is no secret. Read each secret's state with the keys in use.");
+        }
+
+        [Test]
+        public void EachSignInMethodSaysWhichOfItsOptionsIsTheAddress()
+        {
+            var flagged = new List<string>();
+            var unsaid = new List<string>();
+            foreach (var tracker in Enum.GetValues<WorkTrackingSystems>())
+            {
+                var wire = WhatTheListSends(new WorkTrackingSystemConnection { WorkTrackingSystem = tracker }, credential: null);
+                foreach (var method in wire["availableAuthenticationMethods"]!.AsArray())
+                {
+                    var options = method!["options"]!.AsArray();
+                    flagged.AddRange(options.Where(option => option!["isAddress"]?.GetValue<bool>() == true).Select(option => $"{method["key"]}: {option!["key"]}"));
+                    unsaid.AddRange(options.Where(option => option!["isAddress"] is null).Select(option => $"{method["key"]}: {option!["key"]}"));
+                }
+            }
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(flagged, Is.EquivalentTo(TheAddressOfEachMethod),
+                    "Every sign-in method of a tracker with an address must flag that one option with isAddress, because the page asks for the token again when it changes. " +
+                    "Set it where the methods and their options are listed.");
+                Assert.That(unsaid, Is.Empty, "Every option must carry isAddress, true or false, so its absence never has to be guessed at. Send it on each option.");
+            }
+        }
+
+        [Test]
+        public void ASavedConnectionCannotClaimWhichOptionIsTheAddress()
+        {
+            const string savedBody = """
+                {"id":7,"name":"Fabrikam","workTrackingSystem":"AzureDevOps","authenticationMethodKey":"ado.pat","options":[],
+                 "availableAuthenticationMethods":[{"key":"ado.pat","displayName":"Token","options":[
+                   {"key":"Request Timeout In Seconds","displayName":"Timeout","isSecret":false,"isAddress":true},
+                   {"key":"Azure DevOps Url","displayName":"Url","isSecret":false}]}]}
+                """;
+
+            var saved = JsonSerializer.Deserialize<WorkTrackingSystemConnectionDto>(savedBody, AsTheWireSendsIt)!;
+            var options = JsonNode.Parse(JsonSerializer.Serialize(saved, AsTheWireSendsIt))!["availableAuthenticationMethods"]![0]!["options"]!.AsArray();
+
+            Assert.That(options.Select(option => option!["isAddress"]?.GetValue<bool>()), Is.EqualTo(NeitherIsClaimed),
+                "A body may leave isAddress out and must not be able to set it, because only the server knows which option decides where a secret goes. Keep its setter private.");
+        }
+
+        private static CryptoService CryptoWith(string keyId, byte filling)
+            => new(new EncryptionKeyRingHolder(new EncryptionKeyRing(new EncryptionKey(keyId, Enumerable.Repeat(filling, 32).ToArray()))), NullLogger<CryptoService>.Instance);
 
         private static WorkTrackingSystemConnection AConnection(string authenticationMethodKey, WriteBack writeBack)
         {

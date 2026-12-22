@@ -2,6 +2,7 @@ using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Startup;
 using Lighthouse.Backend.Platform.Seeding;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Persistence;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Background;
+using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Auth;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.AzureDevOps;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv;
@@ -54,6 +55,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration
             serviceCollection.AddScoped<ISeeder, PredefinedAdditionalFieldsSeeder>();
             serviceCollection.AddScoped<IConnectionStore, ConnectionStore>();
             serviceCollection.AddScoped<IConnectionCheck, ConnectionCheck>();
+            serviceCollection.AddScoped<IConnectionCredentials, ConnectionCredentials>();
+            serviceCollection.AddScoped<IConnectionValidationService, ConnectionValidationService>();
             serviceCollection.AddScoped<ConnectionHealthCadence>();
             serviceCollection.AddScoped<ConnectionInUsePolicy>();
             // Registered as itself as well, because a pass over the stale connections resolves one of these
