@@ -27,6 +27,7 @@ const urlOption = {
 	displayName: "Organization URL",
 	isSecret: false,
 	isOptional: false,
+	isAddress: true,
 };
 
 const fabrikam = (grantedRights: WorkItemRights) =>
@@ -95,6 +96,17 @@ const openTheConnection = async (
 	return getConnectionSettings;
 };
 
+const pickThePersonalAccessToken = async () => {
+	await userEvent.click(
+		screen.getByRole("combobox", { name: /Authentication Method/ }),
+	);
+	await userEvent.click(
+		within(screen.getByRole("listbox")).getByRole("option", {
+			name: /Personal Access Token/,
+		}),
+	);
+};
+
 const signInAgain = async (getConnectionSettings: ReturnType<typeof vi.fn>) => {
 	await userEvent.click(screen.getByRole("button", { name: "Reconnect" }));
 	await waitFor(() => expect(getConnectionSettings).toHaveBeenCalledTimes(2));
@@ -147,15 +159,29 @@ describe("ModifyConnectionSettings: the saved sign-in's rights", () => {
 		await openTheConnection(() => new Promise(() => {}));
 		expect(theRightsLine()).toHaveTextContent("Rights: Read work items");
 
-		await userEvent.click(
-			screen.getByRole("combobox", { name: /Authentication Method/ }),
-		);
-		await userEvent.click(
-			within(screen.getByRole("listbox")).getByRole("option", {
-				name: /Personal Access Token/,
-			}),
-		);
+		await pickThePersonalAccessToken();
 
 		expect(theRightsLine()).not.toBeInTheDocument();
+	});
+
+	it("keeps Save disabled after another authentication method is picked at the same address, until its own token is typed", async () => {
+		await openTheConnection(() => new Promise(() => {}));
+		await pickThePersonalAccessToken();
+		const theToken = screen.getByLabelText("Token");
+		expect(theToken).not.toHaveAccessibleDescription();
+		expect(theToken).not.toHaveAttribute(
+			"placeholder",
+			expect.stringMatching(/keep existing/),
+		);
+
+		await userEvent.type(
+			screen.getByLabelText("Organization URL"),
+			"https://dev.azure.com/fabrikam",
+		);
+		expect(theToken).not.toHaveAccessibleDescription();
+		expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+
+		await userEvent.type(theToken, "typed");
+		expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
 	});
 });

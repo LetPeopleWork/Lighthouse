@@ -36,7 +36,9 @@ import {
 	addressOf,
 	isOAuthMethod,
 	judgeConnectionForm,
+	keepsStoredSecrets,
 	type LoadedSignIn,
+	savingSignsOut,
 } from "./connectionFormRules";
 import OAuthPremiumNotice from "./OAuthPremiumNotice";
 import SecretHandlingNotice, {
@@ -73,7 +75,9 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 		useState<IWorkTrackingSystemConnection | null>(null);
 	const [selectedAuthMethod, setSelectedAuthMethod] =
 		useState<IAuthenticationMethod | null>(null);
-	const [loaded, setLoaded] = useState<LoadedSignIn>();
+	const [loaded, setLoaded] = useState<
+		LoadedSignIn & { concurrencyToken?: string }
+	>();
 	const [authOptions, setAuthOptions] = useState<IWorkTrackingSystemOption[]>(
 		[],
 	);
@@ -164,6 +168,7 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 					setLoaded({
 						methodKey: existingConnection.authenticationMethodKey,
 						address: addressOf(initialMethod, existingConnection.options),
+						concurrencyToken: existingConnection.concurrencyToken,
 					});
 
 					const currentAuthKeys = getAuthOptionKeys(initialMethod);
@@ -270,12 +275,12 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 		}
 	}, [getConnectionSettings, forgetSignInRights]);
 
-	const { canSave } = judgeConnectionForm({
-		name,
+	const signInForm = {
 		method: selectedAuthMethod,
 		options: allOptions,
 		loaded,
-	});
+	};
+	const { canSave, addressNote } = judgeConnectionForm({ name, ...signInForm });
 
 	const {
 		validationErrorMessage,
@@ -288,6 +293,8 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 		selectedAuthMethod,
 		allOptions,
 		additionalFields,
+		concurrencyToken: loaded?.concurrencyToken,
+		signsOut: savingSignsOut(signInForm),
 		validateConnectionSettings,
 		saveConnectionSettings,
 	});
@@ -478,8 +485,9 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 						<ConnectionAuthSection
 							authOptions={authOptions}
 							selectedAuthMethod={selectedAuthMethod}
-							isEditMode={isEditMode}
+							keepsStoredSecrets={keepsStoredSecrets(signInForm)}
 							lockOAuthField={lockOAuthField}
+							addressNote={addressNote}
 							grantedRights={savedSignInRights}
 							onOptionChange={handleAuthOptionChange}
 						/>
@@ -492,17 +500,6 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 								providerKey={selectedAuthMethod?.key ?? ""}
 								baseUrl={baseUrl}
 							/>
-						</Grid>
-					)}
-
-					{connectionMappingPath && (
-						<Grid size={{ xs: 12 }}>
-							<Typography variant="body2">
-								<Link component={RouterLink} to={connectionMappingPath}>
-									Mapping and level defaults: Organization › Connection mapping
-									›
-								</Link>
-							</Typography>
 						</Grid>
 					)}
 
@@ -531,6 +528,17 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 									</Grid>
 								))}
 							</Grid>
+						</Grid>
+					)}
+
+					{connectionMappingPath && (
+						<Grid size={{ xs: 12 }}>
+							<Typography variant="body2">
+								<Link component={RouterLink} to={connectionMappingPath}>
+									Mapping and level defaults: Organization › Connection mapping
+									›
+								</Link>
+							</Typography>
 						</Grid>
 					)}
 

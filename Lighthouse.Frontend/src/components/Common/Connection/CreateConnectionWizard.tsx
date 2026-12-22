@@ -335,13 +335,11 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 	};
 
 	const ensureDraftConnectionId = async (): Promise<number | null> => {
-		if (draftConnectionId !== null) {
-			return draftConnectionId;
-		}
 		const dto = buildConnectionDto();
 		if (!dto) {
 			return null;
 		}
+		// Also a draft that is stored already: another address stored after the sign-in would drop it.
 		const saved = await saveConnection(dto);
 		if (saved.id === null) {
 			return null;

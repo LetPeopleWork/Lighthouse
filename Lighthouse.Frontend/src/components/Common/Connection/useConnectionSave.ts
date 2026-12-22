@@ -11,6 +11,7 @@ import { ApiError } from "../../../services/Api/ApiError";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { CONNECTION_COPY, unexplainedRefusalCopy } from "./connectionFormRules";
 
+const REFUSED_STATUS = 400;
 const CONFLICT_STATUS = 409;
 
 function resolveValidationErrorMessage(
@@ -42,6 +43,10 @@ interface ConnectionSaveInputs {
 	selectedAuthMethod: IAuthenticationMethod | null;
 	allOptions: IWorkTrackingSystemOption[];
 	additionalFields: IAdditionalFieldDefinition[];
+	/** The version the form was filled from, so that a change by someone else since then is a conflict. */
+	concurrencyToken?: string;
+	/** Whether the save drops the sign-in that a check before it would need. */
+	signsOut?: boolean;
 	validateConnectionSettings: (
 		connection: IWorkTrackingSystemConnection,
 	) => Promise<IConnectionValidationResult>;
@@ -56,6 +61,8 @@ export const useConnectionSave = ({
 	selectedAuthMethod,
 	allOptions,
 	additionalFields,
+	concurrencyToken,
+	signsOut = false,
 	validateConnectionSettings,
 	saveConnectionSettings,
 }: ConnectionSaveInputs) => {
@@ -74,56 +81,73 @@ export const useConnectionSave = ({
 		setValidationTechnicalDetails(null);
 	};
 
-	const handleSave = async () => {
-		if (selectedWorkTrackingSystem && selectedAuthMethod) {
-			clearValidationFeedback();
+	const showRefusal = (message: string, details: string | null) => {
+		setValidationErrorMessage(message);
+		setValidationTechnicalDetails(details);
+	};
 
-			const connection: IWorkTrackingSystemConnection = {
-				id: selectedWorkTrackingSystem.id,
-				name,
-				workTrackingSystem: selectedWorkTrackingSystem.workTrackingSystem,
-				options: allOptions,
-				authenticationMethodKey: selectedAuthMethod.key,
-				workTrackingSystemGetDataRetrievalDisplayName:
-					selectedWorkTrackingSystem.workTrackingSystemGetDataRetrievalDisplayName,
-				additionalFieldDefinitions: additionalFields,
-			};
-
-			try {
-				const verdict = await validateConnectionSettings(connection);
-				if (!verdict.isValid) {
-					// The connector knows which field it could not find, which credential was refused,
-					// what the work tracking system answered. Saying our own sentence over the top of
-					// that leaves the person with nothing to act on.
-					setValidationErrorMessage(
-						verdict.message ?? unexplainedRefusalCopy(workTrackingSystemTerm),
-					);
-					setValidationTechnicalDetails(verdict.technicalDetails ?? null);
-					return;
-				}
-			} catch (error) {
-				const { message, details } = resolveValidationErrorMessage(
-					error,
-					workTrackingSystemTerm,
+	const passesTheCheck = async (
+		connection: IWorkTrackingSystemConnection,
+	): Promise<boolean> => {
+		try {
+			const verdict = await validateConnectionSettings(connection);
+			if (!verdict.isValid) {
+				// The connector knows which field it could not find, which credential was refused,
+				// what the work tracking system answered. Saying our own sentence over the top of
+				// that leaves the person with nothing to act on.
+				showRefusal(
+					verdict.message ?? unexplainedRefusalCopy(workTrackingSystemTerm),
+					verdict.technicalDetails ?? null,
 				);
-				setValidationErrorMessage(message);
-				setValidationTechnicalDetails(details);
-				return;
 			}
-
-			await save(connection);
+			return verdict.isValid;
+		} catch (error) {
+			const { message, details } = resolveValidationErrorMessage(
+				error,
+				workTrackingSystemTerm,
+			);
+			showRefusal(message, details);
+			return false;
 		}
 	};
 
 	const save = async (connection: IWorkTrackingSystemConnection) => {
 		try {
 			await saveConnectionSettings(connection);
-		} catch (error_) {
-			if (error_ instanceof ApiError && error_.code === CONFLICT_STATUS) {
-				setValidationErrorMessage(CONNECTION_COPY.concurrencyConflict);
+		} catch (error) {
+			if (error instanceof ApiError && error.code === CONFLICT_STATUS) {
+				showRefusal(CONNECTION_COPY.concurrencyConflict, null);
 				return;
 			}
-			throw error_;
+			if (error instanceof ApiError && error.code === REFUSED_STATUS) {
+				showRefusal(error.message, error.technicalDetails ?? null);
+				return;
+			}
+			throw error;
+		}
+	};
+
+	const handleSave = async () => {
+		if (!selectedWorkTrackingSystem || !selectedAuthMethod) {
+			return;
+		}
+
+		clearValidationFeedback();
+
+		const connection: IWorkTrackingSystemConnection = {
+			id: selectedWorkTrackingSystem.id,
+			name,
+			workTrackingSystem: selectedWorkTrackingSystem.workTrackingSystem,
+			options: allOptions,
+			authenticationMethodKey: selectedAuthMethod.key,
+			workTrackingSystemGetDataRetrievalDisplayName:
+				selectedWorkTrackingSystem.workTrackingSystemGetDataRetrievalDisplayName,
+			additionalFieldDefinitions: additionalFields,
+			concurrencyToken,
+		};
+
+		if (signsOut || (await passesTheCheck(connection))) {
+			await save(connection);
 		}
 	};
 

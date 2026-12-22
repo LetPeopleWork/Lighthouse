@@ -15,7 +15,11 @@ export const CONNECTION_COPY = {
 	oauthLocked: "Locked after the OAuth connect handshake. Reconnect to rotate.",
 	unreadableSecret:
 		"This secret cannot be read with the current encryption key. Enter it again to store it under the key this instance uses now.",
+	signsOut: "Saving signs this connection out. Sign in again after saving.",
 } as const;
+
+const secretAskedAgainCopy = (fieldName: string): string =>
+	`The address changed. Enter the ${fieldName} again.`;
 
 /** Said only when the refusal arrived without a word of its own to say. */
 export const unexplainedRefusalCopy = (
@@ -33,7 +37,12 @@ export const secretCannotBeRead = (
 export const resolveAuthOptionHelperText = (
 	option: IWorkTrackingSystemOption,
 	lockOAuthField: boolean,
+	addressNote?: string,
 ): string | undefined => {
+	if (addressNote !== undefined) {
+		return addressNote;
+	}
+
 	if (secretCannotBeRead(option)) {
 		return CONNECTION_COPY.unreadableSecret;
 	}
@@ -54,14 +63,31 @@ const WORK_ITEM_RIGHTS_WORDING: Record<WorkItemRights, string> = {
 export const describeGrantedRights = (rights: WorkItemRights): string =>
 	`Rights: ${WORK_ITEM_RIGHTS_WORDING[rights]}`;
 
+/** What the page calls a field of the sign-in, at the field and in every text about it. */
+export const nameOfField = (
+	method: IAuthenticationMethod | null,
+	key: string,
+): string =>
+	method?.options.find((option) => option.key === key)?.displayName ?? key;
+
+export const isAddressField = (
+	method: IAuthenticationMethod | null,
+	key: string,
+): boolean =>
+	method?.options.some((option) => option.isAddress && option.key === key) ??
+	false;
+
+const addressFieldOf = (
+	method: IAuthenticationMethod | null,
+	options: IWorkTrackingSystemOption[],
+): IWorkTrackingSystemOption | undefined =>
+	options.find((option) => isAddressField(method, option.key));
+
 /** The address this method signs in at; undefined for a tracker that has none. */
 export const addressOf = (
 	method: IAuthenticationMethod | null,
 	options: IWorkTrackingSystemOption[],
-): string | undefined => {
-	const addressKey = method?.options.find((option) => option.isAddress)?.key;
-	return options.find((option) => option.key === addressKey)?.value;
-};
+): string | undefined => addressFieldOf(method, options)?.value;
 
 export interface LoadedSignIn {
 	methodKey: string;
@@ -82,20 +108,59 @@ export interface ConnectionFormVerdict {
 	addressNote?: string;
 }
 
+type SignInForm = Omit<ConnectionForm, "name">;
+
+const addressDiffers = ({ method, options, loaded }: SignInForm): boolean =>
+	loaded !== undefined && addressOf(method, options) !== loaded.address;
+
+/** Such a save drops the stored sign-in, so nothing is left to check the connection with first. */
+export const savingSignsOut = (form: SignInForm): boolean =>
+	isOAuthMethod(form.method) && addressDiffers(form);
+
+/** Whether a secret left empty keeps the stored one, which was entered for the loaded method and address. */
+export const keepsStoredSecrets = (form: SignInForm): boolean =>
+	form.loaded !== undefined &&
+	form.loaded.methodKey === form.method?.key &&
+	(isOAuthMethod(form.method) || !addressDiffers(form));
+
+/** The field a note about another address stands at: the secret to type, or the address when OAuth asks for none. */
+export const fieldOfAddressNote = (
+	method: IAuthenticationMethod | null,
+	options: IWorkTrackingSystemOption[],
+): IWorkTrackingSystemOption | undefined =>
+	isOAuthMethod(method)
+		? addressFieldOf(method, options)
+		: options.find((option) => option.isSecret && option.value === "");
+
+const addressNoteOf = (form: SignInForm): string | undefined => {
+	const { method, options } = form;
+	// Picking another method empties the address, and an empty address is not another one yet.
+	if (!addressDiffers(form) || addressOf(method, options) === "") {
+		return undefined;
+	}
+
+	if (isOAuthMethod(method)) {
+		return CONNECTION_COPY.signsOut;
+	}
+
+	const secret = fieldOfAddressNote(method, options);
+	return secret && secretAskedAgainCopy(nameOfField(method, secret.key));
+};
+
 export const judgeConnectionForm = ({
 	name,
-	method,
-	options,
-	loaded,
+	...signIn
 }: ConnectionForm): ConnectionFormVerdict => {
-	const keepsStoredSecrets =
-		loaded !== undefined && loaded.methodKey === method?.key;
-	const optionsValid = options.every(
+	const storedSecretsStay = keepsStoredSecrets(signIn);
+	const optionsValid = signIn.options.every(
 		(option) =>
 			option.isOptional ||
 			option.value !== "" ||
-			(keepsStoredSecrets && option.isSecret),
+			(storedSecretsStay && option.isSecret),
 	);
 
-	return { canSave: optionsValid && name !== "" };
+	return {
+		canSave: optionsValid && name !== "",
+		addressNote: addressNoteOf(signIn),
+	};
 };
