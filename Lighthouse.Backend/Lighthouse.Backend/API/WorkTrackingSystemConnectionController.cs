@@ -69,9 +69,9 @@ namespace Lighthouse.Backend.API
                 throw new DbUpdateConcurrencyException($"Connection {workTrackingSystemConnectionId} was saved by someone else after this copy was read.");
             }
 
-            if (updatedConnection.Defaults is { } named && UnsupportedDefaultsIn(named, existingConnection.WorkTrackingSystem) is { Count: > 0 } unsupported)
+            if (RefusalOfWhatWasSent(updatedConnection, existingConnection) is { } refusal)
             {
-                return RefusedAsUnsupported(unsupported);
+                return refusal;
             }
 
             existingConnection.Name = updatedConnection.Name;
@@ -122,8 +122,24 @@ namespace Lighthouse.Backend.API
             return AnswerFor(outcome, existingConnection);
         }
 
+        // Judged on what was sent and what is stored, before the edit touches the stored connection.
+        private ActionResult? RefusalOfWhatWasSent(WorkTrackingSystemConnectionDto sent, WorkTrackingSystemConnection stored)
+        {
+            if (sent.Defaults is { } named && UnsupportedDefaultsIn(named, stored.WorkTrackingSystem) is { Count: > 0 } unsupported)
+            {
+                return RefusedAsUnsupported(unsupported);
+            }
+
+            return sent.LeavesTheOptionsOut && HoldsAnAddress(stored) ? RefusedAsLeavingTheOptionsOut() : null;
+        }
+
         private ActionResult<WorkTrackingSystemConnectionDto> AnswerFor(ConnectionSaveOutcome outcome, WorkTrackingSystemConnection saved)
         {
+            if (outcome.SecretMissing is not null)
+            {
+                return RefusedAsNeedingTheSecretAgain();
+            }
+
             if (outcome.Refused)
             {
                 return RefusedAsRemovingAFieldInUse(outcome.FieldsInUse);
@@ -284,6 +300,24 @@ namespace Lighthouse.Backend.API
                 "connection-default-field-unknown",
                 title: "A default names a field this connection does not have.",
                 detail: $"Not an Additional Field of this connection: {WorkTrackingSystemConnectionDto.NameOf(namingNoField)}.");
+
+        private static bool HoldsAnAddress(WorkTrackingSystemConnection connection)
+            => AuthenticationMethodSchema.GetAddressKeys(connection.WorkTrackingSystem) is var addressKeys
+                && connection.Options.Exists(option => addressKeys.Contains(option.Key));
+
+        // Read as an empty list it would remove the stored address, which nobody asked for by not mentioning it.
+        private ActionResult RefusedAsLeavingTheOptionsOut()
+        {
+            ModelState.AddModelError("options", "This save leaves out the options, which hold the connection's address. Send them as they were read.");
+            return ValidationProblem(ModelState);
+        }
+
+        private ObjectResult RefusedAsNeedingTheSecretAgain()
+            => this.RefusedWithCode(
+                StatusCodes.Status400BadRequest,
+                "secret-required-for-address-change",
+                title: "The address of this connection changed.",
+                detail: "Enter the secret again to save this connection.");
 
         private ObjectResult RefusedAsRemovingAFieldInUse(IReadOnlyList<AdditionalFieldInUse> fieldsInUse)
             => this.RefusedWithCode(

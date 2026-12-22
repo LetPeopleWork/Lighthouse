@@ -391,7 +391,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task ValidateConnection_ExistingConnectionWithEmptySecret_FetchesFromDatabase()
         {
-            var existingConnection = new WorkTrackingSystemConnection { Id = 12, Name = "Connection" };
+            var existingConnection = new WorkTrackingSystemConnection { Id = 12, Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira };
             existingConnection.Options.Add(new WorkTrackingSystemConnectionOption { Key = "apiToken", Value = "ExistingEncryptedSecret", IsSecret = true });
             readerMock.Setup(x => x.Find(12)).Returns(existingConnection);
 

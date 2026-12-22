@@ -12,6 +12,9 @@ namespace Lighthouse.Backend.API.DTO
 
         public bool IsOptional { get; init; }
 
+        // Private so that a saved body cannot claim which option decides where a secret goes.
+        public bool IsAddress { get; private init; }
+
         public static AuthenticationMethodOptionDto FromSchema(AuthenticationMethodOption option)
         {
             return new AuthenticationMethodOptionDto
@@ -19,7 +22,8 @@ namespace Lighthouse.Backend.API.DTO
                 Key = option.Key,
                 DisplayName = option.DisplayName,
                 IsSecret = option.IsSecret,
-                IsOptional = option.IsOptional
+                IsOptional = option.IsOptional,
+                IsAddress = option.IsAddress
             };
         }
     }

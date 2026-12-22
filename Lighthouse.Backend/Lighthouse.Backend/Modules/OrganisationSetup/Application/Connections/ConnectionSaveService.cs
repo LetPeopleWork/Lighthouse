@@ -12,6 +12,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
     public class ConnectionSaveService(
         IConnectionReader connectionReader,
         IConnectionStore connectionStore,
+        IConnectionCredentials connectionCredentials,
         AdditionalFieldsInASave additionalFields,
         IUnitReader unitReader,
         IDomainEventDispatcher domainEventDispatcher,
@@ -52,20 +53,30 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
         public async Task<ConnectionSaveOutcome> Commit(ConnectionSaveHandle handle, Guid? concurrencyToken, bool startUpdates, CancellationToken cancellationToken)
         {
             var connection = handle.Connection;
+            var reentry = connectionCredentials.Judge(handle.AsOpened, connection);
+            if (reentry is CredentialReentry.SecretMissing missing)
+            {
+                return new ConnectionSaveOutcome([]) { SecretMissing = missing };
+            }
+
             var fieldsInUse = await additionalFields.RemovedButStillInUse(handle, cancellationToken);
             if (fieldsInUse.Count > 0)
             {
                 return new ConnectionSaveOutcome(fieldsInUse);
             }
 
+            if (reentry is not CredentialReentry.AddressKept)
+            {
+                connectionCredentials.ForgetFormerSecrets(handle.AsOpened, connection);
+            }
+
             additionalFields.KeepTheTrackersOwnOn(connection);
 
             connectionStore.Update(connection);
 
-            if (concurrencyToken.HasValue)
-            {
-                connectionStore.ApplyConcurrencyTokenForEdit(connection, concurrencyToken.Value);
-            }
+            // A caller without a version is held to the one this save was opened on, so what was judged above is
+            // still what is stored when it is written.
+            connectionStore.ApplyConcurrencyTokenForEdit(connection, concurrencyToken ?? handle.VersionAsOpened);
 
             await connectionStore.SaveChanges();
             await PointTheDefaultsAtTheFieldsAddedInThisSave(handle);

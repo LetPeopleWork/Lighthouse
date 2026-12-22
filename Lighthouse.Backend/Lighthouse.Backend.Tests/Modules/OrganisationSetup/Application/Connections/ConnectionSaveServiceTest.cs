@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors;
+using Lighthouse.Backend.Platform.Encryption;
 using System.Globalization;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
@@ -148,15 +150,18 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
         }
 
         [Test]
-        public async Task Commit_WithoutAConcurrencyToken_SavesWithoutApplyingOne()
+        public async Task Commit_WithoutAConcurrencyToken_AppliesTheOneTheSaveWasOpenedOn()
         {
             var subject = CreateSubjectForAConnectionWithOwnersHereAndElsewhere();
+            var versionAsOpened = Guid.NewGuid();
+            connectionReaderMock.Object.Find(OwnedConnectionId)!.ConcurrencyToken = versionAsOpened;
             var handle = await OpenTheOwnedConnection(subject);
+            handle.Connection.ConcurrencyToken = Guid.NewGuid();
 
             await subject.Commit(handle, concurrencyToken: null, startUpdates: true, CancellationToken.None);
 
             connectionStoreMock.Verify(x => x.SaveChanges(), Times.Once);
-            connectionStoreMock.Verify(x => x.ApplyConcurrencyTokenForEdit(It.IsAny<IConcurrencyTokenEntity>(), It.IsAny<Guid>()), Times.Never);
+            connectionStoreMock.Verify(x => x.ApplyConcurrencyTokenForEdit(handle.Connection, versionAsOpened), Times.Once);
         }
 
         [Test]
@@ -1209,7 +1214,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
         {
             var units = new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object, Mock.Of<IOrganisationStructureQuery>());
             var defaultsNamingFields = new DefaultsNamingFields(terminologyServiceMock.Object, Mock.Of<IOrganisationStructureQuery>());
-            return new(connectionReaderMock.Object, connectionStoreMock.Object, new AdditionalFieldsInASave(predefinedFieldsMock.Object, defaultsNamingFields, units), units, domainEventDispatcherMock.Object, logger);
+            return new(connectionReaderMock.Object, connectionStoreMock.Object, new ConnectionCredentials(Mock.Of<ICryptoService>()), new AdditionalFieldsInASave(predefinedFieldsMock.Object, defaultsNamingFields, units), units, domainEventDispatcherMock.Object, logger);
         }
     }
 }

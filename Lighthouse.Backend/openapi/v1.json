@@ -13199,6 +13199,7 @@
       "AuthenticationMethodOptionDto": {
         "required": [
           "displayName",
+          "isAddress",
           "isOptional",
           "isSecret",
           "key"
@@ -13207,6 +13208,10 @@
         "properties": {
           "displayName": {
             "type": "string"
+          },
+          "isAddress": {
+            "type": "boolean",
+            "readOnly": true
           },
           "isOptional": {
             "type": "boolean"

@@ -18,7 +18,16 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
             }
             else if (connectionReader.Find(proposed.Id) is { } stored)
             {
-                connectionCredentials.Fill(stored, proposed);
+                switch (connectionCredentials.Judge(stored, proposed))
+                {
+                    case CredentialReentry.SecretMissing missing:
+                        return ConnectionValidationResult.Failure("secret_required", "The address changed. Enter the token again.", fieldName: missing.OptionKeys[0]);
+                    case CredentialReentry.SignInNeeded:
+                        return ConnectionValidationResult.Failure("sign_in_required", "The address changed. Sign in again.");
+                    case CredentialReentry.AddressKept:
+                        connectionCredentials.Fill(stored, proposed);
+                        break;
+                }
             }
 
             // Sending a credential the instance can no longer read would have the work tracking system answer by

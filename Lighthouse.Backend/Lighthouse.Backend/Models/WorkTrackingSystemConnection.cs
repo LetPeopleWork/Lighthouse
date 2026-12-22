@@ -282,6 +282,17 @@ namespace Lighthouse.Backend.Models
         /// </summary>
         public WorkTrackingSystemConnection CopyWithAdditionalFields(IReadOnlyCollection<AdditionalFieldDefinition> wanted)
         {
+            var copy = CopyOfTheSignIn();
+            copy.AdditionalFieldDefinitions.AddRange(AdditionalFieldDefinitions.Select(field => field.Copy()));
+            copy.ChangeAdditionalFields(wanted.Select(field => field.Copy()).ToList());
+            return copy;
+        }
+
+        /// <summary>
+        /// A copy that is not tracked, holding which tracker the connection asks and what it signs in with.
+        /// </summary>
+        public WorkTrackingSystemConnection CopyOfTheSignIn()
+        {
             var copy = new WorkTrackingSystemConnection
             {
                 Id = Id,
@@ -297,8 +308,6 @@ namespace Lighthouse.Backend.Models
                 IsOptional = option.IsOptional,
                 WorkTrackingSystemConnectionId = option.WorkTrackingSystemConnectionId,
             }));
-            copy.AdditionalFieldDefinitions.AddRange(AdditionalFieldDefinitions.Select(field => field.Copy()));
-            copy.ChangeAdditionalFields(wanted.Select(field => field.Copy()).ToList());
             return copy;
         }
 

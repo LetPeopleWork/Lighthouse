@@ -99,7 +99,21 @@ namespace Lighthouse.Backend.API.DTO
 
         public List<AuthenticationMethodDto> AvailableAuthenticationMethods { get; set; } = [];
 
-        public List<WorkTrackingSystemConnectionOptionDto> Options { get; set; } = [];
+        public List<WorkTrackingSystemConnectionOptionDto> Options
+        {
+            get;
+            set
+            {
+                field = value;
+                optionsWereSent = true;
+            }
+        } = [];
+
+        private bool optionsWereSent;
+
+        /// <summary>The body did not mention its options at all, which is not the same as sending an empty list.</summary>
+        [JsonIgnore]
+        public bool LeavesTheOptionsOut => !optionsWereSent && Options.Count == 0;
 
         /// <summary>Absent or null on a save leaves every field as stored; a present list, empty included, is merged. An answer always carries it.</summary>
         public List<AdditionalFieldDefinitionDto>? AdditionalFieldDefinitions { get; set; }

@@ -25,6 +25,7 @@ export interface IAuthenticationMethodOption {
 	displayName: string;
 	isSecret: boolean;
 	isOptional: boolean;
+	isAddress?: boolean;
 }
 
 export interface IAuthenticationMethod {

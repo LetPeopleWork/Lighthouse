@@ -9,5 +9,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
         public required string DisplayName { get; init; }
         public required bool IsSecret { get; init; }
         public bool IsOptional { get; init; } = false;
+
+        /// <summary>This option says where the connection's secrets are sent.</summary>
+        public bool IsAddress { get; init; }
     }
 }

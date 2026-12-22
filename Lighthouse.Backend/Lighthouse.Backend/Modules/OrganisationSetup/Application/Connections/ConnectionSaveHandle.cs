@@ -8,6 +8,11 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
     {
         public int ConnectionId => Connection.Id;
 
+        // The address and the credentials as they were stored when the save was opened, before the caller's edit.
+        internal WorkTrackingSystemConnection AsOpened { get; } = Connection.CopyOfTheSignIn();
+
+        internal Guid VersionAsOpened { get; } = Connection.ConcurrencyToken;
+
         // What each Team and each Portfolio on the connection asked the tracker for when the save was opened, by id.
         public IReadOnlyDictionary<int, string> TeamFetchesBeforeSave { get; init; } = new Dictionary<int, string>();
 
