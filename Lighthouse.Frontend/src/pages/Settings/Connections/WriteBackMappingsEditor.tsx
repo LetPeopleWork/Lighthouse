@@ -20,6 +20,7 @@ import type { WorkTrackingSystemType } from "../../../models/WorkTracking/WorkTr
 import {
 	FORECAST_SOURCES,
 	type IWriteBackMappingDefinition,
+	takesWriteBack,
 	VALUE_SOURCE_DISPLAY_NAMES,
 	type WriteBackAppliesTo,
 	WriteBackTargetValueType,
@@ -33,7 +34,7 @@ interface WriteBackMappingsEditorProps {
 	appliesTo: WriteBackAppliesTo;
 	/** Stores the wanted list; false leaves the dialog open with what was typed. */
 	onChange: (mappings: IWriteBackMappingDefinition[]) => Promise<boolean>;
-	workTrackingSystemType: WorkTrackingSystemType | null;
+	workTrackingSystemType: WorkTrackingSystemType;
 	busy?: boolean;
 	refusal?: string;
 	onDialogCancelled?: () => void;
@@ -56,15 +57,9 @@ const WriteBackMappingsEditor: React.FC<WriteBackMappingsEditorProps> = ({
 	const [tempIdCounter, setTempIdCounter] = useState(-1);
 	const { licenseStatus } = useLicenseRestrictions();
 
-	// Write-back to ServiceNow is permanently out of scope (#5574, D8).
-	const isSupportedSystem =
-		workTrackingSystemType !== null &&
-		workTrackingSystemType !== "Linear" &&
-		workTrackingSystemType !== "Csv" &&
-		workTrackingSystemType !== "ServiceNow";
-
-	const canSetUpWriteBack =
-		licenseStatus?.canUsePremiumFeatures === true && isSupportedSystem;
+	// Where the tracker takes no write-back, what is stored can only be removed.
+	const canTakeWriteBack = takesWriteBack(workTrackingSystemType);
+	const canSetUpWriteBack = licenseStatus?.canUsePremiumFeatures === true;
 
 	const hasAdditionalFields = additionalFields.length > 0;
 
@@ -171,22 +166,24 @@ const WriteBackMappingsEditor: React.FC<WriteBackMappingsEditorProps> = ({
 							divider
 							secondaryAction={
 								<Box>
-									<IconButton
-										edge="end"
-										aria-label="edit"
-										onClick={() => handleEditMapping(mapping)}
-										size="small"
-										disabled={busy || !canSetUpWriteBack}
-									>
-										<EditIcon fontSize="small" />
-									</IconButton>
+									{canTakeWriteBack && (
+										<IconButton
+											edge="end"
+											aria-label="edit"
+											onClick={() => handleEditMapping(mapping)}
+											size="small"
+											disabled={busy || !canSetUpWriteBack}
+										>
+											<EditIcon fontSize="small" />
+										</IconButton>
+									)}
 									<IconButton
 										edge="end"
 										aria-label="delete"
 										onClick={() => handleDeleteMapping(mapping)}
 										size="small"
 										sx={{ ml: 1 }}
-										disabled={busy || !isSupportedSystem}
+										disabled={busy}
 									>
 										<DeleteIcon fontSize="small" />
 									</IconButton>
@@ -204,7 +201,7 @@ const WriteBackMappingsEditor: React.FC<WriteBackMappingsEditorProps> = ({
 				</List>
 			)}
 
-			{hasAdditionalFields && (
+			{hasAdditionalFields && canTakeWriteBack && (
 				<LicenseTooltip
 					canUseFeature={canSetUpWriteBack}
 					defaultTooltip="Add write-back"

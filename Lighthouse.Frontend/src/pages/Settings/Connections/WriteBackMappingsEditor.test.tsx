@@ -468,59 +468,6 @@ describe("WriteBackMappingsEditor", () => {
 		});
 	});
 
-	describe("Disabled systems", () => {
-		it("should disable Add button when system type is Linear", () => {
-			render(
-				<WriteBackMappingsEditor
-					additionalFields={sampleAdditionalFields}
-					mappings={[]}
-					onChange={mockOnChange}
-					appliesTo={WriteBackAppliesTo.Team}
-					workTrackingSystemType="Linear"
-				/>,
-			);
-
-			const addButton = screen.getByRole("button", {
-				name: /add write-back/i,
-			});
-			expect(addButton).toBeDisabled();
-		});
-
-		it("should disable Add button when system type is Csv", () => {
-			render(
-				<WriteBackMappingsEditor
-					additionalFields={sampleAdditionalFields}
-					mappings={[]}
-					onChange={mockOnChange}
-					appliesTo={WriteBackAppliesTo.Team}
-					workTrackingSystemType="Csv"
-				/>,
-			);
-
-			const addButton = screen.getByRole("button", {
-				name: /add write-back/i,
-			});
-			expect(addButton).toBeDisabled();
-		});
-
-		it("should enable Add button for Jira", () => {
-			render(
-				<WriteBackMappingsEditor
-					additionalFields={sampleAdditionalFields}
-					mappings={[]}
-					onChange={mockOnChange}
-					appliesTo={WriteBackAppliesTo.Team}
-					workTrackingSystemType="Jira"
-				/>,
-			);
-
-			const addButton = screen.getByRole("button", {
-				name: /add write-back/i,
-			});
-			expect(addButton).toBeEnabled();
-		});
-	});
-
 	describe("License Restrictions", () => {
 		it("should disable Add button when user does not have premium", () => {
 			vi.mocked(useLicenseRestrictions).mockReturnValue({
@@ -862,13 +809,20 @@ describe("WriteBackMappingsEditor, what it shows and holds back", () => {
 		expect(screen.getByRole("button", { name: "delete" })).toBeDisabled();
 	});
 
-	it.each(["Linear", "Csv", "ServiceNow", null] as const)(
-		"offers no usable add or delete for %s",
+	it.each(["Linear", "Csv", "ServiceNow"] as const)(
+		"offers only delete for %s, which takes no write-back",
 		(tracker) => {
-			render(editor({ workTrackingSystemType: tracker }));
+			const onChange = vi.fn().mockResolvedValue(true);
+			render(editor({ workTrackingSystemType: tracker, onChange }));
 
-			expect(addButtonOfTheBlock()).toBeDisabled();
-			expect(screen.getByRole("button", { name: "delete" })).toBeDisabled();
+			expect(
+				screen.queryByRole("button", { name: "Add write-back" }),
+			).not.toBeInTheDocument();
+			expect(
+				screen.queryByRole("button", { name: "edit" }),
+			).not.toBeInTheDocument();
+			fireEvent.click(screen.getByRole("button", { name: "delete" }));
+			expect(onChange).toHaveBeenCalledWith([]);
 		},
 	);
 
