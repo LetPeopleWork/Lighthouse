@@ -6,8 +6,10 @@ import type {
 	ILevelDefaults,
 	IMappedLevel,
 } from "../../../models/Mapping/ConnectionMapping";
+import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
+import { TerminologyProvider } from "../../../services/TerminologyContext";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import { LevelDefaultsBlock } from "./LevelDefaultsBlock";
@@ -61,6 +63,16 @@ const theLevels = [
 
 const saveLevelDefaults = vi.fn();
 const onSaved = vi.fn();
+
+const theirWordForFeatures = [
+	{
+		id: 1,
+		key: TERMINOLOGY_KEYS.FEATURES,
+		defaultValue: "Features",
+		value: "Epics",
+		description: "",
+	},
+];
 
 const theBlockOf = (level: IMappedLevel, version?: string) => (
 	<ApiServiceContext.Provider
@@ -162,6 +174,40 @@ describe("Editing a level's defaults", () => {
 			);
 		},
 	);
+
+	it("asks about the Team level's Size Estimate with the renamed word for Features", async () => {
+		renderWithQueryClient(
+			<ApiServiceContext.Provider
+				value={createMockApiServiceContext({
+					connectionMappingService: { saveLevelDefaults },
+					levelService: { getLevels: vi.fn().mockResolvedValue(theLevels) },
+					terminologyService: {
+						getAllTerminology: vi.fn().mockResolvedValue(theirWordForFeatures),
+						updateTerminology: vi.fn(),
+					},
+				})}
+			>
+				<TerminologyProvider>
+					<LevelDefaultsBlock
+						connectionId={7}
+						level={aLevel(1, {})}
+						fields={fields}
+						words={wordsOfLevel[1]}
+						onSaved={onSaved}
+					/>
+				</TerminologyProvider>
+			</ApiServiceContext.Provider>,
+		);
+
+		await press("Edit Size Estimate");
+		await press("Save");
+
+		await waitFor(() =>
+			expect(screen.getByRole("dialog")).toHaveAccessibleDescription(
+				/Their Epics' sizes change only once/,
+			),
+		);
+	});
 
 	it("changes an estimation part by part, keeping the parts not touched, and offers no update for it", async () => {
 		renderTheBlockOf(
