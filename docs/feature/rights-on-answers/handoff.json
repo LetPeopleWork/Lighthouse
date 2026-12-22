@@ -3,7 +3,8 @@
 "B": 4,
 "C": 2,
 "D": 7,
-"F": 366,
+"E": 5,
+"F": 376,
 "K": 5,
 "L": 5,
 "N": 8,
@@ -2090,6 +2091,50 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F368",
+"promises": [
+"P1"
+],
+"text": "F367"
+},
+{
+"id": "E2",
+"lacuna": "F370",
+"promises": [
+"P2"
+],
+"text": "F369"
+},
+{
+"id": "E3",
+"lacuna": "F372",
+"promises": [
+"P3"
+],
+"text": "F371"
+},
+{
+"id": "E4",
+"lacuna": "F374",
+"promises": [
+"P4"
+],
+"text": "F373"
+},
+{
+"id": "E5",
+"lacuna": "F376",
+"promises": [
+"P5"
+],
+"text": "F375"
+}
+]
+},
 "facts": {
 "F1": "Fix findings 1 to 4 of the rights audit before the release: no answer names an item or a unit the reader may not open; hidden children of an item are counted, not named.",
 "F10": "The children dialog lists only items the reader may open and counts the rest",
@@ -2388,7 +2433,17 @@
 "F364": "The archived read path still reaches no module, service or data type it could recalculate from.",
 "F365": "The metrics controllers hold only HTTP concerns and still gather forecasts through the feature forecast context.",
 "F366": "The committed OpenAPI file describes the two added fields.",
+"F367": "The list of the children of an item holds only the children the reader may open, also when the item itself belongs to no unit.",
+"F368": "A check of the answered list does not show what the dialog renders, or whether a child that was left out still appears by name somewhere else.",
+"F369": "When children were left out, the children dialog accounts for them: it says \"3 more items you can't open\" (\"1 more item you can't open\" for one), and the progress of the item still counts all children.",
 "F37": "Two answers are equal when they list the same children, give the same hidden count, name the same set of units and agree on not forecastable with the same Team count. Order of names and the look of the page are not part of it.",
+"F370": "A component test works on data handed to the dialog; it does not show that the running product sends the right left-out number or a progress over all children to this reader.",
+"F371": "The answer to saving the settings of a unit holds the names of only those Teams the reader may read, as the answer to reading the settings does.",
+"F372": "The answer to one save does not show what the settings page displays after saving, or whether saving as a reader with fewer rights keeps the stored link to the Teams that are not named.",
+"F373": "The Metrics of a Team or of any higher unit, and the Delivery previews, name among the other units of an item only those the reader may open.",
+"F374": "A check of chosen answers does not show that every metric, every level of unit and every preview was asked, or how the page reads once unit names are left out.",
+"F375": "An item or a Delivery that cannot be forecast still reads as not forecastable to a reader who may not read the Team behind it, and its reason keeps the count of Teams while naming only Teams the reader may read.",
+"F376": "A check of chosen answers or components does not show every place where the item or Delivery is shown, so one place could still read as forecastable or name a hidden Team.",
 "F38": "A page can tell that an item is held back by a Team from the names of the Teams without a forecast.",
 "F39": "The names carry two facts: that a Team holds the item back, and which one. Filtering the second destroys the first.",
 "F4": "When children were left out, the dialog says how many: \"3 more items you can't open\" (\"1 more item you can't open\"), and the item's progress still counts all children.",
