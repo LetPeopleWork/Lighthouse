@@ -1521,6 +1521,7 @@ maintainer agrees; DVQ1 and DVQ2 are the open questions.
 - M64 (#6925, 2026-12-22): without Premium, write-back mappings left over from a Premium time can be deleted, but not added or changed.
 - M65 (#6926, 2026-12-22): restoring a backup whose connection address was edited by hand is accepted and not part of this Story; a later Story adds an integrity check for backups that rules it out.
 - M66 (#6926, 2026-12-22): an OAuth sign-in that was started before an address change and completes after it counts as the new sign-in. Accepted.
+- M67 (#6925, 2026-12-22): the wording of the block matches its button: the dialog is titled "Add write-back" / "Edit write-back", the empty text reads "No write-back configured.", and the hint, the tooltip and the save error say "write-back" too. The written docs drop "Data Sync Mappings" at the finalize.
 
 ## Wave: DELIVER / [REF] Sketch walk-through with the maintainer (2026-12-21)
 
