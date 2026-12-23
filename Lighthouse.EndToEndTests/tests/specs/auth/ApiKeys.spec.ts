@@ -149,11 +149,7 @@ test.describe("@auth API key E2E", () => {
 				);
 			});
 
-			await test.step("switch to a group-mapped System Admin, whose keys are actually narrowable", async () => {
-				// test@user.com is the configured emergency System Admin, and that
-				// bypass short-circuits ahead of the per-key scope intersection
-				// (RbacAdministrationService.CanManageRbacAsync) — a key owned by it can
-				// never be narrowed. The group-mapped admin is an ordinary System Admin.
+			await test.step("switch to a System Admin who holds the role through an SSO group", async () => {
 				overview = await switchUser(
 					overview,
 					TestConfig.AUTHZ_TEST_SYSTEMADMIN_USERNAME,
