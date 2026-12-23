@@ -7,7 +7,6 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
-using System.Text;
 
 namespace Lighthouse.Backend.Modules.Access.Application
 {
@@ -21,8 +20,6 @@ namespace Lighthouse.Backend.Modules.Access.Application
         TimeProvider timeProvider) : IApiKeyService
     {
         private const int KeyByteLength = 32;
-        private const int SaltByteLength = 16;
-        private const int Pbkdf2Iterations = 100_000;
 
         public async Task<PermissionRule> ReadAskedEntryAsync(ApiKeyScopeDto entry, CancellationToken cancellationToken = default)
         {
@@ -56,8 +53,6 @@ namespace Lighthouse.Backend.Modules.Access.Application
             IReadOnlyList<ApiKeyScopeDto>? scope)
         {
             var plainTextKey = GenerateSecureKey();
-            var salt = GenerateSalt();
-            var hash = HashKey(plainTextKey, salt);
             var ownerProfile = ResolveOwnerProfileBySubject(ownerSubject, userProfileReader.GetAll().ToList());
             var createdAt = timeProvider.GetUtcNow().UtcDateTime;
 
@@ -69,9 +64,8 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 OwnerUserProfileId = ownerProfile?.Id,
                 OwnerSubject = ownerSubject,
                 CreatedAt = createdAt,
-                KeyHash = hash,
-                Salt = salt,
             };
+            apiKey.ProtectWith(plainTextKey);
 
             var limits = new List<PermissionRule>();
             foreach (var entry in scope ?? [])
@@ -261,26 +255,9 @@ namespace Lighthouse.Backend.Modules.Access.Application
             };
         }
 
-        public async Task<bool> ValidateApiKeyAsync(string plainTextKey)
-        {
-            var result = await ValidateApiKeyWithOwnerAsync(plainTextKey);
-            return result.IsValid;
-        }
-
         private ApiKey? FindMatchingKey(string plainTextKey)
         {
-            foreach (var key in repository.GetAll())
-            {
-                var expectedHash = HashKey(plainTextKey, key.Salt);
-                if (CryptographicOperations.FixedTimeEquals(
-                    Encoding.UTF8.GetBytes(expectedHash),
-                    Encoding.UTF8.GetBytes(key.KeyHash)))
-                {
-                    return key;
-                }
-            }
-
-            return null;
+            return repository.GetAll().FirstOrDefault(key => key.IsOpenedBySlowCheck(plainTextKey));
         }
 
         private static string? TryResolveOwnerSubject(ApiKey apiKey, IReadOnlyList<UserProfile> profiles)
@@ -340,25 +317,6 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 .Replace('+', '-')
                 .Replace('/', '_')
                 .TrimEnd('=');
-        }
-
-        private static string GenerateSalt()
-        {
-            var saltBytes = RandomNumberGenerator.GetBytes(SaltByteLength);
-            return Convert.ToBase64String(saltBytes);
-        }
-
-        private static string HashKey(string plainTextKey, string salt)
-        {
-            var saltBytes = Convert.FromBase64String(salt);
-            var keyBytes = Encoding.UTF8.GetBytes(plainTextKey);
-            var hashBytes = Rfc2898DeriveBytes.Pbkdf2(
-                keyBytes,
-                saltBytes,
-                Pbkdf2Iterations,
-                HashAlgorithmName.SHA256,
-                32);
-            return Convert.ToBase64String(hashBytes);
         }
     }
 }

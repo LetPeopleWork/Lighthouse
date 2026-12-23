@@ -41,10 +41,5 @@ namespace Lighthouse.Backend.Modules.Access.Application
         /// Validates a plaintext API key and returns owner resolution details for authentication.
         /// </summary>
         Task<ApiKeyValidationResult> ValidateApiKeyWithOwnerAsync(string plainTextKey);
-
-        /// <summary>
-        /// Validates a plaintext API key. Returns true if valid, and updates LastUsedAt.
-        /// </summary>
-        Task<bool> ValidateApiKeyAsync(string plainTextKey);
     }
 }
