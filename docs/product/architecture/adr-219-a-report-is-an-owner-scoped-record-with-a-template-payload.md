@@ -6,6 +6,11 @@
 - **Deciders**: Benjamin Huser-Berta (maintainer), Morgan (Solution Architect)
 - **Supersedes**: [ADR-209](./adr-209-a-report-is-a-response-not-a-record.md) in its *deferral* only. ADR-209's own
   decision for the Forecast Reality Check (a response, nothing stored) stands unchanged.
+- **Note 2026-12-23, on the Community cap**: the text below still speaks of 2 reports per owner. Decision D57 of Epic 5878
+  changed that before release: Community allows **one report per unit and report type** (`ReportCapPolicy.CommunityCap`
+  is 1). So the race named under "Risk named" can leave two reports, not three. The rest of decision 8 stands.
+- **Extended by**: [ADR-299](./adr-299-a-report-stores-its-parts-in-its-payload-and-the-shown-list-keeps-deciding-what-is-shown.md)
+  (Proposed), which adds the parts of a report and the notes choice to the payload.
 
 ## Context
 

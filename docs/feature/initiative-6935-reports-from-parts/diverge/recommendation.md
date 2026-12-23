@@ -146,7 +146,7 @@ would change. If nobody changes parts or order, the later step can be dropped no
 
 ## Decisions for the requester
 
-**D1. Are Charts and Daily two report types or one?** Without Premium, a Team or Portfolio may have one report per type.
+**D1. Are Charts and Daily two report types or one?** Without Premium, a unit may have one report per type.
 
 | Direction | Effect without Premium |
 |---|---|

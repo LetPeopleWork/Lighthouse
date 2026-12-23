@@ -31,7 +31,7 @@ stay out of this repository. The customer also asked that we do not build a full
 | R12 | Settings per part stay few at first, but the concept and its storage exist from the start. |
 | R13 | Later idea, not now: Premium users build their own templates and share them. |
 | R14 | #6707 comes first: it builds the parts and their settings on the existing Then & Now reports and can be released alone. #6299 follows and builds on it. #6299 and #6687 hold until #6707 is built. |
-| R15 | Community allows one report of the new type per Team or Portfolio, like every report type. |
+| R15 | Community allows one report of the new type per unit, like every report type. |
 | R16 | Charts get settings too, for example whether to show the SLE and percentile lines, or outliers. This is key to making reports useful. (Built in #6299; the parts of #6707 must be able to carry such settings.) |
 | R17 | Printing a report's notes is an option the user can switch on; it belongs to #6707. |
 | R18 | #6707 is designed against a chart and two item lists in one report, on paper, and builds only what Then & Now needs. |

@@ -10,6 +10,8 @@
   navigation, print flag, origin, return and post-export Back, and decision 6's return clauses, no longer apply. The
   route, its read-only port, its ready predicate, its stylesheet and its light ground stand; see "Superseded in part
   2026-10-20" at the end.
+  **To be changed by [ADR-300](./adr-300-the-print-page-may-also-read-the-notes-of-its-report.md)** (Proposed,
+  2026-12-23): the read port of decision 2 also reads the report's notes, and decision 3's ready predicate waits for them.
 - **Feature**: epic-6298-report-pdf-export (ADO Epic #6298 "Report PDF Export"), slices 01–03
 - **Deciders**: the maintainer (MQ-1); Morgan (Solution Architect)
 - **Relies on**: ADR-219 (a report is an owner-scoped record; its read computes Now), ADR-233 (a widget is loading

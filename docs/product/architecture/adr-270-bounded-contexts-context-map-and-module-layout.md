@@ -966,7 +966,8 @@ the maintainer). The refresh process itself is still called sync.
 |---|---|---|---|
 | Refinement | Getting Work Items ready at the leaf; above the leaf, approximate sizing for Forecasting (target) | `Refinement*` | |
 | Report | A frozen record of live numbers, kept for others | `Report`, `IReportTemplate` | |
-| Report note | A short, dated text a person writes on one report to give its numbers context. It shows who wrote it when someone signed it, goes when its report goes, and is never printed | `ReportNote`, `IReportNoteCommands`, `IReportNoteQueries` | |
+| Report part | One block of a report, with its own settings and its place in the order. In Then & Now each metric is a part | `ReportPart`, `ReportParts` | Target, Epic 6707 (ADR-299); today a report only lists its shown metrics |
+| Report note | A short, dated text a person writes on one report to give its numbers context. It shows who wrote it when someone signed it, goes when its report goes, and is never printed | `ReportNote`, `IReportNoteCommands`, `IReportNoteQueries` | Target, Story 6958 (ADR-300): printed when its report says so |
 | Member | A person with a role on one unit | Team member, Portfolio member | Becomes per unit on any level |
 | System-wide rule | A rule that gives a role on every unit at once, including units created later: an SSO group mapped to Viewer on all or Admin on all, or the everyone signed in switch. Only a System Admin changes it | A group mapping on the `AllUnits` scope; `EveryoneSignedInSetting` | |
 | Everyone signed in | The opt-in switch that gives Viewer on all to every signed-in person. Off after install; it can only say view | `EveryoneSignedInSetting` | |
