@@ -145,11 +145,16 @@ const chipsOfTheKey = async () =>
 	within(await screen.findByTestId("api-key-row-1"));
 
 describe("Creating an API key limited to a scope", () => {
-	it("empties the target of a unit scope switched to System, enables Create once its access is chosen and creates a System Admin key with no unit", async () => {
+	it("does not preselect Access when System is picked on a new row or instead of a unit, empties and disables Target, enables Create once Access is System administrator, and creates a System administrator key with no Target", async () => {
 		const { createApiKey } = renderTheApiKeys({
 			units: { 2: [{ id: 5, name: "Roadmap" }] },
 		});
 		await startANewKeyWithOneScope("admin-ci");
+
+		await choose("Scope type", "System");
+
+		expect(screen.getByTestId("scope-row-0-role")).toHaveValue("");
+
 		await choose("Scope type", "Initiative");
 		await choose("Access", "Read access");
 		await choose("Target", "Roadmap");
@@ -177,7 +182,7 @@ describe("Creating an API key limited to a scope", () => {
 		});
 	});
 
-	it("keeps Create disabled for a scope on a unit while its target or its access is missing", async () => {
+	it("keeps Create disabled for a scope on a unit while Target or Access is missing, and enables it once both are chosen", async () => {
 		renderTheApiKeys({
 			units: {
 				1: [{ id: 11, name: "Platform" }],
@@ -204,7 +209,7 @@ describe("Creating an API key limited to a scope", () => {
 });
 
 describe("The Scopes column of the API key list", () => {
-	it("names the unit of every scope on every level, also when units on different levels share a number", async () => {
+	it("shows Admin · unit name for every scope on every level, also when units on different levels share a number", async () => {
 		renderTheApiKeys({
 			units: {
 				1: [{ id: 7, name: "Platform" }],
