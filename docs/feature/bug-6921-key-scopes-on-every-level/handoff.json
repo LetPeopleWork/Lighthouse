@@ -36,12 +36,12 @@
 "disposition": {
 "kind": "Tested",
 "still_passes_if": "F32",
-"test": "shows Admin · unit name for every scope on every level, also when units on different levels share a number",
+"test": "shows Admin · unit name for a Team and for units on the two levels above it, also when units on different levels share a number",
 "test_path": "Lighthouse.Frontend/src/pages/Settings/ApiKeys/ApiKeyScopeTargets.test.tsx"
 },
 "expected": "F57",
-"stimulus": "F29",
-"user_result": "F31"
+"stimulus": "F63",
+"user_result": "F64"
 },
 {
 "covers": [
@@ -50,18 +50,18 @@
 "disposition": {
 "kind": "Tested",
 "still_passes_if": "F47",
-"test": "keeps the number of a Team or higher unit that cannot be loaded and still names the units on the other levels",
+"test": "keeps the number of a unit that cannot be loaded or is missing from its list, offers no control but Delete in the key's row, and still names the other units",
 "test_path": "Lighthouse.Frontend/src/pages/Settings/ApiKeys/ApiKeyScopeTargets.test.tsx"
 },
-"expected": "F46",
+"expected": "F65",
 "stimulus": "F45",
-"user_result": "F35"
+"user_result": "F66"
 }
 ]
 },
 "counters": {
 "E": 4,
-"F": 62,
+"F": 66,
 "P": 2,
 "S": 1
 },
@@ -185,18 +185,14 @@
 "F19": "Does not observe units on levels other than those captured, nor a unit that fails to load in the picker, nor the created key's Scopes text.",
 "F2": "Create a key limited to System Admin, and read every unit's name in the key list",
 "F20": "Page capture of the dialog with a unit scope before and after choosing the unit; report of the declared test command.",
-"F29": "Open the key list with a key limited to a unit on the Team level, on the Portfolio level and on a level above it, the Team and the higher unit sharing the same number",
 "F3": "In the Create New API Key dialog a System scope is complete once its access is chosen: Create is enabled and the created key is limited to System Admin; its target stays empty and disabled, and a unit scope still needs its unit",
-"F31": "The key list names the unit of every scope on every level",
 "F32": "Units above the Teams were looked up by number alone across those levels: the server numbers them uniquely, and the test data does the same",
-"F35": "A unit that cannot be loaded keeps its number and the other names stay",
 "F4": "The Scopes column of the key list shows the name of the unit of each scope, on every level; a unit that cannot be loaded keeps its number",
 "F41": "In the dialog, choose a unit level and an access; then change the scope type, which clears the access, choose the unit first and then the access",
 "F42": "Create is disabled with an access and no unit, disabled with a unit and no access, and enabled with both",
 "F43": "A scope on a unit needs both its unit and its access",
 "F44": "The key sent for a completed unit scope were wrong: this test reads only the Create button",
 "F45": "Open the key list while the Teams and the units of one higher level cannot be loaded, with a key that also names a unit that no longer is in its level's list",
-"F46": "Those scopes keep their number (Team #11, Portfolio #31, Portfolio #99) and the units of the other levels, including a higher one, are still named",
 "F47": "A failed level right above the Teams emptied the other names: that level is loaded here",
 "F5": "A key limited to System Admin can be created in the dialog, and the key list names the unit of every scope, on any level",
 "F53": "In the Create New API Key dialog, pick System on a new scope row; then complete a scope on a unit, switch its scope type to System, choose the access System administrator and click Create",
@@ -210,6 +206,10 @@
 "F60": "O4: passed test ApiKeyScopeTargets.test.tsx 'The Scopes column > keeps the number of a Team or higher unit that cannot be loaded and still names the units on the other levels'. Unloadable unit keeps number; list renders.",
 "F61": "O6: no test name or report line shows absence of any new control beside an unloadable unit in the key list; no page capture, screenshot, or keyboard/screen-reader state is available from the probe output.",
 "F62": "O2: passed test ApiKeyScopeTargets.test.tsx 'keeps Create disabled for a scope on a unit while Target or Access is missing, and enables it once both are chosen'. Unit scope gating observed.",
+"F63": "Open the key list with a key limited to a unit on the Team level, on the Portfolio level and on the level above it, the Team and the higher unit sharing the same number",
+"F64": "The key list names the unit of each of these scopes",
+"F65": "Those scopes keep their number (Team #11, Portfolio #31, Portfolio #99), the units of the other levels, including a higher one, are still named, and the key's row offers no control but Delete",
+"F66": "A unit that cannot be loaded or is missing keeps its number, the other names stay, and no new control appears",
 "F7": "Create is enabled once the access is chosen and the key is created with the System scope; the list shows the name of each unit",
 "F8": "Create stays disabled for a complete System row, or is enabled for an incomplete row, or the list shows a number for a unit that could be loaded",
 "F9": "In Create New API Key, with a System scope and an Access chosen (key named), Create is enabled; Target is empty and disabled; Access is not preselected; the created key is limited to System Admin."

@@ -127,6 +127,14 @@ const choose = async (field: keyof typeof POSITION, option: string) => {
 	fireEvent.click(await screen.findByRole("option", { name: option }));
 };
 
+const controlsIn = (element: HTMLElement) =>
+	Array.from(
+		element.querySelectorAll(
+			"a[href], button, input, select, textarea, summary, [contenteditable], [tabindex], [role='button'], [role='link'], [role='checkbox'], [role='switch'], [role='menuitem']",
+		),
+		(control) => control.getAttribute("aria-label") ?? control.outerHTML,
+	);
+
 const createButton = () => screen.getByTestId("create-api-key-submit-button");
 
 const expectTheTargetToBeEmptyAndDisabled = () => {
@@ -209,7 +217,7 @@ describe("Creating an API key limited to a scope", () => {
 });
 
 describe("The Scopes column of the API key list", () => {
-	it("shows Admin · unit name for every scope on every level, also when units on different levels share a number", async () => {
+	it("shows Admin · unit name for a Team and for units on the two levels above it, also when units on different levels share a number", async () => {
 		renderTheApiKeys({
 			units: {
 				1: [{ id: 7, name: "Platform" }],
@@ -228,7 +236,7 @@ describe("The Scopes column of the API key list", () => {
 		expect(await chips.findByText("Admin · Roadmap")).toBeInTheDocument();
 	});
 
-	it("keeps the number of a Team or higher unit that cannot be loaded and still names the units on the other levels", async () => {
+	it("keeps the number of a unit that cannot be loaded or is missing from its list, offers no control but Delete in the key's row, and still names the other units", async () => {
 		renderTheApiKeys({
 			units: {
 				2: [{ id: 5, name: "Roadmap" }],
@@ -253,5 +261,8 @@ describe("The Scopes column of the API key list", () => {
 		expect(chips.getByText("Admin · Team #11")).toBeInTheDocument();
 		expect(chips.getByText("Admin · Portfolio #31")).toBeInTheDocument();
 		expect(chips.getByText("Admin · Portfolio #99")).toBeInTheDocument();
+		expect(controlsIn(screen.getByTestId("api-key-row-1"))).toEqual([
+			"Delete API key CI Key",
+		]);
 	});
 });

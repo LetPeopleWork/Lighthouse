@@ -73,7 +73,7 @@ None.
 P2
 
 ```text
-Open the key list with a key limited to a unit on the Team level, on the Portfolio level and on a level above it, the Team and the higher unit sharing the same number
+Open the key list with a key limited to a unit on the Team level, on the Portfolio level and on the level above it, the Team and the higher unit sharing the same number
 ```
 
 ```text
@@ -81,7 +81,7 @@ The Scopes column shows Admin · unit name for each of the three units
 ```
 
 ```text
-The key list names the unit of every scope on every level
+The key list names the unit of each of these scopes
 ```
 
 ##### Disposition
@@ -90,7 +90,7 @@ Tested
 
 Lighthouse\.Frontend\/src\/pages\/Settings\/ApiKeys\/ApiKeyScopeTargets\.test\.tsx
 
-shows Admin · unit name for every scope on every level\, also when units on different levels share a number
+shows Admin · unit name for a Team and for units on the two levels above it\, also when units on different levels share a number
 
 ```text
 Units above the Teams were looked up by number alone across those levels: the server numbers them uniquely, and the test data does the same
@@ -109,11 +109,11 @@ Open the key list while the Teams and the units of one higher level cannot be lo
 ```
 
 ```text
-Those scopes keep their number (Team #11, Portfolio #31, Portfolio #99) and the units of the other levels, including a higher one, are still named
+Those scopes keep their number (Team #11, Portfolio #31, Portfolio #99), the units of the other levels, including a higher one, are still named, and the key's row offers no control but Delete
 ```
 
 ```text
-A unit that cannot be loaded keeps its number and the other names stay
+A unit that cannot be loaded or is missing keeps its number, the other names stay, and no new control appears
 ```
 
 ##### Disposition
@@ -122,7 +122,7 @@ Tested
 
 Lighthouse\.Frontend\/src\/pages\/Settings\/ApiKeys\/ApiKeyScopeTargets\.test\.tsx
 
-keeps the number of a Team or higher unit that cannot be loaded and still names the units on the other levels
+keeps the number of a unit that cannot be loaded or is missing from its list\, offers no control but Delete in the key\'s row\, and still names the other units
 
 ```text
 A failed level right above the Teams emptied the other names: that level is loaded here

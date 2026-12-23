@@ -218,13 +218,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P2</p>
 
-<pre><code>Open the key list with a key limited to a unit on the Team level, on the Portfolio level and on a level above it, the Team and the higher unit sharing the same number
+<pre><code>Open the key list with a key limited to a unit on the Team level, on the Portfolio level and on the level above it, the Team and the higher unit sharing the same number
 </code></pre>
 
 <pre><code>The Scopes column shows Admin · unit name for each of the three units
 </code></pre>
 
-<pre><code>The key list names the unit of every scope on every level
+<pre><code>The key list names the unit of each of these scopes
 </code></pre>
 
 <h5>Disposition</h5>
@@ -233,7 +233,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/pages/Settings/ApiKeys/ApiKeyScopeTargets.test.tsx</p>
 
-<p>shows Admin · unit name for every scope on every level, also when units on different levels share a number</p>
+<p>shows Admin · unit name for a Team and for units on the two levels above it, also when units on different levels share a number</p>
 
 <pre><code>Units above the Teams were looked up by number alone across those levels: the server numbers them uniquely, and the test data does the same
 </code></pre>
@@ -249,10 +249,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Open the key list while the Teams and the units of one higher level cannot be loaded, with a key that also names a unit that no longer is in its level&#x27;s list
 </code></pre>
 
-<pre><code>Those scopes keep their number (Team #11, Portfolio #31, Portfolio #99) and the units of the other levels, including a higher one, are still named
+<pre><code>Those scopes keep their number (Team #11, Portfolio #31, Portfolio #99), the units of the other levels, including a higher one, are still named, and the key&#x27;s row offers no control but Delete
 </code></pre>
 
-<pre><code>A unit that cannot be loaded keeps its number and the other names stay
+<pre><code>A unit that cannot be loaded or is missing keeps its number, the other names stay, and no new control appears
 </code></pre>
 
 <h5>Disposition</h5>
@@ -261,7 +261,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/pages/Settings/ApiKeys/ApiKeyScopeTargets.test.tsx</p>
 
-<p>keeps the number of a Team or higher unit that cannot be loaded and still names the units on the other levels</p>
+<p>keeps the number of a unit that cannot be loaded or is missing from its list, offers no control but Delete in the key&#x27;s row, and still names the other units</p>
 
 <pre><code>A failed level right above the Teams emptied the other names: that level is loaded here
 </code></pre>
