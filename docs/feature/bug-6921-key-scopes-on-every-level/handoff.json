@@ -61,7 +61,7 @@
 },
 "counters": {
 "E": 4,
-"F": 57,
+"F": 62,
 "P": 2,
 "S": 1
 },
@@ -97,34 +97,30 @@
 },
 "examination": {
 "E1": {
-"class": "observation_gap",
 "observations": [
-"F48",
-"F49"
+"F58"
 ],
-"verdict": "unmet"
+"verdict": "met"
 },
 "E2": {
 "observations": [
-"F48",
-"F50"
+"F59"
 ],
 "verdict": "met"
 },
 "E3": {
-"observations": [
-"F48",
-"F51"
-],
-"verdict": "met"
-},
-"E4": {
 "class": "observation_gap",
 "observations": [
-"F48",
-"F52"
+"F60",
+"F61"
 ],
 "verdict": "unmet"
+},
+"E4": {
+"observations": [
+"F62"
+],
+"verdict": "met"
 }
 },
 "expectations": {
@@ -202,18 +198,18 @@
 "F45": "Open the key list while the Teams and the units of one higher level cannot be loaded, with a key that also names a unit that no longer is in its level's list",
 "F46": "Those scopes keep their number (Team #11, Portfolio #31, Portfolio #99) and the units of the other levels, including a higher one, are still named",
 "F47": "A failed level right above the Teams emptied the other names: that level is loaded here",
-"F48": "Probe frontend-tests Settings/ApiKeys (public command, exit 0): 8 files, 54 tests passed, 0 failed. Jsdom component/rules tests, not a browser page capture; no screenshots or live key-list captures were produced.",
-"F49": "Named passing test for E1 (System row): ApiKeyScopeTargets.test.tsx > 'Creating an API key limited to a scope > empties the target of a unit scope switched to System, enables Create once its access is chosen and creates a System Admin key with no unit'. Also ScopeRowList.rules.test.ts > 'choosing System clears the level...'. Not named by any test: Access not preselected; key-list text after Create; focus or screen-reader state of disabled Target.",
 "F5": "A key limited to System Admin can be created in the dialog, and the key list names the unit of every scope, on any level",
-"F50": "Named passing tests for E2 (Scopes column, every level): ApiKeyScopeTargets.test.tsx > 'The Scopes column of the API key list > names the unit of every scope on every level, also when units on different levels share a number'. Test names do not show the 'Role · Unit name' string format; the format is not visible in names.",
-"F51": "Named passing tests for E3 (unloadable unit keeps number): ApiKeyScopeTargets.test.tsx > 'The Scopes column of the API key list > keeps the number of a Team or higher unit that cannot be loaded and still names the units on the other levels'; F_FE_2_ApiKeyListScopesColumn.test.tsx > 'M1.8 portfolio lookup failure falls back to id-formatted label while team name still resolves'. Not named: slow-load wait look for the Scopes column; no-new-control check.",
-"F52": "Named tests for E4 (unit scope gating): ApiKeyScopeTargets.test.tsx > 'keeps Create disabled for a scope on a unit while its target or its access is missing' (disabled side shown). Enabled side with a chosen unit is not named by any test; F_FE_1 'FE-1.2 single read-access portfolio scope row sends one scope entry' shows a submit, not Create enablement. Unit picker failure and other-level captures not shown.",
 "F53": "In the Create New API Key dialog, pick System on a new scope row; then complete a scope on a unit, switch its scope type to System, choose the access System administrator and click Create",
 "F54": "On the new row and after the switch, Access is not preselected. After the switch Target is empty and disabled and Create is disabled. After the access, Target is still empty and disabled, Create is enabled, and the key is created with the System scope, no unit and no level",
 "F55": "A key limited to System Admin can be created in the dialog, Access is the user's own choice, and nothing of a unit chosen before stays in it",
 "F56": "A row set to System from the start could not be completed: the test completes a System scope only after switching from a unit",
 "F57": "The Scopes column shows Admin · unit name for each of the three units",
+"F58": "O1: probe frontend-tests Settings/ApiKeys, 8 files, 54 passed, 0 failed (exit 0). Passed test ApiKeyScopeTargets.test.tsx 'Creating an API key limited to a scope > does not preselect Access when System is picked on a new row or instead of a unit, empties and disables Target, enables Create once Access is System administrator, and creates a System administrator key with no Target'. Simulated-browser render of real page; no page capture exists.",
+"F59": "O3: passed test ApiKeyScopeTargets.test.tsx 'The Scopes column of the API key list > shows Admin · unit name for every scope on every level, also when units on different levels share a number'. Scopes column text is Role · unit name on every level.",
 "F6": "A System Admin adds a System scope in the Create New API Key dialog, chooses its access and creates the key; and opens the key list with keys limited to units on the Team, the Portfolio and a higher level",
+"F60": "O4: passed test ApiKeyScopeTargets.test.tsx 'The Scopes column > keeps the number of a Team or higher unit that cannot be loaded and still names the units on the other levels'. Unloadable unit keeps number; list renders.",
+"F61": "O6: no test name or report line shows absence of any new control beside an unloadable unit in the key list; no page capture, screenshot, or keyboard/screen-reader state is available from the probe output.",
+"F62": "O2: passed test ApiKeyScopeTargets.test.tsx 'keeps Create disabled for a scope on a unit while Target or Access is missing, and enables it once both are chosen'. Unit scope gating observed.",
 "F7": "Create is enabled once the access is chosen and the key is created with the System scope; the list shows the name of each unit",
 "F8": "Create stays disabled for a complete System row, or is enabled for an incomplete row, or the list shows a number for a unit that could be loaded",
 "F9": "In Create New API Key, with a System scope and an Access chosen (key named), Create is enabled; Target is empty and disabled; Access is not preselected; the created key is limited to System Admin."

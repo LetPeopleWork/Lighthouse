@@ -236,23 +236,13 @@ None.
 
 ### E1
 
-unmet
+met
 
 #### Observations
 
 ```text
-Probe frontend-tests Settings/ApiKeys (public command, exit 0): 8 files, 54 tests passed, 0 failed. Jsdom component/rules tests, not a browser page capture; no screenshots or live key-list captures were produced.
+O1: probe frontend-tests Settings/ApiKeys, 8 files, 54 passed, 0 failed (exit 0). Passed test ApiKeyScopeTargets.test.tsx 'Creating an API key limited to a scope > does not preselect Access when System is picked on a new row or instead of a unit, empties and disables Target, enables Create once Access is System administrator, and creates a System administrator key with no Target'. Simulated-browser render of real page; no page capture exists.
 ```
-
-```text
-Named passing test for E1 (System row): ApiKeyScopeTargets.test.tsx > 'Creating an API key limited to a scope > empties the target of a unit scope switched to System, enables Create once its access is chosen and creates a System Admin key with no unit'. Also ScopeRowList.rules.test.ts > 'choosing System clears the level...'. Not named by any test: Access not preselected; key-list text after Create; focus or screen-reader state of disabled Target.
-```
-
-observation_gap
-
-#### Waiver
-
-None.
 
 ### E2
 
@@ -261,39 +251,21 @@ met
 #### Observations
 
 ```text
-Probe frontend-tests Settings/ApiKeys (public command, exit 0): 8 files, 54 tests passed, 0 failed. Jsdom component/rules tests, not a browser page capture; no screenshots or live key-list captures were produced.
-```
-
-```text
-Named passing tests for E2 (Scopes column, every level): ApiKeyScopeTargets.test.tsx > 'The Scopes column of the API key list > names the unit of every scope on every level, also when units on different levels share a number'. Test names do not show the 'Role · Unit name' string format; the format is not visible in names.
+O3: passed test ApiKeyScopeTargets.test.tsx 'The Scopes column of the API key list > shows Admin · unit name for every scope on every level, also when units on different levels share a number'. Scopes column text is Role · unit name on every level.
 ```
 
 ### E3
-
-met
-
-#### Observations
-
-```text
-Probe frontend-tests Settings/ApiKeys (public command, exit 0): 8 files, 54 tests passed, 0 failed. Jsdom component/rules tests, not a browser page capture; no screenshots or live key-list captures were produced.
-```
-
-```text
-Named passing tests for E3 (unloadable unit keeps number): ApiKeyScopeTargets.test.tsx > 'The Scopes column of the API key list > keeps the number of a Team or higher unit that cannot be loaded and still names the units on the other levels'; F_FE_2_ApiKeyListScopesColumn.test.tsx > 'M1.8 portfolio lookup failure falls back to id-formatted label while team name still resolves'. Not named: slow-load wait look for the Scopes column; no-new-control check.
-```
-
-### E4
 
 unmet
 
 #### Observations
 
 ```text
-Probe frontend-tests Settings/ApiKeys (public command, exit 0): 8 files, 54 tests passed, 0 failed. Jsdom component/rules tests, not a browser page capture; no screenshots or live key-list captures were produced.
+O4: passed test ApiKeyScopeTargets.test.tsx 'The Scopes column > keeps the number of a Team or higher unit that cannot be loaded and still names the units on the other levels'. Unloadable unit keeps number; list renders.
 ```
 
 ```text
-Named tests for E4 (unit scope gating): ApiKeyScopeTargets.test.tsx > 'keeps Create disabled for a scope on a unit while its target or its access is missing' (disabled side shown). Enabled side with a chosen unit is not named by any test; F_FE_1 'FE-1.2 single read-access portfolio scope row sends one scope entry' shows a submit, not Create enablement. Unit picker failure and other-level captures not shown.
+O6: no test name or report line shows absence of any new control beside an unloadable unit in the key list; no page capture, screenshot, or keyboard/screen-reader state is available from the probe output.
 ```
 
 observation_gap
@@ -301,3 +273,13 @@ observation_gap
 #### Waiver
 
 None.
+
+### E4
+
+met
+
+#### Observations
+
+```text
+O2: passed test ApiKeyScopeTargets.test.tsx 'keeps Create disabled for a scope on a unit while Target or Access is missing, and enables it once both are chosen'. Unit scope gating observed.
+```
