@@ -27,5 +27,5 @@ scope without a level is on, and that a scope asks only for the units of its own
 - **`ScopeChip` 40.** The check for a missing level is there for the type checker; a missing level is no upper level either.
 - **`ApiKeysSettings` 64 and 68.** Create stays disabled while a row is incomplete, so no incomplete row reaches this code.
 - **`ApiKeysSettings` 72.** A level that is not set is left out of the request either way.
-- **`ApiKeysSettings` 87 and 89, five mutants.** How the chips wrap, and React's keys for them. Neither can be seen in a test
+- **`ApiKeysSettings` 87 and 89, four survivors and the one mutant without coverage.** How the chips wrap, and React's keys for them. Neither can be seen in a test
   that has no layout.
