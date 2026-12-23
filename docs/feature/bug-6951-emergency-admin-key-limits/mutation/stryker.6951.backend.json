@@ -17,7 +17,7 @@
       "break": 0
     },
     "coverage-analysis": "perTest",
-    "test-case-filter": "FullyQualifiedName~.RbacAdministrationServiceTest|FullyQualifiedName~.EmergencyAdminsCloseBootstrapTest|FullyQualifiedName~.EmergencyAdminKeyLimitsTest|FullyQualifiedName~.UnitMembersAndGroupRulesTest|FullyQualifiedName~.EffectiveAccessTest|FullyQualifiedName~.EffectiveAccessAdministersTest|FullyQualifiedName~.GroupRuleUniquenessPolicyTest|FullyQualifiedName~.RoleInScopeTest|FullyQualifiedName~.UserWithPermissionsTest|FullyQualifiedName~.PermissionRuleTest|FullyQualifiedName~.AuthorizationConfigurationBindingTest",
+    "test-case-filter": "FullyQualifiedName~.RbacAdministrationServiceTest|FullyQualifiedName~.EmergencyAdminsCloseBootstrapTest|FullyQualifiedName~.EmergencyAdminKeyLimitsTest|FullyQualifiedName~.UnitMembersAndGroupRulesTest|FullyQualifiedName~.EffectiveAccessTest|FullyQualifiedName~.EffectiveAccessAdministersTest|FullyQualifiedName~.GroupRuleUniquenessPolicyTest|FullyQualifiedName~.RoleInScopeTest|FullyQualifiedName~.UserWithPermissionsTest|FullyQualifiedName~.PermissionRuleTest|FullyQualifiedName~.AuthorizationConfigurationBindingTest|FullyQualifiedName~.ApiKeysAtThePortTest|FullyQualifiedName~.GroupSnapshotInheritanceAtThePortTest|FullyQualifiedName~.GroupMappingConcurrencyAtThePortTest|FullyQualifiedName~.AdminOnAllAtThePortTest|FullyQualifiedName~.EveryoneSignedInAtThePortTest|FullyQualifiedName~.UnitSystemWideRulesAtThePortTest|FullyQualifiedName~.RolesAndReportsOnAnyLevelTest|FullyQualifiedName~.EveryoneMayWhereAccessRulesAreOffTest",
     "reporters": [
       "progress",
       "json",
