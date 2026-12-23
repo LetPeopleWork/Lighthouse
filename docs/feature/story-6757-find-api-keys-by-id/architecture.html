@@ -863,10 +863,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h4>Verification</h4>
 
 <pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~KeysAreFoundByTheirIdTest
-dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ApiKey
-dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ApiKeySignInWireContractTest
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &#x27;FullyQualifiedName~ApiKey&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&#x27;
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~NoPendingModelChangesTest
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~OpenApiExactDocumentTest
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~OpenApiCommittedDocumentTest
 pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/ApiKeys
 </code></pre>
 
