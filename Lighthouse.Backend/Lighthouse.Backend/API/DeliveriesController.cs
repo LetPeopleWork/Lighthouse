@@ -416,22 +416,8 @@ namespace Lighthouse.Backend.API
             var contents = (await deliveryContentsReader.ContentsOf([delivery])).Single();
             var values = deliveryMetricValuesProjector.Project(contents, clock.Today,
                 units.NamesOf(Feature.LeafUnitIdsOf(contents.Features)));
-            var closureRecord = deliveryRepository.GetOrCreateClosureRecord(delivery.Id);
-
-            closureRecord.ArchivedOn = delivery.ArchivedOn!.Value;
-            closureRecord.TargetDateAtClosure = values.TargetDate;
-            closureRecord.TotalWork = values.TotalWork;
-            closureRecord.DoneWork = values.DoneWork;
-            closureRecord.RemainingWork = values.RemainingWork;
-            closureRecord.EstimatedItemCount = values.EstimatedItemCount;
-            closureRecord.LikelihoodPercentage = values.LikelihoodPercentage;
-            closureRecord.WhenDistributionJson = values.WhenDistributionJson;
-            closureRecord.FeatureBreakdownJson = values.FeatureBreakdownJson;
-            closureRecord.HasSufficientData = values.HasSufficientData;
-            closureRecord.TeamsWithoutForecastJson = values.TeamsWithoutForecastJson;
-            closureRecord.SelectionMode = values.SelectionMode;
-            closureRecord.RuleDefinitionJson = values.RuleDefinitionJson;
-            closureRecord.RuleSchemaVersion = values.RuleSchemaVersion;
+            values.FillClosureRecord(
+                deliveryRepository.GetOrCreateClosureRecord(delivery.Id), delivery.ArchivedOn!.Value);
         }
 
         private void ApplyClientToken(Delivery delivery, ArchiveDeliveryRequest? request)

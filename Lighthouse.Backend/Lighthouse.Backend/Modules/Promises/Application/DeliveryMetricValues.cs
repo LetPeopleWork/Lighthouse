@@ -34,5 +34,23 @@ namespace Lighthouse.Backend.Modules.Promises.Application
         public string? RuleDefinitionJson { get; init; }
 
         public int? RuleSchemaVersion { get; init; }
+
+        public void FillClosureRecord(DeliveryClosureRecord closureRecord, DateTime archivedOn)
+        {
+            closureRecord.ArchivedOn = archivedOn;
+            closureRecord.TargetDateAtClosure = TargetDate;
+            closureRecord.TotalWork = TotalWork;
+            closureRecord.DoneWork = DoneWork;
+            closureRecord.RemainingWork = RemainingWork;
+            closureRecord.EstimatedItemCount = EstimatedItemCount;
+            closureRecord.LikelihoodPercentage = LikelihoodPercentage;
+            closureRecord.WhenDistributionJson = WhenDistributionJson;
+            closureRecord.FeatureBreakdownJson = FeatureBreakdownJson;
+            closureRecord.HasSufficientData = HasSufficientData;
+            closureRecord.TeamsWithoutForecastJson = TeamsWithoutForecastJson;
+            closureRecord.SelectionMode = SelectionMode;
+            closureRecord.RuleDefinitionJson = RuleDefinitionJson;
+            closureRecord.RuleSchemaVersion = RuleSchemaVersion;
+        }
     }
 }
