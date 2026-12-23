@@ -1,0 +1,78 @@
+{
+"counters": {
+"F": 8,
+"P": 2,
+"S": 1
+},
+"design": {
+"paradigm": "object_oriented",
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/EmergencyAdminKeyLimitsTest.cs",
+"public_oracle": {
+"expected": "F7",
+"falsifier": "F8",
+"promises": [
+"P1",
+"P2"
+],
+"stimulus": "F6"
+},
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~EmergencyAdminKeyLimitsTest\""
+]
+}
+}
+},
+"facts": {
+"F1": "An API key can be limited to certain units and roles. If the person who created the key is listed as an emergency System Admin in the server configuration, the limits are ignored: the key has full System Admin rights. Expected: the limits of a key always apply. The emergency admin's own sign-in keeps full rights.",
+"F2": "The limits of an API key always apply, also when its owner is a configured Emergency Admin",
+"F3": "A limited API key whose owner is a configured Emergency Admin has the rights its limits name and no others",
+"F4": "The Emergency Admin's own sign-in, and a key of theirs without limits or with a System limit, keep full System Admin rights",
+"F5": "A limited API key of an Emergency Admin may do only what its limits name; the Emergency Admin's own sign-in and an unlimited key keep full rights",
+"F6": "With RBAC on and an Emergency Admin configured who has no stored role, that person creates a key limited to one unit, and a request signed in with the key asks for rights inside and outside the limit",
+"F7": "Rights inside the limit are given; every other right, managing access included, is refused. A key with a System row, an unlimited key and the person's own sign-in have full System Admin rights",
+"F8": "The limited key reads, changes, creates or administers anything outside its limits, or it loses the rights its limits name"
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+}
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F5",
+"promises": [
+"P1",
+"P2"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "bug-6951-emergency-admin-key-limits",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "S",
+"value": "F2"
+}
+}
