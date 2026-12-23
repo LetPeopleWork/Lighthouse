@@ -156,7 +156,611 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>An old key with an unreadable salt is stored; a person creates a key and signs in with it.
+</code></pre>
+
+<pre><code>The key is lh_, 16 lowercase hex characters, _, 43 characters. It signs in as its owner, no slow check runs, and one stored key is read.
+</code></pre>
+
+<pre><code>A new key works at once, however many keys are stored.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/KeysAreFoundByTheirIdTest.cs</p>
+
+<p>A_new_key_names_its_id_and_signs_its_owner_in_without_a_slow_check</p>
+
+<pre><code>Other stored keys are read without being tracked, or the slow hash of the found key itself is computed besides the fast one.
+</code></pre>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A thousand texts from a fixed seed: new keys, old keys, some starting with lh_ or holding _ anywhere, and keys with one character removed, added or changed; also no text at all.
+</code></pre>
+
+<pre><code>Each text is read as the kind it was built as: new, old, or no key.
+</code></pre>
+
+<pre><code>Every valid key keeps working, and a damaged one is never taken for a key.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/ApiKeyTextTest.cs</p>
+
+<p>Every_text_is_read_as_the_kind_of_key_it_was_built_as</p>
+
+<pre><code>A text with two or more damaged places is accepted.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Two hundred keys are made and read back.
+</code></pre>
+
+<pre><code>Each has the new form, an ID and a secret of its own, and is read back with its ID and the SHA-256 of its whole text.
+</code></pre>
+
+<pre><code>No two keys can be confused, and a new key is always recognised.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/ApiKeyTextTest.cs</p>
+
+<p>A_key_that_was_just_made_is_read_back_with_its_id_and_its_fast_hash</p>
+
+<pre><code>The ID or secret comes from a weak random source that does not repeat within two hundred keys.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A key is printed.
+</code></pre>
+
+<pre><code>Neither its secret nor its fast hash appears.
+</code></pre>
+
+<pre><code>A key never ends up readable in a log.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/ApiKeyTextTest.cs</p>
+
+<p>Printing_a_key_shows_neither_its_text_nor_its_fast_hash</p>
+
+<pre><code>The printed text shows the ID.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A person signs in with a valid old key, an unknown old key, a new key that is not stored and a damaged one.
+</code></pre>
+
+<pre><code>Something is logged, and no line holds a key, its fast hash or its slow hash.
+</code></pre>
+
+<pre><code>Whoever reads the log cannot use a key.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/ApiKeyServiceTest.cs</p>
+
+<p>SigningIn_NeverLogsTheKeyOrWhatIsStoredForIt</p>
+
+<pre><code>A log line holds a short part of a key.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A key is created.
+</code></pre>
+
+<pre><code>The stored slow hash equals the slow hash of the whole key as earlier versions compute it.
+</code></pre>
+
+<pre><code>After going back to an earlier version, the key still signs in.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/KeysAreFoundByTheirIdTest.cs</p>
+
+<p>An_earlier_version_can_check_a_new_key_against_what_is_stored</p>
+
+<pre><code>An earlier version fails for another reason than the stored hash.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A new key whose salt has become unreadable is stored beside an old key that starts with lh_; a person signs in with the old key.
+</code></pre>
+
+<pre><code>The old key signs in its owner, and the new key is left out of the slow check.
+</code></pre>
+
+<pre><code>An existing key keeps working and is not slowed down by new keys.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/KeysAreFoundByTheirIdTest.cs</p>
+
+<p>An_old_key_that_starts_like_a_new_one_signs_in_and_new_keys_are_left_out_of_its_slow_check</p>
+
+<pre><code>New keys are read from the database although they are not checked.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A stored key has its ID but has lost its fast hash; its owner sends it.
+</code></pre>
+
+<pre><code>It is refused.
+</code></pre>
+
+<pre><code>A key is never checked the slow way behind the back of the fast check.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/KeysAreFoundByTheirIdTest.cs</p>
+
+<p>A_key_with_an_id_but_no_fast_hash_is_refused</p>
+
+<pre><code>A slow check runs before the refusal.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Two keys are stored, and one is given the ID or the fast hash of the other.
+</code></pre>
+
+<pre><code>The database refuses it as a broken constraint.
+</code></pre>
+
+<pre><code>A key always names exactly one key.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/KeysAreFoundByTheirIdTest.cs</p>
+
+<p>Two_stored_keys_never_share_what_they_are_found_by</p>
+
+<pre><code>The migrated database lacks the index that the model declares; the check for pending model changes covers that.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Two old keys without an ID and a fast hash are stored.
+</code></pre>
+
+<pre><code>Both are stored.
+</code></pre>
+
+<pre><code>Existing keys are not touched by the upgrade.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/KeysAreFoundByTheirIdTest.cs</p>
+
+<p>Any_number_of_old_keys_is_stored_side_by_side</p>
+
+<pre><code>The two empty values are stored in some other form than empty that still differs.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Two people who each administer one unit each create a key limited to both units and use it.
+</code></pre>
+
+<pre><code>Each key reaches only the unit its own owner administers.
+</code></pre>
+
+<pre><code>A key acts for its owner and never reaches further.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/KeysAreFoundByTheirIdTest.cs</p>
+
+<p>Each_key_acts_for_its_own_owner_and_never_reaches_further_than_that_owner</p>
+
+<pre><code>A key may change something in a unit where it should only read.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A script sends a new key in the X-Api-Key header to a server that requires sign-in.
+</code></pre>
+
+<pre><code>200, with the keys of the owner.
+</code></pre>
+
+<pre><code>Scripts, the CLI and MCP clients sign in with the header.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Authorization/ApiKeySignInWireContractTest.cs</p>
+
+<p>A_new_key_in_the_header_signs_its_owner_in</p>
+
+<pre><code>The key is found by looking through all keys; the scenarios without a server exclude that.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The compiled code is searched for the type that knows the text of a key.
+</code></pre>
+
+<pre><code>It lives in the Domain layer of Access and reaches only the shared kernel and the base library.
+</code></pre>
+
+<pre><code>None directly; the form of a key is known in one place.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>EveryAccessType_LivesInItsLayer_AndNoneIsLeftInTheOldServicesNamespaces</p>
+
+<pre><code>A second type elsewhere repeats the form of a key.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An old key with an unreadable salt is stored; someone sends a new-form key with an unknown ID, a secret wrong in its last character, one character missing or one too many.
+</code></pre>
+
+<pre><code>Every one gets the same empty refusal, no slow check runs, and at most one stored key is read.
+</code></pre>
+
+<pre><code>Wrong keys cannot keep the server busy, and the answer does not tell what was wrong.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/KeysAreFoundByTheirIdTest.cs</p>
+
+<p>A_wrong_key_in_the_new_form_is_refused_without_a_slow_check</p>
+
+<pre><code>The log line, but not the answer, differs by cause.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A script sends a key with an unknown ID, a wrong secret and a broken form in the header.
+</code></pre>
+
+<pre><code>The same 401 with the same body each time.
+</code></pre>
+
+<pre><code>A caller learns only that the key is not valid.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Authorization/ApiKeySignInWireContractTest.cs</p>
+
+<p>Every_wrong_key_in_the_header_gets_the_same_401</p>
+
+<pre><code>A response header differs by cause.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>An old and a new key are listed for their owner.
+</code></pre>
+
+<pre><code>The new key answers lh_ and the first 8 characters of its ID, the old one nothing, and the secret appears nowhere.
+</code></pre>
+
+<pre><code>A person recognises a key without seeing its secret.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/KeysAreFoundByTheirIdTest.cs</p>
+
+<p>The_list_shows_how_a_new_key_starts_and_nothing_for_an_old_one</p>
+
+<pre><code>The list answers part of the secret under another name.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A browser asks both versions of the list route after a key is created.
+</code></pre>
+
+<pre><code>keyStart is the first 11 characters of the created key.
+</code></pre>
+
+<pre><code>The page can show how the key starts.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Authorization/ApiKeysWireContractTest.cs</p>
+
+<p>A_key_is_created_with_201_and_its_secret_listed_without_one_and_deleted_with_204</p>
+
+<pre><code>The list carries more fields than the page needs.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A browser asks for the list while a key without an ID is stored.
+</code></pre>
+
+<pre><code>keyStart is there and empty (null).
+</code></pre>
+
+<pre><code>The page can show a dash for an old key.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Authorization/ApiKeysWireContractTest.cs</p>
+
+<p>A_listed_key_names_its_limits_as_scopes_with_role_and_scope_type_and_never_the_creator</p>
+
+<pre><code>The list carries more fields than the page needs.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A person opens the API Keys page with a new and an old key.
+</code></pre>
+
+<pre><code>The columns start with Name, Key, Description. The new key shows lh_ab12cd34 and an ellipsis, the old one only a dash.
+</code></pre>
+
+<pre><code>A person sees which key is which, and old keys are not marked further.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/ApiKeys/ApiKeysSettings.keyColumn.test.tsx</p>
+
+<p>shows how a new key starts in a Key column after Name, and only a dash for an old key</p>
+
+<pre><code>A hint about old keys appears outside the first three columns.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The API document is built from the code.
+</code></pre>
+
+<pre><code>It equals the committed document, which then names keyStart.
+</code></pre>
+
+<pre><code>Whoever reads the published API description finds keyStart.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiCommittedDocumentTest.cs</p>
+
+<p>Committed_document_equals_the_document_the_code_builds</p>
+
+<pre><code>keyStart is missing from both the code and the committed document; the wire contract of the list excludes that.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The compiled port that reads stored keys is inspected.
+</code></pre>
+
+<pre><code>It offers named reads only and takes and returns no filter or query.
+</code></pre>
+
+<pre><code>None directly; signing in asks for one key by its ID.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/DeliveryApiKeyAndSnapshotPortsAreNotTheGenericRepositoryArchUnitTest.cs</p>
+
+<p>The_delivery_snapshot_and_api_key_ports_take_and_return_no_filter_or_query</p>
+
+<pre><code>A named read returns more keys than the one asked for.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Someone sends a key with an unknown ID.
+</code></pre>
+
+<pre><code>One fast hash is still computed before the refusal.
+</code></pre>
+
+<pre><code>The time to refuse hardly tells whether an ID exists.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>The work done for a refusal shows only in its duration. The maintainer&#x27;s rules exclude a stopwatch, and the design names no other place to observe it.
+</code></pre>
+
+<p>code review of ApiKeyService</p>
 
 <h2>Expectations</h2>
 

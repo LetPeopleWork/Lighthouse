@@ -12,6 +12,8 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace Lighthouse.Backend.Tests.Modules.Access.Application
 {
@@ -24,6 +26,8 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
         private LighthouseAppContext context;
         private ApiKeyService subject;
         private readonly FakeTimeProvider time = new(TheClocksInstant);
+
+        private static readonly string AnOldKeyNobodyHas = new('n', 43);
 
         private static readonly DateTimeOffset TheClocksInstant = new(2026, 3, 14, 9, 30, 0, TimeSpan.Zero);
 
@@ -105,26 +109,6 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
                 Assert.That(key.LastUsedAt, Is.EqualTo(TheClocksInstant.UtcDateTime));
                 Assert.That(key.LastUsedAt?.Kind, Is.EqualTo(DateTimeKind.Utc));
             }
-        }
-
-        [Test]
-        public async Task CreateApiKey_ReturnsNonEmptyPlainTextKey()
-        {
-            SetupSave();
-
-            var result = await subject.CreateApiKeyAsync("my-key", "desc", "alice", "alice-subject");
-
-            Assert.That(result.PlainTextKey, Is.Not.Empty);
-        }
-
-        [Test]
-        public async Task CreateApiKey_PlainTextKeyIsAtLeast32Characters()
-        {
-            SetupSave();
-
-            var result = await subject.CreateApiKeyAsync("my-key", "desc", "alice", "alice-subject");
-
-            Assert.That(result.PlainTextKey, Has.Length.GreaterThanOrEqualTo(32));
         }
 
         [Test]
@@ -395,26 +379,10 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             }
         }
 
-        // --- ValidateApiKey ---
+        // --- ValidateApiKeyWithOwnerAsync ---
 
         [Test]
-        public async Task ValidateApiKey_ValidKey_ReturnsTrue()
-        {
-            var (plainText, hash, salt) = GenerateTestKey();
-            var keys = new List<ApiKey>
-            {
-                new ApiKey { Id = 1, Name = "k", KeyHash = hash, Salt = salt, CreatedByUser = "alice", OwnerSubject = "alice-subject" },
-            };
-            repositoryMock.Setup(r => r.GetAll()).Returns(keys);
-            repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
-
-            var result = await subject.ValidateApiKeyAsync(plainText);
-
-            Assert.That(result, Is.True);
-        }
-
-        [Test]
-        public async Task ValidateApiKey_InvalidKey_ReturnsFalse()
+        public async Task ValidateApiKeyWithOwnerAsync_InvalidKey_IsNotValid()
         {
             var (_, hash, salt) = GenerateTestKey();
             var keys = new List<ApiKey>
@@ -423,42 +391,29 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             };
             repositoryMock.Setup(r => r.GetAll()).Returns(keys);
 
-            var result = await subject.ValidateApiKeyAsync("wrong-key");
+            var result = await subject.ValidateApiKeyWithOwnerAsync(AnOldKeyNobodyHas);
 
-            Assert.That(result, Is.False);
+            Assert.That(result.IsValid, Is.False);
         }
 
         [Test]
-        public async Task ValidateApiKey_EmptyKey_ReturnsFalse()
+        public async Task ValidateApiKeyWithOwnerAsync_EmptyKey_IsNotValid()
         {
             repositoryMock.Setup(r => r.GetAll()).Returns([]);
 
-            var result = await subject.ValidateApiKeyAsync("");
+            var result = await subject.ValidateApiKeyWithOwnerAsync("");
 
-            Assert.That(result, Is.False);
+            Assert.That(result.IsValid, Is.False);
         }
 
         [Test]
-        public async Task ValidateApiKey_NoKeys_ReturnsFalse()
+        public async Task ValidateApiKeyWithOwnerAsync_NoKeys_IsNotValid()
         {
             repositoryMock.Setup(r => r.GetAll()).Returns([]);
 
-            var result = await subject.ValidateApiKeyAsync("some-key");
+            var result = await subject.ValidateApiKeyWithOwnerAsync(AnOldKeyNobodyHas);
 
-            Assert.That(result, Is.False);
-        }
-
-        [Test]
-        public async Task ValidateApiKey_ValidKey_UpdatesLastUsedAt()
-        {
-            var (plainText, hash, salt) = GenerateTestKey();
-            var key = new ApiKey { Id = 1, Name = "k", KeyHash = hash, Salt = salt, CreatedByUser = "alice", OwnerSubject = "alice-subject" };
-            repositoryMock.Setup(r => r.GetAll()).Returns([key]);
-            repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
-
-            await subject.ValidateApiKeyAsync(plainText);
-
-            Assert.That(key.LastUsedAt, Is.Not.Null);
+            Assert.That(result.IsValid, Is.False);
         }
 
         // --- Helpers ---
@@ -568,17 +523,13 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             }
         }
 
-        private (string plainText, string hash, string salt) GenerateTestKey()
+        // A key as it was made before keys had an ID, with the slow hash that was stored for it.
+        private static (string plainText, string hash, string salt) GenerateTestKey()
         {
-            // Generate a real key+hash using the service to set up test data
-            SetupSave();
-            ApiKey? captured = null;
-            repositoryMock.Setup(r => r.Add(It.IsAny<ApiKey>()))
-                .Callback<ApiKey>(k => captured = k);
-            repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
-
-            var creation = subject.CreateApiKeyAsync("setup-key", "desc", "alice", "alice-subject").GetAwaiter().GetResult();
-            return (creation.PlainTextKey, captured!.KeyHash, captured.Salt);
+            const string plainText = "Zm9yLXRoZS1tb250aGx5LXJlcG9ydC1vZi1BbGV4LUM";
+            var salt = RandomNumberGenerator.GetBytes(16);
+            var hash = Rfc2898DeriveBytes.Pbkdf2(Encoding.UTF8.GetBytes(plainText), salt, 100_000, HashAlgorithmName.SHA256, 32);
+            return (plainText, Convert.ToBase64String(hash), Convert.ToBase64String(salt));
         }
 
         // --- Authorization telemetry ---
@@ -625,6 +576,34 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
                     It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
                 Times.Once);
         }
+
+        [Test]
+        public async Task SigningIn_NeverLogsTheKeyOrWhatIsStoredForIt()
+        {
+            var (plainText, hash, salt) = GenerateTestKey();
+            repositoryMock.Setup(r => r.GetAll()).Returns([new ApiKey { Id = 1, KeyHash = hash, Salt = salt }]);
+            repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
+            var created = await subject.CreateApiKeyAsync("my-key", "desc", "alice", "alice-subject");
+            string[] presented = [plainText, AnOldKeyNobodyHas, created.PlainTextKey, created.PlainTextKey[..^1]];
+
+            foreach (var key in presented)
+            {
+                await subject.ValidateApiKeyWithOwnerAsync(key);
+            }
+
+            var logged = loggerMock.Invocations
+                .Where(call => call.Method.Name == nameof(ILogger.Log))
+                .Select(call => call.Arguments[2].ToString()!)
+                .ToList();
+            string[] secrets = [.. presented, .. presented.Select(FastHashOf), hash, created.PlainTextKey[^43..]];
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(logged, Is.Not.Empty, "WHAT: nothing was logged. WHY: without a log line this test proves nothing. HOW: sign in with a key whose owner is unknown, which is logged.");
+                Assert.That(logged.Where(line => secrets.Any(secret => line.Contains(secret, StringComparison.Ordinal))), Is.Empty, "WHAT: a log line carries a key or its hash. WHY: whoever reads the log could use the key. HOW: log only the number of the stored key.");
+            }
+        }
+
+        private static string FastHashOf(string key) => Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(key)));
 
         [Test]
         public void DeleteApiKey_WhenOwnerSubjectMismatch_LogsWarning()

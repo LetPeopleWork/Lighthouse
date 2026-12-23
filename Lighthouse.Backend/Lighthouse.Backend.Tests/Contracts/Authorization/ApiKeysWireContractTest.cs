@@ -38,6 +38,7 @@ namespace Lighthouse.Backend.Tests.Contracts.Authorization
                 Assert.That(createdKey.GetProperty("plainTextKey").GetString(), Is.Not.Empty, $"WHAT: the created key came back as {createdBody}. WHY: clients read the secret from plainTextKey, shown once. HOW: serialise plainTextKey.");
                 Assert.That(listed.StatusCode, Is.EqualTo(HttpStatusCode.OK), $"WHAT: GET {route} answered {(int)listed.StatusCode}. WHY: the settings page lists keys here. HOW: add the GET route under both versions.");
                 Assert.That(listedKeys.EnumerateArray().Select(key => (key.GetProperty("id").GetInt32(), key.GetProperty("name").GetString())), Is.EqualTo(new[] { (id, keyName) }), "WHAT: the list does not name the new key by id and name. WHY: clients delete a key by the id the list shows. HOW: serialise id and name of each key.");
+                Assert.That(listedKeys[0].TryGetProperty("keyStart", out var start) ? start.GetString() : "no keyStart", Is.EqualTo(createdKey.GetProperty("plainTextKey").GetString()![..11]), $"WHAT: the list does not carry the start of the new key in {listedKeys}. WHY: the settings page shows it, so a person recognises the key. HOW: serialise keyStart as lh_ and the first 8 characters of the ID.");
                 Assert.That(listedKeys[0].TryGetProperty("plainTextKey", out _), Is.False, "WHAT: the list carries the key's secret. WHY: it is shown once, at creation. HOW: list ApiKeyInfo, never the creation result.");
                 Assert.That(deleted.StatusCode, Is.EqualTo(HttpStatusCode.NoContent), $"WHAT: DELETE {route}/{id} answered {(int)deleted.StatusCode}. WHY: clients expect an empty 204. HOW: add the DELETE route under both versions and answer NoContent.");
                 Assert.That(keysAfterDelete.GetArrayLength(), Is.Zero, "WHAT: the deleted key is still listed. WHY: the delete route must remove it. HOW: route DELETE to the key service.");
@@ -108,6 +109,7 @@ namespace Lighthouse.Backend.Tests.Contracts.Authorization
             var scope = scopes[0];
             using (Assert.EnterMultipleScope())
             {
+                Assert.That(key.TryGetProperty("keyStart", out var start) ? start.ValueKind : JsonValueKind.Undefined, Is.EqualTo(JsonValueKind.Null), $"WHAT: a key without an ID does not carry keyStart as null in {body}. WHY: the settings page shows a dash for it. HOW: serialise keyStart, null for a key without an ID.");
                 Assert.That(key.TryGetProperty("createdByUser", out _), Is.False, $"WHAT: the key carries createdByUser in {body}. WHY: the creator's name is not part of the list. HOW: list ApiKeyInfo, which has no creator.");
                 Assert.That(scopes.GetArrayLength(), Is.EqualTo(1), $"WHAT: scopes was {scopes}. WHY: one limit was stored. HOW: list each stored row once.");
                 Assert.That(scope.GetProperty("role").GetString(), Is.EqualTo(nameof(UserRole.UnitAdmin)), $"WHAT: the role was written as {scope.GetProperty("role")}. WHY: clients read the role by its name. HOW: serialise enums as their names.");

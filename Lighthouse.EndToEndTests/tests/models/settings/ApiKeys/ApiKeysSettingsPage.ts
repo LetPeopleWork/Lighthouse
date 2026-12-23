@@ -125,10 +125,9 @@ export class ApiKeyCreateDialog {
 	/**
 	 * Submits the dialog and returns the plaintext key.
 	 *
-	 * This is the only moment the key is ever readable: the backend stores a
-	 * salted PBKDF2/SHA-256 hash (ApiKeyService.HashKey), so it cannot be read
-	 * back afterwards and cannot be seeded into the database without
-	 * reimplementing the KDF in test setup.
+	 * This is the only moment the key is ever readable: the backend stores only
+	 * hashes of it, so it cannot be read back afterwards and cannot be seeded
+	 * into the database without repeating that hashing in test setup.
 	 */
 	async createAndRevealKey(): Promise<string> {
 		await this.submitButton.click();
