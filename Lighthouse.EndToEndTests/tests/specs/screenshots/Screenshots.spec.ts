@@ -7,6 +7,7 @@ import {
 	addMappedType,
 	removeMappedType,
 } from "../../helpers/api/connectionMappings";
+import { removeUpperLevelsAddedOnTop } from "../../helpers/api/levels";
 import { createPortfolio } from "../../helpers/api/portfolios";
 import {
 	createTeam,
@@ -16,6 +17,7 @@ import {
 } from "../../helpers/api/teams";
 import {
 	createJiraConnection,
+	createLinearConnection,
 	duplicateConnection,
 } from "../../helpers/api/workTrackingSystemConnections";
 import { formatLocalDate } from "../../helpers/dates";
@@ -54,10 +56,14 @@ import { WithinSleWidget } from "../../models/metrics/WithinSleWidget";
 import { WorkItemAgingChart } from "../../models/metrics/WorkItemAgingChart";
 import { DeliveryMetricsTab } from "../../models/portfolios/Deliveries/DeliveryMetricsTab";
 import { DeliveryTimelineTab } from "../../models/portfolios/Deliveries/DeliveryTimelineTab";
+import { PortfolioDetailPage } from "../../models/portfolios/PortfolioDetailPage";
 import type { ReportOwnerName } from "../../models/reports/AllReportsPage";
 
 const DEMO_SCENARIO_ID = 0;
 const testWithDemo = testWithDemoData(DEMO_SCENARIO_ID);
+
+/** The progress bars grow into place; a picture taken earlier shows less progress than their text says. */
+const PROGRESS_BARS_SETTLED_MS = 2_000;
 
 test("Take @screenshot of empty overview page", async ({ overviewPage }) => {
 	await expect(overviewPage.levelsSentence).toBeVisible();
@@ -197,6 +203,101 @@ test("Take @screenshot of renaming a level", async ({ overviewPage }) => {
 	await renameDialog.cancel();
 });
 
+// Scenario 16 adds Programs above the two Portfolios. A third level needs Premium, and it outlives the
+// units, so it is taken away again for the tests that follow.
+const testWithThreeLevels = testWithDemoData(16).extend({
+	testData: async ({ testData, request }, use) => {
+		await use(testData);
+		await removeUpperLevelsAddedOnTop(request);
+	},
+});
+const PROGRAM = "Program Odyssey";
+
+testWithThreeLevels(
+	"Take @screenshot of the Levels box with three levels",
+	async ({ testData, overviewPage }) => {
+		expect(testData.teams).not.toHaveLength(0);
+
+		const settingsPage = await overviewPage.lightHousePage.goToSettings();
+		const structureAndTerms = await settingsPage.goToStructureAndTerms();
+		await structureAndTerms.waitUntilLevelsAreShown();
+		await expect
+			.poll(() => structureAndTerms.unitPluralsTopFirst())
+			.toEqual(["Programs", "Portfolios", "Teams"]);
+
+		await takeElementScreenshot(
+			structureAndTerms.levelsBox,
+			"settings/structure_levels_three.png",
+		);
+	},
+);
+
+testWithThreeLevels(
+	"Take @screenshot of the overview with three levels",
+	async ({ testData, overviewPage }) => {
+		expect(testData.teams).not.toHaveLength(0);
+
+		await overviewPage.lightHousePage.goToOverview();
+		await expect
+			.poll(() => overviewPage.levelTableTitles())
+			.toEqual(["Programs", "Portfolios", "Teams"]);
+		for (const unit of [PROGRAM, "Project Orion", "Team Voyager"]) {
+			await overviewPage.tableOf(unit).waitUntilReady();
+		}
+
+		await takePageScreenshot(
+			overviewPage.page,
+			"features/overview_threelevels.png",
+			3,
+		);
+	},
+);
+
+testWithThreeLevels(
+	"Take @screenshot of a Program page with its Active Work and progress per unit below",
+	async ({ testData, overviewPage }) => {
+		expect(testData.teams).not.toHaveLength(0);
+
+		await overviewPage.lightHousePage.goToOverview();
+		const page = await overviewPage.openUnitOfLevel(PROGRAM);
+		const program = await new PortfolioDetailPage(
+			page,
+		).waitUntilFeatureListReady();
+
+		await program.activeWorkIndicators.first().hover();
+		await expect(program.activeWorkTooltip).toBeVisible();
+
+		await takePageScreenshot(
+			page,
+			"features/programdetail.png",
+			3,
+			PROGRESS_BARS_SETTLED_MS,
+		);
+	},
+);
+
+testWithThreeLevels(
+	"Take @screenshot of the connections offered when creating a Program",
+	async ({ testData, request, overviewPage }) => {
+		expect(testData.teams).not.toHaveLength(0);
+		// Jira fills every level and Linear only the first two, so the list shows the one and not the other.
+		const jira = await createJiraConnection(request, "Jira Cloud");
+		const linear = await createLinearConnection(request, "Linear");
+
+		await overviewPage.lightHousePage.goToOverview();
+		const wizard = await overviewPage.addNewUnitOfLevel("Programs");
+		await expect(wizard.connectionQuestion).toBeVisible();
+		await expect(wizard.connectionChoice(DEMO_CONNECTION)).toBeVisible();
+		await expect(wizard.connectionChoice(jira.name)).toBeVisible();
+		await expect(wizard.connectionChoice(linear.name)).toBeHidden();
+
+		await takePageScreenshot(
+			wizard.page,
+			"features/unit_wizard_connections.png",
+		);
+	},
+);
+
 // The mapping of the demo connection, and a second connection of the same tracker kind whose mapping
 // differs (Task instead of Bug on the Team level), so Copy mapping from… has something to preview.
 const SECOND_DEMO_CONNECTION = "Demo Data CSV Connector 2";
@@ -216,10 +317,72 @@ testWithDemo(
 		const settingsPage = await overviewPage.lightHousePage.goToSettings();
 		const mapping = await settingsPage.goToConnectionMapping();
 		await mapping.openConnection(connection.name);
+		await mapping.waitUntilFieldsAndWriteBackAreShown();
 
-		await takePageScreenshot(mapping.page, "settings/connectionmapping.png");
+		await takeElementScreenshot(
+			mapping.panel,
+			"settings/connectionmapping.png",
+		);
 	},
 );
+
+// Write-back and Additional Fields are offered on Jira and Azure DevOps connections only, and the demo
+// data reads CSV, so these two pictures build their own Jira connection.
+const JIRA_FIELDS = [
+	{ id: 0, reference: "customfield_10201", displayName: "Age in Days" },
+	{ id: 0, reference: "customfield_10202", displayName: "Expected Completion" },
+];
+
+test("Take @screenshot of the additional fields on Connection mapping", async ({
+	request,
+	overviewPage,
+}) => {
+	const connection = await createJiraConnection(
+		request,
+		"Jira Cloud",
+		JIRA_FIELDS,
+	);
+
+	const settingsPage = await overviewPage.lightHousePage.goToSettings();
+	const mapping = await settingsPage.goToConnectionMapping();
+	await mapping.openConnection(connection.name);
+	await mapping.waitUntilFieldsAndWriteBackAreShown();
+	await expect(
+		mapping.additionalFields.getByText("Expected Completion", { exact: true }),
+	).toBeVisible();
+
+	await takeElementScreenshot(
+		mapping.additionalFields,
+		"settings/connectionmapping_additionalfields.png",
+	);
+});
+
+test("Take @screenshot of write-back under a level on Connection mapping", async ({
+	request,
+	overviewPage,
+}) => {
+	const connection = await createJiraConnection(
+		request,
+		"Jira Cloud",
+		JIRA_FIELDS,
+	);
+
+	const settingsPage = await overviewPage.lightHousePage.goToSettings();
+	const mapping = await settingsPage.goToConnectionMapping();
+	await mapping.openConnection(connection.name);
+	await mapping.waitUntilFieldsAndWriteBackAreShown();
+	await mapping.addWriteBack(
+		"Portfolio",
+		"Expected Completion",
+		"Forecasted Completion (85th Percentile)",
+	);
+	await mapping.waitUntilFieldsAndWriteBackAreShown();
+
+	await takeElementScreenshot(
+		mapping.levelBox("Portfolio"),
+		"settings/connectionmapping_writeback.png",
+	);
+});
 
 testWithDemo(
 	"Take @screenshot of removing a type from the connection mapping",
@@ -515,6 +678,7 @@ testWithDemo(
 			portfolioDetailPage.page,
 			"features/portfoliodetail.png",
 			3,
+			PROGRESS_BARS_SETTLED_MS,
 		);
 	},
 );

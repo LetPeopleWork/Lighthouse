@@ -40,6 +40,18 @@ export class PortfolioDetailPage {
 		});
 	}
 
+	/** The icons of the listed items that are being worked on right now. */
+	get activeWorkIndicators(): Locator {
+		return this.page.getByTestId("active-work-indicator");
+	}
+
+	/** The open tooltip that names the Teams at work on an item. */
+	get activeWorkTooltip(): Locator {
+		return this.page.getByRole("tooltip", {
+			name: /is actively being worked on by:/,
+		});
+	}
+
 	getFeatureInProgressIcon(feature: string): Locator {
 		return this.getFeatureRow(feature).getByTestId("active-work-indicator");
 	}

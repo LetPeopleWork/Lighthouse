@@ -152,7 +152,7 @@ This metric is only available for Teams.
 
 | Status | Condition |
 |---|---|
-| 🔴 Act | No Feature WIP is configured, *or* the number of features being worked on exceeds the limit. |
+| 🔴 Act | The number of features being worked on exceeds the limit. |
 | 🟡 Observe | Fewer features are being worked on than the Feature WIP limit. |
 | 🟢 Sustain | Feature count exactly matches the Feature WIP limit. |
 
@@ -236,7 +236,7 @@ Use the **View Data** button in the widget header to see all items that were clo
 ## Named Cycle Times
 
 {: .note}
-This is a **Premium** feature. It appears only once you have defined at least one [named Cycle Time](../teams/edit.html#cycle-times) for the Team or Portfolio.
+This is a **Premium** feature. It appears only once you have defined at least one [named Cycle Time](../teams/edit.html#cycle-times-premium) for the Team or Portfolio.
 
 The default Cycle Time measures from the first *Doing* state to *Done*. That is rarely the whole story: your customer's clock may start when the idea lands in the backlog, and your analysts may care only about the stretch from *Analysing* onward. A named Cycle Time lets you define those windows once and read them here.
 

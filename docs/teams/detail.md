@@ -35,7 +35,7 @@ After you trigger the manual update, the update icon will be disabled while the 
 ## Settings
 Team settings are now available in the **Settings** tab on the Team page. They contain the same settings as the [Team Creation](./edit.html).
 
-For frequently used adjustments there is a Quick Settings bar in the header that allows you to change common values (Forecast Throughput Configuration, SLE, System WIP, Portfolio Feature WIP) without leaving the page.
+For frequently used adjustments there is a Quick Settings bar in the header that allows you to change common values (Forecast Throughput Configuration, SLE, System WIP, Feature WIP) without leaving the page.
 
 # Features
 The *Features* section is the default section. If a team is involved in one (or more) portfolios, all the features where this specific team has work for in their backlog are listed.
@@ -83,7 +83,7 @@ In the progress column, you can see how many items are done and how many are pen
 If a team is working solo on a feature, both bars will show the same numbers. If not, this means at least one other team is involved in this feature.
 
 ## Feature Forecasts
-For each Feature you will see the forecasted completion date. You'll get [four different probabilities](../index.html#projected-completion), from *Certain* to *Risky*.
+For each Feature you will see the forecasted completion date. You'll get [four different probabilities](../concepts/howlighthouseforecasts.html), from *Certain* to *Risky*.
 
 {: .note}
 The completion dates of each feature will take into account **all teams** that are involved, not just the one you are currently looking at.
@@ -94,7 +94,7 @@ Beside them, the **Forecasted Start** column says when work on each feature is f
 It shows you all things related to forecasting for this specific team.
 
 ## Manual Forecasts
-Based on the team's [throughput](#metrics), you can run [Monte Carlo Simulations](../../concepts/montecarlosimulations.html) to answer two important questions for many teams and organizations.
+Based on the team's throughput, you can run [Monte Carlo Simulations](../concepts/howlighthouseforecasts.html) to answer two important questions for many teams and organizations.
 
 Both questions will be answered with a forecast, which means you'll get multiple results that vary in probability, from certain (95% likelihood) to risky (50% likelihood).
 

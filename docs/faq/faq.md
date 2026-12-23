@@ -27,7 +27,7 @@ For Azure DevOps, check out the [Work Item Query Language (WIQL) syntax referenc
     Do you support other Systems than Azure DevOps and Jira?
   </summary>
   {: .text-delta }
-Lighthouse is built in so it can be easily extended with new Work Tracking System. Right now it supports Jira and Azure DevOps, as they are used the most and we can test against those systems.
+Lighthouse is built in so it can be easily extended with new Work Tracking System. It supports Jira, Azure DevOps, Linear, ServiceNow (Teams only) and CSV files. See [Work Tracking Systems](../concepts/concepts.html#work-tracking-system).
 
 If you use a different system, please reach out and we can see if it can be onboarded. While we can't make any promises, we are in general open to the idea!
 </details>
@@ -54,7 +54,7 @@ No, right now the percentiles are fix. In future this may become configurable, p
     I just want to know how long a project takes if we were to start today, excluding other projects. How do I do that with Lighthouse?
   </summary>
   {: .text-delta }
-Lighthouse will always take **the full Feature Backlog** into account (based on all defined projects). So you can't just *ignore* this. If you really want to do that, just create a single project. Please check [How Lighthouse Forecasts](../concepts/howlighthouseforecasts.html) for details on why we always use the full backlog.
+Lighthouse will always take **the full Feature Backlog** into account (based on all defined Portfolios). So you can't just *ignore* this. If you really want to do that, just create a single Portfolio. Please check [How Lighthouse Forecasts](../concepts/howlighthouseforecasts.html) for details on why we always use the full backlog.
 </details>
 
 <details markdown="block">

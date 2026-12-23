@@ -1525,6 +1525,8 @@ maintainer agrees; DVQ1 and DVQ2 are the open questions.
 - M68 (#6926, 2026-12-22): the rule covers every secret typed into a connection, whatever the tracker calls it. The text after an address change names the field as the page shows it, for example "The address changed. Enter the Password again." for ServiceNow and "The address changed. Enter the API Token again." for Jira, on the page and in the answer to a check. This replaces "Enter the token again." in M31 and M41.
 - M69 (#6926 S3, 2026-12-22): on the connection page the link "Mapping and level defaults: Organization › Connection
   mapping ›" stands below all the options, as the last thing before the buttons, no longer between Authentication and Options.
+- M70 (finalize, 2026-12-22): the question before an update of the followers stays as built: no number of units, buttons
+  "Cancel / Save only / Save and update", and none for Estimation. Replaces that part of sketch U1 (M37).
 
 ## Wave: DELIVER / [REF] Sketch walk-through with the maintainer (2026-12-21)
 

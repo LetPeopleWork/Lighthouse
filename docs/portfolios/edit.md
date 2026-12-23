@@ -27,16 +27,18 @@ The general information contains the name of your portfolio. This can be anythin
 ## Work Tracking System
 In order for Lighthouse to get the data it needs for forecasting, it needs to connect to your Work Tracking System. Work Tracking Systems are stored in the Lighthouse Settings and can be reused across Teams and Portfolios.
 
-When creating or modifying both Teams or Portfolios, you can either choose an existing connection or create a new one.
+When you create a Team or a Portfolio, you choose one of the existing connections. A System Administrator adds connections under [Settings → System → Connections](../settings/worktrackingsystems.html).
 
 The list offers only the connections that can fill the level of the unit you create or edit: a ServiceNow connection fills the Team level only, a Linear connection the first two levels, and Jira, Azure DevOps and CSV connections every level. See [Only the levels a tracker can fill](../settings/connectionmapping.html#only-the-levels-a-tracker-can-fill). If no connection can fill the level, the form says so, for example *No connection can fill the Strategy level. Of your trackers, ServiceNow fills only the Team level and Linear up to the Portfolio level. Add a Jira, Azure DevOps or CSV connection under Settings > Connections.* If the list of connections cannot be loaded, the form says *Could not load the connections. Reload the page to try again.* instead of showing an empty list. The server refuses a connection that cannot fill the level, too.
+
+![Connections offered when you create a unit on a third level](../assets/features/unit_wizard_connections.png)
 
 Each connection has a specific name and a type. Depending on the type, different configuration options have to be specified. Check the detailed pages on [Jira](../../concepts/worktrackingsystems/jira.html#work-tracking-system-connection), [Azure DevOps](../../concepts/worktrackingsystems/azuredevops.html#work-tracking-system-connection) or [Csv](../../concepts/worktrackingsystems/csv.html) for details.
 
 ## Work Item Query
 The Work Item Query is the query that is executed against your [Work Tracking System](../../concepts/concepts.html#work-tracking-system) to get the features relevant for the portfolio. The specific syntax depends on the Work Tracking System you are using.
 
-See the [Jira](../../concepts/worktrackingsystems/jira.html#portfolios) and [Azure DevOps](../../concepts/worktrackingsystems/azuredevops.html#portfolios) specific pages for details on the query.
+See the [Jira](../../concepts/worktrackingsystems/jira.html#projects) and [Azure DevOps](../../concepts/worktrackingsystems/azuredevops.html#portfolios) specific pages for details on the query.
 
 If you chose a file-based Work Tracking system (like CSV), you will see an upload dialog instead of a query, which will allow you to upload the datasource.
 
@@ -55,8 +57,10 @@ Every successful update of a Portfolio over 100 Features also writes one warning
 {: .recommendation}
 If you do not plan with every one of those Features, narrow the query, for example to the current quarter or to the Teams that matter. A smaller Portfolio opens faster and forecasts sooner.
 
-## Cut Off Days
-The *Cut Off Days* setting controls how far back in time Lighthouse will look when fetching features. Features that were closed *before* this date will be ignored. This helps to speed up the update and forecast process.
+<a id="cut-off-days"></a>
+
+## Closed Items Cutoff
+The *Closed Items Cutoff (days)* setting controls how far back in time Lighthouse will look when fetching features. Features that were closed *before* this date will be ignored. This helps to speed up the update and forecast process.
 
 - Portfolio default: **365 days**
 - Pick a value (in days) that makes sense for your portfolio — longer windows smooth variability, shorter windows emphasise recent behaviour.
@@ -187,11 +191,11 @@ The features that are used for this calculation are based on the closed features
 On top of the default size, which will be similar for any feature, you can also specify a field that would include an estimate. This allows you to use the default size for features you have not looked at at all, while providing more details for some things that you may have started to refine, but have no child items yet.
 
 {: .note}
-The Size Estimate Field is configured by selecting an Additional Field that has been defined on your Work Tracking System connection. Go to **Settings → System → Connections** to define Additional Fields, then return here to select the appropriate field.
+The Size Estimate Field is configured by selecting an Additional Field that has been defined on your Work Tracking System connection. Go to **Settings → Organization → Connection mapping** to define Additional Fields, then return here to select the appropriate field.
 
 If the field is empty or 0 for a feature, it will fall back to the default/historical feature size.
 
-The Size Estimate Field can also follow the connection's default. Its first entry reads **Connection default (*field*)**, and it is offered on Jira and Azure DevOps connections. Pick another entry, **None** included, to set the Portfolio's own field.
+The Size Estimate Field can also follow the level's default on the connection. Its first entry reads **Level default (*field*)**, and it is offered on Jira and Azure DevOps connections. Pick another entry, **None** included, to set the Portfolio's own field.
 
 ## State Override
 Sometimes we may have child items already, but we are in the process of still refining. So instead of using the 3 child items that are already there, we may still want to use the estimate (which may say 12 for a feature) for some time.
@@ -227,7 +231,7 @@ If defined, the owning team will be used unless a [Feature Owner](#feature-owner
 You can specify a Feature Owner field that contains information about a team that owns a Feature.
 
 {: .note}
-The Feature Owner Field is configured by selecting an Additional Field that has been defined on your Work Tracking System connection. Go to **Settings → System → Connections** to define Additional Fields, then return here to select the appropriate field.
+The Feature Owner Field is configured by selecting an Additional Field that has been defined on your Work Tracking System connection. Go to **Settings → Organization → Connection mapping** to define Additional Fields, then return here to select the appropriate field.
 
 If defined, Lighthouse will get the data in this field for every feature. It will then check if the name of any team is included in the data (so it does not need to **match**, it just needs to be **contained**).
 
@@ -236,7 +240,7 @@ This means you may have to specify your teams exactly as you do it in your work 
 
 Lighthouse will use the **Feature Owner** to assign the work to a specific team. If not defined, it will fall back to the **Owning Team** of this portfolio. If this is neither defined, it will distribute the work across all the teams.
 
-The Feature Owner Field can also follow the connection's default. Its first entry reads **Connection default (*field*)**, and it is offered on Jira, Azure DevOps and CSV connections. Pick another entry, **None** included, to set the Portfolio's own field.
+The Feature Owner Field can also follow the level's default on the connection. Its first entry reads **Level default (*field*)**, and it is offered on Jira, Azure DevOps and CSV connections. Pick another entry, **None** included, to set the Portfolio's own field.
 
 # Flow Metrics Configuration
 Under this section, you'll find all configuration options related to Flow Metrics.
@@ -288,11 +292,11 @@ Chose an additional field that represents the estimation (if you have any). Addi
 
 The assumption is that your estimate is numerical. However, if you have categorical values (like *T-Shirt Sizes*), you can specify the categories and drag them in order from lowest to highest.
 
-### Connection default
+### Level default
 
-On Jira, Azure DevOps and CSV connections the Estimation can follow the connection's Estimation default. The first entry reads **Connection default (*field*, *unit*)**, with the unit only when the default has one, for example `Connection default (Story Points, Points)`. Following takes the whole estimation with it: the field, the unit, and the categories when the values are categories. Pick another entry, **None** included, to set the Portfolio's own.
+On Jira, Azure DevOps and CSV connections the Estimation can follow the level's Estimation default on the connection. The first entry reads **Level default (*field*, *unit*)**, with the unit only when the default has one, for example `Level default (Story Points, Points)`. Following takes the whole estimation with it: the field, the unit, and the categories when the values are categories. Pick another entry, **None** included, to set the Portfolio's own.
 
-A change to the connection's Estimation default does not update the Portfolio. Its pages show the new estimation the next time they load.
+A change to the level's Estimation default does not update the Portfolio. Its pages show the new estimation the next time they load.
 
 # Advanced Configuration
 There are a few options that are optional. This means that they have an impact, but you can save a portfolio without bothering.
@@ -331,20 +335,20 @@ What counts as yielding a parent depends on the source:
 Use **Add a source** to add the tracker's own Parent or an Additional Field not yet in the list, and the arrows on each row to change the order. A list holds at most five sources and names each of them once. The only remaining row cannot be removed, because a list needs at least one source.
 
 {: .note}
-Go to **Settings → System → Connections** to define Additional Fields, then return here to add them to the list.
+Go to **Settings → Organization → Connection mapping** to define Additional Fields, then return here to add them to the list.
 
 A changed list costs one full update, see [Faster Updates](../settings/refresh.html#faster-updates).
 
-### Connection default
+### Level default
 
 When the connection holds Parent sources for Portfolios, you choose where the list comes from:
 
-- **Connection default: *Is caused by, then Parent (default)*** names the default. Leave it selected and the Portfolio follows the connection, so a change to the default changes this Portfolio too. The rows and **Add a source** stay hidden while it follows. If the default leaves out the tracker's own Parent, the warning about it still shows.
-- **Override** gives the Portfolio its own list, starting from a copy of the default. The Portfolio keeps its list when the connection's default changes.
+- **Level default: *Is caused by, then Parent (default)*** names the default. Leave it selected and the Portfolio follows its level, so a change to the default changes this Portfolio too. The rows and **Add a source** stay hidden while it follows. If the default leaves out the tracker's own Parent, the warning about it still shows.
+- **Override** gives the Portfolio its own list, starting from a copy of the default. The Portfolio keeps its list when the level's default changes.
 
 A Portfolio that follows a connection with no default reads the tracker's own Parent.
 
-See [Defaults for Teams and Portfolios](../settings/worktrackingsystems.html#defaults-for-teams-and-portfolios) for what the connection asks when its default changes.
+See [Defaults](../settings/connectionmapping.html#defaults) for what Lighthouse asks when the default changes.
 
 ### Which work tracking systems read this setting
 
@@ -427,12 +431,12 @@ If your teams record dependencies in a custom field instead — a list of work i
 While a Dependency Field is set, the native links are **not read at all** for this portfolio: the field replaces them, it does not add to them. Entries that don't resolve to a Feature Lighthouse knows are skipped, and the remaining ones are still read.
 
 {: .note}
-Go to **Settings → System → Connections** to define Additional Fields, then return here to select the appropriate field.
+Go to **Settings → Organization → Connection mapping** to define Additional Fields, then return here to select the appropriate field.
 
 {: .important}
 The Dependency Field is read for **Azure DevOps** and **Jira** portfolios. Linear exposes no fields of its own for a portfolio to point at, so a Linear portfolio keeps reading its Project relations whatever is selected here. A CSV upload names its column on the connection instead — see [Depends On Column](../concepts/worktrackingsystems/csv.html#dependencies).
 
-The Dependency Field can also be the connection's default. Its first entry reads **Connection default (*field*)**, and a Portfolio that leaves it selected follows the connection. Pick another entry, **None** included, to set the Portfolio's own.
+The Dependency Field can also follow the level's default on the connection. Its first entry reads **Level default (*field*)**, and a Portfolio that leaves it selected follows its level. Pick another entry, **None** included, to set the Portfolio's own.
 
 On a Jira or Azure DevOps connection the Dependency Field can name a link type or a relation type instead of a field. Lighthouse then reads the waits from that link or relation type alone. See [Jira](../concepts/worktrackingsystems/jira.html#naming-a-different-link-type) and [Azure DevOps](../concepts/worktrackingsystems/azuredevops.html#naming-a-different-relation-type) for how to name one.
 

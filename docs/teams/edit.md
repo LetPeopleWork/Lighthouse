@@ -48,7 +48,7 @@ We suggest to use the same name as you use in your work tracking system to ident
 ## Work Tracking System
 In order for Lighthouse to get the data it needs for forecasting, it needs to connect to your Work Tracking System. Work Tracking Systems are stored in the Lighthouse Settings and can be reused across Teams and Portfolios.
 
-When creating or modifying both Teams or Portfolios, you can either choose an existing connection or create a new one.
+When you create a Team or a Portfolio, you choose one of the existing connections. A System Administrator adds connections under [Settings → System → Connections](../settings/worktrackingsystems.html).
 
 Each connection has a specific name and a type. Depending on the type, different configuration options have to be specified. Check the detailed pages on [Jira](../../concepts/worktrackingsystems/jira.html#work-tracking-system-connection), [Azure DevOps](../../concepts/worktrackingsystems/azuredevops.html#work-tracking-system-connection) or [Csv](../../concepts/worktrackingsystems/csv.html) for details.
 
@@ -140,8 +140,10 @@ The rule editor and all per-run / per-view toggles are visible only to premium t
 
 # Work Item Types
 
-## Cut Off Days
-The *Cut Off Days* setting controls how far back in time Lighthouse will look when fetching work items. Work ITems that were closed *before* this date will be ignored. This helps to speed up the update and forecast process.
+<a id="cut-off-days"></a>
+
+## Closed Items Cutoff
+The *Closed Items Cutoff (days)* setting controls how far back in time Lighthouse will look when fetching work items. Work Items that were closed *before* this date will be ignored. This helps to speed up the update and forecast process.
 
 - Team default: **365 days**
 - Enter a value (in days) appropriate for your team — shorter windows emphasize recent behaviour, longer windows smooth variability.
@@ -373,13 +375,13 @@ Chose an additional field that represents the estimation (if you have any). Addi
 
 The assumption is that your estimate is numerical. However, if you have categorical values (like *T-Shirt Sizes*), you can specify the categories and drag them in order from lowest to highest.
 
-### Connection default
+### Level default
 
-On Jira, Azure DevOps and CSV connections the Estimation can follow the connection's Estimation default. The first entry reads **Connection default (*field*, *unit*)**, with the unit only when the default has one, for example `Connection default (Story Points, Points)`. Following takes the whole estimation with it: the field, the unit, and the categories when the values are categories. Pick another entry, **None** included, to set the Team's own.
+On Jira, Azure DevOps and CSV connections the Estimation can follow the level's Estimation default on the connection. The first entry reads **Level default (*field*, *unit*)**, with the unit only when the default has one, for example `Level default (Story Points, Points)`. Following takes the whole estimation with it: the field, the unit, and the categories when the values are categories. Pick another entry, **None** included, to set the Team's own.
 
-A change to the connection's Estimation default does not update the Team. Its pages show the new estimation the next time they load.
+A change to the level's Estimation default does not update the Team. Its pages show the new estimation the next time they load.
 
-![Team Estimation following the connection default](../assets/features/team_estimation_connection_default.png)
+![Team Estimation following the level default](../assets/features/team_estimation_connection_default.png)
 
 # Advanced Configuration
 There are a few options that are optional. This means that they have an impact, but you can save a team without bothering.
@@ -418,20 +420,20 @@ What counts as yielding a parent depends on the source:
 Use **Add a source** to add the tracker's own Parent or an Additional Field not yet in the list, and the arrows on each row to change the order. A list holds at most five sources and names each of them once. The only remaining row cannot be removed, because a list needs at least one source.
 
 {: .note}
-Go to **Settings → System → Connections** to define Additional Fields, then return here to add them to the list.
+Go to **Settings → Organization → Connection mapping** to define Additional Fields, then return here to add them to the list.
 
 A changed list costs one full update, see [Faster Updates](../settings/refresh.html#faster-updates).
 
-### Connection default
+### Level default
 
 When the connection holds Parent sources for Teams, you choose where the list comes from:
 
-- **Connection default: *Is caused by, then Parent (default)*** names the default. Leave it selected and the Team follows the connection, so a change to the default changes this Team too. The rows and **Add a source** stay hidden while it follows. If the default leaves out the tracker's own Parent, the warning about it still shows.
-- **Override** gives the Team its own list, starting from a copy of the default. The Team keeps its list when the connection's default changes.
+- **Level default: *Is caused by, then Parent (default)*** names the default. Leave it selected and the Team follows its level, so a change to the default changes this Team too. The rows and **Add a source** stay hidden while it follows. If the default leaves out the tracker's own Parent, the warning about it still shows.
+- **Override** gives the Team its own list, starting from a copy of the default. The Team keeps its list when the level's default changes.
 
 A Team that follows a connection with no default reads the tracker's own Parent.
 
-See [Defaults for Teams and Portfolios](../settings/worktrackingsystems.html#defaults-for-teams-and-portfolios) for what the connection asks when its default changes.
+See [Defaults](../settings/connectionmapping.html#defaults) for what Lighthouse asks when the default changes.
 
 ### Which work tracking systems read this setting
 

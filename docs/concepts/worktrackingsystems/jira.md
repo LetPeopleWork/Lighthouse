@@ -45,7 +45,7 @@ OAuth lets you authorise Lighthouse as an application in your Atlassian tenant, 
 
     All seven must be granted. `offline_access` is what lets Atlassian return a `refresh_token` so Lighthouse can keep the connection alive after the access token expires; without it the consent dance succeeds once and then the connection breaks at the first refresh.
 
-    **For write-back**: if the connection will have [write-back mappings](#write-back-rights), also add the classic scope `write:jira-work`. Atlassian grants only the scopes the app lists.
+    **For write-back**: if the connection will [write back](#write-back-rights), also add the classic scope `write:jira-work`. Atlassian grants only the scopes the app lists.
 
 5. Copy the **Client ID** and **Client Secret** from the **Settings** page. Treat the Client Secret like a password.
 
@@ -57,11 +57,11 @@ OAuth lets you authorise Lighthouse as an application in your Atlassian tenant, 
 4. Verify the read-only **Callback URL** field. It MUST match exactly what you registered with Atlassian — scheme, host, and `/api/oauth/callback` path. If it shows a warning, set `Lighthouse:BaseUrl` on the server first and reload the page.
 5. Click **Connect**. You are redirected to Atlassian; sign in, **Accept** the requested scopes, and you are sent back to Lighthouse. On success the connection's status moves to **Connected**.
 
-Lighthouse asks Atlassian only for the rights the connection needs. A connection without write-back mappings asks to read work items; once it has a write-back mapping, a sign-in also asks to write them. After you sign in, the **Authentication** section of the connection shows what the sign-in allows: *Rights: Read work items* or *Rights: Read and write work items*.
+Lighthouse asks Atlassian only for the rights the connection needs. A connection without [write-back](../../settings/connectionmapping.html#write-back) asks to read work items; once it has one, a sign-in also asks to write them. After you sign in, the **Authentication** section of the connection shows what the sign-in allows: *Rights: Read work items* or *Rights: Read and write work items*.
 
 #### Write-back rights
 
-When a connection whose sign-in may only read has a write-back mapping, a yellow warning appears above the write-back mappings and on the connection's card in the connections list: Lighthouse can only read from Jira with this sign-in. Click **Sign in again** and accept in Atlassian to give Lighthouse the right to write. Until then, Lighthouse writes nothing to Jira for that connection and notes in the log, once per write-back run, that it skipped the write.
+When a connection whose sign-in may only read has a write-back, a yellow warning appears in the *Write-back* list on [Connection mapping](../../settings/connectionmapping.html#write-back) and on the connection's card in the connections list: Lighthouse can only read from Jira with this sign-in. Click **Sign in again** and accept in Atlassian to give Lighthouse the right to write. Until then, Lighthouse writes nothing to Jira for that connection and notes in the log, once per write-back run, that it skipped the write.
 
 A Jira sign-in made before Lighthouse recorded rights counts as read-only, because those sign-ins never asked for write rights. If such a connection writes back, sign in again once.
 
@@ -111,9 +111,11 @@ A *Personal Access Token* will not require you to specify a username, as it's pa
 {: .important}
 Treat the API or access token like a password: don't share it, and don't keep it anywhere in plain text. Lighthouse encrypts it before it is written to the database, never sends it back to the browser, and you can revoke it in Jira at any time. [Security](../../security.html) explains how that works, and what it does not protect against.
 
-# Quiet Data Sync (Notifications)
+<a id="quiet-data-sync-notifications"></a>
 
-When [Data Sync Mappings](../../settings/worktrackingsystems.html#data-sync-mappings) write a forecast or
+# Quiet Write-back (Notifications)
+
+When [write-back](../../settings/connectionmapping.html#write-back) writes a forecast or
 a metric into Jira, Lighthouse asks Jira **not** to notify anyone. Whether Jira honours that depends on
 one permission, and Jira grants it per project.
 
@@ -122,8 +124,8 @@ The account Lighthouse connects with needs, **for every project it writes into**
 - **Administer Jira** — the global permission, covers every project at once, or
 - **Administer Projects** — the project permission, granted per project.
 
-Without it, Jira refuses the request to stay quiet. Lighthouse then writes the value anyway — **your Data
-Sync never stops working because of this** — but everyone watching that work item receives an email, and
+Without it, Jira refuses the request to stay quiet. Lighthouse then writes the value anyway — **write-back
+never stops working because of this** — but everyone watching that work item receives an email, and
 Lighthouse logs a warning naming the affected projects.
 
 Because the permission is per project, one connection can be silent in one project and noisy in another.
@@ -140,7 +142,7 @@ https://your-site.atlassian.net/rest/api/2/mypermissions?projectKey=PROJ&permiss
 On Data Center, use your base URL instead: `https://jira.example.com/rest/api/2/mypermissions?...`.
 
 In the response, look at `havePermission` for each entry. If **either** `ADMINISTER` or
-`ADMINISTER_PROJECTS` is `true`, Data Sync into that project is silent. If both are `false`, it is not.
+`ADMINISTER_PROJECTS` is `true`, write-back into that project is silent. If both are `false`, it is not.
 
 {: .important}
 The `projectKey` is not optional. Called without it, Jira answers `"havePermission": true` with HTTP 200 —
@@ -186,7 +188,7 @@ Following may be interesting additional fields for Jira:
 - **Sprint** (`Sprint`)
 
 ### How to Add or Configure Additional Fields
-You can manage additional fields in the connection settings UI. When adding a field, you will be prompted for:
+You manage the additional fields of a connection on [Connection mapping](../../settings/connectionmapping.html#additional-fields). When adding a field, you will be prompted for:
 - **Display Name**: A user-friendly name for the field.
 - **Field Reference**: The Jira field name or key (e.g., `Flagged`, `customfield_10011`).
 

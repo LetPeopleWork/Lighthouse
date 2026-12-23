@@ -28,7 +28,7 @@ Most tabs are for System Administrators only. *API Keys*, *System Info*, *Logs*,
 The levels of your organization, and your own words for Feature, Work Item, Team and the rest.
 
 #### [Connection mapping](connectionmapping.html)
-Which item types of each connection count as Work Items and which as Features.
+Per connection: which item types count on which level, the additional fields, the defaults of each level and write-back.
 
 #### [Calendar](calendar.html)
 Blackout Periods and Recurring Rules: the days nobody works, for forecasts and charts.

@@ -4,6 +4,60 @@ layout: home
 nav_order: 95
 ---
 
+# Lighthouse v26.12.23.1
+
+> **This is a significant change.** We tested it thoroughly, but it touches many aspects of Lighthouse, on almost every page, so some things may not work perfectly yet. If something looks wrong, please [tell us](https://docs.lighthouse.letpeople.work/contributions/contributions.html#bugs), and we will try to address it as soon as possible. The first start moves your Teams and Portfolios into a new structure, and Lighthouse does not answer while that runs, usually for less than a minute. **Take a backup first**: [Upgrading](https://docs.lighthouse.letpeople.work/Installation/installation.html#upgrading-to-the-release-that-puts-teams-and-portfolios-in-one-table).
+
+> **No macOS version for the time being.** This release is available for Windows, Linux and Docker. A problem at our build provider keeps us from building the macOS app. If you use it, nothing changes: it keeps working, and it offers you the update once a macOS version is available again. For a new installation on a Mac, use [v26.11.28.7](https://github.com/LetPeopleWork/Lighthouse/releases/tag/v26.11.28.7), the last release with a macOS version, or Docker.
+
+## As Many Levels as Your Organization Has
+
+Lighthouse knew two levels: Teams with their Work Items, and Portfolios with their Features. Many organizations have more. If the level you wanted to forecast sat two or three steps above the Teams, Lighthouse found no work below it, and the forecast was of no use.
+
+You can now add as many levels as you need on top, and name each one in your own words: a *Strategy* with its *Initiatives*, a *Program* with its *Objectives*. Everything a Portfolio offers works on every level above it, from forecasts and progress to Deliveries, metrics, reports and access rights. The forecasts on every level still come from the Teams doing the work.
+
+Two levels stay free. The third level and everything above it need a Premium license.
+
+![Overview with three levels](https://raw.githubusercontent.com/LetPeopleWork/Lighthouse/refs/heads/main/docs/assets/features/overview_threelevels.png)
+
+Full detail: [Levels](https://docs.lighthouse.letpeople.work/settings/terminology.html#levels) and [Units on every level](https://docs.lighthouse.letpeople.work/portfolios/detail.html#units-on-every-level-above-the-teams).
+
+## A Split Between Connecting and Configuring
+
+A connection held two different things: how Lighthouse reaches your tracker, and what it does with the data. The item types sat somewhere else again, on every Team and Portfolio, so one change could mean opening them all.
+
+The two are now separate. The **connection** only says how to reach your tracker and sign in. The new **Connection mapping** holds the rest, for each connection and level: which item types count, the defaults that Teams and Portfolios follow, your additional fields, and what Lighthouse writes back. A Team or Portfolio picks from it, and can still choose its own value where it differs. A new connection starts with the usual item types of its tracker, and you can copy the types from another connection.
+
+![Connection mapping](https://raw.githubusercontent.com/LetPeopleWork/Lighthouse/refs/heads/main/docs/assets/settings/connectionmapping.png)
+
+Full detail: [Connection mapping](https://docs.lighthouse.letpeople.work/settings/connectionmapping.html).
+
+## Tighter Security
+
+- **Your tracker credentials stay with the address you gave them for.** Changing the address of a connection asks for the credentials again.
+- **Nobody can claim the first System Admin role by signing in first** once you have configured an emergency admin, which we recommend for every server installation. Full detail: [Emergency Admin](https://docs.lighthouse.letpeople.work/settings/rbac.html#emergency-admin).
+- **You only see names you may see.** Features, Teams and Portfolios you have no access to are counted, not named. And if Lighthouse cannot check your rights, it refuses the request.
+
+## Bugfixes and Improvements
+
+- **A Feature belongs to one Portfolio.** If two Portfolios read the same Feature, the older one keeps it. After the upgrade, *Configuration issues* under Structure & terms lists every Feature this affects. Full detail: [Configuration issues](https://docs.lighthouse.letpeople.work/settings/terminology.html#configuration-issues).
+- **Work with Teams only.** If you don't need Portfolios, remove the level, and they disappear from Lighthouse.
+- **One setting for how fresh your data is**, per level, replaces the three refresh settings. Full detail: [Data Freshness](https://docs.lighthouse.letpeople.work/settings/refresh.html#data-freshness).
+- **Feature WIP is a plain number.** The option that adjusted it automatically is gone, and a Team that used it keeps its last value.
+- **Is Empty and Is Not Empty work in Delivery rules** again.
+- **On Kubernetes, an existing install runs one command before this upgrade**, and the API is down while the chart upgrades. The bundled Postgres also moves to version 19. Full detail: [Upgrading to chart 0.1.27](https://docs.lighthouse.letpeople.work/Installation/kubernetes.html#upgrading-to-chart-0127-teams-and-portfolios-move-into-one-table).
+- Updated various third-party libraries.
+
+## Contributions ❤️
+
+Special thanks to everyone who contributed feedback for this release:
+- [Steve Pereira](https://www.linkedin.com/in/devopsto/)
+- Tim Brencher
+- [Agnieszka Reginek](https://www.linkedin.com/in/agnieszka-reginek/)
+- [Chris Graves](https://www.linkedin.com/in/chris-graves-23455ab8/)
+
+[**Full Changelog**](https://github.com/LetPeopleWork/Lighthouse/compare/v26.11.28.7...v26.12.23.1)
+
 # Lighthouse v26.11.28.7
 
 ## Did We Keep Our Promise?
@@ -1663,7 +1717,7 @@ Lighthouse now supports **Scoped Access Tokens** as an authentication method for
 
 ![Scoped Token Access](https://raw.githubusercontent.com/LetPeopleWork/Lighthouse/refs/heads/main/docs/releasenotes/ScopedAccessToken.png)
 
-The required scopes for read-only access are `read:jira-user` and `read:jira-work`. If you use the [Write Back](https://docs.lighthouse.letpeople.work/concepts/writeback.html) feature, you additionally need `write:jira-work`.
+The required scopes for read-only access are `read:jira-user` and `read:jira-work`. If you use the [Write Back](https://docs.lighthouse.letpeople.work/settings/connectionmapping.html#write-back) feature, you additionally need `write:jira-work`.
 
 {: .note}
 Due to a Jira restriction, the boards endpoint does not support scoped token authentication. If you are using a scoped token, Lighthouse will show "No Boards available" and the Board Wizard cannot be used. You can either configure your teams and portfolios manually, or use a personal API token for the initial setup and switch to a scoped token afterwards.

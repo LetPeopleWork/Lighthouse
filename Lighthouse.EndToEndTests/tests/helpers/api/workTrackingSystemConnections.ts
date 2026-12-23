@@ -107,6 +107,26 @@ export async function createJiraConnection(
 	});
 }
 
+/** A Linear connection that is only listed, never read from, so its key is a placeholder. */
+export async function createLinearConnection(
+	api: APIRequestContext,
+	connectionName: string,
+): Promise<{ id: number; name: string }> {
+	return createWorkTrackingSystemConnection(api, {
+		name: connectionName,
+		workTrackingSystem: "Linear",
+		authenticationMethodKey: "linear.apikey",
+		options: [
+			{
+				key: "ApiKey",
+				value: "lin_api_demoplaceholderkey0000000000",
+				isSecret: true,
+			},
+		],
+		additionalFieldDefinitions: [],
+	});
+}
+
 async function createWorkTrackingSystemConnection(
 	api: APIRequestContext,
 	workTrackingSystemConnectionData: {

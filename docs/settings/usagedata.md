@@ -161,7 +161,7 @@ Nothing about your work, and nothing about you:
   line. What your browser or `lh` posts to your own server has **no field capable of carrying free
   text** — only choices from closed lists and bounded
   numbers — so this is a property of its shape rather than a rule somebody has to remember. The only
-  address-shaped thing that travels onward is one of the eleven published above, which Lighthouse wrote
+  address-shaped thing that travels onward is one of the thirteen published above, which Lighthouse wrote
   down about itself
 - **No IP address.** The message explicitly carries an instruction not to record one, and the
   collector is configured to discard it as well

@@ -59,6 +59,59 @@ export class ConnectionMappingPage {
 		return dialog;
 	}
 
+	/** The connection's Additional Fields, listed above its levels. */
+	get additionalFields(): Locator {
+		return this.panel.getByRole("region", {
+			name: "Additional fields (all levels)",
+		});
+	}
+
+	/** The box of one level, named by its unit word: its types, its defaults and what it writes back. */
+	levelBox(unitSingular: string): Locator {
+		return (
+			this.panel
+				.locator(".MuiPaper-outlined")
+				.filter({
+					has: this.page.getByRole("heading", {
+						name: `${unitSingular} level`,
+						exact: true,
+					}),
+				})
+				// The frame around all levels holds the heading as well; the level's own box comes after it.
+				.last()
+		);
+	}
+
+	/** The fields and each level's write-back are read on their own, after the mapping itself. */
+	async waitUntilFieldsAndWriteBackAreShown(): Promise<void> {
+		await expect(
+			this.additionalFields.getByRole("button", { name: "Add Field" }),
+		).toBeVisible();
+		await expect(this.panel.getByRole("progressbar")).toHaveCount(0);
+	}
+
+	/** Adds one write-back under the level named by its unit word, and waits until the level lists it. */
+	async addWriteBack(
+		unitSingular: string,
+		targetField: string,
+		valueSource: string,
+	): Promise<void> {
+		const box = this.levelBox(unitSingular);
+		await box.getByRole("button", { name: "Add write-back" }).click();
+		const dialog = this.page.getByRole("dialog", { name: "Add write-back" });
+		await dialog.getByRole("combobox", { name: "Target Field" }).click();
+		await this.page
+			.getByRole("option", { name: targetField, exact: true })
+			.click();
+		await dialog.getByRole("combobox", { name: "Sync Value" }).click();
+		await this.page
+			.getByRole("option", { name: valueSource, exact: true })
+			.click();
+		await dialog.getByRole("button", { name: "Save", exact: true }).click();
+		await expect(dialog).toBeHidden();
+		await expect(box.getByText(targetField, { exact: true })).toBeVisible();
+	}
+
 	/** The "Defaults" block under one level, named by its unit word, e.g. "Team". */
 	levelDefaults(unitSingular: string): Locator {
 		return this.panel.getByRole("region", {

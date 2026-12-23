@@ -58,7 +58,7 @@ The two ends are not symmetric, and this is deliberate:
 
 The menu opens either way and says why the moves are unavailable:
 
-- **A Feature shared with a Portfolio you do not run.** You need write access to *every* Portfolio a Feature belongs to, because moving it re-sequences their delivery too. The message names the blocking Portfolios you are allowed to see.
+- **A Feature of a Portfolio you do not run.** You need write access to the Portfolio the Feature belongs to, because moving it re-sequences its delivery. The message names that Portfolio if you are allowed to see it.
 - **A Feature in no Portfolio at all.** Nobody decides where it sits.
 - **The grid is sorted by another column.** Up and down have no meaning when a column decides what you are looking at. Sort by position again to move.
 
@@ -74,7 +74,7 @@ If you move a Feature up and a lower one is still forecast to finish first, that
 ## What you see
 
 - **Completed Features are hidden by default.** The *Hide Completed Features* toggle reveals them. Turning it off does not renumber anything: every position stays exactly as it was, and the hidden Features simply reappear in their places.
-- **Portfolio membership** is shown per row. A Feature that belongs to several Portfolios appears once and lists all of them.
+- **Portfolio membership** is shown per row. A Feature belongs to one Portfolio.
 - **Sorting** the grid by any other column leaves the positions untouched, so you can sort by name or state and still read where each Feature really sits.
 - **Long text is cut, numbers are not.** A name or title that does not fit its column ends in an ellipsis, and hovering it, or moving keyboard focus onto it, shows the full text. Dates, numbers and states always stay whole. The *Actions* column is pinned as the last column, so it stays in reach.
 - **A soft shadow on an edge** shows that more columns are out of sight on that side, and screen readers are told so too. On a narrow window the table scrolls inside itself rather than the page.
@@ -82,7 +82,7 @@ If you move a Feature up and a lower one is still forecast to finish first, that
 
 ## Searching the list
 
-The **Search Features** box at the left of the list's toolbar finds a Feature without opening any column menu. Type part of anything the list shows — a Feature's ID, its name, its parent, its state, the Portfolios or Teams it belongs to — and the list narrows to the rows that contain it. Letter case does not matter, and the whole text you type is searched as one piece.
+The **Search Features** box at the left of the list's toolbar finds a Feature without opening any column menu. Type part of anything the list shows — a Feature's ID, its name, its parent, its state, its Portfolio or its Teams — and the list narrows to the rows that contain it. Letter case does not matter, and the whole text you type is searched as one piece.
 
 - **Nothing matches?** The list says *No Features match "…"*, so an empty search result is never mistaken for an empty list.
 - **Clear the box** with the ✕ to see every Feature again.

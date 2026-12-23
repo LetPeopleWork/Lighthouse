@@ -217,15 +217,15 @@ such a save, and a new sign-in is needed before anything is fetched. Any other e
 | Domain | `CredentialReentry.Judge(stored, incoming) → Allowed | SecretRequired(fieldNames) | SignInRequired` (pure, in `Modules/TrackerIntegration/Domain/`) | NEW |
 | Driving | `WorkTrackingSystemConnectionController.Update…` and `WorkTrackingSystemConnectionsController.ValidateConnection` ask it first, before any other check. | MODIFIED |
 | Driven | `IOAuthCredentialStore` removes the connection's grant in the same unit of work as the save when the address changed (OAuth). `ConnectionHealthService` already reports a connection without a grant as needing sign-in. | MODIFIED (one store call); REUSE |
-| Frontend | `ModifyConnectionSettings`: the secret field is required (Save and Validate disabled until typed) **only while the address differs from the loaded one**, with the hint "The address changed. Enter the token again." OAuth: changing the address shows "Saving signs this connection out. Sign in again after saving." → **DQ3**. | MODIFIED |
+| Frontend | `ModifyConnectionSettings`: the secret field is required (Save disabled until typed; there is no separate Validate button, Save checks first) **only while the address differs from the loaded one**, with a hint that names the field as the page shows it, for example "The address changed. Enter the API Token again." (M68). OAuth: changing the address shows "Saving signs this connection out. Sign in again after saving." → **DQ3**. | MODIFIED |
 | Clients | `lighthouse-clients` `updateWorkTrackingConnection` doc comment: an address change needs the secret (client patch at finalize; no CLI/MCP caller). | MODIFIED (doc) |
 
 ### 5.3 Failure algebra
 
 | Outcome | HTTP | Body |
 |---|---|---|
-| Save: address changed, a secret missing | 400 | `secret-required-for-address-change`: "The address of this connection changed. Enter {field names} again to save it." Nothing saved. |
-| Validate: address changed, secret missing | 400 | `ConnectionValidationResult.Failure("secret_required", "The address changed. Enter {field} again to validate.", fieldName)`. No call leaves the machine. |
+| Save: address changed, a secret missing | 400 | `secret-required-for-address-change`: title "The address of this connection changed.", detail "Enter the secret again to save this connection." Nothing saved. |
+| Validate: address changed, secret missing | 400 | `ConnectionValidationResult.Failure("secret_required", "The address changed. Enter the {field as the page shows it} again.", fieldName)`. No call leaves the machine. |
 | OAuth save with a changed address | 200 | saved; grant dropped; health says sign-in needed |
 | OAuth validate with a changed address and no new grant | 400 | `sign_in_required`: "The address changed. Sign in again." |
 | Stale token | 409 | as today |

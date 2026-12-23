@@ -295,7 +295,7 @@ The same goes for the likelihood of hitting a date. It is the share of **all** r
 
 It is also what Lighthouse sends to your Work Tracking System:
 
-- A [Data Sync Mapping](../settings/worktrackingsystems.html#data-sync-mappings) that writes a forecast date writes **nothing** for a percentile beyond five years. The field keeps whatever it held, because a made-up date would say something untrue.
+- A [write-back](../settings/connectionmapping.html#write-back) that writes a forecast date writes **nothing** for a percentile beyond five years. The field keeps whatever it held, because a made-up date would say something untrue.
 - A forecast [published to a Jira Release](../portfolios/detail.html#publishing-a-forecast-back-to-jira) says it in words, for example `85%: More than 5 years`.
 
 {: .note}

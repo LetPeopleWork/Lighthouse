@@ -1,6 +1,6 @@
 # ADR-299: A shared setting's default is held per connection and level, and a unit follows it or owns its value
 
-- **Status**: Proposed (DESIGN, 2026-12-21, AFK propose mode)
+- **Status**: Accepted; built with Story #6923 (2026-12-22)
 - **Feature**: epic-6349-shared-settings, Story #6923 (S1)
 - **Extends**: ADR-241 (an inherited setting is the owner's own value plus a source). **Keys** its default by level
   instead of by kind (Teams, Portfolios).

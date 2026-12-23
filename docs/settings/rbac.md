@@ -307,6 +307,14 @@ Behaviour of the buttons and row actions on the Overview page:
 
 ---
 
+## What a reader does not see
+
+A page can touch items and units that you have no role on, for example a Feature that your Team works on but that belongs to another Portfolio. Lighthouse does not name them. Where a list leaves items out, it says how many, for example *3 more items you can't open* or *2 more Features you can't open*. Totals, such as the number of Features a Team works on, still include them.
+
+If Lighthouse cannot check your permissions, it refuses the request.
+
+---
+
 ## API Keys interplay
 
 [API Keys](./apikeys.html) are an alternative authentication path for non-browser clients (CLI, MCP servers). When RBAC is enabled, an API key inherits the role assignments of the user who created it, including what the owner reaches through a [system-wide rule](#system-wide-rules). Treat API keys as a credential for that user: an unrestricted key can do exactly what the owning user can do, no more and no less.

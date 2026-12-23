@@ -126,7 +126,7 @@ If printing does not work for you, please let us know in our [Slack community](h
 
 ![Reports page](../assets/features/reports_page.png)
 
-**Reports** in the top navigation, between *Features* and *Settings*, opens one table with every report you can read, across all Teams and Portfolios. Use it when you want to find a report without knowing which Team or Portfolio holds it, or to act on several reports at once.
+**Reports** in the top navigation, between *Features Ranking* and *Settings*, opens one table with every report you can read, across all Teams and Portfolios. Use it when you want to find a report without knowing which Team or Portfolio holds it, or to act on several reports at once.
 
 The table has the columns **Name**, **Type**, **Owner**, **Created** and *Actions*. The **Owner** column shows the name of the unit the report belongs to, a Team, a Portfolio or a unit on any other level. Click the name to open that unit. The higher levels are listed first and the Teams last, each sorted by name. Click a column header to sort the table differently.
 
@@ -242,7 +242,7 @@ Without [role-based access control](../settings/rbac.html), everyone can create,
 
 ![Overview](../assets/features/overview.png)
 
-The *Teams* and *Portfolios* tables on the Overview have a **Reports** column. It shows each Team's or Portfolio's reports by name, at most two of them, sorted A to Z as on the Reports tab. Click a name to open that report. If there are more, a **+N more** link under them opens the Reports tab with the full list. A Team or Portfolio without reports shows *No Reports*.
+The table of every level on the Overview has a **Reports** column. It shows each unit's reports by name, at most two of them, sorted A to Z as on the Reports tab. Click a name to open that report. If there are more, a **+N more** link under them opens the Reports tab with the full list. A unit without reports shows *No Reports*.
 
 While the reports are loading, the cell shows a small spinner. If they cannot be loaded, it says *Couldn't load Reports*, rather than *No Reports*. You can hide the column through the table's column menu.
 
