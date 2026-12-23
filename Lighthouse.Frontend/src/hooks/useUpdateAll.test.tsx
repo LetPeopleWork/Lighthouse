@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import type React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { IApiServiceContext } from "../services/Api/ApiServiceContext";
@@ -92,6 +92,31 @@ describe("useUpdateAll", () => {
 
 		// One request covers every level
 		expect(mockLevelService.refreshEveryLevel).toHaveBeenCalledOnce();
+		await waitFor(() => {
+			expect(result.current.globalUpdateStatus).toEqual({
+				hasActiveUpdates: true,
+				activeCount: 4,
+			});
+		});
+	});
+
+	it("clears the error of an earlier attempt when a new one succeeds", async () => {
+		const consoleErrorSpy = vi
+			.spyOn(console, "error")
+			.mockImplementation(() => {});
+		mockLevelService.refreshEveryLevel.mockRejectedValueOnce(
+			new Error("Update failed"),
+		);
+		const { result } = renderHook(() => useUpdateAll(), {
+			wrapper: TestWrapper,
+		});
+		await act(() => result.current.handleUpdateAll());
+		expect(result.current.hasError).toBe(true);
+
+		await act(() => result.current.handleUpdateAll());
+
+		expect(result.current.hasError).toBe(false);
+		consoleErrorSpy.mockRestore();
 	});
 
 	it("should handle global update status errors gracefully", async () => {
