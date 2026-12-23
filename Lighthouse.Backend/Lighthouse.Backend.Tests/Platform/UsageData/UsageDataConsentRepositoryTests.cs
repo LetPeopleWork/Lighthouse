@@ -1,10 +1,10 @@
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models.UsageData;
-using Lighthouse.Backend.Services.Implementation.Repositories;
+using Lighthouse.Backend.Platform.UsageData;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Lighthouse.Backend.Tests.Integration.UsageData
+namespace Lighthouse.Backend.Tests.Platform.UsageData
 {
     /// <summary>
     /// The store's own guarantees, which the endpoint tests cannot reach. Those run black box over

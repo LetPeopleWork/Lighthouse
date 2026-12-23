@@ -3,7 +3,6 @@ using System.Collections.Frozen;
 using Lighthouse.Backend.Configuration;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models.UsageData;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Lighthouse.Backend.Platform.Host;

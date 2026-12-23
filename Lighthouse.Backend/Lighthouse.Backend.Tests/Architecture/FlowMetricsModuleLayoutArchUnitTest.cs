@@ -344,11 +344,20 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             ThenEveryRepositoryRuleSeesIt(RepositoryRecognition.ConcreteRepositoriesNamespace, "TeamRepository", $"{RepositoryRecognition.RepositoriesFolder}TeamRepository.cs");
 
-            Assert.That(
-                RepositoryRecognition.IsRepositoryContract($"{RepositoryRecognition.RepositoryContractsNamespace}.IRepository`1"),
-                Is.True,
-                "The generic repository contract in Services is no longer recognised. Why it matters: widening recognition must " +
-                "not drop what the rules already guard. How to fix: keep the Services repository contracts in the recognition.");
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(
+                    RepositoryRecognition.IsRepositoryContract($"{RepositoryRecognition.RepositoryContractsNamespace}.IRepository`1"),
+                    Is.True,
+                    "The generic repository contract in Services is no longer recognised. Why it matters: widening recognition must " +
+                    "not drop what the rules already guard. How to fix: keep the Services repository contracts in the recognition.");
+
+                Assert.That(
+                    RepositoryRecognition.IsRepositoryContract(typeof(Lighthouse.Backend.Platform.UsageData.IUsageDataConsentRepository).FullName!),
+                    Is.True,
+                    "A repository contract of the platform lane is no longer recognised, so a rule that forbids repositories would let it through. " +
+                    "How to fix: recognise Platform.<area>.I...Repository in RepositoryRecognition.");
+            }
         }
 
         [Test]

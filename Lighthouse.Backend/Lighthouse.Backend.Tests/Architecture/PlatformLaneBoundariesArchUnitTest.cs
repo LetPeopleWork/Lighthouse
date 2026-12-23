@@ -34,9 +34,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Platform.DemoData.DemoDataService -> Lighthouse.Backend.Services.Interfaces.Repositories.IDeliveryMetricSnapshotRepository",
             "Lighthouse.Backend.Platform.DemoData.DemoDataService -> Lighthouse.Backend.Services.Interfaces.Repositories.IDeliveryRepository",
             "Lighthouse.Backend.Platform.DemoData.DemoDataService -> Lighthouse.Backend.Services.Interfaces.Repositories.ISizingLogRepository",
-            "Lighthouse.Backend.Platform.UsageData.UsageDataConsentPruningService -> Lighthouse.Backend.Services.Interfaces.Repositories.IUsageDataConsentRepository",
-            "Lighthouse.Backend.Platform.UsageData.UsageDataConsentService -> Lighthouse.Backend.Services.Interfaces.Repositories.IUsageDataConsentRepository",
-            "Lighthouse.Backend.Platform.UsageData.UsageDataGate -> Lighthouse.Backend.Services.Interfaces.Repositories.IUsageDataConsentRepository",
         ];
 
         private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(Feature).Assembly));

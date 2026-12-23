@@ -1,9 +1,8 @@
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models.UsageData;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.EntityFrameworkCore;
 
-namespace Lighthouse.Backend.Services.Implementation.Repositories
+namespace Lighthouse.Backend.Platform.UsageData
 {
     public class UsageDataConsentRepository(LighthouseAppContext context) : IUsageDataConsentRepository
     {

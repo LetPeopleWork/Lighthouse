@@ -20,11 +20,11 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         /// <summary>
         /// A type whose full name matches this is a repository contract: any type in the Services repository-contracts
-        /// namespace, or an I...Repository type in a module's Application layer, where a module keeps the contracts of
-        /// its own repositories.
+        /// namespace, an I...Repository type in a module's Application layer, where a module keeps the contracts of
+        /// its own repositories, or one in a folder of the platform lane.
         /// </summary>
         public const string RepositoryContracts =
-            @"^Lighthouse\.Backend\.(Services\.Interfaces\.Repositories\.[^.]+|Modules\.\w+\.Application\.I\w*Repository(`\d+)?)$";
+            @"^Lighthouse\.Backend\.(Services\.Interfaces\.Repositories\.[^.]+|Modules\.\w+\.Application\.I\w*Repository(`\d+)?|Platform\.\w+\.I\w*Repository)$";
 
         /// <summary>The namespaces that hold the stored records: the database context and the repositories, in Services or in a module.</summary>
         public const string StoredRecordsPattern =

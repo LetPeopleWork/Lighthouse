@@ -1,7 +1,6 @@
 using Lighthouse.Backend.Configuration;
 using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.Extensions.Options;
 
 namespace Lighthouse.Backend.Platform.UsageData

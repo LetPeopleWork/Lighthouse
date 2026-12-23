@@ -1,6 +1,6 @@
 using Lighthouse.Backend.Models.UsageData;
 
-namespace Lighthouse.Backend.Services.Interfaces.Repositories
+namespace Lighthouse.Backend.Platform.UsageData
 {
     /// <summary>
     /// Deliberately not <c>IRepository&lt;T&gt;</c>, for two independent reasons. The generic
