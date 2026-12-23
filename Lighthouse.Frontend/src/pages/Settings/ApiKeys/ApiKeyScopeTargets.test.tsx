@@ -9,6 +9,7 @@ import {
 	createMockApiServiceContext,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
+import { generateApiKeyInfo } from "../../../tests/TestDataProvider";
 import ApiKeysSettings from "./ApiKeysSettings";
 
 type Units = { id: number; name: string }[];
@@ -43,21 +44,11 @@ const renderTheApiKeys = ({
 }: SetUp) => {
 	const apiKeyService = {
 		...createMockApiKeyService(),
-		getApiKeys: vi.fn().mockResolvedValue(
-			scopesOfTheKey
-				? [
-						{
-							id: 1,
-							name: "CI Key",
-							description: "for ci",
-							createdAt: "2026-01-01T00:00:00Z",
-							lastUsedAt: null,
-							keyStart: "lh_ab12cd34",
-							scopes: scopesOfTheKey,
-						},
-					]
-				: [],
-		),
+		getApiKeys: vi
+			.fn()
+			.mockResolvedValue(
+				scopesOfTheKey ? [generateApiKeyInfo({ scopes: scopesOfTheKey })] : [],
+			),
 		createApiKey: vi.fn().mockResolvedValue({
 			id: 2,
 			name: "admin-ci",

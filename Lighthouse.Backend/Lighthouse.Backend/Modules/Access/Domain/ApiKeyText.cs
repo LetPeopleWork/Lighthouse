@@ -6,9 +6,8 @@ using System.Text;
 namespace Lighthouse.Backend.Modules.Access.Domain
 {
     /// <summary>
-    /// The text of an API key, and the one place that knows its two forms. A new key is "lh_", an ID, "_" and a secret;
-    /// a key from before has no ID and is only as long as a secret. Both are told apart by length and position, because
-    /// the secret may contain "_" and an old key may happen to start with "lh_".
+    /// The two forms of an API key: "lh_", an ID, "_" and a secret, or, for a key from before keys had an ID, only the
+    /// secret. They are told apart by length and position, because a secret may contain "_" or happen to start with "lh_".
     /// </summary>
     public abstract class ApiKeyText
     {
@@ -37,12 +36,13 @@ namespace Lighthouse.Backend.Modules.Access.Domain
         private ApiKeyText(string text)
         {
             Text = text;
+
+            // One fast hash is enough, because nobody can guess a secret this long and random.
             Digest = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
         }
 
         public string Text { get; }
 
-        /// <summary>The fast hash over the whole text. It is enough because the secret is long and random.</summary>
         public string Digest { get; }
 
         public static WithId Make()
@@ -52,7 +52,6 @@ namespace Lighthouse.Backend.Modules.Access.Domain
             return new WithId($"{Start}{publicId}{Separator}{secret}", publicId);
         }
 
-        /// <summary>The key a caller sent, or nothing when the text has neither form.</summary>
         public static ApiKeyText? Read(string? presented)
         {
             if (presented is null)
@@ -68,7 +67,6 @@ namespace Lighthouse.Backend.Modules.Access.Domain
             return IsASecret(presented) ? new WithoutId(presented) : null;
         }
 
-        /// <summary>How the key with this ID starts, enough for a person to recognise it in a list.</summary>
         public static string StartOf(string publicId) => Start + publicId[..ShownIdLength];
 
         // A key that lands in a log could be used by whoever reads the log.

@@ -1,3 +1,4 @@
+import type { IApiKeyInfo } from "../models/ApiKey/ApiKey";
 import type { IPortfolioSettings } from "../models/Portfolio/PortfolioSettings";
 import type { ITeamSettings } from "../models/Team/TeamSettings";
 import type { IWorkItem } from "../models/WorkItem";
@@ -86,6 +87,21 @@ export function createMockProjectSettings(): IPortfolioSettings {
 		stalenessThresholdDays: 14,
 		blockedStalenessThresholdDays: 0,
 		infersDefaultFeatureSize: true,
+	};
+}
+
+export function generateApiKeyInfo(
+	overrides: Partial<IApiKeyInfo> = {},
+): IApiKeyInfo {
+	return {
+		id: 1,
+		name: "CI Key",
+		description: "For CI",
+		createdAt: "2026-01-01T00:00:00Z",
+		lastUsedAt: null,
+		keyStart: "lh_ab12cd34",
+		scopes: [],
+		...overrides,
 	};
 }
 

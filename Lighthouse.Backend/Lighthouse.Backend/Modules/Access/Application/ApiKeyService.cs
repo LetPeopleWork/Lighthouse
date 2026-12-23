@@ -49,7 +49,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
             string ownerSubject,
             IReadOnlyList<ApiKeyScopeDto>? scope)
         {
-            var made = ApiKeyText.Make();
+            var newKey = ApiKeyText.Make();
             var ownerProfile = ResolveOwnerProfileBySubject(ownerSubject, userProfileReader.GetAll().ToList());
             var createdAt = timeProvider.GetUtcNow().UtcDateTime;
 
@@ -62,7 +62,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 OwnerSubject = ownerSubject,
                 CreatedAt = createdAt,
             };
-            apiKey.ProtectWith(made.PublicId, made.Digest, made.Text);
+            apiKey.ProtectWith(newKey.PublicId, newKey.Digest, newKey.Text);
 
             var limits = new List<PermissionRule>();
             foreach (var entry in scope ?? [])
@@ -84,7 +84,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 Name = apiKey.Name,
                 Description = apiKey.Description,
                 CreatedAt = apiKey.CreatedAt,
-                PlainTextKey = made.Text,
+                PlainTextKey = newKey.Text,
             };
         }
 
@@ -252,14 +252,14 @@ namespace Lighthouse.Backend.Modules.Access.Application
         {
             return sent switch
             {
-                ApiKeyText.WithId withId => await FindByIdAsync(withId),
+                ApiKeyText.WithId withId => await FindByPublicIdAsync(withId),
                 ApiKeyText.WithoutId withoutId => repository.GetAll().FirstOrDefault(key => key.IsOpenedBySlowCheck(withoutId.Text)),
                 _ => null,
             };
         }
 
         // The fast hash was computed when the text was read, so an unknown ID costs the same hash as a wrong secret.
-        private async Task<ApiKey?> FindByIdAsync(ApiKeyText.WithId sent)
+        private async Task<ApiKey?> FindByPublicIdAsync(ApiKeyText.WithId sent)
         {
             var named = await repository.FindByPublicIdAsync(sent.PublicId);
             return named?.IsOpenedByDigest(sent.Digest) == true ? named : null;

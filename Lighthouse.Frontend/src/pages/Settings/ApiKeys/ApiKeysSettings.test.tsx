@@ -1,7 +1,6 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import type React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { IApiKeyInfo } from "../../../models/ApiKey/ApiKey";
 import { AuthMode } from "../../../models/Auth/AuthModels";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import {
@@ -9,6 +8,7 @@ import {
 	createMockApiServiceContext,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
+import { generateApiKeyInfo } from "../../../tests/TestDataProvider";
 import ApiKeysSettings from "./ApiKeysSettings";
 
 const buildWrapper = (
@@ -66,17 +66,7 @@ describe("ApiKeysSettings", () => {
 	});
 
 	it("renders api keys table when keys are present", async () => {
-		const keys: IApiKeyInfo[] = [
-			{
-				id: 1,
-				name: "CI Key",
-				description: "For CI",
-				createdAt: "2026-01-01T00:00:00Z",
-				lastUsedAt: null,
-				keyStart: "lh_ab12cd34",
-				scopes: [],
-			},
-		];
+		const keys = [generateApiKeyInfo({ name: "CI Key" })];
 		const { Wrapper } = buildWrapper({
 			getApiKeys: vi.fn().mockResolvedValue(keys),
 		});
@@ -91,17 +81,7 @@ describe("ApiKeysSettings", () => {
 	});
 
 	it("shows 'Never' when lastUsedAt is null", async () => {
-		const keys: IApiKeyInfo[] = [
-			{
-				id: 1,
-				name: "Key",
-				description: "",
-				createdAt: "2026-01-01T00:00:00Z",
-				lastUsedAt: null,
-				keyStart: "lh_ab12cd34",
-				scopes: [],
-			},
-		];
+		const keys = [generateApiKeyInfo({ lastUsedAt: null })];
 		const { Wrapper } = buildWrapper({
 			getApiKeys: vi.fn().mockResolvedValue(keys),
 		});
@@ -164,17 +144,7 @@ describe("ApiKeysSettings", () => {
 	});
 
 	it("deletes a key when delete button is clicked", async () => {
-		const keys: IApiKeyInfo[] = [
-			{
-				id: 5,
-				name: "Key",
-				description: "",
-				createdAt: "2026-01-01T00:00:00Z",
-				lastUsedAt: null,
-				keyStart: "lh_ab12cd34",
-				scopes: [],
-			},
-		];
+		const keys = [generateApiKeyInfo({ id: 5 })];
 		const mockDeleteApiKey = vi.fn().mockResolvedValue(undefined);
 		const { Wrapper } = buildWrapper({
 			getApiKeys: vi.fn().mockResolvedValue(keys),
@@ -195,17 +165,7 @@ describe("ApiKeysSettings", () => {
 	});
 
 	it("M1.1 omits Created By column header when keys are present", async () => {
-		const keys: IApiKeyInfo[] = [
-			{
-				id: 1,
-				name: "CI Key",
-				description: "For CI",
-				createdAt: "2026-01-01T00:00:00Z",
-				lastUsedAt: null,
-				keyStart: "lh_ab12cd34",
-				scopes: [],
-			},
-		];
+		const keys = [generateApiKeyInfo()];
 		const { Wrapper } = buildWrapper({
 			getApiKeys: vi.fn().mockResolvedValue(keys),
 		});
@@ -221,17 +181,7 @@ describe("ApiKeysSettings", () => {
 	});
 
 	it("removes key from list after deletion", async () => {
-		const keys: IApiKeyInfo[] = [
-			{
-				id: 5,
-				name: "Key",
-				description: "",
-				createdAt: "2026-01-01T00:00:00Z",
-				lastUsedAt: null,
-				keyStart: "lh_ab12cd34",
-				scopes: [],
-			},
-		];
+		const keys = [generateApiKeyInfo({ id: 5 })];
 		const { Wrapper } = buildWrapper({
 			getApiKeys: vi.fn().mockResolvedValue(keys),
 			deleteApiKey: vi.fn().mockResolvedValue(undefined),

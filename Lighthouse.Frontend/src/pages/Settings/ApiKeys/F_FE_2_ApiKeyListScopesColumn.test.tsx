@@ -10,6 +10,7 @@ import {
 	createMockApiServiceContext,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
+import { generateApiKeyInfo } from "../../../tests/TestDataProvider";
 import ApiKeysSettings from "./ApiKeysSettings";
 
 const PLATFORM_TEAM_ID = 42;
@@ -157,14 +158,8 @@ describe("F-FE-2 — API Keys listing Scopes column", () => {
 	});
 
 	test("WS + M1.4 RBAC on with team scope renders Scopes header and resolved team name", async () => {
-		const keys: IApiKeyInfo[] = [
-			{
-				id: 1,
-				name: "CI Key",
-				description: "for ci",
-				createdAt: "2026-01-01T00:00:00Z",
-				lastUsedAt: null,
-				keyStart: "lh_ab12cd34",
+		const keys = [
+			generateApiKeyInfo({
 				scopes: [
 					{ role: "TeamAdmin", scopeType: "Team", scopeId: PLATFORM_TEAM_ID },
 					{
@@ -174,7 +169,7 @@ describe("F-FE-2 — API Keys listing Scopes column", () => {
 						level: 1,
 					},
 				],
-			},
+			}),
 		];
 		const { Wrapper } = buildContext({
 			keys,
@@ -200,17 +195,7 @@ describe("F-FE-2 — API Keys listing Scopes column", () => {
 	});
 
 	test("M1.1 RBAC off omits Created By header", async () => {
-		const keys: IApiKeyInfo[] = [
-			{
-				id: 1,
-				name: "CI Key",
-				description: "for ci",
-				createdAt: "2026-01-01T00:00:00Z",
-				lastUsedAt: null,
-				keyStart: "lh_ab12cd34",
-				scopes: [],
-			},
-		];
+		const keys = [generateApiKeyInfo()];
 		const { Wrapper } = buildContext({
 			keys,
 			authorizationSummary: buildSummary({ isRbacEnabled: false }),
@@ -225,17 +210,7 @@ describe("F-FE-2 — API Keys listing Scopes column", () => {
 	});
 
 	test("M1.2 RBAC on without scope rows still omits Created By header", async () => {
-		const keys: IApiKeyInfo[] = [
-			{
-				id: 1,
-				name: "CI Key",
-				description: "for ci",
-				createdAt: "2026-01-01T00:00:00Z",
-				lastUsedAt: null,
-				keyStart: "lh_ab12cd34",
-				scopes: [],
-			},
-		];
+		const keys = [generateApiKeyInfo()];
 		const { Wrapper } = buildContext({
 			keys,
 			authorizationSummary: buildSummary({ isRbacEnabled: true }),
@@ -250,17 +225,7 @@ describe("F-FE-2 — API Keys listing Scopes column", () => {
 	});
 
 	test("M1.3 RBAC off hides the Scopes header", async () => {
-		const keys: IApiKeyInfo[] = [
-			{
-				id: 1,
-				name: "CI Key",
-				description: "for ci",
-				createdAt: "2026-01-01T00:00:00Z",
-				lastUsedAt: null,
-				keyStart: "lh_ab12cd34",
-				scopes: [],
-			},
-		];
+		const keys = [generateApiKeyInfo()];
 		const { Wrapper } = buildContext({
 			keys,
 			authorizationSummary: buildSummary({ isRbacEnabled: false }),
@@ -275,17 +240,7 @@ describe("F-FE-2 — API Keys listing Scopes column", () => {
 	});
 
 	test("M1.5 RBAC on with zero scope rows renders Unrestricted label", async () => {
-		const keys: IApiKeyInfo[] = [
-			{
-				id: 9,
-				name: "Legacy Key",
-				description: "no scopes",
-				createdAt: "2026-01-01T00:00:00Z",
-				lastUsedAt: null,
-				keyStart: "lh_ab12cd34",
-				scopes: [],
-			},
-		];
+		const keys = [generateApiKeyInfo({ id: 9, scopes: [] })];
 		const { Wrapper } = buildContext({
 			keys,
 			authorizationSummary: buildSummary({ isRbacEnabled: true }),
@@ -300,17 +255,7 @@ describe("F-FE-2 — API Keys listing Scopes column", () => {
 
 	test("M1.7 authorization summary pending hides the Scopes header (loading default)", async () => {
 		const pendingSummary = new Promise<UserAuthorizationSummary>(() => {});
-		const keys: IApiKeyInfo[] = [
-			{
-				id: 1,
-				name: "CI Key",
-				description: "for ci",
-				createdAt: "2026-01-01T00:00:00Z",
-				lastUsedAt: null,
-				keyStart: "lh_ab12cd34",
-				scopes: [],
-			},
-		];
+		const keys = [generateApiKeyInfo()];
 		const { Wrapper } = buildContext({
 			keys,
 			authorizationSummary: pendingSummary,
@@ -325,14 +270,9 @@ describe("F-FE-2 — API Keys listing Scopes column", () => {
 	});
 
 	test("M1.8 portfolio lookup failure falls back to id-formatted label while team name still resolves", async () => {
-		const keys: IApiKeyInfo[] = [
-			{
+		const keys = [
+			generateApiKeyInfo({
 				id: 3,
-				name: "Mixed Key",
-				description: "team + portfolio",
-				createdAt: "2026-01-01T00:00:00Z",
-				lastUsedAt: null,
-				keyStart: "lh_ab12cd34",
 				scopes: [
 					{ role: "TeamAdmin", scopeType: "Team", scopeId: PLATFORM_TEAM_ID },
 					{
@@ -341,7 +281,7 @@ describe("F-FE-2 — API Keys listing Scopes column", () => {
 						scopeId: PORTFOLIO_ID,
 					},
 				],
-			},
+			}),
 		];
 		const { Wrapper } = buildContext({
 			keys,
