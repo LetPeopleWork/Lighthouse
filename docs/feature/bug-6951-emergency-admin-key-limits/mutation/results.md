@@ -27,15 +27,17 @@ going red on the unfixed service and when the check is broken by hand.
 ## Left alive, not closed in this bug
 
 All 51 are in `RbacAdministrationService.cs`, on lines this fix does not change. They are listed by kind; they were not
-examined one by one for equivalence.
+examined one by one for equivalence. The closing review found none that lets a limited key keep more than its limits.
 
 - **Texts of messages and log lines** (643, 648, 923, 932, 963, 995, 1004, 485, 488, 1192, 1194).
 - **Order of listed group rules** (740).
-- **Early exits when a list is empty, the caller is unknown or RBAC is off** (100 to 186, 530, 1009, 1042, 1102 to 1181).
+- **Early exits** when a list is empty, the caller is unknown, RBAC is off, the premium gate is closed (100, 135, 175) or
+  the caller is an administrator (105, 140, 180): 100 to 186, 1042, 1102 to 1181.
+- **Two refusals:** removing the last System Admin (530) and a group rule that already exists (1009).
 - **Yes or no answers no selected test reaches** (257, 331, 369, 378, 391, 407, 596).
 - **Making the creator of a unit its Admin** (1361 to 1406).
 - **Others:** the group claim name shown in the status (43), removing the permission rows of a deleted person (538), the
   filter for rules on all units (828).
 
-The yes or no answers and the creator's rights are worth fast tests of their own, as a separate improvement. Host tests
+The two refusals, the yes or no answers and the creator's rights are worth fast tests of their own, as a separate improvement. Host tests
 were left out of the run, so some of these may be covered there; that was not checked.
