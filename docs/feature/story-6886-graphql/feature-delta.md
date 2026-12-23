@@ -1,7 +1,7 @@
 # Feature delta: story-6886-graphql
 
-ADO Story #6886. Status 2026-12-23: first spike done, proof of concept (PoC) next, **GraphQL is not decided yet**.
-Evidence: `spike/findings.md`.
+ADO Story #6886. Status 2026-12-23: spike and proof of concept (PoC) done, **GraphQL is not decided yet**.
+Evidence: `spike/findings.md` and `poc-results.md`.
 
 ## Maintainer decisions (2026-12-23)
 
