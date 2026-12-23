@@ -12,7 +12,8 @@ on:
 
 jobs:
   package-macos-standalone:
-    runs-on: macos-latest
+    # The repository variable MACOS_RUNNER picks the machine; anything but self-hosted means GitHub's own.
+    runs-on: ${{ vars.MACOS_RUNNER == 'self-hosted' && fromJSON('["self-hosted", "macOS", "lighthouse-macos"]') || 'macos-latest' }}
     timeout-minutes: 45
     if: github.ref == 'refs/heads/main'
     
@@ -38,6 +39,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           package_json_file: Lighthouse.Frontend/package.json
+          dest: ${{ runner.temp }}/setup-pnpm
           run_install: false
 
       - name: Setup Node.js

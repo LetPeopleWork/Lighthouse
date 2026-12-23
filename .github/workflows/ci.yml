@@ -220,11 +220,12 @@ jobs:
   
   # macOS standalone (Tauri DMG)
   # A job that never gets a macOS runner stays queued for good, and a release that waits for it can never go out.
-  # Setting the repository variable SKIP_MACOS_STANDALONE to true releases without the macOS build.
+  # The repository variable MACOS_RUNNER decides: not set = GitHub's runner, self-hosted = our own Mac
+  # (tools/macos-runner), skip = release without the macOS build.
   package-macos-standalone:
     needs: [version, sbom, packageapp, verifysqlite, verifypostgres, verifyauth, docker, sonar-gates, checks]
     # Run version even if some prior jobs were skipped, but not if they failed
-    if: always() && !cancelled() && !contains(needs.*.result, 'failure') && vars.SKIP_MACOS_STANDALONE != 'true'
+    if: always() && !cancelled() && !contains(needs.*.result, 'failure') && vars.MACOS_RUNNER != 'skip'
     uses: ./.github/workflows/ci_package-macos-standalone.yml
     name: Package macOS Standalone
     permissions:
@@ -250,7 +251,7 @@ jobs:
     needs: [version, docker, sbom, verifysqlite, verifypostgres, verifyauth, verifymacos, verifywindows, package-linux-standalone]
     # Run even if some prior jobs were skipped, but not if they failed.
     # Only the switch may leave macOS out; a macOS build that failed still stops the release.
-    if: always() && !cancelled() && !contains(needs.*.result, 'failure') && (needs.verifymacos.result == 'success' || vars.SKIP_MACOS_STANDALONE == 'true')
+    if: always() && !cancelled() && !contains(needs.*.result, 'failure') && (needs.verifymacos.result == 'success' || vars.MACOS_RUNNER == 'skip')
     uses: ./.github/workflows/ci_release.yml
     name: Release
     permissions:

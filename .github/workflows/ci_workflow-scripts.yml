@@ -25,3 +25,6 @@ jobs:
       # Packaging runs only for a release, so its choice of file is proven on every push.
       - name: Test the choice of the Linux AppImage
         run: bash tools/linux-appimage/tests/test-pick-appimage.sh
+
+      - name: Test the hooks around a job on our own Mac
+        run: bash tools/macos-runner/tests/test-job-hooks.sh

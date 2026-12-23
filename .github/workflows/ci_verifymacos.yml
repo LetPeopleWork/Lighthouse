@@ -13,7 +13,8 @@ on:
 
 jobs:
   verifymacos:
-    runs-on: macos-latest
+    # The repository variable MACOS_RUNNER picks the machine; anything but self-hosted means GitHub's own.
+    runs-on: ${{ vars.MACOS_RUNNER == 'self-hosted' && fromJSON('["self-hosted", "macOS", "lighthouse-macos"]') || 'macos-latest' }}
     if: github.ref == 'refs/heads/main'
 
     steps:
@@ -129,11 +130,15 @@ jobs:
             exit 1
           fi
 
-      - name: Install app to Applications folder
+      # On our own Mac this account has a Lighthouse of its own, so the test gets its own home folder.
+      - name: Install app to a home folder for this test
         run: |
-          echo "Installing Lighthouse.app to Applications..."
-          cp -R "$APP_PATH" /Applications/Lighthouse.app
-          ls -la /Applications/Lighthouse.app
+          TEST_HOME="$RUNNER_TEMP/lighthouse-home"
+          rm -rf "$TEST_HOME"
+          mkdir -p "$TEST_HOME/Applications" "$TEST_HOME/Library/Application Support"
+          cp -R "$APP_PATH" "$TEST_HOME/Applications/Lighthouse.app"
+          ls -la "$TEST_HOME/Applications/Lighthouse.app"
+          echo "TEST_HOME=$TEST_HOME" >> $GITHUB_ENV
 
       - name: Unmount DMG
         if: always()
@@ -145,13 +150,19 @@ jobs:
       - name: Run Lighthouse
         run: |
           echo "Starting Lighthouse app bundle..."
-          open -a /Applications/Lighthouse.app
+          # Not with "open", which would not pass on the sandbox. The sandbox denies the real Lighthouse data, in case
+          # the app does not follow the home folder it is given.
+          OWN_DATA="$HOME/Library/Application Support/Lighthouse"
+          PROFILE="(version 1)(allow default)(deny file-read* file-write* (subpath \"$OWN_DATA\"))"
+          HOME="$TEST_HOME" CFFIXED_USER_HOME="$TEST_HOME" nohup sandbox-exec -p "$PROFILE" \
+            "$TEST_HOME/Applications/Lighthouse.app/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$TEST_HOME/Applications/Lighthouse.app/Contents/Info.plist")" \
+            > "$RUNNER_TEMP/lighthouse-app.log" 2>&1 &
           echo "App launched"
 
       - name: Wait for Lighthouse to start
         run: |
           echo "Waiting for URL to appear in sidecar logs..."
-          LOG_DIR="$HOME/Library/Application Support/Lighthouse/logs"
+          LOG_DIR="$TEST_HOME/Library/Application Support/Lighthouse/logs"
           LIGHTHOUSE_URL=""
           end=$((SECONDS+60))  # give more time since frontend needs to boot first
           while [ $SECONDS -lt $end ]; do
@@ -171,16 +182,18 @@ jobs:
           ls -la "$LOG_DIR" 2>/dev/null || echo "Log dir missing entirely"
           echo "=== All log file contents ==="
           cat "$LOG_DIR"/* 2>/dev/null || true
+          echo "=== App output ==="
+          cat "$RUNNER_TEMP/lighthouse-app.log" 2>/dev/null || true
           echo "=== Running processes ==="
           ps aux | grep -i lighthouse || true
           echo "=== macOS crash logs ==="
-          find ~/Library/Logs/DiagnosticReports -name "Lighthouse*" -newer /tmp -exec cat {} \; 2>/dev/null || true
+          find ~/Library/Logs/DiagnosticReports -name "Lighthouse*" -mmin -5 -exec cat {} \; 2>/dev/null || true
           exit 1
 
       - name: Verify log files
         if: always()
         run: |
-          LOG_DIR="$HOME/Library/Application Support/Lighthouse/logs"
+          LOG_DIR="$TEST_HOME/Library/Application Support/Lighthouse/logs"
           echo "Checking for log files in: $LOG_DIR"
           if [ ! -d "$LOG_DIR" ]; then
             echo "Error: Log directory $LOG_DIR does not exist"
@@ -200,7 +213,7 @@ jobs:
 
       - name: Verify database exists in correct directory
         run: |
-          DB_DIR="$HOME/Library/Application Support/Lighthouse"
+          DB_DIR="$TEST_HOME/Library/Application Support/Lighthouse"
           DB_FILE="$DB_DIR/LighthouseAppContext.db"
           echo "Checking for database at: $DB_FILE"
           if [ ! -d "$DB_DIR" ]; then

@@ -203,7 +203,7 @@ jobs:
 
       - name: Say that this release has no macOS build
         if: ${{ !inputs.include-macos }}
-        run: echo "::warning::Released without the macOS build because SKIP_MACOS_STANDALONE is true. The release step warns about the missing osx files."
+        run: echo "::warning::Released without the macOS build because MACOS_RUNNER is skip. The release step warns about the missing osx files."
 
       - uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
         with:

@@ -33,11 +33,19 @@ Repos:
      --jq '.jobs[] | "\(.name): \(.status)/\(.conclusion)"'
    ```
    Green candidate = every verify job (`frontend`, `backend`, `verifysqlite`, `verifypostgres`, `verifyauth`, `docker`, `packageapp`) plus `sonar-gates` `completed/success`, with only the standalone package jobs `waiting`. Stop and offer `/clean-ci` only if a job actually concluded `failure`, or if jobs are still `in_progress`.
-   **macOS can be left out.** A `package-macos-standalone` job that sits at `queued` for hours is not getting a macOS
-   runner, and the release waits for it. The switch is the repository variable `SKIP_MACOS_STANDALONE`
-   (`gh variable list`). `true` skips both macOS jobs, and the release and the update feed then carry Windows and Linux
-   only. It is read when a job starts, so a run whose macOS job is already queued needs a new run on `main`. Ask the user
-   before changing it, and when it is `true`, ask whether macOS runners work again (`gh variable delete` turns it off).
+   **Which Mac builds macOS.** The repository variable `MACOS_RUNNER` (`gh variable list`) decides it for both macOS jobs:
+
+   | Value | Effect |
+   |---|---|
+   | not set | GitHub's `macos-latest` (the default) |
+   | `self-hosted` | our own Mac: `tools/macos-runner/README.md` |
+   | `skip` | no macOS: the release and the update feed carry Windows and Linux only |
+
+   A `package-macos-standalone` job that sits at `queued` for hours is not getting a runner, and the release waits for
+   it. The variable is read when a job starts, so a run whose macOS job is already queued needs a new run on `main`.
+   Ask the user before changing it, and when it is set, ask whether GitHub's macOS runners work again
+   (`gh variable delete MACOS_RUNNER` goes back to them). With `self-hosted`, check that
+   `macos-runner` is online (`gh api repos/LetPeopleWork/Lighthouse/actions/runners`); if not, the Mac is asleep or off.
    A release without macOS says so in its release notes, with a link to the last release that has a macOS build:
    `releases/latest` has no `.dmg` then, and Macs stay on their version until a release carries one.
 4. Map the version to its run. `<build>` in `vYY.M.D.<build>` is **the count of `ci.yml` runs on `main` created today (UTC), including that run** — so a version names ONE already-existing run, which may not be the newest. Read it off the run's artifact names rather than counting by hand:
@@ -148,7 +156,7 @@ The `release` job on the Phase-3 green run tags the commit, signs + cosigns the 
    ```bash
    gh release view --repo LetPeopleWork/Lighthouse --json tagName,isPrerelease,assets -q '.tagName, (.assets | length)'
    ```
-   Capture the **real tag** (e.g. `v26.6.6.3`). Sanity-check the asset list includes the win/msi/dmg/app/AppImage + `.sig` files and the SBOM. With `SKIP_MACOS_STANDALONE` set, the four `osx` files are absent on purpose.
+   Capture the **real tag** (e.g. `v26.6.6.3`). Sanity-check the asset list includes the win/msi/dmg/app/AppImage + `.sig` files and the SBOM. With `MACOS_RUNNER` set to `skip`, the four `osx` files are absent on purpose.
 4. **Reconcile the version + Helm chart** (one dedicated commit, pushed *after* the GitHub release is live so the real calver tag is known):
    - **Release-notes heading**: if `docs/releasenotes/releasenotes.md` opens with `# Lighthouse vNext` (or a guessed date), edit it to `# Lighthouse <real tag>`. (Skip if it already matches.)
    - **Helm chart** — the chart lagging the app is a release defect, so it tracks every app release. The app calver appears in **four** places; miss one and the publish either fails or ships an inconsistent chart:
