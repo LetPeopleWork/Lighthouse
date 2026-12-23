@@ -1,0 +1,82 @@
+{
+"counters": {
+"F": 8,
+"P": 2,
+"S": 1
+},
+"design": {
+"paradigm": "object_oriented",
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Frontend/src/pages/Settings/ApiKeys/ApiKeyScopeTargets.test.tsx",
+"public_oracle": {
+"expected": "F7",
+"falsifier": "F8",
+"promises": [
+"P1",
+"P2"
+],
+"stimulus": "F6"
+},
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/ApiKeys/ApiKeysSettings.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/ApiKeys/ScopeRowList.tsx"
+}
+],
+"verification": [
+"pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/ApiKeys/ApiKeyScopeTargets.test.tsx"
+]
+}
+}
+},
+"facts": {
+"F1": "Bug 6921: in Settings, API Keys, a scope row of type System leaves the Create button disabled, so no key limited to System Admin can be created there. Also, the Scopes column of the key list shows a unit on a level above the Portfolios as a number, for example Portfolio #7, instead of its name.",
+"F2": "Create a key limited to System Admin, and read every unit's name in the key list",
+"F3": "In the Create New API Key dialog a System scope is complete once its access is chosen: Create is enabled and the created key is limited to System Admin; its target stays empty and disabled, and a unit scope still needs its unit",
+"F4": "The Scopes column of the key list shows the name of the unit of each scope, on every level; a unit that cannot be loaded keeps its number",
+"F5": "A key limited to System Admin can be created in the dialog, and the key list names the unit of every scope, on any level",
+"F6": "A System Admin adds a System scope in the Create New API Key dialog, chooses its access and creates the key; and opens the key list with keys limited to units on the Team, the Portfolio and a higher level",
+"F7": "Create is enabled once the access is chosen and the key is created with the System scope; the list shows the name of each unit",
+"F8": "Create stays disabled for a complete System row, or is enabled for an incomplete row, or the list shows a number for a unit that could be loaded"
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+}
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F5",
+"promises": [
+"P1",
+"P2"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "bug-6921-key-scopes-on-every-level",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "S",
+"value": "F2"
+}
+}
