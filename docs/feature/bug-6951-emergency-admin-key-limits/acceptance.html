@@ -156,6 +156,202 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>An Emergency Admin with no stored role creates a key limited to Viewer or to Admin of one Team or one Portfolio, and a request with the key asks to read and change two Teams and two Portfolios
+</code></pre>
+
+<pre><code>Viewer reads only the named unit, Admin reads and changes only the named unit, and every other read or change is refused
+</code></pre>
+
+<pre><code>The key works on the unit it was limited to and nowhere else
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/EmergencyAdminKeyLimitsTest.cs</p>
+
+<p>A_key_limited_to_one_unit_reads_and_changes_only_what_its_limit_names</p>
+
+<pre><code>The limits are ignored only on answers these requests do not ask for, such as the lists of units or managing access, which the next rows observe
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A key of the Emergency Admin limited to Viewer of one Team and Admin of one Portfolio asks which of two Teams and two Portfolios it may read, and which Portfolios it may change
+</code></pre>
+
+<pre><code>Only the named Team and the named Portfolio are listed, and only the named Portfolio may be changed
+</code></pre>
+
+<pre><code>Lists read with the key show only the units it was limited to
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/EmergencyAdminKeyLimitsTest.cs</p>
+
+<p>A_key_of_an_Emergency_Admin_limited_to_one_Team_and_one_Portfolio_lists_only_that_Team_and_that_Portfolio</p>
+
+<pre><code>A key with several limits lists its units in another order when more than one unit of a kind is named, which no promise fixes
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A key of the Emergency Admin limited to Admin of one Team asks to manage members, manage access, and create or delete Teams and Portfolios
+</code></pre>
+
+<pre><code>It manages the members of the named Team and every other administrative right is refused
+</code></pre>
+
+<pre><code>The key cannot administer the instance or any other unit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/EmergencyAdminKeyLimitsTest.cs</p>
+
+<p>A_key_of_an_Emergency_Admin_limited_to_Admin_of_one_Team_manages_the_members_of_that_Team_and_is_refused_managing_access_managing_other_members_and_creating_or_deleting_a_Team_or_Portfolio</p>
+
+<pre><code>A refusal is right but carries another wording, which this service answer does not show
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A key of the Emergency Admin limited to Admin of one Team asks for a new key with System Admin rights
+</code></pre>
+
+<pre><code>The request is refused and the stored keys are the same as before
+</code></pre>
+
+<pre><code>A limited key cannot be used to get a stronger key
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/EmergencyAdminKeyLimitsTest.cs</p>
+
+<p>A_key_of_an_Emergency_Admin_limited_to_Admin_of_one_Team_is_refused_creating_a_System_Admin_key_and_no_key_is_stored</p>
+
+<pre><code>A refusal is given with another message, which the tests of key creation for every other owner already fix
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The Emergency Admin with no stored role signs in themselves and asks for every right on units and for administering
+</code></pre>
+
+<pre><code>Every right is given
+</code></pre>
+
+<pre><code>The Emergency Admin can still do everything with their own sign-in
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/EmergencyAdminKeyLimitsTest.cs</p>
+
+<p>An_Emergency_Admin_signed_in_themselves_with_no_stored_role_reads_and_changes_every_unit_manages_access_and_creates_and_deletes_Teams_and_Portfolios</p>
+
+<pre><code>The emergency role is stored as a System Admin role at sign-in instead of being read from the configuration
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The Emergency Admin with no stored role creates a key without limits, and a request with it asks for every right on units and for administering
+</code></pre>
+
+<pre><code>Every right is given
+</code></pre>
+
+<pre><code>A key without limits still does everything its owner may do
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/EmergencyAdminKeyLimitsTest.cs</p>
+
+<p>A_key_without_limits_of_an_Emergency_Admin_with_no_stored_role_reads_and_changes_every_unit_manages_access_and_creates_and_deletes_Teams_and_Portfolios</p>
+
+<pre><code>The key keeps its rights after its owner is taken off the configured list, which this case does not try
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The Emergency Admin with no stored role creates a key limited to System Admin, and a request with it asks for every right on units and for administering
+</code></pre>
+
+<pre><code>Every right is given
+</code></pre>
+
+<pre><code>A key limited to System Admin still has full rights
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/EmergencyAdminKeyLimitsTest.cs</p>
+
+<p>A_key_limited_to_System_Admin_of_an_Emergency_Admin_with_no_stored_role_reads_and_changes_every_unit_manages_access_and_creates_and_deletes_Teams_and_Portfolios</p>
+
+<pre><code>The key keeps its rights after its owner is taken off the configured list, which this case does not try
+</code></pre>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
 
 <h2>Expectations</h2>
