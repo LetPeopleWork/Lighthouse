@@ -20,6 +20,8 @@ namespace Lighthouse.Backend.API
         IApiKeyService apiKeyService,
         IRbacAdministrationService rbacAdministrationService) : ControllerBase
     {
+        private const string InvalidScopeEntry = "API key scope entry is invalid.";
+
         /// <summary>
         /// Creates a new API key. The plaintext key is returned only once.
         /// </summary>
@@ -42,6 +44,11 @@ namespace Lighthouse.Backend.API
                 return Forbid();
             }
 
+            if (request.Scope?.Any(scopeEntry => scopeEntry is null) == true)
+            {
+                return BadRequest(InvalidScopeEntry);
+            }
+
             var limits = new List<PermissionRule>();
             foreach (var scopeEntry in request.Scope ?? [])
             {
@@ -51,7 +58,7 @@ namespace Lighthouse.Backend.API
             var verdict = await RightsOfTheCaller().JudgeAsync(limits, cancellationToken);
             if (verdict == ApiKeyRightsVerdict.InvalidLimit)
             {
-                return BadRequest("API key scope entry is invalid.");
+                return BadRequest(InvalidScopeEntry);
             }
 
             if (verdict == ApiKeyRightsVerdict.Broader)

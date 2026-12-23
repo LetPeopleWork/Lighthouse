@@ -193,6 +193,18 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
+        public async Task CreateApiKey_NullAfterAValidScopeEntry_AnswersBadRequestBeforeReadingAnyEntry()
+        {
+            var subject = CreateSubjectWithUser("alice", "alice-subject");
+
+            var result = await subject.CreateApiKey(new CreateApiKeyRequest { Name = "k", Scope = [AScopeEntry(UserRole.Viewer, PermissionScopeType.Team, 5), null!] });
+
+            Assert.That((result as BadRequestObjectResult)?.Value, Is.EqualTo(InvalidScopeEntryMessage));
+            apiKeyServiceMock.Verify(x => x.ReadAskedEntryAsync(It.IsAny<ApiKeyScopeDto>(), It.IsAny<CancellationToken>()), Times.Never);
+            AssertNoKeyWasCreated();
+        }
+
+        [Test]
         public async Task CreateApiKey_CallerCannotGrantOneOfTheScopes_RefusesAndCreatesNothing()
         {
             const int teamTheCallerCannotGrant = 6;
