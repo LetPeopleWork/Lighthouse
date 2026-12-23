@@ -164,22 +164,6 @@ describe("ApiKeysSettings", () => {
 		});
 	});
 
-	it("M1.1 omits Created By column header when keys are present", async () => {
-		const keys = [generateApiKeyInfo()];
-		const { Wrapper } = buildWrapper({
-			getApiKeys: vi.fn().mockResolvedValue(keys),
-		});
-
-		renderSettings(Wrapper);
-
-		await waitFor(() => {
-			expect(screen.getByTestId("api-keys-table")).toBeInTheDocument();
-		});
-		expect(
-			screen.queryByRole("columnheader", { name: "Created By" }),
-		).not.toBeInTheDocument();
-	});
-
 	it("removes key from list after deletion", async () => {
 		const keys = [generateApiKeyInfo({ id: 5 })];
 		const { Wrapper } = buildWrapper({

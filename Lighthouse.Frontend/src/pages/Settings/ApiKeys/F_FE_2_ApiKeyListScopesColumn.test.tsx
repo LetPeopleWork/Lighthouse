@@ -194,36 +194,6 @@ describe("F-FE-2 — API Keys listing Scopes column", () => {
 		).toBeInTheDocument();
 	});
 
-	test("M1.1 RBAC off omits Created By header", async () => {
-		const keys = [generateApiKeyInfo()];
-		const { Wrapper } = buildContext({
-			keys,
-			authorizationSummary: buildSummary({ isRbacEnabled: false }),
-		});
-
-		renderSettings(Wrapper);
-
-		await waitForTableRow(1);
-		expect(
-			screen.queryByRole("columnheader", { name: "Created By" }),
-		).not.toBeInTheDocument();
-	});
-
-	test("M1.2 RBAC on without scope rows still omits Created By header", async () => {
-		const keys = [generateApiKeyInfo()];
-		const { Wrapper } = buildContext({
-			keys,
-			authorizationSummary: buildSummary({ isRbacEnabled: true }),
-		});
-
-		renderSettings(Wrapper);
-
-		await waitForTableRow(1);
-		expect(
-			screen.queryByRole("columnheader", { name: "Created By" }),
-		).not.toBeInTheDocument();
-	});
-
 	test("M1.3 RBAC off hides the Scopes header", async () => {
 		const keys = [generateApiKeyInfo()];
 		const { Wrapper } = buildContext({

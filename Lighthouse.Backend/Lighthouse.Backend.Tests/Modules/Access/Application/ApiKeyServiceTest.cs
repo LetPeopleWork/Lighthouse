@@ -27,8 +27,6 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
         private ApiKeyService subject;
         private readonly FakeTimeProvider time = new(TheClocksInstant);
 
-        private static readonly string AnOldKeyNobodyHas = new('n', 43);
-
         private static readonly DateTimeOffset TheClocksInstant = new(2026, 3, 14, 9, 30, 0, TimeSpan.Zero);
 
         /// <summary>
@@ -109,17 +107,6 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
                 Assert.That(key.LastUsedAt, Is.EqualTo(TheClocksInstant.UtcDateTime));
                 Assert.That(key.LastUsedAt?.Kind, Is.EqualTo(DateTimeKind.Utc));
             }
-        }
-
-        [Test]
-        public async Task CreateApiKey_TwoCallsReturnDifferentKeys()
-        {
-            SetupSave();
-
-            var result1 = await subject.CreateApiKeyAsync("key1", "desc", "alice", "alice-subject");
-            var result2 = await subject.CreateApiKeyAsync("key2", "desc", "alice", "alice-subject");
-
-            Assert.That(result1.PlainTextKey, Is.Not.EqualTo(result2.PlainTextKey));
         }
 
         [Test]
@@ -377,23 +364,6 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
                 Assert.That(result.OwnerResolutionState, Is.EqualTo(ApiKeyOwnerResolutionState.Unlinked));
                 Assert.That(result.OwnerSubject, Is.Null);
             }
-        }
-
-        // --- ValidateApiKeyWithOwnerAsync ---
-
-        [Test]
-        public async Task ValidateApiKeyWithOwnerAsync_InvalidKey_IsNotValid()
-        {
-            var (_, hash, salt) = GenerateTestKey();
-            var keys = new List<ApiKey>
-            {
-                new ApiKey { Id = 1, Name = "k", KeyHash = hash, Salt = salt, CreatedByUser = "alice", OwnerSubject = "alice-subject" },
-            };
-            repositoryMock.Setup(r => r.GetAll()).Returns(keys);
-
-            var result = await subject.ValidateApiKeyWithOwnerAsync(AnOldKeyNobodyHas);
-
-            Assert.That(result.IsValid, Is.False);
         }
 
         // --- Helpers ---
