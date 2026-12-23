@@ -236,23 +236,59 @@ None.
 
 ### E1
 
-met
+unmet
 
 #### Observations
 
 ```text
-O1: probe frontend-tests Settings/ApiKeys, 8 files, 54 passed, 0 failed (exit 0). Passed test ApiKeyScopeTargets.test.tsx 'Creating an API key limited to a scope > does not preselect Access when System is picked on a new row or instead of a unit, empties and disables Target, enables Create once Access is System administrator, and creates a System administrator key with no Target'. Simulated-browser render of real page; no page capture exists.
+Probe 1: frontend-tests Settings/ApiKeys --reporter verbose, run from a cwd outside the candidate top level: refused, exit 1, InputUnreadable (git ls-tree failed: not a git repository). No test report produced.
 ```
+
+```text
+Probe 2: frontend-tests Settings/ApiKeys --reporter verbose, from the candidate top level: exit 0, empty stdout and stderr; no test-name list produced; workspace public/ and scratch/ stayed empty.
+```
+
+```text
+Probe 3: frontend-tests --reporter=verbose Settings/ApiKeys, from the candidate top level: killed by the shell wall-clock limit after 120 s (exit 137) with no output; no orphan test process remained afterwards. No test-name list or pass/fail evidence obtained.
+```
+
+```text
+Read: nwdes examine read --workspace W with no path: no output. No public document content obtained.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
 
 ### E2
 
-met
+unmet
 
 #### Observations
 
 ```text
-O3: passed test ApiKeyScopeTargets.test.tsx 'The Scopes column of the API key list > shows Admin · unit name for every scope on every level, also when units on different levels share a number'. Scopes column text is Role · unit name on every level.
+Probe 1: frontend-tests Settings/ApiKeys --reporter verbose, run from a cwd outside the candidate top level: refused, exit 1, InputUnreadable (git ls-tree failed: not a git repository). No test report produced.
 ```
+
+```text
+Probe 2: frontend-tests Settings/ApiKeys --reporter verbose, from the candidate top level: exit 0, empty stdout and stderr; no test-name list produced; workspace public/ and scratch/ stayed empty.
+```
+
+```text
+Probe 3: frontend-tests --reporter=verbose Settings/ApiKeys, from the candidate top level: killed by the shell wall-clock limit after 120 s (exit 137) with no output; no orphan test process remained afterwards. No test-name list or pass/fail evidence obtained.
+```
+
+```text
+Read: nwdes examine read --workspace W with no path: no output. No public document content obtained.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
 
 ### E3
 
@@ -261,11 +297,19 @@ unmet
 #### Observations
 
 ```text
-O4: passed test ApiKeyScopeTargets.test.tsx 'The Scopes column > keeps the number of a Team or higher unit that cannot be loaded and still names the units on the other levels'. Unloadable unit keeps number; list renders.
+Probe 1: frontend-tests Settings/ApiKeys --reporter verbose, run from a cwd outside the candidate top level: refused, exit 1, InputUnreadable (git ls-tree failed: not a git repository). No test report produced.
 ```
 
 ```text
-O6: no test name or report line shows absence of any new control beside an unloadable unit in the key list; no page capture, screenshot, or keyboard/screen-reader state is available from the probe output.
+Probe 2: frontend-tests Settings/ApiKeys --reporter verbose, from the candidate top level: exit 0, empty stdout and stderr; no test-name list produced; workspace public/ and scratch/ stayed empty.
+```
+
+```text
+Probe 3: frontend-tests --reporter=verbose Settings/ApiKeys, from the candidate top level: killed by the shell wall-clock limit after 120 s (exit 137) with no output; no orphan test process remained afterwards. No test-name list or pass/fail evidence obtained.
+```
+
+```text
+Read: nwdes examine read --workspace W with no path: no output. No public document content obtained.
 ```
 
 observation_gap
@@ -276,10 +320,28 @@ None.
 
 ### E4
 
-met
+unmet
 
 #### Observations
 
 ```text
-O2: passed test ApiKeyScopeTargets.test.tsx 'keeps Create disabled for a scope on a unit while Target or Access is missing, and enables it once both are chosen'. Unit scope gating observed.
+Probe 1: frontend-tests Settings/ApiKeys --reporter verbose, run from a cwd outside the candidate top level: refused, exit 1, InputUnreadable (git ls-tree failed: not a git repository). No test report produced.
 ```
+
+```text
+Probe 2: frontend-tests Settings/ApiKeys --reporter verbose, from the candidate top level: exit 0, empty stdout and stderr; no test-name list produced; workspace public/ and scratch/ stayed empty.
+```
+
+```text
+Probe 3: frontend-tests --reporter=verbose Settings/ApiKeys, from the candidate top level: killed by the shell wall-clock limit after 120 s (exit 137) with no output; no orphan test process remained afterwards. No test-name list or pass/fail evidence obtained.
+```
+
+```text
+Read: nwdes examine read --workspace W with no path: no output. No public document content obtained.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
