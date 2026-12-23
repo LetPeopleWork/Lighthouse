@@ -296,13 +296,12 @@ No external call is new. Routes, answers, events and the database schema stay th
 ## Wave: DELIVER / [REF] Where it stands (2026-12-23, evening)
 
 A1 and A3 are done and their slice reviews accepted. Nothing is pushed: the maintainer chose to hold locally after A3.
-`WritersNotYetInAModule` went from 30 to 19 lines on this branch, and to 18 once `main` is brought in.
+`WritersNotYetInAModule` went from 30 to 18 lines, one of them by the API key seeder move on `main`.
 
 Next, in this order:
 
-1. Rebase onto `origin/main` (allowed by the maintainer on 2026-12-23). The API key seeder move is there as `f8c60c00f`.
-   One file conflicts, `WritesIntoAnotherContextsTable.cs`: keep the deletions of both sides. Then build before anything else.
-   The rebase changes commit ids, so check that the closed oracle approvals of S1 and S3 still hold.
+1. Done on 2026-12-23: rebased onto `origin/main` at `9ab2529b1`, with the API key seeder move in it; the list is at 18.
+   The rebase changed commit ids, so check that the closed oracle approvals of S1 and S3 still hold.
 2. A2 (S2), then A4 (S4).
 3. The four lines that stay on purpose still need their comment saying why (`DeliveriesController -> Delivery`,
    `PortfolioExtensions -> Portfolio`, `PortfolioExtensions -> Unit`, `TeamExtensions -> Unit`). Do it in A4.
