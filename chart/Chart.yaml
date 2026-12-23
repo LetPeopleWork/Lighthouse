@@ -51,7 +51,7 @@ type: application
 # 0.1.19: track the v26.10.10.1 release — a Refinement tab for every Team that says how much to
 #         refine and lets the Team vote on whether a Work Item is small enough, plus usage data
 #         from the CLI and MCP. No chart values changed.
-# 0.1.27: the bundled Postgres moves from 18 to 19 and carries 18 data across by itself on
+# 0.1.27: track the v26.12.23.1 release. The bundled Postgres moves from 18 to 19 and carries 18 data across by itself on
 #         `helm upgrade`, keeping the 18 copy for `helm rollback`. postgresql.upgrade.image moves to
 #         postgres:18-trixie. An upgrade with `--reuse-values` keeps the old image values and stays on 18;
 #         one that sets only postgresql.image to 19 is refused before anything is written, because the
@@ -61,9 +61,9 @@ type: application
 #         minutes to start, so a slow database upgrade can finish. An existing install needs the one
 #         kubectl patch the Kubernetes docs give before its first upgrade to this chart. No chart
 #         values changed.
-version: 0.1.26
+version: 0.1.27
 # appVersion — the default Lighthouse image tag the chart ships (mirrors values.image.tag).
-appVersion: "26.11.28.7"
+appVersion: "26.12.23.1"
 home: https://docs.lighthouse.letpeople.work
 sources:
   - https://github.com/LetPeopleWork/Lighthouse
