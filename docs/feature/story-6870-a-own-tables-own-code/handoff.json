@@ -1,7 +1,26 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F41",
+"test": "EveryWriteOfAnotherContextsTableByThePlatformLane_IsOnThePlatformList_AndEveryListedWriterStillWrites",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs"
+},
+"expected": "F39",
+"stimulus": "F38",
+"user_result": "F40"
+}
+]
+},
 "counters": {
 "E": 7,
-"F": 37,
+"F": 41,
 "P": 5,
 "S": 4
 },
@@ -407,7 +426,11 @@
 "F35": "Shows only the paths a named test exercises. A piece-by-piece fill on an untested path, and any user-visible effect, are not observed.",
 "F36": "The build refuses a Models aggregate that writes a table of another context, and allows an aggregate to write its own table. Observed with the architecture-rules command for the aggregate write rules.",
 "F37": "Shows only the aggregates the named rules match by name or namespace. An aggregate outside that match, or an indirect write through a helper, is not observed.",
+"F38": "Run the write rule over the compiled backend, with the six lines for reports, report notes, the sizing log, usage data consent and the clean-up of orphaned Features no longer on the list of writers outside a module",
+"F39": "No writer outside a module writes a report, a report note, a sizing log entry or a usage data consent, or deletes orphaned Features and their work, and neither of the other two lists of writers grows",
 "F4": "Routes, answers, stored data and the order of start-up steps stay the same",
+"F40": "Reports, Refinement, Work Items and the Platform lane keep the code that writes their own tables in their own folder, and nothing a user sees or stores changes",
+"F41": "A moved class changes a query, a save point, a registration lifetime or a start-up step: this rule reads only who writes which table. Behaviour is held by the existing tests of the four classes (OrphanedFeatureCleanupServiceTests, DeletionTests, ReportRepositoryTest, SizingLogRepositoryTest, UsageDataConsentRepositoryTests); lifetimes by ServiceProviderValidationTest, except a change to transient or a change of one of the three report port forwarders.",
 "F5": "Reports, Refinement, Work Items and the Platform lane keep the code that writes their own tables in their own folder",
 "F6": "Run the write rule over the compiled backend with the six lines of ReportRepository, SizingLogRepository, UsageDataConsentRepository and OrphanedFeatureCleanupService deleted from the list",
 "F7": "The rule passes: no writer outside a module writes a report, a report note, a sizing log entry or a usage data consent, or deletes orphaned Features and their work",

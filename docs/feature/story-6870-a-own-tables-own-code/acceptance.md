@@ -2,6 +2,40 @@
 
 ## Slices
 
+### S1
+
+##### Covers
+
+P1
+
+P2
+
+```text
+Run the write rule over the compiled backend, with the six lines for reports, report notes, the sizing log, usage data consent and the clean-up of orphaned Features no longer on the list of writers outside a module
+```
+
+```text
+No writer outside a module writes a report, a report note, a sizing log entry or a usage data consent, or deletes orphaned Features and their work, and neither of the other two lists of writers grows
+```
+
+```text
+Reports, Refinement, Work Items and the Platform lane keep the code that writes their own tables in their own folder, and nothing a user sees or stores changes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/OnlyTheOwnerWritesItsTablesArchUnitTest\.cs
+
+EveryWriteOfAnotherContextsTableByThePlatformLane\_IsOnThePlatformList\_AndEveryListedWriterStillWrites
+
+```text
+A moved class changes a query, a save point, a registration lifetime or a start-up step: this rule reads only who writes which table. Behaviour is held by the existing tests of the four classes (OrphanedFeatureCleanupServiceTests, DeletionTests, ReportRepositoryTest, SizingLogRepositoryTest, UsageDataConsentRepositoryTests); lifetimes by ServiceProviderValidationTest, except a change to transient or a change of one of the three report port forwarders.
+```
+
+###### Obligations
+
 None.
 
 ## Expectations
