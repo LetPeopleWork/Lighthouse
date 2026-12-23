@@ -160,6 +160,136 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>Reports, Refinement, Work Items and the Platform lane write only the tables they own, and the architecture rules refuse a write from one of them to a table of another area. Observed with the architecture-rules command for the write-ownership rules.
+</code></pre>
+
+<pre><code>Shows only the write paths the named rules cover. A write made through a path no rule names, or a write seen only at runtime, is not observed.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>The stored data model does not change: the ef-model-unchanged command reports no change to the stored data model.
+</code></pre>
+
+<pre><code>Shows only the shape of the stored data model. It does not show stored data contents, route answers, or the order of start-up steps.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>Routes, answers and the order of start-up steps stay the same as before. Observed with the backend-tests command for the route, answer and start-up tests.
+</code></pre>
+
+<pre><code>Shows only behaviour that a named test exercises. A route, answer or start-up step no test covers is not observed.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>Organisation set-up fills its own tables at the start, in the same order as before. Observed with the backend-tests command for the organisation set-up tests.
+</code></pre>
+
+<pre><code>Shows the order only on the start path a named test exercises. Other start paths, and set-up on a real organisation, are not observed.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>The API writes a setting once, not twice. Observed with the backend-tests command for the setting-save tests.
+</code></pre>
+
+<pre><code>Counts writes only on the paths a named test exercises. A double write on an untested path is not observed, and no user-visible symptom is captured.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>The API does not fill stored objects piece by piece, and fills the closure record of a Delivery in one write. Observed with the backend-tests command for the Delivery closure and stored-object tests.
+</code></pre>
+
+<pre><code>Shows only the paths a named test exercises. A piece-by-piece fill on an untested path, and any user-visible effect, are not observed.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E7</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<pre><code>The build refuses a Models aggregate that writes a table of another context, and allows an aggregate to write its own table. Observed with the architecture-rules command for the aggregate write rules.
+</code></pre>
+
+<pre><code>Shows only the aggregates the named rules match by name or namespace. An aggregate outside that match, or an indirect write through a helper, is not observed.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>

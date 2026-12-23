@@ -1,6 +1,7 @@
 {
 "counters": {
-"F": 23,
+"E": 7,
+"F": 37,
 "P": 5,
 "S": 4
 },
@@ -307,6 +308,73 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E1",
+"lacuna": "F25",
+"promises": [
+"P1"
+],
+"text": "F24"
+},
+{
+"blocking": "yes",
+"id": "E2",
+"lacuna": "F27",
+"promises": [
+"P2"
+],
+"text": "F26"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"lacuna": "F29",
+"promises": [
+"P2"
+],
+"text": "F28"
+},
+{
+"blocking": "yes",
+"id": "E4",
+"lacuna": "F31",
+"promises": [
+"P3"
+],
+"text": "F30"
+},
+{
+"blocking": "yes",
+"id": "E5",
+"lacuna": "F33",
+"promises": [
+"P4"
+],
+"text": "F32"
+},
+{
+"blocking": "yes",
+"id": "E6",
+"lacuna": "F35",
+"promises": [
+"P4"
+],
+"text": "F34"
+},
+{
+"blocking": "yes",
+"id": "E7",
+"lacuna": "F37",
+"promises": [
+"P5"
+],
+"text": "F36"
+}
+]
+},
 "facts": {
 "F1": "Story 6870, feature A: move the writers outside a module into the context that owns the table. Behaviour-free: routes, answers, stored data and the order of start-up steps stay the same.",
 "F10": "Organisation set-up fills its own tables at the start: app settings, optional features, terminology and category lists",
@@ -324,7 +392,21 @@
 "F21": "Run the write rule over made-up aggregates in Models, one that writes its own context's table and one that writes another context's, and over the compiled backend",
 "F22": "The first aggregate is allowed, the second is named as writing across contexts, and a Models type without an owner stays on the list of writers outside a module",
 "F23": "The rule stays silent about an aggregate that writes another context's table",
+"F24": "Reports, Refinement, Work Items and the Platform lane write only the tables they own, and the architecture rules refuse a write from one of them to a table of another area. Observed with the architecture-rules command for the write-ownership rules.",
+"F25": "Shows only the write paths the named rules cover. A write made through a path no rule names, or a write seen only at runtime, is not observed.",
+"F26": "The stored data model does not change: the ef-model-unchanged command reports no change to the stored data model.",
+"F27": "Shows only the shape of the stored data model. It does not show stored data contents, route answers, or the order of start-up steps.",
+"F28": "Routes, answers and the order of start-up steps stay the same as before. Observed with the backend-tests command for the route, answer and start-up tests.",
+"F29": "Shows only behaviour that a named test exercises. A route, answer or start-up step no test covers is not observed.",
 "F3": "Reports, Refinement, Work Items and the Platform lane write their own tables from their own code",
+"F30": "Organisation set-up fills its own tables at the start, in the same order as before. Observed with the backend-tests command for the organisation set-up tests.",
+"F31": "Shows the order only on the start path a named test exercises. Other start paths, and set-up on a real organisation, are not observed.",
+"F32": "The API writes a setting once, not twice. Observed with the backend-tests command for the setting-save tests.",
+"F33": "Counts writes only on the paths a named test exercises. A double write on an untested path is not observed, and no user-visible symptom is captured.",
+"F34": "The API does not fill stored objects piece by piece, and fills the closure record of a Delivery in one write. Observed with the backend-tests command for the Delivery closure and stored-object tests.",
+"F35": "Shows only the paths a named test exercises. A piece-by-piece fill on an untested path, and any user-visible effect, are not observed.",
+"F36": "The build refuses a Models aggregate that writes a table of another context, and allows an aggregate to write its own table. Observed with the architecture-rules command for the aggregate write rules.",
+"F37": "Shows only the aggregates the named rules match by name or namespace. An aggregate outside that match, or an indirect write through a helper, is not observed.",
 "F4": "Routes, answers, stored data and the order of start-up steps stay the same",
 "F5": "Reports, Refinement, Work Items and the Platform lane keep the code that writes their own tables in their own folder",
 "F6": "Run the write rule over the compiled backend with the six lines of ReportRepository, SizingLogRepository, UsageDataConsentRepository and OrphanedFeatureCleanupService deleted from the list",
