@@ -222,8 +222,8 @@ time, several server processes, and a key deleted during the check. Commands and
 ### Decisions that are the design's own
 
 The maintainer decided the form, the switch, the limit as such, and the column. The numbers, the length of the ID and
-keeping the slow hash were DESIGN's choice; the maintainer confirmed them on 2026-12-23 (see DEVOPS). One point still waits
-for a look before DELIVER: `RateLimits:Enabled=false`, the existing switch for all limits, also switches this one off.
+keeping the slow hash were DESIGN's choice; the maintainer confirmed them on 2026-12-23 (see DEVOPS), and also that
+`RateLimits:Enabled=false`, the existing switch for all limits, switches this one off.
 
 ## DEVOPS (2026-12-23)
 
@@ -237,8 +237,10 @@ Platform risk is low: no new service, secret, port, environment or CI job. Nothi
 | Key ID | Confirmed: 16 characters, 8 of them shown |
 | Slow hash for new keys | Kept, for compatibility with an earlier version. The maintainer is not sure it is needed |
 | Usage-data event | None |
+| Off switch | Confirmed: `RateLimits:Enabled=false` switches this limit off with all others; the docs say so |
+| Rigor | `thorough` for S1 and S2, `standard` for S3 |
 
-These settle the choices that DESIGN left for a look, except the off switch named under Settings.
+These settle every choice that DESIGN left for a look.
 
 ### Usage data
 
@@ -282,5 +284,5 @@ A change to `openapi/v1.json` is expected in S1, because the list answer gains a
 
 ### Before DELIVER
 
-- The sketch of the Key column was agreed in DISCUSS. Agree the rigor profile per slice; none is agreed yet.
-- The limit applies to a security-relevant path, so `thorough` is the recommendation for S1 and S2.
+Nothing is open. The sketch of the Key column was agreed in DISCUSS and the rigor is set above. DELIVER runs in the main
+checkout, starting with S1.
