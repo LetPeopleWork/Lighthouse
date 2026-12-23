@@ -3,7 +3,8 @@
 **ADO**: Epic #6959 *Move the API to GraphQL, module by module*. This feature is its first batch: Story #6960 (foundation) and
 Story #6970 (reports). The later modules become features of their own.
 
-**Waves**: DISCUSS (2026-12-23), all questions answered. DESIGN is next.
+**Waves**: DISCUSS (2026-12-23), all questions answered. DESIGN (2026-12-23), with DEVOPS in
+one section of it. DELIVER is next.
 
 **One line**: everything a user does with reports runs over GraphQL, and looks and behaves as today.
 
@@ -49,8 +50,8 @@ Behaviour stays, so each promise pins what holds today. The refusals are existin
 
 | # | Promise |
 |---|---|
-| V1 | Someone who may read a unit sees its reports, on any level. Someone who may not is refused |
-| V2 | A unit number that does not exist on the named level is "not found", never the unit with the same number on another level |
+| V1 | Someone who may read a unit sees its reports, on any level. Someone who may not is told "not allowed", whether or not the unit exists (maintainer, 2026-12-23; REST says "not found") |
+| V2 | For someone who may read, a unit number that does not exist on the named level is "not found", never the unit with the same number on another level |
 | V3 | A report opens with the same numbers as today, on screen and in the PDF |
 | V4 | Creating, editing and deleting need write access on the unit. Each refusal of today keeps its reason: the limit of the free version, a window that starts too early, unusable input, a template this version does not know |
 | V5 | An edit made on an outdated report is refused, and nothing of the other person's is lost |
@@ -90,3 +91,109 @@ documented public GraphQL API; running modules on their own.
 | Context map (ADR-270) | Touches Reports, reads Access, Licensing and Organisation set-up as today. No new concept, edge or domain event. The published language towards our own frontend becomes GraphQL: update the map's line on the public HTTP API |
 | UI surface (ADR-271) | N/A, because no screen moves |
 | Improvement backlog | Epic #6508 has #6378 (needed before Flow metrics, not here) and #6380 (independent). Nothing needs to come first |
+
+## Wave: DESIGN / Decisions (2026-12-23, Proposed)
+
+Record: ADR-301 (rules for every module). Below is only what this feature adds.
+
+| # | Decision | Why |
+|---|---|---|
+| D1 | The mapping "which right counts on which level", today private in `RbacGuardAttribute`, moves to `Modules/Access/Contracts`. The REST guard and the GraphQL guard both use it | Two copies of an access rule would drift apart |
+| D2 | GraphQL guards live in `Modules/Access/Adapters/GraphQl`: `[UnitRead]` and `[UnitWrite]` take the unit's key, `[ChecksAccessItself("why")]` is the marker | Same place and form as the REST guards |
+| D3 | `unit(level, number)` gives a `Unit` that holds only its key. Every field on it is added by a module and guards itself. A missing unit or an unknown level makes `unit` null, with an error of code `not-found`; a denied read does the same with `not-allowed` | Rule 5 of the ADR; keeps the schema splittable. `Unit` belongs to Organisation set-up |
+| D4 | `ReadableOwners` moves from `ReportsController` into the Reports application layer, behind a port for reading rights beside the existing one for writing. `CallerOf` for notes moves there too | Both APIs need them, and controllers go away |
+| D5 | Reports gets GraphQL types of its own. The metrics map becomes a list: `metrics { key atThen { number value sampleSize absentReason } atNow { ... } }` | GraphQL has no maps with free keys. #6707 adds parts beside it without a break |
+| D6 | The old `ownerKind` is not carried over | It is deprecated and names every upper unit "Portfolio" |
+| D7 | One payload shape for reading one report and for every change: the value, or `refusal { reason earliestStart }` | One way to handle refusals; exhaustive in the frontend |
+| D8 | A changed-meanwhile conflict is a refusal reason (`ChangedMeanwhile`), caught in the Reports adapter | The MVC filter does not run here |
+| D9 | The frontend module has a narrow port `ReportsApi` with the method names of today's `ReportService` | The hooks, the print page's port and most of the 41 test files change an import, not their logic |
+| D10 | (Option names to confirm in S1) GET requests, file uploads, request batching and the GraphQL tool page are off. Hot Chocolate's cost limits stay on. The operation name is logged | Smallest open surface; one address needs a name in the log |
+
+## Wave: DESIGN / Schema of this feature
+
+```graphql
+type Query {
+  unit(level: Int!, number: Int!): Unit
+  reports: [ReportSummary!]!                       # every report the caller may read
+  reportCreationOptions: ReportCreationOptions!
+}
+type Unit {                                        # the same for every level
+  level: Int!
+  number: Int!
+  reports: UnitReports!                            # Reports adds these three
+  report(id: Int!): ReportPayload!
+  reportTemplates: ReportTemplates!
+}
+type Mutation {
+  createReport(unit: UnitKey!, report: NewReport!): ReportPayload!
+  editReport(unit: UnitKey!, id: Int!, edit: ReportEdit!): ReportPayload!
+  deleteReport(unit: UnitKey!, id: Int!): DeleteReportPayload!
+  createReports(units: [UnitKey!]!, report: NewReport!): BulkCreationPayload!   # Premium
+  deleteReports(ids: [Int!]!): BulkRemovalPayload!
+  addReportNote / editReportNote / deleteReportNote (...): ReportNotePayload!
+}
+type ReportPayload { report: Report  refusal: ReportRefusal }
+type ReportRefusal { reason: ReportRefusalReason!  earliestStart: LocalDate }
+enum ReportRefusalReason { NotFound NotAllowed ChangedMeanwhile ReportCapReached ThenBeforeCutoff ... }
+```
+
+`Report` has a `notes` field; with it, 14 REST operations become 5 reads and 8 changes. The enum has one member per code of
+`ReportRefusalCodes` plus `NotFound`, `ChangedMeanwhile`, `NeedsPremium` and `TooMany`; a test compares the two lists.
+
+## Wave: DESIGN / Reuse
+
+| Piece | Choice | Why |
+|---|---|---|
+| Reports' queries, commands, notes, bulk ports, `ReportOutcome` | REUSE | They already answer with named outcomes for a unit on any level |
+| `IReportOwnerLookup.OnLevel` | REUSE | Never answers for a unit of another level (V2) |
+| `ReportOwnerWriteAccess` | EXTEND | Moves beside the new read right; both APIs use it |
+| `RbacGuardAttribute` mapping | EXTEND (move) | D1 |
+| `ServicePortHarness` | EXTEND | Runs the schema without a web host, as in the PoC |
+| Guards, schema file test, `askGraphQl`, codegen set-up | CREATE_NEW, after the PoC | Nothing in the product does this; the PoC code is a model and is not merged |
+| `models/Reports/*.ts` schemas, `ReportService.ts` | REPLACE | By generated types and `ReportsApi` |
+
+**First step, behaviour-free, own commits:** D1 and D4, then moving the report files into `src/modules/reports`.
+
+## Wave: DESIGN / Looks
+
+No new screen, so no sketch to approve. Loading and failure stay as they are: the queries keep their keys and hooks, and a failed
+GraphQL answer arrives as the same `ApiError`. "Not found" and "type not supported" stay final and are not retried; "not
+allowed" joins them. **One visible change:** opening an address of a unit one may not read says "not allowed" instead of "not
+found". The report pages have no text for that today. Proposed: **"You don't have access to this report."** and, for a unit's
+list, **"You don't have access to these reports."**, in the place and style of today's "no longer exists" message.
+
+## Wave: DESIGN / Tests
+
+- Oracles drive the schema in process with the real access rules, on the fast lane. The existing tests at the service port stay.
+- **Guard tests:** every entry field and every field on `Unit` says how it checks access; a forgetful one is named. The schema
+  file equals the code. No name in the schema contains Team or Portfolio. No module uses another module's schema types.
+- **One host test** as the named wire contract: not signed in is 401, blocked mode is 403, an API key works, GET is refused.
+- **Expensive tests in the area:** four classes are on `HostUsersStillToMove`. The three usage-data classes test the collector,
+  whose subject does not change here. `BulkReportOwnerDeletedMidRunOnPostgresTests` needs a real PostgreSQL. All stay.
+- **E2E:** `UnitOnAnyLevel.spec.ts` waits for a REST address of a report and must wait for the GraphQL call in S2.
+- **Formal model:** not used. No new state, order or concurrency; the conflict check is the existing one.
+
+## Wave: DEVOPS (2026-12-23; the maintainer asked for no separate wave)
+
+- **Platform risk:** none new. Same process, port, database and secrets. No new pipeline stage.
+- **Build:** the generated types are missing on a fresh checkout. `build`, `build-docker`, `dev`, `test`, `test:fast` and
+  `test:coverage` must each generate them first. The PoC missed `build-docker`, so its Docker image would not have built. The
+  Dockerfile copies only `Lighthouse.Frontend`, so the schema file stays inside that folder.
+- **Platforms:** Docker, Linux, macOS, Windows and Standalone are proven by the existing packaging and verify workflows, whose
+  E2E runs open reports. Program size is compared before and after S1.
+- **Usage data:** N/A, because users see no change. The report events come from the browser and stay.
+
+## Wave: DESIGN / For the features that follow
+
+- **#6707:** its design adds `parts` and `notesInPdf` to the REST answer. They go into the GraphQL schema only; a part's settings
+  become a type per kind of part. Its new refusal codes become members of `ReportRefusalReason`. ADR-299 (storage) is not touched.
+- **#6963 Flow metrics:** adds its fields to `Unit`. That is where rule 3 pays off most, and where the few real differences need
+  a decision of their own.
+
+## Open for DELIVER
+
+| Point | Owner |
+|---|---|
+| Rigor profile per slice, proposed at the start: S1 `thorough` (access and shared contract), S2 to S5 `standard` | maintainer |
+| The two "no access" texts under Looks | maintainer, before S1 |
+| How long a cold start takes with the schema; measured in S1 | S1 |

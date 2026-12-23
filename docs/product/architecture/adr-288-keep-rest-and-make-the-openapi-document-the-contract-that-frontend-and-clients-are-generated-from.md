@@ -1,8 +1,5 @@
 # ADR-288: Keep REST, and make the OpenAPI document the contract that the frontend's and the clients' types are generated from
-Status: Accepted (2026-11-27)
-
-**Under review** since 2026-12-23: Story #6886 tries GraphQL in a proof of concept, because the clients this decision
-protects are going away. This ADR stays in force until that ends (`docs/feature/story-6886-graphql/feature-delta.md`).
+Status: Superseded by ADR-301 (2026-12-23). Its contract gate (ADR-297) stays until REST is removed.
 
 **Keeps**: ADR-027 and ADR-270 (single-process modular monolith; module-owned API schema is not a goal of this
 decision). ADR-055, ADR-062 and ADR-072 (the clients' version-gate table stays hand-written).
