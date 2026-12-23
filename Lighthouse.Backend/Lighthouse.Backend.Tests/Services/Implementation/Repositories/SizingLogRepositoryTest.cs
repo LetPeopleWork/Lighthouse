@@ -1,13 +1,15 @@
+using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Refinement;
 using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 {
     [Category("epic-5510-5881-refinement")]
-    public class SizingLogRepositoryTest : IntegrationTestBase
+    public class SizingLogRepositoryTest
     {
         private const string AskedFor = "GR-1";
 
@@ -15,13 +17,20 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
         private static readonly string[] OldestFirst = ["self:first", "self:second", "self:third"];
 
+        private ServicePortHarness harness = null!;
+        private IServiceScope scope = null!;
         private int teamId;
         private int otherTeamId;
+
+        private LighthouseAppContext DatabaseContext => scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
 
         // An entry carries a foreign key to its Team, so the Teams have to exist first.
         [SetUp]
         public void SeedTeams()
         {
+            harness = new ServicePortHarness();
+            scope = harness.NewScope();
+
             var connection = new WorkTrackingSystemConnection { WorkTrackingSystem = WorkTrackingSystems.Jira, Name = "Connection" };
             var team = new Team { Name = "Gravity", StoredOn = connection };
             var otherTeam = new Team { Name = "Ocean", StoredOn = connection };
@@ -30,6 +39,13 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
             teamId = team.Id;
             otherTeamId = otherTeam.Id;
+        }
+
+        [TearDown]
+        public void DisposeTheDatabase()
+        {
+            scope.Dispose();
+            harness.Dispose();
         }
 
         [Test]

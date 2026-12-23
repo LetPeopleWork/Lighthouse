@@ -268,7 +268,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.Services.Implementation.Repositories.FeatureListReaderRegistrationTest",
             "Lighthouse.Backend.Tests.Services.Implementation.Repositories.PortfolioRepositoryTest",
             "Lighthouse.Backend.Tests.Services.Implementation.Repositories.RepositoryBaseTest",
-            "Lighthouse.Backend.Tests.Services.Implementation.Repositories.SizingLogRepositoryTest",
             "Lighthouse.Backend.Tests.Services.Implementation.Repositories.TeamRepositoryTest",
             "Lighthouse.Backend.Tests.Services.Implementation.Repositories.WorkTrackingSystemConnectionRepositoryTest",
             "Lighthouse.Backend.Tests.Services.Implementation.Seeding.OptionalFeatureSeederTests",
