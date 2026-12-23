@@ -458,6 +458,61 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Examination</h2>
 
+<h3>E1</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe backend-tests EmergencyAdminKeyLimitsTest, 10 of 10 passed. Passed scenarios for a key of an Emergency Admin: limited to viewing one Team reads that Team and is refused changing it, reading another Team and reading a Portfolio; limited to Admin of one Team reads and changes that Team and is refused reading or changing another Team or a Portfolio; limited to viewing one Portfolio reads it and is refused changing it, reading another Portfolio and reading a Team; limited to Admin of one Portfolio reads and changes it and is refused reading or changing another Portfolio or a Team.
+</code></pre>
+
+<h3>E2</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe backend-tests EmergencyAdminKeyLimitsTest, 10 of 10 passed. Passed scenarios for a key of an Emergency Admin: limited to viewing one Team reads that Team and is refused changing it, reading another Team and reading a Portfolio; limited to Admin of one Team reads and changes that Team and is refused reading or changing another Team or a Portfolio; limited to viewing one Portfolio reads it and is refused changing it, reading another Portfolio and reading a Team; limited to Admin of one Portfolio reads and changes it and is refused reading or changing another Portfolio or a Team.
+</code></pre>
+
+<pre><code>Same probe, passed: A key of an Emergency Admin limited to one Team and one Portfolio lists only that Team and that Portfolio.
+</code></pre>
+
+<h3>E3</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Same probe, passed: a key limited to Admin of one Team manages the members of that Team and is refused managing access, managing other members, and creating or deleting a Team or Portfolio; the same kind of key is refused creating a System Admin key and no key is stored.
+</code></pre>
+
+<pre><code>Second probe backend-tests ApiKey, 196 of 196 passed, output filtered for licence, setting, connection, system admin and emergency names: no scenario shows a limited key being refused changing system settings, changing work tracking connections, or replacing the license.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
 <p>None.</p>
+
+<h3>E4</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Same probe, passed: the Emergency Admin signed in themselves, with no stored role and owning a limited key, reads and changes every unit, manages access, and creates and deletes Teams and Portfolios.
+</code></pre>
+
+<h3>E5</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Same probe, passed: a key without limits, and a key limited to System Admin, of an Emergency Admin with no stored role each read and change every unit, manage access, and create and delete Teams and Portfolios. No read-only System limit was exercised.
+</code></pre>
 
 </body></html>
