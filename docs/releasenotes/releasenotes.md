@@ -4,9 +4,11 @@ layout: home
 nav_order: 95
 ---
 
-# Lighthouse vNext
+# Lighthouse v26.12.23.1
 
 > **This is a significant change.** We tested it thoroughly, but it touches many aspects of Lighthouse, on almost every page, so some things may not work perfectly yet. If something looks wrong, please [tell us](https://docs.lighthouse.letpeople.work/contributions/contributions.html#bugs), and we will try to address it as soon as possible. The first start moves your Teams and Portfolios into a new structure, and Lighthouse does not answer while that runs, usually for less than a minute. **Take a backup first**: [Upgrading](https://docs.lighthouse.letpeople.work/Installation/installation.html#upgrading-to-the-release-that-puts-teams-and-portfolios-in-one-table).
+
+> **No macOS version for the time being.** This release is available for Windows, Linux and Docker. A problem at our build provider keeps us from building the macOS app. If you use it, nothing changes: it keeps working, and it offers you the update once a macOS version is available again. For a new installation on a Mac, use [v26.11.28.7](https://github.com/LetPeopleWork/Lighthouse/releases/tag/v26.11.28.7), the last release with a macOS version, or Docker.
 
 ## As Many Levels as Your Organization Has
 
@@ -54,7 +56,7 @@ Special thanks to everyone who contributed feedback for this release:
 - [Agnieszka Reginek](https://www.linkedin.com/in/agnieszka-reginek/)
 - [Chris Graves](https://www.linkedin.com/in/chris-graves-23455ab8/)
 
-[**Full Changelog**](https://github.com/LetPeopleWork/Lighthouse/compare/v26.11.28.7...HEAD)
+[**Full Changelog**](https://github.com/LetPeopleWork/Lighthouse/compare/v26.11.28.7...v26.12.23.1)
 
 # Lighthouse v26.11.28.7
 
