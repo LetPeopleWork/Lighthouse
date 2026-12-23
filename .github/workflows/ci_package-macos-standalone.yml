@@ -46,7 +46,8 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
-          cache: 'pnpm'
+          # Our own Mac keeps its packages. Caching there would upload the owner's whole pnpm store, other projects included.
+          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
           cache-dependency-path: './Lighthouse.Frontend/pnpm-lock.yaml'
 
       - name: Install Rust stable with Apple Silicon target

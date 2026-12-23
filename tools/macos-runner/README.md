@@ -33,6 +33,11 @@ Runners > New self-hosted runner). The owner of the Mac pastes this into Termina
 An administrator can also send them the code, and it can go straight into the command as `setup CODE` at the end. That is
 the way to run it from Claude Code, which has no terminal to answer in.
 
+Then they allow the runner to pack the app: System Settings > Privacy & Security > App Management, turn on `node`. If it
+is not in the list, add `~/lighthouse-runner/externals/node24/bin/node` with + and Cmd+Shift+G. Afterwards restart the
+runner: `cd ~/lighthouse-runner && ./svc.sh stop && ./svc.sh start`. Without this, the build fails with `hdiutil: create
+failed - Operation not permitted`. A new version of the runner can make macOS ask for it again.
+
 After that the runner starts whenever the owner logs in, and reconnects after sleep. `gh api
 repos/LetPeopleWork/Lighthouse/actions/runners` shows whether it is online. A job for a sleeping Mac waits up to 24 hours.
 
