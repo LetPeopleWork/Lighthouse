@@ -154,6 +154,10 @@ Two standing principles worth keeping visible here because they're easy to skip 
   renumber. Emitting it belongs to the slice that first makes the feature usable, and that slice also
   lists the event in `docs/settings/usagedata.md`.
 - **Write the configurable term, not one tracker's word for it.** Everything a user can rename under Settings → Terminology (feature, work item, team, portfolio, delivery, cycle time, throughput, WIP, blocked, SLE) renders as *their* word. Docs, release notes and UI fallback defaults use the seeded default from `TerminologySeeder.cs` — `Feature`/`Features`, `Work Item`/`Work Items`, … — never "Epic", "Initiative" or "Story", which name a heading a Jira or Linear reader never sees. A literal work-tracking-system **value** (a filter matching type `Epic` in ADO) is the exception and stays as written.
+- **Say unit and level, never "Teams and Portfolios".** An organisation has levels, and units on each level; the leaf unit
+  generates throughput (glossary in ADR-270). This holds in documents and in code: name no new type, member, route, field or
+  test after Team or Portfolio, and build nothing that differs for the two. What a user reads shows the organisation's own
+  word for the level. Existing names are cited as they are; code you touch moves towards unit and level.
 - **Anything that shows data is designed with the `visualization` skill.** A chart, widget, metric tile,
   forecast view, report page, or the help text and docs that explain one: load
   `.claude/skills/visualization/SKILL.md` before sketching, and answer its review checklist in the
