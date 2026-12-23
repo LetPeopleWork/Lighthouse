@@ -16,6 +16,7 @@ using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.AspNetCore.Mvc;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
+using Lighthouse.Backend.Modules.Refinement.Adapters.Persistence;
 using ArchitectureModel = ArchUnitNET.Domain.Architecture;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
 

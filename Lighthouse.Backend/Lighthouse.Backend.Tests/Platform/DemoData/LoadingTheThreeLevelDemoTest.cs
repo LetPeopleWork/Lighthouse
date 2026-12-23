@@ -6,6 +6,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.Refinement.Adapters.Persistence;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Modules.WorkItems;
 using Lighthouse.Backend.Platform.DemoData;

@@ -208,7 +208,7 @@ graph TD
   - outside types reach its `Application` only from `API` and the composition root;
   - its `Application` depends on no EF Core, `Data`, `API`, module `Adapters`, Tracker integration or update code (the update services' interfaces included); Work Items', Forecasting's and Flow metrics' `Application` are legal targets, and it reaches Access, Organisation set-up, the platform and the repositories only along 14 listed edges (the voter identity's two Access types, the clock, the blackout periods, the weekly recurrence, and the Work Item, sizing-log and generic repositories);
   - every rule names Refinement by `Modules.Refinement` alone, no rule constant or literal still names its former `Services` place, and no alternative matches a look-alike namespace;
-  - its unit tests sit under `Lighthouse.Backend.Tests/Modules/Refinement/{Domain, Application}`, each class in the namespace of its folder; `RefinementModuleArchUnitTest` keeps its own guards (stateless services, the read path, the append-only sizing log).
+  - its unit tests sit under `Lighthouse.Backend.Tests/Modules/Refinement/{Domain, Application, Adapters/Persistence}`, each class in the namespace of its folder; `RefinementModuleArchUnitTest` keeps its own guards (stateless services, the read path, the append-only sizing log).
 - **Reports module rules** (same reading and list convention; `ReportsModuleBoundariesArchUnitTest`, Story 6366):
   - every listed Reports type lives in its layer (`Domain`, `Application`, `Application.Metrics`), and none is left under `Services`;
   - its `Domain` depends only on the kernel (`Models`) and the .NET base library, and no outside type reaches it;

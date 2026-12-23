@@ -42,13 +42,14 @@ namespace Lighthouse.Backend.Tests.Architecture
             "RefinementSettingsStore",
             "RefinementViewQuery",
             "SizingLogCommands",
+            "SizingLogRepository",
             "SleYardstickResolver",
             "StageRuleMatcher",
             "VoterIdentityResolver",
         ];
 
         // Tests of Refinement that stay where they are: the acceptance tests at the port, the wire-contract tests and the
-        // model tests as whole folders, the usage-data tests and the sizing-log repository test as single files.
+        // model tests as whole folders, the usage-data tests as single files.
         private static readonly string[] StayingFolders =
         [
             "API/Integration/Refinement",
@@ -60,7 +61,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             "Integration/UsageData/TeamRefinementNeedUsageEventsTests.cs",
             "Integration/UsageData/TeamRefinementUsageEventsTests.cs",
-            "Services/Implementation/Repositories/SizingLogRepositoryTest.cs",
         ];
 
         private static readonly Lazy<List<string>> TestSourcePaths = new(() => ReadSourcePaths(TestProjectDirectory, ThisFile));
@@ -133,7 +133,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         [Test]
-        public void TheRefinementUnitTestsAreTwelveFilesAboutTypesOnTheMap()
+        public void TheRefinementUnitTestsAreThirteenFilesAboutTypesOnTheMap()
         {
             var unknown = UnitTestSubjects.Where(subject => RefinementMembership.MovingTypes.All(type => type.Name != subject)).ToList();
 
@@ -141,8 +141,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             {
                 Assert.That(
                     UnitTestSubjects,
-                    Has.Length.EqualTo(12).And.Unique,
-                    $"The list of Refinement unit tests holds {UnitTestSubjects.Length} entries. Why it matters: the move is judged against the twelve unit tests that exist, and a shorter or doubled list would let one stay behind unseen. How to fix: list each of the twelve once.");
+                    Has.Length.EqualTo(13).And.Unique,
+                    $"The list of Refinement unit tests holds {UnitTestSubjects.Length} entries. Why it matters: the move is judged against the thirteen unit tests that exist, and a shorter or doubled list would let one stay behind unseen. How to fix: list each of the thirteen once.");
                 Assert.That(
                     unknown,
                     Is.Empty,
@@ -187,18 +187,18 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         [Test]
-        public void TheRefinementModuleTestFolder_HoldsTheTwelveUnitTestsAndNothingElse()
+        public void TheRefinementModuleTestFolder_HoldsTheThirteenUnitTestsAndNothingElse()
         {
             var strangers = FilesInTheModuleOtherThanTheUnitTests(TestSourcePaths.Value);
 
             Assert.That(
                 strangers,
                 Is.Empty,
-                $"These files under {ModuleFolder} are not one of the twelve Refinement unit tests in their layer folder: [{string.Join(", ", strangers)}]. Why it matters: the acceptance, wire-contract, model and usage-data tests stay where they are, and one moved into the module is a move this change was not asked for. How to fix: git mv the file back to its old place, or, for a unit test, into the layer folder of its subject.");
+                $"These files under {ModuleFolder} are not one of the thirteen Refinement unit tests in their layer folder: [{string.Join(", ", strangers)}]. Why it matters: the acceptance, wire-contract, model and usage-data tests stay where they are, and one moved into the module is a move this change was not asked for. How to fix: git mv the file back to its old place, or, for a unit test, into the layer folder of its subject.");
         }
 
         [Test]
-        public void TheAcceptanceWireContractModelAndUsageDataTestsAndTheSizingLogRepositoryTest_StayWhereTheyAre()
+        public void TheAcceptanceWireContractModelAndUsageDataTests_StayWhereTheyAre()
         {
             var problems = StayingTestProblems(TestSourcePaths.Value);
             var classesMoved = ClassesFromStayingFilesInTheModuleNamespace(CompiledTestClasses.Value);
@@ -208,7 +208,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 Assert.That(
                     problems,
                     Is.Empty,
-                    $"[{string.Join("; ", problems)}]. Why it matters: only the twelve unit tests move, and a staying test that is gone from its place was moved or lost. How to fix: git mv it back to where it was.");
+                    $"[{string.Join("; ", problems)}]. Why it matters: only the thirteen unit tests move, and a staying test that is gone from its place was moved or lost. How to fix: git mv it back to where it was.");
                 Assert.That(
                     classesMoved,
                     Is.Empty,
@@ -246,7 +246,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Assert.That(
                 strangers,
                 Is.EquivalentTo(expectedReportedPaths),
-                $"For the test tree [{string.Join(", ", sourcePaths)}] the rule reported [{string.Join(", ", strangers)}]. Why it matters: a moved acceptance or wire-contract test must be named, and a unit test in its layer folder must not be. How to fix: report each file under the module folder that is not one of the twelve unit tests in the layer folder of its subject.");
+                $"For the test tree [{string.Join(", ", sourcePaths)}] the rule reported [{string.Join(", ", strangers)}]. Why it matters: a moved acceptance or wire-contract test must be named, and a unit test in its layer folder must not be. How to fix: report each file under the module folder that is not one of the thirteen unit tests in the layer folder of its subject.");
         }
 
         [TestCaseSource(nameof(MadeUpStayingTrees))]
@@ -309,6 +309,8 @@ namespace Lighthouse.Backend.Tests.Architecture
         // The test-project folders that mirror the namespaces the Refinement code lived in, read from the map.
         private static List<string> OldTestFolders()
             => [.. RefinementMembership.MovingTypes
+                // The repositories folder is shared by every context's persistence, so it never has to end empty.
+                .Where(type => type.OldNamespace != RepositoryRecognition.ConcreteRepositoriesNamespace)
                 .Select(type => type.OldNamespace[(TestRootNamespace.LastIndexOf('.') + 1)..].Replace('.', '/'))
                 .Distinct(StringComparer.Ordinal)
                 .Order(StringComparer.Ordinal)];

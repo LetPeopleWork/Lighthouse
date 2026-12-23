@@ -1296,7 +1296,6 @@ namespace Lighthouse.Backend
             builder.Services.AddSingleton<Lighthouse.Backend.Cache.Cache<string, object>>();
 
             builder.Services.AddRefinement();
-            builder.Services.AddScoped<ISizingLogRepository, SizingLogRepository>();
             builder.Services.AddScoped<IFeaturePositionMap, FeaturePositionMap>();
             builder.Services.AddWorkItems();
             builder.Services.AddScoped<Lighthouse.Backend.API.FeatureListRows>();

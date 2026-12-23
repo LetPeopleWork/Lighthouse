@@ -4,6 +4,7 @@ using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Factories;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.Refinement.Adapters.Persistence;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Platform.DemoData;
 using Lighthouse.Backend.Services.Implementation.Repositories;

@@ -94,6 +94,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             .. File(ImplementationNamespace, RefinementLayer.Application, "VoterIdentityResolver.cs", "VoterIdentityResolver", "VoterResolution", "VoterKeyResolution", "VoterRefusal"),
             .. File(ImplementationNamespace, RefinementLayer.AdaptersPersistence, "RefinementSettingsStore.cs", "RefinementSettingsStore"),
             .. File(ImplementationNamespace, RefinementLayer.AdaptersPersistence, "UnitRefinementSettingsRecord.cs", "UnitRefinementSettingsRecord"),
+            .. File("Lighthouse.Backend.Services.Implementation.Repositories", RefinementLayer.AdaptersPersistence, "SizingLogRepository.cs", "SizingLogRepository"),
             .. PortFile(InterfacesNamespace, "IRefinementSettingsStore.cs", "IRefinementSettingsStore"),
             .. PortFile(InterfacesNamespace, "IRefinementCalendar.cs", "IRefinementCalendar", "RefinementCalendarFacts", "RefinementCycle"),
             .. PortFile(InterfacesNamespace, "IRefinementViewQuery.cs",
@@ -120,8 +121,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             new("ISizingLogRepository", "Lighthouse.Backend.Services.Interfaces.Repositories", "Refinement, through the repository ports",
                 "Every repository stays with the persistence ports until those are reshaped, and the demo data reaches this port, so moving it would give Refinement a caller other than the API"),
-            new("SizingLogRepository", "Lighthouse.Backend.Services.Implementation.Repositories", "Refinement, through the persistence adapters",
-                "Every repository stays with the persistence adapters until those are reshaped, beside its port"),
             .. Stays(KernelOwner, "Lighthouse.Backend.Models.Refinement", StoredOnTheTeam,
                 "RefinementSettings",
                 "RefinementBand",

@@ -1,12 +1,13 @@
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Refinement;
+using Lighthouse.Backend.Modules.Refinement.Adapters.Persistence;
 using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
+namespace Lighthouse.Backend.Tests.Modules.Refinement.Adapters.Persistence
 {
     [Category("epic-5510-5881-refinement")]
     public class SizingLogRepositoryTest

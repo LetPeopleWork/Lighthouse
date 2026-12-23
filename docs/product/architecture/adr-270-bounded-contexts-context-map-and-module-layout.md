@@ -540,7 +540,7 @@ What the Story changed in the neighbours' rules and checks:
   look-alike check in the module's rule class). Reports, which had not moved yet, kept its `Services` alternative in the Access,
   Licensing and Tracker integration lists; Story 6366 dropped it (see below).
 - The unit tests of the moved types sit under `Tests/Modules/Refinement/{Domain,Application}`; the tests that stay in place
-  (the sizing-log repository test, the controller and acceptance tests) are named with their owner.
+  (the controller and acceptance tests; the sizing-log repository moved into `Adapters/Persistence` with its test in Story 6870) are named with their owner.
 - `RefinementModuleArchUnitTest` keeps its own guards (stateless services, the read path, the append-only sizing log), which
   the layer and edge rules do not cover.
 

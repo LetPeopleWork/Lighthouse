@@ -144,7 +144,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [Test]
         public void AStayingTypeMovedIntoTheModule_IsNamedAsNotWhereTheMapListsIt()
         {
-            var moved = RefinementMembership.TypesThatStay.Single(type => type.Name == "SizingLogRepository");
+            var moved = RefinementMembership.TypesThatStay.Single(type => type.Name == "RefinementSettingsValidator");
             var code = CodeAfterTheMove().Select(type => type == (moved.Namespace, moved.Name) ? (RefinementType.NewRootNamespace + ".Application", moved.Name) : type).ToList();
 
             var problems = WhenTheStayingTypesAreChecked(code, RefinementMembership.TypesThatStay);

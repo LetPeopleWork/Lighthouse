@@ -15,6 +15,8 @@ namespace Lighthouse.Backend.Modules.Refinement
 
             serviceCollection.AddScoped<Lighthouse.Backend.Modules.Refinement.Application.IRefinementSettingsStore, Lighthouse.Backend.Modules.Refinement.Adapters.Persistence.RefinementSettingsStore>();
 
+            serviceCollection.AddScoped<Lighthouse.Backend.Services.Interfaces.Repositories.ISizingLogRepository, Lighthouse.Backend.Modules.Refinement.Adapters.Persistence.SizingLogRepository>();
+
             return serviceCollection;
         }
     }

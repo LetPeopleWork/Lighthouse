@@ -3,7 +3,7 @@ using Lighthouse.Backend.Models.Refinement;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.EntityFrameworkCore;
 
-namespace Lighthouse.Backend.Services.Implementation.Repositories
+namespace Lighthouse.Backend.Modules.Refinement.Adapters.Persistence
 {
     public sealed class SizingLogRepository(LighthouseAppContext context) : ISizingLogRepository
     {

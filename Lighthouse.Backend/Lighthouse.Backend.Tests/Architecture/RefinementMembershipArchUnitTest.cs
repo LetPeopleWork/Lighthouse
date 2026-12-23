@@ -307,7 +307,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [Test]
         public void ATypeThatStaysListedInTheWrongPlace_OrUnderAMadeUpName_OrInsideTheModule_IsNamed()
         {
-            var repository = RefinementMembership.TypesThatStay.Single(type => type.Name == "SizingLogRepository");
+            var repository = RefinementMembership.TypesThatStay.Single(type => type.Name == "RefinementSettingsValidator");
             var inTheWrongPlace = repository with { Namespace = "Lighthouse.Backend.Services.Interfaces.Repositories" };
             var madeUp = repository with { Name = "AMadeUpSizingArchive" };
             var insideTheModule = repository with { Name = "SizingLogCommands", Namespace = RefinementMembership.ImplementationNamespace };
@@ -318,7 +318,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(LineStartingWith(failure, StayingNotFound), Does.Contain("SizingLogRepository (looked for in Lighthouse.Backend.Services.Interfaces.Repositories)").And.Contain("AMadeUpSizingArchive"),
+                Assert.That(LineStartingWith(failure, StayingNotFound), Does.Contain("RefinementSettingsValidator (looked for in Lighthouse.Backend.Services.Interfaces.Repositories)").And.Contain("AMadeUpSizingArchive"),
                     $"A staying type listed in a namespace that does not hold it, or under a name the code does not have, was not named. A staying entry tells feature work who owns the type; a wrong one hides a rename. The failure was: {failure}");
                 Assert.That(LineStartingWith(failure, StayingInsideTheModule), Does.Contain("SizingLogCommands"),
                     $"A type in a Refinement namespace was accepted as staying. Every type in those namespaces moves; it belongs on the map with its layer. The failure was: {failure}");
@@ -345,7 +345,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 $"\"{commands.NewFullName}.Append\"",
                 "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Refinement/RefinementViewQuery.cs",
                 "Lighthouse.Backend.Tests.Services.Implementation.Refinement.StageRuleMatcherTest",
-                "Target = \"~T:Lighthouse.Backend.Services.Implementation.Repositories.SizingLogRepository\"",
+                "Target = \"~T:Lighthouse.Backend.API.Helpers.RefinementSettingsValidator\"",
                 "Lighthouse.Backend.Tests.API.Integration.Refinement.Slice13ReadinessTest",
                 "Lighthouse.Backend.Services.Implementation.RefinementLookalike.SleYardstickResolver");
             var files = WhenTheTargetFilesAreRead(TargetFilesNamedByPath).Append(("MadeUp/GlobalSuppressions.cs", RefinementTargetKind.Suppression, text)).ToList();
@@ -360,7 +360,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                     .And.Contain("MadeUp/GlobalSuppressions.cs: RefinementViewQuery (Suppression)")
                     .And.Contain("MadeUp/GlobalSuppressions.cs: StageRuleMatcherTest (Suppression)"),
                     $"A made-up target naming a moving type by its old full name, its new full name, its old path or its test's old name was not named. Every such target must be listed, or the move leaves it pointing at nothing. The failure was: {failure}");
-                Assert.That(line, Does.Not.Contain("SizingLogRepository").And.Not.Contain("Slice13ReadinessTest").And.Not.Contain("SleYardstickResolver"),
+                Assert.That(line, Does.Not.Contain("RefinementSettingsValidator").And.Not.Contain("Slice13ReadinessTest").And.Not.Contain("SleYardstickResolver"),
                     $"A target naming a type that stays, a test that stays, or a namesake in a lookalike namespace was named. Only a target naming a moving type in its own namespace has to follow the move. The failure was: {failure}");
             }
         }
