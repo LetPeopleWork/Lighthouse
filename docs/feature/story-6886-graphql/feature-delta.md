@@ -9,7 +9,8 @@ Evidence: `spike/findings.md` and `poc-results.md`.
    two is accepted only for the time of the move.
 2. **The cost of a full move is accepted** for a moderate gain, because learning GraphQL and keeping the design flexible
    (modules that could one day run on their own, or in another language) count as reasons.
-3. **The move follows the frontend modules** (Epic #6509): module by module, Delivery first.
+3. **The move follows the frontend modules** (Epic #6509): module by module. First written as "Delivery first"; replaced the
+   same day by Reports first, because the next features are about reports.
 4. **REST is retired after the MCP work** (Epic #6749).
 5. **Once a module has moved to GraphQL, it gets no new REST endpoints.** This keeps the time with two API styles short.
 6. **One schema now, built so that it can be split later** (see the rules below).
@@ -55,8 +56,9 @@ Agreed with the maintainer on 2026-12-23 and on the board as Epic #6959. DISCUSS
 | Step | Item | Note |
 |---|---|---|
 | 1 | #6960 Foundation | The ADR that replaces ADR-288, the schema set-up, generated types in CI, and what the PoC did not test |
-| 2 | #6961 Delivery | The pilot. REST's retirement is announced once it has shipped |
-| 3 | #6962 to #6968 | Work items, Flow metrics (needs #6378), Forecasting, Refinement, Organisation setup, Tracker connections, Access and licensing |
+| 2 | #6970 Reports | Epic #6707 is then built on it. REST's retirement is announced once it has shipped |
+| 3 | #6378, then #6963 Flow metrics | Epic #6299 is then built on it |
+| 4 | #6961, #6962, #6964 to #6968 | Delivery, Work items, Forecasting, Refinement, Organisation setup, Tracker connections, Access and licensing, when they fit |
 | any time | Epic #6749 | Independent: its tools call the application services, not the web API |
 | last | #6969 Remove REST | With the OpenAPI document and its CI check. Needs every module moved, Epic #6749, and time for users with their own scripts |
 
