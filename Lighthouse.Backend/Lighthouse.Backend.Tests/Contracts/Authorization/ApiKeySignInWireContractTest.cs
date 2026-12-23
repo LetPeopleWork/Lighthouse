@@ -14,7 +14,7 @@ namespace Lighthouse.Backend.Tests.Contracts.Authorization
 {
     /// <summary>
     /// What a script sees when it sends an API key in the X-Api-Key header to a host that requires sign-in: 200 with a
-    /// key that signs in, and one and the same 401 for every wrong one. Which keys sign in is asserted at the port.
+    /// key that signs in, and one and the same 401, headers included, for every wrong one. Which keys sign in is asserted at the port.
     /// </summary>
     public class ApiKeySignInWireContractTest : WireContractTest
     {
@@ -44,7 +44,7 @@ namespace Lighthouse.Backend.Tests.Contracts.Authorization
         {
             var key = await AKeyOfTheOwner();
 
-            var (status, body) = await AskWith(key.PlainTextKey);
+            var (status, _, body) = await AskWith(key.PlainTextKey);
 
             using (Assert.EnterMultipleScope())
             {
@@ -79,12 +79,18 @@ namespace Lighthouse.Backend.Tests.Contracts.Authorization
             return await scope.ServiceProvider.GetRequiredService<IApiKeyService>().CreateApiKeyAsync("CI", string.Empty, "Alex Chen", Owner);
         }
 
-        private async Task<(HttpStatusCode Status, string Body)> AskWith(string plainTextKey)
+        private async Task<(HttpStatusCode Status, string Headers, string Body)> AskWith(string plainTextKey)
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, ARouteThatNeedsSignIn);
             request.Headers.Add("X-Api-Key", plainTextKey);
             using var response = await Client.SendAsync(request);
-            return (response.StatusCode, await response.Content.ReadAsStringAsync());
+            return (response.StatusCode, HeadersOf(response), await response.Content.ReadAsStringAsync());
         }
+
+        private static string HeadersOf(HttpResponseMessage response)
+            => string.Join('\n', response.Headers.Concat(response.Content.Headers)
+                .Where(header => header.Key != "Date")
+                .Select(header => $"{header.Key}: {string.Join(", ", header.Value)}")
+                .Order(StringComparer.Ordinal));
     }
 }

@@ -21,6 +21,8 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Domain
 
         private const string Base64UrlLetters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
+        private const string LettersNoIdHas = "ghijklmnopqrstuvwxyz";
+
         private const string InNoKey = "+/= .é";
 
         private const BindingFlags AnyVisibility = BindingFlags.Public | BindingFlags.NonPublic;
@@ -87,7 +89,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Domain
         }
 
         // The kinds take turns, so each of them comes up however the random numbers fall.
-        private static Sample ASample(int number, Random random) => (number % 9) switch
+        private static Sample ASample(int number, Random random) => (number % 12) switch
         {
             0 => new Sample(ANewKey(random), Kind.New, "a new key"),
             1 => new Sample(ANewKeyWithUnderscoresInItsSecret(random), Kind.New, "a new key with _ in its secret"),
@@ -97,6 +99,9 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Domain
             5 => new Sample(WithoutOneCharacter(AnyKey(random), random), Kind.NoKey, "a key without one character"),
             6 => new Sample(WithOneCharacterMore(AnyKey(random), random), Kind.NoKey, "a key with one character more"),
             7 => new Sample(WithACapitalInItsId(ANewKey(random), random), Kind.NoKey, "a new key with an uppercase letter in its ID"),
+            8 => new Sample(ReplaceAt(ANewKey(random), random.Next(3, 19), LettersNoIdHas[random.Next(LettersNoIdHas.Length)]), Kind.NoKey, "a new key with a lowercase letter in its ID that is no hex digit"),
+            9 => new Sample(ReplaceAt(ANewKey(random), 19, AnotherLetterThan('_', random)), Kind.NoKey, "a new key without its second _"),
+            10 => new Sample(WithAnotherStart(ANewKey(random), random), Kind.NoKey, "a text as long as a new key that does not start with lh_"),
             _ => new Sample(WithACharacterNoKeyHas(AnyKey(random), random), Kind.NoKey, "a key with a character no key has"),
         };
 
@@ -120,6 +125,14 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Domain
         private static string WithOneCharacterMore(string key, Random random) => key.Insert(random.Next(key.Length + 1), Letters(Base64UrlLetters, 1, random));
 
         private static string WithACapitalInItsId(string key, Random random) => ReplaceAt(key, random.Next(3, 19), "ABCDEF"[random.Next(6)]);
+
+        private static string WithAnotherStart(string key, Random random)
+        {
+            var position = random.Next(3);
+            return ReplaceAt(key, position, AnotherLetterThan(key[position], random));
+        }
+
+        private static char AnotherLetterThan(char letter, Random random) => Letters(Base64UrlLetters.Replace($"{letter}", string.Empty), 1, random)[0];
 
         private static string WithACharacterNoKeyHas(string key, Random random) => ReplaceAt(key, random.Next(key.Length), InNoKey[random.Next(InNoKey.Length)]);
 

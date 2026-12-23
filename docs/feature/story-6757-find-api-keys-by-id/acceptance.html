@@ -162,10 +162,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>An old key with an unreadable salt is stored; a person creates a key and signs in with it.
+<pre><code>An old key is stored; a person creates a key. The salt of both is made unreadable, and the person signs in with the new key.
 </code></pre>
 
-<pre><code>The key is lh_, 16 lowercase hex characters, _, 43 characters. It signs in as its owner, no slow check runs, and one stored key is read.
+<pre><code>The key is lh_, 16 lowercase hex characters, _, 43 characters. It signs in as its owner, no slow check runs on any stored key, the found one included, and one stored key is read.
 </code></pre>
 
 <pre><code>A new key works at once, however many keys are stored.
@@ -179,7 +179,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>A_new_key_names_its_id_and_signs_its_owner_in_without_a_slow_check</p>
 
-<pre><code>Other stored keys are read without being tracked, or the slow hash of the found key itself is computed besides the fast one.
+<pre><code>Other stored keys are read without being tracked.
 </code></pre>
 
 <h6>Obligations</h6>
@@ -190,7 +190,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>A thousand texts from a fixed seed: new keys, old keys, some starting with lh_ or holding _ anywhere, and keys with one character removed, added or changed; also no text at all.
+<pre><code>A thousand texts from a fixed seed: new keys, old keys, some starting with lh_ or holding _ anywhere, and damaged ones: one character removed or added, a character no key has, an uppercase or non-hex letter in the ID, another start than lh_, no second _; also no text at all.
 </code></pre>
 
 <pre><code>Each text is read as the kind it was built as: new, old, or no key.
@@ -275,10 +275,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>A person signs in with a valid old key, an unknown old key, a new key that is not stored and a damaged one.
+<pre><code>An old and a new key are stored. Somebody signs in with both, with the new one with a wrong secret, with an unknown ID and with its last character missing, and with an unknown old key.
 </code></pre>
 
-<pre><code>Something is logged, and no line holds a key, its fast hash or its slow hash.
+<pre><code>The two right keys sign in, the others do not, and no log line of any part holds a key, its secret, its fast hash or its slow hash.
 </code></pre>
 
 <pre><code>Whoever reads the log cannot use a key.
@@ -288,9 +288,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Tested</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/ApiKeyServiceTest.cs</p>
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/KeysAreFoundByTheirIdTest.cs</p>
 
-<p>SigningIn_NeverLogsTheKeyOrWhatIsStoredForIt</p>
+<p>Signing_in_never_writes_a_key_or_what_is_stored_for_it_to_the_log</p>
 
 <pre><code>A log line holds a short part of a key.
 </code></pre>
@@ -523,10 +523,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P2</p>
 
-<pre><code>An old key with an unreadable salt is stored; someone sends a new-form key with an unknown ID, a secret wrong in its last character, one character missing or one too many.
+<pre><code>An old and a new key with unreadable salts are stored; someone sends the new key with an unknown ID, a secret wrong in its last character, one character missing or one too many.
 </code></pre>
 
-<pre><code>Every one gets the same empty refusal, no slow check runs, and at most one stored key is read.
+<pre><code>Every one gets the same empty refusal, no slow check runs on any stored key, the one with that ID included, and at most one stored key is read.
 </code></pre>
 
 <pre><code>Wrong keys cannot keep the server busy, and the answer does not tell what was wrong.
@@ -554,7 +554,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>A script sends a key with an unknown ID, a wrong secret and a broken form in the header.
 </code></pre>
 
-<pre><code>The same 401 with the same body each time.
+<pre><code>The same 401 with the same headers and the same body each time; only the Date header is left out of the comparison.
 </code></pre>
 
 <pre><code>A caller learns only that the key is not valid.
@@ -568,7 +568,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Every_wrong_key_in_the_header_gets_the_same_401</p>
 
-<pre><code>A response header differs by cause.
+<pre><code>The time to answer differs by cause.
 </code></pre>
 
 <h6>Obligations</h6>
@@ -761,6 +761,62 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 </code></pre>
 
 <p>code review of ApiKeyService</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A person who administers one unit creates a key limited to System Admin, and one without limits.
+</code></pre>
+
+<pre><code>The first reaches no unit, the second exactly the unit its owner administers.
+</code></pre>
+
+<pre><code>A key never gives more than its owner has.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/KeysAreFoundByTheirIdTest.cs</p>
+
+<p>A_key_reaches_only_what_its_limits_and_its_owner_both_allow</p>
+
+<pre><code>The limited key is stored without its limit but refused for another reason.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>With a key limited to one unit, a caller asks the guard of a changing route for that unit and for another one.
+</code></pre>
+
+<pre><code>The first is let through, the second is answered as forbidden.
+</code></pre>
+
+<pre><code>A script learns that its key lacks the right.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/KeysAreFoundByTheirIdTest.cs</p>
+
+<p>Changing_a_unit_beyond_the_reach_of_a_key_is_answered_as_forbidden</p>
+
+<pre><code>A single route asks for a lesser right; the test of that route covers it.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
 
 <h2>Expectations</h2>
 

@@ -9,11 +9,11 @@
 P1
 
 ```text
-An old key with an unreadable salt is stored; a person creates a key and signs in with it.
+An old key is stored; a person creates a key. The salt of both is made unreadable, and the person signs in with the new key.
 ```
 
 ```text
-The key is lh_, 16 lowercase hex characters, _, 43 characters. It signs in as its owner, no slow check runs, and one stored key is read.
+The key is lh_, 16 lowercase hex characters, _, 43 characters. It signs in as its owner, no slow check runs on any stored key, the found one included, and one stored key is read.
 ```
 
 ```text
@@ -29,7 +29,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ApiKeys\/KeysAreFou
 A\_new\_key\_names\_its\_id\_and\_signs\_its\_owner\_in\_without\_a\_slow\_check
 
 ```text
-Other stored keys are read without being tracked, or the slow hash of the found key itself is computed besides the fast one.
+Other stored keys are read without being tracked.
 ```
 
 ###### Obligations
@@ -41,7 +41,7 @@ None.
 P1
 
 ```text
-A thousand texts from a fixed seed: new keys, old keys, some starting with lh_ or holding _ anywhere, and keys with one character removed, added or changed; also no text at all.
+A thousand texts from a fixed seed: new keys, old keys, some starting with lh_ or holding _ anywhere, and damaged ones: one character removed or added, a character no key has, an uppercase or non-hex letter in the ID, another start than lh_, no second _; also no text at all.
 ```
 
 ```text
@@ -138,11 +138,11 @@ None.
 P1
 
 ```text
-A person signs in with a valid old key, an unknown old key, a new key that is not stored and a damaged one.
+An old and a new key are stored. Somebody signs in with both, with the new one with a wrong secret, with an unknown ID and with its last character missing, and with an unknown old key.
 ```
 
 ```text
-Something is logged, and no line holds a key, its fast hash or its slow hash.
+The two right keys sign in, the others do not, and no log line of any part holds a key, its secret, its fast hash or its slow hash.
 ```
 
 ```text
@@ -153,9 +153,9 @@ Whoever reads the log cannot use a key.
 
 Tested
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/ApiKeyServiceTest\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ApiKeys\/KeysAreFoundByTheirIdTest\.cs
 
-SigningIn\_NeverLogsTheKeyOrWhatIsStoredForIt
+Signing\_in\_never\_writes\_a\_key\_or\_what\_is\_stored\_for\_it\_to\_the\_log
 
 ```text
 A log line holds a short part of a key.
@@ -422,11 +422,11 @@ A second type elsewhere repeats the form of a key.
 P2
 
 ```text
-An old key with an unreadable salt is stored; someone sends a new-form key with an unknown ID, a secret wrong in its last character, one character missing or one too many.
+An old and a new key with unreadable salts are stored; someone sends the new key with an unknown ID, a secret wrong in its last character, one character missing or one too many.
 ```
 
 ```text
-Every one gets the same empty refusal, no slow check runs, and at most one stored key is read.
+Every one gets the same empty refusal, no slow check runs on any stored key, the one with that ID included, and at most one stored key is read.
 ```
 
 ```text
@@ -458,7 +458,7 @@ A script sends a key with an unknown ID, a wrong secret and a broken form in the
 ```
 
 ```text
-The same 401 with the same body each time.
+The same 401 with the same headers and the same body each time; only the Date header is left out of the comparison.
 ```
 
 ```text
@@ -474,7 +474,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/Authorization\/ApiKe
 Every\_wrong\_key\_in\_the\_header\_gets\_the\_same\_401
 
 ```text
-A response header differs by cause.
+The time to answer differs by cause.
 ```
 
 ###### Obligations
@@ -695,6 +695,70 @@ The work done for a refusal shows only in its duration. The maintainer's rules e
 ```
 
 code review of ApiKeyService
+
+##### Covers
+
+P1
+
+```text
+A person who administers one unit creates a key limited to System Admin, and one without limits.
+```
+
+```text
+The first reaches no unit, the second exactly the unit its owner administers.
+```
+
+```text
+A key never gives more than its owner has.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ApiKeys\/KeysAreFoundByTheirIdTest\.cs
+
+A\_key\_reaches\_only\_what\_its\_limits\_and\_its\_owner\_both\_allow
+
+```text
+The limited key is stored without its limit but refused for another reason.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+With a key limited to one unit, a caller asks the guard of a changing route for that unit and for another one.
+```
+
+```text
+The first is let through, the second is answered as forbidden.
+```
+
+```text
+A script learns that its key lacks the right.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ApiKeys\/KeysAreFoundByTheirIdTest\.cs
+
+Changing\_a\_unit\_beyond\_the\_reach\_of\_a\_key\_is\_answered\_as\_forbidden
+
+```text
+A single route asks for a lesser right; the test of that route covers it.
+```
+
+###### Obligations
+
+None.
 
 ## Expectations
 

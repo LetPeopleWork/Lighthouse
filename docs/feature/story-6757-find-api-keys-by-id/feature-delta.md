@@ -286,3 +286,23 @@ A change to `openapi/v1.json` is expected in S1, because the list answer gains a
 
 Nothing is open. The sketch of the Key column was agreed in DISCUSS and the rigor is set above. DELIVER runs in the main
 checkout, starting with S1.
+
+## Where the MCP sign-in tests went
+
+`McpInboundAuthIntegrationTest` starts a host for eight rows. Each is proven by a test without one, so S1 deletes the class,
+`McpInboundAuthTestHost` and their entries in the two guard tests.
+
+| Old row (`ApiKeyAuth_...`) | What it says | Proven by |
+|---|---|---|
+| `TwoCallersDistinctKeys_EachSeesOnlyOwnScopedData` | Two keys, two owners: each reaches only its own unit | `KeysAreFoundByTheirIdTest.Each_key_acts_for_its_own_owner_and_never_reaches_further_than_that_owner` (new) |
+| `ForwardedCallerKey_ResolvesToCallerOwnerNotBakedKey` | The key that is sent decides who the caller is | The same new test: the same unit is reached with one key and not with the other |
+| `KeyScopeNarrowerThanOwner_KeyRestrictsBeyondOwnerGrants` | A key limited to one unit does not reach another one its owner reads | `LimitedKeyUnderRuleAtThePortTest.A_Team_Admin_key_writes_the_Team_its_owner_administers_while_a_Viewer_key_there_only_reads` |
+| `KeyClaimsScopeOwnerLacks_ExcessScopeDropped` | A limit on a unit the owner does not hold gives nothing | The same new test as in the first row: both keys name both units |
+| `SystemAdminOwnerWithTeamScopedKey_KeyRestrictsBelowSystemWide` | A limited key of a System Admin reaches only its unit | `ApiKeysAtThePortTest.A_key_limited_to_a_viewer_of_one_unit_is_let_through_only_where_its_limit_reaches` (upper unit); `EmergencyAdminKeyLimitsTest.A_key_limited_to_one_unit_reads_and_changes_only_what_its_limit_names` (leaf unit, configured System Admin) |
+| `KeyClaimsSystemScopeOwnerLacks_NoPrivilegeEscalation` | A key limited to System Admin gives nothing when its owner is none | `KeysAreFoundByTheirIdTest`, "A key limited to System Admin reaches nothing when its owner is no System Admin" (new) |
+| `CallerWithoutScope_ForbiddenOnOutOfScopeResource` | Changing another unit is answered with 403 | `KeysAreFoundByTheirIdTest.Changing_a_unit_beyond_the_reach_of_a_key_is_answered_as_forbidden` (new); that the route asks for the right to change: `TeamControllerTest.UpdateTeamData_HasTeamWriteRbacGuardAttribute` |
+| `SingleKeyDevPath_StillWorks` | A key without limits acts with its owner's rights | `KeysAreFoundByTheirIdTest`, "A key without limits reaches what its owner reaches and nothing else" (new) |
+
+What only a request could show is proven apart from the rows: the header signs the caller in (`ApiKeySignInWireContractTest`), and
+a unit the caller may not read is answered as not found
+(`RbacGuardAttributeTest.OnAuthorizationAsync_TeamReadRequirementDenied_ReturnsNotFound`).

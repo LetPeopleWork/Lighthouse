@@ -7,12 +7,12 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F313",
+"still_passes_if": "F399",
 "test": "A_new_key_names_its_id_and_signs_its_owner_in_without_a_slow_check",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/KeysAreFoundByTheirIdTest.cs"
 },
-"expected": "F311",
-"stimulus": "F310",
+"expected": "F398",
+"stimulus": "F397",
 "user_result": "F312"
 },
 {
@@ -32,7 +32,7 @@
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/ApiKeyTextTest.cs"
 },
 "expected": "F315",
-"stimulus": "F314",
+"stimulus": "F400",
 "user_result": "F316"
 },
 {
@@ -73,11 +73,11 @@
 "disposition": {
 "kind": "Tested",
 "still_passes_if": "F329",
-"test": "SigningIn_NeverLogsTheKeyOrWhatIsStoredForIt",
-"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/ApiKeyServiceTest.cs"
+"test": "Signing_in_never_writes_a_key_or_what_is_stored_for_it_to_the_log",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/KeysAreFoundByTheirIdTest.cs"
 },
-"expected": "F327",
-"stimulus": "F326",
+"expected": "F402",
+"stimulus": "F401",
 "user_result": "F328"
 },
 {
@@ -222,8 +222,8 @@
 "test": "A_wrong_key_in_the_new_form_is_refused_without_a_slow_check",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/KeysAreFoundByTheirIdTest.cs"
 },
-"expected": "F363",
-"stimulus": "F362",
+"expected": "F404",
+"stimulus": "F403",
 "user_result": "F364"
 },
 {
@@ -235,11 +235,11 @@
 "obligations": [
 "T3"
 ],
-"still_passes_if": "F369",
+"still_passes_if": "F406",
 "test": "Every_wrong_key_in_the_header_gets_the_same_401",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Authorization/ApiKeySignInWireContractTest.cs"
 },
-"expected": "F367",
+"expected": "F405",
 "stimulus": "F366",
 "user_result": "F368"
 },
@@ -345,6 +345,34 @@
 "expected": "F394",
 "stimulus": "F393",
 "user_result": "F395"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F410",
+"test": "A_key_reaches_only_what_its_limits_and_its_owner_both_allow",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/KeysAreFoundByTheirIdTest.cs"
+},
+"expected": "F408",
+"stimulus": "F407",
+"user_result": "F409"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F414",
+"test": "Changing_a_unit_beyond_the_reach_of_a_key_is_answered_as_forbidden",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/KeysAreFoundByTheirIdTest.cs"
+},
+"expected": "F412",
+"stimulus": "F411",
+"user_result": "F413"
 }
 ]
 },
@@ -353,7 +381,7 @@
 "C": 3,
 "D": 7,
 "E": 12,
-"F": 396,
+"F": 414,
 "K": 9,
 "L": 5,
 "N": 4,
@@ -2097,11 +2125,7 @@
 "F308": "The user documentation describes the form of a key, the Key column with the dash for old keys, that existing keys keep working and what happens on their first use, and the limit with the too many attempts answer; it agrees with what the product does.",
 "F309": "Finding the four topics in the text does not show that a reader can locate the page, that every other page mentioning API keys was updated, or that the statements match behavior under all conditions.",
 "F31": "Old keys stay valid without an end date; slow checks of old-form keys are limited to a small number per minute.",
-"F310": "An old key with an unreadable salt is stored; a person creates a key and signs in with it.",
-"F311": "The key is lh_, 16 lowercase hex characters, _, 43 characters. It signs in as its owner, no slow check runs, and one stored key is read.",
 "F312": "A new key works at once, however many keys are stored.",
-"F313": "Other stored keys are read without being tracked, or the slow hash of the found key itself is computed besides the fast one.",
-"F314": "A thousand texts from a fixed seed: new keys, old keys, some starting with lh_ or holding _ anywhere, and keys with one character removed, added or changed; also no text at all.",
 "F315": "Each text is read as the kind it was built as: new, old, or no key.",
 "F316": "Every valid key keeps working, and a damaged one is never taken for a key.",
 "F317": "A text with two or more damaged places is accepted.",
@@ -2114,8 +2138,6 @@
 "F323": "Neither its secret nor its fast hash appears.",
 "F324": "A key never ends up readable in a log.",
 "F325": "The printed text shows the ID.",
-"F326": "A person signs in with a valid old key, an unknown old key, a new key that is not stored and a damaged one.",
-"F327": "Something is logged, and no line holds a key, its fast hash or its slow hash.",
 "F328": "Whoever reads the log cannot use a key.",
 "F329": "A log line holds a short part of a key.",
 "F33": "Form of a new key: \"lh_\", an ID of 16 lowercase hexadecimal characters (8 random bytes), \"_\", and a secret of 43 characters from A-Z a-z 0-9 - _ (32 random bytes): 63 characters in all. It is read by position and length, never by splitting, because the secret may contain \"_\". An old key is exactly 43 characters from the same alphabet, so an old key that starts with \"lh_\" is still told apart by its length. Any other text is refused with no hash and no query. The Access domain type ApiKeyText alone makes and reads both forms, and never prints its text.",
@@ -2153,14 +2175,10 @@
 "F359": "It lives in the Domain layer of Access and reaches only the shared kernel and the base library.",
 "F360": "None directly; the form of a key is known in one place.",
 "F361": "A second type elsewhere repeats the form of a key.",
-"F362": "An old key with an unreadable salt is stored; someone sends a new-form key with an unknown ID, a secret wrong in its last character, one character missing or one too many.",
-"F363": "Every one gets the same empty refusal, no slow check runs, and at most one stored key is read.",
 "F364": "Wrong keys cannot keep the server busy, and the answer does not tell what was wrong.",
 "F365": "The log line, but not the answer, differs by cause.",
 "F366": "A script sends a key with an unknown ID, a wrong secret and a broken form in the header.",
-"F367": "The same 401 with the same body each time.",
 "F368": "A caller learns only that the key is not valid.",
-"F369": "A response header differs by cause.",
 "F37": "All API key signing in goes through IApiKeyService.ValidateApiKeyWithOwnerAsync. Answers are signed in, refused, or too many attempts with a wait time. The ordinary refusal is one answer and one log line for every cause.",
 "F370": "An old and a new key are listed for their owner.",
 "F371": "The new key answers lh_ and the first 8 characters of its ID, the old one nothing, and the secret appears nowhere.",
@@ -2191,8 +2209,26 @@
 "F394": "One fast hash is still computed before the refusal.",
 "F395": "The time to refuse hardly tells whether an ID exists.",
 "F396": "The work done for a refusal shows only in its duration. The maintainer's rules exclude a stopwatch, and the design names no other place to observe it.",
+"F397": "An old key is stored; a person creates a key. The salt of both is made unreadable, and the person signs in with the new key.",
+"F398": "The key is lh_, 16 lowercase hex characters, _, 43 characters. It signs in as its owner, no slow check runs on any stored key, the found one included, and one stored key is read.",
+"F399": "Other stored keys are read without being tracked.",
 "F4": "A wrong key in the new form is cheap",
+"F400": "A thousand texts from a fixed seed: new keys, old keys, some starting with lh_ or holding _ anywhere, and damaged ones: one character removed or added, a character no key has, an uppercase or non-hex letter in the ID, another start than lh_, no second _; also no text at all.",
+"F401": "An old and a new key are stored. Somebody signs in with both, with the new one with a wrong secret, with an unknown ID and with its last character missing, and with an unknown old key.",
+"F402": "The two right keys sign in, the others do not, and no log line of any part holds a key, its secret, its fast hash or its slow hash.",
+"F403": "An old and a new key with unreadable salts are stored; someone sends the new key with an unknown ID, a secret wrong in its last character, one character missing or one too many.",
+"F404": "Every one gets the same empty refusal, no slow check runs on any stored key, the one with that ID included, and at most one stored key is read.",
+"F405": "The same 401 with the same headers and the same body each time; only the Date header is left out of the comparison.",
+"F406": "The time to answer differs by cause.",
+"F407": "A person who administers one unit creates a key limited to System Admin, and one without limits.",
+"F408": "The first reaches no unit, the second exactly the unit its owner administers.",
+"F409": "A key never gives more than its owner has.",
 "F41": "The migration only adds: two nullable columns and their indexes, made with Create-Migration.ps1 for SQLite and Postgres. No row is rewritten.",
+"F410": "The limited key is stored without its limit but refused for another reason.",
+"F411": "With a key limited to one unit, a caller asks the guard of a changing route for that unit and for another one.",
+"F412": "The first is let through, the second is answered as forbidden.",
+"F413": "A script learns that its key lacks the right.",
+"F414": "A single route asks for a lesser right; the test of that route covers it.",
 "F42": "Names of new types, members, routes, fields and tests never contain Team or Portfolio, and nothing behaves differently per level.",
 "F43": "New backend scenarios start at the application-service port without a host. Only what the sign-in pipeline does is pinned on a wire contract.",
 "F44": "New tests must be able to fail. That no slow hash ran is observed by storing a key without a digest whose salt cannot be read: any slow check over it throws.",

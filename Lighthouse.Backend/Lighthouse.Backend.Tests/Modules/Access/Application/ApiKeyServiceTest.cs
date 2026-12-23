@@ -396,26 +396,6 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             Assert.That(result.IsValid, Is.False);
         }
 
-        [Test]
-        public async Task ValidateApiKeyWithOwnerAsync_EmptyKey_IsNotValid()
-        {
-            repositoryMock.Setup(r => r.GetAll()).Returns([]);
-
-            var result = await subject.ValidateApiKeyWithOwnerAsync("");
-
-            Assert.That(result.IsValid, Is.False);
-        }
-
-        [Test]
-        public async Task ValidateApiKeyWithOwnerAsync_NoKeys_IsNotValid()
-        {
-            repositoryMock.Setup(r => r.GetAll()).Returns([]);
-
-            var result = await subject.ValidateApiKeyWithOwnerAsync(AnOldKeyNobodyHas);
-
-            Assert.That(result.IsValid, Is.False);
-        }
-
         // --- Helpers ---
 
         private void SetupSave()
@@ -576,34 +556,6 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
                     It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
                 Times.Once);
         }
-
-        [Test]
-        public async Task SigningIn_NeverLogsTheKeyOrWhatIsStoredForIt()
-        {
-            var (plainText, hash, salt) = GenerateTestKey();
-            repositoryMock.Setup(r => r.GetAll()).Returns([new ApiKey { Id = 1, KeyHash = hash, Salt = salt }]);
-            repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
-            var created = await subject.CreateApiKeyAsync("my-key", "desc", "alice", "alice-subject");
-            string[] presented = [plainText, AnOldKeyNobodyHas, created.PlainTextKey, created.PlainTextKey[..^1]];
-
-            foreach (var key in presented)
-            {
-                await subject.ValidateApiKeyWithOwnerAsync(key);
-            }
-
-            var logged = loggerMock.Invocations
-                .Where(call => call.Method.Name == nameof(ILogger.Log))
-                .Select(call => call.Arguments[2].ToString()!)
-                .ToList();
-            string[] secrets = [.. presented, .. presented.Select(FastHashOf), hash, created.PlainTextKey[^43..]];
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(logged, Is.Not.Empty, "WHAT: nothing was logged. WHY: without a log line this test proves nothing. HOW: sign in with a key whose owner is unknown, which is logged.");
-                Assert.That(logged.Where(line => secrets.Any(secret => line.Contains(secret, StringComparison.Ordinal))), Is.Empty, "WHAT: a log line carries a key or its hash. WHY: whoever reads the log could use the key. HOW: log only the number of the stored key.");
-            }
-        }
-
-        private static string FastHashOf(string key) => Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(key)));
 
         [Test]
         public void DeleteApiKey_WhenOwnerSubjectMismatch_LogsWarning()

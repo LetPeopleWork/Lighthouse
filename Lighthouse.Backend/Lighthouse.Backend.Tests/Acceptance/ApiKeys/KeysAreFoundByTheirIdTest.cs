@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -5,6 +6,7 @@ using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models.Auth;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Access;
+using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.Access.Contracts;
 using Lighthouse.Backend.Modules.Access.Domain;
@@ -12,9 +14,15 @@ using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestHelpers;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Abstractions;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
@@ -46,18 +54,28 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
         private static readonly TestCaseData[] WrongKeysInTheNewForm =
         [
             new TestCaseData((Func<string, string>)WithAnIdNobodyHas).SetName("A key with an ID nobody has is refused without a slow check"),
-            new TestCaseData((Func<string, string>)(key => key[..^1] + (key[^1] == 'A' ? 'B' : 'A'))).SetName("A key whose secret is wrong in its last character is refused without a slow check"),
+            new TestCaseData((Func<string, string>)WithAWrongSecret).SetName("A key whose secret is wrong in its last character is refused without a slow check"),
             new TestCaseData((Func<string, string>)(key => key[..^1])).SetName("A key that lost its last character is refused without a slow check"),
             new TestCaseData((Func<string, string>)(key => key + "A")).SetName("A key with one character too many is refused without a slow check"),
         ];
 
+        private static readonly TestCaseData[] LimitsAndWhatTheyLeave =
+        [
+            new TestCaseData(new[] { new ApiKeyScopeDto { Role = UserRole.SystemAdmin, ScopeType = PermissionScopeType.System } }, Array.Empty<int>()).SetName("A key limited to System Admin reaches nothing when its owner is no System Admin"),
+            new TestCaseData(null, new[] { UnitOfAlex }).SetName("A key without limits reaches what its owner reaches and nothing else"),
+        ];
+
         private ServicePortHarness harness = null!;
+
+        private WhatWasLogged log = null!;
 
         [SetUp]
         public void BuildTheService()
         {
+            log = new WhatWasLogged();
             harness = new ServicePortHarness(services =>
             {
+                services.AddLogging(logging => logging.SetMinimumLevel(LogLevel.Trace).AddProvider(log));
                 services.AddSingleton(Options.Create(new AuthorizationConfiguration { Enabled = true }));
                 services.AddSingleton(Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures()));
                 services.AddSingleton<TimeProvider>(new FakeTimeProvider(TestToday.FrozenNow));
@@ -67,7 +85,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
         }
 
         [TearDown]
-        public void DisposeTheHarness() => harness.Dispose();
+        public void DisposeTheHarness()
+        {
+            harness.Dispose();
+            log.Dispose();
+        }
 
         [Test]
         public async Task A_new_key_names_its_id_and_signs_its_owner_in_without_a_slow_check()
@@ -75,6 +97,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
             GivenAPersonWhoAdministers(Alex, UnitOfAlex);
             GivenAnOldKeyWhoseSaltCannotBeRead("old report");
             var created = await WhenAKeyIsCreated("CI", Alex);
+            GivenTheSaltCanNoLongerBeRead(created.Id);
 
             var answer = await WhenSomeoneSignsInWith(created.PlainTextKey);
 
@@ -94,6 +117,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
             GivenAPersonWhoAdministers(Alex, UnitOfAlex);
             GivenAnOldKeyWhoseSaltCannotBeRead("old report");
             var created = await WhenAKeyIsCreated("CI", Alex);
+            GivenTheSaltCanNoLongerBeRead(created.Id);
 
             var answer = await WhenSomeoneSignsInWith(spoil(created.PlainTextKey));
 
@@ -202,8 +226,61 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
             }
         }
 
+        [TestCaseSource(nameof(LimitsAndWhatTheyLeave))]
+        public async Task A_key_reaches_only_what_its_limits_and_its_owner_both_allow(ApiKeyScopeDto[]? limits, int[] expected)
+        {
+            GivenSomebodyElseIsSystemAdmin();
+            GivenAPersonWhoAdministers(Alex, UnitOfAlex);
+            var created = await WhenAKeyIsCreated("CI", Alex, limits);
+
+            var reached = await UnitsReachedWith(created.PlainTextKey);
+
+            Assert.That(reached, Is.EqualTo(expected), "WHAT: the key does not reach exactly what its limits and its owner both allow. WHY: a limit the owner does not hold gives nothing, and must not leave a key without any limit; a key made without limits acts with its owner's rights. HOW: keep every asked limit with the key, and judge each against the owner.");
+        }
+
+        [Test]
+        public async Task Changing_a_unit_beyond_the_reach_of_a_key_is_answered_as_forbidden()
+        {
+            GivenSomebodyElseIsSystemAdmin();
+            GivenAPersonWhoAdministers(Alex, UnitOfAlex);
+            var created = await WhenAKeyIsCreated("CI", Alex, [AdminOf(UnitOfAlex)]);
+
+            var ownUnit = await WhenAUnitIsChangedWith(created.PlainTextKey, UnitOfAlex);
+            var otherUnit = await WhenAUnitIsChangedWith(created.PlainTextKey, UnitOfSam);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(ownUnit, Is.Null, "WHAT: the key was stopped on the unit it may change. WHY: its owner administers that unit and the key is limited to it. HOW: let a caller through who holds the right the route asks for.");
+                Assert.That(otherUnit, Is.InstanceOf<ForbidResult>(), "WHAT: changing a unit beyond the key's reach was not answered as forbidden. WHY: a script must learn that its key lacks the right. HOW: refuse a write with 403, and only a read as not found.");
+            }
+        }
+
+        [Test]
+        public async Task Signing_in_never_writes_a_key_or_what_is_stored_for_it_to_the_log()
+        {
+            GivenAPersonWhoAdministers(Alex, UnitOfAlex);
+            GivenAnOldKey("old report", AnOldTextThatStartsLikeANewOne);
+            var created = await WhenAKeyIsCreated("CI", Alex);
+            var newKey = created.PlainTextKey;
+            string[] rightKeys = [newKey, AnOldTextThatStartsLikeANewOne];
+            string[] wrongKeys = [WithAWrongSecret(newKey), WithAnIdNobodyHas(newKey), newKey[..^1], new string('n', 43)];
+
+            var rightAnswers = await SignInWithEach(rightKeys);
+            var wrongAnswers = await SignInWithEach(wrongKeys);
+
+            string[] sent = [.. rightKeys, .. wrongKeys];
+            string[] secrets = [.. sent, .. sent.Select(FastHashOf), newKey[^43..], wrongKeys[0][^43..], .. StoredSlowHashes()];
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(rightAnswers, Is.All.True, "WHAT: a right key was refused. WHY: then the log lines of a successful sign-in were never written. HOW: sign in a new key by its ID and an old one by its slow hash.");
+                Assert.That(wrongAnswers, Is.All.False, "WHAT: a wrong key signed in. WHY: then the log lines of a refusal were never written. HOW: refuse a key whose ID or secret is wrong.");
+                Assert.That(log.Lines, Is.Not.Empty, "WHAT: nothing was logged. WHY: without a log line this scenario proves nothing. HOW: hand the log of this scenario to the services it signs in with.");
+                Assert.That(log.Lines.Where(line => secrets.Any(secret => line.Contains(secret, StringComparison.Ordinal))), Is.Empty, "WHAT: a log line carries a key, its secret or its hash. WHY: whoever reads the log could use the key. HOW: log only the number of the stored key.");
+            }
+        }
+
         private static void ThenNoSlowCheckRan(SignInAnswer answer)
-            => Assert.That(answer.ASlowCheckFailed, Is.False, "WHAT: signing in ran a slow check on a stored old key. WHY: each slow check keeps the server busy, and anyone can send keys. HOW: find a new key by its ID and compare the fast hash, and refuse a text in neither form at once.");
+            => Assert.That(answer.ASlowCheckFailed, Is.False, "WHAT: signing in ran a slow check on a stored key, old or new. WHY: each slow check keeps the server busy, and anyone can send keys. HOW: find a new key by its ID and compare the fast hash, and refuse a text in neither form at once.");
 
         private void ThenAStoredKeyHasA(string column)
         {
@@ -289,6 +366,23 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
             return new SignInAnswer(result.IsValid, result.OwnerSubject, JsonSerializer.Serialize(result), aSlowCheckFailed, storedKeysRead);
         }
 
+        private async Task<bool[]> SignInWithEach(string[] plainTextKeys)
+        {
+            var answers = new List<bool>();
+            foreach (var key in plainTextKeys)
+            {
+                answers.Add((await WhenSomeoneSignsInWith(key)).IsValid);
+            }
+
+            return [.. answers];
+        }
+
+        private string[] StoredSlowHashes()
+        {
+            using var scope = harness.NewScope();
+            return [.. Database(scope).ApiKeys.Select(key => key.KeyHash)];
+        }
+
         private List<ListedKey> WhenTheKeysAreListedFor(string owner)
         {
             using var scope = harness.NewScope();
@@ -305,7 +399,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
         private async Task<int[]> UnitsReachedWith(string plainTextKey)
         {
             using var scope = harness.NewScope();
-            var caller = ApiKeyPrincipalFactory.Create(await Keys(scope).ValidateApiKeyWithOwnerAsync(plainTextKey), "LighthouseApiKey");
+            var caller = await CallerSignedInWith(plainTextKey, scope);
             var rights = scope.ServiceProvider.GetRequiredService<IRbacAdministrationService>();
             var reached = new List<int>();
             foreach (var unit in new[] { UnitOfAlex, UnitOfSam })
@@ -318,6 +412,28 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
 
             return [.. reached];
         }
+
+        /// <summary>What the guard of a route that changes a unit answers; nothing means the caller is let through.</summary>
+        private async Task<IActionResult?> WhenAUnitIsChangedWith(string plainTextKey, int unit)
+        {
+            using var scope = harness.NewScope();
+            var request = new DefaultHttpContext { RequestServices = scope.ServiceProvider, User = await CallerSignedInWith(plainTextKey, scope) };
+            var route = new RouteData { Values = { ["unitId"] = unit } };
+            var asked = new AuthorizationFilterContext(new ActionContext(request, route, new ActionDescriptor()), []);
+            await new RbacGuardAttribute(RbacGuardRequirement.TeamWrite) { ScopeIdRouteKey = "unitId" }.OnAuthorizationAsync(asked);
+            return asked.Result;
+        }
+
+        private static async Task<ClaimsPrincipal> CallerSignedInWith(string plainTextKey, IServiceScope scope)
+        {
+            var answer = await Keys(scope).ValidateApiKeyWithOwnerAsync(plainTextKey);
+            Assert.That(answer.IsValid, Is.True, "WHAT: the key just created was refused. WHY: the scenario signs in with it. HOW: find the key by its ID and compare the fast hash.");
+            return ApiKeyPrincipalFactory.Create(answer, "LighthouseApiKey");
+        }
+
+        private static string WithAWrongSecret(string key) => key[..^1] + (key[^1] == 'A' ? 'B' : 'A');
+
+        private static string FastHashOf(string plainTextKey) => Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(plainTextKey)));
 
         private static string WithAnIdNobodyHas(string key)
         {
@@ -338,5 +454,26 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
         private sealed record SignInAnswer(bool IsValid, string? Owner, string WholeAnswer, bool ASlowCheckFailed, int StoredKeysRead);
 
         private sealed record ListedKey(string Name, string? Start, string WholeEntry);
+
+        private sealed class WhatWasLogged : ILoggerProvider, ILogger
+        {
+            private readonly List<string> lines = [];
+
+            public IReadOnlyList<string> Lines => lines;
+
+            public ILogger CreateLogger(string categoryName) => this;
+
+            public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+            public bool IsEnabled(LogLevel logLevel) => true;
+
+            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+                => lines.Add($"{formatter(state, exception)} {exception}");
+
+            public void Dispose()
+            {
+                // The lines are only text, so there is nothing to release.
+            }
+        }
     }
 }
