@@ -30,17 +30,6 @@ namespace Lighthouse.Backend.API.Helpers
             => fieldId is < 0 && fieldsByPlaceholderId.TryGetValue(fieldId.Value, out var newField) ? newField : null;
 
         public WriteBackMappingDefinition CreateMapping(WriteBackMappingDefinitionDto mappingDto)
-        {
-            var mapping = mappingDto.ToModel();
-
-            // An unmatched placeholder is kept so the validator can reject it before anything is saved.
-            if (FieldNamedBy(mapping.AdditionalFieldDefinitionId) is { } newField)
-            {
-                mapping.AdditionalFieldDefinition = newField;
-                mapping.AdditionalFieldDefinitionId = null;
-            }
-
-            return mapping;
-        }
+            => mappingDto.ToModel(FieldNamedBy(mappingDto.AdditionalFieldDefinitionId));
     }
 }

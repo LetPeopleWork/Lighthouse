@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.WriteBack;
 
 namespace Lighthouse.Backend.API.DTO
@@ -30,7 +31,7 @@ namespace Lighthouse.Backend.API.DTO
 
         public string? DateFormat { get; set; }
 
-        public WriteBackMappingDefinition ToModel()
+        public WriteBackMappingDefinition ToModel(AdditionalFieldDefinition? newField = null)
         {
             if (Id < 0)
             {
@@ -42,7 +43,9 @@ namespace Lighthouse.Backend.API.DTO
                 Id = Id,
                 ValueSource = ValueSource,
                 AppliesTo = AppliesTo,
-                AdditionalFieldDefinitionId = AdditionalFieldDefinitionId,
+                AdditionalFieldDefinition = newField,
+                // An unmatched placeholder is kept so the validator can reject it before anything is saved.
+                AdditionalFieldDefinitionId = newField is null ? AdditionalFieldDefinitionId : null,
                 TargetValueType = TargetValueType,
                 DateFormat = DateFormat
             };
