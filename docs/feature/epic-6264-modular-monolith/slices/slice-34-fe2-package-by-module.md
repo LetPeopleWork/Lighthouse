@@ -35,6 +35,9 @@ The S01 layout fits the frontend. **Disproved if** shared UI pieces (`DataGridBa
 
 ## Notes for DESIGN
 
+Read `docs/feature/story-6886-graphql/feature-delta.md` first: if the API moves to GraphQL, it follows these modules, as
+separate Stories after each behaviour-free move.
+
 Run Playwright locally before committing any moved page-object locators. E2E goes through page objects.
 
 ## Slicing
