@@ -42,33 +42,23 @@ namespace Lighthouse.Backend.API
                 return Forbid();
             }
 
-            // A key without scope rows carries all of its owner's rights, so a restricted key must name its scope.
-            if (request.Scope is null or { Count: 0 } && await rbacAdministrationService.IsRestrictedApiKeyAsync(User, cancellationToken))
+            var limits = new List<PermissionRule>();
+            foreach (var scopeEntry in request.Scope ?? [])
             {
-                return BroaderScopeRefused();
+                limits.Add(await apiKeyService.ReadAskedEntryAsync(scopeEntry, cancellationToken));
             }
 
-            if (request.Scope is { Count: > 0 })
+            var verdict = await RightsOfTheCaller().JudgeAsync(limits, cancellationToken);
+            if (verdict == ApiKeyRightsVerdict.InvalidLimit)
             {
-                foreach (var scopeEntry in request.Scope)
-                {
-                    var entry = await apiKeyService.ReadAskedEntryAsync(scopeEntry, cancellationToken);
-                    if (!RoleInScope.TryForApiKeyEntry(entry, out var roleInScope))
-                    {
-                        return BadRequest("API key scope entry is invalid.");
-                    }
+                return BadRequest("API key scope entry is invalid.");
+            }
 
-                    var callerCanGrant = await rbacAdministrationService.CanSatisfyRequirementAsync(
-                        User,
-                        roleInScope.RequiredToGive,
-                        scopeEntry.ScopeId,
-                        cancellationToken);
-
-                    if (!callerCanGrant)
-                    {
-                        return BroaderScopeRefused();
-                    }
-                }
+            if (verdict == ApiKeyRightsVerdict.Broader)
+            {
+                return StatusCode(
+                    StatusCodes.Status403Forbidden,
+                    "Cannot issue API key with broader scope than your own permissions.");
             }
 
             var userName = User.FindFirst(ClaimTypes.Name)?.Value ?? "unknown";
@@ -82,20 +72,14 @@ namespace Lighthouse.Backend.API
             return StatusCode(StatusCodes.Status201Created, result);
         }
 
-        private ObjectResult BroaderScopeRefused()
-        {
-            return StatusCode(
-                StatusCodes.Status403Forbidden,
-                "Cannot issue API key with broader scope than your own permissions.");
-        }
-
         /// <summary>
-        /// Returns metadata for all API keys. Never includes the plaintext key or hash.
+        /// Returns metadata for the caller's API keys, on a restricted key only for those within its scope. Never includes
+        /// the plaintext key or hash.
         /// </summary>
-        [CheckedInHandler("Lists only the API keys the caller owns, and never a key's plaintext or hash.")]
+        [CheckedInHandler("Lists only the API keys the caller owns, for a caller on a restricted key only those within its scope, and never a key's plaintext or hash.")]
         [HttpGet]
         [ProducesResponseType<IEnumerable<ApiKeyInfo>>(StatusCodes.Status200OK)]
-        public IActionResult GetApiKeys()
+        public async Task<IActionResult> GetApiKeys(CancellationToken cancellationToken = default)
         {
             var stableSubject = GetStableSubject();
             if (string.IsNullOrWhiteSpace(stableSubject))
@@ -104,18 +88,18 @@ namespace Lighthouse.Backend.API
             }
 
             var keys = apiKeyService.GetApiKeysByOwnerSubject(stableSubject);
-            return Ok(keys);
+            return Ok(await RightsOfTheCaller().AmongAsync(keys, cancellationToken));
         }
 
         /// <summary>
-        /// Deletes an API key by ID.
+        /// Deletes one of the caller's API keys by ID, on a restricted key only one within its scope.
         /// </summary>
-        [CheckedInHandler("Deletes only an API key the caller owns; any other id answers as if it did not exist.")]
+        [CheckedInHandler("Deletes only an API key the caller owns, for a caller on a restricted key only one within its scope; any other id answers as if it did not exist.")]
         [HttpDelete("{id}")]
         [EnableRateLimiting(RateLimitingConfiguration.ApiKeysPolicy)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> DeleteApiKey(int id)
+        public async Task<IActionResult> DeleteApiKey(int id, CancellationToken cancellationToken = default)
         {
             var stableSubject = GetStableSubject();
             if (string.IsNullOrWhiteSpace(stableSubject))
@@ -123,14 +107,28 @@ namespace Lighthouse.Backend.API
                 return Forbid();
             }
 
-            var deleted = await apiKeyService.DeleteApiKey(id, stableSubject);
-            if (!deleted)
+            if (!await CallerMayDeleteAsync(id, stableSubject, cancellationToken)
+                || !await apiKeyService.DeleteApiKey(id, stableSubject))
             {
                 return NotFound();
             }
 
             return NoContent();
         }
+
+        private async Task<bool> CallerMayDeleteAsync(int id, string ownerSubject, CancellationToken cancellationToken)
+        {
+            var rights = RightsOfTheCaller();
+            if (await rights.HandlesEveryKeyAsync(cancellationToken))
+            {
+                return true;
+            }
+
+            var askedKey = apiKeyService.GetApiKeysByOwnerSubject(ownerSubject).Where(key => key.Id == id);
+            return (await rights.AmongAsync(askedKey, cancellationToken)).Any();
+        }
+
+        private CallerApiKeyRights RightsOfTheCaller() => new(User, rbacAdministrationService);
 
         private string? GetStableSubject()
         {

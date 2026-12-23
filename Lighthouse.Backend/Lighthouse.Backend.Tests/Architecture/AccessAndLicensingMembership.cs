@@ -13,6 +13,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         public static IReadOnlyList<string> AccessDomain { get; } =
         [
             "ApiKeyPrincipalFactory",
+            "ApiKeyRightsVerdict",
             "ApiKeyWithPermissions",
             "AskedScope",
             "BootstrapPolicy",
@@ -33,6 +34,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "ApiKeyService",
             "AuthConfigurationValidator",
             "AuthModeResolver",
+            "CallerApiKeyRights",
             "CurrentUserProfileService",
             "EmbedSessionTokenService",
             "FeatureMoveAuthorization",
