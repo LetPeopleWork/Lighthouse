@@ -29,3 +29,7 @@ Config: `stryker.6955.backend.json`. On the lines this fix adds: 33 counted, 31 
   only one of them, so the order should not matter.
 - **`ApiKeyController` 71, 142 and 143, older lines.** The name used when a sign-in has none, and the `oid` claim as the
   fallback for a missing `sub`. This fix does not change how a caller is identified.
+
+## Never tested
+
+Four mutants in `RoleInScope` (lines 68 and 74, older lines) did not compile, so they are neither killed nor counted.
