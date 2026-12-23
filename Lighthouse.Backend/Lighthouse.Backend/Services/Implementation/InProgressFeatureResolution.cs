@@ -12,8 +12,6 @@ namespace Lighthouse.Backend.Services.Implementation
     /// </summary>
     internal sealed class InProgressFeatureResolution(IFeatureRepository featureRepository)
     {
-        private const string UnknownReference = "Unknown";
-
         public static IReadOnlyList<string?> ReferencesOf(IEnumerable<WorkItem> workInProgress)
             => workInProgress.Select(item => item.ParentReferenceId).Distinct().ToList();
 
@@ -22,7 +20,7 @@ namespace Lighthouse.Backend.Services.Implementation
             var held = HeldByReference(references, onStoredTwice);
 
             return references
-                .Select(reference => reference is not null && held.TryGetValue(reference, out var feature) ? feature : NotTracked(reference))
+                .Select(reference => reference is not null && held.TryGetValue(reference, out var feature) ? feature : Feature.NotTracked(reference))
                 .ToList();
         }
 
@@ -40,23 +38,6 @@ namespace Lighthouse.Backend.Services.Implementation
             }
 
             return byReference.ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
-        }
-
-        private static Feature NotTracked(string? reference)
-        {
-            var shown = string.IsNullOrEmpty(reference) ? UnknownReference : reference;
-
-            return new Feature
-            {
-                Id = -1,
-                ReferenceId = shown,
-                Name = $"{shown} (Item not tracked by Lighthouse)",
-                Type = string.Empty,
-                State = string.Empty,
-                StateCategory = StateCategories.Unknown,
-                Url = string.Empty,
-                Order = string.Empty,
-            };
         }
     }
 }

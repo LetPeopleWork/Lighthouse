@@ -49,6 +49,27 @@ namespace Lighthouse.Backend.Models
             }
         }
 
+        /// <summary>
+        /// Stands in for a parent that nothing holds, or for none at all, so that the work under it is still listed.
+        /// It is never stored.
+        /// </summary>
+        public static Feature NotTracked(string? reference)
+        {
+            var shown = string.IsNullOrEmpty(reference) ? "Unknown" : reference;
+
+            return new Feature
+            {
+                Id = -1,
+                ReferenceId = shown,
+                Name = $"{shown} (Item not tracked by Lighthouse)",
+                Type = string.Empty,
+                State = string.Empty,
+                StateCategory = StateCategories.Unknown,
+                Url = string.Empty,
+                Order = string.Empty,
+            };
+        }
+
         public List<FeatureWork> FeatureWork { get; } = new List<FeatureWork>();
 
         public List<Portfolio> UpperUnits { get; } = [];
