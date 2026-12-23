@@ -73,7 +73,7 @@ None.
 P1
 
 ```text
-A key of the Emergency Admin limited to Admin of one Team asks to manage members, manage access, and create or delete Teams and Portfolios
+A key of the Emergency Admin limited to Admin of one Team asks to manage members, manage access, create or delete Teams and Portfolios, change system settings, change work tracking connections and replace the license, each with the right the product demands for that action
 ```
 
 ```text
@@ -90,7 +90,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ApiKeys\/EmergencyAdminKeyLimitsTest\.cs
 
-A\_key\_of\_an\_Emergency\_Admin\_limited\_to\_Admin\_of\_one\_Team\_manages\_the\_members\_of\_that\_Team\_and\_is\_refused\_managing\_access\_managing\_other\_members\_and\_creating\_or\_deleting\_a\_Team\_or\_Portfolio
+A\_key\_of\_an\_Emergency\_Admin\_limited\_to\_Admin\_of\_one\_Team\_manages\_the\_members\_of\_that\_Team\_and\_is\_refused\_managing\_access\_managing\_other\_members\_creating\_or\_deleting\_a\_Team\_or\_Portfolio\_changing\_system\_settings\_or\_work\_tracking\_connections\_and\_replacing\_the\_license
 
 ```text
 A refusal is right but carries another wording, which this service answer does not show

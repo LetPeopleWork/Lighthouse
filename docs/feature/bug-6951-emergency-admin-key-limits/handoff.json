@@ -36,11 +36,11 @@
 "disposition": {
 "kind": "Tested",
 "still_passes_if": "F30",
-"test": "A_key_of_an_Emergency_Admin_limited_to_Admin_of_one_Team_manages_the_members_of_that_Team_and_is_refused_managing_access_managing_other_members_and_creating_or_deleting_a_Team_or_Portfolio",
+"test": "A_key_of_an_Emergency_Admin_limited_to_Admin_of_one_Team_manages_the_members_of_that_Team_and_is_refused_managing_access_managing_other_members_creating_or_deleting_a_Team_or_Portfolio_changing_system_settings_or_work_tracking_connections_and_replacing_the_license",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/EmergencyAdminKeyLimitsTest.cs"
 },
 "expected": "F28",
-"stimulus": "F27",
+"stimulus": "F52",
 "user_result": "F29"
 },
 {
@@ -103,7 +103,7 @@
 },
 "counters": {
 "E": 5,
-"F": 51,
+"F": 52,
 "P": 2,
 "S": 1
 },
@@ -232,7 +232,6 @@
 "F24": "Only the named Team and the named Portfolio are listed, and only the named Portfolio may be changed",
 "F25": "Lists read with the key show only the units it was limited to",
 "F26": "A key with several limits lists its units in another order when more than one unit of a kind is named, which no promise fixes",
-"F27": "A key of the Emergency Admin limited to Admin of one Team asks to manage members, manage access, and create or delete Teams and Portfolios",
 "F28": "It manages the members of the named Team and every other administrative right is refused",
 "F29": "The key cannot administer the instance or any other unit",
 "F3": "A limited API key whose owner is a configured Emergency Admin has the rights its limits name and no others",
@@ -258,6 +257,7 @@
 "F5": "A limited API key of an Emergency Admin may do only what its limits name; the Emergency Admin's own sign-in and an unlimited key keep full rights",
 "F50": "Same probe, passed: the Emergency Admin signed in themselves, with no stored role and owning a limited key, reads and changes every unit, manages access, and creates and deletes Teams and Portfolios.",
 "F51": "Same probe, passed: a key without limits, and a key limited to System Admin, of an Emergency Admin with no stored role each read and change every unit, manage access, and create and delete Teams and Portfolios. No read-only System limit was exercised.",
+"F52": "A key of the Emergency Admin limited to Admin of one Team asks to manage members, manage access, create or delete Teams and Portfolios, change system settings, change work tracking connections and replace the license, each with the right the product demands for that action",
 "F6": "With RBAC on and an Emergency Admin configured who has no stored role, that person creates a key limited to one unit, and a request signed in with the key asks for rights inside and outside the limit",
 "F7": "Rights inside the limit are given; every other right, managing access included, is refused. A key with a System row, an unlimited key and the person's own sign-in have full System Admin rights",
 "F8": "The limited key reads, changes, creates or administers anything outside its limits, or it loses the rights its limits name",

@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Security.Claims;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.Data;
@@ -5,6 +6,7 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Auth;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Access;
+using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.Access.Contracts;
 using Lighthouse.Backend.Modules.Access.Domain;
@@ -61,12 +63,19 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
 
         private const string DeleteAUnit = "delete a Team or Portfolio";
 
+        private const string ChangeSystemSettings = "change system settings";
+
+        private const string ChangeWorkTrackingConnections = "change work tracking connections";
+
+        private const string ReplaceTheLicense = "replace the license";
+
         private static readonly string[] EveryRight =
         [
             ReadTeamZenith, ChangeTeamZenith, ReadTeamApollo, ChangeTeamApollo,
             ReadPortfolioOcean, ChangePortfolioOcean, ReadPortfolioDesert, ChangePortfolioDesert,
             ManageMembersOfTeamZenith, ManageMembersOfTeamApollo, ManageMembersOfPortfolioOcean,
             ManageAccess, CreateATeam, CreateAPortfolio, DeleteAUnit,
+            ChangeSystemSettings, ChangeWorkTrackingConnections, ReplaceTheLicense,
         ];
 
         private ServicePortHarness harness = null!;
@@ -129,7 +138,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
         }
 
         [Test]
-        public async Task A_key_of_an_Emergency_Admin_limited_to_Admin_of_one_Team_manages_the_members_of_that_Team_and_is_refused_managing_access_managing_other_members_and_creating_or_deleting_a_Team_or_Portfolio()
+        public async Task A_key_of_an_Emergency_Admin_limited_to_Admin_of_one_Team_manages_the_members_of_that_Team_and_is_refused_managing_access_managing_other_members_creating_or_deleting_a_Team_or_Portfolio_changing_system_settings_or_work_tracking_connections_and_replacing_the_license()
         {
             var key = await SignedInWithAKeyOfErinLimitedTo(On(PermissionScopeType.Team, UserRole.TeamAdmin));
 
@@ -201,7 +210,19 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
             (CreateATeam, port => port.CanSatisfyRequirementAsync(caller, RbacGuardRequirement.CanCreateTeam)),
             (CreateAPortfolio, port => port.CanSatisfyRequirementAsync(caller, RbacGuardRequirement.CanCreatePortfolio)),
             (DeleteAUnit, port => port.CanSatisfyRequirementAsync(caller, RbacGuardRequirement.CanDeleteUnit)),
+            (ChangeSystemSettings, port => port.CanSatisfyRequirementAsync(caller, DeclaredOn<AppSettingsController>(nameof(AppSettingsController.UpdateDataFreshness)))),
+            (ChangeWorkTrackingConnections, port => port.CanSatisfyRequirementAsync(caller, DeclaredOn<WorkTrackingSystemConnectionController>(nameof(WorkTrackingSystemConnectionController.UpdateWorkTrackingSystemConnectionAsync)))),
+            (ReplaceTheLicense, port => port.CanSatisfyRequirementAsync(caller, DeclaredOn<LicenseController>(nameof(LicenseController.ImportLicense)))),
         ]);
+
+        /// <summary>What the route itself asks of a caller, so a route that asks for less shows here as a right the key should not have.</summary>
+        private static RbacGuardRequirement DeclaredOn<TController>(string action)
+        {
+            var guard = typeof(TController).GetMethod(action)?.GetCustomAttribute<RbacGuardAttribute>();
+            return guard is { Check: true }
+                ? guard.Requirement
+                : throw new AssertionException($"WHAT: {typeof(TController).Name}.{action} declares no right a caller needs. WHY: without one anybody signed in may use it, limited keys included. HOW: guard the action.");
+        }
 
         private async Task<string[]> AllowedAmong((string Right, Func<IRbacAdministrationService, Task<bool>> IsAllowed)[] asked)
         {
