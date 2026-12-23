@@ -1,6 +1,7 @@
 {
 "counters": {
-"F": 8,
+"E": 5,
+"F": 18,
 "P": 2,
 "S": 1
 },
@@ -30,15 +31,69 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F10",
+"promises": [
+"P1"
+],
+"text": "F9"
+},
+{
+"id": "E2",
+"lacuna": "F12",
+"promises": [
+"P1"
+],
+"text": "F11"
+},
+{
+"id": "E3",
+"lacuna": "F14",
+"promises": [
+"P1"
+],
+"text": "F13"
+},
+{
+"id": "E4",
+"lacuna": "F16",
+"promises": [
+"P2"
+],
+"text": "F15"
+},
+{
+"id": "E5",
+"lacuna": "F18",
+"promises": [
+"P2"
+],
+"text": "F17"
+}
+]
+},
 "facts": {
 "F1": "An API key can be limited to certain units and roles. If the person who created the key is listed as an emergency System Admin in the server configuration, the limits are ignored: the key has full System Admin rights. Expected: the limits of a key always apply. The emergency admin's own sign-in keeps full rights.",
+"F10": "It does not show every operation a unit offers, the key's behaviour for levels above Portfolio or for keys with several limits, or what the key list and dialogs display.",
+"F11": "The same limited key gets nothing from any other team or portfolio: requests to read or change one are refused, and lists show only what its limits cover.",
+"F12": "A refusal or a filtered list in the exercised places does not show that every other list, search or cross-unit view hides the data too, nor what the refusal message says.",
+"F13": "A key limited to teams or portfolios cannot do what only a System Admin can do, such as manage who has access, change system settings or connections, create teams or portfolios, replace the license, or create a key with more rights than its own, even though its owner is an Emergency Admin.",
+"F14": "Only the System Admin actions actually exercised are shown to be refused; it does not show that no other system-wide action stays open, and it does not cover listing or deleting the owner's keys.",
+"F15": "The Emergency Admin, signed in as themselves, keeps full System Admin rights, also when no System Admin role is stored for them and when they own limited keys.",
+"F16": "It does not show a real identity-provider sign-in or the screens the person sees, only the rights the application grants that signed-in person.",
+"F17": "An Emergency Admin's key without limits, and their key with a System limit, keep full System Admin rights, also when no System Admin role is stored for them.",
+"F18": "The promise does not say whether a System limit with read access only still grants full rights; a check of a write System limit alone leaves that case unseen.",
 "F2": "The limits of an API key always apply, also when its owner is a configured Emergency Admin",
 "F3": "A limited API key whose owner is a configured Emergency Admin has the rights its limits name and no others",
 "F4": "The Emergency Admin's own sign-in, and a key of theirs without limits or with a System limit, keep full System Admin rights",
 "F5": "A limited API key of an Emergency Admin may do only what its limits name; the Emergency Admin's own sign-in and an unlimited key keep full rights",
 "F6": "With RBAC on and an Emergency Admin configured who has no stored role, that person creates a key limited to one unit, and a request signed in with the key asks for rights inside and outside the limit",
 "F7": "Rights inside the limit are given; every other right, managing access included, is refused. A key with a System row, an unlimited key and the person's own sign-in have full System Admin rights",
-"F8": "The limited key reads, changes, creates or administers anything outside its limits, or it loses the rights its limits name"
+"F8": "The limited key reads, changes, creates or administers anything outside its limits, or it loses the rights its limits name",
+"F9": "An Emergency Admin's API key limited to one team or one portfolio can use that unit at the access the limit names: a read limit lets it read that unit but not change it, and a write limit lets it read and change that unit."
 },
 "product": {
 "promises": [
