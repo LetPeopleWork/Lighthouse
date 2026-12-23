@@ -1,0 +1,79 @@
+Model: api-key-check.qnt (two valid old-form requests, one wrong old-form request, one new-form request; limit 2 per window)
+Tool: quint 0.33.1. Run 2026-12-23 from a copy of the file outside the repository, one checker at a time.
+Invariants (INV): validKeyIsNeverRefused, signedInMeansSwitched, limitNeverTouchesFastKeys, slowChecksStayWithinTheLimit
+
+1. Exhaustive check of the finite model
+   quint verify m.qnt --backend tlc --invariant=INV (all four)
+   exit 0: "No violation found"; 7062 distinct states, 0 left on the queue, depth 27.
+
+2. Symbolic check, bounded
+   quint verify m.qnt --server-endpoint=127.0.0.1:8822 --max-steps=8 --invariant=INV (all four)
+   exit 0: "No violation found"; 8 steps, enough for two complete first uses side by side.
+
+3. Random simulation, bounded
+   quint run m.qnt --invariant=<one of the four> --seed=6757 --max-samples=5000 --max-steps=25
+   no violation for each of the four.
+
+4. The states of interest are reached (the negation is violated, as it should be), same options as 3
+   noTwoFirstUsesSignedIn: violated, so two first uses side by side both sign in.
+   noOneMeetsTheLimit: violated, so the limit is met.
+
+5. One broken variant per rule, each found. Rebuilt and rerun on 2026-12-23.
+   To repeat: save the lines between the marks as vN.sed beside a copy of the model, then run the two commands.
+   The same command on the unchanged model ended with exit 0 and "[ok] No violation found" for each of the four rules.
+
+5.1 the digest lookup and the list of keys without a digest are two reads
+--- v1.sed
+s/Arrived | NeedsSlowCheck/Arrived | DigestMissed | NeedsSlowCheck/
+s/else { \.\.\.q, place: NeedsSlowCheck }/else { ...q, place: DigestMissed }/
+s/lookUp(r), takeFromLimit(r)/lookUp(r), listTheRest(r), takeFromLimit(r)/
+/^  action takeFromLimit/i\
+  action listTheRest(r: str): bool = all {\
+    requests.get(r).place == DigestMissed,\
+    requests' = requests.setBy(r, q =>\
+      if (switched) { ...q, place: Answered, answer: Refused } else { ...q, place: NeedsSlowCheck }),\
+    switched' = switched, taken' = taken, slowStarted' = slowStarted,\
+  }\
+
+--- end
+   sed -f v1.sed api-key-check.qnt > v1.qnt
+   quint run v1.qnt --main=apiKeyCheck --invariant=validKeyIsNeverRefused --seed=6757 --max-samples=5000 --max-steps=25
+   exit 1
+   [violation] Found an issue (16ms at 63 traces/second).
+   Use --seed=0x1a65 --backend=rust to reproduce.
+   error: Invariant violated
+
+5.2 the save after a slow check leaves the digest out
+--- v2.sed
+s/switched' = (switched or REQUESTS.get(r) == RightOld)/switched' = switched/
+--- end
+   sed -f v2.sed api-key-check.qnt > v2.qnt
+   quint run v2.qnt --main=apiKeyCheck --invariant=signedInMeansSwitched --seed=6757 --max-samples=5000 --max-steps=25
+   exit 1
+   [violation] Found an issue (15ms at 67 traces/second).
+   Use --seed=0x1a65 --backend=rust to reproduce.
+   error: Invariant violated
+
+5.3 the limit is asked before the key is looked up
+--- v3.sed
+s/q => match REQUESTS.get(r) {/q => if (taken >= LIMIT) { ...q, place: Answered, answer: TooMany } else match REQUESTS.get(r) {/
+--- end
+   sed -f v3.sed api-key-check.qnt > v3.qnt
+   quint run v3.qnt --main=apiKeyCheck --invariant=limitNeverTouchesFastKeys --seed=6757 --max-samples=5000 --max-steps=25
+   exit 1
+   [violation] Found an issue (18ms at 778 traces/second).
+   Use --seed=0x2348 --backend=rust to reproduce.
+   error: Invariant violated
+
+5.4 the limit lets one more through
+--- v4.sed
+s/if (taken < LIMIT) all {/if (taken <= LIMIT) all {/
+--- end
+   sed -f v4.sed api-key-check.qnt > v4.qnt
+   quint run v4.qnt --main=apiKeyCheck --invariant=slowChecksStayWithinTheLimit --seed=6757 --max-samples=5000 --max-steps=25
+   exit 1
+   [violation] Found an issue (18ms at 889 traces/second).
+   Use --seed=0x24a6 --backend=rust to reproduce.
+   error: Invariant violated
+
+Not covered: time, hash strength, several old keys at once, a key deleted during the check, more than one server process.

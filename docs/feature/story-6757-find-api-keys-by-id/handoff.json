@@ -1,0 +1,1826 @@
+{
+"counters": {
+"B": 3,
+"C": 3,
+"D": 7,
+"F": 285,
+"K": 9,
+"L": 5,
+"N": 4,
+"P": 8,
+"S": 3,
+"T": 7,
+"Y": 7
+},
+"design": {
+"adrs": [
+{
+"key": "017",
+"status": "Accepted",
+"title": "An API key carries a public ID and is checked with one fast hash"
+}
+],
+"paradigm": "object_oriented",
+"shared": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~AccessModuleBoundariesArchUnitTest",
+"id": "T1",
+"obligation": "F120",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~DeliveryApiKeyAndSnapshotPortsAreNotTheGenericRepositoryArchUnitTest",
+"id": "T2",
+"obligation": "F121",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/DeliveryApiKeyAndSnapshotPortsAreNotTheGenericRepositoryArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~TestHostUseGuardTest",
+"id": "T3",
+"obligation": "F122",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F49",
+"driven_ports": [
+"F46",
+"F47",
+"F48"
+],
+"driving_port": "F45"
+},
+"closure": [
+{
+"axis": "Safety",
+"basis": "F81",
+"design": "Pass",
+"evidence": [
+"docs/feature/story-6757-find-api-keys-by-id/models/receipts.txt"
+],
+"runtime": "DesignedNotBuilt",
+"subject": "F80"
+},
+{
+"axis": "Inhabitation",
+"basis": "F83",
+"design": "Pass",
+"evidence": [
+"docs/feature/story-6757-find-api-keys-by-id/models/receipts.txt"
+],
+"runtime": "DesignedNotBuilt",
+"subject": "F82"
+},
+{
+"axis": "PublicReachability",
+"basis": "F85",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F84"
+},
+{
+"axis": "Liveness",
+"basis": "F86",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F84"
+}
+],
+"constraints": [
+{
+"id": "K2",
+"text": "F41"
+},
+{
+"id": "K3",
+"text": "F42"
+},
+{
+"id": "K4",
+"text": "F43"
+},
+{
+"id": "K5",
+"text": "F44"
+},
+{
+"id": "K6",
+"text": "F30"
+},
+{
+"id": "K7",
+"text": "F31"
+},
+{
+"id": "K8",
+"text": "F32"
+},
+{
+"id": "K9",
+"text": "F278"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"text": "F33"
+},
+{
+"id": "D2",
+"text": "F34"
+},
+{
+"id": "D3",
+"text": "F35"
+},
+{
+"id": "D4",
+"text": "F280"
+},
+{
+"id": "D5",
+"text": "F37"
+},
+{
+"id": "D6",
+"text": "F38"
+},
+{
+"id": "D7",
+"text": "F39"
+}
+],
+"equality": [
+{
+"definition": "F54",
+"under": "sign-in answer"
+}
+],
+"models": [
+{
+"assumptions": [
+"F74",
+"F75"
+],
+"atoms": [
+{
+"atomicity": "F69",
+"kind": "State",
+"name": "switched",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Models/Auth/ApiKey.cs:3",
+"symbol": "ApiKey.KeyDigest"
+},
+{
+"atomicity": "F70",
+"kind": "State",
+"name": "taken",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:270",
+"symbol": "SlowKeyCheckLimit.TryTake"
+},
+{
+"atomicity": "F71",
+"kind": "Action",
+"name": "lookUp",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IApiKeyRepository.cs:5",
+"symbol": "IApiKeyRepository.FindByDigestOrWithoutOneAsync"
+},
+{
+"atomicity": "F72",
+"kind": "Action",
+"name": "takeFromLimit",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:270",
+"symbol": "SlowKeyCheckLimit.TryTake"
+},
+{
+"atomicity": "F73",
+"kind": "Action",
+"name": "finishSlowCheck",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:209",
+"symbol": "ApiKeyService.ValidateApiKeyWithOwnerAsync"
+}
+],
+"language": "Quint",
+"mutants": [
+{
+"description": "F76",
+"id": "N1",
+"kills": [
+"validKeyIsNeverRefused"
+]
+},
+{
+"description": "F77",
+"id": "N2",
+"kills": [
+"signedInMeansSwitched"
+]
+},
+{
+"description": "F78",
+"id": "N3",
+"kills": [
+"limitNeverTouchesFastKeys"
+]
+},
+{
+"description": "F79",
+"id": "N4",
+"kills": [
+"slowChecksStayWithinTheLimit"
+]
+}
+],
+"path": "docs/feature/story-6757-find-api-keys-by-id/models/api-key-check.qnt",
+"properties": [
+{
+"kind": "Invariant",
+"name": "validKeyIsNeverRefused",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:209",
+"statement": "F65",
+"symbol": "ApiKeyService.ValidateApiKeyWithOwnerAsync"
+},
+{
+"kind": "Invariant",
+"name": "signedInMeansSwitched",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:209",
+"statement": "F66",
+"symbol": "ApiKey.CheckFastFromNowOn"
+},
+{
+"kind": "Invariant",
+"name": "limitNeverTouchesFastKeys",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:209",
+"statement": "F67",
+"symbol": "ApiKeyService.ValidateApiKeyWithOwnerAsync"
+},
+{
+"kind": "Invariant",
+"name": "slowChecksStayWithinTheLimit",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:209",
+"statement": "F68",
+"symbol": "SlowKeyCheckLimit.TryTake"
+}
+]
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F51",
+"description": "F50",
+"result_type": "ApiKeyValidationResult"
+},
+{
+"cannot_distinguish": "F53",
+"description": "F52",
+"result_type": "ApiKeyInfo"
+}
+],
+"refuted": [
+{
+"cause": "F56",
+"counterexample": "F57",
+"statement": "F55"
+},
+{
+"cause": "F59",
+"counterexample": "F60",
+"statement": "F58"
+}
+],
+"risks": [
+{
+"allowed": "F89",
+"forbidden": "F90",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "ApiKey",
+"preserved": "F88",
+"residue": "F91",
+"source": "F87"
+},
+{
+"allowed": "F94",
+"forbidden": "F95",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "Access",
+"preserved": "F93",
+"residue": "F96",
+"source": "F92"
+},
+{
+"allowed": "F99",
+"forbidden": "F100",
+"id": "Y3",
+"kind": "Stressor",
+"owner": "ApiKeyService",
+"preserved": "F98",
+"residue": "F101",
+"source": "F97"
+},
+{
+"allowed": "F104",
+"forbidden": "F105",
+"id": "Y4",
+"kind": "Stressor",
+"owner": "RateLimitingConfiguration",
+"preserved": "F103",
+"residue": "F106",
+"source": "F102"
+},
+{
+"allowed": "F109",
+"forbidden": "F110",
+"id": "Y5",
+"kind": "Bypass",
+"owner": "Administrator",
+"preserved": "F108",
+"residue": "F111",
+"source": "F107"
+},
+{
+"allowed": "F114",
+"forbidden": "F114",
+"id": "Y6",
+"kind": "Bypass",
+"owner": "Administrator",
+"preserved": "F113",
+"residue": "F115",
+"source": "F112"
+},
+{
+"allowed": "F118",
+"forbidden": "F119",
+"id": "Y7",
+"kind": "SinglePointOfFailure",
+"owner": "Platform",
+"preserved": "F117",
+"residue": "F114",
+"source": "F116"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"owner": "ApiKey",
+"state": "F61"
+},
+{
+"kind": "Admitted",
+"owner": "ApiKey",
+"state": "F62"
+},
+{
+"kind": "Admitted",
+"owner": "ApiKey",
+"state": "F63"
+},
+{
+"kind": "Excluded",
+"owner": "ApiKey",
+"state": "F64"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/KeysAreFoundByTheirIdTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/ApiKeysAtThePortTest.cs",
+"move": "F279",
+"preserved": "F129",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ApiKeysAtThePortTest",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ApiKeyServiceCreatesAllOrNothingTest"
+]
+},
+"public_oracle": {
+"expected": "F126",
+"falsifier": "F127",
+"promises": [
+"P1",
+"P2",
+"P3"
+],
+"stimulus": "F125"
+},
+"records": {
+"agreement": [
+{
+"contract": "API key list answer (ApiKeyInfo)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ApiKeyController.cs:89",
+"party": "Producer",
+"reason": "F163"
+},
+{
+"contract": "API key list answer (ApiKeyInfo)",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/models/ApiKey/ApiKey.ts:15",
+"party": "Consumer",
+"reason": "F164"
+},
+{
+"contract": "Stored API key row, read by this and by an earlier version",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:64",
+"party": "Producer",
+"reason": "F165"
+},
+{
+"contract": "Stored API key row, read by this and by an earlier version",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:270",
+"party": "Consumer",
+"reason": "F166"
+}
+],
+"boundaries": {
+"dependency_direction": "F168",
+"driven_ports": [
+"F46"
+],
+"driving_port": "F167",
+"failures": [
+{
+"condition": "F169",
+"id": "B1",
+"observation": "F170",
+"outcome": "Refusal"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F284",
+"bypass": "F285",
+"constructor": "ApiKey.ProtectWith",
+"consumer": "ApiKeyService.ValidateApiKeyWithOwnerAsync",
+"harm": "F184",
+"id": "C3",
+"owner": "ApiKey",
+"proposition": "F183",
+"public_observation": "F186"
+}
+],
+"constructors": [
+{
+"name": "ApiKeyText.Make",
+"signature": "() -> ApiKeyText with an ID"
+},
+{
+"name": "ApiKeyText.Read",
+"signature": "(string? presented) -> ApiKeyText or nothing"
+},
+{
+"name": "ApiKey.ProtectWith",
+"signature": "(string publicId, string digest, string keyText) -> void; no Access type"
+}
+],
+"contract_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~KeysAreFoundByTheirIdTest",
+"consumer": "The check of an earlier version: PBKDF2-SHA256, 100000 rounds, over the whole text",
+"contract": "Stored API key row, read by this and by an earlier version",
+"id": "T4",
+"obligation": "F188",
+"observation": "F189",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/KeysAreFoundByTheirIdTest.cs",
+"producer": "ApiKeyService.CreateApiKeyAsync"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~OpenApiExactDocumentTest",
+"consumer": "openapi/v1.json",
+"contract": "API key list answer (ApiKeyInfo)",
+"id": "T5",
+"obligation": "F190",
+"observation": "F191",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiExactDocumentTest.cs",
+"producer": "ApiKeyController"
+}
+],
+"decisions": [
+"F130",
+"F131"
+],
+"impact": [
+{
+"decision": "UnchangedCompatible",
+"kind": "caller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Http/ApiKeyAuthenticationHandler.cs:41",
+"reason": "F145"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "caller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Seeding/ApiKeyOwnerReconciliationSeeder.cs:15",
+"reason": "F146"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "caller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs:700",
+"reason": "F147"
+},
+{
+"decision": "Changed",
+"kind": "schema",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:168",
+"reason": "F148"
+},
+{
+"decision": "Changed",
+"kind": "wire document",
+"locator": "Lighthouse.Backend/openapi/v1.json:12864",
+"reason": "F149"
+},
+{
+"decision": "Changed",
+"kind": "dead member",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/IApiKeyService.cs:48",
+"reason": "F150"
+},
+{
+"decision": "Migrated",
+"kind": "host test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/McpInboundAuthIntegrationTest.cs:9",
+"reason": "F151"
+},
+{
+"decision": "Changed",
+"kind": "host test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Authorization/ApiKeysWireContractTest.cs:17",
+"reason": "F152"
+},
+{
+"decision": "Changed",
+"kind": "frontend fixture",
+"locator": "Lighthouse.Frontend/src/pages/Settings/ApiKeys/ApiKeysSettings.test.tsx:1",
+"reason": "F153"
+},
+{
+"decision": "Changed",
+"kind": "schema",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F154"
+},
+{
+"decision": "Changed",
+"kind": "schema",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F154"
+},
+{
+"decision": "Changed",
+"kind": "new type",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/ApiKeyText.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "entity",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Auth/ApiKey.cs:3",
+"reason": "F156"
+},
+{
+"decision": "Changed",
+"kind": "wire type",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Auth/ApiKeyInfo.cs:3",
+"reason": "F157"
+},
+{
+"decision": "Changed",
+"kind": "service",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:14",
+"reason": "F158"
+},
+{
+"decision": "Changed",
+"kind": "port",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IApiKeyRepository.cs:5",
+"reason": "F159"
+},
+{
+"decision": "Changed",
+"kind": "adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/ApiKeyRepository.cs:7",
+"reason": "F160"
+},
+{
+"decision": "Changed",
+"kind": "wire type",
+"locator": "Lighthouse.Frontend/src/models/ApiKey/ApiKey.ts:15",
+"reason": "F161"
+},
+{
+"decision": "Changed",
+"kind": "page",
+"locator": "Lighthouse.Frontend/src/pages/Settings/ApiKeys/ApiKeysSettings.tsx:399",
+"reason": "F162"
+},
+{
+"decision": "Changed",
+"kind": "browser test comment",
+"locator": "Lighthouse.EndToEndTests/tests/models/settings/ApiKeys/ApiKeysSettingsPage.ts:129",
+"reason": "F283"
+}
+],
+"laws": [
+{
+"id": "L1",
+"kind": "RoundTrip",
+"layer": "Domain",
+"owner": "ApiKeyText",
+"statement": "F171",
+"treatment": {
+"falsifier": "F178",
+"generator": {
+"depth_bound": "1",
+"domain": "F172",
+"must_include": [
+"F173",
+"F174",
+"F175"
+],
+"seed_policy": "Fixed seed, printed on failure",
+"shrinking": "F176",
+"size_bound": "1000 texts of at most 80 characters"
+},
+"independent_observation": "F177",
+"kind": "Broad"
+}
+},
+{
+"id": "L2",
+"kind": "Invariant",
+"layer": "Infrastructure",
+"owner": "LighthouseAppContext",
+"statement": "F179",
+"treatment": {
+"cases": [
+"F180",
+"F181"
+],
+"kind": "Finite",
+"reason": "F182"
+}
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Auth/ApiKey.cs:3",
+"reason": "F132",
+"symbol": "ApiKey"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Auth/ApiKeyInfo.cs:3",
+"reason": "F133",
+"symbol": "ApiKeyInfo"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IApiKeyRepository.cs:5",
+"reason": "F134",
+"symbol": "IApiKeyRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Settings/ApiKeys/ApiKeysSettings.tsx:399",
+"reason": "F135",
+"symbol": "ApiKeysSettings"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/ApiKeyText.cs:1",
+"reason": "F136",
+"symbol": "ApiKeyText"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/EmbedSessionTokenService.cs:93",
+"reason": "F137",
+"symbol": "RedeemAsync"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:14",
+"reason": "F138",
+"symbol": "ApiKeyService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/IApiKeyService.cs:7",
+"reason": "F139",
+"symbol": "IApiKeyService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/ApiKeyRepository.cs:7",
+"reason": "F140",
+"symbol": "ApiKeyRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:168",
+"reason": "F141",
+"symbol": "LighthouseAppContext"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F142",
+"symbol": "LighthouseAppContextModelSnapshot"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F142",
+"symbol": "LighthouseAppContextModelSnapshot"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/openapi/v1.json:12864",
+"reason": "F143",
+"symbol": "ApiKeyInfo"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/models/ApiKey/ApiKey.ts:15",
+"reason": "F144",
+"symbol": "IApiKeyInfo"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/ApiKeyTextTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/ApiKeyServiceTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Authorization/ApiKeySignInWireContractTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Authorization/ApiKeysWireContractTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs",
+"Lighthouse.Frontend/src/pages/Settings/ApiKeys/ApiKeysSettings.keyColumn.test.tsx"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/ApiKeyText.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Auth/ApiKey.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Auth/ApiKeyInfo.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/IApiKeyService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IApiKeyRepository.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/ApiKeyRepository.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/openapi/v1.json",
+"reason": "F124"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/ApiKey/ApiKey.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/ApiKeys/ApiKeysSettings.tsx"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~KeysAreFoundByTheirIdTest",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ApiKey",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ApiKeySignInWireContractTest",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~NoPendingModelChangesTest",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~OpenApiExactDocumentTest",
+"pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/ApiKeys"
+]
+},
+"S2": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/OldKeysAreSwitchedOnFirstUseTest.cs",
+"public_oracle": {
+"expected": "F193",
+"falsifier": "F194",
+"promises": [
+"P4",
+"P5"
+],
+"stimulus": "F192"
+},
+"records": {
+"agreement": [
+{
+"contract": "Stored API key row, read by this and by an earlier version",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:225",
+"party": "Producer",
+"reason": "F203"
+},
+{
+"contract": "Stored API key row, read by this and by an earlier version",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:274",
+"party": "Consumer",
+"reason": "F204"
+}
+],
+"boundaries": {
+"dependency_direction": "F168",
+"driven_ports": [
+"F46"
+],
+"driving_port": "F206",
+"failures": [
+{
+"condition": "F207",
+"id": "B2",
+"observation": "F208",
+"outcome": "Refusal"
+}
+]
+},
+"contract_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~OldKeysAreSwitchedOnFirstUseTest",
+"consumer": "The check of an earlier version: PBKDF2-SHA256 with the stored salt",
+"contract": "Stored API key row, read by this and by an earlier version",
+"id": "T6",
+"obligation": "F214",
+"observation": "F215",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/OldKeysAreSwitchedOnFirstUseTest.cs",
+"producer": "ApiKeyService.ValidateApiKeyWithOwnerAsync"
+}
+],
+"decisions": [
+"F195",
+"F196"
+],
+"impact": [
+{
+"decision": "UnchangedCompatible",
+"kind": "caller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Http/ApiKeyAuthenticationHandler.cs:41",
+"reason": "F145"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "stored rows",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Auth/ApiKey.cs:13",
+"reason": "F200"
+},
+{
+"decision": "Changed",
+"kind": "service",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:209",
+"reason": "F201"
+},
+{
+"decision": "Changed",
+"kind": "port",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IApiKeyRepository.cs:5",
+"reason": "F202"
+},
+{
+"decision": "Changed",
+"kind": "adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/ApiKeyRepository.cs:7",
+"reason": "F160"
+}
+],
+"laws": [
+{
+"evidence": [
+"docs/feature/story-6757-find-api-keys-by-id/models/receipts.txt"
+],
+"id": "L3",
+"kind": "Refinement",
+"layer": "Application",
+"owner": "ApiKeyService",
+"statement": "F209",
+"treatment": {
+"cases": [
+"F210",
+"F211",
+"F173",
+"F212"
+],
+"kind": "Finite",
+"reason": "F213"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F205"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IApiKeyRepository.cs:5",
+"reason": "F197",
+"symbol": "IApiKeyRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Auth/ApiKey.cs:3",
+"reason": "F198",
+"symbol": "ApiKey"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:270",
+"reason": "F199",
+"symbol": "ApiKeyService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/ApiKeyRepository.cs:7",
+"reason": "F140",
+"symbol": "ApiKeyRepository"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/ApiKeyServiceTest.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Auth/ApiKey.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IApiKeyRepository.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/ApiKeyRepository.cs"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~OldKeysAreSwitchedOnFirstUseTest",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.ApiKeys",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ApiKeyServiceTest"
+]
+},
+"S3": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/SlowKeyChecksAreLimitedTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Security/S6_RateLimitingTests.cs",
+"move": "F220",
+"preserved": "F221",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~S6_RateLimitingTests"
+]
+},
+"public_oracle": {
+"expected": "F218",
+"falsifier": "F219",
+"promises": [
+"P6",
+"P7",
+"P8"
+],
+"stimulus": "F217"
+},
+"records": {
+"agreement": [
+{
+"contract": "Too many attempts on the wire",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Http/ApiKeyAuthenticationHandler.cs:25",
+"party": "Producer",
+"reason": "F252"
+},
+{
+"contract": "Too many attempts on the wire",
+"decision": "Migrated",
+"locator": "docs/aiintegration.md:290",
+"party": "Consumer",
+"reason": "F253"
+}
+],
+"boundaries": {
+"dependency_direction": "F255",
+"driven_ports": [
+"F46"
+],
+"driving_port": "F254",
+"failures": [
+{
+"condition": "F256",
+"id": "B3",
+"observation": "F257",
+"outcome": "Retry"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F273",
+"bypass": "F275",
+"constructor": "SlowKeyCheckLimit.TryTake",
+"consumer": "ApiKeyService.ValidateApiKeyWithOwnerAsync",
+"harm": "F272",
+"id": "C2",
+"owner": "SlowKeyCheckLimit",
+"proposition": "F271",
+"public_observation": "F274"
+}
+],
+"contract_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ApiKeySignInWireContractTest",
+"consumer": "Any HTTP client with an API key",
+"contract": "Too many attempts on the wire",
+"id": "T7",
+"obligation": "F276",
+"observation": "F277",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Authorization/ApiKeySignInWireContractTest.cs",
+"producer": "ApiKeyAuthenticationHandler"
+}
+],
+"decisions": [
+"F222",
+"F223",
+"F281",
+"F225"
+],
+"impact": [
+{
+"decision": "UnchangedCompatible",
+"kind": "pipeline",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:784",
+"reason": "F241"
+},
+{
+"decision": "Changed",
+"kind": "settings",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/appsettings.json:64",
+"reason": "F242"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "host test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Security/S6_RateLimitingTests.cs:15",
+"reason": "F243"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "service construction",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AccessTableStoresParityOnBothProvidersTests.cs:435",
+"reason": "F244"
+},
+{
+"decision": "Changed",
+"kind": "type moved",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Configuration/RateLimitingConfiguration.cs:33",
+"reason": "F245"
+},
+{
+"decision": "Changed",
+"kind": "new type",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/SlowKeyCheckLimit.cs:1",
+"reason": "F246"
+},
+{
+"decision": "Changed",
+"kind": "type moved",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Configuration/FixedWindowPolicyConfiguration.cs:1",
+"reason": "F247"
+},
+{
+"decision": "Changed",
+"kind": "service",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:270",
+"reason": "F248"
+},
+{
+"decision": "Changed",
+"kind": "answer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/ApiKeyValidationResult.cs:3",
+"reason": "F249"
+},
+{
+"decision": "Changed",
+"kind": "adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Http/ApiKeyAuthenticationHandler.cs:9",
+"reason": "F250"
+},
+{
+"decision": "Changed",
+"kind": "registration",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/AccessModule.cs:9",
+"reason": "F251"
+},
+{
+"decision": "Changed",
+"kind": "documentation",
+"locator": "docs/settings/apikeys.md:55",
+"reason": "F234"
+},
+{
+"decision": "Changed",
+"kind": "documentation",
+"locator": "docs/security.md:43",
+"reason": "F235"
+},
+{
+"decision": "Changed",
+"kind": "documentation",
+"locator": "docs/aiintegration.md:290",
+"reason": "F236"
+},
+{
+"decision": "Changed",
+"kind": "documentation",
+"locator": "docs/compliance/cra-self-assessment.md:33",
+"reason": "F238"
+},
+{
+"decision": "Changed",
+"kind": "documentation",
+"locator": "ARCHITECTURE.md:186",
+"reason": "F239"
+},
+{
+"decision": "Changed",
+"kind": "documentation",
+"locator": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:963",
+"reason": "F240"
+},
+{
+"decision": "Changed",
+"kind": "documentation",
+"locator": "docs/Installation/configuration.md:17",
+"reason": "F282"
+}
+],
+"laws": [
+{
+"evidence": [
+"docs/feature/story-6757-find-api-keys-by-id/models/receipts.txt"
+],
+"id": "L4",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "SlowKeyCheckLimit",
+"statement": "F258",
+"treatment": {
+"falsifier": "F264",
+"generator": {
+"depth_bound": "60",
+"domain": "F259",
+"must_include": [
+"F260",
+"F261"
+],
+"seed_policy": "Fixed seed, printed on failure",
+"shrinking": "F262",
+"size_bound": "200 sequences of at most 60 steps"
+},
+"independent_observation": "F263",
+"kind": "Broad"
+}
+},
+{
+"evidence": [
+"docs/feature/story-6757-find-api-keys-by-id/models/receipts.txt"
+],
+"id": "L5",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "ApiKeyService",
+"statement": "F265",
+"treatment": {
+"cases": [
+"F266",
+"F267",
+"F268",
+"F269"
+],
+"kind": "Finite",
+"reason": "F270"
+}
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Configuration/RateLimitingConfiguration.cs:3",
+"reason": "F226",
+"symbol": "RateLimitingConfiguration"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Http/ApiKeyAuthenticationHandler.cs:9",
+"reason": "F227",
+"symbol": "ApiKeyAuthenticationHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/ApiKeyValidationResult.cs:3",
+"reason": "F228",
+"symbol": "ApiKeyValidationResult"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/AccessModule.cs:9",
+"reason": "F229",
+"symbol": "AccessModule"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/SlowKeyCheckLimit.cs:1",
+"reason": "F230",
+"symbol": "SlowKeyCheckLimit"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Configuration/FixedWindowPolicyConfiguration.cs:1",
+"reason": "F231",
+"symbol": "FixedWindowPolicyConfiguration"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:270",
+"reason": "F232",
+"symbol": "ApiKeyService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/appsettings.json:64",
+"reason": "F233",
+"symbol": "RateLimits"
+},
+{
+"decision": "Extend",
+"locator": "docs/settings/apikeys.md:55",
+"reason": "F234",
+"symbol": "API Keys"
+},
+{
+"decision": "Extend",
+"locator": "docs/security.md:43",
+"reason": "F235",
+"symbol": "PBKDF2-SHA256"
+},
+{
+"decision": "Extend",
+"locator": "docs/aiintegration.md:290",
+"reason": "F236",
+"symbol": "API key"
+},
+{
+"decision": "Extend",
+"locator": "docs/Installation/configuration.md:17",
+"reason": "F237",
+"symbol": "appsettings.json"
+},
+{
+"decision": "Extend",
+"locator": "docs/compliance/cra-self-assessment.md:33",
+"reason": "F238",
+"symbol": "API keys"
+},
+{
+"decision": "Extend",
+"locator": "ARCHITECTURE.md:186",
+"reason": "F239",
+"symbol": "ApiKeyWithPermissions"
+},
+{
+"decision": "Extend",
+"locator": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:963",
+"reason": "F240",
+"symbol": "Access"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/SlowKeyCheckLimitTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Adapters/Http/ApiKeyAuthenticationHandlerTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Authorization/ApiKeySignInWireContractTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/SlowKeyCheckLimit.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Configuration/FixedWindowPolicyConfiguration.cs",
+"reason": "F216"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/ApiKeyValidationResult.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Http/ApiKeyAuthenticationHandler.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/AccessModule.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Configuration/RateLimitingConfiguration.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/appsettings.json"
+},
+{
+"change": "Extend",
+"path": "docs/settings/apikeys.md"
+},
+{
+"change": "Extend",
+"path": "docs/security.md"
+},
+{
+"change": "Extend",
+"path": "docs/aiintegration.md"
+},
+{
+"change": "Extend",
+"path": "docs/Installation/configuration.md"
+},
+{
+"change": "Extend",
+"path": "docs/compliance/cra-self-assessment.md"
+},
+{
+"change": "Extend",
+"path": "ARCHITECTURE.md"
+},
+{
+"change": "Extend",
+"path": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~SlowKeyChecksAreLimitedTest",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~SlowKeyCheckLimitTest",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ApiKeyAuthenticationHandlerTest",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ApiKeySignInWireContractTest"
+]
+}
+}
+},
+"facts": {
+"F1": "Find API keys by key ID instead of hashing against every stored key. Today a request with X-Api-Key is checked against every stored key, with a PBKDF2 hash (100,000 iterations) per key. A wrong key always costs all keys. Anyone can send wrong keys without signing in, so this is a cheap denial-of-service lever, and every valid MCP/CLI call also pays for it. New key format with a public ID part (for example lh_<id>_<secret>). Look up the one key by ID, then compare one hash. The secret part is long and random, so one fast hash (SHA-256) is enough. Existing keys keep working through the old path. The API-key list marks them as old format and asks to regenerate them. Docs: describe the key format.",
+"F10": "Two first uses at the same moment",
+"F100": "Signing in a deleted key",
+"F101": "The concurrency check of the save",
+"F102": "An administrator runs an own settings file without the new entry, or with a number that is not positive",
+"F103": "Slow checks stay limited",
+"F104": "The built-in 10 per 60 seconds applies",
+"F105": "A limit that is silently off",
+"F106": "Default in RateLimitingConfiguration",
+"F107": "RateLimits:Enabled is false",
+"F108": "Every key keeps working",
+"F109": "Slow checks are not limited, like every other limit",
+"F11": "an old key that has not been used since the upgrade",
+"F110": "A limit that ignores the switch",
+"F111": "The administrator chose it",
+"F112": "Someone who can write to the database stores a digest",
+"F113": "Nothing new: that person could always store a hash",
+"F114": "None",
+"F115": "Database access rights",
+"F116": "The database cannot be reached",
+"F117": "No key signs in",
+"F118": "A server error, as today",
+"F119": "Signing in without a stored key",
+"F12": "two requests send it at the same moment",
+"F120": "Access keeps its layers: the text of a key in Domain, the limit in Application, and Domain reaches only the kernel and the base library",
+"F121": "The API key repository port offers named reads only, no filter and no query",
+"F122": "No new test starts a host without a reason",
+"F123": "With the generated migration AddApiKeyPublicIdAndDigest beside it",
+"F124": "Regenerated",
+"F125": "With an old key stored whose salt cannot be read, create a key through IApiKeyService, sign in with it, then with an unknown ID, a wrong secret, and broken forms; list the keys.",
+"F126": "The created key matches lh_, 16 lowercase hex characters, \"_\", 43 characters, and signs in as its owner. Every wrong text gets the same refusal. No slow check runs. The list answers \"lh_\" and the first 8 characters of the ID for the new key and nothing for the old one.",
+"F127": "Looking through every stored key throws on the unreadable salt; a list that takes the start from the secret, or shows one for the old key, differs.",
+"F129": "Which keys sign in and as whom, what is stored and what is logged",
+"F13": "both are signed in, and the key is checked fast from then on",
+"F130": "S1 signs new-form keys in through IApiKeyRepository.FindByPublicIdAsync and one digest comparison. The slow loop stays for old keys but no longer looks at keys that have a digest. An unknown ID still computes its one SHA-256.",
+"F131": "ApiKeyInfo gains keyStart, nullable text: \"lh_\" and the first 8 characters of the ID, null for an old key, computed when listed and not stored. The page adds the ellipsis, shows a dash for null, and puts the column Key after Name. The column has no loading or failure look of its own, because it comes with the list.",
+"F132": "It holds the hash and the salt, so it owns every check over them",
+"F133": "It is the list answer",
+"F134": "The one owner of reads of ApiKeys; it gains one named read",
+"F135": "The table keeps its style and gains one cell per row",
+"F136": "No type owns the form of a key today: GenerateSecureKey in ApiKeyService only makes the old form, and nothing reads one",
+"F137": "Its idea is reused: find by ID, compare one SHA-256 in constant time. Its code is not shared: another separator, another lifetime, single use. Sharing two lines of base library calls would tie two tokens that change for different reasons",
+"F138": "It already creates, lists and checks keys",
+"F139": "The port stays; its member without a caller goes",
+"F14": "Too many slow checks",
+"F140": "The adapter of the port",
+"F141": "It holds the mapping of ApiKeys",
+"F142": "Generated by Create-Migration.ps1",
+"F143": "The committed API document",
+"F144": "The list answer as the page reads it",
+"F145": "Same call and same answer",
+"F146": "It reads and writes owner fields only",
+"F147": "It touches only the concurrency token and deletes whole keys",
+"F148": "Two columns, two unique indexes",
+"F149": "keyStart is added; nothing is removed",
+"F15": "at least one old key that has not been used since the upgrade",
+"F150": "ValidateApiKeyAsync has no caller outside tests and is removed first",
+"F151": "Its eight rows move to the port; its host and its line on HostUsersStillToMove go",
+"F152": "It pins the name keyStart on the wire",
+"F153": "Keys in fixtures gain keyStart",
+"F154": "Two nullable columns and two unique indexes",
+"F155": "New; its name joins the list of Access domain types",
+"F156": "Two nullable properties and the checks",
+"F157": "keyStart",
+"F158": "Make, list and check new-form keys",
+"F159": "FindByPublicIdAsync is added; mocks need no change until they use it",
+"F16": "more keys in the old form that need the slow check arrive within a minute than the limit allows",
+"F160": "One read",
+"F161": "keyStart, nullable",
+"F162": "The Key column",
+"F163": "Adds one nullable field",
+"F164": "Reads the field; null shows a dash",
+"F165": "A new key still fills KeyHash and Salt as before",
+"F166": "The loop of an earlier version finds the new key by its slow hash over the whole text",
+"F167": "IApiKeyService, reached by ApiKeyController (create, list) and ApiKeyAuthenticationHandler (check)",
+"F168": "Http adapters -> Application -> Domain and ApiKey",
+"F169": "Unknown ID, wrong secret or a text in neither form",
+"F17": "the requests beyond the limit are answered with too many attempts and cost no slow hash",
+"F170": "The one refusal, 401 on a route that needs sign-in",
+"F171": "Reading a key that was just made gives back its ID and digest; every 43-character base64url text, also one that starts with \"lh_\", reads as an old key; every other text reads as no key",
+"F172": "Made keys; old keys from 32 random bytes, some rewritten to start with lh_ and to hold _ at any place; and made keys with one character removed, added or changed to one outside its alphabet",
+"F173": "an old key that starts with lh_",
+"F174": "a secret that contains _",
+"F175": "an uppercase letter in the ID",
+"F176": "None: no property library in the test project; each text differs from a valid one in one place, so a failing text is already minimal",
+"F177": "The expected kind follows from how the text was built",
+"F178": "Reading by splitting on _, or by the lh_ prefix alone",
+"F179": "Every key has a different ID and a different digest, and any number of old keys may have neither",
+"F18": "The limit never touches the other keys",
+"F180": "two keys with one ID: the second save fails",
+"F181": "two old keys without ID and digest: both are stored",
+"F182": "The unique indexes decide it; two rows per case show it on SQLite",
+"F183": "A key with an ID always has the digest it is compared with",
+"F184": "A new key that can never sign in, or one that falls back to the slow check",
+"F186": "The created key signs in",
+"F188": "An earlier version signs in every key this version stores",
+"F189": "The stored KeyHash equals the slow hash of the created text, computed in the test",
+"F19": "the limit on slow checks is used up",
+"F190": "The committed API document names keyStart",
+"F191": "The served document equals the committed one",
+"F192": "Store an old key as an earlier version did, also one that starts with \"lh_\". Sign in twice through IApiKeyService, making the salt unreadable between the two. In a second scenario let two requests both look the key up before either saves.",
+"F193": "Every request signs in with the same owner and limits. The second sign-in runs no slow check. The two requests side by side are both signed in and one digest is stored. KeyHash, Salt and the empty key ID stay as they were.",
+"F194": "Without the stored digest the second sign-in throws on the unreadable salt. With two separate reads the later request is refused.",
+"F195": "One query, IApiKeyRepository.FindByDigestOrWithoutOneAsync, returns the key with this digest and every key without a digest. One query sees one state of the table, so a key that is being switched is always in the answer. A key with the digest signs in at once; otherwise the slow check runs over the rest.",
+"F196": "A matching slow check stores the digest in the same save as the last use and the owner link. Two first uses write the same digest, and a plain save does not change the concurrency token, so both saves succeed and the last one wins, as two parallel uses of one key do today. No lock, no retry, no second write.",
+"F197": "One more named read",
+"F198": "The switch is a change of the key itself",
+"F199": "The loop over every stored key in FindMatchingKey becomes the digest first, then only keys without one",
+"F2": "A wrong API key costs Lighthouse almost nothing, and a valid one is checked at once",
+"F20": "a request sends a valid key in the new form or an old key that was already used after the upgrade",
+"F200": "A switch only adds the digest; an earlier version ignores it",
+"F201": "The check of old-form keys and the switch",
+"F202": "FindByDigestOrWithoutOneAsync is added",
+"F203": "A switch leaves KeyHash and Salt as they are",
+"F204": "An earlier version keeps checking a switched key with its slow hash",
+"F205": "ApiKey.cs, ApiKeyService.cs, IApiKeyRepository.cs and ApiKeyRepository.cs hold one type each, and S1 already moved the checks onto the key; nothing is left to move.",
+"F206": "IApiKeyService, reached by ApiKeyAuthenticationHandler",
+"F207": "An old-form key that matches no stored key",
+"F208": "The same refusal as for any wrong key; nothing is stored",
+"F209": "After its first successful use an old key gives the same answer as before, from its digest alone, whatever else is requested at the same time",
+"F21": "it is signed in as usual",
+"F210": "two uses after each other",
+"F211": "two first uses that both look the key up before either saves",
+"F212": "a wrong old-form key before and after the switch",
+"F213": "The model covers every order of these steps; the cases run its two interesting ones on the real database",
+"F214": "An earlier version signs in a switched key",
+"F215": "KeyHash and Salt are the same before and after the switch",
+"F216": "Moved out of RateLimitingConfiguration.cs unchanged",
+"F217": "Store an unused old key, a switched old key and a new key. Send wrong old-form keys through IApiKeyService until the limit is reached, make the salt of the unused key unreadable, then send one more wrong old-form key, the new key, the switched key and the unused key. Restore the salt, move the clock past the window and send the unused key again. Once on a host: the request beyond the limit.",
+"F218": "Requests within the limit are refused. The one beyond it and the unused key answer too many attempts with a wait of at most the window, and no slow check runs. The new and the switched key sign in. After the window the unused key signs in. On the host the answer is 429 with Retry-After. The documentation describes the form, the Key column, old keys and the limit.",
+"F219": "A limit asked before the lookup refuses the new or the switched key; a missing limit throws on the unreadable salt; a limit left to the challenge answers 401 on the host.",
+"F22": "The documentation describes the form of a key, the Key column, what happens to existing keys, and the limit",
+"F220": "RateLimitingConfiguration.cs: split-now, FixedWindowPolicyConfiguration moves to Configuration/FixedWindowPolicyConfiguration.cs unchanged, which makes room for the built-in numbers of the new policy beside the policy names. Per file: ApiKeyService.cs, ApiKeyValidationResult.cs, ApiKeyAuthenticationHandler.cs and AccessModule.cs hold one type, nothing moves. appsettings.json and the documents hold no types.",
+"F221": "Every existing policy reads its numbers as before",
+"F222": "The limit is 10 slow checks in 60 seconds, counted per server process and for all callers together. A slow check is one request, whatever the number of keys it tries. It is taken only when at least one key has no digest and the digest was not found, so new keys, switched keys and instances without unswitched keys never meet it. Per process, because it protects the processor of that process; per address would not bound an attacker with many addresses and would treat callers behind a proxy as one anyway.",
+"F223": "SlowKeyCheckLimit is one singleton in Access.Application: a fixed window with a count and a start time under a lock, on TimeProvider. The rate limiter of the base library is not used because it runs on its own clock, so a test could not move the window. The one of the web pipeline cannot be used because it runs before the key is looked up.",
+"F225": "ApiKeyValidationResult.TooManyAttempts(wait) is the third answer; only this factory sets RetryAfter. ApiKeyAuthenticationHandler also implements IAuthenticationRequestHandler: when the key check answers too many attempts, it writes 429 with Retry-After in whole seconds, rounded up, and ends the request; otherwise the request goes on. The check runs once per request, because the handler keeps its answer. A challenge cannot carry the 429: the combined scheme sends challenges to the cookie scheme, which answers 401 or a redirect. Routes open to everyone therefore also answer 429 to such a request.",
+"F226": "The settings section, its switch and the shape of a policy are the ones administrators know",
+"F227": "It already turns the answer of the key check into an HTTP answer; no middleware and no change in Program.cs",
+"F228": "It is the answer both sides already share",
+"F229": "It registers the services of Access",
+"F23": "The form of new keys, finding a key by its ID, the switch of old keys on first use, the limit on slow checks, the Key column, the documentation",
+"F230": "The named policies in Program.cs are per address, run before sign-in and use a clock tests cannot move; none can see that a check is slow",
+"F231": "Not new code: the class moves out of RateLimitingConfiguration.cs unchanged",
+"F232": "Only it knows that a slow check is needed",
+"F233": "The section administrators know",
+"F234": "The form of a key, the Key column, what happens to existing keys, the limit and how a script should wait",
+"F235": "How keys are hashed now, and why a fast hash is enough",
+"F236": "429 in the troubleshooting table",
+"F237": "The setting of the limit",
+"F238": "The hash of API keys",
+"F239": "The text of a key and the limit in the description of Access",
+"F24": "An end date for old keys",
+"F240": "Glossary: key ID, key secret, slow key check",
+"F241": "Registering the handler already makes the pipeline ask it on each request; for a request without the header it answers at once",
+"F242": "One new entry",
+"F243": "The named policies do not change",
+"F244": "It takes the service from the container, which registers the limit",
+"F245": "FixedWindowPolicyConfiguration gets its own file, same namespace",
+"F246": "New; its name joins the list of Access application types",
+"F247": "Same class, same namespace",
+"F248": "Asks the limit before the slow check",
+"F249": "The third answer",
+"F25": "Rotating a key in place, and an expiry date for keys",
+"F250": "Writes the 429",
+"F251": "The limit as a singleton",
+"F252": "429 with Retry-After, the same as other limits answer",
+"F253": "Scripts and clients read any non-success status today; the troubleshooting table names the new one",
+"F254": "IApiKeyService, reached by ApiKeyAuthenticationHandler, which writes the 429",
+"F255": "Http adapters -> Application -> Domain; the limit lives in Application and reads the settings section",
+"F256": "A slow check is needed and the window is used up",
+"F257": "429 with Retry-After; the log warns without the key",
+"F258": "In each window at most the configured number of takes succeeds, and the first take after the window succeeds again",
+"F259": "Sequences of takes and clock steps from 0 to twice the window, with limits from 1 to 20",
+"F26": "A limit on wrong keys in the new form",
+"F260": "a step to one tick before the end of the window",
+"F261": "a step exactly to its end",
+"F262": "None: no property library in the test project; the failing sequence is cut to the shortest failing prefix",
+"F263": "Count the successful takes between two window starts from the recorded sequence",
+"F264": "A window that never resets, a count off by one, or a window that slides with every take",
+"F265": "A new key or a switched key gets the same answer whether or not the limit is used up",
+"F266": "new key, limit used up",
+"F267": "switched key, limit used up",
+"F268": "wrong new-form key, limit used up: refused, not too many attempts",
+"F269": "wrong old-form key, every old key switched: refused",
+"F27": "A new key has the form lh_<id>_<secret>, signs in through its ID, and is recognisable in the Key column of the list",
+"F270": "Four kinds of request; the model covers their orders",
+"F271": "A slow check runs only after a take from the limit succeeded",
+"F272": "Anyone can keep the processor busy without signing in",
+"F273": "An old-form text whose digest is unknown while a key without a digest is stored",
+"F274": "429 with Retry-After, and no slow hash",
+"F275": "RateLimits:Enabled false; the number of processes multiplies the limit",
+"F276": "The third answer leaves the sign-in pipeline as 429 with Retry-After, on a protected and on an open route, and not as 401",
+"F277": "Status and header of the request beyond the limit on a real host with sign-in on",
+"F278": "McpInboundAuthIntegrationTest starts a host only for key checks. In S1 its rows move to the port and it goes, together with its host McpInboundAuthTestHost, its line on HostUsersStillToMove and its entry in SharedHostsDrainTheUpdateQueueGuardTest.",
+"F279": "ApiKeyService.cs: split-now, move making the hash and comparing it (HashKey, GenerateSalt, the comparison in FindMatchingKey) onto ApiKey, and remove ValidateApiKeyAsync, which nothing but five tests in ApiKeyServiceTest calls; the acceptance designer points those at ValidateApiKeyWithOwnerAsync first, so ApiKeyServiceTest is no oracle for this move. This makes the second kind of check one more method on the owner of the hash. Per file: ApiKey.cs, ApiKeyInfo.cs, IApiKeyService.cs, IApiKeyRepository.cs, ApiKeyRepository.cs and LighthouseAppContext.cs hold one type, nothing moves. The migration snapshots and openapi/v1.json are generated. ApiKey.ts holds the wire shapes of one resource and gains one line; splitting it would touch every importer for no gain. ApiKeysSettings.tsx also holds the create dialog, which this slice does not touch; nothing moves.",
+"F28": "An existing key keeps working and is checked fast after its first use",
+"F280": "ApiKey owns its checks and its switch: is it opened by this digest (compared in constant time), is it opened by the slow check, protect a new key, check it fast from now on. ApiKeyService only reads the text, asks the repository, asks the limit and saves. ApiKey stays in Lighthouse.Backend.Models.Auth, outside Access, and no type there may reach the Access domain. So ApiKey names no Access type: ProtectWith and the checks take plain strings (key ID, digest, key text), which ApiKeyService reads from ApiKeyText and passes on.",
+"F281": "The numbers come from RateLimits:Policies:SlowApiKeyChecks (PermitLimit 10, WindowSeconds 60), read at each check. A missing entry or a number that is not positive means the built-in numbers, never no limit. RateLimits:Enabled false switches this limit off with all others. The documentation of the setting says in as many words that RateLimits:Enabled false also removes this limit.",
+"F282": "The two settings of the limit, and that RateLimits:Enabled false switches this limit off together with all others",
+"F283": "The comment on createAndRevealKey names ApiKeyService.HashKey, which moves onto ApiKey, and says only a slow hash is stored. The acceptance designer corrects the comment; what the page object does stays the same",
+"F284": "Three plain strings: the key ID, the digest and the key text. ApiKeyService reads all three from one ApiKeyText; ApiKey does not know that type",
+"F285": "The setters EF Core needs stay public, and ProtectWith cannot tell where its strings come from, so this is one construction path and not a compiler guarantee; a row with an ID and no digest is refused",
+"F29": "Wrong keys in the old form are limited to a few slow checks per minute, and the documentation describes keys, the switch and the limit",
+"F3": "A new API key has the form lh_<id>_<secret> and signs its owner in with one lookup and one fast hash, however many keys are stored",
+"F30": "The list does not mark old keys and does not ask to regenerate them; only the documentation explains them. This replaces that sentence of the Story.",
+"F31": "Old keys stay valid without an end date; slow checks of old-form keys are limited to a small number per minute.",
+"F32": "The start of a key is shown in its own Key column after Name; an old key shows a dash.",
+"F33": "Form of a new key: \"lh_\", an ID of 16 lowercase hexadecimal characters (8 random bytes), \"_\", and a secret of 43 characters from A-Z a-z 0-9 - _ (32 random bytes): 63 characters in all. It is read by position and length, never by splitting, because the secret may contain \"_\". An old key is exactly 43 characters from the same alphabet, so an old key that starts with \"lh_\" is still told apart by its length. Any other text is refused with no hash and no query. The Access domain type ApiKeyText alone makes and reads both forms, and never prints its text.",
+"F34": "ApiKeys gains two nullable text columns, each with a unique index: PublicId (the key ID; empty for an old key) and KeyDigest (Base64 of SHA-256 over the whole key as sent; empty until an old key is switched). An empty KeyDigest is the one sign that a key still needs the slow check. PublicId is named so because \"KeyId\" in logs and claims already means the row number.",
+"F35": "A new key also stores KeyHash and Salt exactly as today. The current version never reads them for that key; they let an earlier version, in a rollback or beside this one during a rolling upgrade, sign the key in.",
+"F37": "All API key signing in goes through IApiKeyService.ValidateApiKeyWithOwnerAsync. Answers are signed in, refused, or too many attempts with a wait time. The ordinary refusal is one answer and one log line for every cause.",
+"F38": "Logs and errors never contain a presented key, a part of it, its digest or its hash. Only the row number of a key that was found is logged, as today.",
+"F39": "Checked by: Quint with the TLC and Apalache backends for the claims about requests at the same time and the limit; generated tests for reading a key; the database for uniqueness. No Agda: no claim needs a proof over types. No liveness claim: a request takes a fixed number of steps and never waits for another one.",
+"F4": "A wrong key in the new form is cheap",
+"F41": "The migration only adds: two nullable columns and their indexes, made with Create-Migration.ps1 for SQLite and Postgres. No row is rewritten.",
+"F42": "Names of new types, members, routes, fields and tests never contain Team or Portfolio, and nothing behaves differently per level.",
+"F43": "New backend scenarios start at the application-service port without a host. Only what the sign-in pipeline does is pinned on a wire contract.",
+"F44": "New tests must be able to fail. That no slow hash ran is observed by storing a key without a digest whose salt cannot be read: any slow check over it throws.",
+"F45": "IApiKeyService (create, list, validate), reached by ApiKeyController and ApiKeyAuthenticationHandler",
+"F46": "IApiKeyRepository",
+"F47": "IApiKeyPermissionStore",
+"F48": "IUserProfileReader",
+"F49": "Http adapters -> Access.Application -> Access.Domain and the shared ApiKey; the persistence adapter implements IApiKeyRepository. Access.Domain reaches only the shared kernel and the base library.",
+"F5": "any number of stored API keys",
+"F50": "The answer to a request with a key: signed in as an owner, refused, or too many attempts",
+"F51": "An unknown ID, a wrong secret and a broken form",
+"F52": "The keys of an owner as listed, with the start of each new key",
+"F53": "A switched old key from one not switched yet",
+"F54": "Two keys are equal when every presented text gets the same answer with the same owner and limits; how the key is stored does not count.",
+"F55": "Looking for the digest first and listing the keys without a digest afterwards finds every valid key",
+"F56": "Between the two reads another request can switch the key, so it is in neither answer",
+"F57": "First and second request miss the digest; the first finishes and stores it; the second lists the keys without a digest, finds none and is refused",
+"F58": "The rate limiter in front of sign-in can hold this limit",
+"F59": "It runs before the key is checked and cannot tell a slow check from a fast one",
+"F6": "a request sends a key in the new form with an unknown ID, a wrong secret or a broken form",
+"F60": "The limit is used up by wrong keys; a valid switched key arrives and is refused",
+"F61": "New key: PublicId, KeyDigest, KeyHash and Salt are set",
+"F62": "Old key not switched: only KeyHash and Salt are set",
+"F63": "Switched old key: KeyDigest, KeyHash and Salt are set, PublicId is empty",
+"F64": "A key ID without a digest: only the constructor path of a new key sets the ID, and it sets both",
+"F65": "A valid key is never answered as an unknown one, whatever runs beside it",
+"F66": "Once an old key signed in, it is checked fast from then on",
+"F67": "A new key, or an old key switched before the request came, never meets the limit",
+"F68": "No more slow checks start in a window than the limit allows",
+"F69": "A stored digest",
+"F7": "it is refused without any slow hash, and the answer does not tell which of these was wrong",
+"F70": "Slow checks taken in this window",
+"F71": "One query",
+"F72": "One step under a lock",
+"F73": "The slow hashes and the one save after them",
+"F74": "One database query sees one state of the table",
+"F75": "One old key, one new key, two valid requests with the old key and one wrong one",
+"F76": "The digest lookup and the list of keys without a digest are two reads",
+"F77": "The save after a slow check leaves the digest out",
+"F78": "The limit is asked before the key is looked up",
+"F79": "The limit lets one more through",
+"F8": "The API key list has a Key column after Name that shows how each new key starts (lh_ab12cd34...); a key in the old form shows a dash, and the secret is never shown again",
+"F80": "Checking keys at the same time",
+"F81": "All four invariants hold in every reachable state of the model; one broken variant per invariant is found.",
+"F82": "Two first uses side by side",
+"F83": "The model reaches a state in which both requests that saw the unswitched key are signed in.",
+"F84": "Sign-in with a key",
+"F85": "X-Api-Key header -> SmartAuthSchemeSelector -> ApiKeyAuthenticationHandler:25 -> ApiKeyService:209 -> IApiKeyRepository; a key comes from POST api/latest/apikeys -> ApiKeyService:51. Only the two new repository reads and the limit are not built yet.",
+"F86": "Not applicable: a check is a fixed number of steps in one request, with no retry, queue or wait on another request.",
+"F87": "The instance goes back to an earlier version, or both versions run side by side",
+"F88": "New, old and switched keys sign in",
+"F89": "The earlier version runs its slow checks again",
+"F9": "An existing key keeps working unchanged, and after its first successful use it is checked with one lookup and one fast hash",
+"F90": "A key that is lost or refused after the return",
+"F91": "KeyHash and Salt of every key",
+"F92": "Someone floods an instance with wrong old-form keys while an old key is unused since the upgrade",
+"F93": "New and switched keys sign in; the work stays bounded",
+"F94": "The unused old key gets \"too many attempts\" until the flood stops or a slot is free; its owner can create a new key",
+"F95": "Unbounded slow hashes",
+"F96": "The limit per server process",
+"F97": "A key is deleted, or one of its limiting rows is removed with its unit, while it is being checked",
+"F98": "No access for the deleted key",
+"F99": "That one request fails with a server error, as today"
+},
+"product": {
+"decisions": [
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F30"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F31"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F32"
+}
+],
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"given": "F5",
+"id": "P2",
+"kind": "Scenario",
+"then": "F7",
+"title": "F4",
+"when": "F6"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F8"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F9"
+},
+{
+"given": "F11",
+"id": "P5",
+"kind": "Scenario",
+"then": "F13",
+"title": "F10",
+"when": "F12"
+},
+{
+"given": "F15",
+"id": "P6",
+"kind": "Scenario",
+"then": "F17",
+"title": "F14",
+"when": "F16"
+},
+{
+"given": "F19",
+"id": "P7",
+"kind": "Scenario",
+"then": "F21",
+"title": "F18",
+"when": "F20"
+},
+{
+"id": "P8",
+"kind": "Outcome",
+"text": "F22"
+}
+],
+"scope_in": [
+"F23"
+],
+"scope_out": [
+"F24",
+"F25",
+"F26"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F27",
+"promises": [
+"P1",
+"P2",
+"P3"
+]
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S2",
+"observation": "F28",
+"promises": [
+"P4",
+"P5"
+]
+},
+{
+"depends_on": [
+"S2"
+],
+"id": "S3",
+"observation": "F29",
+"promises": [
+"P6",
+"P7",
+"P8"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6757-find-api-keys-by-id",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "M",
+"value": "F2"
+}
+}
