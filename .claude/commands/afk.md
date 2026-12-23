@@ -118,7 +118,8 @@ are reviewed is complete.
          `.claude/scripts/e2e-throwaway.sh <log> <spec> ...` as a background job, waited on with
          `wait-round.sh`. The script installs the browser a Playwright bump needs, starts the instance on
          its own port and data, takes the licence fixture from the main checkout when a worktree has none,
-         and stops the instance at the end. Pick only the specs that read what the slice changed (search
+         and stops the instance at the end. Specs that sign in (`tests/specs/auth`) need
+         `E2E_AUTH=1` in front: it also starts and stops the Keycloak they log in through. Pick only the specs that read what the slice changed (search
          `Lighthouse.EndToEndTests/tests` for the changed words and routes), usually under a dozen
          tests. Page objects that read a changed word are updated first, then run. On 2026-12-18 a
          subagent handed this job spent 16 minutes without starting one test (a missing browser after a
