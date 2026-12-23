@@ -8,13 +8,7 @@ ADO Story #6870, tagged Continuous Improvement, no parent Epic. It follows up on
 | # | Decision | Date |
 |---|---|---|
 | M1 | DISCUSS is skipped; the waves start at DESIGN. The Story gives before, after and the behaviour-free limit, and ADR-292 holds the rule. | 2026-12-23 |
-| M2 | On hold until Story 6757 (find API keys by ID) is on `main`. DESIGN has not started: no design exists yet. | 2026-12-23 |
-
-## To resume
-
-1. Check that Story 6757 is on `main`, and bring this branch up to date with it.
-2. Count the three lists below again; 6757 may change the `ApiKeyOwnerReconciliationSeeder -> ApiKey` line.
-3. Set Story #6870 to Active and start DESIGN.
+| M2 | `ApiKeyOwnerReconciliationSeeder -> ApiKey` is out of scope for now, because Story 6757 (find API keys by ID) is being worked on in `main`. The other 29 lines go ahead. Look at this line again once 6757 is in. | 2026-12-23 |
 
 ## Inherited [REF]
 
