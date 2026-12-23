@@ -60,7 +60,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
             var systemAdminIdSet = systemAdminIds.ToHashSet();
             var assignedUserIdSet = usersWithAnyAssignment.ToHashSet();
-            var emergencySubjects = configuration.Value.EmergencySystemAdminSubjects;
+            var config = configuration.Value;
 
             var users = await context.UserProfiles
                 .OrderBy(p => p.DisplayName)
@@ -79,7 +79,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
             return users
                 .Select(u => u with
                 {
-                    IsEmergencyAdmin = emergencySubjects.Any(s => string.Equals(s, u.Subject, StringComparison.Ordinal)),
+                    IsEmergencyAdmin = config.IsEmergencyAdmin(u.Subject),
                 })
                 .ToList();
         }
@@ -548,14 +548,6 @@ namespace Lighthouse.Backend.Modules.Access.Application
             if (currentUser is null)
             {
                 return false;
-            }
-
-            var emergencySubjects = configuration.Value.EmergencySystemAdminSubjects;
-            var isEmergencySystemAdmin = emergencySubjects
-                .Any(subject => string.Equals(subject, currentUser.Subject, StringComparison.Ordinal));
-            if (isEmergencySystemAdmin)
-            {
-                return true;
             }
 
             var effectiveAccess = await GetEffectiveAccessAsync(principal, currentUser, cancellationToken);
@@ -1060,6 +1052,11 @@ namespace Lighthouse.Backend.Modules.Access.Application
             UserProfile currentUser,
             CancellationToken cancellationToken)
         {
+            if (configuration.Value.IsEmergencyAdmin(currentUser.Subject))
+            {
+                return EffectiveAccess.Resolve([PermissionRule.SystemAdmin], []);
+            }
+
             var explicitPermissions = (await context.UserPermissions
                 .AsNoTracking()
                 .Where(permission => permission.UserProfileId == currentUser.Id)

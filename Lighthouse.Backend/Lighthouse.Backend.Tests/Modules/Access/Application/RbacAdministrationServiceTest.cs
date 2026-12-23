@@ -1545,7 +1545,6 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
         [Test]
         public async Task GetUsersAsync_WithMultipleEmergencySubjects_OnlyMatchingSubjectIsFlagged()
         {
-            // Pins line 78 Any -> All mutant (3075). Mixed list: only ONE of N entries matches.
             using var context = new LighthouseAppContext(options, cryptoService.Object, appContextLogger.Object);
 
             context.UserProfiles.Add(new UserProfile { Id = 1, Subject = "auth0|emergency-1", SubjectClaimType = "sub", DisplayName = "User One" });
@@ -1561,7 +1560,6 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(users.Single(x => x.Id == 1).IsEmergencyAdmin, Is.True);
-                // Under .All() this would be false because not every emergency subject equals user 1's subject.
                 Assert.That(users.Single(x => x.Id == 2).IsEmergencyAdmin, Is.False);
             }
         }
@@ -1569,9 +1567,6 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
         [Test]
         public async Task CanManageRbacAsync_WithMultipleEmergencySubjectsAndCurrentUserDoesNotMatchAny_ReturnsFalse()
         {
-            // Pins Any -> All mutant in CanManageRbacAsync (line 540): under .All() the test would pass spuriously
-            // when the user subject coincidentally matched every entry. With multiple distinct subjects the All
-            // form returns false even when one matches; here we test the inverse - none match - to lock the predicate.
             using var context = new LighthouseAppContext(options, cryptoService.Object, appContextLogger.Object);
 
             var principal = BuildPrincipal(new Claim("sub", "auth0|nobody"));
@@ -1591,7 +1586,6 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
         [Test]
         public async Task CanManageRbacAsync_WithMultipleEmergencySubjectsAndCurrentUserMatchesOne_ReturnsTrue()
         {
-            // Companion to the previous test: locks Any() semantics - one match in many is sufficient.
             using var context = new LighthouseAppContext(options, cryptoService.Object, appContextLogger.Object);
 
             var principal = BuildPrincipal(new Claim("sub", "auth0|break-glass-2"));
