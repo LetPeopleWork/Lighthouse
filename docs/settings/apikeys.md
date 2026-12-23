@@ -61,7 +61,7 @@ The API Keys table shows metadata for each configured key:
 | Created At | When the key was created |
 | Last Used | When the key was most recently used |
 
-When RBAC is enabled, an additional **Scopes** column is shown. Each cell renders the per-key permission rows (role + scope target), or **Unrestricted** for keys that were created without explicit scopes (these inherit the owner's permissions at runtime). When RBAC is disabled, the Scopes column is hidden and scopes do not restrict what a key can read or change. They still limit which keys it can create, list and delete.
+When RBAC is enabled, an additional **Scopes** column is shown. Each cell renders the per-key permission rows (role + scope target), or **Unrestricted** for keys that were created without explicit scopes (these inherit the owner's permissions at runtime). When RBAC is disabled, the Scopes column is hidden and scopes do not restrict which Teams and Portfolios a key can read or change. They still limit which keys it can create, list and delete.
 
 This makes it easier to distinguish long-running automation keys from test credentials and to spot keys that are no longer in active use.
 
