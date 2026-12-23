@@ -9,15 +9,15 @@
 P1
 
 ```text
-In the Create New API Key dialog, choose scope type System, then the access System administrator, and click Create
+In the Create New API Key dialog, complete a scope on a unit, switch its scope type to System, choose the access System administrator and click Create
 ```
 
 ```text
-Before the access is chosen: Access is not preselected, Target is empty and disabled, Create is disabled. After it: Target is still empty and disabled, Create is enabled, and the key is created with the System scope and no unit
+After the switch: Access is not preselected, Target is empty and disabled, Create is disabled. After the access: Target is still empty and disabled, Create is enabled, and the key is created with the System scope, no unit and no level
 ```
 
 ```text
-A key limited to System Admin can be created in the dialog
+A key limited to System Admin can be created in the dialog, and nothing of a unit chosen before stays in it
 ```
 
 ##### Disposition
@@ -26,10 +26,10 @@ Tested
 
 Lighthouse\.Frontend\/src\/pages\/Settings\/ApiKeys\/ApiKeyScopeTargets\.test\.tsx
 
-enables Create for a System scope as soon as its access is chosen\, without any target\, and creates a System Admin key
+empties the target of a unit scope switched to System\, enables Create once its access is chosen and creates a System Admin key with no unit
 
 ```text
-A row first set to a unit and then switched to System still carried the old unit: the test starts at System
+Only a row switched from a unit could be completed, not a row set to System from the start: the test reaches System by switching
 ```
 
 ###### Obligations
@@ -41,15 +41,15 @@ None.
 P1
 
 ```text
-In the dialog, choose a unit level as scope type and an access, then choose the unit
+In the dialog, choose a unit level and an access; then change the scope type, which clears the access, choose the unit first and then the access
 ```
 
 ```text
-Create is disabled while no unit is chosen and enabled once it is chosen
+Create is disabled with an access and no unit, disabled with a unit and no access, and enabled with both
 ```
 
 ```text
-A scope on a unit still needs its unit
+A scope on a unit needs both its unit and its access
 ```
 
 ##### Disposition
@@ -58,10 +58,10 @@ Tested
 
 Lighthouse\.Frontend\/src\/pages\/Settings\/ApiKeys\/ApiKeyScopeTargets\.test\.tsx
 
-keeps Create disabled for a scope on a unit until its target is chosen
+keeps Create disabled for a scope on a unit while its target or its access is missing
 
 ```text
-Create were enabled for a unit row that has a unit but no access: the test chooses the access first
+The key sent for a completed unit scope were wrong: this test reads only the Create button
 ```
 
 ###### Obligations
@@ -105,11 +105,11 @@ None.
 P2
 
 ```text
-Open the key list while the units of one level cannot be loaded, with a key that also names a unit that no longer is in its level's list
+Open the key list while the Teams and the units of one higher level cannot be loaded, with a key that also names a unit that no longer is in its level's list
 ```
 
 ```text
-Both of those scopes keep their number (Portfolio #31, Portfolio #99) and the units of the other levels, including a higher one, are still named
+Those scopes keep their number (Team #11, Portfolio #31, Portfolio #99) and the units of the other levels, including a higher one, are still named
 ```
 
 ```text
@@ -122,10 +122,10 @@ Tested
 
 Lighthouse\.Frontend\/src\/pages\/Settings\/ApiKeys\/ApiKeyScopeTargets\.test\.tsx
 
-keeps the number of a unit that cannot be loaded and still names the units on the other levels
+keeps the number of a Team or higher unit that cannot be loaded and still names the units on the other levels
 
 ```text
-A Team that cannot be loaded printed something else than Team and its number: only higher levels fail here
+A failed level right above the Teams emptied the other names: that level is loaded here
 ```
 
 ###### Obligations

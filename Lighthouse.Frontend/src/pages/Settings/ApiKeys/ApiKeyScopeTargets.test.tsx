@@ -32,13 +32,13 @@ const LEVELS = [
 
 interface SetUp {
 	readonly units: Record<number, Units>;
-	readonly levelThatCannotBeLoaded?: number;
+	readonly levelsThatCannotBeLoaded?: number[];
 	readonly scopesOfTheKey?: IApiKeyScope[];
 }
 
 const renderTheApiKeys = ({
 	units,
-	levelThatCannotBeLoaded,
+	levelsThatCannotBeLoaded = [],
 	scopesOfTheKey,
 }: SetUp) => {
 	const apiKeyService = {
@@ -87,7 +87,7 @@ const renderTheApiKeys = ({
 	context.unitService = {
 		...context.unitService,
 		listUnits: vi.fn((level: number) =>
-			level === levelThatCannotBeLoaded
+			levelsThatCannotBeLoaded.includes(level)
 				? Promise.reject(new Error("units are not reachable"))
 				: Promise.resolve(units[level] ?? []),
 		) as unknown as Context["unitService"]["listUnits"],
@@ -145,9 +145,14 @@ const chipsOfTheKey = async () =>
 	within(await screen.findByTestId("api-key-row-1"));
 
 describe("Creating an API key limited to a scope", () => {
-	it("enables Create for a System scope as soon as its access is chosen, without any target, and creates a System Admin key", async () => {
-		const { createApiKey } = renderTheApiKeys({ units: {} });
+	it("empties the target of a unit scope switched to System, enables Create once its access is chosen and creates a System Admin key with no unit", async () => {
+		const { createApiKey } = renderTheApiKeys({
+			units: { 2: [{ id: 5, name: "Roadmap" }] },
+		});
 		await startANewKeyWithOneScope("admin-ci");
+		await choose("Scope type", "Initiative");
+		await choose("Access", "Read access");
+		await choose("Target", "Roadmap");
 
 		await choose("Scope type", "System");
 
@@ -172,16 +177,27 @@ describe("Creating an API key limited to a scope", () => {
 		});
 	});
 
-	it("keeps Create disabled for a scope on a unit until its target is chosen", async () => {
-		renderTheApiKeys({ units: { 2: [{ id: 5, name: "Roadmap" }] } });
+	it("keeps Create disabled for a scope on a unit while its target or its access is missing", async () => {
+		renderTheApiKeys({
+			units: {
+				1: [{ id: 11, name: "Platform" }],
+				2: [{ id: 5, name: "Roadmap" }],
+			},
+		});
 		await startANewKeyWithOneScope("roadmap-ci");
 
 		await choose("Scope type", "Initiative");
 		await choose("Access", "Read access");
 
-		expect(createButton()).toBeDisabled();
+		expect(createButton(), "a unit scope without a target").toBeDisabled();
 
-		await choose("Target", "Roadmap");
+		// Changing the scope type clears the access, so the target can now be chosen first.
+		await choose("Scope type", "Squad");
+		await choose("Target", "Platform");
+
+		expect(createButton(), "a unit scope without an access").toBeDisabled();
+
+		await choose("Access", "Read access");
 
 		expect(createButton()).toBeEnabled();
 	});
@@ -207,14 +223,13 @@ describe("The Scopes column of the API key list", () => {
 		expect(await chips.findByText("Admin · Roadmap")).toBeInTheDocument();
 	});
 
-	it("keeps the number of a unit that cannot be loaded and still names the units on the other levels", async () => {
+	it("keeps the number of a Team or higher unit that cannot be loaded and still names the units on the other levels", async () => {
 		renderTheApiKeys({
 			units: {
-				1: [{ id: 11, name: "Platform" }],
 				2: [{ id: 5, name: "Roadmap" }],
 				4: [{ id: 41, name: "Market Leadership" }],
 			},
-			levelThatCannotBeLoaded: 3,
+			levelsThatCannotBeLoaded: [1, 3],
 			scopesOfTheKey: [
 				unitScope(1, 11),
 				unitScope(2, 5),
@@ -229,8 +244,8 @@ describe("The Scopes column of the API key list", () => {
 		expect(
 			await chips.findByText("Admin · Market Leadership"),
 		).toBeInTheDocument();
-		expect(await chips.findByText("Admin · Platform")).toBeInTheDocument();
 		expect(await chips.findByText("Admin · Roadmap")).toBeInTheDocument();
+		expect(chips.getByText("Admin · Team #11")).toBeInTheDocument();
 		expect(chips.getByText("Admin · Portfolio #31")).toBeInTheDocument();
 		expect(chips.getByText("Admin · Portfolio #99")).toBeInTheDocument();
 	});

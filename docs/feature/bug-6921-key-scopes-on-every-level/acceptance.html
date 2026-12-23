@@ -162,13 +162,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>In the Create New API Key dialog, choose scope type System, then the access System administrator, and click Create
+<pre><code>In the Create New API Key dialog, complete a scope on a unit, switch its scope type to System, choose the access System administrator and click Create
 </code></pre>
 
-<pre><code>Before the access is chosen: Access is not preselected, Target is empty and disabled, Create is disabled. After it: Target is still empty and disabled, Create is enabled, and the key is created with the System scope and no unit
+<pre><code>After the switch: Access is not preselected, Target is empty and disabled, Create is disabled. After the access: Target is still empty and disabled, Create is enabled, and the key is created with the System scope, no unit and no level
 </code></pre>
 
-<pre><code>A key limited to System Admin can be created in the dialog
+<pre><code>A key limited to System Admin can be created in the dialog, and nothing of a unit chosen before stays in it
 </code></pre>
 
 <h5>Disposition</h5>
@@ -177,9 +177,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/pages/Settings/ApiKeys/ApiKeyScopeTargets.test.tsx</p>
 
-<p>enables Create for a System scope as soon as its access is chosen, without any target, and creates a System Admin key</p>
+<p>empties the target of a unit scope switched to System, enables Create once its access is chosen and creates a System Admin key with no unit</p>
 
-<pre><code>A row first set to a unit and then switched to System still carried the old unit: the test starts at System
+<pre><code>Only a row switched from a unit could be completed, not a row set to System from the start: the test reaches System by switching
 </code></pre>
 
 <h6>Obligations</h6>
@@ -190,13 +190,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>In the dialog, choose a unit level as scope type and an access, then choose the unit
+<pre><code>In the dialog, choose a unit level and an access; then change the scope type, which clears the access, choose the unit first and then the access
 </code></pre>
 
-<pre><code>Create is disabled while no unit is chosen and enabled once it is chosen
+<pre><code>Create is disabled with an access and no unit, disabled with a unit and no access, and enabled with both
 </code></pre>
 
-<pre><code>A scope on a unit still needs its unit
+<pre><code>A scope on a unit needs both its unit and its access
 </code></pre>
 
 <h5>Disposition</h5>
@@ -205,9 +205,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/pages/Settings/ApiKeys/ApiKeyScopeTargets.test.tsx</p>
 
-<p>keeps Create disabled for a scope on a unit until its target is chosen</p>
+<p>keeps Create disabled for a scope on a unit while its target or its access is missing</p>
 
-<pre><code>Create were enabled for a unit row that has a unit but no access: the test chooses the access first
+<pre><code>The key sent for a completed unit scope were wrong: this test reads only the Create button
 </code></pre>
 
 <h6>Obligations</h6>
@@ -246,10 +246,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P2</p>
 
-<pre><code>Open the key list while the units of one level cannot be loaded, with a key that also names a unit that no longer is in its level&#x27;s list
+<pre><code>Open the key list while the Teams and the units of one higher level cannot be loaded, with a key that also names a unit that no longer is in its level&#x27;s list
 </code></pre>
 
-<pre><code>Both of those scopes keep their number (Portfolio #31, Portfolio #99) and the units of the other levels, including a higher one, are still named
+<pre><code>Those scopes keep their number (Team #11, Portfolio #31, Portfolio #99) and the units of the other levels, including a higher one, are still named
 </code></pre>
 
 <pre><code>A unit that cannot be loaded keeps its number and the other names stay
@@ -261,9 +261,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/pages/Settings/ApiKeys/ApiKeyScopeTargets.test.tsx</p>
 
-<p>keeps the number of a unit that cannot be loaded and still names the units on the other levels</p>
+<p>keeps the number of a Team or higher unit that cannot be loaded and still names the units on the other levels</p>
 
-<pre><code>A Team that cannot be loaded printed something else than Team and its number: only higher levels fail here
+<pre><code>A failed level right above the Teams emptied the other names: that level is loaded here
 </code></pre>
 
 <h6>Obligations</h6>
