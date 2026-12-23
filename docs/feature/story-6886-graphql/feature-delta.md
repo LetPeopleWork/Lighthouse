@@ -18,8 +18,8 @@ Evidence: `spike/findings.md` and `poc-results.md`.
    that makes obsolete, together. The retirement of REST is announced early; REST and the OpenAPI check in the pipeline are
    removed after the MCP work.
 
-Decisions 3 to 6 are now in effect. ADR-288 (keep REST) stays the written record until its replacement exists. How Epics
-#6713, #6508 and #6509 change on the board is proposed, not agreed yet.
+Decisions 3 to 6 are now in effect. ADR-288 (keep REST) stays the written record until its replacement exists. The work is
+Epic #6959.
 
 ## Rules for the schema, so that federation stays possible
 
@@ -50,15 +50,17 @@ checks Docker, Windows, a larger data set, query cost limits, and what Sonar and
 
 ## Order
 
+Agreed with the maintainer on 2026-12-23 and on the board as Epic #6959. DISCUSS may split the Stories differently.
+
 | Step | Item | Note |
 |---|---|---|
-| 1 | #6886 PoC and decision | On a yes: a new ADR replaces ADR-288 |
-| 2 | #6391, #6392, #6390 | Needed either way. Behaviour-free, so no GraphQL inside these Stories |
-| 3 | GraphQL per module, Delivery first | Only on a yes. New Stories, not created yet. Each ends by marking the module's REST endpoints deprecated |
+| 1 | #6960 Foundation | The ADR that replaces ADR-288, the schema set-up, generated types in CI, and what the PoC did not test |
+| 2 | #6961 Delivery | The pilot. REST's retirement is announced once it has shipped |
+| 3 | #6962 to #6968 | Work items, Flow metrics (needs #6378), Forecasting, Refinement, Organisation setup, Tracker connections, Access and licensing |
 | any time | Epic #6749 | Independent: its tools call the application services, not the web API |
-| last | Retire REST | Needs: every module moved, the clients gone (deprecation notice in #6834), and notice given to users with their own scripts |
+| last | #6969 Remove REST | With the OpenAPI document and its CI check. Needs every module moved, Epic #6749, and time for users with their own scripts |
 
-#6715 and #6716 (Epic #6713) wait. On a yes, #6716 is dropped, because types come from the GraphQL schema; #6715 (real enums)
-helps either way. On a no, both go ahead as written and the PoC code is removed.
+Folded into the module Stories and set to Removed: #6715, #6716, #6387, #6388, #6390, #6391, #6392, #6394. Epics #6713 and #6509 are
+Removed with them. Epic #6508 keeps #6378 and #6380.
 
 Some plain HTTP endpoints stay in any case: sign-in and OAuth callbacks, file upload and download, health checks.
