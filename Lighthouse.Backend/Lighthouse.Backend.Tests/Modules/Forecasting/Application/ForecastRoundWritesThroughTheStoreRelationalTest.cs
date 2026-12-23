@@ -366,7 +366,6 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             services.AddSingleton<IUpdateQueueService>(rounds);
             services.AddSingleton(new ForecastSimulationLimits(RunsPerForecast, ForecastSimulationLimits.Default.MostDaysOneSimulatedRunMayCover) { CoresSeen = 4 });
             services.AddSingleton(provider => new ForecastLane(provider.GetRequiredService<ForecastSimulationLimits>()));
-            services.AddSingleton<IRandomNumberService>(new SeededRandomNumberService(20_261_124));
             services.AddSingleton<IDrawStreamFactory>(new DrawsFromAPinnedStartingNumber(4_202_611_240));
             services.AddSingleton<ForecastSimulation>();
             services.AddSingleton<DomainEventDispatcher>();

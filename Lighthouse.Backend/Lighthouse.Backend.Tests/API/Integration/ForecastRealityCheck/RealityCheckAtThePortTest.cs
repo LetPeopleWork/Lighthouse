@@ -184,7 +184,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
         private static void RegisterTheShippedEngine(IServiceCollection services)
         {
             services.AddSingleton(TimeProvider.System);
-            services.AddSingleton<IRandomNumberService, RandomNumberService>();
             services.AddSingleton<IDrawStreamFactory>(new DrawsFromAPinnedStartingNumber(RealityCheckForecastScript.PinnedStartingNumber));
             services.AddSingleton(new ForecastSimulationLimits(
                 RealityCheckForecastScript.SimulatedRunsWhenTheEngineRuns,

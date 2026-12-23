@@ -281,7 +281,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
         private static ForecastService BuildForecastService(LighthouseAppContext context)
         {
             return new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
-                new RandomNumberService(),
                 Mock.Of<ILogger<ForecastService>>(),
                 Mock.Of<ITeamMetricsService>(),
                 Mock.Of<IForecastThroughput>(),

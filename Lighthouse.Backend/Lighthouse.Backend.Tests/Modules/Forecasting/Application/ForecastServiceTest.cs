@@ -949,24 +949,20 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
         private ForecastService CreateSubjectWithPersistentThroughput(TimeProvider timeProvider)
         {
-            return new ForecastService(LeafCapacityFromTheTeam.OfTheTeams(teamsCreated), new NotSoRandomNumberService(), loggerMock.Object, teamMetricsServiceMock.Object, forecastThroughputMock.Object, featureRepositoryMock.Object, new ForecastsKeptOnTheFeatures(featureRepositoryMock.Object), fingerprintStoreMock.Object, new NothingWaitsForAnything(), new ForecastSimulation(new DrawsTheSameNumberEveryTime(), ForecastSimulationLimits.Default), timeProvider, UnitsOfTheTeams.Of(teamsCreated.Values));
+            return new ForecastService(LeafCapacityFromTheTeam.OfTheTeams(teamsCreated), loggerMock.Object, teamMetricsServiceMock.Object, forecastThroughputMock.Object, featureRepositoryMock.Object, new ForecastsKeptOnTheFeatures(featureRepositoryMock.Object), fingerprintStoreMock.Object, new NothingWaitsForAnything(), new ForecastSimulation(new DrawsTheSameNumberEveryTime(), ForecastSimulationLimits.Default), timeProvider, UnitsOfTheTeams.Of(teamsCreated.Values));
         }
 
         private ForecastService CreateSubjectWithRealThroughput()
         {
-            return new ForecastService(LeafCapacityFromTheTeam.OfTheTeams(teamsCreated), new RandomNumberService(), Mock.Of<ILogger<ForecastService>>(), teamMetricsServiceMock.Object, forecastThroughputMock.Object, featureRepositoryMock.Object, new ForecastsKeptOnTheFeatures(featureRepositoryMock.Object), fingerprintStoreMock.Object, new NothingWaitsForAnything(), new ForecastSimulation(new DrawsAfreshEveryTime(), ForecastSimulationLimits.Default), TimeProvider.System, UnitsOfTheTeams.Of(teamsCreated.Values));
+            return new ForecastService(LeafCapacityFromTheTeam.OfTheTeams(teamsCreated), Mock.Of<ILogger<ForecastService>>(), teamMetricsServiceMock.Object, forecastThroughputMock.Object, featureRepositoryMock.Object, new ForecastsKeptOnTheFeatures(featureRepositoryMock.Object), fingerprintStoreMock.Object, new NothingWaitsForAnything(), new ForecastSimulation(new DrawsAfreshEveryTime(), ForecastSimulationLimits.Default), TimeProvider.System, UnitsOfTheTeams.Of(teamsCreated.Values));
         }
 
         /// <summary>
-        /// Both draw sources are pinned, because either one left loose puts the dice back.
-        /// Deliberately not the factory above: most of its callers forecast several Teams at once, and
-        /// one seeded sequence handed to concurrent draws is not reproducible either — see
-        /// <see cref="SeededRandomNumberService"/>. Only the two single-stream real-data tests use this.
+        /// For the tests that assert on forecasts of real data: with the draws pinned they read the same every time.
         /// </summary>
         private ForecastService CreateSubjectWithPinnedDraws()
         {
             return new ForecastService(LeafCapacityFromTheTeam.OfTheTeams(teamsCreated),
-                new SeededRandomNumberService(TheSeedTheRealDataForecastsShare),
                 Mock.Of<ILogger<ForecastService>>(),
                 teamMetricsServiceMock.Object,
                 forecastThroughputMock.Object,

@@ -1,5 +1,5 @@
 {
-  "recordedAt": "slice-02, the addressable draw source, re-recorded at the smaller benchmark workload",
+  "recordedAt": "story 6738, a Team\u0027s draws addressed by its name",
   "startingNumber": 20260824,
   "features": [
     {
@@ -11,14 +11,14 @@
     },
     {
       "referenceId": "BENCH-2",
-      "p50": 48,
+      "p50": 47,
       "p70": 51,
       "p85": 55,
       "p95": 60
     },
     {
       "referenceId": "BENCH-3",
-      "p50": 23,
+      "p50": 24,
       "p70": 27,
       "p85": 31,
       "p95": 35
@@ -61,14 +61,14 @@
     {
       "referenceId": "BENCH-9",
       "p50": 44,
-      "p70": 49,
-      "p85": 53,
-      "p95": 59
+      "p70": 48,
+      "p85": 52,
+      "p95": 58
     },
     {
       "referenceId": "BENCH-10",
       "p50": 44,
-      "p70": 49,
+      "p70": 48,
       "p85": 53,
       "p95": 58
     },

@@ -29,6 +29,9 @@ namespace Lighthouse.Backend.Modules.Access.Domain
             _ => RbacGuardRequirement.PortfolioWrite,
         };
 
+        /// <summary>The number of the unit the role is on, empty for the organisation and for all units.</summary>
+        public int? UnitNumber => unit?.Number;
+
         public static bool IsTheOrganisation(PermissionScopeType scopeType) => scopeType == PermissionScopeType.System;
 
         public static bool TryForMember(UnitId unit, UserRole role, [NotNullWhen(true)] out RoleInScope? roleInScope)

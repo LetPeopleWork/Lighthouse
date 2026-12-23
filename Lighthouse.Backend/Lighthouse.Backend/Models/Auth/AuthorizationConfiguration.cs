@@ -8,6 +8,8 @@ namespace Lighthouse.Backend.Models.Auth
 
         public bool HasEmergencyAdmins => EmergencySystemAdminSubjects.Count > 0;
 
+        public bool IsEmergencyAdmin(string subject) => EmergencySystemAdminSubjects.Contains(subject, StringComparer.Ordinal);
+
         public string? GroupClaimName { get; init; }
     }
 }

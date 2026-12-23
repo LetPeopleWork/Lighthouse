@@ -15,5 +15,7 @@ namespace Lighthouse.Backend.Models.Auth
         public int? Level { get; set; }
 
         public int? ScopeId { get; set; }
+
+        public PermissionRule ReadRule() => PermissionRule.FromStored(ScopeType, Level, ScopeId, Role);
     }
 }

@@ -90,12 +90,24 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 "are the other's.");
         }
 
-        private async Task<List<DrawAskedFor>> TheCoordinatesAForecastAsksFor()
+        [Test]
+        public async Task TeamsStoredUnderOtherIds_AreAskedForTheSameNumbers()
+        {
+            var here = await TheCoordinatesAForecastAsksFor(firstTeamId: 1, secondTeamId: 2);
+            Setup();
+            teamsCreated.Clear();
+            var onAnotherInstallation = await TheCoordinatesAForecastAsksFor(firstTeamId: 12, secondTeamId: 11);
+
+            Assert.That(onAnotherInstallation.ToHashSet().SetEquals(here), Is.True,
+                "Two installations holding the same Teams under different ids drew different numbers, so they show different dates for the same data.");
+        }
+
+        private async Task<List<DrawAskedFor>> TheCoordinatesAForecastAsksFor(int firstTeamId = 1, int secondTeamId = 2)
         {
             var recording = new RecordsWhereEveryDrawWasAskedFor();
 
-            var firstTeam = CreateTeam(1, [1, 2]);
-            var secondTeam = CreateTeam(2, [1, 2]);
+            var firstTeam = CreateTeam(firstTeamId, "Payments", [2, 1]);
+            var secondTeam = CreateTeam(secondTeamId, "Checkout", [2, 1]);
 
             var features = new List<Feature>
             {
@@ -114,7 +126,6 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             featureRepositoryMock.Setup(x => x.FeaturesOfUpperUnit(portfolio.Id)).Returns([.. features]);
 
             var forecastService = new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
-                new RandomNumberService(),
                 Mock.Of<ILogger<ForecastService>>(),
                 Mock.Of<ITeamMetricsService>(),
                 forecastThroughputMock.Object,
@@ -133,9 +144,9 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
         private readonly List<Team> teamsCreated = [];
 
-        private Team CreateTeam(int id, int[] throughput)
+        private Team CreateTeam(int id, string name, int[] throughput)
         {
-            var team = new Team { Id = id, Name = $"Team {id}", FeatureWIP = 2 };
+            var team = new Team { Id = id, Name = name, FeatureWIP = 2 };
 
             var runChart = RunChartDataGenerator.GenerateThroughput(throughput);
             forecastThroughputMock

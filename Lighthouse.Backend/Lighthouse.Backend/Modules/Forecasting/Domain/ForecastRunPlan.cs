@@ -1,3 +1,6 @@
+using System.Buffers.Binary;
+using System.Security.Cryptography;
+using System.Text;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Dependencies;
 
@@ -32,6 +35,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Domain
         private readonly Team[] teams;
         private readonly ForecastSample[] sampleOfTeam;
         private readonly FeatureWip[] featureWipOfTeam;
+        private readonly int[] whereTeamDraws;
 
 #pragma warning disable S107 // One immutable plan built once per forecast, from parts computed once each. Grouping them into a record would hide which of them the run reads on its hot path.
         private ForecastRunPlan(
@@ -57,6 +61,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Domain
             this.teams = teams;
             this.sampleOfTeam = sampleOfTeam;
             this.featureWipOfTeam = featureWipOfTeam;
+            whereTeamDraws = [.. teams.Select(WhereATeamDraws)];
         }
 
         public int RowCount => rows.Length;
@@ -157,6 +162,16 @@ namespace Lighthouse.Backend.Modules.Forecasting.Domain
         public int[] RowsOf(int teamIndex) => rowsOfTeam[teamIndex];
 
         public Team TeamAt(int teamIndex) => teams[teamIndex];
+
+        /// <summary>
+        /// The Team's own place in the random numbers. It comes from the name and not from the database id, because
+        /// the id differs between two installations that hold the same Teams, and their forecasts would then differ too.
+        /// </summary>
+        public int WhereTeamDraws(int teamIndex) => whereTeamDraws[teamIndex];
+
+        // Not string.GetHashCode, which gives another number every time the application starts.
+        private static int WhereATeamDraws(Team team)
+            => BinaryPrimitives.ReadInt32LittleEndian(SHA256.HashData(Encoding.UTF8.GetBytes(team.Name ?? string.Empty)));
 
         public ForecastSample SampleOf(int teamIndex) => sampleOfTeam[teamIndex];
 

@@ -1148,7 +1148,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddWorkItemRefresh();
             services.AddScoped<ITeamDataService, TeamDataService>();
 
-            services.AddSingleton<IRandomNumberService>(new SeededRandomNumberService(20_240_917));
             services.AddSingleton<ForecastSimulation>();
             services.AddScoped<IForecastService, ForecastService>();
             services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>();

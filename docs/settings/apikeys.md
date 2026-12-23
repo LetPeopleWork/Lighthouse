@@ -43,6 +43,8 @@ API keys are intended for non-browser clients. They complement interactive sign-
 
 A key can also create keys through the API. A key with scopes must name scopes for the new key, within its own rights: asking for a key without scopes is refused, because such a key would carry all of its owner's rights.
 
+The same rule holds when a key with scopes lists or deletes keys through the API. It sees and deletes only those of its owner's keys that it could create itself. Any other key is missing from the list, and deleting it answers as if it did not exist. A key without scopes, and you when you are signed in, can list and delete all of your keys.
+
 ![Create API Key Dialog](../assets/settings/apikeys_create.png)
 
 {: .important}
@@ -59,7 +61,7 @@ The API Keys table shows metadata for each configured key:
 | Created At | When the key was created |
 | Last Used | When the key was most recently used |
 
-When RBAC is enabled, an additional **Scopes** column is shown. Each cell renders the per-key permission rows (role + scope target), or **Unrestricted** for keys that were created without explicit scopes (these inherit the owner's permissions at runtime). When RBAC is disabled, the Scopes column is hidden — per-key scopes have no effect in that configuration.
+When RBAC is enabled, an additional **Scopes** column is shown. Each cell renders the per-key permission rows (role + scope target), or **Unrestricted** for keys that were created without explicit scopes (these inherit the owner's permissions at runtime). When RBAC is disabled, the Scopes column is hidden and scopes do not restrict which Teams and Portfolios a key can read or change. They still limit which keys it can create, list and delete.
 
 This makes it easier to distinguish long-running automation keys from test credentials and to spot keys that are no longer in active use.
 

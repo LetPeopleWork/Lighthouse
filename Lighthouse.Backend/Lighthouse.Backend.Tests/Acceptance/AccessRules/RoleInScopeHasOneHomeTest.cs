@@ -80,7 +80,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
         }
 
         [TestCase(typeof(RbacAdministrationService), "members and group rules")]
-        [TestCase(typeof(ApiKeyController), "the entries of an API key")]
+        [TestCase(typeof(CallerApiKeyRights), "the entries of an API key")]
         public void Whoever_gives_out_a_role_asks_the_one_home(Type whoGivesItOut, string toWhom)
         {
             var askers = IlDependencies

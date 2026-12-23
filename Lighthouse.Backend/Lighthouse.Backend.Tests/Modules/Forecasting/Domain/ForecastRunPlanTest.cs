@@ -26,6 +26,19 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
         private static ForecastWaits FeatureTwoWaitsOnFeatureOne()
             => ForecastWaits.From(new HonouredDependencies([new DependencyVerdict("F-2", "F-1", null, false)]));
 
+        /// <summary>The number is written out because it has to stay the same over a restart, an upgrade and another machine.</summary>
+        [TestCase(1)]
+        [TestCase(57)]
+        public void A_Team_draws_from_a_place_its_name_decides_whatever_its_id_is(int id)
+        {
+            var team = new Team { Id = id, Name = "Payments", FeatureWIP = 1 };
+            var rows = new List<SimulationResult> { new(team, null!, 3) };
+
+            var plan = ForecastRunPlan.For(rows, new Dictionary<int, ForecastSample> { [id] = new([1, 2, 1]) }, FeatureWipOfTheTeams.In(rows), ForecastWaits.Nothing);
+
+            Assert.That(plan.WhereTeamDraws(0), Is.EqualTo(1_478_241_891));
+        }
+
         [Test]
         public void A_forecast_in_which_nothing_waits_says_so_and_nothing_holds_a_row_up()
         {

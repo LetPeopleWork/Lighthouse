@@ -45,8 +45,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
     [TestFixture]
     public class SeededForecastsStayTheSameTest
     {
-        private const int PinnedRandomNumberSeed = 20_240_917;
-
         private const long PinnedDrawStartingNumber = 7_310_492_118;
 
         private const int RunsPerForecast = 20;
@@ -85,7 +83,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
 
             var forecast = WhenAskedHowManyWorkItemsFitIn(history, days: 30);
 
-            ThenTheForecastReads(forecast, fiftieth: 53, seventieth: 49, eightyFifth: 44, ninetyFifth: 42);
+            ThenTheForecastReads(forecast, fiftieth: 50, seventieth: 48, eightyFifth: 40, ninetyFifth: 32);
         }
 
         [Test]
@@ -95,7 +93,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
 
             var forecast = await WhenAskedWhenWorkItemsAreDone(team, remainingWorkItems: 20);
 
-            ThenTheForecastReads(forecast, fiftieth: 13, seventieth: 16, eightyFifth: 19, ninetyFifth: 22);
+            ThenTheForecastReads(forecast, fiftieth: 12, seventieth: 14, eightyFifth: 17, ninetyFifth: 18);
         }
 
         // --- Given ---
@@ -239,7 +237,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
             services.AddScoped<IDependencyDecision, DependencyDecision>();
             services.AddScoped<IWhatTheForecastWaitsFor, WhatTheForecastWaitsFor>();
 
-            services.AddSingleton<IRandomNumberService>(new SeededRandomNumberService(PinnedRandomNumberSeed));
             services.AddSingleton<IDrawStreamFactory>(new DrawsFromAPinnedStartingNumber(PinnedDrawStartingNumber));
             services.AddSingleton(new ForecastSimulationLimits(RunsPerForecast, ForecastSimulationLimits.Default.MostDaysOneSimulatedRunMayCover)
             {

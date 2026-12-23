@@ -57,7 +57,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
             var benchmark = new BenchmarkPortfolio().Build();
 
             var forecastService = new ForecastService(LeafCapacityFromTheTeam.OfTheTeams(benchmark.Teams.ToDictionary(team => team.Id)),
-                new RandomNumberService(),
                 Mock.Of<ILogger<ForecastService>>(),
                 Mock.Of<ITeamMetricsService>(),
                 benchmark.ForecastThroughput,

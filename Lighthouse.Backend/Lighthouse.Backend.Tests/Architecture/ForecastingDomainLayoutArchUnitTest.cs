@@ -35,7 +35,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             "AddressableDrawStream",
             "DayCounts",
-            "DrawStreamFactory",
             "ForecastDataSufficiencyPolicy",
             "ForecastRunPlan",
             "ForecastSimulation",

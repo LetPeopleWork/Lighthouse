@@ -187,6 +187,8 @@ Keep at least one Emergency Admin entry for your production environments, and se
 {: .important}
 A configured Emergency Admin counts as a System Admin everywhere, including the license upload. On a fresh install with an Emergency Admin configured and RBAC enabled, only a System Admin (the Emergency Admin, or someone they granted the role) can upload or clear the license. If the configured subject is wrong, nobody can; correct it and restart (see [Recover access when locked out](#recover-access-when-locked-out)).
 
+An Emergency Admin's [API keys](apikeys.html) follow the same rules as everyone else's: a key with scopes has only the rights its scopes name, and a key without scopes, or with the System scope, has full System Admin rights. The Emergency Admin's own sign-in always keeps full System Admin access, whatever keys they own.
+
 ---
 
 ## Granting roles to users

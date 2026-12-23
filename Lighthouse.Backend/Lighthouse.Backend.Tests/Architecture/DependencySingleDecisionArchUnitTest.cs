@@ -343,8 +343,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             var theForecastItself = Types().That()
                 .Are(typeof(ForecastService)).Or()
-                .Are(typeof(SimulationResult)).Or()
-                .Are(typeof(Lighthouse.Backend.Platform.Host.RandomNumberService));
+                .Are(typeof(SimulationResult));
 
             var whatTheForecastMayReach = Types().That()
                 .Are(typeof(IWhatTheForecastWaitsFor)).Or()
@@ -925,7 +924,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             }
 
             var forecastService = new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
-                new Lighthouse.Backend.Tests.TestDoubles.SeededRandomNumberService(TheSeedBothRunsShare),
                 Mock.Of<ILogger<ForecastService>>(),
                 Mock.Of<ITeamMetricsService>(),
                 forecastThroughput.Object,

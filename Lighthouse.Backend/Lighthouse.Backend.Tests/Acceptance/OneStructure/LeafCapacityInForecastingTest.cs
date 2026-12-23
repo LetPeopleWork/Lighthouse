@@ -617,7 +617,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddScoped<ItemSizes>();
             services.AddWorkItemRefresh();
             services.AddScoped<ITeamDataService, TeamDataService>();
-            services.AddSingleton<IRandomNumberService>(new SeededRandomNumberService(20_240_917));
             services.AddSingleton<IDrawStreamFactory>(new DrawsFromAPinnedStartingNumber(7_310_492_118));
             services.AddSingleton(new ForecastSimulationLimits(200, ForecastSimulationLimits.Default.MostDaysOneSimulatedRunMayCover) { CoresSeen = 4 });
             services.AddSingleton<ForecastSimulation>();

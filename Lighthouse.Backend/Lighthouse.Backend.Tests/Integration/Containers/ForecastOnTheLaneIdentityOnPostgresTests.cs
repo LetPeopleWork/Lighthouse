@@ -225,7 +225,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 .Returns(new ForecastThroughputStatus(throughput, false, null));
 
             return new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
-                new NotSoRandomNumberService(),
                 NullLogger<ForecastService>.Instance,
                 Mock.Of<ITeamMetricsService>(),
                 forecastThroughput.Object,

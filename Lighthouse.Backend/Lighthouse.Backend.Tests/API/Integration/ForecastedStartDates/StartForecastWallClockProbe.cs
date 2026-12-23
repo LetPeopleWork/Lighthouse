@@ -91,7 +91,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastedStartDates
             }
 
             var forecastService = new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
-                new RandomNumberService(),
                 Mock.Of<ILogger<ForecastService>>(),
                 Mock.Of<ITeamMetricsService>(),
                 forecastThroughput.Object,

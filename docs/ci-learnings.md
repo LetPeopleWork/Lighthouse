@@ -328,8 +328,7 @@ carries a `// biome-ignore lint/plugin: <reason>`.
   agent is 10–20× slower, so size a timing check to catch a hang. A test whose duration sits near a poll
   deadline is failing slowly. Not automated because: whether a number is a budget or a coincidence takes
   reading.
-- **A Monte Carlo test on a fixed dataset uses pinned randomness**: `SeededRandomNumberService` plus
-  `DrawsFromAPinnedStartingNumber`. Never re-run a ±1 `Is.InRange` miss or tighten the range to chase a
+- **A Monte Carlo test on a fixed dataset uses pinned randomness**: `DrawsFromAPinnedStartingNumber`. Never re-run a ±1 `Is.InRange` miss or tighten the range to chase a
   seed. Not automated because: whether a test is meant to be a golden baseline is intent.
 - **Host lifecycles in `WebApplicationFactory` tests**: build the host once per fixture in `[OneTimeSetUp]`
   and dispose it in `[OneTimeTearDown]`; reset per-test state in `[SetUp]` (the factory's `Clock.Reset()`,
