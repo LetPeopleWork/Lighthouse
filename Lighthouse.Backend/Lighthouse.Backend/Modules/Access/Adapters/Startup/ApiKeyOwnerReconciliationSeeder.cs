@@ -3,7 +3,7 @@ using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Platform.Seeding;
 
-namespace Lighthouse.Backend.Services.Implementation.Seeding
+namespace Lighthouse.Backend.Modules.Access.Adapters.Startup
 {
     public class ApiKeyOwnerReconciliationSeeder(
         IApiKeyRepository apiKeyRepository,

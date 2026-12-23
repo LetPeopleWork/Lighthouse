@@ -274,7 +274,6 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "OptionalFeatureSeeder",
                 "TerminologySeeder"),
             .. Stays("Access", "Lighthouse.Backend.Services.Implementation.Seeding",
-                "ApiKeyOwnerReconciliationSeeder",
                 "EveryoneSignedInSeeder"),
             .. Stays("Work Items", "Lighthouse.Backend.Services.Implementation.Seeding",
                 "RefreshLogSeeder"),

@@ -1,6 +1,8 @@
 using Lighthouse.Backend.Modules.Access.Adapters.Persistence;
+using Lighthouse.Backend.Modules.Access.Adapters.Startup;
 using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.Access.Contracts;
+using Lighthouse.Backend.Platform.Seeding;
 
 namespace Lighthouse.Backend.Modules.Access
 {
@@ -18,6 +20,14 @@ namespace Lighthouse.Backend.Modules.Access
             serviceCollection.AddScoped<ICurrentUserProfileService, CurrentUserProfileService>();
             serviceCollection.AddScoped<IRbacAdministrationService, RbacAdministrationService>();
             serviceCollection.AddScoped<IOidcGroupSnapshotWriter, OidcGroupSnapshotWriter>();
+
+            return serviceCollection;
+        }
+
+        // Seeders run in the order they are registered, so the composition root calls this at this seeder's turn.
+        public static IServiceCollection AddApiKeyOwnerReconciliation(this IServiceCollection serviceCollection)
+        {
+            serviceCollection.AddScoped<ISeeder, ApiKeyOwnerReconciliationSeeder>();
 
             return serviceCollection;
         }

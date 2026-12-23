@@ -1,11 +1,11 @@
 using Lighthouse.Backend.Models.Auth;
+using Lighthouse.Backend.Modules.Access.Adapters.Startup;
 using Lighthouse.Backend.Modules.Access.Application;
-using Lighthouse.Backend.Services.Implementation.Seeding;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.Extensions.Logging;
 using Moq;
 
-namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
+namespace Lighthouse.Backend.Tests.Modules.Access.Adapters.Startup
 {
     public class ApiKeyOwnerReconciliationSeederTests
     {

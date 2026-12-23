@@ -7,8 +7,8 @@ namespace Lighthouse.Backend.Tests.Architecture
     /// <summary>
     /// Database management, demo data, the seeder port and the race-tolerant save are the second platform move: every type the
     /// platform membership map gives that move lives in Lighthouse.Backend.Platform.&lt;its area&gt; and none is left where it
-    /// lived before, the unit tests of those types moved with them into Tests/Platform/&lt;area&gt;, the seven context seeders
-    /// stayed where they are, and the suppression and the strings that name a moved type name its new place. Every production
+    /// lived before, the unit tests of those types moved with them into Tests/Platform/&lt;area&gt;, each of the seven context
+    /// seeders is where its context keeps it, and the suppression and the strings that name a moved type name its new place. Every production
     /// type name is read from the membership map and looked up in the compiled assembly, so a name that matches no type fails
     /// and names itself.
     /// </summary>
@@ -37,8 +37,14 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly string[] TheContextSeeders =
         [
-            "ApiKeyOwnerReconciliationSeeder", "AppSettingSeeder", "CategoryListNormalisationSeeder", "EveryoneSignedInSeeder",
+            "AppSettingSeeder", "CategoryListNormalisationSeeder", "EveryoneSignedInSeeder",
             "OptionalFeatureSeeder", "RefreshLogSeeder", "TerminologySeeder",
+        ];
+
+        // The context seeders that already live in their context's module.
+        private static readonly TypeThatStays[] TheContextSeedersInTheirModule =
+        [
+            new("ApiKeyOwnerReconciliationSeeder", "Lighthouse.Backend.Modules.Access.Adapters.Startup", "Access"),
         ];
 
         private static readonly string[] TheSuppressedTypes = ["PostgresDatabaseManagementProvider"];
@@ -77,19 +83,19 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         [Test]
-        public void TheSevenContextSeeders_StayInServicesImplementationSeeding_ReachingTheSeederPortInItsNewPlace()
+        public void EachOfTheSevenContextSeeders_LivesWhereItsContextKeepsIt_AndNowhereElse()
         {
             var theSeeder = PlatformLaneMembership.MovingTypes.Single(type => type.Name == "InstallTimestampSeeder");
-            var seeders = GivenTheContextSeedersTheMapKeeps(theSeeder.OldNamespace);
+            TypeThatStays[] seeders = [.. GivenTheContextSeedersTheMapKeeps(theSeeder.OldNamespace), .. TheContextSeedersInTheirModule];
 
-            var misplaced = WhenEachSeederIsLookedUpInItsOldAndItsNewPlace(seeders, theSeeder.NewNamespace);
+            var misplaced = WhenEachSeederIsLookedUpInItsHomeAndInTheOthers(seeders, [theSeeder.OldNamespace, theSeeder.NewNamespace]);
 
             Assert.That(
                 misplaced,
                 Is.Empty,
-                $"These context seeders are not exactly once in {theSeeder.OldNamespace}, or appear in {theSeeder.NewNamespace}: [{string.Join(", ", misplaced)}]. " +
+                $"These context seeders are not in the place listed for them, or are in {theSeeder.OldNamespace} or {theSeeder.NewNamespace} without being listed there: [{string.Join(", ", misplaced)}]. " +
                 "Why it matters: each seeder belongs to the context whose data it seeds, and only the seeder port and the install-timestamp seeder are platform. " +
-                "How to fix: leave the context seeders where they are; they reach ISeeder through a using for its new namespace.");
+                "How to fix: keep each context seeder where it is listed; one that moves into the module of its context goes to Adapters/Startup there and onto the list of seeders in their module.");
         }
 
         [Test]
@@ -169,15 +175,15 @@ namespace Lighthouse.Backend.Tests.Architecture
             Assert.That(
                 seeders.Select(type => type.Name).Order(StringComparer.Ordinal),
                 Is.EqualTo(TheContextSeeders),
-                "The membership map does not keep exactly the seven context seeders in Services.Implementation.Seeding. " +
-                "Why it matters: the check would look at a different set than the seeders that belong to their contexts. How to fix: list the seven context seeders as types that stay.");
+                "The membership map does not keep exactly the listed context seeders in Services.Implementation.Seeding. " +
+                "Why it matters: the check would look at a different set than the seeders that belong to their contexts. How to fix: list the context seeders that are not in a module yet as types that stay.");
             return seeders;
         }
 
-        private static List<string> WhenEachSeederIsLookedUpInItsOldAndItsNewPlace(IEnumerable<TypeThatStays> seeders, string platformSeedingNamespace)
+        private static List<string> WhenEachSeederIsLookedUpInItsHomeAndInTheOthers(IEnumerable<TypeThatStays> seeders, IReadOnlyList<string> sharedHomes)
             => [.. seeders
                 .Where(seeder => ProductionModule.Value.GetType(seeder.FullName) is null
-                    || ProductionModule.Value.GetType($"{platformSeedingNamespace}.{seeder.Name}") is not null)
+                    || sharedHomes.Any(home => home != seeder.Namespace && ProductionModule.Value.GetType($"{home}.{seeder.Name}") is not null))
                 .Select(seeder => seeder.Name)];
 
         private static List<SuppressionTargetToRewrite> GivenTheSuppressionTargetsTheMoveRewrites()

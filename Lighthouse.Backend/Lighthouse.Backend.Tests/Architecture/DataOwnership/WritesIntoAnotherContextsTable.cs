@@ -59,7 +59,6 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             "Lighthouse.Backend.Services.Implementation.Repositories.ReportRepository -> ReportNote",
             "Lighthouse.Backend.Services.Implementation.Repositories.SizingLogRepository -> SizingLogEntry",
             "Lighthouse.Backend.Services.Implementation.Repositories.UsageDataConsentRepository -> UsageDataConsent",
-            "Lighthouse.Backend.Services.Implementation.Seeding.ApiKeyOwnerReconciliationSeeder -> ApiKey",
             "Lighthouse.Backend.Services.Implementation.Seeding.AppSettingSeeder -> AppSetting",
             "Lighthouse.Backend.Services.Implementation.Seeding.CategoryListNormalisationSeeder+ListsSnapshot -> Unit",
             "Lighthouse.Backend.Services.Implementation.Seeding.EveryoneSignedInSeeder -> EveryoneSignedInSetting",

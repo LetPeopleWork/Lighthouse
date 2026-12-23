@@ -1327,7 +1327,7 @@ namespace Lighthouse.Backend
             builder.Services.AddScoped<ISeeder, TerminologySeeder>();
             builder.Services.AddOrganisationStructure();
             builder.Services.AddScoped<ISeeder, RefreshLogSeeder>();
-            builder.Services.AddScoped<ISeeder, ApiKeyOwnerReconciliationSeeder>();
+            builder.Services.AddApiKeyOwnerReconciliation();
             builder.Services.AddForecasting();
             builder.Services.AddLeafCapacity();
             builder.Services.AddDefaultSizeGuess();
