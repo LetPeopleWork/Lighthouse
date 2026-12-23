@@ -292,3 +292,22 @@ No external call is new. Routes, answers, events and the database schema stay th
 |---|---|
 | Platform risk | None: no new service, setting, migration, workflow or external call. |
 | Usage-data event | N/A, because the Story is behaviour-free and adds no user action to count. |
+
+## Wave: DELIVER / [REF] Where it stands (2026-12-23, evening)
+
+A1 and A3 are done and their slice reviews accepted. Nothing is pushed: the maintainer chose to hold locally after A3.
+`WritersNotYetInAModule` went from 30 to 19 lines on this branch, and to 18 once `main` is brought in.
+
+Next, in this order:
+
+1. Rebase onto `origin/main` (allowed by the maintainer on 2026-12-23). The API key seeder move is there as `f8c60c00f`.
+   One file conflicts, `WritesIntoAnotherContextsTable.cs`: keep the deletions of both sides. Then build before anything else.
+   The rebase changes commit ids, so check that the closed oracle approvals of S1 and S3 still hold.
+2. A2 (S2), then A4 (S4).
+3. The four lines that stay on purpose still need their comment saying why (`DeliveriesController -> Delivery`,
+   `PortfolioExtensions -> Portfolio`, `PortfolioExtensions -> Unit`, `TeamExtensions -> Unit`). Do it in A4.
+4. Whole-candidate review, full gates beside EXAMINE, mutation testing, document edits, finalize checklist, then hold for
+   the push.
+
+For every dispatch: a test filter never selects connector tests. On 2026-12-23 a filter on `TrackerIntegration` ran the
+live Azure DevOps, Jira and Linear tests by accident; end each filter with the five category exclusions.
