@@ -302,4 +302,32 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+Probe backend-tests LimitedKeyHandlesKeysTest (7/7 passed), list: a script with a key limited to viewing one Team and changing one Portfolio lists that key itself, an equal key and a narrower key, and lists no key without limits, on another Team, with more access, with System Admin, or with several limits of which one reaches further. A System-Admin-limited key, and with RBAC off a Team-view-limited key, list every limited key but not the key without limits.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+Same probe, delete: the Team-view/Portfolio-change key deletes a narrower key, an equal key and then its own key, and none signs in any more. Deleting a key without limits, on another Team, with more access, with System Admin, or with one further-reaching limit among several gets the same answer as a key that does not exist; that key stays, keeps its limits and still signs in. System-Admin-limited key, and RBAC-off Team-view key: limited keys deleted, key without limits answers as nonexistent and still signs in.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+Same probe, unlimited callers: a person signed in themselves who may now only view one Team, and a script with a key without limits whose owner may now only view one Team, still list and delete every key of the owner, with and without limits, also those with more rights than the owner has.
+```

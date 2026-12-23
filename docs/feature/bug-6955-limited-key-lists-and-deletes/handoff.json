@@ -103,7 +103,7 @@
 },
 "counters": {
 "E": 3,
-"F": 41,
+"F": 44,
 "P": 2,
 "S": 1
 },
@@ -131,6 +131,26 @@
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~LimitedKeyHandlesKeysTest\""
 ]
 }
+}
+},
+"examination": {
+"E1": {
+"observations": [
+"F42"
+],
+"verdict": "met"
+},
+"E2": {
+"observations": [
+"F43"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F44"
+],
+"verdict": "met"
 }
 },
 "expectations": {
@@ -201,6 +221,9 @@
 "F4": "A person's own sign-in and a key without limits still list and delete every key of the owner",
 "F40": "A key without limits still manages every key of its owner",
 "F41": "The key without limits also listed keys of another person, which an existing test of the key list excludes",
+"F42": "Probe backend-tests LimitedKeyHandlesKeysTest (7/7 passed), list: a script with a key limited to viewing one Team and changing one Portfolio lists that key itself, an equal key and a narrower key, and lists no key without limits, on another Team, with more access, with System Admin, or with several limits of which one reaches further. A System-Admin-limited key, and with RBAC off a Team-view-limited key, list every limited key but not the key without limits.",
+"F43": "Same probe, delete: the Team-view/Portfolio-change key deletes a narrower key, an equal key and then its own key, and none signs in any more. Deleting a key without limits, on another Team, with more access, with System Admin, or with one further-reaching limit among several gets the same answer as a key that does not exist; that key stays, keeps its limits and still signs in. System-Admin-limited key, and RBAC-off Team-view key: limited keys deleted, key without limits answers as nonexistent and still signs in.",
+"F44": "Same probe, unlimited callers: a person signed in themselves who may now only view one Team, and a script with a key without limits whose owner may now only view one Team, still list and delete every key of the owner, with and without limits, also those with more rights than the owner has.",
 "F5": "A limited API key lists and deletes only those of its owner's keys that are within its own rights",
 "F6": "A person owns keys with different limits and one without limits, and a request signed in with a limited key lists the keys and deletes them one by one",
 "F7": "The limited key lists and deletes the keys whose limits it could itself give out, and a key with more rights or without limits is not listed, answers as if it did not exist when deleted, and stays usable",
