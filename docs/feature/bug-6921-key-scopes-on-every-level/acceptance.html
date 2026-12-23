@@ -360,6 +360,64 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Examination</h2>
 
+<h3>E1</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe frontend-tests Settings/ApiKeys (public command, exit 0): 8 files, 54 tests passed, 0 failed. Jsdom component/rules tests, not a browser page capture; no screenshots or live key-list captures were produced.
+</code></pre>
+
+<pre><code>Named passing test for E1 (System row): ApiKeyScopeTargets.test.tsx &gt; &#x27;Creating an API key limited to a scope &gt; empties the target of a unit scope switched to System, enables Create once its access is chosen and creates a System Admin key with no unit&#x27;. Also ScopeRowList.rules.test.ts &gt; &#x27;choosing System clears the level...&#x27;. Not named by any test: Access not preselected; key-list text after Create; focus or screen-reader state of disabled Target.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<p>None.</p>
+
+<h3>E2</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe frontend-tests Settings/ApiKeys (public command, exit 0): 8 files, 54 tests passed, 0 failed. Jsdom component/rules tests, not a browser page capture; no screenshots or live key-list captures were produced.
+</code></pre>
+
+<pre><code>Named passing tests for E2 (Scopes column, every level): ApiKeyScopeTargets.test.tsx &gt; &#x27;The Scopes column of the API key list &gt; names the unit of every scope on every level, also when units on different levels share a number&#x27;. Test names do not show the &#x27;Role · Unit name&#x27; string format; the format is not visible in names.
+</code></pre>
+
+<h3>E3</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe frontend-tests Settings/ApiKeys (public command, exit 0): 8 files, 54 tests passed, 0 failed. Jsdom component/rules tests, not a browser page capture; no screenshots or live key-list captures were produced.
+</code></pre>
+
+<pre><code>Named passing tests for E3 (unloadable unit keeps number): ApiKeyScopeTargets.test.tsx &gt; &#x27;The Scopes column of the API key list &gt; keeps the number of a Team or higher unit that cannot be loaded and still names the units on the other levels&#x27;; F_FE_2_ApiKeyListScopesColumn.test.tsx &gt; &#x27;M1.8 portfolio lookup failure falls back to id-formatted label while team name still resolves&#x27;. Not named: slow-load wait look for the Scopes column; no-new-control check.
+</code></pre>
+
+<h3>E4</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe frontend-tests Settings/ApiKeys (public command, exit 0): 8 files, 54 tests passed, 0 failed. Jsdom component/rules tests, not a browser page capture; no screenshots or live key-list captures were produced.
+</code></pre>
+
+<pre><code>Named tests for E4 (unit scope gating): ApiKeyScopeTargets.test.tsx &gt; &#x27;keeps Create disabled for a scope on a unit while its target or its access is missing&#x27; (disabled side shown). Enabled side with a chosen unit is not named by any test; F_FE_1 &#x27;FE-1.2 single read-access portfolio scope row sends one scope entry&#x27; shows a submit, not Create enablement. Unit picker failure and other-level captures not shown.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
 <p>None.</p>
 
 </body></html>
