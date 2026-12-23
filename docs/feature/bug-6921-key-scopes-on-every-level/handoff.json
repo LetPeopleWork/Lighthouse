@@ -1,6 +1,7 @@
 {
 "counters": {
-"F": 8,
+"E": 4,
+"F": 20,
 "P": 2,
 "S": 1
 },
@@ -34,15 +35,75 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E1",
+"isolated": "no",
+"lacuna": "F10",
+"needs": "F11",
+"promises": [
+"P1"
+],
+"text": "F9"
+},
+{
+"blocking": "yes",
+"id": "E2",
+"isolated": "no",
+"lacuna": "F13",
+"needs": "F14",
+"promises": [
+"P2"
+],
+"text": "F12"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"isolated": "no",
+"lacuna": "F16",
+"needs": "F17",
+"promises": [
+"P2"
+],
+"text": "F15"
+},
+{
+"blocking": "yes",
+"id": "E4",
+"isolated": "no",
+"lacuna": "F19",
+"needs": "F20",
+"promises": [
+"P1"
+],
+"text": "F18"
+}
+]
+},
 "facts": {
 "F1": "Bug 6921: in Settings, API Keys, a scope row of type System leaves the Create button disabled, so no key limited to System Admin can be created there. Also, the Scopes column of the key list shows a unit on a level above the Portfolios as a number, for example Portfolio #7, instead of its name.",
+"F10": "Does not observe the key list after creation (its Scopes text), nor keyboard focus or screen-reader state of the disabled Target, nor a name-less form.",
+"F11": "Page capture of the dialog before and after choosing Access; key list capture after Create; report of the declared test command (command not supplied to this examiner).",
+"F12": "The Scopes column of the API key list shows each unit scope as Role · Unit name (for example 'Admin · Growth Strategy') for units on Teams, Portfolios and every higher level.",
+"F13": "Does not observe a unit on a level not captured, nor the column after a rename of the unit, nor the row layout at narrow widths.",
+"F14": "Page capture of the key list with keys scoped to units on each level; report of the declared test command.",
+"F15": "When a unit's name cannot be loaded, its Scopes entry keeps the unit's number and the list still renders; no new control is shown.",
+"F16": "Does not observe the wait or loading look before the name arrives, nor a slow (not failed) load, nor an unloadable unit on a page with more rows.",
+"F17": "Page capture of the key list with one unit made unloadable; report of the declared test command.",
+"F18": "A unit scope in Create New API Key keeps Create disabled until its unit is chosen; once the unit is chosen and Access is chosen (key named), Create is enabled.",
+"F19": "Does not observe units on levels other than those captured, nor a unit that fails to load in the picker, nor the created key's Scopes text.",
 "F2": "Create a key limited to System Admin, and read every unit's name in the key list",
+"F20": "Page capture of the dialog with a unit scope before and after choosing the unit; report of the declared test command.",
 "F3": "In the Create New API Key dialog a System scope is complete once its access is chosen: Create is enabled and the created key is limited to System Admin; its target stays empty and disabled, and a unit scope still needs its unit",
 "F4": "The Scopes column of the key list shows the name of the unit of each scope, on every level; a unit that cannot be loaded keeps its number",
 "F5": "A key limited to System Admin can be created in the dialog, and the key list names the unit of every scope, on any level",
 "F6": "A System Admin adds a System scope in the Create New API Key dialog, chooses its access and creates the key; and opens the key list with keys limited to units on the Team, the Portfolio and a higher level",
 "F7": "Create is enabled once the access is chosen and the key is created with the System scope; the list shows the name of each unit",
-"F8": "Create stays disabled for a complete System row, or is enabled for an incomplete row, or the list shows a number for a unit that could be loaded"
+"F8": "Create stays disabled for a complete System row, or is enabled for an incomplete row, or the list shows a number for a unit that could be loaded",
+"F9": "In Create New API Key, with a System scope and an Access chosen (key named), Create is enabled; Target is empty and disabled; Access is not preselected; the created key is limited to System Admin."
 },
 "product": {
 "promises": [

@@ -160,6 +160,86 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>In Create New API Key, with a System scope and an Access chosen (key named), Create is enabled; Target is empty and disabled; Access is not preselected; the created key is limited to System Admin.
+</code></pre>
+
+<pre><code>Does not observe the key list after creation (its Scopes text), nor keyboard focus or screen-reader state of the disabled Target, nor a name-less form.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<pre><code>Page capture of the dialog before and after choosing Access; key list capture after Create; report of the declared test command (command not supplied to this examiner).
+</code></pre>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>The Scopes column of the API key list shows each unit scope as Role · Unit name (for example &#x27;Admin · Growth Strategy&#x27;) for units on Teams, Portfolios and every higher level.
+</code></pre>
+
+<pre><code>Does not observe a unit on a level not captured, nor the column after a rename of the unit, nor the row layout at narrow widths.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<pre><code>Page capture of the key list with keys scoped to units on each level; report of the declared test command.
+</code></pre>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>When a unit&#x27;s name cannot be loaded, its Scopes entry keeps the unit&#x27;s number and the list still renders; no new control is shown.
+</code></pre>
+
+<pre><code>Does not observe the wait or loading look before the name arrives, nor a slow (not failed) load, nor an unloadable unit on a page with more rows.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<pre><code>Page capture of the key list with one unit made unloadable; report of the declared test command.
+</code></pre>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>A unit scope in Create New API Key keeps Create disabled until its unit is chosen; once the unit is chosen and Access is chosen (key named), Create is enabled.
+</code></pre>
+
+<pre><code>Does not observe units on levels other than those captured, nor a unit that fails to load in the picker, nor the created key&#x27;s Scopes text.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<pre><code>Page capture of the dialog with a unit scope before and after choosing the unit; report of the declared test command.
+</code></pre>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>
