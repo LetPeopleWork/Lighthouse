@@ -1,6 +1,6 @@
 # Feature delta: story-6886-graphql
 
-ADO Story #6886. Status 2026-12-23: spike and proof of concept (PoC) done, **GraphQL is not decided yet**.
+ADO Story #6886. Status 2026-12-23: spike and proof of concept (PoC) done, **the move to GraphQL is decided**.
 Evidence: `spike/findings.md` and `poc-results.md`.
 
 ## Maintainer decisions (2026-12-23)
@@ -14,7 +14,12 @@ Evidence: `spike/findings.md` and `poc-results.md`.
 5. **Once a module has moved to GraphQL, it gets no new REST endpoints.** This keeps the time with two API styles short.
 6. **One schema now, built so that it can be split later** (see the rules below).
 
-Decisions 3 to 6 take effect only if the PoC ends in a yes. Until then ADR-288 (keep REST) stays in force.
+7. **Yes, Lighthouse moves to GraphQL** (after the PoC). Module by module: the frontend part, its GraphQL backend, and what
+   that makes obsolete, together. The retirement of REST is announced early; REST and the OpenAPI check in the pipeline are
+   removed after the MCP work.
+
+Decisions 3 to 6 are now in effect. ADR-288 (keep REST) stays the written record until its replacement exists. How Epics
+#6713, #6508 and #6509 change on the board is proposed, not agreed yet.
 
 ## Rules for the schema, so that federation stays possible
 
