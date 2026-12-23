@@ -1,5 +1,5 @@
 schema_version: 1
-updated: 2026-12-08
+updated: 2026-12-23
 feature_context:
   - rbac-enhancements
   - work-tracking-oauth-authentication
@@ -80,6 +80,7 @@ feature_context:
   - story-6563-sle-attainment
   - story-6709-skills-over-mcp
   - epic-6749-connect-llm
+  - initiative-6935-reports-from-parts
 
 jobs:
   - id: job-rbac-bootstrap
@@ -8165,6 +8166,21 @@ jobs:
   - id: job-facilitator-run-the-daily-from-the-work
     title: Run the daily from the work, not from a status round
     persona: flow-coach
+    note: >
+      2026-12-23 - DISCOVER of initiative-6935-reports-from-parts (Epics #6707, #6299, #6687): VALIDATED at medium
+      confidence that Teams run a daily this way and change tools to do it. Observations: (O1) in a customer workshop on
+      2026-11-06 the customer described a daily that starts at the oldest item in progress, then the pace percentile,
+      then blocked items, and only then the tracker; they lost the table they used for it and drifted back to product
+      priorities. (O2) A customer built and runs a tool of their own for the stand-up: a short list of the items worth
+      talking about, each with why it is there, walked through one at a time, with settings taken from Lighthouse where
+      they can. Counter-evidence: both may be the same organisation, so count one until confirmed; the tool of O2 shows
+      no chart, so that a chart belongs in a daily is the maintainer's direction, not something observed there; how
+      often it is used is not known. Job wording unchanged. Served so far only through an assistant (Story #6246).
+      Evidence, decisions and open questions: docs/feature/initiative-6935-reports-from-parts/feature-delta.md.
+      2026-12-23 - DIVERGE of initiative-6935-reports-from-parts: recommended a Daily report type with a fixed order (Work
+      Item Aging chart, then the oldest Work Items) that live mode goes through item by item. Not settled: whether order
+      and details replace the reason each item is there. Job wording unchanged. See
+      docs/feature/initiative-6935-reports-from-parts/diverge/.
     job_story: >
       When I facilitate my Team's daily,
       I want to open it with what the work needs us to decide and discuss today,
@@ -9345,3 +9361,38 @@ jobs:
       habit: Using the Lighthouse web page, or asking an engineer who runs lh or the MCP server.
     opportunity_score: {importance: 4, current_satisfaction: 1, gap: 3, rationale: "Desk estimate plus two customers reported second hand; Copilot users cannot connect at all today; numbers too small to size demand."}
     related: [job-assistant-user-get-current-lighthouse-skills-from-the-server, job-mcp-caller-own-identity, job-operator-decide-usage-data-for-a-shared-mcp-server]
+  - id: job-flow-coach-put-together-the-report-a-reader-needs
+    title: Put together a report that shows what its reader needs, and nothing more
+    persona: "flow-coach (also delivery-lead-rte)"
+    feature_context: initiative-6935-reports-from-parts
+    ado: "Epic #6707 Choose what a report shows; Epic #6299 Custom Metric Reports"
+    created: 2026-12-23
+    note: >
+      NEW in DISCOVER of initiative-6935-reports-from-parts. Observations: (O1) an early adopter found the Then & Now
+      report has too many numbers and proposed two measures per metric; they liked its visuals. (O2) Another early
+      adopter asked for views driven by the question a person has, starting small and growing. (O3) People have asked for
+      reports with charts and often put them into PowerPoint and management decks (maintainer 2026-12-23, second hand,
+      no count).
+      Decision: "show fewer numbers" VALIDATED at low confidence (one informant, cheap to undo). "A report with the
+      charts I choose" VALIDATED at medium confidence (O3), and the daily (job-facilitator-run-the-daily-from-the-work)
+      needs a set of parts no report offers today. Scores are desk estimates.
+      2026-12-23 - DIVERGE of initiative-6935-reports-from-parts: six mechanisms compared. Recommended fixed report types
+      first (Charts, Daily) on parts that keep their own settings (3.45, desk estimate); free adding and ordering of parts
+      later, only if people ask. Top score was the same types with settings on the type (3.55). The first step serves this
+      job only in part: the order is not the user's. Job wording unchanged. See
+      docs/feature/initiative-6935-reports-from-parts/diverge/.
+    job_story: >
+      When I bring flow data to a meeting or a reader with one question in mind,
+      I want to choose which metrics and which Work Items the report shows, in which order and with how much detail,
+      so the conversation is about that question instead of about finding the number that matters.
+    dimensions:
+      functional: Pick the parts of a report, their order and what each one shows, once, and use it again for the next meeting.
+      emotional: From "sorry, ignore these numbers" to a report where everything on it has a reason to be there.
+      social: Be the coach whose report a sponsor or a Team reads without a guided tour.
+    forces:
+      push: The one report type shows a fixed set of numbers per metric; the Metrics tab shows everything at once.
+      pull: Then & Now already lets its creator tick which metrics it shows.
+      anxiety: "Will I have to configure a lot before I see anything? Will I leave out the number they ask about?"
+      habit: Opening the Metrics tab and scrolling, or cropping screenshots into slides.
+    opportunity_score: {importance: 4, current_satisfaction: 2, gap: 2, rationale: "Desk estimate; repeated requests for charts in reports for management decks (second hand), one informant on too many numbers, one on question-driven views."}
+    related: [job-facilitator-run-the-daily-from-the-work, job-flow-coach-show-whether-flow-changed, job-share-numbers-outside-lighthouse]
