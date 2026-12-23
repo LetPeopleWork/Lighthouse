@@ -42,13 +42,9 @@ namespace Lighthouse.Backend.Tests.API
         private Mock<IUnitReader> unitReaderMock;
         private Mock<IPortfolioRepository> portfolioRepositoryMock;
 
-        private Mock<IFeatureWorkReader> featureWorkMock;
-        private Mock<IForecastInputFingerprintStore> fingerprintStoreMock = null!;
-
         private Mock<IConnectionReader> connectionReaderMock;
         private Mock<ITerminologyService> terminologyServiceMock;
 
-        private Mock<IUnitRefresh> unitRefreshMock;
         private Mock<IWorkTrackingConnectorFactory> workTrackingConnectorFactoryMock;
 
         private Mock<ILicenseService> licenseServiceMock;
@@ -65,13 +61,10 @@ namespace Lighthouse.Backend.Tests.API
 
             unitReaderMock = new Mock<IUnitReader>();
             portfolioRepositoryMock = new Mock<IPortfolioRepository>();
-            featureWorkMock = new Mock<IFeatureWorkReader>();
-            fingerprintStoreMock = new Mock<IForecastInputFingerprintStore>();
             connectionReaderMock = new Mock<IConnectionReader>();
             connectionReaderMock.Setup(x => x.All()).Returns([]);
             terminologyServiceMock = new Mock<ITerminologyService>();
             licenseServiceMock = new Mock<ILicenseService>();
-            unitRefreshMock = new Mock<IUnitRefresh>();
             workTrackingConnectorFactoryMock = new Mock<IWorkTrackingConnectorFactory>();
             blackoutPeriodServiceMock = new Mock<IBlackoutPeriodService>();
             blackoutPeriodServiceMock.Setup(x => x.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns([]);
@@ -513,35 +506,6 @@ namespace Lighthouse.Backend.Tests.API
             unitReaderMock.Verify(x => x.AllTeams(), Times.Never);
         }
 
-        private static readonly int[] TheTeamsToUpdate = [12, 13, 14];
-
-        [Test]
-        public async Task UpdateAllTeamData_ForgetsWhatWasConfirmedForEveryPortfolioOfTheTeamsThenTriggersUpdateOfAllTeams()
-        {
-            var teams = new[] { new Team { Id = 12 }, new Team { Id = 13 }, new Team { Id = 14 } };
-            featureWorkMock
-                .Setup(x => x.GetPortfolioIdsForTeams(It.Is<IReadOnlyCollection<int>>(ids => ids.Order().SequenceEqual(TheTeamsToUpdate))))
-                .Returns([6, 4, 5]);
-            var calls = new List<string>();
-            fingerprintStoreMock
-                .Setup(x => x.Invalidate(It.IsAny<IReadOnlyCollection<UnitId>>(), It.IsAny<CancellationToken>()))
-                .Callback<IReadOnlyCollection<UnitId>, CancellationToken>((units, _) => calls.Add($"forget {string.Join(",", units.Select(unit => unit.Number).Order())}"))
-                .Returns(Task.CompletedTask);
-            unitRefreshMock.Setup(x => x.TriggerUpdate(It.IsAny<UnitId>())).Callback<UnitId>(unit => calls.Add($"trigger {unit.Number}"));
-
-            var subject = CreateSubject(teams);
-
-            var response = await subject.UpdateAllTeams(CancellationToken.None);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(calls, Is.EqualTo(new List<string> { "forget 4,5,6", "trigger 12", "trigger 13", "trigger 14" }));
-                Assert.That(response, Is.InstanceOf<OkResult>());
-                var okResult = response as OkResult;
-                Assert.That(okResult.StatusCode, Is.EqualTo(200));
-            }
-        }
-
         [Test]
         public async Task ValidateTeamSettings_GivenValidTeamSettings_ReturnsOkResultFromWorkItemService()
         {
@@ -726,19 +690,6 @@ namespace Lighthouse.Backend.Tests.API
             }
         }
 
-        [Test]
-        public void UpdateAllTeams_HasSystemAdminRbacGuardAttribute()
-        {
-            var method = typeof(TeamsController).GetMethod(nameof(TeamsController.UpdateAllTeams));
-            var attribute = method?
-                .GetCustomAttributes(typeof(RbacGuardAttribute), inherit: true)
-                .Cast<RbacGuardAttribute>()
-                .SingleOrDefault();
-
-            Assert.That(attribute, Is.Not.Null);
-            Assert.That(attribute!.Requirement, Is.EqualTo(RbacGuardRequirement.SystemAdmin));
-        }
-
         private static Team CreateTeam(int id, string name)
         {
             return new Team { Id = id, Name = name };
@@ -844,7 +795,6 @@ namespace Lighthouse.Backend.Tests.API
                 unitReaderMock.Object,
                 portfolioRepositoryMock.Object,
                 connectionReaderMock.Object,
-                unitRefreshMock.Object,
                 workTrackingConnectorFactoryMock.Object,
                 licenseServiceMock.Object,
                 blackoutPeriodServiceMock.Object,
@@ -856,9 +806,7 @@ namespace Lighthouse.Backend.Tests.API
                 new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow),
                 new OwnerSettingRefusals(connectionReaderMock.Object, terminologyServiceMock.Object),
                 new Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam(id => Task.FromResult<Team?>(unitReaderMock.Object.AllTeams().FirstOrDefault(candidate => candidate.Id == id))),
-                fingerprintStoreMock.Object,
                 new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByTheUpperUnits(id => FeaturesHeldBy(id)),
-                featureWorkMock.Object,
                 new Lighthouse.Backend.Tests.TestDoubles.RefinementSettingsHeldInMemory()), null!, null!));
         }
     }

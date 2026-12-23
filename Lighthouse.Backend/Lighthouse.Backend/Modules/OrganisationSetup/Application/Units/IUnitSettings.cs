@@ -15,6 +15,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
 
         Task<RefreshRequest> RequestRefresh(UnitId unit, CancellationToken cancellationToken);
 
+        /// <summary>Asks for every unit of every level, the leaf units first and then one level up at a time, because a level reads what the level below it fetched.</summary>
+        Task RequestRefreshOfEveryUnit(CancellationToken cancellationToken);
+
         Task<TeamSettingsView> ReadTeamSettings(int teamId, CancellationToken cancellationToken);
 
         Task<PortfolioSettingsView> ReadPortfolioSettings(int portfolioId, CancellationToken cancellationToken);

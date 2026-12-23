@@ -88,14 +88,6 @@ describe("PortfolioService", () => {
 		);
 	});
 
-	it("should refresh features for all portfolios", async () => {
-		mockedAxios.post.mockResolvedValueOnce({});
-
-		await portfolioService.refreshFeaturesForAllPortfolios();
-
-		expect(mockedAxios.post).toHaveBeenCalledWith("/portfolios/refresh-all");
-	});
-
 	it("should refresh forecasts for a project by id", async () => {
 		const project = new Portfolio();
 		project.name = "Project 1";

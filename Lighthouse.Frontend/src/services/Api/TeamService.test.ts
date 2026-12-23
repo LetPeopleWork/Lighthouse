@@ -117,14 +117,6 @@ describe("TeamService", () => {
 		expect(mockedAxios.post).toHaveBeenCalledWith("/teams", newTeamSettings);
 	});
 
-	it("should update throughput for all teams", async () => {
-		mockedAxios.post.mockResolvedValueOnce({});
-
-		await teamService.updateAllTeamData();
-
-		expect(mockedAxios.post).toHaveBeenCalledWith("/teams/update-all");
-	});
-
 	it("should validate team settings successfully", async () => {
 		const mockTeamSettings = createMockTeamSettings();
 

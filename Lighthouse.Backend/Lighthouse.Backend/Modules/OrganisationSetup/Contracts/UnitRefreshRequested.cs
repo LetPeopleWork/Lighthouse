@@ -3,5 +3,6 @@ using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
 {
-    public sealed record UnitRefreshRequested(UnitId Unit) : IDomainEvent;
+    /// <summary>Somebody asked for these units to be fetched again; asked for together, they are announced together.</summary>
+    public sealed record UnitRefreshRequested(params IReadOnlyCollection<UnitId> Units) : IDomainEvent;
 }

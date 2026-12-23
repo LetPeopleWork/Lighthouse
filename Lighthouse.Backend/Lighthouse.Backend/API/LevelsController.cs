@@ -3,6 +3,7 @@ using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Microsoft.AspNetCore.Authorization;
@@ -17,7 +18,7 @@ namespace Lighthouse.Backend.API
     [ApiController]
     [Authorize]
 #pragma warning disable S6960 // Every route under levels, reads and writes alike, lives in this one controller so the levels API is found in one place; the rule would split the reads from the writes.
-    public class LevelsController(IOrganisationStructureQuery structureQuery, ILevelAdministration levelAdministration, IUpgradeNoteDismissal upgradeNoteDismissal) : ControllerBase
+    public class LevelsController(IOrganisationStructureQuery structureQuery, ILevelAdministration levelAdministration, IUpgradeNoteDismissal upgradeNoteDismissal, IUnitSettings unitSettings) : ControllerBase
     {
         internal const string NotBuiltCode = "levels-not-built";
 
@@ -44,6 +45,8 @@ namespace Lighthouse.Backend.API
         private readonly ILevelAdministration levelAdministration = levelAdministration ?? throw new ArgumentNullException(nameof(levelAdministration));
 
         private readonly IUpgradeNoteDismissal upgradeNoteDismissal = upgradeNoteDismissal ?? throw new ArgumentNullException(nameof(upgradeNoteDismissal));
+
+        private readonly IUnitSettings unitSettings = unitSettings ?? throw new ArgumentNullException(nameof(unitSettings));
 
         [SignedInOnly("The levels of the organisation's structure in its own words, the same for everybody and not specific to any Team or Portfolio.")]
         [HttpGet]
@@ -172,6 +175,17 @@ namespace Lighthouse.Backend.API
                     "Someone else changed the levels at the same time. Read the levels again under Organization, Structure & terms, and rename the level from what is shown there."),
                 _ => throw new InvalidOperationException($"Renaming level {level} answered {outcome}, which a rename never answers."),
             };
+        }
+
+        /// <summary>Queues a refresh of every unit of every level, the leaf units first and then one level up at a time.</summary>
+        [HttpPost("refresh")]
+        [LicenseGuard(RequirePremium = true)]
+        [RbacGuard(RbacGuardRequirement.SystemAdmin)]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        public async Task<ActionResult> RefreshEveryLevel(CancellationToken cancellationToken)
+        {
+            await unitSettings.RequestRefreshOfEveryUnit(cancellationToken);
+            return NoContent();
         }
 
         private async Task<IReadOnlyList<LevelView>?> LevelsHeld(CancellationToken cancellationToken)

@@ -11,7 +11,6 @@ export interface ITeamService {
 	getTeamSettings(id: number): Promise<ITeamSettings>;
 	validateTeamSettings(teamSettings: ITeamSettings): Promise<boolean>;
 	createTeam(teamSettings: ITeamSettings): Promise<ITeamSettings>;
-	updateAllTeamData(): Promise<void>;
 	updateForecastsForTeamPortfolios(teamId: number): Promise<void>;
 	getForecastFilterSchema(teamId: number): Promise<IWorkItemRuleSchema>;
 }
@@ -97,15 +96,6 @@ export class TeamService extends BaseApiService implements ITeamService {
 
 			return response.data.isValid === true;
 		});
-	}
-
-	updateAllTeamData(): Promise<void> {
-		this.withErrorHandling(async () => {
-			await this.apiService.post(`/teams/update-all`);
-		}).catch((error: unknown) => {
-			console.error("Error requesting a data update for all teams:", error);
-		});
-		return Promise.resolve();
 	}
 
 	async updateForecastsForTeamPortfolios(teamId: number): Promise<void> {

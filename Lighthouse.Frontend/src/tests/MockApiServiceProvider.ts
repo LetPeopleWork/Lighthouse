@@ -291,6 +291,7 @@ export const createMockLevelService = (): ILevelService => {
 		renameLevel: vi.fn().mockResolvedValue(undefined),
 		removeLevelAbove: vi.fn().mockResolvedValue(undefined),
 		addLevelOnTop: vi.fn().mockResolvedValue(undefined),
+		refreshEveryLevel: vi.fn(),
 	};
 };
 
@@ -342,7 +343,6 @@ export const createMockPortfolioService = (): IPortfolioService => {
 		getPortfolios: vi.fn(),
 		getPortfolio: vi.fn(),
 		refreshForecastsForPortfolio: vi.fn(),
-		refreshFeaturesForAllPortfolios: vi.fn(),
 	};
 };
 
@@ -367,7 +367,6 @@ export const createMockTeamService = (): ITeamService => {
 		getTeamSettings: vi.fn(),
 		validateTeamSettings: vi.fn(),
 		createTeam: vi.fn(),
-		updateAllTeamData: vi.fn(),
 		updateForecastsForTeamPortfolios: vi.fn(),
 		getForecastFilterSchema: vi.fn().mockResolvedValue({
 			fields: [],

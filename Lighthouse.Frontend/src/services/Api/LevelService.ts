@@ -29,6 +29,8 @@ export interface ILevelService extends IUpgradeNotesService {
 	removeLevelAbove(level?: number): Promise<void>;
 	/** Adds a level named `names` on top of the levels the organization holds. */
 	addLevelOnTop(names: ILevelNames): Promise<void>;
+	/** Queues a refresh of every unit of every level, from the lowest level up. */
+	refreshEveryLevel(): Promise<void>;
 }
 
 export class LevelService extends BaseApiService implements ILevelService {
@@ -63,6 +65,12 @@ export class LevelService extends BaseApiService implements ILevelService {
 	public addLevelOnTop(names: ILevelNames): Promise<void> {
 		return this.withErrorHandling(async () => {
 			await this.apiService.post("/levels", names);
+		});
+	}
+
+	public refreshEveryLevel(): Promise<void> {
+		return this.withErrorHandling(async () => {
+			await this.apiService.post("/levels/refresh");
 		});
 	}
 

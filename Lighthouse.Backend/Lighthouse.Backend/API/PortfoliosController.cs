@@ -20,12 +20,6 @@ namespace Lighthouse.Backend.API
         public async Task<IEnumerable<PortfolioDto>> GetPortfolios()
             => await units.Serving(this).Upper.All();
 
-        [HttpPost("refresh-all")]
-        [LicenseGuard(RequirePremium = true)]
-        [RbacGuard(RbacGuardRequirement.SystemAdmin)]
-        public async Task<ActionResult> UpdateAllPortfolios(CancellationToken cancellationToken)
-            => await units.Serving(this).Upper.RefreshAll(cancellationToken);
-
         [ReplacedByUnitRoute]
         [HttpPost]
         [LicenseGuard(CheckUpperUnitConstraint = true, UpperUnitLimitOverride = 0)]

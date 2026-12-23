@@ -29,7 +29,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         // Eight guarded actions were added after the move: the proposals read, the starting-types write, the levels mapped-on read,
         // the level-defaults write, the additional fields read and write, and the write-back mappings read and write.
-        private const int TheMeasuredNumberOfGuardedActions = 294;
+        private const int TheMeasuredNumberOfGuardedActions = 293;
 
         private static readonly string[] TheFourAttributeNames = ["RbacGuardAttribute", "AccessMarkerAttribute", "SignedInOnlyAttribute", "CheckedInHandlerAttribute"];
 

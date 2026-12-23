@@ -34,7 +34,7 @@ Hovering the icon names the broken connection, so you can tell *which* one needs
 # Activity
 The *Activity* section lists the work this instance has admitted: the refreshes of your Teams and Portfolios, the forecasts that follow a Portfolio refresh, and any removal of a Team or Portfolio that is still being processed. If nothing is in flight, it says so.
 
-Lighthouse runs **one** of these at a time. The list is ordered the way the queue will reach them: whatever is running first, then the longest-waiting.
+Lighthouse runs **one** of these at a time. The list is ordered the way the queue will reach them: whatever is running first, then the longest-waiting. *Update All* queues the lowest level first, by default your Teams, and then one level up at a time.
 
 A row reads `Refreshing Team '<name>' — Running`: what is happening, what it is happening to, and the state it is in. There are five kinds of work, and each says which it is:
 

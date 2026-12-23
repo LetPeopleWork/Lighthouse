@@ -16,7 +16,7 @@ export const useUpdateAll = (): UseUpdateAllResult => {
 		});
 	const [hasError, setHasError] = useState(false);
 
-	const { portfolioService, teamService, updateSubscriptionService } =
+	const { levelService, updateSubscriptionService } =
 		useContext(ApiServiceContext);
 
 	const fetchGlobalUpdateStatus = useCallback(() => {
@@ -57,17 +57,14 @@ export const useUpdateAll = (): UseUpdateAllResult => {
 		try {
 			setHasError(false);
 			// Don't manually set status - let the backend handle it and we'll get updates via subscriptions
-			await Promise.all([
-				teamService.updateAllTeamData(),
-				portfolioService.refreshFeaturesForAllPortfolios(),
-			]);
+			await levelService.refreshEveryLevel();
 			// Immediately fetch status after triggering updates
 			fetchGlobalUpdateStatus();
 		} catch (error) {
-			console.error("Error updating all teams and portfolios:", error);
+			console.error("Error updating every level:", error);
 			setHasError(true);
 		}
-	}, [teamService, portfolioService, fetchGlobalUpdateStatus]);
+	}, [levelService, fetchGlobalUpdateStatus]);
 
 	return {
 		handleUpdateAll,

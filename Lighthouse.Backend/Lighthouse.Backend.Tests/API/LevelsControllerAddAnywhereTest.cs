@@ -1,6 +1,7 @@
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.AspNetCore.Mvc;
@@ -45,7 +46,7 @@ namespace Lighthouse.Backend.Tests.API
         private LevelsController Subject(params LevelView[] levels)
         {
             structureQuery.Setup(query => query.Structure(It.IsAny<CancellationToken>())).ReturnsAsync(Holding(levels));
-            return new LevelsController(structureQuery.Object, levelAdministration.Object, Mock.Of<IUpgradeNoteDismissal>()).AnsweringWithProblemDetails();
+            return new LevelsController(structureQuery.Object, levelAdministration.Object, Mock.Of<IUpgradeNoteDismissal>(), Mock.Of<IUnitSettings>()).AnsweringWithProblemDetails();
         }
 
         private void AddingAProgramAnswers(LevelWriteOutcome outcome)
@@ -86,7 +87,7 @@ namespace Lighthouse.Backend.Tests.API
                 .ReturnsAsync(Holding(Squads, Initiatives, OnTop));
             AddingAProgramAnswers(new LevelWriteOutcome.Done());
 
-            var response = await new LevelsController(structureQuery.Object, levelAdministration.Object, Mock.Of<IUpgradeNoteDismissal>()).AddLevel(AProgramAboveTheSquads, CancellationToken.None);
+            var response = await new LevelsController(structureQuery.Object, levelAdministration.Object, Mock.Of<IUpgradeNoteDismissal>(), Mock.Of<IUnitSettings>()).AddLevel(AProgramAboveTheSquads, CancellationToken.None);
 
             using var _ = Assert.EnterMultipleScope();
             Assert.That((response.Result as CreatedAtActionResult)?.Value, Is.EqualTo(new LevelDto(3, 3, "Program", "Programs", "Change", "Changes", 0)));

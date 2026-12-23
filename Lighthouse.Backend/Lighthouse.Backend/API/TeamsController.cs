@@ -20,12 +20,6 @@ namespace Lighthouse.Backend.API
         public async Task<IEnumerable<TeamDto>> GetTeams()
             => await units.Serving(this).Leaf.All();
 
-        [HttpPost("update-all")]
-        [LicenseGuard(RequirePremium = true)]
-        [RbacGuard(RbacGuardRequirement.SystemAdmin)]
-        public async Task<ActionResult> UpdateAllTeams(CancellationToken cancellationToken)
-            => await units.Serving(this).Leaf.RefreshAll(cancellationToken);
-
         [ReplacedByUnitRoute]
         [HttpPost]
         [LicenseGuard(CheckTeamConstraint = true, TeamLimitOverride = 2)]

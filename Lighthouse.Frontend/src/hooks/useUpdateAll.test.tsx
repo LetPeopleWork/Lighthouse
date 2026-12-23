@@ -5,31 +5,14 @@ import type { IApiServiceContext } from "../services/Api/ApiServiceContext";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
 import { useUpdateAll } from "./useUpdateAll";
 
-// Mock data
-const mockTeams = [
-	{ id: 1, name: "Team A" },
-	{ id: 2, name: "Team B" },
-];
-
-const mockPortfolios = [
-	{ id: 1, name: "Portfolio A" },
-	{ id: 2, name: "Portfolio B" },
-];
-
 const mockGlobalUpdateStatus = {
 	hasActiveUpdates: false,
 	activeCount: 0,
 };
 
 // Mock services
-const mockTeamService = {
-	getTeams: vi.fn(),
-	updateAllTeamData: vi.fn(),
-};
-
-const mockPortfolioService = {
-	getPortfolios: vi.fn(),
-	refreshFeaturesForAllPortfolios: vi.fn(),
+const mockLevelService = {
+	refreshEveryLevel: vi.fn(),
 };
 
 const mockUpdateSubscriptionService = {
@@ -46,8 +29,7 @@ const mockUpdateSubscriptionService = {
 };
 
 const mockApiServiceContext: IApiServiceContext = {
-	teamService: mockTeamService,
-	portfolioService: mockPortfolioService,
+	levelService: mockLevelService,
 	updateSubscriptionService: mockUpdateSubscriptionService,
 } as unknown as IApiServiceContext;
 
@@ -60,8 +42,7 @@ const TestWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 describe("useUpdateAll", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		mockTeamService.getTeams.mockResolvedValue(mockTeams);
-		mockPortfolioService.getPortfolios.mockResolvedValue(mockPortfolios);
+		mockLevelService.refreshEveryLevel.mockResolvedValue(undefined);
 		mockUpdateSubscriptionService.getGlobalUpdateStatus.mockResolvedValue(
 			mockGlobalUpdateStatus,
 		);
@@ -91,24 +72,6 @@ describe("useUpdateAll", () => {
 		});
 	});
 
-	it("should handle update all operation", async () => {
-		mockTeamService.updateAllTeamData.mockResolvedValue(undefined);
-		mockPortfolioService.refreshFeaturesForAllPortfolios.mockResolvedValue(
-			undefined,
-		);
-
-		const { result } = renderHook(() => useUpdateAll(), {
-			wrapper: TestWrapper,
-		});
-
-		await result.current.handleUpdateAll();
-
-		expect(mockTeamService.updateAllTeamData).toHaveBeenCalledOnce();
-		expect(
-			mockPortfolioService.refreshFeaturesForAllPortfolios,
-		).toHaveBeenCalledOnce();
-	});
-
 	it("should trigger update services without manually setting status", async () => {
 		const { result } = renderHook(() => useUpdateAll(), {
 			wrapper: TestWrapper,
@@ -127,11 +90,8 @@ describe("useUpdateAll", () => {
 
 		await updatePromise;
 
-		// Verify that the services were called
-		expect(mockTeamService.updateAllTeamData).toHaveBeenCalledOnce();
-		expect(
-			mockPortfolioService.refreshFeaturesForAllPortfolios,
-		).toHaveBeenCalledOnce();
+		// One request covers every level
+		expect(mockLevelService.refreshEveryLevel).toHaveBeenCalledOnce();
 	});
 
 	it("should handle global update status errors gracefully", async () => {
@@ -162,7 +122,7 @@ describe("useUpdateAll", () => {
 		const consoleErrorSpy = vi
 			.spyOn(console, "error")
 			.mockImplementation(() => {});
-		mockTeamService.updateAllTeamData.mockRejectedValue(
+		mockLevelService.refreshEveryLevel.mockRejectedValue(
 			new Error("Update error"),
 		);
 
@@ -176,7 +136,7 @@ describe("useUpdateAll", () => {
 			expect(result.current.hasError).toBe(true);
 		});
 		expect(consoleErrorSpy).toHaveBeenCalledWith(
-			"Error updating all teams and portfolios:",
+			"Error updating every level:",
 			expect.any(Error),
 		);
 

@@ -34,8 +34,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             typeof(UnitSettingsService),
             typeof(DemoController),
-            typeof(LeafUnitCollectionEndpoints),
-            typeof(UpperUnitCollectionEndpoints),
             typeof(ConnectionFetchShapeChangedUpdateTriggerHandler),
             typeof(TeamDeletedForecastRetriggerHandler),
         ];

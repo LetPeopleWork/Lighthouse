@@ -27,7 +27,7 @@ Refresh History tells these runs apart from the ones that recalculated:
 Only background updates confirm a forecast this way. Whatever you start yourself recalculates:
 
 - Saving a Team's throughput or Feature WIP quick setting, on a Team's or a Portfolio's page, asks for a new forecast straight away, and that forecast is always recalculated in full. So is a forecast asked for through the API.
-- A refresh you start, on a Team or a Portfolio or with one of the refresh-all buttons, recalculates the forecasts it leads to, unless another forecast of that Portfolio ran in between. That one recalculates instead, and the refresh's own forecast then recalculates only if the refresh changed something the forecast reads.
+- A refresh you start, on a Team or a Portfolio or with the *Update All* button, recalculates the forecasts it leads to, unless another forecast of that Portfolio ran in between. That one recalculates instead, and the refresh's own forecast then recalculates only if the refresh changed something the forecast reads.
 - The first forecast of each Portfolio after Lighthouse starts is always recalculated.
 
 See [Data Freshness](refresh.html#data-freshness) for when background updates run.

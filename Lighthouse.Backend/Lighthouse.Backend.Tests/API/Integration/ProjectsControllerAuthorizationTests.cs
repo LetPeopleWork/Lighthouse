@@ -34,14 +34,6 @@ namespace Lighthouse.Backend.Tests.API.Integration
         }
 
         [Test]
-        public async Task UpdateAllProjects_AsNonPremiumUser_Returns403()
-        {
-            var response = await Client.PostAsync("/api/latest/portfolios/refresh-all", null);
-            var body = await response.Content.ReadAsStringAsync();
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden), $"Response body: {body}");
-        }
-
-        [Test]
         public async Task UpdateProject_AsNonPremiumUser_AboveLimit_Returns403()
         {
             var storedId = await SetupPortfolios(2);

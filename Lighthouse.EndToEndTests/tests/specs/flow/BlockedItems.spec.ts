@@ -104,7 +104,7 @@ test("clicking the latest bar on the Blocked Items Over Time chart drills throug
 	// saved so today's bar reflects the saved rule and renders as a clickable
 	// (non-zero) column. The overview skeleton already proves the live blocked
 	// count is > 0 for this rule.
-	const triggered = await request.post("/api/latest/teams/update-all");
+	const triggered = await request.post("/api/latest/levels/refresh");
 	expect(triggered.ok()).toBeTruthy();
 	await waitForBackgroundUpdates(request);
 

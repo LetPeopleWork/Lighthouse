@@ -453,9 +453,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts
             UpdateForecastOfThePortfolio,
             UpdateForecastsOfATeamsPortfolios,
             RefreshOfATeam,
-            RefreshAllTeams,
+            RefreshOfEveryLevel,
             RefreshOfThePortfolio,
-            RefreshAllPortfolios,
         }
 
         /// <summary>Presses the button and waits for the queue to settle and a forecast of Payments Platform to be recorded.</summary>
@@ -485,9 +484,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts
             UserPress.UpdateForecastOfThePortfolio => $"/api/latest/forecast/update/{PaymentsPlatformId}",
             UserPress.UpdateForecastsOfATeamsPortfolios => $"/api/latest/forecast/update-portfolios-for-team/{FssId}",
             UserPress.RefreshOfATeam => $"/api/latest/teams/{FssId}",
-            UserPress.RefreshAllTeams => "/api/latest/teams/update-all",
+            UserPress.RefreshOfEveryLevel => "/api/latest/levels/refresh",
             UserPress.RefreshOfThePortfolio => $"/api/latest/portfolios/{PaymentsPlatformId}/refresh",
-            UserPress.RefreshAllPortfolios => "/api/latest/portfolios/refresh-all",
             _ => throw new ArgumentOutOfRangeException(nameof(press), press, null),
         };
 

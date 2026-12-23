@@ -1,5 +1,6 @@
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Moq;
@@ -111,14 +112,14 @@ namespace Lighthouse.Backend.Tests.API
             var structureQuery = new Mock<IOrganisationStructureQuery>();
             structureQuery.Setup(query => query.Structure(It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new StructureRead.Migrated(new OrganisationStructureView(levels)));
-            return new LevelsController(structureQuery.Object, levelAdministration.Object, Mock.Of<IUpgradeNoteDismissal>()).AnsweringWithProblemDetails();
+            return new LevelsController(structureQuery.Object, levelAdministration.Object, Mock.Of<IUpgradeNoteDismissal>(), Mock.Of<IUnitSettings>()).AnsweringWithProblemDetails();
         }
 
         private LevelsController NotBuiltYet()
         {
             var structureQuery = new Mock<IOrganisationStructureQuery>();
             structureQuery.Setup(query => query.Structure(It.IsAny<CancellationToken>())).ReturnsAsync(new StructureRead.NotMigrated());
-            return new LevelsController(structureQuery.Object, levelAdministration.Object, Mock.Of<IUpgradeNoteDismissal>()).AnsweringWithProblemDetails();
+            return new LevelsController(structureQuery.Object, levelAdministration.Object, Mock.Of<IUpgradeNoteDismissal>(), Mock.Of<IUnitSettings>()).AnsweringWithProblemDetails();
         }
 
         private static void ThenTheProblemIs(Microsoft.AspNetCore.Mvc.ProblemDetails? problem, string title, string detail)

@@ -24,7 +24,6 @@ namespace Lighthouse.Backend.API
         IUnitReader unitReader,
         IPortfolioRepository upperUnitRepository,
         IConnectionReader connectionReader,
-        IUnitRefresh unitRefresh,
         IWorkTrackingConnectorFactory workTrackingConnectorFactory,
         ILicenseService licenseService,
         IBlackoutPeriodService blackoutPeriodService,
@@ -36,9 +35,7 @@ namespace Lighthouse.Backend.API
         ILighthouseClock clock,
         OwnerSettingRefusals ownerSettingRefusals,
         ILeafCapacityStore leafCapacityStore,
-        IForecastInputFingerprintStore fingerprintStore,
         IFeatureListReader featureListReader,
-        IFeatureWorkReader featureWork,
         IRefinementSettingsStore refinementSettings)
         : ControllerBase
     {
@@ -79,21 +76,6 @@ namespace Lighthouse.Backend.API
             }
 
             return leafUnitDtos;
-        }
-
-        [NonAction]
-        public async Task<ActionResult> RefreshAll(CancellationToken cancellationToken)
-        {
-            var leafUnits = unitReader.AllTeams();
-            var upperUnitIds = featureWork.GetPortfolioIdsForTeams(leafUnits.Select(leafUnit => leafUnit.Id).ToList());
-            await fingerprintStore.Invalidate([.. upperUnitIds.Select(UnitId.ForPortfolio)], cancellationToken);
-
-            foreach (var leafUnit in leafUnits)
-            {
-                unitRefresh.TriggerUpdate(UnitId.ForTeam(leafUnit.Id));
-            }
-
-            return Ok();
         }
 
         [NonAction]

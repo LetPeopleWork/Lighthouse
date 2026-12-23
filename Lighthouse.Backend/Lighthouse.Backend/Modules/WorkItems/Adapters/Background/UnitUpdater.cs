@@ -66,7 +66,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Background
                 var now = timeProvider.GetUtcNow().UtcDateTime;
 
                 // A due unit is not checked against the licence here: its level's steps ask that rule when they run, because only they may read the licence.
-                foreach (var (unit, lastRefresh) in UnitsOf(services))
+                foreach (var (unit, lastRefresh) in await UnitsOf(services, stoppingToken))
                 {
                     var ageMinutes = (int)Math.Floor((now - lastRefresh).TotalMinutes);
                     if (await freshness.IsDue(unit, ageMinutes, stoppingToken))
@@ -93,13 +93,16 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Background
             }
         }
 
-        private static List<(UnitId Unit, DateTime LastRefresh)> UnitsOf(IServiceProvider services)
+        private static async Task<IReadOnlyList<(UnitId Unit, DateTime LastRefresh)>> UnitsOf(IServiceProvider services, CancellationToken cancellationToken)
         {
             var units = services.GetRequiredService<IUnitReader>();
 
-            return units.AllTeams().Select(team => (UnitId.ForTeam(team.Id), team.UpdateTime))
-                .Concat(units.AllPortfolios().Select(portfolio => (UnitId.Of(portfolio), portfolio.UpdateTime)))
-                .ToList();
+            var structure = await StructureRead.Of(services.GetService<IOrganisationStructureQuery>(), cancellationToken);
+
+            var everyUnit = units.AllTeams().Select(team => (Unit: UnitId.ForTeam(team.Id), LastRefresh: team.UpdateTime))
+                .Concat(units.AllPortfolios().Select(portfolio => (Unit: UnitId.Of(portfolio), LastRefresh: portfolio.UpdateTime)));
+
+            return structure.FromTheLeafUp(everyUnit, held => held.Unit.Level);
         }
     }
 }

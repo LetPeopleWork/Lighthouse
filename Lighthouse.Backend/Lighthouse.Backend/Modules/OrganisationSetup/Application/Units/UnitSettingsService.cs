@@ -14,7 +14,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
         IUnitRefresh unitRefresh,
         IUnitItemTypes unitItemTypes,
         IDomainEventDispatcher domainEventDispatcher,
-        IConnectionMappingStore mappingStore) : IUnitSettings
+        IConnectionMappingStore mappingStore,
+        IOrganisationStructureQuery structureQuery) : IUnitSettings
     {
         public Task<UnitSaveOutcome> SaveTeam(int teamId, Action<Team> applyRequestedSettings, CancellationToken cancellationToken)
             => Saved(unitReader.FindTeam(teamId), unitStore.Update, UnitId.ForTeam(teamId), applyRequestedSettings, cancellationToken);
@@ -35,6 +36,22 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
             }
 
             return Task.FromResult<RefreshRequest>(new RefreshRequest.UnitToRefreshNotFound(unit));
+        }
+
+        public async Task RequestRefreshOfEveryUnit(CancellationToken cancellationToken)
+        {
+            var structure = await structureQuery.Structure(cancellationToken);
+            var units = structure.FromTheLeafUp(unitReader.AllUnits().Select(UnitId.Of), unit => unit.Level);
+
+            // Published before the first fetch is queued, so no forecast confirmed against the old data is left when the
+            // fetches start. A cancelled request stops the reactions without an error, so nothing may be queued after it.
+            await domainEventDispatcher.PublishAsync(new UnitRefreshRequested(units), cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+
+            foreach (var unit in units)
+            {
+                unitRefresh.TriggerUpdate(unit);
+            }
         }
 
         public Task<TeamSettingsView> ReadTeamSettings(int teamId, CancellationToken cancellationToken)

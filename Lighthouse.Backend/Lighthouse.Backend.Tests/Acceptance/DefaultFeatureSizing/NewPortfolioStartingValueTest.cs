@@ -227,7 +227,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing
                 var controller = new PortfoliosController(new UnitsController(null!, new UpperUnitCollectionEndpoints(
                     portfolios,
                     new UnitReader(teams, portfolios, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()),
-                    Mock.Of<IUnitRefresh>(),
                     Mock.Of<IWorkTrackingConnectorFactory>(),
                     connections,
                     Mock.Of<IRbacAdministrationService>(),
@@ -237,7 +236,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing
                     new FakeLighthouseClock(TestToday.FrozenNow),
                     new OwnerSettingRefusals(connections, Mock.Of<ITerminologyService>()),
                     Mock.Of<IBlockedItemService>(),
-                    new ForecastInputFingerprintStore(context),
                     new DefaultSizeGuessStore(context),
                     new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByTheUpperUnits(_ => []),
                     Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IUpperItemOutlookReader>(),

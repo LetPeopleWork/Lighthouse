@@ -9,6 +9,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Contracts
     {
         private static readonly LevelId Programs = LevelId.FromNumber(3);
 
+        private static readonly int[] FiveDownToOne = [5, 4, 3, 2, 1];
+
         private static StructureRead.Migrated ThreeLevels() => new(new OrganisationStructureView(
         [
             new LevelView(LevelId.Team, 1, "Squad", "Squads", "Task", "Tasks"),
@@ -42,6 +44,16 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Contracts
                 Assert.That(read.UnitSingularOf(LevelId.Team), Is.EqualTo("Squad"));
                 Assert.That(read.UnitPluralOf(LevelId.Team), Is.EqualTo("Squads"));
             }
+        }
+
+        [Test]
+        public void From_the_leaf_up_a_level_nobody_holds_comes_last_and_units_of_one_level_keep_their_order()
+        {
+            UnitId[] units = [new(LevelId.FromNumber(9), 1), new(Programs, 2), UnitId.ForPortfolio(4), UnitId.ForPortfolio(3), UnitId.ForTeam(5)];
+
+            var ordered = ThreeLevels().FromTheLeafUp(units, unit => unit.Level);
+
+            Assert.That(ordered.Select(unit => unit.Number), Is.EqualTo(FiveDownToOne));
         }
 
         [Test]

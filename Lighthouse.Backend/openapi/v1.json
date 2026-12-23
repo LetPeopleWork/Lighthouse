@@ -1279,6 +1279,18 @@
         }
       }
     },
+    "/api/v1/Levels/refresh": {
+      "post": {
+        "tags": [
+          "Levels"
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/Levels/upgrade-notes": {
       "get": {
         "tags": [
@@ -1805,18 +1817,6 @@
         "deprecated": true
       }
     },
-    "/api/v1/Portfolios/refresh-all": {
-      "post": {
-        "tags": [
-          "Portfolios"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
     "/api/v1/Portfolios/validate": {
       "post": {
         "tags": [
@@ -2114,18 +2114,6 @@
           }
         },
         "deprecated": true
-      }
-    },
-    "/api/v1/Teams/update-all": {
-      "post": {
-        "tags": [
-          "Teams"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
       }
     },
     "/api/v1/Teams/validate": {

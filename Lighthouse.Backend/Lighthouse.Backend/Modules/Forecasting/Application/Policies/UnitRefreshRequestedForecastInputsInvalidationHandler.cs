@@ -16,13 +16,11 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.Policies
     {
         public Task HandleAsync(UnitRefreshRequested domainEvent, CancellationToken cancellationToken)
         {
-            var unit = domainEvent.Unit;
-            if (unit.IsTeam)
-            {
-                return fingerprintStore.Invalidate([.. featureWork.GetPortfolioIdsForTeam(unit.Number).Select(UnitId.ForPortfolio)], cancellationToken);
-            }
+            var teamIds = domainEvent.Units.Where(unit => unit.IsTeam).Select(unit => unit.Number).ToList();
+            var portfoliosOfTheTeams = teamIds.Count == 0 ? [] : featureWork.GetPortfolioIdsForTeams(teamIds).Select(UnitId.ForPortfolio);
+            List<UnitId> toForget = [.. domainEvent.Units.Where(unit => unit.IsUpper).Union(portfoliosOfTheTeams)];
 
-            return unit.IsUpper ? fingerprintStore.Invalidate([unit], cancellationToken) : Task.CompletedTask;
+            return toForget.Count == 0 ? Task.CompletedTask : fingerprintStore.Invalidate(toForget, cancellationToken);
         }
     }
 }

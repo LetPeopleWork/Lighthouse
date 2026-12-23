@@ -22,9 +22,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts
         [TestCase(UserPress.UpdateForecastOfThePortfolio)]
         [TestCase(UserPress.UpdateForecastsOfATeamsPortfolios)]
         [TestCase(UserPress.RefreshOfATeam)]
-        [TestCase(UserPress.RefreshAllTeams)]
+        [TestCase(UserPress.RefreshOfEveryLevel)]
         [TestCase(UserPress.RefreshOfThePortfolio)]
-        [TestCase(UserPress.RefreshAllPortfolios)]
         [Category("driving_port")]
         [Category("contract-shape:bounded-change")]
         public async Task A_press_forecasts_in_full_even_when_nothing_changed(UserPress press)
@@ -130,7 +129,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts
             AForecastIsUnderWayAfterTheRoundAt(TenThirty);
             AnotherForecastIsAlreadyWaitingBehindIt();
 
-            await Press(UserPress.RefreshAllTeams);
+            await Press(UserPress.RefreshOfEveryLevel);
             await TheRunningForecastIsLetGo();
 
             var afterThePress = (await TheForecastRowsOfPaymentsPlatform()).Skip(rowsBeforeThePress).ToList();

@@ -61,11 +61,11 @@ leaves a value no round can match (2, 3, 4).*
 5. **A forget writes a token, and "Update forecast" always computes.** A forget writes `"forgotten:"` plus a new Guid,
    never null, so it changes the stored value whatever was there: a run that read null, an older fingerprint or an
    earlier token loses its CAS to any later forget. Each user entry point forgets every Portfolio it touches, in the
-   database, before it queues anything: the two "Update forecast" endpoints, Team refresh, Portfolio refresh, and both
-   refresh-alls. Nothing about the origin travels through the queue, the updaters or `TeamDataRefreshed`.
+   database, before it queues anything: the two "Update forecast" endpoints, Team refresh, Portfolio refresh, and
+   the refresh of every level. Nothing about the origin travels through the queue, the updaters or `TeamDataRefreshed`.
    - The two "Update forecast" buttons queue the forecast itself, so the forecast after the press computes, on any
      replica and through any coalescing path: a guarantee.
-   - The four refresh buttons queue a refresh. A forecast of that Portfolio that runs between the press and the
+   - The three refresh buttons queue a refresh. A forecast of that Portfolio that runs between the press and the
      refreshed data uses the forget up, and the forecast the refresh causes may then be confirmed. That is correct
      whenever the fingerprint is, so it is best effort, not a guarantee. Docs say: "Update forecast always recomputes;
      a refresh you start recomputes unless a forecast of that Portfolio ran in between."

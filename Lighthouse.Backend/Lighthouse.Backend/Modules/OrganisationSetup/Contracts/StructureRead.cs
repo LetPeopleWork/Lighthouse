@@ -31,6 +31,10 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
         /// <summary>Where this level sits, or none when the organisation holds no such level.</summary>
         public abstract LevelPosition? PositionOf(LevelId level);
 
+        /// <summary>These units level by level, the leaf units first; units of one level keep their order, and a unit whose level is not held comes last.</summary>
+        public IReadOnlyList<TUnit> FromTheLeafUp<TUnit>(IEnumerable<TUnit> units, Func<TUnit, LevelId> levelOf)
+            => [.. units.OrderBy(unit => PositionOf(levelOf(unit)) is null).ThenBy(unit => PositionOf(levelOf(unit)))];
+
         /// <summary>How many units this level holds, counted when asked, or none when the structure does not count them: no such level, or the levels are not built yet.</summary>
         public abstract Task<int?> UnitCountOf(LevelId level, CancellationToken cancellationToken);
 

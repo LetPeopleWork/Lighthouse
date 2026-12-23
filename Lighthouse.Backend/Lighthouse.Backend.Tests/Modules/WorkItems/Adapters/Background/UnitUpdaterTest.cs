@@ -23,6 +23,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Background
             "Stopping the refresh loop",
         ];
 
+        private static readonly int[] TheTeamThenLevelTwoThenLevelThree = [1, 3, 8];
+
         private readonly FakeTimeProvider time = new(new DateTimeOffset(2025, 3, 14, 9, 30, 0, TimeSpan.Zero));
 
         private Mock<IUnitRefreshSteps> leafSteps;
@@ -31,6 +33,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Background
         private Mock<PortfolioRepository> portfolios;
         private Mock<IServiceScopeFactory> scopeFactory;
         private Mock<IDataFreshnessPolicy> freshness;
+        private Mock<IOrganisationStructureQuery> structureQuery;
         private Mock<ILogger<UnitUpdater>> logger;
 
         private DateTime Now => time.GetUtcNow().UtcDateTime;
@@ -50,8 +53,12 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Background
             freshness.Setup(x => x.IsDue(It.IsAny<UnitId>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
             freshness.Setup(x => x.UntilTheNextCheck(It.IsAny<CancellationToken>())).ReturnsAsync(TimeSpan.FromMinutes(60));
 
+            structureQuery = new Mock<IOrganisationStructureQuery>();
+            structureQuery.Setup(x => x.Structure(It.IsAny<CancellationToken>())).ReturnsAsync(new StructureRead.NotMigrated());
+
             var services = new Mock<IServiceProvider>();
-            services.Setup(x => x.GetService(typeof(IUnitReader))).Returns(new UnitReader(teams.Object, portfolios.Object, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()));
+            services.Setup(x => x.GetService(typeof(IOrganisationStructureQuery))).Returns(structureQuery.Object);
+            services.Setup(x => x.GetService(typeof(IUnitReader))).Returns(new UnitReader(teams.Object, portfolios.Object, structureQuery.Object));
             services.Setup(x => x.GetService(typeof(IDataFreshnessPolicy))).Returns(freshness.Object);
 
             var scope = new Mock<IServiceScope>();
@@ -126,6 +133,32 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Background
                     $"The data of {UnitId.ForPortfolio(3)} is 120 minutes old - requesting its refresh",
                 }));
             }
+        }
+
+        [Test]
+        public async Task Schedule_DueUnits_AreRequestedLevelByLevelFromTheLeafUp()
+        {
+            var onTheTopLevel = PortfolioUpdated(Now.AddMinutes(-120), id: 8);
+            onTheTopLevel.PlaceOnUpperLevel(LevelId.FromNumber(3));
+            portfolios.Setup(x => x.GetAll()).Returns([onTheTopLevel, PortfolioUpdated(Now.AddMinutes(-120), id: 3)]);
+            teams.Setup(x => x.GetAll()).Returns([TeamUpdated(Now.AddMinutes(-120), id: 1)]);
+            freshness.Setup(x => x.IsDue(It.IsAny<UnitId>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+            structureQuery.Setup(x => x.Structure(It.IsAny<CancellationToken>())).ReturnsAsync(new StructureRead.Migrated(new OrganisationStructureView(
+            [
+                new LevelView(LevelId.Team, 1, "Team", "Teams", "Task", "Tasks"),
+                new LevelView(LevelId.Portfolio, 2, "Portfolio", "Portfolios", "Feature", "Features"),
+                new LevelView(LevelId.FromNumber(3), 3, "Program", "Programs", "Epic", "Epics"),
+            ])));
+            var requested = new List<int>();
+            leafSteps.Setup(x => x.TriggerUpdate(It.IsAny<int>())).Callback<int>(requested.Add);
+            featureLevelSteps.Setup(x => x.TriggerUpdate(It.IsAny<int>())).Callback<int>(requested.Add);
+            var subject = CreateSubject(leafSteps, featureLevelSteps);
+
+            await subject.StartAsync(CancellationToken.None);
+            await WaitUntilVerified(() => freshness.Verify(x => x.UntilTheNextCheck(It.IsAny<CancellationToken>()), Times.Once));
+            await subject.StopAsync(CancellationToken.None);
+
+            Assert.That(requested, Is.EqualTo(TheTeamThenLevelTwoThenLevelThree));
         }
 
         [Test]

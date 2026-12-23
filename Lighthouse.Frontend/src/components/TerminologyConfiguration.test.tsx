@@ -27,7 +27,6 @@ const mockTeamService = {
 	getTeamSettings: vi.fn(),
 	validateTeamSettings: vi.fn(),
 	createTeam: vi.fn(),
-	updateAllTeamData: vi.fn(),
 	updateForecastsForTeamPortfolios: vi.fn(),
 	getForecastFilterSchema: vi.fn(),
 };
@@ -38,7 +37,6 @@ const mockPortfolioService = {
 	getPortfolioSettings: vi.fn(),
 	createPortfolio: vi.fn(),
 	refreshForecastsForPortfolio: vi.fn(),
-	refreshFeaturesForAllPortfolios: vi.fn(),
 };
 
 // Mock the API service context

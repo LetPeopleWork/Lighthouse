@@ -23,7 +23,6 @@ namespace Lighthouse.Backend.API
     public class UpperUnitCollectionEndpoints(
         IPortfolioRepository upperUnitRepository,
         IUnitReader unitReader,
-        IUnitRefresh unitRefresh,
         IWorkTrackingConnectorFactory workTrackingConnectorFactory,
         IConnectionReader connectionReader,
         IRbacAdministrationService rbacAdministrationService,
@@ -33,7 +32,6 @@ namespace Lighthouse.Backend.API
         ILighthouseClock clock,
         OwnerSettingRefusals ownerSettingRefusals,
         IBlockedItemService blockedItemService,
-        IForecastInputFingerprintStore fingerprintStore,
         IDefaultSizeGuessStore defaultSizeGuessStore,
         IFeatureListReader featureListReader,
         IUpperItemOutlookReader upperItemOutlooks,
@@ -73,20 +71,6 @@ namespace Lighthouse.Backend.API
             }
 
             return upperUnitDtos;
-        }
-
-        [NonAction]
-        public async Task<ActionResult> RefreshAll(CancellationToken cancellationToken)
-        {
-            var upperUnits = unitReader.AllPortfolios();
-            await fingerprintStore.Invalidate([.. upperUnits.Select(upperUnit => UnitId.ForPortfolio(upperUnit.Id))], cancellationToken);
-
-            foreach (var upperUnit in upperUnits)
-            {
-                unitRefresh.TriggerUpdate(UnitId.ForPortfolio(upperUnit.Id));
-            }
-
-            return Ok();
         }
 
         /// <summary>Creates a Portfolio through the old address, which names no level, so a missing level is told as removed.</summary>

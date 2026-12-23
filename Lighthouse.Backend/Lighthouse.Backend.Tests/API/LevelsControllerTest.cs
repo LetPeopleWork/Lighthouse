@@ -1,8 +1,14 @@
+using System.Reflection;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Tests.TestHelpers;
+using Lighthouse.Backend.Models.Authorization;
+using Lighthouse.Backend.Modules.Access.Adapters.Http;
+using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
+using Microsoft.AspNetCore.Mvc;
 using Moq;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Lighthouse.Backend.Models;
@@ -22,7 +28,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var structureQuery = new Mock<IOrganisationStructureQuery>();
             structureQuery.Setup(query => query.Structure(It.IsAny<CancellationToken>())).ReturnsAsync(new StructureRead.NotMigrated());
-            var subject = new LevelsController(structureQuery.Object, Mock.Of<ILevelAdministration>(), Mock.Of<IUpgradeNoteDismissal>()).AnsweringWithProblemDetails();
+            var subject = new LevelsController(structureQuery.Object, Mock.Of<ILevelAdministration>(), Mock.Of<IUpgradeNoteDismissal>(), Mock.Of<IUnitSettings>()).AnsweringWithProblemDetails();
 
             var response = await subject.GetLevels(CancellationToken.None);
 
@@ -40,7 +46,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var dismissal = new Mock<IUpgradeNoteDismissal>();
             dismissal.Setup(service => service.DismissTypeOnBothLevels(4, "Bug")).ReturnsAsync(new LevelWriteOutcome.NotFound());
-            var subject = new LevelsController(Mock.Of<IOrganisationStructureQuery>(), Mock.Of<ILevelAdministration>(), dismissal.Object).AnsweringWithProblemDetails();
+            var subject = new LevelsController(Mock.Of<IOrganisationStructureQuery>(), Mock.Of<ILevelAdministration>(), dismissal.Object, Mock.Of<IUnitSettings>()).AnsweringWithProblemDetails();
 
             var response = await subject.DismissTypeOnBothLevels(new UpgradeNoteDismissalRequest(4, "Bug"));
 
@@ -52,11 +58,35 @@ namespace Lighthouse.Backend.Tests.API
             }
         }
 
+        [Test]
+        public async Task Refreshing_every_level_hands_the_request_to_the_unit_settings()
+        {
+            var unitSettings = new Mock<IUnitSettings>();
+            var subject = new LevelsController(Mock.Of<IOrganisationStructureQuery>(), Mock.Of<ILevelAdministration>(), Mock.Of<IUpgradeNoteDismissal>(), unitSettings.Object);
+
+            var response = await subject.RefreshEveryLevel(CancellationToken.None);
+
+            Assert.That(response, Is.InstanceOf<NoContentResult>());
+            unitSettings.Verify(settings => settings.RequestRefreshOfEveryUnit(It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Test]
+        public void Refreshing_every_level_is_for_a_System_Admin_with_a_Premium_license()
+        {
+            var action = typeof(LevelsController).GetMethod(nameof(LevelsController.RefreshEveryLevel))!;
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(action.GetCustomAttribute<RbacGuardAttribute>()?.Requirement, Is.EqualTo(RbacGuardRequirement.SystemAdmin));
+                Assert.That(action.GetCustomAttribute<LicenseGuardAttribute>()?.RequirePremium, Is.True);
+            }
+        }
+
         private static LevelsController RenamingWith(LevelNames names, LevelWriteOutcome outcome)
         {
             var levelAdministration = new Mock<ILevelAdministration>();
             levelAdministration.Setup(administration => administration.Rename(LevelId.Team, names)).ReturnsAsync(outcome);
-            return new LevelsController(Mock.Of<IOrganisationStructureQuery>(), levelAdministration.Object, Mock.Of<IUpgradeNoteDismissal>()).AnsweringWithProblemDetails();
+            return new LevelsController(Mock.Of<IOrganisationStructureQuery>(), levelAdministration.Object, Mock.Of<IUpgradeNoteDismissal>(), Mock.Of<IUnitSettings>()).AnsweringWithProblemDetails();
         }
 
         [Test]
