@@ -160,7 +160,6 @@ namespace Lighthouse.Backend.API
             var upperUnit = upperUnitOnItsConnection.Portfolio;
 
             upperUnitOnItsConnection.SyncWithPortfolioSettings(upperUnitSetting, unitReader, built);
-            upperUnit.BlockedRuleSetJson = upperUnitSetting.BlockedRuleSetJson;
 
             if (upperUnitSetting.ConcurrencyToken.HasValue)
             {

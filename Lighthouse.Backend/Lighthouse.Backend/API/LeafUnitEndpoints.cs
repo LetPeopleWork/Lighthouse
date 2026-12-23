@@ -168,8 +168,6 @@ namespace Lighthouse.Backend.API
                 refinementSettings.Stage(leafUnit, refinement);
             }
 
-            leafUnit.BlockedRuleSetJson = leafUnitSetting.BlockedRuleSetJson;
-
             if (leafUnitSetting.ConcurrencyToken.HasValue)
             {
                 unitStore.ApplyConcurrencyTokenForEdit(leafUnit, leafUnitSetting.ConcurrencyToken.Value);
