@@ -25,6 +25,7 @@ export default defineConfig({
 			"src/pages/Settings/ApiKeys/CreateApiKeyDialogScope_RbacOff.test.tsx",
 			"src/pages/Settings/ApiKeys/F_FE_1_CreateApiKeyDialogScope.test.tsx",
 			"src/pages/Settings/ApiKeys/F_FE_2_ApiKeyListScopesColumn.test.tsx",
+			"src/pages/Settings/ApiKeys/ScopeChip.test.tsx",
 			"src/pages/Settings/ApiKeys/ScopeRowList.rules.test.ts",
 		],
 		exclude: [
