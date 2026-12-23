@@ -115,6 +115,19 @@ namespace Lighthouse.Backend.Tests.Architecture
                 $"{string.Join(", ", both)} is on Moves and on Stays. A type either moves to Modules/WorkItems or stays where it is: take it off one list.");
         }
 
+        [Test]
+        public void TheOrphanedFeatureCleanupPort_StaysOutsideTheModuleOnlyWhileTheCompositionRootNamesIt()
+        {
+            var port = typeof(Lighthouse.Backend.Services.Interfaces.IOrphanedFeatureCleanupService).FullName!;
+
+            var namingIt = IlDependencies.DependentsIn(ProductionModule.Value, @"^Lighthouse\.Backend$", target => target.FullName == port)
+                .Select(dependent => dependent.TypeName);
+
+            Assert.That(namingIt, Does.Contain(typeof(Program).FullName),
+                "Program no longer names IOrphanedFeatureCleanupService, which was the only reason the port stays with the service contracts. " +
+                "Move the interface into Modules/WorkItems, take it off Stays, put it on Moves and delete this test.");
+        }
+
         [TestCase("RefreshLogService")]
         [TestCase("IRefreshLogService")]
         public void ARefreshLogCandidate_MovesExactlyWhenItAndTheImplementationsOfItReachOnlyWhatWorkItemsMayReach(string candidate)

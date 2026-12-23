@@ -26,6 +26,8 @@ namespace Lighthouse.Backend.Tests.Architecture
         public const string RepositoryContracts =
             @"^Lighthouse\.Backend\.(Services\.Interfaces\.Repositories\.[^.]+|Modules\.\w+\.Application\.I\w*Repository(`\d+)?|Platform\.\w+\.I\w*Repository)$";
 
+        // Neither pattern below names Platform.UsageData: they match whole namespaces, and that folder also holds services,
+        // a gate and a switch that keep no stored records. IsRepository still sees the repository in it.
         /// <summary>The namespaces that hold the stored records: the database context and the repositories, in Services or in a module.</summary>
         public const string StoredRecordsPattern =
             @"^Lighthouse\.Backend\.(Data|Services\.(Implementation|Interfaces)\.Repositories|Modules\.\w+\.Adapters\.Persistence)($|\..*)";
@@ -39,7 +41,9 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         /// <summary>Whether a production source file, by its path relative to the production project, is a repository's own file.</summary>
         public static bool IsInRepositoriesFolder(string relativePath)
-            => relativePath.StartsWith(RepositoriesFolder, StringComparison.Ordinal) || ModulePersistenceFolder().IsMatch(relativePath);
+            => relativePath.StartsWith(RepositoriesFolder, StringComparison.Ordinal)
+                || ModulePersistenceFolder().IsMatch(relativePath)
+                || PlatformRepositoryFile().IsMatch(relativePath);
 
         /// <summary>Whether the type is a repository: a concrete one counts by where it lives, a contract by its name.</summary>
         public static bool IsRepository(TypeReference type) => IsRepository(IlDependencies.NamespaceOf(type), type.Name);
@@ -49,6 +53,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         public static bool IsRepository(string namespaceName, string typeName)
             => namespaceName == ConcreteRepositoriesNamespace
                 || ModulePersistenceNamespace().IsMatch(namespaceName)
+                || (PlatformAreaNamespace().IsMatch(namespaceName) && WithoutGenericArity(typeName).EndsWith("Repository", StringComparison.Ordinal))
                 || RepositoryContractName().IsMatch(WithoutGenericArity(typeName));
 
         public static bool IsRepositoryContract(string typeFullName)
@@ -76,5 +81,12 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         [GeneratedRegex(@"^Modules/\w+/Adapters/Persistence/")]
         private static partial Regex ModulePersistenceFolder();
+
+        // A platform lane area holds its repository beside its services, so there the name tells it apart.
+        [GeneratedRegex(@"^Lighthouse\.Backend\.Platform\.\w+$")]
+        private static partial Regex PlatformAreaNamespace();
+
+        [GeneratedRegex(@"^Platform/\w+/\w+Repository\.cs$")]
+        private static partial Regex PlatformRepositoryFile();
     }
 }

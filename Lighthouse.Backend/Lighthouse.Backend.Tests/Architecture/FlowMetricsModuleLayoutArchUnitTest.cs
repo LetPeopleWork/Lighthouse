@@ -326,7 +326,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             const string why = " Why it matters: recognising more than the repositories would exempt ordinary code from the " +
                 "query-building guard and forbid modules from depending on it. How to fix: widen recognition only to a module's " +
-                "Adapters.Persistence and to I...Repository contracts in a module's Application layer.";
+                "Adapters.Persistence, to I...Repository contracts in a module's Application layer, and to ...Repository types of a platform lane area.";
             var fullName = $"{namespaceName}.{typeName}";
 
             using (Assert.EnterMultipleScope())
@@ -357,6 +357,18 @@ namespace Lighthouse.Backend.Tests.Architecture
                     Is.True,
                     "A repository contract of the platform lane is no longer recognised, so a rule that forbids repositories would let it through. " +
                     "How to fix: recognise Platform.<area>.I...Repository in RepositoryRecognition.");
+
+                var consentStore = typeof(Lighthouse.Backend.Platform.UsageData.UsageDataConsentRepository);
+                Assert.That(
+                    RepositoryRecognition.IsRepository(consentStore.Namespace!, consentStore.Name),
+                    Is.True,
+                    "A concrete repository of the platform lane is no longer recognised, so a type depending on it is not counted as a persistence leak. " +
+                    "How to fix: recognise a Platform.<area> type named ...Repository in RepositoryRecognition.");
+                Assert.That(
+                    RepositoryRecognition.IsInRepositoriesFolder($"Platform/UsageData/{consentStore.Name}.cs"),
+                    Is.True,
+                    "The file of a platform lane repository is not recognised as a repository's own file. " +
+                    "How to fix: recognise Platform/<area>/...Repository.cs in RepositoryRecognition.");
             }
         }
 
