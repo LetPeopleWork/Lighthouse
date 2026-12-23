@@ -3,7 +3,7 @@
 **ADO**: Epic #6959 *Move the API to GraphQL, module by module*. This feature is its first batch: Story #6960 (foundation) and
 Story #6970 (reports). The later modules become features of their own.
 
-**Waves**: DISCUSS (2026-12-23), three questions open. DESIGN is next.
+**Waves**: DISCUSS (2026-12-23), all questions answered. DESIGN is next.
 
 **One line**: everything a user does with reports runs over GraphQL, and looks and behaves as today.
 
@@ -29,14 +29,10 @@ Story #6970 (reports). The later modules become features of their own.
 | G4 | A real difference between units is a property of the level or the unit, not a second set of operations | Confirmed in principle ("minor differences"); the form is for DESIGN |
 | G5 | Nothing changes for the user in this feature: same screens, words, refusals and PDF | Proposed |
 | G6 | REST's retirement is announced once Reports has shipped | Proposed |
-
-### Open questions (owner: maintainer)
-
-| # | Question | Recommendation |
-|---|---|---|
-| Q1 | `docs/concepts/api-versioning.md` promises `/api/v1` as the stable contract for scripts. Does GraphQL replace that promise? | Yes, but only once most modules have moved. Until then GraphQL works with API keys and is documented as "may still change" |
-| Q2 | Do the moved screens keep a way back to REST? | No switch. Each slice ships once it is checked; the way back is the previous release. A switch means both paths need tests |
-| Q3 | After Reports has shipped, do its REST endpoints stay unchanged until the end? | Yes: deprecated, working, frozen. What #6707 adds is offered over GraphQL only |
+| G7 | GraphQL becomes the stable contract for users' scripts once most modules have moved. Until then it works with API keys and the docs say it may still change | Confirmed (2026-12-23) |
+| G8 | A moved screen has no switch back to REST. Once a module is on GraphQL, that is what we support | Confirmed (2026-12-23) |
+| G9 | General rule for every module: once it has moved, its REST endpoints are deprecated and frozen. They keep working until #6969; anything new is offered over GraphQL only | Confirmed (2026-12-23) |
+| G10 | DESIGN covers #6960 and #6970 only. Every later module Story gets its own DESIGN. What binds all modules goes into the ADR that replaces ADR-288 | Confirmed (2026-12-23) |
 
 ## Wave: DISCUSS / What the code shows (2026-12-23)
 
