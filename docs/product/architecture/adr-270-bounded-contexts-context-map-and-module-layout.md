@@ -551,7 +551,7 @@ per type from the compiled code: a type whose edges reach only the kernel, the .
 `Domain` types went to `Domain` (`ReportCapPolicy`, `ReportSeriesReading`, `ReportWindowPolicy`); the metrics went to
 `Application/Metrics`; every other type, the ports beside their use cases, went to `Application`. Each of the 31 moved
 production files is identical to its old self apart from its namespace and `using` lines. `Models/Reports` (7 types) and
-`ReportRepository` stay where they are. The rule patterns were widened to the new namespace before the move, kept their
+`ReportRepository` stayed where they were (the repository moved into `Adapters/Persistence` with Story 6870). The rule patterns were widened to the new namespace before the move, kept their
 verdicts through it under a preservation law, and were narrowed to `Modules.Reports` alone after it. The module's own
 rules sit in `Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs`, on `ModuleRules`, with a
 falsifier per rule and per list position.
@@ -561,7 +561,7 @@ falsifier per rule and per list position.
 | R-RP1, layout | Every listed Reports type lives in its layer, and none is left under `Services` | 36 types: `Domain` 3 (`ReportCapPolicy`, `ReportSeriesReading`, `ReportWindowPolicy`), `Application` 25, `Application.Metrics` 8 |
 | R-RP2, Domain outbound | `Domain` reaches only the kernel and the .NET base library | empty |
 | R-RP3, Domain inbound | Outside types reach `Domain` only from `API`, the composition root and Reports' `Application` | empty |
-| R-RP4, Application inbound | Outside types reach `Application` only from `API`, the composition root and the listed type | 1: `ReportRepository` (it implements `IReportReader` and `IReportWriter`) |
+| R-RP4, Application inbound | Outside types reach `Application` only from `API` and the composition root | empty (`ReportRepository` moved into `Adapters/Persistence` with Story 6870) |
 | R-RP5, forbidden code | `Application` reaches no EF Core, `Data`, `API`, module `Adapters`, Tracker integration, Access or update code, except the listed EF Core edges | 3 edges: `ReportBulkCommands` to `DbUpdateException`; `ReportBulkRemover` to `DbUpdateException` and `DbUpdateConcurrencyException`. The third sits in a `catch` clause and became visible when the IL reader learned to read catch clauses during this Story |
 | R-RP6, listed edges | `Application` reaches Flow metrics' `Domain`, Licensing, Organisation set-up data and the platform only through one inline list, by full type name, compared both ways; Flow metrics' `Application` is legal | 6 edges: `ILighthouseClock` from `PortfolioReportMetricSeries`, `ReportBulkCommands`, `ReportCommands`, `ReportQueries`, `TeamReportMetricSeries` and `ThenAndNowTemplate` |
 

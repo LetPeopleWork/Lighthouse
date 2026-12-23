@@ -1,6 +1,6 @@
+using Lighthouse.Backend.Modules.Reports.Adapters.Persistence;
 using Lighthouse.Backend.Modules.Reports.Application.Metrics;
 using Lighthouse.Backend.Modules.Reports.Application;
-using Lighthouse.Backend.Services.Implementation.Repositories;
 
 namespace Lighthouse.Backend.Modules.Reports
 {

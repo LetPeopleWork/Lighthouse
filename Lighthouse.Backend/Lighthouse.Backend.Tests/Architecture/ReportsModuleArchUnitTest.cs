@@ -20,6 +20,7 @@ using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using ArchUnitNET.Domain.Dependencies;
 using ArchUnitNET.NUnit;
+using Lighthouse.Backend.Modules.Reports.Adapters.Persistence;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Mono.Cecil;
@@ -71,10 +72,9 @@ namespace Lighthouse.Backend.Tests.Architecture
         [Test]
         public void Nothing_but_the_API_and_the_composition_root_depends_on_the_Reports_module()
         {
-            // The module's own records and its one repository sit outside its namespaces but belong to it.
+            // The module's own records sit outside its namespaces but belong to it.
             Types().That().DoNotResideInNamespaceMatching(ModuleBoundariesArchUnitTest.ReportsPattern)
                 .And().DoNotHaveFullNameMatching(ReportModelsPattern)
-                .And().DoNotHaveFullNameMatching(NameAndNestedTypesOf(typeof(ReportRepository)))
                 .And().DoNotResideInNamespaceMatching(ApiLayerPattern)
                 .And().DoNotHaveFullNameMatching(CompositionRootPattern)
                 .Should().NotDependOnAny(Types().That().ResideInNamespaceMatching(ModuleBoundariesArchUnitTest.ReportsPattern))

@@ -1,6 +1,7 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models.Reports;
+using Lighthouse.Backend.Modules.Reports.Adapters.Persistence;
 using Lighthouse.Backend.Modules.Reports.Application;
 using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Services.Implementation.Repositories;
@@ -9,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Moq;
 
-namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
+namespace Lighthouse.Backend.Tests.Modules.Reports.Adapters.Persistence
 {
     [TestFixture]
     public class ReportRepositoryTest

@@ -3,7 +3,7 @@ using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Reports.Application;
 using Microsoft.EntityFrameworkCore;
 
-namespace Lighthouse.Backend.Services.Implementation.Repositories
+namespace Lighthouse.Backend.Modules.Reports.Adapters.Persistence
 {
     public class ReportRepository(LighthouseAppContext context) : IReportReader, IReportWriter, IReportNoteStore
     {

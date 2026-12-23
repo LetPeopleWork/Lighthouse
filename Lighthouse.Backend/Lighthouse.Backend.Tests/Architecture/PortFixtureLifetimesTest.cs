@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Reports;
+using Lighthouse.Backend.Modules.Reports.Adapters.Persistence;
 using Lighthouse.Backend.Modules.Reports.Application.Metrics;
 using Lighthouse.Backend.Modules.Reports.Application;
 using Lighthouse.Backend.Services.Implementation.Repositories;

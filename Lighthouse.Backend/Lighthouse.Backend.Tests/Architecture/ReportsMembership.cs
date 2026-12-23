@@ -6,6 +6,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         Domain,
         Application,
         ApplicationMetrics,
+        AdaptersPersistence,
     }
 
     /// <summary>The kind of file a target naming a moving Reports type lives in.</summary>
@@ -22,7 +23,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
     /// <summary>
     /// A type of the Reports module: found today in its old namespace, after the move in Lighthouse.Backend.Modules.Reports.Domain,
-    /// .Application or .Application.Metrics. File is the source file that declares it, which moves whole, so every type of one file
+    /// .Application, .Application.Metrics or .Adapters.Persistence. File is the source file that declares it, which moves whole, so every type of one file
     /// has one layer. A port file declares a port interface and stays in Application with every record and enum it declares.
     /// </summary>
     internal sealed record ReportsType(string Name, ReportsLayer Layer, string OldNamespace, string File, bool InAPortFile)
@@ -34,7 +35,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             ReportsLayer.Domain => $"{NewRootNamespace}.Domain",
             ReportsLayer.Application => $"{NewRootNamespace}.Application",
             ReportsLayer.ApplicationMetrics => $"{NewRootNamespace}.Application.Metrics",
-            _ => throw new ArgumentOutOfRangeException(nameof(Layer), Layer, "A Reports type goes to the Domain, the Application or the Application's Metrics."),
+            ReportsLayer.AdaptersPersistence => $"{NewRootNamespace}.Adapters.Persistence",
+            _ => throw new ArgumentOutOfRangeException(nameof(Layer), Layer, "A Reports type goes to the Domain, the Application, the Application's Metrics or the persistence adapters."),
         };
 
         public string OldFullName => $"{OldNamespace}.{Name}";
@@ -103,6 +105,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             .. File(MetricsNamespace, ReportsLayer.ApplicationMetrics, "WindowedReportMetric.cs", "WindowedReportMetric"),
             .. File(MetricsNamespace, ReportsLayer.ApplicationMetrics, "WipReportMetric.cs", "WipReportMetric"),
             .. File(MetricsNamespace, ReportsLayer.ApplicationMetrics, "WorkItemAgeReportMetric.cs", "WorkItemAgeReportMetric"),
+            .. File("Lighthouse.Backend.Services.Implementation.Repositories", ReportsLayer.AdaptersPersistence, "ReportRepository.cs", "ReportRepository"),
             .. PortFile("IReportBulkCommands.cs", "IReportBulkCommands"),
             .. PortFile("IReportBulkRemover.cs", "IReportBulkRemover"),
             .. PortFile("IReportCommands.cs", "IReportCommands", "ReportEdit"),
@@ -121,8 +124,6 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         public static IReadOnlyList<ReportsTypeThatStays> TypesThatStay { get; } =
         [
-            new("ReportRepository", "Lighthouse.Backend.Services.Implementation.Repositories", "Reports, through the persistence adapters",
-                "Every repository stays with the persistence adapters until those are reshaped; it implements the Reports reader and writer ports from there"),
             new("Report", "Lighthouse.Backend.Models.Reports", KernelOwner, "The database context stores it as the reports table, so moving it would change the stored model"),
             new("ThenAndNowPayload", "Lighthouse.Backend.Models.Reports", KernelOwner, "It is the payload stored with each report, so moving it would change what is stored"),
             .. Stays(KernelOwner, "Lighthouse.Backend.Models.Reports", "The stored report and its payload are built from it, so it stays beside them",

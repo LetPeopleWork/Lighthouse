@@ -155,7 +155,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [Test]
         public void AStayingTypeMovedIntoTheModule_IsNamedAsNotWhereTheMapListsIt()
         {
-            var moved = ReportsMembership.TypesThatStay.Single(type => type.Name == "ReportRepository");
+            var moved = ReportsMembership.TypesThatStay.Single(type => type.Name == "ReportOwnerWriteAccess");
             var code = CodeAfterTheMove().Select(type => type == (moved.Namespace, moved.Name) ? (ReportsType.NewRootNamespace + ".Application", moved.Name) : type).ToList();
 
             var problems = WhenTheStayingTypesAreChecked(code, ReportsMembership.TypesThatStay);
@@ -262,7 +262,12 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static string SourceDeclaring(string ns, string typeOrFile)
             => $"namespace {ns};\npublic class {Path.GetFileNameWithoutExtension(typeOrFile)} {{}}\n";
 
-        private static string FolderOf(ReportsLayer layer) => layer == ReportsLayer.ApplicationMetrics ? "Application/Metrics" : layer.ToString();
+        private static string FolderOf(ReportsLayer layer) => layer switch
+        {
+            ReportsLayer.ApplicationMetrics => "Application/Metrics",
+            ReportsLayer.AdaptersPersistence => "Adapters/Persistence",
+            _ => layer.ToString(),
+        };
 
         private static string FileOf(ReportsType type) => $"{ProductionProject}Modules/Reports/{FolderOf(type.Layer)}/{type.File}";
 

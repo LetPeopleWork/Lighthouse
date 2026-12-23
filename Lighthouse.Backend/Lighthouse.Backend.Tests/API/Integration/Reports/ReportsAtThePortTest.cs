@@ -33,6 +33,7 @@ using Moq;
 using Lighthouse.Backend.Platform.Host;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.API;
+using Lighthouse.Backend.Modules.Reports.Adapters.Persistence;
 
 namespace Lighthouse.Backend.Tests.API.Integration.Reports
 {

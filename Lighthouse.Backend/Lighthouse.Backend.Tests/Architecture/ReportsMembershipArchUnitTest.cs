@@ -321,7 +321,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [Test]
         public void ATypeThatStaysListedInTheWrongPlace_OrUnderAMadeUpName_OrInsideTheModule_OrLeftOff_IsNamed()
         {
-            var repository = TypeThatStaysNamed("ReportRepository");
+            var repository = TypeThatStaysNamed("ReportOwnerWriteAccess");
             var payload = TypeThatStaysNamed("ThenAndNowPayload");
             var inTheWrongPlace = repository with { Namespace = "Lighthouse.Backend.Services.Interfaces.Repositories" };
             var madeUp = repository with { Name = "AMadeUpReportArchive" };
@@ -333,7 +333,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(LineStartingWith(failure, StayingNotFound), Does.Contain("ReportRepository (looked for in Lighthouse.Backend.Services.Interfaces.Repositories)").And.Contain("AMadeUpReportArchive"),
+                Assert.That(LineStartingWith(failure, StayingNotFound), Does.Contain("ReportOwnerWriteAccess (looked for in Lighthouse.Backend.Services.Interfaces.Repositories)").And.Contain("AMadeUpReportArchive"),
                     $"A staying type listed in a namespace that does not hold it, or under a name the code does not have, was not named. A staying entry tells feature work who owns the type; a wrong one hides a rename. The failure was: {failure}");
                 Assert.That(LineStartingWith(failure, StayingInsideTheModule), Does.Contain("ReportCommands"),
                     $"A type in a Reports namespace was accepted as staying. Every type in those namespaces moves; it belongs on the map with its layer. The failure was: {failure}");
@@ -362,7 +362,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 $"\"{summary.NewFullName}.Summarise\"",
                 "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Reports/ThenAndNowTemplate.cs",
                 "Lighthouse.Backend.Tests.Services.Implementation.Reports.ReportWindowPolicyTest",
-                "\"Lighthouse.Backend.Services.Implementation.Repositories.ReportRepository\": \"Debug\",",
+                "\"Lighthouse.Backend.API.ReportOwnerWriteAccess\": \"Debug\",",
                 "Lighthouse.Backend.Tests.API.Integration.Reports.ReportsAtThePortTest",
                 "Lighthouse.Backend.Services.Implementation.ReportsLookalike.ReportQueries");
             var files = WhenTheTargetFilesAreRead(TargetFilesNamedByPath).Append(("MadeUp/appsettings.MadeUp.json", ReportsTargetKind.LogOverride, text)).ToList();
@@ -377,7 +377,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                     .And.Contain("MadeUp/appsettings.MadeUp.json: ThenAndNowTemplate (LogOverride)")
                     .And.Contain("MadeUp/appsettings.MadeUp.json: ReportWindowPolicyTest (LogOverride)"),
                     $"A made-up target naming a moving type by its old full name, its new full name, its old path or its test's old name was not named. Every such target must be listed, or the move leaves it pointing at nothing. The failure was: {failure}");
-                Assert.That(line, Does.Not.Contain("ReportRepository").And.Not.Contain("ReportsAtThePortTest").And.Not.Contain("ReportQueries"),
+                Assert.That(line, Does.Not.Contain("ReportOwnerWriteAccess").And.Not.Contain("ReportsAtThePortTest").And.Not.Contain("ReportQueries"),
                     $"A target naming a type that stays, a test that stays, or a namesake in a lookalike namespace was named. Only a target naming a moving type in its own namespace has to follow the move. The failure was: {failure}");
             }
         }

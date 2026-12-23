@@ -45,6 +45,8 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private const string ReportsMetricsNamespace = "Lighthouse.Backend.Modules.Reports.Application.Metrics";
 
+        private const string ReportsPersistenceNamespace = "Lighthouse.Backend.Modules.Reports.Adapters.Persistence";
+
         private const string ReportsModule = @"^Lighthouse\.Backend\.Modules\.Reports(\.|$)";
 
         private const string ReportsDomain = @"^Lighthouse\.Backend\.Modules\.Reports\.Domain(\.|$)";
@@ -79,8 +81,6 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private const string AGoneEdge = "Lighthouse.Backend.Modules.Reports.Application.AFormerReportCalendar -> Lighthouse.Backend.Platform.Host.ILighthouseClock";
 
-        private const string ReportRepositoryType = "Lighthouse.Backend.Services.Implementation.Repositories.ReportRepository";
-
         private const int MinimumReportsRuleConstants = 7;
 
         private static readonly string[] TypesAModuleLookalikeMightHold = ["Domain.ReportCapPolicy", "Application.ReportQueries", "Application.Metrics.ReportMetricCatalog"];
@@ -90,7 +90,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly ModuleWording ReportsWording = new("Reports", "the API");
 
         // The types each Reports layer holds. The lists name every type the layer holds, so a type added to the module is
-        // placed here on purpose. The report repository is the one Reports type that stays outside the module.
+        // placed here on purpose.
         private static readonly Dictionary<string, string[]> TypesByLayer = new(StringComparer.Ordinal)
         {
             [ReportsDomainNamespace] = ["ReportCapPolicy", "ReportNoteCaller", "ReportNoteRead", "ReportOwnerGoneException", "ReportSeriesReading", "ReportWindowPolicy"],
@@ -138,6 +138,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "WipReportMetric",
                 "WorkItemAgeReportMetric",
             ],
+            [ReportsPersistenceNamespace] = ["ReportRepository"],
         };
 
         // The outside types, besides the API and the composition root, that reach Reports' Domain. The list only shrinks.
@@ -145,11 +146,9 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
         ];
 
-        // The outside types, besides the API and the composition root, that reach Reports' Application: the repository that
-        // implements the Reports reader and writer ports. The list only shrinks.
+        // The outside types, besides the API and the composition root, that reach Reports' Application. The list only shrinks.
         private static readonly string[] OtherOutsideTypesReachingTheApplication =
         [
-            ReportRepositoryType,
         ];
 
         // The edges from Reports' Application into EF Core, the data layer, the API, any module's adapters, Tracker
