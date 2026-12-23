@@ -619,19 +619,19 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             const string why = " The random numbers, the history and the rules are pinned, so a change here changed what a user reads. Find it and undo it.";
 
-            int[] predictability = [49, 47, 43, 40];
+            int[] predictability = [46, 38, 38, 29];
             double[] itemsPerDay = [0, .. AnUnevenFortnight];
             int[] averageAndLimits = [1, 8, 0];
-            int[] completion = [15, 19, 21, 22];
+            int[] completion = [15, 17, 18, 18];
 
-            int[] creation = [48, 46, 45, 39];
+            int[] creation = [50, 48, 40, 32];
 
             var chart = numbers.ProcessBehavior;
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(numbers.Predictability.Percentiles.Select(percentile => percentile.Value), Is.EqualTo(predictability), "The predictability percentiles changed." + why);
-                Assert.That(numbers.Predictability.PredictabilityScore, Is.EqualTo(40 / 49.0).Within(0.0001), "The predictability score changed." + why);
+                Assert.That(numbers.Predictability.PredictabilityScore, Is.EqualTo(29 / 46.0).Within(0.0001), "The predictability score changed." + why);
                 Assert.That(chart.DataPoints.Select(point => point.YValue), Is.EqualTo(itemsPerDay), "The items per day of the chart changed." + why);
                 Assert.That(
                     new[] { chart.Average, chart.UpperNaturalProcessLimit, chart.LowerNaturalProcessLimit },
@@ -676,7 +676,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             services.AddForecastFingerprint();
             RegisterThePortsForecastingAnswers(services);
 
-            services.AddSingleton<IRandomNumberService>(new SeededRandomNumberService(20_240_917));
             services.AddSingleton<IDrawStreamFactory>(new DrawsFromAPinnedStartingNumber(7_310_492_118));
             services.AddSingleton(new ForecastSimulationLimits(RunsPerForecast, ForecastSimulationLimits.Default.MostDaysOneSimulatedRunMayCover) { CoresSeen = 4 });
         }

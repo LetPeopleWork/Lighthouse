@@ -216,7 +216,6 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             featureRepositoryMock.Setup(x => x.FeaturesOfUpperUnit(portfolio.Id)).Returns([.. features]);
 
             var forecastService = new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
-                new RandomNumberService(),
                 logger.Object,
                 Mock.Of<ITeamMetricsService>(),
                 forecastThroughputMock.Object,

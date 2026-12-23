@@ -84,8 +84,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
     {
         public static readonly DateTimeOffset Now = new(2026, 10, 18, 9, 30, 0, TimeSpan.Zero);
 
-        private const int PinnedRandomNumberSeed = 20_240_917;
-
         private const long PinnedDrawStartingNumber = 7_310_492_118;
 
         private const int RunsPerForecast = 200;
@@ -321,7 +319,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddScoped<IDomainEventHandler<FeatureBlocked>, FeatureBlockedTransitionCaptureHandler>();
             services.AddScoped<IDomainEventHandler<FeatureUnblocked>, FeatureBlockedTransitionCloseHandler>();
 
-            services.AddSingleton<IRandomNumberService>(new SeededRandomNumberService(PinnedRandomNumberSeed));
             services.AddSingleton<IDrawStreamFactory>(new DrawsFromAPinnedStartingNumber(PinnedDrawStartingNumber));
             services.AddSingleton(new ForecastSimulationLimits(RunsPerForecast, ForecastSimulationLimits.Default.MostDaysOneSimulatedRunMayCover)
             {

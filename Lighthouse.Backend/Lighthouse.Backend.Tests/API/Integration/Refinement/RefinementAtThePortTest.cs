@@ -344,7 +344,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
         private static void RegisterTheShippedEngine(IServiceCollection services)
         {
             services.AddSingleton(TimeProvider.System);
-            services.AddSingleton<IRandomNumberService, RandomNumberService>();
             services.AddSingleton<IDrawStreamFactory, DrawStreamFactory>();
             services.AddSingleton(ForecastSimulationLimits.Default);
             services.AddSingleton<ForecastSimulation>();

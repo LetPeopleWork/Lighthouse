@@ -212,7 +212,6 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "PlatformExtensions",
                 "PlatformService",
                 "ProcessService",
-                "RandomNumberService",
                 "ServiceConfig",
                 "SystemInfoService"),
             .. In("Host", "Lighthouse.Backend.Services.Interfaces",
@@ -220,7 +219,6 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "ILighthouseClock",
                 "IPlatformService",
                 "IProcessService",
-                "IRandomNumberService",
                 "IServiceConfig",
                 "ISystemInfoService",
                 "SupportedPlatform"),
@@ -330,7 +328,6 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         public static IReadOnlyList<SuppressionTargetToRewrite> SuppressionTargets { get; } =
         [
-            new(TheSuppressionsFile, "RandomNumberService.GetRandomNumber(System.Int32)~System.Int32", PlatformMove.DomainEventsAndHost),
             new(TheSuppressionsFile, "PostgresDatabaseManagementProvider", PlatformMove.DatabaseAndSeeding),
             new(TheSuppressionsFile, "LighthouseReleaseService", PlatformMove.UsageDataLoggingAndReleases),
         ];

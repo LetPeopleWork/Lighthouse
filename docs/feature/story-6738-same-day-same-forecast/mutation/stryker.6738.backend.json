@@ -1,0 +1,20 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": ["Lighthouse.Backend.Tests.csproj"],
+    "mutate": [
+      "**/Modules/Forecasting/Application/DrawStreamFactory.cs",
+      "**/Modules/Forecasting/Application/ForecastService.cs",
+      "**/Modules/Forecasting/Domain/ForecastRunPlan.cs",
+      "**/Modules/Forecasting/Domain/SimulatedRun.cs"
+    ],
+    "thresholds": { "high": 80, "low": 70, "break": 0 },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.DrawStreamFactoryTest|FullyQualifiedName~.ForecastRunPlanTest|FullyQualifiedName~.ForecastDrawCoordinatesTest|FullyQualifiedName~.ForecastServiceTest|FullyQualifiedName~.ForecastServiceDependencyTest|FullyQualifiedName~.ForecastServiceStartDayTest|FullyQualifiedName~.ForecastRunThatCannotEndTest|FullyQualifiedName~.MultiTeamJointForecastTest|FullyQualifiedName~.SeededForecastsStayTheSameTest)&FullyQualifiedName!~API.Integration",
+    "reporters": ["progress", "json", "cleartext"],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

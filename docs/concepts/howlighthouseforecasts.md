@@ -390,6 +390,14 @@ We still don't like dependencies. Wherever there are some, you should try to rem
 
 Please have a look at the work of [Prateek Singh](https://www.linkedin.com/in/singhpr13/), who wrote among others, this very interesting blog post: [Understanding the Impact of Dependencies](https://singhpr.medium.com/understanding-the-impact-of-dependencies-4cca0d720019)
 
+## Same Day, Same Forecast
+A simulation draws random numbers, so two runs over the same data would normally give slightly different answers. Lighthouse draws the same numbers for the whole day. If you ask for a forecast again on the same day and nothing it is based on has changed, you get exactly the same result. When a date moves during the day, something behind it changed, for example the remaining work, the Throughput or the order of the Features.
+
+The next day, Lighthouse draws new numbers. A date can then shift a little even if nothing else changed. The day is the one in the time zone your Lighthouse instance runs in.
+
+{: .note}
+The numbers also depend on the name of the Team. Two Lighthouse installations show the same dates on the same day if the Teams have the same names and the data, the settings and the order of the Features are the same. If you rename a Team, its dates can shift a little the next time they are calculated.
+
 ## How Much of Your Machine a Forecast Uses
 A forecast runs many simulated runs side by side, but never on more than **half** of the cores Lighthouse was given — on a 4-core machine or container that is 2, and on a 1- or 2-core one it is 1. The other half stays free, so the pages keep answering while forecasts run in the background. This holds for every forecast, whether a background update or a manual one you start yourself.
 

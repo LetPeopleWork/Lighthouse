@@ -170,7 +170,6 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
         private ForecastService AForecastService()
             => new(
                 LeafCapacityFromTheTeam.OfNoTeam,
-                new RandomNumberService(),
                 logger.Object,
                 Mock.Of<ITeamMetricsService>(),
                 forecastThroughputMock.Object,

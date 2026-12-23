@@ -56,10 +56,10 @@ namespace Lighthouse.Backend.Modules.Forecasting.Domain
         private void WorkOneDayOf(int teamIndex, int trial, int day, TrialState state, TrialRecordings recordings)
         {
             var sample = plan.SampleOf(teamIndex);
-            var teamId = plan.TeamAt(teamIndex).Id;
+            var whereTheTeamDraws = plan.WhereTeamDraws(teamIndex);
 
             var delivered = sample.CountOnDay(
-                draws.Draw(trial, teamId, day, TheDrawForHowMuchTheTeamDelivers, sample.Days));
+                draws.Draw(trial, whereTheTeamDraws, day, TheDrawForHowMuchTheTeamDelivers, sample.Days));
 
             for (var closed = 0; closed < delivered && state.RemainingOf(teamIndex) > 0; closed++)
             {
@@ -71,7 +71,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Domain
                 }
 
                 var howManyItMayWorkOnAtOnce = Math.Min(HowManyFeaturesAtOnce(teamIndex), ready.Length);
-                var worked = ready[draws.Draw(trial, teamId, day, TheDrawsThatPickAFeature + closed, howManyItMayWorkOnAtOnce)];
+                var worked = ready[draws.Draw(trial, whereTheTeamDraws, day, TheDrawsThatPickAFeature + closed, howManyItMayWorkOnAtOnce)];
 
                 RecordThatWorkBeganOn(worked, day, state, recordings);
 

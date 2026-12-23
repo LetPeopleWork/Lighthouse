@@ -244,7 +244,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 featureRepository.Holds(featureRepository.TheFeaturesAddedFor(portfolio.Id));
 
                 var forecastService = new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
-                    new RandomNumberService(),
                     Mock.Of<ILogger<ForecastService>>(),
                     Mock.Of<ITeamMetricsService>(),
                     forecastThroughput.Object,

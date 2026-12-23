@@ -22,12 +22,14 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
     /// leave every date where it is, and re-recording the file to make a red test go away throws away the
     /// only thing standing under either change.
     ///
-    /// It has been re-recorded once since it was first written, and not for that reason. The benchmark
+    /// It has been re-recorded twice since it was first written, and not for that reason. First, the benchmark
     /// Portfolio was made smaller and given a lower trial count, because the slice was costing minutes of
     /// CI for more precision than its assertions need. Changing how much work a simulation does moves every
     /// date by construction, so no implementation, right or wrong, could have reproduced the old file.
-    /// That is the only kind of re-record there is an honest reason for: the workload changed and the
-    /// forecast did not.
+    /// Second, a Team's draws came to be addressed by its name instead of its database id, on purpose, so
+    /// every Team drew other numbers from the same distribution. With the id put back, the old file still
+    /// matched exactly. Those are the honest reasons for a re-record: the workload or the address of the draws
+    /// was changed deliberately, and it was shown that nothing else moved a date.
     /// </summary>
     internal static class SharedClockBaselineFixture
     {
@@ -58,7 +60,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
             var benchmark = new BenchmarkPortfolio().Build();
 
             var forecastService = new ForecastService(LeafCapacityFromTheTeam.OfTheTeams(benchmark.Teams.ToDictionary(team => team.Id)),
-                new RandomNumberService(),
                 Mock.Of<ILogger<ForecastService>>(),
                 Mock.Of<ITeamMetricsService>(),
                 benchmark.ForecastThroughput,

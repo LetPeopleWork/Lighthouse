@@ -5741,7 +5741,7 @@ Decomposition*. The headline:
   separate from its output.
 - **NO CHANGE** — `JointCompletionDistribution` (deleting it was proposed and deferred; see the
   residual below), `IWorkTrackingConnector` (a Feature carries its own references; the existing call
-  already returns Features), `IRandomNumberService` (its other callers do not want coordinates),
+  already returns Features), `IRandomNumberService` (its other callers did not want coordinates then; removed since, see ADR-154),
   `LicenseGuardAttribute` (no new premium route exists), `useLicenseRestrictions`, the ServiceNow and
   CSV connectors.
 - **Nothing is deleted by this feature.**

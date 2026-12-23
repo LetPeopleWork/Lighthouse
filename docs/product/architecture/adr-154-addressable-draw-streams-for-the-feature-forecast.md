@@ -7,6 +7,22 @@
   own epic
 - **Deciders**: Benjamin Huser-Berta (maintainer)
 
+## Amendment (2026-12-23, story 6738): one starting number per day, for every forecast
+
+Points 4 and 5 of the decision below no longer hold.
+
+- **The seed is the instance's current day.** Every run of a day starts from the same number, so a forecast
+  asked for again over unchanged inputs is identical, and a date that moves within a day moved because an
+  input changed. The objection below was to a *constant* seed, which bakes one draw of sampling error into
+  every date for good; a seed per day keeps that error for a day.
+- **`HowMany` and the work-item-creation forecast draw from the same stream**, addressed by `(trial, day)`
+  with a team id no Team has. `IRandomNumberService` had no caller left and is removed.
+- **The team coordinate is a hash of the Team's name, no longer its database id.** The id differs between
+  installations, so the same Teams with the same data showed different dates. The hash is SHA-256, because
+  .NET's own string hash changes with every start. Accepted by the maintainer: a renamed Team's dates may
+  move a little, and two Teams with the same name share their good and bad days, which only shows on a
+  Feature both work on. The level is not part of it, because only Teams draw.
+
 ## Context
 
 Every random number in the Monte Carlo comes through `IRandomNumberService`, whose only implementation

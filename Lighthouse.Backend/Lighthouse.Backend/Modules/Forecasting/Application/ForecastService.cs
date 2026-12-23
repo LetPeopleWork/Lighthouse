@@ -10,14 +10,12 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Modules.Forecasting.Domain;
-using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.Modules.Forecasting.Application
 {
 #pragma warning disable S107 // The run marks the Portfolio's recorded inputs right beside saving its forecasts through the forecast store, so both stores join. Every other collaborator is used on its own, and grouping any of them would invent a concept.
     public class ForecastService(
         ILeafCapacityStore leafCapacityStore,
-        IRandomNumberService randomNumberService,
         ILogger<ForecastService> logger,
         ITeamMetricsService teamMetricsService,
         IForecastThroughput forecastThroughput,
@@ -31,6 +29,11 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
         : IForecastService
 #pragma warning restore S107
     {
+        // A how-many forecast is asked about a history and not about a Team, so every one draws from the same place.
+        private const int NoTeam = 0;
+
+        private const int TheOnlyDrawOfTheDay = 0;
+
         private readonly IDrawStreamFactory drawStreamFactory = simulation.Draws;
 
         private readonly ForecastSimulationLimits limits = simulation.Limits;
@@ -54,13 +57,14 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
             logger.LogDebug("Running Monte Carlo Forecast How Many for {Days} days.", days);
 
             var simulationResults = new Dictionary<int, int>();
+            var draws = drawStreamFactory.ForOneRun();
 
             for (var trial = 0; trial < limits.Trials; trial++)
             {
                 var simulatedThroughput = 0;
                 for (var day = 0; day < days; day++)
                 {
-                    simulatedThroughput += GetSimulatedThroughput(sample);
+                    simulatedThroughput += sample.CountOnDay(draws.Draw(trial, NoTeam, day, TheOnlyDrawOfTheDay, sample.Days));
                 }
 
                 simulationResults[simulatedThroughput] = simulationResults.GetValueOrDefault(simulatedThroughput) + 1;
@@ -457,12 +461,6 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
             }
 
             return simulationResults;
-        }
-
-        private int GetSimulatedThroughput(ForecastSample sample)
-        {
-            var randomDay = randomNumberService.GetRandomNumber(sample.Days);
-            return sample.CountOnDay(randomDay);
         }
     }
 }

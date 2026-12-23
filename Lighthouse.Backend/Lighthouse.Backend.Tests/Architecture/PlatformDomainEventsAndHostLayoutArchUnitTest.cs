@@ -68,21 +68,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         [Test]
-        public void TheSuppressionOnTheRandomNumberService_NamesItsNewFullName()
-        {
-            var rows = GivenTheSuppressionTargetsTheMoveRewrites();
-
-            var stale = WhenEachSuppressionFileIsReadForItsRewrittenTarget(rows);
-
-            Assert.That(
-                stale,
-                Is.Empty,
-                $"These suppression targets still name a moved member in its old place, or miss its new place:{Environment.NewLine}{string.Join(Environment.NewLine, stale)}{Environment.NewLine}" +
-                "Why it matters: a suppression is matched by the member's full name, so one left on the old name suppresses nothing after the move and the build then fails on the very finding it excused. " +
-                "How to fix: in the move commit, change the target in GlobalSuppressions.cs to the member's new full name, as each line above says.");
-        }
-
-        [Test]
         public void TheRuleAndListStringsThatNameAMovedType_NameItsNewPlaceOnly()
         {
             var rows = GivenTheStringsTheDomainEventsAndHostMoveRenames();
@@ -113,9 +98,9 @@ namespace Lighthouse.Backend.Tests.Architecture
             Assert.That(
                 movingTypes.Select(type => type.Name),
                 Does.Contain("DomainEventDispatcher").And.Contain("IDomainEventDispatcher").And.Contain("IDomainEventHandler`1")
-                    .And.Contain("LighthouseClock").And.Contain("ILighthouseClock").And.Contain("RandomNumberService")
+                    .And.Contain("LighthouseClock").And.Contain("ILighthouseClock")
                     .And.Contain("FileSystemService").And.Contain("SystemInfoService"),
-                "The membership map gave the domain-events and host move none of DomainEventDispatcher, IDomainEventDispatcher, IDomainEventHandler`1, LighthouseClock, ILighthouseClock, RandomNumberService, FileSystemService or SystemInfoService. " +
+                "The membership map gave the domain-events and host move none of DomainEventDispatcher, IDomainEventDispatcher, IDomainEventHandler`1, LighthouseClock, ILighthouseClock, FileSystemService or SystemInfoService. " +
                 "Why it matters: the layout check would pass over a list that misses the types the move is about. How to fix: read the map's moving types whose area belongs to this move.");
             return movingTypes;
         }
@@ -167,33 +152,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             {
                 verdict.Check();
             }
-        }
-
-        private static List<SuppressionTargetToRewrite> GivenTheSuppressionTargetsTheMoveRewrites()
-        {
-            var rows = PlatformLaneMembership.SuppressionTargets
-                .Where(row => row.RewrittenBy == PlatformMove.DomainEventsAndHost)
-                .ToList();
-
-            Assert.That(
-                rows.Select(row => row.Target).ToList(),
-                Is.EqualTo(new List<string> { "RandomNumberService.GetRandomNumber(System.Int32)~System.Int32" }),
-                "The membership map does not give the domain-events and host move exactly the RandomNumberService.GetRandomNumber suppression. " +
-                "Why it matters: the check would skip a suppression the move must rewrite. How to fix: list the suppression target the move rewrites.");
-            return rows;
-        }
-
-        private static List<string> WhenEachSuppressionFileIsReadForItsRewrittenTarget(IEnumerable<SuppressionTargetToRewrite> rows)
-        {
-            var root = RepositoryRoot();
-
-            return [.. from row in rows
-                let typeName = row.Target[..row.Target.IndexOf('.', StringComparison.Ordinal)]
-                let member = row.Target[(typeName.Length + 1)..]
-                let type = PlatformLaneMembership.MovingTypes.Single(moving => moving.Name == typeName)
-                let text = File.ReadAllText(Path.Combine(root, row.File))
-                where text.Contains($"~M:{type.OldFullName}.{member}", StringComparison.Ordinal) || !text.Contains($"~M:{type.NewFullName}.{member}", StringComparison.Ordinal)
-                select $"{row.File}: expected \"~M:{type.NewFullName}.{member}\" instead of \"~M:{type.OldFullName}.{member}\""];
         }
 
         private static List<StringTheMoveRenames> GivenTheStringsTheDomainEventsAndHostMoveRenames()

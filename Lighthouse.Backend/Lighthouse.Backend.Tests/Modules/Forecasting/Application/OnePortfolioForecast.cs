@@ -93,7 +93,6 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         private ForecastService TheSimulation(IDrawStreamFactory draws, ForecastSimulationLimits limits, IWhatTheForecastWaitsFor waits)
             => new(
                 LeafCapacityFromTheTeam.OfNoTeam,
-                new RandomNumberService(),
                 Mock.Of<ILogger<ForecastService>>(),
                 Mock.Of<ITeamMetricsService>(),
                 forecastThroughput.Object,

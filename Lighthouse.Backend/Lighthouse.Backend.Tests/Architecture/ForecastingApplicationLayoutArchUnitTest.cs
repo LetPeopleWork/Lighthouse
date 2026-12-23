@@ -25,6 +25,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly string[] ApplicationTypes =
         [
             "ForecastService",
+            "DrawStreamFactory",
             "ForecastInputFingerprint",
             "ForecastInputs",
             "IForecastRealityCheckService",
