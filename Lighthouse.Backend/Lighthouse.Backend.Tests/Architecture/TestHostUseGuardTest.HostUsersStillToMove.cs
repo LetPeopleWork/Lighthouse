@@ -243,7 +243,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.Integration.UsageData.UsageDataCollectorAddressTests",
             "Lighthouse.Backend.Tests.Integration.UsageData.UsageDataConsentEndpointsTests",
             "Lighthouse.Backend.Tests.Integration.UsageData.UsageDataConsentRateLimitTests",
-            "Lighthouse.Backend.Tests.Integration.UsageData.UsageDataConsentRepositoryTests",
             "Lighthouse.Backend.Tests.Integration.UsageData.UsageDataEventCeilingTests",
             "Lighthouse.Backend.Tests.Integration.UsageData.UsageDataEventPipeTests",
             "Lighthouse.Backend.Tests.Integration.UsageData.UsageDataVetoEmitTests",

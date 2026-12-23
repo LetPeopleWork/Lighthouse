@@ -1,5 +1,6 @@
+using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models.UsageData;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -16,12 +17,30 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
     /// </summary>
     [TestFixture]
     [Category("epic-5733-opt-in-usage-data")]
-    public class UsageDataConsentRepositoryTests : IntegrationTestBase
+    public class UsageDataConsentRepositoryTests
     {
         private static readonly DateTime Now = new(2026, 9, 12, 12, 0, 0, DateTimeKind.Utc);
 
-        private IUsageDataConsentRepository Repository =>
-            ServiceProvider.GetRequiredService<IUsageDataConsentRepository>();
+        private ServicePortHarness harness = null!;
+
+        private IServiceScope scope = null!;
+
+        private UsageDataConsentRepository Repository =>
+            new UsageDataConsentRepository(scope.ServiceProvider.GetRequiredService<LighthouseAppContext>());
+
+        [SetUp]
+        public void CreateTheDatabase()
+        {
+            harness = new ServicePortHarness();
+            scope = harness.NewScope();
+        }
+
+        [TearDown]
+        public void DisposeTheDatabase()
+        {
+            scope.Dispose();
+            harness.Dispose();
+        }
 
         [Test]
         public async Task AddAsync_PersistsTheRow_SoALaterLookupFindsIt()
