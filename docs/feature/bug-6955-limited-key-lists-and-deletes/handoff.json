@@ -1,7 +1,109 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F18",
+"test": "A script with a key limited to viewing one Team and changing one Portfolio lists that key itself, an equal key and a narrower key, and lists no key without limits, on another Team, with more access, with System Admin, or with several limits of which one reaches further",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/LimitedKeyHandlesKeysTest.cs"
+},
+"expected": "F16",
+"stimulus": "F15",
+"user_result": "F17"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F22",
+"test": "A script with a key limited to viewing one Team and changing one Portfolio deletes a narrower key, an equal key and then its own key, and none of them signs in any more",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/LimitedKeyHandlesKeysTest.cs"
+},
+"expected": "F20",
+"stimulus": "F19",
+"user_result": "F21"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F26",
+"test": "A script with a key limited to viewing one Team and changing one Portfolio that deletes a key without limits, on another Team, with more access, with System Admin, or with several limits of which one reaches further gets the same answer as for a key that does not exist, and that key stays, keeps its limits and still signs in",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/LimitedKeyHandlesKeysTest.cs"
+},
+"expected": "F24",
+"stimulus": "F23",
+"user_result": "F25"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F30",
+"test": "A script with a key limited to System Admin lists and deletes every key that has limits, but a key without limits is not listed, answers as a key that does not exist when deleted, and still signs in",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/LimitedKeyHandlesKeysTest.cs"
+},
+"expected": "F28",
+"stimulus": "F27",
+"user_result": "F29"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F33",
+"test": "While RBAC is off, a script with a key limited to viewing one Team lists and deletes every key that has limits, but a key without limits is not listed, answers as a key that does not exist when deleted, and still signs in",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/LimitedKeyHandlesKeysTest.cs"
+},
+"expected": "F28",
+"stimulus": "F31",
+"user_result": "F32"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F37",
+"test": "A person signed in themselves, who may now only view one Team, still lists and deletes every key they own, with and without limits, also those with more rights than they have",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/LimitedKeyHandlesKeysTest.cs"
+},
+"expected": "F35",
+"stimulus": "F34",
+"user_result": "F36"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F41",
+"test": "A script with a key without limits, whose owner may now only view one Team, still lists and deletes every key of that owner, with and without limits, also those with more rights than the owner has",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/LimitedKeyHandlesKeysTest.cs"
+},
+"expected": "F39",
+"stimulus": "F38",
+"user_result": "F40"
+}
+]
+},
 "counters": {
 "E": 3,
-"F": 14,
+"F": 41,
 "P": 2,
 "S": 1
 },
@@ -69,9 +171,36 @@
 "F12": "Does not see timing or other side channels, every way of reaching a key besides list and delete, or whether the refusal holds for scope combinations the scenarios do not set up.",
 "F13": "A person signed in themselves, and a script signed in with a key without limits, still see every key of that owner in the list, with and without limits, and can delete any of them.",
 "F14": "Does not see the Settings screen in a real browser or the CLI and MCP clients, sign-in through a real identity provider, or the case with authentication or RBAC off.",
+"F15": "A script signed in with a key limited to viewing one Team and changing one Portfolio asks for the key list; the owner also has an equal key, a narrower key, a key without limits, one on another Team, one with more access, one with System Admin and one with several limits of which one reaches further",
+"F16": "The list holds the key itself, the equal key and the narrower key, and no other",
+"F17": "A limited key shows only the keys it could have created itself",
+"F18": "A list entry disclosed more about a key than it should, or a key on a level above the Portfolios was judged wrongly",
+"F19": "A script signed in with that limited key deletes the narrower key, the equal key and then its own key",
 "F2": "A limited API key lists and deletes only keys within its own rights",
+"F20": "Each delete succeeds, and none of the deleted keys signs in any more",
+"F21": "A script can still end the keys that are within its own rights",
+"F22": "A limited key were refused deleting a key within its rights whose limits are of a kind not set up here, such as Admin of one Team",
+"F23": "A script signed in with that limited key deletes, one after the other, a key without limits, one on another Team, one with more access, one with System Admin and one with several limits of which one reaches further, and also an id that no key has",
+"F24": "Each delete gets the same answer as the id that no key has, and every key keeps its limits and still signs in",
+"F25": "A limited key cannot end or detect a key with more rights than its own",
+"F26": "The refusal differed from the answer for a missing key only in its duration or in the server log",
+"F27": "A script signed in with a key limited to System Admin lists the keys, deletes a key without limits and then deletes every key that has limits",
+"F28": "Every key with limits is listed and deleted; the key without limits is not listed, is answered as a missing key and still signs in",
+"F29": "Even a System Admin key with limits cannot reach a key without limits",
 "F3": "A request signed in with a limited API key lists and deletes only those of its owner's keys that it could itself have created, and any other key answers as if it did not exist",
+"F30": "A System Admin key were refused a key with a kind of limit not set up here",
+"F31": "While RBAC is off, a script signed in with a key limited to viewing one Team lists the keys, deletes a key without limits and then deletes every key that has limits",
+"F32": "With RBAC off a limited key handles the keys it could create, and no key without limits",
+"F33": "Switching RBAC on or off while the server runs left an earlier decision in place",
+"F34": "A person signed in themselves, whose stored role now only allows viewing one Team, lists the keys and deletes each key they own, with and without limits",
+"F35": "Every key is listed and deleted, also those with more rights than the person has now",
+"F36": "A person can always see and end their own keys",
+"F37": "The own sign-in also listed keys of another person, which an existing test of the key list excludes",
+"F38": "A script signed in with a key without limits, whose owner may now only view one Team, lists the keys and deletes each key of the owner, its own key last",
+"F39": "Every key is listed and deleted, also those with more rights than the owner has now",
 "F4": "A person's own sign-in and a key without limits still list and delete every key of the owner",
+"F40": "A key without limits still manages every key of its owner",
+"F41": "The key without limits also listed keys of another person, which an existing test of the key list excludes",
 "F5": "A limited API key lists and deletes only those of its owner's keys that are within its own rights",
 "F6": "A person owns keys with different limits and one without limits, and a request signed in with a limited key lists the keys and deletes them one by one",
 "F7": "The limited key lists and deletes the keys whose limits it could itself give out, and a key with more rights or without limits is not listed, answers as if it did not exist when deleted, and stays usable",
