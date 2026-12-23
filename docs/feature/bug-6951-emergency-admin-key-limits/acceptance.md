@@ -349,7 +349,7 @@ met
 #### Observations
 
 ```text
-Probe backend-tests EmergencyAdminKeyLimitsTest, 10 of 10 passed. Passed scenarios for a key of an Emergency Admin: limited to viewing one Team reads that Team and is refused changing it, reading another Team and reading a Portfolio; limited to Admin of one Team reads and changes that Team and is refused reading or changing another Team or a Portfolio; limited to viewing one Portfolio reads it and is refused changing it, reading another Portfolio and reading a Team; limited to Admin of one Portfolio reads and changes it and is refused reading or changing another Portfolio or a Team.
+Own run of public command 'backend-tests EmergencyAdminKeyLimitsTest' (10/10 passed, exit 0). Cases seen passing: an Emergency Admin key limited to viewing one Team, or one Portfolio, reads that unit and is refused changing it; limited to Admin of one Team, or one Portfolio, it reads and changes that unit. Evidence is the named behaviour of each passing case; individual requests and responses were not shown.
 ```
 
 ### E2
@@ -359,32 +359,18 @@ met
 #### Observations
 
 ```text
-Probe backend-tests EmergencyAdminKeyLimitsTest, 10 of 10 passed. Passed scenarios for a key of an Emergency Admin: limited to viewing one Team reads that Team and is refused changing it, reading another Team and reading a Portfolio; limited to Admin of one Team reads and changes that Team and is refused reading or changing another Team or a Portfolio; limited to viewing one Portfolio reads it and is refused changing it, reading another Portfolio and reading a Team; limited to Admin of one Portfolio reads and changes it and is refused reading or changing another Portfolio or a Team.
-```
-
-```text
-Same probe, passed: A key of an Emergency Admin limited to one Team and one Portfolio lists only that Team and that Portfolio.
+Same run: the four unit-limited cases are refused reading another unit of the same kind and a unit of the other kind (Admin cases also refused changing them; view cases refused changing their own unit), and a key limited to one Team and one Portfolio lists only that Team and that Portfolio.
 ```
 
 ### E3
 
-unmet
+met
 
 #### Observations
 
 ```text
-Same probe, passed: a key limited to Admin of one Team manages the members of that Team and is refused managing access, managing other members, and creating or deleting a Team or Portfolio; the same kind of key is refused creating a System Admin key and no key is stored.
+Same run: a key limited to Admin of one Team manages that Team's members and is refused managing access, managing other members, creating or deleting a Team or Portfolio, changing system settings or work tracking connections, and replacing the license; it is also refused creating a System Admin key and no key is stored.
 ```
-
-```text
-Second probe backend-tests ApiKey, 196 of 196 passed, output filtered for licence, setting, connection, system admin and emergency names: no scenario shows a limited key being refused changing system settings, changing work tracking connections, or replacing the license.
-```
-
-observation_gap
-
-#### Waiver
-
-None.
 
 ### E4
 
@@ -393,7 +379,7 @@ met
 #### Observations
 
 ```text
-Same probe, passed: the Emergency Admin signed in themselves, with no stored role and owning a limited key, reads and changes every unit, manages access, and creates and deletes Teams and Portfolios.
+Same run: an Emergency Admin signed in as themselves, with no stored role and owning a limited key, reads and changes every unit, manages access, and creates and deletes Teams and Portfolios.
 ```
 
 ### E5
@@ -403,5 +389,9 @@ met
 #### Observations
 
 ```text
-Same probe, passed: a key without limits, and a key limited to System Admin, of an Emergency Admin with no stored role each read and change every unit, manage access, and create and delete Teams and Portfolios. No read-only System limit was exercised.
+Same run: a key without limits, and a key limited to System Admin, of an Emergency Admin with no stored role each read and change every unit, manage access, and create and delete Teams and Portfolios.
+```
+
+```text
+Own run of public command 'frontend-tests ApiKey' (46/46 passed): the key scope picker 'offers read and write access on a unit, system administration on System' and 'sends no role for an access the row's scope type does not offer', so the offered System limit has no read-only form. A hand-built API request with a read System limit was not exercised.
 ```

@@ -103,7 +103,7 @@
 },
 "counters": {
 "E": 5,
-"F": 52,
+"F": 58,
 "P": 2,
 "S": 1
 },
@@ -136,34 +136,32 @@
 "examination": {
 "E1": {
 "observations": [
-"F46"
+"F53"
 ],
 "verdict": "met"
 },
 "E2": {
 "observations": [
-"F46",
-"F47"
+"F54"
 ],
 "verdict": "met"
 },
 "E3": {
-"class": "observation_gap",
 "observations": [
-"F48",
-"F49"
+"F55"
 ],
-"verdict": "unmet"
+"verdict": "met"
 },
 "E4": {
 "observations": [
-"F50"
+"F56"
 ],
 "verdict": "met"
 },
 "E5": {
 "observations": [
-"F51"
+"F57",
+"F58"
 ],
 "verdict": "met"
 }
@@ -250,14 +248,14 @@
 "F43": "A key limited to System Admin still has full rights",
 "F44": "The Emergency Admin with no stored role creates a key limited to Viewer of one Team, then signs in themselves and asks for every right on units and for administering",
 "F45": "The Emergency Admin can still do everything with their own sign-in, also when they own a limited key",
-"F46": "Probe backend-tests EmergencyAdminKeyLimitsTest, 10 of 10 passed. Passed scenarios for a key of an Emergency Admin: limited to viewing one Team reads that Team and is refused changing it, reading another Team and reading a Portfolio; limited to Admin of one Team reads and changes that Team and is refused reading or changing another Team or a Portfolio; limited to viewing one Portfolio reads it and is refused changing it, reading another Portfolio and reading a Team; limited to Admin of one Portfolio reads and changes it and is refused reading or changing another Portfolio or a Team.",
-"F47": "Same probe, passed: A key of an Emergency Admin limited to one Team and one Portfolio lists only that Team and that Portfolio.",
-"F48": "Same probe, passed: a key limited to Admin of one Team manages the members of that Team and is refused managing access, managing other members, and creating or deleting a Team or Portfolio; the same kind of key is refused creating a System Admin key and no key is stored.",
-"F49": "Second probe backend-tests ApiKey, 196 of 196 passed, output filtered for licence, setting, connection, system admin and emergency names: no scenario shows a limited key being refused changing system settings, changing work tracking connections, or replacing the license.",
 "F5": "A limited API key of an Emergency Admin may do only what its limits name; the Emergency Admin's own sign-in and an unlimited key keep full rights",
-"F50": "Same probe, passed: the Emergency Admin signed in themselves, with no stored role and owning a limited key, reads and changes every unit, manages access, and creates and deletes Teams and Portfolios.",
-"F51": "Same probe, passed: a key without limits, and a key limited to System Admin, of an Emergency Admin with no stored role each read and change every unit, manage access, and create and delete Teams and Portfolios. No read-only System limit was exercised.",
 "F52": "A key of the Emergency Admin limited to Admin of one Team asks to manage members, manage access, create or delete Teams and Portfolios, change system settings, change work tracking connections and replace the license, each with the right the product demands for that action",
+"F53": "Own run of public command 'backend-tests EmergencyAdminKeyLimitsTest' (10/10 passed, exit 0). Cases seen passing: an Emergency Admin key limited to viewing one Team, or one Portfolio, reads that unit and is refused changing it; limited to Admin of one Team, or one Portfolio, it reads and changes that unit. Evidence is the named behaviour of each passing case; individual requests and responses were not shown.",
+"F54": "Same run: the four unit-limited cases are refused reading another unit of the same kind and a unit of the other kind (Admin cases also refused changing them; view cases refused changing their own unit), and a key limited to one Team and one Portfolio lists only that Team and that Portfolio.",
+"F55": "Same run: a key limited to Admin of one Team manages that Team's members and is refused managing access, managing other members, creating or deleting a Team or Portfolio, changing system settings or work tracking connections, and replacing the license; it is also refused creating a System Admin key and no key is stored.",
+"F56": "Same run: an Emergency Admin signed in as themselves, with no stored role and owning a limited key, reads and changes every unit, manages access, and creates and deletes Teams and Portfolios.",
+"F57": "Same run: a key without limits, and a key limited to System Admin, of an Emergency Admin with no stored role each read and change every unit, manage access, and create and delete Teams and Portfolios.",
+"F58": "Own run of public command 'frontend-tests ApiKey' (46/46 passed): the key scope picker 'offers read and write access on a unit, system administration on System' and 'sends no role for an access the row's scope type does not offer', so the offered System limit has no read-only form. A hand-built API request with a read System limit was not exercised.",
 "F6": "With RBAC on and an Emergency Admin configured who has no stored role, that person creates a key limited to one unit, and a request signed in with the key asks for rights inside and outside the limit",
 "F7": "Rights inside the limit are given; every other right, managing access included, is refused. A key with a System row, an unlimited key and the person's own sign-in have full System Admin rights",
 "F8": "The limited key reads, changes, creates or administers anything outside its limits, or it loses the rights its limits name",
