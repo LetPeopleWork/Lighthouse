@@ -10,6 +10,10 @@ ADO Story #6870, tagged Continuous Improvement, no parent Epic. It follows up on
 | M1 | DISCUSS is skipped; the waves start at DESIGN. The Story gives before, after and the behaviour-free limit, and ADR-292 holds the rule. | 2026-12-23 |
 | M2 | `ApiKeyOwnerReconciliationSeeder -> ApiKey` is out of scope for now, because Story 6757 (find API keys by ID) is being worked on in `main`. The other 29 lines go ahead. Look at this line again once 6757 is in. | 2026-12-23 |
 | M3 | The session that delivers Story 6757 in `main` also moves `ApiKeyOwnerReconciliationSeeder` into Access. This Story does not touch it. Before DELIVER: check that the move is in `main` and its line is gone. The list then ends one lower than the DESIGN section says, and slices A2 and C1 start from the changed `Program.cs` and `AccessModule.cs`. | 2026-12-23 |
+| M4 | The seven slices A1 to C1 are approved. | 2026-12-23 |
+| M5 | Q1: yes. The ownership rule may take the context of a `Models` type from `KernelCatalogue`. | 2026-12-23 |
+| M6 | Q3: yes. The connection's option merge moves onto the connection. | 2026-12-23 |
+| Open | Q2: whether the new-Delivery line and the three unit-settings lines stay on purpose. | – |
 
 ## Inherited [REF]
 
@@ -281,3 +285,10 @@ No external call is new. Routes, answers, events and the database schema stay th
 | Unit of work | Unchanged | Every save stays where it is, so nothing is stored earlier or later |
 | Domain events | Rejected | An event would turn one save into two steps and could change behaviour |
 | Command object with a copy of all unit settings | Rejected | About 25 fields twice, and no rule moves |
+
+## DEVOPS (2026-12-23)
+
+| Question | Answer |
+|---|---|
+| Platform risk | None: no new service, setting, migration, workflow or external call. |
+| Usage-data event | N/A, because the Story is behaviour-free and adds no user action to count. |
