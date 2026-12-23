@@ -1,7 +1,67 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F24",
+"test": "enables Create for a System scope as soon as its access is chosen, without any target, and creates a System Admin key",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/ApiKeys/ApiKeyScopeTargets.test.tsx"
+},
+"expected": "F22",
+"stimulus": "F21",
+"user_result": "F23"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F28",
+"test": "keeps Create disabled for a scope on a unit until its target is chosen",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/ApiKeys/ApiKeyScopeTargets.test.tsx"
+},
+"expected": "F26",
+"stimulus": "F25",
+"user_result": "F27"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F32",
+"test": "names the unit of every scope on every level, also when units on different levels share a number",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/ApiKeys/ApiKeyScopeTargets.test.tsx"
+},
+"expected": "F30",
+"stimulus": "F29",
+"user_result": "F31"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F36",
+"test": "keeps the number of a unit that cannot be loaded and still names the units on the other levels",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/ApiKeys/ApiKeyScopeTargets.test.tsx"
+},
+"expected": "F34",
+"stimulus": "F33",
+"user_result": "F35"
+}
+]
+},
 "counters": {
 "E": 4,
-"F": 20,
+"F": 36,
 "P": 2,
 "S": 1
 },
@@ -97,7 +157,23 @@
 "F19": "Does not observe units on levels other than those captured, nor a unit that fails to load in the picker, nor the created key's Scopes text.",
 "F2": "Create a key limited to System Admin, and read every unit's name in the key list",
 "F20": "Page capture of the dialog with a unit scope before and after choosing the unit; report of the declared test command.",
+"F21": "In the Create New API Key dialog, choose scope type System, then the access System administrator, and click Create",
+"F22": "Before the access is chosen: Access is not preselected, Target is empty and disabled, Create is disabled. After it: Target is still empty and disabled, Create is enabled, and the key is created with the System scope and no unit",
+"F23": "A key limited to System Admin can be created in the dialog",
+"F24": "A row first set to a unit and then switched to System still carried the old unit: the test starts at System",
+"F25": "In the dialog, choose a unit level as scope type and an access, then choose the unit",
+"F26": "Create is disabled while no unit is chosen and enabled once it is chosen",
+"F27": "A scope on a unit still needs its unit",
+"F28": "Create were enabled for a unit row that has a unit but no access: the test chooses the access first",
+"F29": "Open the key list with a key limited to a unit on the Team level, on the Portfolio level and on a level above it, the Team and the higher unit sharing the same number",
 "F3": "In the Create New API Key dialog a System scope is complete once its access is chosen: Create is enabled and the created key is limited to System Admin; its target stays empty and disabled, and a unit scope still needs its unit",
+"F30": "The Scopes column shows each of the three unit names",
+"F31": "The key list names the unit of every scope on every level",
+"F32": "Units above the Teams were looked up by number alone across those levels: the server numbers them uniquely, and the test data does the same",
+"F33": "Open the key list while the units of one level cannot be loaded, with a key that also names a unit that no longer is in its level's list",
+"F34": "Both of those scopes keep their number (Portfolio #31, Portfolio #99) and the units of the other levels, including a higher one, are still named",
+"F35": "A unit that cannot be loaded keeps its number and the other names stay",
+"F36": "A Team that cannot be loaded printed something else than Team and its number: only higher levels fail here",
 "F4": "The Scopes column of the key list shows the name of the unit of each scope, on every level; a unit that cannot be loaded keeps its number",
 "F5": "A key limited to System Admin can be created in the dialog, and the key list names the unit of every scope, on any level",
 "F6": "A System Admin adds a System scope in the Create New API Key dialog, chooses its access and creates the key; and opens the key list with keys limited to units on the Team, the Portfolio and a higher level",

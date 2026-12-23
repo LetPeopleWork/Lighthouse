@@ -1,0 +1,237 @@
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import type { IApiKeyScope } from "../../../models/ApiKey/ApiKey";
+import { AuthMode } from "../../../models/Auth/AuthModels";
+import type { ILevel } from "../../../models/Levels/Level";
+import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
+import {
+	createMockApiKeyService,
+	createMockApiServiceContext,
+} from "../../../tests/MockApiServiceProvider";
+import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
+import ApiKeysSettings from "./ApiKeysSettings";
+
+type Units = { id: number; name: string }[];
+type Context = ReturnType<typeof createMockApiServiceContext>;
+
+const aLevel = (level: number, unitSingular: string): ILevel => ({
+	level,
+	ordinal: level,
+	unitSingular,
+	unitPlural: `${unitSingular}s`,
+	itemSingular: "Work Item",
+	itemPlural: "Work Items",
+});
+
+const LEVELS = [
+	aLevel(1, "Squad"),
+	aLevel(2, "Initiative"),
+	aLevel(3, "Program"),
+	aLevel(4, "Strategy"),
+];
+
+interface SetUp {
+	readonly units: Record<number, Units>;
+	readonly levelThatCannotBeLoaded?: number;
+	readonly scopesOfTheKey?: IApiKeyScope[];
+}
+
+const renderTheApiKeys = ({
+	units,
+	levelThatCannotBeLoaded,
+	scopesOfTheKey,
+}: SetUp) => {
+	const apiKeyService = {
+		...createMockApiKeyService(),
+		getApiKeys: vi.fn().mockResolvedValue(
+			scopesOfTheKey
+				? [
+						{
+							id: 1,
+							name: "CI Key",
+							description: "for ci",
+							createdAt: "2026-01-01T00:00:00Z",
+							lastUsedAt: null,
+							scopes: scopesOfTheKey,
+						},
+					]
+				: [],
+		),
+		createApiKey: vi.fn().mockResolvedValue({
+			id: 2,
+			name: "admin-ci",
+			description: "",
+			createdAt: "2026-01-01T00:00:00Z",
+			plainTextKey: "lh_secret",
+		}),
+	};
+	const context = createMockApiServiceContext({
+		apiKeyService,
+		levelService: { getLevels: vi.fn().mockResolvedValue(LEVELS) },
+		authService: {
+			getRuntimeAuthStatus: vi
+				.fn()
+				.mockResolvedValue({ mode: AuthMode.Enabled }),
+		} as unknown as Context["authService"],
+		rbacService: {
+			getAuthorizationSummary: vi.fn().mockResolvedValue({
+				isRbacEnabled: true,
+				isSystemAdmin: true,
+				canCreateTeam: true,
+				canCreatePortfolio: true,
+				adminTeamIds: [],
+				adminPortfolioIds: [],
+			}),
+		} as unknown as Context["rbacService"],
+	});
+	context.unitService = {
+		...context.unitService,
+		listUnits: vi.fn((level: number) =>
+			level === levelThatCannotBeLoaded
+				? Promise.reject(new Error("units are not reachable"))
+				: Promise.resolve(units[level] ?? []),
+		) as unknown as Context["unitService"]["listUnits"],
+	};
+	renderWithQueryClient(
+		<ApiServiceContext.Provider value={context}>
+			<ApiKeysSettings />
+		</ApiServiceContext.Provider>,
+	);
+	return { createApiKey: apiKeyService.createApiKey };
+};
+
+const startANewKeyWithOneScope = async (keyName: string) => {
+	await waitFor(() => {
+		expect(screen.getByTestId("create-api-key-button")).toBeEnabled();
+	});
+	fireEvent.click(screen.getByTestId("create-api-key-button"));
+	fireEvent.change(await screen.findByTestId("api-key-name-input"), {
+		target: { value: keyName },
+	});
+	fireEvent.click(screen.getByTestId("scope-accordion-summary"));
+	fireEvent.click(await screen.findByTestId("scope-row-list-add-button"));
+};
+
+const POSITION = { "Scope type": 0, Access: 1, Target: 2 };
+
+const dropdown = (field: keyof typeof POSITION) =>
+	within(screen.getByTestId("scope-row-0")).getAllByRole("combobox")[
+		POSITION[field]
+	];
+
+const choose = async (field: keyof typeof POSITION, option: string) => {
+	await waitFor(() => {
+		expect(dropdown(field)).not.toHaveAttribute("aria-disabled", "true");
+	});
+	fireEvent.mouseDown(dropdown(field));
+	fireEvent.click(await screen.findByRole("option", { name: option }));
+};
+
+const createButton = () => screen.getByTestId("create-api-key-submit-button");
+
+const expectTheTargetToBeEmptyAndDisabled = () => {
+	expect(screen.getByTestId("scope-row-0-scope-id")).toHaveValue("");
+	expect(dropdown("Target")).toHaveAttribute("aria-disabled", "true");
+};
+
+const unitScope = (level: number, scopeId: number): IApiKeyScope => ({
+	role: "UnitAdmin",
+	scopeType: level === 1 ? "Team" : "Portfolio",
+	level,
+	scopeId,
+});
+
+const chipsOfTheKey = async () =>
+	within(await screen.findByTestId("api-key-row-1"));
+
+describe("Creating an API key limited to a scope", () => {
+	it("enables Create for a System scope as soon as its access is chosen, without any target, and creates a System Admin key", async () => {
+		const { createApiKey } = renderTheApiKeys({ units: {} });
+		await startANewKeyWithOneScope("admin-ci");
+
+		await choose("Scope type", "System");
+
+		expect(screen.getByTestId("scope-row-0-role")).toHaveValue("");
+		expectTheTargetToBeEmptyAndDisabled();
+		expect(createButton()).toBeDisabled();
+
+		await choose("Access", "System administrator");
+
+		expectTheTargetToBeEmptyAndDisabled();
+		expect(
+			createButton(),
+			"Create must be enabled for a System scope with its access chosen",
+		).toBeEnabled();
+
+		fireEvent.click(createButton());
+
+		await waitFor(() => expect(createApiKey).toHaveBeenCalledTimes(1));
+		expect(createApiKey).toHaveBeenCalledWith({
+			name: "admin-ci",
+			scope: [{ role: "SystemAdmin", scopeType: "System", scopeId: null }],
+		});
+	});
+
+	it("keeps Create disabled for a scope on a unit until its target is chosen", async () => {
+		renderTheApiKeys({ units: { 2: [{ id: 5, name: "Roadmap" }] } });
+		await startANewKeyWithOneScope("roadmap-ci");
+
+		await choose("Scope type", "Initiative");
+		await choose("Access", "Read access");
+
+		expect(createButton()).toBeDisabled();
+
+		await choose("Target", "Roadmap");
+
+		expect(createButton()).toBeEnabled();
+	});
+});
+
+describe("The Scopes column of the API key list", () => {
+	it("names the unit of every scope on every level, also when units on different levels share a number", async () => {
+		renderTheApiKeys({
+			units: {
+				1: [{ id: 7, name: "Platform" }],
+				2: [{ id: 5, name: "Roadmap" }],
+				3: [{ id: 7, name: "Growth Strategy" }],
+			},
+			scopesOfTheKey: [unitScope(1, 7), unitScope(2, 5), unitScope(3, 7)],
+		});
+
+		const chips = await chipsOfTheKey();
+
+		expect(
+			await chips.findByText("Admin · Growth Strategy"),
+		).toBeInTheDocument();
+		expect(await chips.findByText("Admin · Platform")).toBeInTheDocument();
+		expect(await chips.findByText("Admin · Roadmap")).toBeInTheDocument();
+	});
+
+	it("keeps the number of a unit that cannot be loaded and still names the units on the other levels", async () => {
+		renderTheApiKeys({
+			units: {
+				1: [{ id: 11, name: "Platform" }],
+				2: [{ id: 5, name: "Roadmap" }],
+				4: [{ id: 41, name: "Market Leadership" }],
+			},
+			levelThatCannotBeLoaded: 3,
+			scopesOfTheKey: [
+				unitScope(1, 11),
+				unitScope(2, 5),
+				unitScope(2, 99),
+				unitScope(3, 31),
+				unitScope(4, 41),
+			],
+		});
+
+		const chips = await chipsOfTheKey();
+
+		expect(
+			await chips.findByText("Admin · Market Leadership"),
+		).toBeInTheDocument();
+		expect(await chips.findByText("Admin · Platform")).toBeInTheDocument();
+		expect(await chips.findByText("Admin · Roadmap")).toBeInTheDocument();
+		expect(chips.getByText("Admin · Portfolio #31")).toBeInTheDocument();
+		expect(chips.getByText("Admin · Portfolio #99")).toBeInTheDocument();
+	});
+});

@@ -18,6 +18,8 @@ Third of a set about API keys: #6951, #6955, #6921, #6757. Each is its own nwdes
   which the server already accepts.
 - The list finds names with the queries the dialog already uses (`useLevels`, `useUnitsOfLevelsQuery`), keyed by level
   and unit, because units on different levels are different units.
+- The dialog's query for all levels fails as a whole when one level cannot be loaded. The list must still name the units of
+  the other levels, so it needs one answer per level.
 - Loading and failure looks of the page stay as they are: a name that is not there yet, or cannot be loaded, shows as
   the number, as today.
 - UI surface: Settings, Access, as today. Context map: Access only. No new term, no domain event, no usage-data event,
