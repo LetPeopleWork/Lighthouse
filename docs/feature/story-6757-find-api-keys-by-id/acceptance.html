@@ -160,6 +160,226 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>A key created after the change is shown in the form lh_&lt;id&gt;_&lt;secret&gt;, and a request that sends exactly that value is signed in as the person who created it, not as anyone else.
+</code></pre>
+
+<pre><code>One new key signing in does not show that two keys of different owners never sign in as each other, that the value copied from the screen works unchanged, or what happens after the key is deleted.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>Signing in with a new-form key takes about the same short time when many API keys are stored as when only one is stored, including for the key created last.
+</code></pre>
+
+<pre><code>A user can only time requests; the number of lookups and hashes is not observable, and a small stored set does not show the behavior at large counts. Internal cost belongs to candidate review.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>A request with a new-form key that has an unknown ID, a wrong secret for a real ID, or a broken form is refused, and the status, body and headers of the answer are the same for all three, so the caller cannot tell which was wrong.
+</code></pre>
+
+<pre><code>Comparing answer content does not show whether response time still differs between an unknown ID and a known ID with a wrong secret. Broken forms are unlimited, so only the sampled ones (missing part, extra separator, empty, wrong characters) are judged.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>Those refusals stay quick however many API keys are stored, and many of them in a row neither slow down nor use up the limit on slow checks.
+</code></pre>
+
+<pre><code>Timing from outside cannot prove that no slow hash ran; it only shows no visible delay at the stored counts that were tried.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>The API key list shows a Key column directly after Name; for each new key it shows the same beginning as the key that was shown at creation, followed by ... (for example lh_ab12cd34...).
+</code></pre>
+
+<pre><code>Seeing the column for one new key does not show that rows never display another key start, how the column looks on a narrow screen, or what it shows while the list loads or fails to load.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>A key in the old form shows a dash in the Key column, and after the creation dialog is closed the secret is not shown anywhere again, neither in the list nor after a reload.
+</code></pre>
+
+<pre><code>Looking at the screen does not show whether the secret is still sent in a response that the page does not display, or appears in logs. The list after an old key has been used for the first time needs a separate look.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E7</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>A key issued before the change still signs in its owner after the upgrade, with no action by the user, on the first use and on every later use.
+</code></pre>
+
+<pre><code>One old key on one upgraded store does not show that every old key survives, on each supported database, or across a restart between the first and a later use.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E8</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>After the first successful use of an old key, later requests with it are answered about as fast as with a new key and keep working when the limit on slow checks is used up; a failed attempt does not give it this status.
+</code></pre>
+
+<pre><code>The one lookup and one fast hash are not observable; timing and behavior under the used-up limit are only indirect signs. A small set of stored keys can hide a remaining slow scan.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E9</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<pre><code>When two requests send a not yet used old key at the same moment, both are signed in with no error, and the next use is signed in and quick.
+</code></pre>
+
+<pre><code>Two requests sent together from outside may not truly overlap inside the product, so a passing run does not rule out a rare race; more than two simultaneous first uses are not promised or judged.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E10</h4>
+
+<h5>Promises</h5>
+
+<p>P6</p>
+
+<pre><code>While an old key not yet used after the upgrade exists, old-form keys that need the slow check beyond the allowed number within a minute are answered with too many attempts, quickly, instead of an ordinary refusal or a sign-in.
+</code></pre>
+
+<pre><code>The promise names no number and does not say whether the limit is per caller or for the whole server, or when it opens again; one burst from one caller does not settle these. That no slow hash is spent can only be inferred from quick answers.
+</code></pre>
+
+<p>None.</p>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<h4>E11</h4>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<pre><code>While the limit on slow checks is used up, a valid new-form key and an old key already used after the upgrade are both signed in as usual.
+</code></pre>
+
+<pre><code>Checking one key of each kind right after a burst does not show they stay unaffected during a sustained flood, or that signing in other ways is unaffected.
+</code></pre>
+
+<p>None.</p>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<h4>E12</h4>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<pre><code>The user documentation describes the form of a key, the Key column with the dash for old keys, that existing keys keep working and what happens on their first use, and the limit with the too many attempts answer; it agrees with what the product does.
+</code></pre>
+
+<pre><code>Finding the four topics in the text does not show that a reader can locate the page, that every other page mentioning API keys was updated, or that the statements match behavior under all conditions.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>
