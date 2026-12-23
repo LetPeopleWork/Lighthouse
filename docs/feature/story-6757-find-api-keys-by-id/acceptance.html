@@ -357,13 +357,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>A stored key has its ID but has lost its fast hash; its owner sends it.
+<pre><code>A stored key has its ID but has lost its fast hash, and its salt is unreadable. Somebody sends that key, or a key in the old form.
 </code></pre>
 
-<pre><code>It is refused.
+<pre><code>Both are refused, and no slow check runs.
 </code></pre>
 
-<pre><code>A key is never checked the slow way behind the back of the fast check.
+<pre><code>A key with an ID is opened by its fast hash only, and never costs a slow check.
 </code></pre>
 
 <h5>Disposition</h5>
@@ -372,9 +372,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/KeysAreFoundByTheirIdTest.cs</p>
 
-<p>A_key_with_an_id_but_no_fast_hash_is_refused</p>
+<p>A_key_with_an_id_but_no_fast_hash_is_refused_and_never_checked_the_slow_way</p>
 
-<pre><code>A slow check runs before the refusal.
+<pre><code>The refusal is logged or answered differently from other refusals.
 </code></pre>
 
 <h6>Obligations</h6>
@@ -388,7 +388,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Two keys are stored, and one is given the ID or the fast hash of the other.
 </code></pre>
 
-<pre><code>The database refuses it as a broken constraint.
+<pre><code>The database refuses it because of a unique index.
 </code></pre>
 
 <pre><code>A key always names exactly one key.

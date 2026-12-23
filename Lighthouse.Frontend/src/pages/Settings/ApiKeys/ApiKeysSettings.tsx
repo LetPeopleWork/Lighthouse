@@ -399,6 +399,7 @@ const ApiKeysSettings: React.FC = () => {
 					<TableHead>
 						<TableRow>
 							<TableCell>Name</TableCell>
+							<TableCell>Key</TableCell>
 							<TableCell>Description</TableCell>
 							{showScopesColumn && <TableCell>Scopes</TableCell>}
 							<TableCell>Created At</TableCell>
@@ -410,6 +411,9 @@ const ApiKeysSettings: React.FC = () => {
 						{keys.map((key) => (
 							<TableRow key={key.id} data-testid={`api-key-row-${key.id}`}>
 								<TableCell>{key.name}</TableCell>
+								<TableCell>
+									{key.keyStart === null ? "–" : `${key.keyStart}…`}
+								</TableCell>
 								<TableCell>{key.description}</TableCell>
 								{showScopesColumn && (
 									<TableCell>{renderScopeCell(key.scopes)}</TableCell>

@@ -52,6 +52,7 @@ const renderTheApiKeys = ({
 							description: "for ci",
 							createdAt: "2026-01-01T00:00:00Z",
 							lastUsedAt: null,
+							keyStart: "lh_ab12cd34",
 							scopes: scopesOfTheKey,
 						},
 					]

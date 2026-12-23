@@ -8,6 +8,8 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
 
         ApiKey? GetById(int id);
 
+        Task<ApiKey?> FindByPublicIdAsync(string publicId);
+
         bool Exists(int id);
 
         void Add(ApiKey item);

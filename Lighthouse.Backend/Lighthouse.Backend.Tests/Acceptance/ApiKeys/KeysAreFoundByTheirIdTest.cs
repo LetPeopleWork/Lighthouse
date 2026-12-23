@@ -65,6 +65,18 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
             new TestCaseData(null, new[] { UnitOfAlex }).SetName("A key without limits reaches what its owner reaches and nothing else"),
         ];
 
+        private static readonly TestCaseData[] KeysSentToOneWithoutAFastHash =
+        [
+            new TestCaseData((Func<string, string>)(key => key)).SetName("A key that lost its fast hash is refused without a slow check"),
+            new TestCaseData((Func<string, string>)(_ => AnOldTextThatStartsLikeANewOne)).SetName("An old key is not checked against a key that has an ID but lost its fast hash"),
+        ];
+
+        private static readonly TestCaseData[] WhatAKeyIsFoundBy =
+        [
+            new TestCaseData((Action<ApiKey, ApiKey>)((from, to) => to.PublicId = from.PublicId)).SetName("Two stored keys never have the same ID"),
+            new TestCaseData((Action<ApiKey, ApiKey>)((from, to) => to.KeyDigest = from.KeyDigest)).SetName("Two stored keys never have the same fast hash"),
+        ];
+
         private ServicePortHarness harness = null!;
 
         private WhatWasLogged log = null!;
@@ -140,8 +152,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(listed.Select(key => (key.Name, key.Start)), Is.EquivalentTo(expected), "WHAT: the list does not show lh_ and the first 8 characters of the ID for the new key, and nothing for the old one. WHY: a person recognises a key by its start, and an old key has no ID to show. HOW: answer KeyStart from the stored ID, and null without one.");
-                Assert.That(listed.Select(key => key.WholeEntry), Has.None.Contains(created.PlainTextKey[WhereTheSecretStarts..]), "WHAT: the list carries the secret of a key. WHY: it is shown once, at creation. HOW: list only the start of the ID.");
+                Assert.That(listed.Select(key => (key.Name, key.KeyStart)), Is.EquivalentTo(expected), "WHAT: the list does not show lh_ and the first 8 characters of the ID for the new key, and nothing for the old one. WHY: a person recognises a key by its start, and an old key has no ID to show. HOW: answer KeyStart from the stored ID, and null without one.");
+                Assert.That(listed.Select(key => JsonSerializer.Serialize(key)), Has.None.Contains(created.PlainTextKey[WhereTheSecretStarts..]), "WHAT: the list carries the secret of a key. WHY: it is shown once, at creation. HOW: list only the start of the ID.");
             }
         }
 
@@ -172,30 +184,32 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
             }
         }
 
-        [Test]
-        public async Task A_key_with_an_id_but_no_fast_hash_is_refused()
+        [TestCaseSource(nameof(KeysSentToOneWithoutAFastHash))]
+        public async Task A_key_with_an_id_but_no_fast_hash_is_refused_and_never_checked_the_slow_way(Func<string, string> whatIsSent)
         {
             var created = await WhenAKeyIsCreated("CI", Alex);
-            ThenAStoredKeyHasA("KeyDigest");
-            RunOnTheDatabase("UPDATE \"ApiKeys\" SET \"KeyDigest\" = NULL");
+            GivenTheSaltCanNoLongerBeRead(created.Id);
+            Change(created.Id, key => key.KeyDigest = null);
 
-            var answer = await WhenSomeoneSignsInWith(created.PlainTextKey);
+            var answer = await WhenSomeoneSignsInWith(whatIsSent(created.PlainTextKey));
 
-            Assert.That(answer.IsValid, Is.False, "WHAT: a key without its fast hash signed in. WHY: a key in the new form is never checked the slow way, or wrong keys would be costly again. HOW: refuse a key that has an ID and no fast hash.");
+            using (Assert.EnterMultipleScope())
+            {
+                ThenNoSlowCheckRan(answer);
+                Assert.That(answer.IsValid, Is.False, "WHAT: a key without its fast hash signed in. WHY: a key with an ID is opened by its fast hash only. HOW: refuse a key that has an ID and no fast hash.");
+            }
         }
 
-        [TestCase("PublicId", "UPDATE \"ApiKeys\" SET \"PublicId\" = (SELECT MIN(\"PublicId\") FROM \"ApiKeys\")", TestName = "Two stored keys never have the same ID")]
-        [TestCase("KeyDigest", "UPDATE \"ApiKeys\" SET \"KeyDigest\" = (SELECT MIN(\"KeyDigest\") FROM \"ApiKeys\")", TestName = "Two stored keys never have the same fast hash")]
-        public async Task Two_stored_keys_never_share_what_they_are_found_by(string column, string giveBothKeysTheSame)
+        [TestCaseSource(nameof(WhatAKeyIsFoundBy))]
+        public async Task Two_stored_keys_never_share_what_they_are_found_by(Action<ApiKey, ApiKey> giveTheSame)
         {
-            await WhenAKeyIsCreated("CI", Alex);
-            await WhenAKeyIsCreated("report", Alex);
-            ThenAStoredKeyHasA(column);
+            var first = StoredKey((await WhenAKeyIsCreated("CI", Alex)).Id);
+            var second = await WhenAKeyIsCreated("report", Alex);
 
-            var refusal = Assert.Catch(() => RunOnTheDatabase(giveBothKeysTheSame), $"WHAT: the database stored two keys with the same {column}. WHY: a key is found by it, so it must name one key. HOW: put a unique index on {column}.");
+            var refusal = Assert.Catch<DbUpdateException>(() => Change(second.Id, key => giveTheSame(first, key)), "WHAT: the database stored two keys that are found by the same value. WHY: that value must name one key. HOW: put a unique index on it.");
 
-            const int aConstraintWasBroken = 19;
-            Assert.That((refusal as SqliteException)?.SqliteErrorCode, Is.EqualTo(aConstraintWasBroken), $"WHAT: the database failed for another reason than the shared value: {refusal}. WHY: only a unique index keeps two requests from storing the same value. HOW: put a unique index on {column}.");
+            const int aUniqueIndexRefused = 2067;
+            Assert.That((refusal?.InnerException as SqliteException)?.SqliteExtendedErrorCode, Is.EqualTo(aUniqueIndexRefused), $"WHAT: the database failed for another reason than the shared value: {refusal}. WHY: only a unique index keeps two requests from storing the same value. HOW: put a unique index on it.");
         }
 
         [Test]
@@ -282,13 +296,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
         private static void ThenNoSlowCheckRan(SignInAnswer answer)
             => Assert.That(answer.ASlowCheckFailed, Is.False, "WHAT: signing in ran a slow check on a stored key, old or new. WHY: each slow check keeps the server busy, and anyone can send keys. HOW: find a new key by its ID and compare the fast hash, and refuse a text in neither form at once.");
 
-        private void ThenAStoredKeyHasA(string column)
-        {
-            using var scope = harness.NewScope();
-            var columns = Database(scope).Database.SqlQueryRaw<string>("SELECT name AS \"Value\" FROM pragma_table_info('ApiKeys')").ToList();
-            Assert.That(columns, Does.Contain(column), $"WHAT: stored keys have no {column}. WHY: a key is found by its ID and checked by its fast hash. HOW: add the column {column} to the stored key.");
-        }
-
         // Roles count only once an instance has a System Admin.
         private void GivenSomebodyElseIsSystemAdmin() => GivenAPersonWith("oidc|robin-lee", UserRole.SystemAdmin, PermissionScopeType.System, unit: null);
 
@@ -321,18 +328,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
             context.SaveChanges();
         }
 
-        private void GivenTheSaltCanNoLongerBeRead(int id)
+        private void GivenTheSaltCanNoLongerBeRead(int id) => Change(id, key => key.Salt = ASaltNobodyCanRead);
+
+        private void Change(int id, Action<ApiKey> change)
         {
             using var scope = harness.NewScope();
             var context = Database(scope);
-            context.ApiKeys.Single(key => key.Id == id).Salt = ASaltNobodyCanRead;
+            change(context.ApiKeys.Single(key => key.Id == id));
             context.SaveChanges();
-        }
-
-        private void RunOnTheDatabase(string statement)
-        {
-            using var scope = harness.NewScope();
-            Database(scope).Database.ExecuteSqlRaw(statement);
         }
 
         private ApiKey StoredKey(int id)
@@ -383,17 +386,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
             return [.. Database(scope).ApiKeys.Select(key => key.KeyHash)];
         }
 
-        private List<ListedKey> WhenTheKeysAreListedFor(string owner)
+        private List<ApiKeyInfo> WhenTheKeysAreListedFor(string owner)
         {
             using var scope = harness.NewScope();
-            return [.. Keys(scope).GetApiKeysByOwnerSubject(owner).Select(AsTheListAnswersIt)];
-        }
-
-        private static ListedKey AsTheListAnswersIt(ApiKeyInfo key)
-        {
-            var entry = JsonSerializer.SerializeToElement(key);
-            var start = entry.TryGetProperty("KeyStart", out var keyStart) ? keyStart.GetString() : "the list has no KeyStart";
-            return new ListedKey(key.Name, start, entry.GetRawText());
+            return [.. Keys(scope).GetApiKeysByOwnerSubject(owner)];
         }
 
         private async Task<int[]> UnitsReachedWith(string plainTextKey)
@@ -452,8 +448,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
         private static LighthouseAppContext Database(IServiceScope scope) => scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
 
         private sealed record SignInAnswer(bool IsValid, string? Owner, string WholeAnswer, bool ASlowCheckFailed, int StoredKeysRead);
-
-        private sealed record ListedKey(string Name, string? Start, string WholeEntry);
 
         private sealed class WhatWasLogged : ILoggerProvider, ILogger
         {

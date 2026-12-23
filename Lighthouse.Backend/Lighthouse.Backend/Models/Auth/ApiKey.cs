@@ -23,6 +23,12 @@ namespace Lighthouse.Backend.Models.Auth
 
         public string Salt { get; set; } = string.Empty;
 
+        /// <summary>The ID a key names itself by; empty for a key from before keys had one.</summary>
+        public string? PublicId { get; set; }
+
+        /// <summary>The fast hash of the key; empty while only the slow check can tell whether a text opens it.</summary>
+        public string? KeyDigest { get; set; }
+
         public string CreatedByUser { get; set; } = string.Empty;
 
         public int? OwnerUserProfileId { get; set; }
@@ -33,13 +39,23 @@ namespace Lighthouse.Backend.Models.Auth
 
         public DateTime? LastUsedAt { get; set; }
 
-        public void ProtectWith(string keyText)
+        /// <summary>
+        /// Takes the ID and the fast hash together, because a key that names an ID is only ever checked by its fast hash.
+        /// The slow hash is kept so that an earlier version of Lighthouse can still check the key.
+        /// </summary>
+        public void ProtectWith(string publicId, string digest, string keyText)
         {
+            PublicId = publicId;
+            KeyDigest = digest;
             Salt = Convert.ToBase64String(RandomNumberGenerator.GetBytes(SaltByteLength));
             KeyHash = SlowHashOf(keyText);
         }
 
-        public bool IsOpenedBySlowCheck(string keyText) => AreTheSame(SlowHashOf(keyText), KeyHash);
+        public bool IsOpenedByDigest(string digest) => KeyDigest is not null && AreTheSame(digest, KeyDigest);
+
+        public bool IsOpenedBySlowCheck(string keyText) => NeedsTheSlowCheck && AreTheSame(SlowHashOf(keyText), KeyHash);
+
+        private bool NeedsTheSlowCheck => PublicId is null && KeyDigest is null;
 
         private string SlowHashOf(string keyText)
         {

@@ -96,7 +96,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.API.Integration.ManualSorting.Slice01FeaturesViewTest",
             "Lighthouse.Backend.Tests.API.Integration.ManualSorting.Slice02ManualRankTest",
             "Lighthouse.Backend.Tests.API.Integration.ManualSorting.Slice03RelativeMovesTest",
-            "Lighthouse.Backend.Tests.API.Integration.McpInboundAuthIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.MetricsEndpointIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.NamedCycleTimeCumulativeScopeIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.NamedCycleTimePortfolioIntegrationTest",

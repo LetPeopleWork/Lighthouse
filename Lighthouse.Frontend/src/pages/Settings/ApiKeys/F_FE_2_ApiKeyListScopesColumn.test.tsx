@@ -164,6 +164,7 @@ describe("F-FE-2 — API Keys listing Scopes column", () => {
 				description: "for ci",
 				createdAt: "2026-01-01T00:00:00Z",
 				lastUsedAt: null,
+				keyStart: "lh_ab12cd34",
 				scopes: [
 					{ role: "TeamAdmin", scopeType: "Team", scopeId: PLATFORM_TEAM_ID },
 					{
@@ -206,6 +207,7 @@ describe("F-FE-2 — API Keys listing Scopes column", () => {
 				description: "for ci",
 				createdAt: "2026-01-01T00:00:00Z",
 				lastUsedAt: null,
+				keyStart: "lh_ab12cd34",
 				scopes: [],
 			},
 		];
@@ -230,6 +232,7 @@ describe("F-FE-2 — API Keys listing Scopes column", () => {
 				description: "for ci",
 				createdAt: "2026-01-01T00:00:00Z",
 				lastUsedAt: null,
+				keyStart: "lh_ab12cd34",
 				scopes: [],
 			},
 		];
@@ -254,6 +257,7 @@ describe("F-FE-2 — API Keys listing Scopes column", () => {
 				description: "for ci",
 				createdAt: "2026-01-01T00:00:00Z",
 				lastUsedAt: null,
+				keyStart: "lh_ab12cd34",
 				scopes: [],
 			},
 		];
@@ -278,6 +282,7 @@ describe("F-FE-2 — API Keys listing Scopes column", () => {
 				description: "no scopes",
 				createdAt: "2026-01-01T00:00:00Z",
 				lastUsedAt: null,
+				keyStart: "lh_ab12cd34",
 				scopes: [],
 			},
 		];
@@ -302,6 +307,7 @@ describe("F-FE-2 — API Keys listing Scopes column", () => {
 				description: "for ci",
 				createdAt: "2026-01-01T00:00:00Z",
 				lastUsedAt: null,
+				keyStart: "lh_ab12cd34",
 				scopes: [],
 			},
 		];
@@ -326,6 +332,7 @@ describe("F-FE-2 — API Keys listing Scopes column", () => {
 				description: "team + portfolio",
 				createdAt: "2026-01-01T00:00:00Z",
 				lastUsedAt: null,
+				keyStart: "lh_ab12cd34",
 				scopes: [
 					{ role: "TeamAdmin", scopeType: "Team", scopeId: PLATFORM_TEAM_ID },
 					{

@@ -232,15 +232,15 @@ New keys are read from the database although they are not checked.
 P1
 
 ```text
-A stored key has its ID but has lost its fast hash; its owner sends it.
+A stored key has its ID but has lost its fast hash, and its salt is unreadable. Somebody sends that key, or a key in the old form.
 ```
 
 ```text
-It is refused.
+Both are refused, and no slow check runs.
 ```
 
 ```text
-A key is never checked the slow way behind the back of the fast check.
+A key with an ID is opened by its fast hash only, and never costs a slow check.
 ```
 
 ##### Disposition
@@ -249,10 +249,10 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ApiKeys\/KeysAreFoundByTheirIdTest\.cs
 
-A\_key\_with\_an\_id\_but\_no\_fast\_hash\_is\_refused
+A\_key\_with\_an\_id\_but\_no\_fast\_hash\_is\_refused\_and\_never\_checked\_the\_slow\_way
 
 ```text
-A slow check runs before the refusal.
+The refusal is logged or answered differently from other refusals.
 ```
 
 ###### Obligations
@@ -268,7 +268,7 @@ Two keys are stored, and one is given the ID or the fast hash of the other.
 ```
 
 ```text
-The database refuses it as a broken constraint.
+The database refuses it because of a unique index.
 ```
 
 ```text

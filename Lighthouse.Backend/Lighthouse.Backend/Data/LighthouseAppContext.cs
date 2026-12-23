@@ -174,6 +174,14 @@ namespace Lighthouse.Backend.Data
             modelBuilder.Entity<ApiKey>()
                 .HasIndex(key => key.OwnerSubject);
 
+            modelBuilder.Entity<ApiKey>()
+                .HasIndex(key => key.PublicId)
+                .IsUnique();
+
+            modelBuilder.Entity<ApiKey>()
+                .HasIndex(key => key.KeyDigest)
+                .IsUnique();
+
             modelBuilder.Entity<UserPermission>()
                 .HasIndex(p => new { p.UserProfileId, p.Role, p.ScopeType, p.ScopeId })
                 .IsUnique();

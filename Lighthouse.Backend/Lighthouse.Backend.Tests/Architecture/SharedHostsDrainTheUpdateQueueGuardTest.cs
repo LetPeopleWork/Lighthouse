@@ -35,7 +35,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             ["Lighthouse.Backend.Tests.API.Integration.FlowEfficiencyReadApiIntegrationTest"] = NeverStartsARefresh,
             ["Lighthouse.Backend.Tests.API.Integration.InstanceDayForecastWindowIntegrationTest"] = NeverStartsARefresh,
             ["Lighthouse.Backend.Tests.API.Integration.JwtBearerAuthIntegrationTest"] = NeverStartsARefresh,
-            ["Lighthouse.Backend.Tests.API.Integration.McpInboundAuthIntegrationTest"] = NeverStartsARefresh,
             ["Lighthouse.Backend.Tests.API.Integration.NamedCycleTimeCumulativeScopeIntegrationTest"] = NeverStartsARefresh,
             ["Lighthouse.Backend.Tests.API.Integration.NamedCycleTimePortfolioIntegrationTest"] = NeverStartsARefresh,
             ["Lighthouse.Backend.Tests.API.Integration.NamedCycleTimeReadApiIntegrationTest"] = NeverStartsARefresh,

@@ -6,7 +6,6 @@ using Lighthouse.Backend.Modules.Access.Domain;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Cryptography;
 
 namespace Lighthouse.Backend.Modules.Access.Application
 {
@@ -19,8 +18,6 @@ namespace Lighthouse.Backend.Modules.Access.Application
         ILogger<ApiKeyService> logger,
         TimeProvider timeProvider) : IApiKeyService
     {
-        private const int KeyByteLength = 32;
-
         public async Task<PermissionRule> ReadAskedEntryAsync(ApiKeyScopeDto entry, CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(entry);
@@ -52,7 +49,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
             string ownerSubject,
             IReadOnlyList<ApiKeyScopeDto>? scope)
         {
-            var plainTextKey = GenerateSecureKey();
+            var made = ApiKeyText.Make();
             var ownerProfile = ResolveOwnerProfileBySubject(ownerSubject, userProfileReader.GetAll().ToList());
             var createdAt = timeProvider.GetUtcNow().UtcDateTime;
 
@@ -65,7 +62,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 OwnerSubject = ownerSubject,
                 CreatedAt = createdAt,
             };
-            apiKey.ProtectWith(plainTextKey);
+            apiKey.ProtectWith(made.PublicId, made.Digest, made.Text);
 
             var limits = new List<PermissionRule>();
             foreach (var entry in scope ?? [])
@@ -87,7 +84,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 Name = apiKey.Name,
                 Description = apiKey.Description,
                 CreatedAt = apiKey.CreatedAt,
-                PlainTextKey = plainTextKey,
+                PlainTextKey = made.Text,
             };
         }
 
@@ -146,6 +143,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
                     Id = k.Id,
                     Name = k.Name,
                     Description = k.Description,
+                    KeyStart = k.PublicId is null ? null : ApiKeyText.StartOf(k.PublicId),
                     CreatedAt = k.CreatedAt,
                     LastUsedAt = k.LastUsedAt,
                     Scopes = scopesByKeyId.TryGetValue(k.Id, out var scopes)
@@ -202,12 +200,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
         public async Task<ApiKeyValidationResult> ValidateApiKeyWithOwnerAsync(string plainTextKey)
         {
-            if (string.IsNullOrEmpty(plainTextKey))
-            {
-                return new ApiKeyValidationResult { IsValid = false };
-            }
-
-            var key = FindMatchingKey(plainTextKey);
+            var key = await FindOpenedKeyAsync(ApiKeyText.Read(plainTextKey));
             if (key is null)
             {
                 return new ApiKeyValidationResult { IsValid = false };
@@ -255,9 +248,21 @@ namespace Lighthouse.Backend.Modules.Access.Application
             };
         }
 
-        private ApiKey? FindMatchingKey(string plainTextKey)
+        private async Task<ApiKey?> FindOpenedKeyAsync(ApiKeyText? sent)
         {
-            return repository.GetAll().FirstOrDefault(key => key.IsOpenedBySlowCheck(plainTextKey));
+            return sent switch
+            {
+                ApiKeyText.WithId withId => await FindByIdAsync(withId),
+                ApiKeyText.WithoutId withoutId => repository.GetAll().FirstOrDefault(key => key.IsOpenedBySlowCheck(withoutId.Text)),
+                _ => null,
+            };
+        }
+
+        // The fast hash was computed when the text was read, so an unknown ID costs the same hash as a wrong secret.
+        private async Task<ApiKey?> FindByIdAsync(ApiKeyText.WithId sent)
+        {
+            var named = await repository.FindByPublicIdAsync(sent.PublicId);
+            return named?.IsOpenedByDigest(sent.Digest) == true ? named : null;
         }
 
         private static string? TryResolveOwnerSubject(ApiKey apiKey, IReadOnlyList<UserProfile> profiles)
@@ -308,15 +313,6 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 .ToList();
 
             return candidates.Count == 1 ? candidates[0] : null;
-        }
-
-        private static string GenerateSecureKey()
-        {
-            var bytes = RandomNumberGenerator.GetBytes(KeyByteLength);
-            return Convert.ToBase64String(bytes)
-                .Replace('+', '-')
-                .Replace('/', '_')
-                .TrimEnd('=');
         }
     }
 }

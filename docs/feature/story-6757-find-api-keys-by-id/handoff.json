@@ -120,13 +120,13 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F341",
-"test": "A_key_with_an_id_but_no_fast_hash_is_refused",
+"still_passes_if": "F418",
+"test": "A_key_with_an_id_but_no_fast_hash_is_refused_and_never_checked_the_slow_way",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/KeysAreFoundByTheirIdTest.cs"
 },
-"expected": "F339",
-"stimulus": "F338",
-"user_result": "F340"
+"expected": "F416",
+"stimulus": "F415",
+"user_result": "F417"
 },
 {
 "covers": [
@@ -142,7 +142,7 @@
 "test": "Two_stored_keys_never_share_what_they_are_found_by",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/KeysAreFoundByTheirIdTest.cs"
 },
-"expected": "F343",
+"expected": "F419",
 "stimulus": "F342",
 "user_result": "F344"
 },
@@ -381,7 +381,7 @@
 "C": 3,
 "D": 7,
 "E": 12,
-"F": 414,
+"F": 419,
 "K": 9,
 "L": 5,
 "N": 4,
@@ -2149,13 +2149,8 @@
 "F335": "The old key signs in its owner, and the new key is left out of the slow check.",
 "F336": "An existing key keeps working and is not slowed down by new keys.",
 "F337": "New keys are read from the database although they are not checked.",
-"F338": "A stored key has its ID but has lost its fast hash; its owner sends it.",
-"F339": "It is refused.",
 "F34": "ApiKeys gains two nullable text columns, each with a unique index: PublicId (the key ID; empty for an old key) and KeyDigest (Base64 of SHA-256 over the whole key as sent; empty until an old key is switched). An empty KeyDigest is the one sign that a key still needs the slow check. PublicId is named so because \"KeyId\" in logs and claims already means the row number.",
-"F340": "A key is never checked the slow way behind the back of the fast check.",
-"F341": "A slow check runs before the refusal.",
 "F342": "Two keys are stored, and one is given the ID or the fast hash of the other.",
-"F343": "The database refuses it as a broken constraint.",
 "F344": "A key always names exactly one key.",
 "F345": "The migrated database lacks the index that the model declares; the check for pending model changes covers that.",
 "F346": "Two old keys without an ID and a fast hash are stored.",
@@ -2229,6 +2224,11 @@
 "F412": "The first is let through, the second is answered as forbidden.",
 "F413": "A script learns that its key lacks the right.",
 "F414": "A single route asks for a lesser right; the test of that route covers it.",
+"F415": "A stored key has its ID but has lost its fast hash, and its salt is unreadable. Somebody sends that key, or a key in the old form.",
+"F416": "Both are refused, and no slow check runs.",
+"F417": "A key with an ID is opened by its fast hash only, and never costs a slow check.",
+"F418": "The refusal is logged or answered differently from other refusals.",
+"F419": "The database refuses it because of a unique index.",
 "F42": "Names of new types, members, routes, fields and tests never contain Team or Portfolio, and nothing behaves differently per level.",
 "F43": "New backend scenarios start at the application-service port without a host. Only what the sign-in pipeline does is pinned on a wire contract.",
 "F44": "New tests must be able to fail. That no slow hash ran is observed by storing a key without a digest whose salt cannot be read: any slow check over it throws.",

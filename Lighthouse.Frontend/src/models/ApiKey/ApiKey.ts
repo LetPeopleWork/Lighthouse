@@ -17,6 +17,8 @@ export interface IApiKeyInfo {
 	description: string;
 	createdAt: string;
 	lastUsedAt: string | null;
+	/** How the key starts, so its owner can recognise it; null for a key made before keys had an ID. */
+	keyStart: string | null;
 	scopes: IApiKeyScope[];
 }
 

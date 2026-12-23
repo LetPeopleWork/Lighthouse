@@ -12866,6 +12866,7 @@
           "createdAt",
           "description",
           "id",
+          "keyStart",
           "lastUsedAt",
           "name",
           "scopes"
@@ -12882,6 +12883,10 @@
           "id": {
             "type": "integer",
             "format": "int32"
+          },
+          "keyStart": {
+            "type": "string",
+            "nullable": true
           },
           "lastUsedAt": {
             "type": "string",

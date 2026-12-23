@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using Lighthouse.Backend.Modules.Access.Domain;
@@ -7,8 +5,7 @@ using Lighthouse.Backend.Modules.Access.Domain;
 namespace Lighthouse.Backend.Tests.Modules.Access.Domain
 {
     /// <summary>
-    /// The text of an API key: making a new one, and telling a new one, an old one and anything else apart. What a key
-    /// answers about itself is read from its text properties, whatever they are called.
+    /// The text of an API key: making a new one, and telling a new one, an old one and anything else apart.
     /// </summary>
     [TestFixture]
     public class ApiKeyTextTest
@@ -25,11 +22,10 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Domain
 
         private const string InNoKey = "+/= .é";
 
-        private const BindingFlags AnyVisibility = BindingFlags.Public | BindingFlags.NonPublic;
-
         private enum Kind
         {
             New,
+            NewWithAnotherId,
             Old,
             NoKey,
         }
@@ -61,30 +57,32 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Domain
         public void A_key_that_was_just_made_is_read_back_with_its_id_and_its_fast_hash()
         {
             const int howMany = 200;
-            var texts = Enumerable.Range(0, howMany).Select(_ => TextOf(MakeAKey())).ToList();
+            var made = Enumerable.Range(0, howMany).Select(_ => ApiKeyText.Make()).ToList();
+            var texts = made.ConvertAll(key => key.Text);
 
             Assert.That(texts, Is.All.Match(@"^lh_[0-9a-f]{16}_[A-Za-z0-9_-]{43}\z"), "WHAT: a made key does not have the form lh_<16 lowercase hex characters>_<43 characters>. WHY: only that form is read back as a new key. HOW: make the ID from 8 random bytes and the secret from 32.");
+            var expected = texts.ConvertAll(text => (IdIn(text), FastHashOf(text)));
+            var readBack = texts.Select(ApiKeyText.Read).OfType<ApiKeyText.WithId>();
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(texts.Select(IdIn).Distinct().Count(), Is.EqualTo(howMany), "WHAT: two made keys share an ID. WHY: a key is found by it. HOW: draw every ID at random.");
                 Assert.That(texts.Select(SecretIn).Distinct().Count(), Is.EqualTo(howMany), "WHAT: two made keys share a secret. WHY: a secret that repeats can be guessed. HOW: draw every secret at random.");
-                Assert.That(texts.Where(text => !WhatItAnswers(Read(text)).Contains(IdIn(text))), Is.Empty, "WHAT: a made key is read back without its ID. WHY: signing in looks the key up by it. HOW: answer the 16 characters after lh_.");
-                Assert.That(texts.Where(text => !WhatItAnswers(Read(text)).Contains(FastHashOf(text))), Is.Empty, "WHAT: a made key is read back without the SHA-256 of its whole text, in Base64. WHY: that is what a stored key is compared with. HOW: hash the whole text as it was sent.");
+                Assert.That(made.Select(key => (key.PublicId, key.Digest)), Is.EqualTo(expected), "WHAT: a made key does not answer the ID in its text and the SHA-256 of its whole text, in Base64. WHY: both are stored, and the key is found and opened by them. HOW: answer the 16 characters after lh_, and hash the whole text.");
+                Assert.That(readBack.Select(key => (key.PublicId, key.Digest)), Is.EqualTo(expected), "WHAT: a made key is read back with another ID or fast hash, or not as a new key. WHY: signing in looks the key up by its ID and compares the fast hash. HOW: answer the 16 characters after lh_, and hash the whole text as it was sent.");
             }
         }
 
         [Test]
         public void Printing_a_key_shows_neither_its_text_nor_its_fast_hash()
         {
-            var key = MakeAKey();
-            var text = TextOf(key);
+            var key = ApiKeyText.Make();
 
             var printed = key.ToString();
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(printed, Does.Not.Contain(SecretIn(text)), "WHAT: printing a key shows its secret. WHY: a key that lands in a log can be used by whoever reads the log. HOW: print a fixed text instead.");
-                Assert.That(printed, Does.Not.Contain(FastHashOf(text)), "WHAT: printing a key shows its fast hash. WHY: neither belongs in a log. HOW: print a fixed text instead.");
+                Assert.That(printed, Does.Not.Contain(SecretIn(key.Text)), "WHAT: printing a key shows its secret. WHY: a key that lands in a log can be used by whoever reads the log. HOW: print a fixed text instead.");
+                Assert.That(printed, Does.Not.Contain(key.Digest), "WHAT: printing a key shows its fast hash. WHY: neither belongs in a log. HOW: print a fixed text instead.");
             }
         }
 
@@ -140,43 +138,17 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Domain
 
         private static string Letters(string from, int howMany, Random random) => new([.. Enumerable.Range(0, howMany).Select(_ => from[random.Next(from.Length)])]);
 
-        private static Kind KindReadFrom(string? text)
+        private static Kind KindReadFrom(string? text) => ApiKeyText.Read(text) switch
         {
-            var read = Read(text);
-            if (read is null)
-            {
-                return Kind.NoKey;
-            }
-
-            return WhatItAnswers(read).Contains(IdIn(text!)) ? Kind.New : Kind.Old;
-        }
+            null => Kind.NoKey,
+            ApiKeyText.WithId read => read.PublicId == IdIn(read.Text) ? Kind.New : Kind.NewWithAnotherId,
+            _ => Kind.Old,
+        };
 
         private static string IdIn(string text) => text.Substring(3, 16);
 
         private static string SecretIn(string text) => text[20..];
 
         private static string FastHashOf(string text) => Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
-
-        private static string TextOf(object key)
-            => WhatItAnswers(key).SingleOrDefault(answer => answer.Length == 63) ?? "the made key does not answer its text";
-
-        private static object MakeAKey() => Call("Make") ?? "no key was made";
-
-        private static object? Read(string? text) => Call("Read", text);
-
-        private static object? Call(string name, params object?[] arguments)
-        {
-            var home = typeof(ApiKeyWithPermissions).Assembly.GetType("Lighthouse.Backend.Modules.Access.Domain.ApiKeyText");
-            Assert.That(home, Is.Not.Null, "WHAT: nothing in Access makes and reads the text of a key. WHY: one place must know both forms, or making and reading drift apart. HOW: add ApiKeyText to the Domain of Access.");
-            var method = home!.GetMethod(name, AnyVisibility | BindingFlags.Static);
-            Assert.That(method, Is.Not.Null, $"WHAT: ApiKeyText has no static {name}. WHY: making and reading a key are its two jobs. HOW: add {name}.");
-            return method!.Invoke(null, BindingFlags.Default, null, arguments, CultureInfo.InvariantCulture);
-        }
-
-        private static List<string> WhatItAnswers(object? key)
-            => [.. (key?.GetType().GetProperties(AnyVisibility | BindingFlags.Instance) ?? [])
-                .Where(property => property.PropertyType == typeof(string) && property.GetIndexParameters().Length == 0)
-                .Select(property => (string?)property.GetValue(key))
-                .OfType<string>()];
     }
 }

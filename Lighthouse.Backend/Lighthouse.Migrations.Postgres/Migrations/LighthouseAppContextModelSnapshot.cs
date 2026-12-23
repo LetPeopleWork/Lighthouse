@@ -17,7 +17,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261221111259_AddConnectionLevelDefaults";
+    public override string LastMigrationId => "20261223185314_AddApiKeyPublicIdAndDigest";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -120,6 +120,9 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("text");
 
+                b.Property<string>("KeyDigest")
+                    .HasColumnType("text");
+
                 b.Property<string>("KeyHash")
                     .IsRequired()
                     .HasColumnType("text");
@@ -137,15 +140,24 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.Property<int?>("OwnerUserProfileId")
                     .HasColumnType("integer");
 
+                b.Property<string>("PublicId")
+                    .HasColumnType("text");
+
                 b.Property<string>("Salt")
                     .IsRequired()
                     .HasColumnType("text");
 
                 b.HasKey("Id");
 
+                b.HasIndex("KeyDigest")
+                    .IsUnique();
+
                 b.HasIndex("OwnerSubject");
 
                 b.HasIndex("OwnerUserProfileId");
+
+                b.HasIndex("PublicId")
+                    .IsUnique();
 
                 b.ToTable("ApiKeys");
             });
