@@ -306,3 +306,9 @@ checkout, starting with S1.
 What only a request could show is proven apart from the rows: the header signs the caller in (`ApiKeySignInWireContractTest`), and
 a unit the caller may not read is answered as not found
 (`RbacGuardAttributeTest.OnAuthorizationAsync_TeamReadRequirementDenied_ReturnsNotFound`).
+
+## S2: `ApiKeyServiceTest` changes together with the port
+
+`ApiKeyServiceTest` was frozen after S1. Eleven of its cases use old keys and mock `GetAll()`, which S2 replaces with
+`FindByDigestOrWithoutOneAsync`. So S2's crafter may change exactly the seven lines that set up that mock, in the same
+step that adds the new port member, and nothing else in the file. The approvals of S1 and S2 are then renewed.

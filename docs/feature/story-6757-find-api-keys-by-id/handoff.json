@@ -374,6 +374,149 @@
 "stimulus": "F411",
 "user_result": "F413"
 }
+],
+"S2": [
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3",
+"L3/F210",
+"L3/F173"
+],
+"still_passes_if": "F423",
+"test": "An_old_key_signs_in_the_same_way_again_without_a_slow_check",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/OldKeysAreSwitchedOnFirstUseTest.cs"
+},
+"expected": "F421",
+"stimulus": "F420",
+"user_result": "F422"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F427",
+"test": "The_first_use_only_adds_the_fast_hash_so_an_earlier_version_can_still_check_the_key",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/OldKeysAreSwitchedOnFirstUseTest.cs"
+},
+"expected": "F425",
+"stimulus": "F424",
+"user_result": "F426"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3",
+"L3/F211"
+],
+"still_passes_if": "F431",
+"test": "Two_first_uses_at_the_same_moment_are_both_signed_in",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/OldKeysAreSwitchedOnFirstUseTest.cs"
+},
+"expected": "F429",
+"stimulus": "F428",
+"user_result": "F430"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3",
+"L3/F212"
+],
+"still_passes_if": "F435",
+"test": "A_wrong_key_is_refused_and_changes_nothing_that_is_stored",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/OldKeysAreSwitchedOnFirstUseTest.cs"
+},
+"expected": "F433",
+"stimulus": "F432",
+"user_result": "F434"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3",
+"L3/F212"
+],
+"still_passes_if": "F439",
+"test": "A_wrong_key_is_refused_without_a_slow_check_once_every_old_key_has_been_used",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/OldKeysAreSwitchedOnFirstUseTest.cs"
+},
+"expected": "F437",
+"stimulus": "F436",
+"user_result": "F438"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F443",
+"test": "TheAccessDomain_ReachesOnlyTheSharedKernelAndTheBaseLibrary",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F441",
+"stimulus": "F440",
+"user_result": "F442"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F447",
+"test": "The_delivery_snapshot_and_api_key_ports_take_and_return_no_filter_or_query",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/DeliveryApiKeyAndSnapshotPortsAreNotTheGenericRepositoryArchUnitTest.cs"
+},
+"expected": "F445",
+"stimulus": "F444",
+"user_result": "F446"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F451",
+"test": "Every_concrete_class_in_the_test_assembly_keeps_every_rule",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.cs"
+},
+"expected": "F449",
+"stimulus": "F448",
+"user_result": "F450"
+}
 ]
 },
 "counters": {
@@ -381,7 +524,7 @@
 "C": 3,
 "D": 7,
 "E": 12,
-"F": 419,
+"F": 451,
 "K": 9,
 "L": 5,
 "N": 4,
@@ -1353,7 +1496,9 @@
 ]
 },
 "supports": [
-"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/ApiKeyServiceTest.cs"
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/ApiKeyServiceTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/OldKeyScenario.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/AnotherRequestInBetween.cs"
 ],
 "targets": [
 {
@@ -2230,9 +2375,41 @@
 "F418": "The refusal is logged or answered differently from other refusals.",
 "F419": "The database refuses it because of a unique index.",
 "F42": "Names of new types, members, routes, fields and tests never contain Team or Portfolio, and nothing behaves differently per level.",
+"F420": "Three old keys are stored: one nobody uses, one limited to a single unit, and one that starts exactly like a new key. The last two are used once. Then every salt is made unreadable, and both are used again.",
+"F421": "The second use answers the same key, owner and limits as the first. No slow check runs, and only the key itself and the one never used are read.",
+"F422": "An existing key keeps working, and from its second use on it is checked at once.",
+"F423": "The slow check starts before the fast hash is compared, but only when the database happens to list the unused key first.",
+"F424": "An old key that starts exactly like a new one is used once.",
+"F425": "The SHA-256 of the whole key is stored. The slow hash, its salt, the empty key ID and the concurrency token stay as they were, and there is one write.",
+"F426": "After going back to an earlier version, a key that was already switched still signs in.",
+"F427": "The first use changes the name, the description or the creation time of the key.",
+"F428": "Two requests send the same old key. The second one starts and finishes right after the first one has read the stored keys.",
+"F429": "Both are signed in as the owner, and the one stored key has its fast hash.",
 "F43": "New backend scenarios start at the application-service port without a host. Only what the sign-in pipeline does is pinned on a wire contract.",
+"F430": "Two scripts that use an old key at the same moment both get in.",
+"F431": "Only one of the two requests records the time of use.",
+"F432": "An unused old key is stored, and somebody sends another text in the old form.",
+"F433": "The one plain refusal, and the stored key is exactly as before.",
+"F434": "A wrong key never becomes a right one.",
+"F435": "The refusal is logged differently from other refusals.",
+"F436": "The only old key has been used once and its salt is made unreadable. Then somebody sends another text in the old form.",
+"F437": "The one plain refusal, and no slow check runs.",
+"F438": "Once every old key has been used, wrong keys no longer keep the server busy.",
+"F439": "All switched keys are still read from the database for a wrong key; the scenario with three keys counts the reads of a right one only.",
 "F44": "New tests must be able to fail. That no slow hash ran is observed by storing a key without a digest whose salt cannot be read: any slow check over it throws.",
+"F440": "The compiled code is searched for what the parts of Access depend on.",
+"F441": "The Domain layer of Access reaches only the shared kernel and the base library.",
+"F442": "The check of a key stays in one place and is easy to change safely.",
+"F443": "A rule about keys is written in the service instead of on the key.",
+"F444": "The port that reads stored keys is searched for general reads.",
+"F445": "It offers named reads only, with no filter and no query.",
+"F446": "A key is only looked up in the ways that were thought through.",
+"F447": "A named read returns more keys than its name says.",
+"F448": "The tests are searched for those that start a server.",
+"F449": "None of the new ones does.",
 "F45": "IApiKeyService (create, list, validate), reached by ApiKeyController and ApiKeyAuthenticationHandler",
+"F450": "The checks stay fast enough to run on every change.",
+"F451": "A new test is slow for another reason than starting a server.",
 "F46": "IApiKeyRepository",
 "F47": "IApiKeyPermissionStore",
 "F48": "IUserProfileReader",

@@ -818,6 +818,229 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Three old keys are stored: one nobody uses, one limited to a single unit, and one that starts exactly like a new key. The last two are used once. Then every salt is made unreadable, and both are used again.
+</code></pre>
+
+<pre><code>The second use answers the same key, owner and limits as the first. No slow check runs, and only the key itself and the one never used are read.
+</code></pre>
+
+<pre><code>An existing key keeps working, and from its second use on it is checked at once.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/OldKeysAreSwitchedOnFirstUseTest.cs</p>
+
+<p>An_old_key_signs_in_the_same_way_again_without_a_slow_check</p>
+
+<pre><code>The slow check starts before the fast hash is compared, but only when the database happens to list the unused key first.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>An old key that starts exactly like a new one is used once.
+</code></pre>
+
+<pre><code>The SHA-256 of the whole key is stored. The slow hash, its salt, the empty key ID and the concurrency token stay as they were, and there is one write.
+</code></pre>
+
+<pre><code>After going back to an earlier version, a key that was already switched still signs in.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/OldKeysAreSwitchedOnFirstUseTest.cs</p>
+
+<p>The_first_use_only_adds_the_fast_hash_so_an_earlier_version_can_still_check_the_key</p>
+
+<pre><code>The first use changes the name, the description or the creation time of the key.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Two requests send the same old key. The second one starts and finishes right after the first one has read the stored keys.
+</code></pre>
+
+<pre><code>Both are signed in as the owner, and the one stored key has its fast hash.
+</code></pre>
+
+<pre><code>Two scripts that use an old key at the same moment both get in.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/OldKeysAreSwitchedOnFirstUseTest.cs</p>
+
+<p>Two_first_uses_at_the_same_moment_are_both_signed_in</p>
+
+<pre><code>Only one of the two requests records the time of use.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>An unused old key is stored, and somebody sends another text in the old form.
+</code></pre>
+
+<pre><code>The one plain refusal, and the stored key is exactly as before.
+</code></pre>
+
+<pre><code>A wrong key never becomes a right one.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/OldKeysAreSwitchedOnFirstUseTest.cs</p>
+
+<p>A_wrong_key_is_refused_and_changes_nothing_that_is_stored</p>
+
+<pre><code>The refusal is logged differently from other refusals.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The only old key has been used once and its salt is made unreadable. Then somebody sends another text in the old form.
+</code></pre>
+
+<pre><code>The one plain refusal, and no slow check runs.
+</code></pre>
+
+<pre><code>Once every old key has been used, wrong keys no longer keep the server busy.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/OldKeysAreSwitchedOnFirstUseTest.cs</p>
+
+<p>A_wrong_key_is_refused_without_a_slow_check_once_every_old_key_has_been_used</p>
+
+<pre><code>All switched keys are still read from the database for a wrong key; the scenario with three keys counts the reads of a right one only.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The compiled code is searched for what the parts of Access depend on.
+</code></pre>
+
+<pre><code>The Domain layer of Access reaches only the shared kernel and the base library.
+</code></pre>
+
+<pre><code>The check of a key stays in one place and is easy to change safely.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>TheAccessDomain_ReachesOnlyTheSharedKernelAndTheBaseLibrary</p>
+
+<pre><code>A rule about keys is written in the service instead of on the key.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The port that reads stored keys is searched for general reads.
+</code></pre>
+
+<pre><code>It offers named reads only, with no filter and no query.
+</code></pre>
+
+<pre><code>A key is only looked up in the ways that were thought through.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/DeliveryApiKeyAndSnapshotPortsAreNotTheGenericRepositoryArchUnitTest.cs</p>
+
+<p>The_delivery_snapshot_and_api_key_ports_take_and_return_no_filter_or_query</p>
+
+<pre><code>A named read returns more keys than its name says.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The tests are searched for those that start a server.
+</code></pre>
+
+<pre><code>None of the new ones does.
+</code></pre>
+
+<pre><code>The checks stay fast enough to run on every change.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.cs</p>
+
+<p>Every_concrete_class_in_the_test_assembly_keeps_every_rule</p>
+
+<pre><code>A new test is slow for another reason than starting a server.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
