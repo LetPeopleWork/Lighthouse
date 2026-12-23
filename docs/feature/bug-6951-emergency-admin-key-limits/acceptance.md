@@ -137,7 +137,7 @@ None.
 P2
 
 ```text
-The Emergency Admin with no stored role signs in themselves and asks for every right on units and for administering
+The Emergency Admin with no stored role creates a key limited to Viewer of one Team, then signs in themselves and asks for every right on units and for administering
 ```
 
 ```text
@@ -145,7 +145,7 @@ Every right is given
 ```
 
 ```text
-The Emergency Admin can still do everything with their own sign-in
+The Emergency Admin can still do everything with their own sign-in, also when they own a limited key
 ```
 
 ##### Disposition
@@ -154,7 +154,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ApiKeys\/EmergencyAdminKeyLimitsTest\.cs
 
-An\_Emergency\_Admin\_signed\_in\_themselves\_with\_no\_stored\_role\_reads\_and\_changes\_every\_unit\_manages\_access\_and\_creates\_and\_deletes\_Teams\_and\_Portfolios
+An\_Emergency\_Admin\_signed\_in\_themselves\_with\_no\_stored\_role\_who\_owns\_a\_limited\_key\_reads\_and\_changes\_every\_unit\_manages\_access\_and\_creates\_and\_deletes\_Teams\_and\_Portfolios
 
 ```text
 The emergency role is stored as a System Admin role at sign-in instead of being read from the configuration

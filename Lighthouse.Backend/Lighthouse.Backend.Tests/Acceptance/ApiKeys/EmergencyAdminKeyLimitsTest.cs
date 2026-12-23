@@ -154,9 +154,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
         }
 
         [Test]
-        public async Task An_Emergency_Admin_signed_in_themselves_with_no_stored_role_reads_and_changes_every_unit_manages_access_and_creates_and_deletes_Teams_and_Portfolios()
+        public async Task An_Emergency_Admin_signed_in_themselves_with_no_stored_role_who_owns_a_limited_key_reads_and_changes_every_unit_manages_access_and_creates_and_deletes_Teams_and_Portfolios()
         {
-            await AssertHasEveryRight(ErinSignedIn(), "the Emergency Admin's own sign-in");
+            await SignedInWithAKeyOfErinLimitedTo(On(PermissionScopeType.Team, UserRole.Viewer));
+
+            await AssertHasEveryRight(ErinSignedIn(), "the own sign-in of an Emergency Admin who owns a limited key");
         }
 
         [Test]

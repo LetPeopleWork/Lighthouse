@@ -64,12 +64,12 @@
 "disposition": {
 "kind": "Tested",
 "still_passes_if": "F38",
-"test": "An_Emergency_Admin_signed_in_themselves_with_no_stored_role_reads_and_changes_every_unit_manages_access_and_creates_and_deletes_Teams_and_Portfolios",
+"test": "An_Emergency_Admin_signed_in_themselves_with_no_stored_role_who_owns_a_limited_key_reads_and_changes_every_unit_manages_access_and_creates_and_deletes_Teams_and_Portfolios",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/EmergencyAdminKeyLimitsTest.cs"
 },
 "expected": "F36",
-"stimulus": "F35",
-"user_result": "F37"
+"stimulus": "F44",
+"user_result": "F45"
 },
 {
 "covers": [
@@ -103,7 +103,7 @@
 },
 "counters": {
 "E": 5,
-"F": 43,
+"F": 45,
 "P": 2,
 "S": 1
 },
@@ -206,9 +206,7 @@
 "F32": "The request is refused and the stored keys are the same as before",
 "F33": "A limited key cannot be used to get a stronger key",
 "F34": "A refusal is given with another message, which the tests of key creation for every other owner already fix",
-"F35": "The Emergency Admin with no stored role signs in themselves and asks for every right on units and for administering",
 "F36": "Every right is given",
-"F37": "The Emergency Admin can still do everything with their own sign-in",
 "F38": "The emergency role is stored as a System Admin role at sign-in instead of being read from the configuration",
 "F39": "The Emergency Admin with no stored role creates a key without limits, and a request with it asks for every right on units and for administering",
 "F4": "The Emergency Admin's own sign-in, and a key of theirs without limits or with a System limit, keep full System Admin rights",
@@ -216,6 +214,8 @@
 "F41": "The key keeps its rights after its owner is taken off the configured list, which this case does not try",
 "F42": "The Emergency Admin with no stored role creates a key limited to System Admin, and a request with it asks for every right on units and for administering",
 "F43": "A key limited to System Admin still has full rights",
+"F44": "The Emergency Admin with no stored role creates a key limited to Viewer of one Team, then signs in themselves and asks for every right on units and for administering",
+"F45": "The Emergency Admin can still do everything with their own sign-in, also when they own a limited key",
 "F5": "A limited API key of an Emergency Admin may do only what its limits name; the Emergency Admin's own sign-in and an unlimited key keep full rights",
 "F6": "With RBAC on and an Emergency Admin configured who has no stored role, that person creates a key limited to one unit, and a request signed in with the key asks for rights inside and outside the limit",
 "F7": "Rights inside the limit are given; every other right, managing access included, is refused. A key with a System row, an unlimited key and the person's own sign-in have full System Admin rights",
