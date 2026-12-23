@@ -219,10 +219,12 @@ jobs:
       version: ${{ needs.version.outputs.version }}
   
   # macOS standalone (Tauri DMG)
+  # A job that never gets a macOS runner stays queued for good, and a release that waits for it can never go out.
+  # Setting the repository variable SKIP_MACOS_STANDALONE to true releases without the macOS build.
   package-macos-standalone:
     needs: [version, sbom, packageapp, verifysqlite, verifypostgres, verifyauth, docker, sonar-gates, checks]
     # Run version even if some prior jobs were skipped, but not if they failed
-    if: always() && !cancelled() && !contains(needs.*.result, 'failure')
+    if: always() && !cancelled() && !contains(needs.*.result, 'failure') && vars.SKIP_MACOS_STANDALONE != 'true'
     uses: ./.github/workflows/ci_package-macos-standalone.yml
     name: Package macOS Standalone
     permissions:
@@ -234,8 +236,8 @@ jobs:
 
   verifymacos:
     needs: [package-macos-standalone, version]
-    # Run version even if some prior jobs were skipped, but not if they failed
-    if: always() && !cancelled() && !contains(needs.*.result, 'failure')
+    # Without a package there is nothing to verify, and this job needs a macOS runner too
+    if: always() && !cancelled() && needs.package-macos-standalone.result == 'success'
     uses: ./.github/workflows/ci_verifymacos.yml
     name: Verify macOS App
     permissions:
@@ -246,8 +248,9 @@ jobs:
 
   release:
     needs: [version, docker, sbom, verifysqlite, verifypostgres, verifyauth, verifymacos, verifywindows, package-linux-standalone]
-    # Run even if some prior jobs were skipped, but not if they failed
-    if: always() && !cancelled() && !contains(needs.*.result, 'failure')
+    # Run even if some prior jobs were skipped, but not if they failed.
+    # Only the switch may leave macOS out; a macOS build that failed still stops the release.
+    if: always() && !cancelled() && !contains(needs.*.result, 'failure') && (needs.verifymacos.result == 'success' || vars.SKIP_MACOS_STANDALONE == 'true')
     uses: ./.github/workflows/ci_release.yml
     name: Release
     permissions:
@@ -258,4 +261,5 @@ jobs:
     with:
       fileversion: ${{ needs.version.outputs.fileversion }}
       version: ${{ needs.version.outputs.version }}
+      include-macos: ${{ needs.verifymacos.result == 'success' }}
     secrets: inherit

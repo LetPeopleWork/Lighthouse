@@ -79,91 +79,51 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
     steps:
-      - name: Fetch release data
-        id: release
-        run: |
-          TAG="${{ needs.check-release.outputs.tag }}"
-          RELEASE_JSON=$(gh api repos/${{ github.repository }}/releases/tags/${TAG})
-
-          VERSION=$(echo "$RELEASE_JSON" | jq -r '.tag_name')
-          PUB_DATE=$(echo "$RELEASE_JSON" | jq -r '.published_at')
-
-          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-          echo "pub_date=${PUB_DATE}" >> "$GITHUB_OUTPUT"
-          echo "$RELEASE_JSON" | jq -r '.body // ""' > /tmp/release_notes.md
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Download updater signatures
         run: |
-          TAG="${{ needs.check-release.outputs.tag }}"
           mkdir -p /tmp/sigs
-
-          gh release download "${TAG}" \
+          gh release download "${{ needs.check-release.outputs.tag }}" \
             --repo "${{ github.repository }}" \
-            --pattern "*.AppImage.sig" \
-            --dir /tmp/sigs 2>/dev/null || echo "WARN: Linux sig not found"
-
-          gh release download "${TAG}" \
-            --repo "${{ github.repository }}" \
-            --pattern "*osx*.tar.gz.sig" \
-            --dir /tmp/sigs 2>/dev/null || echo "WARN: macOS sig not found"
-
-          gh release download "${TAG}" \
-            --repo "${{ github.repository }}" \
-            --pattern "*installer.exe.sig" \
-            --dir /tmp/sigs 2>/dev/null || echo "WARN: Windows sig not found"
-
-          echo "=== Downloaded signatures ==="
+            --pattern "*.sig" \
+            --dir /tmp/sigs
           ls -la /tmp/sigs/
 
       - name: Build update feed JSON
-        run: |
-          TAG="${{ needs.check-release.outputs.tag }}"
-          PUB_DATE="${{ steps.release.outputs.pub_date }}"
-          DOWNLOAD_URL="https://github.com/${{ github.repository }}/releases/download/${TAG}"
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          TAG: ${{ needs.check-release.outputs.tag }}
+        with:
+          script: |
+            const { existsSync, readFileSync, writeFileSync } = require('node:fs');
+            const { buildUpdateFeed, UPDATE_ARCHIVES } = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/update-feed.mjs`);
 
-          VERSION_RAW="${TAG#v}"
-          SEMVER=$(echo "$VERSION_RAW" | awk -F'.' '{print $1"."$2"."$3$4}')
-          echo "Tag: $TAG -> Tauri version: $SEMVER"
+            const tag = process.env.TAG;
+            const { data: release } = await github.rest.repos.getReleaseByTag({ ...context.repo, tag });
 
-          LINUX_SIG_FILE=$(ls /tmp/sigs/*.AppImage.sig 2>/dev/null | head -1)
-          DARWIN_SIG_FILE=$(ls /tmp/sigs/*osx*.tar.gz.sig 2>/dev/null | head -1)
-          WINDOWS_SIG_FILE=$(ls /tmp/sigs/*installer.exe.sig 2>/dev/null | head -1)
-
-          LINUX_SIG=$(cat "$LINUX_SIG_FILE" 2>/dev/null || echo "")
-          MACOS_SIG=$(cat "$DARWIN_SIG_FILE" 2>/dev/null || echo "")
-          WINDOWS_SIG=$(cat "$WINDOWS_SIG_FILE" 2>/dev/null || echo "")
-
-          LINUX_ASSET=$([ -n "$LINUX_SIG_FILE" ] && basename "$LINUX_SIG_FILE" .sig || echo "")
-          DARWIN_ASSET=$([ -n "$DARWIN_SIG_FILE" ] && basename "$DARWIN_SIG_FILE" .sig || echo "")
-          WINDOWS_ASSET=$([ -n "$WINDOWS_SIG_FILE" ] && basename "$WINDOWS_SIG_FILE" .sig || echo "")
-
-          jq -n \
-            --arg version "$SEMVER" \
-            --rawfile notes /tmp/release_notes.md \
-            --arg pub_date "$PUB_DATE" \
-            --arg linux_url "${DOWNLOAD_URL}/${LINUX_ASSET}" \
-            --arg linux_sig "$LINUX_SIG" \
-            --arg darwin_url "${DOWNLOAD_URL}/${DARWIN_ASSET}" \
-            --arg darwin_sig "$MACOS_SIG" \
-            --arg windows_url "${DOWNLOAD_URL}/${WINDOWS_ASSET}" \
-            --arg windows_sig "$WINDOWS_SIG" \
-            '{
-              version: $version,
-              notes: $notes,
-              pub_date: $pub_date,
-              platforms: {
-                "linux-x86_64":   { url: $linux_url,   signature: $linux_sig   },
-                "darwin-aarch64": { url: $darwin_url,  signature: $darwin_sig  },
-                "windows-x86_64": { url: $windows_url, signature: $windows_sig }
+            const signatures = {};
+            for (const archive of UPDATE_ARCHIVES) {
+              const file = `/tmp/sigs/${archive}.sig`;
+              if (existsSync(file)) {
+                signatures[archive] = readFileSync(file, 'utf8');
               }
-            }' > /tmp/tauri-update.json
+            }
 
-          echo "=== Generated tauri-update.json ==="
-          cat /tmp/tauri-update.json
+            const feed = buildUpdateFeed({
+              tag,
+              notes: release.body ?? '',
+              publishedAt: release.published_at,
+              downloadUrl: `https://github.com/${context.repo.owner}/${context.repo.repo}/releases/download/${tag}`,
+              assetNames: release.assets.map((asset) => asset.name),
+              signatures,
+            });
 
-          # Guard A4: macOS is Apple-Silicon-only — darwin-aarch64 present, darwin-x86_64 absent (ADR-105)
-          jq -e '.platforms | has("darwin-aarch64") and (has("darwin-x86_64") | not)' /tmp/tauri-update.json \
-            || { echo "FAIL: feed platform map wrong (darwin-x86_64 must be absent, darwin-aarch64 present)"; exit 1; }
+            if (!feed.platforms['darwin-aarch64']) {
+              core.warning(`${tag} has no macOS build: Macs stay on their version until a release carries one.`);
+            }
+            writeFileSync('/tmp/tauri-update.json', JSON.stringify(feed, null, 2));
+            console.log(JSON.stringify(feed, null, 2));
 
       - name: Upload feed to release
         run: |
