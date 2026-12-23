@@ -38,6 +38,296 @@ A moved class changes a query, a save point, a registration lifetime or a start-
 
 None.
 
+### S3
+
+##### Covers
+
+P4
+
+```text
+Run the write rule with the five lines for the two unit saves, the new-field targets, the not-tracked item and the closure record deleted from the list of writers outside a module
+```
+
+```text
+The rule passes without the five lines
+```
+
+```text
+No unit setting is written twice, new objects are built whole, and Promises fills the closure record of a Delivery
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/OnlyTheOwnerWritesItsTablesArchUnitTest\.cs
+
+EveryWriteOfATableByCodeInNoModule\_IsOnTheNotYetInAModuleList\_AndEveryListedWriterStillWrites
+
+```text
+The write moves to a place the rule does not see and stores another value; the behaviour rows below refuse that.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Save the settings of a unit that works directly on items, and of a unit above it, each with a new blocked rule
+```
+
+```text
+The answer to each save carries the blocked rule that was sent
+```
+
+```text
+A saved blocked rule is stored as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamControllerTest\.cs
+
+UpdateTeam\_GivenNewTeamSettings\_UpdatesTeamAsync
+
+```text
+The answer is right but the save is never committed; the save step itself is not changed by this work.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Save the settings of a unit above the leaf level with a new blocked rule
+```
+
+```text
+The answer carries the blocked rule that was sent
+```
+
+```text
+A saved blocked rule is stored as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfolioControllerTest\.cs
+
+UpdatePortfolio\_GivenNewPortfolioSettings\_UpdatesPortfolioAsync
+
+```text
+The answer is right but the save is never committed; the save step itself is not changed by this work.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Archive a Delivery chosen by rule that holds guessed work and a unit without a forecast
+```
+
+```text
+The closure record carries the guessed item count, the unit left out, the way the items were chosen, the rule and its version
+```
+
+```text
+An archived Delivery reads as it did on the day it closed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerArchiveTest\.cs
+
+ArchiveDelivery\_OfARuleBasedDeliveryWithGuessedAndUnforecastWork\_PinsTheRuleTheGuessAndTheUnitLeftOut
+
+```text
+A field this Delivery leaves at its empty value is dropped; the next row asserts those fields.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Archive a Delivery with forecastable work
+```
+
+```text
+The closure record carries the target date, the work counts, the likelihood, the forecast dates and the item breakdown read for that day
+```
+
+```text
+An archived Delivery reads as it did on the day it closed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerArchiveTest\.cs
+
+ArchiveDelivery\_PinsWhatTheProjectorReadsForToday
+
+```text
+The record is filled after the save and lost; the stored-record scenarios of the archived Deliveries read it back.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Save a connection with a new field and a write-back that points at it
+```
+
+```text
+The write-back is stored against the new field
+```
+
+```text
+A new field and its write-back are saved in one go
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/WriteBackMappingForNewAdditionalFieldIntegrationTest\.cs
+
+Saving\_a\_connection\_with\_a\_new\_field\_and\_a\_mapping\_to\_it\_persists\_the\_mapping\_against\_the\_new\_field
+
+```text
+A write-back naming an unknown unsaved field is silently left without a target; the next row refuses that.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Save a connection with a write-back that points at a field nobody holds
+```
+
+```text
+The save is refused with the same text as before
+```
+
+```text
+A broken write-back is still refused
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/WriteBack\/ConnectionWriteBackRefusalsTest\.cs
+
+Refuse\_with\_the\_exact\_texts\_before\_any\_licence\_check\_when\_updating\_a\_connection\_with\_broken\_mappings
+
+```text
+Only the order of several refusals for other faults changes; the same class pins that order.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+List the items in progress when one names a parent nobody holds
+```
+
+```text
+A placeholder answers with the same eight values and the same text
+```
+
+```text
+Work with an unknown parent is still listed and labelled as not tracked
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/InProgressFeatureResolutionTest\.cs
+
+A\_reference\_nothing\_holds\_is\_answered\_by\_a\_placeholder\_saying\_so
+
+```text
+Work without any parent gets another reference; the next row refuses that.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+List the items in progress that have no parent
+```
+
+```text
+Each is answered by a placeholder whose name and reference both say Unknown
+```
+
+```text
+Work without a parent is listed as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/InProgressFeatureResolutionTest\.cs
+
+Work\_without\_a\_parent\_is\_answered\_by\_an\_Unknown\_placeholder\_each
+
+```text
+Another placeholder value changes for this case only; all placeholders are built by the same step, which the previous row asserts.
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

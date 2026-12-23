@@ -188,6 +188,260 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Run the write rule with the five lines for the two unit saves, the new-field targets, the not-tracked item and the closure record deleted from the list of writers outside a module
+</code></pre>
+
+<pre><code>The rule passes without the five lines
+</code></pre>
+
+<pre><code>No unit setting is written twice, new objects are built whole, and Promises fills the closure record of a Delivery
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs</p>
+
+<p>EveryWriteOfATableByCodeInNoModule_IsOnTheNotYetInAModuleList_AndEveryListedWriterStillWrites</p>
+
+<pre><code>The write moves to a place the rule does not see and stores another value; the behaviour rows below refuse that.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Save the settings of a unit that works directly on items, and of a unit above it, each with a new blocked rule
+</code></pre>
+
+<pre><code>The answer to each save carries the blocked rule that was sent
+</code></pre>
+
+<pre><code>A saved blocked rule is stored as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamControllerTest.cs</p>
+
+<p>UpdateTeam_GivenNewTeamSettings_UpdatesTeamAsync</p>
+
+<pre><code>The answer is right but the save is never committed; the save step itself is not changed by this work.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Save the settings of a unit above the leaf level with a new blocked rule
+</code></pre>
+
+<pre><code>The answer carries the blocked rule that was sent
+</code></pre>
+
+<pre><code>A saved blocked rule is stored as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioControllerTest.cs</p>
+
+<p>UpdatePortfolio_GivenNewPortfolioSettings_UpdatesPortfolioAsync</p>
+
+<pre><code>The answer is right but the save is never committed; the save step itself is not changed by this work.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Archive a Delivery chosen by rule that holds guessed work and a unit without a forecast
+</code></pre>
+
+<pre><code>The closure record carries the guessed item count, the unit left out, the way the items were chosen, the rule and its version
+</code></pre>
+
+<pre><code>An archived Delivery reads as it did on the day it closed
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs</p>
+
+<p>ArchiveDelivery_OfARuleBasedDeliveryWithGuessedAndUnforecastWork_PinsTheRuleTheGuessAndTheUnitLeftOut</p>
+
+<pre><code>A field this Delivery leaves at its empty value is dropped; the next row asserts those fields.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Archive a Delivery with forecastable work
+</code></pre>
+
+<pre><code>The closure record carries the target date, the work counts, the likelihood, the forecast dates and the item breakdown read for that day
+</code></pre>
+
+<pre><code>An archived Delivery reads as it did on the day it closed
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs</p>
+
+<p>ArchiveDelivery_PinsWhatTheProjectorReadsForToday</p>
+
+<pre><code>The record is filled after the save and lost; the stored-record scenarios of the archived Deliveries read it back.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Save a connection with a new field and a write-back that points at it
+</code></pre>
+
+<pre><code>The write-back is stored against the new field
+</code></pre>
+
+<pre><code>A new field and its write-back are saved in one go
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/WriteBackMappingForNewAdditionalFieldIntegrationTest.cs</p>
+
+<p>Saving_a_connection_with_a_new_field_and_a_mapping_to_it_persists_the_mapping_against_the_new_field</p>
+
+<pre><code>A write-back naming an unknown unsaved field is silently left without a target; the next row refuses that.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Save a connection with a write-back that points at a field nobody holds
+</code></pre>
+
+<pre><code>The save is refused with the same text as before
+</code></pre>
+
+<pre><code>A broken write-back is still refused
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/WriteBack/ConnectionWriteBackRefusalsTest.cs</p>
+
+<p>Refuse_with_the_exact_texts_before_any_licence_check_when_updating_a_connection_with_broken_mappings</p>
+
+<pre><code>Only the order of several refusals for other faults changes; the same class pins that order.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>List the items in progress when one names a parent nobody holds
+</code></pre>
+
+<pre><code>A placeholder answers with the same eight values and the same text
+</code></pre>
+
+<pre><code>Work with an unknown parent is still listed and labelled as not tracked
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/InProgressFeatureResolutionTest.cs</p>
+
+<p>A_reference_nothing_holds_is_answered_by_a_placeholder_saying_so</p>
+
+<pre><code>Work without any parent gets another reference; the next row refuses that.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>List the items in progress that have no parent
+</code></pre>
+
+<pre><code>Each is answered by a placeholder whose name and reference both say Unknown
+</code></pre>
+
+<pre><code>Work without a parent is listed as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/InProgressFeatureResolutionTest.cs</p>
+
+<p>Work_without_a_parent_is_answered_by_an_Unknown_placeholder_each</p>
+
+<pre><code>Another placeholder value changes for this case only; all placeholders are built by the same step, which the previous row asserts.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

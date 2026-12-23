@@ -6,6 +6,7 @@ using Lighthouse.Backend.API.DTO.Archived;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Models.WorkItemRules;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Implementation;
 using Lighthouse.Backend.Services.Interfaces;
@@ -111,6 +112,30 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(closureRecord.SelectionMode, Is.EqualTo(expected.SelectionMode));
                 Assert.That(closureRecord.RuleDefinitionJson, Is.EqualTo(expected.RuleDefinitionJson));
                 Assert.That(closureRecord.RuleSchemaVersion, Is.EqualTo(expected.RuleSchemaVersion));
+            }
+        }
+
+        [Test]
+        public async Task ArchiveDelivery_OfARuleBasedDeliveryWithGuessedAndUnforecastWork_PinsTheRuleTheGuessAndTheUnitLeftOut()
+        {
+            var delivery = GivenDelivery();
+            delivery.SelectFeaturesByRule(DeliveryRuleSet.Of("and", [new WorkItemRuleCondition { FieldKey = "feature.name", Operator = "equals", Value = "Feature" }]));
+            var feature = ContentsOfADelivery.Of(delivery).Features.Single();
+            feature.IsUsingDefaultFeatureSize = true;
+            feature.FeatureWork.Add(new FeatureWork { TeamId = 2, TotalWorkItems = 3, RemainingWorkItems = 3 });
+            unitReaderMock.Setup(x => x.NamesOf(It.IsAny<IReadOnlyCollection<int>>()))
+                .Returns(new UnitNames(new Dictionary<int, string> { { 2, "Checkout" } }));
+            var closureRecord = GivenClosureRecord();
+
+            await CreateSubject().ArchiveDelivery(DeliveryId, null);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(closureRecord.EstimatedItemCount, Is.EqualTo(13));
+                Assert.That(closureRecord.TeamsWithoutForecastJson, Is.EqualTo("[\"Checkout\"]"));
+                Assert.That(closureRecord.SelectionMode, Is.EqualTo(DeliverySelectionMode.RuleBased));
+                Assert.That(closureRecord.RuleDefinitionJson, Is.Not.Null.And.Contains("feature.name"));
+                Assert.That(closureRecord.RuleSchemaVersion, Is.EqualTo(1));
             }
         }
 

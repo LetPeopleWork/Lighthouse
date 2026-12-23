@@ -26,6 +26,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         private static readonly string[] OnlyCheckoutId = ["CHECKOUT-1"];
         private static readonly string[] FirstCopyOfCheckout = ["Checkout, first"];
         private static readonly string[] TwoUnknowns = ["Unknown" + NotTracked, "Unknown" + NotTracked];
+        private static readonly string[] TwoUnknownIds = ["Unknown", "Unknown"];
 
         private Mock<IFeatureRepository> repository = null!;
 
@@ -69,7 +70,11 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         {
             var resolved = Resolve(NothingAndAnEmptyReference);
 
-            Assert.That(resolved.Select(feature => feature.Name), Is.EqualTo(TwoUnknowns));
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(resolved.Select(feature => feature.Name), Is.EqualTo(TwoUnknowns));
+                Assert.That(resolved.Select(feature => feature.ReferenceId), Is.EqualTo(TwoUnknownIds));
+            }
         }
 
         [Test]

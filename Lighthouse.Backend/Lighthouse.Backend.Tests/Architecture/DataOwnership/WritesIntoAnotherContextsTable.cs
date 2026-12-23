@@ -36,14 +36,10 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
 
         public static IEnumerable<string> WritersNotYetInAModule => [
             "Lighthouse.Backend.API.DeliveriesController -> Delivery",
-            "Lighthouse.Backend.API.DeliveriesController -> DeliveryClosureRecord",
             "Lighthouse.Backend.API.DeliveryNotesController -> DeliveryNote",
-            "Lighthouse.Backend.API.Helpers.NewAdditionalFieldTargets -> WriteBackMappingDefinition",
             "Lighthouse.Backend.API.Helpers.PortfolioExtensions -> Portfolio",
             "Lighthouse.Backend.API.Helpers.PortfolioExtensions -> Unit",
             "Lighthouse.Backend.API.Helpers.TeamExtensions -> Unit",
-            "Lighthouse.Backend.API.UpperUnitEndpoints -> Unit",
-            "Lighthouse.Backend.API.LeafUnitEndpoints -> Unit",
             "Lighthouse.Backend.API.WorkTrackingSystemConnectionController -> WorkTrackingSystemConnection",
             "Lighthouse.Backend.Factories.DemoDataFactory -> WorkTrackingSystemConnection",
             "Lighthouse.Backend.Factories.DemoDataFactory -> WorkTrackingSystemConnectionOption",
@@ -51,7 +47,6 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             "Lighthouse.Backend.Models.Forecast.ItemForecast -> WhenForecast",
             "Lighthouse.Backend.Models.WorkTrackingSystemConnection -> AdditionalFieldDefinition",
             "Lighthouse.Backend.Models.WorkTrackingSystemConnection -> WriteBackMappingDefinition",
-            "Lighthouse.Backend.Services.Implementation.InProgressFeatureResolution -> WorkItem",
             "Lighthouse.Backend.Services.Implementation.Repositories.EmbedSessionTokenRepository -> EmbedSessionToken",
             "Lighthouse.Backend.Services.Implementation.Seeding.AppSettingSeeder -> AppSetting",
             "Lighthouse.Backend.Services.Implementation.Seeding.CategoryListNormalisationSeeder+ListsSnapshot -> Unit",

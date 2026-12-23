@@ -16,11 +16,139 @@
 "stimulus": "F38",
 "user_result": "F40"
 }
+],
+"S3": [
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F45",
+"test": "EveryWriteOfATableByCodeInNoModule_IsOnTheNotYetInAModuleList_AndEveryListedWriterStillWrites",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs"
+},
+"expected": "F43",
+"stimulus": "F42",
+"user_result": "F44"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F49",
+"test": "UpdateTeam_GivenNewTeamSettings_UpdatesTeamAsync",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamControllerTest.cs"
+},
+"expected": "F47",
+"stimulus": "F46",
+"user_result": "F48"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F49",
+"test": "UpdatePortfolio_GivenNewPortfolioSettings_UpdatesPortfolioAsync",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioControllerTest.cs"
+},
+"expected": "F51",
+"stimulus": "F50",
+"user_result": "F48"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F55",
+"test": "ArchiveDelivery_OfARuleBasedDeliveryWithGuessedAndUnforecastWork_PinsTheRuleTheGuessAndTheUnitLeftOut",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs"
+},
+"expected": "F53",
+"stimulus": "F52",
+"user_result": "F54"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F58",
+"test": "ArchiveDelivery_PinsWhatTheProjectorReadsForToday",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs"
+},
+"expected": "F57",
+"stimulus": "F56",
+"user_result": "F54"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F62",
+"test": "Saving_a_connection_with_a_new_field_and_a_mapping_to_it_persists_the_mapping_against_the_new_field",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/WriteBackMappingForNewAdditionalFieldIntegrationTest.cs"
+},
+"expected": "F60",
+"stimulus": "F59",
+"user_result": "F61"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F66",
+"test": "Refuse_with_the_exact_texts_before_any_licence_check_when_updating_a_connection_with_broken_mappings",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WriteBack/ConnectionWriteBackRefusalsTest.cs"
+},
+"expected": "F64",
+"stimulus": "F63",
+"user_result": "F65"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F70",
+"test": "A_reference_nothing_holds_is_answered_by_a_placeholder_saying_so",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/InProgressFeatureResolutionTest.cs"
+},
+"expected": "F68",
+"stimulus": "F67",
+"user_result": "F69"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F74",
+"test": "Work_without_a_parent_is_answered_by_an_Unknown_placeholder_each",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/InProgressFeatureResolutionTest.cs"
+},
+"expected": "F72",
+"stimulus": "F71",
+"user_result": "F73"
+}
 ]
 },
 "counters": {
 "E": 7,
-"F": 41,
+"F": 74,
 "P": 5,
 "S": 4
 },
@@ -431,9 +559,42 @@
 "F4": "Routes, answers, stored data and the order of start-up steps stay the same",
 "F40": "Reports, Refinement, Work Items and the Platform lane keep the code that writes their own tables in their own folder, and nothing a user sees or stores changes",
 "F41": "A moved class changes a query, a save point, a registration lifetime or a start-up step: this rule reads only who writes which table. Behaviour is held by the existing tests of the four classes (OrphanedFeatureCleanupServiceTests, DeletionTests, ReportRepositoryTest, SizingLogRepositoryTest, UsageDataConsentRepositoryTests); lifetimes by ServiceProviderValidationTest, except a change to transient or a change of one of the three report port forwarders.",
+"F42": "Run the write rule with the five lines for the two unit saves, the new-field targets, the not-tracked item and the closure record deleted from the list of writers outside a module",
+"F43": "The rule passes without the five lines",
+"F44": "No unit setting is written twice, new objects are built whole, and Promises fills the closure record of a Delivery",
+"F45": "The write moves to a place the rule does not see and stores another value; the behaviour rows below refuse that.",
+"F46": "Save the settings of a unit that works directly on items, and of a unit above it, each with a new blocked rule",
+"F47": "The answer to each save carries the blocked rule that was sent",
+"F48": "A saved blocked rule is stored as before",
+"F49": "The answer is right but the save is never committed; the save step itself is not changed by this work.",
 "F5": "Reports, Refinement, Work Items and the Platform lane keep the code that writes their own tables in their own folder",
+"F50": "Save the settings of a unit above the leaf level with a new blocked rule",
+"F51": "The answer carries the blocked rule that was sent",
+"F52": "Archive a Delivery chosen by rule that holds guessed work and a unit without a forecast",
+"F53": "The closure record carries the guessed item count, the unit left out, the way the items were chosen, the rule and its version",
+"F54": "An archived Delivery reads as it did on the day it closed",
+"F55": "A field this Delivery leaves at its empty value is dropped; the next row asserts those fields.",
+"F56": "Archive a Delivery with forecastable work",
+"F57": "The closure record carries the target date, the work counts, the likelihood, the forecast dates and the item breakdown read for that day",
+"F58": "The record is filled after the save and lost; the stored-record scenarios of the archived Deliveries read it back.",
+"F59": "Save a connection with a new field and a write-back that points at it",
 "F6": "Run the write rule over the compiled backend with the six lines of ReportRepository, SizingLogRepository, UsageDataConsentRepository and OrphanedFeatureCleanupService deleted from the list",
+"F60": "The write-back is stored against the new field",
+"F61": "A new field and its write-back are saved in one go",
+"F62": "A write-back naming an unknown unsaved field is silently left without a target; the next row refuses that.",
+"F63": "Save a connection with a write-back that points at a field nobody holds",
+"F64": "The save is refused with the same text as before",
+"F65": "A broken write-back is still refused",
+"F66": "Only the order of several refusals for other faults changes; the same class pins that order.",
+"F67": "List the items in progress when one names a parent nobody holds",
+"F68": "A placeholder answers with the same eight values and the same text",
+"F69": "Work with an unknown parent is still listed and labelled as not tracked",
 "F7": "The rule passes: no writer outside a module writes a report, a report note, a sizing log entry or a usage data consent, or deletes orphaned Features and their work",
+"F70": "Work without any parent gets another reference; the next row refuses that.",
+"F71": "List the items in progress that have no parent",
+"F72": "Each is answered by a placeholder whose name and reference both say Unknown",
+"F73": "Work without a parent is listed as before",
+"F74": "Another placeholder value changes for this case only; all placeholders are built by the same step, which the previous row asserts.",
 "F8": "The rule names one of the four classes, or another list of the rule grows",
 "F9": "Organisation set-up fills its own tables at the start, in the same order as before"
 },
