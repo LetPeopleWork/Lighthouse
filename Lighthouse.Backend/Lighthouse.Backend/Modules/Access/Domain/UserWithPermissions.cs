@@ -13,12 +13,10 @@ namespace Lighthouse.Backend.Modules.Access.Domain
         private IEnumerable<UserPermission> SystemAdminRows =>
             rows.Where(row => row is { ScopeType: PermissionScopeType.System, Role: UserRole.SystemAdmin });
 
-        private static PermissionRule TheSystemAdminRole => new(PermissionScope.TheOrganisation, UserRole.SystemAdmin);
-
         public PermissionRowChange GiveSystemAdmin(DateTime grantedAt)
         {
             return new PermissionRowChange(
-                AddedUnlessHeld(SystemAdminRows, TheSystemAdminRole, grantedAt),
+                AddedUnlessHeld(SystemAdminRows, PermissionRule.SystemAdmin, grantedAt),
                 []);
         }
 
