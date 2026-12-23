@@ -35,6 +35,8 @@ stay out of this repository. The customer also asked that we do not build a full
 | R16 | Charts get settings too, for example whether to show the SLE and percentile lines, or outliers. This is key to making reports useful. (Built in #6299; the parts of #6707 must be able to carry such settings.) |
 | R17 | Printing a report's notes is an option the user can switch on; it belongs to #6707. |
 | R18 | #6707 is designed against a chart and two item lists in one report, on paper, and builds only what Then & Now needs. |
+| R19 | Items behind a number are not shown in Then & Now. A list of items is a part of its own and comes in #6299, as tabular data beside a chart. |
+| R20 | No comparison of the last day of Then and Now. |
 
 To be decided (raised by the maintainer, not settled): a part that shows the **details** of a list, where the user selects
 what to see of each item.
