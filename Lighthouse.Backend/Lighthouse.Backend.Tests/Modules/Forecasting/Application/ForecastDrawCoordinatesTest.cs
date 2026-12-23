@@ -106,8 +106,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         {
             var recording = new RecordsWhereEveryDrawWasAskedFor();
 
-            var firstTeam = CreateTeam(firstTeamId, "Payments", [1, 2]);
-            var secondTeam = CreateTeam(secondTeamId, "Checkout", [1, 2]);
+            var firstTeam = CreateTeam(firstTeamId, "Payments", [2, 1]);
+            var secondTeam = CreateTeam(secondTeamId, "Checkout", [2, 1]);
 
             var features = new List<Feature>
             {
