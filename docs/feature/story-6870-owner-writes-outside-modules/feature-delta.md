@@ -13,7 +13,7 @@ ADO Story #6870, tagged Continuous Improvement, no parent Epic. It follows up on
 | M4 | The seven slices A1 to C1 are approved. | 2026-12-23 |
 | M5 | Q1: yes. The ownership rule may take the context of a `Models` type from `KernelCatalogue`. | 2026-12-23 |
 | M6 | Q3: yes. The connection's option merge moves onto the connection. | 2026-12-23 |
-| Open | Q2: whether the new-Delivery line and the three unit-settings lines stay on purpose. | – |
+| M7 | Q2: yes. The new-Delivery line and the three unit-settings lines stay on purpose, each with a comment that says why. Look at them again when a second way to create a Delivery or to save unit settings appears. | 2026-12-23 |
 
 ## Inherited [REF]
 
