@@ -38,12 +38,9 @@ import { useLevels } from "../../../hooks/useLevels";
 import { useRbac } from "../../../hooks/useRbac";
 import {
 	type UnitChoice,
-	usePortfoliosQuery,
-	useTeamsQuery,
 	useUnitsOfLevelsQuery,
 } from "../../../hooks/useUnitLists";
 import type {
-	ApiKeyScopeRole,
 	IApiKeyInfo,
 	IApiKeyScope,
 	ICreateApiKeyRequest,
@@ -53,6 +50,7 @@ import { type ILevel, inOrdinalOrder } from "../../../models/Levels/Level";
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { fireAndForget } from "../../../utils/fireAndForget";
+import ScopeChip from "./ScopeChip";
 import ScopeRowList, { type IScopeRow } from "./ScopeRowList";
 
 interface CreateApiKeyDialogProps {
@@ -64,14 +62,13 @@ interface CreateApiKeyDialogProps {
 const isScopeRowComplete = (row: IScopeRow): boolean =>
 	row.role !== undefined &&
 	row.scopeType !== undefined &&
-	row.scopeId !== undefined &&
-	row.scopeId !== null;
+	(row.scopeType === "System" || row.scopeId !== undefined);
 
 const toApiKeyScopes = (rows: IScopeRow[]): IApiKeyScope[] =>
 	rows.filter(isScopeRowComplete).map((row) => ({
 		role: row.role as IApiKeyScope["role"],
 		scopeType: row.scopeType as IApiKeyScope["scopeType"],
-		scopeId: row.scopeId as number,
+		scopeId: row.scopeId ?? null,
 		...(row.level === undefined ? {} : { level: row.level }),
 	}));
 
@@ -82,62 +79,19 @@ const resolveCreateErrorMessage = (error: unknown): string => {
 	return "Failed to create API key. Please try again.";
 };
 
-const ROLE_LABELS: Record<ApiKeyScopeRole, string> = {
-	SystemAdmin: "System Admin",
-	TeamAdmin: "Team Admin",
-	UnitAdmin: "Admin",
-	PortfolioAdmin: "Portfolio Admin",
-	Viewer: "Viewer",
-};
-
-interface IScopeLookup {
-	teams: Map<number, string>;
-	portfolios: Map<number, string>;
-}
-
-const resolveScopeTargetName = (
-	scope: IApiKeyScope,
-	lookup: IScopeLookup,
-): string => {
-	if (scope.scopeType === "System") return "System";
-	if (scope.scopeId === null) return scope.scopeType;
-	if (scope.scopeType === "Team") {
-		return lookup.teams.get(scope.scopeId) ?? `Team #${scope.scopeId}`;
-	}
-	return lookup.portfolios.get(scope.scopeId) ?? `Portfolio #${scope.scopeId}`;
-};
-
-const renderScopeCell = (
-	scopes: IApiKeyScope[],
-	lookup: IScopeLookup,
-): React.ReactNode => {
+const renderScopeCell = (scopes: IApiKeyScope[]): React.ReactNode => {
 	if (scopes.length === 0) {
 		return <Chip label="Unrestricted" size="small" variant="outlined" />;
 	}
 	return (
 		<Stack direction="row" spacing={0.5} sx={{ flexWrap: "wrap" }} useFlexGap>
 			{scopes.map((scope, index) => {
-				const roleLabel = ROLE_LABELS[scope.role];
-				const targetLabel = resolveScopeTargetName(scope, lookup);
 				const key = `${scope.role}-${scope.scopeType}-${scope.scopeId ?? "null"}-${index}`;
-				return (
-					<Chip
-						key={key}
-						label={`${roleLabel} · ${targetLabel}`}
-						size="small"
-					/>
-				);
+				return <ScopeChip key={key} scope={scope} />;
 			})}
 		</Stack>
 	);
 };
-
-const requiresScopeLookup = (keys: IApiKeyInfo[]): boolean =>
-	keys.some((key) =>
-		key.scopes.some(
-			(scope) => scope.scopeType === "Team" || scope.scopeType === "Portfolio",
-		),
-	);
 
 const CreateApiKeyDialog: React.FC<CreateApiKeyDialogProps> = ({
 	open,
@@ -376,18 +330,8 @@ const ApiKeysSettings: React.FC = () => {
 	const [createDialogOpen, setCreateDialogOpen] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [authEnabled, setAuthEnabled] = useState<boolean | null>(null);
-	const [teamLookup, setTeamLookup] = useState<Map<number, string>>(new Map());
-	const [portfolioLookup, setPortfolioLookup] = useState<Map<number, string>>(
-		new Map(),
-	);
-	const [scopeLookupLoaded, setScopeLookupLoaded] = useState(false);
-
 	const { apiKeyService, authService } = useContext(ApiServiceContext);
 	const rbac = useRbac();
-	const needsScopeLookup =
-		rbac.isRbacEnabled && !scopeLookupLoaded && requiresScopeLookup(keys);
-	const teamsRead = useTeamsQuery({ enabled: needsScopeLookup });
-	const portfoliosRead = usePortfoliosQuery({ enabled: needsScopeLookup });
 
 	const fetchKeys = useCallback(async () => {
 		try {
@@ -419,29 +363,6 @@ const ApiKeysSettings: React.FC = () => {
 		fireAndForget(initialize());
 	}, [authService, fetchKeys]);
 
-	useEffect(() => {
-		if (!needsScopeLookup) return;
-		if (teamsRead.isLoading || portfoliosRead.isLoading) return;
-
-		// Each list fills its own lookup; one that could not be loaded leaves its names out.
-		if (teamsRead.answer) {
-			setTeamLookup(
-				new Map(teamsRead.answer.map((team) => [team.id, team.name])),
-			);
-		}
-		if (portfoliosRead.answer) {
-			setPortfolioLookup(
-				new Map(
-					portfoliosRead.answer.map((portfolio) => [
-						portfolio.id,
-						portfolio.name,
-					]),
-				),
-			);
-		}
-		setScopeLookupLoaded(true);
-	}, [needsScopeLookup, teamsRead, portfoliosRead]);
-
 	const handleDelete = async (id: number) => {
 		try {
 			await apiKeyService.deleteApiKey(id);
@@ -451,10 +372,6 @@ const ApiKeysSettings: React.FC = () => {
 		}
 	};
 
-	const scopeLookup: IScopeLookup = {
-		teams: teamLookup,
-		portfolios: portfolioLookup,
-	};
 	const showScopesColumn = rbac.isRbacEnabled;
 
 	let keysContent: React.ReactNode;
@@ -495,9 +412,7 @@ const ApiKeysSettings: React.FC = () => {
 								<TableCell>{key.name}</TableCell>
 								<TableCell>{key.description}</TableCell>
 								{showScopesColumn && (
-									<TableCell>
-										{renderScopeCell(key.scopes, scopeLookup)}
-									</TableCell>
+									<TableCell>{renderScopeCell(key.scopes)}</TableCell>
 								)}
 								<TableCell>
 									{new Date(key.createdAt).toLocaleDateString()}
