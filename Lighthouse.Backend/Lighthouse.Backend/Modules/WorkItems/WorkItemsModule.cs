@@ -26,6 +26,7 @@ namespace Lighthouse.Backend.Modules.WorkItems
             serviceCollection.AddScoped<IFeatureWorkReader, FeatureWorkReader>();
             serviceCollection.AddWorkItemRefresh();
             serviceCollection.AddScoped<IManualFeatureOrder, ManualFeatureOrder>();
+            serviceCollection.AddSingleton<Lighthouse.Backend.Services.Interfaces.IOrphanedFeatureCleanupService, OrphanedFeatureCleanupService>();
             serviceCollection.AddScoped<IBackdatedBlockedSpells, BackdatedBlockedSpells>();
             serviceCollection.AddScoped<IRefreshLogStore, RefreshLogStore>();
             serviceCollection.AddScoped<IRefreshLogService, RefreshLogService>();

@@ -1339,8 +1339,6 @@ namespace Lighthouse.Backend
 
             builder.Services.AddSingleton<UpperUnitUpdater>();
 
-            builder.Services.AddSingleton<IOrphanedFeatureCleanupService, OrphanedFeatureCleanupService>();
-
             builder.Services.AddSingleton<ICryptoService, CryptoService>();
 
             // Bug #5567: the zone resolves HERE, at builder time, so an unresolvable configured id

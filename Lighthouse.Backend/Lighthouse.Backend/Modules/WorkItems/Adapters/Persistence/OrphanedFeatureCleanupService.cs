@@ -4,7 +4,7 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
-namespace Lighthouse.Backend.Services.Implementation
+namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
 {
     public class OrphanedFeatureCleanupService(
         IServiceScopeFactory scopeFactory,

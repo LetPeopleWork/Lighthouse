@@ -36,6 +36,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "TeamDeletedRefreshLogCleanupHandler", "ConnectionFetchShapeChangedUpdateTriggerHandler",
             "PortfolioDeletedOrphanedFeatureCleanupHandler", "LevelIntroducedUpperItemWorkCleanupHandler", "ForecastRoundFinishedRefreshLogHandler",
             "RefreshLogService", "IRefreshLogService", "RefreshLogStore", "IRefreshLogStore",
+            "OrphanedFeatureCleanupService",
             "WorkItemTransitioned", "WorkItemBlocked", "WorkItemUnblocked", "WorkItemBecameStale",
             "FeatureBlocked", "FeatureUnblocked", "TeamDataRefreshed", "UnitItemsRefreshed", "ItemLeftUpperUnit",
             "IItemHolders", "ItemHolderStore", "UpperUnitHolding", "IUpperUnitStartsOver", "UpperUnitStartsOver",
@@ -50,8 +51,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly Dictionary<string, string> Stays = new(StringComparer.Ordinal)
         {
-            ["OrphanedFeatureCleanupService"] = "Work Items, once it reads Features through a repository port instead of the database context",
-            ["IOrphanedFeatureCleanupService"] = "Work Items, together with its only implementation, once the cleanup reads Features through a repository port",
+            ["IOrphanedFeatureCleanupService"] = "Work Items; the port stays with the service contracts because the composition root asks for it by name",
             ["PortfolioFeatures"] = "Work Items, the Portfolio and its Features read together through the Features reader, which stays with the repositories",
         };
 
@@ -117,8 +117,6 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         [TestCase("RefreshLogService")]
         [TestCase("IRefreshLogService")]
-        [TestCase("OrphanedFeatureCleanupService")]
-        [TestCase("IOrphanedFeatureCleanupService")]
         public void ARefreshLogCandidate_MovesExactlyWhenItAndTheImplementationsOfItReachOnlyWhatWorkItemsMayReach(string candidate)
         {
             var definition = GivenTheCandidateIsInTheCompiledCode(ProductionModule.Value, candidate);
