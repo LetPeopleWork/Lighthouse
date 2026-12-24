@@ -154,14 +154,14 @@ Lighthouse is **not** intended for:
 | Backend | .NET 11, ASP.NET Core |
 | Database | SQLite (default) or PostgreSQL |
 | Authentication | Token-based (user-configured) |
-| Communication | Outbound: HTTPS (TLS 1.2+), except to a work tracking system that the operator entered with an `http://` address. Browser to Lighthouse: HTTPS with a certificate of the operator or a reverse proxy, otherwise HTTP |
+| Communication | Outbound: HTTPS (TLS 1.2+), except to a Jira or ServiceNow server that the operator entered with an `http://` address. Browser to Lighthouse: HTTPS with a certificate of the operator or a reverse proxy, otherwise HTTP |
 
 ### 3.3 External Integrations
 
 | System | Connection Type | Purpose |
 |--------|-----------------|---------|
 | Jira | REST API (HTTPS, see 4.4) | Work item synchronization |
-| Azure DevOps | REST API (HTTPS, see 4.4) | Work item synchronization |
+| Azure DevOps | REST API (HTTPS) | Work item synchronization |
 | Linear | GraphQL API (HTTPS) | Work item synchronization |
 | ServiceNow | Table API (REST over HTTPS, see 4.4) | Work item synchronization (read-only) |
 | CSV | File import | Work item import |
@@ -199,7 +199,7 @@ See architecture diagram in Section 3. Key flows:
 
 ### 4.4 Data in Transit
 
-- External API calls use HTTPS (TLS 1.2+), except to a work tracking system that the operator entered with an `http://` address, which Lighthouse accepts
+- External API calls use HTTPS (TLS 1.2+), except to a Jira or ServiceNow server that the operator entered with an `http://` address, which Lighthouse accepts
 - Lighthouse ships no certificate. Without one it answers over HTTP only. Outside a container it listens only on the machine it runs on until the operator sets an address
 - The operator turns on HTTPS with an own certificate, or puts a reverse proxy with HTTPS in front
 - A configured certificate that cannot be used stops the start; Lighthouse does not fall back to HTTP
@@ -257,7 +257,7 @@ Lighthouse is self-hosted software. Users accept responsibility for:
 | Control | Description | Status |
 |---------|-------------|--------|
 | Token encryption | API tokens encrypted at rest with unique per-installation keys | ✅ Implemented |
-| HTTPS | TLS encryption for outbound connections, except to a work tracking system that the operator entered with an `http://` address; for browser connections with a certificate of the operator or a reverse proxy | ✅ Implemented |
+| HTTPS | TLS encryption for outbound connections, except to a Jira or ServiceNow server that the operator entered with an `http://` address; for browser connections with a certificate of the operator or a reverse proxy | ✅ Implemented |
 | Input validation | API input validation and sanitization | ✅ Implemented |
 | Dependency scanning | Dependabot vulnerability alerts; automated dependency updates via Renovate (7-day minimum release age) | ✅ Implemented |
 | Code signing | Signed executables (Windows, macOS) | ✅ Implemented |
