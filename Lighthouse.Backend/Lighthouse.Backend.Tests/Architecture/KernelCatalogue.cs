@@ -391,7 +391,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             CatalogueRow.Owned("Staleness.StalenessVerdict", "WorkItems", Held, KernelBlocker.HeldBy),
             CatalogueRow.Owned("StateCategories", "OrganisationSetup", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy, KernelBlocker.Shared, KernelBlocker.InfraReached),
             CatalogueRow.Owned("StateCategoryLists", "OrganisationSetup", Shared, KernelBlocker.HeldBy, KernelBlocker.Shared),
-            CatalogueRow.Owned("StateMapping", "WorkItems", Infra, KernelBlocker.HeldBy, KernelBlocker.InfraReached),
+            CatalogueRow.Owned("StateMapping", "WorkItems", Infra, KernelBlocker.HeldBy, KernelBlocker.Shared, KernelBlocker.InfraReached),
             CatalogueRow.Owned("StoredEstimation", "OrganisationSetup", Held, KernelBlocker.HeldBy),
             CatalogueRow.Owned("StoredLevelDefaults", "OrganisationSetup", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.HeldBy, KernelBlocker.InfraReached),
             CatalogueRow.Owned("StoredFeatures", "WorkItems", Shared, KernelBlocker.HeldBy, KernelBlocker.Shared, KernelBlocker.InfraReached),
