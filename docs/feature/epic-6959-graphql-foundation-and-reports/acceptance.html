@@ -160,6 +160,190 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>A person who may read a unit opens its Reports tab, on the lowest level and on a higher level, and sees exactly that unit&#x27;s reports with the same names, types and created dates the REST address gives for that unit; a unit with no reports shows the empty message as before. A caller of the GraphQL address with the same right gets the same list.
+</code></pre>
+
+<pre><code>Tests with prepared data do not see a running Lighthouse with several levels and real sign-in: a report of another unit in the list, a level beyond the first ones working differently, or the tab and the GraphQL address disagreeing with the REST address.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>A signed-in API caller without the right to read a unit who asks the GraphQL address for its reports gets &#x27;not allowed&#x27; and no report data, and gets the same answer for a unit number that does not exist, so the answer does not reveal whether the unit exists.
+</code></pre>
+
+<pre><code>Tests of the refusal do not compare the two full responses as a caller sees them: a difference in message, code, path or extra data can still reveal that the unit exists.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>When a person&#x27;s right to read a unit is removed while its page is open, the next load of the report list shows &#x27;You don&#x27;t have access to these reports.&#x27; and no longer shows the reports loaded before. Opening the unit page without the right still stops with the page&#x27;s existing message, as today.
+</code></pre>
+
+<pre><code>Tests of the list alone do not see a real right being removed during an open session: old rows that stay on screen, a generic failure message instead of this text, or a changed message on the unit page.
+</code></pre>
+
+<p>None.</p>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>A caller who may read gets &#x27;not found&#x27; for a unit number that does not exist on the named level, also when a unit with that number exists on another level, and receives none of that other unit&#x27;s reports.
+</code></pre>
+
+<pre><code>Tests with chosen numbers may not see the collision in a running Lighthouse where numbers overlap between levels, or that each level combination behaves the same.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P9</p>
+
+<pre><code>While the report list is slow to arrive, the Reports tab shows the same waiting look as before this change; when the request fails, it shows the same failure look as before, not an empty list, the no-access text or old rows.
+</code></pre>
+
+<pre><code>Component tests with a replaced data source do not see the real browser with a slow or failing GraphQL request, for example an error returned inside a successful response that looks like an empty list, or extra delay from retries.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P10</p>
+
+<pre><code>With sign-in switched on, a caller who is not signed in, or who sends a wrong API key, is refused by the GraphQL address as by the REST address and receives no report data.
+</code></pre>
+
+<pre><code>Tests with a replaced sign-in do not see the running server&#x27;s real sign-in setup, including other ways to reach the address such as a GET request or a browser tool served at the same address.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E7</h4>
+
+<h5>Promises</h5>
+
+<p>P10</p>
+
+<pre><code>A caller with a valid API key gets the report list from the GraphQL address, and a key with limited access gets the same permit or refusal for each unit as it gets from the REST address.
+</code></pre>
+
+<pre><code>Tests with a simulated key do not see a real key created in the product, in particular a limited key whose owner has wider rights.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E8</h4>
+
+<h5>Promises</h5>
+
+<p>P10</p>
+
+<pre><code>In blocked mode (sign-in on, no valid Premium licence) the GraphQL address refuses a request for a unit&#x27;s reports, as the REST address does, and returns no report data.
+</code></pre>
+
+<pre><code>Tests that set the mode artificially do not see a running Lighthouse that is really without a licence.
+</code></pre>
+
+<p>None.</p>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<h4>E9</h4>
+
+<h5>Promises</h5>
+
+<p>P10</p>
+
+<pre><code>When the server fails unexpectedly while it answers a request for reports, for example because its own database cannot be read, the GraphQL response reports a general error and shows no stack trace, exception text, database wording or file path; a malformed query shows no such internals either.
+</code></pre>
+
+<pre><code>Tests that inject one chosen fault do not see what a real failure in a released, running server puts into the response.
+</code></pre>
+
+<p>None.</p>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<h4>E10</h4>
+
+<h5>Promises</h5>
+
+<p>P11</p>
+
+<pre><code>In a disposable copy of the delivered candidate, when a field that the report list asks for is removed or renamed in the published GraphQL schema, the frontend build or the fast tests fail and the message names that field.
+</code></pre>
+
+<pre><code>A passing build on the matching schema does not show that a mismatch is caught at all, or that the message names the field.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>
